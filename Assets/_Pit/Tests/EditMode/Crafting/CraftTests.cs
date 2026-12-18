@@ -116,6 +116,83 @@ namespace Pit.Tests.Crafting
         }
 
         [Test]
+        public void Craft_FullStash_IngredientsFreeTheSlot()
+        {
+            using var sim = CappedStash(2, ("leather", 5), ("leather_cap", 1));
+
+            sim.Craft("treated_leather");
+
+            Assert.That(Rejections(sim), Is.Zero);
+            Assert.That(CountInStash(sim, "treated_leather"), Is.EqualTo(1));
+            Assert.That(Stash(sim).Length, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Craft_FullStash_NoSlotFreed_Refused()
+        {
+            using var sim = CappedStash(2, ("leather", 6), ("leather_cap", 1));
+            var before = new Belongings(sim);
+
+            sim.Craft("treated_leather");
+
+            before.AssertRefused("The stash is full.");
+            Assert.That(sim.CountEntitiesWith<ItemCraftedEvent>(), Is.Zero);
+        }
+
+        /// <summary>A window's read of the stash doesn't start over for a craft that took nothing.</summary>
+        [TestCase(1, "The stash is full.")]
+        [TestCase(2, "Not enough ingredients in the stash.")]
+        public void Craft_Refused_StashChangeVersionUnchanged(int times, string reason)
+        {
+            using var sim = CappedStash(2, ("leather", 6), ("leather_cap", 1));
+            RequestCraft(sim, "treated_leather", times);
+            uint version = sim.ChangeVersionOf<InventorySlot>(sim.Stash);
+
+            sim.Tick();
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { reason }));
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(version));
+        }
+
+        /// <summary>Two swords, room for one: none is made.</summary>
+        [Test]
+        public void Craft_PartOfResultFits_RefusedWhole()
+        {
+            using var sim = CappedStash(5, ("long_sword_blade", 3), ("iron_ore", 10), ("coal", 10), ("crystal", 30));
+            var before = new Belongings(sim);
+
+            sim.Craft("long_sword", 2);
+
+            before.AssertRefused("The stash is full.");
+        }
+
+        [Test]
+        public void Craft_StashOverCapacity_SlotFreed_Works()
+        {
+            using var sim = CappedStash(1, ("leather", 5), ("leather_cap", 1), ("rusty_sword", 1));
+
+            sim.Craft("treated_leather");
+
+            Assert.That(Rejections(sim), Is.Zero);
+            Assert.That(CountInStash(sim, "treated_leather"), Is.EqualTo(1));
+            Assert.That(Stash(sim).Length, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void Craft_TwoInOneTick_SecondFindsStashFull()
+        {
+            using var sim = CappedStash(5, ("long_sword_blade", 3), ("iron_ore", 10), ("coal", 10), ("crystal", 30));
+            RequestCraft(sim, "long_sword", 1);
+
+            sim.Craft("long_sword");
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The stash is full."));
+            Assert.That(CountInStash(sim, "long_sword"), Is.EqualTo(1));
+            Assert.That(CountInStash(sim, "long_sword_blade"), Is.EqualTo(2));
+            Assert.That(CountInStash(sim, "crystal"), Is.EqualTo(20));
+        }
+
+        [Test]
         public void Craft_RequestsShareTheStash()
         {
             using var sim = StashWith(("leather", 12));
@@ -264,6 +341,26 @@ namespace Pit.Tests.Crafting
                 foreach (var (item, count) in stacks)
                 {
                     sim.Give(sim.Stash, item, count);
+                }
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
+            return sim;
+        }
+
+        /// <summary>A world after its first tick with a stash of this capacity whose slots hold the stacks, in order (they may be over it).</summary>
+        private SimTestWorld CappedStash(int capacity, params (string Item, int Count)[] stacks)
+        {
+            var sim = new SimTestWorld(ticks: 1, stashCapacity: capacity);
+            try
+            {
+                for (int slot = 0; slot < stacks.Length; slot++)
+                {
+                    sim.Put(StashRef(sim), slot, stacks[slot].Item, stacks[slot].Count);
                 }
             }
             catch

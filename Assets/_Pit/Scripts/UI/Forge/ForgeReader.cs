@@ -135,6 +135,18 @@ namespace Pit.UI.Forge
             return _rule.FirstShort(ref _readContent.Value.Recipes[_blobIndices[recipe]], times);
         }
 
+        /// <summary>Whether the result of so many runs of a snapshot's recipe fits the stash; ask only when no ingredient is short for them.</summary>
+        public bool Fits(int recipe, int times)
+        {
+            return _rule.Fits(ref _readContent.Value.Recipes[_blobIndices[recipe]], times);
+        }
+
+        /// <summary>The most runs of a snapshot's recipe the stash allows now, of at most this many; 0 for none.</summary>
+        public int MostRuns(int recipe, int most)
+        {
+            return _rule.RunsOf(ref _readContent.Value.Recipes[_blobIndices[recipe]], most);
+        }
+
         /// <summary>The recipes when the content changed, the runs when the stash's counts did; without the content, nothing.</summary>
         public void Read()
         {
@@ -220,7 +232,7 @@ namespace Pit.UI.Forge
             }
         }
 
-        /// <summary>Each recipe's runs, as the craft rule counts them over the stash.</summary>
+        /// <summary>Each recipe's runs, as the craft rule counts them over the stash: its ingredients and the room.</summary>
         private void CountRuns()
         {
             var snapshot = Snapshot.Value;

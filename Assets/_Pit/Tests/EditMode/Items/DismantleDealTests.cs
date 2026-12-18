@@ -156,15 +156,101 @@ namespace Pit.Tests.Items
             }
         }
 
+        [Test]
+        public void Deal_FullStash_FreedSlotTakesCrystals()
+        {
+            using var sim = CappedStash(2, 999, "iron_sword", "leather_cap");
+
+            sim.DismantleDeal((0, "iron_sword"));
+            sim.Tick();
+
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.Zero);
+            AssertSlot(sim, 0, "crystal", 3);
+            AssertSlot(sim, 1, "leather_cap", 1);
+        }
+
+        /// <summary>9 crystals in stacks of 2 need 5 slots, the deal frees 2.</summary>
+        [Test]
+        public void Deal_CrystalsNeedMoreSlotsThanFreed_RefusedWhole()
+        {
+            using var sim = CappedStash(3, 2, "iron_sword", "great_axe", "leather_cap");
+            sim.Put(sim.InventoryOf(sim.Stash), 0, "iron_sword", 1, instance: EnhancedInstance(sim, "iron_sword", 2));
+            var before = new Belongings(sim);
+
+            ulong dealId = sim.DismantleDeal((0, "iron_sword"), (1, "great_axe"));
+            sim.Tick();
+
+            before.AssertRefused("The stash is full.");
+            Assert.That(sim.CountEntitiesWith<ItemDismantledEvent>(), Is.Zero);
+            var answer = sim.Answers.Dismantle;
+            Assert.That((answer.DealId, answer.IsDone, answer.Reason.ToString()), Is.EqualTo((dealId, false, "The stash is full.")));
+        }
+
+        [Test]
+        public void Deal_NoRoomForCrystals_StashChangeVersionUnchanged()
+        {
+            using var sim = CappedStash(3, 2, "iron_sword", "great_axe", "leather_cap");
+            sim.DismantleDeal((0, "iron_sword"), (1, "great_axe"));
+            // Read after the deal is queued: the test world's own read of the slots' instances writes.
+            uint version = sim.ChangeVersionOf<InventorySlot>(sim.Stash);
+
+            sim.Tick();
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "The stash is full." }));
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(version), "the room is checked read-only");
+        }
+
+        [Test]
+        public void Deal_StashOverCapacity_Works()
+        {
+            using var sim = CappedStash(1, 999, "iron_sword", "great_axe", "leather_cap");
+
+            sim.DismantleDeal((0, "iron_sword"));
+            sim.Tick();
+
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.Zero);
+            AssertSlot(sim, 0, "crystal", 3);
+            AssertSlot(sim, 1, "great_axe", 1);
+            AssertSlot(sim, 2, "leather_cap", 1);
+        }
+
+        /// <summary>The axe's 6 crystals in stacks of 2 would fit alone; the sword's 3 take a slot of theirs first.</summary>
+        [Test]
+        public void TwoDealsSameTick_FirstFillsStash_SecondRefused()
+        {
+            using var sim = CappedStash(4, 2, "iron_sword", "great_axe");
+
+            sim.DismantleDeal((0, "iron_sword"));
+            sim.DismantleDeal((1, "great_axe"));
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The stash is full."));
+            AssertSlot(sim, 0, "crystal", 2);
+            AssertSlot(sim, 1, "great_axe", 1);
+            AssertSlot(sim, 2, "crystal", 1);
+        }
+
         /// <summary>A world after its first tick with one of each item in the stash's slots, in order.</summary>
         private SimTestWorld StashWith(params string[] itemKeys)
         {
-            var sim = new SimTestWorld(ticks: 1);
+            return Filled(new SimTestWorld(ticks: 1), itemKeys);
+        }
+
+        /// <summary>The same with this stash capacity (the items may be over it) and crystal stack size.</summary>
+        private SimTestWorld CappedStash(int capacity, int crystalStack, params string[] itemKeys)
+        {
+            var content = new TestContent().Create();
+            content.Items.Find(item => item.Key == "crystal").MaxStack = crystalStack;
+            return Filled(new SimTestWorld(content, ticks: 1, stashCapacity: capacity), itemKeys);
+        }
+
+        private SimTestWorld Filled(SimTestWorld sim, string[] itemKeys)
+        {
             try
             {
-                foreach (var itemKey in itemKeys)
+                for (int slot = 0; slot < itemKeys.Length; slot++)
                 {
-                    sim.Give(sim.Stash, itemKey, 1);
+                    sim.Put(sim.InventoryOf(sim.Stash), slot, itemKeys[slot], 1);
                 }
             }
             catch

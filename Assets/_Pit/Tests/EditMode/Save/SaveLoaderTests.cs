@@ -1264,6 +1264,24 @@ namespace Pit.Tests.Save
             Assert.That(report.Warnings.Count, Is.EqualTo(1));
         }
 
+        /// <summary>A save with more stacks than the stash may hold loses none of them.</summary>
+        [Test]
+        public void Load_StashOverCapacity_LoadsWhole()
+        {
+            var save = SaveOf(world =>
+            {
+                world.Tick();
+                world.Give(world.Stash, "leather_cap", 4);
+            });
+
+            using var sim = new SimTestWorld(ticks: 1, stashCapacity: 2);
+            var report = _loader.Load(sim.World, save);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(StashCounts(sim), Is.EqualTo(new[] { 1, 1, 1, 1 }));
+            Assert.That(sim.GetSingleton<SharedStash>().Capacity, Is.EqualTo(2));
+        }
+
         [Test]
         public void Load_OneInstanceInTwoSlots_SecondIsFresh()
         {

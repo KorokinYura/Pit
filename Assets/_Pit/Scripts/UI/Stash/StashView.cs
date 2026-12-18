@@ -36,7 +36,7 @@ namespace Pit.UI.Stash
         public float Pitch;
         [Tooltip("'The stash is empty.' or 'Nothing found.'")]
         public TMP_Text Empty = null!;
-        [Tooltip("Under the grid: how many items are shown.")]
+        [Tooltip("Under the grid: the filled slots of the capacity; the found of the filled while searching.")]
         public TMP_Text Count = null!;
         [Tooltip("The window's line, right of the count.")]
         public TMP_Text Message = null!;
@@ -48,6 +48,7 @@ namespace Pit.UI.Stash
         // What was drawn last.
         private int _drawnCount = -1;
         private int _drawnTotal = -1;
+        private int _drawnCapacity = -1;
         private bool _drawnSearching;
 
         /// <summary>The grid's slots, as many as it shows at once.</summary>
@@ -91,6 +92,7 @@ namespace Pit.UI.Stash
             GridArea.Dropped = null;
             _drawnCount = -1;
             _drawnTotal = -1;
+            _drawnCapacity = -1;
             _drawnSearching = false;
             _grid.Forget();
             Array.Fill(_shown, -1);
@@ -126,7 +128,7 @@ namespace Pit.UI.Stash
                 DrawSlots(order, data.Value);
             }
 
-            DrawCount(order);
+            DrawCount(order, data.Value.Capacity);
         }
 
         private void DrawSlots(StashOrder order, StashSnapshot stash)
@@ -146,27 +148,25 @@ namespace Pit.UI.Stash
             }
         }
 
-        private void DrawCount(StashOrder order)
+        /// <summary>The filled slots of the stash's capacity; while searching, the found of the filled.</summary>
+        private void DrawCount(StashOrder order, int capacity)
         {
-            if (order.Count == _drawnCount && order.Total == _drawnTotal && order.IsSearching == _drawnSearching)
+            if (order.Count == _drawnCount && order.Total == _drawnTotal && capacity == _drawnCapacity && order.IsSearching == _drawnSearching)
             {
                 return;
             }
 
             _drawnCount = order.Count;
             _drawnTotal = order.Total;
+            _drawnCapacity = capacity;
             _drawnSearching = order.IsSearching;
             if (order.IsSearching)
             {
                 Count.SetText("{0} of {1}", (float)order.Count, (float)order.Total);
             }
-            else if (order.Total == 1)
-            {
-                Count.SetText("1 item");
-            }
             else
             {
-                Count.SetText("{0} items", (float)order.Total);
+                Count.SetText("{0}/{1}", (float)order.Total, (float)capacity);
             }
 
             bool isEmpty = order.Count == 0;

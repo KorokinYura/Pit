@@ -10,7 +10,8 @@ namespace Pit.Tests.Crafting
 {
     /// <summary>
     /// The one rule of how many runs of a recipe the items allow and which ingredient is short, asked by CraftItemSystem
-    /// and by the forge window's read. long_sword takes 1 long sword blade, 3 iron ore, 2 coal and 10 crystals.
+    /// and by the forge window's read; there is always room here (CraftRoomTests has the room). long_sword takes 1 long
+    /// sword blade, 3 iron ore, 2 coal and 10 crystals.
     /// </summary>
     public sealed class CraftRuleTests
     {
@@ -86,6 +87,16 @@ namespace Pit.Tests.Crafting
             public int CountOf(ContentId item)
             {
                 return Items.TryGetValue(item, out int count) ? count : 0;
+            }
+
+            public int CountEmptied(ContentId item, int count)
+            {
+                return 0;
+            }
+
+            public int CalculateCapacity(ContentId item, int freedSlots, int takenCount)
+            {
+                return int.MaxValue;
             }
         }
     }

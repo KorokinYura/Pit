@@ -12,7 +12,8 @@ namespace Pit.Sim.Crafting
     /// Crafts and refines with the shared stash only, so it works anytime: a request takes Count * Times of every
     /// ingredient from the stash's plain stacks and adds ResultCount * Times of the result there (fresh items, each
     /// equipment piece in its own slot). An unknown recipe, Times below 1, a total that doesn't fit an int, or a stash
-    /// short of any ingredient is rejected with CraftRefusals' words and nothing is taken. Each run request emits an ItemCraftedEvent, so the UI can
+    /// short of any ingredient, or without room for the whole result once the ingredients are gone, is rejected with
+    /// CraftRefusals' words and nothing is taken. Each run request emits an ItemCraftedEvent, so the UI can
     /// tell a craft from other stash changes. Requests are applied in recipe order, then by Times.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -36,8 +37,11 @@ namespace Pit.Sim.Crafting
             // Main-thread buffer writes; AI jobs read inventories.
             state.CompleteDependency();
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
-            var stashSlots = SystemAPI.GetBuffer<InventorySlot>(SystemAPI.GetSingletonEntity<SharedStash>());
-            var stash = new InventoryEditor(stashSlots, content, true);
+            var stash = SystemAPI.GetSingletonEntity<SharedStash>();
+            // The rule reads the stash read-only, so a refused craft leaves its change version as it was (requests.md).
+            var seen = SystemAPI.GetBufferLookup<InventorySlot>(true);
+            var slots = SystemAPI.GetBufferLookup<InventorySlot>();
+            int capacity = SystemAPI.GetSingleton<SharedStash>().Capacity;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
@@ -59,20 +63,30 @@ namespace Pit.Sim.Crafting
                     continue;
                 }
 
-                if (!new CraftRule<InventoryEditor>(stash).FirstShort(ref recipe, request.Times).IsNone)
+                var rule = new CraftRule<InventoryEditor>(new InventoryEditor(seen[stash], content, capacity));
+                if (!rule.FirstShort(ref recipe, request.Times).IsNone)
                 {
                     rejections.Reject(CraftRefusals.NotEnough);
                     continue;
                 }
 
-                for (int n = 0; n < recipe.Ingredients.Length; n++)
+                if (!rule.Fits(ref recipe, request.Times))
                 {
-                    stash.TryRemove(recipe.Ingredients[n].ItemId, recipe.Ingredients[n].Count * request.Times);
+                    rejections.Reject(CraftRefusals.StashFull);
+                    continue;
                 }
 
-                int crafted = stash.TryAdd(recipe.ResultItemId, recipe.ResultCount * request.Times);
+                // Made before the ingredients leave the stash, so their slots count as room also over its capacity.
+                var inventory = new InventoryEditor(slots[stash], content, capacity);
+                for (int n = 0; n < recipe.Ingredients.Length; n++)
+                {
+                    inventory.TryRemove(recipe.Ingredients[n].ItemId, recipe.Ingredients[n].Count * request.Times);
+                }
+
+                int resultCount = recipe.ResultCount * request.Times;
+                inventory.TryAdd(recipe.ResultItemId, resultCount);
                 var message = commands.CreateEntity();
-                commands.AddComponent(message, new ItemCraftedEvent { RecipeId = request.RecipeId, ItemId = recipe.ResultItemId, Count = crafted, Times = request.Times });
+                commands.AddComponent(message, new ItemCraftedEvent { RecipeId = request.RecipeId, ItemId = recipe.ResultItemId, Count = resultCount, Times = request.Times });
                 commands.AddComponent<SimEvent>(message);
             }
 

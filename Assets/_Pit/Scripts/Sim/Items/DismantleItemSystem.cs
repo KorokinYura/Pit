@@ -15,7 +15,8 @@ namespace Pit.Sim.Items
     /// for the stash, all lines or none, each for DismantleRule.CrystalsOf its item: the enhancement level adds nothing, so
     /// safe enhancement followed by dismantling never makes crystals cheaper. Refused with one reason, the first that
     /// fails: an empty list, a slot listed twice, a slot that no longer holds the line's item and instance, then
-    /// DismantleRule.Check (an item that can't be dismantled, a locked slot). The lines' instances are destroyed; each line
+    /// DismantleRule.Check (an item that can't be dismantled, a locked slot), then crystals that don't fit the stash with the
+    /// lines' slots free. The lines' instances are destroyed; each line
     /// emits an ItemDismantledEvent. Each deal's answer goes to ShopDealAnswers.Dismantle. Deals are applied in an order
     /// derived from their lines (slot, item), each seeing what the earlier ones of the tick left in the stash.
     /// </summary>
@@ -168,8 +169,10 @@ namespace Pit.Sim.Items
                     }
                 }
 
+                int total = 0;
                 for (int i = 0; i < lines.Length; i++)
                 {
+                    total += Rule.CrystalsOf(lines[i].ItemId);
                     var check = Rule.Check(Seen.Get(Stash, lines[i].Slot));
                     if (check == DismantleCheck.NotDismantlable)
                     {
@@ -184,15 +187,24 @@ namespace Pit.Sim.Items
                     }
                 }
 
+                // Every line is another filled slot, so the deal frees as many slots as it has lines.
+                if (Seen.GetInventory(Stash, Content).CalculateCapacity(CrystalItemId, lines.Length) < total)
+                {
+                    reason = ItemRefusals.StashFull;
+                    return false;
+                }
+
                 return true;
             }
 
             /// <summary>
             /// Empties every line's slot and destroys its instance, then adds all the crystals at once, after
-            /// <see cref="CanDismantle"/> passed (the stash is unlimited, so they all fit).
+            /// <see cref="CanDismantle"/> passed, so they all fit.
             /// </summary>
             public void Dismantle(NativeArray<DismantleRequestLine> lines, EntityCommandBuffer commands)
             {
+                // Made before the slots are emptied, so they count as room also in a stash over its capacity.
+                var stash = Containers.GetInventory(Stash, Content);
                 int total = 0;
                 for (int i = 0; i < lines.Length; i++)
                 {
@@ -209,7 +221,7 @@ namespace Pit.Sim.Items
                     commands.SetComponent(message, new ItemDismantledEvent { ItemId = line.ItemId, CrystalItemId = CrystalItemId, CrystalCount = crystals });
                 }
 
-                Containers.GetInventory(Stash, Content).TryAdd(CrystalItemId, total);
+                stash.TryAdd(CrystalItemId, total);
             }
         }
     }

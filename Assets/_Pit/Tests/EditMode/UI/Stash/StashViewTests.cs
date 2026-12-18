@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using Pit.Sim.Items;
 using Pit.Tests.Support;
 using Pit.UI.Common;
 using Pit.UI.Stash;
@@ -19,7 +20,7 @@ namespace Pit.Tests.UI.Stash
         private const string ManifestPath = "Assets/_Pit/Art/UI/ui.manifest.json";
         private const int Columns = 9;
         private const int Rows = 9;
-        private const int Many = 10000;
+        private const int Many = 1000;
 
         private readonly Vector2 _smallestCanvas = new Vector2(960f, 540f);
         private InventoryStage _stage = null!;
@@ -42,7 +43,7 @@ namespace Pit.Tests.UI.Stash
         }
 
         [Test]
-        public void TenThousandItems_OnlyShownRowsHaveViews()
+        public void ThousandItems_OnlyShownRowsHaveViews()
         {
             Fill(Many);
 
@@ -52,11 +53,11 @@ namespace Pit.Tests.UI.Stash
             Assert.That(stash.Scroll.content.GetComponentsInChildren<ItemSlotView>(true), Has.Length.EqualTo(Columns * Rows + 1), "and the template");
             Assert.That(stash.Slots.Count(slot => slot.gameObject.activeSelf), Is.EqualTo(Columns * Rows));
             Assert.That(stash.Scroll.content.sizeDelta.y, Is.EqualTo((Many + Columns - 1) / Columns * stash.Pitch), "the scroll covers every row");
-            Assert.That(stash.Count.text, Is.EqualTo("10000 items"));
+            Assert.That(stash.Count.text, Is.EqualTo("1000/1000"));
 
-            ScrollRows(stash, 1000);
-            Assert.That(stash.FirstRow, Is.EqualTo(1000));
-            Assert.That(Enumerable.Range(0, stash.Slots.Count).Select(stash.SlotOf), Is.EqualTo(Enumerable.Range(9000, Columns * Rows)), "by kind, all alike: in slot order");
+            ScrollRows(stash, 100);
+            Assert.That(stash.FirstRow, Is.EqualTo(100));
+            Assert.That(Enumerable.Range(0, stash.Slots.Count).Select(stash.SlotOf), Is.EqualTo(Enumerable.Range(100 * Columns, Columns * Rows)), "by kind, all alike: in slot order");
             LayOut();
             for (int i = 0; i < stash.Slots.Count; i++)
             {
@@ -64,12 +65,37 @@ namespace Pit.Tests.UI.Stash
             }
         }
 
+        /// <summary>Filled slots of the capacity, one or more than it alike; found of filled while searching.</summary>
+        [Test]
+        public void Count_FilledOfCapacity_SearchingFoundOfFilled()
+        {
+            Sim.SetSingleton(new SharedStash { Capacity = 3 });
+            Sim.Put(_stage.Stash, 0, "iron_sword", 1);
+            Sim.Put(_stage.Stash, 1, "rat_tail", 40);
+            Sim.CreateItemContainers().Set(_stage.Stash, 0, default);
+            var stash = _stage.OpenStash();
+            Assert.That(stash.Count.text, Is.EqualTo("1/3"), "a stack is one, an empty slot none");
+
+            for (int slot = 2; slot < 5; slot++)
+            {
+                Sim.Put(_stage.Stash, slot, "iron_sword", 1);
+            }
+
+            Sim.Tick();
+            _stage.Refresh();
+            Assert.That(stash.Count.text, Is.EqualTo("4/3"), "over the capacity");
+
+            stash.Search.Field.text = "sword";
+            _stage.Refresh();
+            Assert.That(stash.Count.text, Is.EqualTo("3 of 4"));
+        }
+
         /// <summary>
         /// Review Focus 3. Single items: in the editor TextMeshPro turns every changed text into a string (TMP_Text.SetText's
         /// UNITY_EDITOR branch), so a count drawn anew would allocate here and not in a player.
         /// </summary>
         [Test]
-        public void Scroll_TenThousandItems_NoAllocation()
+        public void Scroll_ThousandItems_NoAllocation()
         {
             for (int i = 0; i < Many; i++)
             {
@@ -117,6 +143,7 @@ namespace Pit.Tests.UI.Stash
             stash.Message.SetText("Select a character in the village");
             stash.Message.ForceMeshUpdate();
             Assert.That(stash.Message.preferredWidth, Is.LessThanOrEqualTo(Local(stash.Message).width), "the longest line fits");
+            // A save may hold more stacks than the capacity.
             stash.Count.SetText("10000 of 10000");
             stash.Count.ForceMeshUpdate();
             Assert.That(stash.Count.preferredWidth, Is.LessThanOrEqualTo(Local(stash.Count).width), "the longest count fits");
@@ -145,9 +172,9 @@ namespace Pit.Tests.UI.Stash
             }
         }
 
-        /// <summary>With 10 000 items the thumb is still as tall as its sliced border (ui review M1).</summary>
+        /// <summary>With 1000 items the thumb is still as tall as its sliced border (ui review M1).</summary>
         [Test]
-        public void TenThousandItems_ThumbNoSmallerThanItsBorder()
+        public void ThousandItems_ThumbNoSmallerThanItsBorder()
         {
             Fill(Many);
             var stash = _stage.OpenStash();

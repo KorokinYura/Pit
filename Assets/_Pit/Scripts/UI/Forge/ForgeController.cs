@@ -19,14 +19,14 @@ namespace Pit.UI.Forge
     /// with the count 1. Craft lists the recipes in the catalog's order by their result, filtered by the result's category
     /// and searched by its name (a new category or search shows the list from its top; one that hides the chosen recipe
     /// chooses the first shown). The count is typed, stepped by the arrows, set to the most the stash allows by Max (within
-    /// UiConfig.CraftCountMax) or back to 1 by Reset. Make, off while an ingredient is short (its tooltip names the first),
-    /// sends the recipe and the count once and is held until a tick has run; on the frame the hold lets go the count goes
-    /// back to 1 and, when nothing was made, the window says the craft system's own refusal it sees. A made item says "Made:
-    /// N x item." Dismantle (decision 42) is its <see cref="DismantlePage"/>: a right click on its grid lists a stash slot,
-    /// on its list takes a line back, a left click on either shows the item's card; Dismantle asks first and Yes sends the
-    /// list as one deal while the list is still the one asked about; the deal's answer is settled every frame, on either
-    /// tab. The window belongs to its building: it closes itself when the view leaves the hub view, and the list and an
-    /// open question go with it.
+    /// UiConfig.CraftCountMax) or back to 1 by Reset. Make, off while an ingredient is short for the count (its tooltip names
+    /// the first) or its result doesn't fit the stash (the tooltip says so), sends the recipe and the count once and is held
+    /// until a tick has run; on the frame the hold lets go the count goes back to 1 and, when nothing was made, the window
+    /// says the craft system's own refusal it sees. A made item says "Made: N x item." Dismantle (decision 42) is its
+    /// <see cref="DismantlePage"/>: a right click on its grid lists a stash slot, on its list takes a line back, a left
+    /// click on either shows the item's card; Dismantle asks first and Yes sends the list as one deal while the list is
+    /// still the one asked about; the deal's answer is settled every frame, on either tab. The window belongs to its
+    /// building: it closes itself when the view leaves the hub view, and the list and an open question go with it.
     /// </summary>
     public sealed class ForgeController : IWindow
     {
@@ -46,7 +46,7 @@ namespace Pit.UI.Forge
         private readonly ConfirmDialog _confirm;
         private readonly TickHold<ContentId> _hold;
         private readonly WindowLine _line;
-        private readonly OwnReasons _own = new OwnReasons(CraftRefusals.Unknown, CraftRefusals.InvalidCount, CraftRefusals.NotEnough);
+        private readonly OwnReasons _own = new OwnReasons(CraftRefusals.Unknown, CraftRefusals.InvalidCount, CraftRefusals.NotEnough, CraftRefusals.StashFull);
         private readonly List<CardSlot> _goodSlots = new List<CardSlot>();
         private readonly List<CardSlot> _lineSlots = new List<CardSlot>();
         // The shown recipes' indices in the read's recipes, and what they were made from.
@@ -241,7 +241,7 @@ namespace Pit.UI.Forge
             }
         }
 
-        /// <summary>Off while a craft is held, or while an ingredient is short for the count: the tooltip names the first.</summary>
+        /// <summary>Off while a craft is held, or while the stash doesn't allow the count: the tooltip says why.</summary>
         private void DrawMake(RecipeFacts? recipe, int chosen)
         {
             if (recipe == null || _hold.IsAny)
@@ -250,8 +250,20 @@ namespace Pit.UI.Forge
                 return;
             }
 
+            string whyNot = WhyNotMake(chosen);
+            _view.DrawMake(whyNot.Length == 0, whyNot);
+        }
+
+        /// <summary>The first ingredient short for the count, else that the result doesn't fit the stash; empty when it can be made.</summary>
+        private string WhyNotMake(int chosen)
+        {
             var shortOf = _reader.FirstShort(chosen, _count);
-            _view.DrawMake(shortOf.IsNone, shortOf.IsNone ? "" : ShortText(shortOf));
+            if (!shortOf.IsNone)
+            {
+                return ShortText(shortOf);
+            }
+
+            return _reader.Fits(chosen, _count) ? "" : CraftRefusals.StashFull;
         }
 
         private string ShortText(ContentId item)
@@ -359,16 +371,15 @@ namespace Pit.UI.Forge
             Frame();
         }
 
-        /// <summary>The most runs the stash allows now, within the cap; 1 when it allows none.</summary>
+        /// <summary>The most runs the stash allows now of at most UiConfig.CraftCountMax; 1 when it allows none.</summary>
         private void SetMax()
         {
             var read = _reader.Snapshot.Value;
             int chosen = IndexOfChosen(read);
-            int runs = chosen >= 0 ? read.Runs[chosen] : 0;
-            SetCount(runs > 0 ? runs : 1);
+            SetCount(chosen >= 0 ? _reader.MostRuns(chosen, _config.CraftCountMax) : 1);
         }
 
-        /// <summary>The chosen recipe and the count, sent once while nothing is held and nothing is short.</summary>
+        /// <summary>The chosen recipe and the count, sent once while nothing is held and the stash allows it.</summary>
         private void Make()
         {
             if (_isClosed || _view.Tab != ForgeTab.Craft || _hold.IsAny)
@@ -378,7 +389,7 @@ namespace Pit.UI.Forge
 
             var read = _reader.Snapshot.Value;
             int chosen = IndexOfChosen(read);
-            if (chosen < 0 || !_reader.FirstShort(chosen, _count).IsNone)
+            if (chosen < 0 || WhyNotMake(chosen).Length > 0)
             {
                 return;
             }

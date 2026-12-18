@@ -362,6 +362,31 @@ namespace Pit.Tests.UI.Stash
             Assert.That(_stage.Rejections.Reasons, Has.Count.EqualTo(1));
         }
 
+        /// <summary>The stash and inventory windows have no line of their own for a refusal: it shows over the bottom bar, as their others.</summary>
+        [Test]
+        public void FullStash_MoveAndUnloadRefused_ReasonOverBottomBar([Values(false, true)] bool isUnload)
+        {
+            Sim.SetSingleton(new SharedStash { Capacity = 1 });
+            Sim.Put(_stage.Stash, 0, "iron_sword", 1);
+            Sim.Put(_stage.Bag, 0, "rat_tail", 7);
+            var stash = _stage.OpenStash();
+            Assert.That(stash.Count.text, Is.EqualTo("1/1"));
+
+            if (isUnload)
+            {
+                Sim.Unload(_stage.Hero);
+                _stage.Refresh();
+            }
+            else
+            {
+                _stage.Handle(_stage.Move(_stage.Bag, 0, "rat_tail", _stage.Stash, -1));
+            }
+
+            Assert.That(_stage.BarView.Rejection.activeSelf, Is.True);
+            Assert.That(_stage.BarView.RejectionText.text, Is.EqualTo(ItemRefusals.StashFull));
+            Assert.That(Slot(_stage.Bag, 0).Count, Is.EqualTo(7));
+        }
+
         [Test]
         public void SearchFocused_GameKeysOff()
         {
@@ -401,7 +426,7 @@ namespace Pit.Tests.UI.Stash
             stash = _stage.OpenStash();
 
             Assert.That(stash.Search.Text, Is.Empty);
-            Assert.That(stash.Count.text, Is.EqualTo("200 items"));
+            Assert.That(stash.Count.text, Is.EqualTo("200/1000"));
             Assert.That(stash.SortButtons[(int)StashSort.Kind].IsChosen, Is.True);
             Assert.That(stash.SortButtons[(int)StashSort.Name].IsChosen, Is.False);
             Assert.That(stash.FirstRow, Is.EqualTo(0));
@@ -434,7 +459,7 @@ namespace Pit.Tests.UI.Stash
             Assert.That(_stage.Panel.StashOrder.Search, Is.Empty);
             Assert.That(stash.Search.Text, Is.Empty);
             Assert.That(stash.SortButtons[(int)StashSort.Kind].IsChosen, Is.True);
-            Assert.That(stash.Count.text, Is.EqualTo("3 items"));
+            Assert.That(stash.Count.text, Is.EqualTo("3/1000"));
             Assert.That(Enumerable.Range(0, 3).Select(i => _stage.StashSlot(stash, _stage.Panel.StashOrder.IndexAt(i)).Item.Id),
                 Is.EqualTo(new[] { _sword, new ContentId("weapon_scroll"), new ContentId("rat_tail") }), "every item, in the Kind order");
         }

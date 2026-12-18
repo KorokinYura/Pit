@@ -11,7 +11,7 @@ namespace Pit.Tests.Presentation
     /// <summary>The stash's read for its windows: the slots are read again only when they or an item's level may have changed.</summary>
     public sealed class StashReaderTests
     {
-        private const int Items = 10000;
+        private const int Items = 1000;
 
         [Test]
         public void StashUnchanged_SkipsRead()
@@ -33,6 +33,7 @@ namespace Pit.Tests.Presentation
             reader.Read();
             var snapshot = reader.Snapshot.Value;
             Assert.That(snapshot.Count, Is.EqualTo(Items));
+            Assert.That(snapshot.Capacity, Is.EqualTo(sim.GetSingleton<SharedStash>().Capacity));
             Assert.That(snapshot.Owner, Is.EqualTo(sim.Stash));
             Assert.That(snapshot.Find(3).Level, Is.EqualTo(2));
             uint version = reader.Snapshot.Version;

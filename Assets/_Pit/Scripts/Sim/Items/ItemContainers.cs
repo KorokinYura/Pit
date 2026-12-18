@@ -5,9 +5,10 @@ using Unity.Entities;
 namespace Pit.Sim.Items
 {
     /// <summary>
-    /// Reads and writes item containers through one interface, whatever their kind. The shared stash is unlimited: it
-    /// reports one slot more than it holds (the next free one), a write to that slot appends, and trailing empty slots
-    /// are trimmed after every write, so filled slots keep their indices.
+    /// Reads and writes item containers through one interface, whatever their kind. The shared stash grows: while
+    /// fewer slots are filled than its capacity it reports one slot more than it holds (the next free one), a write to that
+    /// slot appends, and trailing empty slots are trimmed after every write, so filled slots keep their indices. Only
+    /// <see cref="GetInventory"/> keeps to the capacity; <see cref="GetUncappedInventory"/> and <see cref="Set"/> don't.
     /// </summary>
     public struct ItemContainers
     {
@@ -31,9 +32,29 @@ namespace Pit.Sim.Items
             return container.Kind == ContainerKind.Equipment ? _equipment.HasBuffer(container.Owner) : _inventories.HasBuffer(container.Owner);
         }
 
-        public bool IsUnlimited(in ItemContainerRef container)
+        public bool IsStash(in ItemContainerRef container)
         {
             return container.Kind == ContainerKind.Inventory && _stashes.HasComponent(container.Owner);
+        }
+
+        /// <summary>Whether the container is the stash with as many filled slots as its capacity, or more.</summary>
+        public bool IsFullStash(in ItemContainerRef container)
+        {
+            if (!IsStash(container))
+            {
+                return false;
+            }
+
+            int capacity = _stashes[container.Owner].Capacity;
+            var inventory = _inventories[container.Owner];
+            // A stash shorter than its capacity has room whatever it holds.
+            if (inventory.Length < capacity)
+            {
+                return false;
+            }
+
+            // Counting reads no content.
+            return new InventoryEditor(inventory, default).CountFilled() >= capacity;
         }
 
         public int SlotCount(in ItemContainerRef container)
@@ -44,7 +65,7 @@ namespace Pit.Sim.Items
             }
 
             int length = _inventories[container.Owner].Length;
-            return IsUnlimited(container) ? length + 1 : length;
+            return IsStash(container) && !IsFullStash(container) ? length + 1 : length;
         }
 
         /// <summary>The slot's stack; empty for a slot out of range, such as the stash's next free slot.</summary>
@@ -85,11 +106,11 @@ namespace Pit.Sim.Items
             }
 
             var inventory = _inventories[container.Owner];
-            bool isUnlimited = IsUnlimited(container);
+            bool isStash = IsStash(container);
             var written = stack.IsEmpty
                 ? default
                 : new InventorySlot { ItemId = stack.ItemId, Count = stack.Count, Instance = stack.Instance, IsLocked = stack.IsLocked };
-            if (slot == inventory.Length && isUnlimited)
+            if (slot == inventory.Length && isStash)
             {
                 inventory.Add(written);
             }
@@ -98,16 +119,28 @@ namespace Pit.Sim.Items
                 inventory[slot] = written;
             }
 
-            if (isUnlimited)
+            if (isStash)
             {
                 TrimEmptyTail(inventory);
             }
         }
 
-        /// <summary>An editor for an Inventory container, unlimited for the stash.</summary>
+        /// <summary>An editor for an Inventory container, growing up to its capacity for the stash; its limit is taken now (InventoryEditor).</summary>
         public InventoryEditor GetInventory(in ItemContainerRef container, BlobAssetReference<ContentBlob> content)
         {
-            return new InventoryEditor(_inventories[container.Owner], content, IsUnlimited(container));
+            var slots = _inventories[container.Owner];
+            return IsStash(container)
+                ? new InventoryEditor(slots, content, _stashes[container.Owner].Capacity)
+                : new InventoryEditor(slots, content);
+        }
+
+        /// <summary>The same, but the stash grows past its capacity: only for what would be lost otherwise (a broken item's crystals).</summary>
+        public InventoryEditor GetUncappedInventory(in ItemContainerRef container, BlobAssetReference<ContentBlob> content)
+        {
+            var slots = _inventories[container.Owner];
+            return IsStash(container)
+                ? new InventoryEditor(slots, content, int.MaxValue)
+                : new InventoryEditor(slots, content);
         }
 
         /// <summary>
@@ -176,7 +209,7 @@ namespace Pit.Sim.Items
         public bool IsReachable(in ItemContainerRef container, Entity character)
         {
             return container.Owner == character
-                || (IsUnlimited(container) && IsInHub(new ItemContainerRef { Owner = character, Kind = ContainerKind.Inventory }));
+                || (IsStash(container) && IsInHub(new ItemContainerRef { Owner = character, Kind = ContainerKind.Inventory }));
         }
 
         /// <summary>Whether an owner is a fallen character (dead, lying in a location); anything else is not.</summary>

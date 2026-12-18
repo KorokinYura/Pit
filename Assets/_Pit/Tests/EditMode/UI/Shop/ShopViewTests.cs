@@ -17,7 +17,7 @@ namespace Pit.Tests.UI.Shop
     /// <summary>The shipped shop window's layout and its frames: virtualized grids and a list that write only what changed.</summary>
     public sealed class ShopViewTests
     {
-        private const int Many = 10000;
+        private const int Many = 1000;
 
         private readonly Vector2 _smallestCanvas = new Vector2(960f, 540f);
         private readonly PointerEventData _rightClick = new PointerEventData(null) { button = PointerEventData.InputButton.Right };
@@ -59,7 +59,7 @@ namespace Pit.Tests.UI.Shop
         /// drawn anew would allocate here and not in a player.
         /// </summary>
         [Test]
-        public void SellGrid_TenThousandItems_OnlyShownSlotsHaveViews_ScrollNoAllocation()
+        public void SellGrid_ThousandItems_OnlyShownSlotsHaveViews_ScrollNoAllocation()
         {
             for (int i = 0; i < Many; i++)
             {
@@ -76,9 +76,9 @@ namespace Pit.Tests.UI.Shop
             Assert.That(shop.Scroll.content.GetComponentsInChildren<ItemSlotView>(true), Has.Length.EqualTo(shown + 1), "and the template");
             Assert.That(shop.Goods.Views.Count(view => view.gameObject.activeSelf), Is.EqualTo(shown));
             Assert.That(shop.Scroll.content.sizeDelta.y, Is.EqualTo((Many + Columns - 1) / Columns * shop.Pitch), "the scroll covers every row");
-            ScrollTo(shop, window, 1000);
-            Assert.That(shop.Goods.FirstRow, Is.EqualTo(1000));
-            Assert.That(Enumerable.Range(0, shown).Select(shop.Goods.PlaceOf), Is.EquivalentTo(Enumerable.Range(1000 * Columns, shown)));
+            ScrollTo(shop, window, 100);
+            Assert.That(shop.Goods.FirstRow, Is.EqualTo(100));
+            Assert.That(Enumerable.Range(0, shown).Select(shop.Goods.PlaceOf), Is.EquivalentTo(Enumerable.Range(100 * Columns, shown)));
             LayOut();
             foreach (var view in shop.Goods.Views)
             {
@@ -466,9 +466,9 @@ namespace Pit.Tests.UI.Shop
             Assert.That(shop.Search.Hint.isTextTruncated, Is.False, "the hint shows whole");
         }
 
-        /// <summary>Review Focus 3 for M4d: a filter on 10 000 items keeps the grid virtualized; switching filters allocates nothing once warm.</summary>
+        /// <summary>Review Focus 3 for M4d: a filter on 1000 items keeps the grid virtualized; switching filters allocates nothing once warm.</summary>
         [Test]
-        public void SellGrid_TenThousandItems_FilterOn_OnlyShownSlotsHaveViews_FilterSwitchNoAllocation()
+        public void SellGrid_ThousandItems_FilterOn_OnlyShownSlotsHaveViews_FilterSwitchNoAllocation()
         {
             for (int i = 0; i < Many; i++)
             {
@@ -487,8 +487,8 @@ namespace Pit.Tests.UI.Shop
             Assert.That(shop.Scroll.content.GetComponentsInChildren<ItemSlotView>(true), Has.Length.EqualTo(shown + 1), "and the template");
             Assert.That(shop.Scroll.content.sizeDelta.y, Is.EqualTo((Many / 2 + Columns - 1) / Columns * shop.Pitch), "the scroll covers the weapons' rows");
             Assert.That(shop.Goods.Views.Select(view => view.Item.Id).Distinct(), Is.EqualTo(new[] { new Pit.Sim.Content.ContentId("iron_sword") }));
-            ScrollTo(shop, window, 300);
-            Assert.That(shop.Goods.FirstRow, Is.EqualTo(300));
+            ScrollTo(shop, window, 50);
+            Assert.That(shop.Goods.FirstRow, Is.EqualTo(50));
 
             TestDelegate switchFilter = () =>
             {

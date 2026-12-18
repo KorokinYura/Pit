@@ -278,6 +278,23 @@ namespace Pit.Tests.UI.Quests
             Assert.That(view.Lines.First(line => line.gameObject.activeSelf && line.Text.text.StartsWith("Bring")).Text.text, Is.EqualTo("Bring Rat tail: 1/3"));
         }
 
+        [Test]
+        public void Claim_RewardDoesNotFitStash_RefusedReasonShown_StillReady()
+        {
+            Sim.SetSingleton(new SharedStash { Capacity = 1 });
+            Sim.Put(_stage.Stash, 0, "iron_sword", 1);
+            ReadyRatHunt();
+            var view = OpenByButton();
+
+            _stage.Click(view.Claim);
+            Deliver();
+            Tick();
+
+            Assert.That(view.Message.text, Is.EqualTo("The stash is full."));
+            Assert.That(view.Message.color, Is.EqualTo(Config.WarningColor));
+            Assert.That(view.Claim.interactable, Is.True, "finished as before");
+        }
+
         /// <summary>Review Focus 2: a refused claim leaves nothing that could say "Claimed" when the quest is claimed later.</summary>
         [Test]
         public void Claim_RefusedThenQuestDoneLater_NeverSaysClaimed()
@@ -329,7 +346,7 @@ namespace Pit.Tests.UI.Quests
                 .Where(field => field.IsLiteral && field.FieldType == typeof(string))
                 .Select(field => (string)field.GetRawConstantValue())
                 .ToList();
-            Assert.That(words, Has.Count.GreaterThanOrEqualTo(7), "precondition: the words are found");
+            Assert.That(words, Has.Count.GreaterThanOrEqualTo(8), "precondition: the words are found");
             var view = OpenOnBoard();
             foreach (var word in words)
             {

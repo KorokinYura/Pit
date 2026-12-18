@@ -166,6 +166,7 @@ MonoBehaviour:
   RandomSeed: 1
   LocationSpacing: 1000
   InventorySlotCount: 20
+  StashCapacity: 1000
   SkillBarSlotCount: 30
   StartingActiveCharacterLimit: 3
   DefaultHealThresholdPercent: 50

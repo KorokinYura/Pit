@@ -12,8 +12,8 @@ namespace Pit.UI.Forge
         public IReadOnlyList<RecipeFacts> Recipes => RecipeList;
 
         /// <summary>
-        /// Per recipe, in the same order: how many runs the stash's plain stacks allow now (the least over its ingredients
-        /// of what the stash has over what one run takes), as CraftItemSystem counts them.
+        /// Per recipe, in the same order: the most runs the stash allows now, both its ingredients and the room for the
+        /// result (CraftRule, as CraftItemSystem asks it). Fewer runs may not fit (ForgeReader.Fits).
         /// </summary>
         public IReadOnlyList<int> Runs => RunList;
     }

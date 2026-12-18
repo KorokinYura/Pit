@@ -69,7 +69,7 @@ namespace Pit.UI.Forge
         public ItemSlotView Result = null!;
         [Tooltip("Under the result: '<name>  x<ResultCount>'.")]
         public TMP_Text ResultName = null!;
-        [Tooltip("Right of 'Ingredients': the runs the stash allows now.")]
+        [Tooltip("Right of 'Ingredients': the most runs the stash allows now, its room included.")]
         public TMP_Text CanMake = null!;
         [Tooltip("RecipeBlob.MaxIngredients boxes, two columns.")]
         public IngredientBoxView[] Boxes = Array.Empty<IngredientBoxView>();
@@ -450,7 +450,7 @@ namespace Pit.UI.Forge
 
         /// <summary>
         /// The shown recipes by whole rows from the list's scroll, never an empty row under the last; the chosen one chosen,
-        /// one the stash can't make once dimmed. Drawn again only when the rows' version, the scroll's first row or the
+        /// one the stash allows no run of dimmed. Drawn again only when the rows' version, the scroll's first row or the
         /// chosen recipe changed.
         /// </summary>
         /// <param name="shown">The shown recipes' indices in the read's recipes.</param>

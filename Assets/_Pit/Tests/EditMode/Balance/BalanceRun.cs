@@ -19,6 +19,8 @@ namespace Pit.Tests.Balance
     {
         private const int SecondsPerHour = 3600;
         private const int SecondsPerMinute = 60;
+        // More stacks than a run can farm: a full stash would leave loot out of the report's loot value.
+        private const int StashCapacity = int.MaxValue;
 
         private readonly ContentDefinitions _content;
         private readonly ISimSettings _settings;
@@ -55,7 +57,7 @@ namespace Pit.Tests.Balance
             int ticks = (int)Math.Round(hours * SecondsPerHour * config.TicksPerSecond);
             int unloadEveryTicks = Math.Max(1, unloadEveryMinutes * SecondsPerMinute * config.TicksPerSecond);
 
-            var sim = new SimTestWorld(_content, (uint)seed, _settings);
+            var sim = new SimTestWorld(_content, (uint)seed, _settings, stashCapacity: StashCapacity);
             try
             {
                 // The wallet, the stash and the locations exist from the first tick.

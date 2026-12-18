@@ -10,8 +10,9 @@ using Unity.Entities;
 namespace Pit.Sim.Core
 {
     /// <summary>
-    /// Creates the player's shared state once: the shared stash with an empty, growing inventory, the empty buyback list,
-    /// the shop deals' answers (never saved), the empty quest log and the active character limit from SimConfig.
+    /// Creates the player's shared state once: the shared stash with an empty, growing inventory and its capacity from
+    /// SimConfig (not saved), the empty buyback list, the shop deals' answers (never saved), the empty quest log and the
+    /// active character limit from SimConfig.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(LocationBootstrapSystem))]
@@ -32,9 +33,10 @@ namespace Pit.Sim.Core
                 return;
             }
 
+            var config = SystemAPI.GetSingleton<SimConfig>();
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var stash = commands.CreateEntity();
-            commands.AddComponent<SharedStash>(stash);
+            commands.AddComponent(stash, new SharedStash { Capacity = config.StashCapacity });
             commands.AddBuffer<InventorySlot>(stash);
             var buyback = commands.CreateEntity();
             commands.AddComponent<BuybackList>(buyback);
@@ -45,7 +47,7 @@ namespace Pit.Sim.Core
             commands.AddBuffer<ActiveQuest>(questLog);
             commands.AddBuffer<CompletedQuest>(questLog);
             var limit = commands.CreateEntity();
-            commands.AddComponent(limit, new ActiveCharacterLimit { Value = SystemAPI.GetSingleton<SimConfig>().StartingActiveCharacterLimit });
+            commands.AddComponent(limit, new ActiveCharacterLimit { Value = config.StartingActiveCharacterLimit });
             commands.Playback(state.EntityManager);
             commands.Dispose();
         }

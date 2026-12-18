@@ -532,7 +532,7 @@ namespace Pit.Tests.Presentation
             {
                 Assert.That(container.Resolve<WatchedLocation>().IsHub, Is.True, "the hub view was watched");
                 Assert.That(container.Resolve<WindowStack>().IsOpen(WindowId.Stash), Is.True, "the stash window stayed open");
-                Assert.That(view!.Count.text, Is.EqualTo("500 items"), "and drew the stash");
+                Assert.That(view!.Count.text, Is.EqualTo("500/1000"), "and drew the stash");
                 var enhancement = stage.Canvas.GetComponentInChildren<EnhancementView>();
                 Assert.That(enhancement.Frame.Title.text, Is.EqualTo("Enhance: Stash"));
                 Assert.That(enhancement.ItemSlot.Item.Id, Is.EqualTo(new ContentId("iron_sword")), "a stash sword in its place");

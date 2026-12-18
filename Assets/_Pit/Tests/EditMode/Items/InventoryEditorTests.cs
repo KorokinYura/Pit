@@ -91,12 +91,104 @@ namespace Pit.Tests.Items
             Assert.That(Slot(0).IsEmpty, Is.True);
         }
 
+        /// <summary>The capacity counts filled slots, not the buffer's length.</summary>
+        [Test]
+        public void Growing_HolesAreRoom()
+        {
+            var inv = Growing(4, 1, 0, 0, 0, 1, 1);
+
+            Assert.That(inv.CalculateCapacity(Sword), Is.EqualTo(1), "3 of 4 filled, 6 slots long");
+            Assert.That(inv.TryAdd(Sword, 2), Is.EqualTo(1));
+            Assert.That(Slot(1).ItemId, Is.EqualTo(Sword), "the first hole");
+            Assert.That(Slot(2).IsEmpty, Is.True);
+            Assert.That(Length, Is.EqualTo(6));
+        }
+
+        [Test]
+        public void Growing_AppendsUpToCapacity()
+        {
+            var inv = Growing(3, 1);
+
+            Assert.That(inv.CalculateCapacity(Sword), Is.EqualTo(2));
+            Assert.That(inv.TryAdd(Sword, 5), Is.EqualTo(2));
+            Assert.That(Length, Is.EqualTo(3));
+            Assert.That(inv.CanAcceptAny(Sword), Is.False);
+        }
+
+        [Test]
+        public void Growing_Full_StackStillTopsUp()
+        {
+            var inv = Growing(2, 990, 999);
+
+            Assert.That(inv.CalculateCapacity(Tail), Is.EqualTo(9));
+            Assert.That(inv.TryAdd(Tail, 20), Is.EqualTo(9));
+            Assert.That(Slot(0).Count, Is.EqualTo(999));
+            Assert.That(Length, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Growing_Full_PlacesNoInstance()
+        {
+            var inv = Growing(2, 1, 0, 1);
+
+            Assert.That(inv.TryPlace(new ItemStack { ItemId = Sword, Count = 1, Instance = _owner }), Is.False);
+            Assert.That(Slot(1).IsEmpty, Is.True, "the hole is no room");
+            Assert.That(Length, Is.EqualTo(3));
+        }
+
+        /// <summary>Over its capacity its limit is what it held when the editor was made: it never grows, but takes as many slots as were freed.</summary>
+        [Test]
+        public void Growing_OverCapacity_TakesOnlyWhatWasFreed()
+        {
+            var inv = Growing(2, 999, 999, 999, 5);
+            Assert.That(inv.CalculateCapacity(Sword), Is.Zero);
+            Assert.That(inv.TryAdd(Sword, 1), Is.Zero);
+
+            Assert.That(inv.TryRemove(Tail, 5), Is.EqualTo(5));
+
+            Assert.That(inv.TryAdd(Sword, 3), Is.EqualTo(1));
+            Assert.That(Length, Is.EqualTo(4));
+        }
+
+        /// <summary>Slots about to be emptied count as room before they are.</summary>
+        [Test]
+        public void CalculateCapacity_FreedSlotsCount([Values(false, true)] bool isGrowing)
+        {
+            var inv = isGrowing ? Growing(2, 990, 999) : Inventory(2);
+            if (!isGrowing)
+            {
+                inv.TryAdd(Tail, 990 + 999);
+            }
+
+            Assert.That(inv.CalculateCapacity(Tail, 2), Is.EqualTo(9 + (2 * 999)));
+            Assert.That(inv.CalculateCapacity(Sword, 2), Is.EqualTo(2));
+        }
+
+        private int Length => _world.EntityManager.GetBuffer<InventorySlot>(_owner).Length;
+
         private InventoryEditor Inventory(int slotCount)
+        {
+            return new InventoryEditor(Slots(slotCount), _content);
+        }
+
+        /// <summary>A growing inventory of this capacity whose slots hold these counts of tails, 0 for an empty slot.</summary>
+        private InventoryEditor Growing(int capacity, params int[] tails)
+        {
+            var slots = Slots(tails.Length);
+            for (int i = 0; i < tails.Length; i++)
+            {
+                slots[i] = tails[i] > 0 ? new InventorySlot { ItemId = Tail, Count = tails[i] } : default;
+            }
+
+            return new InventoryEditor(slots, _content, capacity);
+        }
+
+        private DynamicBuffer<InventorySlot> Slots(int slotCount)
         {
             _owner = _world.EntityManager.CreateEntity();
             var slots = _world.EntityManager.AddBuffer<InventorySlot>(_owner);
             slots.Resize(slotCount, Unity.Collections.NativeArrayOptions.ClearMemory);
-            return new InventoryEditor(slots, _content);
+            return slots;
         }
 
         private InventorySlot Slot(int index)

@@ -255,6 +255,30 @@ namespace Pit.Tests.UI.Forge
             Assert.That(view.Count.Value, Is.EqualTo(1), "none: 1");
         }
 
+        /// <summary>
+        /// A thousand runs empty the leather's slot and so fit, 999 leave 5 leather there: their result has only the 600 free
+        /// places of its own stack.
+        /// </summary>
+        [Test]
+        public void Max_CapItselfDoesNotFit_TheMostBelowItThatDoes()
+        {
+            var content = new TestContent().Create();
+            content.Items.Find(item => item.Key == "leather").MaxStack = 5000;
+            Restage(content);
+            Sim.Put(_stage.Stash, 0, "leather", 5000);
+            Sim.Put(_stage.Stash, 1, "treated_leather", 399);
+            Sim.SetSingleton(new SharedStash { Capacity = 2 });
+            var view = Open();
+            Choose(view, TreatedLeather);
+            Assert.That(Config.CraftCountMax, Is.EqualTo(999), "precondition");
+            Assert.That(view.CanMake.text, Is.EqualTo("Can make: 1,000"), "above the cap");
+
+            _stage.Click(view.Max);
+
+            Assert.That(view.Count.Value, Is.EqualTo(600));
+            Assert.That(view.Make.interactable, Is.True);
+        }
+
         [Test]
         public void Ingredients_NeedForTheCount_HaveFromStashCounts_ShortInWarningColor()
         {
@@ -442,6 +466,93 @@ namespace Pit.Tests.UI.Forge
             Assert.That(view.Count.Value, Is.EqualTo(1));
         }
 
+        [Test]
+        public void StashHasRoomForThree_CanMakeAndMaxAreThree_MakeOffAtFour()
+        {
+            FillForSwords(10);
+            // So no run empties a stack.
+            Sim.Put(_stage.Stash, 0, "long_sword_blade", 11);
+            Sim.SetSingleton(new SharedStash { Capacity = 7 });
+            var view = Open();
+            Choose(view, LongSword);
+
+            Assert.That(view.CanMake.text, Is.EqualTo("Can make: 3"));
+            _stage.Click(view.Max);
+            Assert.That(view.Count.Value, Is.EqualTo(3));
+            Assert.That(view.Make.interactable, Is.True);
+
+            _stage.Click(view.Up);
+            Assert.That(view.Make.interactable, Is.False, "four don't fit");
+            _stage.Panel.Hover(view.Make);
+            Assert.That(_stage.Panel.Tooltip.Name.text, Is.EqualTo("The stash is full."));
+            _stage.Panel.Leave(view.Make);
+            _stage.Click(view.Make);
+            Assert.That(Sent.Crafts, Is.Empty);
+
+            _stage.Click(view.Max);
+            _stage.Click(view.Make);
+            Deliver();
+            Tick();
+            Assert.That(Count("long_sword"), Is.EqualTo(3), "Max goes through");
+            Assert.That(view.CanMake.text, Is.EqualTo("Can make: 0"), "full now");
+            Assert.That(view.CanMake.color, Is.EqualTo(Config.WarningColor));
+        }
+
+        /// <summary>One run leaves leather in the only slot, two empty it.</summary>
+        [Test]
+        public void OneRunDoesNotFit_TwoDo_MakeAsksAboutTheCount()
+        {
+            Sim.Put(_stage.Stash, 0, "leather", 10);
+            Sim.SetSingleton(new SharedStash { Capacity = 1 });
+            var view = Open();
+            Choose(view, TreatedLeather);
+
+            Assert.That(view.CanMake.text, Is.EqualTo("Can make: 2"));
+            Assert.That(ShownRows(view).Single(row => row.Recipe == TreatedLeather).Name.color, Is.Not.EqualTo(Config.DisabledTextColor), "it can be made");
+            Assert.That(view.Count.Value, Is.EqualTo(1));
+            Assert.That(view.Make.interactable, Is.False);
+            _stage.Panel.Hover(view.Make);
+            Assert.That(_stage.Panel.Tooltip.Name.text, Is.EqualTo("The stash is full."));
+            _stage.Panel.Leave(view.Make);
+
+            _stage.Click(view.Max);
+            Assert.That(view.Count.Value, Is.EqualTo(2));
+            Assert.That(view.Make.interactable, Is.True);
+        }
+
+        [Test]
+        public void ShortAndNoRoom_TooltipNamesTheIngredient()
+        {
+            FillForSwords(2);
+            Sim.SetSingleton(new SharedStash { Capacity = 4 });
+            Sim.Put(_stage.Stash, 2, "coal", 1);
+            var view = Open();
+            Choose(view, LongSword);
+
+            _stage.Panel.Hover(view.Make);
+            Assert.That(_stage.Panel.Tooltip.Name.text, Is.EqualTo("Not enough Coal."));
+        }
+
+        /// <summary>The stash filled up between the click and the tick.</summary>
+        [Test]
+        public void Make_RoomGoneMeanwhile_RefusedReasonShown()
+        {
+            FillForSwords(2);
+            Sim.SetSingleton(new SharedStash { Capacity = 5 });
+            var view = Open();
+            Choose(view, LongSword);
+
+            _stage.Click(view.Make);
+            Assert.That(Sent.Crafts, Has.Count.EqualTo(1), "precondition");
+            Sim.Put(_stage.Stash, 4, "leather_cap", 1);
+            Deliver();
+            Tick();
+
+            Assert.That(view.Message.text, Is.EqualTo("The stash is full."));
+            Assert.That(view.Message.color, Is.EqualTo(Config.WarningColor));
+            Assert.That(Count("long_sword"), Is.Zero);
+        }
+
         /// <summary>Every word of CraftRefusals is the window's own, so a new one can't be missed; another command's isn't.</summary>
         [Test]
         public void Refusal_EveryCraftRefusal_ShownAsOwn_OthersNot()
@@ -450,7 +561,7 @@ namespace Pit.Tests.UI.Forge
                 .Where(field => field.IsLiteral && field.FieldType == typeof(string))
                 .Select(field => (string)field.GetRawConstantValue())
                 .ToList();
-            Assert.That(words, Has.Count.EqualTo(3), "precondition: the words are found");
+            Assert.That(words, Has.Count.EqualTo(4), "precondition: the words are found");
             FillForSwords(9);
             var view = Open();
             Choose(view, LongSword);
@@ -538,9 +649,10 @@ namespace Pit.Tests.UI.Forge
 
         /// <summary>Review Focus 3: a steady frame makes no row again, writes no box again and allocates nothing.</summary>
         [Test]
-        public void Unchanged_NoRebuild_NoAllocation()
+        public void Unchanged_NoRebuild_NoAllocation([Values(1000, 4)] int capacity)
         {
             FillForSwords(3);
+            Sim.SetSingleton(new SharedStash { Capacity = capacity });
             var view = Open();
             Choose(view, LongSword);
             Tick();
@@ -549,6 +661,7 @@ namespace Pit.Tests.UI.Forge
             float now = 1000f;
             window.Refresh(now += 0.05f);
             window.Refresh(now += 0.05f);
+            Assert.That(view.Make.interactable, Is.EqualTo(capacity > 4), "precondition: a full stash turns Make off");
 
             Assert.That(() =>
             {
@@ -638,6 +751,11 @@ namespace Pit.Tests.UI.Forge
         private void Restage(int recipes)
         {
             var (catalog, content) = new ManyRecipes().Create(recipes, _copies);
+            Restage(content, catalog);
+        }
+
+        private void Restage(ContentDefinitions content, ContentCatalog? catalog = null)
+        {
             _stage.Dispose();
             _stage = null!;
             _stage = new InventoryStage(hasEnhancement: true, catalog: catalog, content: content);

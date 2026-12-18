@@ -35,6 +35,9 @@ namespace Pit.Authoring
         [Min(1)]
         public int InventorySlotCount = 20;
         [Min(1)]
+        [Tooltip("How many filled slots (stacks) the shared stash holds; a partly filled stack still takes more of its item when it is full.")]
+        public int StashCapacity = 1000;
+        [Min(1)]
         public int SkillBarSlotCount = 30;
         [Min(1)]
         [Tooltip("How many characters may be in groups at once at the start of a game; quest rewards raise it.")]
@@ -171,6 +174,7 @@ namespace Pit.Authoring
                 RandomSeed = Seed,
                 GroundItemDespawnTicks = GroundItemDespawnTicks,
                 InventorySlotCount = InventorySlotCount,
+                StashCapacity = StashCapacity,
                 SkillBarSlotCount = SkillBarSlotCount,
                 StartingActiveCharacterLimit = StartingActiveCharacterLimit,
                 LootSafeRadius = LootSafeRadius,

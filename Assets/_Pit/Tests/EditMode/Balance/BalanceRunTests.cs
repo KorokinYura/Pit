@@ -50,6 +50,19 @@ namespace Pit.Tests.Balance
             Assert.That(second.EndLevel, Is.EqualTo(first.EndLevel));
         }
 
+        /// <summary>The report measures what the group farms, not what the config's stash holds: no loot is left out for a full stash.</summary>
+        [Test]
+        public void SmallStashInConfig_LootValueWhole()
+        {
+            var content = new TestContent().Create();
+            content.Items.Find(item => item.Key == "rat_tail").MaxStack = 1;
+
+            var roomy = new BalanceRun(content, new TestConfig()).Run(Warriors("field", 1), 1, TenMinutes, UnloadEveryMinutes);
+            var small = new BalanceRun(content, new TestConfig { StashCapacity = 1 }).Run(Warriors("field", 1), 1, TenMinutes, UnloadEveryMinutes);
+
+            Assert.That(small.LootValuePerHour, Is.EqualTo(roomy.LootValuePerHour));
+        }
+
         [Test]
         public void SeedNotPositive_Throws()
         {

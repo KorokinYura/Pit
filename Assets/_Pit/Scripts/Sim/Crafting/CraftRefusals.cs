@@ -1,3 +1,5 @@
+using Pit.Sim.Items;
+
 namespace Pit.Sim.Crafting
 {
     /// <summary>
@@ -12,5 +14,7 @@ namespace Pit.Sim.Crafting
         public const string InvalidCount = "Invalid craft count.";
         /// <summary>The stash's plain stacks hold too few of an ingredient.</summary>
         public const string NotEnough = "Not enough ingredients in the stash.";
+        /// <summary>The result doesn't fit the stash, the slots its ingredients free counted as free.</summary>
+        public const string StashFull = ItemRefusals.StashFull;
     }
 }

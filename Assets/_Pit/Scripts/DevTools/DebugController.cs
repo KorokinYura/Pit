@@ -237,17 +237,23 @@ namespace Pit.DevTools
             return !_watched.IsLocation ? NoLocation : HasEnemies() ? On : NoEnemies;
         }
 
+        /// <summary>
+        /// The group to heal is the selected character's; in a location nobody is selected only when the whole watched group
+        /// has fallen, and then it is that group.
+        /// </summary>
         private string WhyNoHeal(out Entity group)
         {
             group = Entity.Null;
             var selected = _selection.Selected;
-            if (selected == Entity.Null)
+            if (selected == Entity.Null && !_watched.IsLocation)
             {
                 return NobodySelected;
             }
 
             var roster = _roster.Snapshot.Value;
-            if (!roster.TryFindMember(selected, out var found, out _) || found.IsInHub)
+            RosterGroup found;
+            bool isFound = selected != Entity.Null ? roster.TryFindMember(selected, out found, out _) : roster.TryFindGroup(_watched.Group, out found);
+            if (!isFound || found.IsInHub)
             {
                 return TestToolRefusals.GroupInVillage;
             }

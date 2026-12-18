@@ -737,6 +737,189 @@ namespace Pit.Tests.Items
             Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(0));
         }
 
+        /// <summary>Only a part fits a full stash's stack: it goes, the rest stays.</summary>
+        [Test]
+        public void ToFullStash_PartFits_RestStays([Values(-1, 1)] int toSlot)
+        {
+            using var sim = FullStash(out var hero);
+            sim.Put(sim.InventoryOf(sim.Stash), 1, "rat_tail", 995);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 10);
+
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(sim.Stash), toSlot);
+
+            Assert.That(Rejections(sim), Is.Zero);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 1, "rat_tail", 999);
+            AssertSlot(sim, sim.InventoryOf(hero), 0, "rat_tail", 6);
+        }
+
+        /// <summary>Anywhere, onto another item and onto the slot after the last one.</summary>
+        [Test]
+        public void ToFullStash_NothingFits_Refused([Values(-1, 0, 2)] int toSlot)
+        {
+            using var sim = FullStash(out var hero);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 10);
+            var before = new Belongings(sim);
+
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(sim.Stash), toSlot);
+
+            before.AssertRefused("The stash is full.");
+        }
+
+        [Test]
+        public void OntoFullStackOfFullStash_Refused()
+        {
+            using var sim = FullStash(out var hero);
+            sim.Put(sim.InventoryOf(sim.Stash), 1, "rat_tail", 999);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 10);
+            var before = new Belongings(sim);
+
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(sim.Stash), 1);
+
+            before.AssertRefused("The stash is full.");
+        }
+
+        [Test]
+        public void WornItemToFullStash_Refused()
+        {
+            using var sim = FullStash(out var hero);
+            sim.Equip(hero, "rusty_sword", 0);
+            var before = new Belongings(sim);
+
+            sim.MoveItem(sim.EquipmentOf(hero), 0, sim.InventoryOf(sim.Stash), -1);
+
+            before.AssertRefused("The stash is full.");
+        }
+
+        [Test]
+        public void ToFullStash_OntoEmptySlot_Refused()
+        {
+            using var sim = FullStashWithHole(out var hero);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 10);
+            var before = new Belongings(sim);
+
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(sim.Stash), 1);
+
+            before.AssertRefused("The stash is full.");
+        }
+
+        [Test]
+        public void SplitInsideFullStash_Refused()
+        {
+            using var sim = FullStashWithHole(out _);
+            var before = new Belongings(sim);
+
+            sim.MoveItem(sim.InventoryOf(sim.Stash), 2, sim.InventoryOf(sim.Stash), 1, 4);
+
+            before.AssertRefused("The stash is full.");
+        }
+
+        [Test]
+        public void InsideFullStash_WholeStackToEmptySlot_Moves()
+        {
+            using var sim = FullStashWithHole(out _);
+
+            sim.MoveItem(sim.InventoryOf(sim.Stash), 2, sim.InventoryOf(sim.Stash), 1);
+
+            Assert.That(Rejections(sim), Is.Zero);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 1, "rat_tail", 10);
+        }
+
+        [Test]
+        public void InsideFullStash_Swap_Works()
+        {
+            using var sim = FullStash(out _);
+
+            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(sim.Stash), 1);
+
+            Assert.That(Rejections(sim), Is.Zero);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "wooden_shield", 1);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 1, "leather_cap", 1);
+        }
+
+        [Test]
+        public void InsideFullStash_Merge_Works()
+        {
+            using var sim = FullStash(out _);
+            sim.Put(sim.InventoryOf(sim.Stash), 0, "rat_tail", 3);
+            sim.Put(sim.InventoryOf(sim.Stash), 1, "rat_tail", 4);
+
+            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(sim.Stash), 1);
+
+            Assert.That(Rejections(sim), Is.Zero);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 1, "rat_tail", 7);
+        }
+
+        /// <summary>A save may hold more than the capacity: no new stack goes in, a stack still takes more.</summary>
+        [Test]
+        public void ToStashOverCapacity_NewStackRefused_TopUpWorks()
+        {
+            using var sim = FullStash(out var hero);
+            sim.Put(sim.InventoryOf(sim.Stash), 2, "rat_tail", 5);
+            sim.Put(sim.InventoryOf(hero), 0, "leather", 10);
+            sim.Put(sim.InventoryOf(hero), 1, "rat_tail", 10);
+            var before = new Belongings(sim);
+
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(sim.Stash), -1);
+            before.AssertRefused("The stash is full.");
+            sim.MoveItem(sim.InventoryOf(hero), 1, sim.InventoryOf(sim.Stash), -1);
+
+            Assert.That(Rejections(sim), Is.Zero);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 2, "rat_tail", 15);
+        }
+
+        [Test]
+        public void ToStash_TwoInOneTick_SecondFindsItFull()
+        {
+            using var sim = FullStash(out var hero, capacity: 3);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 10);
+            sim.Put(sim.InventoryOf(hero), 1, "leather", 10);
+            CreateMove(sim, sim.InventoryOf(hero), 0, sim.InventoryOf(sim.Stash), -1);
+            CreateMove(sim, sim.InventoryOf(hero), 1, sim.InventoryOf(sim.Stash), -1);
+
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The stash is full."));
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 2, "rat_tail", 10);
+            AssertSlot(sim, sim.InventoryOf(hero), 1, "leather", 10);
+        }
+
+        /// <summary>A stash holding a cap and a shield, full at the default capacity, and a character in the hub.</summary>
+        private SimTestWorld FullStash(out Entity hero, int capacity = 2)
+        {
+            var sim = new SimTestWorld(ticks: 1, stashCapacity: capacity);
+            try
+            {
+                hero = sim.Hire("a", "warrior");
+                sim.Put(sim.InventoryOf(sim.Stash), 0, "leather_cap", 1);
+                sim.Put(sim.InventoryOf(sim.Stash), 1, "wooden_shield", 1);
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
+            return sim;
+        }
+
+        /// <summary>A stash of capacity 2 holding a cap, an empty slot and 10 tails.</summary>
+        private SimTestWorld FullStashWithHole(out Entity hero)
+        {
+            var sim = FullStash(out hero);
+            try
+            {
+                sim.Put(sim.InventoryOf(sim.Stash), 2, "rat_tail", 10);
+                sim.CreateItemContainers().Set(sim.InventoryOf(sim.Stash), 1, default);
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
+            return sim;
+        }
+
         private void CreateMove(SimTestWorld sim, ItemContainerRef from, int fromSlot, ItemContainerRef to, int toSlot)
         {
             var request = sim.EntityManager.CreateEntity();

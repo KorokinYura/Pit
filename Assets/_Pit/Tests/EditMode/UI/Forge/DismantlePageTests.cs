@@ -28,7 +28,7 @@ namespace Pit.Tests.UI.Forge
     public sealed class DismantlePageTests
     {
         private const string Dropped = "A listed item changed; it left the list.";
-        private const int Many = 10000;
+        private const int Many = 1000;
         private InventoryStage _stage = null!;
         private int _delivered;
 
@@ -350,7 +350,7 @@ namespace Pit.Tests.UI.Forge
         {
             Sim.Put(_stage.Stash, 0, "iron_sword", 1);
             var view = Open();
-            var words = new[] { ShopRefusals.Empty, ShopRefusals.SlotTwice, ItemRefusals.SlotChanged, ItemRefusals.NotDismantlable, ItemRefusals.Locked, ShopRefusals.NoGold };
+            var words = new[] { ShopRefusals.Empty, ShopRefusals.SlotTwice, ItemRefusals.SlotChanged, ItemRefusals.NotDismantlable, ItemRefusals.Locked, ItemRefusals.StashFull, ShopRefusals.NoGold };
             foreach (string word in words)
             {
                 _stage.RightClick(SlotOf(view, 0));
@@ -499,9 +499,9 @@ namespace Pit.Tests.UI.Forge
             Assert.That(again.DismantleMessage.text, Is.Empty);
         }
 
-        /// <summary>Review Focus 3 for M5: the grid over a 10 000-item stash keeps a screenful of views; scrolling it and still frames allocate nothing.</summary>
+        /// <summary>Review Focus 3 for M5: the grid over a 1000-item stash keeps a screenful of views; scrolling it and still frames allocate nothing.</summary>
         [Test]
-        public void TenThousandItems_OnlyShownSlotsHaveViews_ScrollNoAllocation()
+        public void ThousandItems_OnlyShownSlotsHaveViews_ScrollNoAllocation()
         {
             for (int i = 0; i < Many; i++)
             {
@@ -531,7 +531,7 @@ namespace Pit.Tests.UI.Forge
             int next = 20;
             Assert.That(() =>
             {
-                for (int i = 0; i < 60; i++)
+                for (int i = 0; i < 40; i++)
                 {
                     ScrollTo(view, next++);
                     window.Refresh(now += 0.05f);

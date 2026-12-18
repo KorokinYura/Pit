@@ -15,8 +15,8 @@ namespace Pit.Sim.Economy
     /// Buys a deal's recent sales back into the shared stash, all lines or none, for the sum of the gold they paid, taken
     /// once, instance and all, and removes them from the buyback list. A line names its entry by sale id, so earlier sales
     /// and buybacks that shift the list never redirect it. Refused with one reason, the first that fails: an empty list, a
-    /// sale listed twice, a sale no longer in the list (bought back or pushed out), too little gold, a sale that can't be
-    /// placed (an item missing from content; the stash is restored). Each deal's answer goes to ShopDealAnswers.Buyback.
+    /// sale listed twice, a sale no longer in the list (bought back or pushed out), too little gold, an item
+    /// missing from content, no room in the stash for every sale (the stash is restored). Each deal's answer goes to ShopDealAnswers.Buyback.
     /// Deals are applied in the order of their lines' sale ids, each seeing what the earlier ones of the tick took.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -128,8 +128,17 @@ namespace Pit.Sim.Economy
                     return false;
                 }
 
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    if (Content.Value.FindItem(Buyback[IndexOf(lines[i].SaleId)].ItemId) < 0)
+                    {
+                        reason = ShopRefusals.NotBoughtBack;
+                        return false;
+                    }
+                }
+
                 // The stash is taken for writing only now, so a refused deal leaves its change version as it was. Back up
-                // and restore (guidelines 4.2): every sale is placed, and the stash goes back when one can't be.
+                // and restore (guidelines 4.2): every sale is placed, and the stash goes back when one doesn't fit.
                 var slots = Inventories[Stash.Owner];
                 var backup = slots.ToNativeArray(Allocator.Temp);
                 var stash = Containers.GetInventory(Stash, Content);
@@ -148,7 +157,7 @@ namespace Pit.Sim.Economy
                 backup.Dispose();
                 if (!placed)
                 {
-                    reason = ShopRefusals.NotBoughtBack;
+                    reason = ShopRefusals.NoRoom;
                     return false;
                 }
 

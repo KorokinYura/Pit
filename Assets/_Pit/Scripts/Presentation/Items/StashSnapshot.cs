@@ -4,7 +4,8 @@ using Unity.Entities;
 namespace Pit.Presentation.Items
 {
     /// <summary>
-    /// The stash's filled slots, in the stash's slot order, each with its slot index, and the entity that owns the stash.
+    /// The stash's filled slots, in the stash's slot order, each with its slot index, how many it may hold, and the entity
+    /// that owns the stash.
     /// <see cref="StashReader"/> fills it in place.
     /// </summary>
     public sealed class StashSnapshot
@@ -22,6 +23,9 @@ namespace Pit.Presentation.Items
         public IReadOnlyList<int> Slots => _slots;
 
         public int Count => _items.Count;
+
+        /// <summary>How many filled slots the stash holds at most; a save may have left it more (SharedStash.Capacity).</summary>
+        public int Capacity { get; private set; }
 
         /// <summary>What a stash slot holds; empty for an empty slot or one past the stash's end.</summary>
         public SlotItem Find(int slot)
@@ -58,10 +62,11 @@ namespace Pit.Presentation.Items
         }
 
         /// <summary>Returns whether anything differs from before, as the other setters do.</summary>
-        internal bool SetOwner(Entity owner)
+        internal bool SetStash(Entity owner, int capacity)
         {
-            bool isChanged = owner != Owner;
+            bool isChanged = owner != Owner || capacity != Capacity;
             Owner = owner;
+            Capacity = capacity;
             return isChanged;
         }
 

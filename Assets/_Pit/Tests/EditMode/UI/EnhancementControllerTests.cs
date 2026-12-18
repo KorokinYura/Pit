@@ -601,6 +601,30 @@ namespace Pit.Tests.UI
             Assert.That(words.Broken(0, 0), Is.EqualTo("The item broke."), "a cheap item gives none");
         }
 
+        /// <summary>The bag and the stash can't take the crystals of a worn sword: they go over the stash's capacity, nothing is refused.</summary>
+        [Test]
+        public void RiskyAttempt_BagAndStashFull_BreaksCrystalsInTheStash()
+        {
+            RollAwayFirst();
+            SetChance(1);
+            Sim.SetSingleton(new SharedStash { Capacity = 1 });
+            Sim.Put(_stage.Stash, 0, "leather_cap", 1);
+            Sim.Equip(Hero, "iron_sword", MainHand);
+            Sim.Put(_stage.Bag, 0, "weapon_scroll", 2);
+            Sim.Give(Hero, "leather_cap", Sim.EntityManager.GetBuffer<InventorySlot>(Hero, true).Length - 1);
+            var view = OpenFrom(0);
+            _stage.Drag(Inventory().Equipment[MainHand], view.ItemSlot.Slot);
+            _stage.Click(view.EnhanceButton);
+            _stage.Click(_stage.Parts.Confirm.YesButton);
+
+            Handle(0);
+
+            Assert.That(_stage.BarView.Rejection.activeSelf, Is.False);
+            Assert.That(view.Result.text, Is.EqualTo("The item broke: 3 crystals in the stash."));
+            Assert.That(view.ItemSlot.Item.IsNone, Is.True);
+            Assert.That(Sim.SeenStack(_stage.Bag, 0).Count, Is.EqualTo(1), "one scroll used");
+        }
+
         /// <summary>A frame that missed the event tells the break from the instance that is gone, without the crystals.</summary>
         [Test]
         public void ResultLine_EventMissed_ItemBroke()
