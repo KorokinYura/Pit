@@ -118,6 +118,26 @@ namespace Pit.Tests.Core
             Assert.That(IsDeclaredAfter(typeof(LearnSkillSystem), typeof(Pit.Sim.Economy.GiveGoldSystem)), Is.True, "LearnSkillSystem after GiveGoldSystem");
         }
 
+        /// <summary>
+        /// The debug panel's experience and kills come right after the gives, the experience before the level-ups of the same
+        /// tick and the kills before its damage is applied (both in later groups).
+        /// </summary>
+        [TestCase(typeof(GiveXpSystem), typeof(Pit.Sim.Economy.GiveGoldSystem))]
+        [TestCase(typeof(KillEnemiesSystem), typeof(GiveXpSystem))]
+        [TestCase(typeof(ManualCommandSystem), typeof(KillEnemiesSystem))]
+        public void CommandGroup_GiveXpAndKillEnemiesHaveFixedSlots(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>The debug panel's heal has Rejoin's slot: raised members are placed before every later command of the tick.</summary>
+        [TestCase(typeof(HealGroupSystem), typeof(RejoinGroupSystem))]
+        [TestCase(typeof(ObserveGroupSystem), typeof(HealGroupSystem))]
+        public void CommandGroup_HealGroupRightAfterRejoin(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
         /// <summary>Reentering a location comes after the death outcomes and level-ups of the tick.</summary>
         [TestCase(typeof(ReenterLocationSystem), typeof(CharacterDeathSystem))]
         [TestCase(typeof(ReenterLocationSystem), typeof(LevelUpSystem))]
