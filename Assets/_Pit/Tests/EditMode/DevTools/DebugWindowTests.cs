@@ -274,6 +274,49 @@ namespace Pit.Tests.DevTools
             Assert.That(view.Heal.interactable, Is.True, "a fallen one too");
         }
 
+        /// <summary>A wiped group lies in its location, still watched, and nobody can be selected there: the group is the one to raise.</summary>
+        [Test]
+        public void HealGroup_WatchedGroupAllFallen_NobodySelected_SendsWatchedGroup()
+        {
+            _stage.Start();
+            var view = _stage.Open();
+            var heroes = new[] { Sim.Hire("first", "warrior"), Sim.Hire("second", "warrior") };
+            var group = Sim.CreateGroup(heroes);
+            Sim.SendGroup(group, "arena");
+            Sim.Observe(group);
+            foreach (var hero in heroes)
+            {
+                Sim.RequestDamage(hero, 100000);
+            }
+
+            _stage.Frame(ticks: 2);
+            Assert.That(_stage.Container.Resolve<Selection>().Selected, Is.EqualTo(Entity.Null), "precondition: nobody living to select");
+            Assert.That(view.Heal.interactable, Is.True);
+            Assert.That(Tip(view.Heal), Is.Empty);
+
+            _stage.Click(view.Heal);
+            Assert.That(Requests<HealGroupRequest>().Select(request => request.Group), Is.EqualTo(new[] { group }));
+            _stage.Frame(ticks: 1);
+            Assert.That(heroes.Any(hero => Sim.EntityManager.IsComponentEnabled<Fallen>(hero)), Is.False, "raised");
+            Assert.That(Tip(view.Heal), Is.EqualTo("Everyone is whole."));
+        }
+
+        /// <summary>The hub view with a wiped group left in its location: no group is watched, so there is none to raise.</summary>
+        [Test]
+        public void HealGroup_HubView_NobodySelected_OffThoughAGroupLiesFallen()
+        {
+            _stage.Start();
+            var view = _stage.Open();
+            var hero = Sim.Hire("hero", "warrior");
+            Sim.SendGroup(Sim.CreateGroup(hero), "arena");
+            Sim.RequestDamage(hero, 100000);
+            Sim.Observe(Entity.Null);
+            _stage.Frame(ticks: 2);
+
+            Assert.That(view.Heal.interactable, Is.False);
+            Assert.That(Tip(view.Heal), Is.EqualTo("Select a character."));
+        }
+
         /// <summary>Decision 79: the last refusals, newest first and brighter, collected while the window is closed too; a long one is cut, whole in its tooltip.</summary>
         [Test]
         public void Rejections_NewestFirst_AtMostCount_CollectedWhileClosed()
