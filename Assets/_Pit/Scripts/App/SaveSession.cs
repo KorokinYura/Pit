@@ -30,13 +30,15 @@ namespace Pit.App
     ///   If the player state never appears (for example a broken bake of the Simulation subscene), the load never runs
     ///   and commands stay held for the whole session.
     /// - The autosave's timer starts at the load and restarts after each save and when the interval changes (read each
-    ///   frame; Off never autosaves). No save is written twice in one simulation tick (the quit right after an autosave,
-    ///   or Save and quit's save then the quit's): nothing changed between them.
+    ///   frame; Off never autosaves). The autosave runs in <see cref="LateTick"/>, after the frame's simulation ticks: a due
+    ///   one waits for a frame without a tick, so its write and a tick don't share a frame, but at most one frame (a frame
+    ///   rate below the tick rate ticks in every frame). No save is written twice in one simulation tick (the quit right
+    ///   after an autosave, or Save and quit's save then the quit's): nothing changed between them.
     /// - A failed autosave is posted once a session (later ones only go to the log); a failed Save and quit is always
     ///   posted. The save's time is the "Pit.Save" profiler marker.
     /// Saving only at quit and on a timer misses what happened since the last autosave in a crash.
     /// </summary>
-    public sealed class SaveSession : ITickable, IInitializable, IDisposable
+    public sealed class SaveSession : ITickable, ILateTickable, IInitializable, IDisposable
     {
         private const float SecondsPerMinute = 60f;
 
@@ -70,6 +72,10 @@ namespace Pit.App
         private uint _savedTick;
         private bool _hasSaved;
         private bool _hasToldWriteFailure;
+        // The simulation tick seen at the last LateTick: another one means this frame ticked.
+        private uint _seenTick;
+        // A due autosave already waited one frame for a frame without a tick.
+        private bool _hasWaited;
 
         /// <param name="folder">The save's folder, which the save message's Open folder opens.</param>
         public SaveSession(World world, ISaveService saves, SimRequestWriter requests, LoadStatus status, SaveNotices notices, GameSettings settings, ISaveClock clock, string folder)
@@ -92,13 +98,7 @@ namespace Pit.App
 
         public void Tick()
         {
-            if (_hasTriedLoad)
-            {
-                Autosave();
-                return;
-            }
-
-            if (!HasPlayerState())
+            if (_hasTriedLoad || !HasPlayerState())
             {
                 return;
             }
@@ -124,6 +124,20 @@ namespace Pit.App
                 _status.Finish(isUnread, _canSave);
                 _requests.Release();
             }
+        }
+
+        /// <summary>The autosave, after the frame's simulation ticks.</summary>
+        public void LateTick()
+        {
+            if (!_hasTriedLoad || !_world.IsCreated)
+            {
+                return;
+            }
+
+            uint tick = CurrentTick();
+            bool isTickFrame = tick != _seenTick;
+            _seenTick = tick;
+            Autosave(isTickFrame);
         }
 
         public void Dispose()
@@ -158,7 +172,8 @@ namespace Pit.App
             _canSave = false;
         }
 
-        private void Autosave()
+        /// <param name="isTickFrame">The simulation ticked in this frame.</param>
+        private void Autosave(bool isTickFrame)
         {
             float now = _clock.Now;
             int minutes = _settings.AutosaveMinutes;
@@ -166,6 +181,7 @@ namespace Pit.App
             {
                 _timerMinutes = minutes;
                 _timerStart = now;
+                _hasWaited = false;
                 return;
             }
 
@@ -174,6 +190,13 @@ namespace Pit.App
                 return;
             }
 
+            if (isTickFrame && !_hasWaited)
+            {
+                _hasWaited = true;
+                return;
+            }
+
+            _hasWaited = false;
             _timerStart = now;
             if (!TryWrite(out string reason) && !_hasToldWriteFailure)
             {

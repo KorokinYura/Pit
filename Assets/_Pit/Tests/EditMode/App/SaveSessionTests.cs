@@ -90,8 +90,11 @@ namespace Pit.Tests.App
             for (int minute = 1; minute <= 10; minute++)
             {
                 rig.Clock.Now = minute * 60f;
-                unread.Tick();
                 failed.Tick();
+                unread.Tick();
+                failed.LateTick();
+                failed.Tick();
+                failed.LateTick();
             }
 
             Assert.That(refused.Saves, Is.Zero, "a save the load refused to overwrite is never autosaved over");
@@ -119,6 +122,41 @@ namespace Pit.Tests.App
             At(10_259f, session);
             Assert.That(saves.Saves, Is.EqualTo(1), "a minute from the change, not from the last save");
             At(10_260f, session);
+            Assert.That(saves.Saves, Is.EqualTo(2));
+        }
+
+        /// <summary>A due autosave waits for a frame without a simulation tick, so its write and a tick never share a frame.</summary>
+        [Test]
+        public void Autosave_DueOnTickFrame_SavesNextFrameWithoutTick()
+        {
+            var saves = new FakeSaves();
+            _rig.Settings.AutosaveMinutes = 1;
+            var session = Load(saves);
+
+            Frame(60f, session, isTick: true);
+            Assert.That(saves.Saves, Is.Zero, "due in a frame with a tick: it waits");
+            Frame(60.016f, session, isTick: false);
+            Assert.That(saves.Saves, Is.EqualTo(1), "the next frame, without a tick");
+            Frame(60.033f, session, isTick: false);
+            Frame(60.05f, session, isTick: true);
+            Assert.That(saves.Saves, Is.EqualTo(1), "the timer restarted at the save");
+        }
+
+        /// <summary>A frame rate below the tick rate ticks in every frame: the autosave waits at most one frame.</summary>
+        [Test]
+        public void Autosave_DueOnTwoTickFrames_SavesOneFrameLate()
+        {
+            var saves = new FakeSaves();
+            _rig.Settings.AutosaveMinutes = 1;
+            var session = Load(saves);
+
+            Frame(60f, session, isTick: true);
+            Assert.That(saves.Saves, Is.Zero);
+            Frame(60.1f, session, isTick: true);
+            Assert.That(saves.Saves, Is.EqualTo(1), "at most one frame late");
+            Frame(120.1f, session, isTick: true);
+            Assert.That(saves.Saves, Is.EqualTo(1), "the next one waits again");
+            Frame(120.2f, session, isTick: false);
             Assert.That(saves.Saves, Is.EqualTo(2));
         }
 
@@ -245,12 +283,24 @@ namespace Pit.Tests.App
             return session;
         }
 
-        /// <summary>A frame at this time: a simulation tick, then the session's.</summary>
+        /// <summary>Two frames at this time: one with a simulation tick, then one without (where a due autosave writes).</summary>
         private void At(float seconds, SaveSession session)
         {
+            Frame(seconds, session, isTick: true);
+            Frame(seconds, session, isTick: false);
+        }
+
+        /// <summary>A frame as the game runs it: the session's Update, the frame's simulation tick if any, then its late update.</summary>
+        private void Frame(float seconds, SaveSession session, bool isTick)
+        {
             _rig.Clock.Now = seconds;
-            _sim.Tick();
             session.Tick();
+            if (isTick)
+            {
+                _sim.Tick();
+            }
+
+            session.LateTick();
         }
 
         private SaveNotice TakeOne()

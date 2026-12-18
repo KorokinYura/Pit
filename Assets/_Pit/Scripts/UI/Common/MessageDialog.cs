@@ -310,7 +310,12 @@ namespace Pit.UI.Common
         private void Center()
         {
             var middle = (((RectTransform)transform.parent).rect.size - Box.rect.size) / 2f;
-            Box.anchoredPosition = new Vector2(Mathf.Floor(middle.x), Mathf.Floor(middle.y));
+            var place = new Vector2(Mathf.Floor(middle.x), Mathf.Floor(middle.y));
+            // Called every open frame: a screen that didn't change writes nothing.
+            if (Box.anchoredPosition != place)
+            {
+                Box.anchoredPosition = place;
+            }
         }
     }
 }

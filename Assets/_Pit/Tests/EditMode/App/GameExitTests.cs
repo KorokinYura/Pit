@@ -22,12 +22,21 @@ namespace Pit.Tests.App
         public void SetUp()
         {
             _stage = new GroupPanelStage();
-            _saves = new FakeSaves();
-            _session = new SaveSession(_stage.Sim.World, _saves, new Pit.Commands.SimRequestWriter(_stage.Sim.World), new LoadStatus(), _stage.Parts.Notices, TestSettings.Make(), new TestSaveClock(), SaveSessionRig.Folder);
-            _quit = new CountingQuit();
-            _exit = new GameExit(_session, _quit);
-            _stage.Sim.Tick();
-            _session.Tick();
+            try
+            {
+                _saves = new FakeSaves();
+                _session = new SaveSession(_stage.Sim.World, _saves, new Pit.Commands.SimRequestWriter(_stage.Sim.World), new LoadStatus(), _stage.Parts.Notices, TestSettings.Make(), new TestSaveClock(), SaveSessionRig.Folder);
+                _quit = new CountingQuit();
+                _exit = new GameExit(_session, _quit);
+                _stage.Sim.Tick();
+                _session.Tick();
+            }
+            catch
+            {
+                // NUnit skips the tear-down when the set-up throws: the stage would leak its world and scene.
+                _stage.Dispose();
+                throw;
+            }
         }
 
         [TearDown]

@@ -12,7 +12,7 @@ namespace Pit.App
     [CreateAssetMenu(menuName = "Pit/Save Settings")]
     public sealed class SaveSettings : ScriptableObject
     {
-        [Tooltip("The autosave interval of a new player (minutes of real time); one of the choices.")]
+        [Tooltip("The autosave interval of a new player (minutes of real time); one of the choices, or 0 for Off.")]
         public int DefaultAutosaveMinutes;
         [Tooltip("The intervals the player can choose besides Off (minutes of real time), positive and ascending.")]
         public int[] AutosaveChoices = Array.Empty<int>();
@@ -30,8 +30,13 @@ namespace Pit.App
                 AutosaveChoices = new[] { Math.Max(1, DefaultAutosaveMinutes) };
             }
 
-            // The nearest choice, the larger on a tie.
+            // Off (0) is kept; otherwise the nearest choice, the larger on a tie.
             int wanted = DefaultAutosaveMinutes;
+            if (wanted == 0)
+            {
+                return;
+            }
+
             DefaultAutosaveMinutes = AutosaveChoices.OrderBy(minutes => Math.Abs(minutes - wanted)).ThenByDescending(minutes => minutes).First();
         }
     }

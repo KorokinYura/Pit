@@ -15,7 +15,7 @@ namespace Pit.UI.Settings
 
         public IReadOnlyList<SettingsSection> Sections { get; }
 
-        /// <summary>Every line has its default value. Read every frame: no allocation.</summary>
+        /// <summary>Every line the player may change has its default value (a line that is off doesn't count). Read every frame: no allocation.</summary>
         public bool IsDefault
         {
             get
@@ -25,7 +25,7 @@ namespace Pit.UI.Settings
                     var lines = Sections[section].Lines;
                     for (int line = 0; line < lines.Count; line++)
                     {
-                        if (!lines[line].IsDefault)
+                        if (lines[line].IsEnabled && !lines[line].IsDefault)
                         {
                             return false;
                         }
@@ -36,7 +36,7 @@ namespace Pit.UI.Settings
             }
         }
 
-        /// <summary>Puts every line that isn't at its default back to it.</summary>
+        /// <summary>Puts every line the player may change that isn't at its default back to it; a line that is off is left alone.</summary>
         public void Reset()
         {
             for (int section = 0; section < Sections.Count; section++)
@@ -44,7 +44,7 @@ namespace Pit.UI.Settings
                 var lines = Sections[section].Lines;
                 for (int line = 0; line < lines.Count; line++)
                 {
-                    if (!lines[line].IsDefault)
+                    if (lines[line].IsEnabled && !lines[line].IsDefault)
                     {
                         lines[line].Set(lines[line].Default);
                     }

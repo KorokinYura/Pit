@@ -1,3 +1,4 @@
+using System;
 using Pit.Commands;
 using Pit.Presentation.Settings;
 
@@ -35,7 +36,7 @@ namespace Pit.UI
                     return "The game could not be saved. The last save is still on disk. "
                         + (_settings.AutosaveMinutes > 0 ? "The game tries again at the next autosave." : "The game tries again when it closes.")
                         + " This message won't show again until the game restarts.";
-                default:
+                case SaveNoticeKind.NotSaving:
                     if (notice.Warnings.Count == 0)
                     {
                         return "The save could not be read and is left as it is. This game will not be saved.";
@@ -46,6 +47,9 @@ namespace Pit.UI
                             ? $"The save could not be read. It was renamed to {FileName(notice, 0)}, and its backup was loaded instead. Parts of the backup"
                             : "Parts of the save")
                         + " no longer fit the game, and a copy of it as it was could not be kept, so it is left as it is. This game will not be saved.";
+                default:
+                    // A kind added without its words: a bug, caught by SaveMessageTextTests.
+                    throw new ArgumentOutOfRangeException(nameof(notice), notice.Kind, "A save notice kind without its message text.");
             }
         }
 

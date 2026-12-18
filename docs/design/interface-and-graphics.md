@@ -30,7 +30,7 @@
 
 ## The interface **[Yura, 2026-12-09]**
 
-The windows and panels that are not built yet are in the Planned section below; the debug panel stands in for some of them.
+The windows and panels that are not built yet are in Planned: final-version interface below; the debug panel stands in for some of them.
 
 ### Look
 
@@ -184,11 +184,9 @@ The windows and panels that are not built yet are in the Planned section below; 
 - **[Yura, 2026-12-11]** It puts items into a character's inventory, for testing. **[builder]** On each character an item picker (every item of the content, by its display name, with the key in brackets where two items share one, in alphabetical order), a count (1 by default, at most `DevToolsConfig.MaxGiveCount`) and Add item. At the top a gold field and Add gold (a number that isn't a whole number of at least 1 sends nothing).
 - **[builder]** These gives are test tools, not game rules: they work anywhere, also on a dead character or one out in a location, past the rules of where items reach a character from another owner (in the hub, or from a living character close to it in a location). A given item is a fresh one, added as loot is (topping up stacks first); what doesn't fit is dropped and the refusal says how many were added. A release build has no way to give.
 
-## Planned: the interface (Plan 05) **[Yura, 2026-12-09]**
+## The hub's windows (Plan 05) **[Yura, 2026-12-09]**
 
-Decided with Yura in the Plan 05 discussion (2026-12-09); built by `docs/plans/2026-12-09-05-ui-and-hub.md`. What is built is in The interface above (the shop's category filter and Buy's search too, M4d); the shop's long list too (M4e); the quests window and the forge window (M5), the tavern window (M5b), the settings window and the save message (M5c).
-
-### The hub's windows
+Decided with Yura in the Plan 05 discussion (2026-12-09) and built by `docs/plans/2026-12-09-05-ui-and-hub.md` (M4 to M5c, with the settings window and the save message); each window is described in The interface above.
 
 - Opened by clicking a building or object in the village (see world, the hub): the **stash** (sorting and search; it is unlimited; built, see Global windows, the stash window), the **shop** (by rank, a buy and a sell list confirmed as one deal, buying into the stash or a hub character's inventory, selling only from the stash, listed in the shop's own sell tab, the buyback list; built, see Global windows, the shop window), the **quest board** (it opens the quests window, built: see Global windows, The quests window), the **tavern** (hiring with the character editor, built: see Global windows, The tavern window) and the **forge** (crafting, built: see Global windows, The forge window; and dismantling the stash's items **[Yura, 2026-12-12]**, built: the same window's Dismantle tab). **[Yura]**
 - **Character editor (tavern):** built, see Global windows, The tavern window.

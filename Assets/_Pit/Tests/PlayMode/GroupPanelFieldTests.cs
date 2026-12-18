@@ -496,7 +496,40 @@ namespace Pit.Tests.PlayMode
                 selection.Pick(hero);
             }
 
-            yield return Until(() => selection.Selected == hero);
+            // The selection goes back to the hero; if it fell in the long fight sets, to the first living member of the
+            // observed group, and if that group is wiped (Quick start's hero walks alone), to the first living warrior of the
+            // test's groups, watched instead: nothing after this set needs the hero itself. A pick is dropped when the
+            // character can't be selected after the next tick (the watch not switched back yet), so it is picked again until
+            // it is.
+            var target = hero == Entity.Null || IsAlive(hero) ? hero : FirstAliveOf(observed);
+            if (target == Entity.Null && hero != Entity.Null)
+            {
+                foreach (var group in Groups())
+                {
+                    target = FirstAliveOf(group);
+                    if (target != Entity.Null)
+                    {
+                        sender.ObserveGroup(group);
+                        break;
+                    }
+                }
+            }
+
+            Assert.That(hero == Entity.Null || target != Entity.Null, Is.True, $"a living character to select after the paths set (the hero {hero} fell, and so did every warrior)");
+            if (target != hero)
+            {
+                TestContext.WriteLine($"[Perf] the hero {hero} fell in the fight sets; the paths set gives the selection to {target}");
+            }
+
+            yield return Until(() =>
+            {
+                if (selection.Selected != target && target != Entity.Null)
+                {
+                    selection.Pick(target);
+                }
+
+                return selection.Selected == target;
+            });
         }
 
         /// <summary>
@@ -942,6 +975,29 @@ namespace Pit.Tests.PlayMode
                     entityManager.AddComponentData(request, new HealRequest { Target = warrior, Amount = HealthChange + PoisonHeal });
                 }
             }
+        }
+
+        /// <summary>The first member of the group, in its order, that is alive; Entity.Null when none is.</summary>
+        private Entity FirstAliveOf(Entity group)
+        {
+            var entityManager = _game.World.EntityManager;
+            foreach (var member in entityManager.GetBuffer<GroupMemberEntry>(group, isReadOnly: true))
+            {
+                if (IsAlive(member.Character))
+                {
+                    return member.Character;
+                }
+            }
+
+            return Entity.Null;
+        }
+
+        private bool IsAlive(Entity character)
+        {
+            var entityManager = _game.World.EntityManager;
+            return entityManager.Exists(character)
+                && !(entityManager.HasComponent<Fallen>(character) && entityManager.IsComponentEnabled<Fallen>(character))
+                && !(entityManager.HasComponent<Dead>(character) && entityManager.IsComponentEnabled<Dead>(character));
         }
 
         private bool AreEnemiesHome()

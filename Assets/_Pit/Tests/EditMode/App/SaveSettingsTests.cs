@@ -49,6 +49,33 @@ namespace Pit.Tests.App
             }
         }
 
+        /// <summary>Off (0) is a valid default (GameSettings takes it; design README, Saving): it is kept, not moved to a choice.</summary>
+        [Test]
+        public void OnValidate_DefaultOff_Kept()
+        {
+            var settings = ScriptableObject.CreateInstance<SaveSettings>();
+            try
+            {
+                settings.AutosaveChoices = new[] { 1, 2, 5 };
+                settings.DefaultAutosaveMinutes = 0;
+
+                Validate(settings);
+
+                Assert.That(settings.DefaultAutosaveMinutes, Is.Zero);
+                Assert.That(settings.AutosaveChoices, Is.EqualTo(new[] { 1, 2, 5 }));
+                Assert.That(settings.Build().AutosaveMinutes, Is.Zero, "the game starts with autosave Off");
+
+                settings.AutosaveChoices = new int[0];
+                Validate(settings);
+                Assert.That(settings.AutosaveChoices, Is.EqualTo(new[] { 1 }), "no choice left: one minute");
+                Assert.That(settings.DefaultAutosaveMinutes, Is.Zero, "the default still Off");
+            }
+            finally
+            {
+                Object.DestroyImmediate(settings);
+            }
+        }
+
         private void Validate(SaveSettings settings)
         {
             // Unity calls it when the inspector changes a value.
