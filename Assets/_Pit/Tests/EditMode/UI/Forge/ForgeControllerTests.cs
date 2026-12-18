@@ -442,6 +442,23 @@ namespace Pit.Tests.UI.Forge
             Assert.That(view.Count.Value, Is.EqualTo(1));
         }
 
+        [Test]
+        public void Make_ResultDoesNotFitStash_RefusedReasonShown()
+        {
+            FillForSwords(2);
+            Sim.SetSingleton(new SharedStash { Capacity = 4 });
+            var view = Open();
+            Choose(view, LongSword);
+
+            _stage.Click(view.Make);
+            Deliver();
+            Tick();
+
+            Assert.That(view.Message.text, Is.EqualTo("The stash is full."));
+            Assert.That(view.Message.color, Is.EqualTo(Config.WarningColor));
+            Assert.That(Count("long_sword"), Is.Zero);
+        }
+
         /// <summary>Every word of CraftRefusals is the window's own, so a new one can't be missed; another command's isn't.</summary>
         [Test]
         public void Refusal_EveryCraftRefusal_ShownAsOwn_OthersNot()
@@ -450,7 +467,7 @@ namespace Pit.Tests.UI.Forge
                 .Where(field => field.IsLiteral && field.FieldType == typeof(string))
                 .Select(field => (string)field.GetRawConstantValue())
                 .ToList();
-            Assert.That(words, Has.Count.EqualTo(3), "precondition: the words are found");
+            Assert.That(words, Has.Count.EqualTo(4), "precondition: the words are found");
             FillForSwords(9);
             var view = Open();
             Choose(view, LongSword);

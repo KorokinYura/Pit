@@ -742,6 +742,207 @@ namespace Pit.Tests.Items
             Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(1));
         }
 
+        /// <summary>The crystals of a worn item would fit nowhere: refused before the roll, nothing used.</summary>
+        [Test]
+        public void Break_WornItem_BagAndStashFull_RefusedBeforeRoll()
+        {
+            using var sim = WornSwordNoRoom(out var hero);
+            var before = new Belongings(sim);
+
+            sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+
+            before.AssertRefused("The stash is full.");
+            Assert.That(sim.CountEntitiesWith<ItemEnhancedEvent>(), Is.Zero);
+        }
+
+        /// <summary>The bag's crystal stack takes 1 and the stash's 1 of the 3.</summary>
+        [Test]
+        public void Break_WornItem_StacksTakeOnlyPart_Refused()
+        {
+            using var sim = WornSwordNoRoom(out var hero);
+            sim.Put(sim.InventoryOf(hero), 1, "crystal", 998);
+            sim.Put(Stash(sim), 0, "crystal", 998);
+            var before = new Belongings(sim);
+
+            sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+
+            before.AssertRefused("The stash is full.");
+        }
+
+        [Test]
+        public void Break_WornItem_StacksTakeAll_CrystalsSplit()
+        {
+            using var sim = WornSwordNoRoom(out var hero);
+            sim.Put(sim.InventoryOf(hero), 1, "crystal", 998);
+            sim.Put(Stash(sim), 0, "crystal", 997);
+
+            sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+
+            Assert.That(Rejections(sim), Is.Zero);
+            AssertSlot(sim, sim.InventoryOf(hero), 1, "crystal", 999);
+            AssertSlot(sim, Stash(sim), 0, "crystal", 999);
+        }
+
+        [Test]
+        public void Break_WornItem_NoRoomButLastScroll_CrystalsTakeItsSlot()
+        {
+            using var sim = WornSwordNoRoom(out var hero);
+            sim.Put(sim.InventoryOf(hero), 0, "weapon_scroll", 1);
+
+            sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+
+            Assert.That(Rejections(sim), Is.Zero);
+            AssertSlot(sim, sim.InventoryOf(hero), 0, "crystal", 3);
+        }
+
+        [Test]
+        public void Break_BagItem_BagAndStashFull_CrystalsTakeItsSlot()
+        {
+            using var sim = WornSwordNoRoom(out var hero);
+            sim.Put(sim.InventoryOf(hero), 1, "iron_sword", 1);
+
+            sim.Enhance(sim.InventoryOf(hero), 1, sim.InventoryOf(hero), 0);
+
+            Assert.That(Rejections(sim), Is.Zero);
+            AssertSlot(sim, sim.InventoryOf(hero), 1, "crystal", 3);
+        }
+
+        [Test]
+        public void StableScroll_BagAndStashFull_Applied()
+        {
+            using var sim = WornSwordNoRoom(out var hero);
+            sim.Put(sim.InventoryOf(hero), 0, "stable_weapon_scroll", 2);
+
+            sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+
+            Assert.That(Rejections(sim), Is.Zero);
+            Assert.That(sim.GetSingleton<ItemEnhancedEvent>().Outcome, Is.EqualTo(EnhanceOutcome.Failed));
+        }
+
+        /// <summary>A certain success can't break the item, so a full stash doesn't stop it.</summary>
+        [Test]
+        public void SafeLevel_BagAndStashFull_Applied()
+        {
+            using var sim = WornSwordNoRoom(out var hero);
+            sim.SetSingleton(Rules(1000));
+
+            sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+
+            Assert.That(Rejections(sim), Is.Zero);
+            Assert.That(sim.GetSingleton<ItemEnhancedEvent>().Outcome, Is.EqualTo(EnhanceOutcome.Succeeded));
+        }
+
+        [Test]
+        public void Break_StashItem_StashOverCapacity_CrystalsTakeItsSlot()
+        {
+            using var sim = WornSwordNoRoom(out _);
+            sim.Put(Stash(sim), 1, "iron_sword", 1);
+            sim.Put(Stash(sim), 2, "weapon_scroll", 2);
+
+            sim.Enhance(Stash(sim), 1, Stash(sim), 2);
+
+            Assert.That(Rejections(sim), Is.Zero);
+            AssertSlot(sim, Stash(sim), 0, "leather_cap", 1);
+            AssertSlot(sim, Stash(sim), 1, "crystal", 3);
+            AssertSlot(sim, Stash(sim), 2, "weapon_scroll", 1);
+        }
+
+        /// <summary>The first character's crystals take the stash's last slot, so the second's attempt is refused before its roll.</summary>
+        [Test]
+        public void TwoBreaksSameTick_FirstTakesLastRoom_SecondRefused()
+        {
+            var content = new TestContent().Create();
+            content.Items.Find(item => item.Key == "crystal").MaxStack = 3;
+            using var sim = new SimTestWorld(content, FailingSeed, ticks: 1, stashCapacity: 1);
+            sim.SetSingleton(Rules(1));
+            var first = sim.Hire("a", "warrior");
+            var second = sim.Hire("b", "warrior");
+            foreach (var hero in new[] { first, second })
+            {
+                sim.Equip(hero, "iron_sword", MainHand);
+                sim.Give(hero, "weapon_scroll", 2);
+                sim.Give(hero, "leather_cap", sim.EntityManager.GetBuffer<InventorySlot>(hero).Length - 1);
+            }
+
+            RequestEnhance(sim, sim.EquipmentOf(second), MainHand, sim.InventoryOf(second), 0);
+            RequestEnhance(sim, sim.EquipmentOf(first), MainHand, sim.InventoryOf(first), 0);
+            sim.Tick();
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "The stash is full." }));
+            Assert.That(sim.GetSingleton<ItemEnhancedEvent>().Outcome, Is.EqualTo(EnhanceOutcome.Destroyed));
+            AssertSlot(sim, Stash(sim), 0, "crystal", 3);
+            Assert.That(Get(sim, sim.EquipmentOf(first), MainHand).IsEmpty, Is.True, "the first's broke");
+            AssertSlot(sim, sim.InventoryOf(first), 0, "weapon_scroll", 1);
+            AssertSlot(sim, sim.EquipmentOf(second), MainHand, "iron_sword", 1);
+            AssertSlot(sim, sim.InventoryOf(second), 0, "weapon_scroll", 2);
+        }
+
+        /// <summary>The crystals of a broken worn item all find room in the bag; a success makes none.</summary>
+        [Test]
+        public void CharactersItem_NothingIntoStash_StashChangeVersionUnchanged([Values(1, 1000)] int chance)
+        {
+            using var sim = WornSwordNoRoom(out var hero);
+            sim.SetSingleton(Rules(chance));
+            sim.Put(sim.InventoryOf(hero), 0, "weapon_scroll", 1);
+            RequestEnhance(sim, sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+            uint version = sim.ChangeVersionOf<InventorySlot>(sim.Stash);
+
+            sim.Tick();
+
+            var enhanced = sim.GetSingleton<ItemEnhancedEvent>();
+            Assert.That((enhanced.Outcome, enhanced.StashCrystalCount), Is.EqualTo((chance == 1 ? EnhanceOutcome.Destroyed : EnhanceOutcome.Succeeded, 0)));
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(version));
+        }
+
+        [Test]
+        public void RefusedForRoom_StashChangeVersionUnchanged()
+        {
+            using var sim = WornSwordNoRoom(out var hero);
+            RequestEnhance(sim, sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+            uint version = sim.ChangeVersionOf<InventorySlot>(sim.Stash);
+
+            sim.Tick();
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "The stash is full." }));
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(version), "the checks read the stash read-only");
+        }
+
+        [Test]
+        public void RefusedStashItem_StashChangeVersionUnchanged()
+        {
+            using var sim = StashWith("iron_sword", 1, "armor_scroll", 2, FailingSeed);
+            RequestEnhance(sim, Stash(sim), 0, Stash(sim), 1);
+            // Read after the request is made: the test world's own read of the slots writes.
+            uint version = sim.ChangeVersionOf<InventorySlot>(sim.Stash);
+
+            sim.Tick();
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { ItemRefusals.WrongScroll }));
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(version));
+        }
+
+        /// <summary>A character wearing an iron_sword (3 crystals) that will break, its bag full (2 scrolls, then caps), and a full stash of one cap.</summary>
+        private SimTestWorld WornSwordNoRoom(out Entity hero)
+        {
+            var sim = new SimTestWorld(seed: FailingSeed, ticks: 1, stashCapacity: 1);
+            try
+            {
+                sim.SetSingleton(Rules(1));
+                hero = sim.Hire("a", "warrior");
+                sim.Equip(hero, "iron_sword", MainHand);
+                sim.Give(hero, "weapon_scroll", 2);
+                sim.Give(hero, "leather_cap", sim.EntityManager.GetBuffer<InventorySlot>(hero).Length - 1);
+                sim.Put(Stash(sim), 0, "leather_cap", 1);
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
+            return sim;
+        }
+
         /// <summary>A world after its first tick whose stash holds the item in slot 0 and the scrolls in slot 1.</summary>
         private SimTestWorld StashWith(string itemKey, int itemCount, string scrollKey, int scrollCount, uint seed = 1)
         {

@@ -46,7 +46,7 @@ namespace Pit.UI.Forge
         private readonly ConfirmDialog _confirm;
         private readonly TickHold<ContentId> _hold;
         private readonly WindowLine _line;
-        private readonly OwnReasons _own = new OwnReasons(CraftRefusals.Unknown, CraftRefusals.InvalidCount, CraftRefusals.NotEnough);
+        private readonly OwnReasons _own = new OwnReasons(CraftRefusals.Unknown, CraftRefusals.InvalidCount, CraftRefusals.NotEnough, CraftRefusals.StashFull);
         private readonly List<CardSlot> _goodSlots = new List<CardSlot>();
         private readonly List<CardSlot> _lineSlots = new List<CardSlot>();
         // The shown recipes' indices in the read's recipes, and what they were made from.

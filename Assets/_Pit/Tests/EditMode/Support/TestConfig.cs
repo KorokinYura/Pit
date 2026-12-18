@@ -14,6 +14,8 @@ namespace Pit.Tests.Support
     /// <summary>Config values from the plan's Global Constraints, shared by all tests.</summary>
     public sealed class TestConfig : ISimSettings
     {
+        public int StashCapacity { get; set; } = 1000;
+
         public SimConfig CreateSimConfig()
         {
             return new SimConfig
@@ -22,6 +24,7 @@ namespace Pit.Tests.Support
                 RandomSeed = 1,
                 GroundItemDespawnTicks = 600,
                 InventorySlotCount = 20,
+                StashCapacity = StashCapacity,
                 SkillBarSlotCount = 30,
                 StartingActiveCharacterLimit = 4,
                 LootSafeRadius = 5f,

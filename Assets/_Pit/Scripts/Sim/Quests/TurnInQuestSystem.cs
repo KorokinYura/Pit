@@ -14,7 +14,8 @@ namespace Pit.Sim.Quests
     /// Claims finished quests, from anywhere. Objectives are checked now: Kill by its stored progress, BringItems by the
     /// stash's count, ReachLevel by the highest level among hired characters. A claim takes the brought items from the
     /// stash, adds the reward items to it, pays the reward gold, raises the active character limit, and moves the quest
-    /// from the active list to the completed one. Rejects a quest that is not active or not finished. Requests are
+    /// from the active list to the completed one. Rejects a quest that is not active or not finished,
+    /// and one whose reward items don't all fit the stash once the brought items are gone: it stays finished. Requests are
     /// applied in quest id order, so two claims needing the same items are settled deterministically.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -46,13 +47,14 @@ namespace Pit.Sim.Quests
             var log = SystemAPI.GetSingletonEntity<QuestLog>();
             var stashEntity = SystemAPI.GetSingletonEntity<SharedStash>();
             // Checked through read-only lookups; the stash, the log, the wallet and the limit are taken read-write only
-            // for a claim that passed, so a refused claim moves no change version.
+            // for a finished quest, so a refused claim moves no change version, but for the stash's when that is full.
             var active = SystemAPI.GetBufferLookup<ActiveQuest>(true)[log];
             var completed = SystemAPI.GetBufferLookup<CompletedQuest>(true)[log];
-            var progress = new ObjectiveProgress(new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[stashEntity], content, true), _characters);
+            var progress = new ObjectiveProgress(new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[stashEntity], content), _characters);
             var logs = SystemAPI.GetBufferLookup<ActiveQuest>();
             var completedLogs = SystemAPI.GetBufferLookup<CompletedQuest>();
             var stashes = SystemAPI.GetBufferLookup<InventorySlot>();
+            int stashCapacity = SystemAPI.GetSingleton<SharedStash>().Capacity;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
@@ -82,7 +84,10 @@ namespace Pit.Sim.Quests
                     continue;
                 }
 
-                var stash = new InventoryEditor(stashes[stashEntity], content, true);
+                // Back up and restore (guidelines 4.2): the rewards go in once the brought items are out, all of them or nothing.
+                var stashSlots = stashes[stashEntity];
+                var backup = stashSlots.ToNativeArray(Allocator.Temp);
+                var stash = new InventoryEditor(stashSlots, content, stashCapacity);
                 for (int o = 0; o < quest.Objectives.Length; o++)
                 {
                     ref var objective = ref quest.Objectives[o];
@@ -92,9 +97,22 @@ namespace Pit.Sim.Quests
                     }
                 }
 
-                for (int r = 0; r < quest.RewardItems.Length; r++)
+                bool fits = true;
+                for (int r = 0; r < quest.RewardItems.Length && fits; r++)
                 {
-                    stash.TryAdd(quest.RewardItems[r].ItemId, quest.RewardItems[r].Count);
+                    fits = stash.TryAdd(quest.RewardItems[r].ItemId, quest.RewardItems[r].Count) == quest.RewardItems[r].Count;
+                }
+
+                if (!fits)
+                {
+                    stashSlots.CopyFrom(backup);
+                }
+
+                backup.Dispose();
+                if (!fits)
+                {
+                    rejections.Reject(QuestRefusals.StashFull);
+                    continue;
                 }
 
                 SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW.Gold += quest.RewardGold;

@@ -6,7 +6,8 @@ namespace Pit.Sim.Crafting
     /// <summary>
     /// How many runs of a recipe some items allow, and the first ingredient they are short of for a number of runs (in the
     /// recipe's order). CraftItemSystem (over the stash's InventoryEditor) and the forge window's read (over StashCounts)
-    /// ask this one rule, so the window offers what the simulation takes. The counts are read when asked.
+    /// ask this one rule, so both count the ingredients alike. Room for the result is not in it: CraftItemSystem also
+    /// refuses a craft whose result doesn't fit the stash. The counts are read when asked.
     /// </summary>
     public readonly struct CraftRule<TCounts> where TCounts : IItemCounts
     {

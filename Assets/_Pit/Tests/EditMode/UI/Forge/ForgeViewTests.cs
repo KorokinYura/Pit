@@ -85,7 +85,7 @@ namespace Pit.Tests.UI.Forge
                 Assert.That(Holds(Bounds(box), Bounds(box.Amounts)), Is.True, $"{box.name}: its amounts");
             }
 
-            // The widest texts: an ingredient's need at the cap with an unlimited stash's widest count, never cut.
+            // The widest texts: an ingredient's need at the cap with the stash's widest count, never cut.
             var assets = _stage.Panel.Assets;
             int cap = _stage.Panel.Ui.Config.CraftCountMax;
             using var blob = new Pit.Sim.Content.ContentBlobBuilder().Build(new TestContent().Create());
@@ -107,7 +107,7 @@ namespace Pit.Tests.UI.Forge
             string longest = assets.ItemIds.Select(assets.ItemName).OrderByDescending(name => name.Length).First();
             AssertFits(view.Message, $"Made: {cap} x {longest}.");
             AssertFits(view.Message, "Made: 999 x Stable weapon enhancement scroll.");
-            foreach (string refusal in new[] { CraftRefusals.Unknown, CraftRefusals.InvalidCount, CraftRefusals.NotEnough })
+            foreach (string refusal in new[] { CraftRefusals.Unknown, CraftRefusals.InvalidCount, CraftRefusals.NotEnough, CraftRefusals.StashFull })
             {
                 AssertFits(view.Message, refusal);
             }
@@ -177,7 +177,7 @@ namespace Pit.Tests.UI.Forge
             AssertFits(view.DismantleCount, $"{widest}/{widest}");
             AssertFits(view.CrystalsAmount, "99,999,999");
             AssertFits(view.CrystalsLabel, "Crystals");
-            foreach (string reason in new[] { ItemRefusals.SlotChanged, ItemRefusals.Locked, ItemRefusals.NotDismantlable, ShopRefusals.SlotTwice, ListTexts.Dropped, ListTexts.Full, ListTexts.Empty })
+            foreach (string reason in new[] { ItemRefusals.SlotChanged, ItemRefusals.Locked, ItemRefusals.NotDismantlable, ItemRefusals.StashFull, ShopRefusals.SlotTwice, ListTexts.Dropped, ListTexts.Full, ListTexts.Empty })
             {
                 AssertFits(view.DismantleMessage, reason);
             }

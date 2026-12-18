@@ -56,7 +56,7 @@ namespace Pit.Sim.Quests
             }
 
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
-            var stash = new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[SystemAPI.GetSingletonEntity<SharedStash>()], content, true);
+            var stash = new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[SystemAPI.GetSingletonEntity<SharedStash>()], content);
             var progress = new ObjectiveProgress(stash, _characters);
             var kills = CollectKills(ref state);
             var logs = SystemAPI.GetBufferLookup<ActiveQuest>();

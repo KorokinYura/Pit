@@ -33,7 +33,8 @@ namespace Pit.Tests.Support
     /// A World with every Pit.Sim, Unity Physics and Unity Transforms system and the core singletons.
     /// Each Tick runs exactly one fixed step. The config and rules come from <see cref="TestConfig"/> unless other settings
     /// are given (the balance report runs the shipped ones). <c>decisions: false</c> switches the AI off (see
-    /// <see cref="DisableDecisions"/>) and <c>ticks</c> runs that many ticks before the constructor returns.
+    /// <see cref="DisableDecisions"/>), <c>ticks</c> runs that many ticks before the constructor returns and
+    /// <c>stashCapacity</c> replaces the config's.
     /// </summary>
     public sealed class SimTestWorld : IDisposable
     {
@@ -47,7 +48,7 @@ namespace Pit.Tests.Support
         // The shop deals' ids, numbered as ShopCommandSender numbers them.
         private ulong _lastDealId;
 
-        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null, bool decisions = true, int ticks = 0)
+        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null, bool decisions = true, int ticks = 0, int? stashCapacity = null)
         {
             World = new World("SimTest");
             EntityManager = World.EntityManager;
@@ -68,6 +69,7 @@ namespace Pit.Tests.Support
                 var config = settings.CreateSimConfig();
                 // The world's seed: SimStateBootstrapSystem starts SimRandom from the config's.
                 config.RandomSeed = seed;
+                config.StashCapacity = stashCapacity ?? config.StashCapacity;
                 _deltaTime = 1f / config.TicksPerSecond;
 
                 _config = config;
@@ -268,7 +270,7 @@ namespace Pit.Tests.Support
             return SeenStack(container, slot).ItemId;
         }
 
-        /// <summary>Adds items to an owner's inventory (unlimited for the stash) as a setup step; all of them must fit.</summary>
+        /// <summary>Adds items to an owner's inventory (up to its capacity for the stash) as a setup step; all of them must fit.</summary>
         public void Give(Entity owner, string itemKey, int count)
         {
             var inventory = CreateItemContainers().GetInventory(InventoryOf(owner), _content);

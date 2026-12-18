@@ -63,7 +63,7 @@ namespace Pit.Tests.PlayMode
         private const double VillageTickFrameP99CeilingMs = 13.0;
         // The character windows' bound on the p99 of tick frames (GroupPanelFieldTests' WindowsTickFrameP99CeilingMs, measurements.md).
         private const double WindowsTickFrameP99CeilingMs = 56.0;
-        private const int StashItems = 10000;
+        private const int StashItems = 1000;
         private const float HireSeconds = 30f;
         private const float SettledMove = 0.02f;
         private const float SettleWindow = 0.25f;
@@ -208,7 +208,7 @@ namespace Pit.Tests.PlayMode
         /// p99 ceiling.
         /// </summary>
         [UnityTest]
-        public IEnumerator Village_Stash10000Items_Scrolled_FrameUnderCeiling()
+        public IEnumerator Village_Stash1000Items_Scrolled_FrameUnderCeiling()
         {
             if (!_game.UsesScratchSave())
             {
@@ -254,7 +254,7 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(view, Is.Not.Null, $"the stash window is shown (open: {windows.IsOpen(WindowId.Stash)}, the hub watched: {watched.IsHub})");
-            Assert.That(view.Count.text, Is.EqualTo($"{StashItems} items"), "the stash window shows the stash");
+            Assert.That(view.Count.text, Is.EqualTo($"{StashItems}/{StashItems}"), "the stash window shows the stash");
             Assert.That(openingSortMs, Is.GreaterThan(0.0), "the opening frame sorted the stash (each fixture's stash differs)");
             using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
             int rows = (StashItems + 8) / 9;
@@ -284,7 +284,7 @@ namespace Pit.Tests.PlayMode
         /// scrolled. The steady frames are held to the frame ceiling and the windows' p99 ceiling.
         /// </summary>
         [UnityTest]
-        public IEnumerator Village_ShopSell10000Items_Scrolled_FrameUnderCeiling()
+        public IEnumerator Village_ShopSell1000Items_Scrolled_FrameUnderCeiling()
         {
             if (!_game.UsesScratchSave())
             {
@@ -421,7 +421,7 @@ namespace Pit.Tests.PlayMode
         /// steady frames are held to the frame ceiling and the windows' p99 ceiling.
         /// </summary>
         [UnityTest]
-        public IEnumerator Village_ForgeDismantle10000Items_QuestTaken_Scrolled_FrameUnderCeiling()
+        public IEnumerator Village_ForgeDismantle1000Items_QuestTaken_Scrolled_FrameUnderCeiling()
         {
             if (!_game.UsesScratchSave())
             {

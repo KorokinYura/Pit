@@ -33,7 +33,8 @@ namespace Pit.UI.Forge
         private readonly List<DismantleRequestLine> _lines = new List<DismantleRequestLine>();
         private readonly DismantleQuestion _question = new DismantleQuestion();
         // The words the dismantle deal system refuses with.
-        private readonly OwnReasons _own = new OwnReasons(ShopRefusals.Empty, ShopRefusals.SlotTwice, ItemRefusals.SlotChanged, ItemRefusals.NotDismantlable, ItemRefusals.Locked);
+        private readonly OwnReasons _own = new OwnReasons(ShopRefusals.Empty, ShopRefusals.SlotTwice, ItemRefusals.SlotChanged, ItemRefusals.NotDismantlable, ItemRefusals.Locked,
+            ItemRefusals.StashFull);
         // The deal it waits for; 0, which no sent deal has, for none.
         private ulong _dealId;
 

@@ -13,6 +13,8 @@ namespace Pit.Sim.Core
         public uint RandomSeed;
         public int GroundItemDespawnTicks;
         public int InventorySlotCount;
+        /// <summary>How many filled slots the shared stash holds (SharedStash.Capacity).</summary>
+        public int StashCapacity;
         public int SkillBarSlotCount;
         /// <summary>The active character limit at the start of a game; quest rewards raise it (ActiveCharacterLimit).</summary>
         public int StartingActiveCharacterLimit;

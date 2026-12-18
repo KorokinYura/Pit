@@ -6,8 +6,8 @@ namespace Pit.UI.Common
 {
     /// <summary>
     /// A grid of pooled item slots, columns a row, every pitch from its content's top left: only the slots of the rows shown
-    /// at once exist, made once, moved and drawn again when the grid scrolls by a row or what it shows changed, so 10 000
-    /// items cost what a screenful does. A plain class a view makes in its Attach from its own serialized fields; without a
+    /// at once exist, made once, moved and drawn again when the grid scrolls by a row or what it shows changed, so a full
+    /// stash costs what a screenful does. A plain class a view makes in its Attach from its own serialized fields; without a
     /// scroll it is never scrolled and shows its first rows. A scrolled one never shows an empty row under its last (decision
     /// 27 of M4e) and can bring a place into view. It says which place each slot shows; its owner draws them.
     /// </summary>

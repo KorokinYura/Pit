@@ -6,27 +6,38 @@ namespace Pit.Sim.Items
 {
     /// <summary>
     /// Adds, places and removes items in a slot inventory. Stackable items top up existing stacks first (ascending slot
-    /// order, up to MaxStack), then fill empty slots in ascending order; a full inventory still tops up stacks. An
-    /// unlimited inventory (the shared stash) appends slots when the existing ones are full and trims trailing empty
-    /// slots after removing, so filled slots never move.
+    /// order, up to MaxStack), then fill empty slots in ascending order; a full inventory still tops up stacks. A
+    /// growing inventory (the shared stash) appends slots when the existing ones are full, up to its limit of filled
+    /// slots, and trims trailing empty slots after removing, so filled slots never move. The limit is its capacity, or
+    /// what it already holds when that is more, taken when the editor is made: make one per operation, before the
+    /// operation removes anything, so the slots it frees count as room also over the capacity.
     /// </summary>
     public struct InventoryEditor : IItemCounts
     {
         private DynamicBuffer<InventorySlot> _slots;
         private readonly BlobAssetReference<ContentBlob> _content;
-        private readonly bool _isUnlimited;
+        private readonly bool _isGrowing;
+        private readonly int _filledLimit;
 
+        /// <summary>An inventory with exactly the slots it has.</summary>
         public InventoryEditor(DynamicBuffer<InventorySlot> slots, BlobAssetReference<ContentBlob> content)
-            : this(slots, content, false)
-        {
-        }
-
-        public InventoryEditor(DynamicBuffer<InventorySlot> slots, BlobAssetReference<ContentBlob> content, bool isUnlimited)
         {
             _slots = slots;
             _content = content;
-            _isUnlimited = isUnlimited;
+            _isGrowing = false;
+            _filledLimit = 0;
         }
+
+        /// <summary>A growing inventory that may hold this many filled slots, or as many as it holds now when that is more.</summary>
+        public InventoryEditor(DynamicBuffer<InventorySlot> slots, BlobAssetReference<ContentBlob> content, int growthCapacity)
+            : this(slots, content)
+        {
+            _isGrowing = true;
+            _filledLimit = math.max(growthCapacity, CountFilled());
+        }
+
+        /// <summary>Whether a growing inventory, also one written past this editor, now holds more filled slots than its limit.</summary>
+        public bool IsOverLimit => _isGrowing && CountFilled() > _filledLimit;
 
         /// <summary>Adds up to <paramref name="count"/> unlocked items and returns how many were added.</summary>
         public int TryAdd(ContentId itemId, int count)
@@ -105,7 +116,7 @@ namespace Pit.Sim.Items
                 remaining -= removed;
             }
 
-            if (_isUnlimited)
+            if (_isGrowing)
             {
                 TrimEmptyTail();
             }
@@ -123,10 +134,10 @@ namespace Pit.Sim.Items
         }
 
         /// <summary>
-        /// How many more of the item fit: free room in its stacks plus MaxStack per empty slot; int.MaxValue when
-        /// unlimited, 0 for an item missing from content.
+        /// How many more of the item fit: free room in its stacks plus MaxStack per free slot, counting
+        /// <paramref name="freedSlots"/> slots that other items will leave first; 0 for an item missing from content.
         /// </summary>
-        public int CalculateCapacity(ContentId itemId)
+        public int CalculateCapacity(ContentId itemId, int freedSlots = 0)
         {
             int maxStack = MaxStackOf(itemId);
             if (maxStack <= 0)
@@ -134,26 +145,25 @@ namespace Pit.Sim.Items
                 return 0;
             }
 
-            if (_isUnlimited)
-            {
-                return int.MaxValue;
-            }
-
-            long capacity = 0;
+            int filled = 0;
+            long stackRoom = 0;
             for (int i = 0; i < _slots.Length; i++)
             {
                 var slot = _slots[i];
                 if (slot.IsEmpty)
                 {
-                    capacity += maxStack;
+                    continue;
                 }
-                else if (slot.ItemId == itemId && slot.Instance == Entity.Null)
+
+                filled++;
+                if (slot.ItemId == itemId && slot.Instance == Entity.Null)
                 {
-                    capacity += math.max(0, maxStack - slot.Count);
+                    stackRoom += math.max(0, maxStack - slot.Count);
                 }
             }
 
-            return (int)math.min(capacity, int.MaxValue);
+            long freeSlots = (long)CalculateFree(filled) + freedSlots;
+            return (int)math.min(freeSlots * maxStack + stackRoom, int.MaxValue);
         }
 
         public bool CanAcceptAny(ContentId itemId)
@@ -174,6 +184,21 @@ namespace Pit.Sim.Items
             }
 
             return total;
+        }
+
+        /// <summary>How many slots hold something; reads no content.</summary>
+        public int CountFilled()
+        {
+            int filled = 0;
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                if (!_slots[i].IsEmpty)
+                {
+                    filled++;
+                }
+            }
+
+            return filled;
         }
 
         private int Add(ContentId itemId, int count, bool isLocked)
@@ -199,7 +224,8 @@ namespace Pit.Sim.Items
                 remaining -= added;
             }
 
-            for (int i = 0; i < _slots.Length && remaining > 0; i++)
+            int free = remaining > 0 ? CalculateFree(CountFilled()) : 0;
+            for (int i = 0; i < _slots.Length && remaining > 0 && free > 0; i++)
             {
                 if (!_slots[i].IsEmpty)
                 {
@@ -209,9 +235,11 @@ namespace Pit.Sim.Items
                 int added = math.min(remaining, maxStack);
                 _slots[i] = new InventorySlot { ItemId = itemId, Count = added, IsLocked = isLocked };
                 remaining -= added;
+                free--;
             }
 
-            while (_isUnlimited && remaining > 0)
+            // Only a growing inventory still has free slots here: a bag's were all just filled.
+            for (; remaining > 0 && free > 0; free--)
             {
                 int added = math.min(remaining, maxStack);
                 _slots.Add(new InventorySlot { ItemId = itemId, Count = added, IsLocked = isLocked });
@@ -221,20 +249,26 @@ namespace Pit.Sim.Items
             return count - remaining;
         }
 
-        /// <summary>The first empty slot, a new one when unlimited and full, or -1.</summary>
+        /// <summary>With this many filled, how many more slots may be: empty ones and, for a growing inventory, ones it may still append.</summary>
+        private int CalculateFree(int filled)
+        {
+            return math.max(0, (_isGrowing ? _filledLimit : _slots.Length) - filled);
+        }
+
+        /// <summary>The first empty slot, a new one when a growing inventory has none, or -1 when no more may be filled.</summary>
         private int FindEmptySlot()
         {
+            if (CalculateFree(CountFilled()) == 0)
+            {
+                return -1;
+            }
+
             for (int i = 0; i < _slots.Length; i++)
             {
                 if (_slots[i].IsEmpty)
                 {
                     return i;
                 }
-            }
-
-            if (!_isUnlimited)
-            {
-                return -1;
             }
 
             _slots.Add(default);

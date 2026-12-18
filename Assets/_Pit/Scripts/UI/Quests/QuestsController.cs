@@ -40,7 +40,7 @@ namespace Pit.UI.Quests
         private readonly TickHold<ContentId> _hold;
         private readonly WindowLine _line;
         private readonly OwnReasons _own = new OwnReasons(QuestRefusals.Unknown, QuestRefusals.Taken, QuestRefusals.Completed, QuestRefusals.NeedsQuest,
-            QuestRefusals.LogFull, QuestRefusals.NotTaken, QuestRefusals.NotFinished);
+            QuestRefusals.LogFull, QuestRefusals.NotTaken, QuestRefusals.NotFinished, QuestRefusals.StashFull);
         // The orders whose tick has not been decided yet.
         private readonly List<(ContentId Quest, bool IsClaim)> _waiting = new List<(ContentId Quest, bool IsClaim)>();
         // In QuestsTab's order: the quest chosen on each tab; none for the first row.

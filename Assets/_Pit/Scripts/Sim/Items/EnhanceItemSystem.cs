@@ -17,7 +17,8 @@ namespace Pit.Sim.Items
     /// EnhancementRules: success raises the level (a fresh item gets an instance at level 1, linked to its slot by
     /// AttachItemInstanceSystem); a failed stable scroll changes nothing else; a failed normal scroll destroys the item
     /// and puts its crystals into its character's inventory (stacking as any add), what doesn't fit and a stash item's
-    /// into the stash. A fresh item already enhanced earlier this tick is rejected, since its
+    /// into the stash. A scroll that can destroy the item is refused before the roll when the crystals would fit neither
+    /// place, so they are never lost. A fresh item already enhanced earlier this tick is rejected, since its
     /// instance is still pending. Requests are applied in an order derived from their content.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -49,12 +50,12 @@ namespace Pit.Sim.Items
             var economy = SystemAPI.GetSingleton<EconomyRules>();
             ref var random = ref SystemAPI.GetSingletonRW<SimRandom>().ValueRW;
             ref var ids = ref SystemAPI.GetSingletonRW<PersistentIdAllocator>().ValueRW;
-            var containers = new ItemContainers(
-                SystemAPI.GetBufferLookup<InventorySlot>(),
-                SystemAPI.GetBufferLookup<EquipmentSlot>(),
-                SystemAPI.GetComponentLookup<SharedStash>(true),
-                SystemAPI.GetComponentLookup<GroupMember>(true),
-                SystemAPI.GetComponentLookup<Group>(true));
+            var stashes = SystemAPI.GetComponentLookup<SharedStash>(true);
+            var members = SystemAPI.GetComponentLookup<GroupMember>(true);
+            var groups = SystemAPI.GetComponentLookup<Group>(true);
+            // The checks read the containers read-only, so a refused attempt leaves their change versions as they were.
+            var seen = new ItemContainers(SystemAPI.GetBufferLookup<InventorySlot>(true), SystemAPI.GetBufferLookup<EquipmentSlot>(true), stashes, members, groups);
+            var containers = new ItemContainers(SystemAPI.GetBufferLookup<InventorySlot>(), SystemAPI.GetBufferLookup<EquipmentSlot>(), stashes, members, groups);
             var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var enhancements = SystemAPI.GetComponentLookup<Enhancement>();
             var statsChanged = SystemAPI.GetComponentLookup<PermanentStatsChanged>();
@@ -70,19 +71,19 @@ namespace Pit.Sim.Items
                 var request = requests[i].Request;
                 var container = request.Container;
                 var scrollContainer = request.ScrollContainer;
-                if (!containers.Exists(container) || !containers.Exists(scrollContainer))
+                if (!seen.Exists(container) || !seen.Exists(scrollContainer))
                 {
                     rejections.Reject("Item container does not exist.");
                     continue;
                 }
 
-                if (containers.IsFallen(container.Owner, fallen) || containers.IsFallen(scrollContainer.Owner, fallen))
+                if (seen.IsFallen(container.Owner, fallen) || seen.IsFallen(scrollContainer.Owner, fallen))
                 {
                     rejections.Reject(ItemRefusals.DeadCharacter);
                     continue;
                 }
 
-                if (IsStashOutOfReach(containers, container, scrollContainer) || IsStashOutOfReach(containers, scrollContainer, container))
+                if (IsStashOutOfReach(seen, container, scrollContainer) || IsStashOutOfReach(seen, scrollContainer, container))
                 {
                     rejections.Reject("The stash is only reachable in the hub.");
                     continue;
@@ -94,14 +95,14 @@ namespace Pit.Sim.Items
                     continue;
                 }
 
-                var stack = containers.Get(container, request.Slot);
+                var stack = seen.Get(container, request.Slot);
                 if (stack.IsEmpty)
                 {
                     rejections.Reject("No item in this slot.");
                     continue;
                 }
 
-                var scroll = containers.Get(scrollContainer, request.ScrollSlot);
+                var scroll = seen.Get(scrollContainer, request.ScrollSlot);
                 if (stack.ItemId != request.ItemId || stack.Instance != request.Instance || scroll.ItemId != request.ScrollItemId)
                 {
                     rejections.Reject("The slot no longer holds that item.");
@@ -147,6 +148,18 @@ namespace Pit.Sim.Items
                 }
 
                 var scrollType = content.Value.Items[scrollIndex].ScrollType;
+                int crystals = economy.CalculateCrystalYield(item.Price);
+                bool isBreakable = scrollType != ScrollType.Stable && chance < SimRandom.CertainPermille;
+                if (isBreakable && crystals > CalculateCrystalRoom(seen, container, scroll.Count == 1, stash, economy.CrystalItemId, content))
+                {
+                    rejections.Reject(ItemRefusals.StashFull);
+                    continue;
+                }
+
+                // A stash item's: made before the scroll and the item leave the stash, so their slots count as room also over
+                // its capacity. A character's attempt takes the stash for writing only when crystals go there.
+                bool isStashItem = seen.IsStash(container);
+                var stashInventory = isStashItem ? containers.GetInventory(stash, content) : default;
                 scroll.Count--;
                 containers.Set(scrollContainer, request.ScrollSlot, scroll.Count > 0 ? scroll : default);
 
@@ -186,8 +199,7 @@ namespace Pit.Sim.Items
                     }
 
                     // A character's item breaks into its own bag, what doesn't fit into the stash; the stash's into the stash.
-                    int crystals = economy.CalculateCrystalYield(item.Price);
-                    if (crystals > 0 && !containers.IsUnlimited(container))
+                    if (crystals > 0 && !isStashItem)
                     {
                         var bag = new ItemContainerRef { Owner = container.Owner, Kind = ContainerKind.Inventory };
                         bagCrystals = containers.GetInventory(bag, content).TryAdd(economy.CrystalItemId, crystals);
@@ -195,7 +207,12 @@ namespace Pit.Sim.Items
 
                     if (crystals > bagCrystals)
                     {
-                        stashCrystals = containers.GetInventory(stash, content).TryAdd(economy.CrystalItemId, crystals - bagCrystals);
+                        if (!isStashItem)
+                        {
+                            stashInventory = containers.GetInventory(stash, content);
+                        }
+
+                        stashCrystals = stashInventory.TryAdd(economy.CrystalItemId, crystals - bagCrystals);
                     }
                 }
 
@@ -216,10 +233,27 @@ namespace Pit.Sim.Items
             commands.Dispose();
         }
 
+        /// <summary>
+        /// How many crystals of a broken item find room in its character's bag and the stash, or in the stash for a stash
+        /// item, with the slots the item and a last scroll leave (both lie in that one place).
+        /// </summary>
+        private long CalculateCrystalRoom(in ItemContainers containers, in ItemContainerRef container, bool isLastScroll, in ItemContainerRef stash, ContentId crystalId, BlobAssetReference<ContentBlob> content)
+        {
+            int freedSlots = (container.Kind == ContainerKind.Inventory ? 1 : 0) + (isLastScroll ? 1 : 0);
+            var stashInventory = containers.GetInventory(stash, content);
+            if (containers.IsStash(container))
+            {
+                return stashInventory.CalculateCapacity(crystalId, freedSlots);
+            }
+
+            var bag = new ItemContainerRef { Owner = container.Owner, Kind = ContainerKind.Inventory };
+            return (long)containers.GetInventory(bag, content).CalculateCapacity(crystalId, freedSlots) + stashInventory.CalculateCapacity(crystalId);
+        }
+
         /// <summary>Whether the container is the stash and the other one's owner can't reach it.</summary>
         private bool IsStashOutOfReach(in ItemContainers containers, in ItemContainerRef container, in ItemContainerRef other)
         {
-            return containers.IsUnlimited(container) && !containers.IsReachable(container, other.Owner);
+            return containers.IsStash(container) && !containers.IsReachable(container, other.Owner);
         }
 
         private bool IsPending(NativeList<PendingItemInstance> pending, in ItemContainerRef container, int slot)

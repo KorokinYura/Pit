@@ -20,7 +20,9 @@ namespace Pit.Sim.Items
     /// from a living character's inventory or equipment near it there (HandOverRule, read in the tick the move is applied),
     /// never from the stash. Moving into an inventory slot fills it or merges the same
     /// stackable item; onto another item it swaps inside one container, while from another container (also from
-    /// equipment) the item, or what doesn't merge, just goes into the target inventory's free room. Only a character's own inventory or equipment
+    /// equipment) the item, or what doesn't merge, just goes into the target inventory's free room. A move that would fill
+    /// more of the stash's slots than it may (InventoryEditor's limit) is refused, also onto a named empty slot or as a
+    /// split inside it. Only a character's own inventory or equipment
     /// can equip it: the whole stack moves and displaces what the slot holds (and the other hand when two-handed rules
     /// demand it) back into the source container. A move that can't be completed, or that would break the hands
     /// (EquipmentFit.AreHandsValid: a two-handed weapon next to an off-hand item, or a weapon in the off hand of a
@@ -221,7 +223,16 @@ namespace Pit.Sim.Items
 
                 var fromBackup = Backup(from);
                 var toBackup = Backup(to);
+                bool isToStash = Containers.IsStash(to);
+                var stash = isToStash ? Containers.GetInventory(to, Content) : default;
                 bool isMoved = TryApply(request, stack, count, out reason);
+                // Writes to a named slot don't keep to the stash's limit by themselves.
+                if (isMoved && isToStash && stash.IsOverLimit)
+                {
+                    reason = ItemRefusals.StashFull;
+                    isMoved = false;
+                }
+
                 // Displaced items return to the source by slot fit alone, which can't see the other hand.
                 if (isMoved && (!AreHandsValid(from, true) || !AreHandsValid(to, true)))
                 {
@@ -254,7 +265,7 @@ namespace Pit.Sim.Items
             private bool MayHandOver(in ItemContainerRef from, in ItemContainerRef to, out FixedString128Bytes reason)
             {
                 reason = ItemRefusals.NotHere;
-                if (Containers.IsUnlimited(from))
+                if (Containers.IsStash(from))
                 {
                     return false;
                 }
@@ -384,6 +395,12 @@ namespace Pit.Sim.Items
                 int toSlot = request.ToSlot;
                 var moving = stack;
                 moving.Count = count;
+                if (toSlot >= Containers.SlotCount(to) && Containers.IsFullStash(to))
+                {
+                    reason = ItemRefusals.StashFull;
+                    return false;
+                }
+
                 if (toSlot >= Containers.SlotCount(to) || !Containers.Accepts(to, toSlot, moving, Content))
                 {
                     reason = "The item does not fit that slot.";
@@ -413,7 +430,7 @@ namespace Pit.Sim.Items
                         added += Containers.GetInventory(to, Content).TryAdd(stack.ItemId, count - added, stack.IsLocked);
                         if (added == 0)
                         {
-                            reason = "No room for the item.";
+                            reason = NoRoomReason(to, stack.ItemId);
                             return false;
                         }
                     }
@@ -466,12 +483,24 @@ namespace Pit.Sim.Items
 
                 if (added == 0)
                 {
-                    reason = "No room for the item.";
+                    reason = NoRoomReason(to, stack.ItemId);
                     return false;
                 }
 
                 TakeFrom(from, fromSlot, stack, added);
                 return true;
+            }
+
+            /// <summary>Why nothing of an item went into an inventory; an item missing from content never fits, however much room there is.</summary>
+            private FixedString128Bytes NoRoomReason(in ItemContainerRef to, ContentId itemId)
+            {
+                FixedString128Bytes reason = "No room for the item.";
+                if (Containers.IsStash(to) && MaxStackOf(itemId) > 0)
+                {
+                    reason = ItemRefusals.StashFull;
+                }
+
+                return reason;
             }
 
             /// <summary>

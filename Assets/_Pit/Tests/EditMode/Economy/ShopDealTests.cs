@@ -605,7 +605,7 @@ namespace Pit.Tests.Economy
             Assert.That(sim.Gold, Is.EqualTo(8));
         }
 
-        /// <summary>The second line's item is missing, so the first was already placed: the restore gives the stash back as it was.</summary>
+        /// <summary>The second line's item is missing from content, so the first isn't placed either.</summary>
         [Test]
         public void BuybackDeal_OneItemRemovedFromContent_NothingBack_StashUnchanged()
         {
@@ -624,6 +624,66 @@ namespace Pit.Tests.Economy
             sim.Tick();
 
             AssertRefused(sim, sim.Answers.Buyback, deal, "This item can't be bought back.", before);
+        }
+
+        /// <summary>The second line doesn't fit, so the first isn't bought either.</summary>
+        [Test]
+        public void BuyDeal_IntoFullStash_NothingBought()
+        {
+            using var sim = FullStash();
+            var before = new Belongings(sim);
+
+            ulong deal = sim.BuyDeal(Shop, sim.InventoryOf(sim.Stash), ("rage_potion", 1), ("rusty_sword", 1));
+            sim.Tick();
+
+            before.AssertRefused("Not enough room.");
+            Assert.That((sim.Answers.Buy.DealId, sim.Answers.Buy.IsDone), Is.EqualTo((deal, false)));
+        }
+
+        [Test]
+        public void BuyDeal_IntoFullStash_TopsUpStack()
+        {
+            using var sim = FullStash();
+
+            sim.BuyDeal(Shop, sim.InventoryOf(sim.Stash), ("rage_potion", 3));
+            sim.Tick();
+
+            Assert.That(Rejections(sim), Is.Zero);
+            Assert.That(CountOf(sim, sim.Stash, "rage_potion"), Is.EqualTo(8));
+        }
+
+        /// <summary>Two sales, room for one: the first was already placed, so the restore gives the stash back as it was.</summary>
+        [Test]
+        public void BuybackDeal_IntoFullStash_NothingBack()
+        {
+            using var sim = FullStash();
+            sim.Put(sim.InventoryOf(sim.Stash), 2, "iron_sword", 1);
+            sim.Sell(2, "iron_sword");
+            sim.Sell(1, "leather_cap");
+            var before = new Belongings(sim);
+
+            ulong deal = sim.BuybackDeal(0, 1);
+            sim.Tick();
+
+            before.AssertRefused("Not enough room.");
+            Assert.That((sim.Answers.Buyback.DealId, sim.Answers.Buyback.IsDone), Is.EqualTo((deal, false)));
+        }
+
+        [Test]
+        public void BuybackDeals_TwoInOneTick_SecondFindsStashFull()
+        {
+            using var sim = FullStash();
+            sim.Put(sim.InventoryOf(sim.Stash), 2, "iron_sword", 1);
+            sim.Sell(2, "iron_sword");
+            sim.Sell(1, "leather_cap");
+
+            sim.BuybackDeal(0);
+            sim.BuybackDeal(1);
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("Not enough room."));
+            Assert.That(sim.BuybackList, Has.Length.EqualTo(1));
+            Assert.That(Slots(sim, sim.Stash).Count(slot => !slot.IsEmpty), Is.EqualTo(2));
         }
 
         /// <summary>The answer is kept state: a frame that runs several ticks still finds it.</summary>
@@ -724,6 +784,25 @@ namespace Pit.Tests.Economy
             try
             {
                 sim.Gold = gold;
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
+            return sim;
+        }
+
+        /// <summary>1000 gold and a stash of capacity 2 holding 5 rage potions and a cap.</summary>
+        private SimTestWorld FullStash()
+        {
+            var sim = new SimTestWorld(ticks: 1, stashCapacity: 2);
+            try
+            {
+                sim.Gold = 1000;
+                sim.Put(sim.InventoryOf(sim.Stash), 0, "rage_potion", 5);
+                sim.Put(sim.InventoryOf(sim.Stash), 1, "leather_cap", 1);
             }
             catch
             {

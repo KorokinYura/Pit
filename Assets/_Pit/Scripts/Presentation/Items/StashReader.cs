@@ -68,7 +68,7 @@ namespace Pit.Presentation.Items
         private void Fill(Entity stash)
         {
             var snapshot = Snapshot.Value;
-            bool isChanged = snapshot.SetOwner(stash);
+            bool isChanged = snapshot.SetStash(stash, _entityManager.GetComponentData<SharedStash>(stash).Capacity);
             var buffer = _entityManager.GetBuffer<InventorySlot>(stash, true);
             int count = 0;
             for (int i = 0; i < buffer.Length; i++)

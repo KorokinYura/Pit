@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -56,6 +58,109 @@ namespace Pit.Tests.Quests
 
             Assert.That(sim.ChangeVersionOf<CompletedQuest>(log), Is.EqualTo(completed));
             Assert.That(sim.CompletedQuests, Is.EqualTo(new[] { new ContentId("rat_hunt") }));
+        }
+
+        /// <summary>The reward doesn't fit: the quest stays finished and is claimed once there is room.</summary>
+        [Test]
+        public void Claim_RewardDoesNotFitStash_RefusedStaysFinished()
+        {
+            using var sim = TailQuest(1, 4, "rage_potion");
+            var before = new Belongings(sim);
+
+            sim.TurnInQuest("tail_collector");
+            before.AssertRefused("The stash is full.");
+
+            sim.Put(sim.InventoryOf(sim.Stash), 0, "rat_tail", 3);
+            sim.TurnInQuest("tail_collector");
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.ActiveQuests, Is.Empty);
+        }
+
+        /// <summary>In a full stash and in one over its capacity.</summary>
+        [Test]
+        public void Claim_BroughtItemsFreeTheSlot_RewardTakesIt([Values(false, true)] bool isOverCapacity)
+        {
+            using var sim = TailQuest(1, 3, "rage_potion");
+            if (isOverCapacity)
+            {
+                sim.Put(sim.InventoryOf(sim.Stash), 1, "leather_cap", 1);
+            }
+
+            sim.TurnInQuest("tail_collector");
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(sim.SeenItem(sim.InventoryOf(sim.Stash), 0), Is.EqualTo(new ContentId("rage_potion")));
+        }
+
+        /// <summary>The first of two rewards fits, the second doesn't: none is given.</summary>
+        [Test]
+        public void Claim_OneOfTwoRewardsFits_Refused()
+        {
+            using var sim = TailQuest(2, 4, "rage_potion", "leather_cap");
+            var before = new Belongings(sim);
+
+            sim.TurnInQuest("tail_collector");
+
+            before.AssertRefused("The stash is full.");
+        }
+
+        /// <summary>Two finished quests and room for one reward: whichever the simulation's order takes first gets it, the other stays finished.</summary>
+        [Test]
+        public void TwoClaimsSameTick_RoomForOneReward_SecondRefused()
+        {
+            var content = new TestContent().Create();
+            BringTails(content, "tail_collector", "rage_potion");
+            BringTails(content, "veteran", "leather_cap");
+            using var sim = new SimTestWorld(content, ticks: 1, stashCapacity: 2);
+            sim.TakeQuest("tail_collector");
+            sim.TakeQuest("veteran");
+            sim.Put(sim.InventoryOf(sim.Stash), 0, "rat_tail", 10);
+            sim.Tick();
+
+            sim.Queue(new TurnInQuestRequest { QuestId = new ContentId("tail_collector") });
+            sim.Queue(new TurnInQuestRequest { QuestId = new ContentId("veteran") });
+            sim.Tick();
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "The stash is full." }));
+            Assert.That(sim.ActiveQuests.Length, Is.EqualTo(1), "one claimed, one kept");
+            bool isCollectorKept = sim.ActiveQuests[0].QuestId == new ContentId("tail_collector");
+            var stash = sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash, true).AsNativeArray().ToArray();
+            Assert.That(stash.Select(slot => (slot.ItemId, slot.Count)), Is.EqualTo(new[] { (new ContentId("rat_tail"), 7), (new ContentId(isCollectorKept ? "leather_cap" : "rage_potion"), 1) }), "one quest's tails taken, one reward given");
+
+            sim.Put(sim.InventoryOf(sim.Stash), 0, "rat_tail", 3);
+            sim.TurnInQuest(isCollectorKept ? "tail_collector" : "veteran");
+            Assert.That(sim.RejectionReasons(), Is.Empty, "still finished: claimed once there is room");
+        }
+
+        /// <summary>Makes a quest ask only for 3 tails and give one item.</summary>
+        private void BringTails(ContentDefinitions content, string questKey, string reward)
+        {
+            var quest = content.Quests.Find(definition => definition.Key == questKey);
+            quest.Objectives = new List<QuestObjectiveDefinition> { new QuestObjectiveDefinition { Kind = QuestObjectiveKind.BringItems, Item = "rat_tail", Count = 3 } };
+            quest.RewardItems = new List<QuestRewardDefinition> { new QuestRewardDefinition { Item = reward, Count = 1 } };
+        }
+
+        /// <summary>The tail_collector quest asking only for its 3 tails and giving these items, taken, with this many tails in a stash of this capacity.</summary>
+        private SimTestWorld TailQuest(int capacity, int tails, params string[] rewards)
+        {
+            var content = new TestContent().Create();
+            var quest = content.Quests.Find(definition => definition.Key == "tail_collector");
+            quest.Objectives.RemoveAll(objective => objective.Kind == QuestObjectiveKind.Kill);
+            quest.RewardItems = rewards.Select(item => new QuestRewardDefinition { Item = item, Count = 1 }).ToList();
+            var sim = new SimTestWorld(content, ticks: 1, stashCapacity: capacity);
+            try
+            {
+                sim.TakeQuest("tail_collector");
+                sim.Put(sim.InventoryOf(sim.Stash), 0, "rat_tail", tails);
+                sim.Tick();
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
+            return sim;
         }
 
         private void ClaimRatHunt(SimTestWorld sim, Entity hero)

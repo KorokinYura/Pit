@@ -540,7 +540,7 @@ namespace Pit.Sim.Content
             }
         }
 
-        /// <summary>A shop sells only priced items (a free one would let a single request fill the unlimited stash without end), and never a trophy.</summary>
+        /// <summary>A shop sells only priced items (a free one would let a single request fill the whole stash), and never a trophy.</summary>
         private void BuildShops(ref BlobBuilder builder, ref ContentBlob root, List<ShopDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
         {
             var sorted = SortById(definitions, shop => shop.Key);

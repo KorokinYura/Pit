@@ -26,18 +26,48 @@ namespace Pit.Tests.Items
         }
 
         [Test]
-        public void Stash_GrowsWithoutLimit()
+        public void Bootstrap_StashCapacityFromConfig()
         {
-            using var sim = new SimTestWorld();
-            sim.Tick();
-            sim.Give(sim.Stash, "leather_cap", 500);
+            using var sim = new SimTestWorld(ticks: 1, stashCapacity: 4);
 
-            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(500));
-            var containers = sim.CreateItemContainers();
+            Assert.That(sim.GetSingleton<SharedStash>().Capacity, Is.EqualTo(4));
+        }
+
+        [Test]
+        public void Stash_GrowsToItsCapacity()
+        {
+            using var sim = new SimTestWorld(ticks: 1, stashCapacity: 4);
             var stash = sim.InventoryOf(sim.Stash);
-            Assert.That(containers.IsUnlimited(stash), Is.True);
-            Assert.That(containers.SlotCount(stash), Is.EqualTo(501));
-            Assert.That(containers.GetInventory(stash, Content(sim)).CalculateCapacity(Cap), Is.EqualTo(int.MaxValue));
+            Assert.That(sim.CreateItemContainers().IsStash(stash), Is.True);
+            sim.Give(sim.Stash, "leather_cap", 3);
+            Assert.That(sim.CreateItemContainers().SlotCount(stash), Is.EqualTo(4), "with the next free slot");
+            Assert.That(sim.CreateItemContainers().GetInventory(stash, Content(sim)).CalculateCapacity(Cap), Is.EqualTo(1));
+
+            sim.Give(sim.Stash, "leather_cap", 1);
+
+            Assert.That(sim.CreateItemContainers().SlotCount(stash), Is.EqualTo(4), "no next free slot in a full stash");
+            Assert.That(sim.CreateItemContainers().GetInventory(stash, Content(sim)).TryAdd(Cap, 1), Is.Zero);
+        }
+
+        /// <summary>A stash longer than its capacity has room while fewer slots are filled.</summary>
+        [Test]
+        public void Stash_LongerThanCapacityWithHoles_HasNextFreeSlot()
+        {
+            using var sim = new SimTestWorld(ticks: 1, stashCapacity: 3);
+            var stash = sim.InventoryOf(sim.Stash);
+            for (int slot = 0; slot < 5; slot++)
+            {
+                sim.Put(stash, slot, "leather_cap", 1);
+            }
+
+            Assert.That(sim.CreateItemContainers().SlotCount(stash), Is.EqualTo(5), "over the capacity");
+            for (int slot = 0; slot < 3; slot++)
+            {
+                sim.CreateItemContainers().Set(stash, slot, default);
+            }
+
+            Assert.That(sim.CreateItemContainers().SlotCount(stash), Is.EqualTo(6));
+            Assert.That(sim.CreateItemContainers().GetInventory(stash, Content(sim)).CalculateCapacity(Cap), Is.EqualTo(1));
         }
 
         [Test]

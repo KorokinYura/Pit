@@ -10,8 +10,9 @@ namespace Pit.Sim.Items
 {
     /// <summary>
     /// The quick unload: moves every filled, unlocked inventory slot of a character to the stash in slot order (stackables
-    /// merge into stash stacks, instanced and equipment items take the first empty stash slot) and clears it. Allowed
-    /// anywhere, also in a location; equipment and locked slots stay. Characters are handled in PersistentId order.
+    /// merge into stash stacks, instanced and equipment items take the first empty stash slot). As many as fit go, the rest
+    /// stays in its slot; a character with something to unload of which nothing fits is refused. Allowed anywhere, also in
+    /// a location; equipment and locked slots stay. Characters are handled in PersistentId order.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(SetItemLockSystem))]
@@ -43,7 +44,6 @@ namespace Pit.Sim.Items
                 SystemAPI.GetComponentLookup<GroupMember>(true),
                 SystemAPI.GetComponentLookup<Group>(true));
             var stashInventory = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
-            var stash = containers.GetInventory(stashInventory, content);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
@@ -57,20 +57,34 @@ namespace Pit.Sim.Items
                     continue;
                 }
 
+                var stash = containers.GetInventory(stashInventory, content);
                 var inventory = inventories[character];
+                bool hasItems = false;
+                bool isAnyMoved = false;
                 for (int slot = 0; slot < inventory.Length; slot++)
                 {
                     var held = inventory[slot];
-                    if (held.IsEmpty || held.IsLocked)
+                    // An item missing from content never fits; it stays where it is.
+                    if (held.IsEmpty || held.IsLocked || content.Value.FindItem(held.ItemId) < 0)
                     {
                         continue;
                     }
 
-                    // Only an item missing from content fails to fit the unlimited stash; it stays where it is.
-                    if (stash.TryPlace(new ItemStack { ItemId = held.ItemId, Count = held.Count, Instance = held.Instance }))
+                    hasItems = true;
+                    int moved = held.Instance == Entity.Null
+                        ? stash.TryAdd(held.ItemId, held.Count)
+                        : stash.TryPlace(new ItemStack { ItemId = held.ItemId, Count = held.Count, Instance = held.Instance }) ? held.Count : 0;
+                    if (moved > 0)
                     {
-                        inventory[slot] = default;
+                        isAnyMoved = true;
+                        held.Count -= moved;
+                        inventory[slot] = held.Count > 0 ? held : default;
                     }
+                }
+
+                if (hasItems && !isAnyMoved)
+                {
+                    rejections.Reject(ItemRefusals.StashFull);
                 }
             }
 

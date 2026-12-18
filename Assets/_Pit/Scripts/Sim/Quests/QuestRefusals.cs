@@ -1,3 +1,5 @@
+using Pit.Sim.Items;
+
 namespace Pit.Sim.Quests
 {
     /// <summary>
@@ -20,5 +22,7 @@ namespace Pit.Sim.Quests
         public const string NotTaken = "The quest is not taken.";
         /// <summary>A claim before every objective is met.</summary>
         public const string NotFinished = "The quest is not finished.";
+        /// <summary>A claim whose reward items don't fit the stash, the slots the brought items free counted as free.</summary>
+        public const string StashFull = ItemRefusals.StashFull;
     }
 }

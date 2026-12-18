@@ -17,7 +17,7 @@ namespace Pit.UI.Shop
     /// 24; the count "N/M" on the search's row on every tab), the tab's left grid, the arrow and the tab's list; under them
     /// the gold and the list's total, the
     /// window's line, and the buttons Into (Buy only), the confirm and Reset, at the same places on every tab. Both grids
-    /// are virtualized <see cref="SlotGrid"/>s scrolled by whole rows, so the stash's 10 000 items and a list's
+    /// are virtualized <see cref="SlotGrid"/>s scrolled by whole rows, so a full stash and a list's
     /// ShopListCapacity lines cost what a screenful does (decisions 25 and 26). It writes a text only when its value changed,
     /// tells <see cref="ShopController"/> what the player did, and decides nothing.
     /// </summary>
