@@ -5,6 +5,7 @@ using System.Reflection;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
+using Pit.DevTools;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
@@ -47,7 +48,8 @@ namespace Pit.Tests.UI
 
                 foreach (var component in prefab.GetComponentsInChildren<MonoBehaviour>(true))
                 {
-                    if (component.GetType().Assembly != typeof(UiConfig).Assembly)
+                    var assembly = component.GetType().Assembly;
+                    if (assembly != typeof(UiConfig).Assembly && assembly != typeof(DebugView).Assembly)
                     {
                         continue;
                     }
@@ -1164,6 +1166,171 @@ namespace Pit.Tests.UI
             Assert.That(prefab.GetComponentsInChildren<TMP_Text>(true).Select(text => text.richText), Has.All.False);
         }
 
+        /// <summary>
+        /// The dev tools' window, whose prefab only their config names: the left column's controls, the speeds and the
+        /// rejected commands where the v19 debug block puts them, with its words.
+        /// </summary>
+        [Test]
+        public void DebugWindow_PartsWhereManifestSays()
+        {
+            var prefab = DevTools().DebugWindowPrefab;
+            var view = prefab.GetComponent<DebugView>();
+            var debug = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["debug"]!;
+            var left = debug["left"]!;
+            var right = debug["right"]!;
+
+            Assert.That(Config().WindowPrefabs.Select(window => window.Id), Has.No.Member(WindowId.Debug), "a release build doesn't have it");
+            Assert.That(view, Is.Not.Null);
+            Assert.That(view.Frame, Is.SameAs(prefab));
+            Assert.That(prefab.Rect.rect.size, Is.EqualTo(new Vector2((float)debug["w"]!, (float)debug["h"]!)));
+            Assert.That(prefab.Title.text, Is.EqualTo((string)debug["title"]!));
+            var content = prefab.Content;
+            Assert.That(content.rect.size, Is.EqualTo(new Vector2((float)right["x"]! + (float)right["w"]!, (float)left["h"]!)));
+            AssertParts(content, new Dictionary<string, Rect> { ["World"] = Block(left), ["Character"] = Block(right) });
+            Assert.That(view.Character, Is.SameAs(content.Find("Character")));
+
+            var speed = left["speed"]!;
+            var buttons = speed["buttons"]!;
+            var gold = left["gold"]!;
+            var rejections = left["rejections"]!;
+            var column = (RectTransform)content.Find("World");
+            var expected = new Dictionary<string, Rect>
+            {
+                ["Status"] = TextLine(left["status"]!),
+                ["QuickStart"] = Block(left["quickStart"]!),
+                ["SpeedLabel"] = LabelOf(speed["label"]!, buttons),
+                ["GoldLabel"] = LabelOf(gold["label"]!, gold["field"]!),
+                ["Gold"] = Block(gold["field"]!),
+                ["AddGold"] = Block(gold["button"]!),
+                ["Kill"] = Block(left["kill"]!),
+                ["Heal"] = Block(left["heal"]!),
+                ["RejectionsHeader"] = Block(rejections["header"]!),
+                ["Rejections"] = Block(rejections["panel"]!),
+            };
+            for (int i = 0; i < view.Speeds.Length; i++)
+            {
+                var place = Block(buttons);
+                place.x += i * (float)buttons["pitch"]!;
+                expected[view.Speeds[i].name] = place;
+                Assert.That((view.Speeds[i].Plain.name, view.Speeds[i].Chosen.name), Is.EqualTo(((string)buttons["sprites"]![0]!, (string)buttons["chosen"]!["sprite"]!)));
+                Assert.That(view.SpeedLabels[i].transform.parent, Is.SameAs(view.Speeds[i].transform));
+            }
+
+            AssertParts(column, expected);
+            Assert.That(view.Speeds, Has.Length.EqualTo(DevTools().Speeds.Length), "a button for each shipped speed");
+            Assert.That(new[] { view.QuickStart.Label.text, view.AddGold.Label.text, view.Kill.Label.text, view.Heal.Label.text }, Is.EqualTo(new[] { (string)left["quickStart"]!["label"]!, (string)gold["button"]!["label"]!, (string)left["kill"]!["label"]!, (string)left["heal"]!["label"]! }));
+            Assert.That((view.Gold.Plain.name, view.Gold.Focused.name), Is.EqualTo(((string)gold["field"]!["sprites"]![0]!, (string)gold["field"]!["sprites"]![1]!)));
+
+            var header = column.Find("RejectionsHeader");
+            Assert.That(header.GetComponent<Image>().sprite.name, Is.EqualTo((string)rejections["header"]!["sprite"]!));
+            Assert.That(header.GetComponentInChildren<TMP_Text>().text, Is.EqualTo((string)rejections["header"]!["text"]!));
+            Assert.That(header.GetComponentInChildren<TMP_Text>().color, Is.EqualTo(Config().HotkeyColor));
+            var panel = (RectTransform)column.Find("Rejections");
+            Assert.That(panel.GetComponent<Image>().sprite.name, Is.EqualTo((string)rejections["panel"]!["sprite"]!));
+            Assert.That(view.Rejections, Has.Length.EqualTo((int)rejections["rows"]!));
+            var rows = new Dictionary<string, Rect> { ["None"] = TextLine(rejections["empty"]!) };
+            for (int i = 0; i < view.Rejections.Length; i++)
+            {
+                var row = rejections["row"]!;
+                var place = TextLine(row);
+                place.y += i * (float)row["pitch"]!;
+                rows[view.Rejections[i].name] = place;
+                Assert.That(view.Rejections[i].Text.raycastPadding, Is.EqualTo(new Vector4(0f, 2f, 0f, 2f)), "the pointer is over one line at a time");
+                Assert.That(view.Rejections[i].Text.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            }
+
+            AssertParts(panel, rows);
+            Assert.That(view.NoRejections.text, Is.EqualTo((string)rejections["empty"]!["text"]!));
+            Assert.That(view.NoRejections.color, Is.EqualTo(Config().DisabledTextColor));
+            Assert.That(prefab.GetComponentsInChildren<Selectable>(true).Select(control => control.navigation.mode), Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None));
+        }
+
+        /// <summary>The Debug window's right column, the selected character's, as the v19 debug block lays it out: the shop's filter tabs and search, its slots and bars.</summary>
+        [Test]
+        public void DebugWindow_CharacterPartsWhereManifestSays()
+        {
+            var view = DevTools().DebugWindowPrefab.GetComponent<DebugView>();
+            var config = Config();
+            var manifest = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"));
+            var right = manifest["debug"]!["right"]!;
+            var xp = right["giveXp"]!;
+            var count = right["count"]!;
+            var grid = right["grid"]!;
+            var bag = right["bag"]!;
+            var tabs = manifest["shop"]!["filter"]!;
+            var classLevel = right["classLevel"]!;
+            float classWidth = (float)classLevel["w"]!;
+            AssertParts(view.Character, new Dictionary<string, Rect>
+            {
+                ["Name"] = TextLine(right["name"]!),
+                // The manifest measures it from the column's right edge.
+                ["ClassLevel"] = new Rect((float)right["w"]! - (float)classLevel["right"]! - classWidth, (float)classLevel["y"]! - 2f, classWidth, (float)classLevel["h"]! + 4f),
+                ["Xp"] = TextLine(right["xp"]!),
+                ["Health"] = TextLine(right["hp"]!),
+                ["Nobody"] = TextLine(right["empty"]!),
+                ["XpLabel"] = LabelOf(xp["label"]!, xp["field"]!),
+                ["XpAmount"] = Block(xp["field"]!),
+                ["AddXp"] = Block(xp["add"]!),
+                ["NextLevel"] = Block(xp["next"]!),
+                ["FilterRow"] = new Rect((float)right["filter"]!["x"]!, (float)right["filter"]!["y"]!, (tabs["categories"]!.Count() - 1) * (float)tabs["pitch"]! + (float)tabs["w"]!, (float)tabs["h"]!),
+                ["Search"] = Block(right["search"]!),
+                ["CountLabel"] = LabelOf(count["label"]!, count["field"]!),
+                ["Count"] = Block(count["field"]!),
+                ["Grid"] = Block(grid),
+                ["BagHeader"] = Block(bag["header"]!),
+                ["Bag"] = Block(bag["panel"]!),
+            });
+            Assert.That(new[] { view.AddXp.Label.text, view.NextLevel.Label.text, view.NoCharacter.text, view.Search.Hint.text }, Is.EqualTo(new[] { (string)xp["add"]!["label"]!, (string)xp["next"]!["label"]!, (string)right["empty"]!["text"]!, "Search" }));
+            Assert.That(new[] { view.CharacterName.color, view.ClassLevel.color, view.Xp.color, view.Health.color, view.NoCharacter.color, view.NoItems.color, view.NoBag.color }, Is.EqualTo(new[] { config.TitleColor, config.HotkeyColor, config.DigitColor, config.DigitColor, config.DisabledTextColor, config.DisabledTextColor, config.DisabledTextColor }));
+            Assert.That(view.ClassLevel.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Right));
+            Assert.That(new[] { view.CharacterName.overflowMode, view.ClassLevel.overflowMode, view.BagTemplate.Text.overflowMode }, Has.All.EqualTo(TextOverflowModes.Ellipsis));
+
+            var parts = new Dictionary<string, Rect>();
+            for (int i = 0; i < view.Filters.Length; i++)
+            {
+                parts[view.Filters[i].name] = new Rect(i * (float)tabs["pitch"]!, 0f, (float)tabs["w"]!, (float)tabs["h"]!);
+            }
+
+            parts[view.FilterLabel.name] = TextLine(right["filter"]!["label"]!);
+            AssertParts((RectTransform)view.Character.Find("FilterRow"), parts);
+            Assert.That(view.FilterNames, Is.EqualTo(tabs["categories"]!.Select(category => (string)category["name"]!)));
+            Assert.That(view.FilterGlyphs.Select(glyph => glyph.sprite.name), Is.EqualTo(tabs["categories"]!.Select(category => (string)category["sprite"]!)));
+
+            float inset = (float)grid["slotInset"]!;
+            var panel = (RectTransform)view.Character.Find("Grid");
+            var back = panel.GetComponent<Image>();
+            Assert.That((back.sprite.name, back.color), Is.EqualTo(((string)grid["sprite"]!, Color.white)));
+            AssertParts(panel, new Dictionary<string, Rect>
+            {
+                ["Viewport"] = new Rect(inset, inset, (int)grid["columns"]! * (float)grid["pitch"]! - 2f, (int)grid["rows"]! * (float)grid["pitch"]! - 2f),
+                ["Scrollbar"] = Block(grid["scrollBar"]!),
+                ["Empty"] = TextLine(grid["empty"]!),
+            });
+            Assert.That((view.ItemScroll.transform, view.ItemScroll.Step), Is.EqualTo(((Transform)panel, (float)grid["pitch"]!)), "a notch is a row");
+
+            var header = (RectTransform)view.Character.Find("BagHeader");
+            Assert.That(header.GetComponent<Image>().sprite.name, Is.EqualTo((string)bag["header"]!["sprite"]!));
+            var title = header.GetComponentInChildren<TMP_Text>();
+            Assert.That((title.text, title.color), Is.EqualTo(((string)bag["header"]!["text"]!, config.HotkeyColor)));
+            var lines = (RectTransform)view.Character.Find("Bag");
+            var row = bag["row"]!;
+            back = lines.GetComponent<Image>();
+            Assert.That((back.sprite.name, back.color), Is.EqualTo(((string)bag["panel"]!["sprite"]!, Color.white)));
+            AssertParts(lines, new Dictionary<string, Rect>
+            {
+                // From the panel's edge to the bar: at the lines' own edge it would shade their first letters.
+                ["Viewport"] = new Rect(0f, (float)row["y"]!, (float)bag["scrollBar"]!["x"]!, (int)bag["rows"]! * (float)row["pitch"]!),
+                ["Scrollbar"] = Block(bag["scrollBar"]!),
+                ["Empty"] = TextLine(bag["empty"]!),
+            });
+            Assert.That((view.BagScroll.transform, view.BagScroll.Step), Is.EqualTo(((Transform)lines, (float)row["pitch"]!)));
+            var line = (RectTransform)view.BagTemplate.transform;
+            // The font's line is 14 high, so a row's rect stands 2 over and under its 12; the pointer is over one line at a time.
+            Assert.That((line.anchoredPosition, line.rect.width), Is.EqualTo((new Vector2((float)row["x"]!, 0f), (float)row["w"]!)));
+            Assert.That((line.rect.yMax, line.rect.yMin), Is.EqualTo((2f, -14f)));
+            Assert.That(view.BagTemplate.Text.raycastPadding, Is.EqualTo(new Vector4(0f, 2f, 0f, 2f)));
+        }
+
         /// <summary>The quest rows, the objective lines, the reward slots, the recipe rows and the ingredient boxes made at run time take no keyboard focus.</summary>
         [Test]
         public void RowsMadeAtRunTime_TakeNoKeyboardFocus()
@@ -1400,6 +1567,13 @@ namespace Pit.Tests.UI
                 return new[] { "SettingsWindow", "TitleBand", "Lines", "Scrollbar", "Switch", "Label", "Choice", "Stepper", "Note" };
             }
 
+            if (prefab.GetComponent<DebugView>() != null)
+            {
+                // The frame and its title; the rejected commands' rows, the character's name and class and a bag's line, which
+                // have tooltips; the items' grid and the bag (the wheel scrolls them) and their scrollbars' tracks.
+                return new[] { "DebugWindow", "TitleBand", "Name", "ClassLevel", "Grid", "Scrollbar", "Bag", "Scrollbar", "Line" }.Concat(prefab.GetComponent<DebugView>().Rejections.Select(row => row.name)).ToArray();
+            }
+
             if (prefab.GetComponent<StatsView>() != null)
             {
                 // The frame and its title, a stat's number, as wide as its row, which has a tooltip, and the sliders' tracks.
@@ -1449,9 +1623,20 @@ namespace Pit.Tests.UI
             return new Rect((float)block["x"]!, (float)block["y"]! - 2f, (float)block["w"]!, (float)block["h"]! + 4f);
         }
 
+        /// <summary>A control's label, from its place to the control's.</summary>
+        private Rect LabelOf(JToken label, JToken control)
+        {
+            return new Rect((float)label["x"]!, (float)label["y"]!, (float)control["x"]! - (float)label["x"]!, (float)label["h"]!);
+        }
+
         private UiConfig Config()
         {
             return AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
+        }
+
+        private DevToolsConfig DevTools()
+        {
+            return AssetDatabase.LoadAssetAtPath<DevToolsConfig>(DebugStage.ConfigPath);
         }
 
         private IEnumerable<GameObject> Prefabs()
@@ -1469,6 +1654,9 @@ namespace Pit.Tests.UI
             {
                 yield return window.Prefab.gameObject;
             }
+
+            // The dev tools' own window, which the game's config doesn't have.
+            yield return DevTools().DebugWindowPrefab.gameObject;
         }
     }
 }

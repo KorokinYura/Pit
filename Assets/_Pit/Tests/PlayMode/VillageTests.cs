@@ -574,7 +574,7 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>No UI graphic (the debug panel's list grows with the hired characters) under the point or its sway.</summary>
+        /// <summary>No UI graphic under the point or its sway.</summary>
         private bool IsClearOfUi(Vector2 point)
         {
             return UiUnder(point) == "none" && UiUnder(point + new Vector2(SwayPixels, SwayPixels)) == "none" && UiUnder(point - new Vector2(SwayPixels, SwayPixels)) == "none"

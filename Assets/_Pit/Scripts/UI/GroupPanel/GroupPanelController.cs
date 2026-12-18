@@ -1,3 +1,4 @@
+using System;
 using Pit.Commands;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
@@ -47,13 +48,20 @@ namespace Pit.UI.GroupPanel
 
         private bool CanOpenQuests => _windows.CanOpen(WindowId.Quests);
 
-        /// <summary>Once the input has started: the Groups and Quests buttons' tooltips name their keys.</summary>
+        /// <summary>Once the input has started: the Groups and Quests buttons' and the wrench's tooltips name their keys.</summary>
         public void NameKeys()
         {
             if (_controls.Actions != null)
             {
-                _view.NameKeys(_keys.Of(_controls.Actions.Ui.OpenGroups), _keys.Of(_controls.Actions.Ui.OpenQuests));
+                _view.NameKeys(_keys.Of(_controls.Actions.Ui.OpenGroups), _keys.Of(_controls.Actions.Ui.OpenQuests), _keys.Of(_controls.Actions.Ui.OpenDebug));
             }
+        }
+
+        /// <summary>The dev tools, in a scope of their own, show their wrench in the header; a click on it calls <paramref name="clicked"/>.</summary>
+        public void ShowTool(Action clicked)
+        {
+            _view.ToolAsked = clicked;
+            _view.ShowTool();
         }
 
         /// <summary>Every frame, after the presentation.</summary>

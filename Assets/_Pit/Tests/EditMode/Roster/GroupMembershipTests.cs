@@ -49,7 +49,7 @@ namespace Pit.Tests.Roster
             _sim.MoveMember(a, group);
 
             AssertMembers(group, c, b, a);
-            Assert.That(Reasons(), Is.Empty);
+            Assert.That(_sim.RejectionReasons(), Is.Empty);
         }
 
         [Test]
@@ -62,7 +62,7 @@ namespace Pit.Tests.Roster
 
             AssertMembers(group, c, b);
             AssertInPool(a);
-            Assert.That(Reasons(), Is.Empty);
+            Assert.That(_sim.RejectionReasons(), Is.Empty);
         }
 
         [Test]
@@ -76,7 +76,7 @@ namespace Pit.Tests.Roster
 
             AssertMembers(from, b);
             AssertMembers(to, c, a);
-            Assert.That(Reasons(), Is.Empty);
+            Assert.That(_sim.RejectionReasons(), Is.Empty);
         }
 
         [Test]
@@ -91,7 +91,7 @@ namespace Pit.Tests.Roster
             _sim.Queue(Move(b, Entity.Null));
             _sim.Tick();
 
-            Assert.That(Reasons(), Is.EqualTo(new[] { NotInHub, NotInHub }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { NotInHub, NotInHub }));
             AssertMembers(from, a, b);
             AssertMembers(to, c);
         }
@@ -105,7 +105,7 @@ namespace Pit.Tests.Roster
 
             _sim.MoveMember(b, group);
 
-            Assert.That(Reasons(), Is.EqualTo(new[] { NotInHub }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { NotInHub }));
             AssertMembers(group, a);
             AssertInPool(b);
         }
@@ -124,7 +124,7 @@ namespace Pit.Tests.Roster
 
             sim.MoveMember(dead, Entity.Null);
 
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "A dead character can't change groups." }));
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "A dead character can't change groups." }));
             Assert.That(sim.EntityManager.GetComponentData<GroupMember>(dead).Group, Is.EqualTo(group));
             Assert.That(sim.EntityManager.GetBuffer<GroupMemberEntry>(group).Length, Is.EqualTo(2));
         }
@@ -139,7 +139,7 @@ namespace Pit.Tests.Roster
             _sim.Queue(Move(c, Entity.Null));
             _sim.Tick();
 
-            Assert.That(Reasons(), Is.EqualTo(new[] { "Already in that group.", "Already in that group." }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { "Already in that group.", "Already in that group." }));
             AssertMembers(group, a, b);
             AssertInPool(c);
         }
@@ -155,7 +155,7 @@ namespace Pit.Tests.Roster
             _sim.Queue(Move(c, group));
             _sim.Tick();
 
-            Assert.That(Reasons(), Is.EqualTo(new[] { TooMany }), "the count runs through the tick");
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { TooMany }), "the count runs through the tick");
             AssertMembers(group, a, b);
             AssertInPool(c);
         }
@@ -170,7 +170,7 @@ namespace Pit.Tests.Roster
 
             _sim.MoveMember(a, to);
 
-            Assert.That(Reasons(), Is.Empty);
+            Assert.That(_sim.RejectionReasons(), Is.Empty);
             AssertMembers(from, b);
             AssertMembers(to, c, a);
         }
@@ -184,7 +184,7 @@ namespace Pit.Tests.Roster
 
             _sim.MoveMember(a, toPool ? Entity.Null : to);
 
-            Assert.That(Reasons(), Is.Empty);
+            Assert.That(_sim.RejectionReasons(), Is.Empty);
             Assert.That(_sim.EntityManager.Exists(from), Is.False);
             AssertMembers(to, toPool ? new[] { b } : new[] { b, a });
             Assert.That(GroupOf(a), Is.EqualTo(toPool ? Entity.Null : to));
@@ -201,7 +201,7 @@ namespace Pit.Tests.Roster
             _sim.MoveMember(a, to);
 
             Assert.That(_sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(Entity.Null));
-            Assert.That(Reasons(), Is.Empty);
+            Assert.That(_sim.RejectionReasons(), Is.Empty);
         }
 
         [Test]
@@ -215,7 +215,7 @@ namespace Pit.Tests.Roster
             _sim.Queue(Move(a, second));
             _sim.Tick();
 
-            Assert.That(Reasons(), Is.EqualTo(new[] { NoGroup }), "a, hired first, emptied the first group");
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { NoGroup }), "a, hired first, emptied the first group");
             Assert.That(_sim.EntityManager.Exists(first), Is.False);
             AssertMembers(second, b, a);
         }
@@ -234,13 +234,13 @@ namespace Pit.Tests.Roster
 
             AssertMembers(first, c, a);
             AssertMembers(second, d);
-            Assert.That(Reasons(), Is.EqualTo(new[] { NotInHub, AlreadyMoved }), "the refused first request blocks nothing");
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { NotInHub, AlreadyMoved }), "the refused first request blocks nothing");
 
             QueueInOrder(reversed, Move(a, second), Move(a, Entity.Null));
             _sim.Tick();
 
             AssertInPool(a);
-            Assert.That(Reasons(), Is.EqualTo(new[] { AlreadyMoved }), "the pool comes before any group");
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { AlreadyMoved }), "the pool comes before any group");
         }
 
         [Test]
@@ -253,7 +253,7 @@ namespace Pit.Tests.Roster
             QueueInOrder(reversed, Move(early, group), Move(a, Entity.Null), Move(late, group));
             _sim.Tick();
 
-            Assert.That(Reasons(), Is.EqualTo(new[] { TooMany }), "early comes before a in the content order, late after it");
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { TooMany }), "early comes before a in the content order, late after it");
             AssertMembers(group, b, late);
             AssertInPool(early);
             AssertInPool(a);
@@ -272,7 +272,7 @@ namespace Pit.Tests.Roster
             sim.Queue(Move(pooled, group));
             sim.Tick();
 
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { Reentering, Reentering }));
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { Reentering, Reentering }));
             Assert.That(sim.EntityManager.GetComponentData<GroupMember>(living).Group, Is.EqualTo(group));
             Assert.That(sim.EntityManager.GetComponentData<GroupMember>(pooled).Group, Is.EqualTo(Entity.Null));
         }
@@ -288,7 +288,7 @@ namespace Pit.Tests.Roster
             _sim.Queue(Move(a, Entity.Null));
             _sim.Tick();
 
-            Assert.That(Reasons(), Is.EqualTo(new[] { NotInHub }), "recalls run after moves");
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { NotInHub }), "recalls run after moves");
             AssertMembers(group, a, b);
             Assert.That(_sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null), "recalled");
         }
@@ -303,7 +303,7 @@ namespace Pit.Tests.Roster
             _sim.Queue(Move(b, existing));
             _sim.Tick();
 
-            Assert.That(Reasons(), Is.Empty);
+            Assert.That(_sim.RejectionReasons(), Is.Empty);
             AssertMembers(existing, a, b);
             AssertMembers(GroupOf(c), c);
         }
@@ -316,13 +316,13 @@ namespace Pit.Tests.Roster
             _sim.Disband(gone);
 
             _sim.MoveMember(_sim.Stash, Entity.Null);
-            Assert.That(Reasons(), Is.EqualTo(new[] { "Character does not exist." }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { "Character does not exist." }));
 
             _sim.MoveMember(a, gone);
-            Assert.That(Reasons(), Is.EqualTo(new[] { NoGroup }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { NoGroup }));
 
             _sim.MoveMember(a, b);
-            Assert.That(Reasons(), Is.EqualTo(new[] { NoGroup }), "a character is no group");
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { NoGroup }), "a character is no group");
             AssertInPool(a);
         }
 
@@ -337,7 +337,7 @@ namespace Pit.Tests.Roster
             _sim.Queue(Move(c, group));
             _sim.Tick();
 
-            Assert.That(Reasons(), Is.Empty);
+            Assert.That(_sim.RejectionReasons(), Is.Empty);
             AssertMembers(group, a, c);
             Assert.That(new[] { a, b, c }.Select(IsInLocation), Is.EqualTo(new[] { true, false, true }));
         }
@@ -351,7 +351,7 @@ namespace Pit.Tests.Roster
             _sim.Reorder(group, c, a, b);
 
             AssertMembers(group, c, a, b);
-            Assert.That(Reasons(), Is.Empty);
+            Assert.That(_sim.RejectionReasons(), Is.Empty);
         }
 
         [Test]
@@ -398,12 +398,12 @@ namespace Pit.Tests.Roster
             {
                 _sim.Reorder(group, listed);
 
-                Assert.That(Reasons(), Is.EqualTo(new[] { "The group changed." }));
+                Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { "The group changed." }));
                 AssertMembers(group, a, b);
             }
 
             _sim.Reorder(_sim.Stash, a, b);
-            Assert.That(Reasons(), Is.EqualTo(new[] { NoGroup }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { NoGroup }));
         }
 
         [Test]
@@ -422,7 +422,7 @@ namespace Pit.Tests.Roster
             _sim.Tick();
 
             AssertMembers(group, b, c, a);
-            Assert.That(Reasons(), Is.EqualTo(new[] { "The group changed.", "The group was already reordered." }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { "The group changed.", "The group was already reordered." }));
         }
 
         [Test]
@@ -469,7 +469,7 @@ namespace Pit.Tests.Roster
             _sim.Tick();
 
             AssertMembers(group, a, b, c);
-            Assert.That(Reasons(), Is.EqualTo(new[] { "The group changed." }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { "The group changed." }));
         }
 
         [Test]
@@ -491,7 +491,7 @@ namespace Pit.Tests.Roster
             QueueCreate((GroupTargetMode)7, string.Empty, a);
             _sim.Tick();
 
-            Assert.That(Reasons(), Is.EqualTo(new[] { "Unknown target mode." }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { "Unknown target mode." }));
             AssertInPool(a);
             Assert.That(_sim.CountEntitiesWith<Group>(), Is.Zero);
         }
@@ -510,7 +510,7 @@ namespace Pit.Tests.Roster
             _sim.Tick();
 
             Assert.That(_sim.EntityManager.GetComponentData<GroupTactics>(GroupOf(a)).Mode, Is.EqualTo(GroupTargetMode.Focus), "the smaller mode first");
-            Assert.That(Reasons(), Is.EqualTo(new[] { "Character is already in a group." }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { "Character is already in a group." }));
         }
 
         [Test]
@@ -580,7 +580,7 @@ namespace Pit.Tests.Roster
             _sim.Rename(field, "Wolves");
 
             Assert.That((NameOf(hub), NameOf(field)), Is.EqualTo(("Wolves", "Wolves")), "trimmed, and not unique");
-            Assert.That(Reasons(), Is.Empty);
+            Assert.That(_sim.RejectionReasons(), Is.Empty);
         }
 
         [TestCase("")]
@@ -591,7 +591,7 @@ namespace Pit.Tests.Roster
 
             _sim.Rename(group, name);
 
-            Assert.That(Reasons(), Is.EqualTo(new[] { "A group needs a name." }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { "A group needs a name." }));
             Assert.That(NameOf(group), Is.EqualTo("Group 1"));
         }
 
@@ -608,7 +608,7 @@ namespace Pit.Tests.Roster
             _sim.Tick();
 
             Assert.That(NameOf(group), Is.EqualTo("Bears"));
-            Assert.That(Reasons(), Is.EqualTo(new[] { "A group needs a name.", "The group was already renamed." }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { "A group needs a name.", "The group was already renamed." }));
         }
 
         [Test]
@@ -620,7 +620,7 @@ namespace Pit.Tests.Roster
 
             _sim.Rename(group, "Wolves");
 
-            Assert.That(Reasons(), Is.EqualTo(new[] { NoGroup }));
+            Assert.That(_sim.RejectionReasons(), Is.EqualTo(new[] { NoGroup }));
         }
 
         /// <summary>The same requests give the same state, in whichever order the player's requests were made.</summary>
@@ -760,14 +760,6 @@ namespace Pit.Tests.Roster
         private float2 Position(Entity unit)
         {
             return _sim.EntityManager.GetComponentData<LocalTransform>(unit).Position.xy;
-        }
-
-        /// <summary>The refusals of the last tick, in the order they were made.</summary>
-        private string[] Reasons(SimTestWorld? sim = null)
-        {
-            using var query = (sim ?? _sim).EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
-            using var events = query.ToComponentDataArray<CommandRejectedEvent>(Allocator.Temp);
-            return events.ToArray().Select(rejection => rejection.Reason.ToString()).ToArray();
         }
     }
 }

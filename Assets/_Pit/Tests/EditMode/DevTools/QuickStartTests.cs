@@ -1,7 +1,14 @@
+using System.Linq;
 using NUnit.Framework;
 using Pit.Commands;
 using Pit.DevTools;
+using Pit.Presentation;
+using Pit.Presentation.Input;
+using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
+using Pit.Presentation.Units;
 using Pit.Sim.Combat;
+using Pit.Sim.Core;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -14,6 +21,11 @@ namespace Pit.Tests.DevTools
 
         private SimTestWorld _sim = null!;
         private SimRequestWriter _requests = null!;
+        private WatchedLocation _watched = null!;
+        private TickClock _clock = null!;
+        private Rejections _rejections = null!;
+        private RosterReader _roster = null!;
+        private SendableLocations _locations = null!;
         private QuickStart _quickStart = null!;
 
         [SetUp]
@@ -23,8 +35,14 @@ namespace Pit.Tests.DevTools
             _sim.DisableDecisions();
             _sim.Tick();
             _requests = new SimRequestWriter(_sim.World);
-            var commands = new SimCommandSender(_requests);
-            _quickStart = new QuickStart(_sim.World, commands, new Recruiter(_sim.World, commands));
+            var assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
+            _watched = new WatchedLocation(_sim.World);
+            _clock = new TickClock(_sim.World);
+            _rejections = new Rejections(_sim.World, _clock);
+            _roster = new RosterReader(_sim.World, assets, _clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(_sim.World));
+            _locations = new SendableLocations(_sim.World, assets);
+            _quickStart = Create(new SimCommandSender(_requests));
+            Read();
         }
 
         [TearDown]
@@ -59,7 +77,7 @@ namespace Pit.Tests.DevTools
             for (int i = 0; i < MaxSteps; i++)
             {
                 _quickStart.Advance();
-                _sim.Tick();
+                Tick();
             }
 
             Assert.That(_quickStart.IsRunning, Is.True, "still waiting");
@@ -79,6 +97,7 @@ namespace Pit.Tests.DevTools
             var a = _sim.Hire("a", "warrior");
             long gold = _sim.Gold;
 
+            Read();
             _quickStart.Start();
             Run();
 
@@ -106,6 +125,7 @@ namespace Pit.Tests.DevTools
             Assert.That(_sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null), "precondition: wiped out, recalled to the hub");
             _sim.Gold = 5000;
 
+            Read();
             _quickStart.Start();
             Run();
 
@@ -129,14 +149,15 @@ namespace Pit.Tests.DevTools
             var pooled = _sim.Hire("b", "warrior");
             _sim.Gold = 5000;
             var sender = new RecordingCommandSender();
-            var quickStart = new QuickStart(_sim.World, sender, new Recruiter(_sim.World, sender));
+            var quickStart = Create(sender);
 
+            Read();
             quickStart.Start();
             Assert.That(quickStart.IsRunning, Is.False);
             for (int i = 0; i < MaxSteps; i++)
             {
                 quickStart.Advance();
-                _sim.Tick();
+                Tick();
             }
 
             Assert.That(sender.Sent, Is.Empty);
@@ -151,6 +172,7 @@ namespace Pit.Tests.DevTools
         {
             _sim.ActiveCharacterLimit = 0;
 
+            Read();
             _quickStart.Start();
             Run();
 
@@ -166,7 +188,7 @@ namespace Pit.Tests.DevTools
             _quickStart.Start();
             _quickStart.Advance();
             _quickStart.Advance();
-            _sim.Tick();
+            Tick();
 
             Assert.That(_sim.CountEntitiesWith<Character>(), Is.EqualTo(1), "one hire, not two");
             Assert.That(_sim.CountEntitiesWith<Group>(), Is.EqualTo(0), "the group waits for the hire's tick");
@@ -179,7 +201,7 @@ namespace Pit.Tests.DevTools
             for (int i = 0; i < 2; i++)
             {
                 _quickStart.Advance();
-                _sim.Tick();
+                Tick();
             }
 
             Assert.That(_sim.CountEntitiesWith<Group>(), Is.EqualTo(1), "precondition: the hero is hired and grouped");
@@ -196,12 +218,14 @@ namespace Pit.Tests.DevTools
         [Test]
         public void Start_AfterFinishing_StartsAgain()
         {
+            Read();
             _quickStart.Start();
             Run();
             Assert.That(_quickStart.IsRunning, Is.False, "precondition: the first run finished");
             // Back in the hub: a watched group in a location would leave Quick start nothing to do.
             _sim.Recall(_sim.GetSingleton<ObservedGroup>().Group);
 
+            Read();
             _quickStart.Start();
 
             Assert.That(_quickStart.IsRunning, Is.True);
@@ -211,18 +235,104 @@ namespace Pit.Tests.DevTools
         public void Advance_NotStarted_SendsNothing()
         {
             _quickStart.Advance();
-            _sim.Tick();
+            Tick();
 
             Assert.That(_sim.CountEntitiesWith<Character>(), Is.EqualTo(0));
         }
 
-        /// <summary>Frames of the panel: QuickStart steps, then the simulation ticks.</summary>
+        /// <summary>
+        /// Started while the save loads: the roster read before the load misses the group the save brings, so the first step
+        /// waits for the first tick read after it and sends that group instead of hiring.
+        /// </summary>
+        [Test]
+        public void HoldReleased_RosterStillOld_WaitsForTheNextRead()
+        {
+            var sender = new RecordingCommandSender();
+            var quickStart = Create(sender);
+            _requests.Hold();
+            quickStart.Start();
+            quickStart.Advance();
+            var group = _sim.CreateGroup(_sim.Hire("a", "warrior"));
+            _requests.Release();
+
+            quickStart.Advance();
+            Assert.That(sender.Sent, Is.Empty, "the roster read is the one from before the load");
+            Read();
+            quickStart.Advance();
+
+            Assert.That(sender.Hires, Is.Empty);
+            Assert.That(sender.Sent.Single().Kind, Is.EqualTo(SentCommandKind.SendGroup));
+            Assert.That(sender.Sent[0].Target, Is.EqualTo(group));
+        }
+
+        /// <summary>The save may bring a watched group that is out in a location: then there is nothing to start, as at <see cref="QuickStart.Start"/>.</summary>
+        [Test]
+        public void HoldReleased_WatchedGroupIsOut_StopsWithoutACommand()
+        {
+            var sender = new RecordingCommandSender();
+            var quickStart = Create(sender);
+            _requests.Hold();
+            quickStart.Start();
+            quickStart.Advance();
+            var group = _sim.CreateGroup(_sim.Hire("a", "warrior"));
+            _sim.SendGroup(group, "field");
+            _sim.Observe(group);
+            _sim.CreateGroup(_sim.Hire("b", "warrior"));
+            _requests.Release();
+
+            quickStart.Advance();
+            Read();
+            Assert.That(_watched.IsLocation, Is.True, "precondition: the watched group is out");
+            quickStart.Advance();
+
+            Assert.That(sender.Hires, Is.Empty);
+            Assert.That(sender.Sent, Is.Empty, "the group waiting in the hub stays there");
+            Assert.That(quickStart.IsRunning, Is.False);
+        }
+
+        /// <summary>A refusal in the tick after a step stops it, whatever the step brought.</summary>
+        [Test]
+        public void Advance_ReasonInTheTickAfterAStep_Stops()
+        {
+            _quickStart.Start();
+            _quickStart.Advance();
+            _sim.Tick();
+            _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new CommandRejectedEvent { Reason = "no" });
+            Read();
+            Assert.That(_roster.Snapshot.Value.Pool, Has.Count.EqualTo(1), "precondition: the hero was hired");
+
+            _quickStart.Advance();
+
+            Assert.That(_quickStart.IsRunning, Is.False);
+        }
+
+        private QuickStart Create(ISimCommandSender commands)
+        {
+            return new QuickStart(_sim.World, commands, new Recruiter(_roster, commands), _clock, _watched, _roster, _locations, _rejections);
+        }
+
+        /// <summary>The simulation ticks, then the presentation reads it.</summary>
+        private void Tick()
+        {
+            _sim.Tick();
+            Read();
+        }
+
+        private void Read()
+        {
+            _watched.Refresh();
+            _clock.Observe(0f);
+            _rejections.Sync();
+            _roster.Read();
+        }
+
+        /// <summary>Frames of the dev tools: QuickStart steps, then the simulation ticks and is read.</summary>
         private void Run()
         {
             for (int i = 0; i < MaxSteps && _quickStart.IsRunning; i++)
             {
                 _quickStart.Advance();
-                _sim.Tick();
+                Tick();
             }
         }
     }

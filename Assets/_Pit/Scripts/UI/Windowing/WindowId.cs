@@ -15,5 +15,7 @@ namespace Pit.UI.Windowing
         Forge = 90,
         Tavern = 100,
         Settings = 110,
+        /// <summary>Registered only by the dev tools (<see cref="WindowStack.Add"/>); UiConfig has no prefab for it.</summary>
+        Debug = 120,
     }
 }

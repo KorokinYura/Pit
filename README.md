@@ -5,12 +5,13 @@ An isometric 2D party RPG on Unity DOTS. Game rules: `docs/design/` (start with 
 
 ## How to play the slice
 
-1. Open the project in Unity 6, open `Assets/_Pit/Scenes/Main.unity` and press Play. The debug panel (scene
-   `DevTools.unity`) opens next to the game by itself.
-2. Press **Quick start** on the panel. It sends a group waiting in the hub, if there is one, to the first combat
-   location and watches it; otherwise it puts the first pool character in a new group, or hires a hero first when the
-   pool is empty, then sends and watches that group. While the watched group is already in a location it does
-   nothing. Characters start on autobattle and fight the rats by themselves.
+1. Open the project in Unity 6, open `Assets/_Pit/Scenes/Main.unity` and press Play. Open the Debug window with the
+   wrench, the first button over the group panel, or with the backquote key (`` ` ``).
+2. Press **Quick start** in it. It sends a group waiting in the hub, if there is one, to the first combat location and
+   watches it; otherwise it puts the first character without a group in a new one, or hires a hero first when there is
+   none, then sends and watches that group. While the watched group is already in a location it is off. Characters start
+   on autobattle and fight the rats by themselves. Without it: a new game opens the tavern, where the first hero is
+   hired, and the groups window makes and sends groups.
 3. The game saves when play mode ends and loads that save the next time. The editor's save (and settings) live in
    `EditorSave/` in the project folder, never in a build's save; delete `save.json` and `save.json.bak` there for a
    new game (deleting the whole folder also resets the settings).
@@ -26,30 +27,21 @@ An isometric 2D party RPG on Unity DOTS. Game rules: `docs/design/` (start with 
 | Mouse wheel | Zooms: forward is closer |
 | Middle mouse drag | Pans a free camera, which stops following |
 | `Enter` | The camera follows the selected character again |
+| `1` to `9`, `0` | Use a slot of the bottom bar, as a left click on it (manual control only) |
+| `I` or `Tab`, `K`, `T` | The selected character's inventory, skills and stats windows |
+| `G`, `J` | The groups and the quests windows |
+| `` ` `` (backquote) | The Debug window (editor and development builds only) |
+| `Esc` | Closes the focused window; with none open, opens the settings |
 
 A character on autobattle takes no orders until `Space` switches it to manual control. Clicks and the wheel over the
-debug panel don't reach the world, and the panel never takes keyboard focus, so `Enter` and `Space` always go to the
-game.
+interface don't reach the world, and while a text field is typed in the game's keys do nothing.
 
 ### The debug panel
 
-- **Hire** a hero of the class picked in the list. The first hires are free (`FreeHires` in the economy rules); after
-  that a hire costs gold, earned by killing enemies.
-- Tick **For new group** on pool characters, then **Create group from ticked**; a group in the hub is sent with
-  **Send** (to the location picked in its list), brought back with **Recall**, watched with **Watch** (**Watch hub**
-  shows the hub); **Disband** returns the members of a group in the hub to the pool.
-- A character who dies stays in its group and lies where it died; the panel shows it as dead. **Rejoin** brings the
-  members dead for at least `RejoinDelayTicks` (simulation config) back at the location's entry at full health; members
-  dead more recently stay dead. A click while no dead member is ready yet is rejected and shows under
-  **Rejected commands**. A group whose members are all dead stays in its location until **Recall** or **Rejoin**.
-- On a character's row: **Select** selects it and makes the camera follow it, the mode button toggles autobattle,
-  **Unload** moves its unlocked items to the stash, and the **search distance** slider sets how far from itself the
-  character looks for enemies on autobattle (`MinSearchRadius`…`MaxSearchRadius`); the **Body**, **Hair**, **Beard**
-  and **Skin** pickers change its look (`DevTools/CharacterView.cs`).
-- On a group's row: the **target mode** switch (defend, focus or spread) sets how its characters on autobattle pick
-  enemies.
-- The **Damage numbers** and **Heal numbers** toggles show or hide the floating numbers; the choice is kept between
-  sessions.
+The Debug window (scene `DevTools.unity`, loaded next to the game by itself) has the test tools: Quick start, the game's
+speed, gold, killing a location's enemies, healing a group, experience and items for the selected character, and the
+last rejected commands. What each does: `docs/design/interface-and-graphics.md`, "The debug panel". Hiring, looks,
+groups and a character's settings are in the game's own windows, described in the same file.
 
 ## Tests
 

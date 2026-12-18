@@ -5,19 +5,18 @@ namespace Pit.Presentation.Items
 {
     /// <summary>
     /// The one check of whether the stash's slots may have changed, for the stash's reads: the stash entity and its slots'
-    /// chunk change version. A write outside the systems in the world's current version keeps that version, so what was
-    /// read at it may miss a later write (<see cref="IsCurrent"/>).
+    /// version (<see cref="InventorySlotsVersion"/>).
     /// </summary>
     public sealed class StashSlotsVersion
     {
-        private readonly EntityManager _entityManager;
+        private readonly InventorySlotsVersion _slots;
         private readonly EntityQuery _stash;
 
         public StashSlotsVersion(EntityManager entityManager)
         {
-            _entityManager = entityManager;
+            _slots = new InventorySlotsVersion(entityManager);
             // Owned by the world and disposed with it.
-            _stash = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<SharedStash>(), ComponentType.ReadOnly<InventorySlot>());
+            _stash = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SharedStash>(), ComponentType.ReadOnly<InventorySlot>());
         }
 
         /// <summary>The stash entity; Entity.Null before there is a stash.</summary>
@@ -36,17 +35,14 @@ namespace Pit.Presentation.Items
                 return false;
             }
 
-            // A job's write moves the version when the job has run.
-            _entityManager.CompleteDependencyBeforeRO<InventorySlot>();
-            var slots = _entityManager.GetBufferTypeHandle<InventorySlot>(true);
-            version = _entityManager.GetChunk(stash).GetChangeVersion(ref slots);
+            version = _slots.Read(stash);
             return true;
         }
 
         /// <summary>Whether a version is the world's current one, which a later write outside the systems keeps.</summary>
         public bool IsCurrent(uint version)
         {
-            return version == _entityManager.GlobalSystemVersion;
+            return _slots.IsCurrent(version);
         }
     }
 }

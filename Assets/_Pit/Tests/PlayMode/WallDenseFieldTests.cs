@@ -296,7 +296,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The humanoid case's VContainer update (the debug panel's refresh lists the spawned characters) and garbage
+        /// The humanoid case's VContainer update (the UI's and the dev tools' frame) and garbage
         /// collection per frame, for the printout; nothing for the rats.
         /// </summary>
         private string Overheads(Crowd crowd, RenderedFrames frames)

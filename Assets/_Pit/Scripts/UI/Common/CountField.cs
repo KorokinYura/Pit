@@ -21,6 +21,8 @@ namespace Pit.UI.Common
         [Tooltip("The frame while the field has the keyboard.")]
         public Sprite Focused = null!;
 
+        private Color _usable = Color.white;
+        private Color _disabled = Color.white;
         private int _max = 1;
         private int _shown = -1;
 
@@ -36,7 +38,9 @@ namespace Pit.UI.Common
             _max = Math.Max(max, 1);
             Field.contentType = TMP_InputField.ContentType.IntegerNumber;
             Field.characterLimit = _max.ToString().Length;
-            Field.textComponent.color = config.DigitColor;
+            _usable = config.DigitColor;
+            _disabled = config.DisabledTextColor;
+            Field.textComponent.color = _usable;
             Field.customCaretColor = true;
             Field.caretColor = config.TextColor;
             Field.selectionColor = config.SelectionColor;
@@ -70,6 +74,13 @@ namespace Pit.UI.Common
                 _shown = Value;
                 Field.SetTextWithoutNotify(Value.ToString());
             }
+        }
+
+        /// <summary>Whether a count can be typed in; its text is muted while not.</summary>
+        public void SetUsable(bool isUsable)
+        {
+            Field.interactable = isUsable;
+            Field.textComponent.color = isUsable ? _usable : _disabled;
         }
 
         /// <summary>What a typed text counts: 1..cap, and 1 for an empty field, 0 or a text that is no number.</summary>

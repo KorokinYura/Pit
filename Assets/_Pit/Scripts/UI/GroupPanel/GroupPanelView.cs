@@ -11,7 +11,7 @@ namespace Pit.UI.GroupPanel
 {
     /// <summary>
     /// The group panel's prefab: three buttons (Hub, Groups and Quests, the last with its mark while a taken quest is ready
-    /// to claim) over a scrolled list of the groups. It tells
+    /// to claim), with the dev tools' wrench before them once they show it, over a scrolled list of the groups. It tells
     /// <see cref="GroupPanelController"/> what the player clicked, makes its entries on demand and reuses them. It decides
     /// nothing.
     /// </summary>
@@ -21,6 +21,8 @@ namespace Pit.UI.GroupPanel
         private const string GroupsDescription = "Open or close the groups window.";
         private const string QuestsName = "Quests";
         private const string QuestsDescription = "Open or close the quests window.";
+        private const string ToolName = "Debug";
+        private const string ToolDescription = "Open or close the debug window.";
 
         public Button HubButton = null!;
         public Button GroupsButton = null!;
@@ -30,6 +32,11 @@ namespace Pit.UI.GroupPanel
         public HoverTip QuestsTip = null!;
         [Tooltip("Over the Quests button's top right (a child of it): a taken quest is ready to claim.")]
         public Image QuestsMark = null!;
+        [Tooltip("The dev tools' wrench, hidden: only they show it, in the first place (ShowTool).")]
+        public Button ToolButton = null!;
+        public HoverTip ToolTip = null!;
+        [Tooltip("From a button of the header to the next.")]
+        public float HeaderPitch;
         public PixelScroll Scroll = null!;
         [Tooltip("Stacks the groups.")]
         public VerticalLayoutGroup List = null!;
@@ -55,6 +62,9 @@ namespace Pit.UI.GroupPanel
         public Action? GroupsAsked { get; set; }
 
         public Action? QuestsAsked { get; set; }
+
+        /// <summary>The player clicked the dev tools' wrench.</summary>
+        public Action? ToolAsked { get; set; }
 
         public Action<Entity>? GroupClicked { get; set; }
 
@@ -89,6 +99,31 @@ namespace Pit.UI.GroupPanel
             GroupsButton.onClick.AddListener(() => GroupsAsked?.Invoke());
             QuestsTip.Attach(tooltip, QuestsName, QuestsDescription, rect);
             QuestsButton.onClick.AddListener(() => QuestsAsked?.Invoke());
+            ToolTip.Attach(tooltip, ToolName, ToolDescription, rect);
+            ToolButton.onClick.AddListener(() => ToolAsked?.Invoke());
+        }
+
+        /// <summary>
+        /// Shows the dev tools' wrench in the header's first place and moves the other buttons one place right; once. The last
+        /// one then reaches past the panel, so the header's tooltips stand right of it instead.
+        /// </summary>
+        public void ShowTool()
+        {
+            if (ToolButton.gameObject.activeSelf)
+            {
+                return;
+            }
+
+            ToolButton.gameObject.SetActive(true);
+            foreach (var button in new[] { HubButton, GroupsButton, QuestsButton })
+            {
+                ((RectTransform)button.transform).anchoredPosition += new Vector2(HeaderPitch, 0f);
+            }
+
+            foreach (var tip in new[] { ToolTip, HubTip, GroupsTip, QuestsTip })
+            {
+                tip.StandBeside((RectTransform)QuestsButton.transform);
+            }
         }
 
         /// <summary>
@@ -123,11 +158,12 @@ namespace Pit.UI.GroupPanel
             }
         }
 
-        /// <summary>The Groups and Quests buttons' tooltips name the keys that open their windows; "" for none.</summary>
-        public void NameKeys(string groupsKeys, string questsKeys)
+        /// <summary>The Groups and Quests buttons' tooltips, and the wrench's, name the keys that open their windows; "" for none.</summary>
+        public void NameKeys(string groupsKeys, string questsKeys, string toolKeys)
         {
             GroupsTip.Say(default(KeyTitle).Of(GroupsName, groupsKeys), GroupsDescription);
             QuestsTip.Say(default(KeyTitle).Of(QuestsName, questsKeys), QuestsDescription);
+            ToolTip.Say(default(KeyTitle).Of(ToolName, toolKeys), ToolDescription);
         }
 
         public void ShowGroupsButton(bool isUsable)

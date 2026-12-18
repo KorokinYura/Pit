@@ -305,7 +305,7 @@ namespace Pit.Tests.PlayMode
                 for (int x = 1; x < GroundSteps; x++)
                 {
                     var point = new Vector2(screen.width * x / GroundSteps, screen.height * y / GroundSteps);
-                    // The debug panel is over the world too: what it covers isn't ground to click on.
+                    // The interface is over the world too: what it covers isn't ground to click on.
                     EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = point }, _overUi);
                     if (_overUi.Count == 0 && world.Pick(point).Kind == PointerHitKind.Ground)
                     {

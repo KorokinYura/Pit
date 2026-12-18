@@ -42,10 +42,12 @@ using Pit.UI.Stats;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using Unity.Mathematics;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using VContainer;
 using VContainer.Unity;
+using Selection = Pit.Presentation.Follow.Selection;
 
 namespace Pit.Tests.Presentation
 {
@@ -1116,8 +1118,8 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
-        /// reads run after every tick. The state hash at the end.
+        /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the dev tools with
+        /// the open Debug window run around every tick. The state hash at the end.
         /// </summary>
         private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false)
         {
@@ -1130,18 +1132,23 @@ namespace Pit.Tests.Presentation
             }
 
             var config = ScriptableObject.CreateInstance<DevToolsConfig>();
-            config.RefreshPerSecond = 4;
-            config.RejectionCount = 10;
+            EditorUtility.CopySerialized(AssetDatabase.LoadAssetAtPath<DevToolsConfig>(DebugStage.ConfigPath), config);
             var builder = new GameContainer(sim, rig, stage).Builder;
+            new DevToolsInstaller(config).Install(builder);
+            builder.RegisterInstance<ITimeScale>(new RecordingTimeScale());
             using var container = builder.Build();
             try
             {
                 var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
                 var loop = loops.OfType<PresentationLoop>().Single();
                 var uiLoop = loops.OfType<UiLoop>().Single();
-                var keys = new ContentKeys(sim.World);
-                var reader = new DebugSnapshotReader(sim.World, keys, config);
-                var items = new ItemChoices(keys, rig.Assets);
+                var tools = container.Resolve<IReadOnlyList<ITickable>>().OfType<DebugTools>().Single();
+                if (withReads)
+                {
+                    tools.Start();
+                    container.Resolve<WindowStack>().Open(WindowId.Debug);
+                }
+
                 var hero = sim.Hire("hero", "warrior");
                 var member = killsMember ? sim.Hire("member", "warrior") : Entity.Null;
                 var group = killsMember ? sim.CreateGroup(hero, member) : sim.CreateGroup(hero);
@@ -1152,6 +1159,9 @@ namespace Pit.Tests.Presentation
                 }
 
                 var bag = sim.InventoryOf(hero);
+                // No enemy drops it, so it isn't taken for loot.
+                var carried = new ContentId("armor_scroll");
+                sim.Put(bag, 2, "armor_scroll", 1);
                 if (readsEnhancement)
                 {
                     sim.Put(bag, 0, "iron_sword", 1);
@@ -1170,7 +1180,6 @@ namespace Pit.Tests.Presentation
                 }
 
                 int mostPaths = 0;
-                DebugSnapshot? snapshot = null;
                 var handOvers = new List<HandOver>();
                 for (int tick = 0; tick < Ticks; tick++)
                 {
@@ -1182,6 +1191,11 @@ namespace Pit.Tests.Presentation
                     if (hasEffect && tick % EffectTicks == 0)
                     {
                         sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new ApplyEffectRequest { Target = hero, EffectId = new ContentId("battle_cry_fx"), ChancePermille = 1000 });
+                    }
+
+                    if (withReads)
+                    {
+                        tools.Tick();
                     }
 
                     sim.Tick();
@@ -1240,9 +1254,6 @@ namespace Pit.Tests.Presentation
                         }
 
                         mostPaths = Mathf.Max(mostPaths, container.Resolve<PathLines>().Count);
-                        reader.CollectRejections();
-                        snapshot = reader.Read();
-                        Assert.That(items.Read().Labels, Is.Not.Empty, "the debug panel's item picker read");
                     }
                 }
 
@@ -1283,7 +1294,7 @@ namespace Pit.Tests.Presentation
                     if (readsInventory)
                     {
                         var inventory = stage.Canvas.GetComponentInChildren<InventoryView>();
-                        Assert.That(inventory.Bag.Any(slot => !slot.Item.IsNone), Is.True, "the window shows the loot");
+                        Assert.That(inventory.Bag.Any(slot => !slot.Item.IsNone && slot.Item.Id != carried), Is.True, "the window shows the loot");
                         Assert.That(inventory.Portrait.Layers[0].enabled, Is.True, "and the hero");
                     }
 
@@ -1322,7 +1333,12 @@ namespace Pit.Tests.Presentation
                         Assert.That(handOvers[handOvers.Count - 1], Is.EqualTo(HandOver.NotHere), "and saw the member die");
                     }
 
-                    var heroRow = snapshot!.Characters[0];
+                    var debug = stage.Canvas.GetComponentInChildren<DebugView>();
+                    Assert.That(debug.Status.text, Is.EqualTo($"Tick {sim.CurrentTick}"), "the Debug window was open and drawn");
+                    Assert.That(debug.CharacterName.text, Is.EqualTo("hero"), "with the hero");
+                    string carriedLine = $"{container.Resolve<ContentAssetIndex>().ItemName(carried)} \u00d71";
+                    Assert.That(debug.Bag.Rows.Where(row => row.gameObject.activeSelf).Select(row => row.Text.text), Has.Member(carriedLine), "and its bag");
+                    Assert.That(container.Resolve<RosterReader>().Snapshot.Value.TryFindCharacter(hero, out var heroRow), Is.True);
                     Assert.That(isManual || heroRow.Xp > 0 || heroRow.Level > 1, Is.True, "the hero fought while read");
                     if (killsMember)
                     {

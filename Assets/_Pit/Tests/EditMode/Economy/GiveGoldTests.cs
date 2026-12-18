@@ -1,10 +1,6 @@
-using System.Linq;
 using NUnit.Framework;
-using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Tests.Support;
-using Unity.Collections;
-using Unity.Entities;
 
 namespace Pit.Tests.Economy
 {
@@ -20,12 +16,12 @@ namespace Pit.Tests.Economy
 
             Give(sim, 250);
             Assert.That(sim.Gold, Is.EqualTo(280));
-            Assert.That(Reasons(sim), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
 
             sim.Queue(new GiveGoldRequest { Amount = 0 });
             sim.Queue(new GiveGoldRequest { Amount = -5 });
             sim.Tick();
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "Invalid gold amount.", "Invalid gold amount." }));
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Invalid gold amount.", "Invalid gold amount." }));
             Assert.That(sim.Gold, Is.EqualTo(280), "nothing taken");
 
             sim.Gold = long.MaxValue - 5;
@@ -33,7 +29,7 @@ namespace Pit.Tests.Economy
             sim.Queue(new GiveGoldRequest { Amount = 3 });
             sim.Tick();
             Assert.That(sim.Gold, Is.EqualTo(long.MaxValue), "clamped, not wrapped");
-            Assert.That(Reasons(sim), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(sim.CountEntitiesWith<GiveGoldRequest>(), Is.EqualTo(0), "every request is used up");
         }
 
@@ -41,13 +37,6 @@ namespace Pit.Tests.Economy
         {
             sim.Queue(new GiveGoldRequest { Amount = amount });
             sim.Tick();
-        }
-
-        private string[] Reasons(SimTestWorld sim)
-        {
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
-            using var events = query.ToComponentDataArray<CommandRejectedEvent>(Allocator.Temp);
-            return events.ToArray().Select(rejection => rejection.Reason.ToString()).ToArray();
         }
     }
 }

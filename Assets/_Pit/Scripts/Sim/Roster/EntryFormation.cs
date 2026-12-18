@@ -12,9 +12,9 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Records, into a command buffer, characters arriving in a location the way a group arrives: each becomes a unit in
-    /// formation around the location's entry point (its home), with full health. Sending a group and rejoining its
-    /// fallen members both place characters through it; a group sent with dead members (only right after a load) gets
-    /// their body spots in the same formation.
+    /// formation around the location's entry point (its home), with full health. Sending a group and raising its
+    /// fallen members (RejoinRaise) both place characters through it; a group sent with dead members (only right after a
+    /// load) gets their body spots in the same formation.
     /// </summary>
     public struct EntryFormation
     {

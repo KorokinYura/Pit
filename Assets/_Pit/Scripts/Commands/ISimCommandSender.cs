@@ -13,7 +13,7 @@ namespace Pit.Commands
     /// </summary>
     public interface ISimCommandSender
     {
-        /// <summary>A hire whose look is rolled from the character's own seed (the debug panel, Quick start).</summary>
+        /// <summary>A hire whose look is rolled from the character's own seed (Quick start).</summary>
         void Hire(FixedString64Bytes name, ContentId classId);
 
         /// <summary>A hire with the look the player chose (the tavern).</summary>

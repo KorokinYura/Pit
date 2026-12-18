@@ -5,11 +5,11 @@ using NUnit.Framework;
 using Pit.App;
 using Pit.Build;
 using Pit.DevTools;
+using Pit.Tests.Support;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UIElements;
 
 namespace Pit.Tests.DevTools
 {
@@ -45,24 +45,24 @@ namespace Pit.Tests.DevTools
         }
 
         [Test]
-        public void DevToolsScene_ScopeDocumentAndConfigWired()
+        public void DevToolsScene_ScopeAndConfigWired()
         {
             bool wasLoaded = SceneManager.GetSceneByPath(DevToolsScenePath).isLoaded;
             var scene = wasLoaded ? SceneManager.GetSceneByPath(DevToolsScenePath) : EditorSceneManager.OpenScene(DevToolsScenePath, OpenSceneMode.Additive);
             try
             {
-                var document = FindInScene<UIDocument>(scene);
-                Assert.That(document.panelSettings, Is.Not.Null);
-                Assert.That(document.panelSettings.themeStyleSheet, Is.Not.Null, "default controls need a theme");
-
+                Assert.That(scene.GetRootGameObjects(), Has.Length.EqualTo(1), "the scope alone: the window is the game canvas'");
                 var scope = new SerializedObject(FindInScene<DevToolsLifetimeScope>(scene));
                 Assert.That(scope.FindProperty("parentReference.TypeName").stringValue, Is.EqualTo(typeof(PitLifetimeScope).FullName));
-                Assert.That(scope.FindProperty("_document").objectReferenceValue, Is.EqualTo(document));
                 var config = scope.FindProperty("_config").objectReferenceValue as DevToolsConfig;
                 Assert.That(config, Is.Not.Null);
-                Assert.That(config!.RefreshPerSecond, Is.EqualTo(4));
-                Assert.That(config.RejectionCount, Is.EqualTo(10));
-                Assert.That(config.Style, Is.Not.Null);
+                Assert.That(AssetDatabase.GetAssetPath(config), Is.EqualTo(DebugStage.ConfigPath));
+                Assert.That(config!.RejectionCount, Is.EqualTo(8));
+                Assert.That(config.Speeds, Is.EqualTo(new[] { 1, 2, 4, 8 }));
+                Assert.That(config.MaxGiveCount, Is.GreaterThanOrEqualTo(1));
+                Assert.That(config.MaxGiveGold, Is.GreaterThanOrEqualTo(1));
+                Assert.That(config.DebugWindowPrefab, Is.Not.Null);
+                Assert.That(config.DebugWindowPrefab.GetComponent<DebugView>(), Is.Not.Null);
             }
             finally
             {
@@ -95,6 +95,22 @@ namespace Pit.Tests.DevTools
                 Assert.That(references, Has.No.Member("Pit.DevTools"), path);
                 Assert.That(references, Has.No.Member(guidReference), path);
             }
+        }
+
+        /// <summary>
+        /// The release build has neither the window nor its scripts: only the dev tools' config names the prefab, and only
+        /// the scene a release build strips names the config.
+        /// </summary>
+        [Test]
+        public void DebugWindow_ReachedOnlyThroughTheDevToolsScene()
+        {
+            string prefab = AssetDatabase.GetAssetPath(AssetDatabase.LoadAssetAtPath<DevToolsConfig>(DebugStage.ConfigPath).DebugWindowPrefab);
+            Assert.That(prefab, Does.StartWith("Assets/_Pit/Presentation/DevTools/"));
+
+            Assert.That(AssetDatabase.GetDependencies(DevToolsScenePath, true), Has.Member(prefab).And.Member(DebugStage.ConfigPath), "precondition");
+            var main = AssetDatabase.GetDependencies(MainScenePath, true);
+            Assert.That(main, Has.No.Member(prefab));
+            Assert.That(main, Has.No.Member(DebugStage.ConfigPath));
         }
 
         private T FindInScene<T>(Scene scene) where T : Component

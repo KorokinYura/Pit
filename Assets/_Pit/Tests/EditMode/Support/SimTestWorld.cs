@@ -170,6 +170,14 @@ namespace Pit.Tests.Support
             query.SetSingleton(value);
         }
 
+        /// <summary>The reasons of the latest tick's refusals, in the order they were made.</summary>
+        public string[] RejectionReasons()
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
+            using var events = query.ToComponentDataArray<CommandRejectedEvent>(Allocator.Temp);
+            return events.ToArray().Select(rejection => rejection.Reason.ToString()).ToArray();
+        }
+
         /// <summary>The player's wallet; it exists from the first tick.</summary>
         public long Gold
         {

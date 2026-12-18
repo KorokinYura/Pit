@@ -5,10 +5,13 @@
     "Pit.Sim",
     "Pit.Commands",
     "Pit.Presentation",
+    "Pit.UI",
     "Unity.Entities",
     "Unity.Collections",
     "Unity.Mathematics",
     "Unity.InputSystem",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro",
     "VContainer"
   ],
   "includePlatforms": [],

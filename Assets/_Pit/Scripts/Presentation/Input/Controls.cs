@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -11,11 +10,10 @@ namespace Pit.Presentation.Input
     /// The one owner of the game's input actions: the world's and the UI's input read them here. While the player types
     /// in a text field the keyboard is the field's: every reader of a key asks <see cref="IsPressed"/>, apart from the
     /// modal popups' own keys (Esc, and Enter on the save message), read while the popup is open. A text field is the
-    /// EventSystem's selected TMP field, or one an added <see cref="IKeyboardTaker"/> has.
+    /// EventSystem's selected TMP field.
     /// </summary>
     public sealed class Controls : IStartable, ITickable, IDisposable
     {
-        private readonly List<IKeyboardTaker> _takers = new List<IKeyboardTaker>();
         // A field is left in the middle of a frame (by Enter, Esc or a click); that frame's keys are still its.
         private bool _wasTyping;
         // The modal popups open now.
@@ -33,12 +31,6 @@ namespace Pit.Presentation.Input
             Actions = new PitControls();
             Actions.World.Enable();
             Actions.Ui.Enable();
-        }
-
-        /// <summary>A UI built in a child scope adds its fields here, since it can't replace what the root scope has already injected.</summary>
-        public void Add(IKeyboardTaker taker)
-        {
-            _takers.Add(taker);
         }
 
         /// <summary>A modal popup has the keyboard: one or more are open.</summary>
@@ -81,15 +73,7 @@ namespace Pit.Presentation.Input
                 return false;
             }
 
-            foreach (var taker in _takers)
-            {
-                if (taker.HasKeyboard)
-                {
-                    taker.Release();
-                }
-            }
-
-            if (IsSelectedFieldFocused())
+            if (IsFieldFocused())
             {
                 // As the event system does for Esc, if it hasn't done it yet this frame.
                 var eventSystem = EventSystem.current;
@@ -115,19 +99,6 @@ namespace Pit.Presentation.Input
         }
 
         private bool IsFieldFocused()
-        {
-            foreach (var taker in _takers)
-            {
-                if (taker.HasKeyboard)
-                {
-                    return true;
-                }
-            }
-
-            return IsSelectedFieldFocused();
-        }
-
-        private bool IsSelectedFieldFocused()
         {
             var eventSystem = EventSystem.current;
             var selected = eventSystem != null ? eventSystem.currentSelectedGameObject : null;

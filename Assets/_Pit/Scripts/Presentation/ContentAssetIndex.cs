@@ -25,6 +25,7 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, LocationAsset> _locations = new Dictionary<ContentId, LocationAsset>();
         private readonly Dictionary<ContentId, QuestAsset> _quests = new Dictionary<ContentId, QuestAsset>();
         private readonly Dictionary<ContentId, RecipeAsset> _recipes = new Dictionary<ContentId, RecipeAsset>();
+        private readonly List<ContentId> _itemIds = new List<ContentId>();
         // The windows' rows follow the catalog; the content blob sorts quests and recipes by their ids' hashes.
         private readonly List<ContentId> _questIds = new List<ContentId>();
         private readonly List<ContentId> _recipeIds = new List<ContentId>();
@@ -73,6 +74,7 @@ namespace Pit.Presentation
                         break;
                     case ItemAsset item:
                         Add(_items, item, "item");
+                        _itemIds.Add(new ContentId(item.name));
                         break;
                     case SkillAsset skill:
                         Add(_skills, skill, "skill");
@@ -121,8 +123,8 @@ namespace Pit.Presentation
 
         public bool TryGetItem(ContentId id, [MaybeNullWhen(false)] out ItemAsset asset) => _items.TryGetValue(id, out asset);
 
-        /// <summary>Every item's id, in no order.</summary>
-        public IReadOnlyCollection<ContentId> ItemIds => _items.Keys;
+        /// <summary>Every item's id in the catalog's order.</summary>
+        public IReadOnlyList<ContentId> ItemIds => _itemIds;
 
         public bool TryGetQuest(ContentId id, [MaybeNullWhen(false)] out QuestAsset asset) => _quests.TryGetValue(id, out asset);
 

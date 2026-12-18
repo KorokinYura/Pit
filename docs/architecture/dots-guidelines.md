@@ -21,7 +21,7 @@ Every code task reads `CLAUDE.md` and this core. The rules of one topic live in 
 | Presentation: views, camera, looks | [presentation-rules](guidelines/presentation-rules.md), [views-and-maps](guidelines/views-and-maps.md), [testing](guidelines/testing.md), + [presentation.md](presentation.md) for the part touched |
 | A UI window, the bars, the group panel | [presentation-rules](guidelines/presentation-rules.md), [requests](guidelines/requests.md), [items](guidelines/items.md) (windows that move or name items), [content](guidelines/content.md) (presentation's content reads), [structure](guidelines/structure.md), [testing](guidelines/testing.md), + [presentation.md](presentation.md#ui) |
 | Maps, tiles, map art | [views-and-maps](guidelines/views-and-maps.md), [content](guidelines/content.md), [testing](guidelines/testing.md), + [maps.md](maps.md) |
-| The debug panel, Quick start | [presentation-rules](guidelines/presentation-rules.md), [requests](guidelines/requests.md) (the command hold), [structure](guidelines/structure.md), [testing](guidelines/testing.md) |
+| The Debug window, Quick start | [presentation-rules](guidelines/presentation-rules.md), [requests](guidelines/requests.md) (the command hold), [structure](guidelines/structure.md), [testing](guidelines/testing.md) |
 | A stress or frame-time test | [performance-tests](guidelines/performance-tests.md), [testing](guidelines/testing.md), + [measurements.md](measurements.md) |
 | A new file, folder or assembly | [structure](guidelines/structure.md) |
 | A review | the files of the work it reviews, by the rows above |
@@ -81,9 +81,10 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 ```
 FixedStepSimulationSystemGroup
   SimCommandGroup    one [UpdateAfter] chain: state bootstrap (first) → clock → location bootstrap → player state bootstrap → hire → create group →
-                     move member → reorder group → disband → send → recall → rejoin → observe → give item → give gold
-                     (the debug panel's test tools; editor and development builds only) → manual commands (modes, then
-                     slot uses by hand, then orders) → item moves → locks → unload → skill bar → skill bar swap → sell →
+                     move member → reorder group → disband → send → recall → rejoin → heal group → observe → give item →
+                     give gold → give experience → kill enemies (the heal, the gives and the kill are the debug panel's
+                     test tools; editor and development builds only) → manual commands (modes, then slot uses by hand,
+                     then orders) → item moves → locks → unload → skill bar → skill bar swap → sell →
                      buy → enhance → instance attach → dismantle → craft → heal threshold → search distance → group
                      tactics → group name → skill learning → buyback →
                      take quest → abandon → turn in → set appearance (last: a look changes no rule). Rejoin runs before

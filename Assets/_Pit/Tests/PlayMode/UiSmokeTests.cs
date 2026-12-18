@@ -4,10 +4,12 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
+using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Sim.Content;
+using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
@@ -29,12 +31,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
-using UnityEngine.UIElements;
 using VContainer;
 using VContainer.Unity;
-using Button = UnityEngine.UI.Button;
-using Image = UnityEngine.UI.Image;
-using MouseButton = UnityEngine.InputSystem.LowLevel.MouseButton;
 using Object = UnityEngine.Object;
 
 namespace Pit.Tests.PlayMode
@@ -46,8 +44,6 @@ namespace Pit.Tests.PlayMode
     public sealed class UiSmokeTests
     {
         private const float ControlSeconds = 10f;
-        // A point of the debug panel, from the screen's top right.
-        private const float PanelPoint = 20f;
 
         private readonly GameScenes _game = new GameScenes();
         private readonly List<Object> _created = new List<Object>();
@@ -55,7 +51,6 @@ namespace Pit.Tests.PlayMode
         // Two open windows, the second over the first.
         private WindowView _below = null!;
         private WindowView _top = null!;
-        private VisualElement? _hidden;
         private float _timeScale;
         private InputSettings.BackgroundBehavior _background;
         private InputSettings.EditorInputBehaviorInPlayMode _editorInput;
@@ -86,11 +81,6 @@ namespace Pit.Tests.PlayMode
             }
 
             _created.Clear();
-            if (_hidden != null)
-            {
-                _hidden.style.display = DisplayStyle.Flex;
-                _hidden = null;
-            }
         }
 
         /// <summary>A digit key uses the hero's slot, paused so the request stays to be counted; on autobattle, or while the slot cools down, it sends nothing.</summary>
@@ -142,9 +132,8 @@ namespace Pit.Tests.PlayMode
 
             EventSystem.current.RaycastAll(pointer, hits);
 
-            // The debug panel may lie over it on a small screen.
-            var hit = hits.Find(candidate => candidate.module is GraphicRaycaster);
-            Assert.That(hit.gameObject, Is.SameAs(layoutLock.gameObject));
+            Assert.That(hits, Is.Not.Empty);
+            Assert.That(hits[0].gameObject, Is.SameAs(layoutLock.gameObject));
         }
 
         /// <summary>The group panel shows Quick start's group, the watched one, and a click on it is the interface's.</summary>
@@ -200,7 +189,6 @@ namespace Pit.Tests.PlayMode
             var sender = container.Resolve<ISimCommandSender>();
             var windows = container.Resolve<WindowStack>();
             var canvas = container.Resolve<Canvas>();
-            var debugPanel = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
             // Owned by the world and disposed with it.
             var uses = entityManager.CreateEntityQuery(ComponentType.ReadOnly<UseSkillBarSlotRequest>());
             var modes = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SetControlModeRequest>());
@@ -208,8 +196,6 @@ namespace Pit.Tests.PlayMode
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
-                // It covers the window's right half on the batchmode screen.
-                debugPanel.style.display = DisplayStyle.None;
                 yield return SetMode(hero, ControlMode.Manual);
                 yield return Click(mouse, CenterOf(container.Resolve<GroupPanelView>().GroupsButton));
                 Assert.That(windows.IsOpen(WindowId.Groups), Is.True, "the button");
@@ -252,7 +238,6 @@ namespace Pit.Tests.PlayMode
             }
             finally
             {
-                debugPanel.style.display = DisplayStyle.Flex;
                 while (windows.IsOpen(WindowId.Groups))
                 {
                     windows.TryCloseFocused();
@@ -275,13 +260,11 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             var entityManager = _game.World.EntityManager;
             var windows = container.Resolve<WindowStack>();
-            var debugPanel = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
             // Owned by the world and disposed with it.
             var renames = entityManager.CreateEntityQuery(ComponentType.ReadOnly<RenameGroupRequest>());
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
-                debugPanel.style.display = DisplayStyle.None;
                 yield return Press(Key.G);
                 var view = container.Resolve<Canvas>().GetComponentInChildren<GroupsWindowView>();
                 var center = CenterOf(view.Tiles[0]);
@@ -321,7 +304,6 @@ namespace Pit.Tests.PlayMode
             }
             finally
             {
-                debugPanel.style.display = DisplayStyle.Flex;
                 while (windows.IsOpen(WindowId.Groups))
                 {
                     windows.TryCloseFocused();
@@ -343,7 +325,6 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             var entityManager = _game.World.EntityManager;
             var windows = container.Resolve<WindowStack>();
-            var debugPanel = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
             // Owned by the world and disposed with it.
             var renames = entityManager.CreateEntityQuery(ComponentType.ReadOnly<RenameGroupRequest>());
             var moves = entityManager.CreateEntityQuery(ComponentType.ReadOnly<MoveMemberRequest>());
@@ -354,7 +335,6 @@ namespace Pit.Tests.PlayMode
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
-                debugPanel.style.display = DisplayStyle.None;
                 wallets.SetSingleton(new PlayerWallet { Gold = long.MaxValue / 2 });
                 var known = AllOf(characters);
                 container.Resolve<ISimCommandSender>().Hire("Recruit", new ContentId("warrior"));
@@ -421,7 +401,6 @@ namespace Pit.Tests.PlayMode
             }
             finally
             {
-                debugPanel.style.display = DisplayStyle.Flex;
                 while (windows.IsOpen(WindowId.Groups))
                 {
                     windows.TryCloseFocused();
@@ -614,7 +593,6 @@ namespace Pit.Tests.PlayMode
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
-                HideDebugPanel();
                 yield return SetMode(hero, ControlMode.Manual);
                 // Between the hero in the middle of the screen and its top, over the dialog.
                 var ground = new Vector2(Screen.width * 0.5f, Screen.height * 0.7f);
@@ -668,7 +646,6 @@ namespace Pit.Tests.PlayMode
             layoutLock.onClick.AddListener(Count);
             try
             {
-                HideDebugPanel();
                 card.Open(new CardSlot((RectTransform)container.Resolve<GroupPanelView>().GroupsButton.transform, new ShownItem(new ContentId("iron_sword"))));
                 yield return null;
                 yield return Click(mouse, CenterOf(card));
@@ -705,7 +682,6 @@ namespace Pit.Tests.PlayMode
             var mouse = InputSystem.AddDevice<Mouse>();
             try
             {
-                HideDebugPanel();
                 yield return Click(mouse, CenterOf(container.Resolve<BottomBarView>().InventoryButton));
                 yield return null;
                 Assert.That(windows.IsOpen(WindowId.Inventory, hero), Is.True);
@@ -737,27 +713,46 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>Where the debug panel and the canvas overlap, the panel takes the click.</summary>
+        /// <summary>
+        /// The dev tools' window is the game canvas' own: ` opens it and Esc closes it, the wrench opens it too, it takes the
+        /// pointer over the world, Add gold reaches the world and a speed is the engine's time scale.
+        /// </summary>
         [UnityTest]
-        public IEnumerator DebugPanel_IsOverTheCanvas()
+        public IEnumerator DebugWindow_OpensByKeyAndWrench_TakesThePointer()
         {
             yield return StartPaused();
-            var cover = new GameObject("Cover", typeof(RectTransform), typeof(Image));
-            _created.Add(cover);
-            var rect = (RectTransform)cover.transform;
-            rect.SetParent(_game.Container.Resolve<Canvas>().transform, false);
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.sizeDelta = Vector2.zero;
-            yield return null;
-            yield return null;
+            var container = _game.Container;
+            var windows = container.Resolve<WindowStack>();
+            var gifts = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<GiveGoldRequest>());
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                Assert.That(windows.IsOpen(WindowId.Debug), Is.False, "closed at the start");
+                yield return Press(Key.Backquote);
+                Assert.That(windows.IsOpen(WindowId.Debug), Is.True, "the key");
+                yield return Press(Key.Escape);
+                Assert.That(windows.IsOpen(WindowId.Debug), Is.False, "Esc");
 
-            var hits = new List<RaycastResult>();
-            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = new Vector2(Screen.width - PanelPoint, Screen.height - PanelPoint) }, hits);
+                yield return Click(mouse, CenterOf(container.Resolve<GroupPanelView>().ToolButton));
+                Assert.That(windows.IsOpen(WindowId.Debug), Is.True, "the wrench");
+                yield return null;
+                var view = container.Resolve<Canvas>().GetComponentInChildren<DebugView>();
+                var hit = HitAt(CenterOf(view.Character));
+                Assert.That(hit != null && hit.transform.IsChildOf(view.transform), Is.True, "the window is over the world, its empty places too");
+                yield return Click(mouse, CenterOf(view.AddGold));
+                Assert.That(gifts.CalculateEntityCount(), Is.EqualTo(1));
 
-            Assert.That(hits, Has.Count.GreaterThanOrEqualTo(2), "the panel and the cover are both there");
-            Assert.That(hits[0].module, Is.InstanceOf<PanelRaycaster>(), "the panel is on top");
-            Assert.That(hits.Exists(hit => hit.gameObject == cover), Is.True);
+                yield return Click(mouse, CenterOf(view.Speeds[1]));
+                Assert.That(Time.timeScale, Is.EqualTo(2f), "x2");
+            }
+            finally
+            {
+                // The chosen speed lasts as long as the scope, which the next test shares.
+                container.Resolve<GameSpeed>().Choose(1);
+                windows.Close(WindowId.Debug);
+                InputSystem.RemoveDevice(mouse);
+                _game.World.EntityManager.DestroyEntity(gifts);
+            }
         }
 
         /// <summary>
@@ -766,7 +761,6 @@ namespace Pit.Tests.PlayMode
         /// </summary>
         private IEnumerator OpenTwoWindows()
         {
-            HideDebugPanel();
             var config = ScriptableObject.CreateInstance<UiConfig>();
             _created.Add(config);
             // The game's bar, which a window's first place keeps clear.
@@ -788,13 +782,6 @@ namespace Pit.Tests.PlayMode
             yield return null;
             yield return null;
             Assert.That(WindowAt(CenterOf(_below.Content)), Is.SameAs(_below), "precondition: the button of the one below can be pressed");
-        }
-
-        /// <summary>Until the test ends: it covers much of the batchmode screen.</summary>
-        private void HideDebugPanel()
-        {
-            _hidden = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
-            _hidden.style.display = DisplayStyle.None;
         }
 
         private void CloseGroups(WindowStack windows)

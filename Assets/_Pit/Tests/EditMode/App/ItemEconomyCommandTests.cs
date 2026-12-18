@@ -3,11 +3,13 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Crafting;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
+using Pit.Sim.Progression;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
@@ -77,10 +79,19 @@ namespace Pit.Tests.App
 
             sender.GiveItem(character, new ContentId("rat_tail"), 7);
             sender.GiveGold(250);
+            var group = entityManager.CreateEntity();
+            sender.GiveXp(character, 5_000_000_000);
+            sender.KillEnemies(group, character);
+            sender.HealGroup(group);
 
             var give = Request<GiveItemRequest>(entityManager);
             Assert.That((give.Character, give.ItemId, give.Count), Is.EqualTo((character, new ContentId("rat_tail"), 7)));
             Assert.That(Request<GiveGoldRequest>(entityManager).Amount, Is.EqualTo(250));
+            var xp = Request<GiveXpRequest>(entityManager);
+            Assert.That((xp.Character, xp.Amount), Is.EqualTo((character, 5_000_000_000)));
+            var kill = Request<KillEnemiesRequest>(entityManager);
+            Assert.That((kill.Group, kill.Killer), Is.EqualTo((group, character)));
+            Assert.That(Request<HealGroupRequest>(entityManager).Group, Is.EqualTo(group));
         }
 
         [Test]

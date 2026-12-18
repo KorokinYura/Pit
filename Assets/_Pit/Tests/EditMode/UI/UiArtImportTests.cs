@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using Pit.DevTools;
+using Pit.Tests.Support;
 using Pit.UI;
 using TMPro;
 using UnityEditor;
@@ -291,7 +293,7 @@ namespace Pit.Tests.UI
         public void Manifest_V18_SettingsMessageAndPathGoal()
         {
             var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
-            Assert.That((int)manifest["version"]!, Is.EqualTo(18));
+            Assert.That((int)manifest["version"]!, Is.GreaterThanOrEqualTo(18));
             var settings = manifest["settings"]!;
             Assert.That(((int)settings["w"]!, (int)settings["h"]!), Is.EqualTo((440, 280)));
             Assert.That(settings["categories"]!["labels"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Display", "Screen", "Game" }));
@@ -322,6 +324,39 @@ namespace Pit.Tests.UI
             var size = VectorOf(goal["size"]!);
             Assert.That(sprite.rect.size, Is.EqualTo(size), path);
             Assert.That(sprite.pivot, Is.EqualTo(VectorOf(goal["pivot"]!) * size), path);
+        }
+
+        /// <summary>
+        /// Version 19 (M5d, Task 25a): the Debug window's block and the wrench, drawn as the hub button (no disabled look: it
+        /// is never off); the dev tools list no more rejections than the window has rows, nor more speeds than it has room for.
+        /// </summary>
+        [Test]
+        public void Manifest_V19_DebugWindowAndWrench()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
+            Assert.That((int)manifest["version"]!, Is.EqualTo(19));
+            var debug = manifest["debug"]!;
+            Assert.That(((int)debug["w"]!, (int)debug["h"]!), Is.EqualTo((512, 338)));
+            Assert.That((string)debug["title"]!, Is.EqualTo("Debug"));
+            var wrench = manifest["groupPanel"]!["header"]!["tool"]!["sprites"]!.Select(name => (string)name!).ToArray();
+            Assert.That(wrench, Is.EqualTo(new[] { "button_debug", "button_debug_hover", "button_debug_pressed" }));
+            AssertImported(manifest, wrench);
+            var hub = AssetDatabase.LoadAssetAtPath<Sprite>($"{UiFolder}/button_hub.png");
+            foreach (string name in wrench)
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{UiFolder}/{name}.png");
+                Assert.That((sprite.rect.size, sprite.border), Is.EqualTo((hub.rect.size, hub.border)), name);
+            }
+
+            var config = AssetDatabase.LoadAssetAtPath<DevToolsConfig>(DebugStage.ConfigPath);
+            Assert.That(config.RejectionCount, Is.InRange(1, (int)debug["left"]!["rejections"]!["rows"]!));
+            var speeds = debug["left"]!["speed"]!["buttons"]!;
+            Assert.That((int)speeds["x"]! + (config.Speeds.Length - 1) * (int)speeds["pitch"]! + (int)speeds["w"]!, Is.LessThanOrEqualTo((int)debug["left"]!["w"]!));
+            var view = config.DebugWindowPrefab.GetComponent<DebugView>();
+            var grid = debug["right"]!["grid"]!;
+            Assert.That((view.ItemColumns, view.ItemRows, view.SlotPitch), Is.EqualTo(((int)grid["columns"]!, (int)grid["rows"]!, (float)grid["pitch"]!)));
+            var bag = debug["right"]!["bag"]!;
+            Assert.That((view.BagRows, view.BagPitch), Is.EqualTo(((int)bag["rows"]!, (float)bag["row"]!["pitch"]!)));
         }
 
         /// <summary>Version 11 (M3c, Yura's variant c of the top bar): the blocks this milestone reads, and the sprites they name are imported.</summary>
