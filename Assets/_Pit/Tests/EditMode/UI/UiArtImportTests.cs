@@ -262,7 +262,7 @@ namespace Pit.Tests.UI
         public void Manifest_V17_Tavern()
         {
             var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
-            Assert.That((int)manifest["version"]!, Is.EqualTo(17));
+            Assert.That((int)manifest["version"]!, Is.GreaterThanOrEqualTo(17));
             var tavern = manifest["tavern"]!;
             Assert.That(((int)tavern["w"]!, (int)tavern["h"]!), Is.EqualTo((520, 344)));
             Assert.That(tavern["tabs"]!["labels"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Hire", "Appearance" }), "decision 55: the second tab's label");
@@ -283,6 +283,47 @@ namespace Pit.Tests.UI
             }
         }
 
+        /// <summary>
+        /// Version 18 (M5c, Task 23a): the settings window's and the save message's blocks, the top bar's gear, the path
+        /// line; the checkbox and the category pointer imported as the kit's sprites, the path's goal ring as a map sprite.
+        /// </summary>
+        [Test]
+        public void Manifest_V18_SettingsMessageAndPathGoal()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
+            Assert.That((int)manifest["version"]!, Is.EqualTo(18));
+            var settings = manifest["settings"]!;
+            Assert.That(((int)settings["w"]!, (int)settings["h"]!), Is.EqualTo((440, 280)));
+            Assert.That(settings["categories"]!["labels"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Display", "Screen", "Game" }));
+            Assert.That((string)manifest["message"]!["title"]!, Is.EqualTo("Saved game"));
+            Assert.That(((int)manifest["topBar"]!["gear"]!["x"]!, (int)manifest["topBar"]!["gear"]!["w"]!), Is.EqualTo((140, 12)));
+            Assert.That(manifest["pathLine"], Is.Not.Null);
+            var added = new[]
+            {
+                "checkbox", "checkbox_hover", "checkbox_disabled", "checkbox_on", "checkbox_on_hover", "checkbox_on_disabled",
+                "category_pointer",
+            };
+            AssertImported(manifest, added);
+            Assert.That(settings["line"]!["switch"]!["box"]!["sprites"]!.Select(name => (string)name!), Is.EquivalentTo(added.Take(6)));
+            foreach (string name in added)
+            {
+                Assert.That(AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtRoot}/UI/{name}.png").border, Is.EqualTo(Vector4.zero), name);
+            }
+
+            var goal = manifest["mapSprites"]!["path_goal"]!;
+            string path = $"{ArtRoot}/{goal["file"]}";
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            Assert.That(importer.spriteImportMode, Is.EqualTo(SpriteImportMode.Single), path);
+            Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point), path);
+            Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed), path);
+            Assert.That(importer.mipmapEnabled, Is.False, path);
+            Assert.That(importer.spritePixelsPerUnit, Is.EqualTo((float)goal["pixelsPerUnit"]!), path);
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            var size = VectorOf(goal["size"]!);
+            Assert.That(sprite.rect.size, Is.EqualTo(size), path);
+            Assert.That(sprite.pivot, Is.EqualTo(VectorOf(goal["pivot"]!) * size), path);
+        }
+
         /// <summary>Version 11 (M3c, Yura's variant c of the top bar): the blocks this milestone reads, and the sprites they name are imported.</summary>
         [Test]
         public void Manifest_V11_TopBarAndSkillsTabs()
@@ -291,7 +332,7 @@ namespace Pit.Tests.UI
             Assert.That((int)manifest["version"]!, Is.GreaterThanOrEqualTo(11));
             var top = manifest["topBar"]!;
             Assert.That((string)top["anchor"]!, Is.EqualTo("top center"));
-            Assert.That(new[] { (float)top["w"]!, (float)top["h"]! }, Is.EqualTo(new[] { 132f, 20f }));
+            Assert.That(new[] { (float)top["w"]!, (float)top["h"]! }, Is.EqualTo(new[] { 160f, 20f }), "v18: 160 wide with the settings gear");
             Assert.That(manifest["groupPanel"]!["header"]!["gold"], Is.Null, "the gold left the panel's header");
             Assert.That((int)manifest["skills"]!["h"]!, Is.EqualTo(401));
             Assert.That(manifest["skills"]!["tabs"], Is.Not.Null);
