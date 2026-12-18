@@ -1,6 +1,6 @@
 {
-  "version": 17,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a)",
+  "version": 18,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -4313,6 +4313,146 @@
       },
       "imageType": "Simple",
       "note": "172x263, Simple: a tavern's inner wall (planks, a shelf with mugs and a jug, a lantern at the top left, a barrel) behind the editor's drawing; its floor starts at y 233 (tavern.portrait.feetY)"
+    },
+    {
+      "name": "checkbox",
+      "file": "UI/checkbox.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12, Simple: a settings switch, off (normal); the pressed bevel, a light tick when on"
+    },
+    {
+      "name": "checkbox_hover",
+      "file": "UI/checkbox_hover.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12, Simple: a settings switch, off (hover); the pressed bevel, a light tick when on"
+    },
+    {
+      "name": "checkbox_disabled",
+      "file": "UI/checkbox_disabled.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12, Simple: a settings switch, off (disabled); the pressed bevel, a light tick when on"
+    },
+    {
+      "name": "checkbox_on",
+      "file": "UI/checkbox_on.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12, Simple: a settings switch, on (normal); the pressed bevel, a light tick when on"
+    },
+    {
+      "name": "checkbox_on_hover",
+      "file": "UI/checkbox_on_hover.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12, Simple: a settings switch, on (hover); the pressed bevel, a light tick when on"
+    },
+    {
+      "name": "checkbox_on_disabled",
+      "file": "UI/checkbox_on_disabled.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12, Simple: a settings switch, on (disabled); the pressed bevel, a light tick when on"
+    },
+    {
+      "name": "category_pointer",
+      "file": "UI/category_pointer.png",
+      "size": [
+        4,
+        7
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "4x7, Simple: the chosen category's pointer toward the panel (settings.categories.pointer)"
     }
   ],
   "slot": {
@@ -4926,7 +5066,7 @@
     "anchor": "top center",
     "x": 0,
     "y": 0,
-    "w": 132,
+    "w": 152,
     "h": 20,
     "sprite": "top_bar",
     "gold": {
@@ -4961,7 +5101,37 @@
       },
       "note": "active/limit ('3/4'), colors.text.warning when the limit is reached; tooltip 'Characters', 'In groups: N of M.', below the bar"
     },
-    "note": "centered at the screen's top, under every window, a raycast target; x is the offset from the center (0); room for more blocks later (the strip grows, staying centered)"
+    "note": "centered at the screen's top, under every window, a raycast target; x is the offset from the center (0); the gold, the characters, then the settings gear (v18)",
+    "groove": {
+      "x": 133,
+      "y": 4,
+      "h": 12,
+      "colors": [
+        [
+          24,
+          19,
+          22
+        ],
+        [
+          92,
+          84,
+          74
+        ]
+      ],
+      "note": "two 1 px columns: dark, then light"
+    },
+    "gear": {
+      "x": 138,
+      "y": 4,
+      "w": 12,
+      "h": 12,
+      "sprites": [
+        "button_small_gear",
+        "button_small_gear_hover",
+        "button_small_gear_pressed"
+      ],
+      "note": "opens the settings window (toggles it as a window key); tooltip 'Settings (<Esc>)'"
+    }
   },
   "stats": {
     "w": 260,
@@ -6664,6 +6834,279 @@
       "note": "the window's line along the bottom strip, left of the buttons: refusals, 'Hired: <name>.', 'Look changed: <name>.'; every text the window can say fits both widths with the game font (preview_m5b.check_layout); a longer one is cut with an ellipsis, whole in its tooltip"
     }
   },
+  "settings": {
+    "title": "Settings",
+    "w": 440,
+    "h": 280,
+    "coords": "x and y in the content rect (window.content); w and h of the whole window",
+    "firstPlace": {
+      "anchor": "center",
+      "note": "decision 60: centered; WindowKind.Free (opens with any window)"
+    },
+    "categories": {
+      "x": 0,
+      "y": 0,
+      "w": 96,
+      "h": 22,
+      "pitch": 24,
+      "sprites": [
+        "row",
+        "row_hover",
+        "row_selected"
+      ],
+      "label": {
+        "x": 8,
+        "h": 22,
+        "color": "text",
+        "chosen": "chosen"
+      },
+      "pointer": {
+        "x": 86,
+        "y": 7,
+        "sprite": "category_pointer",
+        "note": "on the chosen row only"
+      },
+      "labels": [
+        "Display",
+        "Screen",
+        "Game"
+      ],
+      "note": "one row per SettingsCatalog category, in order; the chosen one row_selected"
+    },
+    "panel": {
+      "x": 100,
+      "y": 0,
+      "w": 326,
+      "h": 222,
+      "sprite": "panel",
+      "title": {
+        "x": 8,
+        "y": 6,
+        "h": 12,
+        "color": "title",
+        "note": "the category's name"
+      },
+      "lines": {
+        "x": 0,
+        "y": 24,
+        "w": 326,
+        "h": 196,
+        "note": "the sections' area, scrolled by PixelScroll when taller (scroll bar at its right edge, window.scroll)"
+      },
+      "scrollBar": {
+        "x": 312,
+        "y": 24,
+        "w": 12,
+        "h": 194
+      }
+    },
+    "section": {
+      "header": {
+        "x": 6,
+        "w": 300,
+        "h": 18,
+        "sprite": "row",
+        "label": {
+          "x": 6,
+          "y": 3,
+          "h": 12,
+          "color": "hotkey"
+        }
+      },
+      "first": 22,
+      "gap": 4,
+      "note": "a section is its header row, then its lines from 'first' below the header's top; the next section starts 'gap' under the last line"
+    },
+    "line": {
+      "pitch": 18,
+      "h": 16,
+      "label": {
+        "x": 14,
+        "h": 16,
+        "color": "text",
+        "off": "disabled"
+      },
+      "switch": {
+        "box": {
+          "x": 14,
+          "y": 2,
+          "w": 12,
+          "h": 12,
+          "sprites": [
+            "checkbox",
+            "checkbox_hover",
+            "checkbox_disabled",
+            "checkbox_on",
+            "checkbox_on_hover",
+            "checkbox_on_disabled"
+          ]
+        },
+        "label": {
+          "x": 32
+        },
+        "note": "the box and its label one raycast area: a click on either toggles"
+      },
+      "choice": {
+        "right": 22,
+        "w": 62,
+        "wideW": 76,
+        "gap": 3,
+        "max": 4,
+        "h": 16,
+        "sprites": [
+          "button",
+          "button_hover",
+          "button_pressed",
+          "button_disabled"
+        ],
+        "chosen": {
+          "sprite": "button_pressed",
+          "color": "chosen"
+        },
+        "note": "buttons right aligned to pw - right; w per button, wideW when a label needs it (Fullscreen, Windowed); ChoiceButtons"
+      },
+      "stepper": {
+        "right": 22,
+        "w": 112,
+        "left": {
+          "x": 0,
+          "w": 15,
+          "sprite": "pick_left"
+        },
+        "box": {
+          "x": 17,
+          "w": 78,
+          "sprite": "text_field",
+          "align": "center",
+          "color": "text"
+        },
+        "rightArrow": {
+          "x": 97,
+          "w": 15,
+          "sprite": "pick_right"
+        },
+        "note": "the tavern's picker, right aligned; values 'Every N min', 'Off'"
+      },
+      "note": {
+        "x": 14,
+        "h": 16,
+        "color": "disabled",
+        "note": "a dim line of text (UiConfig.DisabledTextColor)"
+      }
+    },
+    "bottom": {
+      "y": 228,
+      "h": 20,
+      "reset": {
+        "x": 100,
+        "w": 112,
+        "label": "Reset to defaults",
+        "note": "off while the open category equals its defaults"
+      },
+      "quit": {
+        "right": 0,
+        "w": 96,
+        "label": "Save and quit",
+        "cantSave": "Quit",
+        "note": "right aligned to the content's right"
+      },
+      "sprites": [
+        "button",
+        "button_hover",
+        "button_pressed",
+        "button_disabled"
+      ]
+    }
+  },
+  "message": {
+    "title": "Saved game",
+    "w": 340,
+    "coords": "x and y in the content rect (window.content); the height follows the texts",
+    "sprite": "window",
+    "panel": {
+      "inset": 0,
+      "sprite": "panel"
+    },
+    "text": {
+      "x": 8,
+      "y": 6,
+      "w": 310,
+      "lineH": 12,
+      "color": "text",
+      "note": "the main text, wrapped; no rich text"
+    },
+    "note": {
+      "gap": 12,
+      "color": "warning",
+      "lineH": 12,
+      "reasonRows": 3,
+      "note": "a second text under the main one (a warning sentence, a failed save's reason cut at reasonRows lines with an ellipsis, whole in its tooltip)"
+    },
+    "warnings": {
+      "gap": 8,
+      "header": {
+        "x": 6,
+        "w": 314,
+        "h": 18,
+        "sprite": "row",
+        "label": {
+          "x": 6,
+          "y": 3,
+          "h": 12,
+          "color": "hotkey",
+          "format": "Warnings (N)"
+        }
+      },
+      "rows": 4,
+      "row": {
+        "x": 12,
+        "h": 12,
+        "pitch": 14,
+        "color": "text"
+      },
+      "scrollBar": {
+        "right": 6,
+        "w": 12
+      },
+      "note": "UiConfig.MessageWarningRows rows (RowList), each cut with an ellipsis, whole in its tooltip; the scroll bar only past the rows"
+    },
+    "buttons": {
+      "bottom": 0,
+      "h": 20,
+      "gap": 6,
+      "minW": 60,
+      "pad": 16,
+      "gapAbove": 10,
+      "labels": {
+        "normal": [
+          "Open folder",
+          "OK"
+        ],
+        "quitFailed": [
+          "Quit without saving",
+          "Stay"
+        ]
+      },
+      "note": "right aligned, in the order listed; a button's width is its label + pad, at least minW"
+    },
+    "shade": "colors.modalShade over the whole screen, under the dialog: the raycast blocker",
+    "notes": "decision 68: centered on whole units, not movable, no close button; OK, Enter and Esc close it, a click outside does nothing"
+  },
+  "mapSprites": {
+    "path_goal": {
+      "file": "Paths/path_goal.png",
+      "size": [
+        15,
+        8
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "pixelsPerUnit": 64,
+      "note": "15x7 (or 15x8 with its shadow row), the path's goal ring, white, tinted by PathColor / PathSelectedColor; GroundLayer at PathOrder; point, no compression, 64 pixels per unit as the map's sprites, pivot center"
+    }
+  },
   "icons": {
     "items": {
       "rusty_sword": {
@@ -7211,6 +7654,11 @@
         150,
         226,
         110
+      ],
+      "chosen": [
+        255,
+        214,
+        120
       ]
     },
     "emptySlot": [
