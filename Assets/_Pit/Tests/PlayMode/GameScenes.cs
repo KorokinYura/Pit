@@ -18,6 +18,7 @@ using Pit.Sim.Navigation;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.UI.BottomBar;
+using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
@@ -95,13 +96,17 @@ namespace Pit.Tests.PlayMode
         /// Puts the game in the state every fixture starts from: a living hero in the field, watched. Play mode lasts the
         /// whole run, so an earlier fixture may have left its group wiped out in the field (a dead group lies there until
         /// Recall): then it is recalled first, as a player's click would send it (the command sender from the container),
-        /// and Quick start sends it again, whole. Every wait is bounded in real time; the time scale is put back after.
-        /// After <see cref="Load"/>.
+        /// and Quick start sends it again, whole. An earlier fixture's Esc with nothing else to take it opened the settings
+        /// window, which stays over the screen's middle: it is closed. Every wait is bounded in real time; the time scale
+        /// is put back after. After <see cref="Load"/>.
         /// </summary>
         public IEnumerator StartFresh()
         {
             var container = Container;
             var watched = container.Resolve<WatchedLocation>();
+            var windows = container.Resolve<WindowStack>();
+            windows.Close(WindowId.Settings);
+
             float previousScale = Time.timeScale;
             Time.timeScale = EntryTimeScale;
             try

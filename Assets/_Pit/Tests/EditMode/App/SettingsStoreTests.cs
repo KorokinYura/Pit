@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Pit.App;
 using Pit.Presentation.Settings;
 using Pit.Save;
+using Pit.Tests.Support;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -36,14 +37,14 @@ namespace Pit.Tests.App
         public void Settings_RoundTrip()
         {
             var store = new SettingsStore(_path, new AtomicFile());
-            store.Save(new DisplaySettings { ShowDamageNumbers = false, ShowHealNumbers = true });
-            var loaded = new DisplaySettings();
+            store.Save(Settings(s => { s.ShowDamageNumbers = false; s.ShowHealNumbers = true; }));
+            var loaded = TestSettings.Make();
             store.Load(loaded);
             Assert.That(loaded.ShowDamageNumbers, Is.False);
             Assert.That(loaded.ShowHealNumbers, Is.True);
 
-            store.Save(new DisplaySettings { ShowDamageNumbers = true, ShowHealNumbers = false });
-            var reloaded = new DisplaySettings();
+            store.Save(Settings(s => { s.ShowDamageNumbers = true; s.ShowHealNumbers = false; }));
+            var reloaded = TestSettings.Make();
             new SettingsStore(_path, new AtomicFile()).Load(reloaded);
             Assert.That(reloaded.ShowDamageNumbers, Is.True);
             Assert.That(reloaded.ShowHealNumbers, Is.False);
@@ -51,9 +52,85 @@ namespace Pit.Tests.App
         }
 
         [Test]
+        public void NewFields_RoundTrip()
+        {
+            var store = new SettingsStore(_path, new AtomicFile());
+            store.Save(Settings(s =>
+            {
+                s.Paths = PathDisplay.Off;
+                s.Window = WindowMode.Windowed;
+                s.AutosaveMinutes = 2;
+            }));
+
+            var loaded = TestSettings.Make();
+            new SettingsStore(_path, new AtomicFile()).Load(loaded);
+
+            Assert.That(loaded.Paths, Is.EqualTo(PathDisplay.Off));
+            Assert.That(loaded.Window, Is.EqualTo(WindowMode.Windowed));
+            Assert.That(loaded.AutosaveMinutes, Is.EqualTo(2));
+
+            store.Save(Settings(s =>
+            {
+                s.Paths = PathDisplay.All;
+                s.AutosaveMinutes = 0;
+            }));
+            var reloaded = TestSettings.Make();
+            store.Load(reloaded);
+            Assert.That(reloaded.Paths, Is.EqualTo(PathDisplay.All));
+            Assert.That(reloaded.Window, Is.EqualTo(WindowMode.Fullscreen));
+            Assert.That(reloaded.AutosaveMinutes, Is.EqualTo(0), "Off round-trips");
+        }
+
+        [Test]
+        public void FileWithoutNewFields_KeepsDefaults()
+        {
+            // An M5b settings.json: only the two number switches.
+            File.WriteAllText(_path, "{\n    \"ShowDamageNumbers\": false,\n    \"ShowHealNumbers\": true\n}");
+            // Values other than the defaults, so a load that zeroed a missing field would show.
+            var settings = Settings(s =>
+            {
+                s.Paths = PathDisplay.All;
+                s.Window = WindowMode.Windowed;
+                s.AutosaveMinutes = 2;
+            });
+
+            new SettingsStore(_path, new AtomicFile()).Load(settings);
+
+            Assert.That(settings.ShowDamageNumbers, Is.False, "the saved switch");
+            Assert.That(settings.Paths, Is.EqualTo(PathDisplay.All), "a missing field keeps its value");
+            Assert.That(settings.Window, Is.EqualTo(WindowMode.Windowed));
+            Assert.That(settings.AutosaveMinutes, Is.EqualTo(2));
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
+        public void UnknownEnumOrAutosaveNotAChoice_Default_OneWarning()
+        {
+            File.WriteAllText(_path, "{\"ShowDamageNumbers\":false,\"Paths\":7,\"Window\":-1,\"AutosaveMinutes\":3}");
+            var settings = TestSettings.Make();
+
+            LogAssert.Expect(LogType.Warning, new Regex("Paths.*Window.*AutosaveMinutes"));
+            new SettingsStore(_path, new AtomicFile()).Load(settings);
+            LogAssert.NoUnexpectedReceived();
+
+            Assert.That(settings.ShowDamageNumbers, Is.False, "the valid field still loads");
+            Assert.That(settings.Paths, Is.EqualTo(PathDisplay.Selected));
+            Assert.That(settings.Window, Is.EqualTo(WindowMode.Fullscreen));
+            Assert.That(settings.AutosaveMinutes, Is.EqualTo(TestSettings.DefaultAutosaveMinutes));
+
+            File.WriteAllText(_path, "{\"Paths\":1,\"AutosaveMinutes\":-5}");
+            var other = TestSettings.Make();
+            LogAssert.Expect(LogType.Warning, new Regex("AutosaveMinutes"));
+            new SettingsStore(_path, new AtomicFile()).Load(other);
+            LogAssert.NoUnexpectedReceived();
+            Assert.That(other.Paths, Is.EqualTo(PathDisplay.All));
+            Assert.That(other.AutosaveMinutes, Is.EqualTo(TestSettings.DefaultAutosaveMinutes));
+        }
+
+        [Test]
         public void MissingFile_Defaults()
         {
-            var settings = new DisplaySettings();
+            var settings = TestSettings.Make();
 
             new SettingsStore(_path, new AtomicFile()).Load(settings);
 
@@ -68,7 +145,7 @@ namespace Pit.Tests.App
             Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
             // A file written before the heal switch existed.
             File.WriteAllText(_path, "{\"ShowDamageNumbers\":false}");
-            var settings = new DisplaySettings();
+            var settings = TestSettings.Make();
 
             new SettingsStore(_path, new AtomicFile()).Load(settings);
 
@@ -81,7 +158,7 @@ namespace Pit.Tests.App
         {
             File.WriteAllText(_path, "{ not json");
             var store = new SettingsStore(_path, new AtomicFile());
-            var settings = new DisplaySettings();
+            var settings = TestSettings.Make();
 
             LogAssert.Expect(LogType.Warning, new Regex("settings"));
             store.Load(settings);
@@ -91,7 +168,7 @@ namespace Pit.Tests.App
 
             settings.ShowHealNumbers = false;
             store.Save(settings);
-            var loaded = new DisplaySettings();
+            var loaded = TestSettings.Make();
             store.Load(loaded);
             Assert.That(loaded.ShowHealNumbers, Is.False, "the next save replaced the broken file");
         }
@@ -103,7 +180,7 @@ namespace Pit.Tests.App
             string blocker = Path.Combine(_directory, "blocker");
             File.WriteAllText(blocker, "x");
             var store = new SettingsStore(Path.Combine(blocker, "settings.json"), new AtomicFile());
-            var settings = new DisplaySettings { ShowDamageNumbers = false };
+            var settings = Settings(s => s.ShowDamageNumbers = false);
 
             LogAssert.Expect(LogType.Warning, new Regex("settings"));
             Assert.DoesNotThrow(() => store.Save(settings));
@@ -118,13 +195,20 @@ namespace Pit.Tests.App
             string savePath = location.SaveFile(_directory);
             new FileSaveStore(savePath, new AtomicFile()).Write("{\"Version\":1}");
 
-            new SettingsStore(location.SettingsFile(_directory), new AtomicFile()).Save(new DisplaySettings { ShowDamageNumbers = false });
+            new SettingsStore(location.SettingsFile(_directory), new AtomicFile()).Save(Settings(s => s.ShowDamageNumbers = false));
 
             Assert.That(Path.GetDirectoryName(_path), Is.EqualTo(Path.GetDirectoryName(savePath)), "next to the save");
             Assert.That(Path.GetFileName(_path), Is.EqualTo("settings.json"));
             Assert.That(Path.GetFileName(savePath), Is.EqualTo("save.json"));
             Assert.That(File.Exists(_path), Is.True);
             Assert.That(File.ReadAllText(savePath), Is.EqualTo("{\"Version\":1}"), "the save is untouched");
+        }
+
+        private GameSettings Settings(System.Action<GameSettings> change)
+        {
+            var settings = TestSettings.Make();
+            change(settings);
+            return settings;
         }
     }
 }

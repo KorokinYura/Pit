@@ -484,7 +484,7 @@ namespace Pit.Tests.UI.Forge
             Assert.That(ListedItems(view), Is.EqualTo(Ids("great_axe")), "the list kept");
             Assert.That(view.DismantleSearch.Text, Is.EqualTo("iron"), "the search kept");
 
-            Windows.CloseFocused();
+            Windows.TryCloseFocused();
             // A reopening takes the pooled view forgotten, on Craft: Dismantle draws nothing until it is shown.
             new BuildingWindows(Windows, _stage.Panel.Assets).Open(BuildingKind.Forge);
             Frame();

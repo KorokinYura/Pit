@@ -73,7 +73,7 @@ namespace Pit.Tests.UI
         {
             using var input = new EditModeInput();
             Panel.Controls.Start();
-            Panel.Windows.CloseFocused();
+            Panel.Windows.TryCloseFocused();
             Confirm.Ask(Panel.View, "Title", "Question?", () => Assert.Fail("not asked"));
 
             // Under the pointer everywhere: over the windows, the bar and the panel, and a click on it goes no further.
@@ -115,7 +115,7 @@ namespace Pit.Tests.UI
 
             _stage.OpenSettings(_group);
             _stage.Click(_stage.View.Settings.DisbandButton);
-            Panel.Windows.CloseFocused();
+            Panel.Windows.TryCloseFocused();
             Panel.Refresh();
 
             Assert.That(Confirm.IsOpen, Is.False);

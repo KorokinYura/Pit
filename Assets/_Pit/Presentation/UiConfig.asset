@@ -21,6 +21,7 @@ MonoBehaviour:
   HotkeyColor: {r: 0.57254905, g: 0.5411765, b: 0.4862745, a: 1}
   DisabledTextColor: {r: 0.47058824, g: 0.44705883, b: 0.40784314, a: 1}
   WarningColor: {r: 0.91764706, g: 0.42352942, b: 0.29803923, a: 1}
+  ChosenColor: {r: 1, g: 0.8392157, b: 0.47058824, a: 1}
   SuccessColor: {r: 0.5882353, g: 0.8862745, b: 0.43137255, a: 1}
   TextShadowColor: {r: 0.03529412, g: 0.02745098, b: 0.078431375, a: 1}
   RarityNameColors:
@@ -57,6 +58,9 @@ MonoBehaviour:
   ItemCardPrefab: {fileID: 1432488154944897696, guid: 754f8d8ea5eba5741876114507cb7f15, type: 3}
   ConfirmDialogPrefab: {fileID: 2491228850436388847, guid: 9fe4842a7a81a5740b5390e8fba7d93d, type: 3}
   ModalShadeColor: {r: 0, g: 0, b: 0, a: 0.64705884}
+  MessageDialogPrefab: {fileID: 3463015289546436803, guid: dd20a410c13450c47b680e51670a6ace, type: 3}
+  MessageWarningRows: 4
+  MessageReasonRows: 3
   StatLines:
   - Stat: 0
     Name: Max health
@@ -154,6 +158,8 @@ MonoBehaviour:
     Prefab: {fileID: 2702629871828407973, guid: 24da5d8c33584c342bbe5e5367f3fa8f, type: 3}
   - Id: 100
     Prefab: {fileID: 6282003479961977289, guid: 8a2a92edac0935f4fbaea82bdab2297f, type: 3}
+  - Id: 110
+    Prefab: {fileID: 3448169586725457310, guid: 2c7e161e24bab5541a1ec27a6296cc9c, type: 3}
   WindowHandleWidth: 24
   WindowCascade: 16
   TabLift: 1

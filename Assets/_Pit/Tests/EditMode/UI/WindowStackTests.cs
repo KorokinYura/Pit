@@ -71,6 +71,21 @@ namespace Pit.Tests.UI
             Assert.That(inventory.Closes, Is.Zero, "character windows stay open beside a global one");
         }
 
+        /// <summary>A window closed by its id, wherever it is in the focus order; one that isn't open is left alone.</summary>
+        [Test]
+        public void CloseById_ClosesOnlyThatWindow_AnyPlace()
+        {
+            var inventory = Open(_inventory, _hero);
+            var global = Open(_global);
+            var skills = Open(_skills, _hero);
+
+            _stack.Close(_global);
+            _stack.Close(_inventory, _other);
+
+            Assert.That((global.Closes, inventory.Closes, skills.Closes), Is.EqualTo((1, 0, 0)));
+            Assert.That((_stack.IsOpen(_global), _stack.IsOpen(_inventory, _hero), _stack.IsOpen(_skills, _hero)), Is.EqualTo((false, true, true)));
+        }
+
         /// <summary>Decision 32: a free window stays open beside any global one and closes none.</summary>
         [Test]
         public void FreeWindow_OpeningAGlobalWindow_KeepsIt_AndItClosesNone()
@@ -124,11 +139,11 @@ namespace Pit.Tests.UI
             stack.Open(_global);
             stack.Open(free);
 
-            stack.CloseFocused();
+            stack.TryCloseFocused();
             Assert.That((stack.IsOpen(free), stack.IsOpen(_global)), Is.EqualTo((false, true)), "the free window was in front");
             stack.Open(free);
             stack.Focus(((TestWindow)stack.Open(_global)).View);
-            stack.CloseFocused();
+            stack.TryCloseFocused();
             Assert.That((stack.IsOpen(free), stack.IsOpen(_global)), Is.EqualTo((true, false)), "the global window was in front");
 
             var inventory = ((TestWindow)stack.Open(_inventory, _hero)).View.Rect;
@@ -231,7 +246,7 @@ namespace Pit.Tests.UI
             Assert.That(again, Is.SameAs(first));
             Assert.That(Views().Length, Is.EqualTo(2));
             Assert.That(Views().Last(), Is.SameAs(first.View), "drawn last, so in front");
-            _stack.CloseFocused();
+            _stack.TryCloseFocused();
             Assert.That(_stack.IsOpen(_inventory, _hero), Is.False, "the one just opened again closes first");
             Assert.That(_stack.IsOpen(_inventory, _other), Is.True);
         }
@@ -258,9 +273,9 @@ namespace Pit.Tests.UI
             Open(_global);
             _stack.Focus(first.View);
 
-            _stack.CloseFocused();
+            _stack.TryCloseFocused();
             Assert.That(_stack.IsOpen(_inventory, _hero), Is.False, "the focused one");
-            _stack.CloseFocused();
+            _stack.TryCloseFocused();
             Assert.That(_stack.IsOpen(_global), Is.False, "then the one focused before: the last opened");
             Assert.That(_stack.IsOpen(_skills, _hero), Is.True);
         }
@@ -314,15 +329,15 @@ namespace Pit.Tests.UI
             Open(_inventory, _hero);
             Open(_global);
 
-            _stack.CloseFocused();
+            _stack.TryCloseFocused();
             Assert.That(_stack.IsOpen(_global), Is.False);
             Assert.That(_stack.IsOpen(_inventory, _hero), Is.True);
 
-            _stack.CloseFocused();
+            _stack.TryCloseFocused();
             Assert.That(_stack.IsOpen(_inventory, _hero), Is.False);
             Assert.That(Views(), Is.Empty);
 
-            Assert.That(() => _stack.CloseFocused(), Throws.Nothing, "with none open it does nothing");
+            Assert.That(() => _stack.TryCloseFocused(), Throws.Nothing, "with none open it does nothing");
         }
 
         /// <summary>Review Focus 3: a closed window's Refresh is never called again.</summary>

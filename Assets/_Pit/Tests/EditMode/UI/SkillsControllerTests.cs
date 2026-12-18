@@ -226,7 +226,7 @@ namespace Pit.Tests.UI
             Sim.Learn(_stage.Hero, "pack_mule");
             var hers = OpenOnLearn(_stage.Hero);
             Assert.That(hers.PassiveGrid.Skills, Is.EqualTo(new[] { new ContentId("pack_mule") }), "precondition: known");
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
 
             var others = Open(other);
 
@@ -247,7 +247,7 @@ namespace Pit.Tests.UI
             Sim.Gold = 300;
             Sim.SetLevel(other, 2);
             OpenOnLearn(_stage.Hero);
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
             var view = OpenOnLearn(other);
 
             _stage.Click(view.Rows[Toughness].Learn);

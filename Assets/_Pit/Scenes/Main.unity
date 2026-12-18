@@ -389,6 +389,7 @@ MonoBehaviour:
   _contentCatalog: {fileID: 11400000, guid: d0004b18132243459464df3bb7c9e667, type: 2}
   _uiConfig: {fileID: 11400000, guid: 8e56342561827b345a35ba4a9774645d, type: 2}
   _uiCanvas: {fileID: 614470830}
+  _saveSettings: {fileID: 11400000, guid: 4880188b03ae1764b868c95b9759d3d5, type: 2}
 --- !u!4 &266251333
 Transform:
   m_ObjectHideFlags: 0

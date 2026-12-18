@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.Commands;
 using Pit.Tests.Support;
 using Pit.UI.Tavern;
 using Pit.UI.Windowing;
@@ -43,7 +44,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "the load not done yet");
 
-            _stage.Load.Finish(false);
+            _stage.Load.Finish(false, true);
             Frame();
 
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.True);
@@ -51,7 +52,7 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.Tab, Is.EqualTo(TavernTab.Hire));
             Assert.That(view.Name.Text, Is.Not.Empty, "a fresh opening");
 
-            Windows.CloseFocused();
+            Windows.TryCloseFocused();
             for (int i = 0; i < 5; i++)
             {
                 Frame();
@@ -67,13 +68,13 @@ namespace Pit.Tests.UI.Tavern
             Frame();
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "still loading");
 
-            _stage.Load.Finish(true);
+            _stage.Load.Finish(true, false);
             Frame();
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "the save left unread");
 
             Restage();
             _stage.Sim.Hire("Mira", "warrior");
-            _stage.Load.Finish(false);
+            _stage.Load.Finish(false, true);
             Frame();
             Frame();
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "a character exists");
@@ -84,7 +85,7 @@ namespace Pit.Tests.UI.Tavern
         public void ACharacterExists_AfterLoad_Latches_LaterChecksPassingOpenNothing()
         {
             var mira = _stage.Sim.Hire("Mira", "warrior");
-            _stage.Load.Finish(false);
+            _stage.Load.Finish(false, true);
             Frame();
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "precondition: a character exists");
 
@@ -100,20 +101,56 @@ namespace Pit.Tests.UI.Tavern
         [Test]
         public void HubViewNotKnownYet_OrMessageOpen_WaitsThenOpens()
         {
-            _stage.Load.Finish(false);
+            _stage.Load.Finish(false, true);
             _newGame.Sync();
             Assert.That(_stage.Watched.IsHub, Is.False, "precondition: nothing watched read yet");
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "the hub view not known yet");
 
             // As the confirm dialog (and M5c's message) holds the game's keys.
-            _stage.Controls.IsModal = true;
+            _stage.Controls.OpenModal();
             Frame();
             Assert.That(_stage.Watched.IsHub, Is.True, "precondition");
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "a modal window is open");
 
-            _stage.Controls.IsModal = false;
+            _stage.Controls.CloseModal();
             Frame();
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.True, "then it opens");
+        }
+
+        /// <summary>Review Focus 3 of M5c: a broken save's message is up before a new game's tavern, which opens only after OK.</summary>
+        [Test]
+        public void BrokenSave_MessageBeforeTavern()
+        {
+            Frame();
+            _stage.Parts.Notices.Post(new SaveNotice(SaveNoticeKind.SetAsideNewGame, "saves", new[] { "save.json.broken" }));
+            _stage.Load.Finish(false, true);
+            Frame();
+
+            var message = _stage.Parts.Message;
+            Assert.That(message.IsOpen, Is.True, "the message first");
+            Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "the tavern waits");
+            Frame();
+            Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "while the message is open");
+
+            message.CloseButton.onClick.Invoke();
+            Frame();
+            Assert.That(Windows.IsOpen(WindowId.Tavern), Is.True, "after OK");
+        }
+
+        /// <summary>A notice that can't be shown yet (a drag is on) holds the tavern too.</summary>
+        [Test]
+        public void PendingNotice_HoldsTavern()
+        {
+            _stage.Parts.Notices.Post(new SaveNotice(SaveNoticeKind.Repaired, "saves", new[] { "save.json.before-repair" }, new[] { "repaired" }));
+            _stage.Load.Finish(false, true);
+            _stage.Parts.Drag.Start(new TestDragSource(), _stage.View.gameObject, default, "name");
+            Frame();
+            Frame();
+            Assert.That((_stage.Parts.Message.IsOpen, Windows.IsOpen(WindowId.Tavern)), Is.EqualTo((false, false)));
+
+            _stage.Parts.Drag.TryCancel();
+            Frame();
+            Assert.That((_stage.Parts.Message.IsOpen, Windows.IsOpen(WindowId.Tavern)), Is.EqualTo((true, false)));
         }
 
         private void Restage()
@@ -123,12 +160,13 @@ namespace Pit.Tests.UI.Tavern
             SetUp();
         }
 
-        /// <summary>A frame as UiLoop's: the presentation's reads, then the new game's check, then the windows.</summary>
+        /// <summary>A frame as UiLoop's: the presentation's reads, then the save's messages and the new game's check, then the windows.</summary>
         private void Frame()
         {
             _stage.Clock.Observe(0f);
             _stage.Rejections.Sync();
             _stage.Refresh();
+            _stage.Parts.Messages.Sync();
             _newGame.Sync();
             _stage.Refresh();
         }

@@ -1,33 +1,47 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using Pit.Commands;
+using Pit.Presentation.Settings;
 using Pit.Save;
+using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Profiling;
 using UnityEngine;
 using VContainer.Unity;
 
 namespace Pit.App
 {
     /// <summary>
-    /// Loads the save once, on the first frame after the simulation's first tick created the player state, and saves when
-    /// the application quits.
+    /// Loads the save once, on the first frame after the simulation's first tick created the player state; then saves every
+    /// <see cref="GameSettings.AutosaveMinutes"/> of real time (decision 66) and when the application quits.
     /// - A save that can't be read or comes from a newer version is moved aside (save.json.broken) and its backup is
-    ///   loaded instead, or a new save starts (Yura, 2026-12-03); telling the player in the UI comes with Plan 05, until
-    ///   then it is logged.
-    /// - A save the load had to repair (warnings) is copied first, since the quit save writes the repaired state over it.
+    ///   loaded instead, or a new save starts (Yura, 2026-12-03).
+    /// - A save the load had to repair (warnings) is copied first, since the next save writes the repaired state over it.
     /// - Every write keeps the replaced save as a backup (FileSaveStore).
     /// - If the save can be neither loaded nor moved aside, or the copy fails, it is never overwritten this session.
+    /// - What the load did is posted to <see cref="SaveNotices"/> (at most one notice) before the held commands are let
+    ///   through, so the UI's save message is up on the frame <see cref="LoadStatus.IsDone"/> turns true (decision 67).
     /// - Player commands sent before the load (a click in the first frames) wait for it (SimRequestWriter.Hold), so the
     ///   load always finds a world without characters; they are let through once the load is done, whatever its outcome,
     ///   and <see cref="LoadStatus"/> says then whether the save was left on disk unread.
     ///   If the player state never appears (for example a broken bake of the Simulation subscene), the load never runs
     ///   and commands stay held for the whole session.
-    /// Saving only at quit misses crashes and mobile apps killed while suspended: saving from the hub UI, and on pause,
-    /// comes with Plan 05.
+    /// - The autosave's timer starts at the load and restarts after each save and when the interval changes (read each
+    ///   frame; Off never autosaves). The autosave runs in <see cref="LateTick"/>, after the frame's simulation ticks: a due
+    ///   one waits for a frame without a tick, so its write and a tick don't share a frame, but at most one frame (a frame
+    ///   rate below the tick rate ticks in every frame). No save is written twice in one simulation tick (the quit right
+    ///   after an autosave, or Save and quit's save then the quit's): nothing changed between them.
+    /// - A failed autosave is posted once a session (later ones only go to the log); a failed Save and quit is always
+    ///   posted. The save's time is the "Pit.Save" profiler marker.
+    /// Saving only at quit and on a timer misses what happened since the last autosave in a crash.
     /// </summary>
-    public sealed class SaveSession : ITickable, IInitializable, IDisposable
+    public sealed class SaveSession : ITickable, ILateTickable, IInitializable, IDisposable
     {
+        private const float SecondsPerMinute = 60f;
+
         private enum LoadOutcome
         {
             Loaded,
@@ -37,19 +51,43 @@ namespace Pit.App
             Failed,
         }
 
+        private readonly ProfilerMarker _saveMarker = new ProfilerMarker("Pit.Save");
         private readonly World _world;
         private readonly ISaveService _saves;
         private readonly SimRequestWriter _requests;
         private readonly LoadStatus _status;
+        private readonly SaveNotices _notices;
+        private readonly GameSettings _settings;
+        private readonly ISaveClock _clock;
+        private readonly string _folder;
+        // Made at the first save: the world has the player state by then.
+        private EntityQuery _simClock;
+        private bool _hasClockQuery;
         private bool _hasTriedLoad;
         private bool _canSave;
+        // The autosave's timer: when it started and at what interval.
+        private float _timerStart;
+        private int _timerMinutes;
+        // The simulation tick of the last save written; none before the first.
+        private uint _savedTick;
+        private bool _hasSaved;
+        private bool _hasToldWriteFailure;
+        // The simulation tick seen at the last LateTick: another one means this frame ticked.
+        private uint _seenTick;
+        // A due autosave already waited one frame for a frame without a tick.
+        private bool _hasWaited;
 
-        public SaveSession(World world, ISaveService saves, SimRequestWriter requests, LoadStatus status)
+        /// <param name="folder">The save's folder, which the save message's Open folder opens.</param>
+        public SaveSession(World world, ISaveService saves, SimRequestWriter requests, LoadStatus status, SaveNotices notices, GameSettings settings, ISaveClock clock, string folder)
         {
             _world = world;
             _saves = saves;
             _requests = requests;
             _status = status;
+            _notices = notices;
+            _settings = settings;
+            _clock = clock;
+            _folder = folder;
         }
 
         public void Initialize()
@@ -67,15 +105,39 @@ namespace Pit.App
 
             _hasTriedLoad = true;
             bool isUnread = true;
+            SaveNotice? notice = null;
             try
             {
-                _canSave = Load(out isUnread);
+                _canSave = Load(out isUnread, out notice);
             }
             finally
             {
-                _status.Finish(isUnread);
+                _timerStart = _clock.Now;
+                _timerMinutes = _settings.AutosaveMinutes;
+                // Before the release: the UI sees the notice on the frame the load is done.
+                notice ??= _canSave ? null : new SaveNotice(SaveNoticeKind.NotSaving, _folder);
+                if (notice != null)
+                {
+                    _notices.Post(notice);
+                }
+
+                _status.Finish(isUnread, _canSave);
                 _requests.Release();
             }
+        }
+
+        /// <summary>The autosave, after the frame's simulation ticks.</summary>
+        public void LateTick()
+        {
+            if (!_hasTriedLoad || !_world.IsCreated)
+            {
+                return;
+            }
+
+            uint tick = CurrentTick();
+            bool isTickFrame = tick != _seenTick;
+            _seenTick = tick;
+            Autosave(isTickFrame);
         }
 
         public void Dispose()
@@ -86,57 +148,171 @@ namespace Pit.App
         /// <summary>Saves, unless the save has not been loaded successfully this session (Application.quitting calls it).</summary>
         public void SaveIfLoaded()
         {
-            if (!_canSave)
+            TryWrite(out _);
+        }
+
+        /// <summary>
+        /// Save and quit's save (decision 69): true when it wrote, when nothing changed since the last save (no tick passed),
+        /// or when this session never saves (nothing is lost by quitting); false when the write failed, which is posted.
+        /// </summary>
+        public bool TrySave()
+        {
+            if (TryWrite(out string reason))
+            {
+                return true;
+            }
+
+            _notices.Post(new SaveNotice(SaveNoticeKind.WriteFailed, _folder, reason: reason, isQuit: true));
+            return false;
+        }
+
+        /// <summary>Quit without saving: no save from now on, the quit's included.</summary>
+        public void StopSaving()
+        {
+            _canSave = false;
+        }
+
+        /// <param name="isTickFrame">The simulation ticked in this frame.</param>
+        private void Autosave(bool isTickFrame)
+        {
+            float now = _clock.Now;
+            int minutes = _settings.AutosaveMinutes;
+            if (minutes != _timerMinutes)
+            {
+                _timerMinutes = minutes;
+                _timerStart = now;
+                _hasWaited = false;
+                return;
+            }
+
+            if (minutes == 0 || !_canSave || now - _timerStart < minutes * SecondsPerMinute)
             {
                 return;
+            }
+
+            if (isTickFrame && !_hasWaited)
+            {
+                _hasWaited = true;
+                return;
+            }
+
+            _hasWaited = false;
+            _timerStart = now;
+            if (!TryWrite(out string reason) && !_hasToldWriteFailure)
+            {
+                _hasToldWriteFailure = true;
+                _notices.Post(new SaveNotice(SaveNoticeKind.WriteFailed, _folder, reason: reason));
+            }
+        }
+
+        /// <summary>Writes the save; true also when there is nothing to write (the session never saves, or no tick since the last save).</summary>
+        /// <param name="reason">Why the write failed; empty when it did not.</param>
+        private bool TryWrite(out string reason)
+        {
+            reason = "";
+            if (!_canSave)
+            {
+                return true;
             }
 
             if (!_world.IsCreated)
             {
-                Debug.LogError("Save: the simulation world was gone before the quit save; this session's progress is not saved.");
-                return;
+                Debug.LogError("Save: the simulation world was gone before the save; this session's progress is not saved.");
+                reason = "The game's world was already gone.";
+                return false;
+            }
+
+            uint tick = CurrentTick();
+            if (_hasSaved && tick == _savedTick)
+            {
+                return true;
             }
 
             try
             {
-                _saves.Save();
+                using (_saveMarker.Auto())
+                {
+                    _saves.Save();
+                }
+
+                _hasSaved = true;
+                _savedTick = tick;
+                _timerStart = _clock.Now;
+                return true;
             }
             catch (Exception exception)
             {
                 Debug.LogError($"Save: saving failed; the last save is still on disk, as the save or its .bak backup. {exception}");
+                reason = exception.Message;
+                return false;
             }
         }
 
-        /// <summary>Loads the save, or its backup; returns whether the quit may write the save.</summary>
-        /// <param name="isUnread">The save is left on disk unread: neither loaded nor set aside.</param>
-        private bool Load(out bool isUnread)
+        private uint CurrentTick()
         {
-            var outcome = TryLoad(out var report);
-            if (outcome == LoadOutcome.SetAside)
+            if (!_hasClockQuery)
+            {
+                _hasClockQuery = true;
+                _simClock = _world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            }
+
+            return _simClock.TryGetSingleton<SimClock>(out var clock) ? clock.Tick : 0u;
+        }
+
+        /// <summary>Loads the save, or its backup; returns whether the session may write the save.</summary>
+        /// <param name="isUnread">The save is left on disk unread: neither loaded nor set aside.</param>
+        /// <param name="notice">What to tell the player; null for a clean load, and for one that leaves the session not saving (told as such by the caller).</param>
+        private bool Load(out bool isUnread, out SaveNotice? notice)
+        {
+            notice = null;
+            var files = new List<string>();
+            var outcome = TryLoad(out var report, files);
+            bool isSetAside = outcome == LoadOutcome.SetAside;
+            if (isSetAside)
             {
                 // The backup, if there is one, is the save now.
-                outcome = TryLoad(out report);
+                outcome = TryLoad(out report, files);
             }
 
             isUnread = outcome == LoadOutcome.Failed;
-
-            if (outcome != LoadOutcome.Loaded)
+            if (outcome == LoadOutcome.SetAside)
             {
-                // Saves set aside leave room for a new save; anything else leaves the file alone.
-                return outcome == LoadOutcome.SetAside;
+                // The backup was set aside too: a new save starts.
+                notice = new SaveNotice(SaveNoticeKind.SetAsideNewGame, _folder, files);
+                return true;
             }
 
-            if (report != null && report.Warnings.Count > 0)
+            if (outcome == LoadOutcome.Failed)
             {
-                foreach (string warning in report.Warnings)
+                // Saves set aside leave room for a new save; anything else leaves the file alone.
+                return false;
+            }
+
+            var warnings = report != null ? report.Warnings : Array.Empty<string>();
+            if (warnings.Count > 0)
+            {
+                foreach (string warning in warnings)
                 {
                     Debug.LogWarning($"Save: {warning}");
                 }
 
-                if (!TryKeepUnrepairedCopy())
+                if (!TryKeepUnrepairedCopy(files))
                 {
+                    notice = new SaveNotice(SaveNoticeKind.NotSaving, _folder, files, warnings);
                     return false;
                 }
+            }
+
+            if (isSetAside)
+            {
+                // No report: there was no backup.
+                notice = report != null
+                    ? new SaveNotice(SaveNoticeKind.SetAsideBackupLoaded, _folder, files, warnings)
+                    : new SaveNotice(SaveNoticeKind.SetAsideNewGame, _folder, files);
+            }
+            else if (warnings.Count > 0)
+            {
+                notice = new SaveNotice(SaveNoticeKind.Repaired, _folder, files, warnings);
             }
 
             return true;
@@ -148,7 +324,8 @@ namespace Pit.App
             return !query.IsEmpty;
         }
 
-        private LoadOutcome TryLoad(out SaveLoadReport? report)
+        /// <param name="files">Gets the name of a save it sets aside.</param>
+        private LoadOutcome TryLoad(out SaveLoadReport? report, List<string> files)
         {
             report = null;
             try
@@ -158,7 +335,7 @@ namespace Pit.App
             }
             catch (Exception exception) when (exception is FormatException || exception is NotSupportedException)
             {
-                return SetAside(exception) ? LoadOutcome.SetAside : LoadOutcome.Failed;
+                return SetAside(exception, files) ? LoadOutcome.SetAside : LoadOutcome.Failed;
             }
             catch (Exception exception)
             {
@@ -167,11 +344,12 @@ namespace Pit.App
             }
         }
 
-        private bool SetAside(Exception loadError)
+        private bool SetAside(Exception loadError, List<string> files)
         {
             try
             {
                 string asidePath = _saves.SetAsideUnreadable();
+                files.Add(Path.GetFileName(asidePath));
                 Debug.LogError($"Save: the save could not be loaded; it was moved to {asidePath}, and its backup, if any, is loaded instead. {loadError}");
                 return true;
             }
@@ -182,11 +360,12 @@ namespace Pit.App
             }
         }
 
-        private bool TryKeepUnrepairedCopy()
+        private bool TryKeepUnrepairedCopy(List<string> files)
         {
             try
             {
                 string copyPath = _saves.KeepUnrepairedCopy();
+                files.Add(Path.GetFileName(copyPath));
                 Debug.LogWarning($"Save: the save as it was before these repairs is kept at {copyPath}.");
                 return true;
             }

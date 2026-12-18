@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.App;
 using Pit.ContentAssets;
@@ -309,6 +311,80 @@ namespace Pit.Tests.Presentation
             Assert.That(config.CritNumberScale, Is.GreaterThan(1f), "a crit is bigger");
             Assert.That(config.NumberRise, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.NumberSeconds, Is.GreaterThan(0f));
+        }
+
+        /// <summary>
+        /// The path line and its goal ring sort on the ground layer above every shipped map's floor and its blends, as the
+        /// loot does, and below the loot, so an item on a path stays seen.
+        /// </summary>
+        [Test]
+        public void PathOrder_AboveBlends_BelowLoot()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            Assert.That(config.PathOrder, Is.LessThan(config.LootOrder), "below the loot");
+            foreach (var asset in new ShippedContent().LoadCatalog().Assets)
+            {
+                if (asset is LocationAsset { Map: { } map })
+                {
+                    var floor = map.Ground.GetComponent<TilemapRenderer>();
+                    var blendTiles = new HashSet<MapTile>();
+                    foreach (var cell in map.Ground.cellBounds.allPositionsWithin)
+                    {
+                        if (map.Ground.GetTile(cell) is MapTile { Blend: { Length: > 0 } } tile)
+                        {
+                            blendTiles.Add(tile);
+                        }
+                    }
+
+                    Assert.That(config.PathOrder, Is.GreaterThan(floor.sortingOrder + blendTiles.Count), $"paths sort above {map.name}'s floor and its blends");
+                }
+            }
+        }
+
+        /// <summary>
+        /// The shipped path look is the art manifest's pathLine (art px at 64 per unit), drawn with an unlit sprite material,
+        /// and its goal ring is the manifest's path_goal, imported as a map sprite: 64 pixels per unit, point filter, no
+        /// compression, no mipmaps, its pivot on the ring's center.
+        /// </summary>
+        [Test]
+        public void PathLook_MatchesManifestPathLine_GoalSpriteImported()
+        {
+            const float artPixel = 1f / 64f;
+            var manifest = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"));
+            var line = manifest["pathLine"]!;
+            var config = new ShippedPresentation().LoadConfig();
+            Assert.That(config.PathDashLength, Is.EqualTo((float)line["dash"]! * artPixel).Within(1e-6f), "dash");
+            Assert.That(config.PathGapLength, Is.EqualTo((float)line["gap"]! * artPixel).Within(1e-6f), "gap");
+            Assert.That(config.PathThickness, Is.EqualTo((float)line["thickness"]! * artPixel).Within(1e-6f), "thickness");
+            Assert.That(config.PathShadowOffset, Is.EqualTo((float)line["shadowOffset"]! * artPixel).Within(1e-6f), "shadow offset");
+            Assert.That(config.PathFeetClear, Is.EqualTo((float)line["skipUnderFeet"]! * artPixel).Within(1e-6f), "feet clear");
+            Assert.That(config.PathGoalClear, Is.EqualTo((float)line["goalClear"]! * artPixel).Within(1e-6f), "goal clear");
+            Assert.That((Color32)config.PathColor, Is.EqualTo(ManifestColor(line["color"]!)), "color");
+            Assert.That((Color32)config.PathSelectedColor, Is.EqualTo(ManifestColor(line["selectedColor"]!)), "selected color");
+            Assert.That((Color32)config.PathShadowColor, Is.EqualTo(ManifestColor(line["shadowColor"]!)), "shadow color");
+            Assert.That(config.PathMaterial, Is.Not.Null);
+            Assert.That(config.PathMaterial.shader.name, Is.EqualTo(PresentationRig.PathShader), "an unlit sprite material");
+
+            var goal = manifest["mapSprites"]!["path_goal"]!;
+            string goalPath = "Assets/_Pit/Art/" + (string)goal["file"]!;
+            Assert.That(goalPath, Is.EqualTo(PresentationRig.PathGoalPath));
+            Assert.That(config.PathGoalSprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>(goalPath)), "the manifest's ring");
+            var importer = (TextureImporter)AssetImporter.GetAtPath(goalPath);
+            Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Sprite));
+            Assert.That(importer.spriteImportMode, Is.EqualTo(SpriteImportMode.Single));
+            Assert.That(importer.spritePixelsPerUnit, Is.EqualTo((float)goal["pixelsPerUnit"]!));
+            Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed));
+            Assert.That(importer.mipmapEnabled, Is.False);
+            var pivot = goal["pivot"]!;
+            Assert.That(importer.spritePivot, Is.EqualTo(new Vector2((float)pivot[0]!, (float)pivot[1]!)));
+            var size = goal["size"]!;
+            Assert.That(config.PathGoalSprite.rect.size, Is.EqualTo(new Vector2((float)size[0]!, (float)size[1]!)));
+        }
+
+        private Color32 ManifestColor(JToken rgba)
+        {
+            return new Color32((byte)(int)rgba[0]!, (byte)(int)rgba[1]!, (byte)(int)rgba[2]!, (byte)(int)rgba[3]!);
         }
 
         [Test]

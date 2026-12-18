@@ -103,7 +103,7 @@ namespace Pit.Tests.UI
             var view = Open();
             var slider = view.Heal;
             var held = Press(slider);
-            _stage.Windows.CloseFocused();
+            _stage.Windows.TryCloseFocused();
             Assert.That(Open(), Is.SameAs(view), "precondition: the pooled view");
             _stage.Refresh();
             float value = slider.value;

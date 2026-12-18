@@ -165,7 +165,7 @@ namespace Pit.Tests.UI
             groups.Open();
             groups.BeginDrag(groups.PoolRow(recruit));
 
-            groups.Panel.Windows.CloseFocused();
+            groups.Panel.Windows.TryCloseFocused();
             groups.Panel.Refresh();
 
             var drag = groups.Panel.Parts.Drag;

@@ -690,7 +690,7 @@ namespace Pit.Tests.UI
         private void CloseEnhancement(Entity character)
         {
             _stage.Panel.Windows.Open(WindowId.Enhancement, character);
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
             Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Enhancement, character), Is.False);
         }
 

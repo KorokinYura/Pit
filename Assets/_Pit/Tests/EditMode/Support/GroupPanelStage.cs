@@ -9,6 +9,7 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Items;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.Content;
@@ -23,6 +24,7 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Quests;
+using Pit.UI.Settings;
 using Pit.UI.Shop;
 using Pit.UI.Skills;
 using Pit.UI.Stash;
@@ -77,7 +79,6 @@ namespace Pit.Tests.Support
                 View.Attach(Ui.Config, Assets, Parts.Facts, Tooltip, BarHeight);
                 TopBar = Object.Instantiate(Ui.Config.TopBarPrefab, Ui.Canvas.transform, false);
                 TopBar.Attach(Ui.Config, Tooltip);
-                TopBarController = new TopBarController(TopBar, Roster);
                 Focus = new RosterFocus(Sim.World, Roster, Watched, Selection, Camera, Orders);
                 HealEdits = new HealThresholdEdits(CharacterOrders);
                 SearchEdits = new SearchRadiusEdits(CharacterOrders);
@@ -91,7 +92,7 @@ namespace Pit.Tests.Support
                 {
                     Ui.UseShippedWindows();
                     // The enhancement window last: without it the others are shipped.
-                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateQuestsFactory(), CreateForgeFactory(), CreateTavernFactory(), CreateEnhancementFactory() };
+                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateQuestsFactory(), CreateForgeFactory(), CreateTavernFactory(), CreateSettingsFactory(), CreateEnhancementFactory() };
                     Windows = Ui.CreateStack(shipped.Take(hasEnhancement ? shipped.Length : shipped.Length - 1).ToArray());
                 }
                 else
@@ -99,6 +100,7 @@ namespace Pit.Tests.Support
                     Windows = Ui.CreateStack();
                 }
 
+                TopBarController = new TopBarController(TopBar, Roster, Windows, Controls, Keys);
                 Controller = new GroupPanelController(View, Roster, Quests, Watched, Focus, Orders, Windows, Controls, Keys);
             }
             catch
@@ -190,6 +192,24 @@ namespace Pit.Tests.Support
         /// <summary>The load's end, as SaveSession tells it; a test finishes it (no save session here).</summary>
         public LoadStatus Load { get; } = new LoadStatus();
 
+        /// <summary>The game settings the settings window shows and changes, as the tests build them.</summary>
+        public GameSettings Settings { get; } = TestSettings.Make();
+
+        /// <summary>Where the settings window saves them: no file.</summary>
+        public RecordingSettingsStore SettingsStore { get; } = new RecordingSettingsStore();
+
+        /// <summary>The built game's window (not the editor's), as the settings window's Screen line sees it.</summary>
+        public FakeScreen Screen { get; } = new FakeScreen(UnityEngine.FullScreenMode.FullScreenWindow);
+
+        /// <summary>The settings window's category last shown.</summary>
+        public SettingsPage Page { get; } = new SettingsPage();
+
+        /// <summary>Save and quit's way out: it quits nothing.</summary>
+        public RecordingGameExit Exit { get; } = new RecordingGameExit();
+
+        /// <summary>The settings window's lines, over <see cref="Settings"/> and the defaults.</summary>
+        public SettingsCatalog Catalog { get; private set; } = null!;
+
         /// <summary>The windows' item orders, sent to <see cref="Items"/>.</summary>
         public ItemOrders ItemOrders { get; private set; } = null!;
 
@@ -247,13 +267,13 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows and a bar.</summary>
         public UiLoop CreateLoop(BottomBarController bar)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame());
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Parts.Message, Parts.Messages);
         }
 
-        /// <summary>The tavern opened by a new game, over this stage's load, roster, view and windows.</summary>
+        /// <summary>The tavern opened by a new game, over this stage's load, roster, view, windows and save notices.</summary>
         public TavernOnNewGame CreateNewGame()
         {
-            return new TavernOnNewGame(Load, Roster, Watched, Controls, Windows);
+            return new TavernOnNewGame(Load, Roster, Watched, Controls, Windows, Parts.Notices);
         }
 
         /// <summary>The name at the pointer of a building, with nothing hovered, on this stage's canvas.</summary>
@@ -268,6 +288,12 @@ namespace Pit.Tests.Support
         public GroupsWindowFactory CreateGroupsFactory(UiStage ui)
         {
             return new GroupsWindowFactory(Sim.World, Roster, Focus, Reorders, Locations, Orders, GroupOrders, ui.Config, Tooltip, Parts.Drag, Parts.Confirm);
+        }
+
+        private SettingsWindowFactory CreateSettingsFactory()
+        {
+            Catalog = new SettingsCatalog(Settings, new SettingsDefaults(TestSettings.Make()), Screen);
+            return new SettingsWindowFactory(Catalog, Page, Settings, SettingsStore, Exit, Load, Ui.Config, Tooltip);
         }
 
         private TavernWindowFactory CreateTavernFactory()

@@ -16,7 +16,7 @@ namespace Pit.UI.Windowing
     /// is moved by its title and opens where it was put in this session; else in the middle of the screen, or a step right
     /// of and below the newest open window of a character; the enhancement window beside its character's inventory; the
     /// stash window at its first place (UiConfig.StashFirstPlace); a free window at the screen's right edge under the top
-    /// bar (UiConfig.FreeWindowFirstPlace); the stash's own windows (keyed by the stash's entity:
+    /// bar (UiConfig.FreeWindowFirstPlace), but the settings window in the middle; the stash's own windows (keyed by the stash's entity:
     /// its enhancement window) beside it, and a character's window beside it too while no other character's window is
     /// open; a first place keeps the window wholly on the screen, above the bottom bar when it fits there. The stash's
     /// own windows close with the stash window.
@@ -157,6 +157,16 @@ namespace Pit.UI.Windowing
             }
         }
 
+        /// <summary>Closes the window of an id (and character), wherever it is in the focus order; one that isn't open is left alone.</summary>
+        public void Close(WindowId id, Entity character = default)
+        {
+            int index = IndexOf(id, character);
+            if (index >= 0)
+            {
+                CloseAt(index);
+            }
+        }
+
         /// <summary>Closes a window; one that isn't open is left alone.</summary>
         public void Close(IWindow window)
         {
@@ -167,13 +177,16 @@ namespace Pit.UI.Windowing
             }
         }
 
-        /// <summary>Closes the focused window, if any is open; the one focused before it is focused next.</summary>
-        public void CloseFocused()
+        /// <summary>Closes the focused window, a free one too, if any is open; the one focused before it is focused next. False when none was open.</summary>
+        public bool TryCloseFocused()
         {
-            if (_open.Count > 0)
+            if (_open.Count == 0)
             {
-                CloseAt(_open.Count - 1);
+                return false;
             }
+
+            CloseAt(_open.Count - 1);
+            return true;
         }
 
         /// <summary>Whether the game has this window: its factory is registered.</summary>
@@ -303,7 +316,7 @@ namespace Pit.UI.Windowing
                 {
                     PutAt(view.Rect, _config.StashFirstPlace);
                 }
-                else if (window.Kind == WindowKind.Free)
+                else if (window.Kind == WindowKind.Free && window.Id != WindowId.Settings)
                 {
                     PutAtRight(view.Rect, _config.FreeWindowFirstPlace);
                 }

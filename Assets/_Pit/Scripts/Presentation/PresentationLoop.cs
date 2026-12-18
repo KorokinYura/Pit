@@ -4,6 +4,7 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using UnityEngine;
@@ -17,6 +18,7 @@ namespace Pit.Presentation
     /// </summary>
     public sealed class PresentationLoop : ILateTickable
     {
+        private readonly ScreenMode _screen;
         private readonly WatchedLocation _watched;
         private readonly MapView _map;
         private readonly BuildingHover _hover;
@@ -29,12 +31,14 @@ namespace Pit.Presentation
         private readonly HealThresholdEdits _healEdits;
         private readonly SearchRadiusEdits _radiusEdits;
         private readonly Selection _selection;
+        private readonly PathLines _paths;
         private readonly RosterReader _roster;
         private readonly HubWalkers _walkers;
         private readonly CameraRig _camera;
 
-        public PresentationLoop(WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, HealThresholdEdits healEdits, SearchRadiusEdits radiusEdits, Selection selection, RosterReader roster, HubWalkers walkers, CameraRig camera)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, HealThresholdEdits healEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
         {
+            _screen = screen;
             _watched = watched;
             _map = map;
             _hover = hover;
@@ -47,6 +51,7 @@ namespace Pit.Presentation
             _healEdits = healEdits;
             _radiusEdits = radiusEdits;
             _selection = selection;
+            _paths = paths;
             _roster = roster;
             _walkers = walkers;
             _camera = camera;
@@ -56,6 +61,8 @@ namespace Pit.Presentation
         {
             // Scaled time: the fixed step follows it, so views keep pace with a sped-up or paused simulation.
             float now = Time.time;
+            // The window's mode first: a switch asked for shows after this frame.
+            _screen.Sync();
             _watched.Refresh();
             _map.Sync();
             // The building under the pointer (sampled in Update) lit on the map just drawn.
@@ -71,6 +78,8 @@ namespace Pit.Presentation
             _healEdits.Send(_clock.Tick);
             _radiusEdits.Send(_clock.Tick);
             _selection.Sync();
+            // After the unit views (their drawn feet) and the selection (whose line stands out).
+            _paths.Sync();
             // What the UI's windows show, read once for all of them.
             _roster.Read();
             // The hub view's walkers, from the roster just read.

@@ -35,7 +35,7 @@ namespace Pit.Tests.DevTools
         private DevToolsConfig _config = null!;
         private UIDocument _document = null!;
         private IObjectResolver _container = null!;
-        private DisplaySettings _settings = null!;
+        private GameSettings _settings = null!;
         private RecordingSettingsStore _store = null!;
         private readonly List<Object> _created = new List<Object>();
 
@@ -344,12 +344,12 @@ namespace Pit.Tests.DevTools
             Assert.That(buttons.Count(text => text == "Add item"), Is.EqualTo(2), "one per character");
             Assert.That(root.Query<Slider>().ToList().Where(slider => slider.GetType() == typeof(Slider)), Is.Empty, "no search distance slider (the scroll view's own scrollers aside)");
             var toggles = root.Query<Toggle>().ToList().Where(toggle => !toggle.ClassListContains(Foldout.toggleUssClassName));
-            Assert.That(toggles.Select(toggle => toggle.name), Is.EquivalentTo(new[] { PanelLayout.DamageNumbersName, PanelLayout.HealNumbersName }), "no ticked-characters draft (the foldouts' own headers aside)");
+            Assert.That(toggles, Is.Empty, "no ticked-characters draft and no number switches (the foldouts' own headers aside)");
             Assert.That(root.Query<VisualElement>(className: GroupView.Class).ToList()[0].Query<DropdownField>().ToList(), Is.Empty, "no location picker on a group");
         }
 
         [Test]
-        public void Panel_KeepsQuickStartHireLookPickersNumberSwitches()
+        public void Panel_KeepsQuickStartHireLookPickers()
         {
             _sim.Put(_sim.InventoryOf(_sim.Hire("a", "warrior")), 0, "rat_tail", 3);
 
@@ -366,8 +366,6 @@ namespace Pit.Tests.DevTools
                 Assert.That(Picker(view, picker), Is.Not.Null, picker);
             }
 
-            Assert.That(root.Q<Toggle>(PanelLayout.DamageNumbersName), Is.Not.Null);
-            Assert.That(root.Q<Toggle>(PanelLayout.HealNumbersName), Is.Not.Null);
             Assert.That(view.Query<Label>().ToList().Any(label => label.text.Contains("rat_tail ×3")), Is.True, "the inventory text stays");
             Assert.That(view.Query<Label>().ToList().Any(label => label.text.StartsWith("XP ")), Is.True, "the progress text stays");
         }
@@ -501,40 +499,16 @@ namespace Pit.Tests.DevTools
             Assert.That(_sim.EntityManager.UniversalQuery.CalculateEntityCount(), Is.EqualTo(entities), "no request sent");
         }
 
+        /// <summary>The damage and heal number switches are the settings window's now (Plan 05 Task 23b): the panel has none.</summary>
         [Test]
-        public void PanelToggle_ChangesAndSavesSetting()
+        public void NoNumberToggles()
         {
             StartPanel();
-            var damage = _document.rootVisualElement.Q<Toggle>(PanelLayout.DamageNumbersName);
-            var heal = _document.rootVisualElement.Q<Toggle>(PanelLayout.HealNumbersName);
-            Assert.That(damage.value, Is.True, "shows the setting");
-            Assert.That(heal.value, Is.True, "shows the setting");
 
-            damage.value = false;
-
-            Assert.That(_settings.ShowDamageNumbers, Is.False);
-            Assert.That(_settings.ShowHealNumbers, Is.True);
-            Assert.That(_store.Saved.Count, Is.EqualTo(1));
-            Assert.That(_store.Saved[0].ShowDamageNumbers, Is.False);
-
-            heal.value = false;
-
-            Assert.That(_settings.ShowHealNumbers, Is.False);
-            Assert.That(_store.Saved.Count, Is.EqualTo(2));
-            Assert.That(_store.Saved[1].ShowHealNumbers, Is.False);
-            Assert.That(_store.Saved[1].ShowDamageNumbers, Is.False);
-        }
-
-        [Test]
-        public void PanelToggles_StartFromLoadedSettings()
-        {
-            _settings.ShowHealNumbers = false;
-
-            StartPanel();
-
-            Assert.That(_document.rootVisualElement.Q<Toggle>(PanelLayout.DamageNumbersName).value, Is.True);
-            Assert.That(_document.rootVisualElement.Q<Toggle>(PanelLayout.HealNumbersName).value, Is.False);
-            Assert.That(_store.Saved, Is.Empty, "showing the setting saves nothing");
+            var toggles = _document.rootVisualElement.Query<Toggle>().ToList();
+            Assert.That(toggles.Select(toggle => toggle.label), Has.None.EqualTo("Damage numbers").And.None.EqualTo("Heal numbers"));
+            Assert.That(toggles.Select(toggle => toggle.name), Has.None.EqualTo("damage-numbers").And.None.EqualTo("heal-numbers"));
+            Assert.That(_store.Saved, Is.Empty);
         }
 
         [Test]
@@ -620,7 +594,7 @@ namespace Pit.Tests.DevTools
             _document.panelSettings = _panelSettings;
             _documentObject.SetActive(true);
 
-            _settings = new DisplaySettings();
+            _settings = TestSettings.Make();
             _store = new RecordingSettingsStore();
             Build(new SimTestWorld(), _rig.Catalog);
         }

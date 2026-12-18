@@ -515,7 +515,8 @@ namespace Pit.Tests.Presentation
             using var rig = new PresentationRig();
             var builder = new ContainerBuilder();
             new SimInstaller(sim.World).Install(builder);
-            new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, new DisplaySettings()).Install(builder);
+            new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, TestSettings.Make()).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             using var container = builder.Build();
 
             Assert.That(container.Resolve<ContentAssetIndex>().TryGetLocation(new ContentId("field"), out _), Is.True);

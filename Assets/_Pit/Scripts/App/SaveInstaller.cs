@@ -1,10 +1,11 @@
+using System.IO;
 using Pit.Save;
 using VContainer;
 using VContainer.Unity;
 
 namespace Pit.App
 {
-    /// <summary>Registers saving to one file, and the session that loads it at start (finishing SimInstaller's LoadStatus) and saves it at quit.</summary>
+    /// <summary>Registers saving to one file, and the session that loads it at start (finishing SimInstaller's LoadStatus, posting to its SaveNotices), autosaves it and saves it at quit.</summary>
     public sealed class SaveInstaller : IInstaller
     {
         private readonly string _savePath;
@@ -23,7 +24,10 @@ namespace Pit.App
             builder.Register<SaveWriter>(Lifetime.Singleton);
             builder.Register<SaveLoader>(Lifetime.Singleton);
             builder.Register<ISaveService, SaveService>(Lifetime.Singleton);
-            builder.RegisterEntryPoint<SaveSession>();
+            // The autosave's real time.
+            builder.Register<ISaveClock, UnityTime>(Lifetime.Singleton);
+            // As itself too: the game's exit saves through it. The folder is what the save message's Open folder opens.
+            builder.RegisterEntryPoint<SaveSession>().AsSelf().WithParameter("folder", Path.GetDirectoryName(_savePath) ?? "");
         }
     }
 }

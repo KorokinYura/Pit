@@ -418,6 +418,16 @@ namespace Pit.Presentation.Input
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Submit"",
+                    ""type"": ""Button"",
+                    ""id"": ""412b8d83-c7d1-47aa-af5f-8e139be3c1b1"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -684,6 +694,28 @@ namespace Pit.Presentation.Input
                     ""action"": ""Shift"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""9c18f7d2-d722-443e-8b12-7806285a5291"",
+                    ""path"": ""<Keyboard>/enter"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Submit"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""4abd2b7c-307d-4fd2-b999-651361add98a"",
+                    ""path"": ""<Keyboard>/numpadEnter"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Submit"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -718,6 +750,7 @@ namespace Pit.Presentation.Input
             m_Ui_Slot9 = m_Ui.FindAction("Slot9", throwIfNotFound: true);
             m_Ui_Slot10 = m_Ui.FindAction("Slot10", throwIfNotFound: true);
             m_Ui_Shift = m_Ui.FindAction("Shift", throwIfNotFound: true);
+            m_Ui_Submit = m_Ui.FindAction("Submit", throwIfNotFound: true);
         }
 
         ~@PitControls()
@@ -968,6 +1001,7 @@ namespace Pit.Presentation.Input
         private readonly InputAction m_Ui_Slot9;
         private readonly InputAction m_Ui_Slot10;
         private readonly InputAction m_Ui_Shift;
+        private readonly InputAction m_Ui_Submit;
         /// <summary>
         /// Provides access to input actions defined in input action map "Ui".
         /// </summary>
@@ -1052,6 +1086,10 @@ namespace Pit.Presentation.Input
             /// </summary>
             public InputAction @Shift => m_Wrapper.m_Ui_Shift;
             /// <summary>
+            /// Provides access to the underlying input action "Ui/Submit".
+            /// </summary>
+            public InputAction @Submit => m_Wrapper.m_Ui_Submit;
+            /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
             public InputActionMap Get() { return m_Wrapper.m_Ui; }
@@ -1131,6 +1169,9 @@ namespace Pit.Presentation.Input
                 @Shift.started += instance.OnShift;
                 @Shift.performed += instance.OnShift;
                 @Shift.canceled += instance.OnShift;
+                @Submit.started += instance.OnSubmit;
+                @Submit.performed += instance.OnSubmit;
+                @Submit.canceled += instance.OnSubmit;
             }
 
             /// <summary>
@@ -1196,6 +1237,9 @@ namespace Pit.Presentation.Input
                 @Shift.started -= instance.OnShift;
                 @Shift.performed -= instance.OnShift;
                 @Shift.canceled -= instance.OnShift;
+                @Submit.started -= instance.OnSubmit;
+                @Submit.performed -= instance.OnSubmit;
+                @Submit.canceled -= instance.OnSubmit;
             }
 
             /// <summary>
@@ -1412,6 +1456,13 @@ namespace Pit.Presentation.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnShift(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Submit" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSubmit(InputAction.CallbackContext context);
         }
     }
 }

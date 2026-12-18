@@ -1,8 +1,8 @@
 namespace Pit.Presentation.Settings
 {
-    /// <summary>Keeps the display settings between sessions; presentation and debug tools never touch the file themselves.</summary>
+    /// <summary>Keeps the game settings between sessions; presentation, debug tools and the UI never touch the file themselves.</summary>
     public interface ISettingsStore
     {
-        void Save(DisplaySettings settings);
+        void Save(GameSettings settings);
     }
 }

@@ -6,13 +6,20 @@ namespace Pit.Tests.Support
     /// <summary>A settings store that writes no file: it keeps a copy of every save, oldest first.</summary>
     public sealed class RecordingSettingsStore : ISettingsStore
     {
-        private readonly List<DisplaySettings> _saved = new List<DisplaySettings>();
+        private readonly List<GameSettings> _saved = new List<GameSettings>();
 
-        public IReadOnlyList<DisplaySettings> Saved => _saved;
+        public IReadOnlyList<GameSettings> Saved => _saved;
 
-        public void Save(DisplaySettings settings)
+        public void Save(GameSettings settings)
         {
-            _saved.Add(new DisplaySettings { ShowDamageNumbers = settings.ShowDamageNumbers, ShowHealNumbers = settings.ShowHealNumbers });
+            // The saved interval is always a choice, so it can stand as the copy's default.
+            _saved.Add(new GameSettings(settings.AutosaveMinutes, settings.AutosaveChoices)
+            {
+                ShowDamageNumbers = settings.ShowDamageNumbers,
+                ShowHealNumbers = settings.ShowHealNumbers,
+                Paths = settings.Paths,
+                Window = settings.Window,
+            });
         }
     }
 }

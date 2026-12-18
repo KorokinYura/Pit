@@ -1,0 +1,367 @@
+using System;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using Pit.App;
+using Pit.Presentation.Settings;
+using Pit.Save;
+using Pit.Tests.Support;
+using Pit.UI.Settings;
+using Pit.UI.Windowing;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
+
+namespace Pit.Tests.UI.Settings
+{
+    /// <summary>
+    /// What the player does in the shipped settings window (decisions 60 to 63) and what it changes: the stage's settings,
+    /// saved through a store that writes no file, and an exit that quits nothing. The screen is the built game's.
+    /// </summary>
+    public sealed class SettingsControllerTests
+    {
+        private GroupPanelStage _stage = null!;
+
+        private SettingsCatalog Catalog => _stage.Catalog;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _stage = new GroupPanelStage(hasWindows: true);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _stage.Dispose();
+        }
+
+        /// <summary>Display at first; then the category last shown, kept while the window is closed.</summary>
+        [Test]
+        public void Opens_OnLastCategory_DisplayFirst()
+        {
+            Assert.That(Catalog.Categories.Select(category => category.Name), Is.EqualTo(new[] { "Display", "Screen", "Game" }));
+            var view = Open();
+            Assert.That(view.Shown, Is.EqualTo(0));
+            Assert.That(view.Title.text, Is.EqualTo("Display"));
+            Assert.That(view.Categories.Select(row => row.IsChosen), Is.EqualTo(new[] { true, false, false }));
+
+            view.Categories[2].onClick.Invoke();
+            _stage.Refresh();
+            Assert.That((view.Shown, view.Title.text, _stage.Page.Category), Is.EqualTo((2, "Game", 2)));
+            Assert.That(view.Categories.Select(row => row.IsChosen), Is.EqualTo(new[] { false, false, true }));
+            _stage.Windows.TryCloseFocused();
+            _stage.Refresh();
+
+            view = Open();
+            Assert.That((view.Shown, view.Title.text), Is.EqualTo((2, "Game")), "the category last shown");
+            Assert.That(view.Categories.Select(row => row.IsChosen), Is.EqualTo(new[] { false, false, true }));
+            Assert.That(_stage.SettingsStore.Saved, Is.Empty, "choosing a category changes no setting");
+        }
+
+        /// <summary>Review Focus 1: every value of every line, written through the settings file and read back, is what the line shows.</summary>
+        [Test]
+        public void SettingsCatalog_EveryLine_RoundTripsThroughFile()
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "pit-settings-window-tests-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string path = Path.Combine(directory, "settings.json");
+                var defaults = new SettingsDefaults(TestSettings.Make());
+                var lines = Catalog.Categories.SelectMany(category => category.Sections).SelectMany(section => section.Lines).ToList();
+                Assert.That(lines.Count(line => line.Kind != SettingsLineKind.Note), Is.EqualTo(5), "two switches, two choices, the stepper");
+                for (int index = 0; index < lines.Count; index++)
+                {
+                    var kind = lines[index].Kind;
+                    int values = kind == SettingsLineKind.Switch ? 2 : kind == SettingsLineKind.Note ? 0 : lines[index].Options.Count;
+                    for (int value = 0; value < values; value++)
+                    {
+                        var written = TestSettings.Make();
+                        LineAt(new SettingsCatalog(written, defaults, _stage.Screen), index).Set(value);
+                        new SettingsStore(path, new AtomicFile()).Save(written);
+
+                        var read = TestSettings.Make();
+                        new SettingsStore(path, new AtomicFile()).Load(read);
+
+                        Assert.That(LineAt(new SettingsCatalog(read, defaults, _stage.Screen), index).Get(), Is.EqualTo(value), $"{lines[index].Label}: {value}");
+                    }
+                }
+            }
+            finally
+            {
+                if (Directory.Exists(directory))
+                {
+                    Directory.Delete(directory, true);
+                }
+            }
+        }
+
+        /// <summary>Review Focus 1: a click writes the setting the game reads, at once, and saves the settings once.</summary>
+        [Test]
+        public void ChangeApplies_SameFrame_SavedOnce()
+        {
+            var view = Open();
+            var damage = Line(view, "Damage numbers");
+
+            damage.Switch!.onClick.Invoke();
+            Assert.That(_stage.Settings.ShowDamageNumbers, Is.False, "before the next frame");
+            Assert.That(_stage.SettingsStore.Saved, Has.Count.EqualTo(1));
+            Assert.That(_stage.SettingsStore.Saved[0].ShowDamageNumbers, Is.False);
+
+            Line(view, "Path display").Choices[0].onClick.Invoke();
+            Assert.That(_stage.Settings.Paths, Is.EqualTo(PathDisplay.Off));
+            Assert.That(_stage.SettingsStore.Saved, Has.Count.EqualTo(2));
+            Assert.That((_stage.SettingsStore.Saved[1].Paths, _stage.SettingsStore.Saved[1].ShowDamageNumbers), Is.EqualTo((PathDisplay.Off, false)));
+
+            view.Categories[1].onClick.Invoke();
+            _stage.Refresh();
+            Line(view, "Window mode").Choices[1].onClick.Invoke();
+            Assert.That(_stage.Settings.Window, Is.EqualTo(WindowMode.Windowed));
+            view.Categories[2].onClick.Invoke();
+            _stage.Refresh();
+            Line(view, "Autosave").Left!.onClick.Invoke();
+            Assert.That(_stage.Settings.AutosaveMinutes, Is.EqualTo(2));
+            Assert.That(_stage.SettingsStore.Saved, Has.Count.EqualTo(4), "once a change");
+        }
+
+        /// <summary>Every default is the default-built settings' value, whatever the shipped field initializers say.</summary>
+        [Test]
+        public void Defaults_FromDefaultBuiltSettings_NoLiterals()
+        {
+            var built = TestSettings.Make();
+            built.ShowDamageNumbers = false;
+            built.ShowHealNumbers = false;
+            built.Paths = PathDisplay.All;
+            built.Window = WindowMode.Windowed;
+            built.AutosaveMinutes = 0;
+            var catalog = new SettingsCatalog(TestSettings.Make(), new SettingsDefaults(built), _stage.Screen);
+            var lines = catalog.Categories.SelectMany(category => category.Sections).SelectMany(section => section.Lines).Where(line => line.Kind != SettingsLineKind.Note);
+
+            Assert.That(lines.Select(line => (line.Label, line.Default)), Is.EqualTo(new[]
+            {
+                ("Damage numbers", 0), ("Heal numbers", 0), ("Path display", 2), ("Window mode", 1), ("Autosave", 3),
+            }));
+            Assert.That(catalog.Categories.Select(category => category.IsDefault), Has.All.False, "the live settings are the shipped ones");
+        }
+
+        /// <summary>A switch is a checkbox whose label is part of it: a click on the label toggles it; hover and the off look follow its state.</summary>
+        [Test]
+        public void Switch_LabelClickToggles_HoverAndOffLookInBothStates()
+        {
+            var view = Open();
+            var line = Line(view, "Damage numbers");
+            var box = line.Switch!;
+            Assert.That(ExecuteEvents.GetEventHandler<IPointerClickHandler>(line.Label.gameObject), Is.SameAs(box.gameObject), "the label is the switch's");
+            Assert.That(box.navigation.mode, Is.EqualTo(UnityEngine.UI.Navigation.Mode.None));
+            AssertLook(box, true);
+
+            ExecuteEvents.ExecuteHierarchy(line.Label.gameObject, new PointerEventData(null), ExecuteEvents.pointerClickHandler);
+            _stage.Refresh();
+            Assert.That(_stage.Settings.ShowDamageNumbers, Is.False);
+            AssertLook(box, false);
+
+            ExecuteEvents.ExecuteHierarchy(box.gameObject, new PointerEventData(null), ExecuteEvents.pointerClickHandler);
+            _stage.Refresh();
+            Assert.That(_stage.Settings.ShowDamageNumbers, Is.True, "a click on an on switch does something");
+            AssertLook(box, true);
+            Assert.That(_stage.SettingsStore.Saved, Has.Count.EqualTo(2));
+
+            box.interactable = false;
+            Assert.That(box.spriteState.disabledSprite.name, Is.EqualTo("checkbox_on_disabled"));
+            _stage.Hover(line.Tip);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Damage numbers"));
+            Assert.That(_stage.Tooltip.Description.text, Is.Not.Empty);
+        }
+
+        /// <summary>Path display's buttons Off, Selected, All; one chosen, in the chosen color; a click on it saves nothing.</summary>
+        [Test]
+        public void Choice_OneChosen_ClickChosenDoesNothing_OrderOffSelectedAll()
+        {
+            var view = Open();
+            var line = Line(view, "Path display");
+            Assert.That(line.ChoiceLabels.Where(label => label.gameObject.activeInHierarchy).Select(label => label.text), Is.EqualTo(new[] { "Off", "Selected", "All" }));
+            Assert.That(line.Choices.Select(choice => choice.IsChosen), Is.EqualTo(new[] { false, true, false }), "Selected by default");
+            Assert.That(line.ChoiceLabels[1].color, Is.EqualTo(_stage.Ui.Config.ChosenColor));
+            Assert.That(line.ChoiceLabels[0].color, Is.EqualTo(_stage.Ui.Config.TextColor));
+
+            line.Choices[1].onClick.Invoke();
+            _stage.Refresh();
+            Assert.That(_stage.SettingsStore.Saved, Is.Empty, "the chosen one does nothing");
+
+            line.Choices[2].onClick.Invoke();
+            _stage.Refresh();
+            Assert.That(_stage.Settings.Paths, Is.EqualTo(PathDisplay.All));
+            Assert.That(line.Choices.Select(choice => choice.IsChosen), Is.EqualTo(new[] { false, false, true }));
+            Assert.That(line.ChoiceLabels[2].color, Is.EqualTo(_stage.Ui.Config.ChosenColor));
+            Assert.That(line.ChoiceLabels[1].color, Is.EqualTo(_stage.Ui.Config.TextColor));
+            Assert.That(_stage.SettingsStore.Saved, Has.Count.EqualTo(1));
+        }
+
+        /// <summary>The autosave stepper goes over the choices then Off, both ways round.</summary>
+        [Test]
+        public void Stepper_WrapsOverChoices_OffLast()
+        {
+            var view = Open();
+            view.Categories[2].onClick.Invoke();
+            _stage.Refresh();
+            var line = Line(view, "Autosave");
+            Assert.That(line.Line.Options, Is.EqualTo(new[] { "Every 1 min", "Every 2 min", "Every 5 min", "Off" }));
+            Assert.That(line.Value!.text, Is.EqualTo("Every 5 min"));
+
+            var steps = new (bool IsRight, int Minutes, string Shown)[]
+            {
+                (true, 0, "Off"), (true, 1, "Every 1 min"), (false, 0, "Off"), (false, 5, "Every 5 min"), (false, 2, "Every 2 min"),
+            };
+            foreach (var (isRight, minutes, shown) in steps)
+            {
+                (isRight ? line.Right! : line.Left!).onClick.Invoke();
+                _stage.Refresh();
+                Assert.That((_stage.Settings.AutosaveMinutes, line.Value.text), Is.EqualTo((minutes, shown)));
+            }
+
+            Assert.That(_stage.SettingsStore.Saved, Has.Count.EqualTo(steps.Length));
+            Assert.That(view.LinesOf(2).Single(other => other.Line.Kind == SettingsLineKind.Note).Label.text, Is.EqualTo("The game also saves when it closes."));
+        }
+
+        /// <summary>In the Unity editor the window mode is off, drawn dim, and its tooltip says why.</summary>
+        [Test]
+        public void WindowMode_OffInEditor_TooltipSaysWhy()
+        {
+            var built = Line(Open(), "Damage numbers").Line;
+            Assert.That(built.IsEnabled, Is.True);
+            var editor = new FakeScreen(FullScreenMode.FullScreenWindow, isEditor: true);
+            var catalog = new SettingsCatalog(_stage.Settings, new SettingsDefaults(TestSettings.Make()), editor);
+            var mode = catalog.Categories[1].Sections[0].Lines[0];
+            Assert.That((mode.Label, mode.IsEnabled, mode.Tooltip), Is.EqualTo(("Window mode", false, "Only in the built game.")));
+            Assert.That(new SettingsCatalog(_stage.Settings, new SettingsDefaults(TestSettings.Make()), _stage.Screen).Categories[1].Sections[0].Lines[0].IsEnabled, Is.True, "in the built game");
+
+            _stage.Windows.TryCloseFocused();
+            var factory = new SettingsWindowFactory(catalog, new SettingsPage { Category = 1 }, _stage.Settings, _stage.SettingsStore, _stage.Exit, _stage.Load, _stage.Ui.Config, _stage.Tooltip);
+            using var windows = _stage.Ui.CreateStack(factory);
+            windows.Open(WindowId.Settings);
+            windows.Refresh(1f);
+            var view = _stage.Ui.Canvas.GetComponentsInChildren<SettingsView>().Single();
+            var line = Line(view, "Window mode");
+            Assert.That(line.Choices.Take(2).Select(choice => choice.interactable), Has.All.False);
+            Assert.That(line.Label.color, Is.EqualTo(_stage.Ui.Config.DisabledTextColor));
+            line.Choices[1].onClick.Invoke();
+            Assert.That(_stage.Settings.Window, Is.EqualTo(WindowMode.Fullscreen), "an off line changes nothing");
+            _stage.Hover(line.Tip);
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Only in the built game."));
+        }
+
+        /// <summary>Reset to defaults puts back the open category only, saves once, and is off while it already has its defaults.</summary>
+        [Test]
+        public void ResetToDefaults_OnlyOpenCategory_OffWhenAlreadyDefault()
+        {
+            var view = Open();
+            Assert.That(view.Reset.interactable, Is.False, "the defaults already");
+            Line(view, "Damage numbers").Switch!.onClick.Invoke();
+            Line(view, "Path display").Choices[2].onClick.Invoke();
+            view.Categories[2].onClick.Invoke();
+            _stage.Refresh();
+            Line(view, "Autosave").Right!.onClick.Invoke();
+            _stage.Refresh();
+            Assert.That(view.Reset.interactable, Is.True);
+            view.Categories[0].onClick.Invoke();
+            _stage.Refresh();
+            Assert.That(view.Reset.interactable, Is.True);
+            Assert.That(view.Reset.Label.text, Is.EqualTo("Reset to defaults"));
+
+            view.Reset.onClick.Invoke();
+            Assert.That((_stage.Settings.ShowDamageNumbers, _stage.Settings.Paths), Is.EqualTo((true, PathDisplay.Selected)));
+            Assert.That(_stage.Settings.AutosaveMinutes, Is.EqualTo(0), "another category's line stays");
+            Assert.That(_stage.SettingsStore.Saved, Has.Count.EqualTo(4), "three changes and the reset");
+            _stage.Refresh();
+            Assert.That(view.Reset.interactable, Is.False);
+            Assert.That(Line(view, "Damage numbers").Switch!.IsOn, Is.True, "drawn");
+        }
+
+        /// <summary>
+        /// Save and quit asks the exit once a frame; labelled Quit while the session can't save (before the load, an unread
+        /// save, a repaired save whose copy failed: the load not failed, yet nothing is written), which still quits.
+        /// </summary>
+        [Test]
+        public void SaveAndQuit_CallsExitOnce_QuitWhenCantSave()
+        {
+            var view = Open();
+            Assert.That(view.Quit.Label.text, Is.EqualTo("Quit"), "before the load");
+            _stage.Load.Finish(hasFailed: false, canSave: true);
+            _stage.Refresh();
+            Assert.That(view.Quit.Label.text, Is.EqualTo("Save and quit"));
+
+            view.Quit.onClick.Invoke();
+            view.Quit.onClick.Invoke();
+            Assert.That(_stage.Exit.SaveAndQuits, Is.EqualTo(1), "a double click asks once");
+            _stage.Refresh();
+            view.Quit.onClick.Invoke();
+            Assert.That(_stage.Exit.SaveAndQuits, Is.EqualTo(2));
+
+            _stage.Load.Finish(hasFailed: false, canSave: false);
+            _stage.Refresh();
+            Assert.That(view.Quit.Label.text, Is.EqualTo("Quit"), "the repaired save's copy failed: the load didn't fail, the session won't save");
+            view.Quit.onClick.Invoke();
+            Assert.That(_stage.Exit.SaveAndQuits, Is.EqualTo(3));
+            Assert.That(_stage.Exit.QuitsWithoutSaving, Is.Zero);
+            Assert.That(_stage.SettingsStore.Saved, Is.Empty);
+        }
+
+        /// <summary>Review Focus 5: a frame that changes nothing writes nothing and allocates nothing.</summary>
+        [Test]
+        public void Unchanged_NoRebuild_NoAllocation()
+        {
+            var view = Open();
+            foreach (int category in new[] { 2, 1, 0 })
+            {
+                view.Categories[category].onClick.Invoke();
+                _stage.Refresh();
+            }
+
+            var path = Line(view, "Path display");
+            path.ChoiceLabels[1].color = Color.magenta;
+            view.Title.SetText("mark");
+            view.Quit.Label.SetText("mark");
+            _stage.Refresh();
+            _stage.Refresh();
+            Assert.That((view.Title.text, view.Quit.Label.text, path.ChoiceLabels[1].color), Is.EqualTo(("mark", "mark", Color.magenta)), "nothing rewritten");
+
+            float now = 100f;
+            Assert.That(() => _stage.Windows.Refresh(now++), Is.Not.AllocatingGCMemory());
+            view.Categories[2].onClick.Invoke();
+            _stage.Refresh();
+            var autosave = Line(view, "Autosave");
+            autosave.Value!.SetText("mark");
+            Assert.That(() => _stage.Windows.Refresh(now++), Is.Not.AllocatingGCMemory());
+            Assert.That(autosave.Value.text, Is.EqualTo("mark"));
+        }
+
+        private SettingsView Open()
+        {
+            _stage.Refresh();
+            _stage.Windows.Open(WindowId.Settings);
+            _stage.Refresh();
+            return _stage.Ui.Canvas.GetComponentsInChildren<SettingsView>().Single();
+        }
+
+        private SettingsLineView Line(SettingsView view, string label)
+        {
+            return view.LinesOf(view.Shown).Single(line => line.Line.Label == label);
+        }
+
+        private SettingsLine LineAt(SettingsCatalog catalog, int index)
+        {
+            return catalog.Categories.SelectMany(category => category.Sections).SelectMany(section => section.Lines).ElementAt(index);
+        }
+
+        private void AssertLook(SettingsSwitch box, bool isOn)
+        {
+            string name = isOn ? "checkbox_on" : "checkbox";
+            Assert.That(box.IsOn, Is.EqualTo(isOn));
+            Assert.That(box.image.sprite.name, Is.EqualTo(name));
+            Assert.That(box.spriteState.highlightedSprite.name, Is.EqualTo(name + "_hover"));
+            Assert.That(box.spriteState.pressedSprite.name, Is.EqualTo(name + "_hover"));
+            Assert.That(box.spriteState.disabledSprite.name, Is.EqualTo(name + "_disabled"));
+        }
+    }
+}

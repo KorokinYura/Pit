@@ -41,6 +41,8 @@ namespace Pit.UI
         public Color DisabledTextColor;
         [Tooltip("What a character doesn't have (an unmet need), a loss or a refusal.")]
         public Color WarningColor;
+        [Tooltip("A chosen option's label (a settings choice, the chosen settings category).")]
+        public Color ChosenColor;
         [Tooltip("An enhancement that succeeded.")]
         public Color SuccessColor;
         [Tooltip("Dark: the ring round a slot's digits, which keeps them readable on a bright icon.")]
@@ -89,8 +91,16 @@ namespace Pit.UI
         public DragIcon DragIconPrefab = null!;
         public ItemCard ItemCardPrefab = null!;
         public ConfirmDialog ConfirmDialogPrefab = null!;
-        [Tooltip("Over the whole screen, under the confirmation dialog; translucent.")]
+        [Tooltip("Over the whole screen, under the confirmation dialog and the save message; translucent.")]
         public Color ModalShadeColor;
+        [Tooltip("The save message: what a load or a save did with the save file (decision 68).")]
+        public MessageDialog MessageDialogPrefab = null!;
+        [Tooltip("The save message's warning rows shown at once, scrolled by whole rows (manifest message.warnings.rows); only these rows have views.")]
+        [Min(1)]
+        public int MessageWarningRows = 4;
+        [Tooltip("A failed save's reason is cut at this many lines with an ellipsis, whole in its tooltip (manifest message.note.reasonRows).")]
+        [Min(1)]
+        public int MessageReasonRows = 3;
 
         [Header("Stats")]
         [Tooltip("The stats as the interface names and writes them, in the order it lists them; one that isn't here isn't shown.")]
@@ -120,7 +130,7 @@ namespace Pit.UI
         public GroupPanelView GroupPanelPrefab = null!;
 
         [Header("Top bar")]
-        [Tooltip("The gold and the characters, at the top of the screen, under every window.")]
+        [Tooltip("The gold, the characters and the settings gear, at the top of the screen, under every window.")]
         public TopBarView TopBarPrefab = null!;
 
         [Header("Tooltip")]

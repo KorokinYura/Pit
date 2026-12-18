@@ -15,6 +15,7 @@ using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Forge;
 using Pit.UI.Quests;
+using Pit.UI.Settings;
 using Pit.UI.Skills;
 using Pit.UI.Shop;
 using Pit.UI.Stash;
@@ -1054,6 +1055,115 @@ namespace Pit.Tests.UI
             Assert.That(Place((RectTransform)hubTemplate.Head.transform), Is.EqualTo(new Rect(-(float)crop[0]!, -(float)crop[1]!, (float)frame["w"]! / scale, (float)frame["h"]! / scale)));
         }
 
+        /// <summary>
+        /// The settings window (decisions 60 to 62): the manifest's size and title, its category row, the panel with its
+        /// title, its scrolled lines and its scroll bar, Reset to defaults and Save and quit where the v18 settings block puts
+        /// them; one inactive template per line kind and the section header's, each part of a line where the block's line
+        /// says; the switch's six looks.
+        /// </summary>
+        [Test]
+        public void SettingsWindow_IsShipped_PartsWhereManifestSays()
+        {
+            var config = Config();
+            var prefab = config.WindowPrefabs.Single(window => window.Id == WindowId.Settings).Prefab;
+            var view = prefab.GetComponent<SettingsView>();
+            var settings = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["settings"]!;
+            var colors = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["colors"]!["text"]!;
+
+            Assert.That(view, Is.Not.Null);
+            Assert.That(view.Frame, Is.SameAs(prefab));
+            Assert.That(((RectTransform)prefab.transform).rect.size, Is.EqualTo(new Vector2((float)settings["w"]!, (float)settings["h"]!)));
+            Assert.That(((RectTransform)prefab.transform).anchorMin, Is.EqualTo(new Vector2(0.5f, 0.5f)), "first in the middle of the screen");
+            var chosen = colors["chosen"]!.Select(value => (int)value!).ToArray();
+            Assert.That((Color32)config.ChosenColor, Is.EqualTo(new Color32((byte)chosen[0], (byte)chosen[1], (byte)chosen[2], 255)));
+            var categories = settings["categories"]!;
+            var panel = settings["panel"]!;
+            var bottom = settings["bottom"]!;
+            var content = (RectTransform)prefab.transform.Find("Content");
+            float contentWidth = (float)settings["w"]! - 14f;
+            AssertParts(content, new Dictionary<string, Rect>
+            {
+                ["Categories"] = new Rect((float)categories["x"]!, (float)categories["y"]!, (float)categories["w"]!, (float)panel["h"]!),
+                ["Panel"] = Block(panel),
+                ["Reset"] = new Rect((float)bottom["reset"]!["x"]!, (float)bottom["y"]!, (float)bottom["reset"]!["w"]!, (float)bottom["h"]!),
+                ["Quit"] = new Rect(contentWidth - (float)bottom["quit"]!["right"]! - (float)bottom["quit"]!["w"]!, (float)bottom["y"]!, (float)bottom["quit"]!["w"]!, (float)bottom["h"]!),
+            });
+            Assert.That((view.Reset.Label.text, view.Quit.Label.text), Is.EqualTo(((string)bottom["reset"]!["label"]!, (string)bottom["quit"]!["label"]!)));
+
+            var title = panel["title"]!;
+            AssertParts((RectTransform)content.Find("Panel"), new Dictionary<string, Rect>
+            {
+                ["Title"] = new Rect((float)title["x"]!, (float)title["y"]! - 2f, (float)panel["w"]! - 2f * (float)title["x"]!, (float)title["h"]! + 4f),
+                ["Lines"] = Block(panel["lines"]!),
+                ["Scrollbar"] = Block(panel["scrollBar"]!),
+            });
+            Assert.That(view.Title.transform.parent, Is.SameAs(content.Find("Panel")));
+            Assert.That(view.Lines.verticalScrollbarVisibility, Is.EqualTo(ScrollRect.ScrollbarVisibility.Permanent), "the view shows it while a category is taller");
+            Assert.That((view.Lines.vertical, view.Lines.horizontal), Is.EqualTo((true, false)));
+
+            var row = (RectTransform)view.CategoryTemplate.transform;
+            Assert.That(row.gameObject.activeSelf, Is.False);
+            Assert.That(Place(row), Is.EqualTo(new Rect(0f, 0f, (float)categories["w"]!, (float)categories["h"]!)));
+            Assert.That(view.CategoryPitch, Is.EqualTo((float)categories["pitch"]!));
+            Assert.That(new[] { view.CategoryTemplate.Plain.name, view.CategoryTemplate.spriteState.highlightedSprite.name, view.CategoryTemplate.Chosen.name }, Is.EqualTo(categories["sprites"]!.Select(name => (string)name!)));
+            var rowLabel = view.CategoryTemplate.GetComponentInChildren<TMP_Text>(true);
+            Assert.That(Place(rowLabel.rectTransform), Is.EqualTo(new Rect((float)categories["label"]!["x"]!, 0f, (float)categories["w"]! - (float)categories["label"]!["x"]!, (float)categories["label"]!["h"]!)));
+            Assert.That(view.Pointer.sprite.name, Is.EqualTo((string)categories["pointer"]!["sprite"]!));
+            Assert.That(Place(view.Pointer.rectTransform).position, Is.EqualTo(new Vector2((float)categories["pointer"]!["x"]!, (float)categories["pointer"]!["y"]!)));
+            Assert.That(view.Pointer.raycastTarget, Is.False);
+
+            var section = settings["section"]!;
+            var header = section["header"]!;
+            Assert.That(view.HeaderTemplate.gameObject.activeSelf, Is.False);
+            Assert.That(Place(view.HeaderTemplate), Is.EqualTo(new Rect((float)header["x"]!, 0f, (float)header["w"]!, (float)header["h"]!)));
+            Assert.That(view.HeaderTemplate.GetComponent<Image>().sprite.name, Is.EqualTo((string)header["sprite"]!));
+            var headerLabel = view.HeaderTemplate.GetComponentInChildren<TMP_Text>(true);
+            Assert.That(Place(headerLabel.rectTransform), Is.EqualTo(new Rect((float)header["label"]!["x"]!, (float)header["label"]!["y"]! - 2f, (float)header["w"]! - 2f * (float)header["label"]!["x"]!, (float)header["label"]!["h"]! + 4f)));
+            Assert.That((view.SectionFirst, view.SectionGap), Is.EqualTo(((float)section["first"]!, (float)section["gap"]!)));
+
+            var line = settings["line"]!;
+            float lineWidth = (float)panel["lines"]!["w"]!;
+            Assert.That(view.LinePitch, Is.EqualTo((float)line["pitch"]!));
+            Assert.That(view.Lines.Step, Is.EqualTo(view.LinePitch), "scrolled by whole lines");
+            foreach (var template in new[] { view.SwitchTemplate, view.ChoiceTemplate, view.StepperTemplate, view.NoteTemplate })
+            {
+                Assert.That(template.gameObject.activeSelf, Is.False, template.name);
+                Assert.That(Place((RectTransform)template.transform), Is.EqualTo(new Rect(0f, 0f, lineWidth, (float)line["h"]!)), template.name);
+                Assert.That(template.GetComponent<Image>().raycastTarget, Is.True, $"{template.name}: the row takes the pointer for its tooltip");
+                Assert.That(template.Tip.gameObject, Is.SameAs(template.gameObject), template.name);
+                Assert.That(template.Label.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis), template.name);
+            }
+
+            var box = line["switch"]!["box"]!;
+            var toggle = view.SwitchTemplate.Switch!;
+            Assert.That(Place((RectTransform)toggle.transform).position, Is.EqualTo(new Vector2((float)box["x"]!, 0f)));
+            Assert.That(Place(toggle.image.rectTransform), Is.EqualTo(new Rect(0f, (float)box["y"]!, (float)box["w"]!, (float)box["h"]!)));
+            Assert.That(view.SwitchTemplate.Label.transform.parent, Is.SameAs(toggle.transform), "the label is part of the switch");
+            Assert.That(Place(view.SwitchTemplate.Label.rectTransform).x + (float)box["x"]!, Is.EqualTo((float)line["switch"]!["label"]!["x"]!));
+            Assert.That(new[] { toggle.Off, toggle.OffHover, toggle.OffDisabled, toggle.On, toggle.OnHover, toggle.OnDisabled }.Select(sprite => sprite.name), Is.EqualTo(box["sprites"]!.Select(name => (string)name!)));
+            Assert.That(toggle.transition, Is.EqualTo(Selectable.Transition.SpriteSwap));
+
+            var choice = line["choice"]!;
+            Assert.That(view.ChoiceTemplate.Choices.Count, Is.EqualTo((int)choice["max"]!));
+            Assert.That((view.ChoiceWidth, view.ChoiceWideWidth, view.ChoiceGap), Is.EqualTo(((float)choice["w"]!, (float)choice["wideW"]!, (float)choice["gap"]!)));
+            var last = (RectTransform)view.ChoiceTemplate.Choices[view.ChoiceTemplate.Choices.Count - 1].transform;
+            Assert.That(Place(last), Is.EqualTo(new Rect(lineWidth - (float)choice["right"]! - (float)choice["w"]!, 0f, (float)choice["w"]!, (float)choice["h"]!)));
+            Assert.That(view.ChoiceTemplate.Choices.Select(button => (button.Plain.name, button.Chosen.name)), Has.All.EqualTo(((string)choice["sprites"]![0]!, (string)choice["chosen"]!["sprite"]!)));
+            Assert.That(Place(view.ChoiceTemplate.Label.rectTransform).x, Is.EqualTo((float)line["label"]!["x"]!));
+
+            var stepper = line["stepper"]!;
+            float stepperX = lineWidth - (float)stepper["right"]! - (float)stepper["w"]!;
+            var stepperView = view.StepperTemplate;
+            Assert.That(Place((RectTransform)stepperView.Left!.transform), Is.EqualTo(new Rect(stepperX + (float)stepper["left"]!["x"]!, 0f, (float)stepper["left"]!["w"]!, (float)stepper["h"]!)));
+            Assert.That(Place((RectTransform)stepperView.Right!.transform), Is.EqualTo(new Rect(stepperX + (float)stepper["rightArrow"]!["x"]!, 0f, (float)stepper["rightArrow"]!["w"]!, (float)stepper["h"]!)));
+            Assert.That(Place((RectTransform)stepperView.Value!.transform.parent), Is.EqualTo(new Rect(stepperX + (float)stepper["box"]!["x"]!, 0f, (float)stepper["box"]!["w"]!, (float)stepper["h"]!)));
+            Assert.That(stepperView.Value.transform.parent.GetComponent<Image>().sprite.name, Is.EqualTo((string)stepper["box"]!["sprite"]!));
+            Assert.That(stepperView.Value.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Center));
+            Assert.That(new[] { stepperView.Left.image.sprite.name, stepperView.Right.image.sprite.name }, Is.EqualTo(new[] { (string)stepper["left"]!["sprite"]!, (string)stepper["rightArrow"]!["sprite"]! }));
+            Assert.That(Place(view.NoteTemplate.Label.rectTransform).x, Is.EqualTo((float)line["note"]!["x"]!));
+            Assert.That(prefab.GetComponentsInChildren<TMP_Text>(true).Select(text => text.richText), Has.All.False);
+        }
+
         /// <summary>The quest rows, the objective lines, the reward slots, the recipe rows and the ingredient boxes made at run time take no keyboard focus.</summary>
         [Test]
         public void RowsMadeAtRunTime_TakeNoKeyboardFocus()
@@ -1104,7 +1214,7 @@ namespace Pit.Tests.UI
             {
                 (WindowId.Inventory, stage.Hero), (WindowId.Skills, stage.Hero), (WindowId.Stats, stage.Hero), (WindowId.Enhancement, stage.Hero),
                 (WindowId.Groups, Entity.Null), (WindowId.Stash, Entity.Null), (WindowId.Shop, Entity.Null), (WindowId.Quests, Entity.Null), (WindowId.Forge, Entity.Null),
-                (WindowId.Tavern, Entity.Null),
+                (WindowId.Tavern, Entity.Null), (WindowId.Settings, Entity.Null),
             };
             Assert.That(windows.Select(window => window.Item1), Is.EquivalentTo(Config().WindowPrefabs.Select(window => window.Id)), "every shipped window");
 
@@ -1195,7 +1305,8 @@ namespace Pit.Tests.UI
             var frame = bar.GetComponent<Image>();
 
             Assert.That(frame != null && frame.raycastTarget, Is.True);
-            Assert.That(bar.GetComponentsInChildren<Selectable>(true), Is.Empty, "nothing on it to select or navigate to");
+            Assert.That(bar.GetComponentsInChildren<Selectable>(true), Is.EqualTo(new Selectable[] { bar.Gear }), "only the settings gear");
+            Assert.That(bar.GearTip.gameObject, Is.SameAs(bar.Gear.gameObject), "the gear's tooltip on it");
             Assert.That(bar.GoldTip.name, Is.EqualTo("GoldHover"));
             Assert.That(bar.CharactersTip.name, Is.EqualTo("CharactersHover"));
         }
@@ -1215,6 +1326,13 @@ namespace Pit.Tests.UI
             if (prefab.GetComponent<ConfirmDialog>() != null)
             {
                 return new[] { "Shade", "Box" };
+            }
+
+            if (prefab.GetComponent<MessageDialog>() != null)
+            {
+                // The shade and the box; the note and a warning's line, which have tooltips; the warnings' list (the wheel
+                // scrolls it) and its scrollbar's track.
+                return new[] { "Shade", "Box", "Note", "List", "Scrollbar", "Line" };
             }
 
             if (prefab.GetComponent<GroupsWindowView>() != null)
@@ -1273,6 +1391,13 @@ namespace Pit.Tests.UI
                 // beard's box and the line, which have tooltips.
                 // Looks' hub list and its scrollbar's track, a row's name and its line.
                 return new[] { "TavernWindow", "TitleBand", "ClassList", "Scrollbar", "Name", "BeardBox", "Message", "HubList", "Scrollbar", "Name", "LooksMessage" };
+            }
+
+            if (prefab.GetComponent<SettingsView>() != null)
+            {
+                // The frame and its title, the panel's lines (the wheel scrolls them) and its scrollbar's track; each line
+                // template's row, which has a tooltip, and the switch's label, which is part of the switch.
+                return new[] { "SettingsWindow", "TitleBand", "Lines", "Scrollbar", "Switch", "Label", "Choice", "Stepper", "Note" };
             }
 
             if (prefab.GetComponent<StatsView>() != null)
@@ -1339,6 +1464,7 @@ namespace Pit.Tests.UI
             yield return config.DragIconPrefab.gameObject;
             yield return config.ItemCardPrefab.gameObject;
             yield return config.ConfirmDialogPrefab.gameObject;
+            yield return config.MessageDialogPrefab.gameObject;
             foreach (var window in config.WindowPrefabs)
             {
                 yield return window.Prefab.gameObject;

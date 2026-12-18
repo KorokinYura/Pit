@@ -18,17 +18,18 @@ namespace Pit.Presentation
     /// Registers the presentation: the scene objects, the config and the per-frame classes, driven by
     /// <see cref="PresentationLoop"/>, and the world's input, driven by <see cref="WorldInput"/>. Needs the simulation
     /// World and the command senders registered (SimInstaller). The content catalog is the one the simulation subscene bakes;
-    /// <see cref="ContentAssetIndex"/> reads looks, maps and interface texts and icons from it. The display settings come in
-    /// loaded (the composition root loads them before the first frame); saving them is the root's <see cref="ISettingsStore"/>.
+    /// <see cref="ContentAssetIndex"/> reads looks, maps and interface texts and icons from it. The game settings come in
+    /// loaded (the composition root loads them before the first frame); saving them is the root's <see cref="ISettingsStore"/>,
+    /// which every container registers beside this installer (tests a recording one).
     /// </summary>
     public sealed class PresentationInstaller : IInstaller
     {
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
         private readonly ContentCatalog _catalog;
-        private readonly DisplaySettings _settings;
+        private readonly GameSettings _settings;
 
-        public PresentationInstaller(PresentationScene scene, PresentationConfig config, ContentCatalog catalog, DisplaySettings settings)
+        public PresentationInstaller(PresentationScene scene, PresentationConfig config, ContentCatalog catalog, GameSettings settings)
         {
             _scene = scene;
             _config = config;
@@ -51,6 +52,8 @@ namespace Pit.Presentation
             builder.Register<PropIndex>(Lifetime.Singleton);
             builder.Register<MapView>(Lifetime.Singleton);
             builder.Register<TickClock>(Lifetime.Singleton);
+            builder.Register<IScreen, UnityScreen>(Lifetime.Singleton);
+            builder.Register<ScreenMode>(Lifetime.Singleton);
             builder.Register<Rejections>(Lifetime.Singleton);
             builder.Register<UnitViewFactory>(Lifetime.Singleton);
             builder.Register<UnitLooks>(Lifetime.Singleton);
@@ -65,6 +68,7 @@ namespace Pit.Presentation
             builder.Register<LootViewFactory>(Lifetime.Singleton);
             builder.Register<LootViews>(Lifetime.Singleton);
             builder.Register<Selection>(Lifetime.Singleton);
+            builder.Register<PathLines>(Lifetime.Singleton);
             builder.Register<CharacterHealth>(Lifetime.Singleton);
             builder.Register<HandOverReach>(Lifetime.Singleton);
             builder.Register<RosterReader>(Lifetime.Singleton);

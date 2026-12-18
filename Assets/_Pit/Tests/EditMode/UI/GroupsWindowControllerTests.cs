@@ -81,7 +81,7 @@ namespace Pit.Tests.UI
             view = OpenIn(ui, windows);
             Assert.That(view.Rect.anchoredPosition, Is.EqualTo(place), "after its X");
 
-            windows.CloseFocused();
+            windows.TryCloseFocused();
             view = OpenIn(ui, windows);
             Assert.That(view.Rect.anchoredPosition, Is.EqualTo(place), "after Esc");
 
@@ -1301,7 +1301,7 @@ namespace Pit.Tests.UI
             _stage.OpenSettings(group);
             DragMember(members[2], 0);
             DragMember(members[0], 3);
-            panel.Windows.CloseFocused();
+            panel.Windows.TryCloseFocused();
 
             _stage.Sim.Reorder(group, sent);
             panel.Clock.Observe(1000f);
@@ -1319,7 +1319,7 @@ namespace Pit.Tests.UI
             var sent = new[] { members[2], members[0], members[1] };
             _stage.OpenSettings(group);
             DragMember(members[2], 0);
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
             _stage.OpenSettings(group);
 
             AssertOrder(sent);
@@ -1336,7 +1336,7 @@ namespace Pit.Tests.UI
             var group = _stage.Panel.CreateGroup(1);
             _stage.OpenSettings(group);
             var view = _stage.View;
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
             _stage.Sim.EntityManager.DestroyEntity(_first);
 
             _stage.Open();
@@ -1353,7 +1353,7 @@ namespace Pit.Tests.UI
         {
             var group = _stage.Panel.CreateGroup(1);
             _stage.OpenSettings(group);
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
 
             OpenLocations(group);
             _stage.Click(Locations()[1]);
@@ -1369,7 +1369,7 @@ namespace Pit.Tests.UI
             using var input = new EditModeInput();
             var group = _stage.Panel.CreateGroup(1);
             _stage.OpenSettings(group);
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
             _stage.OpenSettings(group);
             var field = _stage.View.Settings.Name.Field;
 

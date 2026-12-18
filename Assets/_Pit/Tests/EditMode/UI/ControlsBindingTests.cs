@@ -90,6 +90,21 @@ namespace Pit.Tests.UI
             }
         }
 
+        /// <summary>Decision 68: Enter and the keypad's Enter answer the save message's OK, a button of the UI's map.</summary>
+        [Test]
+        public void Submit_IsEnterAndNumpadEnter()
+        {
+            foreach (var asset in _assets)
+            {
+                var submit = asset.FindAction("Ui/Submit", throwIfNotFound: true);
+                Assert.That(submit.type, Is.EqualTo(InputActionType.Button));
+                Assert.That(PathsOf(asset, "Ui/Submit"), Is.EquivalentTo(new[] { "<Keyboard>/enter", "<Keyboard>/numpadEnter" }));
+                // Both Enters also follow the selected character: a game key, which waits while the message is open.
+                Assert.That(ActionsOn(asset, "<Keyboard>/enter"), Is.EquivalentTo(new[] { "Follow", "Submit" }));
+                Assert.That(ActionsOn(asset, "<Keyboard>/numpadEnter"), Is.EquivalentTo(new[] { "Follow", "Submit" }));
+            }
+        }
+
         private string[] PathsOf(InputActionAsset asset, string action)
         {
             return asset.FindAction(action, throwIfNotFound: true).bindings.Select(binding => binding.path).ToArray();

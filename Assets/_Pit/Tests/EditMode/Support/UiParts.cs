@@ -1,5 +1,8 @@
+using Pit.Commands;
 using Pit.Presentation;
 using Pit.Presentation.Input;
+using Pit.Presentation.Settings;
+using Pit.UI;
 using Pit.UI.Common;
 using UnityEngine;
 
@@ -29,6 +32,9 @@ namespace Pit.Tests.Support
             Card.Attach(ui.Config, Tooltip, ItemText);
             Confirm = Object.Instantiate(ui.Config.ConfirmDialogPrefab, canvas, false);
             Confirm.Attach(ui.Config, controls, Tooltip);
+            Message = Object.Instantiate(ui.Config.MessageDialogPrefab, canvas, false);
+            Message.Attach(ui.Config, controls, Tooltip, Folders, Exit, new SaveMessageText(Settings));
+            Messages = new SaveMessages(Notices, Message, controls, Drag);
         }
 
         public Tooltip Tooltip { get; }
@@ -50,6 +56,21 @@ namespace Pit.Tests.Support
         public ItemCard Card { get; }
 
         public ConfirmDialog Confirm { get; }
+
+        /// <summary>The save message, with its notices, words and buttons' seams.</summary>
+        public MessageDialog Message { get; }
+
+        public SaveMessages Messages { get; }
+
+        public SaveNotices Notices { get; } = new SaveNotices();
+
+        /// <summary>The settings the message's words read (the autosave interval).</summary>
+        public GameSettings Settings { get; } = TestSettings.Make();
+
+        public RecordingFolderOpener Folders { get; } = new RecordingFolderOpener();
+
+        /// <summary>Where the message's Quit without saving goes: it quits nothing.</summary>
+        public RecordingGameExit Exit { get; } = new RecordingGameExit();
 
         public bool IsDragIconShown => DragIcon.gameObject.activeSelf;
 

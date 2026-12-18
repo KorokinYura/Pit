@@ -1337,7 +1337,7 @@ namespace Pit.Tests.UI.Shop
             Assert.That(shop.Goods.FirstRow, Is.EqualTo(3), "precondition");
             _stage.Click(shop.Confirm);
             _stage.Click(Goods(shop)[0]);
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
             Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Shop), Is.False);
 
             shop = _stage.OpenShop();

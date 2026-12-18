@@ -4,6 +4,7 @@ using Pit.Presentation;
 using Pit.Presentation.Settings;
 using Pit.Save;
 using Pit.UI;
+using Pit.UI.Settings;
 using Unity.Entities;
 using UnityEngine;
 using VContainer;
@@ -24,12 +25,14 @@ namespace Pit.App
         private UiConfig _uiConfig = null!;
         [SerializeField]
         private Canvas _uiCanvas = null!;
+        [SerializeField]
+        private SaveSettings _saveSettings = null!;
 
         protected override void Configure(IContainerBuilder builder)
         {
-            if (_presentationScene == null || _presentationConfig == null || _contentCatalog == null || _uiConfig == null || _uiCanvas == null)
+            if (_presentationScene == null || _presentationConfig == null || _contentCatalog == null || _uiConfig == null || _uiCanvas == null || _saveSettings == null)
             {
-                throw new InvalidOperationException("PitLifetimeScope needs its presentation scene, presentation config, content catalog, UI config and UI canvas set in Main.unity.");
+                throw new InvalidOperationException("PitLifetimeScope needs its presentation scene, presentation config, content catalog, UI config, UI canvas and save settings set in Main.unity.");
             }
 
             // The one place that reaches for the default world; everything else gets it injected.
@@ -43,11 +46,17 @@ namespace Pit.App
             var file = new AtomicFile();
             // Loaded here, before the container exists, so the first presentation frame already sees the player's choice.
             var settingsStore = new SettingsStore(location.SettingsFile(saveDirectory), file);
-            var settings = new DisplaySettings();
+            // The defaults are built before the file is read: what Reset to defaults returns to.
+            var defaults = new SettingsDefaults(_saveSettings.Build());
+            var settings = _saveSettings.Build();
             settingsStore.Load(settings);
 
             new GameInstaller(world, _presentationScene, _presentationConfig, _contentCatalog, settings, _uiConfig, _uiCanvas).Install(builder);
             builder.RegisterInstance<ISettingsStore>(settingsStore);
+            builder.RegisterInstance(defaults);
+            // Here, never in GameInstaller: a test's container never quits.
+            builder.Register<IAppQuit, UnityAppQuit>(Lifetime.Singleton);
+            builder.Register<IGameExit, GameExit>(Lifetime.Singleton);
             new SaveInstaller(location.SaveFile(saveDirectory), file).Install(builder);
         }
     }

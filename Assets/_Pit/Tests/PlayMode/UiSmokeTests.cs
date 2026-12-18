@@ -255,7 +255,7 @@ namespace Pit.Tests.PlayMode
                 debugPanel.style.display = DisplayStyle.Flex;
                 while (windows.IsOpen(WindowId.Groups))
                 {
-                    windows.CloseFocused();
+                    windows.TryCloseFocused();
                 }
 
                 InputSystem.RemoveDevice(mouse);
@@ -324,7 +324,7 @@ namespace Pit.Tests.PlayMode
                 debugPanel.style.display = DisplayStyle.Flex;
                 while (windows.IsOpen(WindowId.Groups))
                 {
-                    windows.CloseFocused();
+                    windows.TryCloseFocused();
                 }
 
                 InputSystem.RemoveDevice(mouse);
@@ -424,7 +424,7 @@ namespace Pit.Tests.PlayMode
                 debugPanel.style.display = DisplayStyle.Flex;
                 while (windows.IsOpen(WindowId.Groups))
                 {
-                    windows.CloseFocused();
+                    windows.TryCloseFocused();
                 }
 
                 InputSystem.RemoveDevice(mouse);
@@ -457,7 +457,7 @@ namespace Pit.Tests.PlayMode
             };
             var factories = new IWindowFactory[] { new PlainWindowFactory(WindowId.Inventory), new PlainWindowFactory(WindowId.Skills) };
             using var windows = new WindowStack(_game.World, config, container.Resolve<Canvas>(), new ViewDestroyer(), factories);
-            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), container.Resolve<Pit.Presentation.Roster.QuestsReader>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<TopBarController>(), container.Resolve<BottomBarController>(), container.Resolve<UiDrag>(), container.Resolve<ConfirmDialog>(), container.Resolve<ItemCard>(), container.Resolve<CharacterWindowKeys>(), container.Resolve<ContentFacts>(), container.Resolve<BuildingTip>(), container.Resolve<Pit.UI.Tavern.TavernOnNewGame>());
+            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), container.Resolve<Pit.Presentation.Roster.QuestsReader>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<TopBarController>(), container.Resolve<BottomBarController>(), container.Resolve<UiDrag>(), container.Resolve<ConfirmDialog>(), container.Resolve<ItemCard>(), container.Resolve<CharacterWindowKeys>(), container.Resolve<ContentFacts>(), container.Resolve<BuildingTip>(), container.Resolve<Pit.UI.Tavern.TavernOnNewGame>(), container.Resolve<MessageDialog>(), container.Resolve<Pit.UI.SaveMessages>());
             windows.Open(WindowId.Inventory, hero);
             windows.Open(WindowId.Skills, hero);
             yield return null;
@@ -732,7 +732,7 @@ namespace Pit.Tests.PlayMode
             finally
             {
                 card.TryClose();
-                windows.CloseFocused();
+                windows.TryCloseFocused();
                 InputSystem.RemoveDevice(mouse);
             }
         }
@@ -801,7 +801,7 @@ namespace Pit.Tests.PlayMode
         {
             while (windows.IsOpen(WindowId.Groups))
             {
-                windows.CloseFocused();
+                windows.TryCloseFocused();
             }
         }
 

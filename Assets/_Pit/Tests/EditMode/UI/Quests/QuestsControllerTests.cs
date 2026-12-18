@@ -77,7 +77,7 @@ namespace Pit.Tests.UI.Quests
             new BuildingWindows(Windows, _stage.Panel.Assets).Open(BuildingKind.QuestBoard);
             Frame();
             Assert.That(View().Tab, Is.EqualTo(QuestsTab.Available), "the board");
-            Windows.CloseFocused();
+            Windows.TryCloseFocused();
 
             _stage.Click(_stage.Panel.View.QuestsButton);
             Frame();
@@ -92,7 +92,7 @@ namespace Pit.Tests.UI.Quests
             _stage.Click(_stage.Panel.View.QuestsButton);
             Frame();
             Assert.That(View().Tab, Is.EqualTo(QuestsTab.Taken), "the button with a quest taken");
-            Windows.CloseFocused();
+            Windows.TryCloseFocused();
 
             _input = new EditModeInput();
             _stage.Panel.Controls.Start();
@@ -528,7 +528,7 @@ namespace Pit.Tests.UI.Quests
             Assert.That(view.Message.text, Is.Not.Empty, "precondition: a line said");
             view.ListScroll.content.anchoredPosition = new Vector2(0f, view.Pitch);
             view.DetailsScroll.content.anchoredPosition = new Vector2(0f, view.LineHeight);
-            Windows.CloseFocused();
+            Windows.TryCloseFocused();
 
             var again = OpenOnBoard();
 

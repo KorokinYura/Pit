@@ -4,14 +4,17 @@ using System.Diagnostics;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
+using Pit.Presentation.Follow;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Movement;
+using Pit.Sim.Navigation;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -36,6 +39,14 @@ namespace Pit.Tests.Performance
         private const double TickCeilingMs = 10.0;   // one tenth of the 100 ms tick interval (Global Constraints)
         private const double SpawnTickCeilingMs = 10.0;   // the first tick of the world, the mass spawn
         private const double ViewSyncCeilingMs = 2.0;
+        // Every walker's path drawn (All), 50 long paths whose feet move every frame: about 1.5 times the measured 0.859 ms
+        // (measurements.md), rounded up; pending Yura's OK.
+        private const double PathLinesCeilingMs = 1.3;
+        // The first frame after every walker's goal moved, all 50 lines laid whole: about 1.5 times the measured 6.582 ms
+        // (measurements.md), rounded up; pending Yura's OK.
+        private const double PathLinesWholeCeilingMs = 10.0;
+        private const int PathWalkers = 50;
+        private const int PathWaypoints = 20;
         // PropFade.Sync for 250 drawn units among the shipped field's walls, idle or busy ([builder]).
         private const double PropFadeCeilingMs = 0.5;
         // A loose bound on one frame's view sync: catches a frame that redoes work for every view, not noise.
@@ -565,6 +576,149 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress] {lowestActive}+ active hit numbers ({hitsPerTick} new per frame): {millisecondsPerSync:F3} ms per number sync, worst {worstMs:F3} ms");
             Assert.That(lowestActive, Is.GreaterThanOrEqualTo(activeCount), "about activeCount numbers were on screen in every measured frame");
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
+        }
+
+        /// <summary>
+        /// The path lines of 50 walkers on long paths (All): each has 20 waypoints, about 100 cells of path in four legs up and
+        /// down a 30×30 location, and walks toward its first one every tick (the simulation's movement off, so the path stays
+        /// as written), so its drawn feet move in every frame and only the segment from the feet is laid again. At the game's
+        /// cadence (60 frames a second, several per tick), <see cref="PathLines.Sync"/> alone is timed, its average held under
+        /// <see cref="PathLinesCeilingMs"/>, and no measured frame lays a line whole.
+        /// </summary>
+        [Test]
+        public void PathLines_50LongPaths_SyncUnderCeiling()
+        {
+            var run = RunPathLines(isGoalMoved: false);
+
+            double average = run.FrameMs.Average();
+            TestContext.WriteLine($"[Stress] path lines of {PathWalkers} walkers with {PathWaypoints} waypoints each (about 100 cells of path), {run.Vertices} vertices drawn, {run.FrameMs.Count} frames at {FramesPerSecond} a second: {average:F3} ms per PathLines.Sync, worst {run.FrameMs.Max():F3} ms, {run.Rebuilds} rebuilds, {run.FullRebuilds} whole ({run.WholeBeforeMeasured} before the measured frames)");
+            Assert.That(run.FullRebuilds, Is.EqualTo(run.WholeBeforeMeasured), "no measured frame laid a line whole");
+            Assert.That(average, Is.LessThan(PathLinesCeilingMs));
+        }
+
+        /// <summary>
+        /// The same 50 walkers, but every walker's goal moves in every tick (a new order for each at once), so the first frame
+        /// after each tick lays all 50 lines whole: those frames are timed apart, their average held under
+        /// <see cref="PathLinesWholeCeilingMs"/> and their worst printed.
+        /// </summary>
+        [Test]
+        public void PathLines_50LongPaths_AllLaidWholeInOneFrame_UnderCeiling()
+        {
+            var run = RunPathLines(isGoalMoved: true);
+
+            double average = run.WholeFrameMs.Average();
+            TestContext.WriteLine($"[Stress] path lines of {PathWalkers} walkers, every goal moved each tick, {run.Vertices} vertices drawn: {run.WholeFrameMs.Count} frames laying every line whole, {average:F3} ms per PathLines.Sync, worst {run.WholeFrameMs.Max():F3} ms; the other {run.OtherFrameMs.Count} frames {run.OtherFrameMs.Average():F3} ms; {run.FullRebuilds - run.WholeBeforeMeasured} whole builds in the measured frames");
+            Assert.That(run.FullRebuilds - run.WholeBeforeMeasured, Is.EqualTo(PathWalkers * run.WholeFrameMs.Count), "the first frame after each tick laid every line whole");
+            Assert.That(average, Is.LessThan(PathLinesWholeCeilingMs));
+        }
+
+        /// <summary>Times <see cref="PathLines.Sync"/> for <see cref="PathWalkers"/> walkers on long paths, every frame, and apart the first frame after each tick.</summary>
+        /// <param name="isGoalMoved">Moves every walker's last waypoint before each tick, so its line is laid whole.</param>
+        private PathLinesRun RunPathLines(bool isGoalMoved)
+        {
+            const int warmUpTicks = 5;
+            const int measuredTicks = 40;
+            const float step = 0.2f;
+            const float goalShift = 0.25f;
+            var content = new CrowdedContent().Create(1, 1, _locationSize);
+            content.Locations.Find(location => location.Key == "crowd0").SpawnZones.Clear();
+            using var sim = new SimTestWorld(content);
+            using var rig = new PresentationRig();
+            sim.Tick();
+            sim.ActiveCharacterLimit = PathWalkers + 1;
+            var characters = new Entity[PathWalkers];
+            for (int i = 0; i < PathWalkers; i++)
+            {
+                characters[i] = sim.Hire($"walker{i}", "warrior");
+            }
+
+            var group = sim.CreateGroup(characters);
+            sim.SendGroup(group, "crowd0");
+            sim.Observe(group);
+            TickUntilUnitCount(sim, "crowd0", PathWalkers);
+            sim.DisableDecisions();
+            sim.DisableSystem<UnitMovementSystem>();
+            var origin = sim.ToWorld("crowd0", float2.zero);
+            var entityManager = sim.EntityManager;
+            for (int i = 0; i < PathWalkers; i++)
+            {
+                var start = new float2(1.5f + 0.5f * i, 2f);
+                sim.Teleport(characters[i], start);
+                var waypoints = entityManager.GetBuffer<PathWaypoint>(characters[i]);
+                waypoints.Clear();
+                for (int w = 0; w < PathWaypoints; w++)
+                {
+                    // Four legs of five waypoints, up to y = 27 and back down, a little to the right each leg; the first leg
+                    // starts at y = 9.5, so its first waypoint (y = 13) stays well ahead of the feet, which walk 9 cells in the
+                    // run (a feet segment shorter than PathFeetClear is laid whole).
+                    int leg = w / 5;
+                    float along = (w % 5 + 1) / 5f;
+                    float y = leg % 2 == 0 ? math.lerp(leg == 0 ? 9.5f : 2f, 27f, along) : math.lerp(27f, 2f, along);
+                    waypoints.Add(new PathWaypoint { Position = origin + new float2(start.x + 0.25f * (leg + (along >= 1f ? 1 : 0)), y) });
+                }
+
+                entityManager.SetComponentData(characters[i], new MoveIntent { TargetPosition = waypoints[PathWaypoints - 1].Position });
+                entityManager.SetComponentEnabled<MoveIntent>(characters[i], true);
+            }
+
+            var watched = new WatchedLocation(sim.World);
+            var clock = new TickClock(sim.World);
+            var projection = new IsoProjection(rig.Scene);
+            using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
+            using var ownedBodies = bodies;
+            var selection = new Selection(sim.World, watched);
+            var settings = TestSettings.Make();
+            settings.Paths = PathDisplay.All;
+            using var lines = new PathLines(sim.World, watched, views, selection, settings, projection, rig.Scene, rig.Config, rig.Destroyer);
+            float frameSeconds = 1f / FramesPerSecond;
+            float tickSeconds = 1f / sim.GetSingleton<SimConfig>().TicksPerSecond;
+            int framesPerTick = (int)math.round(tickSeconds / frameSeconds);
+            var run = new PathLinesRun();
+            float now = 100f;
+            for (int tick = 0; tick < warmUpTicks + measuredTicks; tick++)
+            {
+                if (tick == warmUpTicks)
+                {
+                    run.WholeBeforeMeasured = lines.FullRebuilds;
+                }
+
+                foreach (var character in characters)
+                {
+                    sim.Teleport(character, sim.LocalPosition(character) + new float2(0f, step));
+                    if (isGoalMoved)
+                    {
+                        var waypoints = entityManager.GetBuffer<PathWaypoint>(character);
+                        var goal = waypoints[PathWaypoints - 1];
+                        goal.Position.x += tick % 2 == 0 ? goalShift : -goalShift;
+                        waypoints[PathWaypoints - 1] = goal;
+                    }
+                }
+
+                sim.Tick();
+                for (int frame = 0; frame < framesPerTick; frame++, now += frameSeconds)
+                {
+                    watched.Refresh();
+                    clock.Observe(now);
+                    views.Sync(now);
+                    selection.Sync();
+                    double ms = MeasureMs(lines.Sync);
+                    if (tick >= warmUpTicks)
+                    {
+                        run.FrameMs.Add(ms);
+                        (frame == 0 && isGoalMoved ? run.WholeFrameMs : run.OtherFrameMs).Add(ms);
+                    }
+                }
+            }
+
+            foreach (var character in characters)
+            {
+                Assert.That(lines.TryGet(character, out var line), Is.True, "every walker's line is drawn");
+                run.Vertices += line!.VertexCount;
+            }
+
+            run.Rebuilds = lines.Rebuilds;
+            run.FullRebuilds = lines.FullRebuilds;
+            return run;
         }
 
         /// <summary>
@@ -1144,6 +1298,27 @@ namespace Pit.Tests.Performance
                 query.SetSharedComponentFilter(new LocationId { Index = _sim.EntityManager.GetComponentData<Location>(_sim.GetLocation(FieldKey)).Index });
                 return query.CalculateEntityCount();
             }
+        }
+
+        /// <summary>What <see cref="RunPathLines"/> measured.</summary>
+        private sealed class PathLinesRun
+        {
+            /// <summary>Every measured frame's <see cref="PathLines.Sync"/>.</summary>
+            public List<double> FrameMs { get; } = new List<double>();
+
+            /// <summary>The measured frames that laid every line whole (only with the goals moved).</summary>
+            public List<double> WholeFrameMs { get; } = new List<double>();
+
+            /// <summary>The other measured frames.</summary>
+            public List<double> OtherFrameMs { get; } = new List<double>();
+
+            public int Vertices { get; set; }
+
+            public int Rebuilds { get; set; }
+
+            public int FullRebuilds { get; set; }
+
+            public int WholeBeforeMeasured { get; set; }
         }
 
         /// <summary>
