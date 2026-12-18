@@ -5066,7 +5066,7 @@
     "anchor": "top center",
     "x": 0,
     "y": 0,
-    "w": 152,
+    "w": 160,
     "h": 20,
     "sprite": "top_bar",
     "gold": {
@@ -5121,7 +5121,7 @@
       "note": "two 1 px columns: dark, then light"
     },
     "gear": {
-      "x": 138,
+      "x": 140,
       "y": 4,
       "w": 12,
       "h": 12,
@@ -5130,7 +5130,7 @@
         "button_small_gear_hover",
         "button_small_gear_pressed"
       ],
-      "note": "opens the settings window (toggles it as a window key); tooltip 'Settings (<Esc>)'"
+      "note": "opens the settings window (toggles it as a window key); tooltip 'Settings (<key>)', the key named through KeyNames; 8 px to the strip's right end, as the gold icon on the left"
     }
   },
   "stats": {
@@ -6951,7 +6951,7 @@
         "w": 62,
         "wideW": 76,
         "gap": 3,
-        "max": 4,
+        "max": 3,
         "h": 16,
         "sprites": [
           "button",
@@ -6968,10 +6968,16 @@
       "stepper": {
         "right": 22,
         "w": 112,
+        "h": 16,
         "left": {
           "x": 0,
           "w": 15,
-          "sprite": "pick_left"
+          "sprite": "pick_left",
+          "states": [
+            "pick_left_hover",
+            "pick_left_pressed",
+            "pick_left_disabled"
+          ]
         },
         "box": {
           "x": 17,
@@ -6983,9 +6989,14 @@
         "rightArrow": {
           "x": 97,
           "w": 15,
-          "sprite": "pick_right"
+          "sprite": "pick_right",
+          "states": [
+            "pick_right_hover",
+            "pick_right_pressed",
+            "pick_right_disabled"
+          ]
         },
-        "note": "the tavern's picker, right aligned; values 'Every N min', 'Off'"
+        "note": "the tavern's picker arrows, right aligned; values 'Every N min', 'Off'; a line that is off shows both arrows disabled and the value in colors.text.disabled"
       },
       "note": {
         "x": 14,
@@ -7040,7 +7051,7 @@
       "color": "warning",
       "lineH": 12,
       "reasonRows": 3,
-      "note": "a second text under the main one (a warning sentence, a failed save's reason cut at reasonRows lines with an ellipsis, whole in its tooltip)"
+      "note": "a second text under the main one (a warning sentence, or a failed save's 'Reason: ...' cut at reasonRows lines with an ellipsis, whole in its tooltip)"
     },
     "warnings": {
       "gap": 8,
@@ -7087,6 +7098,13 @@
           "Stay"
         ]
       },
+      "sprites": [
+        "button",
+        "button_hover",
+        "button_pressed",
+        "button_disabled"
+      ],
+      "off": "Open folder with no folder: button_disabled, label colors.text.disabled",
       "note": "right aligned, in the order listed; a button's width is its label + pad, at least minW"
     },
     "shade": "colors.modalShade over the whole screen, under the dialog: the raycast blocker",
@@ -7101,11 +7119,38 @@
       ],
       "pivot": [
         0.5,
-        0.5
+        0.5625
       ],
       "pixelsPerUnit": 64,
-      "note": "15x7 (or 15x8 with its shadow row), the path's goal ring, white, tinted by PathColor / PathSelectedColor; GroundLayer at PathOrder; point, no compression, 64 pixels per unit as the map's sprites, pivot center"
+      "note": "15x8 (the ring's 7 rows and its shadow row), the path's goal ring, white, tinted by PathColor / PathSelectedColor; GroundLayer at PathOrder; point, no compression, 64 pixels per unit as the map's sprites, pivot (0.5, 0.5625): the ring's center, 3.5 px under its top"
     }
+  },
+  "pathLine": {
+    "dash": 5,
+    "gap": 3,
+    "thickness": 2,
+    "shadowOffset": 1,
+    "color": [
+      236,
+      226,
+      190,
+      220
+    ],
+    "selectedColor": [
+      250,
+      214,
+      120,
+      220
+    ],
+    "shadowColor": [
+      16,
+      11,
+      7,
+      110
+    ],
+    "skipUnderFeet": 10,
+    "goalClear": 4,
+    "note": "dashes counted back from the goal so they stay put while the unit walks; the shadow is the same dash 1 px lower, under it; skipUnderFeet and goalClear in art px leave the feet and the ring clear; the selected character's line is selectedColor under All"
   },
   "icons": {
     "items": {
