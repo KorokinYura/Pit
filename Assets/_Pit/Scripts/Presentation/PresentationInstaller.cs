@@ -68,6 +68,7 @@ namespace Pit.Presentation
             builder.Register<LootViewFactory>(Lifetime.Singleton);
             builder.Register<LootViews>(Lifetime.Singleton);
             builder.Register<Selection>(Lifetime.Singleton);
+            builder.Register<PathLines>(Lifetime.Singleton);
             builder.Register<CharacterHealth>(Lifetime.Singleton);
             builder.Register<HandOverReach>(Lifetime.Singleton);
             builder.Register<RosterReader>(Lifetime.Singleton);

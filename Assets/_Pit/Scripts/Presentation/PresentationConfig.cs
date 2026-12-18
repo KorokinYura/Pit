@@ -76,6 +76,38 @@ namespace Pit.Presentation
         [Tooltip("Order of ground items within their layer; above the order of every map's Ground tilemap and of its blend tilemaps in play (one order above the Ground's per blending tile on the map), so no floor tile or blend covers an item.")]
         public int LootOrder;
 
+        [Header("Paths")]
+        [Tooltip("Length of one dash of the path line (world units: art px / 64), counted from the goal backwards.")]
+        [Min(0f)]
+        public float PathDashLength;
+        [Tooltip("Gap between two dashes of the path line (world units: art px / 64).")]
+        [Min(0f)]
+        public float PathGapLength;
+        [Tooltip("Thickness of a dash (world units), measured across the screen axis nearer its normal: vertically for a flat dash, horizontally for a steep one, as a pixel-art line is.")]
+        [Min(0f)]
+        public float PathThickness;
+        [Tooltip("How far below its dash the dash's shadow is drawn (world units).")]
+        [Min(0f)]
+        public float PathShadowOffset;
+        [Tooltip("The line stops this far along the path from the drawn feet (world units), so the feet stay clear.")]
+        [Min(0f)]
+        public float PathFeetClear;
+        [Tooltip("With the goal ring shown, the line stops this far outside the ring's edge (world units).")]
+        [Min(0f)]
+        public float PathGoalClear;
+        [Tooltip("Order of the path lines and goal rings on the ground layer: above every map's Ground and blend orders, below LootOrder.")]
+        public int PathOrder;
+        [Tooltip("The line and ring of a shown character's path.")]
+        public Color PathColor;
+        [Tooltip("The selected character's line and ring when every character's path is shown (All).")]
+        public Color PathSelectedColor;
+        [Tooltip("The dashes' shadow.")]
+        public Color PathShadowColor;
+        [Tooltip("An unlit sprite material drawing vertex colors; shared by every path line.")]
+        public Material PathMaterial = null!;
+        [Tooltip("The goal ring, white (tinted by PathColor or PathSelectedColor), pivot on the ring's center, its shadow row under it; its pixels per unit are the art grid the dashes snap to.")]
+        public Sprite PathGoalSprite = null!;
+
         [Header("Damage and heal numbers")]
         [Tooltip("The one SDF font of the numbers, without fallbacks; drawn on the overlay layer.")]
         public TMP_FontAsset NumberFont = null!;

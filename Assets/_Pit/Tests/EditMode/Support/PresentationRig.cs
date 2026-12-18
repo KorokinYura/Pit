@@ -29,6 +29,12 @@ namespace Pit.Tests.Support
         /// <summary>The project's number font, as PresentationConfig.asset uses it.</summary>
         public const string NumberFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
+        /// <summary>The shader of the shipped path material, an unlit sprite one.</summary>
+        public const string PathShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
+
+        /// <summary>The shipped goal ring of the path line.</summary>
+        public const string PathGoalPath = "Assets/_Pit/Art/Paths/path_goal.png";
+
         private readonly List<Object> _created = new List<Object>();
 
         public PresentationRig()
@@ -89,6 +95,20 @@ namespace Pit.Tests.Support
             Config.LootSize = 0.4f;
             Config.GroundLayer = "Ground";
             Config.LootOrder = 1;
+            // The shipped path look: art pixels at 64 per unit.
+            Config.PathDashLength = 5f / 64f;
+            Config.PathGapLength = 3f / 64f;
+            Config.PathThickness = 2f / 64f;
+            Config.PathShadowOffset = 1f / 64f;
+            Config.PathFeetClear = 10f / 64f;
+            Config.PathGoalClear = 4f / 64f;
+            Config.PathOrder = 0;
+            Config.PathColor = new Color(0.9f, 0.9f, 0.7f, 0.85f);
+            Config.PathSelectedColor = new Color(1f, 0.85f, 0.5f, 0.85f);
+            Config.PathShadowColor = new Color(0.05f, 0.05f, 0.03f, 0.4f);
+            Config.PathMaterial = Track(new Material(Shader.Find(PathShader)));
+            // An asset, so not destroyed with the rig.
+            Config.PathGoalSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PathGoalPath);
             Config.InCombatSeconds = 2f;
             Config.DefaultZoom = 6f;
             Config.MinZoom = 3f;

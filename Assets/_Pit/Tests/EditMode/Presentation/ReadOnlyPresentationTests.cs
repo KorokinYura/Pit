@@ -163,6 +163,13 @@ namespace Pit.Tests.Presentation
             Assert.That(RunSettings(withReads: true), Is.EqualTo(RunSettings(withReads: false)));
         }
 
+        /// <summary>Every character's path drawn (All) while a group of two fights in the field and loses a member.</summary>
+        [Test]
+        public void PathLinesFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, killsMember: true, readsPaths: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
+        }
+
         /// <summary>The locations that a group in the hub can be sent to.</summary>
         [Test]
         public void LocationsFrame_LeavesStateHash()
@@ -1112,7 +1119,7 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false)
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
@@ -1157,6 +1164,12 @@ namespace Pit.Tests.Presentation
                     sim.SetControlMode(hero, ControlMode.Manual);
                 }
 
+                if (readsPaths)
+                {
+                    container.Resolve<GameSettings>().Paths = PathDisplay.All;
+                }
+
+                int mostPaths = 0;
                 DebugSnapshot? snapshot = null;
                 var handOvers = new List<HandOver>();
                 for (int tick = 0; tick < Ticks; tick++)
@@ -1226,6 +1239,7 @@ namespace Pit.Tests.Presentation
                             handOvers.Add(container.Resolve<HandOverReach>().Check(member, ContainerKind.Inventory, hero));
                         }
 
+                        mostPaths = Mathf.Max(mostPaths, container.Resolve<PathLines>().Count);
                         reader.CollectRejections();
                         snapshot = reader.Read();
                         Assert.That(items.Read().Labels, Is.Not.Empty, "the debug panel's item picker read");
@@ -1295,6 +1309,11 @@ namespace Pit.Tests.Presentation
                         Assert.That(settings.isActiveAndEnabled, Is.True, "the settings are open");
                         Assert.That(settings.Members.Rows[0].Drawn.Character, Is.EqualTo(hero), "and list the hero");
                         Assert.That(settings.Members.Rows[1].Drawn.IsDead, Is.True, "and its dead member");
+                    }
+
+                    if (readsPaths)
+                    {
+                        Assert.That(mostPaths, Is.EqualTo(2), "both members' paths were drawn at once");
                     }
 
                     if (readsHandOver)

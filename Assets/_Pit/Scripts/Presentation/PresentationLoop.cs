@@ -31,11 +31,12 @@ namespace Pit.Presentation
         private readonly HealThresholdEdits _healEdits;
         private readonly SearchRadiusEdits _radiusEdits;
         private readonly Selection _selection;
+        private readonly PathLines _paths;
         private readonly RosterReader _roster;
         private readonly HubWalkers _walkers;
         private readonly CameraRig _camera;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, HealThresholdEdits healEdits, SearchRadiusEdits radiusEdits, Selection selection, RosterReader roster, HubWalkers walkers, CameraRig camera)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, HealThresholdEdits healEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
         {
             _screen = screen;
             _watched = watched;
@@ -50,6 +51,7 @@ namespace Pit.Presentation
             _healEdits = healEdits;
             _radiusEdits = radiusEdits;
             _selection = selection;
+            _paths = paths;
             _roster = roster;
             _walkers = walkers;
             _camera = camera;
@@ -76,6 +78,8 @@ namespace Pit.Presentation
             _healEdits.Send(_clock.Tick);
             _radiusEdits.Send(_clock.Tick);
             _selection.Sync();
+            // After the unit views (their drawn feet) and the selection (whose line stands out).
+            _paths.Sync();
             // What the UI's windows show, read once for all of them.
             _roster.Read();
             // The hub view's walkers, from the roster just read.

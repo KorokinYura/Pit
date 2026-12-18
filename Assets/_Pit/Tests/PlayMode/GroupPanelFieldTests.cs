@@ -48,7 +48,8 @@ namespace Pit.Tests.PlayMode
     /// smallest screen the interface is made for and at 1920×1080, with the canvas of that size, drawn by the camera (an
     /// overlay would have the batchmode screen's size), and again, only printed, with the groups window open on a
     /// group's settings. At the end it saves a picture of the interface (TestResults/group-panel-*.png) and of the
-    /// groups window's four views (groups-window-*.png). The hired characters are gone afterwards. Run it through
+    /// groups window's four views (groups-window-*.png), and with every character's path drawn while four warriors walk
+    /// (Plan 05 Task 23c, path-lines-*.png). The hired characters are gone afterwards. Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode.
     /// </summary>
     [Category("Performance")]
@@ -81,6 +82,10 @@ namespace Pit.Tests.PlayMode
         // The steady frames with character windows open over the panel (two inventories, or every M1-M3 window): about 1.5
         // times the highest measured p99 of 1000 tick frames (36.94 ms, measurements.md), rounded up; pending Yura's OK.
         private const double WindowsTickFrameP99CeilingMs = 56.0;
+        // The steady frames with every character's path drawn (All), the first group's four walking long orders: about 1.5
+        // times the highest measured p99 of 1000 tick frames (18.66 ms at 1366x768, 18.19 ms at 1920x1080, measurements.md),
+        // rounded up; pending Yura's OK.
+        private const double PathsTickFrameP99CeilingMs = 28.0;
         // A bar redraws at any change.
         private const int HealthChange = 5;
         // The poison's damage between two heals is less than this.
@@ -214,6 +219,7 @@ namespace Pit.Tests.PlayMode
             TestContext.WriteLine($"[Perf] group panel with {GroupCount} groups of {GroupSize} in the field at {frames.Width}x{frames.Height} pixels, {_game.Living(watched.Index).Length} living units, every warrior's health changing every tick, {EffectKeys.Length} effects on each, {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render, the canvas in it, {frames.RenderMs.Average():F2} ms (average); the roster changed in {_changedTicks} of the tick frames; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
             yield return MeasureSettings(container);
             yield return MeasureCharacterWindows(container);
+            yield return MeasurePaths(container);
             yield return EnhancementPictures(container);
             yield return PrepareForPicture(panel);
             yield return HireRecruits();
@@ -243,7 +249,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>Measures until there are enough tick frames, every warrior's health changing in every tick.</summary>
-        private IEnumerator MeasureFight(RenderedFrames frames, int warmUpFrames)
+        private IEnumerator MeasureFight(RenderedFrames frames, int warmUpFrames, Action? everyFrame = null)
         {
             var clock = _game.Container.Resolve<TickClock>();
             var roster = _game.Container.Resolve<RosterReader>().Snapshot;
@@ -259,6 +265,7 @@ namespace Pit.Tests.PlayMode
                     _changedTicks++;
                 }
 
+                everyFrame?.Invoke();
                 // Asked in the frame after a tick, so it is done in the next one, whose frame draws it.
                 if (clock.IsNewTick)
                 {
@@ -394,6 +401,102 @@ namespace Pit.Tests.PlayMode
 
                 _game.Undress(entityManager, hero, gear);
             }
+        }
+
+        /// <summary>
+        /// Prints the frames with every character's path drawn (All, Plan 05 Task 23c): the first group's four warriors, watched
+        /// and under manual control, walk long orders back and forth while the others fight; checked at the test's end. Then
+        /// saves pictures of the lines with All and with Selected (path-lines-*.png). Everything is put back after.
+        /// </summary>
+        private IEnumerator MeasurePaths(IObjectResolver container)
+        {
+            var entityManager = _game.World.EntityManager;
+            var sender = container.Resolve<ISimCommandSender>();
+            var settings = container.Resolve<GameSettings>();
+            var selection = container.Resolve<Selection>();
+            var lines = container.Resolve<PathLines>();
+            var paths = settings.Paths;
+            using var observedQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ObservedGroup>());
+            var observed = observedQuery.GetSingleton<ObservedGroup>().Group;
+            var hero = selection.Selected;
+            var walkers = _warriors.Take(GroupSize).ToArray();
+            var offsets = new[] { new float2(7f, 0f), new float2(0f, 7f), new float2(5f, 5f), new float2(7f, 3f) };
+            var homes = walkers.Select(walker => entityManager.GetComponentData<LocalTransform>(walker).Position.xy).ToArray();
+            var isOut = new bool[GroupSize];
+            // The tick an order was sent in: it is applied in the next tick, so none is sent again before then.
+            var orderTicks = new uint[GroupSize];
+            var clock = container.Resolve<TickClock>();
+            try
+            {
+                settings.Paths = PathDisplay.All;
+                sender.ObserveGroup(Groups()[0]);
+                selection.Pick(walkers[0]);
+                foreach (var walker in walkers)
+                {
+                    sender.SetControlMode(walker, ControlMode.Manual);
+                }
+
+                yield return Until(() => selection.Selected == walkers[0]);
+                int drawnFrames = 0;
+                int frameCount = 0;
+                var orders = new int[GroupSize];
+                // Frames by how many of the walkers' lines were drawn in them.
+                var byDrawn = new int[GroupSize + 1];
+                void Walk()
+                {
+                    frameCount++;
+                    // A plain loop: nothing allocates in a measured frame.
+                    int drawn = 0;
+                    for (int i = 0; i < GroupSize; i++)
+                    {
+                        drawn += lines.TryGet(walkers[i], out _) ? 1 : 0;
+                    }
+
+                    byDrawn[drawn]++;
+                    drawnFrames += drawn == GroupSize ? 1 : 0;
+                    for (int i = 0; i < GroupSize; i++)
+                    {
+                        if (clock.Tick > orderTicks[i] && !entityManager.IsComponentEnabled<MoveIntent>(walkers[i])
+                            && entityManager.GetComponentData<ManualOrder>(walkers[i]).Kind == ManualOrderKind.None
+                            && entityManager.GetComponentData<Control>(walkers[i]).Mode == ControlMode.Manual)
+                        {
+                            orderTicks[i] = clock.Tick;
+                            isOut[i] = !isOut[i];
+                            sender.OrderMove(walkers[i], isOut[i] ? homes[i] + offsets[i] : homes[i]);
+                            orders[i]++;
+                        }
+                    }
+                }
+
+                using (var frames = new RenderedFrames(_game, _camera!, _width, _height, WindowCapacity, WindowTickFrames))
+                {
+                    yield return MeasureFight(frames, WarmUpFrames, Walk);
+                    TestContext.WriteLine($"[Perf] the same with every character's path drawn (All) at {frames.Width}x{frames.Height} pixels, the first group's {GroupSize} warriors watched and walking long orders (all four lines drawn in {drawnFrames} of {frameCount} frames, by lines drawn {string.Join("/", byDrawn)}, orders {string.Join("/", orders)}, {lines.Count} lines at the end), after {WarmUpFrames} frames, {frames.FrameMs.Count} frames: {Steady(frames)}; {frames.MarkerTimes("Pit.PathLines.Sync", name => name == "Pit.PathLines.Sync")}");
+                    Assert.That(drawnFrames, Is.GreaterThan(frameCount / 2), "the walkers' lines were drawn in most frames");
+                    Check("every character's path", frames, PathsTickFrameP99CeilingMs);
+                }
+
+                Time.timeScale = 0f;
+                yield return null;
+                SavePicture("path-lines-all");
+                settings.Paths = PathDisplay.Selected;
+                yield return null;
+                SavePicture("path-lines-selected");
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                settings.Paths = paths;
+                foreach (var walker in walkers)
+                {
+                    sender.SetControlMode(walker, ControlMode.Auto);
+                }
+
+                sender.ObserveGroup(observed);
+                selection.Pick(hero);
+            }
+
+            yield return Until(() => selection.Selected == hero);
         }
 
         /// <summary>
