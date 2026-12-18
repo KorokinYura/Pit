@@ -112,8 +112,7 @@ namespace Pit.Tests.UI
             Assert.That(characters.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Left));
             Assert.That(Place(bar, characters), Is.EqualTo(PlaceOf(layout["text"]!)));
             Assert.That(Bounds(characters).height, Is.EqualTo(SizeOf(layout["text"]!).y));
-            // A glyph's advance ends in a blank column, so the text's box may reach one unit into the border while what is drawn doesn't.
-            Assert.That(Bounds(characters).xMax, Is.EqualTo(InnerRight(bar) + 1f).Within(0.01f), "as wide as the frame lets it be");
+            Assert.That(Bounds(characters).xMax - Bounds(bar).xMin, Is.LessThanOrEqualTo((float)Layout["groove"]!["x"]!), "left of the groove before the gear");
             var icon = IconOf(bar, "icon_characters");
             Assert.That(Place(bar, icon), Is.EqualTo(PlaceOf(layout["icon"]!)));
             Assert.That(icon.raycastTarget, Is.False);
@@ -171,9 +170,7 @@ namespace Pit.Tests.UI
             using var sim = new SimTestWorld();
             using var rig = new PresentationRig();
             using var ui = new UiStage();
-            var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), ui.Config, ui.Canvas).Install(builder);
-            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
+            var builder = new GameContainer(sim, rig, ui).Builder;
             using var container = builder.Build();
 
             var bar = container.Resolve<TopBarView>();
@@ -183,7 +180,48 @@ namespace Pit.Tests.UI
             Assert.That(bar.transform.GetSiblingIndex(), Is.LessThan(layer.GetSiblingIndex()), "under the windows");
             var frame = bar.GetComponent<Image>();
             Assert.That(frame.raycastTarget, Is.True, "the pointer finds it, not the field under it");
-            Assert.That(bar.GetComponentsInChildren<Graphic>(true).Where(graphic => graphic.raycastTarget).Select(graphic => graphic.name), Is.EquivalentTo(new[] { bar.name, "GoldHover", "CharactersHover" }), "the frame, and the tooltips' places");
+            Assert.That(bar.GetComponentsInChildren<Graphic>(true).Where(graphic => graphic.raycastTarget).Select(graphic => graphic.name), Is.EquivalentTo(new[] { bar.name, "GoldHover", "CharactersHover", "Gear" }), "the frame, the tooltips' places and the gear");
+        }
+
+        /// <summary>
+        /// The gear at the strip's right end, behind its groove, toggles the settings window as a window's key does: it opens
+        /// a closed one, brings one open behind another to the front and closes the one in front; its tooltip names the key
+        /// that opens it too.
+        /// </summary>
+        [Test]
+        public void Gear_TogglesSettings_FrontBehindClosed_TooltipNamesKey()
+        {
+            using var stage = new GroupPanelStage(hasWindows: true);
+            stage.Controls.Start();
+            stage.TopBarController.NameKeys();
+            stage.Refresh();
+            Canvas.ForceUpdateCanvases();
+            var bar = stage.TopBar;
+            var gear = bar.Gear;
+            var layout = Layout["gear"]!;
+            Assert.That(Place(bar, gear), Is.EqualTo(PlaceOf(layout)));
+            Assert.That(Bounds(gear).size, Is.EqualTo(SizeOf(layout)));
+            Assert.That(gear.image.sprite.name, Is.EqualTo((string)layout["sprites"]![0]!));
+            Assert.That(new[] { gear.spriteState.highlightedSprite.name, gear.spriteState.pressedSprite.name }, Is.EqualTo(layout["sprites"]!.Skip(1).Select(name => (string)name!)));
+            Assert.That(gear.navigation.mode, Is.EqualTo(UnityEngine.UI.Navigation.Mode.None));
+            var groove = Layout["groove"]!;
+            var grooves = bar.GetComponentsInChildren<Image>().Where(image => image.name.StartsWith("Groove")).Select(image => Place(bar, image)).OrderBy(place => place.x);
+            Assert.That(grooves, Is.EqualTo(new[] { PlaceOf(groove), PlaceOf(groove) + Vector2.right }));
+            var windows = stage.Windows;
+
+            stage.Click(gear);
+            Assert.That(windows.IsOpen(WindowId.Settings), Is.True, "closed: opens");
+            windows.Open(WindowId.Quests);
+            stage.Click(gear);
+            var settings = stage.Ui.Canvas.GetComponentsInChildren<Pit.UI.Settings.SettingsView>().Single();
+            Assert.That(settings.transform.GetSiblingIndex(), Is.EqualTo(settings.transform.parent.childCount - 1), "behind: comes to the front");
+            Assert.That(windows.IsOpen(WindowId.Quests), Is.True, "and closes nothing");
+            stage.Click(gear);
+            Assert.That(windows.IsOpen(WindowId.Settings), Is.False, "in front: closes");
+
+            stage.Hover(bar.GearTip);
+            Assert.That(stage.Tooltip.Name.text, Is.EqualTo($"Settings ({stage.Keys.Of(stage.Controls.Actions!.Ui.CloseWindow)})"));
+            Assert.That(stage.Tooltip.Name.text, Does.Contain("Esc"));
         }
 
         /// <summary>Hung from the bar's bottom, not stood over the hovered text (clamped back over it at the screen's top).</summary>
@@ -260,12 +298,6 @@ namespace Pit.Tests.UI
 
             Assert.That(Bounds(_stage.View).Overlaps(bar), Is.False, "the panel");
             Assert.That(bar.xMin - Bounds(_stage.View).xMax, Is.GreaterThan(_stage.Ui.Config.GroupEffectsWidth), "and the effects right of it");
-        }
-
-        /// <summary>Where the frame's right border starts: the 9-sliced sprite's right border, one unit per art pixel.</summary>
-        private float InnerRight(Component bar)
-        {
-            return Bounds(bar).xMax - bar.GetComponent<Image>().sprite.border.z;
         }
 
         private Image IconOf(Component owner, string sprite)

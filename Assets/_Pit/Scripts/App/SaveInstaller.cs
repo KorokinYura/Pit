@@ -23,7 +23,8 @@ namespace Pit.App
             builder.Register<SaveWriter>(Lifetime.Singleton);
             builder.Register<SaveLoader>(Lifetime.Singleton);
             builder.Register<ISaveService, SaveService>(Lifetime.Singleton);
-            builder.RegisterEntryPoint<SaveSession>();
+            // As itself too: the game's exit saves through it.
+            builder.RegisterEntryPoint<SaveSession>().AsSelf();
         }
     }
 }

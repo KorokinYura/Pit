@@ -14,5 +14,6 @@ namespace Pit.UI.Windowing
         Quests = 80,
         Forge = 90,
         Tavern = 100,
+        Settings = 110,
     }
 }

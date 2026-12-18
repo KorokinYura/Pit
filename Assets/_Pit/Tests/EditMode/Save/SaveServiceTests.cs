@@ -186,20 +186,21 @@ namespace Pit.Tests.Save
 
         /// <summary>
         /// The load's status is set as the held commands are let through: done, and failed only when the save is left on disk
-        /// unread (a save set aside, or a repaired one that couldn't be copied, is not).
+        /// unread (a save set aside, or a repaired one that couldn't be copied, is not); the session saves (Save and quit's
+        /// label) unless the save is left unread or a repaired one couldn't be copied.
         /// </summary>
         [Test]
         public void Session_LoadStatus_DoneAtRelease_FailedOnlyWhenTheSaveIsLeftUnread()
         {
-            var cases = new (CountingSaves Saves, bool HasFailed)[]
+            var cases = new (CountingSaves Saves, bool HasFailed, bool CanSave)[]
             {
-                (new CountingSaves(), false),
-                (new CountingSaves { LoadError = new FormatException("broken") }, false),
-                (new CountingSaves { LoadError = new FormatException("broken"), SetAsideError = new IOException("locked") }, true),
-                (new CountingSaves { LoadError = new IOException("locked") }, true),
-                (new CountingSaves { Report = new SaveLoadReport(new[] { "repaired" }), CopyError = new IOException("disk full") }, false),
+                (new CountingSaves(), false, true),
+                (new CountingSaves { LoadError = new FormatException("broken") }, false, true),
+                (new CountingSaves { LoadError = new FormatException("broken"), SetAsideError = new IOException("locked") }, true, false),
+                (new CountingSaves { LoadError = new IOException("locked") }, true, false),
+                (new CountingSaves { Report = new SaveLoadReport(new[] { "repaired" }), CopyError = new IOException("disk full") }, false, false),
             };
-            foreach (var (saves, hasFailed) in cases)
+            foreach (var (saves, hasFailed, canSave) in cases)
             {
                 using var sim = new SimTestWorld();
                 var status = new LoadStatus();
@@ -214,7 +215,7 @@ namespace Pit.Tests.Save
                     session.Tick();
                     LogAssert.ignoreFailingMessages = false;
 
-                    Assert.That((status.IsDone, status.HasFailed), Is.EqualTo((true, hasFailed)), saves.LoadError?.Message ?? saves.CopyError?.Message ?? "clean");
+                    Assert.That((status.IsDone, status.HasFailed, status.CanSave), Is.EqualTo((true, hasFailed, canSave)), saves.LoadError?.Message ?? saves.CopyError?.Message ?? "clean");
                     Assert.That(sim.CountEntitiesWith<CommandHold>(), Is.Zero, "the commands let through");
                 }
                 finally
@@ -273,6 +274,50 @@ namespace Pit.Tests.Save
 
             Assert.That(saves.SetAsides, Is.EqualTo(0));
             Assert.That(saves.Saves, Is.EqualTo(0));
+        }
+
+        /// <summary>
+        /// Save and quit's save (decision 69): true when it wrote, and when the session can't save at all (nothing to
+        /// lose by quitting); false when the write failed, so the game stays open.
+        /// </summary>
+        [Test]
+        public void Session_TrySave_TrueWhenWrittenOrCantSave_FalseWhenWriteFails()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var saves = new CountingSaves();
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World), new LoadStatus());
+            session.Tick();
+
+            Assert.That(session.TrySave(), Is.True);
+            Assert.That(saves.Saves, Is.EqualTo(1));
+
+            saves.SaveError = new IOException("disk full");
+            LogAssert.Expect(LogType.Error, new Regex("saving failed"));
+            Assert.That(session.TrySave(), Is.False);
+
+            var unread = new CountingSaves { LoadError = new IOException("locked") };
+            var failed = new SaveSession(sim.World, unread, new SimRequestWriter(sim.World), new LoadStatus());
+            LogAssert.Expect(LogType.Error, new Regex("will not be overwritten"));
+            failed.Tick();
+            Assert.That(failed.TrySave(), Is.True, "nothing would be written");
+            Assert.That(unread.Saves, Is.Zero);
+        }
+
+        /// <summary>Quit without saving turns the quit's save off.</summary>
+        [Test]
+        public void Session_StopSaving_QuitSavesNothing()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var saves = new CountingSaves();
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World), new LoadStatus());
+            session.Tick();
+
+            session.StopSaving();
+            session.SaveIfLoaded();
+
+            Assert.That(saves.Saves, Is.Zero);
         }
 
         [Test]

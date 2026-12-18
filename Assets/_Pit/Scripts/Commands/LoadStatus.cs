@@ -13,11 +13,18 @@ namespace Pit.Commands
         /// <summary>The save could be neither read nor set aside: it is left on disk unread, and the world is not the player's game.</summary>
         public bool HasFailed { get; private set; }
 
+        /// <summary>
+        /// The session writes the save (on quit and autosave): false before the load, after a failed one, and when a repaired
+        /// save could not be copied first. The settings window's Save and quit says only Quit while it is false.
+        /// </summary>
+        public bool CanSave { get; private set; }
+
         /// <summary>Once, by the save session, as it releases the held commands.</summary>
-        public void Finish(bool hasFailed)
+        public void Finish(bool hasFailed, bool canSave)
         {
             IsDone = true;
             HasFailed = hasFailed;
+            CanSave = canSave;
         }
     }
 }

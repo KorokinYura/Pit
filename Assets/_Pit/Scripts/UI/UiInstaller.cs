@@ -11,6 +11,7 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Quests;
+using Pit.UI.Settings;
 using Pit.UI.Tavern;
 using Pit.UI.Shop;
 using Pit.UI.Skills;
@@ -88,6 +89,11 @@ namespace Pit.UI
             builder.Register<QuestsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<ForgeWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<TavernWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
+            // The game settings window: its lines over the live settings and the defaults, its last category kept
+            // between openings; the settings store, the defaults and the exit come from the composition root.
+            builder.Register<SettingsCatalog>(Lifetime.Singleton);
+            builder.Register<SettingsPage>(Lifetime.Singleton);
+            builder.Register<SettingsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             // Opens the tavern on Hire once in a new game; LoadStatus comes from SimInstaller.
             builder.Register<TavernOnNewGame>(Lifetime.Singleton);
             builder.Register(CreateTooltip, Lifetime.Singleton);

@@ -547,7 +547,7 @@ namespace Pit.Tests.UI
             Sim.Equip(_stage.Hero, "iron_helmet", Helmet);
             var hers = _stage.Open();
             Assert.That(hers.Portrait.Layers[(int)UnitLayer.Helmet].enabled, Is.True, "precondition: the helmet is drawn");
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
 
             var others = _stage.Open(other);
 
@@ -564,7 +564,7 @@ namespace Pit.Tests.UI
         {
             var hers = _stage.Open();
             int parts = hers.Portrait.Template.transform.parent.childCount;
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
 
             var again = _stage.Open();
 
@@ -586,7 +586,7 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Parts.Card.IsOpen, Is.True, "precondition: the card");
             hers.Scroll.content.anchoredPosition = new UnityEngine.Vector2(0f, 24f);
 
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
             _stage.Panel.Windows.Open(WindowId.Inventory, other);
 
             Assert.That(_stage.Parts.Card.IsOpen, Is.False);
@@ -601,7 +601,7 @@ namespace Pit.Tests.UI
         {
             var other = Sim.Hire("Mira", "warrior");
             _stage.Open();
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
             var window = _stage.Open(other);
 
             _stage.Click(window.UnloadButton);

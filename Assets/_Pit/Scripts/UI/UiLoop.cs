@@ -14,7 +14,7 @@ using VContainer.Unity;
 namespace Pit.UI
 {
     /// <summary>
-    /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, Esc, the character windows' keys, the groups' waiting
+    /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, Esc (with nothing else to take it, it opens the settings), the character windows' keys, the groups' waiting
     /// reorders, the quests' read (one for the quests window and the panel's mark, read while the window is closed too), the content's facts the tooltips say, the tavern opened by a new game, the open windows (so one closed this frame reads nothing), the group panel, the top bar, the bottom bar, the hovered building's name, then what
     /// goes with what it came from: the item card, the confirmation and the drag. At its start, once the input has started and
     /// everything the windows need exists, it names the keys in the tooltips and prewarms the windows' views.
@@ -61,6 +61,7 @@ namespace Pit.UI
             // After the input's start, which the presentation registered first.
             _panel.NameKeys();
             _bar.NameKeys();
+            _top.NameKeys();
             _windows.Prewarm();
         }
 
@@ -92,12 +93,12 @@ namespace Pit.UI
             _drag.Sync();
         }
 
-        /// <summary>Esc goes to the first that takes it; what is under that stays.</summary>
+        /// <summary>Esc goes to the first that takes it; what is under that stays. When nothing takes it, it opens the settings window (decision 60).</summary>
         private void CloseOne()
         {
-            if (!_drag.TryCancel() && !_confirm.TryCancel() && !_card.TryClose() && !_controls.TryLeaveField())
+            if (!_drag.TryCancel() && !_confirm.TryCancel() && !_card.TryClose() && !_controls.TryLeaveField() && !_windows.TryCloseFocused())
             {
-                _windows.CloseFocused();
+                _windows.TryOpen(WindowId.Settings);
             }
         }
     }

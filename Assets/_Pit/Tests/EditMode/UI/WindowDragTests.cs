@@ -163,7 +163,7 @@ namespace Pit.Tests.UI
             var drag = view.TitleBand.GetComponent<WindowDrag>();
             var pointer = new PointerEventData(null) { button = PointerEventData.InputButton.Left };
             drag.OnBeginDrag(pointer);
-            _stack.CloseFocused();
+            _stack.TryCloseFocused();
 
             var again = Open(_hero);
             Assert.That(again, Is.SameAs(view), "precondition: the pooled view");
@@ -171,7 +171,7 @@ namespace Pit.Tests.UI
             drag.OnDrag(pointer);
 
             Assert.That(Position(again), Is.EqualTo(Vector2.zero));
-            _stack.CloseFocused();
+            _stack.TryCloseFocused();
             Assert.That(Position(Open(_hero)), Is.EqualTo(Vector2.zero), "nothing was kept as its place");
         }
 
@@ -181,10 +181,10 @@ namespace Pit.Tests.UI
             var view = Open(_hero);
             Drag(view, new Vector2(60f, -40f));
             var position = Position(view);
-            _stack.CloseFocused();
+            _stack.TryCloseFocused();
 
             Assert.That(Position(Open(_hero)), Is.EqualTo(position));
-            _stack.CloseFocused();
+            _stack.TryCloseFocused();
             Assert.That(Position(Open(_stage.World.EntityManager.CreateEntity())), Is.EqualTo(Vector2.zero), "another character's window has its own place");
         }
 
@@ -198,7 +198,7 @@ namespace Pit.Tests.UI
             var band = BandOnCanvas(view);
             var screen = ((RectTransform)_stage.Canvas.transform).rect;
             Assert.That(x > 0f ? band.xMax > screen.xMax : band.xMin < screen.xMin, Is.True, "precondition: off the screen");
-            _stack.CloseFocused();
+            _stack.TryCloseFocused();
 
             Assert.That(Position(Open(_hero)), Is.EqualTo(position));
         }
@@ -227,7 +227,7 @@ namespace Pit.Tests.UI
             _stack.Refresh(0f);
             if (!isOpen)
             {
-                _stack.CloseFocused();
+                _stack.TryCloseFocused();
             }
 
             ((RectTransform)_stage.Canvas.transform).sizeDelta = _stage.ScreenSize / 2f;

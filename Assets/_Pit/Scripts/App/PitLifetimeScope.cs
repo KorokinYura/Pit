@@ -4,6 +4,7 @@ using Pit.Presentation;
 using Pit.Presentation.Settings;
 using Pit.Save;
 using Pit.UI;
+using Pit.UI.Settings;
 using Unity.Entities;
 using UnityEngine;
 using VContainer;
@@ -53,6 +54,8 @@ namespace Pit.App
             new GameInstaller(world, _presentationScene, _presentationConfig, _contentCatalog, settings, _uiConfig, _uiCanvas).Install(builder);
             builder.RegisterInstance<ISettingsStore>(settingsStore);
             builder.RegisterInstance(defaults);
+            // Here, never in GameInstaller: a test's container never quits.
+            builder.Register<IGameExit, GameExit>(Lifetime.Singleton);
             new SaveInstaller(location.SaveFile(saveDirectory), file).Install(builder);
         }
     }

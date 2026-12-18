@@ -188,7 +188,7 @@ namespace Pit.Tests.UI
             Sim.SetHealThreshold(_hero, 30);
             var hers = Open(_hero);
             Assert.That(hers.Heal.value, Is.EqualTo(30f), "precondition");
-            _stage.Windows.CloseFocused();
+            _stage.Windows.TryCloseFocused();
 
             var others = Open(other);
 
@@ -207,7 +207,7 @@ namespace Pit.Tests.UI
         {
             var hers = Open(_hero);
             int children = hers.Template.transform.parent.childCount;
-            _stage.Windows.CloseFocused();
+            _stage.Windows.TryCloseFocused();
 
             var again = Open(_hero);
 

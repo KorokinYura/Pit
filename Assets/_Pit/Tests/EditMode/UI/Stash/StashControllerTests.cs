@@ -395,7 +395,7 @@ namespace Pit.Tests.UI.Stash
             ScrollRows(stash, 4);
             stash.Search.Field.text = "sword";
             _stage.Refresh();
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
             Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Stash), Is.False);
 
             stash = _stage.OpenStash();
@@ -499,13 +499,13 @@ namespace Pit.Tests.UI.Stash
             // Esc on the stash window.
             stash = OpenWithEnhancement();
             windows.Focus(stash.Frame);
-            windows.CloseFocused();
+            windows.TryCloseFocused();
             Assert.That(windows.IsOpen(WindowId.Stash), Is.False);
             Assert.That(windows.IsOpen(WindowId.Enhancement, Sim.Stash), Is.False);
 
             // Esc on the enhancement window closes it alone.
             stash = OpenWithEnhancement();
-            windows.CloseFocused();
+            windows.TryCloseFocused();
             Assert.That(windows.IsOpen(WindowId.Enhancement, Sim.Stash), Is.False);
             Assert.That(windows.IsOpen(WindowId.Stash), Is.True);
         }

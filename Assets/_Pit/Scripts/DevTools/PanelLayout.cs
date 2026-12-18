@@ -4,8 +4,7 @@ namespace Pit.DevTools
 {
     /// <summary>
     /// The debug panel's fixed parts, built once into the document's root: a collapsible panel with the status line,
-    /// Quick start, the gold test tool, hiring, the character list, the group list, the display toggles and the
-    /// rejected commands.
+    /// Quick start, the gold test tool, hiring, the character list, the group list and the rejected commands.
     /// Elements only; <see cref="DebugPanel"/> wires the buttons and fills the texts. The look comes from the USS classes.
     /// </summary>
     public sealed class PanelLayout
@@ -16,8 +15,6 @@ namespace Pit.DevTools
         /// <summary>A typed number field (gold, a give's count).</summary>
         public const string NumberClass = "pit-debug-number";
         public const string QuickStartName = "quick-start";
-        public const string DamageNumbersName = "damage-numbers";
-        public const string HealNumbersName = "heal-numbers";
         public const string ClassesName = "classes";
         public const string GoldName = "gold";
         public const string AddGoldName = "add-gold";
@@ -41,8 +38,6 @@ namespace Pit.DevTools
             scroll.Add(CharacterList);
             scroll.Add(CreateHeading("Groups"));
             scroll.Add(GroupList);
-            scroll.Add(CreateHeading("Display"));
-            scroll.Add(CreateRow(DamageNumbers, HealNumbers));
             scroll.Add(CreateHeading("Rejected commands"));
             scroll.Add(Rejections);
         }
@@ -65,10 +60,6 @@ namespace Pit.DevTools
         public VisualElement GroupList { get; } = new VisualElement();
 
         public Label Rejections { get; } = new Label();
-
-        public Toggle DamageNumbers { get; } = new Toggle("Damage numbers") { name = DamageNumbersName };
-
-        public Toggle HealNumbers { get; } = new Toggle("Heal numbers") { name = HealNumbersName };
 
         private VisualElement CreateRow(params VisualElement[] children)
         {

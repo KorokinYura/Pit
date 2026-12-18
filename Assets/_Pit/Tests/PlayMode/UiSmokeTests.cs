@@ -255,7 +255,7 @@ namespace Pit.Tests.PlayMode
                 debugPanel.style.display = DisplayStyle.Flex;
                 while (windows.IsOpen(WindowId.Groups))
                 {
-                    windows.CloseFocused();
+                    windows.TryCloseFocused();
                 }
 
                 InputSystem.RemoveDevice(mouse);
@@ -324,7 +324,7 @@ namespace Pit.Tests.PlayMode
                 debugPanel.style.display = DisplayStyle.Flex;
                 while (windows.IsOpen(WindowId.Groups))
                 {
-                    windows.CloseFocused();
+                    windows.TryCloseFocused();
                 }
 
                 InputSystem.RemoveDevice(mouse);
@@ -424,7 +424,7 @@ namespace Pit.Tests.PlayMode
                 debugPanel.style.display = DisplayStyle.Flex;
                 while (windows.IsOpen(WindowId.Groups))
                 {
-                    windows.CloseFocused();
+                    windows.TryCloseFocused();
                 }
 
                 InputSystem.RemoveDevice(mouse);
@@ -732,7 +732,7 @@ namespace Pit.Tests.PlayMode
             finally
             {
                 card.TryClose();
-                windows.CloseFocused();
+                windows.TryCloseFocused();
                 InputSystem.RemoveDevice(mouse);
             }
         }
@@ -801,7 +801,7 @@ namespace Pit.Tests.PlayMode
         {
             while (windows.IsOpen(WindowId.Groups))
             {
-                windows.CloseFocused();
+                windows.TryCloseFocused();
             }
         }
 

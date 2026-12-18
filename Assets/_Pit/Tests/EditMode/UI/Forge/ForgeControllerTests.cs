@@ -82,7 +82,7 @@ namespace Pit.Tests.UI.Forge
             view.Search.Field.text = "sword";
             Frame();
             view.Frame.Rect.anchoredPosition = new Vector2(40f, 0f);
-            Windows.CloseFocused();
+            Windows.TryCloseFocused();
 
             var again = Open();
 
@@ -374,7 +374,7 @@ namespace Pit.Tests.UI.Forge
             var view = Open();
             var window = (ForgeController)Windows.Open(WindowId.Forge);
             uint version = window.Reader.Snapshot.Version;
-            Windows.CloseFocused();
+            Windows.TryCloseFocused();
             Assert.That(Windows.IsOpen(WindowId.Forge), Is.False, "precondition");
 
             Sim.Queue(new CraftItemRequest { RecipeId = LongSword, Times = 1 });

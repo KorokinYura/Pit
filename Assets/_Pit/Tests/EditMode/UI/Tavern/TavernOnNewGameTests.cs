@@ -43,7 +43,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "the load not done yet");
 
-            _stage.Load.Finish(false);
+            _stage.Load.Finish(false, true);
             Frame();
 
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.True);
@@ -51,7 +51,7 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.Tab, Is.EqualTo(TavernTab.Hire));
             Assert.That(view.Name.Text, Is.Not.Empty, "a fresh opening");
 
-            Windows.CloseFocused();
+            Windows.TryCloseFocused();
             for (int i = 0; i < 5; i++)
             {
                 Frame();
@@ -67,13 +67,13 @@ namespace Pit.Tests.UI.Tavern
             Frame();
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "still loading");
 
-            _stage.Load.Finish(true);
+            _stage.Load.Finish(true, false);
             Frame();
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "the save left unread");
 
             Restage();
             _stage.Sim.Hire("Mira", "warrior");
-            _stage.Load.Finish(false);
+            _stage.Load.Finish(false, true);
             Frame();
             Frame();
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "a character exists");
@@ -84,7 +84,7 @@ namespace Pit.Tests.UI.Tavern
         public void ACharacterExists_AfterLoad_Latches_LaterChecksPassingOpenNothing()
         {
             var mira = _stage.Sim.Hire("Mira", "warrior");
-            _stage.Load.Finish(false);
+            _stage.Load.Finish(false, true);
             Frame();
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "precondition: a character exists");
 
@@ -100,7 +100,7 @@ namespace Pit.Tests.UI.Tavern
         [Test]
         public void HubViewNotKnownYet_OrMessageOpen_WaitsThenOpens()
         {
-            _stage.Load.Finish(false);
+            _stage.Load.Finish(false, true);
             _newGame.Sync();
             Assert.That(_stage.Watched.IsHub, Is.False, "precondition: nothing watched read yet");
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "the hub view not known yet");

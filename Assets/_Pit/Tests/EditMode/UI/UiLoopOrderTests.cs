@@ -57,9 +57,7 @@ namespace Pit.Tests.UI
             using var sim = new SimTestWorld();
             using var rig = new PresentationRig();
             using var stage = new UiStage();
-            var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
-            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
+            var builder = new GameContainer(sim, rig, stage).Builder;
             using var container = builder.Build();
             var facts = container.Resolve<ContentFacts>();
             Assert.That(container.Resolve<ContentFacts>(), Is.SameAs(facts));
@@ -81,9 +79,7 @@ namespace Pit.Tests.UI
             using var rig = new PresentationRig();
             using var stage = new UiStage();
             stage.UseShippedWindows();
-            var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
-            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
+            var builder = new GameContainer(sim, rig, stage).Builder;
             using var container = builder.Build();
             var reader = container.Resolve<QuestsReader>();
             Assert.That(container.Resolve<QuestsReader>(), Is.SameAs(reader), "one for the whole UI");
@@ -123,9 +119,7 @@ namespace Pit.Tests.UI
             using var rig = new PresentationRig();
             using var stage = new UiStage();
             stage.UseShippedWindows();
-            var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
-            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
+            var builder = new GameContainer(sim, rig, stage).Builder;
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             for (int i = 0; i < 3; i++)
@@ -148,10 +142,8 @@ namespace Pit.Tests.UI
             using var sim = new SimTestWorld();
             using var rig = new PresentationRig();
             using var stage = new UiStage();
-            var builder = new ContainerBuilder();
             // What PitLifetimeScope installs.
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
-            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
+            var builder = new GameContainer(sim, rig, stage).Builder;
             using var container = builder.Build();
             return container.Resolve<IReadOnlyList<T>>().Select(loop => loop.GetType()).ToList();
         }

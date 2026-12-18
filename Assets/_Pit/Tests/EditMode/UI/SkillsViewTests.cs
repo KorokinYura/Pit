@@ -213,7 +213,7 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             Assert.That(view.Tab, Is.EqualTo(SkillTab.Learn), "kept over a new snapshot");
 
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
             var reopened = Open();
             Assert.That(reopened, Is.SameAs(view), "the pooled view");
             Assert.That(reopened.Tab, Is.EqualTo(SkillTab.Active));
@@ -554,7 +554,7 @@ namespace Pit.Tests.UI
         /// <summary>Its next opening, as the stack does it: forgotten, then made again.</summary>
         private SkillsView Reopen(SkillsView view)
         {
-            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.TryCloseFocused();
             var reopened = Open();
             Assert.That(reopened, Is.SameAs(view), "the pooled view");
             return reopened;

@@ -41,6 +41,8 @@ namespace Pit.UI
         public Color DisabledTextColor;
         [Tooltip("What a character doesn't have (an unmet need), a loss or a refusal.")]
         public Color WarningColor;
+        [Tooltip("A chosen option's label (a settings choice, the chosen settings category).")]
+        public Color ChosenColor;
         [Tooltip("An enhancement that succeeded.")]
         public Color SuccessColor;
         [Tooltip("Dark: the ring round a slot's digits, which keeps them readable on a bright icon.")]
@@ -120,7 +122,7 @@ namespace Pit.UI
         public GroupPanelView GroupPanelPrefab = null!;
 
         [Header("Top bar")]
-        [Tooltip("The gold and the characters, at the top of the screen, under every window.")]
+        [Tooltip("The gold, the characters and the settings gear, at the top of the screen, under every window.")]
         public TopBarView TopBarPrefab = null!;
 
         [Header("Tooltip")]

@@ -92,7 +92,7 @@ namespace Pit.Tests.UI.Tavern
 
             Sim.Hire("Mira", "warrior");
             Frame();
-            Windows.CloseFocused();
+            Windows.TryCloseFocused();
             var again = Open();
 
             Assert.That(again, Is.SameAs(view), "the pooled view");
@@ -644,7 +644,7 @@ namespace Pit.Tests.UI.Tavern
 
             Assert.That(Enumerable.Range(0, 200).Select(_ => { _stage.Click(view.RandomLook); return window.Look; }).Distinct().Count(), Is.GreaterThan(10), "random");
             Assert.That(Sim.GetSingleton<SimRandom>(), Is.EqualTo(simulation), "never the simulation's randomness");
-            Windows.CloseFocused();
+            Windows.TryCloseFocused();
 
             var first = Seeded(view, 7);
             var same = Seeded(view, 7);

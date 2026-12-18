@@ -73,7 +73,7 @@ namespace Pit.App
             }
             finally
             {
-                _status.Finish(isUnread);
+                _status.Finish(isUnread, _canSave);
                 _requests.Release();
             }
         }
@@ -86,25 +86,42 @@ namespace Pit.App
         /// <summary>Saves, unless the save has not been loaded successfully this session (Application.quitting calls it).</summary>
         public void SaveIfLoaded()
         {
+            TrySave();
+        }
+
+        /// <summary>
+        /// Save and quit's save (decision 69; Task 24 completes it): saves as <see cref="SaveIfLoaded"/> does. True when it
+        /// wrote, or when this session never saves (nothing is lost by quitting); false when the write failed.
+        /// </summary>
+        public bool TrySave()
+        {
             if (!_canSave)
             {
-                return;
+                return true;
             }
 
             if (!_world.IsCreated)
             {
                 Debug.LogError("Save: the simulation world was gone before the quit save; this session's progress is not saved.");
-                return;
+                return false;
             }
 
             try
             {
                 _saves.Save();
+                return true;
             }
             catch (Exception exception)
             {
                 Debug.LogError($"Save: saving failed; the last save is still on disk, as the save or its .bak backup. {exception}");
+                return false;
             }
+        }
+
+        /// <summary>Quit without saving: no save from now on, the quit's included.</summary>
+        public void StopSaving()
+        {
+            _canSave = false;
         }
 
         /// <summary>Loads the save, or its backup; returns whether the quit may write the save.</summary>
