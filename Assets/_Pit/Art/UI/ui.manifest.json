@@ -7354,10 +7354,14 @@
         },
         "rows": 8,
         "empty": {
+          "x": 6,
+          "y": 4,
+          "w": 184,
+          "h": 12,
           "text": "None.",
           "color": "disabled"
         },
-        "note": "DevToolsConfig.RejectionCount lines, newest first (the newest in colors.text.text, the rest hotkey), each cut with an ellipsis and whole in its tooltip"
+        "note": "DevToolsConfig.RejectionCount lines (at most rows; Yura 2026-12-18: the last 8), newest first (the newest in colors.text.text, the rest hotkey), each cut with an ellipsis and whole in its tooltip; the panel reaches the column's bottom"
       }
     },
     "right": {
@@ -7380,7 +7384,8 @@
         "h": 12,
         "align": "right",
         "color": "hotkey",
-        "format": "<class>, level N"
+        "format": "<class>, level N",
+        "note": "cut with an ellipsis, whole in its tooltip"
       },
       "xp": {
         "x": 0,
@@ -7404,13 +7409,11 @@
       "empty": {
         "x": 0,
         "y": 0,
+        "w": 292,
         "h": 12,
         "color": "disabled",
-        "lines": [
-          "No character selected.",
-          "Select one in the group panel."
-        ],
-        "note": "with nobody selected: these two lines in place of the four above; the controls below off with the tip 'Select a character.'; the bag says the first line"
+        "text": "No character selected.",
+        "note": "with nobody selected: this line in place of the four above; off (button_disabled, the field's text dim, the tip 'Select a character.'): the XP field, Add XP, To next level; the slots dimmed (slot_disabled), a click gives nothing; the filter tabs, the search and the count stay live; the bag panel says the same line"
       },
       "giveXp": {
         "label": {
@@ -7465,7 +7468,13 @@
       "filter": {
         "x": 0,
         "y": 52,
-        "note": "the shop's filter row (shop.filter: its tabs, pitch, glyphs, label), at this place"
+        "label": {
+          "x": 194,
+          "y": 5,
+          "w": 96,
+          "h": 12
+        },
+        "note": "the shop's filter row (shop.filter: its tabs 22x22 every 24, glyphs, tints, the chosen category's label in the game font) with its first tab at (x, y) and the label at label's place relative to the row"
       },
       "search": {
         "x": 0,
@@ -7501,8 +7510,8 @@
       "grid": {
         "x": 0,
         "y": 96,
-        "w": 286,
-        "h": 118,
+        "w": 292,
+        "h": 120,
         "sprite": "panel",
         "slotInset": 4,
         "pitch": 38,
@@ -7510,14 +7519,15 @@
         "columns": 7,
         "rows": 3,
         "scrollBar": {
-          "x": 272,
-          "y": 2,
+          "x": 278,
+          "y": 4,
           "w": 12,
-          "h": 114
+          "h": 112
         },
         "empty": {
           "x": 6,
           "y": 6,
+          "w": 266,
           "h": 12,
           "color": "disabled",
           "texts": [
@@ -7530,7 +7540,7 @@
       "bag": {
         "header": {
           "x": 0,
-          "y": 218,
+          "y": 220,
           "w": 292,
           "h": 16,
           "sprite": "row",
@@ -7540,18 +7550,13 @@
             "y": 2,
             "h": 12,
             "color": "hotkey"
-          },
-          "stacks": {
-            "right": 6,
-            "color": "digits",
-            "format": "N stacks"
           }
         },
         "panel": {
           "x": 0,
-          "y": 236,
+          "y": 238,
           "w": 292,
-          "h": 70,
+          "h": 68,
           "sprite": "panel"
         },
         "row": {
@@ -7561,16 +7566,22 @@
           "h": 12,
           "pitch": 12,
           "color": "text",
-          "format": "<display name> xN",
-          "locked": " (locked)"
+          "format": "<display name> \u00d7N",
+          "locked": " (locked)",
+          "note": "cut with an ellipsis, whole in its tooltip"
         },
         "rows": 5,
         "scrollBar": {
-          "right": 2,
+          "x": 278,
           "y": 2,
-          "w": 12
+          "w": 12,
+          "h": 64
         },
         "empty": {
+          "x": 6,
+          "y": 3,
+          "w": 266,
+          "h": 12,
           "text": "The bag is empty.",
           "color": "disabled"
         }
