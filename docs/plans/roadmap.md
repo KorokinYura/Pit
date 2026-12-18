@@ -106,8 +106,16 @@ Found by the whole-`main` review after Death and the new look (`2026-12-09-main-
 
 - Every unit view builds all its layer renderers, though enemies use one.
 - The `Bodies` pool is not prewarmed.
+- Neither is `HitNumbers`' pool: the first mass kill of a session costs one long frame, most of it in the presentation and the UI (`measurements.md`, the Kill enemies burst). Measure `HitNumbers` against `LootViews` in it, then consider prewarming their `ViewPool`s (Plan 05 M5d review).
 - `BigFieldTests` should place its own hero by the entry, so it does not depend on fixture order (the smoke test leaves the hero at its lone spot; putting it back raised `WallDenseFieldTests`' tick p99 about 4 ms, mechanism not found).
 - `guidelines/locations-and-groups.md`'s body mechanism bullet and `measurements.md`'s superseded runs could move out to their own documents.
+
+### Tech debt from the Plan 05 M5d review
+
+Found by the milestone review of M5d (2026-12-18) and deferred.
+
+- Structural changes one by one where a cached archetype would make one: `DeathSystem` makes each death event with `CreateEntity` and two `AddComponent`s (three changes a death), and `GroundItemFactory` adds four components to each drop's entity. Give both a cached archetype, as `ApplyDamageSystem` has for its events, when either is next touched, measured with `StressTests`.
+- An autosave of a late game is a visible hitch: the whole save is built, serialized and written in one frame, and it grows with the roster and the stash (`measurements.md`, One save). One option: build the records on the main thread, serialize and write them off it.
 
 ## Class and skill content
 
@@ -121,7 +129,7 @@ Found by the whole-`main` review after Death and the new look (`2026-12-09-main-
 
 ## Later
 
-- Release builds: add a release build profile with its own scene list (`overrideGlobalScenes`) that leaves out `DevTools.unity`; keep `DevToolsSceneStripper` as the safety net for builds started any other way. The build ships the interface font's license (`Assets/_Pit/Art/UI/Fonts/LICENSE.md`).
+- Release builds: add a release build profile with its own scene list (`overrideGlobalScenes`) that leaves out `DevTools.unity`; keep `DevToolsSceneStripper` as the safety net for builds started any other way. The build ships the interface font's license (`Assets/_Pit/Art/UI/Fonts/LICENSE.md`). Check that the first release build has no wrench, no Debug window and no test requests.
 
 - Accuracy and dodge.
 - Ideas from Yura (2026-12-05), order not set:

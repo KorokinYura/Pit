@@ -6,7 +6,6 @@ using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
-using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -32,7 +31,7 @@ namespace Pit.Tests.Roster
 
             Heal(sim, GroupOf(sim, heroes[0]));
 
-            Assert.That(Reasons(sim), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(HealthOf(sim, heroes[0]), Is.EqualTo(120), "the maximum of its level");
             Assert.That(HealthOf(sim, heroes[1]), Is.EqualTo(100));
             Assert.That(HealthOf(sim, outsider), Is.EqualTo(7), "another group's member in the same location");
@@ -48,11 +47,11 @@ namespace Pit.Tests.Roster
             var heroes = KillTwoOfThree(sim, rejoinDelayTicks: 1000);
             var group = GroupOf(sim, heroes[0]);
             sim.Rejoin(group);
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "No fallen member is ready to rejoin yet." }), "precondition: Rejoin would wait");
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "No fallen member is ready to rejoin yet." }), "precondition: Rejoin would wait");
 
             Heal(sim, group);
 
-            Assert.That(Reasons(sim), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(sim.Bodies(), Is.Empty);
             for (int i = 0; i < 2; i++)
             {
@@ -87,7 +86,7 @@ namespace Pit.Tests.Roster
 
             Heal(sim, GroupOf(sim, heroes[0]));
 
-            Assert.That(Reasons(sim), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(sim.Bodies(), Is.Empty);
             Assert.That(heroes.Select(hero => HealthOf(sim, hero)), Is.EqualTo(new[] { 100, 100 }));
             sim.AssertNoBodyLeaks();
@@ -109,7 +108,7 @@ namespace Pit.Tests.Roster
             sim.Queue(new HealGroupRequest { Group = group });
             sim.Rejoin(group);
 
-            Assert.That(Reasons(sim), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(sim.Bodies(), Is.Empty);
             Assert.That(heroes.Select(hero => HealthOf(sim, hero)), Is.EqualTo(new[] { 100, 100, 100 }));
             sim.AssertNoBodyLeaks();
@@ -119,7 +118,7 @@ namespace Pit.Tests.Roster
             sim.Queue(new HealGroupRequest { Group = group });
             sim.Rejoin(group);
 
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "Everyone is whole." }), "Rejoin raised the only one down");
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Everyone is whole." }), "Rejoin raised the only one down");
             Assert.That(HealthOf(sim, heroes[0]), Is.EqualTo(100));
             sim.AssertNoBodyLeaks();
         }
@@ -144,7 +143,7 @@ namespace Pit.Tests.Roster
             sim.Rejoin(group);
 
             float bodies = sim.EntityManager.GetComponentData<BodyRadius>(heroes[0]).Value + sim.EntityManager.GetComponentData<BodyRadius>(heroes[1]).Value;
-            Assert.That(Reasons(sim), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(Distance(sim, heroes[0], heroes[1]), Is.LessThan(bodies), "precondition: they arrive inside each other");
 
             sim.Tick(20);
@@ -160,16 +159,16 @@ namespace Pit.Tests.Roster
             var inHub = sim.CreateGroup(sim.Hire("b", "warrior"));
 
             Heal(sim, inHub);
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "The group is in the village." }));
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "The group is in the village." }));
 
             Heal(sim, GroupOf(sim, hero));
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "Everyone is whole." }));
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Everyone is whole." }));
 
             Heal(sim, Entity.Null);
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "Group does not exist." }), "no group");
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Group does not exist." }), "no group");
 
             Heal(sim, hero);
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "Group does not exist." }), "a character is not a group");
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Group does not exist." }), "a character is not a group");
             Assert.That(sim.CountEntitiesWith<HealGroupRequest>(), Is.EqualTo(0), "every request is used up");
         }
 
@@ -185,7 +184,7 @@ namespace Pit.Tests.Roster
             sim.Queue(new HealGroupRequest { Group = group });
             Heal(sim, group);
 
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "Group already healed this tick." }));
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Group already healed this tick." }));
             Assert.That(HealthOf(sim, dead), Is.EqualTo(100));
             Assert.That(HealthOf(sim, living), Is.EqualTo(100));
             sim.AssertNoBodyLeaks();
@@ -249,14 +248,6 @@ namespace Pit.Tests.Roster
         private int HealthOf(SimTestWorld sim, Entity unit)
         {
             return sim.EntityManager.GetComponentData<Health>(unit).Current;
-        }
-
-        /// <summary>The reasons of this tick's rejections.</summary>
-        private string[] Reasons(SimTestWorld sim)
-        {
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
-            using var events = query.ToComponentDataArray<CommandRejectedEvent>(Allocator.Temp);
-            return events.ToArray().Select(rejection => rejection.Reason.ToString()).ToArray();
         }
     }
 }

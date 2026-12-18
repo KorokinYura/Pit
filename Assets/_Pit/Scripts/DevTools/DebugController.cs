@@ -171,8 +171,8 @@ namespace Pit.DevTools
         }
 
         /// <summary>
-        /// What the level still takes, also above the field's cap. Once a tick for a character: until then the roster has
-        /// the old experience, and a repeat would give it twice.
+        /// What the level still takes; above GiveXpRules.MaxAmount the simulation refuses it. Once a tick for a character:
+        /// until then the roster has the old experience, and a repeat would give it twice.
         /// </summary>
         private void RaiseLevel()
         {

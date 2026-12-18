@@ -1,7 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Combat;
-using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
 using Pit.Sim.Roster;
@@ -30,7 +29,7 @@ namespace Pit.Tests.Combat
 
             Kill(sim, GroupOf(sim, hero), Entity.Null);
 
-            Assert.That(Reasons(sim), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(EnemiesIn(sim, "arena"), Is.EqualTo(0));
             Assert.That(EnemiesIn(sim, "field") + EnemiesIn(sim, "cellar"), Is.EqualTo(elsewhere));
             Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(100), "no character is hurt");
@@ -56,7 +55,7 @@ namespace Pit.Tests.Combat
 
             Kill(sim, GroupOf(sim, hero), hero);
 
-            Assert.That(Reasons(sim), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(EnemiesIn(sim, "field"), Is.EqualTo(0));
             Assert.That(sim.Gold, Is.InRange(3, 9), "1 to 3 for each of three rats");
             Assert.That(sim.EntityManager.GetComponentData<Character>(hero).Xp, Is.EqualTo(60));
@@ -96,7 +95,7 @@ namespace Pit.Tests.Combat
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.True, "precondition: the hero is dead");
             Kill(sim, GroupOf(sim, hero), hero);
 
-            Assert.That(Reasons(sim), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(EnemiesIn(sim, "field"), Is.EqualTo(0), "a wiped group's location too");
             Assert.That(sim.Gold, Is.EqualTo(0));
         }
@@ -128,16 +127,16 @@ namespace Pit.Tests.Combat
             int enemies = sim.CountEntitiesWith<EnemyUnit>();
 
             Kill(sim, GroupOf(sim, hero), hero);
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "No enemies to kill." }), "the arena is empty");
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "No enemies to kill." }), "the arena is empty");
 
             Kill(sim, inHub, Entity.Null);
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "The group is in the village." }));
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "The group is in the village." }));
 
             Kill(sim, Entity.Null, Entity.Null);
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "Group does not exist." }), "no group");
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Group does not exist." }), "no group");
 
             Kill(sim, hero, Entity.Null);
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "Group does not exist." }), "a character is not a group");
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Group does not exist." }), "a character is not a group");
 
             Assert.That(sim.CountEntitiesWith<EnemyUnit>(), Is.EqualTo(enemies));
             Assert.That(sim.CountEntitiesWith<KillEnemiesRequest>(), Is.EqualTo(0), "every request is used up");
@@ -154,7 +153,7 @@ namespace Pit.Tests.Combat
             sim.Queue(new KillEnemiesRequest { Group = group, Killer = hero });
             Kill(sim, group, hero);
 
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "The enemies were already killed this tick." }));
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "The enemies were already killed this tick." }));
             Assert.That(Hits(sim).Length, Is.EqualTo(2), "one hit each");
             Assert.That(sim.EntityManager.GetComponentData<Character>(hero).Xp, Is.EqualTo(40));
         }
@@ -179,7 +178,7 @@ namespace Pit.Tests.Combat
             sim.Tick();
 
             Assert.That(Hits(sim).Select(hit => hit.Source), Is.EqualTo(new[] { first }));
-            Assert.That(Reasons(sim).Length, Is.EqualTo(2));
+            Assert.That(sim.RejectionReasons().Length, Is.EqualTo(2));
         }
 
         /// <summary>A warrior alone in the field with the rat hunt taken and three rats there: the zone's own and two more.</summary>
@@ -195,7 +194,7 @@ namespace Pit.Tests.Combat
 
         private void AssertNotCredited(SimTestWorld sim, Entity hero)
         {
-            Assert.That(Reasons(sim), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(EnemiesIn(sim, "field"), Is.EqualTo(0));
             Assert.That(sim.Gold, Is.EqualTo(0));
             Assert.That(sim.EntityManager.GetComponentData<Character>(hero).Xp, Is.EqualTo(0));
@@ -238,14 +237,6 @@ namespace Pit.Tests.Combat
             using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HitEvent>());
             using var hits = query.ToComponentDataArray<HitEvent>(Allocator.Temp);
             return hits.ToArray();
-        }
-
-        /// <summary>The reasons of this tick's rejections.</summary>
-        private string[] Reasons(SimTestWorld sim)
-        {
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
-            using var events = query.ToComponentDataArray<CommandRejectedEvent>(Allocator.Temp);
-            return events.ToArray().Select(rejection => rejection.Reason.ToString()).ToArray();
         }
     }
 }

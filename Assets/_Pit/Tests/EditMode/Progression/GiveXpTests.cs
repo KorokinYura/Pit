@@ -1,12 +1,9 @@
-using System.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
-using Pit.Sim.Core;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
-using Unity.Collections;
 using Unity.Entities;
 
 namespace Pit.Tests.Progression
@@ -23,7 +20,7 @@ namespace Pit.Tests.Progression
             // 100 to level 2, 300 more to level 3.
             Give(sim, hero, 450);
 
-            Assert.That(Reasons(sim), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
             AssertProgress(sim, hero, 3, 50);
             Assert.That(sim.EntityManager.GetComponentData<BaseStats>(hero).Value.MaxHp, Is.EqualTo(120), "the base stats follow at once");
             Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.MaxHp, Is.EqualTo(100), "the final stats not yet");
@@ -44,7 +41,7 @@ namespace Pit.Tests.Progression
             sim.Queue(new GiveXpRequest { Character = hero, Amount = 40 });
             sim.Tick();
 
-            Assert.That(Reasons(sim), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
             AssertProgress(sim, hero, 1, 70);
         }
 
@@ -59,7 +56,7 @@ namespace Pit.Tests.Progression
             sim.Queue(new GiveXpRequest { Character = inHub, Amount = 20 });
             sim.Tick();
 
-            Assert.That(Reasons(sim), Is.Empty);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
             AssertProgress(sim, dead, 2, 10);
             AssertProgress(sim, inHub, 1, 20);
             AssertProgress(sim, sim.FindCharacter("b"), 1, 0);
@@ -73,16 +70,16 @@ namespace Pit.Tests.Progression
             var hero = sim.Hire("a", "warrior");
 
             Give(sim, hero, 0);
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "Invalid experience amount." }), "zero");
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Invalid experience amount." }), "zero");
 
             Give(sim, hero, -5);
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "Invalid experience amount." }), "negative");
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Invalid experience amount." }), "negative");
 
             Give(sim, Entity.Null, 5);
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "The character doesn't exist." }), "no character");
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "The character doesn't exist." }), "no character");
 
             Give(sim, sim.Stash, 5);
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "The character doesn't exist." }), "the stash is not a character");
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "The character doesn't exist." }), "the stash is not a character");
 
             AssertProgress(sim, hero, 1, 0);
             Assert.That(sim.CountEntitiesWith<GiveXpRequest>(), Is.EqualTo(0), "every request is used up");
@@ -95,9 +92,9 @@ namespace Pit.Tests.Progression
             var hero = sim.Hire("a", "warrior");
 
             Give(sim, hero, GiveXpRules.MaxAmount + 1);
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "Invalid experience amount." }));
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Invalid experience amount." }));
             Give(sim, hero, long.MaxValue);
-            Assert.That(Reasons(sim), Is.EqualTo(new[] { "Invalid experience amount." }));
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Invalid experience amount." }));
             AssertProgress(sim, hero, 1, 0);
 
             var rules = sim.GetSingleton<LevelingRules>();
@@ -105,7 +102,7 @@ namespace Pit.Tests.Progression
             {
                 Give(sim, hero, GiveXpRules.MaxAmount);
 
-                Assert.That(Reasons(sim), Is.Empty);
+                Assert.That(sim.RejectionReasons(), Is.Empty);
                 var character = sim.EntityManager.GetComponentData<Character>(hero);
                 Assert.That(new XpTotals(rules).Of(character), Is.EqualTo(given * GiveXpRules.MaxAmount), "nothing lost");
                 Assert.That(character.Xp, Is.InRange(0L, rules.CalculateXpToNextLevel(character.Level) - 1), "every level is taken");
@@ -136,14 +133,6 @@ namespace Pit.Tests.Progression
         {
             var data = sim.EntityManager.GetComponentData<Character>(character);
             Assert.That((data.Level, data.Xp), Is.EqualTo((level, xp)));
-        }
-
-        /// <summary>The reasons of this tick's rejections.</summary>
-        private string[] Reasons(SimTestWorld sim)
-        {
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
-            using var events = query.ToComponentDataArray<CommandRejectedEvent>(Allocator.Temp);
-            return events.ToArray().Select(rejection => rejection.Reason.ToString()).ToArray();
         }
     }
 }

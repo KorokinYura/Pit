@@ -1,3 +1,4 @@
+using System;
 using NUnit.Framework;
 using Pit.DevTools;
 using Pit.Sim.Progression;
@@ -7,40 +8,84 @@ using UnityEngine;
 
 namespace Pit.Tests.DevTools
 {
-    /// <summary>The experience cap of the dev tools config against the simulation's own (decision 77); the speeds are in <see cref="GameSpeedTests"/>.</summary>
+    /// <summary>The caps of the dev tools config, the experience's against the simulation's own (decision 77); the speeds are in <see cref="GameSpeedTests"/>.</summary>
     public sealed class DevToolsConfigTests
     {
-        /// <summary>So what the experience field says it can give is never refused.</summary>
+        private const int MostXp = (int)GiveXpRules.MaxAmount;
+
+        private DevToolsConfig _config = null!;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _config = ScriptableObject.CreateInstance<DevToolsConfig>();
+            _config.name = "TestTools";
+            _config.RejectionCount = 1;
+            _config.MaxGiveCount = 1;
+            _config.MaxGiveGold = 1;
+            _config.MaxGiveXp = 1;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            UnityEngine.Object.DestroyImmediate(_config);
+        }
+
+        /// <summary>So what a field says it can give is never refused.</summary>
         [Test]
-        public void ShippedMaxGiveXp_PassesItsCheck()
+        public void ShippedCaps_PassTheirCheck()
         {
             var config = AssetDatabase.LoadAssetAtPath<DevToolsConfig>(DebugStage.ConfigPath);
 
-            Assert.That(config.CheckMaxGiveXp(), Is.Empty);
+            Assert.That(config.CheckCaps(), Is.Empty);
         }
 
-        [Test]
-        public void CheckMaxGiveXp_SaysWhatIsWrong_NamingTheAsset()
+        [TestCase(nameof(DevToolsConfig.RejectionCount), 0)]
+        [TestCase(nameof(DevToolsConfig.RejectionCount), -1)]
+        [TestCase(nameof(DevToolsConfig.MaxGiveCount), 0)]
+        [TestCase(nameof(DevToolsConfig.MaxGiveCount), -1)]
+        [TestCase(nameof(DevToolsConfig.MaxGiveGold), 0)]
+        [TestCase(nameof(DevToolsConfig.MaxGiveGold), -1)]
+        [TestCase(nameof(DevToolsConfig.MaxGiveXp), 0)]
+        [TestCase(nameof(DevToolsConfig.MaxGiveXp), -1)]
+        [TestCase(nameof(DevToolsConfig.MaxGiveXp), MostXp + 1)]
+        public void CheckCaps_OutOfRange_NamesTheAssetAndTheField(string field, int cap)
         {
-            var config = ScriptableObject.CreateInstance<DevToolsConfig>();
-            try
-            {
-                config.name = "TestTools";
-                foreach (int cap in new[] { 0, -1, (int)GiveXpRules.MaxAmount + 1 })
-                {
-                    config.MaxGiveXp = cap;
-                    Assert.That(config.CheckMaxGiveXp(), Does.Contain("TestTools").And.Contain("MaxGiveXp"), cap.ToString());
-                }
+            Set(field, cap);
 
-                foreach (int cap in new[] { 1, (int)GiveXpRules.MaxAmount })
-                {
-                    config.MaxGiveXp = cap;
-                    Assert.That(config.CheckMaxGiveXp(), Is.Empty, cap.ToString());
-                }
-            }
-            finally
+            Assert.That(_config.CheckCaps(), Does.Contain("TestTools").And.Contain(field).And.Contain(cap.ToString()));
+        }
+
+        [TestCase(nameof(DevToolsConfig.RejectionCount), 1)]
+        [TestCase(nameof(DevToolsConfig.MaxGiveCount), int.MaxValue)]
+        [TestCase(nameof(DevToolsConfig.MaxGiveGold), int.MaxValue)]
+        [TestCase(nameof(DevToolsConfig.MaxGiveXp), MostXp)]
+        public void CheckCaps_InRange_SaysNothing(string field, int cap)
+        {
+            Set(field, cap);
+
+            Assert.That(_config.CheckCaps(), Is.Empty);
+        }
+
+        private void Set(string field, int cap)
+        {
+            switch (field)
             {
-                Object.DestroyImmediate(config);
+                case nameof(DevToolsConfig.RejectionCount):
+                    _config.RejectionCount = cap;
+                    break;
+                case nameof(DevToolsConfig.MaxGiveCount):
+                    _config.MaxGiveCount = cap;
+                    break;
+                case nameof(DevToolsConfig.MaxGiveGold):
+                    _config.MaxGiveGold = cap;
+                    break;
+                case nameof(DevToolsConfig.MaxGiveXp):
+                    _config.MaxGiveXp = cap;
+                    break;
+                default:
+                    throw new ArgumentException(field, nameof(field));
             }
         }
     }
