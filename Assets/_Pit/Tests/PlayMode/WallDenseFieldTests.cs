@@ -467,8 +467,8 @@ namespace Pit.Tests.PlayMode
         /// Spawns rats, or <see cref="MaxLayeredCharactersOnScreen"/> characters spread among bandits (neither tied to a spawn
         /// slot nor, the characters, to a group), on random screen cells until 250 living units stand on screen, and
         /// remembers them for the tear-down and the walk orders. A character is a bare warrior
-        /// (<see cref="CharacterFactory.Create"/>) with a bearded male look cycling through the content's hairstyles, beards
-        /// and skin tones, placed as <see cref="EntryFormation"/> places one.
+        /// (<see cref="CharacterFactory.Create"/>) with a bearded male look cycling through the content's men's hairstyles,
+        /// beards and skin tones, placed as <see cref="EntryFormation"/> places one.
         /// </summary>
         private void SpawnOnScreen(EntityManager entityManager, Location location, List<int2> cells, PresentationScene scene, IsoProjection projection, NavGridView grid, Crowd crowd, ref Random random)
         {
@@ -505,7 +505,7 @@ namespace Pit.Tests.PlayMode
                     var look = new Appearance
                     {
                         Body = BodyType.Male,
-                        Hair = looks.Hairstyles[made % looks.Hairstyles.Length].Id,
+                        Hair = looks.MaleHairstyles[made % looks.MaleHairstyles.Length].Id,
                         Beard = looks.Beards[made % looks.Beards.Length].Id,
                         Skin = looks.SkinTones[made % looks.SkinTones.Length].Id,
                     };

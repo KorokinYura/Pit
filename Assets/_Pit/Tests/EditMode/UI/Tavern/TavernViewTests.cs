@@ -111,7 +111,7 @@ namespace Pit.Tests.UI.Tavern
             }
 
             var appearance = assets.Appearance!;
-            AssertFits(view.HairBox, appearance.Hairstyles.Select(option => assets.HairstyleName(new Pit.Sim.Content.ContentId(option.Key))).OrderByDescending(name => name.Length).First());
+            AssertFits(view.HairBox, WidestHairstyleName());
             AssertFits(view.BeardBox, appearance.Beards.Select(option => assets.BeardName(new Pit.Sim.Content.ContentId(option.Key))).Append("None").OrderByDescending(name => name.Length).First());
             AssertFits(view.Free, "Free");
             AssertFits(view.FreeLeft, "Free hires left: 99");
@@ -193,6 +193,37 @@ namespace Pit.Tests.UI.Tavern
             {
                 AssertFits(button.Label, button.Label.text);
             }
+        }
+
+        /// <summary>The widest hairstyle name of both bodies' lists fits the hairstyle box on Hire and on Appearance at 960x540.</summary>
+        [Test]
+        public void FitsAtSmallestCanvas_Hire_Looks()
+        {
+            Canvas.sizeDelta = _smallestCanvas;
+            _stage.Sim.Hire("Ada", TavernContent.Warrior);
+            _stage.Refresh();
+            new BuildingWindows(_stage.Windows, _stage.Assets).Open(BuildingKind.Tavern);
+            _stage.Refresh();
+            var view = _stage.Ui.Canvas.GetComponentsInChildren<TavernView>().Single();
+            LayOut();
+            string widest = WidestHairstyleName();
+
+            Assert.That(widest, Is.Not.Empty);
+            AssertFits(view.HairBox, widest);
+            view.Tabs[(int)TavernTab.Looks].onClick.Invoke();
+            _stage.Refresh();
+            LayOut();
+            AssertFits(view.HairBox, widest);
+        }
+
+        /// <summary>The longest display name among both bodies' hairstyles.</summary>
+        private string WidestHairstyleName()
+        {
+            var assets = _stage.Assets;
+            var appearance = assets.Appearance!;
+            return appearance.MaleHairstyles.Concat(appearance.FemaleHairstyles)
+                .Select(option => assets.HairstyleName(new Pit.Sim.Content.ContentId(option.Key)))
+                .OrderByDescending(name => name.Length).First();
         }
 
         private void AssertFits(TMP_Text text, string value)

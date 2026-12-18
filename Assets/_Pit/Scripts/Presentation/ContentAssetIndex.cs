@@ -12,7 +12,7 @@ namespace Pit.Presentation
     /// <summary>
     /// Finds the content asset behind a ContentId (its key is the asset's name), for looks, maps and the interface's
     /// names, descriptions, icons, colors (a skill's role, an item's rarity, a debuff's frame) and a skill's category only: rules read the content blob. Built once from the game's one catalog;
-    /// each kind has its own lookup; the hub's villagers and shop are listed, and the quests and recipes in the catalog's order. The one appearance asset's hairstyles, beards and skin tones are found by the ContentId
+    /// each kind has its own lookup; the hub's villagers and shop are listed, and the quests and recipes in the catalog's order. The one appearance asset's hairstyles (both bodies'), beards and skin tones are found by the ContentId
     /// of their keys, with their display names, and its name lists are kept usable for the character editor.
     /// </summary>
     public sealed class ContentAssetIndex
@@ -360,7 +360,9 @@ namespace Pit.Presentation
             }
 
             Appearance = appearance;
-            AddKeyed(_hairstyles, appearance.Hairstyles, option => option.Key, "hairstyle");
+            // Both bodies' hairstyles in one lookup: a key is unique across the lists (decision 59).
+            AddKeyed(_hairstyles, appearance.MaleHairstyles, option => option.Key, "hairstyle");
+            AddKeyed(_hairstyles, appearance.FemaleHairstyles, option => option.Key, "hairstyle");
             AddKeyed(_beards, appearance.Beards, option => option.Key, "beard");
             AddKeyed(_skinTones, appearance.SkinTones, tone => tone.Key, "skin tone");
             AddNames(appearance);

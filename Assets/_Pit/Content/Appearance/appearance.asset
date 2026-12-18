@@ -80,7 +80,7 @@ MonoBehaviour:
       FramesPerSecond: 8
     AttackHitFrame: 2
     Tint: {r: 1, g: 1, b: 1, a: 1}
-  Hairstyles:
+  MaleHairstyles:
   - Key: hair_short
     DisplayName: Short
     Look:
@@ -114,40 +114,6 @@ MonoBehaviour:
         - {fileID: 325620464, guid: a8e2f82ba1ef5bb4987176e65cdb8a2d, type: 3}
         - {fileID: -131250947, guid: a8e2f82ba1ef5bb4987176e65cdb8a2d, type: 3}
         - {fileID: 419388250, guid: a8e2f82ba1ef5bb4987176e65cdb8a2d, type: 3}
-        FramesPerSecond: 8
-  - Key: hair_long
-    DisplayName: Long
-    Look:
-      Idle:
-        Frames:
-        - {fileID: -342178179, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: -692758501, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: 1102015606, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: -1804439233, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        FramesPerSecond: 4
-      Walk:
-        Frames:
-        - {fileID: 1781141034, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: 362499909, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: -1565779847, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: -1011798545, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: 187405856, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: -1623345339, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        FramesPerSecond: 10
-      Attack:
-        Frames:
-        - {fileID: 259970792, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: 2075901367, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: 1388654228, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: 873922196, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: 928834173, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        FramesPerSecond: 10
-      Die:
-        Frames:
-        - {fileID: -1697414110, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: -696381626, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: 1642752348, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
-        - {fileID: 383999250, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
         FramesPerSecond: 8
   - Key: hair_cropped
     DisplayName: Cropped
@@ -183,6 +149,143 @@ MonoBehaviour:
         - {fileID: 966410764, guid: e1036a81e0de1da4b816b22fe0e613b5, type: 3}
         - {fileID: -1799638019, guid: e1036a81e0de1da4b816b22fe0e613b5, type: 3}
         FramesPerSecond: 8
+  - Key: hair_shaved
+    DisplayName: Shaved
+    Look:
+      Idle:
+        Frames:
+        - {fileID: 1761162823, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: 1773398591, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: -1961080203, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: -1755184914, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        FramesPerSecond: 4
+      Walk:
+        Frames:
+        - {fileID: -620642078, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: -293005525, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: 1140731, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: 1309884943, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: 1899975415, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: -710171984, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        FramesPerSecond: 10
+      Attack:
+        Frames:
+        - {fileID: -1877783406, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: 697734026, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: -1349535321, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: -947619932, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: 1931277309, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        FramesPerSecond: 10
+      Die:
+        Frames:
+        - {fileID: -82061925, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: 800149188, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: -460962414, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        - {fileID: 332162390, guid: 1d20c1c4f208b2f4897e909110f3fe30, type: 3}
+        FramesPerSecond: 8
+  - Key: hair_topknot
+    DisplayName: Topknot
+    Look:
+      Idle:
+        Frames:
+        - {fileID: 1991663549, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: 1578292117, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: 204496012, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: -1928995377, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        FramesPerSecond: 4
+      Walk:
+        Frames:
+        - {fileID: 984962089, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: -794840427, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: 1302012147, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: 1934598240, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: -32119566, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: -1106258442, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        FramesPerSecond: 10
+      Attack:
+        Frames:
+        - {fileID: 557589004, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: -2085484291, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: -1467081801, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: 1958594521, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: 1283333736, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        FramesPerSecond: 10
+      Die:
+        Frames:
+        - {fileID: 1178068764, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: -120029542, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: 782781796, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        - {fileID: -814650136, guid: 24ee505ede1561c4791023e3a0967421, type: 3}
+        FramesPerSecond: 8
+  - Key: hair_shaggy
+    DisplayName: Shaggy
+    Look:
+      Idle:
+        Frames:
+        - {fileID: 1843176556, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: -1226224473, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: -767228855, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: 1158768800, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        FramesPerSecond: 4
+      Walk:
+        Frames:
+        - {fileID: -1343658733, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: -1682796084, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: 1613427676, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: 560934199, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: 1126186122, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: 1493625395, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        FramesPerSecond: 10
+      Attack:
+        Frames:
+        - {fileID: -634382994, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: -1378047641, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: 1000887573, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: -284059752, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: -373060264, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        FramesPerSecond: 10
+      Die:
+        Frames:
+        - {fileID: -1598697991, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: 959672573, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: 614079415, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        - {fileID: -999416098, guid: 0a01ac7282fb0394da8bff4e20954d6b, type: 3}
+        FramesPerSecond: 8
+  FemaleHairstyles:
+  - Key: hair_long
+    DisplayName: Long
+    Look:
+      Idle:
+        Frames:
+        - {fileID: -342178179, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: -692758501, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: 1102015606, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: -1804439233, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        FramesPerSecond: 4
+      Walk:
+        Frames:
+        - {fileID: 1781141034, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: 362499909, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: -1565779847, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: -1011798545, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: 187405856, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: -1623345339, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        FramesPerSecond: 10
+      Attack:
+        Frames:
+        - {fileID: 259970792, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: 2075901367, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: 1388654228, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: 873922196, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: 928834173, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        FramesPerSecond: 10
+      Die:
+        Frames:
+        - {fileID: -1697414110, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: -696381626, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: 1642752348, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        - {fileID: 383999250, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
+        FramesPerSecond: 8
   - Key: hair_tail
     DisplayName: Tail
     Look:
@@ -216,6 +319,108 @@ MonoBehaviour:
         - {fileID: 1316320205, guid: 84f94f5fed1c4b34eba212a297573caa, type: 3}
         - {fileID: 1726630148, guid: 84f94f5fed1c4b34eba212a297573caa, type: 3}
         - {fileID: 475194515, guid: 84f94f5fed1c4b34eba212a297573caa, type: 3}
+        FramesPerSecond: 8
+  - Key: hair_braids
+    DisplayName: Braids
+    Look:
+      Idle:
+        Frames:
+        - {fileID: -715181398, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: -2073971360, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: 734491369, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: -745357639, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        FramesPerSecond: 4
+      Walk:
+        Frames:
+        - {fileID: 1640552776, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: -2140157239, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: -141616840, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: 1242637055, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: 168203940, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: -1881013121, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        FramesPerSecond: 10
+      Attack:
+        Frames:
+        - {fileID: 717634592, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: -200533278, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: -1195330433, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: -17391941, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: 1858408610, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        FramesPerSecond: 10
+      Die:
+        Frames:
+        - {fileID: 1749841494, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: -2114534025, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: -538115016, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        - {fileID: -226240880, guid: 661970b8d4e7d264d9ac0056999a23d9, type: 3}
+        FramesPerSecond: 8
+  - Key: hair_pixie
+    DisplayName: Pixie
+    Look:
+      Idle:
+        Frames:
+        - {fileID: -413552175, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: 1451977590, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: 2090294628, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: 1137036930, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        FramesPerSecond: 4
+      Walk:
+        Frames:
+        - {fileID: -470447228, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: 1742528962, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: -1542943073, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: -775798339, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: 339846567, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: -1754507177, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        FramesPerSecond: 10
+      Attack:
+        Frames:
+        - {fileID: -161455320, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: -399363218, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: -1585147686, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: -785917247, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: -2062044977, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        FramesPerSecond: 10
+      Die:
+        Frames:
+        - {fileID: -735091819, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: -878348163, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: 1805840479, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        - {fileID: -1330377509, guid: e3da658ede384944087aa58f54bc4a30, type: 3}
+        FramesPerSecond: 8
+  - Key: hair_bob
+    DisplayName: Bob
+    Look:
+      Idle:
+        Frames:
+        - {fileID: 1529822211, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: -1403503898, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: 909631937, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: 1017836883, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        FramesPerSecond: 4
+      Walk:
+        Frames:
+        - {fileID: 1994787960, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: -789926301, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: 337131043, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: 386653892, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: 896083736, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: 1716004013, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        FramesPerSecond: 10
+      Attack:
+        Frames:
+        - {fileID: -1146285679, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: 543990087, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: 420733475, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: 2144635531, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: 51174026, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        FramesPerSecond: 10
+      Die:
+        Frames:
+        - {fileID: -1778930286, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: -584838261, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: -50721126, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
+        - {fileID: -388336355, guid: d8da06a8b6355bb408535abe5e8af998, type: 3}
         FramesPerSecond: 8
   Beards:
   - Key: beard_full

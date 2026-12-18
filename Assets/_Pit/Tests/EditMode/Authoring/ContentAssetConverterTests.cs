@@ -78,11 +78,13 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
-        public void Convert_Appearance_KeysInAssetOrder()
+        public void Converter_ConvertsBothLists()
         {
             var appearance = Create<AppearanceAsset>("appearance");
-            appearance.Hairstyles.Add(new AppearanceOption { Key = "hair_short" });
-            appearance.Hairstyles.Add(new AppearanceOption { Key = "hair_long" });
+            appearance.MaleHairstyles.Add(new AppearanceOption { Key = "hair_short" });
+            appearance.MaleHairstyles.Add(new AppearanceOption { Key = "hair_shaved" });
+            appearance.FemaleHairstyles.Add(new AppearanceOption { Key = "hair_long" });
+            appearance.FemaleHairstyles.Add(new AppearanceOption { Key = "hair_bob" });
             appearance.Beards.Add(new AppearanceOption { Key = "beard_full" });
             appearance.SkinTones.Add(new SkinTone { Key = "skin_light", Color = Color.white });
 
@@ -90,7 +92,8 @@ namespace Pit.Tests.Authoring
 
             Assert.That(content.Appearance, Is.Not.Null);
             Assert.That(content.Appearance!.Key, Is.EqualTo("appearance"));
-            Assert.That(content.Appearance.Hairstyles, Is.EqualTo(new[] { "hair_short", "hair_long" }));
+            Assert.That(content.Appearance.MaleHairstyles, Is.EqualTo(new[] { "hair_short", "hair_shaved" }), "in the asset's order");
+            Assert.That(content.Appearance.FemaleHairstyles, Is.EqualTo(new[] { "hair_long", "hair_bob" }));
             Assert.That(content.Appearance.Beards, Is.EqualTo(new[] { "beard_full" }));
             Assert.That(content.Appearance.SkinTones, Is.EqualTo(new[] { "skin_light" }));
         }

@@ -200,17 +200,20 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Every shipped hairstyle and beard has complete clips that fit both bodies, cut from the sheet named like its key
-        /// with each frame as big as the body's matching frame and the same pivot, so it lies exactly over the body.
+        /// Every shipped hairstyle (both bodies' lists) and beard has complete clips that fit both bodies (one shared rig,
+        /// though a hairstyle is worn only by its body, decision 56), cut from the sheet named like its key with each frame
+        /// as big as the body's matching frame and the same pivot, so it lies exactly over the body.
         /// </summary>
         [Test]
         public void ShippedHairAndBeards_FitBothBodies()
         {
             var appearance = ShippedAppearance();
-            var options = new List<AppearanceOption>(appearance.Hairstyles);
+            var options = new List<AppearanceOption>(appearance.MaleHairstyles);
+            options.AddRange(appearance.FemaleHairstyles);
             options.AddRange(appearance.Beards);
 
-            Assert.That(appearance.Hairstyles, Is.Not.Empty);
+            Assert.That(appearance.MaleHairstyles, Is.Not.Empty);
+            Assert.That(appearance.FemaleHairstyles, Is.Not.Empty);
             Assert.That(appearance.Beards, Is.Not.Empty);
             foreach (var option in options)
             {
@@ -862,13 +865,13 @@ namespace Pit.Tests.Content
             return appearance!;
         }
 
-        /// <summary>Every sprite of the shipped appearance: both bodies, every hairstyle and beard.</summary>
+        /// <summary>Every sprite of the shipped appearance: both bodies, both bodies' hairstyles and every beard.</summary>
         private List<Sprite> AppearanceSprites()
         {
             var appearance = ShippedAppearance();
             var sprites = new List<Sprite>(Sprites(appearance.MaleBody));
             sprites.AddRange(Sprites(appearance.FemaleBody));
-            foreach (var option in appearance.Hairstyles)
+            foreach (var option in appearance.MaleHairstyles.Concat(appearance.FemaleHairstyles))
             {
                 sprites.AddRange(Sprites(option.Look));
             }

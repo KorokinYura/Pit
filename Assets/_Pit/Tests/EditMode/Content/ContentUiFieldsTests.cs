@@ -24,6 +24,7 @@ namespace Pit.Tests.Content
     public sealed class ContentUiFieldsTests
     {
         private const string AtlasPath = "Assets/_Pit/Art/UI/UiAtlas.spriteatlasv2";
+        private const string UnitsManifestPath = "Assets/_Pit/Art/Units/units.manifest.json";
         private const float IconSize = 32f;
         private const string Digit = "[0-9]";
         private readonly List<ScriptableObject> _created = new List<ScriptableObject>();
@@ -228,10 +229,11 @@ namespace Pit.Tests.Content
             var appearance = new ShippedContent().LoadCatalog().Assets.OfType<AppearanceAsset>().Single();
             int maxLength = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).NameMaxLength;
 
-            var names = appearance.Hairstyles.Select(option => option.DisplayName)
+            var names = appearance.MaleHairstyles.Select(option => option.DisplayName)
+                .Concat(appearance.FemaleHairstyles.Select(option => option.DisplayName))
                 .Concat(appearance.Beards.Select(option => option.DisplayName))
                 .Concat(appearance.SkinTones.Select(tone => tone.DisplayName)).ToList();
-            Assert.That(names, Is.EqualTo(new[] { "Short", "Long", "Cropped", "Tail", "Full beard", "Short beard", "Mustache", "Light", "Fair", "Tan", "Dark" }));
+            Assert.That(names, Is.EqualTo(new[] { "Short", "Cropped", "Shaved", "Topknot", "Shaggy", "Long", "Tail", "Braids", "Pixie", "Bob", "Full beard", "Short beard", "Mustache", "Light", "Fair", "Tan", "Dark" }));
             Assert.That(maxLength, Is.GreaterThan(0), "precondition: the shipped config caps names");
             foreach (var list in new[] { appearance.MaleNames, appearance.FemaleNames })
             {
@@ -246,6 +248,39 @@ namespace Pit.Tests.Content
 
             Assert.That(appearance.FemaleChancePermille, Is.EqualTo(500), "today's even odds");
             Assert.That(appearance.BeardChancePermille, Is.EqualTo(500));
+        }
+
+        /// <summary>
+        /// Decisions 56 and 59: each body's shipped hairstyles are the art manifest's lists, in its order, every one named
+        /// and drawn from the sheet named like its key.
+        /// </summary>
+        [Test]
+        public void ShippedHairstyles_EveryOptionNamed_ListsAsManifest()
+        {
+            var appearance = new ShippedContent().LoadCatalog().Assets.OfType<AppearanceAsset>().Single();
+            var manifest = JsonUtility.FromJson<UnitsManifest>(File.ReadAllText(UnitsManifestPath)).appearance;
+
+            Assert.That(appearance.MaleHairstyles.Select(option => option.Key), Is.EqualTo(manifest.maleHairstyles), "the men's, in the manifest's order");
+            Assert.That(appearance.FemaleHairstyles.Select(option => option.Key), Is.EqualTo(manifest.femaleHairstyles), "the women's, in the manifest's order");
+            var expected = new Dictionary<string, string>
+            {
+                ["hair_short"] = "Short",
+                ["hair_cropped"] = "Cropped",
+                ["hair_shaved"] = "Shaved",
+                ["hair_topknot"] = "Topknot",
+                ["hair_shaggy"] = "Shaggy",
+                ["hair_long"] = "Long",
+                ["hair_tail"] = "Tail",
+                ["hair_braids"] = "Braids",
+                ["hair_pixie"] = "Pixie",
+                ["hair_bob"] = "Bob",
+            };
+            foreach (var option in appearance.MaleHairstyles.Concat(appearance.FemaleHairstyles))
+            {
+                Assert.That(option.DisplayName, Is.EqualTo(expected[option.Key]), option.Key);
+                var frame = option.Look.Idle.Frames.FirstOrDefault();
+                Assert.That(frame != null ? Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(frame)) : "", Is.EqualTo(option.Key), $"{option.Key}: its own sheet");
+            }
         }
 
         [Test]
@@ -299,7 +334,8 @@ namespace Pit.Tests.Content
 
             foreach (var appearance in bare.OfType<AppearanceAsset>())
             {
-                appearance.Hairstyles.ForEach(option => option.DisplayName = "");
+                appearance.MaleHairstyles.ForEach(option => option.DisplayName = "");
+                appearance.FemaleHairstyles.ForEach(option => option.DisplayName = "");
                 appearance.Beards.ForEach(option => option.DisplayName = "");
                 appearance.SkinTones.ForEach(tone => tone.DisplayName = "");
                 appearance.MaleNames.Clear();
@@ -359,6 +395,20 @@ namespace Pit.Tests.Content
             var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
             blobs.TryAdd(ref blob, out Hash128 hash);
             return hash;
+        }
+
+        // The units manifest's appearance block, as JsonUtility reads it.
+        [Serializable]
+        private sealed class UnitsManifest
+        {
+            public ManifestAppearance appearance = new ManifestAppearance();
+        }
+
+        [Serializable]
+        private sealed class ManifestAppearance
+        {
+            public string[] maleHairstyles = Array.Empty<string>();
+            public string[] femaleHairstyles = Array.Empty<string>();
         }
     }
 }

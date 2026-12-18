@@ -103,6 +103,7 @@ namespace Pit.Tests.Presentation
         }
 
         [TestCase("hairstyle")]
+        [TestCase("both bodies' hairstyle")]
         [TestCase("beard")]
         [TestCase("skin tone")]
         public void Index_AppearanceKeyListedTwice_ThrowsNamingIt(string kind)
@@ -111,8 +112,13 @@ namespace Pit.Tests.Presentation
             switch (kind)
             {
                 case "hairstyle":
-                    appearance.Hairstyles.Add(new AppearanceOption { Key = "twice" });
-                    appearance.Hairstyles.Add(new AppearanceOption { Key = "twice" });
+                    appearance.FemaleHairstyles.Add(new AppearanceOption { Key = "twice" });
+                    appearance.FemaleHairstyles.Add(new AppearanceOption { Key = "twice" });
+                    break;
+                case "both bodies' hairstyle":
+                    appearance.MaleHairstyles.Add(new AppearanceOption { Key = "twice" });
+                    appearance.FemaleHairstyles.Add(new AppearanceOption { Key = "twice" });
+                    kind = "hairstyle";
                     break;
                 case "beard":
                     appearance.Beards.Add(new AppearanceOption { Key = "twice" });
@@ -138,7 +144,7 @@ namespace Pit.Tests.Presentation
             var hair = new AppearanceOption { Key = "hair_short" };
             var beard = new AppearanceOption { Key = "beard_full" };
             var skin = new SkinTone { Key = "skin_dark" };
-            appearance.Hairstyles.Add(hair);
+            appearance.MaleHairstyles.Add(hair);
             appearance.Beards.Add(beard);
             appearance.SkinTones.Add(skin);
             var catalog = Create<ContentCatalog>("catalog");
@@ -154,13 +160,33 @@ namespace Pit.Tests.Presentation
             Assert.That(index.TryGetBeard(new ContentId("hair_short"), out _), Is.False);
         }
 
+        /// <summary>Decision 59: both bodies' hairstyles are found by their ids in one lookup, with their names.</summary>
+        [Test]
+        public void Index_BothListsIndexed()
+        {
+            var appearance = Create<AppearanceAsset>("appearance");
+            var shaved = new AppearanceOption { Key = "hair_shaved", DisplayName = "Shaved" };
+            var bob = new AppearanceOption { Key = "hair_bob", DisplayName = "Bob" };
+            appearance.MaleHairstyles.Add(shaved);
+            appearance.FemaleHairstyles.Add(bob);
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(appearance);
+
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.TryGetHairstyle(new ContentId("hair_shaved"), out var men) && men == shaved, Is.True, "a men's hairstyle");
+            Assert.That(index.TryGetHairstyle(new ContentId("hair_bob"), out var women) && women == bob, Is.True, "a women's hairstyle");
+            Assert.That(index.HairstyleName(new ContentId("hair_shaved")), Is.EqualTo("Shaved"));
+            Assert.That(index.HairstyleName(new ContentId("hair_bob")), Is.EqualTo("Bob"));
+        }
+
         /// <summary>Decision 51: an option's DisplayName; without one its key (an unknown id: the id), one warning per option.</summary>
         [Test]
         public void OptionNames_FallBackToKey_OneWarning()
         {
             var appearance = Create<AppearanceAsset>("appearance");
-            appearance.Hairstyles.Add(new AppearanceOption { Key = "hair_short", DisplayName = "Short" });
-            appearance.Hairstyles.Add(new AppearanceOption { Key = "hair_bare" });
+            appearance.MaleHairstyles.Add(new AppearanceOption { Key = "hair_short", DisplayName = "Short" });
+            appearance.FemaleHairstyles.Add(new AppearanceOption { Key = "hair_bare" });
             appearance.Beards.Add(new AppearanceOption { Key = "beard_full", DisplayName = "Full beard" });
             appearance.Beards.Add(new AppearanceOption { Key = "beard_bare", DisplayName = " " });
             appearance.SkinTones.Add(new SkinTone { Key = "skin_dark", DisplayName = "Dark" });

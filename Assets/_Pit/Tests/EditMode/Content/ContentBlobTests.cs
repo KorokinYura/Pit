@@ -88,7 +88,7 @@ namespace Pit.Tests.Content
         public void Build_DuplicateAppearanceKey_Throws()
         {
             var inOneList = new TestContent().Create();
-            inOneList.Appearance!.Hairstyles.Add("hair_long");
+            inOneList.Appearance!.FemaleHairstyles.Add("hair_long");
             Assert.That(() => new ContentBlobBuilder().Build(inOneList), Throws.ArgumentException.With.Message.Contains("hair_long").And.Message.Contains("'appearance'"), "twice in one list");
 
             var acrossLists = new TestContent().Create();
@@ -96,27 +96,47 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(acrossLists), Throws.ArgumentException.With.Message.Contains("skin_tan").And.Message.Contains("'appearance'"), "in two lists");
         }
 
+        /// <summary>Decision 56: a hairstyle is one body's; a key stays unique across every list, both bodies' too.</summary>
+        [Test]
+        public void Build_KeyInBothBodiesLists_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Appearance!.MaleHairstyles.Add("hair_long");
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("hair_long").And.Message.Contains("'appearance'"));
+        }
+
         /// <summary>"none" is the debug panel's beard choice for no beard, so no option may take it.</summary>
         [TestCase("hair")]
+        [TestCase("femaleHair")]
         [TestCase("beard")]
         [TestCase("skin")]
         public void Build_AppearanceKeyNone_Throws(string list)
         {
             var definitions = new TestContent().Create();
             var appearance = definitions.Appearance!;
-            var keys = list == "hair" ? appearance.Hairstyles : list == "beard" ? appearance.Beards : appearance.SkinTones;
+            var keys = list == "hair" ? appearance.MaleHairstyles : list == "femaleHair" ? appearance.FemaleHairstyles : list == "beard" ? appearance.Beards : appearance.SkinTones;
             keys.Add("none");
 
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("'appearance'").And.Message.Contains("'none'"));
         }
 
+        /// <summary>Review Focus 2 (M5b2): a body without a hairstyle is refused at the bake, naming the asset and the list.</summary>
         [Test]
-        public void Build_EmptyHairstylesOrSkinTones_Throws()
+        public void Build_EmptyMaleOrFemaleHairstyles_Throws_NamesAsset()
         {
-            var noHair = new TestContent().Create();
-            noHair.Appearance!.Hairstyles.Clear();
-            Assert.That(() => new ContentBlobBuilder().Build(noHair), Throws.ArgumentException.With.Message.Contains("'appearance'").And.Message.Contains("hairstyle"));
+            var noMen = new TestContent().Create();
+            noMen.Appearance!.MaleHairstyles.Clear();
+            Assert.That(() => new ContentBlobBuilder().Build(noMen), Throws.ArgumentException.With.Message.Contains("'appearance'").And.Message.Contains("MaleHairstyles"));
 
+            var noWomen = new TestContent().Create();
+            noWomen.Appearance!.FemaleHairstyles.Clear();
+            Assert.That(() => new ContentBlobBuilder().Build(noWomen), Throws.ArgumentException.With.Message.Contains("'appearance'").And.Message.Contains("FemaleHairstyles"));
+        }
+
+        [Test]
+        public void Build_EmptySkinTones_Throws()
+        {
             var noSkin = new TestContent().Create();
             noSkin.Appearance!.SkinTones.Clear();
             Assert.That(() => new ContentBlobBuilder().Build(noSkin), Throws.ArgumentException.With.Message.Contains("'appearance'").And.Message.Contains("skin tone"));
@@ -133,21 +153,116 @@ namespace Pit.Tests.Content
             Assert.That(blob.Value.Appearance.Beards.Length, Is.EqualTo(0));
         }
 
-        /// <summary>The lists keep their content order: the first hairstyle and skin tone are the defaults.</summary>
+        /// <summary>The lists keep their content order: each body's first hairstyle and the first skin tone are the defaults.</summary>
         [Test]
         public void Build_AppearanceOptions_InContentOrder()
         {
             using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
             ref var options = ref blob.Value.Appearance;
 
-            Assert.That(options.Hairstyles.Length, Is.EqualTo(4));
-            Assert.That(options.Hairstyles[0].Id, Is.EqualTo(new ContentId("hair_short")));
-            Assert.That(options.Hairstyles[0].Key.ToString(), Is.EqualTo("hair_short"));
-            Assert.That(options.Hairstyles[3].Id, Is.EqualTo(new ContentId("hair_tail")));
+            Assert.That(options.MaleHairstyles.Length, Is.EqualTo(5));
+            Assert.That(options.MaleHairstyles[0].Id, Is.EqualTo(new ContentId("hair_short")));
+            Assert.That(options.MaleHairstyles[0].Key.ToString(), Is.EqualTo("hair_short"));
+            Assert.That(options.MaleHairstyles[4].Id, Is.EqualTo(new ContentId("hair_shaggy")));
+            Assert.That(options.FemaleHairstyles.Length, Is.EqualTo(5));
+            Assert.That(options.FemaleHairstyles[0].Id, Is.EqualTo(new ContentId("hair_long")));
+            Assert.That(options.FemaleHairstyles[4].Id, Is.EqualTo(new ContentId("hair_bob")));
             Assert.That(options.Beards[2].Id, Is.EqualTo(new ContentId("beard_mustache")));
             Assert.That(options.SkinTones[0].Id, Is.EqualTo(new ContentId("skin_light")));
             var expected = new Pit.Sim.Roster.Appearance { Body = Pit.Sim.Roster.BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") };
             Assert.That(options.Default, Is.EqualTo(expected));
+        }
+
+        /// <summary>Decision 56: the default look is the male body with the men's first hairstyle; each body has its own first.</summary>
+        [Test]
+        public void DefaultLook_MaleFirstMensHairstyle()
+        {
+            using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
+            ref var options = ref blob.Value.Appearance;
+
+            Assert.That(options.Default.Body, Is.EqualTo(Pit.Sim.Roster.BodyType.Male));
+            Assert.That(options.Default.Hair, Is.EqualTo(new ContentId("hair_short")));
+            Assert.That(options.FirstHairstyle(Pit.Sim.Roster.BodyType.Male), Is.EqualTo(new ContentId("hair_short")));
+            Assert.That(options.FirstHairstyle(Pit.Sim.Roster.BodyType.Female), Is.EqualTo(new ContentId("hair_long")));
+            Assert.That(options.FirstHairstyle((Pit.Sim.Roster.BodyType)2).IsNone, Is.True, "none for an unknown body");
+            Assert.That(options.IsValid(options.Default), Is.True);
+        }
+
+        /// <summary>Decision 56: a hairstyle of the other body is refused like an unknown one; it is still a known hairstyle.</summary>
+        [Test]
+        public void IsValid_HairOfOtherBody_False()
+        {
+            using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
+            ref var options = ref blob.Value.Appearance;
+            var man = new Pit.Sim.Roster.Appearance { Body = Pit.Sim.Roster.BodyType.Male, Hair = new ContentId("hair_shaved"), Skin = new ContentId("skin_tan") };
+            var woman = new Pit.Sim.Roster.Appearance { Body = Pit.Sim.Roster.BodyType.Female, Hair = new ContentId("hair_braids"), Skin = new ContentId("skin_tan") };
+            Assert.That(options.IsValid(man), Is.True);
+            Assert.That(options.IsValid(woman), Is.True);
+
+            man.Hair = new ContentId("hair_braids");
+            woman.Hair = new ContentId("hair_shaved");
+            Assert.That(options.IsValid(man), Is.False, "a women's hairstyle on a male body");
+            Assert.That(options.IsValid(woman), Is.False, "a men's hairstyle on a female body");
+            Assert.That(options.HasHairstyle(Pit.Sim.Roster.BodyType.Male, new ContentId("hair_braids")), Is.False);
+            Assert.That(options.HasHairstyle(Pit.Sim.Roster.BodyType.Female, new ContentId("hair_braids")), Is.True);
+            Assert.That(options.IsKnownHairstyle(new ContentId("hair_braids")), Is.True);
+            Assert.That(options.IsKnownHairstyle(new ContentId("hair_shaved")), Is.True);
+            Assert.That(options.IsKnownHairstyle(new ContentId("no_such_hair")), Is.False);
+            Assert.That(options.IsKnownHairstyle(default), Is.False);
+        }
+
+        [Test]
+        public void HasHairstyle_UnknownBody_False()
+        {
+            using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
+            ref var options = ref blob.Value.Appearance;
+
+            foreach (string key in new[] { "hair_short", "hair_long" })
+            {
+                Assert.That(options.HasHairstyle((Pit.Sim.Roster.BodyType)2, new ContentId(key)), Is.False, key);
+                Assert.That(options.HasHairstyle((Pit.Sim.Roster.BodyType)255, new ContentId(key)), Is.False, key);
+            }
+
+            Assert.That(options.HasHairstyle(Pit.Sim.Roster.BodyType.Male, default), Is.False, "none is no hairstyle");
+        }
+
+        /// <summary>Review Focus 1 (M5b2): the roll draws the body first, then a hairstyle of that body, every one of them.</summary>
+        [Test]
+        public void Roll_ManySeeds_HairAlwaysOfRolledBody()
+        {
+            using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
+            ref var options = ref blob.Value.Appearance;
+            var seen = new HashSet<ContentId>();
+            for (uint seed = 0; seed < 1000; seed++)
+            {
+                var look = options.Roll(seed);
+                Assert.That(options.HasHairstyle(look.Body, look.Hair), Is.True, $"seed {seed}: {look}");
+                Assert.That(options.IsValid(look), Is.True, $"seed {seed}");
+                seen.Add(look.Hair);
+            }
+
+            Assert.That(seen.Count, Is.EqualTo(10), "every hairstyle of both bodies rolled");
+        }
+
+        [Test]
+        public void RollWithBody_HairOfThatBody()
+        {
+            using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
+            ref var options = ref blob.Value.Appearance;
+            foreach (var body in new[] { Pit.Sim.Roster.BodyType.Male, Pit.Sim.Roster.BodyType.Female })
+            {
+                var seen = new HashSet<ContentId>();
+                for (uint seed = 0; seed < 300; seed++)
+                {
+                    var look = options.Roll(seed, body);
+                    Assert.That(options.HasHairstyle(body, look.Hair), Is.True, $"{body}, seed {seed}");
+                    seen.Add(look.Hair);
+                }
+
+                Assert.That(seen.Count, Is.EqualTo(5), $"{body}: every one of its hairstyles");
+            }
+
+            Assert.That(options.Roll(3, (Pit.Sim.Roster.BodyType)2).Hair.IsNone, Is.True, "no hairstyle for an unknown body");
         }
 
         /// <summary>Content without appearance options (most test content) builds; its default look has no options.</summary>
@@ -159,7 +274,8 @@ namespace Pit.Tests.Content
 
             using var blob = new ContentBlobBuilder().Build(definitions);
 
-            Assert.That(blob.Value.Appearance.Hairstyles.Length, Is.EqualTo(0));
+            Assert.That(blob.Value.Appearance.MaleHairstyles.Length, Is.EqualTo(0));
+            Assert.That(blob.Value.Appearance.FemaleHairstyles.Length, Is.EqualTo(0));
             Assert.That(blob.Value.Appearance.Roll(5), Is.EqualTo(default(Pit.Sim.Roster.Appearance)));
         }
 
@@ -247,7 +363,8 @@ namespace Pit.Tests.Content
             using var blob = BuildShipped();
             ref var options = ref blob.Value.Appearance;
 
-            Assert.That(KeysOf(ref options.Hairstyles), Is.EqualTo(new[] { "hair_short", "hair_long", "hair_cropped", "hair_tail" }));
+            Assert.That(KeysOf(ref options.MaleHairstyles), Is.EqualTo(new[] { "hair_short", "hair_cropped", "hair_shaved", "hair_topknot", "hair_shaggy" }));
+            Assert.That(KeysOf(ref options.FemaleHairstyles), Is.EqualTo(new[] { "hair_long", "hair_tail", "hair_braids", "hair_pixie", "hair_bob" }));
             Assert.That(KeysOf(ref options.Beards), Is.EqualTo(new[] { "beard_full", "beard_short", "beard_mustache" }));
             Assert.That(KeysOf(ref options.SkinTones), Is.EqualTo(new[] { "skin_light", "skin_fair", "skin_tan", "skin_dark" }));
         }

@@ -283,13 +283,17 @@ namespace Pit.Tests.Support
             return new StatModifier { Stat = stat, Flat = value };
         }
 
-        /// <summary>The shipped appearance options, in the shipped order (the first hairstyle and skin tone are the defaults).</summary>
+        /// <summary>
+        /// The shipped appearance options, in the shipped order (each body's first hairstyle and the first skin tone are the
+        /// defaults).
+        /// </summary>
         private void AddAppearance(ContentDefinitions content)
         {
             content.Appearance = new AppearanceDefinition
             {
                 Key = "appearance",
-                Hairstyles = new List<string> { "hair_short", "hair_long", "hair_cropped", "hair_tail" },
+                MaleHairstyles = new List<string> { "hair_short", "hair_cropped", "hair_shaved", "hair_topknot", "hair_shaggy" },
+                FemaleHairstyles = new List<string> { "hair_long", "hair_tail", "hair_braids", "hair_pixie", "hair_bob" },
                 Beards = new List<string> { "beard_full", "beard_short", "beard_mustache" },
                 SkinTones = new List<string> { "skin_light", "skin_fair", "skin_tan", "skin_dark" },
             };

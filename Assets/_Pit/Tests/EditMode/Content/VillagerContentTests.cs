@@ -60,6 +60,8 @@ namespace Pit.Tests.Content
                 var villager = hub.Villagers[i];
                 Assert.That(villager.Body.ToString(), Is.EqualTo(entry.body), entry.key);
                 Assert.That(villager.Hair, Is.EqualTo(entry.hair), entry.key);
+                var bodysHairstyles = villager.Body == BodyType.Female ? _appearance.FemaleHairstyles : _appearance.MaleHairstyles;
+                Assert.That(bodysHairstyles.Exists(option => option.Key == villager.Hair), Is.True, $"{entry.key}: a hairstyle of its body (decision 58)");
                 Assert.That(villager.Beard, Is.EqualTo(entry.beard ?? ""), entry.key);
                 Assert.That(villager.Skin, Is.EqualTo(entry.skin), entry.key);
                 Assert.That(villager.Outfit.Count, Is.EqualTo(entry.outfit.Length), entry.key);
@@ -110,7 +112,7 @@ namespace Pit.Tests.Content
                 ("hair 'no_hair'", villager => villager.Hair = "no_hair"),
                 ("beard 'no_beard'", villager => villager.Beard = "no_beard"),
                 ("skin 'no_skin'", villager => villager.Skin = "no_skin"),
-                ("beard on a Female body", villager => villager.Body = BodyType.Female),
+                ("beard on a Female body", villager => { villager.Body = BodyType.Female; villager.Hair = "hair_long"; }),
                 ("on Ring", villager => villager.Outfit.Add(new VillagerGear { Slot = EquipmentSlotKind.Ring, Look = villager.Outfit[0].Look })),
                 ("second piece on Armor", villager => villager.Outfit.Add(new VillagerGear { Slot = EquipmentSlotKind.Armor, Look = villager.Outfit[0].Look })),
                 ("don't fit", villager => villager.Outfit[0].Look = new GearLook()),
@@ -129,6 +131,31 @@ namespace Pit.Tests.Content
             var whole = Location("hub", isHub: true);
             whole.Villagers.Add(Copy(smith));
             Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { whole }), Throws.ArgumentException.With.Message.Contains("no appearance asset"));
+        }
+
+        /// <summary>Decision 58: a villager whose hairstyle is the other body's is refused, naming the villager, the location and the hairstyle.</summary>
+        [Test]
+        public void Villager_HairOfOtherBody_Throws_NamesVillager()
+        {
+            var smith = new ShippedHub().Asset().Villagers[0];
+            var man = Copy(smith);
+            man.Hair = "hair_braids";
+            var woman = Copy(smith);
+            woman.Body = BodyType.Female;
+            woman.Beard = "";
+            woman.Hair = "hair_shaved";
+
+            foreach (var (villager, hair) in new[] { (man, "hair_braids"), (woman, "hair_shaved") })
+            {
+                var hub = Location("hub", isHub: true);
+                hub.Villagers.Add(villager);
+                Assert.That(() => Convert(hub), Throws.ArgumentException.With.Message.Contains("'broken'").And.Message.Contains("'hub'").And.Message.Contains($"'{hair}'").And.Message.Contains("body"), hair);
+            }
+
+            woman.Hair = "hair_bob";
+            var fine = Location("hub", isHub: true);
+            fine.Villagers.Add(woman);
+            Assert.That(() => Convert(fine), Throws.Nothing, "a women's hairstyle on a female body");
         }
 
         /// <summary>Only the hub names a shop (its shop building opens it), and that shop is one of the catalog's.</summary>

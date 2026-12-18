@@ -248,9 +248,11 @@ namespace Pit.Save
             }
 
             /// <summary>
-            /// The saved look, part by part: a missing part (id 0, a save written before looks were kept) loads as its default
-            /// (the first hairstyle or skin tone, no beard) silently; an unknown body or option loads as that default, and a
-            /// beard on a female body as none, each with a warning.
+            /// The saved look, part by part, the body first: a missing part (id 0, a save written before looks were kept)
+            /// loads as its default (the body's first hairstyle, the first skin tone, no beard) silently; an unknown body loads
+            /// as the male body, an unknown option as that default, a hairstyle of the other body (a save from before each
+            /// hairstyle had one body, decision 57) as the body's first, and a beard on a female body as none, each with a
+            /// warning.
             /// </summary>
             private Appearance AppearanceOf(CharacterRecord record)
             {
@@ -265,14 +267,19 @@ namespace Pit.Save
                     Warn($"Character '{record.Name}' has an unknown body {(int)record.Body}; it is loaded as {look.Body}.");
                 }
 
+                look.Hair = options.FirstHairstyle(look.Body);
                 var hair = new ContentId(record.Hair);
-                if (options.HasHairstyle(hair))
+                if (options.HasHairstyle(look.Body, hair))
                 {
                     look.Hair = hair;
                 }
+                else if (options.IsKnownHairstyle(hair))
+                {
+                    Warn($"Character '{record.Name}' has hairstyle {record.Hair}, not one of its body's ({look.Body}); it is loaded with the body's first.");
+                }
                 else if (!hair.IsNone)
                 {
-                    Warn($"Character '{record.Name}' has an unknown hairstyle {record.Hair}; it is loaded with the first one.");
+                    Warn($"Character '{record.Name}' has an unknown hairstyle {record.Hair}; it is loaded with the body's first.");
                 }
 
                 var skin = new ContentId(record.Skin);

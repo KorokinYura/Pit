@@ -127,16 +127,22 @@ namespace Pit.Sim.Content
     }
 
     /// <summary>
-    /// The options a character's look is made of, each list in content order (not sorted by id: the first hairstyle and
-    /// skin tone are the defaults). Empty lists only for content without appearance; the build rejects empty hairstyles or
-    /// skin tones otherwise. No key appears twice across the lists.
+    /// The options a character's look is made of, each list in content order (not sorted by id: each body's first
+    /// hairstyle and the first skin tone are the defaults). Each hairstyle belongs to one body (decision 56): a body wears
+    /// only its own list's. Empty lists only for content without appearance; the build rejects an empty hairstyle list of
+    /// either body or empty skin tones otherwise. No key appears twice across the lists. A struct member can't return a
+    /// ref to its own blob array (CS8170), so each body's list is chosen inline, and callers outside take
+    /// <see cref="MaleHairstyles"/> or <see cref="FemaleHairstyles"/> by ref themselves.
     /// </summary>
     public struct AppearanceOptions
     {
         /// <summary>A key no option may take: tools (the debug panel's beard picker) use it for no option.</summary>
         public const string ReservedKey = "none";
 
-        public BlobArray<AppearanceOptionBlob> Hairstyles;
+        /// <summary>The male body's hairstyles; the first is its default.</summary>
+        public BlobArray<AppearanceOptionBlob> MaleHairstyles;
+        /// <summary>The female body's hairstyles; the first is its default.</summary>
+        public BlobArray<AppearanceOptionBlob> FemaleHairstyles;
         /// <summary>Male bodies only; no beard is the default ContentId, never an entry.</summary>
         public BlobArray<AppearanceOptionBlob> Beards;
         public BlobArray<AppearanceOptionBlob> SkinTones;
@@ -145,15 +151,44 @@ namespace Pit.Sim.Content
         /// <summary>The chance, in 0…1000, that a rolled look with the male body has a beard (when there are beards).</summary>
         public int BeardChancePermille;
 
-        /// <summary>The look of a character with no saved one: the male body, the first hairstyle and skin tone, no beard.</summary>
+        /// <summary>The look of a character with no saved one: the male body, the men's first hairstyle, the first skin tone, no beard.</summary>
         public Appearance Default => new Appearance
         {
             Body = BodyType.Male,
-            Hair = Hairstyles.Length > 0 ? Hairstyles[0].Id : default,
+            Hair = FirstHairstyle(BodyType.Male),
             Skin = SkinTones.Length > 0 ? SkinTones[0].Id : default,
         };
 
-        public bool HasHairstyle(ContentId id) => Contains(ref Hairstyles, id);
+        /// <summary>Whether the hairstyle is one of this body's; false for any other body and for none.</summary>
+        public bool HasHairstyle(BodyType body, ContentId id)
+        {
+            switch (body)
+            {
+                case BodyType.Male:
+                    return Contains(ref MaleHairstyles, id);
+                case BodyType.Female:
+                    return Contains(ref FemaleHairstyles, id);
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>The body's default hairstyle: the first of its list; none for an unknown body or an empty list.</summary>
+        public ContentId FirstHairstyle(BodyType body)
+        {
+            switch (body)
+            {
+                case BodyType.Male:
+                    return MaleHairstyles.Length > 0 ? MaleHairstyles[0].Id : default;
+                case BodyType.Female:
+                    return FemaleHairstyles.Length > 0 ? FemaleHairstyles[0].Id : default;
+                default:
+                    return default;
+            }
+        }
+
+        /// <summary>Whether the hairstyle is in either body's list (the save loader tells "the other body's" from "unknown").</summary>
+        public bool IsKnownHairstyle(ContentId id) => Contains(ref MaleHairstyles, id) || Contains(ref FemaleHairstyles, id);
 
         public bool HasBeard(ContentId id) => Contains(ref Beards, id);
 
@@ -162,11 +197,14 @@ namespace Pit.Sim.Content
         /// <summary>The one rule for a known body: male or female (a stored byte can hold any other value).</summary>
         public bool IsKnownBody(BodyType body) => body == BodyType.Male || body == BodyType.Female;
 
-        /// <summary>A known body with a listed hairstyle and skin tone, and a listed beard or none (always none on a female body).</summary>
+        /// <summary>
+        /// A known body with a hairstyle of that body's list, a listed skin tone, and a listed beard or none (always none on a
+        /// female body).
+        /// </summary>
         public bool IsValid(in Appearance look)
         {
             bool isBeardValid = look.Beard.IsNone || (look.Body == BodyType.Male && HasBeard(look.Beard));
-            return IsKnownBody(look.Body) && isBeardValid && HasHairstyle(look.Hair) && HasSkinTone(look.Skin);
+            return IsKnownBody(look.Body) && isBeardValid && HasHairstyle(look.Body, look.Hair) && HasSkinTone(look.Skin);
         }
 
         /// <summary>
@@ -180,9 +218,9 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// A random look from its own seed, never from SimRandom: a local Random picks the body (female with
-        /// <see cref="FemaleChancePermille"/>), the hairstyle and the skin tone, each option equally likely, then for a male
-        /// body a beard with <see cref="BeardChancePermille"/> (equally likely among the beards), else none. An empty list
-        /// draws nothing and leaves that part none.
+        /// <see cref="FemaleChancePermille"/>), then a hairstyle of that body's list and the skin tone, each option equally
+        /// likely, then for a male body a beard with <see cref="BeardChancePermille"/> (equally likely among the beards), else
+        /// none. An empty list draws nothing and leaves that part none.
         /// </summary>
         public Appearance Roll(uint seed)
         {
@@ -207,11 +245,19 @@ namespace Pit.Sim.Content
             return Random.CreateFromIndex(math.min(seed, uint.MaxValue - 1));
         }
 
-        /// <summary>The hairstyle, the skin tone and the beard for a body, in this order from one Random.</summary>
+        /// <summary>The body's hairstyle, the skin tone and the beard for a body, in this order from one Random.</summary>
         private Appearance RollParts(BodyType body, ref Random random)
         {
             var look = new Appearance { Body = body };
-            look.Hair = Pick(ref Hairstyles, ref random);
+            if (body == BodyType.Male)
+            {
+                look.Hair = Pick(ref MaleHairstyles, ref random);
+            }
+            else if (body == BodyType.Female)
+            {
+                look.Hair = Pick(ref FemaleHairstyles, ref random);
+            }
+
             look.Skin = Pick(ref SkinTones, ref random);
             if (look.Body == BodyType.Male && Beards.Length > 0 && IsDrawn(BeardChancePermille, ref random))
             {

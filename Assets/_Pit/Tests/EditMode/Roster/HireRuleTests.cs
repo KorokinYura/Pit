@@ -41,6 +41,24 @@ namespace Pit.Tests.Roster
             Assert.That(sim.Gold, Is.EqualTo(0), "the next hire costs HireCost");
         }
 
+        /// <summary>
+        /// Decision 56: a chosen look with a hairstyle of the other body is refused by the rule and the hire alike, with
+        /// UnknownLook's words; nothing is paid.
+        /// </summary>
+        [TestCase(BodyType.Male, "hair_long")]
+        [TestCase(BodyType.Female, "hair_shaved")]
+        public void Hire_ChosenLookHairOfOtherBody_RefusedNothingPaid(BodyType body, string hair)
+        {
+            using var sim = new SimTestWorld();
+            sim.SetSingleton(Rules());
+            sim.Hire("first", "warrior");
+            var look = new Appearance { Body = body, Hair = new ContentId(hair), Skin = new ContentId("skin_tan") };
+
+            Step(sim, "second", "warrior", HireCost, HireCheck.UnknownLook, look);
+            Assert.That(sim.Gold, Is.EqualTo(HireCost), "a refusal pays nothing");
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo(RosterRefusals.UnknownLook));
+        }
+
         [Test]
         public void Price_FreeWhileHiredBelowFreeHires()
         {
