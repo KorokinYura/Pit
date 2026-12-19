@@ -46,6 +46,8 @@ Assets/_Pit/
     DevTools.unity  DevToolsLifetimeScope (child of PitLifetimeScope); loaded additively by DevToolsBootstrap
 ```
 
+The C# format and naming rules live in `.editorconfig` at the repository root; `tools/format.ps1` applies them and `tools/format.ps1 -Check` checks them (it reports naming, never renames).
+
 ## Assemblies
 
 Assembly dependency rules:
