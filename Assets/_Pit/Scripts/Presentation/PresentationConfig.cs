@@ -136,8 +136,11 @@ namespace Pit.Presentation
         public float CritNumberScale;
         [Tooltip("How far a number rises over its life, in screen tiles.")]
         public float NumberRise;
-        [Tooltip("How long a number stays (seconds of scaled time); it fades out over that time.")]
+        [Tooltip("How long a number stays (seconds of scaled time); it fades out after NumberHoldShare of that time.")]
         public float NumberSeconds;
+        [Tooltip("Share of NumberSeconds a number stays at its color's full alpha before it fades, evenly, to nothing at the end; 0 fades from the start, 1 never fades.")]
+        [Range(0f, 1f)]
+        public float NumberHoldShare;
 
         [Header("Groups")]
         [Tooltip("How long a group still shows as in combat after the last tick a living enemy targeted one of its living members (seconds of simulation time), so the icon doesn't flicker between swings.")]

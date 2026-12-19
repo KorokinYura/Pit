@@ -156,7 +156,15 @@ namespace Pit.Tests.PlayMode
 
             config.NumberOutlineWidth = _outlineWidth;
             config.NumberOutlineColor = _outlineColor;
+            Assert.That(config.NumberHoldShare, Is.GreaterThanOrEqualTo(0.5f), "NumberHoldShare in PresentationConfig.asset: a number undimmed in the middle of its life is the shipped look");
             hits.Sync(Time.time + StillSeconds * 0.5f);
+            foreach (var number in shown)
+            {
+                AssertDrawn(scene.Camera, number, config, OutlineWidth(scene.Camera, number, config), 1f, $"{number.text}, in the middle of its life");
+            }
+
+            float halfFaded = (1f + config.NumberHoldShare) * 0.5f;
+            hits.Sync(Time.time + StillSeconds * halfFaded);
             foreach (var number in shown)
             {
                 AssertDrawn(scene.Camera, number, config, OutlineWidth(scene.Camera, number, config), 0.5f, $"{number.text}, half faded");

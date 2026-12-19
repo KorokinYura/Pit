@@ -135,6 +135,7 @@ namespace Pit.Tests.Support
             Config.CritNumberScale = 1.5f;
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;
+            Config.NumberHoldShare = 0.4f;
             Config.Village = Track(ScriptableObject.CreateInstance<VillageConfig>());
             Config.Village.Seed = 1;
             Config.Village.WalkSpeed = 2f;

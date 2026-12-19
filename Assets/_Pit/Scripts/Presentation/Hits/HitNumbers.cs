@@ -19,14 +19,14 @@ namespace Pit.Presentation.Hits
     /// Events are read once, on the frame that first sees a new tick; when several ticks ran in one frame only the newest
     /// tick's events still exist, so the numbers of the skipped ones are lost. A number starts
     /// <see cref="PresentationConfig.NumberStartHeight"/> above its target's drawn position (where the hit was, when the
-    /// target has no view: a killed enemy), rises and fades (from its color's alpha) over
-    /// <see cref="PresentationConfig.NumberSeconds"/>, then goes back to the pool; a number's text is laid out once, when
-    /// it appears, and the fade rewrites only the alphas of its mesh. The font is a pixel one: at every zoom a font pixel is
-    /// drawn as whole screen pixels, the number nearest to the config's size, and a number moves by whole pixels
-    /// (<see cref="ScreenPixels"/>). Every number is drawn with one material of this class's own, which gives it the
-    /// config's outline. A change of the watched location releases every
-    /// number. A kind whose <see cref="GameSettings"/> switch is off shows no numbers, and switching it
-    /// off releases its numbers on screen. Reads the world only through read-only queries.
+    /// target has no view: a killed enemy), rises over <see cref="PresentationConfig.NumberSeconds"/>, then goes back to
+    /// the pool. It keeps its color's alpha for <see cref="PresentationConfig.NumberHoldShare"/> of that time and fades
+    /// evenly to nothing over the rest; a number's text is laid out once, when it appears, and the fade rewrites only
+    /// the alphas of its mesh. The font is a pixel one: at every zoom a font pixel is drawn as whole screen pixels, the
+    /// number nearest to the config's size, and a number moves by whole pixels (<see cref="ScreenPixels"/>). Every
+    /// number is drawn with one material of this class's own, which gives it the config's outline. A change of the
+    /// watched location releases every number. A kind whose <see cref="GameSettings"/> switch is off shows no numbers,
+    /// and switching it off releases its numbers on screen. Reads the world only through read-only queries.
     /// </summary>
     public sealed class HitNumbers : IDisposable
     {
@@ -165,8 +165,8 @@ namespace Pit.Presentation.Hits
         }
 
         /// <summary>
-        /// Moves every number up and fades it by how far it is into its life, at the size the zoom gives it now; releases
-        /// the ones whose life is over.
+        /// Moves every number up and, after its hold, fades it by how far it is into its life, at the size the zoom gives
+        /// it now; releases the ones whose life is over.
         /// </summary>
         private void Animate(float now)
         {
@@ -180,6 +180,7 @@ namespace Pit.Presentation.Hits
                 WriteOutline();
             }
 
+            float hold = _config.NumberHoldShare;
             float tile = _scene.Grid.cellSize.x;
             float rise = _config.NumberRise * tile;
             var screen = new ScreenPixels(_scene.Camera, _scene.ViewRoot);
@@ -197,7 +198,11 @@ namespace Pit.Presentation.Hits
 
                 view.Root.transform.localPosition = screen.Settle(view.Start + new Vector3(0f, rise * progress, 0f));
                 Resize(view, view.Kind == NumberKind.CritDamage ? critScale : scale);
-                Fade(view.Text, view.Alpha * (1f - progress));
+                // During the hold the mesh keeps the alpha Show built it with.
+                if (progress > hold)
+                {
+                    Fade(view.Text, view.Alpha * (1f - progress) / (1f - hold));
+                }
             }
         }
 

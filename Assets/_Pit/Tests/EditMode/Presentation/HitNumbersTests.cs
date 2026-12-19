@@ -279,7 +279,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void Number_RisesFadesAndIsReleasedAfterNumberSeconds()
+        public void Number_RisesAndIsReleasedAfterNumberSeconds()
         {
             _sim.RequestDamage(_hero, 4);
             _sim.Tick();
@@ -292,7 +292,6 @@ namespace Pit.Tests.Presentation
             Draw(seconds * 0.5f);
             Assert.That(number.transform.localPosition.y - start.y, Is.EqualTo(rise * 0.5f).Within(1.01f / PixelsPerUnit()), "to a whole pixel");
             Assert.That(number.transform.localPosition.x, Is.EqualTo(start.x).Within(1e-5f));
-            Assert.That(DrawnAlpha(number), Is.EqualTo(0.5f).Within(AlphaStep));
             Assert.That(_numbers.ActiveCount, Is.EqualTo(1));
 
             Draw(seconds);
@@ -301,18 +300,95 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void EveryKind_HoldsFullAlphaThenFadesToTheEnd()
+        {
+            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 50 });
+            _sim.RequestDamage(_hero, 4);
+            _sim.RequestDamage(_hero, 9, isCritical: true);
+            _sim.RequestHeal(_hero, 10);
+            _sim.Tick();
+            float hold = _rig.Config.NumberHoldShare;
+
+            Draw();
+            var numbers = ActiveNumbers();
+            Assert.That(Texts(), Is.EquivalentTo(new[] { "4", "9", "+10" }));
+            AssertAlphas(numbers, 1f, "at the start");
+
+            DrawShare(hold * 0.5f);
+            AssertAlphas(numbers, 1f, "in the middle of the hold");
+
+            DrawShare(hold * 0.5f);
+            AssertAlphas(numbers, 1f, "at the end of the hold");
+
+            DrawShare((1f - hold) * 0.5f);
+            AssertAlphas(numbers, 0.5f, "halfway through the rest");
+
+            DrawShare((1f - hold) * 0.25f);
+            AssertAlphas(numbers, 0.25f, "three quarters through the rest");
+
+            DrawShare((1f - hold) * 0.26f);
+            Assert.That(_numbers.ActiveCount, Is.Zero, "released at the end");
+        }
+
+        [Test]
         public void Fade_ScalesTheColorsAlpha()
         {
             _rig.Config.CharacterHitColor = new Color(1f, 0f, 0f, 0.8f);
             _sim.RequestDamage(_hero, 4);
             _sim.Tick();
+            float hold = _rig.Config.NumberHoldShare;
 
             Draw();
             var number = NumberWithText("4");
-            Assert.That(DrawnAlpha(number), Is.EqualTo(0.8f).Within(AlphaStep), "starts at the color's alpha");
+            DrawShare(hold * 0.5f);
+            Assert.That(DrawnAlpha(number), Is.EqualTo(0.8f).Within(AlphaStep), "holds the color's alpha");
 
-            Draw(_rig.Config.NumberSeconds * 0.5f);
+            DrawShare(hold * 0.5f + (1f - hold) * 0.5f);
             Assert.That(DrawnAlpha(number), Is.EqualTo(0.4f).Within(AlphaStep));
+        }
+
+        [TestCase(0f, 0.75f, 0.5f, 0.01f)]
+        [TestCase(1f, 1f, 1f, 1f)]
+        public void HoldShareAtItsEnds_FadesFromTheStartOrNever(float share, float atQuarter, float atHalf, float nearTheEnd)
+        {
+            _rig.Config.NumberHoldShare = share;
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+
+            Draw();
+            var number = NumberWithText("4");
+            Assert.That(DrawnAlpha(number), Is.EqualTo(1f).Within(AlphaStep));
+            DrawShare(0.25f);
+            Assert.That(DrawnAlpha(number), Is.EqualTo(atQuarter).Within(AlphaStep));
+            DrawShare(0.25f);
+            Assert.That(DrawnAlpha(number), Is.EqualTo(atHalf).Within(AlphaStep));
+            DrawShare(0.49f);
+            Assert.That(DrawnAlpha(number), Is.EqualTo(nearTheEnd).Within(AlphaStep));
+
+            DrawShare(0.02f);
+            Assert.That(_numbers.ActiveCount, Is.Zero, "released at the end");
+        }
+
+        /// <summary>The same text in the same color, so nothing but the new number itself asks for a fresh mesh.</summary>
+        [Test]
+        public void ReusedNumber_StartsUndimmed()
+        {
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+            Draw();
+            var faded = NumberWithText("4");
+            DrawShare(0.9f);
+            Assert.That(DrawnAlpha(faded), Is.LessThan(0.5f), "precondition: it faded");
+            DrawShare(0.2f);
+            Assert.That(_numbers.ActiveCount, Is.Zero, "precondition: back in the pool");
+
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+            Draw();
+
+            var reused = NumberWithText("4");
+            Assert.That(reused, Is.SameAs(faded), "precondition: the same view");
+            Assert.That(DrawnAlpha(reused), Is.EqualTo(1f).Within(AlphaStep));
         }
 
         [Test]
@@ -478,6 +554,20 @@ namespace Pit.Tests.Presentation
         private float ScreenPixelsPerFontPixel(TextMeshPro number)
         {
             return number.transform.lossyScale.x * PixelsPerUnit() / number.font.faceInfo.pointSize;
+        }
+
+        private void AssertAlphas(List<TextMeshPro> numbers, float alpha, string when)
+        {
+            foreach (var number in numbers)
+            {
+                Assert.That(DrawnAlpha(number), Is.EqualTo(alpha).Within(AlphaStep), $"{number.text} {when}");
+            }
+        }
+
+        /// <summary>A frame <paramref name="share"/> of a number's life after the last one.</summary>
+        private void DrawShare(float share)
+        {
+            Draw(_rig.Config.NumberSeconds * share);
         }
 
         private void Draw(float seconds = 1f)

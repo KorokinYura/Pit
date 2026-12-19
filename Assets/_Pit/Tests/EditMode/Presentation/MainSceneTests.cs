@@ -288,7 +288,7 @@ namespace Pit.Tests.Presentation
         /// <summary>
         /// The shipped damage and heal number look: the UI's static pixel font holding the digits and the plus sign, without
         /// fallbacks (none of its own, none in the TextMeshPro settings) and at scale 1; four colors told apart; a crit
-        /// bigger; a number that lives a while.
+        /// bigger; a number that lives a while, at first undimmed.
         /// </summary>
         private void AssertNumberLook(PresentationConfig config)
         {
@@ -322,6 +322,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.CritNumberScale, Is.GreaterThan(1f), "a crit is bigger");
             Assert.That(config.NumberRise, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.NumberSeconds, Is.GreaterThan(0f));
+            Assert.That(config.NumberHoldShare, Is.GreaterThan(0f).And.LessThan(1f), "a number is undimmed for a while, then fades");
         }
 
         /// <summary>
