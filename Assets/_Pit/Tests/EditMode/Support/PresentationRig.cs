@@ -118,6 +118,7 @@ namespace Pit.Tests.Support
             Config.PanSpeed = 1f;
             // An asset, so not destroyed with the rig.
             Config.NumberFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(NumberFontPath);
+            Config.NumberOrder = 1;
             Config.EnemyHitColor = Color.white;
             Config.EnemyCritColor = new Color(1f, 0.6f, 0f);
             Config.CharacterHitColor = Color.red;

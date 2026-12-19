@@ -4,8 +4,9 @@ namespace Pit.Presentation.Hits
 {
     /// <summary>
     /// The screen's pixel grid as the camera shows it, in the view root's space: what keeps a pixel font whole in the
-    /// world. The camera moves after the numbers, so while it moves the grid is a frame old: the sizes stay exact, only
-    /// where between two pixels a number stands is not. The camera and the view root are neither turned nor scaled.
+    /// world. The camera moves and zooms after the numbers, so the grid is a frame old then: while it moves, where
+    /// between two pixels a number stands is off; on the frame of a zoom step, the size is too. The camera and the view
+    /// root are neither turned nor scaled.
     /// </summary>
     public readonly struct ScreenPixels
     {
@@ -43,7 +44,7 @@ namespace Pit.Presentation.Hits
 
         private float Settle(float position, float origin)
         {
-            return origin + (Mathf.Floor((position - origin) * _perUnit) + OffCenter) / _perUnit;
+            return origin + (Mathf.Round((position - origin) * _perUnit - OffCenter) + OffCenter) / _perUnit;
         }
     }
 }

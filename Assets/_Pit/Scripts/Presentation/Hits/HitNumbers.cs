@@ -32,8 +32,6 @@ namespace Pit.Presentation.Hits
         // TextMeshPro (the scene text, not the UI one) draws an em of fontSize / 10 world units: this size is one unit,
         // and the view's scale makes it about NumberSize screen tiles.
         private const float UnitFontSize = 10f;
-        // The health bars are on the overlay layer too, at order 0.
-        private const int OrderOverBars = 1;
         private const string HitFormat = "{0}";
         private const string HealFormat = "+{0}";
 
@@ -141,6 +139,8 @@ namespace Pit.Presentation.Hits
             var feet = _units.TryGetViewPosition(target, out var drawn) ? drawn : _projection.ToView(position - _watched.Origin);
             var start = feet + new Vector3(0f, _config.NumberStartHeight * tile, 0f);
             view.Text.color = color;
+            // Before the mesh is built: TextMeshPro uploads a built one again when its scale changes.
+            Resize(view, ScaleOf(kind, new ScreenPixels(_scene.Camera, _scene.ViewRoot)));
             // No string allocated per number. The mesh is built now, once: the fade then only rewrites its vertex alphas.
             view.Text.SetText(kind == NumberKind.Heal ? HealFormat : HitFormat, amount);
             view.Text.ForceMeshUpdate();
@@ -165,13 +165,8 @@ namespace Pit.Presentation.Hits
             float tile = _scene.Grid.cellSize.x;
             float rise = _config.NumberRise * tile;
             var screen = new ScreenPixels(_scene.Camera, _scene.ViewRoot);
-            float fontPixels = _config.NumberFont.faceInfo.pointSize;
-            float wanted = screen.Count(_config.NumberSize * tile) / fontPixels;
-            int pixels = Mathf.Max(1, Mathf.RoundToInt(wanted));
-            // Far zoomed out both may round to the same: a crit stays the bigger one.
-            int critPixels = Mathf.Max(pixels + 1, Mathf.RoundToInt(wanted * _config.CritNumberScale));
-            float scale = screen.Length(pixels * fontPixels);
-            float critScale = screen.Length(critPixels * fontPixels);
+            float scale = ScaleOf(NumberKind.Damage, screen);
+            float critScale = ScaleOf(NumberKind.CritDamage, screen);
             for (int i = _active.Count - 1; i >= 0; i--)
             {
                 var view = _active[i];
@@ -186,6 +181,21 @@ namespace Pit.Presentation.Hits
                 Resize(view, view.Kind == NumberKind.CritDamage ? critScale : scale);
                 Fade(view.Text, view.Alpha * (1f - progress));
             }
+        }
+
+        /// <summary>The scale nearest to the config's size at which a font pixel is whole screen pixels.</summary>
+        private float ScaleOf(NumberKind kind, ScreenPixels screen)
+        {
+            float fontPixels = _config.NumberFont.faceInfo.pointSize;
+            float wanted = screen.Count(_config.NumberSize * _scene.Grid.cellSize.x) / fontPixels;
+            int pixels = Mathf.Max(1, Mathf.RoundToInt(wanted));
+            if (kind == NumberKind.CritDamage)
+            {
+                // Far zoomed out both may round to the same: a crit stays the bigger one.
+                pixels = Mathf.Max(pixels + 1, Mathf.RoundToInt(wanted * _config.CritNumberScale));
+            }
+
+            return screen.Length(pixels * fontPixels);
         }
 
         private void Resize(HitNumberView view, float scale)
@@ -275,7 +285,7 @@ namespace Pit.Presentation.Hits
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.rectTransform.sizeDelta = Vector2.zero;
             text.renderer.sortingLayerName = _config.OverlayLayer;
-            text.renderer.sortingOrder = OrderOverBars;
+            text.renderer.sortingOrder = _config.NumberOrder;
             return new HitNumberView(root, text);
         }
     }

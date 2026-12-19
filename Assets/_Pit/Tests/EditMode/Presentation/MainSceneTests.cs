@@ -307,6 +307,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(color.a, Is.GreaterThan(0f));
             }
 
+            Assert.That(config.NumberOrder, Is.GreaterThan(0), "above the health bars");
             Assert.That(config.NumberSize, Is.GreaterThan(0f));
             Assert.That(config.NumberStartHeight, Is.GreaterThan(0f), "a number starts above its unit's feet");
             Assert.That(config.CritNumberScale, Is.GreaterThan(1f), "a crit is bigger");

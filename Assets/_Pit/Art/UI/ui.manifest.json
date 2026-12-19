@@ -5428,7 +5428,7 @@
       "h": 12,
       "align": "left",
       "color": "text",
-      "note": "under the grid: '340 items' ('1 item'), '12 of 340' while a search is on"
+      "note": "under the grid: '340/1000', the stacks of the cap; '12 of 340' while a search is on"
     },
     "message": {
       "right": 0,

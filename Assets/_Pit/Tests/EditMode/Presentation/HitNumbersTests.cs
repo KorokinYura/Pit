@@ -269,9 +269,9 @@ namespace Pit.Tests.Presentation
             var above = new Vector3(0f, _rig.Config.NumberStartHeight * _rig.Scene.Grid.cellSize.x, 0f);
             Assert.That(above.y, Is.GreaterThan(0f), "precondition: numbers start above the feet");
             Assert.That(_frame.Units.TryGetViewPosition(_hero, out var heroView), Is.True);
-            Assert.That(Vector3.Distance(NumberWithText("4").transform.localPosition, heroView + above), Is.LessThan(1f / PixelsPerUnit()), "above the hero's drawn position");
+            Assert.That(Vector3.Distance(NumberWithText("4").transform.localPosition, heroView + above), Is.LessThan(SettleStep()), "above the hero's drawn position");
             var ratView = _frame.Projection.ToView(ratPosition);
-            Assert.That(Vector3.Distance(NumberWithText("1000").transform.localPosition, ratView + above), Is.LessThan(1f / PixelsPerUnit()), "no view: above the hit's position");
+            Assert.That(Vector3.Distance(NumberWithText("1000").transform.localPosition, ratView + above), Is.LessThan(SettleStep()), "no view: above the hit's position");
         }
 
         /// <summary>A font pixel of uneven width is what looks broken in a pixel font, so it is whole screen pixels at every zoom.</summary>
@@ -279,6 +279,8 @@ namespace Pit.Tests.Presentation
         [TestCase(6f)]
         [TestCase(7f)]
         [TestCase(12f)]
+        // Here 0.9 and 1.35 screen pixels per font pixel both round to one.
+        [TestCase(16f)]
         public void EveryZoom_FontPixelIsWholeScreenPixels_CritStillBigger(float zoom)
         {
             _rig.Scene.Camera.orthographicSize = zoom;
@@ -359,6 +361,12 @@ namespace Pit.Tests.Presentation
         private float SizeStep()
         {
             return 0.501f * _rig.Config.NumberFont.faceInfo.pointSize / PixelsPerUnit();
+        }
+
+        /// <summary>How far from its place a number may be drawn: half a screen pixel along each axis.</summary>
+        private float SettleStep()
+        {
+            return 0.501f * Mathf.Sqrt(2f) / PixelsPerUnit();
         }
 
         private float ScreenPixelsPerFontPixel(TextMeshPro number)

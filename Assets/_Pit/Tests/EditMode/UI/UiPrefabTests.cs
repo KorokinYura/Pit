@@ -110,7 +110,8 @@ namespace Pit.Tests.UI
         /// <summary>
         /// Every search field's hint and typed text: the capitals in the middle of the field (seven rows in fourteen, inside
         /// a frame, leave an odd row), the tails over the frame, and every glyph clear of the mask's edges, where the font's
-        /// shader fades it.
+        /// shader fades it. The one exception is the taller parentheses: their top row is a unit into the fade, since a mask a
+        /// unit higher lets the caret paint over the field's outline.
         /// </summary>
         [Test]
         public void SearchFields_TextsCenteredAndWhole()

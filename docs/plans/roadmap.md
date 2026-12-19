@@ -116,6 +116,12 @@ Found during the plan (2026-12-19, `2026-12-19-agent-tooling.md`) and deferred.
 - `SlotGridTests` has no case for `Rewind` and `Forget` on a grid without a scroll.
 - `StressTests.PropFade_250UnitsAmongWalls_UnderCeiling` went over its 0.5 ms ceiling in two runs on 2026-12-19 (0.591 and 0.507 ms, the second with a game running); 0.31–0.38 ms otherwise.
 
+### Tech debt from the UI text fixes
+
+Found by the reviews of the UI text fixes (2026-12-19) and deferred.
+
+- One shared home for the pixel scale formula (screen pixels per world unit, from the camera's height and orthographic size): `CameraRig.Pan` and `ScreenPixels` each compute it.
+
 ## Later
 
 - Release builds: add a release build profile with its own scene list (`overrideGlobalScenes`) that leaves out `DevTools.unity`; keep `DevToolsSceneStripper` as the safety net for builds started any other way. The build ships the interface font's license (`Assets/_Pit/Art/UI/Fonts/LICENSE.md`). Check that the first release build has no wrench, no Debug window and no test requests.

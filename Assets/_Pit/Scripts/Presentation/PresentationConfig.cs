@@ -111,6 +111,8 @@ namespace Pit.Presentation
         [Header("Damage and heal numbers")]
         [Tooltip("The numbers' font: the interface's pixel font (UiConfig.Font), without fallbacks; drawn on the overlay layer.")]
         public TMP_FontAsset NumberFont = null!;
+        [Tooltip("Order of the numbers within the overlay layer: above the health bars, which are at order 0.")]
+        public int NumberOrder;
         [Tooltip("Damage to an enemy.")]
         public Color EnemyHitColor;
         [Tooltip("A crit on an enemy.")]

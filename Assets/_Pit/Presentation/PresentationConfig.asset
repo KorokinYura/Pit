@@ -80,6 +80,7 @@ MonoBehaviour:
   PathMaterial: {fileID: 2100000, guid: 54fa1e7d4e799e04b9abc9b7d152982c, type: 2}
   PathGoalSprite: {fileID: 21300000, guid: ae44df24322c415b9289868889566158, type: 3}
   NumberFont: {fileID: 11400000, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
+  NumberOrder: 1
   EnemyHitColor: {r: 1, g: 1, b: 1, a: 1}
   EnemyCritColor: {r: 1, g: 0.55, b: 0.1, a: 1}
   CharacterHitColor: {r: 1, g: 0.2, b: 0.2, a: 1}
