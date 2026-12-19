@@ -390,10 +390,9 @@ namespace Pit.Tests.DevTools
             Assert.That((view.CharacterName.text, BagOf(view).Length), Is.EqualTo(("hurt", 1)), "precondition: the character part too");
 
             Assert.That(() => RunFrames(40), Is.Not.AllocatingGCMemory());
-            // The first counting recorder of a test run counts one allocation of its own setup (seen on the Linux CI
-            // editor, where this fixture is the first to count), so an empty count goes first.
-            int warmUp = CountAllocations(() => { });
-            Debug.Log($"PITDIAG steady warm-up {warmUp} second {CountAllocations(() => { })}");
+            // The first count of a test run includes one allocation of the recorder's own (the Linux CI editor, where
+            // this fixture counts first: an empty count gave 1, the next 0), so an empty count goes first.
+            CountAllocations(() => { });
             int ticked = CountAllocations(() => RunTicks(clock, 40));
             var text = new StringBuilder("Tick 1,100");
             Assert.That(ticked, Is.EqualTo(CountAllocations(() => Rewrite(view.Status, text, 40))), "TextMeshPro's own");
@@ -403,45 +402,6 @@ namespace Pit.Tests.DevTools
             view.Kill.interactable = false;
             RunTicks(clock, 5);
             Assert.That((view.Status.text, view.Kill.interactable), Is.EqualTo(("mark", false)), "closed: nothing is read or drawn");
-        }
-
-        // TEMPORARY diagnostic for the Linux-only 81 vs 80 in Steady_NoAllocation (CI, PR #57); removed after the run.
-        [Test]
-        public void Zz_Diag_TickAllocations_PerTick()
-        {
-            _stage.Start();
-            var hurt = Sim.Hire("hurt", "warrior");
-            var group = Sim.CreateGroup(hurt);
-            Sim.SendGroup(group, "arena");
-            Sim.Observe(group);
-            Sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
-            Sim.Put(Sim.InventoryOf(hurt), 0, "iron_ore", 12);
-            _stage.Container.Resolve<Rejections>().Say("reason");
-            _stage.Frame(ticks: 1);
-            var view = _stage.Open();
-            using var clocks = Sim.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<SimClock>());
-            var clock = clocks.GetSingletonEntity();
-            Sim.EntityManager.SetComponentData(clock, new SimClock { Tick = 1000 });
-            RunTicks(clock, 60);
-            RunFrames(40);
-            for (int window = 0; window < 3; window++)
-            {
-                var counts = new int[40];
-                for (int i = 0; i < 40; i++)
-                {
-                    counts[i] = CountAllocations(() => RunTicks(clock, 1));
-                }
-
-                var text = new StringBuilder("Tick 1,100");
-                int rewrite = CountAllocations(() => Rewrite(view.Status, text, 40));
-                int frames = CountAllocations(() => RunFrames(40));
-                Debug.Log($"PITDIAG window {window}: ticks sum {counts.Sum()} [{string.Join(",", counts)}] rewrite40 {rewrite} frames40 {frames} status '{view.Status.text}'");
-            }
-
-            var single = new StringBuilder("Tick 9,999");
-            int one = CountAllocations(() => view.Status.SetText(single));
-            int two = CountAllocations(() => view.Status.SetText(single));
-            Debug.Log($"PITDIAG SetText changed {one} same {two} platform {Application.platform} culture {System.Globalization.CultureInfo.CurrentCulture.Name}");
         }
 
         /// <summary>The pooled view forgets the opening; the speed, the refusals and Quick start are the dev tools', which go on.</summary>
