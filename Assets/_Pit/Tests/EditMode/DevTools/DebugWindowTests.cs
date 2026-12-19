@@ -390,6 +390,10 @@ namespace Pit.Tests.DevTools
             Assert.That((view.CharacterName.text, BagOf(view).Length), Is.EqualTo(("hurt", 1)), "precondition: the character part too");
 
             Assert.That(() => RunFrames(40), Is.Not.AllocatingGCMemory());
+            // The first counting recorder of a test run counts one allocation of its own setup (seen on the Linux CI
+            // editor, where this fixture is the first to count), so an empty count goes first.
+            int warmUp = CountAllocations(() => { });
+            Debug.Log($"PITDIAG steady warm-up {warmUp} second {CountAllocations(() => { })}");
             int ticked = CountAllocations(() => RunTicks(clock, 40));
             var text = new StringBuilder("Tick 1,100");
             Assert.That(ticked, Is.EqualTo(CountAllocations(() => Rewrite(view.Status, text, 40))), "TextMeshPro's own");
