@@ -105,6 +105,12 @@ Found by the whole-`main` review of 2026-12-19 (`2026-12-19-main-review-fixes.md
 - No stress crowd has quests taken, so `QuestProgressSystem`'s work and its early-out are not loaded by the tick tests.
 - No test ties a real `SaveSession` load to the readers that wait for it (`RosterReader`, `BottomBarReader`): their tests finish `LoadStatus` by hand.
 
+### Tech debt from the Agent tooling plan
+
+Found while adding the Roslyn analyzers (2026-12-19, `2026-12-19-agent-tooling.md` Task 3) and deferred.
+
+- **`DEVELOPMENT_BUILD` is deprecated (UAC0009, 20 places):** it decides which builds contain the test tools. The rule is off in `Assets/Default.ruleset` until Yura picks the replacement; the asmdef constraints of `Pit.DevTools` and the PlayMode tests and `DevToolsSceneStripper` change with it. Best done before a Unity upgrade removes the symbol.
+
 ## Later
 
 - Release builds: add a release build profile with its own scene list (`overrideGlobalScenes`) that leaves out `DevTools.unity`; keep `DevToolsSceneStripper` as the safety net for builds started any other way. The build ships the interface font's license (`Assets/_Pit/Art/UI/Fonts/LICENSE.md`). Check that the first release build has no wrench, no Debug window and no test requests.

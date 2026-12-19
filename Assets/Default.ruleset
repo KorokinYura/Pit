@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Severities of the Roslyn analyzers in Unity's script compile, for every Pit assembly. A rule not listed keeps its
+  analyzer's default (most UNT rules: Info, which the compile doesn't print). List only rules whose analyzer runs there:
+  Microsoft.Unity.Analyzers (UNT), Unity's own (UAC, UAL) and Entities' (EA). The IDE and CA rules don't; format and
+  naming rules live in .editorconfig.
+  A rule that doesn't fit Pit is None here with its reason, never suppressed line by line.
+-->
+<RuleSet Name="Pit" Description="Analyzer severities for every Pit assembly." ToolsVersion="10.0">
+  <Rules AnalyzerId="Microsoft.Unity.Analyzers" RuleNamespace="Microsoft.Unity.Analyzers">
+    <!-- An empty Unity message still costs a call from the engine. -->
+    <Rule Id="UNT0001" Action="Warning" />
+    <!-- `??`, `?.`, `??=` and `is null` skip Unity's null check, so a destroyed object passes as a live one: compare with
+         `== null`. -->
+    <Rule Id="UNT0007" Action="Warning" />
+    <Rule Id="UNT0008" Action="Warning" />
+    <Rule Id="UNT0023" Action="Warning" />
+    <Rule Id="UNT0029" Action="Warning" />
+  </Rules>
+  <Rules AnalyzerId="Unity.Analyzers.Common" RuleNamespace="Unity.Analyzers.Common">
+    <!-- DEVELOPMENT_BUILD is deprecated. A Development Build still sets its replacement UNITY_INCLUDE_INSTRUMENTATION for
+         now, but so do the Instrumented, Checked and Debug code variants, so a swap could put the test tools into other
+         builds. Pit.DevTools.asmdef, the PlayMode tests' asmdef and DevToolsSceneStripper would have to move with it.
+         Back on when the test tools leave that symbol (docs/plans/roadmap.md, Tech debt). -->
+    <Rule Id="UAC0009" Action="None" />
+  </Rules>
+</RuleSet>

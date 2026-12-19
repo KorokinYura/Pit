@@ -26,6 +26,7 @@ Assets/_Pit/
     EditMode/       Pit.Tests.EditMode.asmdef system tests on a test World
       Support/      the shared harness: SimTestWorld, TestContent, TestConfig, SimStateHasher, ScriptedRun, ...
     PlayMode/       Pit.Tests.PlayMode.asmdef the slice smoke test, the subscene re-stream test (`SubsceneRestreamTests`) and the rendered frame-time tests (`WallDenseFieldTests`, `BigFieldTests`, `GroupPanelFieldTests`, `VillageTests`) on the real scenes (`GameScenes` loads them)
+  Analyzers/        Microsoft.Unity.Analyzers.dll (Roslyn analyzers, label `RoslynAnalyzer`, no platforms) and its `LICENSE.md` with the version
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests) and ContentCatalog.asset listing them all
   Balance/          BalanceScenarios.asset: the balance report's scenarios (a test-only asset type from Pit.Tests.EditMode)
   Art/Placeholders/ generated placeholder sprites (a blending ground tile's 16 blend sprites are `<name>_blend_00` … `_15`); Tiles/ their `MapTile`s, one asset per tile, named `<name>_tile` (ground, walls, decor and the zones `zone_01_tile` … `zone_16_tile`)
@@ -47,6 +48,8 @@ Assets/_Pit/
 ```
 
 The C# format and naming rules live in `.editorconfig` at the repository root; `tools/format.ps1` applies them and `tools/format.ps1 -Check` checks them (it reports naming, never renames).
+
+Roslyn analyzers run in Unity's script compile, over every `Pit.*` assembly: Microsoft.Unity.Analyzers (`UNT`, in `Assets/_Pit/Analyzers/`), Unity's own (`UAC`, `UAL`) and Entities' (`EA`). Their severities live in `Assets/Default.ruleset`, and only there: a rule it doesn't list keeps its default (most `UNT` rules: Info, which the compile doesn't print), a default-Info rule Pit wants is `Warning` there (an empty Unity message; `??`, `?.`, `??=` and `is null` on a Unity object, which miss a destroyed one), and a rule that doesn't fit Pit is `None` there with the reason, never suppressed line by line. Pit's code has no analyzer warnings; a compile shows only those of the assemblies it rebuilt. `IDE` and `CA` rules don't run in this compile.
 
 ## Assemblies
 

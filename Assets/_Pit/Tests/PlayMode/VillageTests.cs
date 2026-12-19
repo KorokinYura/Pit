@@ -124,7 +124,11 @@ namespace Pit.Tests.PlayMode
                 _mouse = null;
             }
 
-            _camera?.ResetAspect();
+            if (_camera != null)
+            {
+                _camera.ResetAspect();
+            }
+
             _camera = null;
             GiveStashBack();
             if (_hasTakenQuest)

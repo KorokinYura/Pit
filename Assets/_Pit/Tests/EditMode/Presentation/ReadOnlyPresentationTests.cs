@@ -672,8 +672,18 @@ namespace Pit.Tests.Presentation
 
                 var lines = view.LinesOf(category);
                 var line = lines[tick % lines.Count];
-                line.Switch?.onClick.Invoke();
-                line.Right?.onClick.Invoke();
+                var toggle = line.Switch;
+                if (toggle != null)
+                {
+                    toggle.onClick.Invoke();
+                }
+
+                var right = line.Right;
+                if (right != null)
+                {
+                    right.onClick.Invoke();
+                }
+
                 if (line.Choices.Count > 0)
                 {
                     line.Choices[tick % 2].onClick.Invoke();

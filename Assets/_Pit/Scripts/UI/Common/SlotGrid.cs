@@ -183,7 +183,11 @@ namespace Pit.UI.Common
         /// <summary>Back to its top; drawn again at the next place.</summary>
         public void Rewind()
         {
-            _scroll?.Rewind();
+            if (_scroll != null)
+            {
+                _scroll.Rewind();
+            }
+
             _count = -1;
         }
 
@@ -200,7 +204,10 @@ namespace Pit.UI.Common
             _count = -1;
             _version = 0;
             _firstRow = -1;
-            _scroll?.Rewind();
+            if (_scroll != null)
+            {
+                _scroll.Rewind();
+            }
         }
     }
 }
