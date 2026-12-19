@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Presentation.Hits;
 using Pit.Sim.Combat;
@@ -12,6 +13,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Pit.Tests.Presentation
 {
@@ -87,7 +89,7 @@ namespace Pit.Tests.Presentation
             Assert.That(number.color, Is.EqualTo(_rig.Config.EnemyHitColor));
             Assert.That(number.font, Is.EqualTo(_rig.Config.NumberFont));
             Assert.That(number.renderer.sortingLayerName, Is.EqualTo(_rig.Config.OverlayLayer));
-            Assert.That(number.transform.localScale.x, Is.EqualTo(_rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x).Within(1e-5f));
+            Assert.That(number.transform.localScale.x, Is.EqualTo(_rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x).Within(SizeStep()));
         }
 
         [Test]
@@ -103,8 +105,21 @@ namespace Pit.Tests.Presentation
             var normal = NumberWithText("3");
             var crit = NumberWithText("7");
             Assert.That(crit.color, Is.EqualTo(_rig.Config.EnemyCritColor));
-            Assert.That(crit.transform.localScale.x, Is.EqualTo(_rig.Config.CritNumberScale * normal.transform.localScale.x).Within(1e-5f));
-            Assert.That(crit.transform.localScale.y, Is.EqualTo(_rig.Config.CritNumberScale * normal.transform.localScale.y).Within(1e-5f));
+            AssertCritSize(crit, normal);
+        }
+
+        /// <summary>Both are on the overlay layer, where an equal order would leave it to the renderer.</summary>
+        [Test]
+        public void Number_DrawnOverTheHealthBars()
+        {
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+
+            Draw();
+
+            var bars = _rig.Scene.ViewRoot.GetComponentsInChildren<SortingGroup>().Where(group => group.sortingLayerName == _rig.Config.OverlayLayer).ToList();
+            Assert.That(bars, Is.Not.Empty, "precondition: the hero has a health bar");
+            Assert.That(bars, Has.All.Matches<SortingGroup>(bar => bar.sortingOrder < NumberWithText("4").renderer.sortingOrder));
         }
 
         [Test]
@@ -120,7 +135,7 @@ namespace Pit.Tests.Presentation
             var crit = NumberWithText("9");
             Assert.That(normal.color, Is.EqualTo(_rig.Config.CharacterHitColor));
             Assert.That(crit.color, Is.EqualTo(_rig.Config.CharacterHitColor), "a crit on a character stays red");
-            Assert.That(crit.transform.localScale.x, Is.EqualTo(_rig.Config.CritNumberScale * normal.transform.localScale.x).Within(1e-5f));
+            AssertCritSize(crit, normal);
         }
 
         [Test]
@@ -134,7 +149,105 @@ namespace Pit.Tests.Presentation
 
             var number = NumberWithText("+10");
             Assert.That(number.color, Is.EqualTo(_rig.Config.HealColor));
-            Assert.That(number.transform.localScale.x, Is.EqualTo(_rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x).Within(1e-5f));
+            Assert.That(number.transform.localScale.x, Is.EqualTo(_rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x).Within(SizeStep()));
+        }
+
+        /// <summary>One material for every kind, so they share an SRP batch (still a draw per number); what it draws is checked in PlayMode (HitNumberOutlineTests).</summary>
+        [Test]
+        public void EveryKind_DrawnWithTheConfigsOutline()
+        {
+            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 50 });
+            _sim.RequestDamage(_hero, 4);
+            _sim.RequestDamage(_hero, 9, isCritical: true);
+            _sim.RequestHeal(_hero, 10);
+            _sim.Tick();
+
+            Draw();
+
+            Assert.That(Texts(), Is.EquivalentTo(new[] { "4", "9", "+10" }));
+            var material = NumberWithText("4").renderer.sharedMaterial;
+            AssertOutline(material);
+            Assert.That(material.mainTexture, Is.SameAs(_rig.Config.NumberFont.atlasTexture));
+            Assert.That(NumberWithText("9").renderer.sharedMaterial, Is.SameAs(material));
+            Assert.That(NumberWithText("+10").renderer.sharedMaterial, Is.SameAs(material));
+        }
+
+        [Test]
+        public void OutlineChangedInTheConfig_NumbersOnScreenFollow()
+        {
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+            Draw();
+
+            _rig.Config.NumberOutlineColor = new Color(0.3f, 0f, 0.1f, 0.9f);
+            _rig.Config.NumberOutlineWidth = 0.9f;
+            Draw(0.01f);
+
+            AssertOutline(NumberWithText("4").renderer.sharedMaterial);
+        }
+
+        [Test]
+        public void Dispose_DestroysTheOutlineMaterial_NotTheFonts()
+        {
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+            Draw();
+            var material = NumberWithText("4").renderer.sharedMaterial;
+            var fontMaterial = _rig.Config.NumberFont.material;
+            Assert.That(material, Is.Not.SameAs(fontMaterial), "precondition: a material of its own");
+
+            _numbers.Dispose();
+
+            Assert.That(material == null, Is.True);
+            Assert.That(fontMaterial != null, Is.True);
+        }
+
+        /// <summary>
+        /// TextMeshPro draws one font pixel of margin around a glyph: room for the widest outline, and no more, so it ends
+        /// before the next glyph's body.
+        /// </summary>
+        [Test]
+        public void GlyphMargin_IsOneFontPixel()
+        {
+            _sim.RequestDamage(_hero, 10);
+            _sim.Tick();
+
+            Draw();
+
+            var number = NumberWithText("10");
+            for (int i = 0; i < number.textInfo.characterCount; i++)
+            {
+                var character = number.textInfo.characterInfo[i];
+                var glyph = character.textElement.glyph.glyphRect;
+                float unit = 1f / number.font.faceInfo.pointSize;
+                var size = character.vertex_TR.position - character.vertex_BL.position;
+                Assert.That(size.x, Is.EqualTo((glyph.width + 2) * unit).Within(1e-4f));
+                Assert.That(size.y, Is.EqualTo((glyph.height + 2) * unit).Within(1e-4f));
+            }
+        }
+
+        /// <summary>
+        /// The outline's shader looks one font pixel past a glyph's margin of one: ink there would be drawn as a piece of
+        /// another glyph. A read past the atlas' edge follows its wrap mode, as the shader's does.
+        /// </summary>
+        [Test]
+        public void Atlas_TwoEmptyTexelsAroundEveryGlyphOfANumber()
+        {
+            const int reach = 2;
+            var font = _rig.Config.NumberFont;
+            var atlas = font.atlasTexture;
+            foreach (char letter in "0123456789+")
+            {
+                var rect = font.characterLookupTable[letter].glyph.glyphRect;
+                for (int y = rect.y - reach; y < rect.y + rect.height + reach; y++)
+                {
+                    for (int x = rect.x - reach; x < rect.x + rect.width + reach; x++)
+                    {
+                        bool isInside = x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height;
+                        Assert.That(isInside || atlas.GetPixel(x, y).a == 0f, Is.True, $"ink at ({x}, {y}), beside '{letter}'");
+                    }
+                }
+            }
         }
 
         [Test]
@@ -166,7 +279,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void Number_RisesFadesAndIsReleasedAfterNumberSeconds()
+        public void Number_RisesAndIsReleasedAfterNumberSeconds()
         {
             _sim.RequestDamage(_hero, 4);
             _sim.Tick();
@@ -177,9 +290,8 @@ namespace Pit.Tests.Presentation
             float rise = _rig.Config.NumberRise * _rig.Scene.Grid.cellSize.x;
 
             Draw(seconds * 0.5f);
-            Assert.That(number.transform.localPosition.y - start.y, Is.EqualTo(rise * 0.5f).Within(1e-4f));
+            Assert.That(number.transform.localPosition.y - start.y, Is.EqualTo(rise * 0.5f).Within(1.01f / PixelsPerUnit()), "to a whole pixel");
             Assert.That(number.transform.localPosition.x, Is.EqualTo(start.x).Within(1e-5f));
-            Assert.That(DrawnAlpha(number), Is.EqualTo(0.5f).Within(AlphaStep));
             Assert.That(_numbers.ActiveCount, Is.EqualTo(1));
 
             Draw(seconds);
@@ -188,18 +300,95 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void EveryKind_HoldsFullAlphaThenFadesToTheEnd()
+        {
+            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 50 });
+            _sim.RequestDamage(_hero, 4);
+            _sim.RequestDamage(_hero, 9, isCritical: true);
+            _sim.RequestHeal(_hero, 10);
+            _sim.Tick();
+            float hold = _rig.Config.NumberHoldShare;
+
+            Draw();
+            var numbers = ActiveNumbers();
+            Assert.That(Texts(), Is.EquivalentTo(new[] { "4", "9", "+10" }));
+            AssertAlphas(numbers, 1f, "at the start");
+
+            DrawShare(hold * 0.5f);
+            AssertAlphas(numbers, 1f, "in the middle of the hold");
+
+            DrawShare(hold * 0.5f);
+            AssertAlphas(numbers, 1f, "at the end of the hold");
+
+            DrawShare((1f - hold) * 0.5f);
+            AssertAlphas(numbers, 0.5f, "halfway through the rest");
+
+            DrawShare((1f - hold) * 0.25f);
+            AssertAlphas(numbers, 0.25f, "three quarters through the rest");
+
+            DrawShare((1f - hold) * 0.26f);
+            Assert.That(_numbers.ActiveCount, Is.Zero, "released at the end");
+        }
+
+        [Test]
         public void Fade_ScalesTheColorsAlpha()
         {
             _rig.Config.CharacterHitColor = new Color(1f, 0f, 0f, 0.8f);
             _sim.RequestDamage(_hero, 4);
             _sim.Tick();
+            float hold = _rig.Config.NumberHoldShare;
 
             Draw();
             var number = NumberWithText("4");
-            Assert.That(DrawnAlpha(number), Is.EqualTo(0.8f).Within(AlphaStep), "starts at the color's alpha");
+            DrawShare(hold * 0.5f);
+            Assert.That(DrawnAlpha(number), Is.EqualTo(0.8f).Within(AlphaStep), "holds the color's alpha");
 
-            Draw(_rig.Config.NumberSeconds * 0.5f);
+            DrawShare(hold * 0.5f + (1f - hold) * 0.5f);
             Assert.That(DrawnAlpha(number), Is.EqualTo(0.4f).Within(AlphaStep));
+        }
+
+        [TestCase(0f, 0.75f, 0.5f, 0.01f)]
+        [TestCase(1f, 1f, 1f, 1f)]
+        public void HoldShareAtItsEnds_FadesFromTheStartOrNever(float share, float atQuarter, float atHalf, float nearTheEnd)
+        {
+            _rig.Config.NumberHoldShare = share;
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+
+            Draw();
+            var number = NumberWithText("4");
+            Assert.That(DrawnAlpha(number), Is.EqualTo(1f).Within(AlphaStep));
+            DrawShare(0.25f);
+            Assert.That(DrawnAlpha(number), Is.EqualTo(atQuarter).Within(AlphaStep));
+            DrawShare(0.25f);
+            Assert.That(DrawnAlpha(number), Is.EqualTo(atHalf).Within(AlphaStep));
+            DrawShare(0.49f);
+            Assert.That(DrawnAlpha(number), Is.EqualTo(nearTheEnd).Within(AlphaStep));
+
+            DrawShare(0.02f);
+            Assert.That(_numbers.ActiveCount, Is.Zero, "released at the end");
+        }
+
+        /// <summary>The same text in the same color, so nothing but the new number itself asks for a fresh mesh.</summary>
+        [Test]
+        public void ReusedNumber_StartsUndimmed()
+        {
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+            Draw();
+            var faded = NumberWithText("4");
+            DrawShare(0.9f);
+            Assert.That(DrawnAlpha(faded), Is.LessThan(0.5f), "precondition: it faded");
+            DrawShare(0.2f);
+            Assert.That(_numbers.ActiveCount, Is.Zero, "precondition: back in the pool");
+
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+            Draw();
+
+            var reused = NumberWithText("4");
+            Assert.That(reused, Is.SameAs(faded), "precondition: the same view");
+            Assert.That(DrawnAlpha(reused), Is.EqualTo(1f).Within(AlphaStep));
         }
 
         [Test]
@@ -254,9 +443,131 @@ namespace Pit.Tests.Presentation
             var above = new Vector3(0f, _rig.Config.NumberStartHeight * _rig.Scene.Grid.cellSize.x, 0f);
             Assert.That(above.y, Is.GreaterThan(0f), "precondition: numbers start above the feet");
             Assert.That(_frame.Units.TryGetViewPosition(_hero, out var heroView), Is.True);
-            Assert.That(Vector3.Distance(NumberWithText("4").transform.localPosition, heroView + above), Is.LessThan(1e-4f), "above the hero's drawn position");
+            Assert.That(Vector3.Distance(NumberWithText("4").transform.localPosition, heroView + above), Is.LessThan(SettleStep()), "above the hero's drawn position");
             var ratView = _frame.Projection.ToView(ratPosition);
-            Assert.That(Vector3.Distance(NumberWithText("1000").transform.localPosition, ratView + above), Is.LessThan(1e-3f), "no view: above the hit's position");
+            Assert.That(Vector3.Distance(NumberWithText("1000").transform.localPosition, ratView + above), Is.LessThan(SettleStep()), "no view: above the hit's position");
+        }
+
+        /// <summary>A font pixel of uneven width is what looks broken in a pixel font, so it is whole screen pixels at every zoom.</summary>
+        [TestCase(3f)]
+        [TestCase(6f)]
+        [TestCase(7f)]
+        [TestCase(12f)]
+        // Here 0.9 and 1.35 screen pixels per font pixel both round to one.
+        [TestCase(16f)]
+        public void EveryZoom_FontPixelIsWholeScreenPixels_CritStillBigger(float zoom)
+        {
+            _rig.Scene.Camera.orthographicSize = zoom;
+            _sim.RequestDamage(_hero, 4);
+            _sim.RequestDamage(_hero, 9, isCritical: true);
+            _sim.Tick();
+
+            Draw();
+
+            float normal = ScreenPixelsPerFontPixel(NumberWithText("4"));
+            float crit = ScreenPixelsPerFontPixel(NumberWithText("9"));
+            Assert.That(normal, Is.GreaterThan(0.99f).And.EqualTo(Mathf.Round(normal)).Within(1e-3f));
+            Assert.That(crit, Is.EqualTo(Mathf.Round(crit)).Within(1e-3f));
+            Assert.That(crit, Is.GreaterThan(normal + 0.5f));
+        }
+
+        [Test]
+        public void ZoomWhileShown_FontPixelStaysWhole()
+        {
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+            Draw();
+
+            _rig.Scene.Camera.orthographicSize = 7f;
+            Draw(0.01f);
+
+            float pixels = ScreenPixelsPerFontPixel(NumberWithText("4"));
+            Assert.That(pixels, Is.EqualTo(Mathf.Round(pixels)).Within(1e-3f));
+        }
+
+        /// <summary>
+        /// A glyph's edge on the middle of a screen pixel is drawn to either side of it by rounding noise; an odd digit
+        /// count is centered by half a font pixel, so both kinds are checked.
+        /// </summary>
+        [Test]
+        public void GlyphEdges_KeepOffPixelCenters()
+        {
+            _rig.Scene.Camera.transform.position = new Vector3(0.123f, 0.456f, -10f);
+            _sim.RequestDamage(_hero, 4);
+            _sim.RequestDamage(_hero, 14);
+            _sim.Tick();
+
+            Draw();
+            for (int frame = 0; frame < 10; frame++)
+            {
+                AssertOffPixelCenters(NumberWithText("4"));
+                AssertOffPixelCenters(NumberWithText("14"));
+                Draw(0.05f);
+            }
+        }
+
+        private void AssertOffPixelCenters(TextMeshPro number)
+        {
+            for (int i = 0; i < number.textInfo.characterCount; i++)
+            {
+                var corner = number.transform.TransformPoint(number.textInfo.characterInfo[i].vertex_BL.position);
+                var screen = _rig.Scene.Camera.WorldToScreenPoint(corner);
+                Assert.That(Mathf.Abs(Mathf.Repeat(screen.x, 1f) - 0.5f), Is.GreaterThan(0.2f), $"x of {number.text}");
+                Assert.That(Mathf.Abs(Mathf.Repeat(screen.y, 1f) - 0.5f), Is.GreaterThan(0.2f), $"y of {number.text}");
+            }
+        }
+
+        private void AssertOutline(Material material)
+        {
+            Assert.That(material.shader, Is.SameAs(_rig.Config.NumberShader));
+            // A material converts its colors to linear and back.
+            Assert.That(Vector4.Distance(material.GetColor("_OutlineColor"), _rig.Config.NumberOutlineColor), Is.LessThan(1e-4f));
+            Assert.That(material.GetFloat("_OutlineWidth"), Is.EqualTo(_rig.Config.NumberOutlineWidth));
+        }
+
+        private void AssertCritSize(TextMeshPro crit, TextMeshPro normal)
+        {
+            float size = _rig.Config.CritNumberScale * _rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x;
+            Assert.That(crit.transform.localScale.x, Is.GreaterThan(normal.transform.localScale.x));
+            Assert.That(crit.transform.localScale.x, Is.EqualTo(size).Within(SizeStep()));
+            Assert.That(crit.transform.localScale.y, Is.EqualTo(crit.transform.localScale.x));
+        }
+
+        private float PixelsPerUnit()
+        {
+            var camera = _rig.Scene.Camera;
+            return camera.pixelHeight / (2f * camera.orthographicSize);
+        }
+
+        /// <summary>How far a number's size may be from the config's: half a screen pixel per font pixel.</summary>
+        private float SizeStep()
+        {
+            return 0.501f * _rig.Config.NumberFont.faceInfo.pointSize / PixelsPerUnit();
+        }
+
+        /// <summary>How far from its place a number may be drawn: half a screen pixel along each axis.</summary>
+        private float SettleStep()
+        {
+            return 0.501f * Mathf.Sqrt(2f) / PixelsPerUnit();
+        }
+
+        private float ScreenPixelsPerFontPixel(TextMeshPro number)
+        {
+            return number.transform.lossyScale.x * PixelsPerUnit() / number.font.faceInfo.pointSize;
+        }
+
+        private void AssertAlphas(List<TextMeshPro> numbers, float alpha, string when)
+        {
+            foreach (var number in numbers)
+            {
+                Assert.That(DrawnAlpha(number), Is.EqualTo(alpha).Within(AlphaStep), $"{number.text} {when}");
+            }
+        }
+
+        /// <summary>A frame <paramref name="share"/> of a number's life after the last one.</summary>
+        private void DrawShare(float share)
+        {
+            Draw(_rig.Config.NumberSeconds * share);
         }
 
         private void Draw(float seconds = 1f)

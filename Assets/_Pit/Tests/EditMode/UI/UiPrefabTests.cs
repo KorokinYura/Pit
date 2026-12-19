@@ -36,6 +36,9 @@ namespace Pit.Tests.UI
     /// <summary>The shipped UI prefabs: what a broken reference would only show in play.</summary>
     public sealed class UiPrefabTests
     {
+        /// <summary>The columns a corner bracket takes in window.png, from the window's side.</summary>
+        private const float CornerWidth = 14f;
+
         [Test]
         public void Prefabs_ReferencesSet_NoMissingScripts()
         {
@@ -105,6 +108,112 @@ namespace Pit.Tests.UI
             }
 
             Assert.That(count, Is.GreaterThan(0), "the prefabs have texts");
+        }
+
+        /// <summary>
+        /// Every search field's hint and typed text: the capitals in the middle of the field (seven rows in fourteen, inside
+        /// a frame, leave an odd row), the tails over the frame, and every glyph clear of the mask's edges, where the font's
+        /// shader fades it. The one exception is the taller parentheses: their top row is a unit into the fade, since a mask a
+        /// unit higher lets the caret paint over the field's outline.
+        /// </summary>
+        [Test]
+        public void SearchFields_TextsCenteredAndWhole()
+        {
+            const float frame = 2f;
+            const float maskFade = 2f;
+            var canvas = new GameObject("Canvas", typeof(Canvas));
+            try
+            {
+                int count = 0;
+                foreach (var prefab in Prefabs())
+                {
+                    foreach (var shipped in prefab.GetComponentsInChildren<SearchField>(true))
+                    {
+                        // A copy on a canvas: PixelText settles only the texts of live objects.
+                        var search = Object.Instantiate(shipped, canvas.transform);
+                        var field = (RectTransform)search.transform;
+                        foreach (var text in new[] { search.Hint, search.Field.textComponent })
+                        {
+                            string where = $"{prefab.name}/{text.name}";
+                            Write(search, text, "Search");
+                            var capitals = GlyphBounds(text, field);
+                            float above = field.rect.yMax - capitals.yMax;
+                            float below = capitals.yMin - field.rect.yMin;
+                            Assert.That(above, Is.EqualTo(below).Within(1f), where);
+
+                            Write(search, text, "Spicy jug");
+                            var tails = GlyphBounds(text, field);
+                            Assert.That(tails.yMin - field.rect.yMin, Is.GreaterThanOrEqualTo(frame), where);
+                            var mask = VisibleArea(search.GetComponentInChildren<RectMask2D>(), field);
+                            Assert.That(tails.yMin - mask.yMin, Is.GreaterThanOrEqualTo(maskFade), where);
+                            Assert.That(mask.yMax - tails.yMax, Is.GreaterThanOrEqualTo(maskFade), where);
+                        }
+
+                        count++;
+                    }
+                }
+
+                Assert.That(count, Is.GreaterThan(0), "the prefabs have search fields");
+            }
+            finally
+            {
+                Object.DestroyImmediate(canvas);
+            }
+        }
+
+        /// <summary>The count under the grid clears the frame's corner bracket and starts where the grid's own text does.</summary>
+        [Test]
+        public void StashWindow_CountClearsTheCorner()
+        {
+            var canvas = new GameObject("Canvas", typeof(Canvas));
+            try
+            {
+                var window = Object.Instantiate(Config().WindowPrefabs.Single(shipped => shipped.Id == WindowId.Stash).Prefab, canvas.transform);
+                var root = (RectTransform)window.transform;
+                var view = window.GetComponent<StashView>();
+                view.Count.text = "0/1000";
+                view.Empty.text = "0/1000";
+
+                var count = GlyphBounds(view.Count, root);
+
+                Assert.That(count.xMin - root.rect.xMin, Is.GreaterThanOrEqualTo(CornerWidth));
+                Assert.That(count.xMin, Is.EqualTo(GlyphBounds(view.Empty, root).xMin), "in line with the grid's text");
+                view.Count.text = "1000 of 1000";
+                Assert.That(view.Count.preferredWidth, Is.LessThanOrEqualTo(view.Count.rectTransform.rect.width), "the longest count is whole");
+            }
+            finally
+            {
+                Object.DestroyImmediate(canvas);
+            }
+        }
+
+        /// <summary>The window's line keeps as far from the right corner's bracket as the count from the left one's, and is whole beside the longest count.</summary>
+        [Test]
+        public void StashWindow_MessageClearsTheCorner()
+        {
+            var canvas = new GameObject("Canvas", typeof(Canvas));
+            try
+            {
+                var window = Object.Instantiate(Config().WindowPrefabs.Single(shipped => shipped.Id == WindowId.Stash).Prefab, canvas.transform);
+                var root = (RectTransform)window.transform;
+                var view = window.GetComponent<StashView>();
+                view.Count.text = "1000 of 1000";
+                view.Message.text = VillageLines.SelectFirst;
+
+                var count = GlyphBounds(view.Count, root);
+                var message = GlyphBounds(view.Message, root);
+
+                Assert.That(root.rect.xMax - message.xMax, Is.GreaterThanOrEqualTo(CornerWidth));
+                Assert.That(message.xMin, Is.GreaterThan(count.xMax), "the two don't meet");
+                Assert.That(view.Message.preferredWidth, Is.LessThanOrEqualTo(view.Message.rectTransform.rect.width), "the message is whole");
+                var place = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["stash"]!;
+                var rect = view.Message.rectTransform;
+                Assert.That((float)place["grid"]!["w"]! - rect.anchoredPosition.x - rect.rect.width, Is.EqualTo((float)place["message"]!["right"]!), "the manifest's stash.message.right");
+            }
+            finally
+            {
+                Object.DestroyImmediate(canvas);
+            }
         }
 
         /// <summary>Only the item card's body reads markup (its description's color); it wraps the content's words so none is read.</summary>
@@ -1651,6 +1760,43 @@ namespace Pit.Tests.UI
         private DevToolsConfig DevTools()
         {
             return AssetDatabase.LoadAssetAtPath<DevToolsConfig>(DebugStage.ConfigPath);
+        }
+
+        /// <summary>Into the hint, or as the player types it: the field owns its text component's text.</summary>
+        private void Write(SearchField search, TMP_Text target, string words)
+        {
+            if (target == search.Hint)
+            {
+                target.text = words;
+                return;
+            }
+
+            search.Field.text = words;
+        }
+
+        /// <summary>Where the text's glyphs are drawn, in the space of <paramref name="space"/>.</summary>
+        private Rect GlyphBounds(TMP_Text text, RectTransform space)
+        {
+            // TextMeshPro draws a bitmap glyph one empty unit wider on every side.
+            const float margin = 1f;
+            text.ForceMeshUpdate(true);
+            var mesh = text.textInfo.meshInfo[0];
+            var bounds = new Bounds(space.InverseTransformPoint(text.transform.TransformPoint(mesh.vertices[0])), Vector3.zero);
+            for (int i = 1; i < mesh.vertexCount; i++)
+            {
+                bounds.Encapsulate(space.InverseTransformPoint(text.transform.TransformPoint(mesh.vertices[i])));
+            }
+
+            return Rect.MinMaxRect(bounds.min.x + margin, bounds.min.y + margin, bounds.max.x - margin, bounds.max.y - margin);
+        }
+
+        /// <summary>What the mask lets through: its rect less its padding (left, bottom, right, top), in the space of <paramref name="space"/>.</summary>
+        private Rect VisibleArea(RectMask2D mask, RectTransform space)
+        {
+            var rect = mask.rectTransform.rect;
+            var min = space.InverseTransformPoint(mask.transform.TransformPoint(new Vector3(rect.xMin + mask.padding.x, rect.yMin + mask.padding.y)));
+            var max = space.InverseTransformPoint(mask.transform.TransformPoint(new Vector3(rect.xMax - mask.padding.z, rect.yMax - mask.padding.w)));
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         private IEnumerable<GameObject> Prefabs()

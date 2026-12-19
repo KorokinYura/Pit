@@ -83,7 +83,7 @@ Found by the whole-`main` review after Death and the new look (`2026-12-09-main-
 
 - Every unit view builds all its layer renderers, though enemies use one.
 - The `Bodies` pool is not prewarmed.
-- Neither is `HitNumbers`' pool: the first mass kill of a session costs one long frame, most of it in the presentation and the UI (`measurements.md`, the Kill enemies burst). Measure `HitNumbers` against `LootViews` in it, then consider prewarming their `ViewPool`s (Plan 05 M5d review).
+- Neither is `HitNumbers`' pool: the first mass kill of a session costs one long frame, most of it in the presentation and the UI (`measurements.md`, the Kill enemies burst). Measure `HitNumbers` against `LootViews` in it, then consider prewarming their `ViewPool`s (Plan 05 M5d review). The first use of the numbers' outline shader (`PixelTextOutline`) falls into the same frame and belongs to the same measurement.
 - `BigFieldTests` should place its own hero by the entry, so it does not depend on fixture order (the smoke test leaves the hero at its lone spot; putting it back raised `WallDenseFieldTests`' tick p99 about 4 ms, mechanism not found).
 - `guidelines/locations-and-groups.md`'s body mechanism bullet and `measurements.md`'s superseded runs could move out to their own documents.
 
@@ -115,6 +115,12 @@ Found during the plan (2026-12-19, `2026-12-19-agent-tooling.md`) and deferred.
 - Nine findings of `UNT` rules left at Info or off: UNT0039 in `CharacterRowView` (2), UNT0021 in `PointerTip`; in tests UNT0024 in `UnitAnimatorTests` (2), UNT0017 in `PresentationRig`, UNT0034 in `UiLoopTests`, UNT0042 in `GroupPanelViewTests`, UNT0044 in `ForgeViewTests`.
 - `SlotGridTests` has no case for `Rewind` and `Forget` on a grid without a scroll.
 - `StressTests.PropFade_250UnitsAmongWalls_UnderCeiling` went over its 0.5 ms ceiling in two runs on 2026-12-19 (0.591 and 0.507 ms, the second with a game running); 0.31–0.38 ms otherwise.
+
+### Tech debt from the UI text fixes
+
+Found by the reviews of the UI text fixes (2026-12-19) and deferred.
+
+- One shared home for the pixel scale formula (screen pixels per world unit, from the camera's height and orthographic size): `CameraRig.Pan` and `ScreenPixels` each compute it.
 
 ## Later
 

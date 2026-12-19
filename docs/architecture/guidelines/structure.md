@@ -25,7 +25,7 @@ Assets/_Pit/
   Tests/
     EditMode/       Pit.Tests.EditMode.asmdef system tests on a test World
       Support/      the shared harness: SimTestWorld, TestContent, TestConfig, SimStateHasher, ScriptedRun, ...
-    PlayMode/       Pit.Tests.PlayMode.asmdef the slice smoke test, the UI in the real game (`UiSmokeTests`), the subscene re-stream test (`SubsceneRestreamTests`), the screenshot tour (`ScreenshotTour`, only with `-Screenshots`) and the rendered frame-time tests (`WallDenseFieldTests`, `BigFieldTests`, `GroupPanelFieldTests`, `VillageTests`) on the real scenes (`GameScenes` loads them)
+    PlayMode/       Pit.Tests.PlayMode.asmdef the slice smoke test, the UI in the real game (`UiSmokeTests`), the subscene re-stream test (`SubsceneRestreamTests`), what the numbers' shader draws (`HitNumberOutlineTests`), the screenshot tour (`ScreenshotTour`, only with `-Screenshots`) and the rendered frame-time tests (`WallDenseFieldTests`, `BigFieldTests`, `GroupPanelFieldTests`, `VillageTests`) on the real scenes (`GameScenes` loads them)
   Analyzers/        the Roslyn analyzers (label `RoslynAnalyzer`, no platforms): Microsoft.Unity.Analyzers.dll with its `LICENSE.md` (the version), and Pit.Analyzers.dll, built from `tools/analyzers/` by `tools/build-analyzers.ps1`
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests) and ContentCatalog.asset listing them all
   Balance/          BalanceScenarios.asset: the balance report's scenarios (a test-only asset type from Pit.Tests.EditMode)
@@ -38,7 +38,7 @@ Assets/_Pit/
   Art/Paths/        the path line's map sprites (64 pixels per unit, point, no compression, pivots from `ui.manifest.json`'s `mapSprites`): `path_goal`, the goal ring
   Art/Palettes/     Placeholders.prefab: the tile palette (isometric) the location maps are painted with; Zones.prefab: the zone tiles' palette;
                     GrassMix.asset: a 2D Tilemap Extras `RandomBrush` over grass a/b/c
-  Presentation/     PresentationConfig.asset (every look-and-feel value but the maps, the class and enemy looks and the UI); PathLine.mat (the path lines' unlit sprite material); UiConfig.asset (every look-and-feel value of the UI, its font and its prefabs); SaveSettings.asset (the autosave interval's choices and default, read by `PitLifetimeScope`); DevTools/ (DevToolsConfig.asset and DebugWindow.prefab, which only it names; a release build has neither)
+  Presentation/     PresentationConfig.asset (every look-and-feel value but the maps, the class and enemy looks and the UI); PathLine.mat (the path lines' unlit sprite material); PixelTextOutline.shader (the numbers' shader; Pit's own shaders live here, referenced from the config asset that uses them, so a build includes them); UiConfig.asset (every look-and-feel value of the UI, its font and its prefabs); SaveSettings.asset (the autosave interval's choices and default, read by `PitLifetimeScope`); DevTools/ (DevToolsConfig.asset and DebugWindow.prefab, which only it names; a release build has neither)
   Scenes/
     Main.unity      isometric Grid with an empty MapRoot under it, view root, camera target, main camera with a CinemachineBrain,
                     follow camera (CinemachineCamera), EventSystem (InputSystemUIInputModule), UiCanvas, PresentationScene, PitLifetimeScope

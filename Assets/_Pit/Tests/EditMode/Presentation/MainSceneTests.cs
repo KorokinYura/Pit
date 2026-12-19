@@ -286,14 +286,15 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The shipped damage and heal number look: one static SDF font holding the digits and the plus sign, without
+        /// The shipped damage and heal number look: the UI's static pixel font holding the digits and the plus sign, without
         /// fallbacks (none of its own, none in the TextMeshPro settings) and at scale 1; four colors told apart; a crit
-        /// bigger; a number that lives a while.
+        /// bigger; a number that lives a while, at first undimmed.
         /// </summary>
         private void AssertNumberLook(PresentationConfig config)
         {
             var font = config.NumberFont;
             Assert.That(font, Is.Not.Null);
+            Assert.That(font, Is.SameAs(AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).Font), "the interface's pixel font");
             Assert.That(font.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Static));
             Assert.That(font.HasCharacters("0123456789+"), Is.True, "every glyph of a number is baked in");
             Assert.That(font.fallbackFontAssetTable, Is.Null.Or.Empty, "no fallback fonts of its own");
@@ -306,11 +307,22 @@ namespace Pit.Tests.Presentation
                 Assert.That(color.a, Is.GreaterThan(0f));
             }
 
+            Assert.That(config.NumberShader, Is.SameAs(AssetDatabase.LoadAssetAtPath<Shader>(PresentationRig.NumberShaderPath)));
+            Assert.That(ShaderUtil.ShaderHasError(config.NumberShader), Is.False);
+            Assert.That(config.NumberOutlineWidth, Is.GreaterThan(0f).And.LessThan(0.5f), "thin: two digits' outlines don't overlap where a font pixel is more than one screen pixel");
+            Assert.That(config.NumberOutlineColor.a, Is.GreaterThan(0.5f));
+            foreach (var color in colors)
+            {
+                Assert.That(config.NumberOutlineColor.grayscale, Is.LessThan(color.grayscale * 0.5f), "darker than every number");
+            }
+
+            Assert.That(config.NumberOrder, Is.GreaterThan(0), "above the health bars");
             Assert.That(config.NumberSize, Is.GreaterThan(0f));
             Assert.That(config.NumberStartHeight, Is.GreaterThan(0f), "a number starts above its unit's feet");
             Assert.That(config.CritNumberScale, Is.GreaterThan(1f), "a crit is bigger");
             Assert.That(config.NumberRise, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.NumberSeconds, Is.GreaterThan(0f));
+            Assert.That(config.NumberHoldShare, Is.GreaterThan(0f).And.LessThan(1f), "a number is undimmed for a while, then fades");
         }
 
         /// <summary>
