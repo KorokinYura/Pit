@@ -21,6 +21,8 @@ $regenerate = "Agents: ask Yura to regenerate the project files (Unity editor, P
 $env:DOTNET_NOLOGO = "1"
 $env:DOTNET_GENERATE_ASPNET_CERTIFICATE = "false"
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = "1"
+# MSBuild would leave idle worker processes behind for the next build, and Start-Process -Wait waits for those too.
+$env:MSBUILDDISABLENODEREUSE = "1"
 
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     Write-Host "dotnet is not installed: the formatter needs a .NET SDK, 9.0.200 or newer (tested with 11.0.101)."
