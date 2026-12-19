@@ -22,6 +22,7 @@ namespace Pit.Sim.Quests
             _requests = SystemAPI.QueryBuilder().WithAll<AbandonQuestRequest>().Build();
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<QuestLog>();
+            state.RequireForUpdate<SimConfig>();
         }
 
         [BurstCompile]
@@ -31,7 +32,7 @@ namespace Pit.Sim.Quests
             state.CompleteDependency();
             var log = SystemAPI.GetSingletonEntity<QuestLog>();
             // Checked through a read-only lookup, written only for a quest dropped: a refusal moves no change version.
-            var active = SystemAPI.GetBufferLookup<ActiveQuest>(true)[log];
+            var rule = new QuestTakeRule(SystemAPI.GetBufferLookup<ActiveQuest>(true)[log], SystemAPI.GetBufferLookup<CompletedQuest>(true)[log], SystemAPI.GetSingleton<SimConfig>());
             var logs = SystemAPI.GetBufferLookup<ActiveQuest>();
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
@@ -40,7 +41,7 @@ namespace Pit.Sim.Quests
             requests.Sort(new QuestIdOrder());
             for (int i = 0; i < requests.Length; i++)
             {
-                int index = IndexOf(active, requests[i]);
+                int index = rule.IndexOf(requests[i].QuestId);
                 if (index < 0)
                 {
                     rejections.Reject(QuestRefusals.NotTaken);
@@ -54,19 +55,6 @@ namespace Pit.Sim.Quests
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
-        }
-
-        private int IndexOf(DynamicBuffer<ActiveQuest> active, AbandonQuestRequest request)
-        {
-            for (int i = 0; i < active.Length; i++)
-            {
-                if (active[i].QuestId == request.QuestId)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
         }
 
         /// <summary>Requests in quest id order, never by entity index (guidelines 4.2).</summary>

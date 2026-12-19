@@ -50,21 +50,24 @@ namespace Pit.Sim.Items
         {
             // Main-thread buffer writes; stat and AI jobs read inventories and equipment.
             state.CompleteDependency();
+            var seenInventories = SystemAPI.GetBufferLookup<InventorySlot>(true);
+            var seenEquipment = SystemAPI.GetBufferLookup<EquipmentSlot>(true);
             var inventories = SystemAPI.GetBufferLookup<InventorySlot>();
             var equipment = SystemAPI.GetBufferLookup<EquipmentSlot>();
+            var stashes = SystemAPI.GetComponentLookup<SharedStash>(true);
+            var members = SystemAPI.GetComponentLookup<GroupMember>(true);
+            var groups = SystemAPI.GetComponentLookup<Group>(true);
             var mover = new ItemMover
             {
-                Containers = new ItemContainers(
-                    inventories,
-                    equipment,
-                    SystemAPI.GetComponentLookup<SharedStash>(true),
-                    SystemAPI.GetComponentLookup<GroupMember>(true),
-                    SystemAPI.GetComponentLookup<Group>(true)),
+                Seen = new ItemContainers(seenInventories, seenEquipment, stashes, members, groups),
+                Containers = new ItemContainers(inventories, equipment, stashes, members, groups),
                 Fallen = SystemAPI.GetComponentLookup<Fallen>(true),
                 Living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager),
                 Transforms = SystemAPI.GetComponentLookup<LocalTransform>(true),
                 Radii = SystemAPI.GetComponentLookup<BodyRadius>(true),
                 HandOverRule = new HandOverRule(SystemAPI.GetSingleton<SimConfig>()),
+                SeenInventories = seenInventories,
+                SeenEquipment = seenEquipment,
                 Inventories = inventories,
                 Equipment = equipment,
                 StatsChanged = SystemAPI.GetComponentLookup<PermanentStatsChanged>(),
@@ -153,40 +156,51 @@ namespace Pit.Sim.Items
             }
         }
 
-        /// <summary>Applies one move; on failure both containers are restored from a backup taken before any change.</summary>
+        /// <summary>
+        /// Applies one move; on failure after a write both containers are restored from a backup taken before any change.
+        /// Everything is read through the read-only lookups, so a move refused before its first write leaves the
+        /// containers' change versions as they were (requests.md).
+        /// </summary>
         private struct ItemMover
         {
+            /// <summary>The containers read-only, for every read.</summary>
+            public ItemContainers Seen;
+            /// <summary>The containers read-write, only through Write and Edit.</summary>
             public ItemContainers Containers;
             public ComponentLookup<Fallen> Fallen;
             public LivingUnits Living;
             public ComponentLookup<LocalTransform> Transforms;
             public ComponentLookup<BodyRadius> Radii;
             public HandOverRule HandOverRule;
+            public BufferLookup<InventorySlot> SeenInventories;
+            public BufferLookup<EquipmentSlot> SeenEquipment;
             public BufferLookup<InventorySlot> Inventories;
             public BufferLookup<EquipmentSlot> Equipment;
             public ComponentLookup<PermanentStatsChanged> StatsChanged;
             public BufferLookup<KnownSkill> KnownSkills;
             public BlobAssetReference<ContentBlob> Content;
+            private bool _isWritten;
 
             public bool TryMove(in MoveItemRequest request, out FixedString128Bytes reason)
             {
                 reason = default;
+                _isWritten = false;
                 var from = request.From;
                 var to = request.To;
-                if (!Containers.Exists(from) || !Containers.Exists(to))
+                if (!Seen.Exists(from) || !Seen.Exists(to))
                 {
                     reason = "Item container does not exist.";
                     return false;
                 }
 
-                if (Containers.IsFallen(from.Owner, Fallen) || Containers.IsFallen(to.Owner, Fallen))
+                if (Seen.IsFallen(from.Owner, Fallen) || Seen.IsFallen(to.Owner, Fallen))
                 {
                     reason = ItemRefusals.DeadCharacter;
                     return false;
                 }
 
-                var stack = Containers.Get(from, request.FromSlot);
-                if (request.FromSlot >= Containers.SlotCount(from) || stack.IsEmpty)
+                var stack = Seen.Get(from, request.FromSlot);
+                if (request.FromSlot >= Seen.SlotCount(from) || stack.IsEmpty)
                 {
                     reason = "Nothing to move in that slot.";
                     return false;
@@ -211,7 +225,7 @@ namespace Pit.Sim.Items
                     return false;
                 }
 
-                if (from.Owner != to.Owner && !Containers.IsInHub(to) && !MayHandOver(from, to, out reason))
+                if (from.Owner != to.Owner && !Seen.IsInHub(to) && !MayHandOver(from, to, out reason))
                 {
                     return false;
                 }
@@ -223,15 +237,7 @@ namespace Pit.Sim.Items
 
                 var fromBackup = Backup(from);
                 var toBackup = Backup(to);
-                bool isToStash = Containers.IsStash(to);
-                var stash = isToStash ? Containers.GetInventory(to, Content) : default;
                 bool isMoved = TryApply(request, stack, count, out reason);
-                // Writes to a named slot don't keep to the stash's limit by themselves.
-                if (isMoved && isToStash && stash.IsOverLimit)
-                {
-                    reason = ItemRefusals.StashFull;
-                    isMoved = false;
-                }
 
                 // Displaced items return to the source by slot fit alone, which can't see the other hand.
                 if (isMoved && (!AreHandsValid(from, true) || !AreHandsValid(to, true)))
@@ -250,7 +256,7 @@ namespace Pit.Sim.Items
                     FlagStatsChanged(from);
                     FlagStatsChanged(to);
                 }
-                else
+                else if (_isWritten)
                 {
                     Restore(toBackup);
                     Restore(fromBackup);
@@ -265,7 +271,7 @@ namespace Pit.Sim.Items
             private bool MayHandOver(in ItemContainerRef from, in ItemContainerRef to, out FixedString128Bytes reason)
             {
                 reason = ItemRefusals.NotHere;
-                if (Containers.IsStash(from))
+                if (Seen.IsStash(from))
                 {
                     return false;
                 }
@@ -329,7 +335,7 @@ namespace Pit.Sim.Items
             private bool TryEquip(in ItemContainerRef from, int fromSlot, in ItemStack stack, in ItemContainerRef to, int toSlot, out FixedString128Bytes reason)
             {
                 reason = default;
-                if (!Containers.Accepts(to, toSlot, stack, Content))
+                if (!Seen.Accepts(to, toSlot, stack, Content))
                 {
                     reason = "The item does not fit that slot.";
                     return false;
@@ -337,12 +343,12 @@ namespace Pit.Sim.Items
 
                 bool isSameContainer = from.Equals(to);
                 var displacedSlots = new FixedList32Bytes<int>();
-                if (!Containers.Get(to, toSlot).IsEmpty)
+                if (!Seen.Get(to, toSlot).IsEmpty)
                 {
                     displacedSlots.Add(toSlot);
                 }
 
-                var kind = Equipment[to.Owner][toSlot].Kind;
+                var kind = SeenEquipment[to.Owner][toSlot].Kind;
                 if (kind == EquipmentSlotKind.MainHand && TypeOf(stack.ItemId) == EquipmentType.TwoHandedWeapon)
                 {
                     AddDisplaced(ref displacedSlots, to, FindSlot(to, EquipmentSlotKind.OffHand), isSameContainer ? fromSlot : -1, false);
@@ -352,23 +358,31 @@ namespace Pit.Sim.Items
                     AddDisplaced(ref displacedSlots, to, FindSlot(to, EquipmentSlotKind.MainHand), isSameContainer ? fromSlot : -1, true);
                 }
 
+                if (kind == EquipmentSlotKind.OffHand
+                    && !default(EquipmentFit).AreHandsValid(EquipmentType.None, TypeOf(stack.ItemId), MayDualWield(to.Owner))
+                    && IsDisplacedIntoSource(from, fromSlot, to, displacedSlots))
+                {
+                    reason = ItemRefusals.OffHandWeapon;
+                    return false;
+                }
+
                 var displaced = new FixedList128Bytes<ItemStack>();
                 for (int i = 0; i < displacedSlots.Length; i++)
                 {
-                    displaced.Add(Containers.Get(to, displacedSlots[i]));
-                    Containers.Set(to, displacedSlots[i], default);
+                    displaced.Add(Seen.Get(to, displacedSlots[i]));
+                    Write(to, displacedSlots[i], default);
                 }
 
-                Containers.Set(to, toSlot, stack);
+                Write(to, toSlot, stack);
                 int first = 0;
-                if (displaced.Length > 0 && Containers.Accepts(from, fromSlot, displaced[0], Content))
+                if (displaced.Length > 0 && Seen.Accepts(from, fromSlot, displaced[0], Content))
                 {
-                    Containers.Set(from, fromSlot, displaced[0]);
+                    Write(from, fromSlot, displaced[0]);
                     first = 1;
                 }
                 else
                 {
-                    Containers.Set(from, fromSlot, default);
+                    Write(from, fromSlot, default);
                 }
 
                 for (int i = first; i < displaced.Length; i++)
@@ -384,6 +398,16 @@ namespace Pit.Sim.Items
             }
 
             /// <summary>
+            /// Whether the source slot alone takes everything displaced. Otherwise placing the rest may fail, and that
+            /// reason comes before the hands' one, so such a move is checked after its writes.
+            /// </summary>
+            private bool IsDisplacedIntoSource(in ItemContainerRef from, int fromSlot, in ItemContainerRef to, in FixedList32Bytes<int> displacedSlots)
+            {
+                return displacedSlots.Length == 0
+                    || (displacedSlots.Length == 1 && Seen.Accepts(from, fromSlot, Seen.Get(to, displacedSlots[0]), Content));
+            }
+
+            /// <summary>
             /// Moves into a chosen inventory slot: fill an empty one or merge the same stackable item. Onto another item it
             /// swaps inside one container; from another container the item goes into the target's free room instead.
             /// </summary>
@@ -395,22 +419,31 @@ namespace Pit.Sim.Items
                 int toSlot = request.ToSlot;
                 var moving = stack;
                 moving.Count = count;
-                if (toSlot >= Containers.SlotCount(to) && Containers.IsFullStash(to))
+                if (toSlot >= Seen.SlotCount(to) && Seen.IsFullStash(to))
                 {
                     reason = ItemRefusals.StashFull;
                     return false;
                 }
 
-                if (toSlot >= Containers.SlotCount(to) || !Containers.Accepts(to, toSlot, moving, Content))
+                if (toSlot >= Seen.SlotCount(to) || !Seen.Accepts(to, toSlot, moving, Content))
                 {
                     reason = "The item does not fit that slot.";
                     return false;
                 }
 
-                var target = Containers.Get(to, toSlot);
+                var target = Seen.Get(to, toSlot);
                 if (target.IsEmpty)
                 {
-                    Containers.Set(to, toSlot, moving);
+                    // A write to a named slot doesn't keep to the stash's limit by itself. A whole stack moved inside the
+                    // stash adds none.
+                    bool isNewStack = !from.Equals(to) || count < stack.Count;
+                    if (isNewStack && Seen.IsFullStash(to))
+                    {
+                        reason = ItemRefusals.StashFull;
+                        return false;
+                    }
+
+                    Write(to, toSlot, moving);
                     TakeFrom(from, request.FromSlot, stack, count);
                     return true;
                 }
@@ -421,18 +454,19 @@ namespace Pit.Sim.Items
                     if (added > 0)
                     {
                         target.Count += added;
-                        Containers.Set(to, toSlot, target);
+                        Write(to, toSlot, target);
                     }
 
                     // Inside one container the rest stays put; from another one it goes into the target's free room.
                     if (!from.Equals(to) && added < count)
                     {
-                        added += Containers.GetInventory(to, Content).TryAdd(stack.ItemId, count - added, stack.IsLocked);
-                        if (added == 0)
+                        if (added == 0 && !Seen.GetInventory(to, Content).CanAcceptAny(stack.ItemId))
                         {
                             reason = NoRoomReason(to, stack.ItemId);
                             return false;
                         }
+
+                        added += Edit(to).TryAdd(stack.ItemId, count - added, stack.IsLocked);
                     }
 
                     if (added > 0)
@@ -454,8 +488,8 @@ namespace Pit.Sim.Items
                     return false;
                 }
 
-                Containers.Set(to, toSlot, stack);
-                Containers.Set(from, request.FromSlot, target);
+                Write(to, toSlot, stack);
+                Write(from, request.FromSlot, target);
                 return true;
             }
 
@@ -463,22 +497,25 @@ namespace Pit.Sim.Items
             private bool TryStoreAnywhere(in ItemContainerRef from, int fromSlot, in ItemStack stack, int count, in ItemContainerRef to, out FixedString128Bytes reason)
             {
                 reason = default;
-                int maxStack = MaxStackOf(stack.ItemId);
-                var inventory = Containers.GetInventory(to, Content);
-                int added;
-                if (stack.Instance != Entity.Null || maxStack == 1)
+                bool isWhole = stack.Instance != Entity.Null || MaxStackOf(stack.ItemId) == 1;
+                if (isWhole && count != stack.Count)
                 {
-                    if (count != stack.Count)
-                    {
-                        reason = "Invalid item count.";
-                        return false;
-                    }
-
-                    added = inventory.TryPlace(stack) ? count : 0;
+                    reason = "Invalid item count.";
+                    return false;
                 }
-                else
+
+                int added = 0;
+                if (Seen.GetInventory(to, Content).CanAcceptAny(stack.ItemId))
                 {
-                    added = inventory.TryAdd(stack.ItemId, count, stack.IsLocked);
+                    var inventory = Edit(to);
+                    if (!isWhole)
+                    {
+                        added = inventory.TryAdd(stack.ItemId, count, stack.IsLocked);
+                    }
+                    else if (inventory.TryPlace(stack))
+                    {
+                        added = count;
+                    }
                 }
 
                 if (added == 0)
@@ -495,7 +532,7 @@ namespace Pit.Sim.Items
             private FixedString128Bytes NoRoomReason(in ItemContainerRef to, ContentId itemId)
             {
                 FixedString128Bytes reason = "No room for the item.";
-                if (Containers.IsStash(to) && MaxStackOf(itemId) > 0)
+                if (Seen.IsStash(to) && MaxStackOf(itemId) > 0)
                 {
                     reason = ItemRefusals.StashFull;
                 }
@@ -514,7 +551,7 @@ namespace Pit.Sim.Items
                 int mainHand = FindSlot(container, EquipmentSlotKind.MainHand);
                 if (mainHand >= 0
                     && type == EquipmentType.OneHandedWeapon
-                    && TypeOf(Containers.Get(container, mainHand).ItemId) == EquipmentType.TwoHandedWeapon)
+                    && TypeOf(Seen.Get(container, mainHand).ItemId) == EquipmentType.TwoHandedWeapon)
                 {
                     return mainHand;
                 }
@@ -523,15 +560,15 @@ namespace Pit.Sim.Items
                 bool mayTakeOffHand = fit.AreHandsValid(EquipmentType.None, type, MayDualWield(container.Owner));
                 int offHand = mayTakeOffHand ? -1 : FindSlot(container, EquipmentSlotKind.OffHand);
                 int fitting = -1;
-                int count = Containers.SlotCount(container);
+                int count = Seen.SlotCount(container);
                 for (int slot = 0; slot < count; slot++)
                 {
-                    if (!Containers.Accepts(container, slot, stack, Content) || slot == offHand)
+                    if (!Seen.Accepts(container, slot, stack, Content) || slot == offHand)
                     {
                         continue;
                     }
 
-                    if (Containers.Get(container, slot).IsEmpty)
+                    if (Seen.Get(container, slot).IsEmpty)
                     {
                         return slot;
                     }
@@ -549,15 +586,15 @@ namespace Pit.Sim.Items
             {
                 if (container.Kind == ContainerKind.Inventory)
                 {
-                    return Containers.GetInventory(container, Content).TryPlace(stack);
+                    return Edit(container).TryPlace(stack);
                 }
 
-                int count = Containers.SlotCount(container);
+                int count = Seen.SlotCount(container);
                 for (int slot = 0; slot < count; slot++)
                 {
-                    if (Containers.Get(container, slot).IsEmpty && Containers.Accepts(container, slot, stack, Content))
+                    if (Seen.Get(container, slot).IsEmpty && Seen.Accepts(container, slot, stack, Content))
                     {
-                        Containers.Set(container, slot, stack);
+                        Write(container, slot, stack);
                         return true;
                     }
                 }
@@ -576,7 +613,7 @@ namespace Pit.Sim.Items
                     return;
                 }
 
-                var held = Containers.Get(container, slot);
+                var held = Seen.Get(container, slot);
                 if (held.IsEmpty || (onlyTwoHanded && TypeOf(held.ItemId) != EquipmentType.TwoHandedWeapon))
                 {
                     return;
@@ -589,12 +626,12 @@ namespace Pit.Sim.Items
             {
                 var rest = stack;
                 rest.Count -= count;
-                Containers.Set(container, slot, rest.Count > 0 ? rest : default);
+                Write(container, slot, rest.Count > 0 ? rest : default);
             }
 
             private int FindSlot(in ItemContainerRef container, EquipmentSlotKind kind)
             {
-                var slots = Equipment[container.Owner];
+                var slots = SeenEquipment[container.Owner];
                 for (int slot = 0; slot < slots.Length; slot++)
                 {
                     if (slots[slot].Kind == kind)
@@ -629,7 +666,7 @@ namespace Pit.Sim.Items
                 int mainHand = FindSlot(container, EquipmentSlotKind.MainHand);
                 int offHand = FindSlot(container, EquipmentSlotKind.OffHand);
                 return mainHand < 0 || offHand < 0
-                    || default(EquipmentFit).AreHandsValid(TypeOf(Containers.Get(container, mainHand).ItemId), TypeOf(Containers.Get(container, offHand).ItemId), mayDualWield);
+                    || default(EquipmentFit).AreHandsValid(TypeOf(Seen.Get(container, mainHand).ItemId), TypeOf(Seen.Get(container, offHand).ItemId), mayDualWield);
             }
 
             /// <summary>Whether an equipment container's off hand holds no one-handed weapon its character may not dual wield; any other container's does.</summary>
@@ -642,6 +679,19 @@ namespace Pit.Sim.Items
             private bool MayDualWield(Entity character)
             {
                 return KnownSkills.TryGetBuffer(character, out var known) && default(EquipmentFit).AllowsDualWield(ref Content.Value, known);
+            }
+
+            private void Write(in ItemContainerRef container, int slot, in ItemStack stack)
+            {
+                _isWritten = true;
+                Containers.Set(container, slot, stack);
+            }
+
+            /// <summary>An editor for adding to an inventory; asking for it counts as a write, since it moves the change version.</summary>
+            private InventoryEditor Edit(in ItemContainerRef container)
+            {
+                _isWritten = true;
+                return Containers.GetInventory(container, Content);
             }
 
             private void FlagStatsChanged(in ItemContainerRef container)
@@ -657,11 +707,11 @@ namespace Pit.Sim.Items
                 var backup = new ContainerBackup { Container = container };
                 if (container.Kind == ContainerKind.Equipment)
                 {
-                    backup.Equipment = Equipment[container.Owner].ToNativeArray(Allocator.Temp);
+                    backup.Equipment = SeenEquipment[container.Owner].ToNativeArray(Allocator.Temp);
                 }
                 else
                 {
-                    backup.Inventory = Inventories[container.Owner].ToNativeArray(Allocator.Temp);
+                    backup.Inventory = SeenInventories[container.Owner].ToNativeArray(Allocator.Temp);
                 }
 
                 return backup;

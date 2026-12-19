@@ -254,6 +254,30 @@ namespace Pit.Tests.Items
             AssertSlot(sim, sim.InventoryOf(second), 0, "rusty_sword", 1);
         }
 
+        /// <summary>A hand-over refused as too far or from the hub leaves both bags' change versions.</summary>
+        [TestCase(true, TooFar)]
+        [TestCase(false, NotHere)]
+        public void Move_Refused_SourceVersionUnchanged(bool isGiverInArena, string reason)
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            var (giver, taker) = PairInArena(sim, sameGroup: false, centers: 4f);
+            if (!isGiverInArena)
+            {
+                sim.Recall(sim.EntityManager.GetComponentData<Pit.Sim.Roster.GroupMember>(giver).Group);
+            }
+
+            sim.Put(sim.InventoryOf(giver), 0, "rat_tail", 5);
+            sim.Queue(new MoveItemRequest { From = sim.InventoryOf(giver), FromSlot = 0, ItemId = new ContentId("rat_tail"), To = sim.InventoryOf(taker), ToSlot = -1 });
+            uint source = sim.ChangeVersionOf<InventorySlot>(giver);
+            uint target = sim.ChangeVersionOf<InventorySlot>(taker);
+
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo(reason));
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(giver), Is.EqualTo(source), "the giver's bag");
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(taker), Is.EqualTo(target), "the taker's bag");
+        }
+
         /// <summary>Hires "a" and "b", sends them to the arena (one group or two) and stands them on one row, centers apart.</summary>
         private (Entity Giver, Entity Taker) PairInArena(SimTestWorld sim, bool sameGroup, float centers)
         {

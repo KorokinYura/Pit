@@ -379,6 +379,45 @@ namespace Pit.Tests.Items
             AssertSlot(sim, sim.InventoryOf(second), 0, "rusty_sword", 1);
         }
 
+        /// <summary>Only locked and unknown items: nothing goes, so neither change version moves.</summary>
+        [Test]
+        public void Unload_NothingToUnload_StashVersionUnchanged()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            var hero = sim.Hire("a", "warrior");
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 5, isLocked: true);
+            sim.Put(sim.InventoryOf(hero), 1, "no_such_item", 2);
+
+            AssertVersionsKept(sim, hero);
+
+            Assert.That(Rejections(sim), Is.Zero);
+        }
+
+        [Test]
+        public void Unload_StashFull_StashVersionUnchanged()
+        {
+            using var sim = FullStash(out var hero);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 5);
+            sim.Put(sim.InventoryOf(hero), 1, "iron_sword", 1, instance: sim.EntityManager.CreateEntity());
+
+            AssertVersionsKept(sim, hero);
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The stash is full."));
+        }
+
+        /// <summary>Unloads the hero in one tick and checks that the stash's and its bag's slots were only read.</summary>
+        private void AssertVersionsKept(SimTestWorld sim, Entity hero)
+        {
+            sim.Queue(new UnloadInventoryRequest { Character = hero });
+            uint stash = sim.ChangeVersionOf<InventorySlot>(sim.Stash);
+            uint bag = sim.ChangeVersionOf<InventorySlot>(hero);
+
+            sim.Tick();
+
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(stash), "the stash");
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(hero), Is.EqualTo(bag), "the bag");
+        }
+
         private SimTestWorld FullStash(out Entity hero)
         {
             var sim = new SimTestWorld(ticks: 1, stashCapacity: 1);

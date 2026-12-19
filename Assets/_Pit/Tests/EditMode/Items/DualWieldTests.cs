@@ -33,6 +33,45 @@ namespace Pit.Tests.Items
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(15));
         }
 
+        /// <summary>Refused before the first write, also when the shield worn there would swap into the bag's slot.</summary>
+        [Test]
+        public void OneHandedIntoOffHand_WithoutDualWield_VersionsUnchanged([Values] bool isShieldWorn)
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            var hero = sim.Hire("a", "warrior");
+            if (isShieldWorn)
+            {
+                sim.Equip(hero, "wooden_shield", OffHand);
+            }
+
+            sim.Put(sim.InventoryOf(hero), 0, "iron_sword", 1);
+            sim.Queue(new MoveItemRequest { From = sim.InventoryOf(hero), FromSlot = 0, ItemId = new ContentId("iron_sword"), To = sim.EquipmentOf(hero), ToSlot = OffHand });
+            uint bag = sim.ChangeVersionOf<InventorySlot>(hero);
+            uint worn = sim.ChangeVersionOf<EquipmentSlot>(hero);
+
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo(ItemRefusals.OffHandWeapon));
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(hero), Is.EqualTo(bag), "the bag");
+            Assert.That(sim.ChangeVersionOf<EquipmentSlot>(hero), Is.EqualTo(worn), "the equipment");
+        }
+
+        /// <summary>The shield has no slot to go to among the worn items, which is said before the missing skill.</summary>
+        [Test]
+        public void MainHandWeaponOntoShield_WithoutDualWield_NoRoomReason()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "rusty_sword", MainHand);
+            sim.Equip(hero, "wooden_shield", OffHand);
+
+            sim.MoveItem(sim.EquipmentOf(hero), MainHand, sim.EquipmentOf(hero), OffHand);
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("No room for the replaced items."));
+            AssertSlot(sim, sim.EquipmentOf(hero), MainHand, "rusty_sword");
+            AssertSlot(sim, sim.EquipmentOf(hero), OffHand, "wooden_shield");
+        }
+
         [Test]
         public void OneHandedIntoOffHand_WithDualWield_Equipped()
         {

@@ -382,10 +382,10 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The forge window's Dismantle tab with <see cref="StashItems"/> stash items (Plan 05 Task 22c), while a Bring quest is
-        /// taken (tail_collector: QuestProgressSystem counts the stash every tick) and the hero fights in the field: the
-        /// grid shows the stash's dismantlable items through the shared order with the page as its filter, the list filled
-        /// to its capacity; then both grids are scrolled a row every frame. Its opening frame is printed on its own; the
-        /// steady frames are held to the frame ceiling and the windows' p99 ceiling.
+        /// taken (tail_collector: QuestProgressSystem counts the stash on the ticks something it reads changed) and the hero
+        /// fights in the field: the grid shows the stash's dismantlable items through the shared order with the page as its
+        /// filter, the list filled to its capacity; then both grids are scrolled a row every frame. Its opening frame is
+        /// printed on its own; the steady frames are held to the frame ceiling and the windows' p99 ceiling.
         /// </summary>
         [UnityTest]
         public IEnumerator Village_ForgeDismantle1000Items_QuestTaken_Scrolled_FrameUnderCeiling()

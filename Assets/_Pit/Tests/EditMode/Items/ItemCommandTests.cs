@@ -902,6 +902,97 @@ namespace Pit.Tests.Items
             return sim;
         }
 
+        /// <summary>A refused move reads its containers read-only, so the windows' change-filtered reads skip the tick.</summary>
+        [TestCase(4, 6, "Invalid item count.")]
+        [TestCase(-2, 0, "The item does not fit that slot.")]
+        [TestCase(20, 0, "The item does not fit that slot.")]
+        public void Move_Refused_SourceVersionUnchanged(int toSlot, int count, string reason)
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            var hero = sim.Hire("a", "warrior");
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 5);
+            sim.Queue(new MoveItemRequest { From = sim.InventoryOf(hero), FromSlot = 0, ItemId = new ContentId("rat_tail"), To = sim.InventoryOf(hero), ToSlot = toSlot, Count = count });
+            uint version = sim.ChangeVersionOf<InventorySlot>(hero);
+
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo(reason));
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(hero), Is.EqualTo(version));
+        }
+
+        [Test]
+        public void Move_Accepted_SourceVersionMoves()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            var hero = sim.Hire("a", "warrior");
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 5);
+            sim.Queue(new MoveItemRequest { From = sim.InventoryOf(hero), FromSlot = 0, ItemId = new ContentId("rat_tail"), To = sim.InventoryOf(hero), ToSlot = 4 });
+            uint version = sim.ChangeVersionOf<InventorySlot>(hero);
+
+            sim.Tick();
+
+            Assert.That(Rejections(sim), Is.Zero);
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(hero), Is.Not.EqualTo(version));
+        }
+
+        /// <summary>A full stash is seen before anything is written, for a piece of gear, a stack and a stack dropped on a full one.</summary>
+        [TestCase("iron_sword", 1, -1)]
+        [TestCase("rat_tail", 5, -1)]
+        [TestCase("rat_tail", 5, 1)]
+        public void Move_IntoFullStash_VersionsUnchanged(string item, int count, int toSlot)
+        {
+            using var sim = new SimTestWorld(ticks: 1, stashCapacity: 2);
+            var hero = sim.Hire("a", "warrior");
+            sim.Put(sim.InventoryOf(hero), 0, item, count);
+            sim.Put(sim.InventoryOf(sim.Stash), 0, "leather_cap", 1);
+            sim.Put(sim.InventoryOf(sim.Stash), 1, "rat_tail", 999);
+            sim.Queue(new MoveItemRequest { From = sim.InventoryOf(hero), FromSlot = 0, ItemId = new ContentId(item), To = sim.InventoryOf(sim.Stash), ToSlot = toSlot });
+            uint bag = sim.ChangeVersionOf<InventorySlot>(hero);
+            uint stash = sim.ChangeVersionOf<InventorySlot>(sim.Stash);
+
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The stash is full."));
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(hero), Is.EqualTo(bag), "the bag");
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(stash), "the stash");
+        }
+
+        /// <summary>A new stack on a named empty slot of a full stash, from a bag or split inside it, is refused before the first write.</summary>
+        [Test]
+        public void Move_OntoEmptySlotOfFullStash_VersionsUnchanged([Values] bool isSplit)
+        {
+            using var sim = FullStashWithHole(out var hero);
+            var stash = sim.InventoryOf(sim.Stash);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 10);
+            sim.Queue(new MoveItemRequest { From = isSplit ? stash : sim.InventoryOf(hero), FromSlot = isSplit ? 2 : 0, ItemId = new ContentId("rat_tail"), To = stash, ToSlot = 1, Count = 4 });
+            uint bagVersion = sim.ChangeVersionOf<InventorySlot>(hero);
+            uint stashVersion = sim.ChangeVersionOf<InventorySlot>(sim.Stash);
+
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The stash is full."));
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(hero), Is.EqualTo(bagVersion), "the bag");
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(stashVersion), "the stash");
+        }
+
+        /// <summary>An item that fits no equipment slot is refused with the bag and the equipment unwritten.</summary>
+        [Test]
+        public void Equip_Refused_VersionsUnchanged()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            var hero = sim.Hire("a", "warrior");
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 5);
+            sim.Queue(new MoveItemRequest { From = sim.InventoryOf(hero), FromSlot = 0, ItemId = new ContentId("rat_tail"), To = sim.EquipmentOf(hero), ToSlot = -1 });
+            uint bag = sim.ChangeVersionOf<InventorySlot>(hero);
+            uint worn = sim.ChangeVersionOf<EquipmentSlot>(hero);
+
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("No equipment slot fits the item."));
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(hero), Is.EqualTo(bag), "the bag");
+            Assert.That(sim.ChangeVersionOf<EquipmentSlot>(hero), Is.EqualTo(worn), "the equipment");
+        }
+
         /// <summary>A stash of capacity 2 holding a cap, an empty slot and 10 tails.</summary>
         private SimTestWorld FullStashWithHole(out Entity hero)
         {

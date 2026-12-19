@@ -1,11 +1,15 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.Save;
+using Pit.Save.Records;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
+using Pit.Sim.Progression;
 using Pit.Sim.Quests;
+using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -415,6 +419,207 @@ namespace Pit.Tests.Quests
             Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(2));
             Assert.That(sim.ChangeVersionOf<ActiveQuest>(sim.QuestLogEntity), Is.Not.EqualTo(quests), "the quest log written");
             Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(given), "the stash only read");
+        }
+
+        // The early-out: each input of the full pass, the only change on its tick, after ticks that skipped the pass.
+
+        [Test]
+        public void Progress_StashItemArrives_Updates()
+        {
+            using var sim = Started();
+            sim.TakeQuest("tail_collector");
+            Settle(sim);
+
+            sim.Give(sim.Stash, "rat_tail", 2);
+            sim.Tick();
+
+            Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(2));
+        }
+
+        /// <summary>LevelUpSystem runs after the quest progress, so its level must be seen on the next tick, not lost.</summary>
+        [Test]
+        public void Progress_LevelUp_Updates()
+        {
+            using var sim = Started();
+            var hero = sim.Hire("hero", "warrior");
+            sim.TakeQuest("veteran");
+            Settle(sim);
+            Assert.That(Progress(sim, "veteran").x, Is.EqualTo(1));
+
+            sim.Queue(new GiveXpRequest { Character = hero, Amount = 100 });
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<Character>(hero).Level, Is.EqualTo(2), "the level gained this tick");
+            sim.Tick();
+
+            Assert.That(Progress(sim, "veteran").x, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Progress_Kill_Updates()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "field");
+            sim.TakeQuest("rat_hunt");
+            Settle(sim);
+
+            Kill(sim, hero, "rat", "field");
+            Assert.That(Progress(sim, "rat_hunt").x, Is.EqualTo(1));
+            Settle(sim);
+            Assert.That(Progress(sim, "rat_hunt").x, Is.EqualTo(1), "counted once");
+
+            Kill(sim, hero, "rat", "field");
+            Assert.That(Progress(sim, "rat_hunt").x, Is.EqualTo(2));
+        }
+
+        /// <summary>
+        /// The killer falls in the tick of its kill, so nobody living gets experience and no character is written: the death
+        /// alone starts the pass. The kill counts (characters-and-progression.md: a killer that died in the same tick too).
+        /// </summary>
+        [Test]
+        public void Progress_KillByHeroDyingSameTick_Updates()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "field");
+            sim.TakeQuest("rat_hunt");
+            Settle(sim);
+            long xp = sim.EntityManager.GetComponentData<Character>(hero).Xp;
+
+            sim.RequestDamage(hero, 10000);
+            Kill(sim, hero, "rat", "field");
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.True, "precondition: the hero fell in this tick");
+            Assert.That(sim.EntityManager.GetComponentData<Character>(hero).Xp, Is.EqualTo(xp), "precondition: no experience given");
+            Assert.That(Progress(sim, "rat_hunt").x, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Progress_NewQuestTaken_Updates()
+        {
+            using var sim = Started();
+            sim.SetLevel(sim.Hire("hero", "warrior"), 2);
+            sim.TakeQuest("tail_collector");
+            Settle(sim);
+
+            sim.TakeQuest("veteran");
+
+            Assert.That(Progress(sim, "veteran").x, Is.EqualTo(2), "on the tick it is taken");
+        }
+
+        /// <summary>Everything the first quest counts changed while no quest was taken, on ticks that returned at once.</summary>
+        [Test]
+        public void Progress_InputsChangedBeforeAnyQuest_CountedWhenTaken()
+        {
+            using var sim = Started();
+            sim.Give(sim.Stash, "rat_tail", 2);
+            sim.Tick(3);
+
+            sim.TakeQuest("tail_collector");
+
+            Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(2));
+        }
+
+        /// <summary>Review Focus 3: a load is written between ticks, and its first tick counts the loaded stash and levels.</summary>
+        [Test]
+        public void Progress_SaveLoaded_Updates()
+        {
+            SaveGame save;
+            using (var original = Started())
+            {
+                original.SetLevel(original.Hire("hero", "warrior"), 2);
+                original.TakeQuest("tail_collector");
+                original.TakeQuest("veteran");
+                // Given after the last tick, so the saved progress is behind the saved stash and level.
+                original.Give(original.Stash, "rat_tail", 2);
+                original.SetLevel(original.FindCharacter("hero"), 3);
+                save = new SaveWriter().Write(original.World);
+            }
+
+            using var sim = Started();
+            // A quest of the world before the load, so the quest progress has made a pass there already.
+            sim.TakeQuest("rat_hunt");
+            Settle(sim);
+            new SaveLoader().Load(sim.World, save);
+            Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(0), "precondition: the saved progress is behind");
+            sim.Tick();
+
+            Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(2));
+            Assert.That(Progress(sim, "veteran").x, Is.EqualTo(3));
+        }
+
+        /// <summary>The objectives' counts cap the progress, so replaced content (a re-streamed subscene) counts as a change.</summary>
+        [Test]
+        public void Progress_ContentReplaced_Updates()
+        {
+            using var sim = Started();
+            sim.SetLevel(sim.Hire("hero", "warrior"), 5);
+            sim.TakeQuest("veteran");
+            Settle(sim);
+            Assert.That(Progress(sim, "veteran").x, Is.EqualTo(3));
+            var original = sim.GetSingleton<ContentDatabase>();
+            var definitions = new TestContent().Create();
+            definitions.Quests.Find(quest => quest.Key == "veteran").Objectives[0].Count = 4;
+            var replaced = new ContentBlobBuilder().Build(definitions);
+            try
+            {
+                sim.SetSingleton(new ContentDatabase { Blob = replaced });
+                sim.Tick();
+
+                Assert.That(Progress(sim, "veteran").x, Is.EqualTo(4));
+            }
+            finally
+            {
+                sim.SetSingleton(original);
+                replaced.Dispose();
+            }
+        }
+
+        /// <summary>Replaced content may land at the address of the freed one, so the pass goes by the write, not by the address.</summary>
+        [Test]
+        public void Progress_ContentReplacedAtSameAddress_Updates()
+        {
+            using var sim = Started();
+            sim.SetLevel(sim.Hire("hero", "warrior"), 5);
+            sim.TakeQuest("veteran");
+            Settle(sim);
+            var content = sim.GetSingleton<ContentDatabase>();
+            content.Blob.Value.Quests[content.Blob.Value.FindQuest(new ContentId("veteran"))].Objectives[0].Count = 4;
+
+            sim.SetSingleton(content);
+            sim.Tick();
+
+            Assert.That(Progress(sim, "veteran").x, Is.EqualTo(4));
+        }
+
+        /// <summary>A quiet tick returns before the full pass, with a group out in a location too, and the system's own write starts no new pass.</summary>
+        [Test]
+        public void Progress_NothingChanged_NoFullPass()
+        {
+            using var sim = Started();
+            SendHero(sim, "field");
+            sim.TakeQuest("tail_collector");
+            sim.TakeQuest("veteran");
+            Settle(sim);
+            int settled = FullPasses(sim);
+
+            sim.Tick(5);
+            Assert.That(FullPasses(sim), Is.EqualTo(settled), "quiet ticks");
+
+            sim.Give(sim.Stash, "rat_tail", 1);
+            sim.Tick(5);
+            Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(1));
+            Assert.That(FullPasses(sim), Is.EqualTo(settled + 1), "one pass for the tail, none for the quest log it wrote");
+        }
+
+        /// <summary>Ticks until the writes of the set-up are behind the quest progress.</summary>
+        private void Settle(SimTestWorld sim)
+        {
+            sim.Tick(3);
+        }
+
+        private int FullPasses(SimTestWorld sim)
+        {
+            var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<QuestProgressSystem>();
+            return sim.World.Unmanaged.GetUnsafeSystemRef<QuestProgressSystem>(handle).FullPasses;
         }
 
         private SimTestWorld Started()
