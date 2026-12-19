@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md` and `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** done (2026-12-19) on branch `main-review-fixes-2026-12-19`, PR to `main` next: Task 1 (4d02e5c, e47fa0e), Task 2 (4de2d1b), Task 3 (46f0c43), Task 4 (4a5852e) and the milestone review fixes (9eacc41). Open with Yura: the frame-time ceilings proposed in `docs/architecture/measurements.md` (no constant changed). Approved scope: Yura, 2026-12-19 ("Делай всё кроме игрового баланса и наполнения": every fix below; no balance or content work).
+**Status:** done (2026-12-19) on branch `main-review-fixes-2026-12-19`, PR to `main` next: Task 1 (4d02e5c, e47fa0e), Task 2 (4de2d1b), Task 3 (46f0c43), Task 4 (4a5852e) and the milestone review fixes (9eacc41). Yura approved the six proposed p99 ceilings (2026-12-19), set in the PR (`measurements.md`, the group panel's heading). Approved scope: Yura, 2026-12-19 ("Делай всё кроме игрового баланса и наполнения": every fix below; no balance or content work).
 
 **Goal:** fix what the whole-`main` review of 2026-12-19 (main at 10fe870) found: the every-window frame budget, a roster read that walks every frame, open questions missing from the design README, and small sim, managed, UI, test and docs drift.
 

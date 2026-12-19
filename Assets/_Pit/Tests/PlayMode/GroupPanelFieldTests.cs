@@ -74,18 +74,21 @@ namespace Pit.Tests.PlayMode
         // Past Unity's default of 180 s for a test.
         private const int TimeoutMs = 900000;
         private const double FrameCeilingMs = 1000.0 / 60.0;
-        // Big field's ceiling: about twice the measured p99s (measurements.md).
-        private const double TickFrameP99CeilingMs = 24.0;
+        // The fight's ceiling: about 1.5 times the highest measured p99 (20.84 ms, the full PlayMode runs of 2026-12-19,
+        // measurements.md), rounded up; Yura's OK 2026-12-19.
+        private const double TickFrameP99CeilingMs = 32.0;
         // The steady frames with the groups window open on a group's settings: about 1.5 times the highest measured p99 of its
-        // 1000 tick frames (25.50 ms, measurements.md), rounded up; pending Yura's OK.
-        private const double SettingsTickFrameP99CeilingMs = 39.0;
+        // 1000 tick frames (21.58 ms at 1366x768, the full PlayMode runs of 2026-12-19, measurements.md), rounded up; Yura's OK
+        // 2026-12-19.
+        private const double SettingsTickFrameP99CeilingMs = 33.0;
         // The steady frames with character windows open over the panel (two inventories, or every M1-M3 window): about 1.5
-        // times the highest measured p99 of 1000 tick frames (36.94 ms, measurements.md), rounded up; pending Yura's OK.
-        private const double WindowsTickFrameP99CeilingMs = 56.0;
+        // times the highest measured p99 of 1000 tick frames (24.87 ms at 1366x768, the full PlayMode runs of 2026-12-19,
+        // measurements.md), rounded up; Yura's OK 2026-12-19.
+        private const double WindowsTickFrameP99CeilingMs = 38.0;
         // The steady frames with every character's path drawn (All), the first group's four walking long orders: about 1.5
-        // times the highest measured p99 of 1000 tick frames (18.66 ms at 1366x768, 18.19 ms at 1920x1080, measurements.md),
-        // rounded up; pending Yura's OK.
-        private const double PathsTickFrameP99CeilingMs = 28.0;
+        // times the highest measured p99 of 1000 tick frames (21.79 ms at 1366x768, the full PlayMode runs of 2026-12-19,
+        // measurements.md), rounded up; Yura's OK 2026-12-19.
+        private const double PathsTickFrameP99CeilingMs = 33.0;
         // A bar redraws at any change.
         private const int HealthChange = 5;
         // The poison's damage between two heals is less than this.

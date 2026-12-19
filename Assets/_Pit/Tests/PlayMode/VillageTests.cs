@@ -61,10 +61,13 @@ namespace Pit.Tests.PlayMode
         // 60 frames a second, on average over the frames the simulation ticked in.
         private const double FrameCeilingMs = 1000.0 / 60.0;
         // A loose bound on the p99 of the village's tick frames, at both screen sizes: about 1.5 times the worst measured p99
-        // (8.49 ms at 640x480 in the full PlayMode run of the M4 review fixes, 2026-12-13; measurements.md), rounded up.
-        private const double VillageTickFrameP99CeilingMs = 13.0;
+        // (9.19 ms at 640x480, the full PlayMode runs of 2026-12-19; measurements.md), rounded up; Yura's OK 2026-12-19.
+        private const double VillageTickFrameP99CeilingMs = 14.0;
         // The character windows' bound on the p99 of tick frames (GroupPanelFieldTests' WindowsTickFrameP99CeilingMs, measurements.md).
-        private const double WindowsTickFrameP99CeilingMs = 56.0;
+        private const double WindowsTickFrameP99CeilingMs = 38.0;
+        // The tavern, shop, quests and settings windows over the village: about 1.5 times the worst measured p99 (8.48 ms on Buy
+        // at 1920x1080, the full PlayMode runs of 2026-12-19; measurements.md), rounded up; Yura's OK 2026-12-19.
+        private const double VillageWindowsTickFrameP99CeilingMs = 13.0;
         private const int StashItems = 1000;
         private const string BringQuest = "tail_collector";
         private const float HireSeconds = 30f;
@@ -569,7 +572,7 @@ namespace Pit.Tests.PlayMode
             foreach (var set in tickSets)
             {
                 Assert.That(set.Average, Is.LessThan(FrameCeilingMs), $"the average of the tick frames with {set.Label}");
-                Assert.That(set.P99, Is.LessThan(WindowsTickFrameP99CeilingMs), $"the p99 of the tick frames with {set.Label}");
+                Assert.That(set.P99, Is.LessThan(VillageWindowsTickFrameP99CeilingMs), $"the p99 of the tick frames with {set.Label}");
             }
         }
 
