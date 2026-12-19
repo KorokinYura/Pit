@@ -54,7 +54,8 @@ jobs:
           checkName: EditMode results
           # GameCI publishes the 6000.6 images as version 4 only.
           containerRegistryImageVersion: 4
-          coverageEnabled: false
+          # Coverage stays at the action's default: game-ci CLI v0.1.83 rejects coverageEnabled: false
+          # ("Unknown argument: noCoverageEnabled") and exits before Unity starts.
 
       # Saved even after a red run, so the next run of this PR imports less.
       - uses: actions/cache/save@v4
