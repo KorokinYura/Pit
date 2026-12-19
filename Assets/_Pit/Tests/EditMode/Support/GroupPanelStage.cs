@@ -66,7 +66,7 @@ namespace Pit.Tests.Support
                 Sim.SetSingleton(new ActiveCharacterLimit { Value = 100 });
                 Ui = new UiStage(Sim.World);
                 Watched = new WatchedLocation(Sim.World);
-                Selection = new Selection(Sim.World, Watched);
+                Selection = new Selection(Sim.World, Watched, new CharacterPlace(Sim.World), new CharacterHealth(Sim.World));
                 Assets = new ContentAssetIndex(catalog != null ? catalog : new ShippedContent().LoadCatalog());
                 Locations = new SendableLocations(Sim.World, Assets);
                 Clock = new TickClock(Sim.World);
@@ -330,7 +330,7 @@ namespace Pit.Tests.Support
         {
             var views = new UnitViewFactory(_rig!.Scene, _rig.Config, new IsoProjection(_rig.Scene));
             var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers);
-            return new InventoryWindowFactory(Sim.World, Roster, new HandOverReach(Sim.World), Clock, styler, _rig.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, Choice, Stash, Rejections, Controls);
+            return new InventoryWindowFactory(Sim.World, Roster, new HandOverReach(Sim.World, new CharacterPlace(Sim.World), new CharacterHealth(Sim.World)), Clock, styler, _rig.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, Choice, Stash, Rejections, Controls);
         }
 
         private EnhancementWindowFactory CreateEnhancementFactory()

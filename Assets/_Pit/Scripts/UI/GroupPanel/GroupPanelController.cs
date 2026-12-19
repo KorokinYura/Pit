@@ -4,7 +4,6 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.UI.Common;
-using Pit.UI.Groups;
 using Pit.UI.Windowing;
 using Unity.Entities;
 
@@ -106,9 +105,9 @@ namespace Pit.UI.GroupPanel
 
         private void OpenSettings(Entity group)
         {
-            if (CanOpenGroups)
+            if (CanOpenGroups && _windows.Open(WindowId.Groups) is IOpensOnGroup window)
             {
-                ((GroupsWindowController)_windows.Open(WindowId.Groups)).OpenGroup(group);
+                window.OpenGroup(group);
             }
         }
     }

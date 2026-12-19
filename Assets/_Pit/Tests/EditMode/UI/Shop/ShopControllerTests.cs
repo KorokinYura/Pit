@@ -324,6 +324,142 @@ namespace Pit.Tests.UI.Shop
             Assert.That(Sent.Buys, Is.Empty);
         }
 
+        /// <summary>A re-bake changes a price under a list: the total, the line's tooltip and the charge follow it, on Buy and on Sell.</summary>
+        [Test]
+        public void Total_AfterPriceChange_UsesCurrentPrice()
+        {
+            var rules = Sim.GetSingleton<EconomyRules>();
+            Sim.Put(_stage.Stash, 0, "rusty_sword", 1);
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            ShowTab(shop, ShopTab.Sell);
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            Assert.That(shop.Total.text, Is.EqualTo(Grouped(rules.CalculateSellPrice(300, 1))), "precondition: the old price");
+            var definitions = new TestContent().Create();
+            definitions.Items.Find(item => item.Key == "rusty_sword").Price = 777;
+            var old = Sim.GetSingleton<ContentDatabase>();
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            Sim.SetSingleton(new ContentDatabase { Blob = blob });
+            try
+            {
+                _stage.Refresh();
+
+                long paid = rules.CalculateSellPrice(777, 1);
+                Assert.That(shop.Total.text, Is.EqualTo(Grouped(paid)), "Sell");
+                _stage.Hover(ListSlotsShown(shop)[0]);
+                Assert.That(Lines(), Has.Some.Contains(Grouped(paid)), "the sell line's tooltip");
+                long gold = Sim.Gold;
+                _stage.Click(shop.Confirm);
+                Deliver();
+                Assert.That(Sim.Gold - gold, Is.EqualTo(paid), "what the sale paid");
+
+                ShowTab(shop, ShopTab.Buy);
+                Assert.That(shop.Total.text, Is.EqualTo("777"), "Buy");
+                _stage.Hover(ListSlotsShown(shop)[0]);
+                Assert.That(Lines(), Has.Some.Contains("777"), "the buy line's tooltip");
+                gold = Sim.Gold;
+                _stage.Click(shop.Confirm);
+                Deliver();
+                Assert.That(gold - Sim.Gold, Is.EqualTo(777), "what the buy cost");
+            }
+            finally
+            {
+                // The test blob is disposed before the world; nothing may read it after this test.
+                Sim.SetSingleton(old);
+            }
+        }
+
+        /// <summary>The pointer rests on a slot while a re-bake changes its item's price: the open tooltip follows, as the total does, in both grids.</summary>
+        [TestCase(ShopTab.Buy, true)]
+        [TestCase(ShopTab.Buy, false)]
+        [TestCase(ShopTab.Sell, true)]
+        [TestCase(ShopTab.Sell, false)]
+        public void HoveredTip_AfterPriceChange_ShowsCurrentPrice(ShopTab tab, bool isListed)
+        {
+            var rules = Sim.GetSingleton<EconomyRules>();
+            Sim.Put(_stage.Stash, 0, "rusty_sword", 1);
+            var shop = _stage.OpenShop();
+            ShowTab(shop, tab);
+            var slot = tab == ShopTab.Buy ? GoodOf(shop, "rusty_sword") : GoodOfSlot(shop, 0);
+            if (isListed)
+            {
+                _stage.RightClick(slot);
+                _stage.Refresh();
+                slot = ListSlotsShown(shop)[0];
+            }
+
+            _stage.Hover(slot);
+            Assert.That(Lines(), Has.Some.Contains(PriceAt(300)), "precondition: the old price");
+            var definitions = new TestContent().Create();
+            definitions.Items.Find(item => item.Key == "rusty_sword").Price = 777;
+            var old = Sim.GetSingleton<ContentDatabase>();
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            Sim.SetSingleton(new ContentDatabase { Blob = blob });
+            try
+            {
+                _stage.Refresh();
+
+                Assert.That(Lines(), Has.Some.Contains(PriceAt(777)));
+                Assert.That(Lines(), Has.None.Contains(PriceAt(300)));
+                // What a write in a frame that changed nothing would put back.
+                Tooltip.Description.text = "untouched";
+                _stage.Refresh();
+                Assert.That(Tooltip.Description.text, Is.EqualTo("untouched"), "written once");
+            }
+            finally
+            {
+                // The test blob is disposed before the world; nothing may read it after this test.
+                Sim.SetSingleton(old);
+            }
+
+            string PriceAt(int price) => Grouped(tab == ShopTab.Buy ? rules.CalculateBuyPrice(price, 1) : rules.CalculateSellPrice(price, 1));
+        }
+
+        /// <summary>
+        /// A waiting list is frozen, so it may hold an item the shop no longer sells or buys: such a line has no price. The
+        /// simulation refuses the deal, the line leaves the list, and the total is what the rest costs.
+        /// </summary>
+        [TestCase(ShopTab.Buy)]
+        [TestCase(ShopTab.Sell)]
+        public void Total_ListedLineNoLongerPriced_NotCounted(ShopTab tab)
+        {
+            var rules = Sim.GetSingleton<EconomyRules>();
+            Sim.Put(_stage.Stash, 0, "rusty_sword", 1);
+            Sim.Put(_stage.Stash, 1, "iron_sword", 1);
+            var shop = _stage.OpenShop();
+            ShowTab(shop, tab);
+            _stage.RightClick(tab == ShopTab.Buy ? GoodOf(shop, "rusty_sword") : GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            _stage.RightClick(tab == ShopTab.Buy ? GoodOf(shop, "iron_sword") : GoodOfSlot(shop, 1));
+            _stage.Refresh();
+            _stage.Click(shop.Confirm);
+            var definitions = new TestContent().Create();
+            definitions.Shops.Single(store => store.Key == "general_store").Items.Remove("rusty_sword");
+            definitions.Items.Find(item => item.Key == "rusty_sword").IsSellable = false;
+            var old = Sim.GetSingleton<ContentDatabase>();
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            Sim.SetSingleton(new ContentDatabase { Blob = blob });
+            try
+            {
+                _stage.Refresh();
+
+                string rest = Grouped(tab == ShopTab.Buy ? rules.CalculateBuyPrice(1500, 1) : rules.CalculateSellPrice(1500, 1));
+                Assert.That(Listed(shop), Has.Length.EqualTo(2), "precondition: frozen while it waits");
+                Assert.That(shop.Total.text, Is.EqualTo(rest), "while it waits");
+                long gold = Sim.Gold;
+                Deliver();
+                Assert.That(Sim.Gold, Is.EqualTo(gold), "refused whole");
+                Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("iron_sword"), 1) }));
+                Assert.That(shop.Total.text, Is.EqualTo(rest), "the line gone");
+            }
+            finally
+            {
+                // The test blob is disposed before the world; nothing may read it after this test.
+                Sim.SetSingleton(old);
+            }
+        }
+
         [Test]
         public void Buy_Confirm_OneDealIntoStash()
         {

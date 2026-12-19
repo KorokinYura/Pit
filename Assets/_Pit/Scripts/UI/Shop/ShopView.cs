@@ -243,6 +243,13 @@ namespace Pit.UI.Shop
             _listTips.Target = list;
         }
 
+        /// <summary>What the grids' tooltip lines say changed (a price): the one open over a slot of theirs, if any, is written again.</summary>
+        public void RefreshTips()
+        {
+            RefreshTips(Goods);
+            RefreshTips(List);
+        }
+
         /// <summary>The list's slots: its lines from the first slot, then empty slots up to its places' end (decision 26).</summary>
         public void DrawList(PickList list, ItemPlace place)
         {
@@ -384,6 +391,14 @@ namespace Pit.UI.Shop
         private bool ShiftHeld()
         {
             return IsShiftHeld != null && IsShiftHeld();
+        }
+
+        private void RefreshTips(SlotGrid grid)
+        {
+            for (int i = 0; i < grid.ViewCount; i++)
+            {
+                grid.ViewAt(i).RefreshTip();
+            }
         }
 
         private void Present(ShopTab tab)

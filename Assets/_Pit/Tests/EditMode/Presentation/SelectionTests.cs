@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
 using Pit.Sim.Combat;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
@@ -33,7 +34,7 @@ namespace Pit.Tests.Presentation
             _sim = new SimTestWorld();
             _sim.DisableDecisions();
             _watched = new WatchedLocation(_sim.World);
-            _selection = new Selection(_sim.World, _watched);
+            _selection = new Selection(_sim.World, _watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
             // The group's order is the other way round than the ids'.
             _c = _sim.Hire("c", "warrior");
             _b = _sim.Hire("b", "warrior");

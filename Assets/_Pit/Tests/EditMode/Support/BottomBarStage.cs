@@ -55,7 +55,7 @@ namespace Pit.Tests.Support
                 Assets = assets ?? new ContentAssetIndex(new ShippedContent().LoadCatalog());
                 _watched = new WatchedLocation(Sim.World);
                 _clock = new TickClock(Sim.World);
-                Selection = new Selection(Sim.World, _watched);
+                Selection = new Selection(Sim.World, _watched, new CharacterPlace(Sim.World), new CharacterHealth(Sim.World));
                 Rejections = new Rejections(Sim.World, _clock);
                 var orders = new CharacterOrders(Sim.World, Orders, _watched);
                 _rosterClock = new WrittenWorldClock(Sim);

@@ -47,7 +47,7 @@ namespace Pit.UI.Shop
                 for (int i = 0; i < lines.Count; i++)
                 {
                     var line = lines[i];
-                    total += Rules.CalculateSellPrice((int)line.Worth, line.Count);
+                    total += PayOf(line);
                 }
 
                 return total;
@@ -104,9 +104,8 @@ namespace Pit.UI.Shop
                 return why;
             }
 
-            Reader.Snapshot.Value.TryGetPrice(item.Id, out var price);
             int left = item.Count - ListedOf(slot);
-            return List.Add((ulong)slot, item, isWhole ? left : Math.Min(left, 1), price.Price) == PickAdd.Full ? ListTexts.Full : "";
+            return List.Add((ulong)slot, item, isWhole ? left : Math.Min(left, 1), 0) == PickAdd.Full ? ListTexts.Full : "";
         }
 
         protected override void DrawGoods()
@@ -172,7 +171,7 @@ namespace Pit.UI.Shop
 
         protected override void WriteLine(in PickLine line, StringBuilder text)
         {
-            Tips.Line(text, line.Seen.Id, line.Count, Rules.CalculateSellPrice((int)line.Worth, line.Count));
+            Tips.Line(text, line.Seen.Id, line.Count, PayOf(line));
         }
 
         /// <summary>
@@ -224,6 +223,12 @@ namespace Pit.UI.Shop
             }
 
             return true;
+        }
+
+        /// <summary>At the current price, as SellItemSystem pays it; nothing for an item the shop no longer buys (in a list that waits): it refuses such a deal.</summary>
+        private long PayOf(in PickLine line)
+        {
+            return Reader.Snapshot.Value.TryGetPrice(line.Seen.Id, out var price) && price.IsSellable ? Rules.CalculateSellPrice(price.Price, line.Count) : 0;
         }
 
         /// <summary>Why the shop takes no unit of a stash item; "" when it does.</summary>

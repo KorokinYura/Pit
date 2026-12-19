@@ -305,7 +305,7 @@ namespace Pit.Presentation.Units
             return layer == UnitLayer.CloakOver ? (look.Over, nameof(GearLook.Over)) : (look.Worn, nameof(GearLook.Worn));
         }
 
-        private bool TryGetLayer(EquipmentSlotKind kind, out UnitLayer layer)
+        internal bool TryGetLayer(EquipmentSlotKind kind, out UnitLayer layer)
         {
             switch (kind)
             {

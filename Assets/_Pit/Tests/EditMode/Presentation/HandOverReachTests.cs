@@ -25,7 +25,7 @@ namespace Pit.Tests.Presentation
             _sim = new SimTestWorld(decisions: false);
             try
             {
-                _reach = new HandOverReach(_sim.World);
+                _reach = new HandOverReach(_sim.World, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
             }
             catch
             {
@@ -127,6 +127,23 @@ namespace Pit.Tests.Presentation
             _sim.EntityManager.SetComponentEnabled<Fallen>(taker, true);
 
             AssertAgrees(_sim.InventoryOf(giver), taker, HandOver.NotHere);
+        }
+
+        /// <summary>
+        /// The one answer that is not the simulation's: its ItemContainers.IsInHub takes a missing group for the hub. No
+        /// system leaves a member of a group that is gone (DisbandGroupSystem, MoveMemberSystem), so no move is sent here.
+        /// </summary>
+        [Test]
+        public void TakerOfDestroyedGroup_NotHere()
+        {
+            var giver = _sim.Hire("a", "warrior");
+            var taker = _sim.Hire("b", "warrior");
+            var group = _sim.CreateGroup(taker);
+            Assert.That(_reach.Check(giver, ContainerKind.Inventory, taker), Is.EqualTo(HandOver.Allowed), "precondition: its group in the hub");
+
+            _sim.EntityManager.DestroyEntity(group);
+
+            Assert.That(_reach.Check(giver, ContainerKind.Inventory, taker), Is.EqualTo(HandOver.NotHere));
         }
 
         /// <summary>A subscene re-bake leaves no SimConfig for a moment: nothing is handed over.</summary>

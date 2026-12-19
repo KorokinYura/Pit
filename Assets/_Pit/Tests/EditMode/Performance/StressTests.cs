@@ -7,6 +7,7 @@ using Pit.Authoring;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
@@ -666,7 +667,7 @@ namespace Pit.Tests.Performance
             var projection = new IsoProjection(rig.Scene);
             using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
             using var ownedBodies = bodies;
-            var selection = new Selection(sim.World, watched);
+            var selection = new Selection(sim.World, watched, new CharacterPlace(sim.World), new CharacterHealth(sim.World));
             var settings = TestSettings.Make();
             settings.Paths = PathDisplay.All;
             using var lines = new PathLines(sim.World, watched, views, selection, settings, projection, rig.Scene, rig.Config, rig.Destroyer);

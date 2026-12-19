@@ -408,21 +408,20 @@ namespace Pit.UI.BottomBar
         /// <summary>Stacks the lines on show over the bar, the reason's first, and the tooltip over them.</summary>
         private void PlaceLines()
         {
-            float top = Bar.rect.height;
-            foreach (var line in new[] { Rejection, CooldownLine })
-            {
-                if (line.activeSelf)
-                {
-                    top = PlaceLine((RectTransform)line.transform, top);
-                }
-            }
-
+            float top = PlaceLine(Rejection, Bar.rect.height);
+            PlaceLine(CooldownLine, top);
             PlaceTooltip();
         }
 
-        /// <summary>Centers a line the gap over a height above the bar; returns its top.</summary>
-        private float PlaceLine(RectTransform line, float height)
+        /// <summary>Centers a line on show the gap over a height above the bar; returns its top, or the height when it is hidden.</summary>
+        private float PlaceLine(GameObject shown, float height)
         {
+            if (!shown.activeSelf)
+            {
+                return height;
+            }
+
+            var line = (RectTransform)shown.transform;
             LayoutRebuilder.ForceRebuildLayoutImmediate(line);
             // Its left and top lie on whole units, so the text in it does: half an odd width and a text's height are not whole.
             float top = Mathf.Ceil(height + _config.LineGap + line.rect.height);

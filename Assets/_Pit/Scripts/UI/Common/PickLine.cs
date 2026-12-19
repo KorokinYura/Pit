@@ -2,7 +2,7 @@ using Pit.Presentation.Items;
 
 namespace Pit.UI.Common
 {
-    /// <summary>One line of a pick list: what was listed, as it was seen then, how many, and what one is worth to its page.</summary>
+    /// <summary>One line of a pick list: what was listed, as it was seen then, how many, and what it is worth to its page.</summary>
     public readonly struct PickLine
     {
         public PickLine(ulong key, in SlotItem seen, int count, long worth)
@@ -22,9 +22,9 @@ namespace Pit.UI.Common
         public int Count { get; }
 
         /// <summary>
-        /// What one unit is worth to the page: Buy and Sell the item's base price, an int in the content (the pages cast it
-        /// back for <c>EconomyRules</c>'s formulas); Buyback the sale's whole price, a long; Dismantle the crystals one
-        /// gives. One field for the list's one line type.
+        /// What the line is worth to the page, fixed when it was listed: Buyback the sale's whole price, a long; Dismantle the
+        /// crystals one gives. Buy and Sell leave it 0: they price their lines at the current price. One field for the list's
+        /// one line type.
         /// </summary>
         public long Worth { get; }
 

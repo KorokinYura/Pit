@@ -559,6 +559,19 @@ namespace Pit.Tests.UI
             Assert.That(Bounds(view.CooldownLine.transform).yMin, Is.EqualTo(alone).Within(0.01f));
         }
 
+        /// <summary>Placing the lines over the bar makes no garbage. Through HideCooldown: the texts of a line newly shown are strings of their own.</summary>
+        [Test]
+        public void PlaceLines_NoAllocation()
+        {
+            var view = _stage.View;
+            view.ShowRejection("A refusal.");
+            view.HideCooldown();
+
+            Assert.That(() => view.HideCooldown(), Is.Not.AllocatingGCMemory());
+
+            Assert.That(view.Rejection.activeSelf, Is.True);
+        }
+
         /// <summary>A click on a slot that cools down leaves the pointer on it, so the message comes while the tooltip shows.</summary>
         [Test]
         public void Tooltip_LeavesTheCooldownMessageFree([Values] bool hasRejection)

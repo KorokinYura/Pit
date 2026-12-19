@@ -408,6 +408,27 @@ namespace Pit.Tests.UI
             Assert.That(kept.Refreshes, Is.EqualTo(1));
         }
 
+        /// <summary>Only of a character that no longer exists: a window merely closed keeps its place for the next opening.</summary>
+        [Test]
+        public void Positions_CharacterGone_EntryDropped()
+        {
+            foreach (var (id, character) in new[] { (_inventory, _hero), (_skills, _hero), (_inventory, _other) })
+            {
+                _stage.DragTitle(Open(id, character).View, new Vector2(40f, -20f));
+            }
+
+            _stack.Close(_inventory, _hero);
+            _stack.Close(_inventory, _other);
+            _stack.Refresh(0f);
+            Assert.That(_stack.PositionCount, Is.EqualTo(3), "closed windows keep their places");
+
+            _stage.World.EntityManager.DestroyEntity(_hero);
+            _stack.Refresh(1f);
+
+            Assert.That(_stack.IsOpen(_skills, _hero), Is.False);
+            Assert.That(_stack.PositionCount, Is.EqualTo(1), "both of the gone character's places, the other's kept");
+        }
+
         [Test]
         public void Open_IdWithoutFactory_Throws()
         {

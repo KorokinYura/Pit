@@ -425,7 +425,7 @@ namespace Pit.Authoring
         }
 
         /// <summary>The main slots a character's layers draw gear on.</summary>
-        private bool IsDrawnSlot(EquipmentSlotKind slot)
+        internal bool IsDrawnSlot(EquipmentSlotKind slot)
         {
             return slot == EquipmentSlotKind.MainHand || slot == EquipmentSlotKind.OffHand || slot == EquipmentSlotKind.Helmet || slot == EquipmentSlotKind.Armor
                 || slot == EquipmentSlotKind.Gloves || slot == EquipmentSlotKind.Boots || slot == EquipmentSlotKind.Cloak;

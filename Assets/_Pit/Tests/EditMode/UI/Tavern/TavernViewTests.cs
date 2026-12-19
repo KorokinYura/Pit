@@ -128,6 +128,40 @@ namespace Pit.Tests.UI.Tavern
             }
         }
 
+        /// <summary>No class chosen is drawn like any class: written when it changed, not in every frame.</summary>
+        [Test]
+        public void DrawClass_NullTwice_WritesOnce()
+        {
+            _stage.Refresh();
+            new BuildingWindows(_stage.Windows, _stage.Assets).Open(BuildingKind.Tavern);
+            _stage.Refresh();
+            var view = _stage.Ui.Canvas.GetComponentsInChildren<TavernView>().Single();
+            Assert.That(view.Headers[1].text, Is.Not.Empty, "precondition: a class is drawn");
+
+            view.DrawClass(null);
+            Assert.That(view.Headers[1].text, Is.Empty, "the first one blanks it");
+            // What a second write would blank again.
+            view.Headers[1].text = "untouched";
+            view.DrawClass(null);
+
+            Assert.That(view.Headers[1].text, Is.EqualTo("untouched"));
+        }
+
+        /// <summary>The pooled view's next opening finds nothing of the class the last one drew.</summary>
+        [Test]
+        public void Forget_DrawnClass_Blanked()
+        {
+            _stage.Refresh();
+            new BuildingWindows(_stage.Windows, _stage.Assets).Open(BuildingKind.Tavern);
+            _stage.Refresh();
+            var view = _stage.Ui.Canvas.GetComponentsInChildren<TavernView>().Single();
+            Assert.That(view.Headers[1].text, Is.Not.Empty, "precondition: a class is drawn");
+
+            view.Forget();
+
+            Assert.That(view.Headers[1].text, Is.Empty);
+        }
+
         /// <summary>
         /// Review Focus 5: Appearance at 960x540 with a full list, every part inside the window, the rows inside the list's
         /// viewport and the widest texts: the tab's label, the longest name and class line, "Look changed: …" with the longest

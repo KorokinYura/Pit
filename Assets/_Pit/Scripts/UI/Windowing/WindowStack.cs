@@ -59,6 +59,9 @@ namespace Pit.UI.Windowing
             }
         }
 
+        /// <summary>How many windows' places it keeps (a window id of a character, or a global one), for tests.</summary>
+        public int PositionCount => _positions.Count;
+
         /// <summary>The canvas's child all windows are in.</summary>
         public Transform Layer => _layer;
 
@@ -262,10 +265,20 @@ namespace Pit.UI.Windowing
                 if (window.Character != Entity.Null && !_world.EntityManager.Exists(window.Character))
                 {
                     CloseAt(index);
+                    ForgetPlacesOf(window.Character);
                     continue;
                 }
 
                 window.Refresh(now);
+            }
+        }
+
+        /// <summary>No window of a character that no longer exists opens again: the places its windows were put in would only pile up.</summary>
+        private void ForgetPlacesOf(Entity character)
+        {
+            foreach (var id in _ids)
+            {
+                _positions.Remove((character, id));
             }
         }
 
