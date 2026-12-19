@@ -24,6 +24,12 @@ For the main (coordinating) session. Implementers and reviewers need only `CLAUD
 - **Plan status:** it lives in the plan's `**Status:**` line, in `docs/plans/roadmap.md` and in the design README's "State on" paragraph; the main session updates all three in the milestone's PR, as its last change before merge.
 - **Art flow (Yura, 2026-12-09):** a cloud session may draw art with a generator in the project files' `art/units/` folder (outside the repo) and push the PNGs and manifests on its own `<milestone branch>-art` branch; the PC Remote Control session merges that branch into the milestone branch and imports the art as the task's commit. The art commit and the merge are the exception to "one task = one commit".
 
+## Models (Yura, 2026-12-19)
+
+- **Opus** (the agent files' `model: opus` and the session's model): code implementers, the architecture, performance and UI reviewers, the whole-`main` review and writing a plan.
+- **Sonnet** (the Agent call's `model: sonnet`): a fix-loop re-review, the design reviewer on a docs-only or content-only diff, an implementer of a content-only or docs-moving task, and searches (`Explore`).
+- **Fable:** only when Yura asks for it.
+
 ## Skills of the main session
 
 The rule, the visibility lines and the implementers' and reviewers' skills: `CLAUDE.md` "Skills".
