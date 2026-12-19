@@ -1,0 +1,72 @@
+# Compiles the project and runs the EditMode suite on GitHub's Linux runners (GameCI), as a trial (Yura, 2026-12-19).
+# Runs when a pull request to main is opened, reopened or marked ready, and on demand (Actions > CI > Run workflow,
+# shown once this file is on main), not on every push, to stay inside the private repository's free minutes. A PR
+# re-runs it by going back to draft and ready again. GitHub keeps a PR's Library cache for that PR's own re-runs only. Timed tests ignore themselves here (no
+# --burst-force-sync-compilation) and the balance report is Explicit, so neither runs. PlayMode, performance and the
+# screenshot tour stay on Yura's PC (tools/run-editmode-tests.ps1).
+# Secrets (repository settings > Secrets and variables > Actions): UNITY_LICENSE (the contents of a Personal
+# licence's Unity_lic.ulf), UNITY_EMAIL, UNITY_PASSWORD.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, ready_for_review]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  editmode:
+    name: Compile and EditMode tests
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      # The Unity image and a DOTS Library need more room than the runner leaves free.
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: Library
+          key: Library-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.asmdef') }}
+          restore-keys: |
+            Library-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
+
+      - uses: game-ci/unity-test-runner@v4.4.0
+        id: tests
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          testMode: editmode
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: EditMode results
+          # GameCI publishes the 6000.6 images as version 4 only.
+          containerRegistryImageVersion: 4
+          # Coverage stays at the action's default: game-ci CLI v0.1.83 rejects coverageEnabled: false
+          # ("Unknown argument: noCoverageEnabled") and exits before Unity starts.
+
+      # Saved even after a red run, so the next run of this PR imports less.
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: Library
+          key: Library-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.asmdef') }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: editmode-results
+          path: ${{ steps.tests.outputs.artifactsPath }}
+          retention-days: 7

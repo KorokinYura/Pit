@@ -25,6 +25,7 @@ Before any code work, read `docs/architecture/dots-guidelines.md` (the core) and
 The main (coordinating) session follows `docs/process.md`: milestones, the per-task flow, the reviewers and their table, plan status, the art flow and the overrides of skill defaults.
 
 - **Where work runs:** code tasks run on Yura's PC through Remote Control (the Unity editor, `unity-pipeline`, `unity docs` and `tools/run-editmode-tests.ps1` exist only there). A cloud session does docs, plans and reviews: it fetches Unity/DOTS API pages from docs.unity3d.com for the locked package versions and cites the URL instead of `unity docs`, and lists any test run it could not do as pending in its report.
+- **CI:** a pull request to `main` also runs compile + EditMode on GitHub (`.github/workflows/ci.yml`, see `guidelines/testing.md`); it does not replace the runs below.
 - **Test runner:** per-task EditMode runs go through the open editor by default (`test run --mode editor`, `unity-pipeline`); performance tests and every PlayMode test run go through `tools/run-editmode-tests.ps1`, the balance report through its own `tools/` script (Plan 03 Task 10), editor closed.
 - Disagree with a design or balance decision? Say so openly, with numbers or examples, before or while implementing.
 
