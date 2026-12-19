@@ -2,7 +2,7 @@
 
 Which plan builds what, in order. The rules themselves are in `docs/design/`; this file only says where they get built. It replaces the "Roadmap" sections at the end of Plans 01 and 02 (kept there as history); the list of later plans is unchanged, apart from the playable slice inserted before them.
 
-Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks, one PR each; every task by a fresh implementer agent and reviewed by the specialist reviewer agents that the review table in `docs/process.md` names; once per plan an independent review of the whole codebase on `main`. Each step uses the superpowers and Unity skills that fit it, with Pit's overrides of their defaults (see the Skills section of `CLAUDE.md` and the overrides in `docs/process.md`).
+Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks, one PR each; every task by a fresh implementer agent and reviewed by the specialist reviewer agents that the review table in `docs/process.md` names; once per plan an independent review of what changed on `main` since the last such review (Yura, 2026-12-19). Each step uses the superpowers and Unity skills that fit it, with Pit's overrides of their defaults (see the Skills section of `CLAUDE.md` and the overrides in `docs/process.md`).
 
 | Plan | State |
 |---|---|
