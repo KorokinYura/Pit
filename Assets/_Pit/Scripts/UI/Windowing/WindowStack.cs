@@ -303,6 +303,11 @@ namespace Pit.UI.Windowing
             layer.anchorMin = Vector2.zero;
             layer.anchorMax = Vector2.one;
             layer.sizeDelta = Vector2.zero;
+            // The root canvas is Pixel Perfect, which snaps every graphic again at each batching; the windows stand on whole
+            // units already (WindowDrag).
+            var canvas = layer.GetComponent<Canvas>();
+            canvas.overridePixelPerfect = true;
+            canvas.pixelPerfect = false;
             return layer;
         }
 

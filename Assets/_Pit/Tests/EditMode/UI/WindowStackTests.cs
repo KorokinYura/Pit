@@ -56,6 +56,18 @@ namespace Pit.Tests.UI
             Assert.That(layer.GetComponent<UnityEngine.UI.GraphicRaycaster>(), Is.Not.Null);
         }
 
+        /// <summary>Review fixes Task 2: the root canvas's Pixel Perfect would snap every graphic of every window again at each batching.</summary>
+        [Test]
+        public void WindowsLayer_OverridesPixelPerfectOff()
+        {
+            _stage.Canvas.pixelPerfect = true;
+
+            var layer = _stack.Layer.GetComponent<Canvas>();
+
+            Assert.That(layer.overridePixelPerfect, Is.True);
+            Assert.That(layer.pixelPerfect, Is.False);
+        }
+
         [Test]
         public void OpenGlobal_ClosesOtherGlobal()
         {

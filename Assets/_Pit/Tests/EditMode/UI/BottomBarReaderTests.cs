@@ -284,6 +284,84 @@ namespace Pit.Tests.UI
             Assert.That(stage.Reader.Snapshot.Version, Is.EqualTo(version + 1));
         }
 
+        /// <summary>The world changes only in ticks, so a frame without one, with the same character selected, walks nothing.</summary>
+        [Test]
+        public void BottomBarReader_NoNewTick_SkipsWalk()
+        {
+            using var stage = new BottomBarStage();
+            Read(stage);
+            var shown = stage.Snapshot;
+            uint version = stage.Reader.Snapshot.Version;
+
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            ReadOnRealTicks(stage);
+
+            Assert.That(stage.Snapshot.Slots[0].SkillId.IsNone, Is.True, "not shown until the next tick");
+            Assert.That(stage.Snapshot, Is.SameAs(shown));
+            Assert.That(stage.Reader.Snapshot.Version, Is.EqualTo(version));
+        }
+
+        [Test]
+        public void BottomBarReader_NewTick_Reads()
+        {
+            using var stage = new BottomBarStage();
+            Read(stage);
+
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            stage.Sim.Tick();
+            ReadOnRealTicks(stage);
+
+            Assert.That(stage.Snapshot.Slots[0].SkillId, Is.EqualTo(new ContentId("battle_cry")));
+        }
+
+        /// <summary>A save made at the tick number shown last: the load must not wait for the next tick, nor for a change in the roster.</summary>
+        [Test]
+        public void BottomBarReader_AfterLoad_SameTickNumber_Reads()
+        {
+            using var stage = new BottomBarStage();
+            Read(stage);
+
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            stage.Load.Finish(false, true);
+            ReadOnRealTicks(stage);
+
+            Assert.That(stage.Snapshot.Slots[0].SkillId, Is.EqualTo(new ContentId("battle_cry")), "the loaded state on the next frame");
+        }
+
+        /// <summary>The selection is the player's, not the simulation's: a click shows on the next frame, in a paused game too.</summary>
+        [Test]
+        public void BottomBarReader_SelectionChanged_NoNewTick_Reads()
+        {
+            using var stage = new BottomBarStage(heroes: 2);
+            Read(stage);
+            Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Heroes[0]), "precondition");
+
+            Assert.That(stage.Selection.TrySelect(stage.Heroes[1]), Is.True, "precondition");
+            ReadOnRealTicks(stage);
+
+            Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Heroes[1]));
+            Assert.That(stage.Snapshot.Slots, Has.Count.EqualTo(BottomBarStage.SlotCount));
+        }
+
+        /// <summary>What was owed while the baked content was missing is read when it is back.</summary>
+        [Test]
+        public void BottomBarReader_ContentBack_NoNewTick_Reads()
+        {
+            using var stage = new BottomBarStage(heroes: 2);
+            Read(stage);
+            using var contents = stage.Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            var content = contents.GetSingletonEntity();
+            stage.Sim.EntityManager.SetEnabled(content, false);
+            Assert.That(stage.Selection.TrySelect(stage.Heroes[1]), Is.True, "precondition");
+            ReadOnRealTicks(stage);
+            Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Heroes[0]), "precondition: kept");
+
+            stage.Sim.EntityManager.SetEnabled(content, true);
+            ReadOnRealTicks(stage);
+
+            Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Heroes[1]));
+        }
+
         [Test]
         public void ContentMissing_KeepsTheLastSnapshot()
         {
@@ -325,7 +403,7 @@ namespace Pit.Tests.UI
             {
                 stage.Sim.EntityManager.SetComponentData(clock, new SimClock { Tick = tick + i });
                 stage.SetXp(stage.Hero, i);
-                stage.Roster.Read();
+                stage.ReadRosterOnNewTick();
                 stage.Reader.Read();
             }
         }
@@ -333,6 +411,13 @@ namespace Pit.Tests.UI
         private void Read(BottomBarStage stage)
         {
             stage.Select();
+            stage.Reader.Read();
+        }
+
+        /// <summary>A frame as in the game: a new tick only if the simulation ticked since the last frame.</summary>
+        private void ReadOnRealTicks(BottomBarStage stage)
+        {
+            stage.SelectOnRealTicks();
             stage.Reader.Read();
         }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
+using Pit.Commands;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
@@ -190,7 +191,7 @@ namespace Pit.Tests.Support
         /// <summary>The roster's read of a test world, with this rig's content and config.</summary>
         public RosterReader CreateRoster(SimTestWorld sim, TickClock clock)
         {
-            return new RosterReader(sim.World, Assets, clock, Config, new CharacterHealth(sim.World));
+            return new RosterReader(sim.World, Assets, clock, Config, new CharacterHealth(sim.World), new LoadStatus());
         }
 
         /// <summary>

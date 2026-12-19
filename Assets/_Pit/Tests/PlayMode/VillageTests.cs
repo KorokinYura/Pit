@@ -13,6 +13,7 @@ using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.UI;
 using Pit.Sim.Quests;
@@ -70,6 +71,8 @@ namespace Pit.Tests.PlayMode
         private const float SettleSeconds = 10f;
         // How far (pixels) the simulated pointer sways about the building's middle, so the tooltip moves every frame.
         private const float SwayPixels = 6f;
+        // Windows that only stand open draw up to 400 frames a second, past the default capacity: about twice the worst count measured (12140).
+        private const int OpenWindowsCapacity = 24000;
 
         private readonly GameScenes _game = new GameScenes();
         private readonly int _width;
@@ -77,6 +80,7 @@ namespace Pit.Tests.PlayMode
         private float _timeScale;
         private Camera? _camera;
         private Entity _heroGroup;
+        private int _fieldIndex;
         private Mouse? _mouse;
         private InputSettings.BackgroundBehavior _background;
         private InputSettings.EditorInputBehaviorInPlayMode _editorInput;
@@ -210,27 +214,9 @@ namespace Pit.Tests.PlayMode
         [UnityTest]
         public IEnumerator Village_Stash1000Items_Scrolled_FrameUnderCeiling()
         {
-            if (!_game.UsesScratchSave())
-            {
-                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
-            }
-
-            yield return _game.Load();
+            yield return WatchHubWithHeroInField();
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
-            yield return _game.StartFresh();
-            Time.timeScale = 1f;
-            int fieldIndex = watched.Index;
-            _heroGroup = watched.Group;
-            var commands = container.Resolve<ISimCommandSender>();
-            commands.ObserveGroup(Entity.Null);
-            float deadline = Time.realtimeSinceStartup + HireSeconds;
-            while (!watched.IsHub && Time.realtimeSinceStartup < deadline)
-            {
-                yield return null;
-            }
-
-            Assert.That(watched.IsHub, Is.True, "the hub view is watched");
             FillStash();
             var scene = container.Resolve<PresentationScene>();
             _camera = scene.Camera;
@@ -266,7 +252,7 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(windows.IsOpen(WindowId.Stash), Is.True, "the stash window stayed open");
-            Assert.That(_game.Living(fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
+            Assert.That(_game.Living(_fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
@@ -286,27 +272,8 @@ namespace Pit.Tests.PlayMode
         [UnityTest]
         public IEnumerator Village_ShopSell1000Items_Scrolled_FrameUnderCeiling()
         {
-            if (!_game.UsesScratchSave())
-            {
-                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
-            }
-
-            yield return _game.Load();
+            yield return WatchHubWithHeroInField();
             var container = _game.Container;
-            var watched = container.Resolve<WatchedLocation>();
-            yield return _game.StartFresh();
-            Time.timeScale = 1f;
-            int fieldIndex = watched.Index;
-            _heroGroup = watched.Group;
-            var commands = container.Resolve<ISimCommandSender>();
-            commands.ObserveGroup(Entity.Null);
-            float deadline = Time.realtimeSinceStartup + HireSeconds;
-            while (!watched.IsHub && Time.realtimeSinceStartup < deadline)
-            {
-                yield return null;
-            }
-
-            Assert.That(watched.IsHub, Is.True, "the hub view is watched");
             // Another first kind than the stash window's set: that set's opening sorts anew. Enhanced swords among them, so
             // the slots' tooltips and levels follow the scroll.
             FillStash(1, hasEnhanced: true);
@@ -402,7 +369,7 @@ namespace Pit.Tests.PlayMode
             var shown = view.Goods.Views.Where(slot => slot.gameObject.activeSelf).ToList();
             Assert.That(shown, Is.Not.Empty);
             Assert.That(shown.Select(slot => categories.Of(slot.Item.Id)), Has.All.EqualTo(ItemCategory.Materials), "every shown slot a material");
-            Assert.That(_game.Living(fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
+            Assert.That(_game.Living(_fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
@@ -517,6 +484,136 @@ namespace Pit.Tests.PlayMode
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(WindowsTickFrameP99CeilingMs), "the p99 of the tick frames");
             windows.Close(windows.Open(WindowId.Forge));
+        }
+
+        /// <summary>
+        /// The village's other windows in the hub view while the hero fights in the field (Review fixes Task 2): the quests
+        /// and the settings windows (free ones) stay open beside the tavern, then beside the shop on its Buy tab, then on
+        /// Buyback with its list full (a global window closes the other). Each of the three is measured on its own after a
+        /// warm-up, its opening frame printed, and held to the frame ceiling and the windows' p99 ceiling.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Village_TavernShopQuestsSettings_Open_FrameUnderCeiling()
+        {
+            yield return WatchHubWithHeroInField();
+            var container = _game.Container;
+            _camera = container.Resolve<PresentationScene>().Camera;
+            _camera.aspect = (float)_width / _height;
+            var windows = container.Resolve<WindowStack>();
+            var sales = FillBuyback();
+            var tickSets = new List<(string Label, double Average, double P99)>();
+            try
+            {
+                windows.Open(WindowId.Quests);
+                windows.Open(WindowId.Settings);
+                yield return MeasureWindows("the tavern", tickSets, () => windows.Open(WindowId.Tavern));
+                Assert.That(windows.IsOpen(WindowId.Tavern), Is.True, "the tavern window stayed open");
+                yield return MeasureWindows("the shop on Buy", tickSets, () => windows.Open(WindowId.Shop));
+                var shop = windows.Layer.GetComponentInChildren<ShopView>();
+                Assert.That(shop.Tab, Is.EqualTo(ShopTab.Buy));
+                yield return MeasureWindows("the shop on Buyback", tickSets, () => shop.Tabs[(int)ShopTab.Buyback].onClick.Invoke());
+                Assert.That(shop.Tab, Is.EqualTo(ShopTab.Buyback));
+                Assert.That(shop.Goods.Views.Count(slot => slot.gameObject.activeSelf && !slot.Item.IsNone), Is.EqualTo(BuybackCapacity()), "every recent sale is shown");
+                Assert.That(windows.IsOpen(WindowId.Shop) && windows.IsOpen(WindowId.Quests) && windows.IsOpen(WindowId.Settings), Is.True, "the windows stayed open");
+                Assert.That(_game.HasLivingMember(_heroGroup), Is.True, "the hero kept fighting in the field");
+            }
+            finally
+            {
+                windows.Close(WindowId.Tavern);
+                windows.Close(WindowId.Shop);
+                windows.Close(WindowId.Quests);
+                windows.Close(WindowId.Settings);
+                SetBuyback(sales);
+            }
+
+            foreach (var set in tickSets)
+            {
+                Assert.That(set.Average, Is.LessThan(FrameCeilingMs), $"the average of the tick frames with {set.Label}");
+                Assert.That(set.P99, Is.LessThan(WindowsTickFrameP99CeilingMs), $"the p99 of the tick frames with {set.Label}");
+            }
+        }
+
+        /// <summary>The start of a window's set: the game loaded, Quick start's hero fighting in the field (its group and location kept), the hub view watched.</summary>
+        private IEnumerator WatchHubWithHeroInField()
+        {
+            if (!_game.UsesScratchSave())
+            {
+                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
+            }
+
+            yield return _game.Load();
+            var container = _game.Container;
+            var watched = container.Resolve<WatchedLocation>();
+            yield return _game.StartFresh();
+            Time.timeScale = 1f;
+            _fieldIndex = watched.Index;
+            _heroGroup = watched.Group;
+            container.Resolve<ISimCommandSender>().ObserveGroup(Entity.Null);
+            float deadline = Time.realtimeSinceStartup + HireSeconds;
+            while (!watched.IsHub && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.That(watched.IsHub, Is.True, "the hub view is watched");
+        }
+
+        /// <summary>The frame <paramref name="open"/> draws in, printed on its own, then the steady tick frames after a warm-up, added to <paramref name="tickSets"/>.</summary>
+        private IEnumerator MeasureWindows(string label, List<(string Label, double Average, double P99)> tickSets, System.Action open)
+        {
+            double openingMs;
+            using (var opening = new RenderedFrames(_game, _camera!, _width, _height, 8))
+            {
+                // The recorders have nothing in their first frame.
+                yield return opening.Next(false);
+                open();
+                yield return opening.Next(true);
+                openingMs = opening.FrameMs[0];
+            }
+
+            using var frames = new RenderedFrames(_game, _camera!, _width, _height, OpenWindowsCapacity);
+            for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
+            {
+                yield return frames.Next(frame >= WarmUpFrames);
+            }
+
+            var tickMs = frames.TickFrameMs();
+            tickSets.Add((label, tickMs.Average(), frames.P99Ms(tickMs)));
+            TestContext.WriteLine($"[Perf] {label}, with the quests and settings windows, open in the hub view at {frames.Width}x{frames.Height} pixels: its opening frame {openingMs:F2} ms; then {frames.FrameMs.Count} frames: {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.MarkerTimes("UGUI.Rendering.UpdateBatches", name => name == "UGUI.Rendering.UpdateBatches")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+        }
+
+        /// <summary>Writes as many recent sales as the list holds straight into the world, as a setup step; returns the ones it had.</summary>
+        private BuybackEntry[] FillBuyback()
+        {
+            string[] keys = { "iron_sword", "rat_tail", "weapon_scroll", "wolf_pelt", "iron_helmet", "heal_potion" };
+            var sales = Enumerable.Range(0, BuybackCapacity())
+                // Far above the ids the game hands out.
+                .Select(i => new BuybackEntry { SaleId = ulong.MaxValue - (ulong)i, ItemId = new ContentId(keys[i % keys.Length]), Count = 1, Price = 10 + i })
+                .ToArray();
+            return SetBuyback(sales);
+        }
+
+        /// <summary>Puts these recent sales into the list; returns the ones it had.</summary>
+        private BuybackEntry[] SetBuyback(BuybackEntry[] sales)
+        {
+            var entityManager = _game.World.EntityManager;
+            entityManager.CompleteAllTrackedJobs();
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<BuybackList>());
+            var entries = entityManager.GetBuffer<BuybackEntry>(query.GetSingletonEntity());
+            var previous = entries.AsNativeArray().ToArray();
+            entries.Clear();
+            foreach (var sale in sales)
+            {
+                entries.Add(sale);
+            }
+
+            return previous;
+        }
+
+        private int BuybackCapacity()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EconomyRules>());
+            return query.GetSingleton<EconomyRules>().BuybackCapacity;
         }
 
         /// <summary>Whether the quest log holds the quest as taken.</summary>

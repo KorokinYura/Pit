@@ -559,7 +559,7 @@ namespace Pit.Tests.DevTools
             }
 
             SetXp(hero, 30, level: 10);
-            _stage.Frame();
+            _stage.Frame(ticks: 1);
             long missing = Sim.GetSingleton<LevelingRules>().CalculateXpToNextLevel(10) - 30;
             Assert.That(missing, Is.GreaterThan(MaxXp), "precondition: above the field's cap");
             _stage.Click(view.NextLevel);

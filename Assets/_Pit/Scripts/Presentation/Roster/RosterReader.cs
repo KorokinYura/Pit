@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Pit.Commands;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
 using Pit.Sim.Core;
@@ -15,10 +16,12 @@ using Unity.Mathematics;
 namespace Pit.Presentation.Roster
 {
     /// <summary>
-    /// Reads the groups and the pool once per frame for every window that lists them: read-only, with no allocation once
-    /// warm. While the baked config is missing it keeps the last snapshot. A group in a location is in combat while a
+    /// Reads the groups and the pool for every window that lists them: read-only, with no allocation once warm. It is asked
+    /// every frame and walks only on a new tick, the first time and after the save's load (<see cref="LoadStatus"/>, which may
+    /// leave the tick number as it was): nothing else changes what it reads. While the baked config is missing it keeps the
+    /// last snapshot, and walks once it is back. A group in a location is in combat while a
     /// living enemy targets a living member, and for <see cref="PresentationConfig.InCombatSeconds"/> of simulation time
-    /// after the last tick one did; the enemies are read only on a new tick.
+    /// after the last tick one did.
     /// </summary>
     public sealed class RosterReader
     {
@@ -34,20 +37,25 @@ namespace Pit.Presentation.Roster
         private readonly EntityQuery _leveling;
         private readonly EntityQuery _wallet;
         private readonly CharacterHealth _health;
+        private readonly LoadStatus _load;
         // The newest tick's targets, so a character many enemies target is looked at once.
         private readonly HashSet<Entity> _targets = new HashSet<Entity>();
         // The tick each group in a location was last targeted at.
         private readonly Dictionary<Entity, uint> _targetedAt = new Dictionary<Entity, uint>();
-        // Filled every frame; changes places with the shown one when it differs.
+        // A walk is owed: the first one, and a new tick or the load since the last one (a missing singleton keeps it owed).
+        private bool _isWalkDue = true;
+        private bool _hasSeenLoad;
+        // Filled at every walk; changes places with the shown one when it differs.
         private RosterSnapshot _next = new RosterSnapshot();
 
-        public RosterReader(World world, ContentAssetIndex assets, TickClock clock, PresentationConfig look, CharacterHealth health)
+        public RosterReader(World world, ContentAssetIndex assets, TickClock clock, PresentationConfig look, CharacterHealth health, LoadStatus load)
         {
             _entityManager = world.EntityManager;
             _assets = assets;
             _clock = clock;
             _look = look;
             _health = health;
+            _load = load;
             // Owned by the world and disposed with it.
             _groups = _entityManager.CreateEntityQuery(
                 ComponentType.ReadOnly<Group>(),
@@ -73,16 +81,28 @@ namespace Pit.Presentation.Roster
 
         public ObservableData<RosterSnapshot> Snapshot { get; } = new ObservableData<RosterSnapshot>(new RosterSnapshot());
 
+        /// <summary>
+        /// The newest <see cref="Read"/> walked the world, so what the simulation changed may be new; for a reader that runs
+        /// after it in the frame and skips the same frames.
+        /// </summary>
+        public bool HasWalked { get; private set; }
+
         /// <summary>Call after <see cref="TickClock.Observe"/> of the same frame.</summary>
         public void Read()
         {
-            if (!_config.TryGetSingleton<SimConfig>(out var config)
+            HasWalked = false;
+            _isWalkDue |= _clock.IsNewTick || _load.IsDone != _hasSeenLoad;
+            if (!_isWalkDue
+                || !_config.TryGetSingleton<SimConfig>(out var config)
                 || !_limit.TryGetSingleton<ActiveCharacterLimit>(out var limit)
                 || !_leveling.TryGetSingleton<LevelingRules>(out var leveling))
             {
                 return;
             }
 
+            HasWalked = true;
+            _isWalkDue = false;
+            _hasSeenLoad = _load.IsDone;
             if (_clock.IsNewTick)
             {
                 FindTargeted();

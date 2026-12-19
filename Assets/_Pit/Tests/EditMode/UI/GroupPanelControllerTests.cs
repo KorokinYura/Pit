@@ -265,6 +265,20 @@ namespace Pit.Tests.UI
             AssertObserved();
         }
 
+        /// <summary>A save made at the tick number shown last: the panel must not wait for the next tick.</summary>
+        [Test]
+        public void AfterLoad_SameTickNumber_ShowsLoadedState()
+        {
+            Fell(_stage.Member(_home, 0));
+            _stage.RefreshOnRealTicks();
+            Assert.That(Entry(2, 0).Drawn.IsDead, Is.False, "precondition: no tick and no load, so nothing new is read");
+
+            _stage.Load.Finish(false, true);
+            _stage.RefreshOnRealTicks();
+
+            Assert.That(Entry(2, 0).Drawn.IsDead, Is.True, "the loaded state on the next frame");
+        }
+
         private MemberEntryView Entry(int group, int member)
         {
             return _stage.MembersOf(_stage.Shown[group])[member];

@@ -43,6 +43,7 @@ namespace Pit.Tests.PlayMode
         private const float RecallSeconds = 30f;
         private const float EntrySeconds = 30f;
         private const float EntryTimeScale = 4f;
+        private const float TickSeconds = 5f;
 
         private DevToolsLifetimeScope? _scope;
 
@@ -142,6 +143,33 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// Lets the simulation tick, a paused game too, and draws it: the screen shows what a test wrote straight into the
+        /// world only from the next tick on (RosterReader skips the frames without one).
+        /// </summary>
+        public IEnumerator NextTick()
+        {
+            float previousScale = Time.timeScale;
+            // Owned by the world and disposed with it.
+            var clock = World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            uint tick = clock.GetSingleton<SimClock>().Tick;
+            float deadline = Time.realtimeSinceStartup + TickSeconds;
+            Time.timeScale = 1f;
+            try
+            {
+                while (clock.GetSingleton<SimClock>().Tick == tick && Time.realtimeSinceStartup < deadline)
+                {
+                    yield return null;
+                }
+            }
+            finally
+            {
+                Time.timeScale = previousScale;
+            }
+
+            Assert.That(clock.GetSingleton<SimClock>().Tick, Is.Not.EqualTo(tick), $"the simulation ticked within {TickSeconds} s");
+        }
+
+        /// <summary>
         /// The bottom bar is on the canvas and shows the selected character's first page, each slot with the icon of what
         /// is in it, the lights of its looped slots and of autobattle running.
         /// </summary>
@@ -173,7 +201,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>Whether a group has a member that is not fallen.</summary>
-        private bool HasLivingMember(Entity group)
+        public bool HasLivingMember(Entity group)
         {
             var entityManager = World.EntityManager;
             if (!entityManager.Exists(group) || !entityManager.HasBuffer<GroupMemberEntry>(group))

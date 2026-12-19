@@ -203,7 +203,7 @@ namespace Pit.Tests.PlayMode
             PutEffectsOn();
 
             var panel = container.Resolve<GroupPanelView>();
-            yield return null;
+            yield return _game.NextTick();
             Assert.That(panel.Groups.Count(entry => entry.gameObject.activeInHierarchy), Is.EqualTo(GroupCount + 1), "every group is on the panel");
             Assert.That(panel.Groups.Sum(entry => entry.Members.Where((member, i) => member.gameObject.activeInHierarchy && _warriors.Contains(member.Drawn.Character) && entry.EffectRows[i].HasIcons).Count()), Is.EqualTo(GroupCount * GroupSize), "every warrior's effects are beside it");
 

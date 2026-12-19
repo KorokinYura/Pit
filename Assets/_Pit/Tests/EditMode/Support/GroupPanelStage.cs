@@ -49,6 +49,8 @@ namespace Pit.Tests.Support
     {
         private readonly PresentationRig? _rig;
         private readonly Bodies? _bodies;
+        // The roster's own: the tests write the world between ticks.
+        private readonly WrittenWorldClock _rosterClock = null!;
         private float _now;
         private int _hired;
 
@@ -68,7 +70,8 @@ namespace Pit.Tests.Support
                 Assets = new ContentAssetIndex(catalog != null ? catalog : new ShippedContent().LoadCatalog());
                 Locations = new SendableLocations(Sim.World, Assets);
                 Clock = new TickClock(Sim.World);
-                Roster = new RosterReader(Sim.World, Assets, Clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(Sim.World));
+                _rosterClock = new WrittenWorldClock(Sim);
+                Roster = new RosterReader(Sim.World, Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(Sim.World), Load);
                 Quests = new QuestsReader(Sim.World, Assets);
                 _rig = new PresentationRig();
                 var projection = new IsoProjection(_rig.Scene);
@@ -245,8 +248,28 @@ namespace Pit.Tests.Support
             Sim.EntityManager.GetBuffer<ActiveEffect>(character).Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = ticks });
         }
 
-        /// <summary>One frame: what is watched and selected, the roster, the quests, the waiting reorders, the open windows, the panel, the top bar, then what goes with what it came from.</summary>
+        /// <summary>One frame, with a new tick for the roster: what is watched and selected, the roster, the quests, the waiting reorders, the open windows, the panel, the top bar, then what goes with what it came from.</summary>
         public void Refresh()
+        {
+            _rosterClock.ObserveWritten();
+            RunFrame();
+        }
+
+        /// <summary>As <see cref="Refresh"/>, but as in the game: the roster has a new tick only if the simulation ticked since the last frame.</summary>
+        public void RefreshOnRealTicks()
+        {
+            _rosterClock.Observe();
+            RunFrame();
+        }
+
+        /// <summary>The roster alone, read as in a frame with a new tick.</summary>
+        public void ReadRosterOnNewTick()
+        {
+            _rosterClock.ObserveWritten();
+            Roster.Read();
+        }
+
+        private void RunFrame()
         {
             _now += 1f;
             Watched.Refresh();
