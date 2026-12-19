@@ -15,8 +15,8 @@ using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Quests;
 using Pit.UI.Windowing;
-using VContainer;
 using UnityEngine;
+using VContainer;
 using VContainer.Unity;
 
 namespace Pit.Tests.UI

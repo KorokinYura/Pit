@@ -393,7 +393,7 @@ namespace Pit.Tests.Content
         private Hash128 BlobHash(BlobAssetStore blobs, List<ScriptableObject> assets)
         {
             var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
-            blobs.TryAdd(ref blob, out Hash128 hash);
+            blobs.TryAdd(ref blob, out var hash);
             return hash;
         }
 

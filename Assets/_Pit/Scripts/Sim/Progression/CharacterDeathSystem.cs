@@ -61,7 +61,7 @@ namespace Pit.Sim.Progression
             {
                 var character = characters[i];
                 // Where it died, read before its unit components go.
-                float2 position = transforms[character].Position.xy;
+                var position = transforms[character].Position.xy;
                 int locationIndex = state.EntityManager.GetSharedComponent<LocationId>(character).Index;
                 units.RemoveUnitComponents(character);
                 var characterModifiers = modifiers[character];

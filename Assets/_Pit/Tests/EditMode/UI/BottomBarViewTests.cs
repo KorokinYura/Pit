@@ -342,10 +342,10 @@ namespace Pit.Tests.UI
                 var ring = quads.Take(quads.Count - face.Count).ToList();
                 Assert.That(ring.Select(quad => quad.Color), Has.All.EqualTo(new Color32(9, 7, 20, 255)), "the ring is drawn first, under the face");
                 var around = from digit in face
-                    from x in new[] { -1, 0, 1 }
-                    from y in new[] { -1, 0, 1 }
-                    where x != 0 || y != 0
-                    select digit + new Vector3(x, y, 0f);
+                             from x in new[] { -1, 0, 1 }
+                             from y in new[] { -1, 0, 1 }
+                             where x != 0 || y != 0
+                             select digit + new Vector3(x, y, 0f);
                 Assert.That(ring.Select(quad => quad.Corner), Is.EquivalentTo(around), text.name);
             }
         }

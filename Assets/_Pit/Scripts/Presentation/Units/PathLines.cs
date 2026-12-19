@@ -346,8 +346,8 @@ namespace Pit.Presentation.Units
             }
 
             mesh.SetSubMesh(0, new SubMeshDescriptor(0, quads * 6), UploadFlags);
-            Vector2 min = _points[0];
-            Vector2 max = _points[0];
+            var min = _points[0];
+            var max = _points[0];
             for (int i = 1; i < pointCount; i++)
             {
                 min = Vector2.Min(min, _points[i]);
