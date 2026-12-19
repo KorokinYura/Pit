@@ -19,7 +19,7 @@ For the main (coordinating) session. Implementers and reviewers need only `CLAUD
 | Whole-`main` review per plan | all |
 
 - **Per plan:** after a plan's last task, independent reviewers of every role, split by area and run in parallel, review the **whole codebase on `main`**, not just the plan's diff (a per-task review only sees its own diff, so problems between tasks slip through). Their valid findings are fixed in their own PR before the next plan's first task.
-- **Plan status:** it lives in the plan's `**Status:**` line and in `docs/plans/roadmap.md`; the main session updates both in the milestone's PR, as its last change before merge.
+- **Plan status:** it lives in the plan's `**Status:**` line, in `docs/plans/roadmap.md` and in the design README's "State on" paragraph; the main session updates both in the milestone's PR, as its last change before merge.
 - **Art flow (Yura, 2026-12-09):** a cloud session may draw art with a generator in the project files' `art/units/` folder (outside the repo) and push the PNGs and manifests on its own `<milestone branch>-art` branch; the PC Remote Control session merges that branch into the milestone branch and imports the art as the task's commit. The art commit and the merge are the exception to "one task = one commit".
 
 ## Skills of the main session

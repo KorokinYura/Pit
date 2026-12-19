@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
@@ -483,6 +484,37 @@ namespace Pit.Tests.Skills
             Assert.That(() => new ContentBlobBuilder().Build(activeWithModifiers), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("slash"));
             Assert.That(() => new ContentBlobBuilder().Build(activeWithSlots), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("slash"));
             Assert.That(() => new ContentBlobBuilder().Build(negativeSlots), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("pack_mule"));
+        }
+
+        /// <summary>A refused learning only reads: the stash, the bag, the known skills and the wallet keep their change versions.</summary>
+        [Test]
+        public void Learn_BookMissing_StashVersionUnchanged()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            var hero = sim.Hire("a", "warrior");
+            sim.SetLevel(hero, 5);
+            sim.Give(sim.Stash, "rat_tail", 3);
+            sim.Tick();
+            sim.Queue(new LearnSkillRequest { Character = hero, SkillId = new ContentId("whirlwind") });
+            uint stash = sim.ChangeVersionOf<InventorySlot>(sim.Stash);
+            uint bag = sim.ChangeVersionOf<InventorySlot>(hero);
+            uint known = sim.ChangeVersionOf<KnownSkill>(hero);
+            uint wallet = WalletVersion(sim);
+
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The skill book is missing."));
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(stash), "the stash");
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(hero), Is.EqualTo(bag), "the bag");
+            Assert.That(sim.ChangeVersionOf<KnownSkill>(hero), Is.EqualTo(known), "the known skills");
+            Assert.That(WalletVersion(sim), Is.EqualTo(wallet), "the wallet");
+        }
+
+        private uint WalletVersion(SimTestWorld sim)
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<PlayerWallet>());
+            var wallets = sim.EntityManager.GetComponentTypeHandle<PlayerWallet>(true);
+            return sim.EntityManager.GetChunk(query.GetSingletonEntity()).GetChangeVersion(ref wallets);
         }
 
         /// <summary>Test content whose warrior can also learn one more skill.</summary>

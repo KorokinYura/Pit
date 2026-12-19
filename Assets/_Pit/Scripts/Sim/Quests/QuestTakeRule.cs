@@ -8,7 +8,8 @@ namespace Pit.Sim.Quests
     /// Whether a quest can be taken now, over the quest log's buffers and the config: an unknown quest, one already taken,
     /// a one-time quest completed before, one whose required quest is not completed, and a full log are refused, in that
     /// order. TakeQuestSystem and the quests window's read (QuestsReader) ask this one call, so the window offers only
-    /// what the simulation takes. The buffers are read when asked, so a quest added to them since is seen.
+    /// what the simulation takes; AbandonQuestSystem and TurnInQuestSystem find a taken quest with it. The buffers are
+    /// read when asked, so a quest added to them since is seen.
     /// </summary>
     public readonly struct QuestTakeRule
     {
@@ -52,15 +53,21 @@ namespace Pit.Sim.Quests
 
         public bool IsTaken(ContentId questId)
         {
+            return IndexOf(questId) >= 0;
+        }
+
+        /// <summary>The quest's place among the taken ones, or -1 when it is not taken.</summary>
+        public int IndexOf(ContentId questId)
+        {
             for (int i = 0; i < _active.Length; i++)
             {
                 if (_active[i].QuestId == questId)
                 {
-                    return true;
+                    return i;
                 }
             }
 
-            return false;
+            return -1;
         }
 
         public bool IsCompleted(ContentId questId)

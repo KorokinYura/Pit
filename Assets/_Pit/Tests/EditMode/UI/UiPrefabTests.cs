@@ -1397,6 +1397,20 @@ namespace Pit.Tests.UI
             }
         }
 
+        /// <summary>As the windows' layer: a nested canvas (a portrait, a scrolled content) doesn't take the root's Pixel Perfect back.</summary>
+        [Test]
+        public void Windows_NestedCanvasesOverridePixelPerfectOff()
+        {
+            // The dev tools' window stands in the same layer (WindowStack.Add).
+            var windows = Config().WindowPrefabs.Select(window => window.Prefab).Append(DevTools().DebugWindowPrefab);
+            var canvases = windows.SelectMany(window => window.GetComponentsInChildren<Canvas>(true)).ToList();
+            Assert.That(canvases, Is.Not.Empty);
+            foreach (var canvas in canvases)
+            {
+                Assert.That(canvas.overridePixelPerfect && !canvas.pixelPerfect, Is.True, $"{canvas.transform.root.name}/{canvas.name}");
+            }
+        }
+
         /// <summary>The title moves the window, and the close button doesn't.</summary>
         [Test]
         public void Windows_AreMovedByTheirTitle()

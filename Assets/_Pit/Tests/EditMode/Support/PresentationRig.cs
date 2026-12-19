@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
+using Pit.Commands;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
@@ -171,7 +172,7 @@ namespace Pit.Tests.Support
             assets ??= Assets;
             var factory = new UnitViewFactory(Scene, Config, projection);
             var styler = new UnitStyler(assets, factory, looks, layers);
-            var corpses = new Corpses(sim.World, watched, factory, clock, animator, Config);
+            var corpses = new Corpses(sim.World, watched, factory, clock, animator, new CharacterHealth(sim.World), Config);
             bodies = new Bodies(sim.World, watched, clock, factory, styler, layers, animator, Destroyer);
             return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, corpses, bodies, Config, Destroyer);
         }
@@ -190,7 +191,7 @@ namespace Pit.Tests.Support
         /// <summary>The roster's read of a test world, with this rig's content and config.</summary>
         public RosterReader CreateRoster(SimTestWorld sim, TickClock clock)
         {
-            return new RosterReader(sim.World, Assets, clock, Config, new CharacterHealth(sim.World));
+            return new RosterReader(sim.World, Assets, clock, Config, new CharacterHealth(sim.World), new LoadStatus());
         }
 
         /// <summary>

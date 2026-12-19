@@ -2,7 +2,6 @@ using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Physics;
-using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Unity.Entities;
 using Unity.Transforms;
@@ -14,16 +13,22 @@ namespace Pit.Presentation.Roster
     /// decide it: read-only, on the main thread after the simulation. A taker in the hub takes from anyone (the hub's
     /// rule), but nothing goes from or to a fallen character, as the system refuses a fallen character's items. Out in a
     /// location both must be living units in one location (LivingUnits.IsAliveInLocationOf both ways) and near enough
-    /// (HandOverRule, the same call the system makes). Allocates nothing.
+    /// (HandOverRule, the same call the system makes). One answer differs: a taker whose group entity is gone is not in the
+    /// hub here (<see cref="CharacterPlace"/>), while the system's ItemContainers.IsInHub says it is; the simulation never
+    /// leaves such a group behind (DisbandGroupSystem, MoveMemberSystem). Allocates nothing.
     /// </summary>
     public sealed class HandOverReach
     {
         private readonly EntityManager _entityManager;
+        private readonly CharacterPlace _place;
+        private readonly CharacterHealth _health;
         private readonly EntityQuery _config;
 
-        public HandOverReach(World world)
+        public HandOverReach(World world, CharacterPlace place, CharacterHealth health)
         {
             _entityManager = world.EntityManager;
+            _place = place;
+            _health = health;
             // Owned by the world and disposed with it.
             _config = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
         }
@@ -39,9 +44,9 @@ namespace Pit.Presentation.Roster
                 return HandOver.NotHere;
             }
 
-            if (IsInHub(taker))
+            if (_place.IsInHub(taker))
             {
-                return IsFallen(giver) || IsFallen(taker) ? HandOver.NotHere : HandOver.Allowed;
+                return _health.IsFallen(giver) || _health.IsFallen(taker) ? HandOver.NotHere : HandOver.Allowed;
             }
 
             if (_entityManager.HasComponent<SharedStash>(giver))
@@ -53,24 +58,6 @@ namespace Pit.Presentation.Roster
             var giverBody = isTogether ? Body(giver) : default;
             var takerBody = isTogether ? Body(taker) : default;
             return new HandOverRule(config).Check(from, ContainerKind.Inventory, isTogether, giverBody, takerBody);
-        }
-
-        /// <summary>As ItemContainers.IsInHub decides it for a character's inventory: its group is not out in a location.</summary>
-        private bool IsInHub(Entity character)
-        {
-            if (!_entityManager.HasComponent<GroupMember>(character))
-            {
-                return false;
-            }
-
-            var group = _entityManager.GetComponentData<GroupMember>(character).Group;
-            return !_entityManager.HasComponent<Group>(group) || _entityManager.GetComponentData<Group>(group).Location == Entity.Null;
-        }
-
-        /// <summary>As ItemContainers.IsFallen: nothing goes into or out of a fallen character's containers.</summary>
-        private bool IsFallen(Entity owner)
-        {
-            return _entityManager.HasComponent<Fallen>(owner) && _entityManager.IsComponentEnabled<Fallen>(owner);
         }
 
         /// <summary>The living-unit test of LivingUnits: a unit (Team, Dead) with Dead disabled.</summary>

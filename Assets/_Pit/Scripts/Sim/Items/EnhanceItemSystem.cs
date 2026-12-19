@@ -26,6 +26,7 @@ namespace Pit.Sim.Items
     public partial struct EnhanceItemSystem : ISystem
     {
         private EntityQuery _requests;
+        private EntityArchetype _eventArchetype;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -38,6 +39,11 @@ namespace Pit.Sim.Items
             state.RequireForUpdate<SimRandom>();
             state.RequireForUpdate<PersistentIdAllocator>();
             state.RequireForUpdate<SharedStash>();
+            // An event entity is created with its whole archetype: one structural change instead of three.
+            Span<ComponentType> eventTypes = stackalloc ComponentType[2];
+            eventTypes[0] = ComponentType.ReadWrite<ItemEnhancedEvent>();
+            eventTypes[1] = ComponentType.ReadWrite<SimEvent>();
+            _eventArchetype = state.EntityManager.CreateArchetype(eventTypes);
         }
 
         [BurstCompile]
@@ -206,9 +212,8 @@ namespace Pit.Sim.Items
                     statsChanged.SetComponentEnabled(container.Owner, true);
                 }
 
-                var message = commands.CreateEntity();
-                commands.AddComponent(message, new ItemEnhancedEvent { Container = container, Slot = request.Slot, ItemId = stack.ItemId, Level = level, Outcome = outcome, BagCrystalCount = bagCrystals, StashCrystalCount = stashCrystals });
-                commands.AddComponent<SimEvent>(message);
+                var message = commands.CreateEntity(_eventArchetype);
+                commands.SetComponent(message, new ItemEnhancedEvent { Container = container, Slot = request.Slot, ItemId = stack.ItemId, Level = level, Outcome = outcome, BagCrystalCount = bagCrystals, StashCrystalCount = stashCrystals });
             }
 
             pending.Dispose();

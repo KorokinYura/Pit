@@ -38,9 +38,6 @@ namespace Pit.Sim.Items
             _filledLimit = math.max(growthCapacity, CountFilled());
         }
 
-        /// <summary>Whether a growing inventory, also one written past this editor, now holds more filled slots than its limit.</summary>
-        public bool IsOverLimit => _isGrowing && CountFilled() > _filledLimit;
-
         /// <summary>Adds up to <paramref name="count"/> unlocked items and returns how many were added.</summary>
         public int TryAdd(ContentId itemId, int count)
         {

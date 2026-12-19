@@ -51,6 +51,9 @@ namespace Pit.Sim.Loot
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
             var groundItems = SystemAPI.GetComponentLookup<GroundItem>();
+            // A bag is taken read-write only for an item in range that it has room for, so a character standing far from
+            // loot, or by loot its full bag can't take, doesn't move its change version every tick (requests.md).
+            var seenInventories = SystemAPI.GetBufferLookup<InventorySlot>(true);
             var inventories = SystemAPI.GetBufferLookup<InventorySlot>();
             var commands = new EntityCommandBuffer(Allocator.Temp);
 
@@ -72,16 +75,16 @@ namespace Pit.Sim.Loot
                 {
                     var character = characters[c];
                     var body = new UnitBody(transforms[character].Position.xy, radii[character].Value);
-                    var inventory = new InventoryEditor(inventories[character], content);
+                    var seen = new InventoryEditor(seenInventories[character], content);
                     for (int i = 0; i < items.Length; i++)
                     {
                         var item = groundItems[items[i]];
-                        if (item.Count == 0 || body.EdgeDistanceTo(transforms[items[i]].Position.xy) > pickupRadius)
+                        if (item.Count == 0 || body.EdgeDistanceTo(transforms[items[i]].Position.xy) > pickupRadius || !seen.CanAcceptAny(item.ItemId))
                         {
                             continue;
                         }
 
-                        item.Count -= inventory.TryAdd(item.ItemId, item.Count);
+                        item.Count -= new InventoryEditor(inventories[character], content).TryAdd(item.ItemId, item.Count);
                         groundItems[items[i]] = item;
                         if (item.Count == 0)
                         {

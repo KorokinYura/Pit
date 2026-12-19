@@ -1305,7 +1305,7 @@ namespace Pit.Tests.UI
 
             _stage.Sim.Reorder(group, sent);
             panel.Clock.Observe(1000f);
-            panel.Roster.Read();
+            panel.ReadRosterOnNewTick();
             loop.LateTick();
 
             AssertReorders(group, sent, new[] { members[2], members[1], members[0] });

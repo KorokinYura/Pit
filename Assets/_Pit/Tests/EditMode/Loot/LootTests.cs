@@ -215,6 +215,38 @@ namespace Pit.Tests.Loot
             Assert.That(Inventory(sim, hero).CountOf(new ContentId(Tail)), Is.EqualTo(1));
         }
 
+        [Test]
+        public void Pickup_NothingInRange_InventoryVersionUnchanged()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            var hero = Solo(sim);
+            var tail = sim.DropItem(Tail, 1, "arena", new float2(4.5f, 4.5f));
+            uint version = sim.ChangeVersionOf<InventorySlot>(hero);
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.Exists(tail), Is.True);
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(hero), Is.EqualTo(version));
+        }
+
+        /// <summary>A full bag next to an item it can't take is not written every tick until the item despawns.</summary>
+        [Test]
+        public void Pickup_NoRoom_InventoryVersionUnchanged()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            var hero = Solo(sim);
+            Inventory(sim, hero).TryAdd(new ContentId(Sword), 20);
+            var sword = sim.DropItem(Sword, 1, "arena", sim.LocalPosition(hero));
+            uint version = sim.ChangeVersionOf<InventorySlot>(hero);
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<GroundItem>(sword).Count, Is.EqualTo(1));
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(hero), Is.EqualTo(version));
+        }
+
         /// <summary>A warrior sent alone to the arena; it stands at the entry (1.5, 1.5).</summary>
         private Entity Solo(SimTestWorld sim)
         {

@@ -32,6 +32,7 @@ namespace Pit.Sim.Quests
             _characters = SystemAPI.QueryBuilder().WithAll<Character>().Build();
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<SimConfig>();
             state.RequireForUpdate<QuestLog>();
             state.RequireForUpdate<SharedStash>();
             state.RequireForUpdate<PlayerWallet>();
@@ -49,7 +50,7 @@ namespace Pit.Sim.Quests
             // Checked through read-only lookups; the stash, the log, the wallet and the limit are taken read-write only
             // for a finished quest, so a refused claim moves no change version, but for the stash's when that is full.
             var active = SystemAPI.GetBufferLookup<ActiveQuest>(true)[log];
-            var completed = SystemAPI.GetBufferLookup<CompletedQuest>(true)[log];
+            var rule = new QuestTakeRule(active, SystemAPI.GetBufferLookup<CompletedQuest>(true)[log], SystemAPI.GetSingleton<SimConfig>());
             var progress = new ObjectiveProgress(new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[stashEntity], content), _characters);
             var logs = SystemAPI.GetBufferLookup<ActiveQuest>();
             var completedLogs = SystemAPI.GetBufferLookup<CompletedQuest>();
@@ -63,7 +64,7 @@ namespace Pit.Sim.Quests
             for (int i = 0; i < requests.Length; i++)
             {
                 var questId = requests[i].QuestId;
-                int activeIndex = IndexOf(active, questId);
+                int activeIndex = rule.IndexOf(questId);
                 if (activeIndex < 0)
                 {
                     rejections.Reject(QuestRefusals.NotTaken);
@@ -119,7 +120,7 @@ namespace Pit.Sim.Quests
                 SystemAPI.GetSingletonRW<ActiveCharacterLimit>().ValueRW.Value += quest.RewardActiveCharacterSlots;
                 logs[log].RemoveAt(activeIndex);
                 // A repeatable quest's next claims add nothing: only its first completion is recorded.
-                if (!IsCompleted(completed, questId))
+                if (!rule.IsCompleted(questId))
                 {
                     completedLogs[log].Add(new CompletedQuest { QuestId = questId });
                 }
@@ -145,32 +146,6 @@ namespace Pit.Sim.Quests
             }
 
             return true;
-        }
-
-        private int IndexOf(DynamicBuffer<ActiveQuest> active, ContentId questId)
-        {
-            for (int i = 0; i < active.Length; i++)
-            {
-                if (active[i].QuestId == questId)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
-        }
-
-        private bool IsCompleted(DynamicBuffer<CompletedQuest> completed, ContentId questId)
-        {
-            for (int i = 0; i < completed.Length; i++)
-            {
-                if (completed[i].QuestId == questId)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         /// <summary>Requests in quest id order, never by entity index (guidelines 4.2).</summary>

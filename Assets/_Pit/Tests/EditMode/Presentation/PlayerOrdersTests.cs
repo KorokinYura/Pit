@@ -4,6 +4,7 @@ using Pit.ContentAssets;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.Roster;
@@ -44,7 +45,7 @@ namespace Pit.Tests.Presentation
             _clock = new TickClock(_sim.World);
             _projection = new IsoProjection(_rig.Scene);
             _units = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies);
-            _selection = new Selection(_sim.World, _watched);
+            _selection = new Selection(_sim.World, _watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
             _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection);
             var pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
@@ -178,7 +179,7 @@ namespace Pit.Tests.Presentation
         public void NoSelection_GroundClickSendsNothing()
         {
             // A frame without the selection's sync: the watched location is drawn and nothing is selected yet.
-            var orders = CreateOrders(new Selection(_sim.World, _watched));
+            var orders = CreateOrders(new Selection(_sim.World, _watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World)));
 
             orders.Click(GroundOnScreen(new float2(5.5f, 6.5f)));
 
@@ -244,7 +245,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void ToggleAuto_NoSelection_Nothing()
         {
-            var orders = CreateOrders(new Selection(_sim.World, _watched));
+            var orders = CreateOrders(new Selection(_sim.World, _watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World)));
 
             orders.ToggleAuto();
 

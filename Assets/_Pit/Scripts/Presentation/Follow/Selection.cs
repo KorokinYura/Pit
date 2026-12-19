@@ -1,4 +1,5 @@
 using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
 using Pit.Sim.Core;
 using Pit.Sim.Roster;
 using Unity.Entities;
@@ -16,6 +17,8 @@ namespace Pit.Presentation.Follow
     {
         private readonly EntityManager _entityManager;
         private readonly WatchedLocation _watched;
+        private readonly CharacterPlace _place;
+        private readonly CharacterHealth _health;
         private readonly EntityQuery _clock;
         private bool _wasLocation;
 
@@ -23,10 +26,12 @@ namespace Pit.Presentation.Follow
         private Entity _picked;
         private uint _pickedTick;
 
-        public Selection(World world, WatchedLocation watched)
+        public Selection(World world, WatchedLocation watched, CharacterPlace place, CharacterHealth health)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
+            _place = place;
+            _health = health;
             // Owned by the world and disposed with it.
             _clock = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
         }
@@ -71,7 +76,7 @@ namespace Pit.Presentation.Follow
 
             foreach (var member in _entityManager.GetBuffer<GroupMemberEntry>(group, isReadOnly: true))
             {
-                if (IsCharacter(member.Character) && (_watched.IsLivingMember(member.Character) || IsInHub(member.Character)))
+                if (IsCharacter(member.Character) && (_watched.IsLivingMember(member.Character) || IsStandingInHub(member.Character)))
                 {
                     return member.Character;
                 }
@@ -123,30 +128,18 @@ namespace Pit.Presentation.Follow
         private bool IsSelectable(Entity character)
         {
             return IsCharacter(character)
-                && (_watched.IsLocation ? _watched.IsLivingMember(character) : IsInHub(character));
+                && (_watched.IsLocation ? _watched.IsLivingMember(character) : IsStandingInHub(character));
         }
 
-        /// <summary>In the pool or in a group in the hub, and not fallen (a loaded group brings its dead back to the hub).</summary>
-        private bool IsInHub(Entity character)
+        /// <summary>In the hub and not fallen (a loaded group brings its dead back to the hub).</summary>
+        private bool IsStandingInHub(Entity character)
         {
-            if (IsFallen(character))
-            {
-                return false;
-            }
-
-            var group = _entityManager.GetComponentData<GroupMember>(character).Group;
-            return group == Entity.Null
-                || (_entityManager.HasComponent<Group>(group) && _entityManager.GetComponentData<Group>(group).Location == Entity.Null);
+            return !_health.IsFallen(character) && _place.IsInHub(character);
         }
 
         private bool IsCharacter(Entity entity)
         {
             return _entityManager.HasComponent<Character>(entity) && _entityManager.HasComponent<GroupMember>(entity);
-        }
-
-        private bool IsFallen(Entity character)
-        {
-            return _entityManager.HasComponent<Fallen>(character) && _entityManager.IsComponentEnabled<Fallen>(character);
         }
     }
 }

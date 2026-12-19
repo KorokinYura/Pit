@@ -17,7 +17,7 @@ namespace Pit.UI.Groups
     /// selected, and put together into a new group. It redraws when the roster or what it shows changed; an action on
     /// anything that is gone since it was drawn does nothing.
     /// </summary>
-    public sealed class GroupsWindowController : IWindow, IDragSource
+    public sealed class GroupsWindowController : IWindow, IDragSource, IOpensOnGroup
     {
         private readonly GroupsWindowView _view;
         private readonly EntityManager _entityManager;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Roster;
@@ -248,6 +249,22 @@ namespace Pit.Tests.UI
             Assert.That(_stage.View.GroupsButton.interactable, Is.False);
         }
 
+        /// <summary>The gear opens whatever window the Groups id has, on its group; a second click goes to another group in the open one.</summary>
+        [Test]
+        public void GroupGear_OpensGroupThroughInterface()
+        {
+            var ui = _stage.Ui;
+            var factory = new GroupWindowFactory();
+            ui.Add(1010, WindowKind.Global);
+            _stage.Windows.Add(factory, ui.Config.WindowPrefabs.Single().Prefab);
+
+            _stage.Click(_stage.Shown[1].GearButton);
+            _stage.Click(_stage.Shown[2].GearButton);
+
+            Assert.That(_stage.Windows.IsOpen(WindowId.Groups), Is.True);
+            Assert.That(factory.Windows.Single().Opened, Is.EqualTo(new[] { _away, _home }));
+        }
+
         [Test]
         public void ClickGroupGoneSinceDrawn_SendsNothing()
         {
@@ -263,6 +280,20 @@ namespace Pit.Tests.UI
             _stage.Click(homeMember);
 
             AssertObserved();
+        }
+
+        /// <summary>A save made at the tick number shown last: the panel must not wait for the next tick.</summary>
+        [Test]
+        public void AfterLoad_SameTickNumber_ShowsLoadedState()
+        {
+            Fell(_stage.Member(_home, 0));
+            _stage.RefreshOnRealTicks();
+            Assert.That(Entry(2, 0).Drawn.IsDead, Is.False, "precondition: no tick and no load, so nothing new is read");
+
+            _stage.Load.Finish(false, true);
+            _stage.RefreshOnRealTicks();
+
+            Assert.That(Entry(2, 0).Drawn.IsDead, Is.True, "the loaded state on the next frame");
         }
 
         private MemberEntryView Entry(int group, int member)
@@ -292,6 +323,49 @@ namespace Pit.Tests.UI
         private void AssertObserved(params Entity[] groups)
         {
             Assert.That(_stage.Orders.Sent.Select(sent => (sent.Kind, sent.Target)), Is.EqualTo(groups.Select(group => (SentCommandKind.ObserveGroup, group))));
+        }
+
+        /// <summary>A groups window of the test's own: not the controller, only what the panel asks of it.</summary>
+        private sealed class GroupWindow : IWindow, IOpensOnGroup
+        {
+            public WindowId Id => WindowId.Groups;
+
+            public WindowKind Kind => WindowKind.Global;
+
+            public Entity Character => Entity.Null;
+
+            public List<Entity> Opened { get; } = new List<Entity>();
+
+            public void OpenGroup(Entity group)
+            {
+                Opened.Add(group);
+            }
+
+            public void Refresh(float now)
+            {
+            }
+
+            public void Close()
+            {
+            }
+        }
+
+        private sealed class GroupWindowFactory : IWindowFactory
+        {
+            public WindowId Id => WindowId.Groups;
+
+            public List<GroupWindow> Windows { get; } = new List<GroupWindow>();
+
+            public void Prepare(WindowView view)
+            {
+            }
+
+            public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
+            {
+                var window = new GroupWindow();
+                Windows.Add(window);
+                return window;
+            }
         }
     }
 }

@@ -345,6 +345,26 @@ namespace Pit.Tests.Quests
             Assert.That(sim.ChangeVersionOf<Pit.Sim.Items.InventorySlot>(sim.Stash), Is.EqualTo(stash), "the stash");
         }
 
+        /// <summary>An abandon sent while the config is streamed out waits for it, as a take does, and is not lost.</summary>
+        [Test]
+        public void Abandon_ConfigStreamedOut_AppliedWhenItIsBack()
+        {
+            using var sim = Started();
+            sim.TakeQuest("rat_hunt");
+            var config = sim.GetSingleton<SimConfig>();
+            using var query = sim.EntityManager.CreateEntityQuery(Unity.Entities.ComponentType.ReadOnly<SimConfig>());
+            sim.EntityManager.DestroyEntity(query.GetSingletonEntity());
+
+            sim.AbandonQuest("rat_hunt");
+            Assert.That(sim.ActiveQuests.Length, Is.EqualTo(1), "waits while the config is out");
+
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), config);
+            sim.Tick();
+
+            Assert.That(Rejections(sim), Is.Zero);
+            Assert.That(sim.ActiveQuests, Is.Empty);
+        }
+
         private SimTestWorld Started()
         {
             return new SimTestWorld(ticks: 1);

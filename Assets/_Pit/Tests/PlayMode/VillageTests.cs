@@ -13,9 +13,11 @@ using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.UI;
 using Pit.Sim.Quests;
+using Pit.Sim.Roster;
 using Pit.UI.Common;
 using Pit.UI.Forge;
 using Pit.UI.Shop;
@@ -45,8 +47,8 @@ namespace Pit.Tests.PlayMode
     /// warm-up it measures frames until <see cref="RenderedFrames.TickFrames"/> of them hold a simulation tick and asserts
     /// on those (their average and p99). Two screen sizes, as the other rendered tests. Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Like the other
-    /// PlayMode tests it starts the game itself whatever ran before; it hires only the characters the hub still lacks (an
-    /// earlier fixture's stay: there is no dismissing), and its tear-down watches the hero's group again.
+    /// PlayMode tests it starts the game itself whatever ran before; it hires the characters the hub lacks, for the gold it
+    /// adds for them and no more, and its tear-down gives back the windows, the characters, the quest, the stash and the watch.
     /// </summary>
     [Category("Performance")]
     [TestFixture(640, 480)]
@@ -59,17 +61,23 @@ namespace Pit.Tests.PlayMode
         // 60 frames a second, on average over the frames the simulation ticked in.
         private const double FrameCeilingMs = 1000.0 / 60.0;
         // A loose bound on the p99 of the village's tick frames, at both screen sizes: about 1.5 times the worst measured p99
-        // (8.49 ms at 640x480 in the full PlayMode run of the M4 review fixes, 2026-12-13; measurements.md), rounded up.
-        private const double VillageTickFrameP99CeilingMs = 13.0;
+        // (9.19 ms at 640x480, the full PlayMode runs of 2026-12-19; measurements.md), rounded up; Yura's OK 2026-12-19.
+        private const double VillageTickFrameP99CeilingMs = 14.0;
         // The character windows' bound on the p99 of tick frames (GroupPanelFieldTests' WindowsTickFrameP99CeilingMs, measurements.md).
-        private const double WindowsTickFrameP99CeilingMs = 56.0;
+        private const double WindowsTickFrameP99CeilingMs = 38.0;
+        // The tavern, shop, quests and settings windows over the village: about 1.5 times the worst measured p99 (8.48 ms on Buy
+        // at 1920x1080, the full PlayMode runs of 2026-12-19; measurements.md), rounded up; Yura's OK 2026-12-19.
+        private const double VillageWindowsTickFrameP99CeilingMs = 13.0;
         private const int StashItems = 1000;
+        private const string BringQuest = "tail_collector";
         private const float HireSeconds = 30f;
         private const float SettledMove = 0.02f;
         private const float SettleWindow = 0.25f;
         private const float SettleSeconds = 10f;
         // How far (pixels) the simulated pointer sways about the building's middle, so the tooltip moves every frame.
         private const float SwayPixels = 6f;
+        // Windows that only stand open draw up to 400 frames a second, past the default capacity: about twice the worst count measured (12140).
+        private const int OpenWindowsCapacity = 24000;
 
         private readonly GameScenes _game = new GameScenes();
         private readonly int _width;
@@ -77,9 +85,16 @@ namespace Pit.Tests.PlayMode
         private float _timeScale;
         private Camera? _camera;
         private Entity _heroGroup;
+        private int _fieldIndex;
         private Mouse? _mouse;
         private InputSettings.BackgroundBehavior _background;
         private InputSettings.EditorInputBehaviorInPlayMode _editorInput;
+        // What FillStash wrote over (null: nothing) and the item instances it made for it.
+        private InventorySlot[]? _previousStash;
+        private readonly List<Entity> _instances = new List<Entity>();
+        private bool _hasTakenQuest;
+        // The characters there were before this set hired; null: it hired none.
+        private Entity[]? _charactersBefore;
 
         public VillageTests(int width, int height)
         {
@@ -93,8 +108,12 @@ namespace Pit.Tests.PlayMode
             _timeScale = Time.timeScale;
         }
 
-        [TearDown]
-        public void TearDown()
+        /// <summary>
+        /// Play mode lasts the whole run, so the next fixture gets back what a set changed, also after one that failed: the
+        /// requests through the command senders, then a tick that handles them.
+        /// </summary>
+        [UnityTearDown]
+        public IEnumerator TearDown()
         {
             Time.timeScale = _timeScale;
             if (_mouse != null)
@@ -105,14 +124,37 @@ namespace Pit.Tests.PlayMode
                 _mouse = null;
             }
 
-            if (_heroGroup != Entity.Null)
-            {
-                _game.Container.Resolve<ISimCommandSender>().ObserveGroup(_heroGroup);
-                _heroGroup = Entity.Null;
-            }
-
             _camera?.ResetAspect();
             _camera = null;
+            GiveStashBack();
+            if (_hasTakenQuest)
+            {
+                _game.Container.Resolve<IQuestCommandSender>().Abandon(new ContentId(BringQuest));
+                _hasTakenQuest = false;
+            }
+
+            // Set by every set that got the game going.
+            if (_heroGroup != Entity.Null)
+            {
+                // A set that failed left its windows open.
+                var windows = _game.Container.Resolve<WindowStack>();
+                foreach (var id in new[] { WindowId.Stash, WindowId.Shop, WindowId.Forge, WindowId.Tavern, WindowId.Quests, WindowId.Settings })
+                {
+                    windows.Close(id);
+                }
+
+                _game.Container.Resolve<ISimCommandSender>().ObserveGroup(_heroGroup);
+                _heroGroup = Entity.Null;
+                yield return _game.NextTick();
+            }
+
+            // After the tick, so a hire still asked for is gone too. They are in the pool, in no group, and wear only
+            // starting gear, which has no instances: nothing else names them.
+            if (_charactersBefore != null)
+            {
+                System.Array.ForEach(Characters().Except(_charactersBefore).ToArray(), _game.World.EntityManager.DestroyEntity);
+                _charactersBefore = null;
+            }
         }
 
         [UnityTest]
@@ -210,27 +252,9 @@ namespace Pit.Tests.PlayMode
         [UnityTest]
         public IEnumerator Village_Stash1000Items_Scrolled_FrameUnderCeiling()
         {
-            if (!_game.UsesScratchSave())
-            {
-                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
-            }
-
-            yield return _game.Load();
+            yield return WatchHubWithHeroInField();
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
-            yield return _game.StartFresh();
-            Time.timeScale = 1f;
-            int fieldIndex = watched.Index;
-            _heroGroup = watched.Group;
-            var commands = container.Resolve<ISimCommandSender>();
-            commands.ObserveGroup(Entity.Null);
-            float deadline = Time.realtimeSinceStartup + HireSeconds;
-            while (!watched.IsHub && Time.realtimeSinceStartup < deadline)
-            {
-                yield return null;
-            }
-
-            Assert.That(watched.IsHub, Is.True, "the hub view is watched");
             FillStash();
             var scene = container.Resolve<PresentationScene>();
             _camera = scene.Camera;
@@ -266,7 +290,7 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(windows.IsOpen(WindowId.Stash), Is.True, "the stash window stayed open");
-            Assert.That(_game.Living(fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
+            Assert.That(_game.Living(_fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
@@ -286,27 +310,8 @@ namespace Pit.Tests.PlayMode
         [UnityTest]
         public IEnumerator Village_ShopSell1000Items_Scrolled_FrameUnderCeiling()
         {
-            if (!_game.UsesScratchSave())
-            {
-                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
-            }
-
-            yield return _game.Load();
+            yield return WatchHubWithHeroInField();
             var container = _game.Container;
-            var watched = container.Resolve<WatchedLocation>();
-            yield return _game.StartFresh();
-            Time.timeScale = 1f;
-            int fieldIndex = watched.Index;
-            _heroGroup = watched.Group;
-            var commands = container.Resolve<ISimCommandSender>();
-            commands.ObserveGroup(Entity.Null);
-            float deadline = Time.realtimeSinceStartup + HireSeconds;
-            while (!watched.IsHub && Time.realtimeSinceStartup < deadline)
-            {
-                yield return null;
-            }
-
-            Assert.That(watched.IsHub, Is.True, "the hub view is watched");
             // Another first kind than the stash window's set: that set's opening sorts anew. Enhanced swords among them, so
             // the slots' tooltips and levels follow the scroll.
             FillStash(1, hasEnhanced: true);
@@ -402,7 +407,7 @@ namespace Pit.Tests.PlayMode
             var shown = view.Goods.Views.Where(slot => slot.gameObject.activeSelf).ToList();
             Assert.That(shown, Is.Not.Empty);
             Assert.That(shown.Select(slot => categories.Of(slot.Item.Id)), Has.All.EqualTo(ItemCategory.Materials), "every shown slot a material");
-            Assert.That(_game.Living(fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
+            Assert.That(_game.Living(_fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
@@ -415,10 +420,10 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The forge window's Dismantle tab with <see cref="StashItems"/> stash items (Plan 05 Task 22c), while a Bring quest is
-        /// taken (tail_collector: QuestProgressSystem counts the stash every tick) and the hero fights in the field: the
-        /// grid shows the stash's dismantlable items through the shared order with the page as its filter, the list filled
-        /// to its capacity; then both grids are scrolled a row every frame. Its opening frame is printed on its own; the
-        /// steady frames are held to the frame ceiling and the windows' p99 ceiling.
+        /// taken (tail_collector: QuestProgressSystem counts the stash on the ticks something it reads changed) and the hero
+        /// fights in the field: the grid shows the stash's dismantlable items through the shared order with the page as its
+        /// filter, the list filled to its capacity; then both grids are scrolled a row every frame. Its opening frame is
+        /// printed on its own; the steady frames are held to the frame ceiling and the windows' p99 ceiling.
         /// </summary>
         [UnityTest]
         public IEnumerator Village_ForgeDismantle1000Items_QuestTaken_Scrolled_FrameUnderCeiling()
@@ -437,7 +442,12 @@ namespace Pit.Tests.PlayMode
             _heroGroup = watched.Group;
             var commands = container.Resolve<ISimCommandSender>();
             commands.ObserveGroup(Entity.Null);
-            container.Resolve<IQuestCommandSender>().Take(new ContentId("tail_collector"));
+            if (!IsQuestActive(BringQuest))
+            {
+                container.Resolve<IQuestCommandSender>().Take(new ContentId(BringQuest));
+                _hasTakenQuest = true;
+            }
+
             float deadline = Time.realtimeSinceStartup + HireSeconds;
             while (!watched.IsHub && Time.realtimeSinceStartup < deadline)
             {
@@ -445,7 +455,7 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(watched.IsHub, Is.True, "the hub view is watched");
-            Assert.That(IsQuestActive("tail_collector"), Is.True, "the Bring quest is taken");
+            Assert.That(IsQuestActive(BringQuest), Is.True, "the Bring quest is taken");
             // Another first kind than the other sets: the opening orders anew.
             FillStash(2, hasEnhanced: true);
             var scene = container.Resolve<PresentationScene>();
@@ -507,7 +517,7 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(windows.IsOpen(WindowId.Forge), Is.True, "the forge window stayed open");
             Assert.That(view.DismantleCount.text, Is.EqualTo(full), "the lines stayed listed");
-            Assert.That(IsQuestActive("tail_collector"), Is.True, "the Bring quest stayed taken");
+            Assert.That(IsQuestActive(BringQuest), Is.True, "the Bring quest stayed taken");
             Assert.That(_game.Living(fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
@@ -517,6 +527,136 @@ namespace Pit.Tests.PlayMode
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(WindowsTickFrameP99CeilingMs), "the p99 of the tick frames");
             windows.Close(windows.Open(WindowId.Forge));
+        }
+
+        /// <summary>
+        /// The village's other windows in the hub view while the hero fights in the field (Review fixes Task 2): the quests
+        /// and the settings windows (free ones) stay open beside the tavern, then beside the shop on its Buy tab, then on
+        /// Buyback with its list full (a global window closes the other). Each of the three is measured on its own after a
+        /// warm-up, its opening frame printed, and held to the frame ceiling and the windows' p99 ceiling.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Village_TavernShopQuestsSettings_Open_FrameUnderCeiling()
+        {
+            yield return WatchHubWithHeroInField();
+            var container = _game.Container;
+            _camera = container.Resolve<PresentationScene>().Camera;
+            _camera.aspect = (float)_width / _height;
+            var windows = container.Resolve<WindowStack>();
+            var sales = FillBuyback();
+            var tickSets = new List<(string Label, double Average, double P99)>();
+            try
+            {
+                windows.Open(WindowId.Quests);
+                windows.Open(WindowId.Settings);
+                yield return MeasureWindows("the tavern", tickSets, () => windows.Open(WindowId.Tavern));
+                Assert.That(windows.IsOpen(WindowId.Tavern), Is.True, "the tavern window stayed open");
+                yield return MeasureWindows("the shop on Buy", tickSets, () => windows.Open(WindowId.Shop));
+                var shop = windows.Layer.GetComponentInChildren<ShopView>();
+                Assert.That(shop.Tab, Is.EqualTo(ShopTab.Buy));
+                yield return MeasureWindows("the shop on Buyback", tickSets, () => shop.Tabs[(int)ShopTab.Buyback].onClick.Invoke());
+                Assert.That(shop.Tab, Is.EqualTo(ShopTab.Buyback));
+                Assert.That(shop.Goods.Views.Count(slot => slot.gameObject.activeSelf && !slot.Item.IsNone), Is.EqualTo(BuybackCapacity()), "every recent sale is shown");
+                Assert.That(windows.IsOpen(WindowId.Shop) && windows.IsOpen(WindowId.Quests) && windows.IsOpen(WindowId.Settings), Is.True, "the windows stayed open");
+                Assert.That(_game.HasLivingMember(_heroGroup), Is.True, "the hero kept fighting in the field");
+            }
+            finally
+            {
+                windows.Close(WindowId.Tavern);
+                windows.Close(WindowId.Shop);
+                windows.Close(WindowId.Quests);
+                windows.Close(WindowId.Settings);
+                SetBuyback(sales);
+            }
+
+            foreach (var set in tickSets)
+            {
+                Assert.That(set.Average, Is.LessThan(FrameCeilingMs), $"the average of the tick frames with {set.Label}");
+                Assert.That(set.P99, Is.LessThan(VillageWindowsTickFrameP99CeilingMs), $"the p99 of the tick frames with {set.Label}");
+            }
+        }
+
+        /// <summary>The start of a window's set: the game loaded, Quick start's hero fighting in the field (its group and location kept), the hub view watched.</summary>
+        private IEnumerator WatchHubWithHeroInField()
+        {
+            if (!_game.UsesScratchSave())
+            {
+                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
+            }
+
+            yield return _game.Load();
+            var container = _game.Container;
+            var watched = container.Resolve<WatchedLocation>();
+            yield return _game.StartFresh();
+            Time.timeScale = 1f;
+            _fieldIndex = watched.Index;
+            _heroGroup = watched.Group;
+            container.Resolve<ISimCommandSender>().ObserveGroup(Entity.Null);
+            float deadline = Time.realtimeSinceStartup + HireSeconds;
+            while (!watched.IsHub && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.That(watched.IsHub, Is.True, "the hub view is watched");
+        }
+
+        /// <summary>The frame <paramref name="open"/> draws in, printed on its own, then the steady tick frames after a warm-up, added to <paramref name="tickSets"/>.</summary>
+        private IEnumerator MeasureWindows(string label, List<(string Label, double Average, double P99)> tickSets, System.Action open)
+        {
+            double openingMs;
+            using (var opening = new RenderedFrames(_game, _camera!, _width, _height, 8))
+            {
+                // The recorders have nothing in their first frame.
+                yield return opening.Next(false);
+                open();
+                yield return opening.Next(true);
+                openingMs = opening.FrameMs[0];
+            }
+
+            using var frames = new RenderedFrames(_game, _camera!, _width, _height, OpenWindowsCapacity);
+            for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
+            {
+                yield return frames.Next(frame >= WarmUpFrames);
+            }
+
+            var tickMs = frames.TickFrameMs();
+            tickSets.Add((label, tickMs.Average(), frames.P99Ms(tickMs)));
+            TestContext.WriteLine($"[Perf] {label}, with the quests and settings windows, open in the hub view at {frames.Width}x{frames.Height} pixels: its opening frame {openingMs:F2} ms; then {frames.FrameMs.Count} frames: {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.MarkerTimes("UGUI.Rendering.UpdateBatches", name => name == "UGUI.Rendering.UpdateBatches")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+        }
+
+        /// <summary>Writes as many recent sales as the list holds straight into the world, as a setup step; returns the ones it had.</summary>
+        private BuybackEntry[] FillBuyback()
+        {
+            string[] keys = { "iron_sword", "rat_tail", "weapon_scroll", "wolf_pelt", "iron_helmet", "heal_potion" };
+            var sales = Enumerable.Range(0, BuybackCapacity())
+                // Far above the ids the game hands out.
+                .Select(i => new BuybackEntry { SaleId = ulong.MaxValue - (ulong)i, ItemId = new ContentId(keys[i % keys.Length]), Count = 1, Price = 10 + i })
+                .ToArray();
+            return SetBuyback(sales);
+        }
+
+        /// <summary>Puts these recent sales into the list; returns the ones it had.</summary>
+        private BuybackEntry[] SetBuyback(BuybackEntry[] sales)
+        {
+            var entityManager = _game.World.EntityManager;
+            entityManager.CompleteAllTrackedJobs();
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<BuybackList>());
+            var entries = entityManager.GetBuffer<BuybackEntry>(query.GetSingletonEntity());
+            var previous = entries.AsNativeArray().ToArray();
+            entries.Clear();
+            foreach (var sale in sales)
+            {
+                entries.Add(sale);
+            }
+
+            return previous;
+        }
+
+        private int BuybackCapacity()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EconomyRules>());
+            return query.GetSingleton<EconomyRules>().BuybackCapacity;
         }
 
         /// <summary>Whether the quest log holds the quest as taken.</summary>
@@ -538,9 +678,9 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Writes the stash's slots straight into the world, as a setup step: single items and stacks of a few kinds. The
-        /// stash window's read and order outlive a fixture (the game stays loaded), so each screen size's stash starts at
-        /// another kind: its opening reads and sorts anew.
+        /// Writes the stash's slots straight into the world, as a setup step: single items and stacks of a few kinds; the
+        /// tear-down gives back the ones it had. The stash windows keep their last read and order while closed, so each set's
+        /// stash starts at another kind, and each screen size's: its opening reads and sorts anew.
         /// </summary>
         /// <param name="shift">Kinds more to start at.</param>
         /// <param name="hasEnhanced">Every 8th iron sword an enhanced instance (+1 to +5).</param>
@@ -552,6 +692,7 @@ namespace Pit.Tests.PlayMode
             var stash = query.GetSingletonEntity();
             string[] keys = { "iron_sword", "rat_tail", "weapon_scroll", "wolf_pelt", "iron_helmet", "heal_potion", "leather", "copper_ring" };
             var slots = entityManager.GetBuffer<InventorySlot>(stash);
+            _previousStash ??= slots.AsNativeArray().ToArray();
             slots.Clear();
             // 9 at 1080 pixels high, 4 at 480: another first kind at each size.
             shift += _height / 120;
@@ -562,6 +703,7 @@ namespace Pit.Tests.PlayMode
                 if (hasEnhanced && key == "iron_sword" && i / keys.Length % 8 == 0)
                 {
                     instance = entityManager.CreateEntity();
+                    _instances.Add(instance);
                     entityManager.AddComponentData(instance, new ItemInstance { ItemId = new ContentId(key) });
                     // Far above the ids the game hands out.
                     entityManager.AddComponentData(instance, new PersistentId { Value = ulong.MaxValue - (ulong)i });
@@ -572,6 +714,32 @@ namespace Pit.Tests.PlayMode
 
                 slots.Add(new InventorySlot { ItemId = new ContentId(key), Count = key == "rat_tail" || key == "wolf_pelt" || key == "leather" ? 1 + i % 20 : 1, Instance = instance });
             }
+        }
+
+        /// <summary>
+        /// The stash as it was before <see cref="FillStash"/>, written straight into the world as that was: no command takes
+        /// items out of it without paying for them.
+        /// </summary>
+        private void GiveStashBack()
+        {
+            if (_previousStash == null)
+            {
+                return;
+            }
+
+            var entityManager = _game.World.EntityManager;
+            entityManager.CompleteAllTrackedJobs();
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SharedStash>());
+            var slots = entityManager.GetBuffer<InventorySlot>(query.GetSingletonEntity());
+            slots.Clear();
+            foreach (var slot in _previousStash)
+            {
+                slots.Add(slot);
+            }
+
+            _previousStash = null;
+            _instances.ForEach(entityManager.DestroyEntity);
+            _instances.Clear();
         }
 
         /// <summary>No UI graphic under the point or its sway.</summary>
@@ -589,11 +757,17 @@ namespace Pit.Tests.PlayMode
             return results.Count == 0 ? "none" : string.Join(", ", results.Select(result => result.gameObject.name));
         }
 
-        /// <summary>Hires characters into the hub's pool until it holds <see cref="HubCharacters"/>.</summary>
+        /// <summary>Hires characters into the hub's pool until it holds <see cref="HubCharacters"/>, for gold it adds: what they cost, so the wallet ends as it was.</summary>
         private IEnumerator HireUpTo(ISimCommandSender commands, IDevCommandSender dev, RosterReader roster)
         {
             int missing = HubCharacters - roster.Snapshot.Value.Pool.Count;
-            dev.GiveGold(1_000_000);
+            _charactersBefore = Characters();
+            int cost = HireCost(missing);
+            if (cost > 0)
+            {
+                dev.GiveGold(cost);
+            }
+
             // The gold first: a hire in the same tick as the gift may be refused for its price.
             float paid = Time.realtimeSinceStartup + 1f;
             while (Time.realtimeSinceStartup < paid)
@@ -613,6 +787,23 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(roster.Snapshot.Value.Pool.Count, Is.EqualTo(HubCharacters), $"{HubCharacters} characters in the hub");
+        }
+
+        /// <summary>What this many more characters cost, each the price of its own hire.</summary>
+        private int HireCost(int count)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var rules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<EconomyRules>());
+            int hiredCount = Characters().Length;
+            var economy = rules.GetSingleton<EconomyRules>();
+            return Enumerable.Range(0, Mathf.Max(0, count)).Sum(i => economy.CalculateHireCost(hiredCount + i));
+        }
+
+        private Entity[] Characters()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>());
+            using var characters = query.ToEntityArray(Allocator.Temp);
+            return characters.ToArray();
         }
 
         /// <summary>A walker's view shows its body.</summary>

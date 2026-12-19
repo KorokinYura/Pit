@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
 using Pit.Sim.Combat;
 using Pit.Sim.Roster;
 using Unity.Collections;
@@ -27,17 +28,19 @@ namespace Pit.Presentation.Units
         private readonly UnitViewFactory _factory;
         private readonly TickClock _clock;
         private readonly UnitAnimator _animator;
+        private readonly CharacterHealth _health;
         private readonly PresentationConfig _config;
         private readonly EntityQuery _deathQuery;
         private readonly List<UnitView> _views = new List<UnitView>();
 
-        public Corpses(World world, WatchedLocation watched, UnitViewFactory factory, TickClock clock, UnitAnimator animator, PresentationConfig config)
+        public Corpses(World world, WatchedLocation watched, UnitViewFactory factory, TickClock clock, UnitAnimator animator, CharacterHealth health, PresentationConfig config)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
             _factory = factory;
             _clock = clock;
             _animator = animator;
+            _health = health;
             _config = config;
             // Owned by the world and disposed with it.
             _deathQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<UnitDiedEvent>());
@@ -84,7 +87,8 @@ namespace Pit.Presentation.Units
             using var deaths = _deathQuery.ToComponentDataArray<UnitDiedEvent>(Allocator.Temp);
             foreach (var death in deaths)
             {
-                if (death.LocationIndex != _watched.Index || HasBody(death.Victim) || !unitViews.TryTake(death.Victim, out var view))
+                // A fallen character's body lies there, drawn by Bodies; an enemy is destroyed.
+                if (death.LocationIndex != _watched.Index || _health.IsFallen(death.Victim) || !unitViews.TryTake(death.Victim, out var view))
                 {
                     continue;
                 }
@@ -121,12 +125,6 @@ namespace Pit.Presentation.Units
                     view.Body.color = color;
                 }
             }
-        }
-
-        /// <summary>A character that fell in its group, its body lying there (an enemy is destroyed).</summary>
-        private bool HasBody(Entity victim)
-        {
-            return _entityManager.HasComponent<Fallen>(victim) && _entityManager.IsComponentEnabled<Fallen>(victim);
         }
 
         private void ReleaseAll(EntityViewSet<UnitView> unitViews)

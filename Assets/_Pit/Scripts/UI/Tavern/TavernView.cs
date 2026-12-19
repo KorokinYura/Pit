@@ -151,6 +151,8 @@ namespace Pit.UI.Tavern
         private Tooltip _tooltip = null!;
         // What was drawn last; nulls, -1 and "" for nothing since the view was made or forgotten.
         private ClassFacts? _class;
+        // Whether _class was: none chosen blanks the prefab's texts the first time, and is written once like any class.
+        private bool _isClassDrawn;
         private string _plate = "";
         private Appearance? _look;
         private uint _optionsVersion;
@@ -331,7 +333,6 @@ namespace Pit.UI.Tavern
                 swatch.gameObject.SetActive(false);
             }
 
-            _class = null;
             DrawClass(null);
             _plate = "";
             Plate.SetText("");
@@ -465,11 +466,12 @@ namespace Pit.UI.Tavern
         /// <summary>The chosen class's header, its numbers and what it starts wearing; blank for none. Written when the class changed.</summary>
         public void DrawClass(ClassFacts? facts)
         {
-            if (facts == _class && facts != null)
+            if (facts == _class && _isClassDrawn)
             {
                 return;
             }
 
+            _isClassDrawn = true;
             _class = facts;
             Headers[1].SetText(facts?.StatsTitle ?? "");
             WriteStat(0, facts?.Health);

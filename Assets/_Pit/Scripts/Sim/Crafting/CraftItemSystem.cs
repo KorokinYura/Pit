@@ -21,6 +21,7 @@ namespace Pit.Sim.Crafting
     public partial struct CraftItemSystem : ISystem
     {
         private EntityQuery _requests;
+        private EntityArchetype _eventArchetype;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -29,6 +30,11 @@ namespace Pit.Sim.Crafting
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<SharedStash>();
+            // An event entity is created with its whole archetype: one structural change instead of three.
+            Span<ComponentType> eventTypes = stackalloc ComponentType[2];
+            eventTypes[0] = ComponentType.ReadWrite<ItemCraftedEvent>();
+            eventTypes[1] = ComponentType.ReadWrite<SimEvent>();
+            _eventArchetype = state.EntityManager.CreateArchetype(eventTypes);
         }
 
         [BurstCompile]
@@ -85,9 +91,8 @@ namespace Pit.Sim.Crafting
 
                 int resultCount = recipe.ResultCount * request.Times;
                 inventory.TryAdd(recipe.ResultItemId, resultCount);
-                var message = commands.CreateEntity();
-                commands.AddComponent(message, new ItemCraftedEvent { RecipeId = request.RecipeId, ItemId = recipe.ResultItemId, Count = resultCount, Times = request.Times });
-                commands.AddComponent<SimEvent>(message);
+                var message = commands.CreateEntity(_eventArchetype);
+                commands.SetComponent(message, new ItemCraftedEvent { RecipeId = request.RecipeId, ItemId = recipe.ResultItemId, Count = resultCount, Times = request.Times });
             }
 
             requests.Dispose();

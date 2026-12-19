@@ -15,8 +15,10 @@ using Unity.Mathematics;
 namespace Pit.UI.BottomBar
 {
     /// <summary>
-    /// Reads the selected character into the bar's snapshot once per frame: read-only, with no allocation once warm.
-    /// While the baked content is missing it keeps the last snapshot.
+    /// Reads the selected character into the bar's snapshot: read-only, with no allocation once warm. It is asked every frame
+    /// and walks only when the roster did (a new tick, the first time, the save's load: <see cref="RosterReader.HasWalked"/>)
+    /// or another character is selected, which needs no tick. While the baked content is missing it keeps the last snapshot
+    /// and any walk due stays owed until it is back; its return alone makes none due.
     /// </summary>
     public sealed class BottomBarReader
     {
@@ -29,7 +31,10 @@ namespace Pit.UI.BottomBar
         private readonly EntityQuery _content;
         private readonly EntityQuery _rules;
         private readonly EntityQuery _config;
-        // Filled every frame; changes places with the shown one when it differs.
+        // A walk is owed: the first one, and a roster walk or another selection since the last one (missing content keeps it owed).
+        private bool _isWalkDue = true;
+        private Entity _readCharacter;
+        // Filled at every walk; changes places with the shown one when it differs.
         private BottomBarSnapshot _next = new BottomBarSnapshot();
 
         public BottomBarReader(World world, Selection selection, SlotLooks looks, RosterReader roster, CharacterHealth health)
@@ -51,8 +56,14 @@ namespace Pit.UI.BottomBar
         /// <summary>Call after <see cref="RosterReader.Read"/> of the same frame.</summary>
         public void Read()
         {
-            _next.Clear();
             var character = _selection.Selected;
+            _isWalkDue |= _roster.HasWalked || character != _readCharacter;
+            if (!_isWalkDue)
+            {
+                return;
+            }
+
+            _next.Clear();
             if (IsReadable(character))
             {
                 if (!_clock.TryGetSingleton<SimClock>(out var clock)
@@ -66,6 +77,8 @@ namespace Pit.UI.BottomBar
                 Fill(character, clock.Tick, config.TicksPerSecond, content.Blob, rules);
             }
 
+            _isWalkDue = false;
+            _readCharacter = character;
             if (_next.IsSameAs(Snapshot.Value))
             {
                 return;

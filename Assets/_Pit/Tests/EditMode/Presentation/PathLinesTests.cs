@@ -1,6 +1,7 @@
 using System.Linq;
 using NUnit.Framework;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Movement;
@@ -44,7 +45,7 @@ namespace Pit.Tests.Presentation
             _sim.DisableDecisions();
             _rig = new PresentationRig();
             _frame = new PresentationFrame(_sim, _rig);
-            _selection = new Selection(_sim.World, _frame.Watched);
+            _selection = new Selection(_sim.World, _frame.Watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
             _settings = TestSettings.Make();
             _lines = new PathLines(_sim.World, _frame.Watched, _frame.Units, _selection, _settings, _frame.Projection, _rig.Scene, _rig.Config, _rig.Destroyer);
             _hero = _sim.Hire("hero", "warrior");

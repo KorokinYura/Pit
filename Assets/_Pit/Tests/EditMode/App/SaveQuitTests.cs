@@ -31,6 +31,16 @@ namespace Pit.Tests.App
         private const float LoadSeconds = 60f;
         private const float UiSeconds = 10f;
 
+        /// <summary>A test that failed in play is still in it, and the next EditMode test must not run there: this waits until play is over (the test framework only asks for it, and gives it one frame). A passed one left by itself.</summary>
+        [UnityTearDown]
+        public IEnumerator LeavePlayMode()
+        {
+            if (Application.isPlaying)
+            {
+                yield return new ExitPlayMode();
+            }
+        }
+
         [UnityTest]
         public IEnumerator LeavingPlay_WritesSave_PrintsSaveTime()
         {

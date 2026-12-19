@@ -12,7 +12,8 @@ namespace Pit.UI.Shop
     /// <summary>
     /// The Buy tab: the hub's shop's goods, a right click lists one, Shift+right click a whole stack (one of an item that
     /// doesn't stack). Its lines are the slots the goods will take ([Yura, 2026-12-13]): one per unit of an item that
-    /// doesn't stack, a stackable's split at its stack size; a line's price is the base price of one. A good the shop no
+    /// doesn't stack, a stackable's split at its stack size; a line costs what the simulation would charge for it
+    /// now, also after a re-bake changed the price. A good the shop no
     /// longer sells leaves the list. Its left grid shows the goods of the chosen category whose names contain the search
     /// (decisions 21 and 24), in the goods' order: an index list made again only when the goods, the filter or the search
     /// changed, through which every place of the grid is mapped.
@@ -49,7 +50,7 @@ namespace Pit.UI.Shop
                 for (int i = 0; i < lines.Count; i++)
                 {
                     var line = lines[i];
-                    total += Rules.CalculateBuyPrice((int)line.Worth, line.Count);
+                    total += CostOf(line);
                 }
 
                 return total;
@@ -88,7 +89,7 @@ namespace Pit.UI.Shop
 
             var good = goods[_shown[place]];
             var item = new SlotItem(good.Item, 1, Entity.Null, 0, false);
-            return List.Add(KeyOf(good), item, isWhole ? good.StackSize : 1, good.Price, good.StackSize) == PickAdd.Full ? ListTexts.Full : "";
+            return List.Add(KeyOf(good), item, isWhole ? good.StackSize : 1, 0, good.StackSize) == PickAdd.Full ? ListTexts.Full : "";
         }
 
         protected override bool CostsGold => true;
@@ -138,7 +139,14 @@ namespace Pit.UI.Shop
 
         protected override void WriteLine(in PickLine line, StringBuilder text)
         {
-            Tips.Line(text, line.Seen.Id, line.Count, Rules.CalculateBuyPrice((int)line.Worth, line.Count));
+            Tips.Line(text, line.Seen.Id, line.Count, CostOf(line));
+        }
+
+        /// <summary>At the current price, as BuyItemSystem charges it; nothing for an item the shop no longer sells (in a list that waits): it refuses such a deal.</summary>
+        private long CostOf(in PickLine line)
+        {
+            var shop = Reader.Snapshot.Value;
+            return shop.Sells(line.Seen.Id) && shop.TryGetPrice(line.Seen.Id, out var price) ? Rules.CalculateBuyPrice(price.Price, line.Count) : 0;
         }
 
         /// <summary>

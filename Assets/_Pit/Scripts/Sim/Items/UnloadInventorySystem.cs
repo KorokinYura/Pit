@@ -35,14 +35,17 @@ namespace Pit.Sim.Items
             // Main-thread buffer writes; AI jobs read inventories.
             state.CompleteDependency();
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            // Read through read-only lookups until the first item that has room in the stash, so an unload that moves
+            // nothing leaves the stash's and the bag's change versions as they were (requests.md).
+            var seenInventories = SystemAPI.GetBufferLookup<InventorySlot>(true);
             var inventories = SystemAPI.GetBufferLookup<InventorySlot>();
+            var equipment = SystemAPI.GetBufferLookup<EquipmentSlot>(true);
             var characters = SystemAPI.GetComponentLookup<Character>(true);
-            var containers = new ItemContainers(
-                inventories,
-                SystemAPI.GetBufferLookup<EquipmentSlot>(true),
-                SystemAPI.GetComponentLookup<SharedStash>(true),
-                SystemAPI.GetComponentLookup<GroupMember>(true),
-                SystemAPI.GetComponentLookup<Group>(true));
+            var stashes = SystemAPI.GetComponentLookup<SharedStash>(true);
+            var members = SystemAPI.GetComponentLookup<GroupMember>(true);
+            var groups = SystemAPI.GetComponentLookup<Group>(true);
+            var seen = new ItemContainers(seenInventories, equipment, stashes, members, groups);
+            var containers = new ItemContainers(inventories, equipment, stashes, members, groups);
             var stashInventory = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
@@ -51,19 +54,21 @@ namespace Pit.Sim.Items
             for (int i = 0; i < requests.Length; i++)
             {
                 var character = requests[i];
-                if (!characters.HasComponent(character) || !inventories.HasBuffer(character))
+                if (!characters.HasComponent(character) || !seenInventories.HasBuffer(character))
                 {
                     rejections.Reject("Only a character can unload its inventory.");
                     continue;
                 }
 
-                var stash = containers.GetInventory(stashInventory, content);
-                var inventory = inventories[character];
+                var seenStash = seen.GetInventory(stashInventory, content);
+                var seenInventory = seenInventories[character];
+                var stash = default(InventoryEditor);
+                var inventory = default(DynamicBuffer<InventorySlot>);
                 bool hasItems = false;
                 bool isAnyMoved = false;
-                for (int slot = 0; slot < inventory.Length; slot++)
+                for (int slot = 0; slot < seenInventory.Length; slot++)
                 {
-                    var held = inventory[slot];
+                    var held = seenInventory[slot];
                     // An item missing from content never fits; it stays where it is.
                     if (held.IsEmpty || held.IsLocked || content.Value.FindItem(held.ItemId) < 0)
                     {
@@ -71,6 +76,17 @@ namespace Pit.Sim.Items
                     }
 
                     hasItems = true;
+                    if (!isAnyMoved)
+                    {
+                        if (!seenStash.CanAcceptAny(held.ItemId))
+                        {
+                            continue;
+                        }
+
+                        stash = containers.GetInventory(stashInventory, content);
+                        inventory = inventories[character];
+                    }
+
                     int moved = held.Instance == Entity.Null
                         ? stash.TryAdd(held.ItemId, held.Count)
                         : stash.TryPlace(new ItemStack { ItemId = held.ItemId, Count = held.Count, Instance = held.Instance }) ? held.Count : 0;

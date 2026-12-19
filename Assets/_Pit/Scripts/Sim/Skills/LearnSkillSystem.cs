@@ -41,15 +41,17 @@ namespace Pit.Sim.Skills
             // Main-thread buffer writes; AI jobs read inventories.
             state.CompleteDependency();
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
-            ref var wallet = ref SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW;
-            var containers = new ItemContainers(
-                SystemAPI.GetBufferLookup<InventorySlot>(),
-                SystemAPI.GetBufferLookup<EquipmentSlot>(true),
-                SystemAPI.GetComponentLookup<SharedStash>(true),
-                SystemAPI.GetComponentLookup<GroupMember>(true),
-                SystemAPI.GetComponentLookup<Group>(true));
+            var equipment = SystemAPI.GetBufferLookup<EquipmentSlot>(true);
+            var stashes = SystemAPI.GetComponentLookup<SharedStash>(true);
+            var members = SystemAPI.GetComponentLookup<GroupMember>(true);
+            var groups = SystemAPI.GetComponentLookup<Group>(true);
+            // Checked through read-only lookups; the book's container, the known skills and the wallet are taken
+            // read-write only for a skill learned, so a refusal moves no change version (requests.md).
+            var seen = new ItemContainers(SystemAPI.GetBufferLookup<InventorySlot>(true), equipment, stashes, members, groups);
+            var containers = new ItemContainers(SystemAPI.GetBufferLookup<InventorySlot>(), equipment, stashes, members, groups);
             var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var characters = SystemAPI.GetComponentLookup<Character>(true);
+            var seenSkills = SystemAPI.GetBufferLookup<KnownSkill>(true);
             var knownSkills = SystemAPI.GetBufferLookup<KnownSkill>();
             var statsChanged = SystemAPI.GetComponentLookup<PermanentStatsChanged>();
             var stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
@@ -62,13 +64,13 @@ namespace Pit.Sim.Skills
                 var request = requests[i].Request;
                 var character = request.Character;
                 var inventory = new ItemContainerRef { Owner = character, Kind = ContainerKind.Inventory };
-                if (!characters.HasComponent(character) || !knownSkills.HasBuffer(character) || !containers.Exists(inventory))
+                if (!characters.HasComponent(character) || !seenSkills.HasBuffer(character) || !seen.Exists(inventory))
                 {
                     rejections.Reject("Only a character can learn skills.");
                     continue;
                 }
 
-                if (containers.IsFallen(character, fallen))
+                if (seen.IsFallen(character, fallen))
                 {
                     rejections.Reject("A dead character can't learn skills.");
                     continue;
@@ -83,8 +85,7 @@ namespace Pit.Sim.Skills
                     continue;
                 }
 
-                var known = knownSkills[character];
-                if (Knows(known, request.SkillId))
+                if (Knows(seenSkills[character], request.SkillId))
                 {
                     rejections.Reject("The skill is already known.");
                     continue;
@@ -97,34 +98,34 @@ namespace Pit.Sim.Skills
                     continue;
                 }
 
-                if (wallet.Gold < learnable.GoldCost)
+                if (SystemAPI.GetSingleton<PlayerWallet>().Gold < learnable.GoldCost)
                 {
                     rejections.Reject("Not enough gold.");
                     continue;
                 }
 
-                var bookSource = containers.GetInventory(inventory, content);
-                if (!learnable.BookItemId.IsNone && bookSource.CountOf(learnable.BookItemId) < 1)
+                var bookSource = inventory;
+                if (!learnable.BookItemId.IsNone && seen.GetInventory(bookSource, content).CountOf(learnable.BookItemId) < 1)
                 {
-                    if (containers.IsReachable(stash, character))
+                    if (seen.IsReachable(stash, character))
                     {
-                        bookSource = containers.GetInventory(stash, content);
+                        bookSource = stash;
                     }
 
-                    if (bookSource.CountOf(learnable.BookItemId) < 1)
+                    if (seen.GetInventory(bookSource, content).CountOf(learnable.BookItemId) < 1)
                     {
                         rejections.Reject("The skill book is missing.");
                         continue;
                     }
                 }
 
-                wallet.Gold -= learnable.GoldCost;
+                SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW.Gold -= learnable.GoldCost;
                 if (!learnable.BookItemId.IsNone)
                 {
-                    bookSource.TryRemove(learnable.BookItemId, 1);
+                    containers.GetInventory(bookSource, content).TryRemove(learnable.BookItemId, 1);
                 }
 
-                known.Add(new KnownSkill { SkillId = request.SkillId });
+                knownSkills[character].Add(new KnownSkill { SkillId = request.SkillId });
 
                 ref var skill = ref content.Value.Skills[skillIndex];
                 if (skill.InventorySlotBonus > 0)

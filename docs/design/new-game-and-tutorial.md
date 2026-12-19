@@ -1,6 +1,6 @@
 # New game and tutorial
 
-**Planned [Yura, 2026-12-07]:** the start of the final version of the game. None of this is built; today a new game starts in the hub with the first free hire (see characters and progression). Today a release build starts with no character at all (the debug panel's Quick start hires one in the editor). **[Yura, 2026-12-17: for now; the start below replaces it later]** Until this start is built, a new game (no character at all) opens the tavern window on Hire by itself once the save has loaded (**[builder]** a save left on disk unread opens nothing), the hub view is watched and no question is open, once per run of the game; closed, it does not open again by itself (the tavern does). Built in Plan 05 Task 21b.
+**Planned [Yura, 2026-12-07]:** the start of the final version of the game. None of this is built; today a new game starts in the hub with no character, and the first free hire is made in the tavern (see characters and progression). Today every build starts with no character at all; the debug window's Quick start (editor and development builds only) hires one. **[Yura, 2026-12-17: for now; the start below replaces it later]** Until this start is built, a new game (no character at all) opens the tavern window on Hire by itself once the save has loaded (**[builder]** a save left on disk unread opens nothing), the hub view is watched and no question is open, once per run of the game; closed, it does not open again by itself (the tavern does). Built in Plan 05 Task 21b.
 
 ## Starting a new game
 

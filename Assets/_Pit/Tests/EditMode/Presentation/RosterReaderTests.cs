@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.Commands;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Roster;
@@ -29,6 +30,7 @@ namespace Pit.Tests.Presentation
         private ContentCatalog _catalog = null!;
         private PresentationConfig _config = null!;
         private TickClock _clock = null!;
+        private LoadStatus _load = null!;
         private RosterReader _reader = null!;
         private float _now;
 
@@ -45,7 +47,8 @@ namespace Pit.Tests.Presentation
             // 20 ticks.
             _config.InCombatSeconds = 2f;
             _clock = new TickClock(_sim.World);
-            _reader = new RosterReader(_sim.World, new ContentAssetIndex(_catalog), _clock, _config, new CharacterHealth(_sim.World));
+            _load = new LoadStatus();
+            _reader = new RosterReader(_sim.World, new ContentAssetIndex(_catalog), _clock, _config, new CharacterHealth(_sim.World), _load);
         }
 
         [TearDown]
@@ -76,10 +79,13 @@ namespace Pit.Tests.Presentation
             effects[0] = effect;
         }
 
-        private void Frames(Entity character)
+        /// <summary>100 frames, a tick and a tick less of the effect each.</summary>
+        private void Frames(Entity character, Entity clock)
         {
+            uint tick = _clock.Tick;
             for (int ticks = 100; ticks > 0; ticks--)
             {
+                _sim.EntityManager.SetComponentData(clock, new SimClock { Tick = ++tick });
                 Count(character, ticks);
                 Read();
             }
@@ -371,7 +377,7 @@ namespace Pit.Tests.Presentation
             uint version = _reader.Snapshot.Version;
 
             _sim.SetSingleton(new PlayerWallet { Gold = 12346 });
-            Read();
+            ReadNextTick();
 
             Assert.That(Snapshot.Gold, Is.EqualTo(12346));
             Assert.That(_reader.Snapshot.Version, Is.GreaterThan(version));
@@ -394,17 +400,96 @@ namespace Pit.Tests.Presentation
             Assert.That(_reader.Snapshot.Version, Is.EqualTo(version + 1));
         }
 
+        /// <summary>The world changes only in ticks, so a frame without one walks nothing.</summary>
+        [Test]
+        public void RosterReader_NoNewTick_SkipsWalk()
+        {
+            _sim.Tick();
+            _sim.SetSingleton(new PlayerWallet { Gold = 10 });
+            Read();
+            var shown = Snapshot;
+            uint version = _reader.Snapshot.Version;
+
+            _sim.SetSingleton(new PlayerWallet { Gold = 11 });
+            Read();
+
+            Assert.That(Snapshot.Gold, Is.EqualTo(10), "not shown until the next tick");
+            Assert.That(Snapshot, Is.SameAs(shown));
+            Assert.That(_reader.Snapshot.Version, Is.EqualTo(version));
+            Assert.That(_reader.HasWalked, Is.False);
+        }
+
+        [Test]
+        public void RosterReader_NewTick_Reads()
+        {
+            _sim.Tick();
+            _sim.SetSingleton(new PlayerWallet { Gold = 10 });
+            Read();
+
+            _sim.SetSingleton(new PlayerWallet { Gold = 11 });
+            Tick();
+
+            Assert.That(Snapshot.Gold, Is.EqualTo(11));
+            Assert.That(_reader.HasWalked, Is.True);
+        }
+
+        /// <summary>A save made at the tick number shown last: the load must not wait for the next tick.</summary>
+        [Test]
+        public void RosterReader_AfterLoad_SameTickNumber_Reads()
+        {
+            _sim.Tick();
+            _sim.SetSingleton(new PlayerWallet { Gold = 10 });
+            Read();
+
+            _sim.SetSingleton(new PlayerWallet { Gold = 11 });
+            _load.Finish(false, true);
+            Read();
+            Assert.That(Snapshot.Gold, Is.EqualTo(11), "the loaded state on the next frame");
+
+            _sim.SetSingleton(new PlayerWallet { Gold = 12 });
+            Read();
+            Assert.That(Snapshot.Gold, Is.EqualTo(11), "the load is one walk");
+        }
+
+        /// <summary>A tick seen while a singleton was missing is still owed a walk when it is back.</summary>
+        [Test]
+        public void RosterReader_LimitBack_SameTick_Reads()
+        {
+            _sim.Tick();
+            _sim.SetSingleton(new PlayerWallet { Gold = 10 });
+            Read();
+            using var limits = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ActiveCharacterLimit>());
+            var limit = limits.GetSingletonEntity();
+            _sim.SetSingleton(new PlayerWallet { Gold = 11 });
+            _sim.EntityManager.SetEnabled(limit, false);
+            ReadNextTick();
+            Assert.That(Snapshot.Gold, Is.EqualTo(10), "precondition: kept");
+
+            _sim.EntityManager.SetEnabled(limit, true);
+            Read();
+
+            Assert.That(Snapshot.Gold, Is.EqualTo(11));
+        }
+
+        /// <summary>The load makes a walk due while the config is out: it waits for the config, the last snapshot kept.</summary>
         [Test]
         public void ConfigMissing_KeepsTheLastSnapshot()
         {
-            _sim.CreateGroup(Hire("a"));
+            _sim.Tick();
+            _sim.SetSingleton(new PlayerWallet { Gold = 10 });
             Read();
-            using var config = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
-            _sim.EntityManager.SetEnabled(config.GetSingletonEntity(), false);
+            using var configs = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
+            var config = configs.GetSingletonEntity();
+            _sim.SetSingleton(new PlayerWallet { Gold = 11 });
+            _sim.EntityManager.SetEnabled(config, false);
+            _load.Finish(false, true);
 
             Read();
+            Assert.That((Snapshot.Gold, _reader.HasWalked), Is.EqualTo((10L, false)), "kept while the config is missing");
 
-            Assert.That(Snapshot.Groups, Has.Count.EqualTo(1));
+            _sim.EntityManager.SetEnabled(config, true);
+            Read();
+            Assert.That((Snapshot.Gold, _reader.HasWalked), Is.EqualTo((11L, true)), "the owed walk once it is back");
         }
 
         /// <summary>As GroupLeaders picks it: alive there and not on its way back, else the first alive.</summary>
@@ -424,11 +509,11 @@ namespace Pit.Tests.Presentation
             Assert.That(Leader(), Is.EqualTo(members[1]), "the new first one");
 
             _sim.EntityManager.SetComponentEnabled<Rejoining>(members[1], true);
-            Read();
+            ReadNextTick();
             Assert.That(Leader(), Is.EqualTo(members[0]), "the first one is on its way back");
             _sim.EntityManager.SetComponentEnabled<Rejoining>(members[0], true);
             _sim.EntityManager.SetComponentEnabled<Rejoining>(members[2], true);
-            Read();
+            ReadNextTick();
             Assert.That(Leader(), Is.EqualTo(members[1]), "everyone is on the way");
             foreach (var member in members)
             {
@@ -457,7 +542,7 @@ namespace Pit.Tests.Presentation
             Assert.That(Leader(), Is.EqualTo(members[1]));
 
             _sim.EntityManager.SetComponentEnabled<Fallen>(members[1], true);
-            Read();
+            ReadNextTick();
             Assert.That(Leader(), Is.EqualTo(Entity.Null), "everyone is dead");
         }
 
@@ -466,7 +551,7 @@ namespace Pit.Tests.Presentation
         {
             var hero = GroupInArena(out _);
             Add<EffectAsset>("poison").IsDebuff = true;
-            _reader = new RosterReader(_sim.World, new ContentAssetIndex(_catalog), _clock, _config, new CharacterHealth(_sim.World));
+            _reader = new RosterReader(_sim.World, new ContentAssetIndex(_catalog), _clock, _config, new CharacterHealth(_sim.World), _load);
             var character = _sim.EntityManager.GetComponentData<Character>(hero);
             character.Xp = 7;
             _sim.EntityManager.SetComponentData(hero, character);
@@ -485,15 +570,17 @@ namespace Pit.Tests.Presentation
 
             uint version = _reader.Snapshot.Version;
             Count(hero, 19);
-            Read();
+            ReadNextTick();
             Assert.That(_reader.Snapshot.Version, Is.EqualTo(version), "the same second");
             Count(hero, 100);
-            Read();
+            ReadNextTick();
             Assert.That(_reader.Snapshot.Version, Is.GreaterThan(version));
             // The spare snapshot's lists are warm too.
-            Frames(hero);
+            using var clocks = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            var clock = clocks.GetSingletonEntity();
+            Frames(hero, clock);
             version = _reader.Snapshot.Version;
-            Assert.That(() => Frames(hero), Is.Not.AllocatingGCMemory());
+            Assert.That(() => Frames(hero, clock), Is.Not.AllocatingGCMemory());
             Assert.That(_reader.Snapshot.Version, Is.GreaterThan(version + 5), "the seconds kept changing");
         }
 

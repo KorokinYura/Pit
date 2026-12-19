@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Pit.Commands;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
@@ -30,6 +31,8 @@ namespace Pit.Tests.Support
 
         private readonly WatchedLocation _watched = null!;
         private readonly TickClock _clock = null!;
+        // The roster's own: the tests write the world between ticks.
+        private readonly WrittenWorldClock _rosterClock = null!;
 
         /// <param name="assets">The content the bar draws from; the shipped one by default.</param>
         public BottomBarStage(int heroes = 1, int slotsPerPage = 10, ContentAssetIndex? assets = null)
@@ -52,10 +55,11 @@ namespace Pit.Tests.Support
                 Assets = assets ?? new ContentAssetIndex(new ShippedContent().LoadCatalog());
                 _watched = new WatchedLocation(Sim.World);
                 _clock = new TickClock(Sim.World);
-                Selection = new Selection(Sim.World, _watched);
+                Selection = new Selection(Sim.World, _watched, new CharacterPlace(Sim.World), new CharacterHealth(Sim.World));
                 Rejections = new Rejections(Sim.World, _clock);
                 var orders = new CharacterOrders(Sim.World, Orders, _watched);
-                Roster = new RosterReader(Sim.World, Assets, _clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(Sim.World));
+                _rosterClock = new WrittenWorldClock(Sim);
+                Roster = new RosterReader(Sim.World, Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(Sim.World), Load);
                 Parts = new UiParts(Ui, Assets, Controls);
                 Reader = new BottomBarReader(Sim.World, Selection, Parts.Looks, Roster, new CharacterHealth(Sim.World));
                 View = Object.Instantiate(Ui.Config.BottomBarPrefab, Ui.Canvas.transform, false);
@@ -84,6 +88,9 @@ namespace Pit.Tests.Support
         public Rejections Rejections { get; } = null!;
 
         public RosterReader Roster { get; } = null!;
+
+        /// <summary>The load's end, as SaveSession tells it; a test finishes it.</summary>
+        public LoadStatus Load { get; } = new LoadStatus();
 
         public BottomBarReader Reader { get; } = null!;
 
@@ -118,11 +125,24 @@ namespace Pit.Tests.Support
             Parts.Sync();
         }
 
-        /// <summary>The selection and the roster of this frame, without the bar.</summary>
+        /// <summary>The selection and the roster of this frame, which has a new tick, without the bar.</summary>
         public void Select()
         {
-            _watched.Refresh();
-            Selection.Sync();
+            _rosterClock.ObserveWritten();
+            SyncSelection();
+        }
+
+        /// <summary>As <see cref="Select"/>, but as in the game: the frame has a new tick only if the simulation ticked since the last.</summary>
+        public void SelectOnRealTicks()
+        {
+            _rosterClock.Observe();
+            SyncSelection();
+        }
+
+        /// <summary>The roster alone, read as in a frame with a new tick.</summary>
+        public void ReadRosterOnNewTick()
+        {
+            _rosterClock.ObserveWritten();
             Roster.Read();
         }
 
@@ -196,6 +216,13 @@ namespace Pit.Tests.Support
 
             Ui?.Dispose();
             Sim.Dispose();
+        }
+
+        private void SyncSelection()
+        {
+            _watched.Refresh();
+            Selection.Sync();
+            Roster.Read();
         }
 
         private PointerEventData Pointer(PointerEventData.InputButton button = PointerEventData.InputButton.Left)

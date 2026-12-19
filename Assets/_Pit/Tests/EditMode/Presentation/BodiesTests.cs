@@ -2,6 +2,7 @@ using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -244,7 +245,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void WatchedGroupWiped_StaysWatched_NothingSelected_BodiesDrawn()
         {
-            var selection = new Selection(_sim.World, _frame.Watched);
+            var selection = new Selection(_sim.World, _frame.Watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
             var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _frame.Units, _frame.Watched, _frame.Projection);
             SyncFollow(selection, camera);
             Assert.That(selection.Selected, Is.EqualTo(_hero), "precondition: the hero is selected");
@@ -276,7 +277,7 @@ namespace Pit.Tests.Presentation
             var config = _sim.GetSingleton<SimConfig>();
             config.RejoinDelayTicks = 3;
             _sim.SetSingleton(config);
-            var selection = new Selection(_sim.World, _frame.Watched);
+            var selection = new Selection(_sim.World, _frame.Watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
             var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _frame.Units, _frame.Watched, _frame.Projection);
             Kill(_hero);
             Kill(_other);

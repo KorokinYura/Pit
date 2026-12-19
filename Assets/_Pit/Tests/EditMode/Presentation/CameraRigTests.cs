@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
@@ -37,7 +38,7 @@ namespace Pit.Tests.Presentation
             _clock = new TickClock(_sim.World);
             _projection = new IsoProjection(_rig.Scene);
             _units = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies);
-            _selection = new Selection(_sim.World, _watched);
+            _selection = new Selection(_sim.World, _watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
             _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection);
             _hero = _sim.Hire("hero", "warrior");
             var group = _sim.CreateGroup(_hero);

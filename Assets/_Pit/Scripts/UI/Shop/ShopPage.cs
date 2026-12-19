@@ -16,6 +16,8 @@ namespace Pit.UI.Shop
     {
         // The deal it waits for; 0, which no sent deal has, for none.
         private ulong _dealId;
+        // The shop's version the open tooltip's prices are of.
+        private uint _tipsVersion;
 
         protected ShopPage(ShopView view, ShopReader reader, ShopTips tips, IShopCommandSender sender, int capacity)
         {
@@ -91,6 +93,13 @@ namespace Pit.UI.Shop
         {
             DrawGoods();
             View.DrawList(List, LinePlace);
+            // A price changes without the item changing, so no slot draws again: the tooltip under the pointer is told here.
+            uint version = Reader.Snapshot.Version;
+            if (version != _tipsVersion)
+            {
+                _tipsVersion = version;
+                View.RefreshTips();
+            }
         }
 
         public abstract string Pick(int view, bool isWhole);

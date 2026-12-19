@@ -17,7 +17,8 @@ namespace Pit.Sim.Quests
     /// Keeps the live progress of every active quest objective, capped at its Count. Kill: each enemy death this tick
     /// credited to the player (KillCredit, the same rule as KillRewardSystem) adds one to the objectives naming that
     /// enemy, anywhere or in the death's location; the victim still exists until EnemyDeathSystem. BringItems and
-    /// ReachLevel are refreshed every tick (ObjectiveProgress). The quest log and the stash are only read, and a quest is
+    /// ReachLevel follow the stash and the characters (ObjectiveProgress). A tick without deaths on which nothing the pass
+    /// reads changed since the last update returns before it. The quest log and the stash are only read, and a quest is
     /// written only when its capped progress changed, so a steady tick moves neither's change version. Levels gained this
     /// tick show on the next one, since LevelUpSystem runs later in the group; claiming checks the live level, so nothing
     /// waits on it.
@@ -29,6 +30,10 @@ namespace Pit.Sim.Quests
     {
         private EntityQuery _deaths;
         private EntityQuery _characters;
+        private int _fullPasses;
+
+        /// <summary>Read-only diagnostics: how many updates went through the quests, not returning early. Never used for work.</summary>
+        public readonly int FullPasses => _fullPasses;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -55,6 +60,13 @@ namespace Pit.Sim.Quests
                 return;
             }
 
+            // Deaths are asked every tick, since a death event lives for one.
+            if (_deaths.IsEmpty && !IsAnyInputChanged(ref state, log))
+            {
+                return;
+            }
+
+            _fullPasses++;
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var stash = new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[SystemAPI.GetSingletonEntity<SharedStash>()], content);
             var progress = new ObjectiveProgress(stash, _characters);
@@ -87,6 +99,37 @@ namespace Pit.Sim.Quests
             }
 
             kills.Dispose();
+        }
+
+        /// <summary>
+        /// Whether the taken quests, the stash's slots, the content or a character (its level) may have been written since
+        /// this system's last update: after it in that tick, before it in this one, or between ticks (a load). The world's
+        /// version moves on after every update, so each such write is newer than LastSystemVersion, while this system's own
+        /// is not. An update that returned early loses nothing: it saw no change, or no quest was taken and taking one is a
+        /// change.
+        /// The content goes by its singleton's version, not its blob's address, which a blob streamed in anew may reuse.
+        /// Characters are never destroyed, so a lost one needs no check.
+        /// </summary>
+        private bool IsAnyInputChanged(ref SystemState state, Entity log)
+        {
+            uint lastVersion = state.LastSystemVersion;
+            if (SystemAPI.GetBufferLookup<ActiveQuest>(true).DidChange(log, lastVersion)
+                || SystemAPI.GetBufferLookup<InventorySlot>(true).DidChange(SystemAPI.GetSingletonEntity<SharedStash>(), lastVersion)
+                || SystemAPI.GetComponentLookup<ContentDatabase>(true).DidChange(SystemAPI.GetSingletonEntity<ContentDatabase>(), lastVersion))
+            {
+                return true;
+            }
+
+            var levels = SystemAPI.GetComponentTypeHandle<Character>(true);
+            var chunks = _characters.ToArchetypeChunkArray(Allocator.Temp);
+            bool isChanged = false;
+            for (int i = 0; i < chunks.Length && !isChanged; i++)
+            {
+                isChanged = chunks[i].DidChange(ref levels, lastVersion);
+            }
+
+            chunks.Dispose();
+            return isChanged;
         }
 
         /// <summary>

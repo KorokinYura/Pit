@@ -103,13 +103,13 @@ namespace Pit.Tests.PlayMode
                 yield return SetMode(hero, ControlMode.Manual);
                 var skill = entityManager.GetBuffer<SkillBarSlot>(hero, true)[0].SkillId;
                 new SkillCooldownEditor(entityManager.GetBuffer<SkillCooldown>(hero)).SetReadyTick(skill, uint.MaxValue);
-                yield return null;
+                yield return _game.NextTick();
                 yield return Press(Key.Digit1);
                 Assert.That(uses.CalculateEntityCount(), Is.Zero, "cooling down");
                 Assert.That(_game.Container.Resolve<BottomBarView>().CooldownLine.activeSelf, Is.True, "it says how long");
 
                 entityManager.GetBuffer<SkillCooldown>(hero).Clear();
-                yield return null;
+                yield return _game.NextTick();
                 yield return Press(Key.Digit1);
                 Assert.That(uses.CalculateEntityCount(), Is.EqualTo(1));
             }

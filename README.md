@@ -12,7 +12,7 @@ An isometric 2D party RPG on Unity DOTS. Game rules: `docs/design/` (start with 
    none, then sends and watches that group. While the watched group is already in a location it is off. Characters start
    on autobattle and fight the rats by themselves. Without it: a new game opens the tavern, where the first hero is
    hired, and the groups window makes and sends groups.
-3. The game saves when play mode ends and loads that save the next time. The editor's save (and settings) live in
+3. The game saves when play mode ends and on the autosave timer (the `SaveSettings` interval), and loads that save the next time. The editor's save (and settings) live in
    `EditorSave/` in the project folder, never in a build's save; delete `save.json` and `save.json.bak` there for a
    new game (deleting the whole folder also resets the settings).
 
@@ -52,7 +52,7 @@ default (execution policy `Restricted`), so start them through `powershell -Exec
 ```powershell
 $env:UNITY_EDITOR = "C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Unity.exe"
 powershell -ExecutionPolicy Bypass -File tools/run-editmode-tests.ps1                     # EditMode suite; -Filter <name or regex> runs part of it
-powershell -ExecutionPolicy Bypass -File tools/run-editmode-tests.ps1 -Platform PlayMode  # the play mode smoke test of the slice
+powershell -ExecutionPolicy Bypass -File tools/run-editmode-tests.ps1 -Platform PlayMode  # the PlayMode tests (the slice smoke test, the UI smoke test, the field, village and group panel performance tests)
 ```
 
 The PlayMode run renders, so a Unity window may show for a moment. It plays the real scenes with the save kept in
