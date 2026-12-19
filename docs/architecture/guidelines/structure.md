@@ -51,7 +51,7 @@ The C# format and naming rules live in `.editorconfig` at the repository root; `
 
 Roslyn analyzers run in Unity's script compile, over every `Pit.*` assembly: Microsoft.Unity.Analyzers (`UNT`) and Pit's own (`PIT`), both in `Assets/_Pit/Analyzers/`, Unity's own (`UAC`, `UAL`) and Entities' (`EA`). Severities are changed in `Assets/Default.ruleset`, and only there: a rule it doesn't list keeps its analyzer's default (the `PIT` rules: Warning; most `UNT` rules: Info, which the compile doesn't print), a default-Info rule Pit wants is `Warning` there (an empty Unity message; `??`, `?.`, `??=` and `is null` on a Unity object, which miss a destroyed one), and a rule that doesn't fit Pit is `None` there with the reason, never suppressed line by line. Pit's code has no analyzer warnings; a compile shows only those of the assemblies it rebuilt. `IDE` and `CA` rules don't run in this compile.
 
-Pit's own rules (source and tests in `tools/analyzers/`, a .NET SDK project outside Unity's reach):
+Pit's own rules (source and tests in `tools/analyzers/`, a .NET SDK project outside Unity's reach; for changing them, an Entities update or an asmdef rename: [analyzers.md](analyzers.md)):
 
 | Id | Reports | In |
 |---|---|---|
@@ -62,10 +62,6 @@ Pit's own rules (source and tests in `tools/analyzers/`, a .NET SDK project outs
 | PIT0005 | that PIT0002 or PIT0003 can't find a Unity.Entities type it knows by name (moved, renamed, or declared twice), so it misses cases | the assemblies of those two rules |
 
 - **Their silence is no proof; these stay the reviewers' job.** PIT0001: static members of other types. PIT0002: writes that don't go through those two types: a `ComponentLookup` or `BufferLookup` indexer, `RefRW`, `EntityQuery` (`SetSingleton`, `GetSingletonRW`, `CopyFromComponentDataArray`, a query built with `ReadWrite` types), a class component changed after a read, `World` itself, `EntityManager.Debug` and `EntityManager`'s settable properties, an API that takes the `EntityManager` as an argument (`EntityPatcher`, `SerializeUtility`) and a method of another assembly that writes inside (a `Pit.Sim` factory). PIT0003: `World` itself, `EntityManager.Debug`, the same last two, and an iterator made in `OnCreate` and run later. PIT0004: vague words elsewhere in a name (`Info`, `Handle`), and names of members and variables. None of them looks at generated code.
-- PIT0002 and PIT0003 know the harmless methods of Entities 6.6, not the harmful ones (`EntitiesApi`), so a method a package update adds is reported until it is listed there. `GetDynamicComponentTypeHandle` is always reported by PIT0002, even for a `ComponentType.ReadOnly` type: the rule can't see the type's access.
-- The rules compare assembly names exactly: after an Entities update or an asmdef rename, prove PIT0002 and PIT0003 with a temporary violation in a Unity compile.
-- A justified exception is written down with its reason in the analyzer and in the guidelines file of the rule it bends. PIT0001 and PIT0004 have an `Allowed` list of types. PIT0002 and PIT0003 have none, since nothing needs one: a harmless method goes into the lists of `EntitiesApi`, and the first type that may break the rule brings the same `Allowed` list to its analyzer, checked against the type the call is in. Never a `#pragma` or a `[SuppressMessage]`.
-- After a change under `tools/analyzers/` run `tools/build-analyzers.ps1`: it builds, runs the tests and copies the DLL only when they pass. Commit the DLL with its source; with the same .NET SDK the same source gives the same file, and the script says "unchanged". Unity 6000.6 wants analyzers built against Microsoft.CodeAnalysis.CSharp 4.3 ([Create and use a Roslyn analyzer](https://docs.unity.com/en-us/engine/6000.6/manual/programming-environment/script-compilation/roslyn-analyzers/create-roslyn-analyzer)); one built against a newer Roslyn than its compiler's (4.10) doesn't load, and only a warning (CS9057) says so.
 
 ## Assemblies
 

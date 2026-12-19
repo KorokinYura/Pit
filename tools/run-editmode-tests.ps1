@@ -7,6 +7,8 @@
 # smoke test skips itself without -pitSaveDir.
 # -Screenshots runs only the screenshot tour (ScreenshotTour, in PlayMode): it empties TestResults/screenshots first and
 # lists the pictures written there. Every other PlayMode run leaves the tour out. A run in which no test ran fails.
+# Every run prints the analyzer warnings of its compile; they never change the exit code, since a compile shows only the
+# assemblies it rebuilt.
 param(
     [ValidateSet("EditMode", "PlayMode")]
     [string]$Platform = "EditMode",
@@ -40,6 +42,7 @@ $resultsPath = Join-Path $resultsDir "$resultsName.xml"
 $logPath = Join-Path $resultsDir "$resultsName.log"
 New-Item -ItemType Directory -Force $resultsDir | Out-Null
 if (Test-Path $resultsPath) { Remove-Item $resultsPath }
+if (Test-Path $logPath) { Remove-Item $logPath }
 
 $editorArgs = @("-batchmode")
 if ($Platform -eq "EditMode") {
@@ -75,6 +78,14 @@ if ($Screenshots) {
 
 $process = Start-Process -FilePath $env:UNITY_EDITOR -ArgumentList $editorArgs -NoNewWindow -Wait -PassThru
 $exitCode = $process.ExitCode
+
+# Before the results: a run whose compile failed has none. The log repeats each warning.
+if (Test-Path $logPath) {
+    $warnings = @(Select-String -Path $logPath -Pattern "warning (PIT|UNT|UAC|UAL|EA)\d+" |
+        ForEach-Object { $_.Line.Trim() } | Sort-Object -Unique)
+    $warnings | ForEach-Object { Write-Host $_ }
+    Write-Host "Analyzer warnings: $($warnings.Count) (only in the assemblies this run rebuilt: 0 is no proof for the others)"
+}
 
 if (-not (Test-Path $resultsPath)) {
     Write-Host "No test results produced (exit code $exitCode). See $logPath"

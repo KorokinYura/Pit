@@ -1,9 +1,10 @@
-# Formats Pit's C# code (Assets/_Pit) with dotnet format by the rules in .editorconfig, or checks it.
+# Formats Pit's C# code (Assets/_Pit and tools/analyzers) with dotnet format by the rules in .editorconfig, or checks it.
 # Usage: tools/format.ps1 [-Check]
 # Without -Check it rewrites the files. With it nothing is written: it lists the files that would change and exits 1, or
 # exits 0 when there are none. Naming violations are printed in both modes and never change the exit code: the formatter
 # can't rename, so a person does. Needs a .NET SDK (tested with 11.0.101; .slnx files need at least
 # 9.0.200) and the project files Unity wrote (Pit.slnx and its .csproj files); the editor may be open or closed.
+# The first run restores the NuGet packages of the projects under tools/analyzers.
 param(
     [switch]$Check
 )
@@ -60,24 +61,29 @@ if ($unlisted.Count -gt 0) {
     exit 1
 }
 
+# What to format: the solution Unity wrote, and the analyzers' own projects, which it doesn't list.
+$targets = @([pscustomobject]@{ Name = "Pit"; Path = $solutionPath; Include = $codeDir })
+$targets += @(Get-ChildItem (Join-Path $projectPath "tools/analyzers/*/*.csproj") |
+    ForEach-Object { [pscustomobject]@{ Name = $_.BaseName; Path = $_.FullName; Include = "tools/analyzers/" } })
+
 $reportDir = Join-Path $projectPath "TestResults/format"
 if (Test-Path $reportDir) { Remove-Item -Recurse -Force $reportDir }
 New-Item -ItemType Directory -Force $reportDir | Out-Null
 
-# Runs one dotnet format command over Pit's code and returns what its report lists: File, Line, Rule, Text.
-function Invoke-Format([string]$command, [string[]]$options) {
-    $commandReport = Join-Path $reportDir $command
-    $formatArgs = @("format", $command, "`"$solutionPath`"", "--include", $codeDir, "--report", "`"$commandReport`"", "-v", "quiet") + $options
+# Runs one dotnet format command over one target and returns what its report lists: File, Line, Rule, Text.
+function Invoke-Format($target, [string]$command, [string[]]$options) {
+    $commandReport = Join-Path $reportDir "$($target.Name)-$command"
+    $formatArgs = @("format", $command, "`"$($target.Path)`"", "--include", $target.Include, "--report", "`"$commandReport`"", "-v", "quiet") + $options
     if ($Check) { $formatArgs += "--verify-no-changes" }
 
     # Its messages go to a file: a file with wrong line endings prints a line for each of its lines.
-    $errorPath = Join-Path $reportDir "$command.log"
+    $errorPath = "$commandReport.log"
     $process = Start-Process -FilePath "dotnet" -ArgumentList $formatArgs -WorkingDirectory $projectPath -NoNewWindow -Wait -PassThru -RedirectStandardError $errorPath
     $reportPath = Join-Path $commandReport "format-report.json"
     # With --verify-no-changes it exits 2 when it found something; the report says what.
     $isExpected = $process.ExitCode -eq 0 -or ($Check -and $process.ExitCode -eq 2)
     if (-not $isExpected -or -not (Test-Path $reportPath)) {
-        Write-Host "dotnet format $command failed (exit code $($process.ExitCode)):"
+        Write-Host "dotnet format $command of $($target.Name) failed (exit code $($process.ExitCode)):"
         Get-Content $errorPath | Select-Object -First 20 | ForEach-Object { Write-Host "  $_" }
         exit 1
     }
@@ -94,9 +100,12 @@ function Invoke-Format([string]$command, [string[]]$options) {
     }
 }
 
-# Both commands' findings: the naming violations apart from what the formatter fixes itself.
+# Both commands' findings in every target: the naming violations apart from what the formatter fixes itself.
 function Get-Findings {
-    $all = @(Invoke-Format "whitespace" @()) + @(Invoke-Format "style" @("--severity", "warn"))
+    $all = @($targets | ForEach-Object {
+        Invoke-Format $_ "whitespace" @()
+        Invoke-Format $_ "style" @("--severity", "warn")
+    })
     [pscustomobject]@{
         Naming = @($all | Where-Object { $_.Rule -eq $namingRule } | Sort-Object File, Line, Text -Unique)
         Fixable = @($all | Where-Object { $_.Rule -ne $namingRule })

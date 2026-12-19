@@ -24,6 +24,7 @@ Every code task reads `CLAUDE.md` and this core. The rules of one topic live in 
 | The Debug window, Quick start | [presentation-rules](guidelines/presentation-rules.md), [requests](guidelines/requests.md) (the command hold), [structure](guidelines/structure.md), [testing](guidelines/testing.md) |
 | A stress or frame-time test | [performance-tests](guidelines/performance-tests.md), [testing](guidelines/testing.md), + [measurements.md](measurements.md) |
 | A new file, folder or assembly | [structure](guidelines/structure.md) |
+| A change under `tools/analyzers/`, an Entities update | [analyzers](guidelines/analyzers.md), [structure](guidelines/structure.md) |
 | A review | the files of the work it reviews, by the rows above |
 
 An old section number (in older plans and code comments) is looked up in [old-section-numbers.md](guidelines/old-section-numbers.md).
