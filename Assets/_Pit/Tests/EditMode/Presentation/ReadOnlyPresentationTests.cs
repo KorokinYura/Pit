@@ -28,17 +28,17 @@ using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.Enhancing;
-using Pit.UI.GroupPanel;
 using Pit.UI.Forge;
-using Pit.UI.Tavern;
-using Pit.UI.Quests;
-using Pit.UI.Settings;
+using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
-using Pit.UI.Skills;
+using Pit.UI.Quests;
+using Pit.UI.Settings;
 using Pit.UI.Shop;
+using Pit.UI.Skills;
 using Pit.UI.Stash;
 using Pit.UI.Stats;
+using Pit.UI.Tavern;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -672,8 +672,18 @@ namespace Pit.Tests.Presentation
 
                 var lines = view.LinesOf(category);
                 var line = lines[tick % lines.Count];
-                line.Switch?.onClick.Invoke();
-                line.Right?.onClick.Invoke();
+                var toggle = line.Switch;
+                if (toggle != null)
+                {
+                    toggle.onClick.Invoke();
+                }
+
+                var right = line.Right;
+                if (right != null)
+                {
+                    right.onClick.Invoke();
+                }
+
                 if (line.Choices.Count > 0)
                 {
                     line.Choices[tick % 2].onClick.Invoke();

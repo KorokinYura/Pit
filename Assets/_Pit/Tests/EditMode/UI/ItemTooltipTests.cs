@@ -184,7 +184,7 @@ namespace Pit.Tests.UI
         {
             Assert.That(Tooltip.Description.text, Is.EqualTo(string.Join("\n", lines)));
         }
-    
+
         /// <summary>A Buy good's lines for every view, counted.</summary>
         private sealed class CountedLines : IItemTipLines
         {

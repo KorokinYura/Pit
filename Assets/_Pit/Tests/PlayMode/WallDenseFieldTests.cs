@@ -141,7 +141,11 @@ namespace Pit.Tests.PlayMode
 
             _rig?.Follow();
             _rig = null;
-            _camera?.ResetAspect();
+            if (_camera != null)
+            {
+                _camera.ResetAspect();
+            }
+
             _camera = null;
         }
 

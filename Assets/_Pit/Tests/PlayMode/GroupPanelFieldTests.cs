@@ -6,18 +6,18 @@ using System.Text;
 using NUnit.Framework;
 using Pit.Commands;
 using Pit.Presentation;
+using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
-using Pit.Sim.Items;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
-using Pit.Presentation.Follow;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.Enhancing;
@@ -101,8 +101,6 @@ namespace Pit.Tests.PlayMode
         private const float SettleTimeScale = 4f;
         // Some wait for their place among the others.
         private const float HomeDistance = 2f;
-        // Over everything the camera draws.
-        private const int PictureOrder = 1000;
 
         private static readonly string[] EffectKeys = { "battle_cry_fx", "rage_fx", "poison" };
         // Every slot the inventory's drawing of the character shows, and more.
@@ -128,10 +126,9 @@ namespace Pit.Tests.PlayMode
         private bool _showedDamage;
         private bool _showedHeal;
         private int _changedTicks;
-        private RenderTexture? _screen;
+        private CameraScreen? _screen;
         // The steady window sets' tick frames, checked at the test's end: label, average, p99, the p99's ceiling.
         private readonly List<(string Label, double Average, double P99, double P99Ceiling)> _checks = new List<(string Label, double Average, double P99, double P99Ceiling)>();
-        private float _scale;
 
         public GroupPanelFieldTests(int width, int height)
         {
@@ -793,19 +790,10 @@ namespace Pit.Tests.PlayMode
         private void ShowOnCamera(IObjectResolver container)
         {
             _camera = container.Resolve<PresentationScene>().Camera;
-            _screen = new RenderTexture(_width, _height, 24);
-            _camera.targetTexture = _screen;
+            _screen = new CameraScreen(_camera, container.Resolve<Canvas>(), container.Resolve<CanvasScaler>(), _width, _height);
+            _screen.Show(container.Resolve<UiScale>().ScaleFor(_height));
             // The test asks for every picture; enabled, a camera with a target would draw one more each frame.
             _camera.enabled = false;
-            var canvas = container.Resolve<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceCamera;
-            canvas.worldCamera = _camera;
-            canvas.planeDistance = 1f;
-            canvas.sortingLayerID = SortingLayer.layers[^1].id;
-            canvas.sortingOrder = PictureOrder;
-            var scaler = container.Resolve<CanvasScaler>();
-            _scale = scaler.scaleFactor;
-            scaler.scaleFactor = container.Resolve<UiScale>().ScaleFor(_height);
         }
 
         private void RestoreScreen()
@@ -815,20 +803,11 @@ namespace Pit.Tests.PlayMode
                 return;
             }
 
-            var container = _game.Container;
-            container.Resolve<Tooltip>().Hide();
-            var canvas = container.Resolve<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.worldCamera = null;
-            canvas.sortingLayerID = 0;
-            canvas.sortingOrder = 0;
-            container.Resolve<CanvasScaler>().scaleFactor = _scale;
-            _camera!.targetTexture = null;
-            _camera.enabled = true;
-            _camera.ResetAspect();
-            _screen.Release();
-            Object.Destroy(_screen);
+            _game.Container.Resolve<Tooltip>().Hide();
+            _screen.Dispose();
             _screen = null;
+            _camera!.enabled = true;
+            _camera.ResetAspect();
         }
 
         /// <summary>Saves what the player sees.</summary>
@@ -939,8 +918,8 @@ namespace Pit.Tests.PlayMode
             var active = RenderTexture.active;
             try
             {
-                _game.Render(_camera!, _screen!);
-                RenderTexture.active = _screen;
+                _game.Render(_camera!, _screen!.Texture);
+                RenderTexture.active = _screen.Texture;
                 image.ReadPixels(new Rect(0, 0, _width, _height), 0, 0);
                 image.Apply();
                 _game.Save(image, $"{name}-{_width}x{_height}.png");

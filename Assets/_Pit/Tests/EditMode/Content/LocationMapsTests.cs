@@ -608,7 +608,11 @@ namespace Pit.Tests.Content
                 strips++;
                 Assert.That(tile.sprite, Is.Not.Null, $"{where}: a strip");
                 Assert.That(tile.sprite.pixelsPerUnit, Is.EqualTo(64f), where);
-                sheet ??= tile.sprite.texture;
+                if (sheet == null)
+                {
+                    sheet = tile.sprite.texture;
+                }
+
                 Assert.That(tile.sprite.texture, Is.SameAs(sheet), $"{where}: one sheet per building");
                 if (kind == BuildingKind.None)
                 {

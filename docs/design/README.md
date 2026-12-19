@@ -92,6 +92,8 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 - Death and the new look: the dead stay in their group's location until Rejoin or Recall; each character's appearance; the cloak slot; every unit redrawn from one side; `MaxLayeredCharactersOnScreen` (see character graphics).
 - Plan 05, UI and hub: the bottom and top bars, the group panel and groups window, the character windows, the village with its walkers and its stash, shop, quests, forge and tavern windows, the settings window, the path line, autosave with its messages, the debug panel as a game window; the stash capped at `StashCapacity`.
 
+Agent tooling (no game rules) is built but for its trial CI.
+
 **Next (Yura, 2026-12-19):** content for several hours of dense play (5 to 10 classes, several locations of different difficulty, a main quest line, many new weapons and armor with their sources) before any full balance pass; see `docs/plans/roadmap.md`.
 
 ## 5. Saving

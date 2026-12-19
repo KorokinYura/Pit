@@ -81,7 +81,11 @@ namespace Pit.Tests.PlayMode
         public void TearDown()
         {
             Time.timeScale = _timeScale;
-            _camera?.ResetAspect();
+            if (_camera != null)
+            {
+                _camera.ResetAspect();
+            }
+
             _camera = null;
         }
 

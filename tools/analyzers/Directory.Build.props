@@ -1,0 +1,9 @@
+<Project>
+  <!-- Shared by the analyzers and their tests. MSBuild stops its search at this file, so nothing above it applies. -->
+  <PropertyGroup>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+</Project>

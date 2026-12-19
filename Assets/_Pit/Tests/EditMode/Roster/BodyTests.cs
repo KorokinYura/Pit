@@ -40,7 +40,7 @@ namespace Pit.Tests.Roster
             Assert.That(sim.EntityManager.GetComponentData<Fallen>(heroes[0]).Body, Is.EqualTo(body));
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[0]), Is.True);
             Assert.That(sim.EntityManager.GetSharedComponent<LocationId>(body).Index, Is.EqualTo(IndexOf(sim, "arena")));
-            float3 bodyPosition = sim.EntityManager.GetComponentData<LocalTransform>(body).Position;
+            var bodyPosition = sim.EntityManager.GetComponentData<LocalTransform>(body).Position;
             Assert.That(math.distance(bodyPosition, deathPosition), Is.LessThan(0.01f), $"{bodyPosition} is not where it died, {deathPosition}");
             sim.AssertNoBodyLeaks();
         }
@@ -114,7 +114,7 @@ namespace Pit.Tests.Roster
             Assert.That(sim.EntityManager.GetComponentData<Fallen>(heroes[0]).Body, Is.EqualTo(firstBody), "a's body still lies");
             AssertLying(sim, heroes);
             var lastBody = sim.EntityManager.GetComponentData<Fallen>(heroes[1]).Body;
-            float3 bodyPosition = sim.EntityManager.GetComponentData<LocalTransform>(lastBody).Position;
+            var bodyPosition = sim.EntityManager.GetComponentData<LocalTransform>(lastBody).Position;
             Assert.That(math.distance(bodyPosition, deathPosition), Is.LessThan(0.01f), "the last one lies where it died");
             sim.AssertNoBodyLeaks();
         }

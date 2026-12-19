@@ -18,6 +18,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | 05 — UI and hub | done (`2026-12-09-05-ui-and-hub.md`; PRs #36 to #45 and #49 to #53); open questions: design README section 6 |
 | Stash cap | done (`2026-12-18-stash-cap.md`; PR #54) |
 | Main review fixes (after Plan 05) | done (`2026-12-19-main-review-fixes.md`; PR #55) |
+| Agent tooling | Tasks 1–4 and 6 done (`2026-12-19-agent-tooling.md`); Task 5, the trial CI (chosen by Yura), open |
 | **Content for several hours of play** | **next** (Yura, 2026-12-19; below); plan not written yet |
 | Map tile atlas, Humanoid crowd draw cost | not planned, order not set (Tech debt below) |
 | Second layer | later |
@@ -104,6 +105,16 @@ Found by the whole-`main` review of 2026-12-19 (`2026-12-19-main-review-fixes.md
 - The quests and settings windows over the drawn field are not timed: the village sets time them over the hub view, the group panel's sets open neither.
 - No stress crowd has quests taken, so `QuestProgressSystem`'s work and its early-out are not loaded by the tick tests.
 - No test ties a real `SaveSession` load to the readers that wait for it (`RosterReader`, `BottomBarReader`): their tests finish `LoadStatus` by hand.
+
+### Tech debt from the Agent tooling plan
+
+Found during the plan (2026-12-19, `2026-12-19-agent-tooling.md`) and deferred.
+
+- **`DEVELOPMENT_BUILD` is deprecated (UAC0009, 20 places):** it decides which builds contain the test tools. The rule is off in `Assets/Default.ruleset` until Yura picks the replacement; the asmdef constraints of `Pit.DevTools` and the PlayMode tests and `DevToolsSceneStripper` change with it. Best done before a Unity upgrade removes the symbol.
+- 13 compiler nullability warnings (CS86xx): two in `UnitLooks`, the rest in EditMode tests.
+- Nine findings of `UNT` rules left at Info or off: UNT0039 in `CharacterRowView` (2), UNT0021 in `PointerTip`; in tests UNT0024 in `UnitAnimatorTests` (2), UNT0017 in `PresentationRig`, UNT0034 in `UiLoopTests`, UNT0042 in `GroupPanelViewTests`, UNT0044 in `ForgeViewTests`.
+- `SlotGridTests` has no case for `Rewind` and `Forget` on a grid without a scroll.
+- `StressTests.PropFade_250UnitsAmongWalls_UnderCeiling` went over its 0.5 ms ceiling in two runs on 2026-12-19 (0.591 and 0.507 ms, the second with a game running); 0.31–0.38 ms otherwise.
 
 ## Later
 

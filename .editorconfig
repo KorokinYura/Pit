@@ -1,0 +1,84 @@
+# Pit's C# format rules, written from the code as it is. Checked and applied by tools/format.ps1 (dotnet format).
+# A rule at `warning` is applied by the script; `none` is off on purpose, with its reason. Naming rules are only reported:
+# the script never renames.
+root = true
+
+[*.cs]
+# Files. LF as .gitattributes says.
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Using directives: outside the namespace, System first, no blank lines between groups.
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+csharp_using_directive_placement = outside_namespace
+dotnet_diagnostic.IDE0065.severity = warning
+
+# Braces on their own line (Allman), and around every body.
+csharp_new_line_before_open_brace = all
+csharp_prefer_braces = true
+dotnet_diagnostic.IDE0011.severity = warning
+
+# Hand-aligned rows (tables of test data, stat blocks, query clauses) keep their line breaks.
+csharp_new_line_before_members_in_object_initializers = false
+csharp_new_line_before_members_in_anonymous_types = false
+csharp_new_line_between_query_expression_clauses = false
+
+# `var` is required everywhere except for built-in types, also where the type is not apparent. Built-in types are written
+# out (`int count`, `string name`), but that half is not enforced: IDE0008 also wants `bool[]` for
+# `var walkable = new bool[n]`, which Pit writes with `var`.
+csharp_style_var_when_type_is_apparent = true
+csharp_style_var_elsewhere = true
+csharp_style_var_for_built_in_types = false
+dotnet_diagnostic.IDE0007.severity = warning
+dotnet_diagnostic.IDE0008.severity = none
+
+# Modifiers: accessibility written out (interface members excepted), in the usual order; `int`, not `Int32`.
+dotnet_style_require_accessibility_modifiers = for_non_interface_members
+dotnet_diagnostic.IDE0040.severity = warning
+dotnet_diagnostic.IDE0036.severity = warning
+dotnet_style_predefined_type_for_locals_parameters_members = true
+dotnet_style_predefined_type_for_member_access = true
+dotnet_diagnostic.IDE0049.severity = warning
+
+# Off: `readonly` on a [SerializeField] field stops Unity from serializing it.
+dotnet_diagnostic.IDE0044.severity = none
+# Off: the check sees only the editor's defines, so it would remove a using that only a player build's #if branch needs.
+dotnet_diagnostic.IDE0005.severity = none
+
+# Naming. The first matching rule wins.
+dotnet_diagnostic.IDE1006.severity = warning
+
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+dotnet_naming_style.i_pascal_case.required_prefix = I
+dotnet_naming_style.i_pascal_case.capitalization = pascal_case
+
+# Constant fields: PascalCase (local constants are camelCase like other locals, not checked).
+dotnet_naming_symbols.constant_fields.applicable_kinds = field
+dotnet_naming_symbols.constant_fields.required_modifiers = const
+dotnet_naming_rule.constant_fields.symbols = constant_fields
+dotnet_naming_rule.constant_fields.style = pascal_case
+dotnet_naming_rule.constant_fields.severity = warning
+
+dotnet_naming_symbols.static_fields.applicable_kinds = field
+dotnet_naming_symbols.static_fields.required_modifiers = static
+dotnet_naming_rule.static_fields.symbols = static_fields
+dotnet_naming_rule.static_fields.style = pascal_case
+dotnet_naming_rule.static_fields.severity = warning
+
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_rule.private_fields.symbols = private_fields
+dotnet_naming_rule.private_fields.style = underscore_camel_case
+dotnet_naming_rule.private_fields.severity = warning
+
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_rule.interfaces.symbols = interfaces
+dotnet_naming_rule.interfaces.style = i_pascal_case
+dotnet_naming_rule.interfaces.severity = warning
