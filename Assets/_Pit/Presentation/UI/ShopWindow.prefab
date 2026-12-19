@@ -3426,8 +3426,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 15, y: -1}
-  m_SizeDelta: {x: -19, y: -1}
+  m_AnchoredPosition: {x: 15, y: 0}
+  m_SizeDelta: {x: -19, y: -2}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &6873913441938303963
 MonoBehaviour:
@@ -3441,7 +3441,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RectMask2D
-  m_Padding: {x: -2, y: 1, z: -2, w: 2}
+  m_Padding: {x: -2, y: -2, z: -2, w: 1}
   m_Softness: {x: 0, y: 0}
 --- !u!1 &4838461880735768323
 GameObject:

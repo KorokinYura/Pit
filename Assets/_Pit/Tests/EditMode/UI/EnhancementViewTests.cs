@@ -12,9 +12,9 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.TestTools.Constraints;
 using UnityEngine.UI;
-using Object = UnityEngine.Object;
 // Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
 using Is = UnityEngine.TestTools.Constraints.Is;
+using Object = UnityEngine.Object;
 
 namespace Pit.Tests.UI
 {

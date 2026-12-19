@@ -15,9 +15,9 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
-using Pit.UI;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
+using Pit.UI;
 using Pit.UI.Common;
 using Pit.UI.Forge;
 using Pit.UI.Shop;
@@ -124,7 +124,11 @@ namespace Pit.Tests.PlayMode
                 _mouse = null;
             }
 
-            _camera?.ResetAspect();
+            if (_camera != null)
+            {
+                _camera.ResetAspect();
+            }
+
             _camera = null;
             GiveStashBack();
             if (_hasTakenQuest)

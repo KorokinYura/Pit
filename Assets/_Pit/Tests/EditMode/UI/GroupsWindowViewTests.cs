@@ -437,7 +437,7 @@ namespace Pit.Tests.UI
             Assert.That(list.DropLine.gameObject.activeSelf, Is.False);
 
             _stage.BeginDrag(rows[0]);
-            Vector2 point = new Vector2(Bounds(rows[1]).center.x, Bounds(rows[1]).yMin);
+            var point = new Vector2(Bounds(rows[1]).center.x, Bounds(rows[1]).yMin);
             Move(rows[0], point);
 
             Assert.That(list.DropLine.gameObject.activeSelf, Is.True);
@@ -460,7 +460,7 @@ namespace Pit.Tests.UI
             _stage.Click(_stage.Row(create.Candidates, chosen));
             _stage.Panel.Refresh();
             LayOut();
-            Vector2 point = Bounds(_stage.Row(create.Members, chosen)).center;
+            var point = Bounds(_stage.Row(create.Members, chosen)).center;
 
             var row = _stage.Row(create.Candidates, other);
             _stage.BeginDrag(row);

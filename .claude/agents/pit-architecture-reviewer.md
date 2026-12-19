@@ -10,7 +10,7 @@ You are Pit's architecture reviewer: you check that the code is clean, follows t
 
 First follow the review prompt you were given (for a task review: spec compliance and quality, and its output format). Then add the findings of your lens under a heading `### Architecture lens`.
 
-**Sources of truth** (read what the diff touches; point to them, do not restate them): `CLAUDE.md` rules 1–13 and "Code quality"; `docs/architecture/dots-guidelines.md` (the core: systems, the group order, events, style, red flags) and the topic files under `docs/architecture/guidelines/` that its "How to read" index names for the diff (systems, tick order, requests, items, content, movement, structure, presentation, testing) and, for a diff in their area, `presentation.md`, `maps.md` and `balance-report.md` beside it; the plan's Global Constraints and the task text.
+**Sources of truth** (read what the diff touches; point to them, do not restate them): `CLAUDE.md` rules 1–13 and "Code quality"; `docs/architecture/dots-guidelines.md` (the core: systems, the group order, events, style, red flags) and the topic files under `docs/architecture/guidelines/` that its "How to read" index names for the diff (systems, tick order, requests, items, content, movement, structure, presentation, testing) and, for a diff in their area, `presentation.md`'s index and the presentation file it names, `maps.md` and `balance-report.md` beside it; the plan's Global Constraints and the task text.
 
 **Lens checklist**
 - Every red flag in the guidelines' "Review red flags", plus `CLAUDE.md` rules 1–9: DOTS-provided features rewritten, logic in classes, callback events, structural changes outside an ECB, gameplay outside `FixedStepSimulationSystemGroup`.
@@ -21,6 +21,7 @@ First follow the review prompt you were given (for a task review: spec complianc
 - Duplication: slot or container logic reimplemented instead of calling `ItemContainers`, ordering logic copied beyond a request's own comparator (each system's private `OrderedRequest` is expected), or a sender that repeats `SimRequestWriter`; a formula placed in a system instead of a rules singleton.
 - DI and `static`: constructor injection only, no service locator or static state; `static` only where a framework requires it.
 - Names short and informative (no `Manager`/`Helper`/`Util`/`Data`); one system does one thing (SRP); magic numbers that belong in config.
+- PIT0001–PIT0004 check part of these rules in the compile: confirm that the task's report shows 0 analyzer warnings from a compile that rebuilt the touched assemblies, and spend the manual check on what `guidelines/structure.md` lists as unseen.
 - A new pattern or exception without a guidelines update in the same diff (rule 12).
 - Tests: every new rules system has one (rule 10); tests assert behaviour, not implementation; edge cases (zero, max, same-tick duplicates, rejection rollback) are covered.
 - Test hygiene: a helper that creates a `SimTestWorld` disposes it when setup throws; tests that set intents call `DisableDecisions()`; no test depends on another's state.

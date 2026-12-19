@@ -47,7 +47,7 @@ namespace Pit.Presentation.Settings
                 return;
             }
 
-            WindowMode read = Read();
+            var read = Read();
             if (_switching)
             {
                 // Until the switch shows, the old mode read back is no change of the player's.

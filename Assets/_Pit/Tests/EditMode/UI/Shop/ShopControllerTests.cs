@@ -867,9 +867,14 @@ namespace Pit.Tests.UI.Shop
             int capacity = Sim.GetSingleton<EconomyRules>().BuybackCapacity;
             Assert.That(capacity, Is.GreaterThan(7), "precondition: the rules keep more sales than the test lists");
             for (int i = 0; i < 7; i++)
+            {
                 Sim.Put(_stage.Stash, i, "iron_sword", 1);
+            }
+
             for (int i = 0; i < 7; i++)
+            {
                 Sim.Sell(i, "iron_sword");
+            }
 
             var shop = _stage.OpenShop();
             ShowTab(shop, ShopTab.Buyback);
@@ -2530,9 +2535,14 @@ namespace Pit.Tests.UI.Shop
         private void ListThreeSales(out ShopView shop)
         {
             for (int i = 0; i < 3; i++)
+            {
                 Sim.Put(_stage.Stash, i, "iron_sword", 1);
+            }
+
             for (int i = 0; i < 3; i++)
+            {
                 Sim.Sell(i, "iron_sword");
+            }
 
             shop = _stage.OpenShop();
             ShowTab(shop, ShopTab.Buyback);

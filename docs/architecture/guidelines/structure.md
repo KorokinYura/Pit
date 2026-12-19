@@ -25,7 +25,8 @@ Assets/_Pit/
   Tests/
     EditMode/       Pit.Tests.EditMode.asmdef system tests on a test World
       Support/      the shared harness: SimTestWorld, TestContent, TestConfig, SimStateHasher, ScriptedRun, ...
-    PlayMode/       Pit.Tests.PlayMode.asmdef the slice smoke test, the subscene re-stream test (`SubsceneRestreamTests`) and the rendered frame-time tests (`WallDenseFieldTests`, `BigFieldTests`, `GroupPanelFieldTests`, `VillageTests`) on the real scenes (`GameScenes` loads them)
+    PlayMode/       Pit.Tests.PlayMode.asmdef the slice smoke test, the UI in the real game (`UiSmokeTests`), the subscene re-stream test (`SubsceneRestreamTests`), what the numbers' shader draws (`HitNumberOutlineTests`), the screenshot tour (`ScreenshotTour`, only with `-Screenshots`) and the rendered frame-time tests (`WallDenseFieldTests`, `BigFieldTests`, `GroupPanelFieldTests`, `VillageTests`) on the real scenes (`GameScenes` loads them)
+  Analyzers/        the Roslyn analyzers (label `RoslynAnalyzer`, no platforms): Microsoft.Unity.Analyzers.dll with its `LICENSE.md` (the version), and Pit.Analyzers.dll, built from `tools/analyzers/` by `tools/build-analyzers.ps1`
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests) and ContentCatalog.asset listing them all
   Balance/          BalanceScenarios.asset: the balance report's scenarios (a test-only asset type from Pit.Tests.EditMode)
   Art/Placeholders/ generated placeholder sprites (a blending ground tile's 16 blend sprites are `<name>_blend_00` … `_15`); Tiles/ their `MapTile`s, one asset per tile, named `<name>_tile` (ground, walls, decor and the zones `zone_01_tile` … `zone_16_tile`)
@@ -37,7 +38,7 @@ Assets/_Pit/
   Art/Paths/        the path line's map sprites (64 pixels per unit, point, no compression, pivots from `ui.manifest.json`'s `mapSprites`): `path_goal`, the goal ring
   Art/Palettes/     Placeholders.prefab: the tile palette (isometric) the location maps are painted with; Zones.prefab: the zone tiles' palette;
                     GrassMix.asset: a 2D Tilemap Extras `RandomBrush` over grass a/b/c
-  Presentation/     PresentationConfig.asset (every look-and-feel value but the maps, the class and enemy looks and the UI); PathLine.mat (the path lines' unlit sprite material); UiConfig.asset (every look-and-feel value of the UI, its font and its prefabs); SaveSettings.asset (the autosave interval's choices and default, read by `PitLifetimeScope`); DevTools/ (DevToolsConfig.asset and DebugWindow.prefab, which only it names; a release build has neither)
+  Presentation/     PresentationConfig.asset (every look-and-feel value but the maps, the class and enemy looks and the UI); PathLine.mat (the path lines' unlit sprite material); PixelTextOutline.shader (the numbers' shader; Pit's own shaders live here, referenced from the config asset that uses them, so a build includes them); UiConfig.asset (every look-and-feel value of the UI, its font and its prefabs); SaveSettings.asset (the autosave interval's choices and default, read by `PitLifetimeScope`); DevTools/ (DevToolsConfig.asset and DebugWindow.prefab, which only it names; a release build has neither)
   Scenes/
     Main.unity      isometric Grid with an empty MapRoot under it, view root, camera target, main camera with a CinemachineBrain,
                     follow camera (CinemachineCamera), EventSystem (InputSystemUIInputModule), UiCanvas, PresentationScene, PitLifetimeScope
@@ -45,6 +46,22 @@ Assets/_Pit/
                     no map is painted into the scene: each location brings its own map prefab
     DevTools.unity  DevToolsLifetimeScope (child of PitLifetimeScope); loaded additively by DevToolsBootstrap
 ```
+
+The C# format and naming rules live in `.editorconfig` at the repository root; `tools/format.ps1` applies them and `tools/format.ps1 -Check` checks them (it reports naming, never renames).
+
+Roslyn analyzers run in Unity's script compile, over every `Pit.*` assembly: Microsoft.Unity.Analyzers (`UNT`) and Pit's own (`PIT`), both in `Assets/_Pit/Analyzers/`, Unity's own (`UAC`, `UAL`) and Entities' (`EA`). Severities are changed in `Assets/Default.ruleset`, and only there: a rule it doesn't list keeps its analyzer's default (the `PIT` rules: Warning; most `UNT` rules: Info, which the compile doesn't print), a default-Info rule Pit wants is `Warning` there (an empty Unity message; `??`, `?.`, `??=` and `is null` on a Unity object, which miss a destroyed one), and a rule that doesn't fit Pit is `None` there with the reason, never suppressed line by line. Pit's code has no analyzer warnings; a compile shows only those of the assemblies it rebuilt. `IDE` and `CA` rules don't run in this compile.
+
+Pit's own rules (source and tests in `tools/analyzers/`, a .NET SDK project outside Unity's reach; for changing them, an Entities update or an asmdef rename: [analyzers.md](analyzers.md)):
+
+| Id | Reports | In |
+|---|---|---|
+| PIT0001 | a `static class` | `Pit.Sim` |
+| PIT0002 | a call on `EntityManager` or a command buffer that isn't a known read, a read handle or buffer without `isReadOnly: true`, and getting a command buffer at all | `Pit.UI`, `Pit.Presentation`, `Pit.DevTools` |
+| PIT0003 | a structural change called directly on `EntityManager` | `Pit.Sim`, everywhere but a system's own `OnCreate` and `OnDestroy` and the private methods and local functions only they call; a lambda or a method taken as a delegate is reported there too, since an update may run it |
+| PIT0004 | a type name ending in `Manager`, `Helper`, `Util`, `Utils` or `Data` | every `Pit.*` assembly |
+| PIT0005 | that PIT0002 or PIT0003 can't find a Unity.Entities type it knows by name (moved, renamed, or declared twice), so it misses cases | the assemblies of those two rules |
+
+- **Their silence is no proof; these stay the reviewers' job.** PIT0001: static members of other types. PIT0002: writes that don't go through those two types: a `ComponentLookup` or `BufferLookup` indexer, `RefRW`, `EntityQuery` (`SetSingleton`, `GetSingletonRW`, `CopyFromComponentDataArray`, a query built with `ReadWrite` types), a class component changed after a read, `World` itself, `EntityManager.Debug` and `EntityManager`'s settable properties, an API that takes the `EntityManager` as an argument (`EntityPatcher`, `SerializeUtility`) and a method of another assembly that writes inside (a `Pit.Sim` factory). PIT0003: `World` itself, `EntityManager.Debug`, the same last two, and an iterator made in `OnCreate` and run later. PIT0004: vague words elsewhere in a name (`Info`, `Handle`), and names of members and variables. None of them looks at generated code.
 
 ## Assemblies
 

@@ -20,6 +20,9 @@ namespace Pit.Presentation.Hits
 
         public TextMeshPro Text { get; }
 
+        /// <summary>The scale last written to <see cref="Root"/>; 0 before the first.</summary>
+        public float Scale { get; set; }
+
         /// <summary>Where the number appeared, in the view root's space.</summary>
         public Vector3 Start { get; set; }
 

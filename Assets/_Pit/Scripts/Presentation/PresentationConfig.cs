@@ -109,8 +109,17 @@ namespace Pit.Presentation
         public Sprite PathGoalSprite = null!;
 
         [Header("Damage and heal numbers")]
-        [Tooltip("The one SDF font of the numbers, without fallbacks; drawn on the overlay layer.")]
+        [Tooltip("The numbers' font: the interface's pixel font (UiConfig.Font), without fallbacks; drawn on the overlay layer.")]
         public TMP_FontAsset NumberFont = null!;
+        [Tooltip("Order of the numbers within the overlay layer: above the health bars, which are at order 0.")]
+        public int NumberOrder;
+        [Tooltip("Draws the numbers' glyphs with their outline (PixelTextOutline.shader).")]
+        public Shader NumberShader = null!;
+        [Tooltip("The line around every number; it fades with the number.")]
+        public Color NumberOutlineColor;
+        [Tooltip("Width of that line in font pixels, drawn as the nearest whole screen pixels, at least one. Below half, the lines of two neighboring digits don't overlap, except far zoomed out, where a font pixel is one screen pixel.")]
+        [Range(0f, 1f)]
+        public float NumberOutlineWidth;
         [Tooltip("Damage to an enemy.")]
         public Color EnemyHitColor;
         [Tooltip("A crit on an enemy.")]
@@ -119,16 +128,19 @@ namespace Pit.Presentation
         public Color CharacterHitColor;
         [Tooltip("Health restored, to anyone.")]
         public Color HealColor;
-        [Tooltip("Height of a number's letters (one em), in screen tiles.")]
+        [Tooltip("Height of a number's letters (one em), in screen tiles; drawn at the nearest size where a font pixel is whole screen pixels.")]
         public float NumberSize;
         [Tooltip("How high above its unit's drawn feet a number starts, in screen tiles: above the body, so it doesn't cover it.")]
         public float NumberStartHeight;
-        [Tooltip("A crit's number is this many times bigger, on either side.")]
+        [Tooltip("A crit's number is this many times bigger, on either side, to the nearest whole screen pixels per font pixel.")]
         public float CritNumberScale;
         [Tooltip("How far a number rises over its life, in screen tiles.")]
         public float NumberRise;
-        [Tooltip("How long a number stays (seconds of scaled time); it fades out over that time.")]
+        [Tooltip("How long a number stays (seconds of scaled time); it fades out after NumberHoldShare of that time.")]
         public float NumberSeconds;
+        [Tooltip("Share of NumberSeconds a number stays at its color's full alpha before it fades, evenly, to nothing at the end; 0 fades from the start, 1 never fades.")]
+        [Range(0f, 1f)]
+        public float NumberHoldShare;
 
         [Header("Groups")]
         [Tooltip("How long a group still shows as in combat after the last tick a living enemy targeted one of its living members (seconds of simulation time), so the icon doesn't flicker between swings.")]

@@ -4,8 +4,8 @@ using NUnit.Framework;
 using Pit.Commands;
 using Pit.ContentAssets;
 using Pit.Presentation;
-using Pit.Presentation.Map;
 using Pit.Presentation.Input;
+using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
@@ -27,8 +27,11 @@ namespace Pit.Tests.Support
     /// </summary>
     public sealed class PresentationRig : IDisposable
     {
-        /// <summary>The project's number font, as PresentationConfig.asset uses it.</summary>
-        public const string NumberFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
+        /// <summary>The project's number font, the UI's pixel font, as PresentationConfig.asset uses it.</summary>
+        public const string NumberFontPath = "Assets/_Pit/Art/UI/Fonts/ArkPixel10.asset";
+
+        /// <summary>The shader that draws the numbers with their outline.</summary>
+        public const string NumberShaderPath = "Assets/_Pit/Presentation/PixelTextOutline.shader";
 
         /// <summary>The shader of the shipped path material, an unlit sprite one.</summary>
         public const string PathShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
@@ -116,8 +119,13 @@ namespace Pit.Tests.Support
             Config.MaxZoom = 12f;
             Config.ZoomStep = 1f;
             Config.PanSpeed = 1f;
-            // The project's one number font (TextMeshPro's essential resources); an asset, so not destroyed with the rig.
+            // An asset, so not destroyed with the rig.
             Config.NumberFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(NumberFontPath);
+            Config.NumberOrder = 1;
+            // An asset, so not destroyed with the rig.
+            Config.NumberShader = AssetDatabase.LoadAssetAtPath<Shader>(NumberShaderPath);
+            Config.NumberOutlineColor = new Color(0.1f, 0.1f, 0.1f, 1f);
+            Config.NumberOutlineWidth = 0.4f;
             Config.EnemyHitColor = Color.white;
             Config.EnemyCritColor = new Color(1f, 0.6f, 0f);
             Config.CharacterHitColor = Color.red;
@@ -127,6 +135,7 @@ namespace Pit.Tests.Support
             Config.CritNumberScale = 1.5f;
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;
+            Config.NumberHoldShare = 0.4f;
             Config.Village = Track(ScriptableObject.CreateInstance<VillageConfig>());
             Config.Village.Seed = 1;
             Config.Village.WalkSpeed = 2f;
