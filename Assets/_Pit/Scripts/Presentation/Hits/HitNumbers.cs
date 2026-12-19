@@ -23,7 +23,8 @@ namespace Pit.Presentation.Hits
     /// <see cref="PresentationConfig.NumberSeconds"/>, then goes back to the pool; a number's text is laid out once, when
     /// it appears, and the fade rewrites only the alphas of its mesh. The font is a pixel one: at every zoom a font pixel is
     /// drawn as whole screen pixels, the number nearest to the config's size, and a number moves by whole pixels
-    /// (<see cref="ScreenPixels"/>). A change of the watched location releases every
+    /// (<see cref="ScreenPixels"/>). Every number is drawn with one material of this class's own, which gives it the
+    /// config's outline. A change of the watched location releases every
     /// number. A kind whose <see cref="GameSettings"/> switch is off shows no numbers, and switching it
     /// off releases its numbers on screen. Reads the world only through read-only queries.
     /// </summary>
@@ -34,6 +35,8 @@ namespace Pit.Presentation.Hits
         private const float UnitFontSize = 10f;
         private const string HitFormat = "{0}";
         private const string HealFormat = "+{0}";
+        private const string OutlineColorProperty = "_OutlineColor";
+        private const string OutlineWidthProperty = "_OutlineWidth";
 
         private readonly WatchedLocation _watched;
         private readonly TickClock _clock;
@@ -44,10 +47,15 @@ namespace Pit.Presentation.Hits
         private readonly GameSettings _settings;
         private readonly EntityQuery _hitQuery;
         private readonly EntityQuery _healQuery;
+        private readonly ViewDestroyer _destroyer;
+        private readonly Material _material;
         private readonly ViewPool<HitNumberView> _pool;
         private readonly List<HitNumberView> _active = new List<HitNumberView>();
         private bool _showDamage;
         private bool _showHeal;
+        // The outline last written to the material.
+        private Color _outlineColor;
+        private float _outlineWidth;
 
         public HitNumbers(World world, WatchedLocation watched, TickClock clock, UnitViews units, IsoProjection projection, PresentationScene scene, PresentationConfig config, GameSettings settings, ViewDestroyer destroyer)
         {
@@ -63,6 +71,10 @@ namespace Pit.Presentation.Hits
             // Owned by the world and disposed with it.
             _hitQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HitEvent>());
             _healQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HealEvent>());
+            _destroyer = destroyer;
+            // One for every number, whatever its size and color: the shader finds the size of a font pixel itself.
+            _material = new Material(config.NumberShader) { name = "HitNumbers", mainTexture = config.NumberFont.atlasTexture };
+            WriteOutline();
             _pool = new ViewPool<HitNumberView>(Create, destroyer);
         }
 
@@ -95,11 +107,12 @@ namespace Pit.Presentation.Hits
             Animate(now);
         }
 
-        /// <summary>Destroys every number view; the container calls it when the scope goes.</summary>
+        /// <summary>Destroys every number view and their material; the container calls it when the scope goes.</summary>
         public void Dispose()
         {
             _active.Clear();
             _pool.Dispose();
+            _destroyer.Destroy(_material);
         }
 
         private void ShowHits(float now)
@@ -162,6 +175,11 @@ namespace Pit.Presentation.Hits
                 return;
             }
 
+            if (_outlineColor != _config.NumberOutlineColor || _outlineWidth != _config.NumberOutlineWidth)
+            {
+                WriteOutline();
+            }
+
             float tile = _scene.Grid.cellSize.x;
             float rise = _config.NumberRise * tile;
             var screen = new ScreenPixels(_scene.Camera, _scene.ViewRoot);
@@ -181,6 +199,14 @@ namespace Pit.Presentation.Hits
                 Resize(view, view.Kind == NumberKind.CritDamage ? critScale : scale);
                 Fade(view.Text, view.Alpha * (1f - progress));
             }
+        }
+
+        private void WriteOutline()
+        {
+            _outlineColor = _config.NumberOutlineColor;
+            _outlineWidth = _config.NumberOutlineWidth;
+            _material.SetColor(OutlineColorProperty, _outlineColor);
+            _material.SetFloat(OutlineWidthProperty, _outlineWidth);
         }
 
         /// <summary>The scale nearest to the config's size at which a font pixel is whole screen pixels.</summary>
@@ -280,6 +306,8 @@ namespace Pit.Presentation.Hits
             root.transform.SetParent(_scene.ViewRoot, false);
             var text = root.AddComponent<TextMeshPro>();
             text.font = _config.NumberFont;
+            // After the font, which brings its own material.
+            text.fontSharedMaterial = _material;
             text.fontSize = UnitFontSize;
             text.alignment = TextAlignmentOptions.Bottom;
             text.textWrappingMode = TextWrappingModes.NoWrap;

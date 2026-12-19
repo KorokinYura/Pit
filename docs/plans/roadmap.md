@@ -83,7 +83,7 @@ Found by the whole-`main` review after Death and the new look (`2026-12-09-main-
 
 - Every unit view builds all its layer renderers, though enemies use one.
 - The `Bodies` pool is not prewarmed.
-- Neither is `HitNumbers`' pool: the first mass kill of a session costs one long frame, most of it in the presentation and the UI (`measurements.md`, the Kill enemies burst). Measure `HitNumbers` against `LootViews` in it, then consider prewarming their `ViewPool`s (Plan 05 M5d review).
+- Neither is `HitNumbers`' pool: the first mass kill of a session costs one long frame, most of it in the presentation and the UI (`measurements.md`, the Kill enemies burst). Measure `HitNumbers` against `LootViews` in it, then consider prewarming their `ViewPool`s (Plan 05 M5d review). The first use of the numbers' outline shader (`PixelTextOutline`) falls into the same frame and belongs to the same measurement.
 - `BigFieldTests` should place its own hero by the entry, so it does not depend on fixture order (the smoke test leaves the hero at its lone spot; putting it back raised `WallDenseFieldTests`' tick p99 about 4 ms, mechanism not found).
 - `guidelines/locations-and-groups.md`'s body mechanism bullet and `measurements.md`'s superseded runs could move out to their own documents.
 

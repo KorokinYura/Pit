@@ -113,6 +113,13 @@ namespace Pit.Presentation
         public TMP_FontAsset NumberFont = null!;
         [Tooltip("Order of the numbers within the overlay layer: above the health bars, which are at order 0.")]
         public int NumberOrder;
+        [Tooltip("Draws the numbers' glyphs with their outline (PixelTextOutline.shader).")]
+        public Shader NumberShader = null!;
+        [Tooltip("The line around every number; it fades with the number.")]
+        public Color NumberOutlineColor;
+        [Tooltip("Width of that line in font pixels, drawn as the nearest whole screen pixels, at least one. Below half, the lines of two neighboring digits don't overlap, except far zoomed out, where a font pixel is one screen pixel.")]
+        [Range(0f, 1f)]
+        public float NumberOutlineWidth;
         [Tooltip("Damage to an enemy.")]
         public Color EnemyHitColor;
         [Tooltip("A crit on an enemy.")]

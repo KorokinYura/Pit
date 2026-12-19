@@ -36,6 +36,9 @@ namespace Pit.Tests.UI
     /// <summary>The shipped UI prefabs: what a broken reference would only show in play.</summary>
     public sealed class UiPrefabTests
     {
+        /// <summary>The columns a corner bracket takes in window.png, from the window's side.</summary>
+        private const float CornerWidth = 14f;
+
         [Test]
         public void Prefabs_ReferencesSet_NoMissingScripts()
         {
@@ -162,8 +165,6 @@ namespace Pit.Tests.UI
         [Test]
         public void StashWindow_CountClearsTheCorner()
         {
-            // The bracket's columns in window.png, from the window's left.
-            const float cornerWidth = 14f;
             var canvas = new GameObject("Canvas", typeof(Canvas));
             try
             {
@@ -175,10 +176,39 @@ namespace Pit.Tests.UI
 
                 var count = GlyphBounds(view.Count, root);
 
-                Assert.That(count.xMin - root.rect.xMin, Is.GreaterThanOrEqualTo(cornerWidth));
+                Assert.That(count.xMin - root.rect.xMin, Is.GreaterThanOrEqualTo(CornerWidth));
                 Assert.That(count.xMin, Is.EqualTo(GlyphBounds(view.Empty, root).xMin), "in line with the grid's text");
                 view.Count.text = "1000 of 1000";
                 Assert.That(view.Count.preferredWidth, Is.LessThanOrEqualTo(view.Count.rectTransform.rect.width), "the longest count is whole");
+            }
+            finally
+            {
+                Object.DestroyImmediate(canvas);
+            }
+        }
+
+        /// <summary>The window's line keeps as far from the right corner's bracket as the count from the left one's, and is whole beside the longest count.</summary>
+        [Test]
+        public void StashWindow_MessageClearsTheCorner()
+        {
+            var canvas = new GameObject("Canvas", typeof(Canvas));
+            try
+            {
+                var window = Object.Instantiate(Config().WindowPrefabs.Single(shipped => shipped.Id == WindowId.Stash).Prefab, canvas.transform);
+                var root = (RectTransform)window.transform;
+                var view = window.GetComponent<StashView>();
+                view.Count.text = "1000 of 1000";
+                view.Message.text = VillageLines.SelectFirst;
+
+                var count = GlyphBounds(view.Count, root);
+                var message = GlyphBounds(view.Message, root);
+
+                Assert.That(root.rect.xMax - message.xMax, Is.GreaterThanOrEqualTo(CornerWidth));
+                Assert.That(message.xMin, Is.GreaterThan(count.xMax), "the two don't meet");
+                Assert.That(view.Message.preferredWidth, Is.LessThanOrEqualTo(view.Message.rectTransform.rect.width), "the message is whole");
+                var place = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["stash"]!;
+                var rect = view.Message.rectTransform;
+                Assert.That((float)place["grid"]!["w"]! - rect.anchoredPosition.x - rect.rect.width, Is.EqualTo((float)place["message"]!["right"]!), "the manifest's stash.message.right");
             }
             finally
             {

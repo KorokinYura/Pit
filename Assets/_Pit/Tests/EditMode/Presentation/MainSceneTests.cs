@@ -307,6 +307,15 @@ namespace Pit.Tests.Presentation
                 Assert.That(color.a, Is.GreaterThan(0f));
             }
 
+            Assert.That(config.NumberShader, Is.SameAs(AssetDatabase.LoadAssetAtPath<Shader>(PresentationRig.NumberShaderPath)));
+            Assert.That(ShaderUtil.ShaderHasError(config.NumberShader), Is.False);
+            Assert.That(config.NumberOutlineWidth, Is.GreaterThan(0f).And.LessThan(0.5f), "thin: two digits' outlines don't overlap where a font pixel is more than one screen pixel");
+            Assert.That(config.NumberOutlineColor.a, Is.GreaterThan(0.5f));
+            foreach (var color in colors)
+            {
+                Assert.That(config.NumberOutlineColor.grayscale, Is.LessThan(color.grayscale * 0.5f), "darker than every number");
+            }
+
             Assert.That(config.NumberOrder, Is.GreaterThan(0), "above the health bars");
             Assert.That(config.NumberSize, Is.GreaterThan(0f));
             Assert.That(config.NumberStartHeight, Is.GreaterThan(0f), "a number starts above its unit's feet");

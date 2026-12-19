@@ -152,6 +152,104 @@ namespace Pit.Tests.Presentation
             Assert.That(number.transform.localScale.x, Is.EqualTo(_rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x).Within(SizeStep()));
         }
 
+        /// <summary>One material for every kind, so they share an SRP batch (still a draw per number); what it draws is checked in PlayMode (HitNumberOutlineTests).</summary>
+        [Test]
+        public void EveryKind_DrawnWithTheConfigsOutline()
+        {
+            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 50 });
+            _sim.RequestDamage(_hero, 4);
+            _sim.RequestDamage(_hero, 9, isCritical: true);
+            _sim.RequestHeal(_hero, 10);
+            _sim.Tick();
+
+            Draw();
+
+            Assert.That(Texts(), Is.EquivalentTo(new[] { "4", "9", "+10" }));
+            var material = NumberWithText("4").renderer.sharedMaterial;
+            AssertOutline(material);
+            Assert.That(material.mainTexture, Is.SameAs(_rig.Config.NumberFont.atlasTexture));
+            Assert.That(NumberWithText("9").renderer.sharedMaterial, Is.SameAs(material));
+            Assert.That(NumberWithText("+10").renderer.sharedMaterial, Is.SameAs(material));
+        }
+
+        [Test]
+        public void OutlineChangedInTheConfig_NumbersOnScreenFollow()
+        {
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+            Draw();
+
+            _rig.Config.NumberOutlineColor = new Color(0.3f, 0f, 0.1f, 0.9f);
+            _rig.Config.NumberOutlineWidth = 0.9f;
+            Draw(0.01f);
+
+            AssertOutline(NumberWithText("4").renderer.sharedMaterial);
+        }
+
+        [Test]
+        public void Dispose_DestroysTheOutlineMaterial_NotTheFonts()
+        {
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+            Draw();
+            var material = NumberWithText("4").renderer.sharedMaterial;
+            var fontMaterial = _rig.Config.NumberFont.material;
+            Assert.That(material, Is.Not.SameAs(fontMaterial), "precondition: a material of its own");
+
+            _numbers.Dispose();
+
+            Assert.That(material == null, Is.True);
+            Assert.That(fontMaterial != null, Is.True);
+        }
+
+        /// <summary>
+        /// TextMeshPro draws one font pixel of margin around a glyph: room for the widest outline, and no more, so it ends
+        /// before the next glyph's body.
+        /// </summary>
+        [Test]
+        public void GlyphMargin_IsOneFontPixel()
+        {
+            _sim.RequestDamage(_hero, 10);
+            _sim.Tick();
+
+            Draw();
+
+            var number = NumberWithText("10");
+            for (int i = 0; i < number.textInfo.characterCount; i++)
+            {
+                var character = number.textInfo.characterInfo[i];
+                var glyph = character.textElement.glyph.glyphRect;
+                float unit = 1f / number.font.faceInfo.pointSize;
+                var size = character.vertex_TR.position - character.vertex_BL.position;
+                Assert.That(size.x, Is.EqualTo((glyph.width + 2) * unit).Within(1e-4f));
+                Assert.That(size.y, Is.EqualTo((glyph.height + 2) * unit).Within(1e-4f));
+            }
+        }
+
+        /// <summary>
+        /// The outline's shader looks one font pixel past a glyph's margin of one: ink there would be drawn as a piece of
+        /// another glyph. A read past the atlas' edge follows its wrap mode, as the shader's does.
+        /// </summary>
+        [Test]
+        public void Atlas_TwoEmptyTexelsAroundEveryGlyphOfANumber()
+        {
+            const int reach = 2;
+            var font = _rig.Config.NumberFont;
+            var atlas = font.atlasTexture;
+            foreach (char letter in "0123456789+")
+            {
+                var rect = font.characterLookupTable[letter].glyph.glyphRect;
+                for (int y = rect.y - reach; y < rect.y + rect.height + reach; y++)
+                {
+                    for (int x = rect.x - reach; x < rect.x + rect.width + reach; x++)
+                    {
+                        bool isInside = x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height;
+                        Assert.That(isInside || atlas.GetPixel(x, y).a == 0f, Is.True, $"ink at ({x}, {y}), beside '{letter}'");
+                    }
+                }
+            }
+        }
+
         [Test]
         public void SameTickTwice_NoDuplicate()
         {
@@ -341,6 +439,14 @@ namespace Pit.Tests.Presentation
                 Assert.That(Mathf.Abs(Mathf.Repeat(screen.x, 1f) - 0.5f), Is.GreaterThan(0.2f), $"x of {number.text}");
                 Assert.That(Mathf.Abs(Mathf.Repeat(screen.y, 1f) - 0.5f), Is.GreaterThan(0.2f), $"y of {number.text}");
             }
+        }
+
+        private void AssertOutline(Material material)
+        {
+            Assert.That(material.shader, Is.SameAs(_rig.Config.NumberShader));
+            // A material converts its colors to linear and back.
+            Assert.That(Vector4.Distance(material.GetColor("_OutlineColor"), _rig.Config.NumberOutlineColor), Is.LessThan(1e-4f));
+            Assert.That(material.GetFloat("_OutlineWidth"), Is.EqualTo(_rig.Config.NumberOutlineWidth));
         }
 
         private void AssertCritSize(TextMeshPro crit, TextMeshPro normal)

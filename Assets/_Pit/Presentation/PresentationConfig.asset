@@ -81,6 +81,9 @@ MonoBehaviour:
   PathGoalSprite: {fileID: 21300000, guid: ae44df24322c415b9289868889566158, type: 3}
   NumberFont: {fileID: 11400000, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
   NumberOrder: 1
+  NumberShader: {fileID: 4800000, guid: 91c064f701d7469b9d6e5f5b570bd115, type: 3}
+  NumberOutlineColor: {r: 0.05, g: 0.05, b: 0.03, a: 1}
+  NumberOutlineWidth: 0.4
   EnemyHitColor: {r: 1, g: 1, b: 1, a: 1}
   EnemyCritColor: {r: 1, g: 0.55, b: 0.1, a: 1}
   CharacterHitColor: {r: 1, g: 0.2, b: 0.2, a: 1}
