@@ -17,8 +17,8 @@ namespace Pit.UI.BottomBar
     /// <summary>
     /// Reads the selected character into the bar's snapshot: read-only, with no allocation once warm. It is asked every frame
     /// and walks only when the roster did (a new tick, the first time, the save's load: <see cref="RosterReader.HasWalked"/>)
-    /// or another character is selected, which needs no tick. While the baked content is missing it keeps the last snapshot,
-    /// and walks once it is back.
+    /// or another character is selected, which needs no tick. While the baked content is missing it keeps the last snapshot
+    /// and any walk due stays owed until it is back; its return alone makes none due.
     /// </summary>
     public sealed class BottomBarReader
     {

@@ -124,6 +124,10 @@ Found by the whole-`main` review of 2026-12-19 (`2026-12-19-main-review-fixes.md
 - The groups window reads `GroupMember` directly at drop time: deliberate "still true now" checks, left as they are.
 - The enhancement window's scroll row pool: its views are reused and the list is short.
 - Content gaps (Yura, 2026-12-19: wait for more content): a source for `great_axe`, coal and iron ore, and Dual wield's level, gold and book needs (design README, section 6).
+- `DismantlePage` fixes a line's crystals when the line is listed, so they go stale if the content changes while it is listed (an editor re-bake only).
+- The quests and settings windows over the drawn field are not timed: the village sets time them over the hub view, the group panel's sets open neither.
+- No stress crowd has quests taken, so `QuestProgressSystem`'s work and its early-out are not loaded by the tick tests.
+- No test ties a real `SaveSession` load to the readers that wait for it (`RosterReader`, `BottomBarReader`): their tests finish `LoadStatus` by hand.
 
 ## Class and skill content
 

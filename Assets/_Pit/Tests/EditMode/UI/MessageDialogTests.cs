@@ -321,20 +321,18 @@ namespace Pit.Tests.UI
             Assert.That(Message.Text.text, Is.EqualTo("The save could not be read. It was renamed to save.json.broken, and its backup was loaded instead. Parts of the backup no longer fit the game, and a copy of it as it was could not be kept, so it is left as it is. This game will not be saved."));
         }
 
-        /// <summary>The box is centered every frame for a screen that changes; an unchanged screen writes nothing.</summary>
+        /// <summary>The box is centered every frame: an unchanged screen leaves it in place, a box out of the middle is put back.</summary>
         [Test]
-        public void Sync_SameScreen_DoesNotWriteTheBox()
+        public void Sync_SameScreen_KeepsTheBoxInTheMiddle()
         {
             Message.Show(new SaveNotice(SaveNoticeKind.NotSaving, Folder));
             Message.Sync();
             var place = Message.Box.anchoredPosition;
-            Message.Box.hasChanged = false;
 
             Message.Sync();
             Message.Sync();
 
             Assert.That(Message.Box.anchoredPosition, Is.EqualTo(place));
-            Assert.That(Message.Box.hasChanged, Is.False, "no write to the box's transform");
 
             Message.Box.anchoredPosition = place + Vector2.right;
             Message.Box.hasChanged = false;

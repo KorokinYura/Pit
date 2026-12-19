@@ -471,17 +471,25 @@ namespace Pit.Tests.Presentation
             Assert.That(Snapshot.Gold, Is.EqualTo(11));
         }
 
+        /// <summary>The load makes a walk due while the config is out: it waits for the config, the last snapshot kept.</summary>
         [Test]
         public void ConfigMissing_KeepsTheLastSnapshot()
         {
-            _sim.CreateGroup(Hire("a"));
+            _sim.Tick();
+            _sim.SetSingleton(new PlayerWallet { Gold = 10 });
             Read();
-            using var config = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
-            _sim.EntityManager.SetEnabled(config.GetSingletonEntity(), false);
+            using var configs = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
+            var config = configs.GetSingletonEntity();
+            _sim.SetSingleton(new PlayerWallet { Gold = 11 });
+            _sim.EntityManager.SetEnabled(config, false);
+            _load.Finish(false, true);
 
             Read();
+            Assert.That((Snapshot.Gold, _reader.HasWalked), Is.EqualTo((10L, false)), "kept while the config is missing");
 
-            Assert.That(Snapshot.Groups, Has.Count.EqualTo(1));
+            _sim.EntityManager.SetEnabled(config, true);
+            Read();
+            Assert.That((Snapshot.Gold, _reader.HasWalked), Is.EqualTo((11L, true)), "the owed walk once it is back");
         }
 
         /// <summary>As GroupLeaders picks it: alive there and not on its way back, else the first alive.</summary>

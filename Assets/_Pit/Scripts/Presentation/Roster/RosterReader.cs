@@ -18,10 +18,10 @@ namespace Pit.Presentation.Roster
     /// <summary>
     /// Reads the groups and the pool for every window that lists them: read-only, with no allocation once warm. It is asked
     /// every frame and walks only on a new tick, the first time and after the save's load (<see cref="LoadStatus"/>, which may
-    /// leave the tick number as it was): nothing else changes what it reads. While the baked config is missing it keeps the
-    /// last snapshot, and walks once it is back. A group in a location is in combat while a
-    /// living enemy targets a living member, and for <see cref="PresentationConfig.InCombatSeconds"/> of simulation time
-    /// after the last tick one did.
+    /// leave the tick number as it was): nothing else changes what it reads. While a baked singleton is missing it keeps the
+    /// last snapshot and any walk due stays owed until it is back; its return alone makes none due. A group in a location
+    /// is in combat while a living enemy targets a living member, and for
+    /// <see cref="PresentationConfig.InCombatSeconds"/> of simulation time after the last tick one did.
     /// </summary>
     public sealed class RosterReader
     {
