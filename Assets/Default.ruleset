@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Severities of the Roslyn analyzers in Unity's script compile, for every Pit assembly. A rule not listed keeps its
-  analyzer's default (most UNT rules: Info, which the compile doesn't print). List only rules whose analyzer runs there:
-  Microsoft.Unity.Analyzers (UNT), Unity's own (UAC, UAL) and Entities' (EA). The IDE and CA rules don't; format and
-  naming rules live in .editorconfig.
+  analyzer's default (Pit's own rules: Warning; most UNT rules: Info, which the compile doesn't print). List only rules
+  whose analyzer runs there: Microsoft.Unity.Analyzers (UNT), Pit.Analyzers (PIT, tools/analyzers), Unity's own (UAC, UAL)
+  and Entities' (EA). The IDE and CA rules don't; format and naming rules live in .editorconfig.
   A rule that doesn't fit Pit is None here with its reason, never suppressed line by line.
 -->
 <RuleSet Name="Pit" Description="Analyzer severities for every Pit assembly." ToolsVersion="10.0">

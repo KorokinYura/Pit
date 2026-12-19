@@ -152,3 +152,8 @@ docs/.trash/
 
 # Local scratch of the superpowers skills (plan ledgers, briefs, reports, review diffs, brainstorm sessions); never committed
 .superpowers/
+
+# Pit's Roslyn analyzers (tools/build-analyzers.ps1): their project files are written by hand, unlike Unity's
+!/tools/analyzers/**/*.csproj
+/tools/analyzers/**/bin/
+/tools/analyzers/**/obj/
