@@ -403,7 +403,7 @@ namespace Pit.Tests.DevTools
 
         // TEMPORARY diagnostic for the Linux-only 81 vs 80 in Steady_NoAllocation (CI, PR #57); removed after the run.
         [Test]
-        public void Diag_TickAllocations_PerTick()
+        public void Zz_Diag_TickAllocations_PerTick()
         {
             _stage.Start();
             var hurt = Sim.Hire("hurt", "warrior");
@@ -431,13 +431,13 @@ namespace Pit.Tests.DevTools
                 var text = new StringBuilder("Tick 1,100");
                 int rewrite = CountAllocations(() => Rewrite(view.Status, text, 40));
                 int frames = CountAllocations(() => RunFrames(40));
-                TestContext.Progress.WriteLine($"PITDIAG window {window}: ticks sum {counts.Sum()} [{string.Join(",", counts)}] rewrite40 {rewrite} frames40 {frames} status '{view.Status.text}'");
+                Debug.Log($"PITDIAG window {window}: ticks sum {counts.Sum()} [{string.Join(",", counts)}] rewrite40 {rewrite} frames40 {frames} status '{view.Status.text}'");
             }
 
             var single = new StringBuilder("Tick 9,999");
             int one = CountAllocations(() => view.Status.SetText(single));
             int two = CountAllocations(() => view.Status.SetText(single));
-            TestContext.Progress.WriteLine($"PITDIAG SetText changed {one} same {two} platform {Application.platform} culture {System.Globalization.CultureInfo.CurrentCulture.Name}");
+            Debug.Log($"PITDIAG SetText changed {one} same {two} platform {Application.platform} culture {System.Globalization.CultureInfo.CurrentCulture.Name}");
         }
 
         /// <summary>The pooled view forgets the opening; the speed, the refusals and Quick start are the dev tools', which go on.</summary>
