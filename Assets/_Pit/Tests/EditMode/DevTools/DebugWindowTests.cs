@@ -401,6 +401,45 @@ namespace Pit.Tests.DevTools
             Assert.That((view.Status.text, view.Kill.interactable), Is.EqualTo(("mark", false)), "closed: nothing is read or drawn");
         }
 
+        // TEMPORARY diagnostic for the Linux-only 81 vs 80 in Steady_NoAllocation (CI, PR #57); removed after the run.
+        [Test]
+        public void Diag_TickAllocations_PerTick()
+        {
+            _stage.Start();
+            var hurt = Sim.Hire("hurt", "warrior");
+            var group = Sim.CreateGroup(hurt);
+            Sim.SendGroup(group, "arena");
+            Sim.Observe(group);
+            Sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
+            Sim.Put(Sim.InventoryOf(hurt), 0, "iron_ore", 12);
+            _stage.Container.Resolve<Rejections>().Say("reason");
+            _stage.Frame(ticks: 1);
+            var view = _stage.Open();
+            using var clocks = Sim.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<SimClock>());
+            var clock = clocks.GetSingletonEntity();
+            Sim.EntityManager.SetComponentData(clock, new SimClock { Tick = 1000 });
+            RunTicks(clock, 60);
+            RunFrames(40);
+            for (int window = 0; window < 3; window++)
+            {
+                var counts = new int[40];
+                for (int i = 0; i < 40; i++)
+                {
+                    counts[i] = CountAllocations(() => RunTicks(clock, 1));
+                }
+
+                var text = new StringBuilder("Tick 1,100");
+                int rewrite = CountAllocations(() => Rewrite(view.Status, text, 40));
+                int frames = CountAllocations(() => RunFrames(40));
+                TestContext.Progress.WriteLine($"PITDIAG window {window}: ticks sum {counts.Sum()} [{string.Join(",", counts)}] rewrite40 {rewrite} frames40 {frames} status '{view.Status.text}'");
+            }
+
+            var single = new StringBuilder("Tick 9,999");
+            int one = CountAllocations(() => view.Status.SetText(single));
+            int two = CountAllocations(() => view.Status.SetText(single));
+            TestContext.Progress.WriteLine($"PITDIAG SetText changed {one} same {two} platform {Application.platform} culture {System.Globalization.CultureInfo.CurrentCulture.Name}");
+        }
+
         /// <summary>The pooled view forgets the opening; the speed, the refusals and Quick start are the dev tools', which go on.</summary>
         [Test]
         public void Reopen_ShowsNothingOfLastOpening_NoOldHandler()

@@ -54,6 +54,8 @@ jobs:
           checkName: EditMode results
           # GameCI publishes the 6000.6 images as version 4 only.
           containerRegistryImageVersion: 4
+          # TEMPORARY: diagnostic run of one fixture (PR #57); removed after the run.
+          customParameters: -testFilter Pit.Tests.DevTools.DebugWindowTests
           # Coverage stays at the action's default: game-ci CLI v0.1.83 rejects coverageEnabled: false
           # ("Unknown argument: noCoverageEnabled") and exits before Unity starts.
 
