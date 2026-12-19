@@ -27,8 +27,8 @@ namespace Pit.Tests.Support
     /// </summary>
     public sealed class PresentationRig : IDisposable
     {
-        /// <summary>The project's number font, as PresentationConfig.asset uses it.</summary>
-        public const string NumberFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
+        /// <summary>The project's number font, the UI's pixel font, as PresentationConfig.asset uses it.</summary>
+        public const string NumberFontPath = "Assets/_Pit/Art/UI/Fonts/ArkPixel10.asset";
 
         /// <summary>The shader of the shipped path material, an unlit sprite one.</summary>
         public const string PathShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
@@ -116,7 +116,7 @@ namespace Pit.Tests.Support
             Config.MaxZoom = 12f;
             Config.ZoomStep = 1f;
             Config.PanSpeed = 1f;
-            // The project's one number font (TextMeshPro's essential resources); an asset, so not destroyed with the rig.
+            // An asset, so not destroyed with the rig.
             Config.NumberFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(NumberFontPath);
             Config.EnemyHitColor = Color.white;
             Config.EnemyCritColor = new Color(1f, 0.6f, 0f);

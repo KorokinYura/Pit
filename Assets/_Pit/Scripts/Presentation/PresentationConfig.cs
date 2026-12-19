@@ -109,7 +109,7 @@ namespace Pit.Presentation
         public Sprite PathGoalSprite = null!;
 
         [Header("Damage and heal numbers")]
-        [Tooltip("The one SDF font of the numbers, without fallbacks; drawn on the overlay layer.")]
+        [Tooltip("The numbers' font: the interface's pixel font (UiConfig.Font), without fallbacks; drawn on the overlay layer.")]
         public TMP_FontAsset NumberFont = null!;
         [Tooltip("Damage to an enemy.")]
         public Color EnemyHitColor;
@@ -119,11 +119,11 @@ namespace Pit.Presentation
         public Color CharacterHitColor;
         [Tooltip("Health restored, to anyone.")]
         public Color HealColor;
-        [Tooltip("Height of a number's letters (one em), in screen tiles.")]
+        [Tooltip("Height of a number's letters (one em), in screen tiles; drawn at the nearest size where a font pixel is whole screen pixels.")]
         public float NumberSize;
         [Tooltip("How high above its unit's drawn feet a number starts, in screen tiles: above the body, so it doesn't cover it.")]
         public float NumberStartHeight;
-        [Tooltip("A crit's number is this many times bigger, on either side.")]
+        [Tooltip("A crit's number is this many times bigger, on either side, to the nearest whole screen pixels per font pixel.")]
         public float CritNumberScale;
         [Tooltip("How far a number rises over its life, in screen tiles.")]
         public float NumberRise;

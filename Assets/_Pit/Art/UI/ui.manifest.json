@@ -5390,7 +5390,7 @@
       },
       "text": {
         "x": 15,
-        "y": 1,
+        "y": 0,
         "right": 4,
         "h": 12,
         "color": "text"
@@ -5423,7 +5423,7 @@
       "note": "the stash's filled slots in the window's order, columns a row from (4, 4) every pitch, rows shown at once, scrolled by whole rows (scroll_track, scroll_thumb; the track's place kept when nothing scrolls, as the bag's); slots as the bag's (slot_back tinted by rarity, the icon, the frame, slot_lock on a locked item, the count top left, +N bottom left); the whole panel is the drop target for an item from an inventory window; empty: 'The stash is empty.' or, while a search is on, 'Nothing found.' at (4, 4), colors.text.disabled"
     },
     "count": {
-      "x": 0,
+      "x": 8,
       "y": 367,
       "h": 12,
       "align": "left",
@@ -5490,7 +5490,7 @@
       },
       "text": {
         "x": 15,
-        "y": 1,
+        "y": 0,
         "right": 4,
         "h": 12,
         "color": "text"

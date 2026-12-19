@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Presentation.Hits;
 using Pit.Sim.Combat;
@@ -12,6 +13,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Pit.Tests.Presentation
 {
@@ -87,7 +89,7 @@ namespace Pit.Tests.Presentation
             Assert.That(number.color, Is.EqualTo(_rig.Config.EnemyHitColor));
             Assert.That(number.font, Is.EqualTo(_rig.Config.NumberFont));
             Assert.That(number.renderer.sortingLayerName, Is.EqualTo(_rig.Config.OverlayLayer));
-            Assert.That(number.transform.localScale.x, Is.EqualTo(_rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x).Within(1e-5f));
+            Assert.That(number.transform.localScale.x, Is.EqualTo(_rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x).Within(SizeStep()));
         }
 
         [Test]
@@ -103,8 +105,21 @@ namespace Pit.Tests.Presentation
             var normal = NumberWithText("3");
             var crit = NumberWithText("7");
             Assert.That(crit.color, Is.EqualTo(_rig.Config.EnemyCritColor));
-            Assert.That(crit.transform.localScale.x, Is.EqualTo(_rig.Config.CritNumberScale * normal.transform.localScale.x).Within(1e-5f));
-            Assert.That(crit.transform.localScale.y, Is.EqualTo(_rig.Config.CritNumberScale * normal.transform.localScale.y).Within(1e-5f));
+            AssertCritSize(crit, normal);
+        }
+
+        /// <summary>Both are on the overlay layer, where an equal order would leave it to the renderer.</summary>
+        [Test]
+        public void Number_DrawnOverTheHealthBars()
+        {
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+
+            Draw();
+
+            var bars = _rig.Scene.ViewRoot.GetComponentsInChildren<SortingGroup>().Where(group => group.sortingLayerName == _rig.Config.OverlayLayer).ToList();
+            Assert.That(bars, Is.Not.Empty, "precondition: the hero has a health bar");
+            Assert.That(bars, Has.All.Matches<SortingGroup>(bar => bar.sortingOrder < NumberWithText("4").renderer.sortingOrder));
         }
 
         [Test]
@@ -120,7 +135,7 @@ namespace Pit.Tests.Presentation
             var crit = NumberWithText("9");
             Assert.That(normal.color, Is.EqualTo(_rig.Config.CharacterHitColor));
             Assert.That(crit.color, Is.EqualTo(_rig.Config.CharacterHitColor), "a crit on a character stays red");
-            Assert.That(crit.transform.localScale.x, Is.EqualTo(_rig.Config.CritNumberScale * normal.transform.localScale.x).Within(1e-5f));
+            AssertCritSize(crit, normal);
         }
 
         [Test]
@@ -134,7 +149,7 @@ namespace Pit.Tests.Presentation
 
             var number = NumberWithText("+10");
             Assert.That(number.color, Is.EqualTo(_rig.Config.HealColor));
-            Assert.That(number.transform.localScale.x, Is.EqualTo(_rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x).Within(1e-5f));
+            Assert.That(number.transform.localScale.x, Is.EqualTo(_rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x).Within(SizeStep()));
         }
 
         [Test]
@@ -177,7 +192,7 @@ namespace Pit.Tests.Presentation
             float rise = _rig.Config.NumberRise * _rig.Scene.Grid.cellSize.x;
 
             Draw(seconds * 0.5f);
-            Assert.That(number.transform.localPosition.y - start.y, Is.EqualTo(rise * 0.5f).Within(1e-4f));
+            Assert.That(number.transform.localPosition.y - start.y, Is.EqualTo(rise * 0.5f).Within(1.01f / PixelsPerUnit()), "to a whole pixel");
             Assert.That(number.transform.localPosition.x, Is.EqualTo(start.x).Within(1e-5f));
             Assert.That(DrawnAlpha(number), Is.EqualTo(0.5f).Within(AlphaStep));
             Assert.That(_numbers.ActiveCount, Is.EqualTo(1));
@@ -254,9 +269,101 @@ namespace Pit.Tests.Presentation
             var above = new Vector3(0f, _rig.Config.NumberStartHeight * _rig.Scene.Grid.cellSize.x, 0f);
             Assert.That(above.y, Is.GreaterThan(0f), "precondition: numbers start above the feet");
             Assert.That(_frame.Units.TryGetViewPosition(_hero, out var heroView), Is.True);
-            Assert.That(Vector3.Distance(NumberWithText("4").transform.localPosition, heroView + above), Is.LessThan(1e-4f), "above the hero's drawn position");
+            Assert.That(Vector3.Distance(NumberWithText("4").transform.localPosition, heroView + above), Is.LessThan(1f / PixelsPerUnit()), "above the hero's drawn position");
             var ratView = _frame.Projection.ToView(ratPosition);
-            Assert.That(Vector3.Distance(NumberWithText("1000").transform.localPosition, ratView + above), Is.LessThan(1e-3f), "no view: above the hit's position");
+            Assert.That(Vector3.Distance(NumberWithText("1000").transform.localPosition, ratView + above), Is.LessThan(1f / PixelsPerUnit()), "no view: above the hit's position");
+        }
+
+        /// <summary>A font pixel of uneven width is what looks broken in a pixel font, so it is whole screen pixels at every zoom.</summary>
+        [TestCase(3f)]
+        [TestCase(6f)]
+        [TestCase(7f)]
+        [TestCase(12f)]
+        public void EveryZoom_FontPixelIsWholeScreenPixels_CritStillBigger(float zoom)
+        {
+            _rig.Scene.Camera.orthographicSize = zoom;
+            _sim.RequestDamage(_hero, 4);
+            _sim.RequestDamage(_hero, 9, isCritical: true);
+            _sim.Tick();
+
+            Draw();
+
+            float normal = ScreenPixelsPerFontPixel(NumberWithText("4"));
+            float crit = ScreenPixelsPerFontPixel(NumberWithText("9"));
+            Assert.That(normal, Is.GreaterThan(0.99f).And.EqualTo(Mathf.Round(normal)).Within(1e-3f));
+            Assert.That(crit, Is.EqualTo(Mathf.Round(crit)).Within(1e-3f));
+            Assert.That(crit, Is.GreaterThan(normal + 0.5f));
+        }
+
+        [Test]
+        public void ZoomWhileShown_FontPixelStaysWhole()
+        {
+            _sim.RequestDamage(_hero, 4);
+            _sim.Tick();
+            Draw();
+
+            _rig.Scene.Camera.orthographicSize = 7f;
+            Draw(0.01f);
+
+            float pixels = ScreenPixelsPerFontPixel(NumberWithText("4"));
+            Assert.That(pixels, Is.EqualTo(Mathf.Round(pixels)).Within(1e-3f));
+        }
+
+        /// <summary>
+        /// A glyph's edge on the middle of a screen pixel is drawn to either side of it by rounding noise; an odd digit
+        /// count is centered by half a font pixel, so both kinds are checked.
+        /// </summary>
+        [Test]
+        public void GlyphEdges_KeepOffPixelCenters()
+        {
+            _rig.Scene.Camera.transform.position = new Vector3(0.123f, 0.456f, -10f);
+            _sim.RequestDamage(_hero, 4);
+            _sim.RequestDamage(_hero, 14);
+            _sim.Tick();
+
+            Draw();
+            for (int frame = 0; frame < 10; frame++)
+            {
+                AssertOffPixelCenters(NumberWithText("4"));
+                AssertOffPixelCenters(NumberWithText("14"));
+                Draw(0.05f);
+            }
+        }
+
+        private void AssertOffPixelCenters(TextMeshPro number)
+        {
+            for (int i = 0; i < number.textInfo.characterCount; i++)
+            {
+                var corner = number.transform.TransformPoint(number.textInfo.characterInfo[i].vertex_BL.position);
+                var screen = _rig.Scene.Camera.WorldToScreenPoint(corner);
+                Assert.That(Mathf.Abs(Mathf.Repeat(screen.x, 1f) - 0.5f), Is.GreaterThan(0.2f), $"x of {number.text}");
+                Assert.That(Mathf.Abs(Mathf.Repeat(screen.y, 1f) - 0.5f), Is.GreaterThan(0.2f), $"y of {number.text}");
+            }
+        }
+
+        private void AssertCritSize(TextMeshPro crit, TextMeshPro normal)
+        {
+            float size = _rig.Config.CritNumberScale * _rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x;
+            Assert.That(crit.transform.localScale.x, Is.GreaterThan(normal.transform.localScale.x));
+            Assert.That(crit.transform.localScale.x, Is.EqualTo(size).Within(SizeStep()));
+            Assert.That(crit.transform.localScale.y, Is.EqualTo(crit.transform.localScale.x));
+        }
+
+        private float PixelsPerUnit()
+        {
+            var camera = _rig.Scene.Camera;
+            return camera.pixelHeight / (2f * camera.orthographicSize);
+        }
+
+        /// <summary>How far a number's size may be from the config's: half a screen pixel per font pixel.</summary>
+        private float SizeStep()
+        {
+            return 0.501f * _rig.Config.NumberFont.faceInfo.pointSize / PixelsPerUnit();
+        }
+
+        private float ScreenPixelsPerFontPixel(TextMeshPro number)
+        {
+            return number.transform.lossyScale.x * PixelsPerUnit() / number.font.faceInfo.pointSize;
         }
 
         private void Draw(float seconds = 1f)

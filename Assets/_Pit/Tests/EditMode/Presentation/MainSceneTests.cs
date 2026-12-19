@@ -286,7 +286,7 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The shipped damage and heal number look: one static SDF font holding the digits and the plus sign, without
+        /// The shipped damage and heal number look: the UI's static pixel font holding the digits and the plus sign, without
         /// fallbacks (none of its own, none in the TextMeshPro settings) and at scale 1; four colors told apart; a crit
         /// bigger; a number that lives a while.
         /// </summary>
@@ -294,6 +294,7 @@ namespace Pit.Tests.Presentation
         {
             var font = config.NumberFont;
             Assert.That(font, Is.Not.Null);
+            Assert.That(font, Is.SameAs(AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).Font), "the interface's pixel font");
             Assert.That(font.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Static));
             Assert.That(font.HasCharacters("0123456789+"), Is.True, "every glyph of a number is baked in");
             Assert.That(font.fallbackFontAssetTable, Is.Null.Or.Empty, "no fallback fonts of its own");

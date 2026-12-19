@@ -21,15 +21,19 @@ namespace Pit.Presentation.Hits
     /// <see cref="PresentationConfig.NumberStartHeight"/> above its target's drawn position (where the hit was, when the
     /// target has no view: a killed enemy), rises and fades (from its color's alpha) over
     /// <see cref="PresentationConfig.NumberSeconds"/>, then goes back to the pool; a number's text is laid out once, when
-    /// it appears, and the fade rewrites only the alphas of its mesh. A change of the watched location releases every
+    /// it appears, and the fade rewrites only the alphas of its mesh. The font is a pixel one: at every zoom a font pixel is
+    /// drawn as whole screen pixels, the number nearest to the config's size, and a number moves by whole pixels
+    /// (<see cref="ScreenPixels"/>). A change of the watched location releases every
     /// number. A kind whose <see cref="GameSettings"/> switch is off shows no numbers, and switching it
     /// off releases its numbers on screen. Reads the world only through read-only queries.
     /// </summary>
     public sealed class HitNumbers : IDisposable
     {
         // TextMeshPro (the scene text, not the UI one) draws an em of fontSize / 10 world units: this size is one unit,
-        // and the view's scale makes it NumberSize screen tiles.
+        // and the view's scale makes it about NumberSize screen tiles.
         private const float UnitFontSize = 10f;
+        // The health bars are on the overlay layer too, at order 0.
+        private const int OrderOverBars = 1;
         private const string HitFormat = "{0}";
         private const string HealFormat = "+{0}";
 
@@ -136,10 +140,6 @@ namespace Pit.Presentation.Hits
             float tile = _scene.Grid.cellSize.x;
             var feet = _units.TryGetViewPosition(target, out var drawn) ? drawn : _projection.ToView(position - _watched.Origin);
             var start = feet + new Vector3(0f, _config.NumberStartHeight * tile, 0f);
-            float scale = _config.NumberSize * tile * (kind == NumberKind.CritDamage ? _config.CritNumberScale : 1f);
-            var transform = view.Root.transform;
-            transform.localPosition = start;
-            transform.localScale = new Vector3(scale, scale, 1f);
             view.Text.color = color;
             // No string allocated per number. The mesh is built now, once: the fade then only rewrites its vertex alphas.
             view.Text.SetText(kind == NumberKind.Heal ? HealFormat : HitFormat, amount);
@@ -151,10 +151,27 @@ namespace Pit.Presentation.Hits
             _active.Add(view);
         }
 
-        /// <summary>Moves every number up and fades it by how far it is into its life; releases the ones whose life is over.</summary>
+        /// <summary>
+        /// Moves every number up and fades it by how far it is into its life, at the size the zoom gives it now; releases
+        /// the ones whose life is over.
+        /// </summary>
         private void Animate(float now)
         {
-            float rise = _config.NumberRise * _scene.Grid.cellSize.x;
+            if (_active.Count == 0)
+            {
+                return;
+            }
+
+            float tile = _scene.Grid.cellSize.x;
+            float rise = _config.NumberRise * tile;
+            var screen = new ScreenPixels(_scene.Camera, _scene.ViewRoot);
+            float fontPixels = _config.NumberFont.faceInfo.pointSize;
+            float wanted = screen.Count(_config.NumberSize * tile) / fontPixels;
+            int pixels = Mathf.Max(1, Mathf.RoundToInt(wanted));
+            // Far zoomed out both may round to the same: a crit stays the bigger one.
+            int critPixels = Mathf.Max(pixels + 1, Mathf.RoundToInt(wanted * _config.CritNumberScale));
+            float scale = screen.Length(pixels * fontPixels);
+            float critScale = screen.Length(critPixels * fontPixels);
             for (int i = _active.Count - 1; i >= 0; i--)
             {
                 var view = _active[i];
@@ -165,9 +182,21 @@ namespace Pit.Presentation.Hits
                     continue;
                 }
 
-                view.Root.transform.localPosition = view.Start + new Vector3(0f, rise * progress, 0f);
+                view.Root.transform.localPosition = screen.Settle(view.Start + new Vector3(0f, rise * progress, 0f));
+                Resize(view, view.Kind == NumberKind.CritDamage ? critScale : scale);
                 Fade(view.Text, view.Alpha * (1f - progress));
             }
+        }
+
+        private void Resize(HitNumberView view, float scale)
+        {
+            if (view.Scale == scale)
+            {
+                return;
+            }
+
+            view.Scale = scale;
+            view.Root.transform.localScale = new Vector3(scale, scale, 1f);
         }
 
         /// <summary>
@@ -246,6 +275,7 @@ namespace Pit.Presentation.Hits
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.rectTransform.sizeDelta = Vector2.zero;
             text.renderer.sortingLayerName = _config.OverlayLayer;
+            text.renderer.sortingOrder = OrderOverBars;
             return new HitNumberView(root, text);
         }
     }
