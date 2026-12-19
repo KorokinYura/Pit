@@ -47,34 +47,25 @@ namespace Pit.Tests.PlayMode
 
         private readonly GameScenes _game = new GameScenes();
         private readonly List<Object> _created = new List<Object>();
-        private Keyboard? _keyboard;
+        private SimulatedKeyboard? _keyboard;
         // Two open windows, the second over the first.
         private WindowView _below = null!;
         private WindowView _top = null!;
         private float _timeScale;
-        private InputSettings.BackgroundBehavior _background;
-        private InputSettings.EditorInputBehaviorInPlayMode _editorInput;
 
         [SetUp]
         public void SetUp()
         {
             _timeScale = Time.timeScale;
-            // A batchmode editor has no focused game view.
-            var settings = InputSystem.settings;
-            _background = settings.backgroundBehavior;
-            _editorInput = settings.editorInputBehaviorInPlayMode;
-            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-            _keyboard = InputSystem.AddDevice<Keyboard>();
+            _keyboard = new SimulatedKeyboard();
         }
 
         [TearDown]
         public void TearDown()
         {
             Time.timeScale = _timeScale;
-            InputSystem.RemoveDevice(_keyboard);
-            InputSystem.settings.backgroundBehavior = _background;
-            InputSystem.settings.editorInputBehaviorInPlayMode = _editorInput;
+            _keyboard?.Dispose();
+            _keyboard = null;
             foreach (var created in _created)
             {
                 Object.Destroy(created);
@@ -443,10 +434,10 @@ namespace Pit.Tests.PlayMode
             loop.LateTick();
             Assert.That(windows.IsOpen(WindowId.Skills, hero), Is.True, "nothing closes without the key");
 
-            InputSystem.QueueStateEvent(_keyboard!, new KeyboardState(Key.Escape));
+            InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState(Key.Escape));
             yield return null;
             loop.LateTick();
-            InputSystem.QueueStateEvent(_keyboard!, new KeyboardState());
+            InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState());
             yield return null;
             loop.LateTick();
 
@@ -907,9 +898,9 @@ namespace Pit.Tests.PlayMode
 
         private IEnumerator Press(Key key)
         {
-            InputSystem.QueueStateEvent(_keyboard!, new KeyboardState(key));
+            InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState(key));
             yield return null;
-            InputSystem.QueueStateEvent(_keyboard!, new KeyboardState());
+            InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState());
             yield return null;
             yield return null;
         }

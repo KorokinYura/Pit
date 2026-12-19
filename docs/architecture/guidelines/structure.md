@@ -25,7 +25,7 @@ Assets/_Pit/
   Tests/
     EditMode/       Pit.Tests.EditMode.asmdef system tests on a test World
       Support/      the shared harness: SimTestWorld, TestContent, TestConfig, SimStateHasher, ScriptedRun, ...
-    PlayMode/       Pit.Tests.PlayMode.asmdef the slice smoke test, the subscene re-stream test (`SubsceneRestreamTests`) and the rendered frame-time tests (`WallDenseFieldTests`, `BigFieldTests`, `GroupPanelFieldTests`, `VillageTests`) on the real scenes (`GameScenes` loads them)
+    PlayMode/       Pit.Tests.PlayMode.asmdef the slice smoke test, the UI in the real game (`UiSmokeTests`), the subscene re-stream test (`SubsceneRestreamTests`), the screenshot tour (`ScreenshotTour`, only with `-Screenshots`) and the rendered frame-time tests (`WallDenseFieldTests`, `BigFieldTests`, `GroupPanelFieldTests`, `VillageTests`) on the real scenes (`GameScenes` loads them)
   Analyzers/        Microsoft.Unity.Analyzers.dll (Roslyn analyzers, label `RoslynAnalyzer`, no platforms) and its `LICENSE.md` with the version
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests) and ContentCatalog.asset listing them all
   Balance/          BalanceScenarios.asset: the balance report's scenarios (a test-only asset type from Pit.Tests.EditMode)

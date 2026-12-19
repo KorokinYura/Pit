@@ -1,16 +1,28 @@
 # Runs the EditMode (default) or PlayMode test suite in batchmode and prints the passed/failed counts.
 # Usage: $env:UNITY_EDITOR = "C:\...\Unity.exe"; tools/run-editmode-tests.ps1 [-Platform EditMode|PlayMode] [-Filter <test name or regex>]
+#        tools/run-editmode-tests.ps1 -Screenshots [-Filter <test name or regex>]
 # Every run passes -pitSaveDir TestResults/save (emptied first), so nothing the editor runs can read or write the
 # player's own save, and --burst-force-sync-compilation, which the timed Performance tests require. PlayMode renders
 # (no -nographics), so a Unity window may show for a moment, plays the real scenes, and fails on a skipped test: its
 # smoke test skips itself without -pitSaveDir.
+# -Screenshots runs only the screenshot tour (ScreenshotTour, in PlayMode): it empties TestResults/screenshots first and
+# lists the pictures written there. Every other PlayMode run leaves the tour out. A run in which no test ran fails.
 param(
     [ValidateSet("EditMode", "PlayMode")]
     [string]$Platform = "EditMode",
-    [string]$Filter = ""
+    [string]$Filter = "",
+    [switch]$Screenshots
 )
 
 $ErrorActionPreference = "Stop"
+
+if ($Screenshots) {
+    if ($PSBoundParameters.ContainsKey("Platform") -and $Platform -ne "PlayMode") {
+        Write-Error "-Screenshots runs in PlayMode; leave -Platform out."
+        exit 1
+    }
+    $Platform = "PlayMode"
+}
 
 if ([string]::IsNullOrWhiteSpace($env:UNITY_EDITOR)) {
     Write-Error "UNITY_EDITOR is not set. Set it to the Unity 6 editor executable, e.g. C:\Program Files\Unity\Hub\Editor\<version>\Editor\Unity.exe"
@@ -23,7 +35,7 @@ if (-not (Test-Path $env:UNITY_EDITOR)) {
 
 $projectPath = Split-Path -Parent $PSScriptRoot
 $resultsDir = Join-Path $projectPath "TestResults"
-$resultsName = $Platform.ToLowerInvariant()
+$resultsName = if ($Screenshots) { "screenshots" } else { $Platform.ToLowerInvariant() }
 $resultsPath = Join-Path $resultsDir "$resultsName.xml"
 $logPath = Join-Path $resultsDir "$resultsName.log"
 New-Item -ItemType Directory -Force $resultsDir | Out-Null
@@ -50,6 +62,16 @@ $editorArgs += @(
 if ($Filter -ne "") {
     $editorArgs += @("-testFilter", "`"$Filter`"")
 }
+$screenshotsDir = Join-Path $resultsDir "screenshots"
+if ($Screenshots) {
+    if (Test-Path $screenshotsDir) { Remove-Item -Recurse -Force $screenshotsDir }
+    New-Item -ItemType Directory -Force $screenshotsDir | Out-Null
+    # Naming the category also selects its [Explicit] tests.
+    $editorArgs += @("-testCategory", "Screenshots")
+} elseif ($Platform -eq "PlayMode") {
+    # Left out, not skipped: a skipped test fails a PlayMode run (below), and a broad -Filter would run the tour.
+    $editorArgs += @("-testCategory", "!Screenshots")
+}
 
 $process = Start-Process -FilePath $env:UNITY_EDITOR -ArgumentList $editorArgs -NoNewWindow -Wait -PassThru
 $exitCode = $process.ExitCode
@@ -72,10 +94,20 @@ foreach ($case in $results.SelectNodes("//test-case[@result='Failed']")) {
 if (([int]$run.failed -gt 0 -or [int]$run.inconclusive -gt 0) -and $exitCode -eq 0) {
     $exitCode = 1
 }
+if ([int]$run.total -eq 0 -and $exitCode -eq 0) {
+    Write-Host "No test ran: nothing matches the filter."
+    $exitCode = 1
+}
 # The smoke test skips itself when the save directory didn't reach the game; that must not pass silently.
 if ($Platform -eq "PlayMode" -and [int]$run.skipped -gt 0 -and $exitCode -eq 0) {
     Write-Host "A PlayMode test was skipped; the smoke test skips only without -pitSaveDir."
     $exitCode = 1
+}
+
+if ($Screenshots) {
+    $pictures = @(Get-ChildItem $screenshotsDir -Filter *.png | Sort-Object Name)
+    Write-Host "Screenshots: $($pictures.Count)"
+    $pictures | ForEach-Object { Write-Host "  $($_.FullName)" }
 }
 
 exit $exitCode

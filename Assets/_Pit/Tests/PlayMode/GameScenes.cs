@@ -346,12 +346,13 @@ namespace Pit.Tests.PlayMode
             RenderPipeline.SubmitRenderRequest(camera, request);
         }
 
-        /// <summary>Writes a picture as a PNG into the project's TestResults folder.</summary>
-        public void Save(Texture2D image, string name)
+        /// <summary>Writes a picture as a PNG into the project's TestResults folder, or a folder in it the name starts with, and returns its path.</summary>
+        public string Save(Texture2D image, string name)
         {
-            string directory = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName, "TestResults");
-            Directory.CreateDirectory(directory);
-            File.WriteAllBytes(Path.Combine(directory, name), image.EncodeToPNG());
+            string path = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName, "TestResults", name);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllBytes(path, image.EncodeToPNG());
+            return path;
         }
 
         private DevToolsLifetimeScope? FindScope()
