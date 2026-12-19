@@ -1,6 +1,6 @@
 # Character graphics
 
-How characters and enemies are drawn: the layered sprites, appearance, animation and the equipment drawn on them. The rest of the interface: [interface-and-graphics.md](interface-and-graphics.md).
+How characters and enemies are drawn (the layered sprites, appearance, animation and the equipment drawn on them) and the map graphics (ground blends, wide and see-through props). The rest of the interface: [interface-and-graphics.md](interface-and-graphics.md).
 
 - Fully 2D. A character is assembled from body sprites with the sprites of equipped main-slot items (weapon, shield, helmet, armor, gloves, boots, cloak) layered on top. **[Yura]**
 - **Style.** **[Yura, 2026-12-08]** Every unit is drawn in the reference style Yura chose (Stoneshard screenshots, for the style only; Pit draws its own sprites, never copies them: the project files' `art/references/character/` and `art/references/enemies/`): a big head on a short body, muted colors, a dark outline, about the references' proportions at Pit's scale. **[builder]** The art is drawn by a seeded script, as the field art was.

@@ -81,3 +81,7 @@ Plan: `2026-12-09-05-ui-and-hub.md`. Yura's decisions of 2026-12-09 (in the plan
 - Saving: autosave on a timer only (Yura, 2026-12-18); the UI tells the player about a broken or partly loaded save and a failed save (the rename to `.broken` and the `.bak` backup are built, in `Save/`). Plan 05 M5c Done (Plan 05 Task 24): the timer, the tick guard and the save message.
 - Moving a character between groups: the design promises it (characters and progression), but there was no command for it (Yura, 2026-12-06). Done (Plan 05 M2).
 - UX question for right-click equip (Plan 03 review): a one-handed weapon equipped while a two-handed one is held goes into the empty off hand and unequips the two-handed one, leaving the main hand empty; the player probably expects it in the main hand. Done (Plan 05 M3): it goes into the main hand.
+
+## Done items taken out of the open lists (2026-12-19)
+
+- Path display setting: Off, the selected character or all (Yura, 2026-12-18; design: interface), a dashed line. Done (Plan 05 Task 23c). Small; Plan 05, since it needs the settings window (Plan 04 plan, 2026-12-07).

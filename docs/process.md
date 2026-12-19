@@ -11,7 +11,7 @@ For the main (coordinating) session. Implementers and reviewers need only `CLAUD
 | The diff touches | Reviewers |
 |---|---|
 | Systems, components or content in `Pit.Sim`/`Pit.Authoring` | architecture, design |
-| Only content assets (`Assets/_Pit/Content/`, their art and the docs that describe them; no code) | design (Yura, 2026-12-19) |
+| Only content assets (`Assets/_Pit/Content/`, their art and the docs that describe them; no code) | design (Yura, 2026-12-19); also performance for a new or changed location map or spawn zone (coordinator, 2026-12-19) |
 | Movement, AI, physics queries, combat, presentation sync, a stress test | also performance |
 | `Presentation/`, `DevTools/`, `Save/`, `App/`, `Commands/` | architecture (+ design if it shows or changes a game rule) |
 | `UI/`, a window, the bottom bar or the group panel | architecture, ui (+ design if it shows or changes a game rule) |
@@ -19,9 +19,9 @@ For the main (coordinating) session. Implementers and reviewers need only `CLAUD
 | Anything else (only `Tests/` or `tools/`) | architecture |
 | Whole-`main` review per plan (what changed since the last one) | all |
 
-- **Per plan:** after a plan's last task, independent reviewers of every role, split by area and run in parallel, review **what changed on `main` since the last whole-`main` review** (the diff from the commit it reviewed, read with the code around it), not just the plan's last diff (a per-task review only sees its own diff, so problems between tasks slip through), plus one cross-cutting pass over the boundaries between areas and the docs' drift (Yura, 2026-12-19). A review of the whole codebase runs only when Yura asks. Their valid findings are fixed in their own PR before the next plan's first task.
-- **Branches (Yura, 2026-12-19):** a branch is deleted once its PR merges into `main` (GitHub deletes a PR's branch on merge); a milestone's `-art` branch, which has no PR, is deleted by the session after the milestone's PR merges.
-- **Plan status:** it lives in the plan's `**Status:**` line, in `docs/plans/roadmap.md` and in the design README's "State on" paragraph; the main session updates both in the milestone's PR, as its last change before merge.
+- **Per plan:** after a plan's last task, independent reviewers of every role, split by area and run in parallel, review **what changed on `main` since the last whole-`main` review** (the diff from the commit it reviewed, named in the last review-fixes plan's Goal line, or in `roadmap-history.md` when a review needed no fixes, read with the code around it), not just the plan's last diff (a per-task review only sees its own diff, so problems between tasks slip through), plus one cross-cutting pass over the boundaries between areas and the docs' drift (Yura, 2026-12-19). A review of the whole codebase runs only when Yura asks. Their valid findings are fixed in their own PR before the next plan's first task.
+- **Branches (Yura, 2026-12-19):** a branch is deleted once its PR merges into `main` (GitHub deletes a PR's branch on merge); a milestone's `-art` branch, which has no PR, is deleted by the main session after the milestone's PR merges.
+- **Plan status:** it lives in the plan's `**Status:**` line, in `docs/plans/roadmap.md` and in the design README's "State on" paragraph; the main session updates all three in the milestone's PR, as its last change before merge.
 - **Art flow (Yura, 2026-12-09):** a cloud session may draw art with a generator in the project files' `art/units/` folder (outside the repo) and push the PNGs and manifests on its own `<milestone branch>-art` branch; the PC Remote Control session merges that branch into the milestone branch and imports the art as the task's commit. The art commit and the merge are the exception to "one task = one commit".
 
 ## Skills of the main session

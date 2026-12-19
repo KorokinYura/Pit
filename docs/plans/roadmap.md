@@ -1,6 +1,6 @@
 # Roadmap
 
-Which plan builds what, in order. The rules themselves are in `docs/design/`; this file only says where they get built. It replaces the "Roadmap" sections at the end of Plans 01 and 02 (kept there as history); the list of later plans is unchanged, apart from the playable slice inserted before them.
+Which plan builds what, in order. The rules themselves are in `docs/design/`; this file only says where they get built. It holds only what is open: the state table, the next work, the tech debt and the later ideas; what the done plans built is in their files and in `roadmap-history.md`.
 
 Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks, one PR each; every task by a fresh implementer agent and reviewed by the specialist reviewer agents that the review table in `docs/process.md` names; once per plan an independent review of what changed on `main` since the last such review (Yura, 2026-12-19). Each step uses the superpowers and Unity skills that fit it, with Pit's overrides of their defaults (see the Skills section of `CLAUDE.md` and the overrides in `docs/process.md`).
 
@@ -34,7 +34,7 @@ What each done plan built: its plan file, its PRs and `roadmap-history.md` (the 
 - A main quest line that leads the player through the game and gives a reason to go further.
 - Many new items, weapons and armor, with their crafting or other ways to get them.
 
-A full balance pass waits until that content is in (Yura, 2026-12-19: no point balancing the current thin content). The items below, kept from the "Class and skill content" list, go into that work where they fit.
+A full balance pass waits until that content is in (Yura, 2026-12-19: no point balancing the current thin content). The items below, kept from the "Class and skill content" list, go into that work where they fit. The open questions it will meet are in the design README, section 6: weapon skills per class, bows, monster tiers, and the content gaps Yura deferred on 2026-12-19 (`great_axe`, coal and iron ore sources, Dual wield's needs).
 
 - The second class of the first version, with a learnable skill from the same book as the warrior's, so the shared-book rule shows in real content. Every new enemy gets its own loot table.
 - Found in Plan 05 M1: whirlwind hits a single target; coal and iron ore have no source, so the long sword can't be crafted; treated leather can be made but no recipe takes it.
@@ -42,6 +42,9 @@ A full balance pass waits until that content is in (Yura, 2026-12-19: no point b
 - Damage types, enemy vulnerabilities and resistances, monster tiers (design: combat).
 - Mana, mana and HP regeneration, toggle skills, exclusive buffs (design: skills).
 - Bows: a weapon that overrides the basic attack (design: combat); arrows fly, damage on hit (Yura, 2026-12-07).
+
+**After the content (not a task of the content plan):** the balance pass below.
+
 - Balance pass, measured with the headless balance report (`tools/run-balance-report.ps1`). Yura (2026-12-06): not critical now, tuned over time. The first report (Plan 03) shows levelling far too fast (a solo warrior goes from level 1 to 14 in 2 hours in the field, about 23k experience per hour: the `XpBase` curve is too flat for rats giving 20 experience on a 10 s respawn), a hire paid from about 25 minutes of gold (about 5 minutes with the loot sold), gear and level changing the results by only about 5% because respawn timers cap the kills, and 6–11 deaths per hour.
 
 ## Tech debt
@@ -126,7 +129,6 @@ Ideas for the final version of the game, recorded as planned rules in `docs/desi
 - A new game in the allied camp and the tutorial quest chain; a new craft objective (design: new-game-and-tutorial, quests).
 - Skills: the mage's ice spikes (needs projectiles and a mage class), the warrior's charge with a minimum and a maximum range, a new skill field `MinRange` (design: skills).
 - Hub building upgrades, the tavern raising the active character limit (design: world, economy). This fills "other ways to raise the active character limit" of the second layer.
-- Path display setting: Off, the selected character or all (Yura, 2026-12-18; design: interface), a dashed line. Done (Plan 05 Task 23c). Small; Plan 05, since it needs the settings window (Plan 04 plan, 2026-12-07).
 - Tracking: the group report, the bestiary, the loot filter and the full inventory icon (design: tracking, items).
 
 ## Wider game (Yura, 2026-12-08)

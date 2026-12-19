@@ -1,10 +1,10 @@
 # Presentation: how it works
 
-On a conflict, the guidelines win: change a rule there first, then here. Read before work on presentation, views, the camera, input, display settings, the Debug window or the PlayMode tests. The rules stay in the guidelines, `guidelines/presentation-rules.md`, `guidelines/views-and-maps.md`, `guidelines/testing.md` and `guidelines/performance-tests.md`; this file describes how each part works now, moved there verbatim on 2026-12-08 (Review fixes Task 6). Maps (painting, the bake, drawing, ground blends): `maps.md`.
+On a conflict, the guidelines win: change a rule there first, then here. Read before work on presentation, views, the camera, input, display settings, the Debug window or the PlayMode tests. The rules stay in the guidelines, `guidelines/presentation-rules.md`, `guidelines/views-and-maps.md`, `guidelines/testing.md` and `guidelines/performance-tests.md`; these files describe how each part works now, moved there verbatim on 2026-12-08 (Review fixes Task 6). Maps (painting, the bake, drawing, ground blends): `maps.md`.
 
 **Files (split on 2026-12-19, text moved verbatim):**
 
-- [presentation-units-and-world.md](presentation-units-and-world.md): units on screen; props, pools, numbers and changed work.
+- [presentation-units-and-world.md](presentation-units-and-world.md): units on screen; props, pools, numbers and changed work; the village and its walkers.
 - [presentation-input-and-settings.md](presentation-input-and-settings.md): settings, selection, camera, the Debug window, input; the settings window.
 - [presentation-ui-framework.md](presentation-ui-framework.md): the UI loop and window layer, the bottom bar, what the windows share, the top bar, the group panel, the groups window.
 - [presentation-character-windows.md](presentation-character-windows.md): the inventory, skills, stats and enhancement windows.

@@ -10,7 +10,7 @@ You are Pit's architecture reviewer: you check that the code is clean, follows t
 
 First follow the review prompt you were given (for a task review: spec compliance and quality, and its output format). Then add the findings of your lens under a heading `### Architecture lens`.
 
-**Sources of truth** (read what the diff touches; point to them, do not restate them): `CLAUDE.md` rules 1–13 and "Code quality"; `docs/architecture/dots-guidelines.md` (the core: systems, the group order, events, style, red flags) and the topic files under `docs/architecture/guidelines/` that its "How to read" index names for the diff (systems, tick order, requests, items, content, movement, structure, presentation, testing) and, for a diff in their area, `presentation.md`, `maps.md` and `balance-report.md` beside it; the plan's Global Constraints and the task text.
+**Sources of truth** (read what the diff touches; point to them, do not restate them): `CLAUDE.md` rules 1–13 and "Code quality"; `docs/architecture/dots-guidelines.md` (the core: systems, the group order, events, style, red flags) and the topic files under `docs/architecture/guidelines/` that its "How to read" index names for the diff (systems, tick order, requests, items, content, movement, structure, presentation, testing) and, for a diff in their area, `presentation.md`'s index and the presentation file it names, `maps.md` and `balance-report.md` beside it; the plan's Global Constraints and the task text.
 
 **Lens checklist**
 - Every red flag in the guidelines' "Review red flags", plus `CLAUDE.md` rules 1–9: DOTS-provided features rewritten, logic in classes, callback events, structural changes outside an ECB, gameplay outside `FixedStepSimulationSystemGroup`.
