@@ -40,7 +40,7 @@ interface don't reach the world, and while a text field is typed in the game's k
 
 The Debug window (scene `DevTools.unity`, loaded next to the game by itself) has the test tools: Quick start, the game's
 speed, gold, killing a location's enemies, healing a group, experience and items for the selected character, and the
-last rejected commands. What each does: `docs/design/interface-and-graphics.md`, "The debug panel". Hiring, looks,
+last rejected commands. What each does: `docs/design/interface-settings-and-debug.md`, "The debug panel". Hiring, looks,
 groups and a character's settings are in the game's own windows, described in the same file.
 
 ## Tests
