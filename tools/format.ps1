@@ -15,7 +15,7 @@ $solutionPath = Join-Path $projectPath "Pit.slnx"
 $codeDir = "Assets/_Pit/"
 $namingRule = "IDE1006"
 $maxPasses = 5
-$regenerate = "Agents: ask Yura to regenerate the project files (Unity editor, Preferences > External Tools > Regenerate project files), or list the format check as pending in your report."
+$regenerate = "Agents: with the editor closed, any run of tools/run-editmode-tests.ps1 updates them (a small -Filter is enough); then run this again. If the editor is open or that did not help, ask Yura to regenerate the project files (Unity editor, Preferences > External Tools > Regenerate project files), or list the format check as pending in your report."
 
 # The first dotnet run on a PC would otherwise print a banner and create an HTTPS development certificate.
 $env:DOTNET_NOLOGO = "1"

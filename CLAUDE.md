@@ -65,6 +65,6 @@ PlayMode tests (they need a fresh scratch save), the screenshot tour (`tools/run
 - **`static` only when strictly necessary** (framework requirements, `const`). Formulas are methods on rules singletons.
 - **Names are short and informative:** `CalculateDamage`, `Location currentLocation`, `float2 targetPosition`. No `Manager`/`Helper`/`Util`/`Data`.
 - **SOLID where possible.**
-- **Format:** run `tools/format.ps1` before a commit that touches `.cs` files (the rules are in `.editorconfig`); fix the naming violations it prints by hand. If it says the project files are stale, ask Yura to regenerate them or list the format check as pending in the report.
+- **Format:** run `tools/format.ps1` before a commit that touches `.cs` files (the rules are in `.editorconfig`); fix the naming violations it prints by hand. If it says the project files are stale, run `tools/run-editmode-tests.ps1` first (editor closed; any run updates them, a small `-Filter` is enough); if the editor is open or that did not help, ask Yura to regenerate them or list the format check as pending in the report.
 
 **Language: English only** in code, comments, identifiers, commit messages, PRs and all documents.
