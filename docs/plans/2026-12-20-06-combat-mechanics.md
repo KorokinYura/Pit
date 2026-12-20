@@ -125,12 +125,12 @@ Branch `plan06-m2-types-magic-sets`. Yura's answers (2026-12-20, M2 thread), rec
 1. Shipped types: `rusty_sword`, `iron_sword`, `long_sword` one-handed sword; `great_axe` two-handed axe; `wooden_shield` shield; `cloth_hood`, `cloth_armor`, `cloth_gloves`, `cloth_boots` robe; `leather_cap` light; `iron_helmet` heavy; `cloth_cloak` none.
 2. A new light body armor `leather_armor` (rank 0, general store), drawn for now as the cloth armor's look tinted (`GearLook.Tint`); its own sprite later. The warrior's starting armor becomes it (characters in a save keep their gear).
 3. Armor scrolls still enhance the shield (`EquipmentFit.ScrollCategoryOf` unchanged).
-4. A skill may need one of several weapon types; the skill's tooltip says what it needs.
-5. Passives are bound too: Toughness needs heavy armor (its description says so).
-6. An unusable skill says only "Requirements not met." (at a hand use); the bar and the skills window dim it.
+4. A skill may need one of several weapon types; the skill's tooltip says what it needs. **Active skills need only a weapon type** (Yura, 2026-12-21), never an armor type.
+5. Passives are bound too, to weapon types and/or armor types (Yura, 2026-12-21): Toughness needs heavy armor (its description says so).
+6. An unusable skill says only "Requirements not met." (at a hand use). **A skill that can't be used now for any reason** (a requirement, no item left; later no mana or stunned; the cooldown keeps its own sweep) is dimmed on the bar and in the skills window, its icon darkened like Yura's reference (2026-12-21).
 7. Magic damage is tried with a new, mechanically simple skill: a melee strike scaled by magic attack and timed by cast speed (**[builder]** the rat king's `spark_strike`, so worn magic defense matters in play), and a necklace with magic defense.
 8. The stats window says "Physical attack", "Physical defense", "Magic attack", "Magic defense".
-9. The first set is the cloth set of the four cloth pieces, with a 2-piece and a 4-piece step.
+9. The first set is the cloth set of the four cloth pieces, with a 2-piece and a 4-piece step. Set bonuses exist only on armor pieces: helmet, armor, gloves, boots (Yura, 2026-12-21).
 10. The item card and tooltip follow Yura's reference (a Lineage 2 style card): the set's pieces listed (worn ones bright), its steps ("2 pieces: …", reached ones bright); the name and the type lines restyled.
 
 **[builder]** calls: the spear takes two hands (no spear ships yet); a skill's requirement is "any of its weapon types" and "any of its armor types", not "a sword and a shield" (added when a skill needs it); the basic attack, consumables' use skills, enemies' skills and passives that change slots (`AllowsDualWield`, `InventorySlotBonus`) take no requirement (bake refuses it); the check order is requirements, cooldown, item; no saved field changes (types, sets and stats are content or derived), so no `OldSave_…` test.
@@ -163,14 +163,14 @@ Branch `plan06-m2-types-magic-sets`. Yura's answers (2026-12-20, M2 thread), rec
 **Files:**
 - Create: `Assets/_Pit/Scripts/Sim/Skills/SkillRequirements.cs`.
 - Modify: `SkillAsset.cs`, `ContentDefinitions.cs`, `ContentBlob.cs` (`SkillBlob.Weapons`, `SkillBlob.Armors`), `ContentBlobBuilder.cs`, `ContentAssetConverter.cs`, `Sim/Units/UnitComponents.cs` (`SkillUseResult.RequirementsNotMet = 70`), `Sim/Combat/SkillUsability.cs`, `Sim/AI/HandUseRefusal.cs`, `Sim/Items/ApplyPermanentStatsSystem.cs`.
-- Content: `whirlwind` → one- and two-handed swords and axes; `second_wind` → light or heavy armor; `toughness` → heavy armor, its description "Passively raises maximum health while heavy armor is worn."
+- Content: `whirlwind` → one- and two-handed swords and axes; `toughness` → heavy armor, its description "Passively raises maximum health while heavy armor is worn."
 - Test: `Tests/EditMode/Skills/SkillRequirementsTests.cs` (new), `Combat/SkillUsabilityTests.cs`, `Items/EquipmentTests.cs` (the stats rebuild), the `AI/` autobattle tests, `Content/ContentBlobTests.cs`, `ItemContentTests.cs`, `Performance/StressTests.cs`.
 
 **Interfaces:**
 - Consumes: Task 1's `WeaponType`, `ArmorType`, `ItemBlob.Weapon`, `ItemBlob.Armor`.
 - Produces: `struct GearTypes { public WeaponType Held; public ArmorType Worn; }` (both hands' weapon types or'ed; the body armor's type) and `struct SkillRequirements` (`default(SkillRequirements)` is enough) with `GearTypes GearOf(DynamicBuffer<EquipmentSlot> equipment, ref ContentBlob content)` (slots by `EquipmentLayout`) and `bool AreMet(ref SkillBlob skill, GearTypes gear)` (no weapon bits, or one held; no armor bits, or the worn one among them). The UI (Task 3) calls the same two methods. `SkillUsability.Check` returns `RequirementsNotMet` before `OnCooldown`; a unit without equipment (an enemy) has empty gear.
 
-- [ ] **Step 1: Write the failing tests:** `SkillRequirementsTests`: `AreMet_NoRequirement_True`, `AreMet_WeaponInEitherHand_True` (a sword in the off hand), `AreMet_OtherWeapon_False`, `AreMet_ArmorCountsBodyPieceOnly` (heavy helmet, robe armor → heavy unmet); `SkillUsabilityTests.Check_RequirementsNotMet_BeforeCooldown`; `EquipmentTests.BoundPassive_GivesNothingWithoutItsArmor` and `BoundPassive_ReturnsWhenArmorPutOn`; `Autobattle_SkipsUnusableLoopedSkill_UsesNext` (Whirlwind looped first on a warrior holding no weapon: the next looped skill is used, and the warrior never stands trying Whirlwind); `HandUse_RequirementsNotMet_SaysSo` ("Requirements not met."); bake: `Build_RequirementOnBasicAttack_Throws`, `…OnConsumableUseSkill_Throws`, `…OnEnemySkill_Throws`, `…OnDualWieldOrSlotPassive_Throws`, `Build_SkillRequirements_Baked`; `ItemContentTests` asserts the three skills' requirements.
+- [ ] **Step 1: Write the failing tests:** `SkillRequirementsTests`: `AreMet_NoRequirement_True`, `AreMet_WeaponInEitherHand_True` (a sword in the off hand), `AreMet_OtherWeapon_False`, `AreMet_ArmorCountsBodyPieceOnly` (heavy helmet, robe armor → heavy unmet); `SkillUsabilityTests.Check_RequirementsNotMet_BeforeCooldown`; `EquipmentTests.BoundPassive_GivesNothingWithoutItsArmor` and `BoundPassive_ReturnsWhenArmorPutOn`; `Autobattle_SkipsUnusableLoopedSkill_UsesNext` (Whirlwind looped first on a warrior holding no weapon: the next looped skill is used, and the warrior never stands trying Whirlwind); `HandUse_RequirementsNotMet_SaysSo` ("Requirements not met."); bake: `Build_RequirementOnBasicAttack_Throws`, `…OnConsumableUseSkill_Throws`, `…OnEnemySkill_Throws`, `…OnDualWieldOrSlotPassive_Throws`, `Build_ArmorRequirementOnActiveSkill_Throws`, `Build_SkillRequirements_Baked`; `ItemContentTests` asserts the two skills' requirements.
 - [ ] **Step 2:** Run them: they fail.
 - [ ] **Step 3:** Implement: the fields (`[Flags]` fields show as a multi-choice in the inspector), the bake checks, `SkillRequirements`, `SkillUsability` (a read-only `BufferLookup<EquipmentSlot>`), `HandUseRefusal`'s words, and `ApplyPermanentStatsSystem` adding a known passive's modifiers only when `AreMet` (its gear computed once per character; equipment changes already raise `PermanentStatsChanged`). The content above.
 - [ ] **Step 4:** Add `StressTests.BigField_FullLoopedBars_TickUnderCeiling`: the big field's four groups with every character's bar full of looped skills (two of them consumables, one with an unmet requirement), under the existing tick ceiling. Run the new tests and the `AI`, `Combat`, `Skills`, `Items`, `Integration` tests and `StressTests` (through `tools/run-editmode-tests.ps1` if the editor is closed, else listed as pending): green, the tick within its noise. Format, `console get` clean.
@@ -182,14 +182,14 @@ Branch `plan06-m2-types-magic-sets`. Yura's answers (2026-12-20, M2 thread), rec
 **Read:** design interface-bars-and-panels.md (The bottom bar), interface-character-windows.md (Skills), skills.md (Planned: weapon skills); guidelines structure, testing; architecture presentation-ui-framework.md, presentation-character-windows.md
 
 **Files:**
-- Modify: `UI/BottomBar/BottomBarReader.cs` (`CanBeUsed` also asks `SkillRequirements`), `UI/Skills/SkillsReader.cs`, `SkillsSnapshot.cs`, `SkillRowView.cs` (a known skill whose requirements are unmet is dimmed like a bar slot), `UI/Common/SkillTooltip.cs` and `ContentFacts.cs` (the requirement lines), (unmet lines in the existing `UiConfig.WarningColor`).
+- Modify: `UI/BottomBar/BottomBarReader.cs` (`CanBeUsed` also asks `SkillRequirements`), `UI/Skills/SkillsReader.cs`, `SkillsSnapshot.cs`, the skills window's icon view (a known skill that can't be used now, for the same reasons the bar dims a slot, has its icon darkened; one shared art look for a dimmed skill icon on the bar and in the window, per Yura's reference), `UI/Common/SkillTooltip.cs` and `ContentFacts.cs` (the requirement lines), (unmet lines in the existing `UiConfig.WarningColor`).
 - Test: `Tests/EditMode/UI/BottomBarReaderTests.cs`, `SkillsControllerTests.cs` or `SkillsViewTests.cs`, `ContentFactsTests.cs`.
 
 **Interfaces:**
 - Consumes: Task 2's `SkillRequirements.GearOf`, `AreMet`, `SkillBlob.Weapons`, `SkillBlob.Armors`.
 - Produces: a skill tooltip with a line `Weapon: sword, axe` and/or `Armor: light, heavy` under its description: a weapon family is named once when both its one- and two-handed types are listed (sword, axe, staff), else by the type's full name ("one-handed sword", "spear", "shield", "physical bow", "magic bow", "wand"); a line the selected character does not meet now is in `UiConfig.WarningColor`.
 
-- [ ] **Step 1: Write the failing tests:** `BottomBarReaderTests.Slot_RequirementsNotMet_Dimmed` (and lit again when a sword is put on); `SkillsControllerTests.KnownSkill_RequirementsNotMet_Dimmed`, a dimmed passive too; `ContentFactsTests.Requirements_FamiliesNamedOnce` (Whirlwind → "Weapon: sword, axe"), `Requirements_ArmorLine` (Second wind → "Armor: light, heavy"), `Requirements_Unmet_InWarningColor`.
+- [ ] **Step 1: Write the failing tests:** `BottomBarReaderTests.Slot_RequirementsNotMet_Dimmed` (and lit again when a sword is put on); `SkillsControllerTests.KnownSkill_RequirementsNotMet_Dimmed` (an active one, and a passive whose armor is not worn), `KnownConsumableSkill_NoItem_Dimmed` if the window lists such a skill; `ContentFactsTests.Requirements_FamiliesNamedOnce` (Whirlwind → "Weapon: sword, axe"), `Requirements_ArmorLine` (Toughness → "Armor: heavy"), `Requirements_Unmet_InWarningColor`.
 - [ ] **Step 2:** Run them: they fail.
 - [ ] **Step 3:** Implement as above; the readers read the equipment buffer read-only, allocate nothing once warm, and walk only when they walk today (the roster's walk marks an equipment change).
 - [ ] **Step 4:** Run the `UI` tests: green. Format, `console get` clean. The screenshot tour shows the skills window (pending if the editor is open).
@@ -226,9 +226,10 @@ Branch `plan06-m2-types-magic-sets`. Yura's answers (2026-12-20, M2 thread), rec
 - Test: `Items/EquipmentTests.cs` (or a new `Items/SetTests.cs`), `Content/ContentBlobTests.cs`, `ItemContentTests.cs`.
 
 **Interfaces:**
+- Rule: a set's items are armor pieces only (helmet, armor, gloves, boots; Yura, 2026-12-21).
 - Produces: `SetBlob { ContentId Id; FixedString64Bytes Key; BlobArray<ContentId> ItemIds; BlobArray<SetStepBlob> Steps; }`, `SetStepBlob { int Pieces; BlobArray<StatModifier> Modifiers; }` (tagged `SourceSetId`), `ItemBlob.SetId` (none outside a set), `ContentBlob.FindSet(ContentId)`. The worn count is the number of distinct set items worn; every step whose `Pieces` ≤ that count adds its modifiers; an enhanced piece counts as its template.
 
-- [ ] **Step 1: Write the failing tests:** `EquipmentTests.Set_TwoOfFour_GivesFirstStepOnly`, `Set_Full_GivesEveryStep`, `Set_EnhancedPieceCountsAsTemplate`, `Set_PieceTakenOff_StepGone`, `Set_TwoSetsCombined_EachCounts` (a test-built second set); `ContentBlobTests.Build_ItemInTwoSets_Throws`, `Build_SetStepPiecesOutOfRange_Throws` (0, more than its items, steps not ascending), `Build_SetWithNonEquipment_Throws`, `Build_Set_Baked`; `ItemContentTests`: the cloth set and its four items.
+- [ ] **Step 1: Write the failing tests:** `EquipmentTests.Set_TwoOfFour_GivesFirstStepOnly`, `Set_Full_GivesEveryStep`, `Set_EnhancedPieceCountsAsTemplate`, `Set_PieceTakenOff_StepGone`, `Set_TwoSetsCombined_EachCounts` (a test-built second set); `ContentBlobTests.Build_ItemInTwoSets_Throws`, `Build_SetStepPiecesOutOfRange_Throws` (0, more than its items, steps not ascending), `Build_Set_Baked`; `Build_SetWithNonArmorPiece_Throws` (a weapon, a cloak, a ring); `ItemContentTests`: the cloth set and its four items.
 - [ ] **Step 2:** Run them: they fail.
 - [ ] **Step 3:** Implement as above.
 - [ ] **Step 4:** Run the `Items`, `Stats`, `Content`, `Save`, `Integration` tests: green. Format, `console get` clean.
@@ -252,7 +253,16 @@ The card, after Yura's reference (layout only; our colors and font):
 +3 Long sword                        Sword
 One-handed weapon · Rank 1 · Common
 Physical attack 14 (8 +6)
-Cloth set (2/4)                       <- only for a set item
+```
+
+An armor piece of a set (only armor pieces have sets):
+
+```
+Cloth armor                           Robe
+Armor · Rank 0 · Common
+Physical defense 1
+Max HP +5
+Cloth set (2/4)
   Cloth hood          (worn: bright, else dim)
   Cloth armor
   Cloth gloves
@@ -260,8 +270,8 @@ Cloth set (2/4)                       <- only for a set item
 2 pieces: Physical defense +1         (reached: bright, else dim)
 4 pieces: Magic defense +1, Max HP +10
 <description, dimmer>
-Enhancement 3 / 10 · Locked
-Price 120
+Locked                                (when locked; an enhanceable item also says "Enhancement 3 / 10")
+Price 30
 Right click: equip
 ```
 
