@@ -92,7 +92,7 @@ Pure refactors: no rule, content or save format changes; every existing test pas
 
 **Files:**
 - Create in `Assets/_Pit/Scripts/Sim/AI/`: `DecisionContext.cs` (the nested `DecisionContext` struct, now `internal`), `AutobattleTargets.cs` (`FindReachableTarget`, `CollectCandidates`, `IsDropped`, `DropUnreachable`, `Remember`), `LoopedSkills.cs` (`TryUseLoopedSkill`, `TryUseConsumable`, `TryChooseSkillTarget`, `IsWanted`, `IsWantedByGroup`, `TryFindAllyInNeed`), `ManualOrders.cs` (`ReserveManualTarget`, `FollowManualOrder`, `TryHandUse`, `FollowMoveOrder`).
-- Modify: `CharacterDecisionSystem.cs` — keeps `OnCreate`, `OnUpdate`, `Decide`, `Engage`, `KeepToLeader`, `ReachableLeader`, `TryFindLoot`, `IsWalkHeld`, `IsLivingEnemyHere`.
+- Modify: `CharacterDecisionSystem.cs` — keeps `OnCreate`, `OnUpdate`, `Decide`, `KeepToLeader`, `ReachableLeader`, `TryFindLoot`, `IsWalkHeld`. `Engage`, which manual orders call too, is a method of `DecisionContext`; `IsLivingEnemyHere`, which only they call, goes into `ManualOrders.cs`.
 - Test: the AI and integration tests unchanged.
 
 - [ ] **Step 1:** Run the `AI`, `Combat` and `Integration` EditMode tests and `StressTests` on `main`; note the counts and the stress tick times.
@@ -111,7 +111,7 @@ Pure refactors: no rule, content or save format changes; every existing test pas
 
 - [ ] **Step 1: Write the failing test** `SkillUsabilityTests.Usability_SameRefusals_AsBefore`: for a ready skill, a skill on cooldown, an item whose use skill is another and an item the user lacks, `Check` returns `None`, `OnCooldown`, `InvalidTarget`, `NoItem` — the same results `SkillExecutionSystem` gives today for the same cases.
 - [ ] **Step 2:** Run it: it fails (no `SkillUsability`).
-- [ ] **Step 3:** Implement `SkillUsability` in `Assets/_Pit/Scripts/Sim/Combat/SkillUsability.cs` from the checks now inline in `SkillExecutionSystem.Use`; `SkillExecutionSystem`, `LoopedSkills` (the autobattle's "ready" test), `ManualOrders` (hand use and the basic attack's readiness), `CharacterDecisionSystem.Engage`, `ManualCommandSystem` (its `IsReady` check of hand-use requests, "Not ready yet.") and `EnemyDecisionSystem` call it instead of their own cooldown and item checks. The order of the checks stays: swinging, unknown skill, cooldown, item, then the target (`SkillHits`).
+- [ ] **Step 3:** Implement `SkillUsability` in `Assets/_Pit/Scripts/Sim/Combat/SkillUsability.cs` from the checks now inline in `SkillExecutionSystem.Use`; `SkillExecutionSystem`, `LoopedSkills` (the autobattle's "ready" test), `ManualOrders` (hand use and the basic attack's readiness), `DecisionContext.Engage`, `ManualCommandSystem` (its `IsReady` check of hand-use requests, "Not ready yet.") and `EnemyDecisionSystem` call it instead of their own cooldown and item checks. The order of the checks stays: swinging, unknown skill, cooldown, item, then the target (`SkillHits`).
 - [ ] **Step 4:** Run the new test and every test of Step 1 of Task 2: green, none edited. Format, `console get` clean.
 - [ ] **Step 5:** Add one line to `guidelines/systems.md`: a new condition on using a skill goes into `SkillUsability`, never into a caller. Commit `refactor: one skill usability check for swings, autobattle and manual use`.
 

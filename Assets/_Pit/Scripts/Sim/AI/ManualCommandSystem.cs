@@ -149,7 +149,7 @@ namespace Pit.Sim.AI
         /// <summary>
         /// Skill-bar slots used by hand, by character PersistentId, then slot. An accepted use replaces one waiting from an
         /// earlier tick and keeps the move or attack order; whether it has a target is asked when it is used
-        /// (CharacterDecisionSystem). One that isn't ready is refused: nothing waits for a cooldown. A repeat of the same
+        /// (ManualOrders.TryHandUse). One that isn't ready is refused: nothing waits for a cooldown. A repeat of the same
         /// request in one tick (a double click) counts once, silently; a second use by the same character in one tick is
         /// refused.
         /// </summary>

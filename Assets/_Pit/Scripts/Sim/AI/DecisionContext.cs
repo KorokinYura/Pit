@@ -1,0 +1,212 @@
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Items;
+using Pit.Sim.Loot;
+using Pit.Sim.Movement;
+using Pit.Sim.Physics;
+using Pit.Sim.Roster;
+using Pit.Sim.Skills;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Physics;
+using Unity.Transforms;
+
+namespace Pit.Sim.AI
+{
+    /// <summary>
+    /// Per-update values, lookups and scratch memory shared by every character CharacterDecisionSystem decides this tick
+    /// and by the parts it decides with (AutobattleTargets, LoopedSkills, ManualOrders), and the intents they write. It is
+    /// large: pass it by ref. Enemies have a context of their own, nested in EnemyDecisionSystem.
+    /// </summary>
+    internal struct DecisionContext
+    {
+        public EntityManager Entities;
+        public DecisionRules Rules;
+        public int LocationIndex;
+        public uint Tick;
+        public float ReachDistance;
+        /// <summary>MovementRules.RetargetDistance: how near the goal of a failed search an enemy is dropped (AutobattleTargets).</summary>
+        public float RetargetDistance;
+        public float LootSafeRadius;
+        public Entity ObservedGroup;
+        public BlobAssetReference<ContentBlob> Content;
+        public UnitSensor Sensor;
+        public ComponentLookup<PersistentId> PersistentIds;
+        public ComponentLookup<LocalTransform> Transforms;
+        public ComponentLookup<BodyRadius> Radii;
+        public ComponentLookup<Dead> Dead;
+        public ComponentLookup<Team> Teams;
+        public ComponentLookup<Character> Characters;
+        public ComponentLookup<Control> Controls;
+        public ComponentLookup<GroupMember> GroupMembers;
+        public BufferLookup<GroupMemberEntry> GroupEntries;
+        public BufferLookup<SkillBarSlot> SkillBars;
+        public BufferLookup<SkillCooldown> Cooldowns;
+        public BufferLookup<ActiveEffect> Effects;
+        public ComponentLookup<PathState> Paths;
+        /// <summary>Velocities after the last physics step, i.e. how the body actually moved.</summary>
+        public ComponentLookup<PhysicsVelocity> Velocities;
+        public ComponentLookup<GroundItem> GroundItems;
+        public BufferLookup<InventorySlot> Inventories;
+        public ComponentLookup<Health> Healths;
+        public ComponentLookup<FinalStats> Stats;
+        public ComponentLookup<HealThreshold> HealThresholds;
+        public ComponentLookup<SearchRadius> SearchRadii;
+        public ComponentLookup<Rejoining> Rejoining;
+        public ComponentLookup<ManualOrder> ManualOrders;
+        public ComponentLookup<DroppedTarget> DroppedTargets;
+        public ComponentLookup<MoveIntent> MoveIntents;
+        public ComponentLookup<ActionIntent> ActionIntents;
+        public ComponentLookup<Swing> Swings;
+        public ComponentLookup<GroupTactics> Tactics;
+        public TargetPick Picks;
+        public HandUseTarget HandTargets;
+        /// <summary>This tick's refused hand uses, played back at the end of OnUpdate; created by the first one.</summary>
+        public EntityCommandBuffer Refusals;
+        /// <summary>The leaders of the location being decided, and what their groups share this tick.</summary>
+        public GroupLeaders Leaders;
+        public NativeList<SensedUnit> Candidates;
+        /// <summary>Edge distance to the nearest living enemy of the location, beyond the search radius too; float.MaxValue with none.</summary>
+        public float NearestEnemyDistance;
+
+        public bool IsLeader(Entity character)
+        {
+            return Leaders.IsLeader(character, GroupMembers[character].Group);
+        }
+
+        /// <summary>Manually controlled and in the observed group: it follows its ManualOrder instead of autobattle.</summary>
+        public bool IsFollowingOrders(Entity character)
+        {
+            return ObservedGroup != Entity.Null && GroupMembers[character].Group == ObservedGroup && Controls[character].Mode == ControlMode.Manual;
+        }
+
+        /// <summary>The members a Group or Ally skill reaches, from this context's lookups.</summary>
+        public GroupReach Reach => new GroupReach(new LivingUnits(Teams, Dead, Entities), Transforms, Radii, Entities);
+
+        public UnitBody Body(Entity unit)
+        {
+            return new UnitBody(Transforms[unit].Position.xy, Radii[unit].Value);
+        }
+
+        /// <summary>An effect id of none counts as missing, so a skill without an effect is always worth using.</summary>
+        public bool HasEffect(Entity unit, ContentId effectId)
+        {
+            if (effectId.IsNone)
+            {
+                return false;
+            }
+
+            var effects = Effects[unit];
+            for (int i = 0; i < effects.Length; i++)
+            {
+                if (effects[i].EffectId == effectId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Health * 100 below MaxHp * HealThreshold.Percent; false for a unit without them.</summary>
+        public bool IsBelowHealThreshold(Entity unit)
+        {
+            if (!Healths.HasComponent(unit) || !Stats.HasComponent(unit) || !HealThresholds.HasComponent(unit))
+            {
+                return false;
+            }
+
+            return (long)Healths[unit].Current * 100 < (long)Stats[unit].Value.MaxHp * HealThresholds[unit].Percent;
+        }
+
+        public bool HasItem(Entity character, ContentId itemId)
+        {
+            return new InventoryEditor(Inventories[character], Content).CountOf(itemId) > 0;
+        }
+
+        public void Act(Entity unit, ContentId skillId, Entity target)
+        {
+            Act(unit, skillId, target, default);
+        }
+
+        /// <summary>
+        /// An intent that also uses up one <paramref name="itemId"/> (none for a plain skill). A swinging unit starts
+        /// nothing new, so it gets none.
+        /// </summary>
+        public void Act(Entity unit, ContentId skillId, Entity target, ContentId itemId)
+        {
+            if (Swings.IsComponentEnabled(unit))
+            {
+                return;
+            }
+
+            ActionIntents[unit] = new ActionIntent { SkillId = skillId, Target = target, ItemId = itemId };
+            ActionIntents.SetComponentEnabled(unit, true);
+        }
+
+        /// <summary>Ends the move or attack order; a waiting hand use goes on waiting.</summary>
+        public void EndOrder(Entity character)
+        {
+            var order = ManualOrders[character];
+            ManualOrders[character] = new ManualOrder { UseSkillId = order.UseSkillId, UseItemId = order.UseItemId };
+        }
+
+        /// <summary>Ends the waiting hand use; the move or attack order goes on.</summary>
+        public void ClearUse(Entity character)
+        {
+            var order = ManualOrders[character];
+            order.UseSkillId = default;
+            order.UseItemId = default;
+            ManualOrders[character] = order;
+        }
+
+        public void RefuseUse(Entity character, in FixedString128Bytes reason)
+        {
+            ClearUse(character);
+            if (!Refusals.IsCreated)
+            {
+                Refusals = new EntityCommandBuffer(Allocator.Temp);
+            }
+
+            new CommandRejections(Refusals).Reject(reason);
+        }
+
+        public void Move(Entity unit, float2 targetPosition, float stopDistance)
+        {
+            MoveIntents[unit] = new MoveIntent { TargetPosition = targetPosition, StopDistance = stopDistance };
+            MoveIntents.SetComponentEnabled(unit, true);
+        }
+
+        /// <summary>
+        /// Basic attack when in range and ready, hold when in range on cooldown, otherwise walk into range, or stand when
+        /// <paramref name="mayWalk"/> is false (CharacterDecisionSystem.IsWalkHeld).
+        /// </summary>
+        public void Engage(Entity character, Entity target, ref SkillBlob basicAttack, bool mayWalk)
+        {
+            var targetBody = Body(target);
+            if (Body(character).EdgeDistanceTo(targetBody) <= basicAttack.Range)
+            {
+                MoveIntents.SetComponentEnabled(character, false);
+                if (new SkillCooldownEditor(Cooldowns[character]).IsReady(basicAttack.Id, Tick))
+                {
+                    Act(character, basicAttack.Id, target);
+                }
+
+                return;
+            }
+
+            if (!mayWalk)
+            {
+                MoveIntents.SetComponentEnabled(character, false);
+                return;
+            }
+
+            // The stop distance is measured to the target's center, so its radius is added to reach its edge.
+            Move(character, targetBody.Position, basicAttack.Range + targetBody.Radius);
+        }
+    }
+}
