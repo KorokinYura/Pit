@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** written 2026-12-20, waiting for Yura's approval (plan PR). M1 is detailed; M2 to M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20).
+**Status:** written 2026-12-20, waiting for Yura's approval (plan PR). M1 is detailed; M2 to M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
 
 **Goal:** The combat mechanics the classes of Plan 07 need, each tried in play on stub classes or the existing content: weapon and armor types with the skills tied to them, magic attack and magic defense, armor sets, skill levels, exclusive buffs, mana with regeneration and toggles, projectiles and bows, area and multi-hit attacks with skill upgrades, taunt, resurrection, and stun, knockback and charge.
 
@@ -87,7 +87,7 @@ Pure refactors: no rule, content or save format changes; every existing test pas
 
 ### Task 2: split `CharacterDecisionSystem` into its parts
 
-**Reviewers:** architecture, performance
+**Reviewers:** architecture, performance (no design: a pure refactor changes no rule)
 **Read:** design combat.md (Autobattle), skills.md (The skill bar); guidelines movement, systems, tick, locations-and-groups, requests, testing
 
 **Files:**
@@ -106,12 +106,12 @@ Pure refactors: no rule, content or save format changes; every existing test pas
 **Read:** design combat.md (Hit timing), skills.md (The skill bar); guidelines systems, tick, testing
 
 **Interfaces:**
-- Produces: `Pit.Sim.Combat.SkillUsability` (`struct`, built with `ref SystemState`, `Update(ref SystemState)`), method `SkillUseResult Check(Entity user, ref SkillBlob skill, ContentId itemId, uint tick)` returning `SkillUseResult.None` when nothing refuses the use, or today's refusal (`OnCooldown`, `InvalidTarget` for an item whose use skill is another, `NoItem`). Later milestones add their refusals here (wrong weapon or armor, not enough mana, stunned).
+- Produces: `Pit.Sim.Combat.SkillUsability` (`struct`, built with `ref SystemState`, `Update(ref SystemState)`; it holds the lookups it reads, the inventories and cooldowns), method `SkillUseResult Check(Entity user, ref SkillBlob skill, ContentId itemId, BlobAssetReference<ContentBlob> content, uint tick)` returning `SkillUseResult.None` when nothing refuses the use, or today's refusal (`OnCooldown`, `InvalidTarget` for an item whose use skill is another, `NoItem`). Later milestones add their refusals here (wrong weapon or armor, not enough mana, stunned).
 - Consumes: `SkillCooldownEditor`, `InventorySlot`, `ContentBlob.FindItem`.
 
 - [ ] **Step 1: Write the failing test** `SkillUsabilityTests.Usability_SameRefusals_AsBefore`: for a ready skill, a skill on cooldown, an item whose use skill is another and an item the user lacks, `Check` returns `None`, `OnCooldown`, `InvalidTarget`, `NoItem` — the same results `SkillExecutionSystem` gives today for the same cases.
 - [ ] **Step 2:** Run it: it fails (no `SkillUsability`).
-- [ ] **Step 3:** Implement `SkillUsability` in `Assets/_Pit/Scripts/Sim/Combat/SkillUsability.cs` from the checks now inline in `SkillExecutionSystem.Use`; `SkillExecutionSystem`, `LoopedSkills` (the autobattle's "ready" test), `ManualOrders` (hand use and the basic attack's readiness), `CharacterDecisionSystem.Engage` and `EnemyDecisionSystem` call it instead of their own cooldown and item checks. The order of the checks stays: swinging, unknown skill, cooldown, item, then the target (`SkillHits`).
+- [ ] **Step 3:** Implement `SkillUsability` in `Assets/_Pit/Scripts/Sim/Combat/SkillUsability.cs` from the checks now inline in `SkillExecutionSystem.Use`; `SkillExecutionSystem`, `LoopedSkills` (the autobattle's "ready" test), `ManualOrders` (hand use and the basic attack's readiness), `CharacterDecisionSystem.Engage`, `ManualCommandSystem` (its `IsReady` check of hand-use requests, "Not ready yet.") and `EnemyDecisionSystem` call it instead of their own cooldown and item checks. The order of the checks stays: swinging, unknown skill, cooldown, item, then the target (`SkillHits`).
 - [ ] **Step 4:** Run the new test and every test of Step 1 of Task 2: green, none edited. Format, `console get` clean.
 - [ ] **Step 5:** Add one line to `guidelines/systems.md`: a new condition on using a skill goes into `SkillUsability`, never into a caller. Commit `refactor: one skill usability check for swings, autobattle and manual use`.
 
@@ -123,9 +123,9 @@ Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions be
 
 ### M2 — weapon and armor types, magic attack and magic defense, armor sets
 
-- Tasks (first cut): (1) `WeaponType` and `ArmorType` on item content, the hands from the weapon type, bake checks; the shipped items get their types. (2) Skill content ties a skill to weapon types and an armor type; `SkillUsability` refuses it otherwise; the skills window and the bar dim it with a reason; autobattle skips it. (3) `MagicAttack` and `MagicDefense` stats, damage from two attack percents with each part cut by its own defense (`SkillHits`/damage rules), the stats window rows, jewelry's magic defense. (4) `SetAsset` with piece-count bonuses as equipment modifiers, the item tooltip lists the set and its reached steps; an iron set from the shipped iron and leather pieces (or a new one).
+- Tasks (first cut): (1) `WeaponType` and `ArmorType` on item content, today's `EquipmentType` (one- or two-handed weapon, shield) derived from the weapon type so `EquipmentFit` and old saves keep working, bake checks; the shipped items get their types. (2) Skill content ties a skill to weapon types and an armor type; `SkillUsability` refuses it otherwise; the skills window and the bar dim it with a reason; autobattle skips it. (3) `MagicAttack` and `MagicDefense` stats, damage from two attack percents with each part cut by its own defense (`SkillHits`/damage rules), the stats window rows, jewelry's magic defense. (4) `SetAsset` with piece-count bonuses as equipment modifiers, the item tooltip lists the set and its reached steps; an iron set from the shipped iron and leather pieces (or a new one).
 - Real content: the warrior's skills tied to its weapon types (Whirlwind to swords and axes, say); a set; jewelry with magic defense.
-- To ask: which shipped items get which types (cloth = robe?, leather = light, iron = heavy); the warrior's weapon and armor lists now (Plan 07 reworks it); whether a two-handed axe is `great_axe`; how a bound skill shows when unusable (dimmed with a tooltip reason, proposed); the set's look in the tooltip; whether the shield's absence also blocks a skill (the tank's, later).
+- To ask: whether armor scrolls still enhance the shield (now a weapon type); which shipped items get which types (cloth = robe?, leather = light, iron = heavy); the warrior's weapon and armor lists now (Plan 07 reworks it); whether a two-handed axe is `great_axe`; how a bound skill shows when unusable (dimmed with a tooltip reason, proposed); the set's look in the tooltip; whether the shield's absence also blocks a skill (the tank's, later).
 
 ### M3 — skill levels and exclusive buffs
 
@@ -141,7 +141,7 @@ Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions be
 
 ### M5 — projectiles and bows
 
-- Tasks (first cut): (1) a projectile entity (velocity, target, owner, skill), launched at the impact, hit checked on arrival; the open bow questions of the design README answered first. (2) A bow overrides its holder's basic attack with a shot (a bow skill on the weapon item); the AI stays in shot range. (3) The projectile view (sprite, rotation) and its pool; a stress case with many arrows. (4) The stub archer class (`IsDebugOnly`, the debug panel's hire lists it), a bow skill, the magic bow and a magic skill; the bandit archer enemy with its own loot table.
+- Tasks (first cut): (1) a projectile entity (velocity, target, owner, skill), launched at the impact, hit checked on arrival; the open bow questions of the design README answered first. (2) A bow overrides its holder's basic attack with a shot (a bow skill on the weapon item); the AI stays in shot range. (3) The projectile view (sprite, rotation) and its pool; a stress case with many arrows. (4) The stub archer class (`IsDebugOnly`) and the debug panel's hire by class for `IsDebugOnly` classes (interface-settings-and-debug, planned stub hire; the tavern skips them), a bow skill, the magic bow and a magic skill; the bandit archer enemy with its own loot table.
 - To ask (design README section 6, Bows): the arrow's speed, whether it follows its target, what a miss means, what is checked again on arrival; whether enemies' arrows can be dodged by walking (no, if it follows); the bandit archer's look (an art task) and where it spawns.
 
 ### M6 — area and multi-hit attacks, skill upgrades
@@ -153,7 +153,7 @@ Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions be
 ### M7 — taunt and resurrection
 
 - Tasks (first cut): (1) the taunt effect (combat, planned taunt): the enemy's target is the source while it lasts and the source is alive there; a taunt skill on the warrior or a stub tank. (2) Resurrection: a skill and a scroll that target a body (`FallenBody`) in range; the member rises in place with the skill's HP share, as a living group member; autobattle uses it when looped (which body first). (3) The stub healer class (`IsDebugOnly`) with a heal and the resurrection.
-- To ask: taunt's range, duration, whether it always lands; who autobattle raises first; whether a raised member keeps its Rejoin wait; whether enemies can attack a character during the rise; the scroll's price and source.
+- To ask: taunt's range, duration, whether it always lands; what a taunted enemy does when the taunter is out of its aggro range or can't be reached (proposed: the usual nearest-target rule until the taunt ends); whether a taunt wakes a passive enemy once temperament exists; who autobattle raises first; whether a raised member keeps its Rejoin wait; whether enemies can attack a character during the rise; the scroll's price and source.
 
 ### M8 — stun, knockback and charge
 

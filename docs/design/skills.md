@@ -32,7 +32,7 @@
 - Every class has mana, and skills cost mana to use. Mana comes back by regeneration, potions and support skills; buffs and items can raise HP and mana regeneration (new stats).
 - A **toggle** skill is switched on and stays on as a buff until it is switched off; it may cost mana per second. Toggles can be mutually exclusive: switching on the second switches off the first.
 - A toggle switches itself off when mana runs out, drains nothing in the hub and switches off on death. Toggles are switched only by the player; the AI never toggles.
-- **[Yura, 2026-12-20, Plan 06]** The basic attack costs no mana. Enemies have no mana: their skills only have cooldowns. HP and mana regenerate all the time, in combat too: a share of max HP and of max mana every few seconds (Yura's example: 1% every 5 s), raised by items and buffs. **[builder]** The share and the interval are config (`CombatRules`); regeneration stats from gear and effects add to it. The details (the mana potion, which skills cost what) are asked before the mana milestone.
+- **[Yura, 2026-12-20, Plan 06]** The basic attack costs no mana. Enemies have no mana: their skills only have cooldowns. HP and mana regenerate all the time, in combat too: a share of max HP and of max mana every few seconds, raised by items and buffs (Yura's starting example is in the Plan 06 Decisions). **[builder]** The share and the interval are config (`CombatRules`); regeneration stats from gear and effects add to it (flat or a share: asked before the mana milestone). The details (the mana potion, which skills cost what) are asked before the mana milestone.
 
 ## Planned: exclusive buffs **[Yura, 2026-12-03]**
 
@@ -41,7 +41,7 @@
 ## Planned: skill levels **[Yura, 2026-12-20, Plan 06]**
 
 - Skills have levels, so they can be raised. **[Yura]** A skill's level is raised in the character's skills window, like learning: each level has its own needs, the character's level, gold and sometimes a skill book. **[Yura, chosen over skill points per level or raising by use]**
-- **[builder, Yura agreed 2026-12-20]** A skill asset lists its levels (its maximum level is the length of the list); each level holds the values that change with it (damage percents, mana cost, cooldown, the effect's strength, the heal) and its needs. Learning a skill gives level 1. Passive skills have levels too. Enemies' skills have one level. A character's skill levels are saved with it; a save from before skill levels loads every known skill at level 1. The skill's level feeds the exclusive buffs' priority (above).
+- **[builder, Yura agreed 2026-12-20]** A skill asset lists its levels (its maximum level is the length of the list); each level holds the values that change with it (damage percents, mana cost, cooldown, the effect's strength, the heal) and its needs. **[builder]** Learning a skill gives level 1. A level is raised where and when learning is allowed (anywhere, never by a dead character; a book from the stash only in the hub). Passive skills have levels too. Enemies' skills have one level. A character's skill levels are saved with it; a save from before skill levels loads every known skill at level 1. The skill's level feeds the exclusive buffs' priority (above).
 
 ## Planned: new skills **[Yura, 2026-12-07]**
 
