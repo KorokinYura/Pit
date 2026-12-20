@@ -1,0 +1,424 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Pit.Save.Records;
+using Pit.Sim.AI;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Items;
+using Pit.Sim.Progression;
+using Pit.Sim.Roster;
+using Pit.Sim.Skills;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Unity.Collections;
+using Unity.Entities;
+
+namespace Pit.Save.Load
+{
+    /// <summary>
+    /// Restores the saved characters with all they carry: look, learned skills, inventory, equipment, skill bar and
+    /// cooldowns. Their groups are restored by <see cref="GroupRestorer"/>, which also marks the fallen ones fallen again.
+    /// </summary>
+    internal sealed class CharacterRestorer
+    {
+        private readonly LoadContext _context;
+        private readonly EntityCommandBuffer _commands;
+        private readonly BlobAssetReference<ContentBlob> _content;
+        private readonly SimConfig _config;
+        private readonly DecisionRules _decisions;
+        private readonly CombatRules _combat;
+        private readonly StatRules _stats;
+
+        public CharacterRestorer(LoadContext context)
+        {
+            _context = context;
+            _commands = context.Commands;
+            _content = context.Content;
+            _config = context.Config;
+            _decisions = context.GetSingleton<DecisionRules>();
+            _combat = context.GetSingleton<CombatRules>();
+            _stats = context.GetSingleton<StatRules>();
+        }
+
+        public void RestoreCharacter(CharacterRecord? record)
+        {
+            if (record == null)
+            {
+                _context.Warn("An empty character record is skipped.");
+                return;
+            }
+
+            int classIndex = _content.Value.FindClass(new ContentId(record.ClassId));
+            if (classIndex < 0)
+            {
+                _context.Warn($"Character '{record.Name}' has an unknown class {record.ClassId}; it is not loaded.");
+                return;
+            }
+
+            if (!_context.TryMarkLoaded(record.Id))
+            {
+                _context.Warn($"Character '{record.Name}' has the id {record.Id} that is empty or already taken; it is not loaded.");
+                return;
+            }
+
+            ref var characterClass = ref _content.Value.Classes[classIndex];
+            int level = Math.Max(1, record.Level);
+            if (level != record.Level)
+            {
+                _context.Warn($"Character '{record.Name}' has level {record.Level}; it is loaded at level 1.");
+            }
+
+            var name = new FixedString64Bytes();
+            name.CopyFromTruncated(record.Name ?? string.Empty);
+            var stats = _context.GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, level);
+            var character = new CharacterFactory(_commands).Create(record.Id, name, ref characterClass, stats, AppearanceOf(record), _config, _decisions);
+            _commands.SetComponent(character, new Character { ClassId = characterClass.Id, Level = level, Xp = Math.Max(0, record.Xp) });
+            _commands.SetComponent(character, new Control { Mode = ControlOf(record) });
+            _commands.SetComponent(character, new HealThreshold { Percent = HealThresholdOf(record) });
+            _commands.SetComponent(character, new SearchRadius { Value = SearchRadiusOf(record) });
+
+            var knownSkills = RestoreLearnedSkills(character, ref characterClass, record, out int slotBonus);
+            RestoreInventory(character, record, _config.InventorySlotCount + slotBonus);
+            RestoreEquipment(character, record, knownSkills);
+            RestoreSkillBar(character, record, knownSkills);
+            RestoreCooldowns(character, record, characterClass.BasicAttackSkillId);
+            _commands.SetComponentEnabled<StatsDirty>(character, true);
+            _commands.SetComponentEnabled<PermanentStatsChanged>(character, true);
+            _context.AddCharacter(record.Id, character);
+            if (record.IsFallen)
+            {
+                _context.AddFallen(character, record);
+            }
+        }
+
+        /// <summary>
+        /// The saved look, part by part, the body first: a missing part (id 0, a save written before looks were kept)
+        /// loads as its default (the body's first hairstyle, the first skin tone, no beard) silently; an unknown body loads
+        /// as the male body, an unknown option as that default, a hairstyle of the other body (a save from before each
+        /// hairstyle had one body, decision 57) as the body's first, and a beard on a female body as none, each with a
+        /// warning.
+        /// </summary>
+        private Appearance AppearanceOf(CharacterRecord record)
+        {
+            ref var options = ref _content.Value.Appearance;
+            var look = options.Default;
+            if (options.IsKnownBody(record.Body))
+            {
+                look.Body = record.Body;
+            }
+            else
+            {
+                _context.Warn($"Character '{record.Name}' has an unknown body {(int)record.Body}; it is loaded as {look.Body}.");
+            }
+
+            look.Hair = options.FirstHairstyle(look.Body);
+            var hair = new ContentId(record.Hair);
+            if (options.HasHairstyle(look.Body, hair))
+            {
+                look.Hair = hair;
+            }
+            else if (options.IsKnownHairstyle(hair))
+            {
+                _context.Warn($"Character '{record.Name}' has hairstyle {record.Hair}, not one of its body's ({look.Body}); it is loaded with the body's first.");
+            }
+            else if (!hair.IsNone)
+            {
+                _context.Warn($"Character '{record.Name}' has an unknown hairstyle {record.Hair}; it is loaded with the body's first.");
+            }
+
+            var skin = new ContentId(record.Skin);
+            if (options.HasSkinTone(skin))
+            {
+                look.Skin = skin;
+            }
+            else if (!skin.IsNone)
+            {
+                _context.Warn($"Character '{record.Name}' has an unknown skin tone {record.Skin}; it is loaded with the first one.");
+            }
+
+            var beard = new ContentId(record.Beard);
+            if (!beard.IsNone && !options.HasBeard(beard))
+            {
+                _context.Warn($"Character '{record.Name}' has an unknown beard {record.Beard}; it is loaded without one.");
+            }
+            else if (!beard.IsNone && look.Body == BodyType.Female)
+            {
+                _context.Warn($"Character '{record.Name}' has a beard on a female body; it is loaded without one.");
+            }
+            else
+            {
+                look.Beard = beard;
+            }
+
+            return look;
+        }
+
+        /// <summary>An unknown mode (the loader takes any SaveGame, not only parsed JSON) loads as Auto, with a warning.</summary>
+        private ControlMode ControlOf(CharacterRecord record)
+        {
+            if (Enum.IsDefined(typeof(ControlMode), record.Control))
+            {
+                return record.Control;
+            }
+
+            _context.Warn($"Character '{record.Name}' has an unknown control mode {(int)record.Control}; it is loaded as {ControlMode.Auto}.");
+            return ControlMode.Auto;
+        }
+
+        /// <summary>
+        /// 0 (a save written before the distance was kept) or not a number loads as the default, silently; any other
+        /// value outside MinSearchRadius…MaxSearchRadius is clamped into it, with a warning.
+        /// </summary>
+        private float SearchRadiusOf(CharacterRecord record)
+        {
+            if (record.SearchRadius == 0f || float.IsNaN(record.SearchRadius))
+            {
+                return _decisions.DefaultSearchRadius;
+            }
+
+            float radius = Math.Clamp(record.SearchRadius, _decisions.MinSearchRadius, _decisions.MaxSearchRadius);
+            if (radius != record.SearchRadius)
+            {
+                _context.Warn($"Character '{record.Name}' has a search distance of {record.SearchRadius.ToString(CultureInfo.InvariantCulture)}; it is loaded as {radius.ToString(CultureInfo.InvariantCulture)}.");
+            }
+
+            return radius;
+        }
+
+        private int HealThresholdOf(CharacterRecord record)
+        {
+            int percent = Math.Clamp(record.HealThresholdPercent, 0, 100);
+            if (percent != record.HealThresholdPercent)
+            {
+                _context.Warn($"Character '{record.Name}' has a heal threshold of {record.HealThresholdPercent}%; it is loaded as {percent}%.");
+            }
+
+            return percent;
+        }
+
+        /// <summary>
+        /// Appends the learned skills that still exist to the class skills the factory added, and returns every skill
+        /// the character knows (the basic attack aside) and the inventory slots the learned passives give.
+        /// </summary>
+        private HashSet<int> RestoreLearnedSkills(Entity character, ref ClassBlob characterClass, CharacterRecord record, out int slotBonus)
+        {
+            var known = new HashSet<int>();
+            for (int s = 0; s < characterClass.SkillIds.Length; s++)
+            {
+                if (characterClass.SkillIds[s] != characterClass.BasicAttackSkillId)
+                {
+                    known.Add(characterClass.SkillIds[s].Value);
+                }
+            }
+
+            slotBonus = 0;
+            foreach (int skillId in record.LearnedSkills)
+            {
+                int skillIndex = _content.Value.FindSkill(new ContentId(skillId));
+                if (skillIndex < 0)
+                {
+                    _context.Warn($"Character '{record.Name}' knew an unknown skill {skillId}; it is forgotten.");
+                    continue;
+                }
+
+                if (skillId == characterClass.BasicAttackSkillId.Value || !known.Add(skillId))
+                {
+                    continue;
+                }
+
+                _commands.AppendToBuffer(character, new KnownSkill { SkillId = new ContentId(skillId) });
+                slotBonus += _content.Value.Skills[skillIndex].InventorySlotBonus;
+            }
+
+            return known;
+        }
+
+        private void RestoreInventory(Entity character, CharacterRecord record, int size)
+        {
+            var inventory = _commands.SetBuffer<InventorySlot>(character);
+            inventory.Resize(size, NativeArrayOptions.ClearMemory);
+            foreach (var slot in record.Inventory)
+            {
+                string place = $"Character '{record.Name}' inventory slot {slot?.Slot}";
+                if (!_context.TryReadStack(slot, place, out var stack))
+                {
+                    continue;
+                }
+
+                if (slot!.Slot < 0 || slot.Slot >= size || !inventory[slot.Slot].IsEmpty)
+                {
+                    _context.MoveToStash(stack, $"{place} no longer exists or is taken");
+                    continue;
+                }
+
+                inventory[slot.Slot] = new InventorySlot { ItemId = stack.ItemId, Count = stack.Count, Instance = stack.Instance, IsLocked = stack.IsLocked };
+            }
+        }
+
+        /// <param name="knownSkills">Every skill the character knows, as RestoreLearnedSkills returns them.</param>
+        private void RestoreEquipment(Entity character, CharacterRecord record, HashSet<int> knownSkills)
+        {
+            var layout = default(EquipmentLayout);
+            var fit = default(EquipmentFit);
+            var equipment = _commands.SetBuffer<EquipmentSlot>(character);
+            equipment.Resize(layout.Count, NativeArrayOptions.ClearMemory);
+            for (int slot = 0; slot < layout.Count; slot++)
+            {
+                equipment[slot] = new EquipmentSlot { Kind = layout.KindAt(slot) };
+            }
+
+            foreach (var slot in record.Equipment)
+            {
+                string place = $"Character '{record.Name}' equipment slot {slot?.Slot}";
+                var asStack = slot == null ? null : new ItemSlotRecord { Slot = slot.Slot, ItemId = slot.ItemId, Count = 1, InstanceId = slot.InstanceId, IsLocked = slot.IsLocked };
+                if (!_context.TryReadStack(asStack, place, out var stack))
+                {
+                    continue;
+                }
+
+                ref var item = ref _content.Value.Items[_content.Value.FindItem(stack.ItemId)];
+                bool fits = slot!.Slot >= 0 && slot.Slot < layout.Count && equipment[slot.Slot].IsEmpty
+                    && item.Kind == ItemKind.Equipment && fit.Fits(item.Equipment, layout.KindAt(slot.Slot));
+                if (!fits)
+                {
+                    _context.MoveToStash(stack, $"{place} no longer fits its item");
+                    continue;
+                }
+
+                equipment[slot.Slot] = new EquipmentSlot { Kind = layout.KindAt(slot.Slot), ItemId = stack.ItemId, Instance = stack.Instance, IsLocked = stack.IsLocked };
+            }
+
+            FreeOffHand(equipment, layout, record.Name, MayDualWield(knownSkills));
+        }
+
+        /// <summary>
+        /// The hands as EquipmentFit.AreHandsValid has them, else the off hand's item goes to the stash (not the bag,
+        /// which may be full): content may have made a weapon two-handed since the save, and a weapon in the off hand
+        /// needs a known dual-wield skill.
+        /// </summary>
+        private void FreeOffHand(DynamicBuffer<EquipmentSlot> equipment, EquipmentLayout layout, string characterName, bool mayDualWield)
+        {
+            int mainHand = SlotOfKind(layout, EquipmentSlotKind.MainHand);
+            int offHand = SlotOfKind(layout, EquipmentSlotKind.OffHand);
+            var fit = default(EquipmentFit);
+            var mainType = TypeOf(equipment[mainHand].ItemId);
+            var offType = TypeOf(equipment[offHand].ItemId);
+            if (fit.AreHandsValid(mainType, offType, mayDualWield))
+            {
+                return;
+            }
+
+            _context.Warn(fit.BlocksOffHand(mainType)
+                ? $"Character '{characterName}' holds a two-handed weapon; its off-hand item is moved to the stash."
+                : $"Character '{characterName}' knows no skill for a weapon in the off hand (Dual wield); its off-hand weapon is moved to the stash.");
+            var offHandItem = equipment[offHand];
+            _context.AddToStash(new ItemStack { ItemId = offHandItem.ItemId, Count = 1, Instance = offHandItem.Instance, IsLocked = offHandItem.IsLocked });
+            equipment[offHand] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand };
+        }
+
+        /// <summary>None for an empty slot.</summary>
+        private EquipmentType TypeOf(ContentId itemId)
+        {
+            int item = itemId.IsNone ? -1 : _content.Value.FindItem(itemId);
+            return item < 0 ? EquipmentType.None : _content.Value.Items[item].Equipment;
+        }
+
+        /// <summary>Whether a known skill allows dual wielding (EquipmentFit.AllowsDualWield).</summary>
+        private bool MayDualWield(HashSet<int> knownSkills)
+        {
+            var fit = default(EquipmentFit);
+            foreach (int skillId in knownSkills)
+            {
+                if (fit.AllowsDualWield(ref _content.Value, new ContentId(skillId)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private int SlotOfKind(EquipmentLayout layout, EquipmentSlotKind kind)
+        {
+            int slot = layout.SlotOf(kind);
+            return slot >= 0 ? slot : throw new InvalidOperationException($"The equipment layout has no {kind} slot.");
+        }
+
+        private void RestoreSkillBar(Entity character, CharacterRecord record, HashSet<int> knownSkills)
+        {
+            var skillBar = _commands.SetBuffer<SkillBarSlot>(character);
+            skillBar.Resize(_config.SkillBarSlotCount, NativeArrayOptions.ClearMemory);
+            foreach (var slot in record.SkillBar)
+            {
+                string place = $"Character '{record.Name}' skill bar slot {slot?.Slot}";
+                if (slot == null || slot.Slot < 0 || slot.Slot >= skillBar.Length || slot.SkillId != 0 && slot.ItemId != 0)
+                {
+                    _context.Warn($"{place} is empty, out of range or holds both a skill and an item; it is cleared.");
+                    continue;
+                }
+
+                var fit = default(SkillBarFit);
+                bool isValid = slot.SkillId != 0
+                    ? knownSkills.Contains(slot.SkillId) && fit.CanHoldSkill(_content, new ContentId(slot.SkillId))
+                    : fit.CanHoldItem(_content, new ContentId(slot.ItemId));
+                if (!isValid || !skillBar[slot.Slot].SkillId.IsNone || !skillBar[slot.Slot].ItemId.IsNone || HoldsAlready(skillBar, slot))
+                {
+                    _context.Warn($"{place} holds a skill or item the bar can't hold, or repeats a slot, skill or item; it is cleared.");
+                    continue;
+                }
+
+                skillBar[slot.Slot] = new SkillBarSlot { SkillId = new ContentId(slot.SkillId), ItemId = new ContentId(slot.ItemId), IsLooped = slot.IsLooped };
+            }
+        }
+
+        /// <summary>
+        /// Ready ticks from the restored clock; an older save without cooldowns leaves every skill ready. A cooldown
+        /// longer than its skill's longest (a clock that ran backwards) is cut to that longest, with a warning.
+        /// </summary>
+        private void RestoreCooldowns(Entity character, CharacterRecord record, ContentId basicAttackId)
+        {
+            var editor = new SkillCooldownEditor(_commands.SetBuffer<SkillCooldown>(character));
+            var restored = new HashSet<int>();
+            foreach (var cooldown in record.Cooldowns ?? new List<SkillCooldownRecord>())
+            {
+                int skillIndex = cooldown == null ? -1 : _content.Value.FindSkill(new ContentId(cooldown.SkillId));
+                if (skillIndex < 0 || !restored.Add(cooldown!.SkillId))
+                {
+                    _context.Warn($"Character '{record.Name}' has a cooldown of an unknown or repeated skill {cooldown?.SkillId}; it is skipped.");
+                    continue;
+                }
+
+                var skillId = new ContentId(cooldown.SkillId);
+                uint longest = LongestCooldownOf(ref _content.Value.Skills[skillIndex], skillId == basicAttackId);
+                uint remaining = Math.Min(cooldown.RemainingTicks, longest);
+                if (remaining != cooldown.RemainingTicks)
+                {
+                    _context.Warn($"Character '{record.Name}' has a cooldown of {cooldown.RemainingTicks} ticks for skill {cooldown.SkillId}, longer than the skill's longest of {longest}; it is loaded as {longest}.");
+                }
+
+                editor.SetReadyTick(skillId, _context.Tick + Math.Min(remaining, uint.MaxValue - _context.Tick));
+            }
+        }
+
+        /// <summary>The skill's cooldown at the slowest attack speed (only the basic attack's depends on it).</summary>
+        private uint LongestCooldownOf(ref SkillBlob skill, bool isBasicAttack)
+        {
+            return (uint)Math.Max(0, _combat.CalculateCooldownTicks(skill.CooldownTicks, isBasicAttack, _stats.MinSpeedPercent));
+        }
+
+        private bool HoldsAlready(DynamicBuffer<SkillBarSlot> skillBar, SkillBarSlotRecord slot)
+        {
+            for (int i = 0; i < skillBar.Length; i++)
+            {
+                if ((slot.SkillId != 0 && skillBar[i].SkillId.Value == slot.SkillId) || (slot.ItemId != 0 && skillBar[i].ItemId.Value == slot.ItemId))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+}

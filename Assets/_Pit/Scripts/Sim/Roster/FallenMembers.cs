@@ -8,7 +8,7 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// Records, into a command buffer, a member's fall and its return. CharacterFactory adds Fallen disabled at hire; from
     /// then on this is the only code that enables or disables Fallen and makes or destroys bodies, except
-    /// SaveLoader.RestoreFallen, which after a load restores Fallen.Tick with no body (the body comes with the group's
+    /// GroupRestorer.RestoreFallen, which after a load restores Fallen.Tick with no body (the body comes with the group's
     /// send). Built in OnUpdate from a read-only Fallen lookup.
     /// </summary>
     public struct FallenMembers

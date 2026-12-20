@@ -165,7 +165,7 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 - [ ] Creation: a code factory (`UnitFactory`, `CharacterFactory`) from blob data, shared by every path that creates the entity ([Style](#style-from-cradle)); a `Baker` only for an authored scene object.
 - [ ] Systems: `ISystem` + `[BurstCompile]`, the right subgroup and `[UpdateBefore/After]`, `RequireForUpdate`.
 - [ ] Interaction with other mechanics only through components, requests and event buffers ([How to replace events](#how-to-replace-events)).
-- [ ] Saving: fields in the `Pit.Save` records, `SaveWriter` and `SaveLoader` if the state must survive a restart.
+- [ ] Saving: fields in the `Pit.Save` records, `SaveWriter` and the load's restorer ([saving.md](guidelines/saving.md)) if the state must survive a restart.
 - [ ] Presentation/UI: a presentation class called from `PresentationLoop` (read-only queries) and a view if the player sees the mechanic.
 - [ ] EditMode tests for every rules system.
 - [ ] Update the guidelines file that holds the rule (the core or a topic file) if a new pattern or an exception appeared.
