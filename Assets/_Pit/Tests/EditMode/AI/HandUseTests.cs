@@ -604,6 +604,24 @@ namespace Pit.Tests.AI
             AssertRefused(sim, hero, "This slot can't be used.");
         }
 
+        /// <summary>An item removed from content since the slot was filled: the count is asked first, as for any item.</summary>
+        [Test]
+        public void UseSlot_UnknownItem_RefusedWithReason([Values] bool isHeld)
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "no_such_item");
+            if (isHeld)
+            {
+                sim.Put(sim.InventoryOf(hero), 0, "no_such_item", 1);
+            }
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, isHeld ? "This slot can't be used." : "None left.");
+        }
+
         [Test]
         public void UseSlot_TwiceSameTick_OnceUsed_NoMessage()
         {

@@ -73,8 +73,7 @@ namespace Pit.Sim.AI
                 default:
                     // No order: never move, but hit an enemy that is already in reach.
                     context.MoveIntents.SetComponentEnabled(character, false);
-                    var cooldowns = new SkillCooldownEditor(context.Cooldowns[character]);
-                    if (cooldowns.IsReady(basicAttack.Id, context.Tick)
+                    if (context.CanUse(character, ref basicAttack, default)
                         && context.Sensor.TryFindNearest(context.Body(character), basicAttack.Range, CollisionLayers.Enemy, character, out var enemy))
                     {
                         context.Act(character, basicAttack.Id, enemy);
@@ -87,7 +86,7 @@ namespace Pit.Sim.AI
         /// <summary>
         /// The skill-bar slot used by hand that waits in the order: once the character is not swinging, its skill (an item's
         /// use skill) is used on the target HandUseTarget picks, an item on the character itself; true when it is used in
-        /// this tick. With none of the item left, the skill not ready, or no target by then, it is refused with the reason.
+        /// this tick. With its skill gone, not usable by then (HandUseRefusal), or no target, it is refused with the reason.
         /// Either way it waits no more; the order beside it stays.
         /// </summary>
         private bool TryHandUse(Entity character, in ManualOrder order, Entity attackTarget, ref DecisionContext context)
@@ -98,27 +97,22 @@ namespace Pit.Sim.AI
             }
 
             bool usesItem = !order.UseItemId.IsNone;
-            int skillIndex = context.Content.Value.FindSkill(context.Content.Value.UsedSkill(order.UseSkillId, order.UseItemId));
+            var skillId = context.Content.Value.UsedSkill(order.UseSkillId, order.UseItemId);
+            int skillIndex = context.Content.Value.FindSkill(skillId);
             if (skillIndex < 0)
             {
                 // Removed from content since the slot was filled.
-                context.RefuseUse(character, "This slot can't be used.");
+                context.RefuseUse(character, HandUseRefusal.Unusable);
+                return false;
+            }
+
+            if (default(HandUseRefusal).IsRefused(character, skillId, order.UseItemId, ref context.Usability, context.Content, context.Tick, out var reason))
+            {
+                context.RefuseUse(character, reason);
                 return false;
             }
 
             ref var skill = ref context.Content.Value.Skills[skillIndex];
-            if (usesItem && !context.HasItem(character, order.UseItemId))
-            {
-                context.RefuseUse(character, "None left.");
-                return false;
-            }
-
-            if (!new SkillCooldownEditor(context.Cooldowns[character]).IsReady(skill.Id, context.Tick))
-            {
-                context.RefuseUse(character, "Not ready yet.");
-                return false;
-            }
-
             var target = usesItem ? character : context.HandTargets.Pick(character, context.LocationIndex, attackTarget, ref skill);
             if (target == Entity.Null)
             {

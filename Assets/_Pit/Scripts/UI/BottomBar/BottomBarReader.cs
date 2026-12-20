@@ -133,8 +133,8 @@ namespace Pit.UI.BottomBar
         }
 
         /// <summary>
-        /// The one place that decides a slot can't be used, whoever controls the character: no item is left. A skill's own
-        /// requirements go here, once skills have them.
+        /// The one place that decides a slot is dimmed, whoever controls the character: today, when no item is left. What a
+        /// skill itself requires is decided by SkillUsability; the bar shows that answer and never has a rule of its own.
         /// </summary>
         private bool CanBeUsed(in SkillBarSlot slot, int count)
         {

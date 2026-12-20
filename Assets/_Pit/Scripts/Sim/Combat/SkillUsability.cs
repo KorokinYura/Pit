@@ -1,0 +1,69 @@
+using Pit.Sim.Content;
+using Pit.Sim.Items;
+using Pit.Sim.Units;
+using Unity.Entities;
+
+namespace Pit.Sim.Combat
+{
+    /// <summary>
+    /// Whether a unit can use a skill now, the one place of that rule: the swing start, autobattle, hand use and enemies
+    /// all ask it, so a new condition on using a skill goes here and never into a caller. It only reads; what it reads is
+    /// current, also when the asking system wrote it earlier in the same update through a lookup of its own.
+    /// Not asked here: whether the unit swings and whether the skill exists (the callers), and whether the skill reaches a
+    /// target (SkillHits). A system creates it in OnCreate and updates it at the start of every OnUpdate; pass it by ref.
+    /// </summary>
+    public struct SkillUsability
+    {
+        private BufferLookup<SkillCooldown> _cooldowns;
+        private BufferLookup<InventorySlot> _inventories;
+
+        /// <summary>Takes the read-only lookups it needs; call in the system's OnCreate.</summary>
+        public SkillUsability(ref SystemState state)
+        {
+            _cooldowns = state.GetBufferLookup<SkillCooldown>(true);
+            _inventories = state.GetBufferLookup<InventorySlot>(true);
+        }
+
+        /// <summary>Brings the lookups up to date; call at the start of every OnUpdate before using it.</summary>
+        public void Update(ref SystemState state)
+        {
+            _cooldowns.Update(ref state);
+            _inventories.Update(ref state);
+        }
+
+        /// <summary>
+        /// None when nothing refuses the use, else the first refusal: OnCooldown, then the item's (CheckItem).
+        /// <paramref name="itemId"/> is the consumable the use takes one of; none for a plain skill.
+        /// </summary>
+        public SkillUseResult Check(Entity user, ref SkillBlob skill, ContentId itemId, BlobAssetReference<ContentBlob> content, uint tick)
+        {
+            if (!new SkillCooldownEditor(_cooldowns[user]).IsReady(skill.Id, tick))
+            {
+                return SkillUseResult.OnCooldown;
+            }
+
+            return CheckItem(user, skill.Id, itemId, content);
+        }
+
+        /// <summary>
+        /// The item's part of Check, for a caller that asks for the item first: None without an item or when the user holds
+        /// one, InvalidTarget when the item's use skill is not <paramref name="skillId"/> (so a potion is never spent on
+        /// another skill), NoItem when the user holds none.
+        /// </summary>
+        public SkillUseResult CheckItem(Entity user, ContentId skillId, ContentId itemId, BlobAssetReference<ContentBlob> content)
+        {
+            if (itemId.IsNone)
+            {
+                return SkillUseResult.None;
+            }
+
+            if (content.Value.UsedSkill(default, itemId) != skillId)
+            {
+                return SkillUseResult.InvalidTarget;
+            }
+
+            bool isHeld = _inventories.TryGetBuffer(user, out var slots) && new InventoryEditor(slots, content).CountOf(itemId) > 0;
+            return isHeld ? SkillUseResult.None : SkillUseResult.NoItem;
+        }
+    }
+}

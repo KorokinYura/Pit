@@ -2,7 +2,6 @@ using System;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
-using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -32,6 +31,7 @@ namespace Pit.Sim.AI
         private EntityQuery _useRequests;
         private EntityQuery _moveRequests;
         private EntityQuery _attackRequests;
+        private SkillUsability _usability;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -43,6 +43,7 @@ namespace Pit.Sim.AI
             _useRequests = SystemAPI.QueryBuilder().WithAll<UseSkillBarSlotRequest>().Build();
             _moveRequests = SystemAPI.QueryBuilder().WithAll<ManualMoveRequest>().Build();
             _attackRequests = SystemAPI.QueryBuilder().WithAll<ManualAttackRequest>().Build();
+            _usability = new SkillUsability(ref state);
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ObservedGroup>();
             state.RequireForUpdate<ContentDatabase>();
@@ -52,6 +53,7 @@ namespace Pit.Sim.AI
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            _usability.Update(ref state);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
             var observedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group;
@@ -149,7 +151,8 @@ namespace Pit.Sim.AI
         /// <summary>
         /// Skill-bar slots used by hand, by character PersistentId, then slot. An accepted use replaces one waiting from an
         /// earlier tick and keeps the move or attack order; whether it has a target is asked when it is used
-        /// (ManualOrders.TryHandUse). One that isn't ready is refused: nothing waits for a cooldown. A repeat of the same
+        /// (ManualOrders.TryHandUse). One that can't be used now is refused (HandUseRefusal): nothing waits for a cooldown;
+        /// one whose skill is gone from content is accepted here and refused when it is used. A repeat of the same
         /// request in one tick (a double click) counts once, silently; a second use by the same character in one tick is
         /// refused.
         /// </summary>
@@ -163,8 +166,6 @@ namespace Pit.Sim.AI
             // Main-thread buffer reads.
             state.CompleteDependency();
             var skillBars = SystemAPI.GetBufferLookup<SkillBarSlot>(true);
-            var inventories = SystemAPI.GetBufferLookup<InventorySlot>(true);
-            var cooldowns = SystemAPI.GetBufferLookup<SkillCooldown>(true);
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             var requests = _useRequests.ToComponentDataArray<UseSkillBarSlotRequest>(Allocator.Temp);
@@ -192,14 +193,15 @@ namespace Pit.Sim.AI
                 }
 
                 if (!CanTakeOrders(ref state, request.Character, observedGroup, ref rejections)
-                    || !IsSlotUsable(request, skillBars[request.Character], new InventoryEditor(inventories[request.Character], content), ref rejections))
+                    || !IsSlotAsSeen(request, skillBars[request.Character], ref rejections))
                 {
                     continue;
                 }
 
-                if (!IsReady(request, new SkillCooldownEditor(cooldowns[request.Character]), tick, content))
+                var skillId = content.Value.UsedSkill(request.SkillId, request.ItemId);
+                if (default(HandUseRefusal).IsRefused(request.Character, skillId, request.ItemId, ref _usability, content, tick, out var reason))
                 {
-                    rejections.Reject("Not ready yet.");
+                    rejections.Reject(reason);
                     continue;
                 }
 
@@ -220,8 +222,8 @@ namespace Pit.Sim.AI
             ordered.Dispose();
         }
 
-        /// <summary>Whether the slot still holds what the player saw there, and it is a skill or an item the inventory holds.</summary>
-        private bool IsSlotUsable(in UseSkillBarSlotRequest request, DynamicBuffer<SkillBarSlot> bar, InventoryEditor inventory, ref CommandRejections rejections)
+        /// <summary>Whether the slot still holds what the player saw there, and that is a skill or an item.</summary>
+        private bool IsSlotAsSeen(in UseSkillBarSlotRequest request, DynamicBuffer<SkillBarSlot> bar, ref CommandRejections rejections)
         {
             if (request.Slot < 0 || request.Slot >= bar.Length || bar[request.Slot].SkillId != request.SkillId || bar[request.Slot].ItemId != request.ItemId)
             {
@@ -235,19 +237,7 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            if (!request.ItemId.IsNone && inventory.CountOf(request.ItemId) <= 0)
-            {
-                rejections.Reject("None left.");
-                return false;
-            }
-
             return true;
-        }
-
-        /// <summary>Whether the skill, or the item's use skill, is ready; one removed from content is refused when it is used.</summary>
-        private bool IsReady(in UseSkillBarSlotRequest request, SkillCooldownEditor cooldowns, uint tick, BlobAssetReference<ContentBlob> content)
-        {
-            return cooldowns.IsReady(content.Value.UsedSkill(request.SkillId, request.ItemId), tick);
         }
 
         /// <summary>Replaces the character's move or attack order; a waiting hand use goes on waiting.</summary>

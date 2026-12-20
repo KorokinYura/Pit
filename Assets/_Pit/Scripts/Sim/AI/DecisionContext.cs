@@ -35,6 +35,7 @@ namespace Pit.Sim.AI
         public Entity ObservedGroup;
         public BlobAssetReference<ContentBlob> Content;
         public UnitSensor Sensor;
+        public SkillUsability Usability;
         public ComponentLookup<PersistentId> PersistentIds;
         public ComponentLookup<LocalTransform> Transforms;
         public ComponentLookup<BodyRadius> Radii;
@@ -45,7 +46,6 @@ namespace Pit.Sim.AI
         public ComponentLookup<GroupMember> GroupMembers;
         public BufferLookup<GroupMemberEntry> GroupEntries;
         public BufferLookup<SkillBarSlot> SkillBars;
-        public BufferLookup<SkillCooldown> Cooldowns;
         public BufferLookup<ActiveEffect> Effects;
         public ComponentLookup<PathState> Paths;
         /// <summary>Velocities after the last physics step, i.e. how the body actually moved.</summary>
@@ -123,9 +123,13 @@ namespace Pit.Sim.AI
             return (long)Healths[unit].Current * 100 < (long)Stats[unit].Value.MaxHp * HealThresholds[unit].Percent;
         }
 
-        public bool HasItem(Entity character, ContentId itemId)
+        /// <summary>
+        /// Nothing refuses the skill now (SkillUsability); <paramref name="itemId"/> is the consumable used up, none for a
+        /// plain skill.
+        /// </summary>
+        public bool CanUse(Entity unit, ref SkillBlob skill, ContentId itemId)
         {
-            return new InventoryEditor(Inventories[character], Content).CountOf(itemId) > 0;
+            return Usability.Check(unit, ref skill, itemId, Content, Tick) == SkillUseResult.None;
         }
 
         public void Act(Entity unit, ContentId skillId, Entity target)
@@ -182,7 +186,7 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Basic attack when in range and ready, hold when in range on cooldown, otherwise walk into range, or stand when
+        /// Basic attack when in range and usable, hold when in range and not usable, otherwise walk into range, or stand when
         /// <paramref name="mayWalk"/> is false (CharacterDecisionSystem.IsWalkHeld).
         /// </summary>
         public void Engage(Entity character, Entity target, ref SkillBlob basicAttack, bool mayWalk)
@@ -191,7 +195,7 @@ namespace Pit.Sim.AI
             if (Body(character).EdgeDistanceTo(targetBody) <= basicAttack.Range)
             {
                 MoveIntents.SetComponentEnabled(character, false);
-                if (new SkillCooldownEditor(Cooldowns[character]).IsReady(basicAttack.Id, Tick))
+                if (CanUse(character, ref basicAttack, default))
                 {
                     Act(character, basicAttack.Id, target);
                 }

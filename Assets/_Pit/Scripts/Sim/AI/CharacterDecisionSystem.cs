@@ -45,6 +45,7 @@ namespace Pit.Sim.AI
         private EntityQuery _enemies;
         private EntityQuery _groundItems;
         private EntityQuery _groups;
+        private SkillUsability _usability;
         private AutobattleTargets _targets;
         private LoopedSkills _loopedSkills;
         private ManualOrders _manualOrders;
@@ -66,6 +67,7 @@ namespace Pit.Sim.AI
                 .Build();
             _groundItems = SystemAPI.QueryBuilder().WithAll<GroundItem, PersistentId, LocalTransform, LocationId>().Build();
             _groups = SystemAPI.QueryBuilder().WithAll<Group, GroupMemberEntry>().Build();
+            _usability = new SkillUsability(ref state);
             _targets = new AutobattleTargets();
             _loopedSkills = new LoopedSkills();
             _manualOrders = new ManualOrders();
@@ -85,6 +87,7 @@ namespace Pit.Sim.AI
         {
             // Main-thread reads of bodies and of the previous tick's physics world.
             state.CompleteDependency();
+            _usability.Update(ref state);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
@@ -108,6 +111,7 @@ namespace Pit.Sim.AI
                 ObservedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group,
                 Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
                 Sensor = sensor,
+                Usability = _usability,
                 PersistentIds = persistentIds,
                 Transforms = transforms,
                 Radii = radii,
@@ -118,7 +122,6 @@ namespace Pit.Sim.AI
                 GroupMembers = groupMembers,
                 GroupEntries = groupEntries,
                 SkillBars = SystemAPI.GetBufferLookup<SkillBarSlot>(true),
-                Cooldowns = SystemAPI.GetBufferLookup<SkillCooldown>(true),
                 Effects = SystemAPI.GetBufferLookup<ActiveEffect>(true),
                 Paths = SystemAPI.GetComponentLookup<PathState>(true),
                 Velocities = SystemAPI.GetComponentLookup<PhysicsVelocity>(true),

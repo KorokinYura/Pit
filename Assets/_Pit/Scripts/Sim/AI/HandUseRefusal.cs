@@ -1,0 +1,53 @@
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Units;
+using Unity.Collections;
+using Unity.Entities;
+
+namespace Pit.Sim.AI
+{
+    /// <summary>
+    /// Whether SkillUsability refuses a skill-bar slot used by hand, and the words the player reads for it: the one place
+    /// that turns its refusals into messages, asked at the click (ManualCommandSystem) and again when the slot is used
+    /// (ManualOrders).
+    /// </summary>
+    internal struct HandUseRefusal
+    {
+        /// <summary>The slot's skill or item is gone from content.</summary>
+        public const string Unusable = "This slot can't be used.";
+
+        /// <summary>
+        /// The item is asked for before everything else, unlike at the swing start: with none left, waiting for the cooldown
+        /// wouldn't help. <paramref name="skillId"/> is the skill the slot casts (ContentBlob.UsedSkill); one missing from
+        /// content is not refused here, only its item is asked for.
+        /// </summary>
+        public bool IsRefused(Entity character, ContentId skillId, ContentId itemId, ref SkillUsability usability, BlobAssetReference<ContentBlob> content, uint tick, out FixedString128Bytes reason)
+        {
+            var refusal = usability.CheckItem(character, skillId, itemId, content);
+            int skillIndex = content.Value.FindSkill(skillId);
+            if (refusal == SkillUseResult.None && skillIndex >= 0)
+            {
+                refusal = usability.Check(character, ref content.Value.Skills[skillIndex], itemId, content, tick);
+            }
+
+            switch (refusal)
+            {
+                case SkillUseResult.None:
+                    reason = default;
+                    return false;
+
+                case SkillUseResult.NoItem:
+                    reason = "None left.";
+                    return true;
+
+                case SkillUseResult.OnCooldown:
+                    reason = "Not ready yet.";
+                    return true;
+
+                default:
+                    reason = Unusable;
+                    return true;
+            }
+        }
+    }
+}

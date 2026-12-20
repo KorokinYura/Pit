@@ -11,7 +11,7 @@ namespace Pit.Sim.AI
     internal struct LoopedSkills
     {
         /// <summary>
-        /// The first looped skill-bar slot that is worth using now: a ready skill (a Self buff the character lacks, a Self
+        /// The first looped skill-bar slot that is worth using now: a usable skill (a Self buff the character lacks, a Self
         /// heal when the character is below its heal threshold, a Group buff or heal when any living member of the group
         /// lacks the effect or is below its threshold, an Ally effect for a group member in range that lacks it, or an
         /// Enemy skill on the target in range) or a consumable whose trigger holds (see TryUseConsumable).
@@ -19,7 +19,6 @@ namespace Pit.Sim.AI
         public bool TryUseLoopedSkill(Entity character, Entity target, ref DecisionContext context)
         {
             var bar = context.SkillBars[character];
-            var cooldowns = new SkillCooldownEditor(context.Cooldowns[character]);
             for (int slot = 0; slot < bar.Length; slot++)
             {
                 if (!bar[slot].IsLooped)
@@ -29,7 +28,7 @@ namespace Pit.Sim.AI
 
                 if (!bar[slot].ItemId.IsNone)
                 {
-                    if (TryUseConsumable(character, bar[slot].ItemId, cooldowns, ref context))
+                    if (TryUseConsumable(character, bar[slot].ItemId, ref context))
                     {
                         return true;
                     }
@@ -38,7 +37,7 @@ namespace Pit.Sim.AI
                 }
 
                 var skillId = bar[slot].SkillId;
-                if (skillId.IsNone || !cooldowns.IsReady(skillId, context.Tick))
+                if (skillId.IsNone)
                 {
                     continue;
                 }
@@ -50,7 +49,7 @@ namespace Pit.Sim.AI
                 }
 
                 ref var skill = ref context.Content.Value.Skills[skillIndex];
-                if (TryChooseSkillTarget(character, target, ref skill, ref context, out var skillTarget))
+                if (context.CanUse(character, ref skill, default) && TryChooseSkillTarget(character, target, ref skill, ref context, out var skillTarget))
                 {
                     context.Act(character, skillId, skillTarget);
                     return true;
@@ -61,11 +60,11 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Uses a consumable the inventory holds when its use skill is ready and its trigger holds: a buff whose effect is
-        /// not active on the character, or a heal while health is below the character's HealThreshold. With none left the
-        /// slot is skipped, and used again as soon as the item is back.
+        /// Uses a consumable when its use skill can be used with it now (SkillUsability: ready, and the inventory holds one)
+        /// and its trigger holds: a buff whose effect is not active on the character, or a heal while health is below the
+        /// character's HealThreshold. With none left the slot is skipped, and used again as soon as the item is back.
         /// </summary>
-        private bool TryUseConsumable(Entity character, ContentId itemId, SkillCooldownEditor cooldowns, ref DecisionContext context)
+        private bool TryUseConsumable(Entity character, ContentId itemId, ref DecisionContext context)
         {
             int skillIndex = context.Content.Value.FindSkill(context.Content.Value.UsedSkill(default, itemId));
             if (skillIndex < 0)
@@ -74,7 +73,7 @@ namespace Pit.Sim.AI
             }
 
             ref var skill = ref context.Content.Value.Skills[skillIndex];
-            if (!cooldowns.IsReady(skill.Id, context.Tick) || !context.HasItem(character, itemId))
+            if (!context.CanUse(character, ref skill, itemId))
             {
                 return false;
             }
