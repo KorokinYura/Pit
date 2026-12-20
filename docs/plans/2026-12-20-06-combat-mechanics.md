@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62); next: M2, detailed with Yura first. M2 to M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
+**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and in progress. M3 to M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
 
 **Goal:** The combat mechanics the classes of Plan 07 need, each tried in play on first versions of classes or the existing content: weapon and armor types with the skills tied to them, magic attack and magic defense, armor sets, skill levels, exclusive buffs, mana with regeneration and toggles, projectiles and bows, area and multi-hit attacks with skill upgrades, taunt, resurrection, and stun, knockback and charge.
 
@@ -118,16 +118,180 @@ Pure refactors: no rule, content or save format changes; every existing test pas
 
 ---
 
-## M2 to M8 — outlines
+## M2 — weapon and armor types, magic attack and magic defense, armor sets (detailed)
+
+Branch `plan06-m2-types-magic-sets`. Yura's answers (2026-12-20, M2 thread), recorded in `docs/design/` by the task that builds each:
+
+1. Shipped types: `rusty_sword`, `iron_sword`, `long_sword` one-handed sword; `great_axe` two-handed axe; `wooden_shield` shield; `cloth_hood`, `cloth_armor`, `cloth_gloves`, `cloth_boots` robe; `leather_cap` light; `iron_helmet` heavy; `cloth_cloak` none.
+2. A new light body armor `leather_armor` (rank 0, general store), drawn for now as the cloth armor's look tinted (`GearLook.Tint`); its own sprite later. The warrior's starting armor becomes it (characters in a save keep their gear).
+3. Armor scrolls still enhance the shield (`EquipmentFit.ScrollCategoryOf` unchanged).
+4. A skill may need one of several weapon types; the skill's tooltip says what it needs.
+5. Passives are bound too: Toughness needs heavy armor (its description says so).
+6. An unusable skill says only "Requirements not met." (at a hand use); the bar and the skills window dim it.
+7. Magic damage is tried with a new, mechanically simple skill: a melee strike scaled by magic attack and timed by cast speed (**[builder]** the rat king's `spark_strike`, so worn magic defense matters in play), and a necklace with magic defense.
+8. The stats window says "Physical attack", "Physical defense", "Magic attack", "Magic defense".
+9. The first set is the cloth set of the four cloth pieces, with a 2-piece and a 4-piece step.
+10. The item card and tooltip follow Yura's reference (a Lineage 2 style card): the set's pieces listed (worn ones bright), its steps ("2 pieces: …", reached ones bright); the name and the type lines restyled.
+
+**[builder]** calls: the spear takes two hands (no spear ships yet); a skill's requirement is "any of its weapon types" and "any of its armor types", not "a sword and a shield" (added when a skill needs it); the basic attack, consumables' use skills, enemies' skills and passives that change slots (`AllowsDualWield`, `InventorySlotBonus`) take no requirement (bake refuses it); the check order is requirements, cooldown, item; no saved field changes (types, sets and stats are content or derived), so no `OldSave_…` test.
+
+### Task 1: weapon and armor types on items
+
+**Reviewers:** architecture, design
+**Read:** design items-and-enhancement.md (Item model, Equipment slots), characters-and-progression.md (Planned classes); guidelines content, items, testing
+
+**Files:**
+- Create: `Assets/_Pit/Scripts/Sim/Content/WeaponType.cs`, `ArmorType.cs`.
+- Modify: `ContentAssets/ItemAsset.cs`, `Sim/Content/ContentDefinitions.cs`, `ContentBlob.cs` (`ItemBlob.Weapon`, `ItemBlob.Armor`), `ContentBlobBuilder.cs` (checks), `Authoring/ContentAssetConverter.cs`, `Sim/Items/EquipmentFit.cs`.
+- Content: the shipped items' types (answer 1), `leather_armor.asset` (light, `Defense` and `MaxHp` a bit over `cloth_armor`'s, price likewise, the cloth armor's `Look` with a leather-brown `Tint`, the cloth armor's icon until Task 7), the general store sells it, `warrior.asset` `StartingGear` = `leather_armor`.
+- Test: `Tests/EditMode/Content/ContentBlobTests.cs`, `ItemContentTests.cs`, `Tests/EditMode/Items/EquipmentTests.cs`.
+
+**Interfaces:**
+- Produces: `[Flags] enum WeaponType { None = 0, OneHandedSword = 1, TwoHandedSword = 2, OneHandedAxe = 4, TwoHandedAxe = 8, Spear = 16, Shield = 32, PhysicalBow = 64, MagicBow = 128, OneHandedStaff = 256, TwoHandedStaff = 512, Wand = 1024 }` and `[Flags] enum ArmorType { None = 0, Robe = 1, Light = 2, Heavy = 4 }` in `Pit.Sim.Content` (values saved in assets: never renumbered; an item holds one bit, a skill in Task 2 any combination). `EquipmentFit.EquipmentTypeOf(WeaponType weapon)` → `OneHandedWeapon` (one-handed sword, one-handed axe, one-handed staff, wand), `TwoHandedWeapon` (two-handed sword, two-handed axe, spear, both bows, two-handed staff), `Shield`, `None` for none or several bits. `ItemBlob.Weapon`, `ItemBlob.Armor`.
+
+- [ ] **Step 1: Write the failing tests:** `EquipmentTests.EquipmentTypeOf_EachWeaponType_TakesItsHands` (all eleven, plus None and two bits → None); `ContentBlobTests.Build_WeaponItem_EquipmentDisagreesWithType_Throws` (a `OneHandedWeapon` item of type `TwoHandedAxe`), `Build_WeaponOrShieldWithoutWeaponType_Throws`, `Build_WeaponTypeOnNonWeapon_Throws`, `Build_ArmorTypeOutsideHelmetArmorGlovesBoots_Throws` (a cloak, a ring, a shield), `Build_TypeWithSeveralBits_Throws`, `Build_ItemTypes_Baked`; `ItemContentTests` asserts every shipped weapon, shield, helmet, armor, gloves and boots has its type and the warrior starts in `leather_armor`.
+- [ ] **Step 2:** Run them: they fail (no types).
+- [ ] **Step 3:** Implement: the fields, the converter, the bake checks (the item's `Equipment` stays authored; a weapon's must equal `EquipmentTypeOf(Weapon)`), the content above. `EquipmentType` and the slot rules are untouched.
+- [ ] **Step 4:** Run the new tests and the `Content`, `Items`, `Save` and `Roster` EditMode tests: green. Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/items-and-enhancement.md`: the planned weapon and armor types become built (the shipped items' types, the spear's hands as a builder call, the shield and armor scrolls, `leather_armor`); `characters-and-progression.md`: the warrior's starting armor. Commit `feat: weapon and armor types on items`.
+
+### Task 2: skills tied to weapon and armor types
+
+**Reviewers:** architecture, design, performance
+**Read:** design skills.md (Planned: weapon skills, The skill bar), combat.md (Autobattle), characters-and-progression.md (Planned classes); guidelines systems, content, tick, testing, performance-tests
+
+**Files:**
+- Create: `Assets/_Pit/Scripts/Sim/Skills/SkillRequirements.cs`.
+- Modify: `SkillAsset.cs`, `ContentDefinitions.cs`, `ContentBlob.cs` (`SkillBlob.Weapons`, `SkillBlob.Armors`), `ContentBlobBuilder.cs`, `ContentAssetConverter.cs`, `Sim/Units/UnitComponents.cs` (`SkillUseResult.RequirementsNotMet = 70`), `Sim/Combat/SkillUsability.cs`, `Sim/AI/HandUseRefusal.cs`, `Sim/Items/ApplyPermanentStatsSystem.cs`.
+- Content: `whirlwind` → one- and two-handed swords and axes; `second_wind` → light or heavy armor; `toughness` → heavy armor, its description "Passively raises maximum health while heavy armor is worn."
+- Test: `Tests/EditMode/Skills/SkillRequirementsTests.cs` (new), `Combat/SkillUsabilityTests.cs`, `Items/EquipmentTests.cs` (the stats rebuild), the `AI/` autobattle tests, `Content/ContentBlobTests.cs`, `ItemContentTests.cs`, `Performance/StressTests.cs`.
+
+**Interfaces:**
+- Consumes: Task 1's `WeaponType`, `ArmorType`, `ItemBlob.Weapon`, `ItemBlob.Armor`.
+- Produces: `struct GearTypes { public WeaponType Held; public ArmorType Worn; }` (both hands' weapon types or'ed; the body armor's type) and `struct SkillRequirements` (`default(SkillRequirements)` is enough) with `GearTypes GearOf(DynamicBuffer<EquipmentSlot> equipment, ref ContentBlob content)` (slots by `EquipmentLayout`) and `bool AreMet(ref SkillBlob skill, GearTypes gear)` (no weapon bits, or one held; no armor bits, or the worn one among them). The UI (Task 3) calls the same two methods. `SkillUsability.Check` returns `RequirementsNotMet` before `OnCooldown`; a unit without equipment (an enemy) has empty gear.
+
+- [ ] **Step 1: Write the failing tests:** `SkillRequirementsTests`: `AreMet_NoRequirement_True`, `AreMet_WeaponInEitherHand_True` (a sword in the off hand), `AreMet_OtherWeapon_False`, `AreMet_ArmorCountsBodyPieceOnly` (heavy helmet, robe armor → heavy unmet); `SkillUsabilityTests.Check_RequirementsNotMet_BeforeCooldown`; `EquipmentTests.BoundPassive_GivesNothingWithoutItsArmor` and `BoundPassive_ReturnsWhenArmorPutOn`; `Autobattle_SkipsUnusableLoopedSkill_UsesNext` (Whirlwind looped first on a warrior holding no weapon: the next looped skill is used, and the warrior never stands trying Whirlwind); `HandUse_RequirementsNotMet_SaysSo` ("Requirements not met."); bake: `Build_RequirementOnBasicAttack_Throws`, `…OnConsumableUseSkill_Throws`, `…OnEnemySkill_Throws`, `…OnDualWieldOrSlotPassive_Throws`, `Build_SkillRequirements_Baked`; `ItemContentTests` asserts the three skills' requirements.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement: the fields (`[Flags]` fields show as a multi-choice in the inspector), the bake checks, `SkillRequirements`, `SkillUsability` (a read-only `BufferLookup<EquipmentSlot>`), `HandUseRefusal`'s words, and `ApplyPermanentStatsSystem` adding a known passive's modifiers only when `AreMet` (its gear computed once per character; equipment changes already raise `PermanentStatsChanged`). The content above.
+- [ ] **Step 4:** Add `StressTests.BigField_FullLoopedBars_TickUnderCeiling`: the big field's four groups with every character's bar full of looped skills (two of them consumables, one with an unmet requirement), under the existing tick ceiling. Run the new tests and the `AI`, `Combat`, `Skills`, `Items`, `Integration` tests and `StressTests` (through `tools/run-editmode-tests.ps1` if the editor is closed, else listed as pending): green, the tick within its noise. Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/skills.md` (weapon skills built: any of the listed types, either hand, body armor, passives bound, what takes no requirement, "Requirements not met.", the check order) and `guidelines/systems.md` (the requirement is `SkillRequirements`, called by `SkillUsability`, the stats rebuild and the UI). Commit `feat: skills tied to weapon and armor types`.
+
+### Task 3: unusable skills dimmed, requirements in the skill tooltip
+
+**Reviewers:** architecture, ui, design
+**Read:** design interface-bars-and-panels.md (The bottom bar), interface-character-windows.md (Skills), skills.md (Planned: weapon skills); guidelines structure, testing; architecture presentation-ui-framework.md, presentation-character-windows.md
+
+**Files:**
+- Modify: `UI/BottomBar/BottomBarReader.cs` (`CanBeUsed` also asks `SkillRequirements`), `UI/Skills/SkillsReader.cs`, `SkillsSnapshot.cs`, `SkillRowView.cs` (a known skill whose requirements are unmet is dimmed like a bar slot), `UI/Common/SkillTooltip.cs` and `ContentFacts.cs` (the requirement lines), (unmet lines in the existing `UiConfig.WarningColor`).
+- Test: `Tests/EditMode/UI/BottomBarReaderTests.cs`, `SkillsControllerTests.cs` or `SkillsViewTests.cs`, `ContentFactsTests.cs`.
+
+**Interfaces:**
+- Consumes: Task 2's `SkillRequirements.GearOf`, `AreMet`, `SkillBlob.Weapons`, `SkillBlob.Armors`.
+- Produces: a skill tooltip with a line `Weapon: sword, axe` and/or `Armor: light, heavy` under its description: a weapon family is named once when both its one- and two-handed types are listed (sword, axe, staff), else by the type's full name ("one-handed sword", "spear", "shield", "physical bow", "magic bow", "wand"); a line the selected character does not meet now is in `UiConfig.WarningColor`.
+
+- [ ] **Step 1: Write the failing tests:** `BottomBarReaderTests.Slot_RequirementsNotMet_Dimmed` (and lit again when a sword is put on); `SkillsControllerTests.KnownSkill_RequirementsNotMet_Dimmed`, a dimmed passive too; `ContentFactsTests.Requirements_FamiliesNamedOnce` (Whirlwind → "Weapon: sword, axe"), `Requirements_ArmorLine` (Second wind → "Armor: light, heavy"), `Requirements_Unmet_InWarningColor`.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above; the readers read the equipment buffer read-only, allocate nothing once warm, and walk only when they walk today (the roster's walk marks an equipment change).
+- [ ] **Step 4:** Run the `UI` tests: green. Format, `console get` clean. The screenshot tour shows the skills window (pending if the editor is open).
+- [ ] **Step 5:** `docs/design/interface-bars-and-panels.md` and `interface-character-windows.md`: a skill whose requirements are unmet is dimmed on the bar and in the skills window; its tooltip's requirement lines. Commit `feat: unusable skills dimmed, requirements in the skill tooltip`.
+
+### Task 4: magic attack and magic defense
+
+**Reviewers:** architecture, design, performance
+**Read:** design combat.md (Hits and damage, planned magic attack and magic defense, Critical hits), skills.md (Planned: skill damage from two attacks), items-and-enhancement.md (Base defense); guidelines systems, content, testing
+
+**Files:**
+- Modify: `Sim/Stats/StatType.cs` (`MagicAttack = 130`, `MagicDefense = 140`), `StatBlock.cs` (two fields appended, `Get`, `Set`, `Equals`, `GetHashCode`), `StatRules.cs`, `LevelingRules.cs`, `Sim/Combat/CombatRules.cs`, `SkillHits.cs`, `SkillAsset.cs`, `ContentDefinitions.cs`, `ContentBlob.cs` (`SkillBlob.MagicDamagePercent`), `ContentBlobBuilder.cs`, `ContentAssetConverter.cs`, the UI config's `StatLines` (renamed rows and the two new ones, with tooltips), the debug panel's stat list if it lists stats.
+- Content: `spark_strike.asset` (enemy skill: `Kind` Magic, `DamagePercent` 0, `MagicDamagePercent` 100, `Range` and `ImpactTicks` as `bite`'s, a cooldown of 6 s); the rat king knows it and gets a `MagicAttack` equal to its `Attack`; `amber_necklace.asset` (`Necklace`, `MagicDefense` +3, price as `copper_ring`'s, the copper ring's icon until Task 7), sold by the general store.
+- Test: `Tests/EditMode/Combat/CombatRulesTests.cs`, `DamageAndDeathTests.cs`, `Stats/StatRulesTests.cs`, `Content/ContentBlobTests.cs`, `ItemContentTests.cs`.
+
+**Interfaces:**
+- Produces: `CombatRules.CalculateDamage(int attack, int damagePercent, int defense, int magicAttack, int magicPercent, int magicDefense)`: each part is its attack × its percent / 100 minus its defense, floored at 0; the sum is floored at `MinDamage` when either percent is above 0, else 0 (the old three-argument form is removed, its callers moved). `SkillBlob.DamagePercent` stays the physical percent (its tooltip says so).
+
+- [ ] **Step 1: Write the failing tests:** `CombatRulesTests.Damage_TwoParts_EachCutByItsDefense` (attack 20 × 100% − defense 5 = 15, magic 10 × 50% − magic defense 2 = 3 → 18), `Damage_PartBelowItsDefense_AddsZero`, `Damage_OnlyMagic_FlooredAtMinDamage`, `Damage_NoPercents_Zero`; `DamageAndDeathTests.MagicSkill_UsesMagicAttackAndMagicDefense`; `StatRulesTests.MagicStats_SumModifiers`; `ContentBlobTests.Build_NegativeMagicDamagePercent_Throws`, `Build_MagicDamageOnFriendlySkill_Throws`; `ItemContentTests`: the rat king knows `spark_strike`, the necklace gives `MagicDefense`.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above; the crit, the spread and the block stay after the sum as today (one number per hit).
+- [ ] **Step 4:** Run the `Combat`, `Stats`, `Content`, `Effects`, `AI`, `Integration`, `UI` tests: green. Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/combat.md` and `skills.md`: magic attack and defense built (the formula, the rat king's spark strike); `items-and-enhancement.md`: the necklace; `interface-character-windows.md`: the stats rows' names. Commit `feat: magic attack and magic defense`.
+
+### Task 5: armor sets
+
+**Reviewers:** architecture, design
+**Read:** design items-and-enhancement.md (Planned: armor sets, Enhancement); guidelines content, items, systems, testing
+
+**Files:**
+- Create: `ContentAssets/SetAsset.cs` (`Items`, `Steps`: a list of `{ int Pieces; List<StatModifierEntry> Modifiers; }`), `Content/Sets/cloth_set.asset`.
+- Modify: `ContentCatalog.cs` (the sets' list), `ContentDefinitions.cs`, `ContentBlob.cs` (`ContentBlob.Sets`, `SetBlob`, `ItemBlob.SetId`), `ContentBlobBuilder.cs`, `ContentAssetConverter.cs`, `Sim/Stats/StatModifier.cs` (`SourceSetId`), `StatModifierEditor.RemovePermanentModifiers` (also by set), `ApplyPermanentStatsSystem.cs`.
+- Content: `cloth_set`: `cloth_hood`, `cloth_armor`, `cloth_gloves`, `cloth_boots`; 2 pieces: `Defense` +1; 4 pieces: `MagicDefense` +1 and `MaxHp` +10 (placeholders).
+- Test: `Items/EquipmentTests.cs` (or a new `Items/SetTests.cs`), `Content/ContentBlobTests.cs`, `ItemContentTests.cs`.
+
+**Interfaces:**
+- Produces: `SetBlob { ContentId Id; FixedString64Bytes Key; BlobArray<ContentId> ItemIds; BlobArray<SetStepBlob> Steps; }`, `SetStepBlob { int Pieces; BlobArray<StatModifier> Modifiers; }` (tagged `SourceSetId`), `ItemBlob.SetId` (none outside a set), `ContentBlob.FindSet(ContentId)`. The worn count is the number of distinct set items worn; every step whose `Pieces` ≤ that count adds its modifiers; an enhanced piece counts as its template.
+
+- [ ] **Step 1: Write the failing tests:** `EquipmentTests.Set_TwoOfFour_GivesFirstStepOnly`, `Set_Full_GivesEveryStep`, `Set_EnhancedPieceCountsAsTemplate`, `Set_PieceTakenOff_StepGone`, `Set_TwoSetsCombined_EachCounts` (a test-built second set); `ContentBlobTests.Build_ItemInTwoSets_Throws`, `Build_SetStepPiecesOutOfRange_Throws` (0, more than its items, steps not ascending), `Build_SetWithNonEquipment_Throws`, `Build_Set_Baked`; `ItemContentTests`: the cloth set and its four items.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above.
+- [ ] **Step 4:** Run the `Items`, `Stats`, `Content`, `Save`, `Integration` tests: green. Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/items-and-enhancement.md`: armor sets built (the cloth set; partial and full steps; enhancement). Commit `feat: armor sets with partial and full bonuses`.
+
+### Task 6: the item card and tooltip restyled, with types and sets
+
+**Reviewers:** architecture, ui, design
+**Read:** design interface-character-windows.md (Inventory: the tooltip and the card), items-and-enhancement.md (weapon and armor types, armor sets); guidelines structure, testing; architecture presentation-ui-framework.md, presentation-character-windows.md
+
+**Files:**
+- Modify: `UI/Common/ItemText.cs` (split as it grows: the set block in `ItemSetText.cs`), `ItemCard.cs`, `ItemTooltip.cs`, `UI/UiConfig.cs` (the set's lit and dim colors), the card's and the tooltip's prefabs only if the layout needs a second text (the type at the right of the name).
+- Test: `Tests/EditMode/UI/ItemTooltipTests.cs`, `ItemCardTests.cs`.
+
+**Interfaces:**
+- Consumes: Task 1's `ItemBlob.Weapon`/`Armor` (through the item asset), Task 5's sets (through `SetAsset` and the reader of the selected character's worn items).
+
+The card, after Yura's reference (layout only; our colors and font):
+
+```
++3 Long sword                        Sword
+One-handed weapon · Rank 1 · Common
+Physical attack 14 (8 +6)
+Cloth set (2/4)                       <- only for a set item
+  Cloth hood          (worn: bright, else dim)
+  Cloth armor
+  Cloth gloves
+  Cloth boots
+2 pieces: Physical defense +1         (reached: bright, else dim)
+4 pieces: Magic defense +1, Max HP +10
+<description, dimmer>
+Enhancement 3 / 10 · Locked
+Price 120
+Right click: equip
+```
+
+The type at the right: the armor type ("Robe", "Light", "Heavy") for an armor piece, the weapon family ("Sword", "Axe", "Spear", "Shield", "Bow", "Staff", "Wand") for a weapon; nothing for others. The `+N` moves before the name everywhere the name shows (lists too). A stat changed by enhancement shows its base and the enhancement in brackets. The short tooltip: the name line with its type, the stats, and one line "Cloth set (2/4)". The worn count is the hovered item's owner's (a stash or shop item: the selected character's).
+
+- [ ] **Step 1: Write the failing tests:** `ItemCardTests.Name_EnhancedPrefix` ("+3 Long sword"), `Card_TypeAtRight_ArmorAndWeapon`, `Card_EnhancedStat_ShowsBaseAndEnhancement`, `Card_SetBlock_WornPiecesAndReachedSteps`, `Tooltip_SetLine_Count`, `Card_NoSet_NoSetBlock`.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement; no allocation per frame in a list row (the name stays written through `AppendName`).
+- [ ] **Step 4:** Run the `UI` tests: green. Format, `console get` clean. The screenshot tour (pending if the editor is open) with a card of a set item and of an enhanced weapon; the UI reviewer gets the pictures.
+- [ ] **Step 5:** `docs/design/interface-character-windows.md`: the card's and the tooltip's new layout (Yura, 2026-12-20, reference). Commit `feat: item card and tooltip with types and sets`.
+
+### Task 7: icons of the leather armor and the amber necklace
+
+**Reviewers:** design
+**Read:** design items-and-enhancement.md; the art flow (`docs/process.md`); skill `pit-pixel-art`
+
+- [ ] **Step 1:** A cloud session draws `leather_armor.png` and `amber_necklace.png` (32×32, the icons' style) and pushes them on `plan06-m2-types-magic-sets-art` (art flow).
+- [ ] **Step 2:** The PC session merges that branch, imports them as the other item icons are imported, and points the two items' `Icon` at them; the content tests stay green.
+- [ ] **Step 3:** Commit `art: leather armor and amber necklace icons` (the art commit and the merge, as the art flow allows).
+
+### M2 end
+
+The whole-PR review (architecture, design, performance, ui) on the milestone diff, its fixes as `fix: milestone review findings`; the screenshot tour attached to the PR; the Status line, `roadmap.md` and the design README's state paragraph updated last; Yura's go before merge.
+
+---
+
+## M3 to M8 — outlines
+
 
 Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions below are asked then, the answers recorded in `docs/design/`, and the milestone's tasks written into this file. The task lists are a first cut.
-
-### M2 — weapon and armor types, magic attack and magic defense, armor sets
-
-- Tasks (first cut): (1) `WeaponType` and `ArmorType` on item content, today's `EquipmentType` (one- or two-handed weapon, shield) derived from the weapon type so `EquipmentFit` and old saves keep working, bake checks; the shipped items get their types. (2) Skill content ties a skill to weapon types and an armor type; `SkillUsability` refuses it otherwise; the skills window and the bar dim it with a reason; autobattle skips it. (3) `MagicAttack` and `MagicDefense` stats, damage from two attack percents with each part cut by its own defense (`SkillHits`/damage rules), the stats window rows, jewelry's magic defense. (4) `SetAsset` with piece-count bonuses as equipment modifiers, the item tooltip lists the set and its reached steps; an iron set from the shipped iron and leather pieces (or a new one).
-- Real content: the warrior's skills tied to its weapon types (Whirlwind to swords and axes, say); a set; jewelry with magic defense.
-- To ask: whether armor scrolls still enhance the shield (now a weapon type); which shipped items get which types (cloth = robe?, leather = light, iron = heavy); the warrior's weapon and armor lists now (Plan 07 reworks it); whether a two-handed axe is `great_axe`; how a bound skill shows when unusable (dimmed with a tooltip reason, proposed); the set's look in the tooltip; whether the shield's absence also blocks a skill (the tank's, later); which words win on a slot whose weapon is wrong and which also cools down (proposed: the weapon, as "None left." does, since waiting doesn't help).
-- From M1: the UI can't build `SkillUsability`, so the weapon and armor condition is a readonly rule struct over the values it needs that `SkillUsability.Check`, the bar and the skills window all call (`guidelines/systems.md`); a stress case with full looped skill bars, some of them consumables, since `Check` runs once per looped slot and the stress tanks have two skills each.
 
 ### M3 — skill levels and exclusive buffs
 
