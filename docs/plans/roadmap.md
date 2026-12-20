@@ -19,7 +19,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | Stash cap | done (`2026-12-18-stash-cap.md`; PR #54) |
 | Main review fixes (after Plan 05) | done (`2026-12-19-main-review-fixes.md`; PR #55) |
 | Agent tooling | done (`2026-12-19-agent-tooling.md`; PRs #58 and #57, the CI) |
-| **06 — combat mechanics** | **next** (content plans, below); plan not written yet |
+| **06 — combat mechanics** | **next**: plan written (`2026-12-20-06-combat-mechanics.md`, 8 milestones, M1 detailed), waiting for Yura's approval |
 | 07 — classes | after 06; plan not written yet |
 | 08 — items and crafting | after 07; plan not written yet |
 | 09 — the start of the game and the world | after 08; plan not written yet |
@@ -39,12 +39,7 @@ Every new mechanic of Plan 06 ships with at least one skill or item that uses it
 
 ### Plan 06 — combat mechanics
 
-1. Preparation: split `CharacterDecisionSystem` and `SaveLoader` (project audit, 2026-12-19; Tech debt below) before the new skills add to them.
-2. Weapon and armor types: a weapon type on weapons, an armor type (robe, light, heavy) on armor, each class's lists, skills tied to types (only the basic attack with another weapon); the magic attack stat and skill damage from both attacks. To ask: the full list of weapon types (the healer's magic weapon too), which pieces carry an armor type, the magic bow's basic shot.
-3. Mana: mana and its regeneration, HP regeneration, skill mana costs, a mana potion; toggle skills; exclusive buffs.
-4. Ranged attacks: projectiles, physical and magic bows overriding the basic attack (the open bow questions, design README section 6, are asked then).
-5. Area and multi-hit attacks (whirlwind hits more than one target), skill upgrades.
-6. What the support and melee classes need: resurrection at the body, and a way for the tank to hold enemies (enemies now attack the nearest character, so to ask: a taunt or another rule). Candidates to ask about here: control effects, block, parry and counter, charge, damage types.
+Written on 2026-12-20: `2026-12-20-06-combat-mechanics.md` (Yura's answers in its Decisions). Milestones: M1 preparation (split `CharacterDecisionSystem` and `SaveLoader`, one skill usability check; detailed); M2 weapon and armor types, magic attack and magic defense, armor sets; M3 skill levels and exclusive buffs; M4 mana, regeneration and toggles; M5 projectiles and bows; M6 area and multi-hit attacks, skill upgrades; M7 taunt and resurrection; M8 stun, knockback and charge. M2 to M8 are outlines with their "To ask" lists, detailed with Yura before each starts. Block, parry and counter go to the tank in Plan 07 or later; damage types, accuracy and dodge, life steal stay later.
 
 ### Plan 07 — classes
 
@@ -78,7 +73,7 @@ Kept from the older lists and not yet placed in a plan: monster tiers (design: c
 
 ## Tech debt
 
-Found by reviews and deferred, grouped by the review that found it; each is best done when the code around it changes. Two items flagged by the project audit (2026-12-19) for the content plans: split `CharacterDecisionSystem` and `SaveLoader` (Plan 03 review list) before new classes and skills add to them; this is Plan 06's first milestone.
+Found by reviews and deferred, grouped by the review that found it; each is best done when the code around it changes. Two items flagged by the project audit (2026-12-19) for the content plans: split `CharacterDecisionSystem` and `SaveLoader` (Plan 03 review list) before new classes and skills add to them; this is Plan 06's first milestone (M1, Tasks 1 and 2).
 
 ### From the state table (moved here on 2026-12-19)
 
@@ -160,7 +155,7 @@ Found by the reviews of the UI text fixes (2026-12-19) and deferred.
   - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).
   - Life steal, one stat (design: combat).
   - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Trophies stack as high as the materials that stack highest (`MaxStack`, Yura 2026-12-14) and are cheap, a low `Price` (design: economy). The trophy item kind itself, the rat tail and the wolf tail, is built (Plan 05 M4d, Task 19f, Yura 2026-12-13); the wolf pelt stays a resource. What is left is the humanoid-only gold rule.
-- Second layer: item sets, gem sockets, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items). Recipe unlocks moved to Plan 08.
+- Second layer: item sets, gem sockets, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items). Recipe unlocks moved to Plan 08, armor sets to Plan 06 (M2).
 
 ## Final version (Yura, 2026-12-07)
 

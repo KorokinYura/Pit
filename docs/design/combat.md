@@ -3,6 +3,7 @@
 ## Hits and damage
 
 - Every unit has a basic attack (from its class, or from its enemy definition) and may have skills. A hit deals attack × the skill's damage percent / 100 minus the target's defense, but never less than `MinDamage` (config). **[builder]**
+- **Planned: magic attack and magic defense [Yura, 2026-12-20, Plan 06].** A hit becomes physical attack × the skill's physical percent / 100 plus magic attack × its magic percent / 100 (see skills, planned skill damage from two attacks); the basic attack is physical (staves and bows too). **[builder]** The physical part is lowered by the target's defense and the magic part by its new **magic defense**, each part on its own, and the sum is never below `MinDamage`. Armor gives defense, jewelry magic defense (see items, planned weapon and armor types); classes, enemies, passives and effects may give either.
 - Attack speed shortens the basic attack's cooldown; other skills keep their own cooldown.
 - A hit lands at its swing's impact (see hit timing below; a bow's arrow: see planned bows); there is no miss chance yet. (Planned later: accuracy and dodge, also for physical and magic skills. **[Yura, 2026-12-03]**)
 - Rules math is whole numbers (HP, stats, chances in permille, percents).
@@ -32,7 +33,11 @@
 
 ## Enemies
 
-- An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands (a character behind walls is ignored unless a skill reaches it): it uses its first ready enemy-targeted skill in range (its skills, then the basic attack; skills aimed at itself or allies are never used); in range with everything on cooldown it waits in place; otherwise it walks up to basic attack range. Without a target it walks back to its home (the center of the cell of its zone it spawned on; see world-and-locations). **[builder]**
+- An enemy attacks the nearest living character (planned exception: taunt, below) within its aggro range that it can walk to or hit from where it stands (a character behind walls is ignored unless a skill reaches it): it uses its first ready enemy-targeted skill in range (its skills, then the basic attack; skills aimed at itself or allies are never used); in range with everything on cooldown it waits in place; otherwise it walks up to basic attack range. Without a target it walks back to its home (the center of the cell of its zone it spawned on; see world-and-locations). **[builder]**
+
+### Planned: taunt **[Yura, 2026-12-20, Plan 06]**
+
+- A tank holds enemies with a **taunt** skill: enemies near it attack the taunter for a few seconds instead of the nearest character. **[Yura]** (Chosen over a threat table, which would change every enemy's AI.) **[builder]** The taunt is an effect on each enemy within the skill's range: while it lasts, the enemy's target is the effect's source, as long as the source is alive in its location. It lands by the debuff chance rule (debuff resist) like any debuff, and a later taunt by another character refreshes it with the new caster as the source (the refresh rule). Its range, duration and chance are content; the rest is asked before its milestone.
 
 ### Planned: temperament **[Yura, 2026-12-05]**
 
@@ -99,4 +104,4 @@
 - A bow replaces its holder's basic attack with a bow shot, whatever the holder's class (an equipped weapon can override the basic attack); only the skills of the classes bound to bows work with it (see characters, planned classes; **[Yura, 2026-12-20]**). A bow is two-handed.
 - A bow shot launches an arrow that flies to its target, and the damage is calculated when the arrow hits, not when it leaves. **[Yura, 2026-12-07]** **[builder]** The shot has its swing like any attack, and the arrow leaves at the impact (the checks of hit timing apply then); the crit is rolled and the user's stats are read when the arrow hits, an exception to "stats at the impact" above. The arrow's flight details are open questions (see README, section 6).
 - A character with a bow may shoot point-blank, so the AI needs no kiting: it only stays within the shot's range.
-- **[Yura, 2026-12-20]** There are **physical bows** (the archer's) and **magic bows** (the magic archer's). Only bows shoot: a staff, a magic one too, has an ordinary physical melee basic attack, and its magic is in the skills of the class that holds it. What kind of damage a magic bow's basic shot deals is asked when Plan 06 is written.
+- **[Yura, 2026-12-20]** There are **physical bows** (the archer's) and **magic bows** (the magic archer's). Only bows shoot: a staff, a magic one too, has an ordinary physical melee basic attack, and its magic is in the skills of the class that holds it. A magic bow's basic shot is physical too; a magic bow carries a higher magic attack than a physical bow, for its holder's skills. **[Yura, 2026-12-20, Plan 06]**
