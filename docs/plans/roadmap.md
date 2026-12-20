@@ -19,7 +19,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | Stash cap | done (`2026-12-18-stash-cap.md`; PR #54) |
 | Main review fixes (after Plan 05) | done (`2026-12-19-main-review-fixes.md`; PR #55) |
 | Agent tooling | done (`2026-12-19-agent-tooling.md`; PRs #58 and #57, the CI) |
-| **06 — combat mechanics** | **next**: plan written (`2026-12-20-06-combat-mechanics.md`, 8 milestones, M1 detailed), waiting for Yura's approval |
+| **06 — combat mechanics** | **next**: plan approved (`2026-12-20-06-combat-mechanics.md`, PR #61; 8 milestones, M1 detailed); next: M1 |
 | 07 — classes | after 06; plan not written yet |
 | 08 — items and crafting | after 07; plan not written yet |
 | 09 — the start of the game and the world | after 08; plan not written yet |
