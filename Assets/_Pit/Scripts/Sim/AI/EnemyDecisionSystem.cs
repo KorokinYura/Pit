@@ -61,7 +61,7 @@ namespace Pit.Sim.AI
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
-            var context = new DecisionContext
+            var context = new EnemyDecisionContext
             {
                 Rules = SystemAPI.GetSingleton<DecisionRules>(),
                 Tick = SystemAPI.GetSingleton<SimClock>().Tick,
@@ -106,7 +106,7 @@ namespace Pit.Sim.AI
             context.Sensed.Dispose();
         }
 
-        private void Decide(Entity enemy, ref EnemyBlob definition, float2 home, in NavGridView map, ref DecisionContext context)
+        private void Decide(Entity enemy, ref EnemyBlob definition, float2 home, in NavGridView map, ref EnemyDecisionContext context)
         {
             var body = context.Body(enemy);
             bool hasTarget = TryFindTarget(enemy, ref definition, map, ref context, out var target, out bool canWalkTo);
@@ -157,7 +157,7 @@ namespace Pit.Sim.AI
         /// skill range) or walk to. A target it can't walk to would make movement search the whole grid on every replan
         /// and freeze the enemy, so out of skill range it is ignored. <paramref name="canWalkTo"/> tells which case it is.
         /// </summary>
-        private bool TryFindTarget(Entity enemy, ref EnemyBlob definition, in NavGridView map, ref DecisionContext context, out Entity target, out bool canWalkTo)
+        private bool TryFindTarget(Entity enemy, ref EnemyBlob definition, in NavGridView map, ref EnemyDecisionContext context, out Entity target, out bool canWalkTo)
         {
             var body = context.Body(enemy);
             float reach = LongestReach(ref definition, ref context);
@@ -180,7 +180,7 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>The longest range among the enemy's enemy-targeted skills, the basic attack included.</summary>
-        private float LongestReach(ref EnemyBlob definition, ref DecisionContext context)
+        private float LongestReach(ref EnemyBlob definition, ref EnemyDecisionContext context)
         {
             float reach = 0f;
             for (int i = 0; i <= definition.SkillIds.Length; i++)
@@ -197,7 +197,7 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>The first skill aimed at enemies whose range covers <paramref name="distance"/> and that the enemy can use now: own skills in order, then the basic attack.</summary>
-        private bool TryPickSkill(Entity enemy, ref EnemyBlob definition, float distance, ref DecisionContext context, out ContentId skillId)
+        private bool TryPickSkill(Entity enemy, ref EnemyBlob definition, float distance, ref EnemyDecisionContext context, out ContentId skillId)
         {
             for (int i = 0; i <= definition.SkillIds.Length; i++)
             {
@@ -215,7 +215,7 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>Per-update values and lookups shared by every enemy decided this tick.</summary>
-        private struct DecisionContext
+        private struct EnemyDecisionContext
         {
             public DecisionRules Rules;
             public uint Tick;

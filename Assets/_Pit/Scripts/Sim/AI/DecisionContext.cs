@@ -20,7 +20,7 @@ namespace Pit.Sim.AI
     /// <summary>
     /// Per-update values, lookups and scratch memory shared by every character CharacterDecisionSystem decides this tick
     /// and by the parts it decides with (AutobattleTargets, LoopedSkills, ManualOrders), and the intents they write. It is
-    /// large: pass it by ref. Enemies have a context of their own, nested in EnemyDecisionSystem.
+    /// large: pass it by ref. Enemies have their own, EnemyDecisionContext.
     /// </summary>
     internal struct DecisionContext
     {
