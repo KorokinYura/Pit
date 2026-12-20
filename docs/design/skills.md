@@ -46,8 +46,12 @@
 ## Planned: weapon skills **[Yura, 2026-12-08]**
 
 - Each weapon type (sword, axe, mace, spear, dagger, bow and so on) has its own set of skills, active and passive, so characters of one class play differently by their weapon: a warrior with an axe is not a warrior with a mace. **[Yura]** (Idea taken from Stoneshard's weapon skill trees.)
-- **[builder]** The weapon type is a field of the weapon item. A weapon skill is usable only while the character holds a weapon of its type (in either hand, so a character with two different weapons may use both types' skills) (an active one is not used by autobattle otherwise, a passive one gives nothing otherwise). Weapon skills are learned like class skills (free with a level, for gold or from a skill book) and go on the skill bar like any skill. Weapon skills wait until new classes are added, and who may learn which weapon's skills is decided then (see the open questions, README, section 6). **[Yura, 2026-12-08]** The weapon type also picks the hit's physical damage type once damage types exist (see combat).
+- **[builder]** The weapon type is a field of the weapon item. A weapon skill is usable only while the character holds a weapon of its type (in either hand, so a character with two different weapons may use both types' skills) (an active one is not used by autobattle otherwise, a passive one gives nothing otherwise). Weapon skills are learned like class skills (free with a level, for gold or from a skill book) and go on the skill bar like any skill. Who may learn which weapon's skills: **[Yura, 2026-12-20]** each class is bound to its own weapon types (see characters, planned classes), so a weapon's skills are skills of the classes bound to that weapon, on their `Learnable` lists; another class holding that weapon only basic-attacks with it. A skill may also be tied to an armor type (robe, light, heavy) and then works only while that armor is worn, the same way. **[Yura, 2026-12-20]** The weapon type also picks the hit's physical damage type once damage types exist (see combat).
 
 ## Planned: skill upgrades
 
 - Passives that change one active skill (extra hits, area damage) need multi-hit and area attacks first. **[builder]**
+
+## Planned: skill damage from two attacks **[Yura, 2026-12-20]**
+
+- Physical, magic and hybrid classes (see characters, planned classes) need a second attack stat. **[builder, Yura agreed 2026-12-20]** Magic attack is a new stat, and a damaging skill names a percent of physical attack and a percent of magic attack (either may be 0); a hybrid class's skills use both. Until it is built, magic skills use the attack stat (see combat, critical hits).

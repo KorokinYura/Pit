@@ -92,9 +92,9 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 - Death and the new look: the dead stay in their group's location until Rejoin or Recall; each character's appearance; the cloak slot; every unit redrawn from one side; `MaxLayeredCharactersOnScreen` (see character graphics).
 - Plan 05, UI and hub: the bottom and top bars, the group panel and groups window, the character windows, the village with its walkers and its stash, shop, quests, forge and tavern windows, the settings window, the path line, autosave with its messages, the debug panel as a game window; the stash capped at `StashCapacity`.
 
-Agent tooling (no game rules) is built but for its trial CI.
+Agent tooling (no game rules) is built, its CI on every pull request to `main` too (PR #57).
 
-**Next (Yura, 2026-12-19):** content for several hours of dense play (5 to 10 classes, several locations of different difficulty, a main quest line, many new weapons and armor with their sources) before any full balance pass; see `docs/plans/roadmap.md`.
+**Next (Yura, 2026-12-19):** content for several hours of dense play (5 to 10 classes, several locations of different difficulty, a main quest line, many new weapons and armor with their sources) before any full balance pass. **[Yura, 2026-12-20]** It is built by layers, as four plans: 06 combat mechanics, 07 the classes, 08 items and crafting, 09 the start of the game and the world; each is detailed with Yura only when its turn comes. The decided rules are marked planned in the system files (characters, planned classes; skills; combat, bows; items; quests, the main chain; world; new game); the plans are in `docs/plans/roadmap.md`.
 
 ## 5. Saving
 
@@ -114,10 +114,9 @@ Agent tooling (no game rules) is built but for its trial CI.
 
 Only the questions that are asked and not yet answered. Undecided things are not described anywhere else in this document.
 
-- Weapon skills: can every class learn every weapon type's skills, or does each class have its own list of weapon types? Decided when new classes are added. **[Yura, 2026-12-08]** (See skills.)
 - Bows: the arrow's speed, whether it follows its target, what a miss means (the target died, left the location or moved away), and what is checked again when the arrow hits. (See combat.)
 - Monster tiers: does a tier raise an enemy's damage a little, or not at all? The grade steps of damage-type vulnerabilities and resistances. (See combat.)
 - The stash window's own sort order: the orders it offers and the first one are built as a **[builder]** default, not confirmed by Yura. The order is only the window's, the stash's slots don't move. (See interface-village-windows, The stash window.)
 - The windows' 60 fps run on a quieter PC and whether the reopening frames call for a canvas per window (the windows' p99 ceilings were set with Yura's OK on 2026-12-19, `docs/architecture/measurements.md`). (See interface and graphics.)
 - A click on a village walker is lost where a prop's sprite rectangle (not its drawn pixels) is in front of it. (See world and locations.)
-- Deferred by Yura until there is more content (2026-12-19): a source for `great_axe`, a source for coal and iron ore (so the long sword and what needs them can be crafted), and Dual wield's level, gold and book needs (placeholders on the warrior's `Learnable` list now). (See items and skills.)
+- Deferred by Yura until there is more content (2026-12-19): a source for `great_axe`, a source for coal and iron ore (so the long sword and what needs them can be crafted), and Dual wield's level, gold and book needs (placeholders on the warrior's `Learnable` list now). (See items and skills.) The sources go into Plan 08 and Dual wield into the warrior's rework in Plan 07 (`docs/plans/roadmap.md`).
