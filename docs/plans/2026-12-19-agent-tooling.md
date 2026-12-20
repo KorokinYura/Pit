@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task (Pit's overrides: `docs/process.md`). Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** Tasks 1–4 and 6 done (2026-12-19); Task 5 is the trial CI Yura chose, done apart from these.
+**Status:** done (Tasks 1–4 and 6: PR #58, 2026-12-19; Task 5, the CI: PR #57, 2026-12-20).
 
 **Goal:** cheaper agent work and checks a machine does instead of words: a model per kind of agent work, a code formatter and Roslyn analyzers, and a screenshot tour that lets an agent see the game.
 

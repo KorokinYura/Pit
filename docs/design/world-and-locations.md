@@ -79,7 +79,7 @@ Ideas for the final version of the game. None of this is built; the order is in 
 ### Opening locations
 
 - Only a few locations are open at the start of a new game. **[Yura]**
-- A location opens through a quest reward, or when a character finds a **passage** to it in an already open location. **[Yura]** **[builder]** A passage is a point in a location (content: position and target location). A character of any group that comes within its range opens the target for good. The player sends a group through an open passage with an order to the watched group: the whole group moves together to the target location's entry point, dead members' bodies too (they stay dead), so a group is never split between locations. Opened locations and found passages are saved.
+- A location opens through a quest reward, or when a character finds a **passage** to it in an already open location. **[Yura]** **[Yura, 2026-12-20]** For now new locations open only as rewards of main chain quests (see quests, the main chain); Plan 09 builds this part, passages come later. Locations differ in their look and their enemies. **[Yura, 2026-12-20]** **[builder]** A passage is a point in a location (content: position and target location). A character of any group that comes within its range opens the target for good. The player sends a group through an open passage with an order to the watched group: the whole group moves together to the target location's entry point, dead members' bodies too (they stay dead), so a group is never split between locations. Opened locations and found passages are saved.
 - Sending a group from the hub works for every open location; the tutorial's **teleport** is taken to be this. **[builder]**
 - **World map:** a window with the open locations and the found passages between them; the player sends a group from it. **[Yura]** **[builder]** Locations not yet open are hidden, or shown as unknown when a found passage leads to them.
 
@@ -94,7 +94,7 @@ Ideas for the final version of the game. None of this is built; the order is in 
 
 ### Settlements and reputation **[Yura, 2026-12-08]**
 
-- Friendly camps and villages in locations (the NPCs above) are **settlements**. Doing a settlement's quests (contracts) raises the player's **reputation** with it, and higher reputation opens better goods in its trader and better contracts. **[Yura]** (Idea taken from Stoneshard.)
+- Friendly camps and villages in locations (the NPCs above) are **settlements**. Doing a settlement's quests (contracts) raises the player's **reputation** with it, and higher reputation opens better goods in its trader and better contracts. **[Yura]** (Idea taken from Stoneshard.) **[Yura, 2026-12-20]** For now only the tutorial camp's NPCs give quests (see quests); settlements stay a later idea.
 - **[builder]** A settlement is content: its NPCs, its trader (an NPC window like a shop, its goods listed by reputation level) and its contracts (repeatable quests given by its NPCs, claimed at them as other NPC quests). Reputation is a whole number per settlement, raised by a new quest reward, reputation with the quest's settlement (see quests), and saved with the player state. The tutorial's allied camp is a settlement, so its quests raise reputation with it. It is never lost, so the game stays calm. Levels and their thresholds are content of the settlement. The hub is not a settlement and has no reputation.
 
 ### Generated dungeons **[Yura, 2026-12-08]**

@@ -17,9 +17,17 @@
 - **Progress lines. [builder]** Each objective is a line in the quest's order, its progress as the simulation counted it (the window counts nothing): "Kill Rat: 2/3", "Kill Rat in Field: 2/3", "Bring Rat tail: 1/5", "Reach level 3: 2/3"; a met objective is drawn in the success color. Quests not taken (the Available and Completed tabs) show only the need: "Kill Rat: 3", and a reach objective "Reach level 3", without ": 3" (the level is the need). A bring line's tooltip says where it is counted.
 - **Claiming from the window. [builder]** Claim is on when every objective is met by the progress the window shows; the simulation checks again when it claims (the stash may have changed meanwhile), and a refusal shows on the window's line. "Claimed: Rat hunt." says a claim that happened. Abandon asks first ("Abandon Rat hunt? Its progress is lost."). **The mark [builder]:** while any taken quest is ready to claim, the group panel's Quests button carries a mark, so a finished quest is seen with the window closed; the ready quest's row is marked and its name drawn in the success color.
 
+## Planned: the main chain and side quests **[Yura, 2026-12-20]**
+
+- The game is not about a story, but it should not scare the player with a heap of content at once: a **main chain** of quests leads through the game and opens it step by step. **[Yura]**
+- **Level gates:** finishing a main quest gives a valuable reward, and the next main quest can be taken only once a set level is reached. **[Yura]** The levels are not tuned now: they are balanced much later, once much of the game is built and it is clear how long its parts should take. **[Yura, 2026-12-20]** Whose level counts (any hired character, as the reach objective counts) is asked when Plan 09 is written.
+- New locations open, for now, only as rewards of main chain quests (see world, opening locations). **[Yura]**
+- Besides the main chain each location has **side quests**, one-time and repeatable. **[Yura]** How they are taken (the board, as now, or in the location) and which tutorial quests belong to the main chain are asked when Plan 09 is written.
+- The tutorial (see [new-game-and-tutorial.md](new-game-and-tutorial.md)) gives the first main quest. **[Yura]**
+
 ## Planned: quest givers and new rewards **[Yura, 2026-12-07]**
 
-- Friendly NPCs in combat locations give quests too, not only the quest board in the hub; the character walks up to the NPC to talk (see world). **[Yura]** **[builder]** A quest taken from an NPC is claimed at the same NPC, an exception to claiming from anywhere; its progress is shown like any other quest's and it can be abandoned from anywhere.
+- Friendly NPCs in combat locations give quests too, not only the quest board in the hub; the character walks up to the NPC to talk (see world). **[Yura]** **[Yura, 2026-12-20]** For now quest-giving NPCs are only at the start of the game, in the tutorial's allied camp; every other quest comes from the board (the quests window). **[builder]** A quest taken from an NPC is claimed at the same NPC, an exception to claiming from anywhere; its progress is shown like any other quest's and it can be abandoned from anywhere.
 - An NPC may have **dialog**: a few lines of text before its quests, used by the tutorial. **[Yura]** **[builder]** Dialog is plain text in content, without branching.
 - New rewards: **opening a location** and **boss keys** (an item reward, see world). **[Yura]**
 - **Planned [Yura, 2026-12-08]:** **reputation** with the settlement whose NPC gave the quest, a reward of settlement quests (contracts; see world, settlements and reputation). **[builder]** The amount is a field of the quest's reward; a quest from the hub's board gives none.

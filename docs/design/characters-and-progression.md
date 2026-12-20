@@ -20,6 +20,25 @@
 - Final stats are base stats (class plus level growth) changed by modifiers from equipment, passive skills and active effects (planned: and the background, see above). Each modifier is flat or percent; per stat: (base + all flat) × (100 + all percent) / 100. Speeds never fall below a floor (`MinSpeedPercent`), so no amount of slowing stops a unit. **[builder]**
 - Gear matters a lot: each item gives a little, but many items together make a large power gap, so a strong character farms many times more than a weak one. **[Yura]**
 
+### Planned: classes of the content plans **[Yura, 2026-12-20]**
+
+Decided for the content plans (Plans 06 to 09, see `docs/plans/roadmap.md`); none of it is built. The details of each part are asked of Yura before its plan is written. **[Yura, 2026-12-20]**
+
+- **Weapon binding.** Every class is bound to one or more weapon types. Its active skills work only while it holds a weapon of one of them, and its passives strengthen those types. With another weapon a character can still fight, but only with its basic attack. **[Yura]** **[builder]** Any character may hold any weapon; the binding decides only what its skills do (see skills, weapon skills).
+- **Armor binding.** Every class is bound to one or more armor types: **robe**, **light** and **heavy**. It works like the weapon binding: any armor can be worn, and the skills tied to an armor type simply don't work without it. **[Yura]**
+- **Archetypes.** A class is **physical** (its damage grows with physical attack), **magic** (with magic attack) or **hybrid** (with both). **[Yura]** **[builder, Yura agreed 2026-12-20]** Magic attack is a new stat; a damaging skill takes one percent of physical attack and one of magic attack (see skills), and the archetype says which of them a class's skills normally set: a physical class's the first, a magic class's the second, a hybrid's both.
+- **Mana** for every class (see skills, planned mana and toggles). **[Yura, 2026-12-03]**
+- **The classes** (not a closed list) **[Yura]**:
+  - **Warrior** (physical): one- and two-handed swords, axes, two swords at once; light and heavy armor. The shipped warrior is reworked to this.
+  - **Tank** (physical): a spear and a shield; heavy armor.
+  - **Archer** (physical): a physical bow; light armor.
+  - **Magic archer**: a magic bow; light armor. **[builder, Yura agreed 2026-12-20]** A hybrid.
+  - **Shaman** (magic): a two-handed staff; a robe; slow casts, short buffs on the whole group, debuffs.
+  - **Healer** (magic): mostly heals; a robe and a magic weapon. **[Yura]** **[builder, Yura agreed 2026-12-20]** A priest that also has the planned resurrection skill (see Death).
+  - **Buffer**: mostly buffs. **[builder, Yura agreed 2026-12-20]** Long buffs on one ally, through the planned exclusive buffs (see skills), so it does not overlap the shaman's short group buffs.
+  - **Elemental mage** (magic): a one- or two-handed staff; a robe. The planned ice spikes are its skill (see skills).
+- **Starter classes. [builder, Yura agreed 2026-12-20]** The warrior, the archer and the elemental mage, since they can play alone.
+
 ## Levels and experience
 
 - Killing enemies gives experience; a level needs more experience the higher it is (`XpBase` × level × (level + 1), config). Each level adds the class's growth to the base stats. **[builder]**

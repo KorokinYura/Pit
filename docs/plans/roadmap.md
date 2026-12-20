@@ -18,31 +18,59 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | 05 — UI and hub | done (`2026-12-09-05-ui-and-hub.md`; PRs #36 to #45 and #49 to #53); open questions: design README section 6 |
 | Stash cap | done (`2026-12-18-stash-cap.md`; PR #54) |
 | Main review fixes (after Plan 05) | done (`2026-12-19-main-review-fixes.md`; PR #55) |
-| Agent tooling | Tasks 1–4 and 6 done (`2026-12-19-agent-tooling.md`); Task 5, the trial CI (chosen by Yura), open |
-| **Content for several hours of play** | **next** (Yura, 2026-12-19; below); plan not written yet |
+| Agent tooling | done (`2026-12-19-agent-tooling.md`; PRs #58 and #57, the CI) |
+| **06 — combat mechanics** | **next** (content plans, below); plan not written yet |
+| 07 — classes | after 06; plan not written yet |
+| 08 — items and crafting | after 07; plan not written yet |
+| 09 — the start of the game and the world | after 08; plan not written yet |
 | Map tile atlas, Humanoid crowd draw cost | not planned, order not set (Tech debt below) |
 | Second layer | later |
 | Final version (Yura's ideas of 2026-12-07) | ideas, not planned yet |
 
 What each done plan built: its plan file, its PRs and `roadmap-history.md` (the old state table and the done plans' sections, kept verbatim).
 
-## Content for several hours of play (next, Yura 2026-12-19)
+## Content for several hours of play (Plans 06 to 09; Yura, 2026-12-19 and 2026-12-20)
 
-**[Yura, 2026-12-19]** The next work is content, enough for several hours of dense play, before any full balance pass:
+**[Yura, 2026-12-19]** The next work is content, enough for several hours of dense play, before any full balance pass: 5 to 10 playable classes, several locations of different difficulty, a main quest chain that leads the player through the game, and many new weapons and armor with their crafting or other sources. A full balance pass waits until that content is in.
 
-- 5 to 10 playable classes.
-- Several locations of different difficulty.
-- A main quest line that leads the player through the game and gives a reason to go further.
-- Many new items, weapons and armor, with their crafting or other ways to get them.
+**[Yura, 2026-12-20]** The rules decided for it are in `docs/design/` as planned (characters, planned classes; skills; combat, bows; items; quests, the main chain; world, opening locations; new game and tutorial). The work is built **by layers**, mechanics before the classes that use them (Yura chose it as better for the code), as four plans in this order. Each is only an outline here: before a plan is written, and again before each of its milestones is detailed, Yura is asked about its details, since much may change (Yura, 2026-12-20). The milestones below are a first cut, one line each, and change when the plan is written. Level gates and the experience curve are not tuned in these plans (Yura, 2026-12-20: balanced much later).
 
-A full balance pass waits until that content is in (Yura, 2026-12-19: no point balancing the current thin content). The items below, kept from the "Class and skill content" list, go into that work where they fit. The open questions it will meet are in the design README, section 6: weapon skills per class, bows, monster tiers, and the content gaps Yura deferred on 2026-12-19 (`great_axe`, coal and iron ore sources, Dual wield's needs).
+Every new mechanic of Plan 06 ships with at least one skill or item that uses it, so it can be tried in play and not only in tests: on stub classes made for testing, or added to what already exists (the warrior, the current enemies and items) until the classes of Plan 07 replace them (Yura, 2026-12-20).
 
-- The second class of the first version, with a learnable skill from the same book as the warrior's, so the shared-book rule shows in real content. Every new enemy gets its own loot table.
-- Found in Plan 05 M1: whirlwind hits a single target; coal and iron ore have no source, so the long sword can't be crafted; treated leather can be made but no recipe takes it.
-- Skill upgrades (passives that change one active skill): multi-hit and area attacks first.
-- Damage types, enemy vulnerabilities and resistances, monster tiers (design: combat).
-- Mana, mana and HP regeneration, toggle skills, exclusive buffs (design: skills).
-- Bows: a weapon that overrides the basic attack (design: combat); arrows fly, damage on hit (Yura, 2026-12-07).
+### Plan 06 — combat mechanics
+
+1. Preparation: split `CharacterDecisionSystem` and `SaveLoader` (project audit, 2026-12-19; Tech debt below) before the new skills add to them.
+2. Weapon and armor types: a weapon type on weapons, an armor type (robe, light, heavy) on armor, each class's lists, skills tied to types (only the basic attack with another weapon); the magic attack stat and skill damage from both attacks. To ask: the full list of weapon types (the healer's magic weapon too), which pieces carry an armor type, the magic bow's basic shot.
+3. Mana: mana and its regeneration, HP regeneration, skill mana costs, a mana potion; toggle skills; exclusive buffs.
+4. Ranged attacks: projectiles, physical and magic bows overriding the basic attack (the open bow questions, design README section 6, are asked then).
+5. Area and multi-hit attacks (whirlwind hits more than one target), skill upgrades.
+6. What the support and melee classes need: resurrection at the body, and a way for the tank to hold enemies (enemies now attack the nearest character, so to ask: a taunt or another rule). Candidates to ask about here: control effects, block, parry and counter, charge, damage types.
+
+### Plan 07 — classes
+
+The eight classes of `characters-and-progression.md` (planned classes), each with its skills, its starting gear of its types and the art of its new weapons and armor looks:
+
+1. Ranged: archer, magic archer.
+2. Magic: elemental mage (with ice spikes), shaman.
+3. Support: healer, buffer.
+4. Melee: the warrior reworked to its weapon types (with Dual wield's needs), the tank.
+
+The shared skill book rule (one book teaches skills of several classes) shows in real content here: at least one book teaches a skill of two classes (kept from the old class and skill list).
+
+### Plan 08 — items and crafting
+
+1. Gear by type and rank: weapons of every class's types and robe, light and heavy armor across the ranks, with their looks.
+2. Recipe unlocks: the forge's basic recipes; the others bought from the trader, given by quests or dropped.
+3. Sources by theme: ore, coal and the other resources dropped by the enemies they fit; the current dead ends closed (coal and iron ore, `treated_leather`, `great_axe`).
+
+### Plan 09 — the start of the game and the world
+
+1. The start: a new game in the allied camp with a palisade in the starting location, the camp NPC's monologue and the first main quest, the hub closed until the tutorial opens it.
+2. The main chain: level-gated main quests with valuable rewards, opening locations as their rewards. To ask: whose level a gate checks, which tutorial quests belong to the main chain, how side quests are taken (the board, or something in the location).
+3. New locations, one or two per milestone: each with its own look, enemies with their own loot tables, drops by theme and side quests (one-time and repeatable).
+4. A check that the content holds several hours of play.
+
+Kept from the older lists and not yet placed in a plan: monster tiers (design: combat).
 
 **After the content (not a task of the content plan):** the balance pass below.
 
@@ -50,7 +78,7 @@ A full balance pass waits until that content is in (Yura, 2026-12-19: no point b
 
 ## Tech debt
 
-Found by reviews and deferred, grouped by the review that found it; each is best done when the code around it changes. Two items flagged by the project audit (2026-12-19) for the content plan: split `CharacterDecisionSystem` and `SaveLoader` (Plan 03 review list) before new classes and skills add to them.
+Found by reviews and deferred, grouped by the review that found it; each is best done when the code around it changes. Two items flagged by the project audit (2026-12-19) for the content plans: split `CharacterDecisionSystem` and `SaveLoader` (Plan 03 review list) before new classes and skills add to them; this is Plan 06's first milestone.
 
 ### From the state table (moved here on 2026-12-19)
 
@@ -132,7 +160,7 @@ Found by the reviews of the UI text fixes (2026-12-19) and deferred.
   - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).
   - Life steal, one stat (design: combat).
   - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Trophies stack as high as the materials that stack highest (`MaxStack`, Yura 2026-12-14) and are cheap, a low `Price` (design: economy). The trophy item kind itself, the rat tail and the wolf tail, is built (Plan 05 M4d, Task 19f, Yura 2026-12-13); the wolf pelt stays a resource. What is left is the humanoid-only gold rule.
-- Second layer: item sets, gem sockets, recipe unlocks, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items).
+- Second layer: item sets, gem sockets, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items). Recipe unlocks moved to Plan 08.
 
 ## Final version (Yura, 2026-12-07)
 
@@ -144,7 +172,7 @@ Ideas for the final version of the game, recorded as planned rules in `docs/desi
 - Boss locations: boss keys (a new item kind from quests, crafting and drops), an instance per group per key, the run's end, auto re-entry (design: world, items).
 - Freezing a combat location that has no group in it (design: world). Also a performance gain, so it may come earlier, once locations grow.
 - A new game in the allied camp and the tutorial quest chain; a new craft objective (design: new-game-and-tutorial, quests).
-- Skills: the mage's ice spikes (needs projectiles and a mage class), the warrior's charge with a minimum and a maximum range, a new skill field `MinRange` (design: skills).
+- Skills: the mage's ice spikes (needs projectiles and the elemental mage, Plans 06 and 07), the warrior's charge with a minimum and a maximum range, a new skill field `MinRange` (design: skills).
 - Hub building upgrades, the tavern raising the active character limit (design: world, economy). This fills "other ways to raise the active character limit" of the second layer.
 - Tracking: the group report, the bestiary, the loot filter and the full inventory icon (design: tracking, items).
 
@@ -152,7 +180,7 @@ Ideas for the final version of the game, recorded as planned rules in `docs/desi
 
 Ideas mostly taken from Stoneshard (generated dungeons and weather are Yura's own), recorded as planned rules in `docs/design/`; plans and their order are not set yet.
 
-- Weapon skills: each weapon type has its own active and passive skills (design: skills). They wait until new classes are added, together with the question of who learns which (Yura, 2026-12-08).
+- Weapon skills: each weapon type has its own active and passive skills (design: skills). Who learns which was decided on 2026-12-20 (each class is bound to its weapon types); they come with Plans 06 and 07.
 - Control effects (stun, knockback) and more damage over time (bleeding, poison, burning) (design: combat).
 - Block, parry and counter (the counter a warrior passive, Yura 2026-12-08), new stats (design: combat). Goes well with accuracy and dodge.
 - Backgrounds for new characters in the character editor (design: characters). Needs the editor (Plan 05).
