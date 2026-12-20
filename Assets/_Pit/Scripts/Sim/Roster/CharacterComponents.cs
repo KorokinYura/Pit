@@ -53,7 +53,7 @@ namespace Pit.Sim.Roster
     /// died, still a member of its group, whether or not other members are alive there (a wiped group lies in its
     /// location until Recall). A fallen character is not a unit; Rejoin or Recall brings it back. Added disabled at hire
     /// (CharacterFactory); from then on enabled and disabled only through <see cref="FallenMembers"/>, except
-    /// SaveLoader.RestoreFallen, which after a load restores it with no body.
+    /// GroupRestorer.RestoreFallen, which after a load restores it with no body.
     /// </summary>
     public struct Fallen : IComponentData, IEnableableComponent
     {

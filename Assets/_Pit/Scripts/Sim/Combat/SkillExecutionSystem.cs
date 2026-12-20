@@ -14,11 +14,11 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// Executes each living unit's ActionIntent once by starting a swing: a unit still swinging gets Swinging; otherwise
-    /// it checks the cooldown and, for an intent with an item, that the skill is the item's use skill (else InvalidTarget)
-    /// and the user's inventory holds one (else NoItem); then that the skill reaches a target now (SkillHits: self, an
-    /// enemy or ally in range, or the user's group in its location). A usable intent starts the cooldown, uses up one item
-    /// and enables the user's Swing, whose impact comes after the skill's ImpactTicks scaled by the user's AttackSpeed
-    /// (basic attack, Physical) or CastSpeed (Magic), or at once for an intent with an item; SkillImpactSystem lands it.
+    /// SkillUsability says whether the user can use the skill now (its cooldown, the intent's item), then SkillHits whether
+    /// the skill reaches a target now (self, an enemy or ally in range, or the user's group in its location). A usable
+    /// intent starts the cooldown, uses up one item and enables the user's Swing, whose impact comes after the skill's
+    /// ImpactTicks scaled by the user's AttackSpeed (basic attack, Physical) or CastSpeed (Magic), or at once for an intent
+    /// with an item; SkillImpactSystem lands it.
     /// The outcome goes to LastSkillResult; the intent is always disabled.
     /// Units are processed by PersistentId, so the result is deterministic.
     /// Rules callers rely on: an unknown skill gives InvalidTarget; whether the user owns the skill is not checked
@@ -36,6 +36,7 @@ namespace Pit.Sim.Combat
         private ComponentLookup<Swing> _swings;
         private BufferLookup<SkillCooldown> _cooldowns;
         private BufferLookup<InventorySlot> _inventories;
+        private SkillUsability _usability;
         private SkillHits _hits;
 
         [BurstCompile]
@@ -60,6 +61,7 @@ namespace Pit.Sim.Combat
             _swings = state.GetComponentLookup<Swing>();
             _cooldowns = state.GetBufferLookup<SkillCooldown>();
             _inventories = state.GetBufferLookup<InventorySlot>();
+            _usability = new SkillUsability(ref state);
             _hits = new SkillHits(ref state);
         }
 
@@ -98,6 +100,7 @@ namespace Pit.Sim.Combat
             _swings.Update(ref state);
             _cooldowns.Update(ref state);
             _inventories.Update(ref state);
+            _usability.Update(ref state);
             _hits.Update(ref state);
         }
 
@@ -115,26 +118,10 @@ namespace Pit.Sim.Combat
             }
 
             ref var skill = ref content.Value.Skills[skillIndex];
-            var cooldowns = new SkillCooldownEditor(_cooldowns[user]);
-            if (!cooldowns.IsReady(skill.Id, tick))
+            var refusal = _usability.Check(user, ref skill, intent.ItemId, content, tick);
+            if (refusal != SkillUseResult.None)
             {
-                return SkillUseResult.OnCooldown;
-            }
-
-            bool usesItem = !intent.ItemId.IsNone;
-            if (usesItem)
-            {
-                // An item casts only its own use skill, so a potion is never spent on another skill.
-                int itemIndex = content.Value.FindItem(intent.ItemId);
-                if (itemIndex < 0 || content.Value.Items[itemIndex].UseSkillId != skill.Id)
-                {
-                    return SkillUseResult.InvalidTarget;
-                }
-
-                if (!_inventories.HasBuffer(user) || new InventoryEditor(_inventories[user], content).CountOf(intent.ItemId) <= 0)
-                {
-                    return SkillUseResult.NoItem;
-                }
+                return refusal;
             }
 
             var result = _hits.CollectTargets(user, intent.Target, ref skill, ref targets);
@@ -146,7 +133,8 @@ namespace Pit.Sim.Combat
             var userStats = _finalStats[user].Value;
             bool isBasicAttack = _hits.IsBasicAttack(user, skill.Id, content);
             int cooldownTicks = rules.CalculateCooldownTicks(skill.CooldownTicks, isBasicAttack, userStats.AttackSpeed);
-            cooldowns.SetReadyTick(skill.Id, tick + (uint)cooldownTicks);
+            new SkillCooldownEditor(_cooldowns[user]).SetReadyTick(skill.Id, tick + (uint)cooldownTicks);
+            bool usesItem = !intent.ItemId.IsNone;
             if (usesItem)
             {
                 new InventoryEditor(_inventories[user], content).TryRemove(intent.ItemId, 1);

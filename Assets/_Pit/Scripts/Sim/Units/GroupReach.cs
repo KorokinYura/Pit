@@ -7,7 +7,7 @@ namespace Pit.Sim.Units
 {
     /// <summary>
     /// The one test of which group members a Group skill reaches, shared by SkillHits (who it lands on) and
-    /// CharacterDecisionSystem (whether autobattle uses it): a living unit (LivingUnits) whose edge is within the skill's
+    /// LoopedSkills (whether autobattle uses it): a living unit (LivingUnits) whose edge is within the skill's
     /// Range of the user's, in the user's location. Built in OnUpdate from up-to-date read-only lookups.
     /// </summary>
     public struct GroupReach

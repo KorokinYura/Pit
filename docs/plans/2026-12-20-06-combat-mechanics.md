@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8); next: M1 in a new session. M1 is detailed; M2 to M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
+**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62); next: M2, detailed with Yura first. M2 to M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
 
 **Goal:** The combat mechanics the classes of Plan 07 need, each tried in play on first versions of classes or the existing content: weapon and armor types with the skills tied to them, magic attack and magic defense, armor sets, skill levels, exclusive buffs, mana with regeneration and toggles, projectiles and bows, area and multi-hit attacks with skill upgrades, taunt, resurrection, and stun, knockback and charge.
 
@@ -75,7 +75,7 @@ Pure refactors: no rule, content or save format changes; every existing test pas
 **Read:** design README section 5 (Saving); guidelines saving, structure, items, locations-and-groups, testing
 
 **Files:**
-- Create: `Assets/_Pit/Scripts/Save/Load/LoadContext.cs` — the shared state and helpers now in `LoadPass`: the `EntityManager`, the ECB, the warnings, the instance and id maps (`_instances`, `_usedInstances`, `_loadedIds`, `_characters`, `_groups`, `_toStash`), `TryReadStack`, `ResolveInstance`, `MoveToStash`, `TryMarkLoaded`, `Warn`, the singleton getters.
+- Create: `Assets/_Pit/Scripts/Save/Load/LoadContext.cs` — the shared state and helpers now in `LoadPass`: the `EntityManager`, the ECB, the warnings, the instance and id maps (`_instances`, `_usedInstances`, `_loadedIds`, `_characters`, `_toStash`; the groups' map stays private to `GroupRestorer`, its only user), `TryReadStack`, `ResolveInstance`, `MoveToStash`, `TryMarkLoaded`, `Warn`, the singleton getters.
 - Create: `Assets/_Pit/Scripts/Save/Load/CharacterRestorer.cs` (character, appearance, learned skills, inventory, equipment, skill bar, cooldowns), `StashRestorer.cs` (stash, buyback), `QuestRestorer.cs`, `GroupRestorer.cs` (groups, names, fallen members, the observed group).
 - Modify: `Assets/_Pit/Scripts/Save/SaveLoader.cs` — keeps `Load(World, SaveGame)` and the order of `Run` (player, instances, characters, stash, buyback, quests, groups, ids), now calling the restorers.
 - Test: `Assets/_Pit/Tests/EditMode/Save/SaveLoaderTests.cs` unchanged.
@@ -92,7 +92,7 @@ Pure refactors: no rule, content or save format changes; every existing test pas
 
 **Files:**
 - Create in `Assets/_Pit/Scripts/Sim/AI/`: `DecisionContext.cs` (the nested `DecisionContext` struct, now `internal`), `AutobattleTargets.cs` (`FindReachableTarget`, `CollectCandidates`, `IsDropped`, `DropUnreachable`, `Remember`), `LoopedSkills.cs` (`TryUseLoopedSkill`, `TryUseConsumable`, `TryChooseSkillTarget`, `IsWanted`, `IsWantedByGroup`, `TryFindAllyInNeed`), `ManualOrders.cs` (`ReserveManualTarget`, `FollowManualOrder`, `TryHandUse`, `FollowMoveOrder`).
-- Modify: `CharacterDecisionSystem.cs` — keeps `OnCreate`, `OnUpdate`, `Decide`, `Engage`, `KeepToLeader`, `ReachableLeader`, `TryFindLoot`, `IsWalkHeld`, `IsLivingEnemyHere`.
+- Modify: `CharacterDecisionSystem.cs` — keeps `OnCreate`, `OnUpdate`, `Decide`, `KeepToLeader`, `ReachableLeader`, `TryFindLoot`, `IsWalkHeld`. `Engage`, which manual orders call too, is a method of `DecisionContext`; `IsLivingEnemyHere`, which only they call, goes into `ManualOrders.cs`.
 - Test: the AI and integration tests unchanged.
 
 - [ ] **Step 1:** Run the `AI`, `Combat` and `Integration` EditMode tests and `StressTests` on `main`; note the counts and the stress tick times.
@@ -107,11 +107,12 @@ Pure refactors: no rule, content or save format changes; every existing test pas
 
 **Interfaces:**
 - Produces: `Pit.Sim.Combat.SkillUsability` (`struct`, built with `ref SystemState`, `Update(ref SystemState)`; it holds the lookups it reads, the inventories and cooldowns), method `SkillUseResult Check(Entity user, ref SkillBlob skill, ContentId itemId, BlobAssetReference<ContentBlob> content, uint tick)` returning `SkillUseResult.None` when nothing refuses the use, or today's refusal (`OnCooldown`, `InvalidTarget` for an item whose use skill is another, `NoItem`). Later milestones add their refusals here (wrong weapon or armor, not enough mana, stunned).
+- As built: the item's part of `Check` is also public, `CheckItem`, since hand use asks for the item before the cooldown ("None left." wins over "Not ready yet."); `HandUseRefusal` turns the refusals into the player's words, at the click and at use.
 - Consumes: `SkillCooldownEditor`, `InventorySlot`, `ContentBlob.FindItem`.
 
 - [ ] **Step 1: Write the failing test** `SkillUsabilityTests.Usability_SameRefusals_AsBefore`: for a ready skill, a skill on cooldown, an item whose use skill is another and an item the user lacks, `Check` returns `None`, `OnCooldown`, `InvalidTarget`, `NoItem` — the same results `SkillExecutionSystem` gives today for the same cases.
 - [ ] **Step 2:** Run it: it fails (no `SkillUsability`).
-- [ ] **Step 3:** Implement `SkillUsability` in `Assets/_Pit/Scripts/Sim/Combat/SkillUsability.cs` from the checks now inline in `SkillExecutionSystem.Use`; `SkillExecutionSystem`, `LoopedSkills` (the autobattle's "ready" test), `ManualOrders` (hand use and the basic attack's readiness), `CharacterDecisionSystem.Engage`, `ManualCommandSystem` (its `IsReady` check of hand-use requests, "Not ready yet.") and `EnemyDecisionSystem` call it instead of their own cooldown and item checks. The order of the checks stays: swinging, unknown skill, cooldown, item, then the target (`SkillHits`).
+- [ ] **Step 3:** Implement `SkillUsability` in `Assets/_Pit/Scripts/Sim/Combat/SkillUsability.cs` from the checks now inline in `SkillExecutionSystem.Use`; `SkillExecutionSystem`, `LoopedSkills` (the autobattle's "ready" test), `ManualOrders` (hand use and the basic attack's readiness), `DecisionContext.Engage`, `ManualCommandSystem` (its `IsReady` check of hand-use requests, "Not ready yet.") and `EnemyDecisionSystem` call it instead of their own cooldown and item checks. The order of the checks stays: swinging, unknown skill, cooldown, item, then the target (`SkillHits`).
 - [ ] **Step 4:** Run the new test and every test of Step 1 of Task 2: green, none edited. Format, `console get` clean.
 - [ ] **Step 5:** Add one line to `guidelines/systems.md`: a new condition on using a skill goes into `SkillUsability`, never into a caller. Commit `refactor: one skill usability check for swings, autobattle and manual use`.
 
@@ -125,7 +126,8 @@ Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions be
 
 - Tasks (first cut): (1) `WeaponType` and `ArmorType` on item content, today's `EquipmentType` (one- or two-handed weapon, shield) derived from the weapon type so `EquipmentFit` and old saves keep working, bake checks; the shipped items get their types. (2) Skill content ties a skill to weapon types and an armor type; `SkillUsability` refuses it otherwise; the skills window and the bar dim it with a reason; autobattle skips it. (3) `MagicAttack` and `MagicDefense` stats, damage from two attack percents with each part cut by its own defense (`SkillHits`/damage rules), the stats window rows, jewelry's magic defense. (4) `SetAsset` with piece-count bonuses as equipment modifiers, the item tooltip lists the set and its reached steps; an iron set from the shipped iron and leather pieces (or a new one).
 - Real content: the warrior's skills tied to its weapon types (Whirlwind to swords and axes, say); a set; jewelry with magic defense.
-- To ask: whether armor scrolls still enhance the shield (now a weapon type); which shipped items get which types (cloth = robe?, leather = light, iron = heavy); the warrior's weapon and armor lists now (Plan 07 reworks it); whether a two-handed axe is `great_axe`; how a bound skill shows when unusable (dimmed with a tooltip reason, proposed); the set's look in the tooltip; whether the shield's absence also blocks a skill (the tank's, later).
+- To ask: whether armor scrolls still enhance the shield (now a weapon type); which shipped items get which types (cloth = robe?, leather = light, iron = heavy); the warrior's weapon and armor lists now (Plan 07 reworks it); whether a two-handed axe is `great_axe`; how a bound skill shows when unusable (dimmed with a tooltip reason, proposed); the set's look in the tooltip; whether the shield's absence also blocks a skill (the tank's, later); which words win on a slot whose weapon is wrong and which also cools down (proposed: the weapon, as "None left." does, since waiting doesn't help).
+- From M1: the UI can't build `SkillUsability`, so the weapon and armor condition is a readonly rule struct over the values it needs that `SkillUsability.Check`, the bar and the skills window all call (`guidelines/systems.md`); a stress case with full looped skill bars, some of them consumables, since `Check` runs once per looped slot and the stress tanks have two skills each.
 
 ### M3 — skill levels and exclusive buffs
 
@@ -138,6 +140,7 @@ Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions be
 - Tasks (first cut): (1) `MaxMana`, `Mana`, `HpRegen`, `ManaRegen` stats; regeneration on the tick clock from `CombatRules` plus stats; full mana on arrival, after Rejoin and after a load. (2) Mana costs per skill level; `SkillUsability` refuses without mana; the mana bar on the group panel and over the unit; a mana potion. (3) Toggle skills: on and off by hand (never by the AI), mana per second, mutually exclusive groups, off on death, Recall, no mana and in the hub (drains nothing there), saved or not (to ask).
 - Real content: mana costs on the warrior's skills; a mana potion in the shop; a warrior toggle stance (or two exclusive stances).
 - To ask: the bar's colors and where it shows; whether regeneration runs in the hub too and at the same rate; whether toggles survive a save; the first stances' effects.
+- From M1: switching a toggle off must not go through `SkillUsability`'s mana refusal.
 
 ### M5 — projectiles and bows
 
@@ -159,4 +162,5 @@ Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions be
 
 - Tasks (first cut): (1) the stun state (combat, planned control effects) with `StunImmunityTicks`; `SkillUsability` refuses while stunned, a swing in progress is wasted. (2) Knockback as a velocity state for a short time. (3) Charge: `MinRange`, a rush speed field, the hit on arrival; autobattle uses it in its distance band. (4) Bleeding, poison and burning effects as plain damage over time on one skill or weapon each (optional, to ask).
 - Real content: the warrior's charge with a stun chance; a knockback skill; a strong enemy (the rat king) that stuns.
-- To ask: whether stun and knockback show on the unit (an icon, a sound later); the immunity's length; whether the damage-over-time effects come here or with the classes.
+- To ask: whether stun and knockback show on the unit (an icon, a sound later); the immunity's length; whether the damage-over-time effects come here or with the classes; which words win for a stunned character with none of the item left.
+- From M1: enemies go through the same `SkillUsability.Check`.
