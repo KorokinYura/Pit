@@ -35,7 +35,7 @@ What each done plan built: its plan file, its PRs and `roadmap-history.md` (the 
 
 **[Yura, 2026-12-20]** The rules decided for it are in `docs/design/` as planned (characters, planned classes; skills; combat, bows; items; quests, the main chain; world, opening locations; new game and tutorial). The work is built **by layers**, mechanics before the classes that use them (Yura chose it as better for the code), as four plans in this order. Each is only an outline here: before a plan is written, and again before each of its milestones is detailed, Yura is asked about its details, since much may change (Yura, 2026-12-20). The milestones below are a first cut, one line each, and change when the plan is written. Level gates and the experience curve are not tuned in these plans (Yura, 2026-12-20: balanced much later).
 
-Every new mechanic of Plan 06 ships with at least one skill or item that uses it, so it can be tried in play and not only in tests: on stub classes made for testing, or added to what already exists (the warrior, the current enemies and items) until the classes of Plan 07 replace them (Yura, 2026-12-20).
+Every new mechanic of Plan 06 ships with at least one skill or item that uses it, so it can be tried in play and not only in tests: on first versions of the planned classes (hired in the tavern, reworked in place by Plan 07), or added to what already exists (the warrior, the current enemies and items) until the classes of Plan 07 replace them (Yura, 2026-12-20).
 
 ### Plan 06 — combat mechanics
 

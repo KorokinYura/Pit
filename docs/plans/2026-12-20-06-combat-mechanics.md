@@ -4,13 +4,13 @@
 
 **Status:** written 2026-12-20, waiting for Yura's approval (plan PR). M1 is detailed; M2 to M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
 
-**Goal:** The combat mechanics the classes of Plan 07 need, each tried in play on stub classes or the existing content: weapon and armor types with the skills tied to them, magic attack and magic defense, armor sets, skill levels, exclusive buffs, mana with regeneration and toggles, projectiles and bows, area and multi-hit attacks with skill upgrades, taunt, resurrection, and stun, knockback and charge.
+**Goal:** The combat mechanics the classes of Plan 07 need, each tried in play on first versions of classes or the existing content: weapon and armor types with the skills tied to them, magic attack and magic defense, armor sets, skill levels, exclusive buffs, mana with regeneration and toggles, projectiles and bows, area and multi-hit attacks with skill upgrades, taunt, resurrection, and stun, knockback and charge.
 
 **Architecture:** Every mechanic extends what exists instead of adding a parallel path: stats are new `StatType` values summed by the existing modifier rule; types, sets, levels and costs are content fields baked into the `ContentBlob`; whether a unit may use a skill now (cooldown, item, and later binding, mana and stun) is one shared check (`SkillUsability`, M1 Task 3) that the swing start (`SkillExecutionSystem`), autobattle and manual use all call, so each later milestone adds its condition in one place; projectiles are entities moved by velocity like units; area hits widen `SkillHits`' target list. The two largest files, `CharacterDecisionSystem` (1032 lines) and `SaveLoader` (1008 lines), are split first, since nearly every milestone adds to them.
 
 **Tech Stack:** Unity 6.6, Entities 6.6, Unity Physics 6.6, Burst, Collections, URP 2D, VContainer 1.19, uGUI, Unity Test Framework (EditMode; PlayMode smoke, screenshot tour and rendered performance tests through `tools/run-editmode-tests.ps1`); art (projectiles, icons): Python 3 + Pillow in the cloud (`/mnt/project-files/art/`, skill `pit-pixel-art`).
 
-**Spec:** `docs/design/` — combat.md (hits and damage, planned magic attack and magic defense, bows, taunt, control effects), skills.md (planned mana and toggles, exclusive buffs, skill levels, weapon skills, skill upgrades, two attacks, new skills), characters-and-progression.md (planned classes, stub classes, Death's resurrection), items-and-enhancement.md (planned weapon and armor types, armor sets). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md` and its topic files. Roadmap: `docs/plans/roadmap.md`, "Plan 06".
+**Spec:** `docs/design/` — combat.md (hits and damage, planned magic attack and magic defense, bows, taunt, control effects), skills.md (planned mana and toggles, exclusive buffs, skill levels, weapon skills, skill upgrades, two attacks, new skills), characters-and-progression.md (planned classes, first versions of classes, Death's resurrection), items-and-enhancement.md (planned weapon and armor types, armor sets). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md` and its topic files. Roadmap: `docs/plans/roadmap.md`, "Plan 06".
 
 **Decisions taken for this plan (Yura, 2026-12-20, in the plan thread):**
 
@@ -19,7 +19,7 @@
 3. Armor type: helmet, armor, gloves and boots carry one; the body armor decides the skills; cloak, jewelry and shield carry none. **Armor sets** with bonuses for the full set and for part of it, so sets can be combined (named sets in content, Yura chose them over "any full set of one type").
 4. Armor gives physical defense, jewelry magic defense.
 5. A magic bow's basic shot is physical; magic bows carry more magic attack than physical bows.
-6. Stub classes (archer, mage, healer) only through the debug panel, not the tavern; mechanics also go onto existing content (a bow the warrior can wear, a resurrection scroll, a bandit archer).
+6. First versions of the archer, the elemental mage and the healer, hired in the tavern (Yura first agreed to debug-panel-only stubs, then asked for them in the tavern at once), under the planned classes' keys so Plan 07 reworks them in place; mechanics also go onto existing content (a bow the warrior can wear, a resurrection scroll, a bandit archer).
 7. Art in this plan is minimal: projectiles and icons. Weapon and armor looks on the character come with the classes (Plan 07).
 8. Every class has mana; the basic attack is free; enemies have no mana.
 9. HP and mana regenerate always, in combat too (Yura's example: 1% of max every 5 s).
@@ -40,9 +40,9 @@
 | M2 — weapon and armor types, magic attack, sets | Items show their weapon or armor type; a warrior skill tied to swords is greyed out and not used with an axe; the stats window shows magic attack and magic defense; jewelry gives magic defense; wearing two pieces of a set shows its partial bonus, four the full one |
 | M3 — skill levels and exclusive buffs | The skills window raises a skill's level for gold and a level (a book for some); the warrior's skills hit harder by level; a stronger buff replaces a weaker one of its group, a weaker one is refused |
 | M4 — mana | A mana bar under the HP bar; skills cost mana; HP and mana come back over time; a mana potion; a warrior toggle stance that drains mana and switches off when it runs out |
-| M5 — projectiles and bows | A bow any character can wear: its basic attack shoots arrows; a stub archer (debug panel) with one bow skill; a bandit archer among the enemies; a magic bow with a magic skill on the stub archer |
-| M6 — area and multi-hit attacks | Whirlwind hits every enemy around the warrior; a skill that hits twice; a passive that upgrades one skill (more hits or a wider area); a stub mage's area spell or the ice spikes |
-| M7 — taunt and resurrection | A warrior or stub tank taunt that turns nearby enemies on it; a stub healer and a resurrection scroll that raise a dead member where it lies; autobattle using both |
+| M5 — projectiles and bows | A bow any character can wear: its basic attack shoots arrows; the archer's first version (tavern) with one bow skill; a bandit archer among the enemies; a magic bow with a magic skill on the archer's first version |
+| M6 — area and multi-hit attacks | Whirlwind hits every enemy around the warrior; a skill that hits twice; a passive that upgrades one skill (more hits or a wider area); an area spell or the ice spikes on the elemental mage's first version |
+| M7 — taunt and resurrection | A warrior taunt that turns nearby enemies on it; the healer's first version and a resurrection scroll that raise a dead member where it lies; autobattle using both |
 | M8 — stun, knockback and charge | A skill that stuns, one that knocks back, the warrior's charge between its minimum and maximum range; a boss that can't be stunned forever |
 
 ## Global Constraints
@@ -50,7 +50,7 @@
 - Everything in the Global Constraints of the earlier plans still holds: English only, DI, `static` only when required, naming, SOLID, determinism through `SimRandom` only, presentation and UI never write components, structural changes through an ECB, `-pitSaveDir` for every run an agent starts, no Play Mode in Yura's editor unless he says it is free, asset changes through a throwaway batchmode `-executeMethod` script with the editor closed (deleted afterwards).
 - **Every new number is content or config,** never code: weapon and armor types, set bonuses, skill levels and their needs, mana costs, regeneration (`CombatRules`), projectile speeds, area radii, taunt, stun and knockback durations, `StunImmunityTicks`. Numbers of new content are placeholders; no balancing, no balance report.
 - **Old saves stay valid:** a save from before a milestone loads with its new fields at their defaults (skills at level 1, full mana, no toggles on), with no warning where the default is the natural one. Shipped content is never renamed; the equipment layout only grows by appending.
-- **Every mechanic ships with real content that uses it** (Yura, 2026-12-20): a skill, an item or an enemy that can be tried in play, on the existing content or a stub class (`IsDebugOnly`, hired only through the debug panel).
+- **Every mechanic ships with real content that uses it** (Yura, 2026-12-20): a skill, an item or an enemy that can be tried in play, on the existing content or a class's first version (hired in the tavern, not a starter class yet).
 - **Free movement:** projectiles, knockback and charge set velocities, never positions (`CLAUDE.md` rule 6); ranges are edge distances.
 - **Performance ceilings stay:** the simulation tick under its ceiling in the stress tests and the rendered ceilings in `docs/architecture/measurements.md`; M5 and M6 add a stress case with projectiles and area hits in a crowd.
 - **One place per rule:** whether a skill may be used now is decided only by `SkillUsability` (from M1 Task 3); its damage only by `SkillHits` and the damage formula's rules singleton.
@@ -141,18 +141,18 @@ Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions be
 
 ### M5 — projectiles and bows
 
-- Tasks (first cut): (1) a projectile entity (velocity, target, owner, skill), launched at the impact, hit checked on arrival; the open bow questions of the design README answered first. (2) A bow overrides its holder's basic attack with a shot (a bow skill on the weapon item); the AI stays in shot range. (3) The projectile view (sprite, rotation) and its pool; a stress case with many arrows. (4) The stub archer class (`IsDebugOnly`) and the debug panel's hire by class for `IsDebugOnly` classes (interface-settings-and-debug, planned stub hire; the tavern skips them), a bow skill, the magic bow and a magic skill; the bandit archer enemy with its own loot table.
+- Tasks (first cut): (1) a projectile entity (velocity, target, owner, skill), launched at the impact, hit checked on arrival; the open bow questions of the design README answered first. (2) A bow overrides its holder's basic attack with a shot (a bow skill on the weapon item); the AI stays in shot range. (3) The projectile view (sprite, rotation) and its pool; a stress case with many arrows. (4) The archer's first version (class asset `archer`, in the tavern, not a starter), a bow skill, the magic bow and a magic skill; the bandit archer enemy with its own loot table.
 - To ask (design README section 6, Bows): the arrow's speed, whether it follows its target, what a miss means, what is checked again on arrival; whether enemies' arrows can be dodged by walking (no, if it follows); the bandit archer's look (an art task) and where it spawns.
 
 ### M6 — area and multi-hit attacks, skill upgrades
 
-- Tasks (first cut): (1) area targets in `SkillHits`: around the user or around the target, with a radius and an optional cap on targets, walls blocking as for group skills. (2) Multi-hit: a hit count with an interval, each hit rolled on its own. (3) Upgrade passives: a passive that names an active skill and adds hits, radius or damage percent to it. (4) A stub mage with an area spell, or the ice spikes on projectiles.
+- Tasks (first cut): (1) area targets in `SkillHits`: around the user or around the target, with a radius and an optional cap on targets, walls blocking as for group skills. (2) Multi-hit: a hit count with an interval, each hit rolled on its own. (3) Upgrade passives: a passive that names an active skill and adds hits, radius or damage percent to it. (4) The elemental mage's first version (in the tavern) with an area spell, or the ice spikes on projectiles.
 - Real content: Whirlwind made an area attack around the warrior (its description already promises it); a two-hit skill; one upgrade passive.
 - To ask: the area shapes needed (circle around the user, around the target; a cone?), whether area hits can crit and show one number each, whether the ice spikes come here or with the mage in Plan 07.
 
 ### M7 — taunt and resurrection
 
-- Tasks (first cut): (1) the taunt effect (combat, planned taunt): the enemy's target is the source while it lasts and the source is alive there; a taunt skill on the warrior or a stub tank. (2) Resurrection: a skill and a scroll that target a body (`FallenBody`) in range; the member rises in place with the skill's HP share, as a living group member; autobattle uses it when looped (which body first). (3) The stub healer class (`IsDebugOnly`) with a heal and the resurrection.
+- Tasks (first cut): (1) the taunt effect (combat, planned taunt): the enemy's target is the source while it lasts and the source is alive there; a taunt skill on the warrior (the tank comes in Plan 07). (2) Resurrection: a skill and a scroll that target a body (`FallenBody`) in range; the member rises in place with the skill's HP share, as a living group member; autobattle uses it when looped (which body first). (3) The healer's first version (class `healer`, in the tavern) with a heal and the resurrection.
 - To ask: taunt's range, duration, whether it always lands; what a taunted enemy does when the taunter is out of its aggro range or can't be reached (proposed: the usual nearest-target rule until the taunt ends); whether a taunt wakes a passive enemy once temperament exists; who autobattle raises first; whether a raised member keeps its Rejoin wait; whether enemies can attack a character during the rise; the scroll's price and source.
 
 ### M8 — stun, knockback and charge
