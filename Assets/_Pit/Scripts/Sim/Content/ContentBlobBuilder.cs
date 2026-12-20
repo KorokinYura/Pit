@@ -434,6 +434,8 @@ namespace Pit.Sim.Content
                 entry.Kind = definition.Kind;
                 entry.MaxStack = definition.MaxStack;
                 entry.Equipment = definition.Equipment;
+                entry.Weapon = definition.Weapon;
+                entry.Armor = definition.Armor;
                 entry.Rank = definition.Rank;
                 entry.Price = definition.Price;
                 entry.IsSellable = definition.IsSellable;
@@ -511,6 +513,7 @@ namespace Pit.Sim.Content
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is not equipment, so it has no equipment type or modifiers.");
             }
 
+            ValidateItemTypes(definition);
             var fit = default(EquipmentFit);
             bool isScroll = definition.Kind == ItemKind.Scroll;
             if (definition.Rank < 0 || (definition.Rank > 0 && !fit.IsMain(definition.Equipment) && !isScroll))
@@ -538,6 +541,37 @@ namespace Pit.Sim.Content
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is a trophy, so it is sellable with a price above 0.");
             }
+        }
+
+        /// <summary>
+        /// An item holds at most one type, of a known value. A weapon or a shield needs a weapon type, and its authored
+        /// equipment type must be the one the weapon type takes (the type decides the hands); nothing else has one. A helmet,
+        /// an armor, gloves and boots need an armor type; nothing else has one.
+        /// </summary>
+        private void ValidateItemTypes(ItemDefinition definition)
+        {
+            // The highest values of the enums: a value appended there must raise its bound here.
+            if (!IsOneKnownBit((int)definition.Weapon, (int)WeaponType.Wand) || !IsOneKnownBit((int)definition.Armor, (int)ArmorType.Heavy))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has weapon type {definition.Weapon} and armor type {definition.Armor}; an item holds at most one known type of each.");
+            }
+
+            var fit = default(EquipmentFit);
+            if ((fit.HasWeaponType(definition.Equipment) || definition.Weapon != WeaponType.None) && fit.EquipmentTypeOf(definition.Weapon) != definition.Equipment)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is {definition.Equipment} with weapon type {definition.Weapon}; a weapon or a shield needs the weapon type that takes its hands ({definition.Weapon} takes {fit.EquipmentTypeOf(definition.Weapon)}), other items none.");
+            }
+
+            if ((definition.Armor != ArmorType.None) != fit.HasArmorType(definition.Equipment))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is {definition.Equipment} with armor type {definition.Armor}; a helmet, an armor, gloves and boots need one, other items none.");
+            }
+        }
+
+        /// <summary>No bit (0), or one bit no higher than the highest known value.</summary>
+        private bool IsOneKnownBit(int value, int highest)
+        {
+            return value >= 0 && value <= highest && (value & (value - 1)) == 0;
         }
 
         /// <summary>A shop sells only priced items (a free one would let a single request fill the whole stash), and never a trophy.</summary>

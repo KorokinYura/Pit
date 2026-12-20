@@ -21,6 +21,8 @@ MonoBehaviour:
   IsSellable: 1
   Rarity: 0
   Equipment: 10
+  Weapon: 1
+  Armor: 0
   Rank: 1
   Modifiers:
   - Stat: 10

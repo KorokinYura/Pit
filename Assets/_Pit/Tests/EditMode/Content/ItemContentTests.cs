@@ -173,7 +173,7 @@ namespace Pit.Tests.Content
             {
                 var definitions = new TestContent().Create();
                 // A two-handed weapon of the starting rank (the test content's great_axe ranks above it).
-                definitions.Items.Add(new ItemDefinition { Key = "club", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.TwoHandedWeapon, Price = 100 });
+                definitions.Items.Add(new ItemDefinition { Key = "club", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.TwoHandedWeapon, Weapon = WeaponType.TwoHandedSword, Price = 100 });
                 Class(definitions, "warrior").StartingGear.AddRange(gear);
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("warrior").And.Message.Contains("no free slot"), string.Join(", ", gear));
             }
@@ -367,6 +367,65 @@ namespace Pit.Tests.Content
             Assert.That(drops, Is.True, "the wolf drops its pelt");
         }
 
+        /// <summary>The shipped items' types (Yura, 2026-12-20, M2 answer 1), and the warrior starts in the light leather_armor (answer 2).</summary>
+        [Test]
+        public void ShippedGear_HasItsTypes_WarriorStartsInLeatherArmor()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var weapons = new (string Key, WeaponType Type)[]
+            {
+                ("rusty_sword", WeaponType.OneHandedSword), ("iron_sword", WeaponType.OneHandedSword), ("long_sword", WeaponType.OneHandedSword),
+                ("great_axe", WeaponType.TwoHandedAxe), ("wooden_shield", WeaponType.Shield),
+            };
+            var armor = new (string Key, ArmorType Type)[]
+            {
+                ("cloth_hood", ArmorType.Robe), ("cloth_armor", ArmorType.Robe), ("cloth_gloves", ArmorType.Robe), ("cloth_boots", ArmorType.Robe),
+                ("leather_cap", ArmorType.Light), ("leather_armor", ArmorType.Light), ("iron_helmet", ArmorType.Heavy),
+            };
+
+            foreach (var (key, type) in weapons)
+            {
+                int index = content.FindItem(new ContentId(key));
+                Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
+                Assert.That((content.Items[index].Weapon, content.Items[index].Armor), Is.EqualTo((type, ArmorType.None)), key);
+            }
+
+            foreach (var (key, type) in armor)
+            {
+                int index = content.FindItem(new ContentId(key));
+                Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
+                Assert.That((content.Items[index].Weapon, content.Items[index].Armor), Is.EqualTo((WeaponType.None, type)), key);
+            }
+
+            var fit = default(EquipmentFit);
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var item = ref content.Items[i];
+                bool isWeapon = fit.HasWeaponType(item.Equipment);
+                bool isArmorPiece = fit.HasArmorType(item.Equipment);
+                Assert.That(item.Weapon != WeaponType.None, Is.EqualTo(isWeapon), $"{item.Key}: a weapon type on every weapon and shield only");
+                Assert.That(item.Armor != ArmorType.None, Is.EqualTo(isArmorPiece), $"{item.Key}: an armor type on every helmet, armor, gloves and boots only");
+                if (isWeapon)
+                {
+                    Assert.That(fit.EquipmentTypeOf(item.Weapon), Is.EqualTo(item.Equipment), $"{item.Key}: its type decides its hands");
+                }
+            }
+
+            ref var leather = ref content.Items[content.FindItem(new ContentId("leather_armor"))];
+            ref var cloth = ref content.Items[content.FindItem(new ContentId("cloth_armor"))];
+            Assert.That((leather.Kind, leather.Equipment, leather.Rank), Is.EqualTo((ItemKind.Equipment, EquipmentType.Armor, 0)), "starting-rank body armor");
+            Assert.That(leather.Price, Is.GreaterThan(cloth.Price), "a bit above cloth_armor");
+            Assert.That(FlatOf(ref leather, StatType.Defense), Is.GreaterThan(FlatOf(ref cloth, StatType.Defense)), "Defense a bit above cloth_armor's");
+            Assert.That(FlatOf(ref leather, StatType.MaxHp), Is.GreaterThan(FlatOf(ref cloth, StatType.MaxHp)), "MaxHp a bit above cloth_armor's");
+            Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(leather.Id), Is.True, "the general store sells it");
+
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            var layout = default(EquipmentLayout);
+            Assert.That(warrior.StartingGear.Length, Is.EqualTo(1));
+            Assert.That((warrior.StartingGear[0].ItemId, warrior.StartingGear[0].Slot), Is.EqualTo((leather.Id, layout.SlotOf(EquipmentSlotKind.Armor))));
+        }
+
         [Test]
         public void EquipmentFit_IsMain()
         {
@@ -383,6 +442,17 @@ namespace Pit.Tests.Content
             Assert.That(fit.IsMain(EquipmentType.Earring), Is.False);
             Assert.That(fit.IsMain(EquipmentType.Necklace), Is.False);
             Assert.That(fit.IsMain(EquipmentType.None), Is.False);
+        }
+
+        private int FlatOf(ref ItemBlob item, StatType stat)
+        {
+            int flat = 0;
+            for (int i = 0; i < item.Modifiers.Length; i++)
+            {
+                flat += item.Modifiers[i].Stat == stat ? item.Modifiers[i].Flat : 0;
+            }
+
+            return flat;
         }
 
         private BlobAssetReference<ContentBlob> BuildShipped()

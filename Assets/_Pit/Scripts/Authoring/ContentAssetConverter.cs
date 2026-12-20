@@ -185,6 +185,8 @@ namespace Pit.Authoring
                 Kind = asset.Kind,
                 MaxStack = asset.MaxStack,
                 Equipment = asset.Equipment,
+                Weapon = asset.Weapon,
+                Armor = asset.Armor,
                 Rank = asset.Rank,
                 Modifiers = ToModifiers(asset.Modifiers),
                 MaxEnhancementLevel = asset.MaxEnhancementLevel,

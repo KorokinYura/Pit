@@ -48,7 +48,8 @@ namespace Pit.Tests.Content
             Assert.That(items, Is.Not.Empty);
             foreach (var item in items)
             {
-                AssertShown(item.name, item.Icon, item.DisplayName, item.Description);
+                // leather_armor borrows cloth_armor's icon until its own is drawn (Plan 06 M2, Yura 2026-12-20).
+                AssertShown(item.name, item.Icon, item.DisplayName, item.Description, item.name == "leather_armor" ? "cloth_armor" : item.name);
             }
         }
 
@@ -351,10 +352,10 @@ namespace Pit.Tests.Content
             Assert.That(BlobHash(blobs, changed), Is.Not.EqualTo(hash), "a field the rules read changes the hash");
         }
 
-        private void AssertShown(string key, Sprite? icon, string displayName, string description)
+        private void AssertShown(string key, Sprite? icon, string displayName, string description, string? iconName = null)
         {
             Assert.That(icon != null, Is.True, $"{key}: no icon");
-            Assert.That(icon!.name, Is.EqualTo(key), "its own icon");
+            Assert.That(icon!.name, Is.EqualTo(iconName ?? key), $"{key}: its own icon");
             Assert.That(displayName, Is.Not.Empty, $"{key}: no display name");
             Assert.That(displayName, Does.Not.Contain("_"), $"{key}: the key instead of a name");
             Assert.That(description, Is.Not.Empty, $"{key}: no description");

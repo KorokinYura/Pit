@@ -142,6 +142,13 @@ namespace Pit.Sim.Content
         public int MaxStack;
         /// <summary>None for anything that is not <see cref="ItemKind.Equipment"/>.</summary>
         public EquipmentType Equipment;
+        /// <summary>
+        /// One type, required on a weapon or a shield and only there; it decides the hands, so <see cref="Equipment"/> must
+        /// equal EquipmentFit.EquipmentTypeOf(Weapon).
+        /// </summary>
+        public WeaponType Weapon;
+        /// <summary>One type, required on a helmet, an armor, gloves or boots and only there.</summary>
+        public ArmorType Armor;
         /// <summary>0 is the starting rank; higher ranks exist only for main-slot equipment and scrolls.</summary>
         public int Rank;
         /// <summary>Stat changes while the item is equipped.</summary>

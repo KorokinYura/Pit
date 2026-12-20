@@ -197,17 +197,17 @@ namespace Pit.Tests.Support
             AddScroll(content, "weapon_scroll", ScrollCategory.Weapon, ScrollType.Normal, 300);
             AddScroll(content, "stable_weapon_scroll", ScrollCategory.Weapon, ScrollType.Stable, 3000);
             AddScroll(content, "armor_scroll", ScrollCategory.Armor, ScrollType.Normal, 250);
-            AddEquipment(content, "rusty_sword", EquipmentType.OneHandedWeapon, 0, 300, Flat(StatType.Attack, 3));
-            AddEquipment(content, "wooden_shield", EquipmentType.Shield, 0, 250, Flat(StatType.Defense, 2));
-            AddEquipment(content, "leather_cap", EquipmentType.Helmet, 0, 250, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5));
-            AddEquipment(content, "cloth_armor", EquipmentType.Armor, 0, 300, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5));
+            AddEquipment(content, "rusty_sword", EquipmentType.OneHandedWeapon, 0, 300, Flat(StatType.Attack, 3)).Weapon = WeaponType.OneHandedSword;
+            AddEquipment(content, "wooden_shield", EquipmentType.Shield, 0, 250, Flat(StatType.Defense, 2)).Weapon = WeaponType.Shield;
+            AddEquipment(content, "leather_cap", EquipmentType.Helmet, 0, 250, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5)).Armor = ArmorType.Light;
+            AddEquipment(content, "cloth_armor", EquipmentType.Armor, 0, 300, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5)).Armor = ArmorType.Robe;
             AddEquipment(content, "cloth_cloak", EquipmentType.Cloak, 0, 200, Flat(StatType.Defense, 1));
-            AddEquipment(content, "cloth_hood", EquipmentType.Helmet, 0, 200, Flat(StatType.Defense, 1));
-            Enhanceable(AddEquipment(content, "iron_sword", EquipmentType.OneHandedWeapon, 1, 1500, Flat(StatType.Attack, 6)), 10, Flat(StatType.Attack, 1));
-            Enhanceable(AddEquipment(content, "iron_helmet", EquipmentType.Helmet, 1, 1200, Flat(StatType.Defense, 3)), 5, Flat(StatType.MaxHp, 5));
+            AddEquipment(content, "cloth_hood", EquipmentType.Helmet, 0, 200, Flat(StatType.Defense, 1)).Armor = ArmorType.Robe;
+            Enhanceable(AddEquipment(content, "iron_sword", EquipmentType.OneHandedWeapon, 1, 1500, Flat(StatType.Attack, 6)), 10, Flat(StatType.Attack, 1)).Weapon = WeaponType.OneHandedSword;
+            Enhanceable(AddEquipment(content, "iron_helmet", EquipmentType.Helmet, 1, 1200, Flat(StatType.Defense, 3)), 5, Flat(StatType.MaxHp, 5)).Armor = ArmorType.Heavy;
             Enhanceable(AddEquipment(content, "fur_cloak", EquipmentType.Cloak, 1, 1200, Flat(StatType.Defense, 2)), 5, Flat(StatType.Defense, 1));
-            Enhanceable(AddEquipment(content, "great_axe", EquipmentType.TwoHandedWeapon, 1, 3000, Flat(StatType.Attack, 10)), 10, Flat(StatType.Attack, 2));
-            Enhanceable(AddEquipment(content, "long_sword", EquipmentType.OneHandedWeapon, 1, 4000, Flat(StatType.Attack, 8)), 10, Flat(StatType.Attack, 2));
+            Enhanceable(AddEquipment(content, "great_axe", EquipmentType.TwoHandedWeapon, 1, 3000, Flat(StatType.Attack, 10)), 10, Flat(StatType.Attack, 2)).Weapon = WeaponType.TwoHandedAxe;
+            Enhanceable(AddEquipment(content, "long_sword", EquipmentType.OneHandedWeapon, 1, 4000, Flat(StatType.Attack, 8)), 10, Flat(StatType.Attack, 2)).Weapon = WeaponType.OneHandedSword;
             AddEquipment(content, "copper_ring", EquipmentType.Ring, 0, 800, new StatModifier { Stat = StatType.Attack, Percent = 10 }).IsSellable = false;
             content.LootTables.Add(new LootTableDefinition
             {
@@ -267,10 +267,11 @@ namespace Pit.Tests.Support
             return item;
         }
 
-        private void Enhanceable(ItemDefinition item, int maxLevel, params StatModifier[] perLevel)
+        private ItemDefinition Enhanceable(ItemDefinition item, int maxLevel, params StatModifier[] perLevel)
         {
             item.MaxEnhancementLevel = maxLevel;
             item.EnhancementModifiers = new List<StatModifier>(perLevel);
+            return item;
         }
 
         private void AddScroll(ContentDefinitions content, string key, ScrollCategory category, ScrollType type, int price)

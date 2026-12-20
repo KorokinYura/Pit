@@ -105,6 +105,48 @@ namespace Pit.Tests.Items
             Assert.That(fit.HasRank(ItemKind.Scroll, EquipmentType.OneHandedWeapon), Is.False, "not equipment, whatever its type field says");
         }
 
+        /// <summary>The weapon type decides the hands (Yura, 2026-12-20); the spear takes two [builder]; none or several types fit nothing.</summary>
+        [Test]
+        public void EquipmentTypeOf_EachWeaponType_TakesItsHands()
+        {
+            var fit = default(EquipmentFit);
+            var expected = new (WeaponType Weapon, EquipmentType Equipment)[]
+            {
+                (WeaponType.OneHandedSword, EquipmentType.OneHandedWeapon),
+                (WeaponType.TwoHandedSword, EquipmentType.TwoHandedWeapon),
+                (WeaponType.OneHandedAxe, EquipmentType.OneHandedWeapon),
+                (WeaponType.TwoHandedAxe, EquipmentType.TwoHandedWeapon),
+                (WeaponType.Spear, EquipmentType.TwoHandedWeapon),
+                (WeaponType.Shield, EquipmentType.Shield),
+                (WeaponType.PhysicalBow, EquipmentType.TwoHandedWeapon),
+                (WeaponType.MagicBow, EquipmentType.TwoHandedWeapon),
+                (WeaponType.OneHandedStaff, EquipmentType.OneHandedWeapon),
+                (WeaponType.TwoHandedStaff, EquipmentType.TwoHandedWeapon),
+                (WeaponType.Wand, EquipmentType.OneHandedWeapon),
+                (WeaponType.None, EquipmentType.None),
+                (WeaponType.OneHandedSword | WeaponType.OneHandedAxe, EquipmentType.None),
+            };
+
+            foreach (var (weapon, equipment) in expected)
+            {
+                Assert.That(fit.EquipmentTypeOf(weapon), Is.EqualTo(equipment), weapon.ToString());
+            }
+        }
+
+        /// <summary>Weapons and shields carry a weapon type; the helmet, the armor, the gloves and the boots an armor type; nothing else either.</summary>
+        [Test]
+        public void HasWeaponTypeAndHasArmorType_ByEquipmentType()
+        {
+            var fit = default(EquipmentFit);
+            var weapons = new[] { EquipmentType.OneHandedWeapon, EquipmentType.TwoHandedWeapon, EquipmentType.Shield };
+            var armor = new[] { EquipmentType.Helmet, EquipmentType.Armor, EquipmentType.Gloves, EquipmentType.Boots };
+            foreach (EquipmentType type in System.Enum.GetValues(typeof(EquipmentType)))
+            {
+                Assert.That(fit.HasWeaponType(type), Is.EqualTo(weapons.Contains(type)), $"{type}: weapon type");
+                Assert.That(fit.HasArmorType(type), Is.EqualTo(armor.Contains(type)), $"{type}: armor type");
+            }
+        }
+
         /// <summary>The cloak is main-slot equipment like the other drawn slots: ranked, enhanced with armor scrolls [builder].</summary>
         [Test]
         public void Cloak_IsMain_CanHaveRankAndEnhancement()

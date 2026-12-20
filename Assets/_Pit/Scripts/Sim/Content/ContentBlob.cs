@@ -383,6 +383,10 @@ namespace Pit.Sim.Content
         public ItemKind Kind;
         public int MaxStack;
         public EquipmentType Equipment;
+        /// <summary>One type on a weapon or a shield (it decides <see cref="Equipment"/>), None on anything else.</summary>
+        public WeaponType Weapon;
+        /// <summary>One type on a helmet, an armor, gloves or boots; None on anything else.</summary>
+        public ArmorType Armor;
         public int Rank;
         /// <summary>Tagged with <see cref="StatModifier.SourceItemId"/> = <see cref="Id"/>.</summary>
         public BlobArray<StatModifier> Modifiers;

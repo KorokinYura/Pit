@@ -915,6 +915,119 @@ namespace Pit.Tests.Content
                 .With.Message.Contains("'field'").And.Message.Contains("'rat'").And.Message.Contains(namedCell.ToString()));
         }
 
+        /// <summary>The weapon type decides the hands: a weapon's authored equipment type must agree with it.</summary>
+        [Test]
+        public void Build_WeaponItem_EquipmentDisagreesWithType_Throws()
+        {
+            var definitions = new TestContent().Create();
+            var sword = Item(definitions, "rusty_sword");
+            sword.Weapon = WeaponType.TwoHandedAxe;
+            Assert.That(sword.Equipment, Is.EqualTo(EquipmentType.OneHandedWeapon), "precondition");
+
+            AssertItemThrows(definitions, "rusty_sword");
+        }
+
+        [Test]
+        public void Build_WeaponOrShieldWithoutWeaponType_Throws()
+        {
+            foreach (var key in new[] { "rusty_sword", "great_axe", "wooden_shield" })
+            {
+                var definitions = new TestContent().Create();
+                Item(definitions, key).Weapon = WeaponType.None;
+                AssertItemThrows(definitions, key);
+            }
+        }
+
+        [Test]
+        public void Build_WeaponTypeOnNonWeapon_Throws()
+        {
+            foreach (var key in new[] { "leather_cap", "copper_ring", "cloth_cloak", "rat_tail" })
+            {
+                var definitions = new TestContent().Create();
+                Item(definitions, key).Weapon = WeaponType.OneHandedSword;
+                AssertItemThrows(definitions, key);
+            }
+        }
+
+        /// <summary>Only the helmet, the armor, the gloves and the boots carry an armor type (Yura, 2026-12-20).</summary>
+        [Test]
+        public void Build_ArmorTypeOutsideHelmetArmorGlovesBoots_Throws()
+        {
+            foreach (var key in new[] { "cloth_cloak", "copper_ring", "wooden_shield", "rat_tail" })
+            {
+                var definitions = new TestContent().Create();
+                Item(definitions, key).Armor = ArmorType.Light;
+                AssertItemThrows(definitions, key);
+            }
+        }
+
+        /// <summary>The helmet, the armor, the gloves and the boots each need an armor type (Yura, 2026-12-20).</summary>
+        [Test]
+        public void Build_ArmorPieceWithoutArmorType_Throws()
+        {
+            foreach (var key in new[] { "leather_cap", "cloth_armor", "iron_helmet" })
+            {
+                var definitions = new TestContent().Create();
+                Item(definitions, key).Armor = ArmorType.None;
+                AssertItemThrows(definitions, key);
+            }
+
+            foreach (var type in new[] { EquipmentType.Gloves, EquipmentType.Boots })
+            {
+                var definitions = new TestContent().Create();
+                definitions.Items.Add(new ItemDefinition { Key = "bare_piece", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = type, Price = 100 });
+                AssertItemThrows(definitions, "bare_piece");
+            }
+        }
+
+        /// <summary>An item holds one type; several bits (a skill's "any of these") or an unknown bit are refused.</summary>
+        [Test]
+        public void Build_TypeWithSeveralBits_Throws()
+        {
+            var weapon = new TestContent().Create();
+            Item(weapon, "rusty_sword").Weapon = WeaponType.OneHandedSword | WeaponType.OneHandedAxe;
+            AssertItemThrows(weapon, "rusty_sword");
+
+            // On an item that takes no weapon type at all, so only the bits check can refuse it for its bits.
+            var nonWeapon = new TestContent().Create();
+            Item(nonWeapon, "copper_ring").Weapon = WeaponType.OneHandedSword | WeaponType.OneHandedAxe;
+            Assert.That(() => new ContentBlobBuilder().Build(nonWeapon), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'copper_ring'").And.Message.Contains("at most one known type"));
+
+            var armor = new TestContent().Create();
+            Item(armor, "leather_cap").Armor = ArmorType.Light | ArmorType.Heavy;
+            AssertItemThrows(armor, "leather_cap");
+
+            var unknown = new TestContent().Create();
+            Item(unknown, "cloth_armor").Armor = (ArmorType)8;
+            AssertItemThrows(unknown, "cloth_armor");
+        }
+
+        [Test]
+        public void Build_ItemTypes_Baked()
+        {
+            using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
+            ref var content = ref blob.Value;
+            ref var axe = ref content.Items[content.FindItem(new ContentId("great_axe"))];
+            ref var shield = ref content.Items[content.FindItem(new ContentId("wooden_shield"))];
+            ref var helmet = ref content.Items[content.FindItem(new ContentId("iron_helmet"))];
+            ref var cloak = ref content.Items[content.FindItem(new ContentId("cloth_cloak"))];
+
+            Assert.That((axe.Weapon, axe.Armor), Is.EqualTo((WeaponType.TwoHandedAxe, ArmorType.None)));
+            Assert.That((shield.Weapon, shield.Armor), Is.EqualTo((WeaponType.Shield, ArmorType.None)));
+            Assert.That((helmet.Weapon, helmet.Armor), Is.EqualTo((WeaponType.None, ArmorType.Heavy)));
+            Assert.That((cloak.Weapon, cloak.Armor), Is.EqualTo((WeaponType.None, ArmorType.None)));
+        }
+
+        private ItemDefinition Item(ContentDefinitions definitions, string key)
+        {
+            return definitions.Items.Find(item => item.Key == key);
+        }
+
+        private void AssertItemThrows(ContentDefinitions definitions, string key)
+        {
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
+        }
+
         private void AssertEachThrows<TException>((Action<ContentDefinitions> Break, string Key)[] cases) where TException : Exception
         {
             for (int i = 0; i < cases.Length; i++)

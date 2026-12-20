@@ -61,6 +61,7 @@ namespace Pit.Tests.Authoring
             var armor = Create<ItemAsset>("cloth_armor");
             armor.Kind = ItemKind.Equipment;
             armor.Equipment = EquipmentType.Armor;
+            armor.Armor = ArmorType.Robe;
             var warrior = Create<ClassAsset>("warrior");
             warrior.IsStarter = true;
             warrior.BaseStats = new StatBlock { MaxHp = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
@@ -273,6 +274,7 @@ namespace Pit.Tests.Authoring
             var cap = Create<ItemAsset>("cap");
             cap.Kind = ItemKind.Equipment;
             cap.Equipment = EquipmentType.Helmet;
+            cap.Armor = ArmorType.Light;
             cap.Rank = 1;
             cap.Modifiers.Add(new StatModifierEntry { Stat = StatType.Defense, Flat = 1 });
 
@@ -302,6 +304,20 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Items[0].EnhancementModifiers[0].Flat, Is.EqualTo(2));
             Assert.That(content.Items[1].ScrollCategory, Is.EqualTo(ScrollCategory.Armor));
             Assert.That(content.Items[1].ScrollType, Is.EqualTo(ScrollType.Stable));
+        }
+
+        [Test]
+        public void Convert_WeaponAndArmorTypes()
+        {
+            var axe = Create<ItemAsset>("axe");
+            axe.Weapon = WeaponType.TwoHandedAxe;
+            var cap = Create<ItemAsset>("cap");
+            cap.Armor = ArmorType.Light;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { axe, cap });
+
+            Assert.That((content.Items[0].Weapon, content.Items[0].Armor), Is.EqualTo((WeaponType.TwoHandedAxe, ArmorType.None)));
+            Assert.That((content.Items[1].Weapon, content.Items[1].Armor), Is.EqualTo((WeaponType.None, ArmorType.Light)));
         }
 
         [Test]
@@ -698,7 +714,7 @@ namespace Pit.Tests.Authoring
             }
         }
 
-        /// <summary>Yura, 2026-12-08: a new character starts in its class's starting gear; the warrior in cloth_armor.</summary>
+        /// <summary>Yura, 2026-12-08: a new character starts in its class's starting gear; the warrior in leather_armor (Yura, 2026-12-20).</summary>
         [Test]
         public void EveryShippedClass_StartingGearFitsMainSlots()
         {
@@ -728,7 +744,7 @@ namespace Pit.Tests.Authoring
             Assert.That(classes, Is.GreaterThan(0));
             ref var warrior = ref blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))];
             Assert.That(warrior.StartingGear.Length, Is.EqualTo(1));
-            Assert.That((warrior.StartingGear[0].ItemId, warrior.StartingGear[0].Slot), Is.EqualTo((new ContentId("cloth_armor"), layout.SlotOf(EquipmentSlotKind.Armor))));
+            Assert.That((warrior.StartingGear[0].ItemId, warrior.StartingGear[0].Slot), Is.EqualTo((new ContentId("leather_armor"), layout.SlotOf(EquipmentSlotKind.Armor))));
         }
 
         /// <summary>

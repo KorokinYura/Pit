@@ -20,8 +20,8 @@ namespace Pit.Tests.Support
         public (ContentCatalog Catalog, ContentDefinitions Content) Create(List<Object> created)
         {
             var content = new TestContent().Create();
-            content.Items.Add(new ItemDefinition { Key = "cloth_gloves", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Gloves, Price = 100 });
-            content.Items.Add(new ItemDefinition { Key = "cloth_boots", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Boots, Price = 100 });
+            content.Items.Add(new ItemDefinition { Key = "cloth_gloves", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Gloves, Armor = ArmorType.Robe, Price = 100 });
+            content.Items.Add(new ItemDefinition { Key = "cloth_boots", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Boots, Armor = ArmorType.Robe, Price = 100 });
             content.Classes.Find(c => c.Key == Warrior).StartingGear = new List<string> { "rusty_sword", "cloth_armor", "leather_cap" };
             content.Classes.Find(c => c.Key == Cleric).StartingGear = new List<string> { "rusty_sword", "wooden_shield", "leather_cap", "cloth_armor", "cloth_cloak", "cloth_gloves" };
 

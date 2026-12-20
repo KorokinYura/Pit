@@ -48,7 +48,7 @@ namespace Pit.Tests.Support
             // A test stand-in for the shipped cloth boots: the same key, so the shipped looks draw it and the view stress tests
             // can dress characters in four drawn pieces (the test content has a shipped weapon, helmet and cloth_armor, not
             // boots). Its stats and price are the test's own, not the shipped ones.
-            content.Items.Add(new ItemDefinition { Key = "cloth_boots", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Boots, Price = 250, Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Defense, Flat = 1 } } });
+            content.Items.Add(new ItemDefinition { Key = "cloth_boots", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Boots, Armor = ArmorType.Robe, Price = 250, Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Defense, Flat = 1 } } });
 
             var testContent = new TestContent();
             int columns = (int)math.ceil(math.sqrt(enemiesPerLocation));

@@ -27,6 +27,10 @@ namespace Pit.ContentAssets
         public ItemRarity Rarity;
         [Header("Equipment")]
         public EquipmentType Equipment;
+        [Tooltip("A weapon's or shield's type, exactly one: it decides the hands, so Equipment must match it. None on anything else.")]
+        public WeaponType Weapon;
+        [Tooltip("A helmet's, armor's, gloves' or boots' type, exactly one. None on anything else.")]
+        public ArmorType Armor;
         [Min(0)]
         public int Rank;
         public List<StatModifierEntry> Modifiers = new List<StatModifierEntry>();
