@@ -35,12 +35,12 @@ What each done plan built: its plan file, its PRs and `roadmap-history.md` (the 
 
 **[Yura, 2026-12-20]** The rules decided for it are in `docs/design/` as planned (characters, planned classes; skills; combat, bows; items; quests, the main chain; world, opening locations; new game and tutorial). The work is built **by layers**, mechanics before the classes that use them (Yura chose it as better for the code), as four plans in this order. Each is only an outline here: before a plan is written, and again before each of its milestones is detailed, Yura is asked about its details, since much may change (Yura, 2026-12-20). The milestones below are a first cut, one line each, and change when the plan is written. Level gates and the experience curve are not tuned in these plans (Yura, 2026-12-20: balanced much later).
 
-Every new mechanic ships with at least one real skill or item that uses it, so it can be tried in play and not only in tests (coordinator, Yura agreed 2026-12-20).
+Every new mechanic ships with at least one real skill or item that uses it, so it can be tried in play and not only in tests (coordinator, 2026-12-20; told to Yura with the order, not yet confirmed).
 
 ### Plan 06 — combat mechanics
 
 1. Preparation: split `CharacterDecisionSystem` and `SaveLoader` (project audit, 2026-12-19; Tech debt below) before the new skills add to them.
-2. Weapon and armor types: a weapon type on weapons, an armor type (robe, light, heavy) on armor, each class's lists, skills tied to types (only the basic attack with another weapon); the magic attack stat and skill damage from both attacks.
+2. Weapon and armor types: a weapon type on weapons, an armor type (robe, light, heavy) on armor, each class's lists, skills tied to types (only the basic attack with another weapon); the magic attack stat and skill damage from both attacks. To ask: the full list of weapon types (the healer's magic weapon too), which pieces carry an armor type, the magic bow's basic shot.
 3. Mana: mana and its regeneration, HP regeneration, skill mana costs, a mana potion; toggle skills; exclusive buffs.
 4. Ranged attacks: projectiles, physical and magic bows overriding the basic attack (the open bow questions, design README section 6, are asked then).
 5. Area and multi-hit attacks (whirlwind hits more than one target), skill upgrades.
@@ -55,6 +55,8 @@ The eight classes of `characters-and-progression.md` (planned classes), each wit
 3. Support: healer, buffer.
 4. Melee: the warrior reworked to its weapon types (with Dual wield's needs), the tank.
 
+The shared skill book rule (one book teaches skills of several classes) shows in real content here: at least one book teaches a skill of two classes (kept from the old class and skill list).
+
 ### Plan 08 — items and crafting
 
 1. Gear by type and rank: weapons of every class's types and robe, light and heavy armor across the ranks, with their looks.
@@ -64,7 +66,7 @@ The eight classes of `characters-and-progression.md` (planned classes), each wit
 ### Plan 09 — the start of the game and the world
 
 1. The start: a new game in the allied camp with a palisade in the starting location, the camp NPC's monologue and the first main quest, the hub closed until the tutorial opens it.
-2. The main chain: level-gated main quests with valuable rewards, opening locations as their rewards.
+2. The main chain: level-gated main quests with valuable rewards, opening locations as their rewards. To ask: whose level a gate checks, which tutorial quests belong to the main chain, how side quests are taken (the board, or something in the location).
 3. New locations, one or two per milestone: each with its own look, enemies with their own loot tables, drops by theme and side quests (one-time and repeatable).
 4. A check that the content holds several hours of play.
 
@@ -158,7 +160,7 @@ Found by the reviews of the UI text fixes (2026-12-19) and deferred.
   - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).
   - Life steal, one stat (design: combat).
   - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Trophies stack as high as the materials that stack highest (`MaxStack`, Yura 2026-12-14) and are cheap, a low `Price` (design: economy). The trophy item kind itself, the rat tail and the wolf tail, is built (Plan 05 M4d, Task 19f, Yura 2026-12-13); the wolf pelt stays a resource. What is left is the humanoid-only gold rule.
-- Second layer: item sets, gem sockets, recipe unlocks, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items).
+- Second layer: item sets, gem sockets, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items). Recipe unlocks moved to Plan 08.
 
 ## Final version (Yura, 2026-12-07)
 
@@ -170,7 +172,7 @@ Ideas for the final version of the game, recorded as planned rules in `docs/desi
 - Boss locations: boss keys (a new item kind from quests, crafting and drops), an instance per group per key, the run's end, auto re-entry (design: world, items).
 - Freezing a combat location that has no group in it (design: world). Also a performance gain, so it may come earlier, once locations grow.
 - A new game in the allied camp and the tutorial quest chain; a new craft objective (design: new-game-and-tutorial, quests).
-- Skills: the mage's ice spikes (needs projectiles and a mage class), the warrior's charge with a minimum and a maximum range, a new skill field `MinRange` (design: skills).
+- Skills: the mage's ice spikes (needs projectiles and the elemental mage, Plans 06 and 07), the warrior's charge with a minimum and a maximum range, a new skill field `MinRange` (design: skills).
 - Hub building upgrades, the tavern raising the active character limit (design: world, economy). This fills "other ways to raise the active character limit" of the second layer.
 - Tracking: the group report, the bestiary, the loot filter and the full inventory icon (design: tracking, items).
 

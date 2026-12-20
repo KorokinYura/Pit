@@ -22,7 +22,7 @@
 - The game is not about a story, but it should not scare the player with a heap of content at once: a **main chain** of quests leads through the game and opens it step by step. **[Yura]**
 - **Level gates:** finishing a main quest gives a valuable reward, and the next main quest can be taken only once a set level is reached. **[Yura]** The levels are not tuned now: they are balanced much later, once much of the game is built and it is clear how long its parts should take. **[Yura, 2026-12-20]** Whose level counts (any hired character, as the reach objective counts) is asked when Plan 09 is written.
 - New locations open, for now, only as rewards of main chain quests (see world, opening locations). **[Yura]**
-- Besides the main chain each location has **side quests**, one-time and repeatable. **[Yura]**
+- Besides the main chain each location has **side quests**, one-time and repeatable. **[Yura]** How they are taken (the board, as now, or in the location) and which tutorial quests belong to the main chain are asked when Plan 09 is written.
 - The tutorial (see [new-game-and-tutorial.md](new-game-and-tutorial.md)) gives the first main quest. **[Yura]**
 
 ## Planned: quest givers and new rewards **[Yura, 2026-12-07]**

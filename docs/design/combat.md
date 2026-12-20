@@ -96,7 +96,7 @@
 
 ## Planned: bows and ranged attacks **[Yura, 2026-12-03]**
 
-- A bow makes any character an archer: the weapon replaces the class's basic attack with a bow shot (an equipped weapon can override the basic attack). A bow is two-handed.
+- A bow replaces its holder's basic attack with a bow shot, whatever the holder's class (an equipped weapon can override the basic attack); only the skills of the classes bound to bows work with it (see characters, planned classes; **[Yura, 2026-12-20]**). A bow is two-handed.
 - A bow shot launches an arrow that flies to its target, and the damage is calculated when the arrow hits, not when it leaves. **[Yura, 2026-12-07]** **[builder]** The shot has its swing like any attack, and the arrow leaves at the impact (the checks of hit timing apply then); the crit is rolled and the user's stats are read when the arrow hits, an exception to "stats at the impact" above. The arrow's flight details are open questions (see README, section 6).
-- An archer may shoot point-blank, so the AI needs no kiting: it only stays within the shot's range.
+- A character with a bow may shoot point-blank, so the AI needs no kiting: it only stays within the shot's range.
 - **[Yura, 2026-12-20]** There are **physical bows** (the archer's) and **magic bows** (the magic archer's). Only bows shoot: a staff, a magic one too, has an ordinary physical melee basic attack, and its magic is in the skills of the class that holds it. What kind of damage a magic bow's basic shot deals is asked when Plan 06 is written.
