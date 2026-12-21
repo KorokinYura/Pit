@@ -59,7 +59,7 @@ namespace Pit.Tests.UI
         [Test]
         public void SetSteps_InContentOrder_PiecesAndModifiers()
         {
-            Assert.That(_facts.SetSteps(Id(ClothSetContent.Set)), Is.EqualTo(new[] { "2 pieces: Physical defense +1", "4 pieces: Magic defense +1, Max health +10" }));
+            Assert.That(_facts.SetSteps(Id(ClothSetContent.Set)), Is.EqualTo(new[] { "2 pieces: <nobr>Physical defense +1</nobr>", "4 pieces: <nobr>Magic defense +1</nobr>, <nobr>Max health +10</nobr>" }));
             Assert.That(_facts.SetSteps(Id("no_such_set")), Is.Empty);
         }
 

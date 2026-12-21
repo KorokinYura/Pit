@@ -41,12 +41,13 @@ namespace Pit.Tests.UI
             Show(new ShownItem(_stage.Sword, isLocked: true, place: ItemPlace.Inventory));
 
             Assert.That(Tooltip.Name.text, Is.EqualTo("Fine sword"));
-            Assert.That(Tooltip.Name.color, Is.EqualTo(_stage.Ui.Config.NameColorOf(ItemRarity.Rare)));
-            AssertBody("Physical attack +6");
+            Assert.That(Tooltip.Name.color, Is.EqualTo(_stage.Ui.Config.ItemNameColor));
+            AssertBody("Physical attack 6");
+            AssertColor(0, "Physical attack 6".Length, _stage.Ui.Config.ItemStatColor, "a stat line");
 
             Show(new ShownItem(_stage.Ring, place: ItemPlace.Equipment));
             Assert.That(Tooltip.Name.text, Is.EqualTo("Plain ring"));
-            AssertBody("Physical attack +10%", "Basic crit chance +0.5%");
+            AssertBody("Physical attack 10%", "Basic crit chance 0.5%");
         }
 
         [Test]
@@ -54,8 +55,11 @@ namespace Pit.Tests.UI
         {
             Show(new ShownItem(_stage.Sword, _instance, level: 3, place: ItemPlace.Inventory));
 
-            Assert.That(Tooltip.Name.text, Is.EqualTo("+3 Fine sword"));
-            AssertBody("Max health +6", "Physical attack +9 (6 +3)");
+            Assert.That(Drawn(Tooltip.Name), Is.EqualTo("+3 Fine sword"));
+            AssertBody("Max health 6", "Physical attack 9 (6 +3)");
+            int bracket = "Max health 6\nPhysical attack 9 (6 ".Length;
+            AssertColor(bracket, 2, _stage.Ui.Config.EnhancementColor, "the enhancement's part");
+            AssertColor(bracket - 1, 1, _stage.Ui.Config.ItemStatColor, "before it");
         }
 
         [Test]
@@ -75,6 +79,7 @@ namespace Pit.Tests.UI
 
             Assert.That(Tooltip.Name.text, Is.EqualTo("Healing potion"));
             AssertBody("Restores 40% of maximum health", "Cooldown 3 s");
+            AssertColor(0, 1, _stage.Ui.Config.ItemStatColor, "what using it gives");
         }
 
         [Test]
@@ -94,9 +99,9 @@ namespace Pit.Tests.UI
             var tooltips = _stage.Parts.ItemTooltip;
 
             tooltips.Refresh(_slot, new ShownItem(_stage.Sword, _instance, level: 1));
-            Assert.That(Tooltip.Name.text, Is.EqualTo("+1 Fine sword"));
+            Assert.That(Drawn(Tooltip.Name), Is.EqualTo("+1 Fine sword"));
             tooltips.Refresh(_stage.CreateSlot(0f, 0f), new ShownItem(_stage.Ring));
-            Assert.That(Tooltip.Name.text, Is.EqualTo("+1 Fine sword"), "another slot's");
+            Assert.That(Drawn(Tooltip.Name), Is.EqualTo("+1 Fine sword"), "another slot's");
             tooltips.Refresh(_slot, default);
             Assert.That(Tooltip.gameObject.activeSelf, Is.False, "emptied");
             tooltips.Refresh(_slot, new ShownItem(_stage.Ring));
@@ -113,7 +118,7 @@ namespace Pit.Tests.UI
         public void PercentStat_FlatAndPercent_ReadApart()
         {
             Show(new ShownItem(_stage.SwiftRing));
-            AssertBody("Attack speed +10%", "Attack speed +10% of total");
+            AssertBody("Attack speed 10%", "Attack speed 10% of total");
         }
 
         /// <summary>An enhanced percent says both its parts as percents, alike (review, Plan 06 M2 Task 6).</summary>
@@ -121,7 +126,7 @@ namespace Pit.Tests.UI
         public void PercentStat_Enhanced_BothPartsAsPercents()
         {
             Show(new ShownItem(_stage.SwiftRing, level: 1));
-            AssertBody("Attack speed +10%", "Attack speed +15% of total (10% +5%)");
+            AssertBody("Attack speed 10%", "Attack speed 15% of total (10% +5%)");
         }
 
         [Test]
@@ -147,7 +152,7 @@ namespace Pit.Tests.UI
             bar.Parts.ItemTooltip.Show(_slot, _slot, new ShownItem(new ContentId("iron_sword"), place: ItemPlace.Inventory));
 
             Assert.That(drawn, Is.EqualTo((shown.Name.text, shown.Name.color, shown.Description.text)));
-            Assert.That(drawn.Item3, Does.StartWith("Physical attack +").And.Not.Contain("Price").And.Not.Contain("Click"));
+            Assert.That(default(DrawnText).Of(shown.Description), Is.EqualTo("Physical attack 6"), "its stats only, the total without +");
         }
 
         /// <summary>
@@ -168,7 +173,13 @@ namespace Pit.Tests.UI
             ExecuteEvents.Execute(slot.Slot.gameObject, new PointerEventData(null), ExecuteEvents.pointerEnterHandler);
             Assert.That(lines.Writes, Is.EqualTo(1), "hovered");
             Assert.That(lines.View, Is.EqualTo(3), "its view's lines");
-            AssertBody("Physical attack +6", "One-handed weapon, rank 2", "Price 300", "Right click: one to the list");
+            AssertBody("Physical attack 6", "One-handed weapon · Rank 2 · Rare", "Price 300", "Right click: one to the list");
+            var config = _stage.Ui.Config;
+            int kind = Parsed().IndexOf("One-handed", System.StringComparison.Ordinal);
+            AssertColor(kind, "One-handed weapon · Rank 2 · ".Length, config.ItemKindColor, "the kind line");
+            AssertColor(kind + "One-handed weapon · Rank 2 · ".Length, "Rare".Length, config.NameColorOf(ItemRarity.Rare), "its rarity's word");
+            AssertColor(Parsed().IndexOf("Price", System.StringComparison.Ordinal), "Price 300".Length, config.PriceColor, "the price");
+            AssertColor(Parsed().IndexOf("Right click", System.StringComparison.Ordinal), "Right click: one to the list".Length, config.HintColor, "the hint");
             Assert.That(Tooltip.Description.text, Does.Not.Contain("Left click"));
 
             slot.ShowAt(sword, ItemPlace.ShopGood, false);
@@ -195,7 +206,7 @@ namespace Pit.Tests.UI
             Show(new ShownItem(_stage.ClothArmor, place: ItemPlace.Inventory, sets: worn));
 
             Assert.That((Tooltip.Name.text, Tooltip.Type.text), Is.EqualTo(("Cloth armor", "Robe")));
-            Assert.That(Parsed(), Is.EqualTo("Max health +5\nPhysical defense +1\nCloth set (2/4)"));
+            Assert.That(Parsed(), Is.EqualTo("Max health 5\nPhysical defense 1\nCloth set (2/4)"));
             Show(new ShownItem(_stage.LeatherCap, place: ItemPlace.Inventory, sets: worn));
             Assert.That(Tooltip.Description.gameObject.activeSelf, Is.False, "no set, no stats");
         }
@@ -238,7 +249,23 @@ namespace Pit.Tests.UI
 
         private void AssertBody(params string[] lines)
         {
-            Assert.That(Tooltip.Description.text, Is.EqualTo(string.Join("\n", lines)));
+            Assert.That(Parsed(), Is.EqualTo(string.Join("\n", lines)));
+        }
+
+        private string Drawn(TMPro.TMP_Text text)
+        {
+            return default(DrawnText).Of(text);
+        }
+
+        /// <summary>Some drawn characters of the body are in a color.</summary>
+        private void AssertColor(int start, int length, Color color, string what)
+        {
+            Parsed();
+            var characters = Tooltip.Description.textInfo.characterInfo;
+            for (int i = start; i < start + length; i++)
+            {
+                Assert.That(characters[i].color, Is.EqualTo((Color32)color), $"{what}: '{characters[i].character}' at {i}");
+            }
         }
 
         /// <summary>A Buy good's lines for every view, counted.</summary>

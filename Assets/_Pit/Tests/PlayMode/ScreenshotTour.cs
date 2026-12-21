@@ -184,7 +184,8 @@ namespace Pit.Tests.PlayMode
             Click(view.Equipment[weapon].Slot);
             yield return Frames(2);
             Assert.That(card.IsOpen, Is.True, "the weapon's card is open");
-            Assert.That(card.Box.Name.text, Does.StartWith("+3 "), "the enhancement before the name");
+            card.Box.Name.ForceMeshUpdate();
+            Assert.That(card.Box.Name.GetParsedText(), Does.StartWith("+3 "), "the enhancement before the name");
             Assert.That(card.Box.Type.gameObject.activeSelf, Is.True, "the weapon's type at the name's right");
             Shoot("17-item-card-enhanced");
         }

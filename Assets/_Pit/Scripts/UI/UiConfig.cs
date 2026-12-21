@@ -52,6 +52,19 @@ namespace Pit.UI
         [Tooltip("An item card's description line: a little dimmer than the text.")]
         public Color DescriptionColor;
 
+        [Tooltip("An item's name on its card and in its tooltip, whatever its rarity (Yura, 2026-12-21); its rarity colors its card's rarity word.")]
+        public Color ItemNameColor;
+        [Tooltip("An item card's kind line (\"One-handed weapon · Rank 1 · \") and an item's type at its name's right; muted.")]
+        public Color ItemKindColor;
+        [Tooltip("An item's enhancement: the +N before its name, the enhancement's part of a stat (\"(6 +3)\") and the card's \"Enhancement 3 / 10\" line (Yura, 2026-12-21: one color).")]
+        public Color EnhancementColor;
+        [Tooltip("An item's stat lines and what using it gives, on its card and in its tooltip.")]
+        public Color ItemStatColor;
+        [Tooltip("An item card's price line.")]
+        public Color PriceColor;
+        [Tooltip("An item card's hints: what a right click or a Shift+click does; muted.")]
+        public Color HintColor;
+
         [Tooltip("An item card's set block: a set piece its owner wears, a step it reaches (Yura's reference, 2026-12-20).")]
         public Color SetLitColor;
         [Tooltip("An item card's set block: a set piece not worn, a step not reached; dimmer than the text.")]
@@ -145,6 +158,8 @@ namespace Pit.UI
         [Header("Tooltip")]
         [Tooltip("A longer text wraps.")]
         public float TooltipTextWidth;
+        [Tooltip("The item card's: a longer text wraps; every shipped item's kind line fits in one line (a test checks it).")]
+        public float ItemCardTextWidth;
         [Tooltip("The distance to what it stands over.")]
         public float TooltipGap;
         [Tooltip("A tooltip at the pointer (a building's name in the village): its top left this far right of and below the pointer.")]
@@ -255,13 +270,19 @@ namespace Pit.UI
         /// <summary>An item slot's background by its rarity.</summary>
         public Color ColorOf(ItemRarity rarity)
         {
-            return RarityColors[(int)rarity / 10];
+            return RarityColors[IndexOf(rarity)];
         }
 
         /// <summary>An item's name color by its rarity.</summary>
         public Color NameColorOf(ItemRarity rarity)
         {
-            return RarityNameColors[(int)rarity / 10];
+            return RarityNameColors[IndexOf(rarity)];
+        }
+
+        /// <summary>A rarity's place in <see cref="RarityColors"/> and <see cref="RarityNameColors"/>: its value divided by 10.</summary>
+        public int IndexOf(ItemRarity rarity)
+        {
+            return (int)rarity / 10;
         }
     }
 }

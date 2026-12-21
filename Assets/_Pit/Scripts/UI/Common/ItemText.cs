@@ -12,13 +12,15 @@ namespace Pit.UI.Common
     /// <summary>
     /// What the interface says about an item, after Yura's reference (2026-12-20): its name with +N before it, the type at
     /// the name's right, its tooltip's short text and its card's whole one, a set's piece's set (<see cref="ItemSetText"/>)
-    /// counted on its owner's gear or, for an item of no one's, the selected character's.
+    /// counted on its owner's gear or, for an item of no one's, the selected character's. Each part of the texts in its own
+    /// color (Yura, 2026-12-21), the UiConfig's, as markup made once.
     /// </summary>
     public sealed class ItemText
     {
         // A part after the first: kept whole with its dot, so a wrapped line starts with the dot, never ends with it (the card reads markup).
         private const string PartStart = " <nobr>· ";
         private const string PartEnd = "</nobr>";
+        private const string EndColor = ColorTag.End;
 
         private readonly ContentAssetIndex _assets;
         private readonly UiConfig _config;
@@ -26,9 +28,8 @@ namespace Pit.UI.Common
         private readonly ItemSetText _sets;
         private readonly SelectedSets _selected;
         private readonly StringBuilder _line = new StringBuilder();
-        // Each item's kind line, its card's kind line and its type, made once.
+        // Each item's kind line and its type, made once.
         private readonly Dictionary<ContentId, string> _kindLines = new Dictionary<ContentId, string>();
-        private readonly Dictionary<ContentId, string> _cardKindLines = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _types = new Dictionary<ContentId, string>();
 
         public ItemText(ContentAssetIndex assets, UiConfig config, ContentFacts facts, ItemSetText sets, SelectedSets selected)
@@ -38,10 +39,20 @@ namespace Pit.UI.Common
             _facts = facts;
             _sets = sets;
             _selected = selected;
+            Markup = new ItemMarkup(config);
         }
+
+        /// <summary>The colors of the texts' parts, for the lines others write under an item's (the shop's, the forge's).</summary>
+        public ItemMarkup Markup { get; }
 
         /// <summary>Rises whenever the selected character's set pieces change, which an item of no one's counts.</summary>
         public uint SelectedSetsVersion => _selected.Sets.Version;
+
+        /// <summary>The display name alone, the content's words (a card or a tooltip writes its +N apart, in its own color).</summary>
+        public string NameOf(ContentId id)
+        {
+            return _assets.ItemName(id);
+        }
 
         /// <summary>The display name, with +N before it when enhanced.</summary>
         public string NameOf(in ShownItem item)
@@ -98,29 +109,6 @@ namespace Pit.UI.Common
             return !item.Sets.IsRead && !item.IsNone && _sets.HasSet(item.Id);
         }
 
-        /// <summary>What the item is in one line, as a list row shows it: "One-handed weapon, rank 1", "Consumable"; made once per item.</summary>
-        public string KindLineOf(ContentId id)
-        {
-            if (_kindLines.TryGetValue(id, out string line))
-            {
-                return line;
-            }
-
-            line = "";
-            if (_assets.TryGetItem(id, out var asset))
-            {
-                line = asset.Kind == ItemKind.Equipment ? WordsFor(asset.Equipment) : WordsFor(asset.Kind);
-                line = line.Length > 0 ? char.ToUpperInvariant(line[0]) + line.Substring(1) : line;
-                if (default(EquipmentFit).HasRank(asset.Kind, asset.Equipment))
-                {
-                    line += $", rank {asset.Rank}";
-                }
-            }
-
-            _kindLines.Add(id, line);
-            return line;
-        }
-
         public string NameOf(EquipmentSlotKind kind)
         {
             return kind switch
@@ -131,7 +119,10 @@ namespace Pit.UI.Common
             };
         }
 
-        /// <summary>The name's color: the rarity's name color, apart from the slot's background.</summary>
+        /// <summary>
+        /// The name's color where a window names an item (the enhancement window, the forge, the quests): the rarity's name
+        /// color, apart from the slot's background. A card and a tooltip name it in <see cref="UiConfig.ItemNameColor"/>.
+        /// </summary>
         public Color ColorOf(in ShownItem item)
         {
             return _assets.TryGetItem(item.Id, out var asset) ? _config.NameColorOf(asset.Rarity) : _config.DigitColor;
@@ -139,7 +130,7 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// The tooltip's text under the name, in place of what the text held: the stat lines, the enhancement's included, then
-        /// what using it gives, then its set's line ("Cloth set (2/4)"). For a text that reads markup.
+        /// what using it gives, in the card's colors, then its set's line ("Cloth set (2/4)"). For a text that reads markup.
         /// </summary>
         public void WriteStats(StringBuilder text, in ShownItem item)
         {
@@ -154,11 +145,11 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// The card's text under the name, a line each, in place of what the text held: everything, and what a right click
-        /// does. For a text that reads markup: the description, the content's own words, is written as it is, in a color.
+        /// does, each part in its color. For a text that reads markup: the description, the content's own words, is written
+        /// as it is.
         /// </summary>
-        /// <param name="descriptionColor">The markup that colors the description, such as "&lt;color=#b3a891ff&gt;".</param>
         /// <param name="shiftTarget">Where a Shift+click sends it ("the stash"); empty for nowhere.</param>
-        public void WriteBody(StringBuilder text, in ShownItem item, string descriptionColor, string shiftTarget = "")
+        public void WriteBody(StringBuilder text, in ShownItem item, string shiftTarget = "")
         {
             text.Clear();
             if (!_assets.TryGetItem(item.Id, out var asset))
@@ -167,49 +158,56 @@ namespace Pit.UI.Common
             }
 
             var number = default(NumberText);
-            AddLine(text, CardKindLineOf(item.Id, asset));
+            AddLine(text, KindLineOf(item.Id, asset));
             AddStats(text, asset, item.Level);
             AddUse(text, item.Id);
             _sets.AppendBlock(text, item.Id, SetsOf(item));
             if (asset.Description.Length > 0)
             {
-                default(RawText).Append(AddLine(text, descriptionColor), asset.Description).Append("</color>");
+                default(RawText).Append(AddLine(text, Markup.Description), asset.Description).Append(EndColor);
             }
 
             if (asset.MaxEnhancementLevel > 0)
             {
-                number.AppendWhole(AddLine(text, "Enhancement "), item.Level).Append(" / ");
-                number.AppendWhole(text, asset.MaxEnhancementLevel);
+                number.AppendWhole(AddLine(text, Markup.Enhancement).Append("Enhancement "), item.Level).Append(" / ");
+                number.AppendWhole(text, asset.MaxEnhancementLevel).Append(EndColor);
             }
 
             if (item.IsLocked)
             {
-                AddLine(text, "Locked");
+                AddLine(text, Markup.Warning).Append("Locked").Append(EndColor);
             }
 
-            number.AppendWhole(AddLine(text, "Price "), asset.Price);
+            number.AppendWhole(AddLine(text, Markup.Price).Append("Price "), asset.Price).Append(EndColor);
             AddHints(text, asset, item);
             if (shiftTarget.Length > 0)
             {
-                AddLine(text, "Shift+click: to ").Append(shiftTarget);
+                default(RawText).Append(AddLine(text, Markup.Hint).Append("Shift+click: to "), shiftTarget).Append(EndColor);
             }
         }
 
         /// <summary>
-        /// "One-handed weapon · Rank 1 · Common", "Consumable · Common": the card's kind line, made once per item, each later
-        /// part with its dot kept on one line.
+        /// "One-handed weapon · Rank 1 · Common", "Consumable · Common": what the item is in one line, as its card and the
+        /// shop's and the forge's tooltips say it, made once per item, each later part with its dot kept on one line; in
+        /// <see cref="UiConfig.ItemKindColor"/>, the rarity's word in its name color. For a text that reads markup; empty for
+        /// no item.
         /// </summary>
-        private string CardKindLineOf(ContentId id, ItemAsset asset)
+        public string KindLineOf(ContentId id)
         {
-            if (_cardKindLines.TryGetValue(id, out string line))
+            return _assets.TryGetItem(id, out var asset) ? KindLineOf(id, asset) : "";
+        }
+
+        private string KindLineOf(ContentId id, ItemAsset asset)
+        {
+            if (_kindLines.TryGetValue(id, out string line))
             {
                 return line;
             }
 
-            _line.Clear().Append(asset.Kind == ItemKind.Equipment ? WordsFor(asset.Equipment) : WordsFor(asset.Kind));
-            if (_line.Length > 0)
+            _line.Clear().Append(Markup.Kind).Append(asset.Kind == ItemKind.Equipment ? WordsFor(asset.Equipment) : WordsFor(asset.Kind));
+            if (_line.Length > Markup.Kind.Length)
             {
-                _line[0] = char.ToUpperInvariant(_line[0]);
+                _line[Markup.Kind.Length] = char.ToUpperInvariant(_line[Markup.Kind.Length]);
             }
 
             if (default(EquipmentFit).HasRank(asset.Kind, asset.Equipment))
@@ -217,8 +215,9 @@ namespace Pit.UI.Common
                 default(NumberText).AppendWhole(_line.Append(PartStart).Append("Rank "), asset.Rank).Append(PartEnd);
             }
 
-            line = _line.Append(PartStart).Append(asset.Rarity.ToString()).Append(PartEnd).ToString();
-            _cardKindLines.Add(id, line);
+            _line.Append(PartStart).Append(Markup.RarityOf(asset.Rarity)).Append(asset.Rarity.ToString()).Append(EndColor);
+            line = _line.Append(PartEnd).Append(EndColor).ToString();
+            _kindLines.Add(id, line);
             return line;
         }
 
@@ -242,7 +241,7 @@ namespace Pit.UI.Common
             string use = _facts.Use(item);
             if (use.Length > 0)
             {
-                AddLine(text, use);
+                AddLine(text, Markup.Stat).Append(use).Append(EndColor);
             }
         }
 
@@ -256,9 +255,10 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// "Physical attack +9": the stat's total; one the enhancement changed and the item has some of says its own part and
-        /// the enhancement's in brackets, "Physical attack +9 (6 +3)" (Yura's reference); a percent's both as percents,
-        /// "Attack speed +15% of total (10% +5%)". Nothing for a total of 0.
+        /// "Physical attack 9": the stat's total, without "+" (Yura, 2026-12-21; a negative one keeps its "-"); one the
+        /// enhancement changed and the item has some of says its own part and the enhancement's in brackets, "Physical attack 9
+        /// (6 +3)" (Yura's reference), the enhancement's in its color; a percent's both as percents, "Attack speed 15% of total
+        /// (10% +5%)". Nothing for a total of 0.
         /// </summary>
         private void AddModifier(StringBuilder text, in StatLine stat, int own, int enhanced, bool isPercent)
         {
@@ -267,26 +267,26 @@ namespace Pit.UI.Common
                 return;
             }
 
-            stat.AppendAmount(AddLine(text, stat.Name).Append(' '), own + enhanced, isPercent);
-            if (enhanced == 0 || own == 0)
+            stat.AppendTotal(AddLine(text, Markup.Stat).Append(stat.Name).Append(' '), own + enhanced, isPercent);
+            if (enhanced != 0 && own != 0)
             {
-                return;
+                text.Append(" (");
+                if (isPercent)
+                {
+                    var number = default(NumberText);
+                    number.AppendWhole(text, own).Append("% ").Append(Markup.Enhancement);
+                    number.AppendWhole(enhanced >= 0 ? text.Append('+') : text, enhanced).Append('%');
+                }
+                else
+                {
+                    stat.Append(text, own);
+                    stat.AppendAmount(text.Append(' ').Append(Markup.Enhancement), enhanced, isPercent: false);
+                }
+
+                text.Append(EndColor).Append(')');
             }
 
-            text.Append(" (");
-            if (isPercent)
-            {
-                var number = default(NumberText);
-                number.AppendWhole(text, own).Append("% ");
-                number.AppendWhole(enhanced >= 0 ? text.Append('+') : text, enhanced).Append('%');
-            }
-            else
-            {
-                stat.Append(text, own);
-                stat.AppendAmount(text.Append(' '), enhanced, isPercent: false);
-            }
-
-            text.Append(')');
+            text.Append(EndColor);
         }
 
         private void AddHints(StringBuilder text, ItemAsset asset, in ShownItem item)
@@ -308,7 +308,7 @@ namespace Pit.UI.Common
                 // The forge's list (decision 42); a dimmed one is locked and says so in its "Locked" line.
                 if (place != ItemPlace.DismantleDimmed)
                 {
-                    AddLine(text, place == ItemPlace.DismantleItem ? ListTexts.ToList : ListTexts.Back);
+                    AddHint(text, place == ItemPlace.DismantleItem ? ListTexts.ToList : ListTexts.Back);
                 }
 
                 return;
@@ -316,15 +316,15 @@ namespace Pit.UI.Common
 
             if (place == ItemPlace.Equipment)
             {
-                AddLine(text, "Right click: take off");
+                AddHint(text, "Right click: take off");
             }
             else if (asset.Kind == ItemKind.Equipment && place != ItemPlace.Stash)
             {
-                AddLine(text, "Right click: equip");
+                AddHint(text, "Right click: equip");
             }
             else if (asset.Kind == ItemKind.Scroll)
             {
-                AddLine(text, "Right click: enhance an item");
+                AddHint(text, "Right click: enhance an item");
             }
         }
 
@@ -337,37 +337,37 @@ namespace Pit.UI.Common
             switch (item.Place)
             {
                 case ItemPlace.ShopGood:
-                    AddLine(text, ShopHints.OneToList);
+                    AddHint(text, ShopHints.OneToList);
                     if (asset.MaxStack > 1)
                     {
-                        AddLine(text, ShopHints.WholeStack);
+                        AddHint(text, ShopHints.WholeStack);
                     }
 
                     break;
                 case ItemPlace.ShopStashItem:
-                    AddLine(text, ShopHints.OneToList);
+                    AddHint(text, ShopHints.OneToList);
                     if (asset.MaxStack > 1)
                     {
-                        AddLine(text, ShopHints.AllOfIt);
+                        AddHint(text, ShopHints.AllOfIt);
                     }
 
                     break;
                 case ItemPlace.ShopSale:
-                    AddLine(text, ShopHints.SaleToList);
+                    AddHint(text, ShopHints.SaleToList);
                     break;
                 case ItemPlace.ShopLine:
-                    AddLine(text, ShopHints.OneBack);
+                    AddHint(text, ShopHints.OneBack);
                     if (asset.MaxStack > 1)
                     {
-                        AddLine(text, ShopHints.WholeLine);
+                        AddHint(text, ShopHints.WholeLine);
                     }
 
                     break;
                 case ItemPlace.ShopSaleLine:
-                    AddLine(text, ShopHints.SaleBack);
+                    AddHint(text, ShopHints.SaleBack);
                     break;
                 case ItemPlace.ShopDimmed when !item.IsLocked:
-                    AddLine(text, ShopHints.NotBought);
+                    AddLine(text, Markup.Warning).Append(ShopHints.NotBought).Append(EndColor);
                     break;
             }
         }
@@ -396,6 +396,12 @@ namespace Pit.UI.Common
             }
 
             return text.Append(line);
+        }
+
+        /// <summary>What a click does, a line in the hints' color.</summary>
+        private void AddHint(StringBuilder text, string hint)
+        {
+            AddLine(text, Markup.Hint).Append(hint).Append(EndColor);
         }
 
         private string WordsFor(ItemKind kind)

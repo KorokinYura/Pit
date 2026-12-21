@@ -7,7 +7,8 @@ namespace Pit.UI.Common
 {
     /// <summary>
     /// A framed text over the canvas: a name, with an item's type at its right (Yura's reference, 2026-12-20), and a body.
-    /// One of them is the tooltip of what is hovered; the item card is drawn by another.
+    /// One of them is the tooltip of what is hovered; the item card is drawn by another. The name reads markup, for an
+    /// item's +N in <see cref="UiConfig.EnhancementColor"/>; every name it is given is written as it is (<see cref="RawText"/>).
     /// </summary>
     public sealed class Tooltip : MonoBehaviour
     {
@@ -24,7 +25,12 @@ namespace Pit.UI.Common
 
         private readonly Vector3[] _corners = new Vector3[4];
         private readonly StringBuilder _text = new StringBuilder();
+        private readonly StringBuilder _name = new StringBuilder();
         private UiConfig _config = null!;
+        // The width at which a text wraps.
+        private float _textWidth;
+        // The markup that colors an item's +N, made once (ColorUtility allocates).
+        private string _enhancement = "";
         // Kept free right of the name (the card's padlock), and where the type's right edge stands without it.
         private float _room;
         private float _typeRight;
@@ -60,11 +66,20 @@ namespace Pit.UI.Common
             }
         }
 
+        /// <summary>Once, before it is shown; its texts wrap at the tooltip's width.</summary>
         public void Attach(UiConfig config)
         {
+            Attach(config, config.TooltipTextWidth);
+        }
+
+        /// <summary>Once, before it is shown; its texts wrap at a width of their own (the item card's).</summary>
+        public void Attach(UiConfig config, float textWidth)
+        {
             _config = config;
+            _textWidth = textWidth;
+            _enhancement = default(ColorTag).Of(config.EnhancementColor);
             Description.color = config.TextColor;
-            Type.color = config.DescriptionColor;
+            Type.color = config.ItemKindColor;
             _typeRight = Type.rectTransform.anchoredPosition.x;
             gameObject.SetActive(false);
         }
@@ -84,21 +99,18 @@ namespace Pit.UI.Common
         /// <summary>The same, with a body of many parts.</summary>
         public void Show(RectTransform hovered, RectTransform over, string name, StringBuilder body)
         {
-            Show(hovered, over, name, _config.DigitColor, body);
+            Write(hovered, 0, name, _config.DigitColor, "", body);
+            PlaceOver(hovered, over);
         }
 
-        /// <summary>The same, with a colored name.</summary>
-        public void Show(RectTransform hovered, RectTransform over, string name, Color nameColor, StringBuilder body)
+        /// <summary>
+        /// The same for an item: its name in <see cref="UiConfig.ItemNameColor"/>, with its enhancement's +N before it (none
+        /// for 0) and its type at the name's right (empty for none).
+        /// </summary>
+        public void Show(RectTransform hovered, RectTransform over, int enhancement, string name, string type, StringBuilder body)
         {
-            Show(hovered, over, name, nameColor, "", body);
-        }
-
-        /// <summary>The same, with an item's type at the name's right; empty for none.</summary>
-        public void Show(RectTransform hovered, RectTransform over, string name, Color nameColor, string type, StringBuilder body)
-        {
-            Write(hovered, name, nameColor, type, body);
-            Place(new Vector2(CornerOf(hovered, TopLeft).x, CornerOf(over, TopLeft).y + _config.TooltipGap));
-            Appear();
+            Write(hovered, enhancement, name, _config.ItemNameColor, type, body);
+            PlaceOver(hovered, over);
         }
 
         /// <summary>Shows it whole on the canvas, down from the top of what is hovered, right of a rect it must not cover.</summary>
@@ -110,7 +122,7 @@ namespace Pit.UI.Common
         /// <summary>The same, with a body of many parts.</summary>
         public void ShowBeside(RectTransform hovered, RectTransform beside, string name, StringBuilder body)
         {
-            Write(hovered, name, _config.DigitColor, "", body);
+            Write(hovered, 0, name, _config.DigitColor, "", body);
             PlaceBelowTop(hovered, CornerOf(beside, TopRight).x + _config.TooltipGap);
             Appear();
         }
@@ -124,19 +136,19 @@ namespace Pit.UI.Common
         /// <summary>The same, with a body of many parts.</summary>
         public void ShowBelow(RectTransform hovered, RectTransform under, string name, StringBuilder body)
         {
-            Write(hovered, name, _config.DigitColor, "", body);
+            Write(hovered, 0, name, _config.DigitColor, "", body);
             float height = ((RectTransform)transform).rect.height;
             Place(new Vector2(CornerOf(hovered, TopLeft).x, CornerOf(under, BottomLeft).y - _config.TooltipGap - height));
             Appear();
         }
 
         /// <summary>
-        /// Shows it whole on the canvas, down from the top of what it is about, right of it or, without room there, left of
-        /// it, with an item's type at the name's right (empty for none).
+        /// Shows an item whole on the canvas, down from the top of what it is about, right of it or, without room there, left
+        /// of it; its name as <see cref="Show(RectTransform, RectTransform, int, string, string, StringBuilder)"/> has it.
         /// </summary>
-        public void ShowAside(RectTransform about, string name, Color nameColor, string type, StringBuilder body)
+        public void ShowAside(RectTransform about, int enhancement, string name, string type, StringBuilder body)
         {
-            Write(about, name, nameColor, type, body);
+            Write(about, enhancement, name, _config.ItemNameColor, type, body);
             float width = ((RectTransform)transform).rect.width;
             float right = CornerOf(about, TopRight).x + _config.TooltipGap;
             bool isRight = right + width <= ((RectTransform)transform.parent).rect.width;
@@ -152,7 +164,7 @@ namespace Pit.UI.Common
         /// </summary>
         public void ShowAt(RectTransform owner, Vector2 screenPoint, string name)
         {
-            Write(owner, name, _config.DigitColor, "", _text.Clear());
+            Write(owner, 0, name, _config.DigitColor, "", _text.Clear());
             MoveTo(owner, screenPoint);
             Appear();
         }
@@ -208,8 +220,15 @@ namespace Pit.UI.Common
             return _text.Clear().Append(text);
         }
 
+        private void PlaceOver(RectTransform hovered, RectTransform over)
+        {
+            Place(new Vector2(CornerOf(hovered, TopLeft).x, CornerOf(over, TopLeft).y + _config.TooltipGap));
+            Appear();
+        }
+
         /// <summary>Written while it may not show too, for when it may; the layout needs it on.</summary>
-        private void Write(RectTransform hovered, string name, Color nameColor, string type, StringBuilder body)
+        /// <param name="enhancement">An item's: its +N stands before the name, in its color; none for 0.</param>
+        private void Write(RectTransform hovered, int enhancement, string name, Color nameColor, string type, StringBuilder body)
         {
             Hovered = hovered;
             _hasText = true;
@@ -217,8 +236,14 @@ namespace Pit.UI.Common
             transform.SetAsLastSibling();
             WriteType(type);
             Name.color = nameColor;
-            Name.SetText(name);
-            Fit(Name, NameWidth, name.Length);
+            _name.Clear();
+            if (enhancement > 0)
+            {
+                default(NumberText).AppendWhole(_name.Append(_enhancement).Append('+'), enhancement).Append(ColorTag.End).Append(' ');
+            }
+
+            Name.SetText(default(RawText).AppendName(_name, name));
+            Fit(Name, NameWidth, _name.Length);
             Description.SetText(body);
             Fit(Description, DescriptionWidth, body.Length);
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
@@ -245,7 +270,7 @@ namespace Pit.UI.Common
         private void Fit(TMP_Text text, LayoutElement width, int length)
         {
             text.gameObject.SetActive(length > 0);
-            width.preferredWidth = Mathf.Min(_config.TooltipTextWidth, Mathf.Ceil(text.GetPreferredValues(float.PositiveInfinity, float.PositiveInfinity).x));
+            width.preferredWidth = Mathf.Min(_textWidth, Mathf.Ceil(text.GetPreferredValues(float.PositiveInfinity, float.PositiveInfinity).x));
         }
 
         private void PlaceBelowTop(RectTransform rect, float left)

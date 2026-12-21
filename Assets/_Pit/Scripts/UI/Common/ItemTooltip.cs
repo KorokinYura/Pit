@@ -73,7 +73,7 @@ namespace Pit.UI.Common
                 }
             }
 
-            _tooltip.Show(hovered, over, _text.NameOf(item), _text.ColorOf(item), _text.TypeOf(item.Id), _body);
+            _tooltip.Show(hovered, over, item.Level, _text.NameOf(item.Id), _text.TypeOf(item.Id), _body);
         }
 
         /// <summary>

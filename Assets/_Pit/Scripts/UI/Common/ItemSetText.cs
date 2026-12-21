@@ -2,7 +2,6 @@ using System.Text;
 using Pit.Presentation;
 using Pit.Presentation.Items;
 using Pit.Sim.Content;
-using UnityEngine;
 
 namespace Pit.UI.Common
 {
@@ -19,7 +18,7 @@ namespace Pit.UI.Common
     public sealed class ItemSetText
     {
         private const string Indent = "  ";
-        private const string EndColor = "</color>";
+        private const string EndColor = ColorTag.End;
 
         private readonly ContentAssetIndex _assets;
         private readonly ContentFacts _facts;
@@ -31,8 +30,8 @@ namespace Pit.UI.Common
         {
             _assets = assets;
             _facts = facts;
-            _lit = $"<color=#{ColorUtility.ToHtmlStringRGBA(config.SetLitColor)}>";
-            _dim = $"<color=#{ColorUtility.ToHtmlStringRGBA(config.SetDimColor)}>";
+            _lit = default(ColorTag).Of(config.SetLitColor);
+            _dim = default(ColorTag).Of(config.SetDimColor);
         }
 
         /// <summary>Whether the item belongs to a set, which its text says.</summary>

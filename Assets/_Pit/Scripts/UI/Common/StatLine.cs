@@ -50,6 +50,16 @@ namespace Pit.UI.Common
                 text.Append('+');
             }
 
+            AppendTotal(text, amount, isPercent);
+        }
+
+        /// <summary>
+        /// Writes how much of this stat something has in all, an item's total (Yura, 2026-12-21: "Physical attack 9"): a sign
+        /// only when it is negative.
+        /// </summary>
+        /// <param name="isPercent">The amount is a share of the stat, not a number of it.</param>
+        public readonly void AppendTotal(StringBuilder text, int amount, bool isPercent)
+        {
             if (!isPercent)
             {
                 Append(text, amount);

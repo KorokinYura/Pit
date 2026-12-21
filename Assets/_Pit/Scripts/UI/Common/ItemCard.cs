@@ -24,8 +24,6 @@ namespace Pit.UI.Common
         private ShownItem _item;
         // The Shift+click line drawn, which follows a selection or a character leaving the hub.
         private string _shiftTarget = "";
-        // The markup that colors the description.
-        private string _descriptionColor = "";
         // The selected character's set pieces as drawn, for an item of no one's that counts them.
         private uint _selectedSets;
         // The canvas it was placed on, and the slot's place there.
@@ -42,8 +40,7 @@ namespace Pit.UI.Common
         {
             _tooltip = tooltip;
             _text = text;
-            _descriptionColor = $"<color=#{ColorUtility.ToHtmlStringRGBA(config.DescriptionColor)}>";
-            Box.Attach(config);
+            Box.Attach(config, config.ItemCardTextWidth);
             Lock.Control.onClick.AddListener(ToggleLock);
         }
 
@@ -132,8 +129,8 @@ namespace Pit.UI.Common
             _shiftTarget = _slot!.ShiftTarget;
             _selectedSets = _text.SelectedSetsVersion;
             Lock.Show(item.IsLocked);
-            _text.WriteBody(_body, item, _descriptionColor, _shiftTarget);
-            Box.ShowAside(_slot!.Rect, _text.NameOf(item), _text.ColorOf(item), _text.TypeOf(item.Id), _body);
+            _text.WriteBody(_body, item, _shiftTarget);
+            Box.ShowAside(_slot!.Rect, item.Level, _text.NameOf(item.Id), _text.TypeOf(item.Id), _body);
         }
 
         private void ToggleLock()

@@ -52,13 +52,13 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The item card wraps a description in noparse, which this would end early.</summary>
+        /// <summary>The item card wraps a description in noparse, which a closing noparse tag ("&lt;/noparse", any case, any end) would end early.</summary>
         [Test]
         public void EveryShippedItem_DescriptionHasNoNoparseEnd()
         {
             foreach (var item in Items())
             {
-                Assert.That(item.Description, Does.Not.Contain("</noparse>").IgnoreCase, item.name);
+                Assert.That(item.Description, Does.Not.Contain("</noparse").IgnoreCase, item.name);
             }
         }
 
@@ -99,7 +99,7 @@ namespace Pit.Tests.Content
             Assert.That(words, Is.Not.Empty);
             foreach (var (where, text) in words)
             {
-                Assert.That(text, Does.Not.Contain("</noparse>").IgnoreCase, where);
+                Assert.That(text, Does.Not.Contain("</noparse").IgnoreCase, where);
             }
         }
 
@@ -227,7 +227,7 @@ namespace Pit.Tests.Content
             Assert.That(quests, Is.Not.Empty);
             foreach (var quest in quests)
             {
-                Assert.That(quest.Description, Does.Not.Contain("</noparse>").IgnoreCase, quest.name);
+                Assert.That(quest.Description, Does.Not.Contain("</noparse").IgnoreCase, quest.name);
             }
         }
 

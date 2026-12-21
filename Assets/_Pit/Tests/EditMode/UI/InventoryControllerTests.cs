@@ -501,7 +501,7 @@ namespace Pit.Tests.UI
             Select(_stage.Hero);
             _stage.Hover(window.Bag[0]);
             Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.True);
-            Assert.That(_stage.Parts.Tooltip.Description.text, Is.EqualTo("Physical attack +6"), "the short tooltip");
+            Assert.That(default(DrawnText).Of(_stage.Parts.Tooltip.Description), Is.EqualTo("Physical attack 6"), "the short tooltip");
 
             Click(window.Bag[0]);
             Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.False);
@@ -889,7 +889,7 @@ namespace Pit.Tests.UI
             Sim.SendGroup(Sim.CreateGroup(_stage.Hero), "arena");
             var window = _stage.Open();
             _stage.Click(window.Bag[0]);
-            Assert.That(_stage.Parts.Card.Box.Description.text, Does.Not.Contain("Shift+click"), "out of the hub");
+            Assert.That(default(DrawnText).Of(_stage.Parts.Card.Box.Description), Does.Not.Contain("Shift+click"), "out of the hub");
             _stage.Click(window.Bag[0]);
 
             input.Press(Key.LeftShift);
@@ -927,7 +927,7 @@ namespace Pit.Tests.UI
 
             _stage.Click(window.Bag[0]);
 
-            Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Shift+click: to the stash"));
+            Assert.That(default(DrawnText).Of(_stage.Parts.Card.Box.Description), Does.Contain("Shift+click: to the stash"));
         }
 
         /// <summary>An open card's Shift+click line goes when the character leaves the hub (review M5/M6).</summary>
@@ -937,13 +937,13 @@ namespace Pit.Tests.UI
             Sim.Put(_stage.Bag, 0, "rat_tail", 3);
             var window = _stage.Open();
             _stage.Click(window.Bag[0]);
-            Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Shift+click: to the stash"), "precondition");
+            Assert.That(default(DrawnText).Of(_stage.Parts.Card.Box.Description), Does.Contain("Shift+click: to the stash"), "precondition");
 
             Sim.SendGroup(Sim.CreateGroup(_stage.Hero), "arena");
             _stage.Refresh();
 
             Assert.That(_stage.Parts.Card.IsOpen, Is.True);
-            Assert.That(_stage.Parts.Card.Box.Description.text, Does.Not.Contain("Shift+click"));
+            Assert.That(default(DrawnText).Of(_stage.Parts.Card.Box.Description), Does.Not.Contain("Shift+click"));
         }
 
         private void AssertMoved(params SentItemMove[] moves)

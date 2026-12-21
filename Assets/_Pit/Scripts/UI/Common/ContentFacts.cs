@@ -22,6 +22,9 @@ namespace Pit.UI.Common
         // The bits of an index into Needs.Texts.
         private const int WeaponUnmet = 1;
         private const int ArmorUnmet = 2;
+        // Kept whole on a line, in a text that reads markup.
+        private const string NoBreak = "<nobr>";
+        private const string NoBreakEnd = "</nobr>";
 
         private readonly UiConfig _config;
         private readonly EntityQuery _content;
@@ -101,7 +104,8 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// A set's steps, "2 pieces: Physical defense +1", one each in the baked order, so a step's index is its index in
-        /// the set's <see cref="SetBlob.Steps"/> (which WornSets' reached steps use); empty for an unknown set.
+        /// the set's <see cref="SetBlob.Steps"/> (which WornSets' reached steps use); empty for an unknown set. For the card,
+        /// which reads markup: each modifier is kept whole on a line (&lt;nobr&gt;), so a step wraps between them.
         /// </summary>
         public IReadOnlyList<string> SetSteps(ContentId set)
         {
@@ -137,7 +141,7 @@ namespace Pit.UI.Common
             _setOfItems.Clear();
             _setPieces.Clear();
             _needs.Clear();
-            string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_config.WarningColor)}>";
+            string warning = default(ColorTag).Of(_config.WarningColor);
             for (int i = 0; i < blob.Skills.Length; i++)
             {
                 ref var skill = ref blob.Skills[i];
@@ -179,7 +183,7 @@ namespace Pit.UI.Common
             }
         }
 
-        /// <summary>"2 pieces: Physical defense +1", "4 pieces: Magic defense +1, Max health +10".</summary>
+        /// <summary>"2 pieces: Physical defense +1", "4 pieces: Magic defense +1, Max health +10", each modifier in &lt;nobr&gt;.</summary>
         private string[] StepsOf(ref SetBlob set)
         {
             var steps = new string[set.Steps.Length];
@@ -191,7 +195,7 @@ namespace Pit.UI.Common
                 int start = _text.Length;
                 for (int m = 0; m < step.Modifiers.Length; m++)
                 {
-                    AppendModifier(step.Modifiers[m], ", ", start);
+                    AppendModifier(step.Modifiers[m], ", ", start, isWhole: true);
                 }
 
                 steps[s] = _text.ToString();
@@ -242,7 +246,7 @@ namespace Pit.UI.Common
         {
             if (isUnmet)
             {
-                _text.Append("</color>");
+                _text.Append(ColorTag.End);
             }
         }
 
@@ -393,19 +397,22 @@ namespace Pit.UI.Common
         }
 
         /// <summary>A flat part and a percent part, each as "Physical attack +3" and "Physical attack +20%".</summary>
-        private void AppendModifier(in StatModifier modifier, string separator, int start = 0)
+        /// <param name="isWhole">Each part kept whole on a line (&lt;nobr&gt;), for a text that reads markup.</param>
+        private void AppendModifier(in StatModifier modifier, string separator, int start = 0, bool isWhole = false)
         {
             var stat = LineOf(modifier.Stat);
             if (modifier.Flat != 0)
             {
                 Separate(separator, start);
-                stat.AppendAmount(_text.Append(stat.Name).Append(' '), modifier.Flat, isPercent: false);
+                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Flat, isPercent: false);
+                _text.Append(isWhole ? NoBreakEnd : "");
             }
 
             if (modifier.Percent != 0)
             {
                 Separate(separator, start);
-                stat.AppendAmount(_text.Append(stat.Name).Append(' '), modifier.Percent, isPercent: true);
+                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Percent, isPercent: true);
+                _text.Append(isWhole ? NoBreakEnd : "");
             }
         }
 
