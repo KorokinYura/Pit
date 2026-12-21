@@ -1,4 +1,5 @@
 using System;
+using Pit.Presentation.Items;
 using Pit.Sim.Content;
 using Unity.Entities;
 
@@ -15,14 +16,20 @@ namespace Pit.UI.Common
         /// <summary>The player's lock on its slot.</summary>
         public readonly bool IsLocked;
         public readonly ItemPlace Place;
+        /// <summary>
+        /// The set pieces its owner wears, which its card and tooltip count; the default (read from no one) for an item of no
+        /// one's (a stash's, a shop's), which counts the selected character's (<see cref="SelectedSets"/>).
+        /// </summary>
+        public readonly WornSets Sets;
 
-        public ShownItem(ContentId id, Entity instance = default, int level = 0, bool isLocked = false, ItemPlace place = ItemPlace.Elsewhere)
+        public ShownItem(ContentId id, Entity instance = default, int level = 0, bool isLocked = false, ItemPlace place = ItemPlace.Elsewhere, in WornSets sets = default)
         {
             Id = id;
             Instance = instance;
             Level = level;
             IsLocked = isLocked;
             Place = place;
+            Sets = sets;
         }
 
         public bool IsNone => Id.IsNone;
@@ -35,7 +42,7 @@ namespace Pit.UI.Common
 
         public bool Equals(ShownItem other)
         {
-            return IsSameItemAs(other) && Level == other.Level && IsLocked == other.IsLocked && Place == other.Place;
+            return IsSameItemAs(other) && Level == other.Level && IsLocked == other.IsLocked && Place == other.Place && Sets.Equals(other.Sets);
         }
 
         public override bool Equals(object? obj)
@@ -45,7 +52,7 @@ namespace Pit.UI.Common
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, Instance, Level, IsLocked, Place);
+            return HashCode.Combine(Id, Instance, Level, IsLocked, Place, Sets);
         }
     }
 }

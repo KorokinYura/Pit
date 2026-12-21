@@ -22,6 +22,10 @@ namespace Pit.Sim.Stats
         public int MagicCritPower;
         /// <summary>Percent, 100 = base; see <see cref="StatType.CastSpeed"/>.</summary>
         public int CastSpeed;
+        /// <summary>See <see cref="StatType.MagicAttack"/>.</summary>
+        public int MagicAttack;
+        /// <summary>See <see cref="StatType.MagicDefense"/>.</summary>
+        public int MagicDefense;
 
         public int Get(StatType stat)
         {
@@ -40,6 +44,8 @@ namespace Pit.Sim.Stats
                 case StatType.MagicCritChance: return MagicCritChance;
                 case StatType.MagicCritPower: return MagicCritPower;
                 case StatType.CastSpeed: return CastSpeed;
+                case StatType.MagicAttack: return MagicAttack;
+                case StatType.MagicDefense: return MagicDefense;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }
@@ -61,6 +67,8 @@ namespace Pit.Sim.Stats
                 case StatType.MagicCritChance: MagicCritChance = value; break;
                 case StatType.MagicCritPower: MagicCritPower = value; break;
                 case StatType.CastSpeed: CastSpeed = value; break;
+                case StatType.MagicAttack: MagicAttack = value; break;
+                case StatType.MagicDefense: MagicDefense = value; break;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }
@@ -79,7 +87,9 @@ namespace Pit.Sim.Stats
                 && PhysicalCritPower == other.PhysicalCritPower
                 && MagicCritChance == other.MagicCritChance
                 && MagicCritPower == other.MagicCritPower
-                && CastSpeed == other.CastSpeed;
+                && CastSpeed == other.CastSpeed
+                && MagicAttack == other.MagicAttack
+                && MagicDefense == other.MagicDefense;
         }
 
         public override bool Equals(object obj)
@@ -89,7 +99,7 @@ namespace Pit.Sim.Stats
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(MaxHp, Attack, Defense, DebuffResist, AttackSpeed, MoveSpeed, CastSpeed);
+            return HashCode.Combine(HashCode.Combine(MaxHp, Attack, Defense, DebuffResist, AttackSpeed, MoveSpeed, CastSpeed), MagicAttack, MagicDefense);
         }
     }
 }

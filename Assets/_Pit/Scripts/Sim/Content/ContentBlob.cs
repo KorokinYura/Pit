@@ -24,6 +24,7 @@ namespace Pit.Sim.Content
         public BlobArray<ShopBlob> Shops;
         public BlobArray<RecipeBlob> Recipes;
         public BlobArray<QuestBlob> Quests;
+        public BlobArray<SetBlob> Sets;
         /// <summary>Indices into <see cref="Locations"/> in definition order; registry indices follow it.</summary>
         public BlobArray<int> LocationOrder;
         /// <summary>The characters' look options; empty lists for content without them.</summary>
@@ -48,6 +49,8 @@ namespace Pit.Sim.Content
         public int FindRecipe(ContentId id) => Find(ref Recipes, id);
 
         public int FindQuest(ContentId id) => Find(ref Quests, id);
+
+        public int FindSet(ContentId id) => Find(ref Sets, id);
 
         /// <summary>The skill that using a skill or an item uses: its own, or the item's use skill; none for an item not in the content.</summary>
         public ContentId UsedSkill(ContentId skillId, ContentId itemId)
@@ -327,7 +330,10 @@ namespace Pit.Sim.Content
         public SkillTarget Target;
         public float Range;
         public int CooldownTicks;
+        /// <summary>The physical percent: of the user's Attack, lowered by the target's Defense (CombatRules.CalculateDamage).</summary>
         public int DamagePercent;
+        /// <summary>The magic percent: of the user's MagicAttack, lowered by the target's MagicDefense.</summary>
+        public int MagicDamagePercent;
         public SkillKind Kind;
         /// <summary>Ticks from a swing's start to its impact at a speed of 100; see SkillDefinition.ImpactTicks.</summary>
         public int ImpactTicks;
@@ -341,9 +347,16 @@ namespace Pit.Sim.Content
         public int InventorySlotBonus;
         /// <summary>A passive: while it is known, a one-handed weapon fits the off hand.</summary>
         public bool AllowsDualWield;
+        /// <summary>Any of these held in either hand; None: no weapon needed (SkillRequirements).</summary>
+        public WeaponType Weapons;
+        /// <summary>A passive's: the body armor is one of these; None: any (SkillRequirements).</summary>
+        public ArmorType Armors;
 
         /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => HealPercent > 0 || HealAmount > 0;
+
+        /// <summary>Deals damage: a physical percent, a magic percent, or both.</summary>
+        public bool Damages => DamagePercent > 0 || MagicDamagePercent > 0;
 
         ContentId IContentEntry.Id => Id;
     }
@@ -383,6 +396,10 @@ namespace Pit.Sim.Content
         public ItemKind Kind;
         public int MaxStack;
         public EquipmentType Equipment;
+        /// <summary>One type on a weapon or a shield (it decides <see cref="Equipment"/>), None on anything else.</summary>
+        public WeaponType Weapon;
+        /// <summary>One type on a helmet, an armor, gloves or boots; None on anything else.</summary>
+        public ArmorType Armor;
         public int Rank;
         /// <summary>Tagged with <see cref="StatModifier.SourceItemId"/> = <see cref="Id"/>.</summary>
         public BlobArray<StatModifier> Modifiers;
@@ -396,8 +413,34 @@ namespace Pit.Sim.Content
         public ContentId UseSkillId;
         public ConsumableTrigger UseTrigger;
         public ItemRarity Rarity;
+        /// <summary>The armor set the item belongs to; none outside a set.</summary>
+        public ContentId SetId;
 
         ContentId IContentEntry.Id => Id;
+    }
+
+    /// <summary>
+    /// An armor set (Plan 06 M2): its armor pieces in content order and its steps in ascending piece counts. Every step
+    /// whose <see cref="SetStepBlob.Pieces"/> is at most the number of distinct set items worn adds its modifiers
+    /// (SetPieces).
+    /// </summary>
+    public struct SetBlob : IContentEntry
+    {
+        public ContentId Id;
+        /// <summary>The definition key, for display and debugging; no rule reads it.</summary>
+        public FixedString64Bytes Key;
+        public BlobArray<ContentId> ItemIds;
+        public BlobArray<SetStepBlob> Steps;
+
+        ContentId IContentEntry.Id => Id;
+    }
+
+    public struct SetStepBlob
+    {
+        /// <summary>The set items worn from which the step counts: 1 to the set's item count.</summary>
+        public int Pieces;
+        /// <summary>Tagged with <see cref="StatModifier.SourceSetId"/> = the set's id.</summary>
+        public BlobArray<StatModifier> Modifiers;
     }
 
     public struct ShopBlob : IContentEntry

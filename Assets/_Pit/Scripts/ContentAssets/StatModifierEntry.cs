@@ -3,7 +3,7 @@ using Pit.Sim.Stats;
 
 namespace Pit.ContentAssets
 {
-    /// <summary>A stat change an effect applies while it lasts or an item applies while it is equipped.</summary>
+    /// <summary>A stat change an effect applies while it lasts, an item while it is equipped, or a set step while it is reached.</summary>
     [Serializable]
     public sealed class StatModifierEntry
     {

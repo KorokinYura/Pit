@@ -276,7 +276,7 @@ namespace Pit.UI.Forge
 
                     var item = stash.Items[_order.IndexAt(place)];
                     bool isDimmed = _reader.Check(item) != DismantleCheck.Allowed;
-                    grid.ViewAt(i).Show(item, isDimmed ? ItemPlace.DismantleDimmed : ItemPlace.DismantleItem, isDimmed);
+                    grid.ViewAt(i).ShowAt(item, isDimmed ? ItemPlace.DismantleDimmed : ItemPlace.DismantleItem, isDimmed);
                 }
             }
 

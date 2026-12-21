@@ -98,7 +98,7 @@ namespace Pit.Tests.UI.Shop
 
             _stage.Hover(GoodOf(shop, "rusty_sword"));
             Assert.That(Tooltip.Name.text, Is.EqualTo("Rusty sword"));
-            Assert.That(Lines(), Is.SupersetOf(new[] { "One-handed weapon, rank 0", "Price 300", "Right click: one to the list" }));
+            Assert.That(Lines(), Is.SupersetOf(new[] { "One-handed weapon · Rank 0", "Price 300", "Right click: one to the list" }));
             Assert.That(Lines(), Has.None.StartsWith("Shift+right click"), "it doesn't stack");
             _stage.Hover(GoodOf(shop, "rage_potion"));
             Assert.That(Lines(), Is.SupersetOf(new[] { "Consumable", "Price 50", "Right click: one to the list", "Shift+right click: a whole stack (20)" }));
@@ -819,7 +819,7 @@ namespace Pit.Tests.UI.Shop
             _stage.Click(GoodOfSlot(shop, 0));
 
             Assert.That(_stage.Parts.Card.IsOpen, Is.True, "precondition");
-            Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Shift+right click: all of it").And.Not.Contain("a whole stack"));
+            Assert.That(default(DrawnText).Of(_stage.Parts.Card.Box.Description), Does.Contain("Shift+right click: all of it").And.Not.Contain("a whole stack"));
         }
 
         /// <summary>
@@ -1085,7 +1085,7 @@ namespace Pit.Tests.UI.Shop
             ShowTab(shop, ShopTab.Sell);
 
             _stage.Hover(GoodOfSlot(shop, 0));
-            Assert.That(Tooltip.Name.text, Is.EqualTo("Iron sword +3"));
+            Assert.That(default(DrawnText).Of(Tooltip.Name), Is.EqualTo("+3 Iron sword"));
             Assert.That(Lines(), Has.Member($"Sells for {Grouped(rules.CalculateSellPrice(1500, 1))}"));
             _stage.RightClick(GoodOfSlot(shop, 0));
             _stage.Refresh();
@@ -1359,7 +1359,7 @@ namespace Pit.Tests.UI.Shop
                 _stage.Click(Goods(shop)[0]);
                 Assert.That(card.IsOpen, Is.True, $"{tab}: the goods");
                 Assert.That(card.Lock.gameObject.activeSelf, Is.False, $"{tab}: no padlock");
-                Assert.That(card.Box.Description.text, Does.Contain("Right click: "));
+                Assert.That(default(DrawnText).Of(card.Box.Description), Does.Contain("Right click: "));
                 card.TryClose();
                 input.Press(Key.LeftShift);
                 _stage.Click(Goods(shop)[0]);
@@ -2399,7 +2399,7 @@ namespace Pit.Tests.UI.Shop
         /// <summary>The tooltip's lines under the name.</summary>
         private string[] Lines()
         {
-            return Tooltip.Description.text.Split('\n');
+            return default(DrawnText).Of(Tooltip.Description).Split('\n');
         }
 
         private ContentId[] Ids(IEnumerable<ItemSlotView> slots)

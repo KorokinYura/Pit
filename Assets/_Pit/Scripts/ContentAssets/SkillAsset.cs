@@ -24,7 +24,12 @@ namespace Pit.ContentAssets
         [Tooltip("Edge distance in world units. For a Group skill: the radius from the user's body within which its group's members are reached; above 0.")]
         public float Range;
         public int CooldownTicks;
+        [Min(0)]
+        [Tooltip("The physical part of a hit: percent of the user's physical attack, lowered by the target's physical defense; adds to Magic Damage Percent. Only on a skill whose Target is Enemy.")]
         public int DamagePercent;
+        [Min(0)]
+        [Tooltip("The magic part of a hit: percent of the user's magic attack, lowered by the target's magic defense; adds to Damage Percent. Only on a skill whose Target is Enemy.")]
+        public int MagicDamagePercent;
         [Tooltip("Which crit stats the skill uses and which speed times its hit: AttackSpeed (Physical) or CastSpeed (Magic). The user's basic attack always uses the basic crit stats and AttackSpeed.")]
         [FormerlySerializedAs("DamageKind")]
         public SkillKind Kind;
@@ -48,5 +53,10 @@ namespace Pit.ContentAssets
         public int InventorySlotBonus;
         [Tooltip("A passive only: while the character knows it, a one-handed weapon fits the off hand.")]
         public bool AllowsDualWield;
+        [Header("Requirements")]
+        [Tooltip("Usable (a passive: works) only while the character holds a weapon of one of these types, in either hand; none: no weapon needed. Never on a basic attack, a consumable's use skill, an enemy's skill, or a passive that allows dual wield or adds inventory slots.")]
+        public WeaponType Weapons;
+        [Tooltip("A passive only: works only while the character's body armor is of one of these types; none: any armor or none.")]
+        public ArmorType Armors;
     }
 }

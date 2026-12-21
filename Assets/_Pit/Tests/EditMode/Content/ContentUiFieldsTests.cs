@@ -48,17 +48,58 @@ namespace Pit.Tests.Content
             Assert.That(items, Is.Not.Empty);
             foreach (var item in items)
             {
-                AssertShown(item.name, item.Icon, item.DisplayName, item.Description);
+                AssertShown(item.name, item.Icon, item.DisplayName, item.Description, item.name);
             }
         }
 
-        /// <summary>The item card wraps a description in noparse, which this would end early.</summary>
+        /// <summary>The item card wraps a description in noparse, which a closing noparse tag ("&lt;/noparse", any case, any end) would end early.</summary>
         [Test]
         public void EveryShippedItem_DescriptionHasNoNoparseEnd()
         {
             foreach (var item in Items())
             {
-                Assert.That(item.Description, Does.Not.Contain("</noparse>").IgnoreCase, item.name);
+                Assert.That(item.Description, Does.Not.Contain("</noparse").IgnoreCase, item.name);
+            }
+        }
+
+        /// <summary>
+        /// The tooltip's body reads markup too (Plan 06 M2 Task 3) and wraps the content's words in noparse: a skill's or an
+        /// effect's description, a book's name among a skill's needs, a class's name in a member's tooltip. None of the
+        /// content's names and descriptions may end it early.
+        /// </summary>
+        [Test]
+        public void ContentWords_HaveNoNoparseEnd()
+        {
+            var words = new List<(string Where, string Text)>();
+            foreach (var asset in new ShippedContent().LoadCatalog().Assets)
+            {
+                switch (asset)
+                {
+                    case ItemAsset item:
+                        words.Add((item.name, item.DisplayName));
+                        words.Add((item.name, item.Description));
+                        break;
+                    case SkillAsset skill:
+                        words.Add((skill.name, skill.DisplayName));
+                        words.Add((skill.name, skill.Description));
+                        break;
+                    case EffectAsset effect:
+                        words.Add((effect.name, effect.DisplayName));
+                        words.Add((effect.name, effect.Description));
+                        break;
+                    case ClassAsset characterClass:
+                        words.Add((characterClass.name, characterClass.DisplayName));
+                        break;
+                    case SetAsset set:
+                        words.Add((set.name, set.DisplayName));
+                        break;
+                }
+            }
+
+            Assert.That(words, Is.Not.Empty);
+            foreach (var (where, text) in words)
+            {
+                Assert.That(text, Does.Not.Contain("</noparse").IgnoreCase, where);
             }
         }
 
@@ -136,6 +177,15 @@ namespace Pit.Tests.Content
             Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior") }));
         }
 
+        /// <summary>The item card names an armor piece's set (Plan 06 M2 Task 6).</summary>
+        [Test]
+        public void EveryShippedSet_HasDisplayName()
+        {
+            var sets = new ShippedContent().LoadCatalog().Assets.OfType<SetAsset>().Select(set => (set.name, set.DisplayName)).ToList();
+
+            Assert.That(sets, Is.EquivalentTo(new[] { ("cloth_set", "Cloth set") }));
+        }
+
         [Test]
         public void EveryShippedQuestAndEnemy_HasDisplayName()
         {
@@ -177,7 +227,7 @@ namespace Pit.Tests.Content
             Assert.That(quests, Is.Not.Empty);
             foreach (var quest in quests)
             {
-                Assert.That(quest.Description, Does.Not.Contain("</noparse>").IgnoreCase, quest.name);
+                Assert.That(quest.Description, Does.Not.Contain("</noparse").IgnoreCase, quest.name);
             }
         }
 
@@ -332,6 +382,11 @@ namespace Pit.Tests.Content
                 enemy.DisplayName = "";
             }
 
+            foreach (var set in bare.OfType<SetAsset>())
+            {
+                set.DisplayName = "";
+            }
+
             foreach (var appearance in bare.OfType<AppearanceAsset>())
             {
                 appearance.MaleHairstyles.ForEach(option => option.DisplayName = "");
@@ -351,10 +406,10 @@ namespace Pit.Tests.Content
             Assert.That(BlobHash(blobs, changed), Is.Not.EqualTo(hash), "a field the rules read changes the hash");
         }
 
-        private void AssertShown(string key, Sprite? icon, string displayName, string description)
+        private void AssertShown(string key, Sprite? icon, string displayName, string description, string? iconName = null)
         {
             Assert.That(icon != null, Is.True, $"{key}: no icon");
-            Assert.That(icon!.name, Is.EqualTo(key), "its own icon");
+            Assert.That(icon!.name, Is.EqualTo(iconName ?? key), $"{key}: its own icon");
             Assert.That(displayName, Is.Not.Empty, $"{key}: no display name");
             Assert.That(displayName, Does.Not.Contain("_"), $"{key}: the key instead of a name");
             Assert.That(description, Is.Not.Empty, $"{key}: no description");

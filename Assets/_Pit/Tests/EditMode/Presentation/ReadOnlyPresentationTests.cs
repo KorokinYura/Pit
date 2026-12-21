@@ -127,6 +127,16 @@ namespace Pit.Tests.Presentation
             Assert.That(RunWatchedField(withReads: true, readsInventory: true), Is.EqualTo(RunWatchedField(withReads: false)));
         }
 
+        /// <summary>
+        /// The inventory of a hero that fights wearing two pieces of a set (its first step reached), so the worn sets' read
+        /// (WornSets, the simulation's SetPieces) and the selected character's run under the hash check too.
+        /// </summary>
+        [Test]
+        public void InventoryFrame_WornSetPieces_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, readsInventory: true, wearsSet: true), Is.EqualTo(RunWatchedField(withReads: false, wearsSet: true)));
+        }
+
         /// <summary>The skills and the stats of a hero that fights, with the books and the gold that fall.</summary>
         [Test]
         public void SkillsAndStatsFrame_LeavesStateHash()
@@ -348,10 +358,12 @@ namespace Pit.Tests.Presentation
             var cooldowns = entityManager.GetBufferTypeHandle<SkillCooldown>(true);
             var health = entityManager.GetComponentTypeHandle<Health>(true);
             var control = entityManager.GetComponentTypeHandle<Control>(true);
+            // Read for the requirements' dimming and tooltip lines.
+            var equipment = entityManager.GetBufferTypeHandle<EquipmentSlot>(true);
             return new[]
             {
                 chunk.GetChangeVersion(ref skillBar), chunk.GetChangeVersion(ref inventory), chunk.GetChangeVersion(ref cooldowns),
-                chunk.GetChangeVersion(ref health), chunk.GetChangeVersion(ref control),
+                chunk.GetChangeVersion(ref health), chunk.GetChangeVersion(ref control), chunk.GetChangeVersion(ref equipment),
             };
         }
 
@@ -1131,9 +1143,9 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the dev tools with
         /// the open Debug window run around every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false)
         {
-            using var sim = new SimTestWorld(seed: 3);
+            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : null, seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
             if (readsWindow || readsSettings || readsInventory || readsSkillsAndStats || readsEnhancement)
@@ -1160,6 +1172,12 @@ namespace Pit.Tests.Presentation
                 }
 
                 var hero = sim.Hire("hero", "warrior");
+                if (wearsSet)
+                {
+                    sim.Equip(hero, "cloth_gloves", default(EquipmentLayout).SlotOf(EquipmentSlotKind.Gloves));
+                    sim.Equip(hero, "cloth_boots", default(EquipmentLayout).SlotOf(EquipmentSlotKind.Boots));
+                }
+
                 var member = killsMember ? sim.Hire("member", "warrior") : Entity.Null;
                 var group = killsMember ? sim.CreateGroup(hero, member) : sim.CreateGroup(hero);
                 sim.SendGroup(group, "field");

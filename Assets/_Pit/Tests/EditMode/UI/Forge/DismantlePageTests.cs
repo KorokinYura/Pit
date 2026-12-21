@@ -170,8 +170,9 @@ namespace Pit.Tests.UI.Forge
             _stage.Hover(SlotOf(view, 0));
             Assert.That(Lines(), Does.Contain("Crystals: 3"));
             Assert.That(Lines().Last(), Is.EqualTo("Right click: to the list"));
+            AssertLastLineColor(Config.HintColor);
             _stage.Click(SlotOf(view, 0));
-            Assert.That(card.Box.Description.text.Split('\n').Last(), Is.EqualTo("Right click: to the list"), "the card's last line");
+            Assert.That(default(DrawnText).Of(card.Box.Description).Split('\n').Last(), Is.EqualTo("Right click: to the list"), "the card's last line");
             card.TryClose();
 
             _stage.RightClick(SlotOf(view, 1));
@@ -180,8 +181,9 @@ namespace Pit.Tests.UI.Forge
             _stage.Hover(line);
             Assert.That(Lines(), Does.Contain("Crystals: 6"));
             Assert.That(Lines().Last(), Is.EqualTo("Right click: back"));
+            AssertLastLineColor(Config.HintColor);
             _stage.Click(line);
-            Assert.That(card.Box.Description.text.Split('\n').Last(), Is.EqualTo("Right click: back"));
+            Assert.That(default(DrawnText).Of(card.Box.Description).Split('\n').Last(), Is.EqualTo("Right click: back"));
         }
 
         [Test]
@@ -648,7 +650,16 @@ namespace Pit.Tests.UI.Forge
         /// <summary>The tooltip's lines under the name.</summary>
         private string[] Lines()
         {
-            return Tooltip.Description.text.Split('\n');
+            return default(DrawnText).Of(Tooltip.Description).Split('\n');
+        }
+
+        /// <summary>The tooltip's last line, its first and last characters, is in a color.</summary>
+        private void AssertLastLineColor(Color color)
+        {
+            string drawn = default(DrawnText).Of(Tooltip.Description);
+            var characters = Tooltip.Description.textInfo.characterInfo;
+            int start = drawn.LastIndexOf('\n') + 1;
+            Assert.That((characters[start].color, characters[drawn.Length - 1].color), Is.EqualTo(((Color32)color, (Color32)color)), drawn);
         }
 
         private string TipOf(HoverTip tip)

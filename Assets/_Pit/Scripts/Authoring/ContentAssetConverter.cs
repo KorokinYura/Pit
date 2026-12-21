@@ -78,6 +78,9 @@ namespace Pit.Authoring
                     case QuestAsset quest:
                         content.Quests.Add(ToDefinition(quest));
                         break;
+                    case SetAsset set:
+                        content.Sets.Add(ToDefinition(set));
+                        break;
                     case AppearanceAsset appearance:
                         if (content.Appearance != null)
                         {
@@ -152,6 +155,7 @@ namespace Pit.Authoring
                 Range = asset.Range,
                 CooldownTicks = asset.CooldownTicks,
                 DamagePercent = asset.DamagePercent,
+                MagicDamagePercent = asset.MagicDamagePercent,
                 Kind = asset.Kind,
                 ImpactTicks = asset.ImpactTicks,
                 Effect = asset.Effect != null ? asset.Effect.name : null,
@@ -162,6 +166,8 @@ namespace Pit.Authoring
                 PassiveModifiers = ToModifiers(asset.PassiveModifiers),
                 InventorySlotBonus = asset.InventorySlotBonus,
                 AllowsDualWield = asset.AllowsDualWield,
+                Weapons = asset.Weapons,
+                Armors = asset.Armors,
             };
         }
 
@@ -185,6 +191,8 @@ namespace Pit.Authoring
                 Kind = asset.Kind,
                 MaxStack = asset.MaxStack,
                 Equipment = asset.Equipment,
+                Weapon = asset.Weapon,
+                Armor = asset.Armor,
                 Rank = asset.Rank,
                 Modifiers = ToModifiers(asset.Modifiers),
                 MaxEnhancementLevel = asset.MaxEnhancementLevel,
@@ -263,6 +271,17 @@ namespace Pit.Authoring
             foreach (var reward in asset.RewardItems)
             {
                 definition.RewardItems.Add(new QuestRewardDefinition { Item = KeyOf(reward.Item), Count = reward.Count });
+            }
+
+            return definition;
+        }
+
+        private SetDefinition ToDefinition(SetAsset asset)
+        {
+            var definition = new SetDefinition { Key = asset.name, Items = KeysOf(asset.Items) };
+            foreach (var step in asset.Steps)
+            {
+                definition.Steps.Add(new SetStepDefinition { Pieces = step.Pieces, Modifiers = ToModifiers(step.Modifiers) });
             }
 
             return definition;

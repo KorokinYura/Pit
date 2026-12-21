@@ -4,6 +4,7 @@ using System.Text;
 using Pit.Presentation;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using TMPro;
@@ -33,6 +34,9 @@ namespace Pit.UI.Tavern
         private const string MoreLines = "…";
         private const string FreeHiresLeft = "Free hires left: ";
 
+        // The stats the labels name, in their order: the order DrawClass writes the class's numbers in.
+        private readonly StatType[] _shownStats = { StatType.MaxHp, StatType.Attack, StatType.Defense };
+
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]
         public FullNameTip TitleTip = null!;
@@ -53,7 +57,7 @@ namespace Pit.UI.Tavern
         public float ClassPitch;
         [Tooltip("The headers' labels: 'Class', then '<class>, level 1'.")]
         public TMP_Text[] Headers = Array.Empty<TMP_Text>();
-        [Tooltip("'Health', 'Attack', 'Defense', left aligned.")]
+        [Tooltip("Max health, physical attack and physical defense, left aligned; named at Attach from UiConfig.StatLines (the stats window's names), so the prefab's text is a placeholder.")]
         public TMP_Text[] StatLabels = Array.Empty<TMP_Text>();
         [Tooltip("The chosen class's level 1 numbers without gear, right aligned, in the labels' order.")]
         public TMP_Text[] StatValues = Array.Empty<TMP_Text>();
@@ -282,9 +286,10 @@ namespace Pit.UI.Tavern
                 label.color = config.HotkeyColor;
             }
 
-            foreach (var label in StatLabels)
+            for (int i = 0; i < StatLabels.Length; i++)
             {
-                label.color = config.TextColor;
+                StatLabels[i].color = config.TextColor;
+                StatLabels[i].SetText(i < _shownStats.Length ? NameOf(config, _shownStats[i]) : "");
             }
 
             foreach (var value in StatValues)
@@ -601,6 +606,20 @@ namespace Pit.UI.Tavern
             _isMessageSuccess = isSuccess;
             Message.SetText(message);
             Message.color = isSuccess ? _config.SuccessColor : _config.WarningColor;
+        }
+
+        /// <summary>The stat's name in the stats window's lines; empty for a stat they leave out.</summary>
+        private string NameOf(UiConfig config, StatType stat)
+        {
+            foreach (var line in config.StatLines)
+            {
+                if (line.Stat == stat)
+                {
+                    return line.Name;
+                }
+            }
+
+            return "";
         }
 
         private void WriteStat(int index, int? value)

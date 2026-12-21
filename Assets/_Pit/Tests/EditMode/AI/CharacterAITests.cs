@@ -75,6 +75,48 @@ namespace Pit.Tests.AI
             Assert.That(potionTick, Is.GreaterThanOrEqualTo(0).And.LessThan(cryTick), "slot 0 goes first");
         }
 
+        /// <summary>
+        /// Review focus 2 (M2): a looped skill the swing start would refuse for its requirements (whirlwind tied to swords and
+        /// axes, the warrior holding no weapon) is skipped for the next looped one, and the warrior keeps fighting with its
+        /// basic attack instead of standing there trying it.
+        /// </summary>
+        [Test]
+        public void Autobattle_SkipsUnusableLoopedSkill_UsesNext()
+        {
+            var content = new TestContent().CreateWithBoundWhirlwind();
+            using var sim = new SimTestWorld(content);
+            sim.DisableSystem<CharacterDecisionSystem>();
+            var hero = Solo(sim, "arena");
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(hero);
+            for (int slot = 0; slot < bar.Length; slot++)
+            {
+                bar[slot] = default;
+            }
+
+            bar[0] = new SkillBarSlot { SkillId = new ContentId("whirlwind"), IsLooped = true };
+            bar[1] = new SkillBarSlot { SkillId = new ContentId("battle_cry"), IsLooped = true };
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(4.5f, 4.5f));
+            sim.EnableSystem<CharacterDecisionSystem>();
+            var whirlwind = new ContentId("whirlwind");
+            var slash = new ContentId("slash");
+            bool slashed = false;
+
+            for (int tick = 0; tick < 600 && sim.EntityManager.Exists(rat); tick++)
+            {
+                sim.Tick();
+                var swing = sim.EntityManager.GetComponentData<Swing>(hero);
+                var last = sim.EntityManager.GetComponentData<LastSkillResult>(hero);
+                Assert.That(swing.SkillId, Is.Not.EqualTo(whirlwind), $"whirlwind swung in tick {tick}");
+                Assert.That(last.Value, Is.Not.EqualTo(SkillUseResult.RequirementsNotMet), $"whirlwind tried in tick {tick}");
+                slashed |= swing.SkillId == slash;
+            }
+
+            var cry = new ContentId("battle_cry");
+            Assert.That(sim.EntityManager.GetBuffer<SkillCooldown>(hero).AsNativeArray().ToArray().Any(cooldown => cooldown.SkillId == cry), Is.True, "the next looped skill is used");
+            Assert.That(slashed, Is.True, "the basic attack is used");
+            Assert.That(sim.EntityManager.Exists(rat), Is.False, "the rat is fought to death");
+        }
+
         /// <summary>A looped Group buff is wanted while any living member of the group lacks it, not only the caster.</summary>
         [Test]
         public void GroupBuff_RecastWhenAMemberLacksIt()

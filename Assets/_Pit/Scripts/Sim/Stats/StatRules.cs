@@ -51,6 +51,8 @@ namespace Pit.Sim.Stats
                 PhysicalCritPower = Apply(baseStats.PhysicalCritPower, flat.PhysicalCritPower, percent.PhysicalCritPower, MinCritPower),
                 MagicCritChance = ApplyChance(baseStats.MagicCritChance, flat.MagicCritChance, percent.MagicCritChance),
                 MagicCritPower = Apply(baseStats.MagicCritPower, flat.MagicCritPower, percent.MagicCritPower, MinCritPower),
+                MagicAttack = Apply(baseStats.MagicAttack, flat.MagicAttack, percent.MagicAttack, 0),
+                MagicDefense = Apply(baseStats.MagicDefense, flat.MagicDefense, percent.MagicDefense, 0),
             };
         }
 

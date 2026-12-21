@@ -12,9 +12,11 @@ namespace Pit.Sim.Items
     /// <summary>
     /// Rebuilds the permanent stat modifiers of characters whose PermanentStatsChanged is enabled: drops the old ones,
     /// adds the modifiers of every equipped item in slot order (an item missing from content adds nothing) and its
-    /// enhancement modifiers times the instance's level, then the passive modifiers of every known skill in learning
-    /// order, marks the stats dirty and disables the flag. Effect modifiers are left alone. Only entities with equipment
-    /// and a KnownSkill buffer are handled, so characters are always made by CharacterFactory.
+    /// enhancement modifiers times the instance's level, then the reached steps of every worn armor set (SetPieces), then
+    /// the passive modifiers of every known skill in learning order whose requirements the equipment meets
+    /// (SkillRequirements: a passive bound to heavy armor gives nothing in a robe), marks the stats dirty and disables the
+    /// flag. Effect modifiers are left alone. Only entities with equipment and a KnownSkill buffer are handled, so
+    /// characters are always made by CharacterFactory.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup))]
     [UpdateAfter(typeof(ApplyEffectSystem))]
@@ -71,12 +73,27 @@ namespace Pit.Sim.Items
                     }
                 }
 
+                default(SetPieces).AddReachedSteps(modifiers, equipment, ref Content.Value);
+
+                var requirements = default(SkillRequirements);
+                var gear = requirements.GearOf(equipment, ref Content.Value);
                 for (int s = 0; s < knownSkills.Length; s++)
                 {
                     int skillIndex = Content.Value.FindSkill(knownSkills[s].SkillId);
-                    for (int m = 0; skillIndex >= 0 && m < Content.Value.Skills[skillIndex].PassiveModifiers.Length; m++)
+                    if (skillIndex < 0)
                     {
-                        modifiers.Add(Content.Value.Skills[skillIndex].PassiveModifiers[m]);
+                        continue;
+                    }
+
+                    ref var skill = ref Content.Value.Skills[skillIndex];
+                    if (!requirements.AreMet(ref skill, gear))
+                    {
+                        continue;
+                    }
+
+                    for (int m = 0; m < skill.PassiveModifiers.Length; m++)
+                    {
+                        modifiers.Add(skill.PassiveModifiers[m]);
                     }
                 }
 

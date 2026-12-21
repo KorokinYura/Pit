@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -13,6 +14,10 @@ namespace Pit.Tests.Items
 {
     public sealed class EquipmentTests
     {
+        private const string HeavyArmor = "iron_armor";
+        private const string ClothSet = ClothSetContent.Set;
+        private const string IronSet = "iron_set";
+
         [Test]
         public void Hire_HasTwelveEmptySlotsInLayoutOrder()
         {
@@ -103,6 +108,48 @@ namespace Pit.Tests.Items
             Assert.That(fit.HasRank(ItemKind.Equipment, EquipmentType.OneHandedWeapon), Is.True);
             Assert.That(fit.HasRank(ItemKind.Equipment, EquipmentType.Ring), Is.False, "jewelry");
             Assert.That(fit.HasRank(ItemKind.Scroll, EquipmentType.OneHandedWeapon), Is.False, "not equipment, whatever its type field says");
+        }
+
+        /// <summary>The weapon type decides the hands (Yura, 2026-12-20); the spear takes two [builder]; none or several types fit nothing.</summary>
+        [Test]
+        public void EquipmentTypeOf_EachWeaponType_TakesItsHands()
+        {
+            var fit = default(EquipmentFit);
+            var expected = new (WeaponType Weapon, EquipmentType Equipment)[]
+            {
+                (WeaponType.OneHandedSword, EquipmentType.OneHandedWeapon),
+                (WeaponType.TwoHandedSword, EquipmentType.TwoHandedWeapon),
+                (WeaponType.OneHandedAxe, EquipmentType.OneHandedWeapon),
+                (WeaponType.TwoHandedAxe, EquipmentType.TwoHandedWeapon),
+                (WeaponType.Spear, EquipmentType.TwoHandedWeapon),
+                (WeaponType.Shield, EquipmentType.Shield),
+                (WeaponType.PhysicalBow, EquipmentType.TwoHandedWeapon),
+                (WeaponType.MagicBow, EquipmentType.TwoHandedWeapon),
+                (WeaponType.OneHandedStaff, EquipmentType.OneHandedWeapon),
+                (WeaponType.TwoHandedStaff, EquipmentType.TwoHandedWeapon),
+                (WeaponType.Wand, EquipmentType.OneHandedWeapon),
+                (WeaponType.None, EquipmentType.None),
+                (WeaponType.OneHandedSword | WeaponType.OneHandedAxe, EquipmentType.None),
+            };
+
+            foreach (var (weapon, equipment) in expected)
+            {
+                Assert.That(fit.EquipmentTypeOf(weapon), Is.EqualTo(equipment), weapon.ToString());
+            }
+        }
+
+        /// <summary>Weapons and shields carry a weapon type; the helmet, the armor, the gloves and the boots an armor type; nothing else either.</summary>
+        [Test]
+        public void HasWeaponTypeAndHasArmorType_ByEquipmentType()
+        {
+            var fit = default(EquipmentFit);
+            var weapons = new[] { EquipmentType.OneHandedWeapon, EquipmentType.TwoHandedWeapon, EquipmentType.Shield };
+            var armor = new[] { EquipmentType.Helmet, EquipmentType.Armor, EquipmentType.Gloves, EquipmentType.Boots };
+            foreach (EquipmentType type in System.Enum.GetValues(typeof(EquipmentType)))
+            {
+                Assert.That(fit.HasWeaponType(type), Is.EqualTo(weapons.Contains(type)), $"{type}: weapon type");
+                Assert.That(fit.HasArmorType(type), Is.EqualTo(armor.Contains(type)), $"{type}: armor type");
+            }
         }
 
         /// <summary>The cloak is main-slot equipment like the other drawn slots: ranked, enhanced with armor scrolls [builder].</summary>
@@ -266,6 +313,228 @@ namespace Pit.Tests.Items
 
             Assert.That(HasEffect(sim, hero, "battle_cry_fx"), Is.True);
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(18));
+        }
+
+        /// <summary>
+        /// A passive bound to an armor type (Yura, 2026-12-21: Toughness needs heavy armor) gives nothing while the body
+        /// armor is of another type; a heavy helmet doesn't count (only the body piece does).
+        /// </summary>
+        [Test]
+        public void BoundPassive_GivesNothingWithoutItsArmor()
+        {
+            using var sim = new SimTestWorld(HeavyToughness());
+            var hero = LearnedToughness(sim);
+            sim.Equip(hero, "iron_helmet", 2);
+            sim.Equip(hero, "cloth_armor", 3);
+            sim.Tick();
+
+            // Level 2 base MaxHp is 110; the cloth armor adds 5; toughness nothing.
+            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(115));
+            Assert.That(ToughnessModifiers(sim, hero), Is.Zero);
+        }
+
+        /// <summary>Putting the armor on rebuilds the stats with the passive; taking it off drops it again.</summary>
+        [Test]
+        public void BoundPassive_ReturnsWhenArmorPutOn()
+        {
+            using var sim = new SimTestWorld(HeavyToughness());
+            var hero = LearnedToughness(sim);
+            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(110), "precondition: no armor, no toughness");
+
+            sim.Put(sim.InventoryOf(hero), 0, HeavyArmor, 1);
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), 3);
+            sim.Tick();
+
+            Assert.That(sim.SeenItem(sim.EquipmentOf(hero), 3), Is.EqualTo(new ContentId(HeavyArmor)), "precondition: worn");
+            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(121), "110 + 10 percent");
+            Assert.That(ToughnessModifiers(sim, hero), Is.EqualTo(1));
+
+            sim.MoveItem(sim.EquipmentOf(hero), 3, sim.InventoryOf(hero), 0);
+            sim.Tick();
+
+            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(110), "taken off");
+            Assert.That(ToughnessModifiers(sim, hero), Is.Zero);
+        }
+
+        /// <summary>Two of the cloth set's four pieces (Plan 06 M2 Task 5): its 2-piece step counts, the 4-piece one not yet.</summary>
+        [Test]
+        public void Set_TwoOfFour_GivesFirstStepOnly()
+        {
+            using var sim = new SimTestWorld(WithSets());
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "cloth_gloves", Slot(EquipmentSlotKind.Gloves));
+            sim.Equip(hero, "cloth_boots", Slot(EquipmentSlotKind.Boots));
+            sim.Tick();
+
+            Assert.That(SetModifiers(sim, hero, ClothSet), Is.EqualTo(new[] { (StatType.Defense, 1) }));
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 1 + 1 + 1), "base, the gloves, the boots and the 2-piece step");
+            Assert.That(Stats(sim, hero).MagicDefense, Is.Zero, "no 4-piece step");
+        }
+
+        /// <summary>The full set reaches every step: the partial bonus and the full one together.</summary>
+        [Test]
+        public void Set_Full_GivesEveryStep()
+        {
+            using var sim = new SimTestWorld(WithSets());
+            var hero = sim.Hire("a", "warrior");
+            WearClothSet(sim, hero);
+            sim.Tick();
+
+            Assert.That(SetModifiers(sim, hero, ClothSet), Is.EquivalentTo(new[] { (StatType.Defense, 1), (StatType.MagicDefense, 1), (StatType.MaxHp, 10) }));
+            var stats = Stats(sim, hero);
+            Assert.That(stats.Defense, Is.EqualTo(4 + 4 + 1), "base, one per piece and the 2-piece step");
+            Assert.That(stats.MagicDefense, Is.EqualTo(1));
+            Assert.That(stats.MaxHp, Is.EqualTo(100 + 5 + 10), "base, the cloth armor and the 4-piece step");
+        }
+
+        /// <summary>An enhanced piece (an instance on its slot) counts as its template, and its enhancement adds on top.</summary>
+        [Test]
+        public void Set_EnhancedPieceCountsAsTemplate()
+        {
+            using var sim = new SimTestWorld(WithSets());
+            var hero = sim.Hire("a", "warrior");
+            int helmet = Slot(EquipmentSlotKind.Helmet);
+            sim.Equip(hero, "iron_helmet", helmet);
+            sim.Equip(hero, HeavyArmor, Slot(EquipmentSlotKind.Armor));
+            sim.Put(sim.InventoryOf(hero), 0, "armor_scroll", 1);
+
+            sim.Enhance(sim.EquipmentOf(hero), helmet, sim.InventoryOf(hero), 0);
+            sim.Tick();
+
+            var instance = sim.SeenStack(sim.EquipmentOf(hero), helmet).Instance;
+            Assert.That(instance, Is.Not.EqualTo(Entity.Null), "precondition: the helmet is an enhanced instance");
+            Assert.That(sim.EntityManager.GetComponentData<Enhancement>(instance).Level, Is.EqualTo(1));
+            Assert.That(SetModifiers(sim, hero, IronSet), Is.EqualTo(new[] { (StatType.Attack, 2) }), "both pieces counted");
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12 + 2));
+            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(100 + 5), "the helmet's enhancement level adds too");
+        }
+
+        /// <summary>Taking a piece off rebuilds the stats: a step no longer reached is gone.</summary>
+        [Test]
+        public void Set_PieceTakenOff_StepGone()
+        {
+            using var sim = new SimTestWorld(WithSets());
+            var hero = sim.Hire("a", "warrior");
+            int gloves = Slot(EquipmentSlotKind.Gloves);
+            sim.Equip(hero, "cloth_gloves", gloves);
+            sim.Equip(hero, "cloth_boots", Slot(EquipmentSlotKind.Boots));
+            sim.Tick();
+            Assert.That(SetModifiers(sim, hero, ClothSet), Has.Length.EqualTo(1), "precondition: the 2-piece step");
+
+            sim.MoveItem(sim.EquipmentOf(hero), gloves, sim.InventoryOf(hero), 0);
+            sim.Tick();
+
+            Assert.That(sim.SeenItem(sim.InventoryOf(hero), 0), Is.EqualTo(new ContentId("cloth_gloves")), "precondition: taken off");
+            Assert.That(SetModifiers(sim, hero, ClothSet), Is.Empty);
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 1), "base and the boots");
+        }
+
+        /// <summary>
+        /// The sets the gear touches (SetPieces.FindWornSets, which the stats and the item card share): each once, in the
+        /// order of the first slot wearing one of its pieces.
+        /// </summary>
+        [Test]
+        public void Set_FindWornSets_EachOnceInSlotOrder()
+        {
+            using var sim = new SimTestWorld(WithSets());
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "iron_helmet", Slot(EquipmentSlotKind.Helmet));
+            sim.Equip(hero, "cloth_gloves", Slot(EquipmentSlotKind.Gloves));
+            sim.Equip(hero, "cloth_boots", Slot(EquipmentSlotKind.Boots));
+            var database = sim.GetSingleton<ContentDatabase>();
+            ref var content = ref database.Blob.Value;
+
+            var sets = default(SetPieces).FindWornSets(sim.EntityManager.GetBuffer<EquipmentSlot>(hero, true), ref content);
+
+            var found = new ContentId[sets.Length];
+            for (int i = 0; i < sets.Length; i++)
+            {
+                found[i] = content.Sets[sets[i]].Id;
+            }
+
+            Assert.That(found, Is.EqualTo(new[] { new ContentId(IronSet), new ContentId(ClothSet) }), "the helmet's slot first, the cloth set once");
+        }
+
+        /// <summary>Pieces of two sets combine (Yura, 2026-12-20): each set counts its own pieces and gives its own steps.</summary>
+        [Test]
+        public void Set_TwoSetsCombined_EachCounts()
+        {
+            using var sim = new SimTestWorld(WithSets());
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "iron_helmet", Slot(EquipmentSlotKind.Helmet));
+            sim.Equip(hero, HeavyArmor, Slot(EquipmentSlotKind.Armor));
+            sim.Equip(hero, "cloth_gloves", Slot(EquipmentSlotKind.Gloves));
+            sim.Equip(hero, "cloth_boots", Slot(EquipmentSlotKind.Boots));
+            sim.Tick();
+
+            Assert.That(SetModifiers(sim, hero, ClothSet), Is.EqualTo(new[] { (StatType.Defense, 1) }), "two cloth pieces of four");
+            Assert.That(SetModifiers(sim, hero, IronSet), Is.EqualTo(new[] { (StatType.Attack, 2) }), "both iron pieces");
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12 + 2));
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 3 + 1 + 1 + 1), "base, the helmet, the gloves, the boots and the cloth step");
+        }
+
+        /// <summary>
+        /// The test content with the cloth set as shipped (four robe pieces; 2 pieces: Defense +1; 4 pieces: MagicDefense +1
+        /// and MaxHp +10) and a test-built iron set of the iron helmet and a heavy armor without stats (2 pieces: Attack +2).
+        /// </summary>
+        private ContentDefinitions WithSets()
+        {
+            var content = new ClothSetContent().Create();
+            content.Items.Add(new ItemDefinition { Key = HeavyArmor, Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Armor, Armor = ArmorType.Heavy, Rank = 1, Price = 2000 });
+            content.Sets.Add(new SetDefinition
+            {
+                Key = IronSet,
+                Items = { "iron_helmet", HeavyArmor },
+                Steps = { new SetStepDefinition { Pieces = 2, Modifiers = { new StatModifier { Stat = StatType.Attack, Flat = 2 } } } },
+            });
+            return content;
+        }
+
+        private void WearClothSet(SimTestWorld sim, Entity hero)
+        {
+            sim.Equip(hero, "cloth_hood", Slot(EquipmentSlotKind.Helmet));
+            sim.Equip(hero, "cloth_armor", Slot(EquipmentSlotKind.Armor));
+            sim.Equip(hero, "cloth_gloves", Slot(EquipmentSlotKind.Gloves));
+            sim.Equip(hero, "cloth_boots", Slot(EquipmentSlotKind.Boots));
+        }
+
+        /// <summary>The set's modifiers on the unit, as (stat, flat) in buffer order; each tagged with the set only.</summary>
+        private (StatType, int)[] SetModifiers(SimTestWorld sim, Entity unit, string setKey)
+        {
+            var id = new ContentId(setKey);
+            var modifiers = sim.EntityManager.GetBuffer<StatModifier>(unit).AsNativeArray().ToArray().Where(modifier => modifier.SourceSetId == id).ToArray();
+            Assert.That(modifiers.All(modifier => modifier.SourceItemId.IsNone && modifier.SourceSkillId.IsNone && modifier.SourceEffectId.IsNone), Is.True, $"{setKey}'s modifiers carry only the set's tag");
+            return modifiers.Select(modifier => (modifier.Stat, modifier.Flat)).ToArray();
+        }
+
+        private int Slot(EquipmentSlotKind kind)
+        {
+            return default(EquipmentLayout).SlotOf(kind);
+        }
+
+        /// <summary>The test content with toughness tied to heavy armor, as shipped, and a heavy body armor without stats.</summary>
+        private ContentDefinitions HeavyToughness()
+        {
+            var content = new TestContent().Create();
+            content.Skills.Find(skill => skill.Key == "toughness").Armors = ArmorType.Heavy;
+            content.Items.Add(new ItemDefinition { Key = HeavyArmor, Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Armor, Armor = ArmorType.Heavy, Rank = 1, Price = 2000 });
+            return content;
+        }
+
+        private Entity LearnedToughness(SimTestWorld sim)
+        {
+            var hero = sim.Hire("a", "warrior");
+            sim.SetLevel(hero, 2);
+            sim.Gold = 300;
+            sim.Learn(hero, "toughness");
+            Assert.That(sim.EntityManager.GetBuffer<KnownSkill>(hero).AsNativeArray().ToArray().Any(known => known.SkillId == new ContentId("toughness")), Is.True, "precondition: learned");
+            return hero;
+        }
+
+        private int ToughnessModifiers(SimTestWorld sim, Entity unit)
+        {
+            var id = new ContentId("toughness");
+            return sim.EntityManager.GetBuffer<StatModifier>(unit).AsNativeArray().ToArray().Count(modifier => modifier.SourceSkillId == id);
         }
 
         private StatBlock Stats(SimTestWorld sim, Entity unit)

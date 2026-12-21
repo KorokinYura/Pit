@@ -69,6 +69,7 @@ namespace Pit.UI.Enhancing
             // No short circuit: each is set.
             bool isChanged = shown.SetName(_items.Name)
                 | shown.SetItem(placed, IsStash(item.Container), maxLevel, chance)
+                | shown.SetSets(_items.Sets)
                 | shown.SetChosen(new OfferedScroll(scroll.Slot, chosen), scrollAsset != null && scrollAsset.ScrollType == ScrollType.Stable)
                 | shown.SetRefusal(FindRefusal(_items.IsDead, placed.Level, chance, asset, scrollAsset))
                 | ReadBonuses(shown, asset, placed.Level)

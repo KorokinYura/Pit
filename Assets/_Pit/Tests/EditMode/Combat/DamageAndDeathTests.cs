@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
 using Pit.Sim.Locations;
 using Pit.Sim.Progression;
 using Pit.Sim.Stats;
@@ -178,12 +179,51 @@ namespace Pit.Tests.Combat
         }
 
         /// <summary>
+        /// A skill's magic part scales with the user's magic attack and is cut by the target's magic defense; its physical
+        /// part keeps attack and defense, each part on its own (Plan 06 M2 Task 4).
+        /// </summary>
+        [Test]
+        public void MagicSkill_UsesMagicAttackAndMagicDefense()
+        {
+            var content = new TestContent().Create();
+            var warrior = content.Classes.Find(characterClass => characterClass.Key == "warrior");
+            warrior.BaseStats.Attack = 12;
+            warrior.BaseStats.MagicAttack = 30;
+            var king = content.Enemies.Find(enemy => enemy.Key == "rat_king");
+            king.Stats.Defense = 14;
+            king.Stats.MagicDefense = 5;
+            king.Stats.MaxHp = 1000;
+            var spark = content.Skills.Find(skill => skill.Key == "spark");
+            spark.DamagePercent = 0;
+            spark.MagicDamagePercent = 100;
+            content.Skills.Add(new SkillDefinition { Key = "hybrid_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });
+            using var sim = NewSim(content);
+            var hero = sim.Hire("hero", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), "arena");
+            var target = sim.SpawnEnemy("rat_king", "arena", new float2(2.5f, 1.5f));
+
+            Assert.That(HitFor(sim, hero, "spark", target), Is.EqualTo(25), "magic attack 30 * 100% - magic defense 5; attack and defense unused");
+            Assert.That(HitFor(sim, hero, "hybrid_strike", target), Is.EqualTo(10), "(12 * 100% - 14, at least 0) + (30 * 50% - 5); with the defenses swapped 7 + 1 = 8");
+        }
+
+        /// <summary>Orders the skill, runs the tick it hits in and returns the damage dealt; then waits out its cooldown.</summary>
+        private int HitFor(SimTestWorld sim, Entity user, string skillKey, Entity target)
+        {
+            int before = sim.EntityManager.GetComponentData<Health>(target).Current;
+            sim.OrderSkill(user, skillKey, target);
+            sim.Tick();
+            int damage = before - sim.EntityManager.GetComponentData<Health>(target).Current;
+            sim.Tick(100);
+            return damage;
+        }
+
+        /// <summary>
         /// A test world without AI decisions and without death outcomes, so only the tests' requests act and a dead unit
         /// stays in place to be inspected.
         /// </summary>
-        private SimTestWorld NewSim()
+        private SimTestWorld NewSim(ContentDefinitions? content = null)
         {
-            var sim = new SimTestWorld(decisions: false);
+            var sim = new SimTestWorld(content, decisions: false);
             try
             {
                 sim.DisableSystem<CharacterDeathSystem>();

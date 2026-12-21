@@ -173,7 +173,7 @@ namespace Pit.Tests.Content
             {
                 var definitions = new TestContent().Create();
                 // A two-handed weapon of the starting rank (the test content's great_axe ranks above it).
-                definitions.Items.Add(new ItemDefinition { Key = "club", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.TwoHandedWeapon, Price = 100 });
+                definitions.Items.Add(new ItemDefinition { Key = "club", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.TwoHandedWeapon, Weapon = WeaponType.TwoHandedSword, Price = 100 });
                 Class(definitions, "warrior").StartingGear.AddRange(gear);
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("warrior").And.Message.Contains("no free slot"), string.Join(", ", gear));
             }
@@ -367,6 +367,198 @@ namespace Pit.Tests.Content
             Assert.That(drops, Is.True, "the wolf drops its pelt");
         }
 
+        /// <summary>The shipped items' types (Yura, 2026-12-20, M2 answer 1), and the warrior starts in the light leather_armor (answer 2).</summary>
+        [Test]
+        public void ShippedGear_HasItsTypes_WarriorStartsInLeatherArmor()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var weapons = new (string Key, WeaponType Type)[]
+            {
+                ("rusty_sword", WeaponType.OneHandedSword), ("iron_sword", WeaponType.OneHandedSword), ("long_sword", WeaponType.OneHandedSword),
+                ("great_axe", WeaponType.TwoHandedAxe), ("wooden_shield", WeaponType.Shield),
+            };
+            var armor = new (string Key, ArmorType Type)[]
+            {
+                ("cloth_hood", ArmorType.Robe), ("cloth_armor", ArmorType.Robe), ("cloth_gloves", ArmorType.Robe), ("cloth_boots", ArmorType.Robe),
+                ("leather_cap", ArmorType.Light), ("leather_armor", ArmorType.Light), ("iron_helmet", ArmorType.Heavy), ("iron_armor", ArmorType.Heavy),
+            };
+
+            foreach (var (key, type) in weapons)
+            {
+                int index = content.FindItem(new ContentId(key));
+                Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
+                Assert.That((content.Items[index].Weapon, content.Items[index].Armor), Is.EqualTo((type, ArmorType.None)), key);
+            }
+
+            foreach (var (key, type) in armor)
+            {
+                int index = content.FindItem(new ContentId(key));
+                Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
+                Assert.That((content.Items[index].Weapon, content.Items[index].Armor), Is.EqualTo((WeaponType.None, type)), key);
+            }
+
+            var fit = default(EquipmentFit);
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var item = ref content.Items[i];
+                bool isWeapon = fit.HasWeaponType(item.Equipment);
+                bool isArmorPiece = fit.HasArmorType(item.Equipment);
+                Assert.That(item.Weapon != WeaponType.None, Is.EqualTo(isWeapon), $"{item.Key}: a weapon type on every weapon and shield only");
+                Assert.That(item.Armor != ArmorType.None, Is.EqualTo(isArmorPiece), $"{item.Key}: an armor type on every helmet, armor, gloves and boots only");
+                if (isWeapon)
+                {
+                    Assert.That(fit.EquipmentTypeOf(item.Weapon), Is.EqualTo(item.Equipment), $"{item.Key}: its type decides its hands");
+                }
+            }
+
+            ref var leather = ref content.Items[content.FindItem(new ContentId("leather_armor"))];
+            ref var cloth = ref content.Items[content.FindItem(new ContentId("cloth_armor"))];
+            Assert.That((leather.Kind, leather.Equipment, leather.Rank), Is.EqualTo((ItemKind.Equipment, EquipmentType.Armor, 0)), "starting-rank body armor");
+            Assert.That(leather.Price, Is.GreaterThan(cloth.Price), "a bit above cloth_armor");
+            Assert.That(FlatOf(ref leather, StatType.Defense), Is.GreaterThan(FlatOf(ref cloth, StatType.Defense)), "Defense a bit above cloth_armor's");
+            Assert.That(FlatOf(ref leather, StatType.MaxHp), Is.GreaterThan(FlatOf(ref cloth, StatType.MaxHp)), "MaxHp a bit above cloth_armor's");
+            Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(leather.Id), Is.True, "the general store sells it");
+
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            var layout = default(EquipmentLayout);
+            Assert.That(warrior.StartingGear.Length, Is.EqualTo(1));
+            Assert.That((warrior.StartingGear[0].ItemId, warrior.StartingGear[0].Slot), Is.EqualTo((leather.Id, layout.SlotOf(EquipmentSlotKind.Armor))));
+        }
+
+        /// <summary>
+        /// The shipped bound skills (M2 Task 2): whirlwind needs a sword or an axe, one- or two-handed; toughness heavy armor.
+        /// Nothing else ships bound yet.
+        /// </summary>
+        [Test]
+        public void ShippedSkills_WhirlwindNeedsSwordOrAxe_ToughnessHeavyArmor()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var whirlwind = ref content.Skills[content.FindSkill(new ContentId("whirlwind"))];
+            ref var toughness = ref content.Skills[content.FindSkill(new ContentId("toughness"))];
+            var swordsAndAxes = WeaponType.OneHandedSword | WeaponType.TwoHandedSword | WeaponType.OneHandedAxe | WeaponType.TwoHandedAxe;
+
+            Assert.That((whirlwind.Weapons, whirlwind.Armors), Is.EqualTo((swordsAndAxes, ArmorType.None)));
+            Assert.That((toughness.IsPassive, toughness.Weapons, toughness.Armors), Is.EqualTo((true, WeaponType.None, ArmorType.Heavy)));
+            for (int i = 0; i < content.Skills.Length; i++)
+            {
+                ref var skill = ref content.Skills[i];
+                bool isBound = skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
+                Assert.That(isBound, Is.EqualTo(skill.Id == whirlwind.Id || skill.Id == toughness.Id), $"skill {i} bound");
+            }
+        }
+
+        /// <summary>
+        /// Every armor type a shipped passive needs is met by a shipped body armor the general store sells, so the passive can
+        /// work in play: heavy iron_armor for toughness (rank 1, a step above leather_armor; placeholder numbers).
+        /// </summary>
+        [Test]
+        public void ShippedArmorBoundPassives_HaveABodyArmorOfTheirType()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var store = ref content.Shops[content.FindShop(new ContentId("general_store"))];
+            var sold = ArmorType.None;
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var item = ref content.Items[i];
+                sold |= item.Equipment == EquipmentType.Armor && store.Sells(item.Id) ? item.Armor : ArmorType.None;
+            }
+
+            int bound = 0;
+            for (int i = 0; i < content.Skills.Length; i++)
+            {
+                ref var skill = ref content.Skills[i];
+                bound += skill.Armors != ArmorType.None ? 1 : 0;
+                Assert.That(skill.Armors == ArmorType.None || (skill.Armors & sold) != ArmorType.None, Is.True, $"skill {i} needs {skill.Armors}; the store sells body armor of {sold}");
+            }
+
+            Assert.That(bound, Is.GreaterThan(0), "precondition: an armor-bound passive ships");
+            ref var iron = ref content.Items[content.FindItem(new ContentId("iron_armor"))];
+            ref var leather = ref content.Items[content.FindItem(new ContentId("leather_armor"))];
+            ref var helmet = ref content.Items[content.FindItem(new ContentId("iron_helmet"))];
+            Assert.That((iron.Equipment, iron.Armor, iron.Rank), Is.EqualTo((EquipmentType.Armor, ArmorType.Heavy, 1)));
+            Assert.That(FlatOf(ref iron, StatType.Defense), Is.GreaterThan(FlatOf(ref leather, StatType.Defense)), "Defense above leather_armor's");
+            Assert.That(FlatOf(ref iron, StatType.MaxHp), Is.GreaterThan(FlatOf(ref leather, StatType.MaxHp)), "MaxHp above leather_armor's");
+            Assert.That(iron.Price, Is.GreaterThan(helmet.Price), "priced above iron_helmet");
+            Assert.That(iron.MaxEnhancementLevel, Is.EqualTo(helmet.MaxEnhancementLevel), "enhanced like iron_helmet");
+        }
+
+        /// <summary>
+        /// Magic damage in play (Plan 06 M2 Task 4, Yura's answer 7): the rat king knows spark_strike, a melee magic strike
+        /// timed like its bite and cooling longer, with a magic attack equal to its attack, and the general store sells
+        /// amber_necklace, whose magic defense counts against it (placeholder numbers: only their relations are pinned).
+        /// </summary>
+        [Test]
+        public void ShippedMagic_RatKingKnowsSparkStrike_NecklaceGivesMagicDefense()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int sparkIndex = content.FindSkill(new ContentId("spark_strike"));
+            Assert.That(sparkIndex, Is.GreaterThanOrEqualTo(0), "spark_strike ships");
+            ref var spark = ref content.Skills[sparkIndex];
+            ref var bite = ref content.Skills[content.FindSkill(new ContentId("bite"))];
+            Assert.That((spark.Target, spark.Kind, spark.DamagePercent, spark.MagicDamagePercent), Is.EqualTo((SkillTarget.Enemy, SkillKind.Magic, 0, 100)));
+            Assert.That((spark.Range, spark.ImpactTicks), Is.EqualTo((bite.Range, bite.ImpactTicks)), "reach and timing as bite's");
+            Assert.That(spark.CooldownTicks, Is.GreaterThan(bite.CooldownTicks), "a cooldown longer than bite's");
+
+            ref var king = ref content.Enemies[content.FindEnemy(new ContentId("rat_king"))];
+            bool knows = false;
+            for (int i = 0; i < king.SkillIds.Length; i++)
+            {
+                knows |= king.SkillIds[i] == spark.Id;
+            }
+
+            Assert.That(knows, Is.True, "the rat king knows spark_strike");
+            Assert.That(king.Stats.MagicAttack, Is.EqualTo(king.Stats.Attack).And.GreaterThan(0), "magic attack equal to its attack");
+
+            int necklaceIndex = content.FindItem(new ContentId("amber_necklace"));
+            Assert.That(necklaceIndex, Is.GreaterThanOrEqualTo(0), "amber_necklace ships");
+            ref var necklace = ref content.Items[necklaceIndex];
+            ref var ring = ref content.Items[content.FindItem(new ContentId("copper_ring"))];
+            Assert.That((necklace.Kind, necklace.Equipment, necklace.Weapon, necklace.Armor), Is.EqualTo((ItemKind.Equipment, EquipmentType.Necklace, WeaponType.None, ArmorType.None)));
+            Assert.That(FlatOf(ref necklace, StatType.MagicDefense), Is.GreaterThan(0), "a magic defense bonus");
+            Assert.That(necklace.Price, Is.EqualTo(ring.Price), "priced as copper_ring");
+            Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(necklace.Id), Is.True, "the general store sells it");
+        }
+
+        /// <summary>
+        /// The first armor set (Plan 06 M2 Task 5, Yura's answer 9): cloth_set of the four cloth pieces, a 2-piece and a
+        /// 4-piece step, each giving something and the 4-piece one more (the numbers are placeholders Yura tunes, so only
+        /// their relations are pinned). No other item ships in a set.
+        /// </summary>
+        [Test]
+        public void ShippedClothSet_FourClothPieces_TwoAndFourPieceSteps()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var id = new ContentId("cloth_set");
+            int index = content.FindSet(id);
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "cloth_set ships");
+            Assert.That(content.Sets.Length, Is.EqualTo(1), "the one set so far");
+            ref var set = ref content.Sets[index];
+            var pieces = new[] { "cloth_hood", "cloth_armor", "cloth_gloves", "cloth_boots" };
+            Assert.That(set.ItemIds.Length, Is.EqualTo(pieces.Length));
+            for (int i = 0; i < pieces.Length; i++)
+            {
+                Assert.That(set.ItemIds[i], Is.EqualTo(new ContentId(pieces[i])), pieces[i]);
+            }
+
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var item = ref content.Items[i];
+                Assert.That(item.SetId, Is.EqualTo(System.Array.IndexOf(pieces, item.Key.ToString()) >= 0 ? id : default), item.Key.ToString());
+            }
+
+            Assert.That(set.Steps.Length, Is.EqualTo(2));
+            Assert.That(set.Steps[0].Pieces, Is.EqualTo(2));
+            Assert.That(set.Steps[1].Pieces, Is.EqualTo(4));
+            Assert.That(PositiveModifiers(ref set.Steps[0]), Is.GreaterThan(0), "the 2-piece step gives something");
+            Assert.That(PositiveModifiers(ref set.Steps[1]), Is.GreaterThan(0), "the 4-piece step gives something");
+            Assert.That(Total(ref set.Steps[1]), Is.GreaterThan(Total(ref set.Steps[0])), "the 4-piece step gives more than the 2-piece one");
+        }
+
         [Test]
         public void EquipmentFit_IsMain()
         {
@@ -383,6 +575,41 @@ namespace Pit.Tests.Content
             Assert.That(fit.IsMain(EquipmentType.Earring), Is.False);
             Assert.That(fit.IsMain(EquipmentType.Necklace), Is.False);
             Assert.That(fit.IsMain(EquipmentType.None), Is.False);
+        }
+
+        private int FlatOf(ref ItemBlob item, StatType stat)
+        {
+            int flat = 0;
+            for (int i = 0; i < item.Modifiers.Length; i++)
+            {
+                flat += item.Modifiers[i].Stat == stat ? item.Modifiers[i].Flat : 0;
+            }
+
+            return flat;
+        }
+
+        /// <summary>How many of a step's modifiers raise their stat (a positive flat or percent part).</summary>
+        private int PositiveModifiers(ref SetStepBlob step)
+        {
+            int count = 0;
+            for (int i = 0; i < step.Modifiers.Length; i++)
+            {
+                count += step.Modifiers[i].Flat > 0 || step.Modifiers[i].Percent > 0 ? 1 : 0;
+            }
+
+            return count;
+        }
+
+        /// <summary>A step's flat and percent parts summed over its modifiers: a rough size to compare steps by.</summary>
+        private int Total(ref SetStepBlob step)
+        {
+            int total = 0;
+            for (int i = 0; i < step.Modifiers.Length; i++)
+            {
+                total += step.Modifiers[i].Flat + step.Modifiers[i].Percent;
+            }
+
+            return total;
         }
 
         private BlobAssetReference<ContentBlob> BuildShipped()

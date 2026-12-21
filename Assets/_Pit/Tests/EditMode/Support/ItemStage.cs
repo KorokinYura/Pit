@@ -1,28 +1,34 @@
 using System;
 using System.Collections.Generic;
+using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Input;
+using Pit.Presentation.Items;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Stats;
+using Unity.Entities;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Pit.Tests.Support
 {
     /// <summary>
-    /// The interface's shared parts with a rare sword (+6 attack, +1 attack and +2 health an upgrade, up to 10), a common
+    /// The interface's shared parts with a rare one-handed sword (+6 attack, +1 attack and +2 health an upgrade, up to 10), a common
     /// ring (+10% attack, 5 permille of basic crit chance), another (+10 and
-    /// +10% attack speed), a potion, a scroll and a trophy (the rat tail); and the test content's healing and rage potions, over a world of the test content.
+    /// +10% attack speed), a potion, a scroll and a trophy (the rat tail), the four robe pieces of the cloth set (two steps:
+    /// 2 pieces defense +1, 4 pieces magic defense +1 and health +10) and a light leather cap of no set; and the test
+    /// content's healing and rage potions, over a world of the test content with the cloth set (<see cref="ClothSetContent"/>).
     /// </summary>
     public sealed class ItemStage : IDisposable
     {
         private readonly List<Object> _created = new List<Object>();
+        private int _wearers;
 
         public ItemStage()
         {
-            Sim = new SimTestWorld(decisions: false);
+            Sim = new SimTestWorld(new ClothSetContent().Create(), decisions: false);
             try
             {
                 Ui = new UiStage(Sim.World);
@@ -30,6 +36,7 @@ namespace Pit.Tests.Support
                 var sword = Create(catalog, "fine_sword", "Fine sword", ItemKind.Equipment);
                 sword.Rarity = ItemRarity.Rare;
                 sword.Equipment = EquipmentType.OneHandedWeapon;
+                sword.Weapon = WeaponType.OneHandedSword;
                 sword.Rank = 2;
                 sword.MaxEnhancementLevel = 10;
                 sword.Modifiers.Add(new StatModifierEntry { Stat = StatType.Attack, Flat = 6 });
@@ -42,11 +49,34 @@ namespace Pit.Tests.Support
                 var swift = Create(catalog, "swift_ring", "Swift ring", ItemKind.Equipment);
                 swift.Equipment = EquipmentType.Ring;
                 swift.Modifiers.Add(new StatModifierEntry { Stat = StatType.AttackSpeed, Flat = 10, Percent = 10 });
+                swift.MaxEnhancementLevel = 10;
+                swift.EnhancementModifiers.Add(new StatModifierEntry { Stat = StatType.AttackSpeed, Percent = 5 });
                 Create(catalog, "potion", "Potion", ItemKind.Consumable);
                 Create(catalog, "scroll", "Scroll", ItemKind.Scroll);
                 Create(catalog, "heal_potion", "Healing potion", ItemKind.Consumable);
                 Create(catalog, "rage_potion", "Rage potion", ItemKind.Consumable);
                 Create(catalog, "rat_tail", "Rat tail", ItemKind.Trophy);
+                var set = Track(ScriptableObject.CreateInstance<SetAsset>());
+                set.name = "cloth_set";
+                set.DisplayName = "Cloth set";
+                // The keys of the test content's cloth set, so a hero of the stage's world wears them.
+                set.Items.Add(CreatePiece(catalog, "cloth_hood", "Cloth hood", EquipmentType.Helmet));
+                var armor = CreatePiece(catalog, "cloth_armor", "Cloth armor", EquipmentType.Armor);
+                armor.Modifiers.Add(new StatModifierEntry { Stat = StatType.Defense, Flat = 1 });
+                armor.Modifiers.Add(new StatModifierEntry { Stat = StatType.MaxHp, Flat = 5 });
+                set.Items.Add(armor);
+                set.Items.Add(CreatePiece(catalog, "cloth_gloves", "Cloth gloves", EquipmentType.Gloves));
+                set.Items.Add(CreatePiece(catalog, "cloth_boots", "Cloth boots", EquipmentType.Boots));
+                set.Steps.Add(new SetStepEntry { Pieces = 2, Modifiers = { new StatModifierEntry { Stat = StatType.Defense, Flat = 1 } } });
+                set.Steps.Add(new SetStepEntry
+                {
+                    Pieces = 4,
+                    Modifiers = { new StatModifierEntry { Stat = StatType.MagicDefense, Flat = 1 }, new StatModifierEntry { Stat = StatType.MaxHp, Flat = 10 } },
+                });
+                catalog.Assets.Add(set);
+                var helmet = Create(catalog, "leather_cap", "Leather cap", ItemKind.Equipment);
+                helmet.Equipment = EquipmentType.Helmet;
+                helmet.Armor = ArmorType.Light;
                 Assets = new ContentAssetIndex(catalog);
                 Parts = new UiParts(Ui, Assets, new Controls());
             }
@@ -73,6 +103,12 @@ namespace Pit.Tests.Support
 
         public ContentId RatTail { get; } = new ContentId("rat_tail");
 
+        /// <summary>A robe armor of the cloth set (+1 defense, +5 health), which a hero of the stage's world can wear.</summary>
+        public ContentId ClothArmor { get; } = new ContentId("cloth_armor");
+
+        /// <summary>A light helmet of no set.</summary>
+        public ContentId LeatherCap { get; } = new ContentId("leather_cap");
+
         public SimTestWorld Sim { get; }
 
         public UiStage Ui { get; } = null!;
@@ -81,6 +117,37 @@ namespace Pit.Tests.Support
         public ContentAssetIndex Assets { get; } = null!;
 
         public UiParts Parts { get; } = null!;
+
+        /// <summary>
+        /// A hero of the stage's world wearing exactly these armor pieces of the test content (helmet, armor, gloves or
+        /// boots), the others taken off; a new hero each call.
+        /// </summary>
+        public Entity Wear(params string[] pieces)
+        {
+            var hero = Sim.Hire($"wearer{_wearers++}", "warrior");
+            var layout = default(EquipmentLayout);
+            var equipment = Sim.EntityManager.GetBuffer<EquipmentSlot>(hero);
+            foreach (var kind in new[] { EquipmentSlotKind.Helmet, EquipmentSlotKind.Armor, EquipmentSlotKind.Gloves, EquipmentSlotKind.Boots })
+            {
+                int slot = layout.SlotOf(kind);
+                equipment[slot] = new EquipmentSlot { Kind = kind };
+            }
+
+            foreach (var piece in pieces)
+            {
+                Assert.That(Assets.TryGetItem(new ContentId(piece), out var item), Is.True, piece);
+                Sim.Equip(hero, piece, layout.SlotOf(SlotKindOf(item!.Equipment)));
+            }
+
+            return hero;
+        }
+
+        /// <summary>The set pieces a character wears, as a reader reads them.</summary>
+        public WornSets WornSetsOf(Entity character)
+        {
+            var content = Sim.GetSingleton<ContentDatabase>();
+            return new WornSets(Sim.EntityManager.GetBuffer<EquipmentSlot>(character, true), ref content.Blob.Value);
+        }
 
         /// <summary>A slot's rect on the canvas, its top left corner at a place from the canvas's.</summary>
         public RectTransform CreateSlot(float x, float y)
@@ -120,6 +187,25 @@ namespace Pit.Tests.Support
             item.Price = 120;
             catalog.Assets.Add(item);
             return item;
+        }
+
+        private EquipmentSlotKind SlotKindOf(EquipmentType equipment)
+        {
+            return equipment switch
+            {
+                EquipmentType.Helmet => EquipmentSlotKind.Helmet,
+                EquipmentType.Armor => EquipmentSlotKind.Armor,
+                EquipmentType.Gloves => EquipmentSlotKind.Gloves,
+                _ => EquipmentSlotKind.Boots,
+            };
+        }
+
+        private ItemAsset CreatePiece(ContentCatalog catalog, string key, string name, EquipmentType equipment)
+        {
+            var piece = Create(catalog, key, name, ItemKind.Equipment);
+            piece.Equipment = equipment;
+            piece.Armor = ArmorType.Robe;
+            return piece;
         }
 
         private T Track<T>(T created) where T : Object

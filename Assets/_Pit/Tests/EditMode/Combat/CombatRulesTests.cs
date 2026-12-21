@@ -14,27 +14,52 @@ namespace Pit.Tests.Combat
         [Test]
         public void Damage_FloorsAtOne()
         {
-            Assert.That(Combat().CalculateDamage(5, 100, 50), Is.EqualTo(1));
+            Assert.That(Combat().CalculateDamage(5, 100, 50, 0, 0, 0), Is.EqualTo(1));
         }
 
         [Test]
         public void Damage_Percent()
         {
-            Assert.That(Combat().CalculateDamage(20, 50, 4), Is.EqualTo(6));
+            Assert.That(Combat().CalculateDamage(20, 50, 4, 0, 0, 0), Is.EqualTo(6));
         }
 
         [Test]
-        public void Damage_ZeroPercentIsZero()
+        public void Damage_TwoParts_EachCutByItsDefense()
         {
-            Assert.That(Combat().CalculateDamage(20, 0, 0), Is.EqualTo(0));
+            Assert.That(Combat().CalculateDamage(20, 100, 5, 10, 50, 2), Is.EqualTo(18), "20 * 100% - 5 = 15, plus 10 * 50% - 2 = 3");
+            Assert.That(Combat().CalculateDamage(20, 100, 8, 10, 50, 1), Is.EqualTo(16), "20 - 8 = 12, plus 5 - 1 = 4; with the defenses swapped 19 + 0 = 19");
+        }
+
+        [Test]
+        public void Damage_PartBelowItsDefense_AddsZero()
+        {
+            Assert.That(Combat().CalculateDamage(20, 100, 5, 10, 50, 40), Is.EqualTo(15), "the magic part 5 - 40 adds 0 and takes nothing from the physical 15");
+            Assert.That(Combat().CalculateDamage(20, 100, 50, 10, 100, 2), Is.EqualTo(8), "the physical part 20 - 50 adds 0 and takes nothing from the magic 8");
+        }
+
+        [Test]
+        public void Damage_OnlyMagic_FlooredAtMinDamage()
+        {
+            var rules = Combat();
+            rules.MinDamage = 3;
+
+            Assert.That(rules.CalculateDamage(100, 0, 0, 5, 100, 50), Is.EqualTo(3), "physical attack without a physical percent adds nothing");
+            Assert.That(rules.CalculateDamage(100, 0, 0, 20, 100, 2), Is.EqualTo(18));
+        }
+
+        [Test]
+        public void Damage_NoPercents_Zero()
+        {
+            Assert.That(Combat().CalculateDamage(20, 0, 0, 20, 0, 0), Is.EqualTo(0));
         }
 
         [Test]
         public void Damage_HugeAttack_ClampsInsteadOfOverflowing()
         {
-            Assert.That(Combat().CalculateDamage(1_000_000, 300, 0), Is.EqualTo(3_000_000));
-            Assert.That(Combat().CalculateDamage(int.MaxValue, 300, 0), Is.EqualTo(int.MaxValue));
-            Assert.That(Combat().CalculateDamage(int.MaxValue, 300, int.MaxValue), Is.EqualTo(int.MaxValue), "defense subtracts from the wide value");
+            Assert.That(Combat().CalculateDamage(1_000_000, 300, 0, 0, 0, 0), Is.EqualTo(3_000_000));
+            Assert.That(Combat().CalculateDamage(int.MaxValue, 300, 0, 0, 0, 0), Is.EqualTo(int.MaxValue));
+            Assert.That(Combat().CalculateDamage(int.MaxValue, 300, int.MaxValue, 0, 0, 0), Is.EqualTo(int.MaxValue), "defense subtracts from the wide value");
+            Assert.That(Combat().CalculateDamage(int.MaxValue, 300, 0, int.MaxValue, 300, 0), Is.EqualTo(int.MaxValue), "both parts summed wide");
         }
 
         [Test]

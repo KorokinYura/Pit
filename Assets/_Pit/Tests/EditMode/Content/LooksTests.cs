@@ -308,15 +308,19 @@ namespace Pit.Tests.Content
         /// <summary>
         /// Every shipped main-slot item has a look: complete worn clips (and off-hand clips for a one-handed weapon, over
         /// clips for a cloak) that fit the warrior's rig, each cut from a sheet of its own in the new art (drawn in its
-        /// colors, so its tint is white: the sprites as drawn). This checks what ships, not a rule: a tinted variant of an
-        /// item sharing a sheet would need this test changed.
+        /// colors, so its tint is white: the sprites as drawn). This checks what ships, not a rule. The one exception is a
+        /// tinted variant: leather_armor (Yura, 2026-12-20) and iron_armor (Plan 06 M2 Task 2) are drawn with cloth_armor's
+        /// sheet tinted until their own sprites.
         /// </summary>
         [Test]
         public void EveryShippedMainSlotItem_HasCompleteGearLook()
         {
             var warrior = WarriorLook();
+            var tintedVariants = new Dictionary<string, string> { ["leather_armor"] = "cloth_armor", ["iron_armor"] = "cloth_armor" };
             foreach (var item in ShippedMainSlotItems())
             {
+                bool isVariant = tintedVariants.TryGetValue(item.name, out var sheetOwner);
+                string sheet = isVariant ? sheetOwner! : item.name;
                 Assert.That(item.Look.Worn.IsEmpty, Is.False, $"{item.name}: worn look");
                 AssertFitsRig(item.Look.Worn, warrior, $"{item.name}: worn");
                 bool isOneHanded = item.Equipment == EquipmentType.OneHandedWeapon;
@@ -340,8 +344,15 @@ namespace Pit.Tests.Content
                 }
 
                 string worn = AssetDatabase.GetAssetPath(item.Look.Worn.Idle.Frames[0]);
-                Assert.That(worn, Is.EqualTo($"{UnitsFolder}{item.name}.png"), $"{item.name}: a sheet of its own");
-                Assert.That(item.Look.Tint, Is.EqualTo(Color.white), $"{item.name}: drawn in its own colors");
+                Assert.That(worn, Is.EqualTo($"{UnitsFolder}{sheet}.png"), isVariant ? $"{item.name}: {sheet}'s sheet" : $"{item.name}: a sheet of its own");
+                if (isVariant)
+                {
+                    Assert.That(item.Look.Tint, Is.Not.EqualTo(Color.white), $"{item.name}: tinted");
+                }
+                else
+                {
+                    Assert.That(item.Look.Tint, Is.EqualTo(Color.white), $"{item.name}: drawn in its own colors");
+                }
             }
         }
 

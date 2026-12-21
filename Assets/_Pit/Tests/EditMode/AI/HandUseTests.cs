@@ -590,6 +590,31 @@ namespace Pit.Tests.AI
             Assert.That(IsWaiting(sim, hero), Is.True);
         }
 
+        /// <summary>
+        /// A skill whose requirements are not met says only that (Yura, 2026-12-20, M2 answer 6), also while it cools down:
+        /// waiting wouldn't help. Whirlwind tied to swords and axes, the hero holding none.
+        /// </summary>
+        [Test]
+        public void HandUse_RequirementsNotMet_SaysSo([Values] bool isCooling)
+        {
+            var content = new TestContent().CreateWithBoundWhirlwind();
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "whirlwind");
+            if (isCooling)
+            {
+                SetCooling(sim, hero, "whirlwind", 100);
+            }
+
+            TwoRatsInRange(sim);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Requirements not met.");
+            AssertNotUsed(sim, hero, "whirlwind");
+        }
+
         /// <summary>A skill removed from content since the slot was filled.</summary>
         [Test]
         public void UseSlot_UnknownSkill_RefusedWithReason()

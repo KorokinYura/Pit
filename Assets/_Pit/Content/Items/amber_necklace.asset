@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
+  m_Name: amber_necklace
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Amber necklace
+  Description: A necklace that wards off magic.
+  Icon: {fileID: 21300000, guid: be791e009f0e422fb79a7441af1f980d, type: 3}
+  Kind: 10
+  MaxStack: 1
+  Price: 800
+  IsSellable: 1
+  Rarity: 0
+  Equipment: 100
+  Weapon: 0
+  Armor: 0
+  Rank: 0
+  Modifiers:
+  - Stat: 140
+    Flat: 3
+    Percent: 0
+  MaxEnhancementLevel: 0
+  EnhancementModifiers: []
+  ScrollCategory: 0
+  ScrollType: 0
+  UseSkill: {fileID: 0}
+  UseTrigger: 0

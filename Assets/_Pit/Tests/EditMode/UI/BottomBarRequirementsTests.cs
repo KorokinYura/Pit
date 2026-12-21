@@ -1,0 +1,59 @@
+using System;
+using NUnit.Framework;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
+using Pit.Tests.Support;
+using UnityEngine;
+
+namespace Pit.Tests.UI
+{
+    /// <summary>The bottom bar of a hero who holds nothing, on content with Whirlwind tied to swords and axes, as shipped.</summary>
+    public sealed class BottomBarRequirementsTests
+    {
+        private BottomBarStage _stage = null!;
+
+        [SetUp]
+        public void CreateStage()
+        {
+            _stage = new BottomBarStage(content: new TestContent().CreateWithBoundWhirlwind());
+        }
+
+        [TearDown]
+        public void DisposeStage()
+        {
+            _stage.Dispose();
+        }
+
+        /// <summary>
+        /// A slot whose skill's requirements the hero doesn't meet is dimmed, darkened and greyed with its background; its
+        /// tooltip names them in the warning color, and an axe put on lights the slot and the line while the pointer stays
+        /// on it.
+        /// </summary>
+        [Test]
+        public void Slot_RequirementsNotMet_DimmedTooltipInWarningColor()
+        {
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "whirlwind");
+            _stage.Refresh();
+            var slot = _stage.View.Slots[0];
+            var config = _stage.Ui.Config;
+            string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(config.WarningColor)}>";
+
+            Assert.That(slot.Dim.enabled, Is.True);
+            Assert.That(slot.Icon.material, Is.SameAs(config.DimmedIconMaterial), "greyed");
+            Assert.That(slot.Back.material, Is.SameAs(config.DimmedIconMaterial), "its background, tinted by role, too");
+            _stage.Hover(slot);
+            Assert.That(_stage.Tooltip.Description.text, Does.Contain($"{warning}Weapon: sword, axe</color>"));
+            string text = _stage.Tooltip.Description.text;
+            Assert.That(text.IndexOf("Cooldown ", StringComparison.Ordinal), Is.GreaterThan(0).And.LessThan(text.IndexOf("Weapon: ", StringComparison.Ordinal)), "what it needs after what it gives (Yura, 2026-12-21)");
+
+            _stage.Sim.Equip(_stage.Hero, "great_axe", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            _stage.Refresh();
+
+            Assert.That(slot.Dim.enabled, Is.False);
+            Assert.That(slot.Icon.material, Is.Not.SameAs(config.DimmedIconMaterial));
+            Assert.That(slot.Back.material, Is.Not.SameAs(config.DimmedIconMaterial));
+            Assert.That(_stage.Tooltip.Description.text, Does.Contain("Weapon: sword, axe"));
+            Assert.That(_stage.Tooltip.Description.text, Does.Not.Contain(warning));
+        }
+    }
+}

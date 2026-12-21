@@ -31,6 +31,14 @@ MonoBehaviour:
   - {r: 0.7882353, g: 0.53333336, b: 0.98039216, a: 1}
   - {r: 1, g: 0.6901961, b: 0.3137255, a: 1}
   DescriptionColor: {r: 0.7, g: 0.66, b: 0.57, a: 1}
+  ItemNameColor: {r: 1, g: 1, b: 1, a: 1}
+  ItemKindColor: {r: 0.58431375, g: 0.627451, b: 0.72156864, a: 1}
+  EnhancementColor: {r: 0.49803922, g: 0.83137256, b: 0.9411765, a: 1}
+  ItemStatColor: {r: 0.6901961, g: 0.83137256, b: 0.6039216, a: 1}
+  PriceColor: {r: 0.78431374, g: 0.5254902, b: 0.24313726, a: 1}
+  HintColor: {r: 0.41568628, g: 0.49019608, b: 0.5882353, a: 1}
+  SetLitColor: {r: 0.9607843, g: 0.85882354, b: 0.4509804, a: 1}
+  SetDimColor: {r: 0.47058824, g: 0.44705883, b: 0.40784314, a: 1}
   SelectionColor: {r: 0.5019608, g: 0.39215687, b: 0.20392157, a: 0.74509805}
   PressedLabelDrop: 1
   RarityColors:
@@ -47,6 +55,8 @@ MonoBehaviour:
   EmptySlotColor: {r: 0.30588236, g: 0.28235295, b: 0.26666668, a: 1}
   CooldownColor: {r: 0, g: 0, b: 0, a: 0.85882354}
   DimColor: {r: 0, g: 0, b: 0, a: 0.7921569}
+  DimmedSlotColor: {r: 0, g: 0, b: 0, a: 0.6}
+  DimmedIconMaterial: {fileID: 2100000, guid: 34b27914d7714d2b8e7347081dc57af3, type: 2}
   LoopLapSeconds: 1.2
   SlotsPerPage: 10
   RejectionSeconds: 3
@@ -67,12 +77,20 @@ MonoBehaviour:
     Description: The most health it can have.
     Format: 0
   - Stat: 10
-    Name: Attack
-    Description: The strength of its hits.
+    Name: Physical attack
+    Description: The strength of its basic attack and of its skills' physical damage.
     Format: 0
   - Stat: 20
-    Name: Defense
-    Description: Weakens the hits it takes.
+    Name: Physical defense
+    Description: Weakens the physical damage it takes.
+    Format: 0
+  - Stat: 130
+    Name: Magic attack
+    Description: The strength of its skills' magic damage.
+    Format: 0
+  - Stat: 140
+    Name: Magic defense
+    Description: Weakens the magic damage it takes.
     Format: 0
   - Stat: 30
     Name: Debuff resist
@@ -124,6 +142,7 @@ MonoBehaviour:
   GroupPanelPrefab: {fileID: 1041768208871257499, guid: 87c4fed818899fa4584da6fae3d55561, type: 3}
   TopBarPrefab: {fileID: 9178644146643724659, guid: fa70bafae0e0dbc48a756fa49b26e6e8, type: 3}
   TooltipTextWidth: 148
+  ItemCardTextWidth: 192
   TooltipGap: 2
   PointerTipOffset: {x: 8, y: 12}
   BuildingNames:
@@ -170,7 +189,6 @@ MonoBehaviour:
   QuestRows: 11
   RecipeRows: 11
   CraftCountMax: 999
-  DimmedIconColor: {r: 0.20784314, g: 0.20784314, b: 0.20784314, a: 1}
   DismantleGridColumns: 7
   DismantleGridRows: 7
   DismantleListColumns: 4

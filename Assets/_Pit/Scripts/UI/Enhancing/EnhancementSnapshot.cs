@@ -23,6 +23,9 @@ namespace Pit.UI.Enhancing
 
         public int MaxLevel { get; private set; }
 
+        /// <summary>The set pieces the window's character wears, which the item's text counts; the default value for the stash's window.</summary>
+        public WornSets Sets { get; private set; }
+
         /// <summary>The next attempt's; 0 when there can be none.</summary>
         public int ChancePermille { get; private set; }
 
@@ -78,6 +81,13 @@ namespace Pit.UI.Enhancing
             bool isChanged = !scroll.Equals(Scroll) || isStable != IsScrollStable;
             Scroll = scroll;
             IsScrollStable = isStable;
+            return isChanged;
+        }
+
+        internal bool SetSets(in WornSets sets)
+        {
+            bool isChanged = !sets.Equals(Sets);
+            Sets = sets;
             return isChanged;
         }
 

@@ -40,7 +40,7 @@ namespace Pit.Presentation.Items
 
             var items = Snapshot.Value;
             // No short circuit: each is read.
-            bool isChanged = ReadOwner(items) | ReadBag(items) | ReadEquipment(items, out var mainHand) | ReadHands(items, mainHand);
+            bool isChanged = ReadOwner(items) | ReadBag(items) | ReadEquipment(items, out var mainHand) | ReadHands(items, mainHand) | ReadSets(items);
             if (isChanged)
             {
                 Snapshot.Set(items);
@@ -101,6 +101,17 @@ namespace Pit.Presentation.Items
             bool isOffHandBlocked = mainHandItem >= 0 && fit.BlocksOffHand(blob.Items[mainHandItem].Equipment);
             bool mayDualWield = fit.AllowsDualWield(ref blob, _entityManager.GetBuffer<KnownSkill>(_character, true));
             return items.SetHands(mayDualWield, isOffHandBlocked);
+        }
+
+        /// <summary>The set pieces worn, asked of SetPieces (no count of them here).</summary>
+        private bool ReadSets(ItemsSnapshot items)
+        {
+            if (!_content.TryGetSingleton<ContentDatabase>(out var content) || !content.Blob.IsCreated)
+            {
+                return false;
+            }
+
+            return items.SetSets(new WornSets(_entityManager.GetBuffer<EquipmentSlot>(_character, true), ref content.Blob.Value));
         }
 
         private SlotItem Read(ContentId id, int count, Entity instance, bool isLocked)

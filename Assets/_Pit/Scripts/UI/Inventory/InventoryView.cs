@@ -118,10 +118,10 @@ namespace Pit.UI.Inventory
             {
                 // A weapon that takes both hands shows, darker, in the off hand too.
                 bool showsHeld = i == offHand && items.IsOffHandBlocked;
-                Equipment[i].Show(items.Equipment[i], showsHeld ? items.Equipment[mainHand] : default);
+                Equipment[i].Show(items.Equipment[i], showsHeld ? items.Equipment[mainHand] : default, items.Sets);
             }
 
-            DrawBag(items.Bag);
+            DrawBag(items.Bag, items.Sets);
         }
 
         private void DrawTitle(in FixedString64Bytes name)
@@ -134,7 +134,7 @@ namespace Pit.UI.Inventory
             }
         }
 
-        private void DrawBag(IReadOnlyList<SlotItem> items)
+        private void DrawBag(IReadOnlyList<SlotItem> items, in WornSets sets)
         {
             for (int i = 0; i < items.Count; i++)
             {
@@ -144,7 +144,7 @@ namespace Pit.UI.Inventory
                 }
 
                 _bag[i].gameObject.SetActive(true);
-                _bag[i].Show(items[i]);
+                _bag[i].Show(items[i], default, sets);
             }
 
             for (int i = items.Count; i < _bag.Count; i++)

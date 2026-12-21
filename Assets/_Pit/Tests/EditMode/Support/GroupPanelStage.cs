@@ -77,7 +77,7 @@ namespace Pit.Tests.Support
                 var projection = new IsoProjection(_rig.Scene);
                 var units = _rig.CreateUnitViews(Sim, Watched, Clock, projection, out _bodies);
                 Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units, Watched, projection);
-                Parts = new UiParts(Ui, Assets, Controls);
+                Parts = new UiParts(Ui, Assets, Controls, Selection);
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Assets, Parts.Facts, Tooltip, BarHeight);
                 TopBar = Object.Instantiate(Ui.Config.TopBarPrefab, Ui.Canvas.transform, false);
@@ -290,7 +290,7 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows and a bar.</summary>
         public UiLoop CreateLoop(BottomBarController bar)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Parts.Message, Parts.Messages);
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip);
         }
 
         /// <summary>The tavern opened by a new game, over this stage's load, roster, view, windows and save notices.</summary>

@@ -581,7 +581,7 @@ namespace Pit.Tests.UI.Shop
             Assert.That(shop.FilterNames, Is.EqualTo(new[] { "All", "Weapons", "Armor", "Jewelry", "Consumables", "Scrolls, books", "Materials", "Other" }));
         }
 
-        /// <summary>A row rebound to an enhanced item writes its name with no new string ("Iron sword +3").</summary>
+        /// <summary>A row rebound to an enhanced item writes its name with no new string ("+3 Iron sword").</summary>
         [Test]
         public void EnhancedName_WrittenWithoutAllocation()
         {
@@ -591,7 +591,7 @@ namespace Pit.Tests.UI.Shop
             names.AppendName(text, item);
 
             Assert.That(() => { names.AppendName(text.Clear(), item); }, Is.Not.AllocatingGCMemory());
-            Assert.That(text.ToString(), Is.EqualTo("Iron sword +3"));
+            Assert.That(text.ToString(), Is.EqualTo("+3 Iron sword"));
         }
 
         private ChoiceButton FilterTab(ShopView shop, ItemCategory category)

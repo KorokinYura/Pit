@@ -190,12 +190,12 @@ namespace Pit.Tests.UI.Stash
             var card = _stage.Parts.Card;
             Select(_stage.Hero);
             _stage.Click(_stage.StashSlot(stash, 0));
-            Assert.That(card.Box.Description.text, Does.Contain("Shift+click: to Bran's bag"));
+            Assert.That(default(DrawnText).Of(card.Box.Description), Does.Contain("Shift+click: to Bran's bag"));
 
             Select(other);
 
             Assert.That(card.IsOpen, Is.True);
-            Assert.That(card.Box.Description.text, Does.Contain("Shift+click: to Mira's bag"));
+            Assert.That(default(DrawnText).Of(card.Box.Description), Does.Contain("Shift+click: to Mira's bag"));
         }
 
         [Test]
@@ -325,15 +325,15 @@ namespace Pit.Tests.UI.Stash
             var card = _stage.Parts.Card;
 
             _stage.Click(_stage.StashSlot(stash, 1));
-            Assert.That(card.Box.Description.text, Does.Not.Contain("Shift+click").And.Not.Contain("Right click"), "no one selected; a stash item isn't worn");
+            Assert.That(default(DrawnText).Of(card.Box.Description), Does.Not.Contain("Shift+click").And.Not.Contain("Right click"), "no one selected; a stash item isn't worn");
             _stage.Click(_stage.StashSlot(stash, 1));
 
             Select(_stage.Hero);
             _stage.Click(_stage.StashSlot(stash, 0));
-            Assert.That(card.Box.Description.text, Does.Contain("Right click: enhance an item").And.Contain("Shift+click: to Bran's bag"));
+            Assert.That(default(DrawnText).Of(card.Box.Description), Does.Contain("Right click: enhance an item").And.Contain("Shift+click: to Bran's bag"));
             _stage.Click(_stage.StashSlot(stash, 0));
             _stage.Click(_stage.StashSlot(stash, 1));
-            Assert.That(card.Box.Description.text, Does.Contain("Shift+click: to Bran's bag").And.Not.Contain("Right click"));
+            Assert.That(default(DrawnText).Of(card.Box.Description), Does.Contain("Shift+click: to Bran's bag").And.Not.Contain("Right click"));
         }
 
         /// <summary>Review Focus 1: a click sends what the slot showed; the simulation refuses it when that is gone, and the refusal shows.</summary>

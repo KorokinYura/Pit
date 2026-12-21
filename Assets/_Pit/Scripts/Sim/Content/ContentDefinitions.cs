@@ -23,6 +23,8 @@ namespace Pit.Sim.Content
         public List<ShopDefinition> Shops = new List<ShopDefinition>();
         public List<RecipeDefinition> Recipes = new List<RecipeDefinition>();
         public List<QuestDefinition> Quests = new List<QuestDefinition>();
+        /// <summary>Armor sets; an item is in at most one.</summary>
+        public List<SetDefinition> Sets = new List<SetDefinition>();
         /// <summary>The characters' look options; null for content without them (most test content): hires then get the default look.</summary>
         public AppearanceDefinition? Appearance;
     }
@@ -84,7 +86,10 @@ namespace Pit.Sim.Content
         /// <summary>Edge distance in world units.</summary>
         public float Range;
         public int CooldownTicks;
+        /// <summary>Percent of the user's physical attack (Attack) in a hit, lowered by the target's Defense; ≥ 0.</summary>
         public int DamagePercent;
+        /// <summary>Percent of the user's MagicAttack in a hit, lowered by the target's MagicDefense; ≥ 0, only on an Enemy skill.</summary>
+        public int MagicDamagePercent;
         /// <summary>Which crit stats the skill uses and which speed times its hit (AttackSpeed for Physical, CastSpeed for Magic); the user's basic attack always uses the basic crit stats and AttackSpeed.</summary>
         public SkillKind Kind;
         /// <summary>
@@ -107,9 +112,21 @@ namespace Pit.Sim.Content
         public int InventorySlotBonus;
         /// <summary>Only for passive skills: while it is known, a one-handed weapon fits the off hand (EquipmentFit.AreHandsValid).</summary>
         public bool AllowsDualWield;
+        /// <summary>
+        /// The weapon types of which the user must hold one, in either hand (SkillRequirements); None: no weapon needed.
+        /// Never on a basic attack, a consumable's use skill, an enemy's skill or a passive that changes slots.
+        /// </summary>
+        public WeaponType Weapons;
+        /// <summary>
+        /// Only for passive skills: the armor types of which the body armor must be one (SkillRequirements); None: any.
+        /// </summary>
+        public ArmorType Armors;
 
         /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => HealPercent > 0 || HealAmount > 0;
+
+        /// <summary>Deals damage: a physical percent, a magic percent, or both.</summary>
+        public bool Damages => DamagePercent > 0 || MagicDamagePercent > 0;
     }
 
     public sealed class EffectDefinition
@@ -142,6 +159,13 @@ namespace Pit.Sim.Content
         public int MaxStack;
         /// <summary>None for anything that is not <see cref="ItemKind.Equipment"/>.</summary>
         public EquipmentType Equipment;
+        /// <summary>
+        /// One type, required on a weapon or a shield and only there; it decides the hands, so <see cref="Equipment"/> must
+        /// equal EquipmentFit.EquipmentTypeOf(Weapon).
+        /// </summary>
+        public WeaponType Weapon;
+        /// <summary>One type, required on a helmet, an armor, gloves or boots and only there.</summary>
+        public ArmorType Armor;
         /// <summary>0 is the starting rank; higher ranks exist only for main-slot equipment and scrolls.</summary>
         public int Rank;
         /// <summary>Stat changes while the item is equipped.</summary>
@@ -162,6 +186,25 @@ namespace Pit.Sim.Content
         /// <summary>Only for <see cref="ItemKind.Consumable"/>: when autobattle uses it from a looped slot.</summary>
         public ConsumableTrigger UseTrigger;
         public ItemRarity Rarity;
+    }
+
+    /// <summary>
+    /// An armor set (Plan 06 M2): two or more helmets, armors, gloves and boots, each in no other set, and its steps in
+    /// ascending piece counts; every step whose <see cref="SetStepDefinition.Pieces"/> is at most the number of the set's
+    /// items worn adds its modifiers.
+    /// </summary>
+    public sealed class SetDefinition
+    {
+        public string Key = string.Empty;
+        public List<string> Items = new List<string>();
+        public List<SetStepDefinition> Steps = new List<SetStepDefinition>();
+    }
+
+    /// <summary>A set bonus: the modifiers worn from <see cref="Pieces"/> of the set's items on (1 to the item count).</summary>
+    public sealed class SetStepDefinition
+    {
+        public int Pieces;
+        public List<StatModifier> Modifiers = new List<StatModifier>();
     }
 
     /// <summary>A shop and the items it sells, listed explicitly.</summary>

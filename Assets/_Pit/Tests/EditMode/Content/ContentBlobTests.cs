@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -477,6 +478,39 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_MagicDamagePercent_Copied()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "spark").MagicDamagePercent = 120;
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            ref var spark = ref content.Value.Skills[content.Value.FindSkill(new ContentId("spark"))];
+            Assert.That((spark.DamagePercent, spark.MagicDamagePercent, spark.Damages), Is.EqualTo((100, 120, true)));
+            Assert.That(content.Value.Skills[content.Value.FindSkill(new ContentId("battle_cry"))].Damages, Is.False);
+        }
+
+        [Test]
+        public void Build_NegativeMagicDamagePercent_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "spark").MagicDamagePercent = -1;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'spark'"));
+        }
+
+        /// <summary>Damage is requested for every target, so magic damage on a Self, Ally or Group skill would hurt friends too.</summary>
+        [Test]
+        public void Build_MagicDamageOnFriendlySkill_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Skill(definitions, "battle_cry").MagicDamagePercent = 10, "'battle_cry'"),
+                (definitions => Skill(definitions, "second_wind").MagicDamagePercent = 10, "'second_wind'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        [Test]
         public void Build_NegativeImpactTicks_Throws()
         {
             var definitions = new TestContent().Create();
@@ -913,6 +947,360 @@ namespace Pit.Tests.Content
 
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException
                 .With.Message.Contains("'field'").And.Message.Contains("'rat'").And.Message.Contains(namedCell.ToString()));
+        }
+
+        /// <summary>The weapon type decides the hands: a weapon's authored equipment type must agree with it.</summary>
+        [Test]
+        public void Build_WeaponItem_EquipmentDisagreesWithType_Throws()
+        {
+            var definitions = new TestContent().Create();
+            var sword = Item(definitions, "rusty_sword");
+            sword.Weapon = WeaponType.TwoHandedAxe;
+            Assert.That(sword.Equipment, Is.EqualTo(EquipmentType.OneHandedWeapon), "precondition");
+
+            AssertItemThrows(definitions, "rusty_sword");
+        }
+
+        [Test]
+        public void Build_WeaponOrShieldWithoutWeaponType_Throws()
+        {
+            foreach (var key in new[] { "rusty_sword", "great_axe", "wooden_shield" })
+            {
+                var definitions = new TestContent().Create();
+                Item(definitions, key).Weapon = WeaponType.None;
+                AssertItemThrows(definitions, key);
+            }
+        }
+
+        [Test]
+        public void Build_WeaponTypeOnNonWeapon_Throws()
+        {
+            foreach (var key in new[] { "leather_cap", "copper_ring", "cloth_cloak", "rat_tail" })
+            {
+                var definitions = new TestContent().Create();
+                Item(definitions, key).Weapon = WeaponType.OneHandedSword;
+                AssertItemThrows(definitions, key);
+            }
+        }
+
+        /// <summary>Only the helmet, the armor, the gloves and the boots carry an armor type (Yura, 2026-12-20).</summary>
+        [Test]
+        public void Build_ArmorTypeOutsideHelmetArmorGlovesBoots_Throws()
+        {
+            foreach (var key in new[] { "cloth_cloak", "copper_ring", "wooden_shield", "rat_tail" })
+            {
+                var definitions = new TestContent().Create();
+                Item(definitions, key).Armor = ArmorType.Light;
+                AssertItemThrows(definitions, key);
+            }
+        }
+
+        /// <summary>The helmet, the armor, the gloves and the boots each need an armor type (Yura, 2026-12-20).</summary>
+        [Test]
+        public void Build_ArmorPieceWithoutArmorType_Throws()
+        {
+            foreach (var key in new[] { "leather_cap", "cloth_armor", "iron_helmet" })
+            {
+                var definitions = new TestContent().Create();
+                Item(definitions, key).Armor = ArmorType.None;
+                AssertItemThrows(definitions, key);
+            }
+
+            foreach (var type in new[] { EquipmentType.Gloves, EquipmentType.Boots })
+            {
+                var definitions = new TestContent().Create();
+                definitions.Items.Add(new ItemDefinition { Key = "bare_piece", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = type, Price = 100 });
+                AssertItemThrows(definitions, "bare_piece");
+            }
+        }
+
+        /// <summary>An item holds one type; several bits (a skill's "any of these") or an unknown bit are refused.</summary>
+        [Test]
+        public void Build_TypeWithSeveralBits_Throws()
+        {
+            var weapon = new TestContent().Create();
+            Item(weapon, "rusty_sword").Weapon = WeaponType.OneHandedSword | WeaponType.OneHandedAxe;
+            AssertItemThrows(weapon, "rusty_sword");
+
+            // On an item that takes no weapon type at all, so only the bits check can refuse it for its bits.
+            var nonWeapon = new TestContent().Create();
+            Item(nonWeapon, "copper_ring").Weapon = WeaponType.OneHandedSword | WeaponType.OneHandedAxe;
+            Assert.That(() => new ContentBlobBuilder().Build(nonWeapon), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'copper_ring'").And.Message.Contains("at most one known type"));
+
+            var armor = new TestContent().Create();
+            Item(armor, "leather_cap").Armor = ArmorType.Light | ArmorType.Heavy;
+            AssertItemThrows(armor, "leather_cap");
+
+            var unknown = new TestContent().Create();
+            Item(unknown, "cloth_armor").Armor = (ArmorType)8;
+            AssertItemThrows(unknown, "cloth_armor");
+        }
+
+        [Test]
+        public void Build_ItemTypes_Baked()
+        {
+            using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
+            ref var content = ref blob.Value;
+            ref var axe = ref content.Items[content.FindItem(new ContentId("great_axe"))];
+            ref var shield = ref content.Items[content.FindItem(new ContentId("wooden_shield"))];
+            ref var helmet = ref content.Items[content.FindItem(new ContentId("iron_helmet"))];
+            ref var cloak = ref content.Items[content.FindItem(new ContentId("cloth_cloak"))];
+
+            Assert.That((axe.Weapon, axe.Armor), Is.EqualTo((WeaponType.TwoHandedAxe, ArmorType.None)));
+            Assert.That((shield.Weapon, shield.Armor), Is.EqualTo((WeaponType.Shield, ArmorType.None)));
+            Assert.That((helmet.Weapon, helmet.Armor), Is.EqualTo((WeaponType.None, ArmorType.Heavy)));
+            Assert.That((cloak.Weapon, cloak.Armor), Is.EqualTo((WeaponType.None, ArmorType.None)));
+        }
+
+        /// <summary>The basic attack takes no requirement (M2 [builder]): a character can always swing.</summary>
+        [Test]
+        public void Build_RequirementOnBasicAttack_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "slash").Weapons = WeaponType.OneHandedSword;
+
+            AssertSkillThrows(definitions, "slash");
+        }
+
+        /// <summary>A consumable's use skill takes no requirement (M2 [builder]): a potion works in any hands.</summary>
+        [Test]
+        public void Build_RequirementOnConsumableUseSkill_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "drink_rage").Weapons = WeaponType.OneHandedSword;
+
+            AssertSkillThrows(definitions, "drink_rage");
+        }
+
+        /// <summary>Enemies hold no equipment, so their skills (and basic attacks) take no requirement (M2 [builder]).</summary>
+        [Test]
+        public void Build_RequirementOnEnemySkill_Throws()
+        {
+            foreach (var key in new[] { "bite", "poison_bite" })
+            {
+                var definitions = new TestContent().Create();
+                Skill(definitions, key).Weapons = WeaponType.OneHandedAxe;
+                AssertSkillThrows(definitions, key);
+            }
+        }
+
+        /// <summary>
+        /// A passive that changes slots takes no requirement (M2 [builder]): taking a weapon off must not drop the off hand's
+        /// weapon or shrink a full inventory.
+        /// </summary>
+        [Test]
+        public void Build_RequirementOnDualWieldOrSlotPassive_Throws()
+        {
+            var dualWield = new TestContent().Create();
+            Skill(dualWield, "dual_wield").Weapons = WeaponType.OneHandedSword;
+            AssertSkillThrows(dualWield, "dual_wield");
+
+            var packMule = new TestContent().Create();
+            Skill(packMule, "pack_mule").Armors = ArmorType.Light;
+            AssertSkillThrows(packMule, "pack_mule");
+        }
+
+        /// <summary>Active skills are bound only to weapon types (Yura, 2026-12-21).</summary>
+        [Test]
+        public void Build_ArmorRequirementOnActiveSkill_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "whirlwind").Armors = ArmorType.Heavy;
+
+            AssertSkillThrows(definitions, "whirlwind");
+        }
+
+        /// <summary>A requirement holds only known type bits; several of them mean "any of these".</summary>
+        [Test]
+        public void Build_SkillRequirementUnknownBit_Throws()
+        {
+            var weapon = new TestContent().Create();
+            Skill(weapon, "whirlwind").Weapons = WeaponType.OneHandedSword | (WeaponType)2048;
+            AssertSkillThrows(weapon, "whirlwind");
+
+            var armor = new TestContent().Create();
+            Skill(armor, "toughness").Armors = ArmorType.Heavy | (ArmorType)8;
+            AssertSkillThrows(armor, "toughness");
+        }
+
+        [Test]
+        public void Build_SkillRequirements_Baked()
+        {
+            var definitions = new TestContent().Create();
+            var swordsAndAxes = WeaponType.OneHandedSword | WeaponType.TwoHandedAxe;
+            Skill(definitions, "whirlwind").Weapons = swordsAndAxes;
+            Skill(definitions, "toughness").Weapons = WeaponType.Shield;
+            Skill(definitions, "toughness").Armors = ArmorType.Light | ArmorType.Heavy;
+            Skill(definitions, "battle_cry").Weapons = WeaponType.Wand;
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+            ref var whirlwind = ref content.Skills[content.FindSkill(new ContentId("whirlwind"))];
+            ref var toughness = ref content.Skills[content.FindSkill(new ContentId("toughness"))];
+            ref var cry = ref content.Skills[content.FindSkill(new ContentId("battle_cry"))];
+            ref var slash = ref content.Skills[content.FindSkill(new ContentId("slash"))];
+
+            Assert.That((whirlwind.Weapons, whirlwind.Armors), Is.EqualTo((swordsAndAxes, ArmorType.None)));
+            Assert.That((toughness.Weapons, toughness.Armors), Is.EqualTo((WeaponType.Shield, ArmorType.Light | ArmorType.Heavy)));
+            Assert.That((cry.Weapons, cry.Armors), Is.EqualTo((WeaponType.Wand, ArmorType.None)), "a class's starting skill may be bound");
+            Assert.That((slash.Weapons, slash.Armors), Is.EqualTo((WeaponType.None, ArmorType.None)));
+        }
+
+        /// <summary>
+        /// A set (Plan 06 M2 Task 5) bakes its key, its items in content order and its steps with their modifiers tagged with
+        /// the set only; its items name it, every other item none.
+        /// </summary>
+        [Test]
+        public void Build_Set_Baked()
+        {
+            var definitions = new TestContent().Create();
+            var set = AddSet(definitions, "robe_set", "cloth_hood", "cloth_armor");
+            set.Steps[0].Modifiers[0] = new StatModifier { Stat = StatType.Defense, Flat = 2, SourceItemId = new ContentId("cloth_hood"), SourceSkillId = new ContentId("slash"), SourceEffectId = new ContentId("rage") };
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+            var id = new ContentId("robe_set");
+            int index = content.FindSet(id);
+            Assert.That(index, Is.GreaterThanOrEqualTo(0));
+            ref var baked = ref content.Sets[index];
+            Assert.That((baked.Id, baked.Key.ToString()), Is.EqualTo((id, "robe_set")));
+            Assert.That((baked.ItemIds.Length, baked.ItemIds[0], baked.ItemIds[1]), Is.EqualTo((2, new ContentId("cloth_hood"), new ContentId("cloth_armor"))));
+            Assert.That(baked.Steps.Length, Is.EqualTo(1));
+            Assert.That((baked.Steps[0].Pieces, baked.Steps[0].Modifiers.Length), Is.EqualTo((2, 1)));
+            var modifier = baked.Steps[0].Modifiers[0];
+            Assert.That((modifier.Stat, modifier.Flat, modifier.SourceSetId), Is.EqualTo((StatType.Defense, 2, id)));
+            Assert.That(modifier.SourceItemId.IsNone && modifier.SourceSkillId.IsNone && modifier.SourceEffectId.IsNone, Is.True, "tagged with the set only");
+            Assert.That(content.FindSet(new ContentId("no_such_set")), Is.EqualTo(-1));
+
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var item = ref content.Items[i];
+                bool isPiece = item.Id == new ContentId("cloth_hood") || item.Id == new ContentId("cloth_armor");
+                Assert.That(item.SetId, Is.EqualTo(isPiece ? id : default), item.Key.ToString());
+            }
+        }
+
+        /// <summary>An item belongs to at most one set.</summary>
+        [Test]
+        public void Build_ItemInTwoSets_Throws()
+        {
+            var definitions = new TestContent().Create();
+            AddSet(definitions, "robe_set", "cloth_hood", "cloth_armor");
+            AddSet(definitions, "mixed_set", "leather_cap", "cloth_armor");
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'cloth_armor'").And.Message.Contains("'mixed_set'"));
+        }
+
+        /// <summary>Each step needs 1 to the set's item count pieces, in ascending order (no two steps for one count).</summary>
+        [Test]
+        public void Build_SetStepPiecesOutOfRange_Throws()
+        {
+            var zero = new TestContent().Create();
+            AddSet(zero, "robe_set", "cloth_hood", "cloth_armor").Steps[0].Pieces = 0;
+            AssertSetThrows(zero, "robe_set");
+
+            var tooMany = new TestContent().Create();
+            AddSet(tooMany, "robe_set", "cloth_hood", "cloth_armor").Steps[0].Pieces = 3;
+            AssertSetThrows(tooMany, "robe_set");
+
+            foreach (var pieces in new[] { 1, 2 })
+            {
+                var descending = new TestContent().Create();
+                var set = AddSet(descending, "robe_set", "cloth_hood", "cloth_armor");
+                set.Steps.Add(new SetStepDefinition { Pieces = pieces, Modifiers = { new StatModifier { Stat = StatType.MaxHp, Flat = 5 } } });
+                AssertSetThrows(descending, "robe_set");
+            }
+        }
+
+        /// <summary>
+        /// A step can't need more pieces than can be worn at once: one a slot, so a set of two helmets and an armor reaches at
+        /// most 2 pieces, and its step of 3 is refused.
+        /// </summary>
+        [Test]
+        public void Build_SetStepUnreachable_Throws()
+        {
+            var definitions = new TestContent().Create();
+            AddSet(definitions, "head_set", "cloth_hood", "leather_cap", "cloth_armor");
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'head_set'").And.Message.Contains("at most 2"));
+
+            var reachable = new TestContent().Create();
+            AddSet(reachable, "head_set", "cloth_hood", "leather_cap", "cloth_armor").Steps[0].Pieces = 2;
+            using var blob = new ContentBlobBuilder().Build(reachable);
+            Assert.That(blob.Value.Sets[0].Steps[0].Pieces, Is.EqualTo(2), "2 pieces: a helmet and the armor");
+        }
+
+        /// <summary>Set bonuses exist only on armor pieces (Yura, 2026-12-21): a weapon, a shield, a cloak or a ring in a set is refused.</summary>
+        [Test]
+        public void Build_SetWithNonArmorPiece_Throws()
+        {
+            foreach (var key in new[] { "rusty_sword", "wooden_shield", "cloth_cloak", "copper_ring", "rat_tail" })
+            {
+                var definitions = new TestContent().Create();
+                AddSet(definitions, "odd_set", "cloth_hood", key);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'odd_set'").And.Message.Contains($"'{key}'"), key);
+            }
+        }
+
+        /// <summary>
+        /// A set needs two items or more, each once and known, and steps, each with a modifier (a step that gives nothing is a
+        /// typo); a set key is unique like any content key.
+        /// </summary>
+        [Test]
+        public void Build_SetWithoutStepsOrRepeatedItem_Throws()
+        {
+            var oneItem = new TestContent().Create();
+            AddSet(oneItem, "robe_set", "cloth_hood").Steps[0].Pieces = 1;
+            AssertSetThrows(oneItem, "robe_set");
+
+            var twice = new TestContent().Create();
+            AddSet(twice, "robe_set", "cloth_hood", "cloth_hood");
+            AssertSetThrows(twice, "robe_set");
+
+            var noSteps = new TestContent().Create();
+            AddSet(noSteps, "robe_set", "cloth_hood", "cloth_armor").Steps.Clear();
+            AssertSetThrows(noSteps, "robe_set");
+
+            var emptyStep = new TestContent().Create();
+            AddSet(emptyStep, "robe_set", "cloth_hood", "cloth_armor").Steps[0].Modifiers.Clear();
+            AssertSetThrows(emptyStep, "robe_set");
+
+            var unknown = new TestContent().Create();
+            AddSet(unknown, "robe_set", "cloth_hood", "no_such_item");
+            Assert.That(() => new ContentBlobBuilder().Build(unknown), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains("'robe_set'"));
+
+            var duplicate = new TestContent().Create();
+            AddSet(duplicate, "robe_set", "cloth_hood", "cloth_armor");
+            AddSet(duplicate, "robe_set", "leather_cap", "iron_helmet");
+            Assert.That(() => new ContentBlobBuilder().Build(duplicate), Throws.ArgumentException.With.Message.Contains("'robe_set'"));
+        }
+
+        /// <summary>A set of the items with one step: as many pieces as items, Defense +1.</summary>
+        private SetDefinition AddSet(ContentDefinitions definitions, string key, params string[] items)
+        {
+            var set = new SetDefinition { Key = key, Items = new List<string>(items) };
+            set.Steps.Add(new SetStepDefinition { Pieces = items.Length, Modifiers = { new StatModifier { Stat = StatType.Defense, Flat = 1 } } });
+            definitions.Sets.Add(set);
+            return set;
+        }
+
+        private void AssertSetThrows(ContentDefinitions definitions, string key)
+        {
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
+        }
+
+        private void AssertSkillThrows(ContentDefinitions definitions, string key)
+        {
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
+        }
+
+        private ItemDefinition Item(ContentDefinitions definitions, string key)
+        {
+            return definitions.Items.Find(item => item.Key == key);
+        }
+
+        private void AssertItemThrows(ContentDefinitions definitions, string key)
+        {
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
         }
 
         private void AssertEachThrows<TException>((Action<ContentDefinitions> Break, string Key)[] cases) where TException : Exception

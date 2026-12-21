@@ -1,5 +1,6 @@
 using System.Globalization;
 using Pit.Presentation;
+using Pit.Sim.Skills;
 using Pit.UI.Common;
 using TMPro;
 using UnityEngine;
@@ -41,6 +42,8 @@ namespace Pit.UI.Skills
         private SkillTooltip _skillTooltip = null!;
         private SkillRow _drawn;
         private bool _isDead;
+        // What the character holds and wears, for the tooltip's requirement lines.
+        private GearTypes _gear;
         private bool _isDrawn;
         // What the tooltips say of it.
         private string _needs = "";
@@ -76,21 +79,31 @@ namespace Pit.UI.Skills
             _isDrawn = false;
             _drawn = default;
             _isDead = false;
+            _gear = default;
             _needs = "";
             _missing = "";
             Slot.Forget();
         }
 
-        public void Show(in SkillRow row, bool isDead)
+        /// <param name="gear">What the character holds and wears, for the tooltip's requirement lines.</param>
+        public void Show(in SkillRow row, bool isDead, GearTypes gear)
         {
             if (_isDrawn && row.Equals(_drawn) && isDead == _isDead)
             {
+                // Only the tooltip's requirement lines read the gear.
+                if (!gear.Equals(_gear))
+                {
+                    _gear = gear;
+                    DrawTooltip();
+                }
+
                 return;
             }
 
             _isDrawn = true;
             _drawn = row;
             _isDead = isDead;
+            _gear = gear;
             Slot.Show(_looks.LookOf(row.Skill, default));
             Name.SetText(_assets.SkillName(row.Skill));
             Description.SetText(_assets.SkillDescription(row.Skill));
@@ -164,7 +177,8 @@ namespace Pit.UI.Skills
                 Place(BookCount.rectTransform, left + Book.rectTransform.rect.width);
             }
 
-            _needs = $"Level {_drawn.Level}" + (hasGold ? $"\n{gold} gold" : "") + (hasBook ? $"\n{book} (has {count})" : "");
+            // For the skill's tooltip, whose body reads markup: the book's name as it is.
+            _needs = $"Level {_drawn.Level}" + (hasGold ? $"\n{gold} gold" : "") + (hasBook ? $"\n{default(RawText).Of(book)} (has {count})" : "");
             _missing = _isDead ? "A dead character can't learn skills" : Missing(gold, book);
         }
 
@@ -211,7 +225,7 @@ namespace Pit.UI.Skills
             }
             else if (_isHovered)
             {
-                _skillTooltip.Show(Rect, Rect, _drawn.Skill, _needs);
+                _skillTooltip.Show(Rect, Rect, _drawn.Skill, _gear, _needs);
             }
             // The tooltip may be gone before this, with the scene.
             else if (_tooltip != null && (_tooltip.Hovered == Rect || _tooltip.Hovered == (RectTransform)Learn.transform))

@@ -220,6 +220,9 @@ namespace Pit.Tests.Presentation
             Assert.That(colors, Has.All.Matches<Color>(color => color.a == 1f), "opaque");
             Assert.That(config.CooldownColor.a, Is.GreaterThan(0f).And.LessThan(1f), "the icon shows through its cooldown");
             Assert.That(config.DimColor.a, Is.GreaterThan(0f).And.LessThan(1f), "and through its dimming");
+            Assert.That(config.DimmedSlotColor.a, Is.GreaterThan(0f).And.LessThan(config.DimColor.a), "a dimmed slot's grey icon shows through, lighter");
+            Assert.That(config.DimmedIconMaterial, Is.Not.Null);
+            Assert.That(config.DimmedIconMaterial.shader.name, Is.EqualTo("Pit/UI/GreyIcon"));
             Assert.That(config.TooltipTextWidth, Is.GreaterThan(0f));
             Assert.That(config.BottomBarPrefab, Is.Not.Null);
             Assert.That(config.TooltipPrefab, Is.Not.Null);

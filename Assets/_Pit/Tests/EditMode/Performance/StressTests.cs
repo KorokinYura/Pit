@@ -10,6 +10,7 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -154,6 +155,34 @@ namespace Pit.Tests.Performance
             Assert.That(run.SpawnedEnemies, Is.EqualTo(run.ZoneEnemies), "every zone filled on the first tick");
             Assert.That(searches.Sum(tick => tick.Searches), Is.GreaterThan(0), "units searched paths");
             run.AssertFightersFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The big field of <see cref="BigField_FourGroups_TickUnderCeiling"/> with every character's skill bar full of looped
+        /// slots (M2 Task 2): whirlwind, whose requirement the unarmed warriors don't meet, then battle_cry, second_wind,
+        /// rage_potion (none drops in the field, so none is held) and heal_potion (bandits may drop it, so a fighter may pick
+        /// some up), over and over, so most decisions ask SkillUsability of every slot. Under the same ceilings; at the end
+        /// of the run no fighter's last attempt was a refused bound slot.
+        /// </summary>
+        [Test]
+        public void BigField_FullLoopedBars_TickUnderCeiling()
+        {
+            Assert.That(WarmUpTicks % BigFieldRun.OrderIntervalTicks, Is.Zero, "the measured ticks start on a walk order tick");
+            using var run = new BigFieldRun(fullLoopedBars: true);
+            run.Run(WarmUpTicks);
+            run.RememberExperience();
+
+            var tickMs = run.Measure(MeasuredTicks, out var searches, out _);
+
+            double average = tickMs.Average();
+            var sorted = tickMs.OrderBy(ms => ms).ToArray();
+            double p99 = sorted[(int)(sorted.Length * 0.99)];
+            int worstTick = Array.IndexOf(tickMs, sorted[sorted.Length - 1]);
+            TestContext.WriteLine($"[Stress] big field, full looped bars ({run.Describe()}): {average:F3} ms per tick (average), p99 {p99:F3} ms, worst {sorted[sorted.Length - 1]:F3} ms (measured tick {worstTick}, {worstTick % BigFieldRun.OrderIntervalTicks} ticks after a walk order, {searches[worstTick].Searches} path requests closing {searches[worstTick].ClosedCells} cells in it)");
+            Assert.That(average, Is.LessThan(TickCeilingMs));
+            Assert.That(sorted[sorted.Length - 1], Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
+            run.AssertFightersFoughtThroughout();
+            run.AssertNoLoopedSlotRefused();
         }
 
         /// <summary>
@@ -936,6 +965,8 @@ namespace Pit.Tests.Performance
             private const int SturdyMaxHp = 100_000;
             private const int GroupSize = 4;
             private const float ArrivalDistance = 1f;
+            /// <summary>Tied to swords and axes; the warriors are unarmed.</summary>
+            private const string UnmetSkill = "whirlwind";
 
             private readonly SimTestWorld _sim;
             private readonly float2[] _corners;
@@ -943,6 +974,15 @@ namespace Pit.Tests.Performance
             private readonly Entity[] _fighters;
             private readonly Entity[] _walkers;
             private readonly XpTotals _xp;
+            /// <summary>
+            /// The full looped bar's pattern, repeated over every slot: the skill whose requirement is unmet, two skills that
+            /// are ready or cooling, and two consumables: rage_potion, which nobody holds, and heal_potion, which a fighter
+            /// may pick up from a bandit's loot.
+            /// </summary>
+            private readonly (string? Skill, string? Item)[] _loopedBar =
+            {
+                (UnmetSkill, null), ("battle_cry", null), ("second_wind", null), (null, "rage_potion"), (null, "heal_potion"),
+            };
             private long[] _xpBefore = Array.Empty<long>();
             private int _tick;
 
@@ -950,7 +990,8 @@ namespace Pit.Tests.Performance
             /// Runs the spawn tick system by system (<see cref="SimTestWorld.TickBySystem"/>) and keeps its split in
             /// <see cref="SpawnTickSplit"/>; <see cref="SpawnTickMs"/> is then the profiled time, not a plain tick's.
             /// </param>
-            public BigFieldRun(bool splitSpawnTick = false)
+            /// <param name="fullLoopedBars">Fills every character's skill bar with <see cref="_loopedBar"/>, all looped.</param>
+            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false)
             {
                 ContentDefinitions content;
                 using (var subscene = new SimulationSubscene())
@@ -1005,6 +1046,14 @@ namespace Pit.Tests.Performance
 
                     _walkers = Enumerable.Range(0, zones.Length).Select(i => _sim.Hire($"walker{i}", "warrior")).ToArray();
                     Assert.That(_fighters.Concat(_walkers), Has.None.EqualTo(Entity.Null), "precondition: every hire was accepted");
+                    if (fullLoopedBars)
+                    {
+                        foreach (var character in _fighters.Concat(_walkers))
+                        {
+                            FillLoopedBar(character);
+                        }
+                    }
+
                     var walkerGroup = _sim.CreateGroup(_walkers);
                     _sim.SendGroup(walkerGroup, FieldKey);
                     _sim.Observe(walkerGroup);
@@ -1197,6 +1246,19 @@ namespace Pit.Tests.Performance
                 }
             }
 
+            /// <summary>
+            /// At the end of the run (checked once, outside the measured ticks), no fighter's last skill attempt was refused for
+            /// its requirements and none swings the bound skill: autobattle skipped the bound slots.
+            /// </summary>
+            public void AssertNoLoopedSlotRefused()
+            {
+                for (int i = 0; i < _fighters.Length; i++)
+                {
+                    Assert.That(_sim.EntityManager.GetComponentData<LastSkillResult>(_fighters[i]).Value, Is.Not.EqualTo(SkillUseResult.RequirementsNotMet), $"fighter {i}");
+                    Assert.That(_sim.EntityManager.GetComponentData<Swing>(_fighters[i]).SkillId, Is.Not.EqualTo(new ContentId(UnmetSkill)), $"fighter {i} swung the bound skill");
+                }
+            }
+
             /// <summary>Every fighter is alive and earned experience since <see cref="RememberExperience"/>.</summary>
             public void AssertFightersFoughtThroughout()
             {
@@ -1211,6 +1273,21 @@ namespace Pit.Tests.Performance
             public void Dispose()
             {
                 _sim.Dispose();
+            }
+
+            private void FillLoopedBar(Entity character)
+            {
+                var bar = _sim.EntityManager.GetBuffer<SkillBarSlot>(character);
+                for (int slot = 0; slot < bar.Length; slot++)
+                {
+                    var (skill, item) = _loopedBar[slot % _loopedBar.Length];
+                    bar[slot] = new SkillBarSlot
+                    {
+                        SkillId = skill != null ? new ContentId(skill) : default,
+                        ItemId = item != null ? new ContentId(item) : default,
+                        IsLooped = true,
+                    };
+                }
             }
 
             private void Step()

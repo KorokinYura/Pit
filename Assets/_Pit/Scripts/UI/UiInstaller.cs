@@ -62,6 +62,8 @@ namespace Pit.UI
             builder.RegisterEntryPoint<ItemCardDismissal>();
             builder.Register<SlotLooks>(Lifetime.Singleton);
             builder.Register<ContentFacts>(Lifetime.Singleton);
+            builder.Register<SelectedSets>(Lifetime.Singleton);
+            builder.Register<ItemSetText>(Lifetime.Singleton);
             builder.Register<ItemText>(Lifetime.Singleton);
             builder.Register<ItemTooltip>(Lifetime.Singleton);
             builder.Register<SkillTooltip>(Lifetime.Singleton);

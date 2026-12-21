@@ -501,7 +501,7 @@ GameObject:
   - component: {fileID: 2597454888426085004}
   - component: {fileID: 9016963417368711756}
   m_Layer: 5
-  m_Name: DefenseValue
+  m_Name: PhysicalDefenseValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1613,7 +1613,7 @@ GameObject:
   - component: {fileID: 4129536893055059140}
   - component: {fileID: 890377947150094597}
   m_Layer: 5
-  m_Name: HealthLabel
+  m_Name: MaxHealthLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1666,7 +1666,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Health
+  m_text: Stat
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
   m_sharedMaterial: {fileID: -1558859727738577881, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
@@ -2114,7 +2114,7 @@ GameObject:
   - component: {fileID: 8448499902438805123}
   - component: {fileID: 2362810836793089806}
   m_Layer: 5
-  m_Name: HealthValue
+  m_Name: MaxHealthValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6311,7 +6311,7 @@ GameObject:
   - component: {fileID: 9184851471022240671}
   - component: {fileID: 8588271194812719}
   m_Layer: 5
-  m_Name: AttackLabel
+  m_Name: PhysicalAttackLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6364,7 +6364,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Attack
+  m_text: Stat
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
   m_sharedMaterial: {fileID: -1558859727738577881, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
@@ -10428,7 +10428,7 @@ GameObject:
   - component: {fileID: 7947967460439217991}
   - component: {fileID: 5972011958129920193}
   m_Layer: 5
-  m_Name: DefenseLabel
+  m_Name: PhysicalDefenseLabel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10481,7 +10481,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Defense
+  m_text: Stat
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
   m_sharedMaterial: {fileID: -1558859727738577881, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
@@ -11103,7 +11103,7 @@ GameObject:
   - component: {fileID: 6003732497516682320}
   - component: {fileID: 3835233714671922752}
   m_Layer: 5
-  m_Name: AttackValue
+  m_Name: PhysicalAttackValue
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

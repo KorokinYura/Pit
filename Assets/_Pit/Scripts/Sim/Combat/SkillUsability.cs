@@ -1,5 +1,6 @@
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Skills;
 using Pit.Sim.Units;
 using Unity.Entities;
 
@@ -16,12 +17,14 @@ namespace Pit.Sim.Combat
     {
         private BufferLookup<SkillCooldown> _cooldowns;
         private BufferLookup<InventorySlot> _inventories;
+        private BufferLookup<EquipmentSlot> _equipment;
 
         /// <summary>Takes the read-only lookups it needs; call in the system's OnCreate.</summary>
         public SkillUsability(ref SystemState state)
         {
             _cooldowns = state.GetBufferLookup<SkillCooldown>(true);
             _inventories = state.GetBufferLookup<InventorySlot>(true);
+            _equipment = state.GetBufferLookup<EquipmentSlot>(true);
         }
 
         /// <summary>Brings the lookups up to date; call at the start of every OnUpdate before using it.</summary>
@@ -29,14 +32,22 @@ namespace Pit.Sim.Combat
         {
             _cooldowns.Update(ref state);
             _inventories.Update(ref state);
+            _equipment.Update(ref state);
         }
 
         /// <summary>
-        /// None when nothing refuses the use, else the first refusal: OnCooldown, then the item's (CheckItem).
-        /// <paramref name="itemId"/> is the consumable the use takes one of; none for a plain skill.
+        /// None when nothing refuses the use, else the first refusal: RequirementsNotMet (SkillRequirements; waiting doesn't
+        /// cure it, so it comes before the cooldown), OnCooldown, then the item's (CheckItem). A user without equipment (an
+        /// enemy) holds and wears nothing. <paramref name="itemId"/> is the consumable the use takes one of; none for a plain
+        /// skill.
         /// </summary>
         public SkillUseResult Check(Entity user, ref SkillBlob skill, ContentId itemId, BlobAssetReference<ContentBlob> content, uint tick)
         {
+            if (!AreRequirementsMet(user, ref skill, content))
+            {
+                return SkillUseResult.RequirementsNotMet;
+            }
+
             if (!new SkillCooldownEditor(_cooldowns[user]).IsReady(skill.Id, tick))
             {
                 return SkillUseResult.OnCooldown;
@@ -64,6 +75,19 @@ namespace Pit.Sim.Combat
 
             bool isHeld = _inventories.TryGetBuffer(user, out var slots) && new InventoryEditor(slots, content).CountOf(itemId) > 0;
             return isHeld ? SkillUseResult.None : SkillUseResult.NoItem;
+        }
+
+        /// <summary>The gear is read only for a skill that needs a type, so the skills of most checks cost nothing more.</summary>
+        private bool AreRequirementsMet(Entity user, ref SkillBlob skill, BlobAssetReference<ContentBlob> content)
+        {
+            var requirements = default(SkillRequirements);
+            if (!requirements.IsBound(ref skill))
+            {
+                return true;
+            }
+
+            var gear = _equipment.TryGetBuffer(user, out var equipment) ? requirements.GearOf(equipment, ref content.Value) : default;
+            return requirements.AreMet(ref skill, gear);
         }
     }
 }

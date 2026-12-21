@@ -51,11 +51,11 @@ namespace Pit.UI.Common
                 {
                     var listed = list.Lines[line];
                     var seen = listed.Seen;
-                    Grid.ViewAt(i).Show(new SlotItem(seen.Id, listed.Count, seen.Instance, seen.Level, false), place, false);
+                    Grid.ViewAt(i).ShowAt(new SlotItem(seen.Id, listed.Count, seen.Instance, seen.Level, false), place, false);
                 }
                 else
                 {
-                    Grid.ViewAt(i).Show(default, place, false);
+                    Grid.ViewAt(i).ShowAt(default, place, false);
                 }
             }
         }

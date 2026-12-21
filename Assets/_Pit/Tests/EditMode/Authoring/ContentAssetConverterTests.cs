@@ -61,6 +61,7 @@ namespace Pit.Tests.Authoring
             var armor = Create<ItemAsset>("cloth_armor");
             armor.Kind = ItemKind.Equipment;
             armor.Equipment = EquipmentType.Armor;
+            armor.Armor = ArmorType.Robe;
             var warrior = Create<ClassAsset>("warrior");
             warrior.IsStarter = true;
             warrior.BaseStats = new StatBlock { MaxHp = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
@@ -156,6 +157,17 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_SkillMagicDamagePercent()
+        {
+            var spark = Create<SkillAsset>("spark_strike");
+            spark.MagicDamagePercent = 100;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { spark });
+
+            Assert.That(content.Skills[0].MagicDamagePercent, Is.EqualTo(100));
+        }
+
+        [Test]
         public void Convert_SkillImpactTicks()
         {
             var slash = Create<SkillAsset>("slash");
@@ -173,7 +185,10 @@ namespace Pit.Tests.Authoring
             foreach (var guid in AssetDatabase.FindAssets("t:SkillAsset", new[] { "Assets/_Pit/Content" }))
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
-                Assert.That(AssetDatabase.LoadAssetAtPath<SkillAsset>(path).Kind, Is.EqualTo(SkillKind.Physical), path);
+                var skill = AssetDatabase.LoadAssetAtPath<SkillAsset>(path);
+                // A skill whose only damage part is magic is a magic skill (Plan 06 M2 Task 4); every other shipped one is physical.
+                bool isMagicOnly = skill.MagicDamagePercent > 0 && skill.DamagePercent == 0;
+                Assert.That(skill.Kind, Is.EqualTo(isMagicOnly ? SkillKind.Magic : SkillKind.Physical), path);
                 count++;
             }
             Assert.That(count, Is.GreaterThan(0));
@@ -273,6 +288,7 @@ namespace Pit.Tests.Authoring
             var cap = Create<ItemAsset>("cap");
             cap.Kind = ItemKind.Equipment;
             cap.Equipment = EquipmentType.Helmet;
+            cap.Armor = ArmorType.Light;
             cap.Rank = 1;
             cap.Modifiers.Add(new StatModifierEntry { Stat = StatType.Defense, Flat = 1 });
 
@@ -305,6 +321,36 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_WeaponAndArmorTypes()
+        {
+            var axe = Create<ItemAsset>("axe");
+            axe.Weapon = WeaponType.TwoHandedAxe;
+            var cap = Create<ItemAsset>("cap");
+            cap.Armor = ArmorType.Light;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { axe, cap });
+
+            Assert.That((content.Items[0].Weapon, content.Items[0].Armor), Is.EqualTo((WeaponType.TwoHandedAxe, ArmorType.None)));
+            Assert.That((content.Items[1].Weapon, content.Items[1].Armor), Is.EqualTo((WeaponType.None, ArmorType.Light)));
+        }
+
+        [Test]
+        public void Convert_SkillRequirements()
+        {
+            var cut = Create<SkillAsset>("cut");
+            cut.Weapons = WeaponType.OneHandedSword | WeaponType.OneHandedAxe;
+            var guard = Create<SkillAsset>("guard");
+            guard.IsPassive = true;
+            guard.Weapons = WeaponType.Shield;
+            guard.Armors = ArmorType.Heavy;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { cut, guard });
+
+            Assert.That((content.Skills[0].Weapons, content.Skills[0].Armors), Is.EqualTo((WeaponType.OneHandedSword | WeaponType.OneHandedAxe, ArmorType.None)));
+            Assert.That((content.Skills[1].Weapons, content.Skills[1].Armors), Is.EqualTo((WeaponType.Shield, ArmorType.Heavy)));
+        }
+
+        [Test]
         public void Convert_ItemPriceAndShop()
         {
             var ring = Create<ItemAsset>("ring");
@@ -319,6 +365,28 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Items[0].IsSellable, Is.False);
             Assert.That(content.Shops[0].Key, Is.EqualTo("store"));
             Assert.That(content.Shops[0].Items, Is.EqualTo(new[] { "ring" }));
+        }
+
+        /// <summary>A set asset becomes a set definition: its key, its items' keys in order and its steps with their modifiers.</summary>
+        [Test]
+        public void Convert_SetItemsAndSteps()
+        {
+            var hood = Create<ItemAsset>("hood");
+            var robe = Create<ItemAsset>("robe");
+            var set = Create<SetAsset>("robe_set");
+            set.Items.Add(hood);
+            set.Items.Add(robe);
+            set.Steps.Add(new SetStepEntry { Pieces = 2, Modifiers = { new StatModifierEntry { Stat = StatType.MagicDefense, Flat = 1, Percent = 5 } } });
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { hood, robe, set });
+
+            Assert.That(content.Sets.Count, Is.EqualTo(1));
+            Assert.That(content.Sets[0].Key, Is.EqualTo("robe_set"));
+            Assert.That(content.Sets[0].Items, Is.EqualTo(new[] { "hood", "robe" }));
+            Assert.That(content.Sets[0].Steps.Count, Is.EqualTo(1));
+            Assert.That(content.Sets[0].Steps[0].Pieces, Is.EqualTo(2));
+            var modifier = content.Sets[0].Steps[0].Modifiers[0];
+            Assert.That((modifier.Stat, modifier.Flat, modifier.Percent), Is.EqualTo((StatType.MagicDefense, 1, 5)));
         }
 
         [Test]
@@ -698,7 +766,7 @@ namespace Pit.Tests.Authoring
             }
         }
 
-        /// <summary>Yura, 2026-12-08: a new character starts in its class's starting gear; the warrior in cloth_armor.</summary>
+        /// <summary>Yura, 2026-12-08: a new character starts in its class's starting gear; the warrior in leather_armor (Yura, 2026-12-20).</summary>
         [Test]
         public void EveryShippedClass_StartingGearFitsMainSlots()
         {
@@ -728,7 +796,7 @@ namespace Pit.Tests.Authoring
             Assert.That(classes, Is.GreaterThan(0));
             ref var warrior = ref blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))];
             Assert.That(warrior.StartingGear.Length, Is.EqualTo(1));
-            Assert.That((warrior.StartingGear[0].ItemId, warrior.StartingGear[0].Slot), Is.EqualTo((new ContentId("cloth_armor"), layout.SlotOf(EquipmentSlotKind.Armor))));
+            Assert.That((warrior.StartingGear[0].ItemId, warrior.StartingGear[0].Slot), Is.EqualTo((new ContentId("leather_armor"), layout.SlotOf(EquipmentSlotKind.Armor))));
         }
 
         /// <summary>

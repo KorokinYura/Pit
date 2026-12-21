@@ -38,6 +38,18 @@ namespace Pit.Sim.Content
         /// <summary>The most enemies one spawn zone holds: a guard against content typos, not a balance value.</summary>
         public const int MaxZoneEnemies = 1000;
 
+        /// <summary>
+        /// Every known WeaponType bit (the highest is Wand), for the item and skill type checks: a value appended to the enum
+        /// must be added here.
+        /// </summary>
+        private const WeaponType KnownWeaponTypes = (WeaponType)((int)WeaponType.Wand * 2 - 1);
+
+        /// <summary>
+        /// Every known ArmorType bit (the highest is Heavy), for the item and skill type checks: a value appended to the enum
+        /// must be added here.
+        /// </summary>
+        private const ArmorType KnownArmorTypes = (ArmorType)((int)ArmorType.Heavy * 2 - 1);
+
         /// <param name="economy">The economy config the content is checked against (the crystal item and its value); its
         /// default configures no crystal item, so no crystal checks run.</param>
         /// <param name="decisions">The AI config enemy reach is checked against (MinSearchRadius); its default has no
@@ -60,6 +72,7 @@ namespace Pit.Sim.Content
             CollectIds(definitions.Classes, characterClass => characterClass.Key, "class");
             CollectIds(definitions.Shops, shop => shop.Key, "shop");
             CollectIds(definitions.Recipes, recipe => recipe.Key, "recipe");
+            CollectIds(definitions.Sets, set => set.Key, "set");
 
             var builder = new BlobBuilder(Allocator.Temp);
             try
@@ -69,8 +82,11 @@ namespace Pit.Sim.Content
                 BuildSkills(ref builder, ref root, definitions.Skills, ids);
                 BuildEffects(ref builder, ref root, definitions.Effects);
                 RejectChancyBuffs(definitions);
+                RejectBoundAlwaysUsableSkills(definitions);
                 BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
-                BuildItems(ref builder, ref root, definitions.Items, definitions.Skills, ids);
+                var setOfItem = CollectSetPieces(definitions.Sets, definitions.Items, ids);
+                BuildItems(ref builder, ref root, definitions.Items, definitions.Skills, setOfItem, ids);
+                BuildSets(ref builder, ref root, definitions.Sets, definitions.Items);
                 BuildLootTables(ref builder, ref root, definitions.LootTables, ids);
                 BuildLocations(ref builder, ref root, definitions.Locations, ids);
                 BuildShops(ref builder, ref root, definitions.Shops, definitions.Items, ids);
@@ -307,6 +323,7 @@ namespace Pit.Sim.Content
                 entry.Range = definition.Range;
                 entry.CooldownTicks = definition.CooldownTicks;
                 entry.DamagePercent = definition.DamagePercent;
+                entry.MagicDamagePercent = definition.MagicDamagePercent;
                 entry.Kind = definition.Kind;
                 entry.ImpactTicks = definition.ImpactTicks;
                 entry.EffectId = ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key);
@@ -316,6 +333,9 @@ namespace Pit.Sim.Content
                 entry.IsPassive = definition.IsPassive;
                 entry.InventorySlotBonus = definition.InventorySlotBonus;
                 entry.AllowsDualWield = definition.AllowsDualWield;
+                entry.Weapons = definition.Weapons;
+                entry.Armors = definition.Armors;
+                RejectBadRequirements(definition);
                 var passiveModifiers = builder.Allocate(ref entry.PassiveModifiers, definition.PassiveModifiers.Count);
                 for (int m = 0; m < definition.PassiveModifiers.Count; m++)
                 {
@@ -324,6 +344,7 @@ namespace Pit.Sim.Content
                     modifier.SourceSkillId = entry.Id;
                     modifier.SourceItemId = default;
                     modifier.SourceEffectId = default;
+                    modifier.SourceSetId = default;
                     passiveModifiers[m] = modifier;
                 }
 
@@ -340,10 +361,11 @@ namespace Pit.Sim.Content
                 }
 
                 // Damage is requested for every target, so a Self, Ally or Group skill with damage would hurt friends.
-                bool damagesFriends = definition.DamagePercent > 0 && definition.Target != SkillTarget.Enemy;
-                if (definition.DamagePercent < 0 || !(definition.Range >= 0f) || definition.CooldownTicks < 0 || damagesFriends)
+                bool damagesFriends = definition.Damages && definition.Target != SkillTarget.Enemy;
+                bool negativeDamage = definition.DamagePercent < 0 || definition.MagicDamagePercent < 0;
+                if (negativeDamage || !(definition.Range >= 0f) || definition.CooldownTicks < 0 || damagesFriends)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' needs DamagePercent, Range and CooldownTicks ≥ 0, and only an Enemy skill deals damage.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' needs DamagePercent, MagicDamagePercent, Range and CooldownTicks ≥ 0, and only an Enemy skill deals damage.");
                 }
 
                 // A Group skill reaches the members within its Range, so without one it would reach only its user.
@@ -385,6 +407,7 @@ namespace Pit.Sim.Content
                     modifier.SourceEffectId = entry.Id;
                     modifier.SourceItemId = default;
                     modifier.SourceSkillId = default;
+                    modifier.SourceSetId = default;
                     modifiers[m] = modifier;
                 }
             }
@@ -417,7 +440,7 @@ namespace Pit.Sim.Content
             }
         }
 
-        private void BuildItems(ref BlobBuilder builder, ref ContentBlob root, List<ItemDefinition> definitions, List<SkillDefinition> skills, KnownIds ids)
+        private void BuildItems(ref BlobBuilder builder, ref ContentBlob root, List<ItemDefinition> definitions, List<SkillDefinition> skills, Dictionary<ContentId, ContentId> setOfItem, KnownIds ids)
         {
             var sorted = SortById(definitions, item => item.Key);
             var array = builder.Allocate(ref root.Items, sorted.Count);
@@ -434,12 +457,15 @@ namespace Pit.Sim.Content
                 entry.Kind = definition.Kind;
                 entry.MaxStack = definition.MaxStack;
                 entry.Equipment = definition.Equipment;
+                entry.Weapon = definition.Weapon;
+                entry.Armor = definition.Armor;
                 entry.Rank = definition.Rank;
                 entry.Price = definition.Price;
                 entry.IsSellable = definition.IsSellable;
                 entry.MaxEnhancementLevel = definition.MaxEnhancementLevel;
                 entry.ScrollCategory = definition.ScrollCategory;
                 entry.ScrollType = definition.ScrollType;
+                entry.SetId = setOfItem.TryGetValue(entry.Id, out var setId) ? setId : default;
                 BuildItemModifiers(ref builder, ref entry.Modifiers, definition.Modifiers, entry.Id);
                 BuildItemModifiers(ref builder, ref entry.EnhancementModifiers, definition.EnhancementModifiers, entry.Id);
             }
@@ -488,6 +514,7 @@ namespace Pit.Sim.Content
                 modifier.SourceItemId = itemId;
                 modifier.SourceEffectId = default;
                 modifier.SourceSkillId = default;
+                modifier.SourceSetId = default;
                 modifiers[m] = modifier;
             }
         }
@@ -511,6 +538,7 @@ namespace Pit.Sim.Content
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is not equipment, so it has no equipment type or modifiers.");
             }
 
+            ValidateItemTypes(definition);
             var fit = default(EquipmentFit);
             bool isScroll = definition.Kind == ItemKind.Scroll;
             if (definition.Rank < 0 || (definition.Rank > 0 && !fit.IsMain(definition.Equipment) && !isScroll))
@@ -538,6 +566,148 @@ namespace Pit.Sim.Content
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is a trophy, so it is sellable with a price above 0.");
             }
+        }
+
+        /// <summary>
+        /// An item holds at most one type, of a known value. A weapon or a shield needs a weapon type, and its authored
+        /// equipment type must be the one the weapon type takes (the type decides the hands); nothing else has one. A helmet,
+        /// an armor, gloves and boots need an armor type; nothing else has one.
+        /// </summary>
+        private void ValidateItemTypes(ItemDefinition definition)
+        {
+            if (!IsOneKnownBit((int)definition.Weapon, (int)KnownWeaponTypes) || !IsOneKnownBit((int)definition.Armor, (int)KnownArmorTypes))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has weapon type {definition.Weapon} and armor type {definition.Armor}; an item holds at most one known type of each.");
+            }
+
+            var fit = default(EquipmentFit);
+            if ((fit.HasWeaponType(definition.Equipment) || definition.Weapon != WeaponType.None) && fit.EquipmentTypeOf(definition.Weapon) != definition.Equipment)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is {definition.Equipment} with weapon type {definition.Weapon}; a weapon or a shield needs the weapon type that takes its hands ({definition.Weapon} takes {fit.EquipmentTypeOf(definition.Weapon)}), other items none.");
+            }
+
+            if ((definition.Armor != ArmorType.None) != fit.HasArmorType(definition.Equipment))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is {definition.Equipment} with armor type {definition.Armor}; a helmet, an armor, gloves and boots need one, other items none.");
+            }
+        }
+
+        /// <summary>
+        /// The set of each set item, by item id. A set lists two or more known items, each once, and each a helmet, an armor,
+        /// gloves or boots (set bonuses exist only on armor pieces, Yura 2026-12-21); an item belongs to at most one set. An
+        /// unknown item is a KeyNotFoundException, the rest ArgumentOutOfRangeException, each naming the set and the item.
+        /// </summary>
+        private Dictionary<ContentId, ContentId> CollectSetPieces(List<SetDefinition> sets, List<ItemDefinition> items, KnownIds ids)
+        {
+            var fit = default(EquipmentFit);
+            var setOfItem = new Dictionary<ContentId, ContentId>();
+            var keyOfSet = new Dictionary<ContentId, string>();
+            foreach (var set in sets)
+            {
+                var setId = new ContentId(set.Key);
+                keyOfSet[setId] = set.Key;
+                if (set.Items.Count < 2)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(sets), $"Set '{set.Key}' lists {set.Items.Count} items; a set needs two or more.");
+                }
+
+                var listed = new HashSet<ContentId>();
+                foreach (var key in set.Items)
+                {
+                    var itemId = ResolveRequired(key, ids.Items, "item", set.Key);
+                    var item = items.Find(candidate => candidate.Key == key);
+                    if (item.Kind != ItemKind.Equipment || !fit.HasArmorType(item.Equipment))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(sets), $"Set '{set.Key}' lists '{key}' ({item.Kind}, {item.Equipment}); a set is made of helmets, armors, gloves and boots only.");
+                    }
+
+                    if (!listed.Add(itemId))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(sets), $"Set '{set.Key}' lists '{key}' twice.");
+                    }
+
+                    if (setOfItem.TryGetValue(itemId, out var otherSet))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(sets), $"Set '{set.Key}' lists '{key}', which is in set '{keyOfSet[otherSet]}' too; an item belongs to at most one set.");
+                    }
+
+                    setOfItem.Add(itemId, setId);
+                }
+            }
+
+            return setOfItem;
+        }
+
+        /// <summary>
+        /// The sets by id, their items in content order (already checked by <see cref="CollectSetPieces"/>). A set needs steps,
+        /// each of 1 to its item count pieces, in ascending order (no two steps for one count), and each with a modifier;
+        /// a step can't need more pieces than can be worn at once, one an equipment slot (two helmets count once). The
+        /// modifiers are tagged with the set only, so they are rebuilt with the other permanent ones.
+        /// </summary>
+        private void BuildSets(ref BlobBuilder builder, ref ContentBlob root, List<SetDefinition> definitions, List<ItemDefinition> items)
+        {
+            var sorted = SortById(definitions, set => set.Key);
+            var array = builder.Allocate(ref root.Sets, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.Key = ToFixedKey(definition.Key);
+                var itemIds = builder.Allocate(ref entry.ItemIds, definition.Items.Count);
+                // Each set item is an armor piece, and each armor piece type has one slot.
+                var slots = new HashSet<EquipmentType>();
+                for (int n = 0; n < definition.Items.Count; n++)
+                {
+                    itemIds[n] = new ContentId(definition.Items[n]);
+                    slots.Add(items.Find(item => item.Key == definition.Items[n]).Equipment);
+                }
+
+                if (definition.Steps.Count == 0)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has no steps; it needs at least one.");
+                }
+
+                var steps = builder.Allocate(ref entry.Steps, definition.Steps.Count);
+                int previous = 0;
+                for (int s = 0; s < definition.Steps.Count; s++)
+                {
+                    var step = definition.Steps[s];
+                    if (step.Pieces <= previous || step.Pieces > definition.Items.Count)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has a step of {step.Pieces} pieces after one of {previous}; steps need 1 to {definition.Items.Count} pieces, in ascending order.");
+                    }
+
+                    if (step.Pieces > slots.Count)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has a step of {step.Pieces} pieces; its items fill {slots.Count} equipment slots, so at most {slots.Count} can be worn at once.");
+                    }
+
+                    if (step.Modifiers.Count == 0)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has a step of {step.Pieces} pieces without modifiers.");
+                    }
+
+                    previous = step.Pieces;
+                    steps[s].Pieces = step.Pieces;
+                    var modifiers = builder.Allocate(ref steps[s].Modifiers, step.Modifiers.Count);
+                    for (int m = 0; m < step.Modifiers.Count; m++)
+                    {
+                        var modifier = step.Modifiers[m];
+                        modifier.SourceSetId = entry.Id;
+                        modifier.SourceItemId = default;
+                        modifier.SourceSkillId = default;
+                        modifier.SourceEffectId = default;
+                        modifiers[m] = modifier;
+                    }
+                }
+            }
+        }
+
+        /// <summary>No bit (0), or one bit among the known ones.</summary>
+        private bool IsOneKnownBit(int value, int known)
+        {
+            return (value & ~known) == 0 && (value & (value - 1)) == 0;
         }
 
         /// <summary>A shop sells only priced items (a free one would let a single request fill the whole stash), and never a trophy.</summary>
@@ -658,6 +828,64 @@ namespace Pit.Sim.Content
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{recipe.Key}' takes {cost} crystals but its result dismantles into {yield}; crafting must not make crystals.");
                 }
+            }
+        }
+
+        /// <summary>
+        /// A skill's requirements hold only known type bits (several mean "any of these"), and an armor type only on a
+        /// passive: active skills are bound only to weapon types (Yura, 2026-12-21). A passive that changes slots
+        /// (AllowsDualWield, InventorySlotBonus) takes none, so taking a weapon off never drops the off hand's weapon or
+        /// shrinks a filled inventory.
+        /// </summary>
+        private void RejectBadRequirements(SkillDefinition definition)
+        {
+            bool hasUnknownBits = (definition.Weapons & ~KnownWeaponTypes) != WeaponType.None || (definition.Armors & ~KnownArmorTypes) != ArmorType.None;
+            bool changesSlots = definition.AllowsDualWield || definition.InventorySlotBonus != 0;
+            if (hasUnknownBits || (definition.Armors != ArmorType.None && !definition.IsPassive) || (IsBound(definition) && changesSlots))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' needs weapon types {definition.Weapons} and armor types {definition.Armors}; only known types, an armor type only on a passive skill, and none on a passive that allows dual wield or adds inventory slots.");
+            }
+        }
+
+        /// <summary>Whether the skill needs any weapon or armor type.</summary>
+        private bool IsBound(SkillDefinition skill)
+        {
+            return skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
+        }
+
+        /// <summary>
+        /// Skills used where no equipment is asked for take no requirement (M2 [builder]): a class's basic attack (a
+        /// character can always swing), a consumable's use skill (a potion works in any hands), and an enemy's basic attack
+        /// and skills (enemies hold nothing). An unknown key is left to the reference checks.
+        /// </summary>
+        private void RejectBoundAlwaysUsableSkills(ContentDefinitions definitions)
+        {
+            foreach (var characterClass in definitions.Classes)
+            {
+                RejectBound(definitions.Skills, characterClass.BasicAttackSkill, $"the basic attack of class '{characterClass.Key}'");
+            }
+
+            foreach (var item in definitions.Items)
+            {
+                RejectBound(definitions.Skills, item.UseSkill, $"the use skill of item '{item.Key}'");
+            }
+
+            foreach (var enemy in definitions.Enemies)
+            {
+                RejectBound(definitions.Skills, enemy.BasicAttackSkill, $"the basic attack of enemy '{enemy.Key}'");
+                foreach (var skillKey in enemy.Skills)
+                {
+                    RejectBound(definitions.Skills, skillKey, $"a skill of enemy '{enemy.Key}'");
+                }
+            }
+        }
+
+        private void RejectBound(List<SkillDefinition> skills, string? skillKey, string use)
+        {
+            var skill = string.IsNullOrEmpty(skillKey) ? null : skills.Find(definition => definition.Key == skillKey);
+            if (skill != null && IsBound(skill))
+            {
+                throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it takes no weapon or armor type; it has {skill.Weapons} and {skill.Armors}.");
             }
         }
 

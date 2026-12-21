@@ -17,7 +17,7 @@ namespace Pit.UI.BottomBar
         public readonly int SecondsLeft;
         /// <summary>How many of its item the inventory holds; 0 for a skill.</summary>
         public readonly int Count;
-        /// <summary>False dims the slot (<see cref="BottomBarReader"/> decides); cooling down alone doesn't make it so.</summary>
+        /// <summary>False dims the slot (<see cref="Pit.UI.Common.SkillUseCheck"/> decides); cooling down alone doesn't make it so.</summary>
         public readonly bool CanBeUsed;
 
         public BottomBarSlot(ContentId skillId, ContentId itemId, bool isLooped, SkillRole role, float cooldownLeft, int secondsLeft, int count, bool canBeUsed)

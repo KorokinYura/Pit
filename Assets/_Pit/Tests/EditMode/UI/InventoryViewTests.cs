@@ -65,8 +65,8 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             Assert.That(view.Equipment[2].Slot.Icon.sprite, Is.SameAs(_stage.Panel.Assets.ItemIcon(new ContentId("iron_helmet"))));
             Assert.That(view.Equipment[2].Slot.Level.text, Is.EqualTo("+3"));
-            Assert.That(tooltip.Name.text, Is.EqualTo("Iron helmet +3"));
-            Assert.That(tooltip.Description.text, Does.Contain(" +").And.Not.Contain("Right click"), "its stats only");
+            Assert.That(default(DrawnText).Of(tooltip.Name), Is.EqualTo("+3 Iron helmet"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.Contain("Physical defense ").And.Not.Contain("Right click"), "its stats only");
             Sim.CreateItemContainers().Set(_stage.Worn, 2, default);
             _stage.Refresh();
             Assert.That(tooltip.Name.text, Is.EqualTo("Helmet"));
@@ -101,7 +101,7 @@ namespace Pit.Tests.UI
             _stage.Hover(offHand);
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
             Assert.That(tooltip.Name.text, Is.EqualTo("Great axe"));
-            Assert.That(tooltip.Description.text, Does.Contain("Attack +").And.Not.Contain("Right click"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.Contain("Physical attack ").And.Not.Contain("Right click"));
 
             // Taken off: the off hand is an empty one again, under the pointer too.
             Sim.CreateItemContainers().Set(_stage.Worn, mainHand, default);

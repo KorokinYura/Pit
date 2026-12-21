@@ -216,16 +216,21 @@ namespace Pit.Tests.UI
             }
         }
 
-        /// <summary>Only the item card's body reads markup (its description's color); it wraps the content's words so none is read.</summary>
+        /// <summary>
+        /// Only the bodies and the names of the item card and of the tooltip read markup (the card's colors by part, a skill's
+        /// unmet requirement in the warning color, an item's +N in the enhancement's color); they wrap the content's words, and
+        /// a name with a "&lt;", in noparse so none is read.
+        /// </summary>
         [Test]
-        public void Prefabs_OnlyTheCardBodyIsRichText()
+        public void Prefabs_OnlyTheCardAndTooltipBodiesAndNamesAreRichText()
         {
-            var body = Config().ItemCardPrefab.Box.Description;
+            var config = Config();
+            var bodies = new[] { config.ItemCardPrefab.Box.Description, config.TooltipPrefab.Description, config.ItemCardPrefab.Box.Name, config.TooltipPrefab.Name };
             foreach (var prefab in Prefabs())
             {
                 foreach (var text in prefab.GetComponentsInChildren<TMP_Text>(true))
                 {
-                    Assert.That(text.richText, Is.EqualTo(text == body), $"{prefab.name}/{text.name}");
+                    Assert.That(text.richText, Is.EqualTo(bodies.Contains(text)), $"{prefab.name}/{text.name}");
                 }
             }
         }
@@ -903,7 +908,7 @@ namespace Pit.Tests.UI
             Assert.That(row.Starter.text, Is.EqualTo((string)list["row"]!["starter"]!["text"]!));
 
             Assert.That(view.Headers.Select(header => header.text), Is.EqualTo(new[] { (string)classes["header"]!["text"]!, "Warrior, level 1" }));
-            Assert.That(view.StatLabels.Select(label => label.text), Is.EqualTo(classes["stats"]!["lines"]!.Select(line => (string)line!)));
+            Assert.That(view.StatLabels.Select(label => label.name), Is.EqualTo(classes["stats"]!["parts"]!.Select(part => (string)part! + "Label")), "named by the stats window's lines at Attach");
             Assert.That(view.StatValues.Select(value => value.horizontalAlignment), Has.All.EqualTo(HorizontalAlignmentOptions.Right));
             Assert.That(view.WearLabel.text, Is.EqualTo((string)classes["startsWearing"]!["text"]!));
             Assert.That(view.WearLines, Has.Length.EqualTo((int)classes["startsWearing"]!["items"]!["maxLines"]!));
@@ -1059,12 +1064,14 @@ namespace Pit.Tests.UI
                 ["Message"] = new Rect((float)tavern["message"]!["x"]!, (float)tavern["message"]!["y"]!, (float)tavern["message"]!["wHire"]!, (float)tavern["message"]!["h"]!),
                 ["Hire"] = new Rect(page.width - (float)bottom["right"]! - hireW, (float)bottom["y"]!, hireW, (float)bottom["h"]!),
             };
-            string[] lines = stats["lines"]!.Select(line => (string)line!).ToArray();
-            for (int i = 0; i < lines.Length; i++)
+            string[] parts = stats["parts"]!.Select(part => (string)part!).ToArray();
+            for (int i = 0; i < parts.Length; i++)
             {
                 var line = new Rect((float)stats["x"]!, (float)stats["y"]! - 2f + i * (float)stats["pitch"]!, (float)stats["w"]!, (float)stats["h"]! + 4f);
-                expected[lines[i] + "Label"] = line;
-                expected[lines[i] + "Value"] = line;
+                // Its objects are named by the manifest's part: PhysicalAttack → PhysicalAttackLabel, PhysicalAttackValue.
+                string part = parts[i];
+                expected[part + "Label"] = line;
+                expected[part + "Value"] = line;
             }
 
             for (int i = 0; i < (int)items["maxLines"]!; i++)

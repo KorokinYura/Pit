@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
@@ -26,6 +28,7 @@ namespace Pit.Tests.UI
         private readonly ContentId _sword = new ContentId("iron_sword");
         private readonly ContentId _scroll = new ContentId("weapon_scroll");
         private readonly ContentId _stable = new ContentId("stable_weapon_scroll");
+        private readonly List<Object> _copies = new List<Object>();
         private InventoryStage _stage = null!;
 
         private SimTestWorld Sim => _stage.Sim;
@@ -41,7 +44,9 @@ namespace Pit.Tests.UI
         [TearDown]
         public void TearDown()
         {
-            _stage.Dispose();
+            _stage?.Dispose();
+            _copies.ForEach(Object.DestroyImmediate);
+            _copies.Clear();
         }
 
         [Test]
@@ -62,6 +67,39 @@ namespace Pit.Tests.UI
             Assert.That(view.EnhanceButton.interactable, Is.False);
             Assert.That(_stage.Panel.Choice.TryTakeScroll(Hero, out _), Is.False, "the window took it");
             Assert.That(_stage.Sent.Enhancements, Is.Empty);
+        }
+
+        /// <summary>
+        /// A set piece in a character's window counts that character's pieces, not the selected character's (Plan 06 M2 Task 6
+        /// review): the window belongs to its character.
+        /// </summary>
+        [Test]
+        public void SetPiece_CountsWindowCharactersPieces_NotSelected()
+        {
+            var clothSet = new ContentId(ClothSetContent.Set);
+            var catalog = CopyWithEnhanceableClothArmor();
+            _stage.Dispose();
+            // A stage that fails to be made leaves nothing for the tear down to dispose again.
+            _stage = null!;
+            _stage = new InventoryStage(hasEnhancement: true, catalog: catalog, content: new ClothSetContent().Create());
+            var layout = default(EquipmentLayout);
+            Sim.Equip(Hero, "cloth_hood", layout.SlotOf(EquipmentSlotKind.Helmet));
+            Sim.Equip(Hero, "cloth_gloves", layout.SlotOf(EquipmentSlotKind.Gloves));
+            var other = Sim.Hire("Ann", "warrior");
+            Sim.Tick();
+            Sim.Put(_stage.Bag, 0, "cloth_armor", 1);
+            Sim.Put(_stage.Bag, 1, "weapon_scroll", 1);
+            var view = OpenFrom(1);
+            _stage.Drag(Inventory().Bag[0], view.ItemSlot.Slot);
+            Assert.That(_stage.Panel.Selection.TrySelect(other), Is.True, "precondition: another character selected");
+            _stage.Refresh();
+
+            Assert.That(view.ItemSlot.Item.Id, Is.EqualTo(new ContentId("cloth_armor")), "precondition: in the window");
+            Assert.That(_stage.Parts.SelectedSets.Sets.Value.CountOf(clothSet), Is.Zero, "precondition: the selected one wears none");
+            Assert.That(view.ItemSlot.Item.Sets.CountOf(clothSet), Is.EqualTo(2), "the window's character's hood and gloves");
+            var text = new StringBuilder();
+            _stage.Parts.ItemText.WriteStats(text, view.ItemSlot.Item);
+            Assert.That(text.ToString(), Does.EndWith(" (2/4)"), "the set line counts them too");
         }
 
         [Test]
@@ -303,9 +341,9 @@ namespace Pit.Tests.UI
             var instance = _stage.CreateInstance(3);
             var view = OpenWithSword(instance);
 
-            Assert.That(view.ItemName.text, Is.EqualTo("Iron sword +3"));
+            Assert.That(view.ItemName.text, Is.EqualTo("+3 Iron sword"));
             Assert.That(view.Chance.text, Is.EqualTo("100%"));
-            Assert.That(Shown(view).Select(row => (row.Now.text, row.Arrow.enabled, row.Next.text)), Is.EqualTo(new[] { ("Attack +9", true, "+10") }));
+            Assert.That(Shown(view).Select(row => (row.Now.text, row.Arrow.enabled, row.Next.text)), Is.EqualTo(new[] { ("Physical attack +9", true, "+10") }));
             Assert.That(view.Level.text, Is.EqualTo("Enhancement 3/10"));
             Assert.That(view.Failure.text, Is.EqualTo("It can't fail."));
 
@@ -716,6 +754,20 @@ namespace Pit.Tests.UI
             _stage.Panel.Windows.Open(WindowId.Enhancement, character);
             _stage.Panel.Windows.TryCloseFocused();
             Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Enhancement, character), Is.False);
+        }
+
+        /// <summary>The shipped catalog with a copy of the cloth armor that can be enhanced, as the window takes only such an item.</summary>
+        private ContentCatalog CopyWithEnhanceableClothArmor()
+        {
+            var catalog = Object.Instantiate(new ShippedContent().LoadCatalog());
+            int index = catalog.Assets.FindIndex(asset => asset is ItemAsset item && item.name == "cloth_armor");
+            var armor = (ItemAsset)Object.Instantiate(catalog.Assets[index]);
+            armor.name = "cloth_armor";
+            armor.MaxEnhancementLevel = 5;
+            catalog.Assets[index] = armor;
+            _copies.Add(catalog);
+            _copies.Add(armor);
+            return catalog;
         }
 
         /// <summary>An iron sword in the bag's first slot and a weapon scroll in its second; the window opened from the scroll, with the sword dragged in.</summary>

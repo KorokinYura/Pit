@@ -181,7 +181,7 @@ namespace Pit.Tests.UI
             _stage.Panel.Hover(slot);
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
             Assert.That(tooltip.Name.text, Is.EqualTo("Battle cry"));
-            Assert.That(tooltip.Description.text, Is.EqualTo($"{assets.SkillDescription(Id("battle_cry"))}\nAttack +20% for 10 s\nRadius 6\nCooldown 15 s"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"{assets.SkillDescription(Id("battle_cry"))}\nPhysical attack +20% for 10 s\nRadius 6\nCooldown 15 s"));
             _stage.Panel.Leave(slot);
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
 
@@ -492,7 +492,7 @@ namespace Pit.Tests.UI
             _stage.Panel.Hover(row);
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
             Assert.That(tooltip.Name.text, Is.EqualTo("Pack mule"));
-            Assert.That(tooltip.Description.text, Does.StartWith(row.Description.text + "\n"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith(row.Description.text + "\n"));
             _stage.Panel.Leave(row);
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
 
@@ -515,7 +515,7 @@ namespace Pit.Tests.UI
             var assets = _stage.Panel.Assets;
 
             _stage.Panel.Hover(view.Rows[Toughness]);
-            Assert.That(tooltip.Description.text, Does.StartWith($"{assets.SkillDescription(Id("toughness"))}\nMax health +10%\nLevel 2"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith($"{assets.SkillDescription(Id("toughness"))}\nMax health +10%\nLevel 2"));
         }
 
         [Test]

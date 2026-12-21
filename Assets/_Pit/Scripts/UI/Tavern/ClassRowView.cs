@@ -27,6 +27,7 @@ namespace Pit.UI.Tavern
         public TMP_Text Starter = null!;
 
         private UiConfig _config = null!;
+        private DimmedLook _dimmed;
         private Color _plainIcon;
         private ClassFacts? _shown;
         private bool _isDimmed;
@@ -41,6 +42,7 @@ namespace Pit.UI.Tavern
         public void Attach(UiConfig config, Tooltip tooltip)
         {
             _config = config;
+            _dimmed = new DimmedLook(config);
             _plainIcon = Icon.color;
             Tip.Attach(tooltip, "", "");
             NameTip.Attach(tooltip);
@@ -79,7 +81,7 @@ namespace Pit.UI.Tavern
             _isChosen = isChosen;
             Button.Choose(isChosen);
             Name.color = isDimmed ? _config.DisabledTextColor : isChosen ? _config.TitleColor : _config.TextColor;
-            Icon.color = isDimmed ? _config.DimmedIconColor : _plainIcon;
+            _dimmed.Paint(Icon, isDimmed, _plainIcon);
             Starter.color = isDimmed ? _config.DisabledTextColor : _config.SuccessColor;
         }
 

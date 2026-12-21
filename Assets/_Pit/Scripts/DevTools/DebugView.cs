@@ -361,7 +361,7 @@ namespace Pit.DevTools
                 int place = Items.PlaceOf(i);
                 if (place >= 0)
                 {
-                    Items.ViewAt(i).Show(new SlotItem(items[place], 1, Entity.Null, 0, false), ItemPlace.Elsewhere, !isUsable);
+                    Items.ViewAt(i).ShowAt(new SlotItem(items[place], 1, Entity.Null, 0, false), ItemPlace.Elsewhere, !isUsable);
                 }
             }
 

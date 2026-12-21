@@ -75,7 +75,13 @@ namespace Pit.UI.GroupPanel
         protected override bool TryDescribe(out string name, StringBuilder body)
         {
             name = _assets.EffectName(_drawn.Id);
-            AddLine(body, _assets.EffectDescription(_drawn.Id));
+            // The tooltip's body reads markup: the content's words go in as they are.
+            string description = _assets.EffectDescription(_drawn.Id);
+            if (description.Length > 0)
+            {
+                default(RawText).Append(body, description).Append('\n');
+            }
+
             AddLine(body, _facts.Effect(_drawn.Id));
             default(NumberText).AppendWhole(body, _drawn.SecondsLeft).Append(" s left");
             return true;
