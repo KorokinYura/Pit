@@ -72,7 +72,7 @@ namespace Pit.Tests.Items
 
             Assert.That(potion.UseSkillId, Is.EqualTo(new ContentId("drink_heal")));
             Assert.That(potion.UseTrigger, Is.EqualTo(ConsumableTrigger.LowHealth));
-            Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("drink_heal"))].HealPercent, Is.EqualTo(40));
+            Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("drink_heal"))].AtLevel(1).HealPercent, Is.EqualTo(40));
             Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("rat_tail"))].UseSkillId.IsNone, Is.True);
         }
 

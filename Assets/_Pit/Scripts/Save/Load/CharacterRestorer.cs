@@ -405,7 +405,7 @@ namespace Pit.Save.Load
         /// <summary>The skill's cooldown at the slowest attack speed (only the basic attack's depends on it).</summary>
         private uint LongestCooldownOf(ref SkillBlob skill, bool isBasicAttack)
         {
-            return (uint)Math.Max(0, _combat.CalculateCooldownTicks(skill.CooldownTicks, isBasicAttack, _stats.MinSpeedPercent));
+            return (uint)Math.Max(0, _combat.CalculateCooldownTicks(skill.AtLevel(1).CooldownTicks, isBasicAttack, _stats.MinSpeedPercent));
         }
 
         private bool HoldsAlready(DynamicBuffer<SkillBarSlot> skillBar, SkillBarSlotRecord slot)

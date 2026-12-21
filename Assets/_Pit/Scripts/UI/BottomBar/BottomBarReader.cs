@@ -150,7 +150,7 @@ namespace Pit.UI.BottomBar
             }
 
             // Never the basic attack: it can't be put on the bar.
-            int length = rules.CalculateCooldownTicks(content.Value.Skills[skill].CooldownTicks, false, stats.AttackSpeed);
+            int length = rules.CalculateCooldownTicks(content.Value.Skills[skill].AtLevel(1).CooldownTicks, false, stats.AttackSpeed);
             return length > 0 ? math.saturate((float)(readyTick - tick) / length) : 0f;
         }
     }

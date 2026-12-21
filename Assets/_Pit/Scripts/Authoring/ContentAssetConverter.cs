@@ -168,6 +168,19 @@ namespace Pit.Authoring
                 AllowsDualWield = asset.AllowsDualWield,
                 Weapons = asset.Weapons,
                 Armors = asset.Armors,
+                Raises = asset.Raises.ConvertAll(raise => new SkillLevelDefinition
+                {
+                    Level = raise.Level,
+                    GoldCost = raise.GoldCost,
+                    Book = raise.Book != null ? raise.Book.name : null,
+                    CooldownTicks = raise.CooldownTicks,
+                    DamagePercent = raise.DamagePercent,
+                    MagicDamagePercent = raise.MagicDamagePercent,
+                    HealPercent = raise.HealPercent,
+                    HealAmount = raise.HealAmount,
+                    EffectPowerPercent = raise.EffectPowerPercent,
+                    PassiveModifiers = ToModifiers(raise.PassiveModifiers),
+                }),
             };
         }
 

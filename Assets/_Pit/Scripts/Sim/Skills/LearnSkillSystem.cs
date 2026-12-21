@@ -133,7 +133,7 @@ namespace Pit.Sim.Skills
                     containers.GetInventory(inventory, content).AddSlots(skill.InventorySlotBonus);
                 }
 
-                if (skill.PassiveModifiers.Length > 0 && statsChanged.HasComponent(character))
+                if (skill.AtLevel(1).PassiveModifiers.Length > 0 && statsChanged.HasComponent(character))
                 {
                     statsChanged.SetComponentEnabled(character, true);
                 }

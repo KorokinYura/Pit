@@ -458,7 +458,7 @@ namespace Pit.Tests.UI
         {
             ref var content = ref stage.Sim.GetSingleton<ContentDatabase>().Blob.Value;
             var stats = stage.Sim.EntityManager.GetComponentData<FinalStats>(stage.Hero).Value;
-            int baseTicks = content.Skills[content.FindSkill(new ContentId(skillKey))].CooldownTicks;
+            int baseTicks = content.Skills[content.FindSkill(new ContentId(skillKey))].AtLevel(1).CooldownTicks;
             return stage.Sim.GetSingleton<CombatRules>().CalculateCooldownTicks(baseTicks, false, stats.AttackSpeed);
         }
 

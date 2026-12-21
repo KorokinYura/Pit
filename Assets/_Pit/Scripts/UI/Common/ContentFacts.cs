@@ -254,15 +254,16 @@ namespace Pit.UI.Common
         private string TextOf(ref ContentBlob blob, ref SkillBlob skill, bool isUse)
         {
             var number = default(NumberText);
+            ref var level = ref skill.AtLevel(1);
             _text.Clear();
-            if (!isUse && skill.Damages)
+            if (!isUse && level.Damages)
             {
-                AppendDamage(ref skill);
+                AppendDamage(skill.Kind, ref level);
             }
 
-            if (skill.Heals)
+            if (level.Heals)
             {
-                AppendHeal(ref skill);
+                AppendHeal(ref level);
             }
 
             int effect = skill.EffectId.IsNone ? -1 : blob.FindEffect(skill.EffectId);
@@ -276,14 +277,14 @@ namespace Pit.UI.Common
                 AppendReach(ref skill);
             }
 
-            if (skill.CooldownTicks > 0)
+            if (level.CooldownTicks > 0)
             {
-                AppendSeconds(NewLine().Append("Cooldown "), skill.CooldownTicks);
+                AppendSeconds(NewLine().Append("Cooldown "), level.CooldownTicks);
             }
 
-            for (int i = 0; i < skill.PassiveModifiers.Length; i++)
+            for (int i = 0; i < level.PassiveModifiers.Length; i++)
             {
-                AppendModifier(skill.PassiveModifiers[i], "\n");
+                AppendModifier(level.PassiveModifiers[i], "\n");
             }
 
             if (skill.InventorySlotBonus > 0)
@@ -304,26 +305,26 @@ namespace Pit.UI.Common
         /// speed it uses) in brackets only where it says more: a hybrid ("Damage 100% of physical attack + 50% of magic attack
         /// (magic)") or a single part of the other type ("Damage 100% of physical attack (magic)").
         /// </summary>
-        private void AppendDamage(ref SkillBlob skill)
+        private void AppendDamage(SkillKind kind, ref SkillLevelBlob level)
         {
             var number = default(NumberText);
-            bool isMagicKind = skill.Kind == SkillKind.Magic;
-            bool hasMagic = skill.MagicDamagePercent > 0;
-            bool showsKind = (skill.DamagePercent > 0 && hasMagic) || hasMagic != isMagicKind;
+            bool isMagicKind = kind == SkillKind.Magic;
+            bool hasMagic = level.MagicDamagePercent > 0;
+            bool showsKind = (level.DamagePercent > 0 && hasMagic) || hasMagic != isMagicKind;
             NewLine().Append("Damage ");
-            if (skill.DamagePercent > 0)
+            if (level.DamagePercent > 0)
             {
-                number.AppendWhole(_text, skill.DamagePercent).Append("% of physical attack");
+                number.AppendWhole(_text, level.DamagePercent).Append("% of physical attack");
             }
 
-            if (skill.DamagePercent > 0 && skill.MagicDamagePercent > 0)
+            if (level.DamagePercent > 0 && level.MagicDamagePercent > 0)
             {
                 _text.Append(" + ");
             }
 
-            if (skill.MagicDamagePercent > 0)
+            if (level.MagicDamagePercent > 0)
             {
-                number.AppendWhole(_text, skill.MagicDamagePercent).Append("% of magic attack");
+                number.AppendWhole(_text, level.MagicDamagePercent).Append("% of magic attack");
             }
 
             if (showsKind)
@@ -332,23 +333,23 @@ namespace Pit.UI.Common
             }
         }
 
-        private void AppendHeal(ref SkillBlob skill)
+        private void AppendHeal(ref SkillLevelBlob level)
         {
             var number = default(NumberText);
             NewLine().Append("Restores ");
-            if (skill.HealPercent > 0)
+            if (level.HealPercent > 0)
             {
-                number.AppendWhole(_text, skill.HealPercent).Append("% of maximum health");
+                number.AppendWhole(_text, level.HealPercent).Append("% of maximum health");
             }
 
-            if (skill.HealPercent > 0 && skill.HealAmount > 0)
+            if (level.HealPercent > 0 && level.HealAmount > 0)
             {
                 _text.Append(" and ");
             }
 
-            if (skill.HealAmount > 0)
+            if (level.HealAmount > 0)
             {
-                number.AppendWhole(_text, skill.HealAmount).Append(" health");
+                number.AppendWhole(_text, level.HealAmount).Append(" health");
             }
         }
 

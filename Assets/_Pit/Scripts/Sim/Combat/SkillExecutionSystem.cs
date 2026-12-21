@@ -132,7 +132,7 @@ namespace Pit.Sim.Combat
 
             var userStats = _finalStats[user].Value;
             bool isBasicAttack = _hits.IsBasicAttack(user, skill.Id, content);
-            int cooldownTicks = rules.CalculateCooldownTicks(skill.CooldownTicks, isBasicAttack, userStats.AttackSpeed);
+            int cooldownTicks = rules.CalculateCooldownTicks(skill.AtLevel(1).CooldownTicks, isBasicAttack, userStats.AttackSpeed);
             new SkillCooldownEditor(_cooldowns[user]).SetReadyTick(skill.Id, tick + (uint)cooldownTicks);
             bool usesItem = !intent.ItemId.IsNone;
             if (usesItem)

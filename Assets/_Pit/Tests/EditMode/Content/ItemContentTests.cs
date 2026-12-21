@@ -499,9 +499,9 @@ namespace Pit.Tests.Content
             Assert.That(sparkIndex, Is.GreaterThanOrEqualTo(0), "spark_strike ships");
             ref var spark = ref content.Skills[sparkIndex];
             ref var bite = ref content.Skills[content.FindSkill(new ContentId("bite"))];
-            Assert.That((spark.Target, spark.Kind, spark.DamagePercent, spark.MagicDamagePercent), Is.EqualTo((SkillTarget.Enemy, SkillKind.Magic, 0, 100)));
+            Assert.That((spark.Target, spark.Kind, spark.AtLevel(1).DamagePercent, spark.AtLevel(1).MagicDamagePercent), Is.EqualTo((SkillTarget.Enemy, SkillKind.Magic, 0, 100)));
             Assert.That((spark.Range, spark.ImpactTicks), Is.EqualTo((bite.Range, bite.ImpactTicks)), "reach and timing as bite's");
-            Assert.That(spark.CooldownTicks, Is.GreaterThan(bite.CooldownTicks), "a cooldown longer than bite's");
+            Assert.That(spark.AtLevel(1).CooldownTicks, Is.GreaterThan(bite.AtLevel(1).CooldownTicks), "a cooldown longer than bite's");
 
             ref var king = ref content.Enemies[content.FindEnemy(new ContentId("rat_king"))];
             bool knows = false;

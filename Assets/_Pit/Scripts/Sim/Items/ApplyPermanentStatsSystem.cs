@@ -91,9 +91,10 @@ namespace Pit.Sim.Items
                         continue;
                     }
 
-                    for (int m = 0; m < skill.PassiveModifiers.Length; m++)
+                    ref var passive = ref skill.AtLevel(1).PassiveModifiers;
+                    for (int m = 0; m < passive.Length; m++)
                     {
-                        modifiers.Add(skill.PassiveModifiers[m]);
+                        modifiers.Add(passive[m]);
                     }
                 }
 

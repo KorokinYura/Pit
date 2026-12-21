@@ -18,7 +18,7 @@ namespace Pit.Sim.Stats
         MagicCritPower = 110,
         /// <summary>Percent, 100 = base; shortens a skill's cast (hit timing).</summary>
         CastSpeed = 120,
-        /// <summary>Scales a skill's magic part (SkillBlob.MagicDamagePercent), as Attack its physical part.</summary>
+        /// <summary>Scales a skill's magic part (SkillLevelBlob.MagicDamagePercent), as Attack its physical part.</summary>
         MagicAttack = 130,
         /// <summary>Cuts the magic part of the hits it takes, as Defense the physical part.</summary>
         MagicDefense = 140,

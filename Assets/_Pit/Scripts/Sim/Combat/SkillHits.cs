@@ -128,11 +128,12 @@ namespace Pit.Sim.Combat
         /// </summary>
         public void Request(Entity user, Entity target, ref SkillBlob skill, in StatBlock userStats, int2 crit, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
         {
-            if (skill.Damages)
+            ref var level = ref skill.AtLevel(1);
+            if (level.Damages)
             {
                 // Read in place: the indexer would copy the whole StatBlock.
                 ref readonly var targetStats = ref _finalStats.GetRefRO(target).ValueRO.Value;
-                int amount = rules.CalculateDamage(userStats.Attack, skill.DamagePercent, targetStats.Defense, userStats.MagicAttack, skill.MagicDamagePercent, targetStats.MagicDefense);
+                int amount = rules.CalculateDamage(userStats.Attack, level.DamagePercent, targetStats.Defense, userStats.MagicAttack, level.MagicDamagePercent, targetStats.MagicDefense);
                 amount = rules.ApplySpread(ref random, amount);
                 bool isCritical = rules.RollCrit(ref random, crit.x);
                 if (isCritical)
@@ -144,9 +145,9 @@ namespace Pit.Sim.Combat
                 commands.SetComponent(damage, new DamageRequest { Target = target, Source = user, Amount = amount, IsCritical = isCritical });
             }
 
-            if (skill.Heals)
+            if (level.Heals)
             {
-                int amount = rules.CalculateHeal(_finalStats[target].Value.MaxHp, skill.HealPercent, skill.HealAmount);
+                int amount = rules.CalculateHeal(_finalStats[target].Value.MaxHp, level.HealPercent, level.HealAmount);
                 var heal = commands.CreateEntity(_healArchetype);
                 commands.SetComponent(heal, new HealRequest { Target = target, Source = user, Amount = amount });
             }
