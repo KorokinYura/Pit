@@ -21,7 +21,7 @@ namespace Pit.Presentation.Units
     /// character's look changes while it lies, plays die from its first frame when its character's death is in the newest
     /// tick, facing as the unit's view faced, and otherwise lies on the die clip's last frame at once; it has no health
     /// bar and no shadow, is never in <see cref="UnitViews.Visible"/> (so it can't be picked) and doesn't fade. A body
-    /// gone gives its view back whole (its health bar and shadow back, no gear shown). Walks the bodies only on a new tick
+    /// gone gives its view back whole (its shadow back, no gear shown). Walks the bodies only on a new tick
     /// or a change of the watched location, and not at all while no body lies anywhere and none is drawn.
     /// Reads the world only: one read-only query of the bodies, the newest tick's death events, each drawn body's
     /// character's <see cref="Appearance"/> on a walk, and for a view just taken (or restyled) its character's
@@ -182,8 +182,7 @@ namespace Pit.Presentation.Units
         {
             Style(view, character);
             _factory.PlaceStill(view, position);
-            view.HealthBar.gameObject.SetActive(false);
-            view.Shadow.enabled = false;
+            _factory.ShowStanding(view, false);
             var facing = Facing.Right;
             bool isFalling = false;
             if (_victims.Contains(character) && unitViews.TryGet(character, out var unitView))
@@ -249,13 +248,12 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// A body's view going back to the pool (the body gone, or the watched location changed): whole again, its health
-        /// bar and shadow back and no gear shown. Its tint is never changed (a body doesn't fade).
+        /// A body's view going back to the pool (the body gone, or the watched location changed): whole again, its
+        /// shadow back and no gear shown. Its tint is never changed (a body doesn't fade).
         /// </summary>
         private void Restore(UnitView view)
         {
-            view.HealthBar.gameObject.SetActive(true);
-            view.Shadow.enabled = true;
+            _factory.ShowStanding(view, true);
             _layers.Clear(view);
             int falling = _falling.IndexOf(view);
             if (falling >= 0)

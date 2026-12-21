@@ -20,6 +20,8 @@ namespace Pit.Tests.Support
 
         public bool IsEditor { get; }
 
+        public bool IsFocused { get; set; } = true;
+
         public IReadOnlyList<(FullScreenMode Mode, int2 WindowedSize)> Switches => _switches;
 
         public void SetMode(FullScreenMode mode, int2 windowedSize)

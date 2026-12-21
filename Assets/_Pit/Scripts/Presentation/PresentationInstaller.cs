@@ -55,6 +55,7 @@ namespace Pit.Presentation
             builder.Register<IScreen, UnityScreen>(Lifetime.Singleton);
             builder.Register<ScreenMode>(Lifetime.Singleton);
             builder.Register<Rejections>(Lifetime.Singleton);
+            builder.Register<FieldDetails>(Lifetime.Singleton);
             builder.Register<UnitViewFactory>(Lifetime.Singleton);
             builder.Register<UnitLooks>(Lifetime.Singleton);
             builder.Register<UnitLayers>(Lifetime.Singleton);

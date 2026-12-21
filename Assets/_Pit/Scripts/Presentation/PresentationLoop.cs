@@ -24,6 +24,7 @@ namespace Pit.Presentation
         private readonly BuildingHover _hover;
         private readonly TickClock _clock;
         private readonly Rejections _rejections;
+        private readonly FieldDetails _details;
         private readonly UnitViews _units;
         private readonly PropFade _fade;
         private readonly HitNumbers _numbers;
@@ -36,7 +37,7 @@ namespace Pit.Presentation
         private readonly HubWalkers _walkers;
         private readonly CameraRig _camera;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, HealThresholdEdits healEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, FieldDetails details, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, HealThresholdEdits healEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
         {
             _screen = screen;
             _watched = watched;
@@ -44,6 +45,7 @@ namespace Pit.Presentation
             _hover = hover;
             _clock = clock;
             _rejections = rejections;
+            _details = details;
             _units = units;
             _fade = fade;
             _numbers = numbers;
@@ -69,6 +71,8 @@ namespace Pit.Presentation
             _hover.Sync();
             _clock.Observe(now);
             _rejections.Sync();
+            // Whether Alt shows the field's details, before what draws them; real time: a tap is as long at any game speed.
+            _details.Sync(Time.unscaledTime);
             _units.Sync(now);
             // Unscaled: a fade is a view effect, so it finishes while the game is paused or sped up.
             _fade.Sync(Time.unscaledDeltaTime);

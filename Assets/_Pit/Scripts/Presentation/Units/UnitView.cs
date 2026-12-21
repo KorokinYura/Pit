@@ -55,7 +55,7 @@ namespace Pit.Presentation.Units
         /// </summary>
         public SpriteRenderer Shadow { get; }
 
-        /// <summary>Back and fill of the health bar, sized and placed above the body.</summary>
+        /// <summary>Frame and fill of the health bar, sized and placed above the body; active while <see cref="IsHealthBarShown"/>.</summary>
         public Transform HealthBar { get; }
 
         /// <summary>Its x scale is the health fraction.</summary>
@@ -108,6 +108,9 @@ namespace Pit.Presentation.Units
 
         /// <summary>The root's local position as last written.</summary>
         public Vector3 Position { get; set; }
+
+        /// <summary>Whether the health bar's object is active, as last written.</summary>
+        public bool IsHealthBarShown { get; set; }
 
         /// <summary>The health fill's x scale as last written.</summary>
         public float HealthFraction { get; set; }

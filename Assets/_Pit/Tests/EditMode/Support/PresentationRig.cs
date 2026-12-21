@@ -7,6 +7,7 @@ using Pit.Presentation;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.Roster;
@@ -38,6 +39,12 @@ namespace Pit.Tests.Support
 
         /// <summary>The shipped goal ring of the path line.</summary>
         public const string PathGoalPath = "Assets/_Pit/Art/Paths/path_goal.png";
+
+        /// <summary>The shipped health bar's frame.</summary>
+        public const string HealthBarFramePath = "Assets/_Pit/Art/Placeholders/health_bar_frame.png";
+
+        /// <summary>The shipped health bar's fill.</summary>
+        public const string HealthBarFillPath = "Assets/_Pit/Art/Placeholders/health_bar_fill.png";
 
         private readonly List<Object> _created = new List<Object>();
 
@@ -88,11 +95,12 @@ namespace Pit.Tests.Support
             Config.CorpseFadeSeconds = 0.5f;
             Config.PropFadeAlpha = 0.45f;
             Config.PropFadeSeconds = 0.15f;
-            Config.BarSprite = CreateSprite(Color.white, new Vector2(0f, 0.5f));
-            Config.HealthBarBack = Color.black;
-            Config.HealthBarFill = Color.green;
-            Config.HealthBarSize = new Vector2(0.8f, 0.08f);
+            // Assets, so not destroyed with the rig; the shipped bar's size, its art pixels at 64 per unit.
+            Config.HealthBarFrame = AssetDatabase.LoadAssetAtPath<Sprite>(HealthBarFramePath);
+            Config.HealthBarFill = AssetDatabase.LoadAssetAtPath<Sprite>(HealthBarFillPath);
+            Config.HealthBarSize = new Vector2(29f / 64f, 5f / 64f);
             Config.HealthBarOffset = 0.15f;
+            Config.DetailsTapSeconds = 0.25f;
             Config.OverlayLayer = "Overlay";
             Config.LootSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
             Config.RarityColors = new[] { Color.gray, Color.green, Color.blue, Color.magenta, new Color(1f, 0.5f, 0f) };
@@ -172,11 +180,13 @@ namespace Pit.Tests.Support
         /// <summary>
         /// Unit views with their corpses and bodies on this rig's scene, the one place the unit views' constructor is
         /// called from in tests. Looks, layers, animator and the content index default to the rig's (looks and layers
-        /// built on another index pass that index too); the caller disposes the bodies (an
-        /// out parameter, as UnitViews does not own them).
+        /// built on another index pass that index too), the settings to a new player's, the field's details to ones no key
+        /// shows; the caller disposes the bodies (an out parameter, as UnitViews does not own them).
         /// </summary>
-        public UnitViews CreateUnitViews(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection, out Bodies bodies, UnitLooks? looks = null, UnitLayers? layers = null, UnitAnimator? animator = null, ContentAssetIndex? assets = null)
+        public UnitViews CreateUnitViews(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection, out Bodies bodies, UnitLooks? looks = null, UnitLayers? layers = null, UnitAnimator? animator = null, ContentAssetIndex? assets = null, GameSettings? settings = null, FieldDetails? details = null)
         {
+            settings ??= TestSettings.Make();
+            details ??= new FieldDetails(new Controls(), new FakeScreen(FullScreenMode.FullScreenWindow), Config);
             looks ??= Looks;
             layers ??= Layers;
             animator ??= Animator;
@@ -185,7 +195,7 @@ namespace Pit.Tests.Support
             var styler = new UnitStyler(assets, factory, looks, layers);
             var corpses = new Corpses(sim.World, watched, factory, clock, animator, new CharacterHealth(sim.World), Config);
             bodies = new Bodies(sim.World, watched, clock, factory, styler, layers, animator, Destroyer);
-            return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, corpses, bodies, Config, Destroyer);
+            return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, corpses, bodies, Config, settings, details, Destroyer);
         }
 
         /// <summary>

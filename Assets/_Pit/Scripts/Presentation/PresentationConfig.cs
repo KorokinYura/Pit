@@ -58,14 +58,17 @@ namespace Pit.Presentation
         public VillageConfig Village = null!;
 
         [Header("Health bars")]
-        [Tooltip("White, pivot at its left middle; stretched to the bar size.")]
-        public Sprite BarSprite = null!;
-        public Color HealthBarBack;
-        public Color HealthBarFill;
-        [Tooltip("Width and height of the full bar, in screen tiles.")]
+        [Tooltip("The bar's frame with its dark inside, pivot at its left middle, drawn in its own colors.")]
+        public Sprite HealthBarFrame = null!;
+        [Tooltip("The full bar's fill, pivot at its left middle, drawn in its own colors in the middle of the frame, as far inside it as the two sprites' sizes differ; it shrinks to its left edge with the health.")]
+        public Sprite HealthBarFill = null!;
+        [Tooltip("Width and height of the bar with its frame, in screen tiles; the frame's own size (its art px / 64) keeps its pixels whole.")]
         public Vector2 HealthBarSize;
         [Tooltip("Gap between the top of the body and the bar, in screen tiles.")]
         public float HealthBarOffset;
+        [Tooltip("Left Alt released within this time, with nothing else pressed meanwhile, is a tap: it switches the field's details (every health bar) on or off; held longer it only shows them until it is released (seconds of real time).")]
+        [Min(0f)]
+        public float DetailsTapSeconds;
         [Tooltip("Sorting layer of health bars, above the units.")]
         public string OverlayLayer = null!;
 

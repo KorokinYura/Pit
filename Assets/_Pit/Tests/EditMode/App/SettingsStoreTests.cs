@@ -58,6 +58,7 @@ namespace Pit.Tests.App
             store.Save(Settings(s =>
             {
                 s.Paths = PathDisplay.Off;
+                s.HealthBars = HealthBarDisplay.KeyOnly;
                 s.Window = WindowMode.Windowed;
                 s.AutosaveMinutes = 2;
             }));
@@ -66,6 +67,7 @@ namespace Pit.Tests.App
             new SettingsStore(_path, new AtomicFile()).Load(loaded);
 
             Assert.That(loaded.Paths, Is.EqualTo(PathDisplay.Off));
+            Assert.That(loaded.HealthBars, Is.EqualTo(HealthBarDisplay.KeyOnly));
             Assert.That(loaded.Window, Is.EqualTo(WindowMode.Windowed));
             Assert.That(loaded.AutosaveMinutes, Is.EqualTo(2));
 
@@ -81,6 +83,20 @@ namespace Pit.Tests.App
             Assert.That(reloaded.AutosaveMinutes, Is.EqualTo(0), "Off round-trips");
         }
 
+        /// <summary>A settings.json from before the visual pass.</summary>
+        [Test]
+        public void OldFile_HealthBarsWounded()
+        {
+            File.WriteAllText(_path, "{\"ShowDamageNumbers\":false,\"ShowHealNumbers\":true,\"Paths\":1,\"Window\":1,\"AutosaveMinutes\":2}");
+            var settings = TestSettings.Make();
+
+            new SettingsStore(_path, new AtomicFile()).Load(settings);
+
+            Assert.That(settings.Paths, Is.EqualTo(PathDisplay.All), "precondition: the file was read");
+            Assert.That(settings.HealthBars, Is.EqualTo(HealthBarDisplay.Wounded));
+            LogAssert.NoUnexpectedReceived();
+        }
+
         [Test]
         public void FileWithoutNewFields_KeepsDefaults()
         {
@@ -90,6 +106,7 @@ namespace Pit.Tests.App
             var settings = Settings(s =>
             {
                 s.Paths = PathDisplay.All;
+                s.HealthBars = HealthBarDisplay.Always;
                 s.Window = WindowMode.Windowed;
                 s.AutosaveMinutes = 2;
             });
@@ -98,6 +115,7 @@ namespace Pit.Tests.App
 
             Assert.That(settings.ShowDamageNumbers, Is.False, "the saved switch");
             Assert.That(settings.Paths, Is.EqualTo(PathDisplay.All), "a missing field keeps its value");
+            Assert.That(settings.HealthBars, Is.EqualTo(HealthBarDisplay.Always));
             Assert.That(settings.Window, Is.EqualTo(WindowMode.Windowed));
             Assert.That(settings.AutosaveMinutes, Is.EqualTo(2));
             LogAssert.NoUnexpectedReceived();
@@ -106,15 +124,16 @@ namespace Pit.Tests.App
         [Test]
         public void UnknownEnumOrAutosaveNotAChoice_Default_OneWarning()
         {
-            File.WriteAllText(_path, "{\"ShowDamageNumbers\":false,\"Paths\":7,\"Window\":-1,\"AutosaveMinutes\":3}");
+            File.WriteAllText(_path, "{\"ShowDamageNumbers\":false,\"Paths\":7,\"HealthBars\":3,\"Window\":-1,\"AutosaveMinutes\":3}");
             var settings = TestSettings.Make();
 
-            LogAssert.Expect(LogType.Warning, new Regex("Paths.*Window.*AutosaveMinutes"));
+            LogAssert.Expect(LogType.Warning, new Regex("Paths.*HealthBars.*Window.*AutosaveMinutes"));
             new SettingsStore(_path, new AtomicFile()).Load(settings);
             LogAssert.NoUnexpectedReceived();
 
             Assert.That(settings.ShowDamageNumbers, Is.False, "the valid field still loads");
             Assert.That(settings.Paths, Is.EqualTo(PathDisplay.Selected));
+            Assert.That(settings.HealthBars, Is.EqualTo(HealthBarDisplay.Wounded));
             Assert.That(settings.Window, Is.EqualTo(WindowMode.Fullscreen));
             Assert.That(settings.AutosaveMinutes, Is.EqualTo(TestSettings.DefaultAutosaveMinutes));
 

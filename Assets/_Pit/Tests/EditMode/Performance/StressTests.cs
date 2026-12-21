@@ -263,7 +263,8 @@ namespace Pit.Tests.Performance
             var watched = new WatchedLocation(sim.World);
             var clock = new TickClock(sim.World);
             var projection = new IsoProjection(rig.Scene);
-            using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
+            var settings = TestSettings.Make();
+            using var views = rig.CreateUnitViews(sim, watched, clock, projection, out var bodies, settings: settings);
             using var ownedBodies = bodies;
 
             // The game's cadence: 60 rendered frames a second, so several frames per tick (the first of them sees the new
@@ -328,6 +329,14 @@ namespace Pit.Tests.Performance
             var drawn = DrawnAsGearedWarriors(views, rig, characters);
             int bearded = CountShown(views, characters, UnitLayer.Beard);
 
+            // Nobody is wounded, so no bar was drawn: one frame shows every bar at once (a tap of Alt), a later one hides them.
+            settings.HealthBars = HealthBarDisplay.Always;
+            double showBarsMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
+            int barsShown = CountHealthBars(views, characters);
+            settings.HealthBars = HealthBarDisplay.Wounded;
+            double hideBarsMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
+            int barsLeft = CountHealthBars(views, characters);
+
             // The watched location switches to crowd1: every view goes back to the pool and crowd1's units take them.
             sim.Observe(otherGroup);
             sim.Tick();
@@ -346,7 +355,8 @@ namespace Pit.Tests.Performance
 
             // The shuttle turns everyone on a leg's first tick (tick % legTicks == 0): walking -x after +x mirrors every view at
             // once. Since units are drawn from the front only (New look Task 6) a turn only mirrors and writes no sprites.
-            TestContext.WriteLine($"[Stress] {visibleCount} visible geared warrior views (body + {LayersPerCharacter} layers each: weapon, armor, boots, and a helmet or (every other one) the hair, plus the beard on the {bearded} bearded; walking; {movedShare:P0} moved per tick, {FramesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms (tick {worstTick % legTicks} of a {legTicks}-tick shuttle leg, {(isWorstFirstOfTick ? "the tick's first frame" : "a later frame of the tick")}), first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms");
+            TestContext.WriteLine($"[Stress] {visibleCount} visible geared warrior views (body + {LayersPerCharacter} layers each: weapon, armor, boots, and a helmet or (every other one) the hair, plus the beard on the {bearded} bearded; walking; {movedShare:P0} moved per tick, {FramesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms (tick {worstTick % legTicks} of a {legTicks}-tick shuttle leg, {(isWorstFirstOfTick ? "the tick's first frame" : "a later frame of the tick")}), first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms, a frame that shows every health bar {showBarsMs:F3} ms, one that hides them {hideBarsMs:F3} ms");
+            Assert.That((barsShown, barsLeft), Is.EqualTo((characterCount, 0)), "every health bar shown, then hidden");
             Assert.That(visibleCount, Is.EqualTo(characterCount), "every character stayed visible");
             Assert.That(drawn, Is.EqualTo(characterCount), "every view draws the warrior's look with its four layers (the helmet or the hair)");
             Assert.That(bearded, Is.GreaterThan(0), "the crowd draws beards too");
@@ -354,6 +364,8 @@ namespace Pit.Tests.Performance
             Assert.That(movedShare, Is.GreaterThan(0.95), "the views moved during the measured ticks");
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
             Assert.That(worstMs, Is.LessThan(ViewSyncWorstCeilingMs), "the worst measured frame");
+            Assert.That(showBarsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that shows every health bar");
+            Assert.That(hideBarsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that hides them");
         }
 
         /// <summary>
@@ -779,6 +791,11 @@ namespace Pit.Tests.Performance
         private UnitViews CreateViews(SimTestWorld sim, PresentationRig rig, WatchedLocation watched, TickClock clock, IsoProjection projection, out Bodies bodies)
         {
             return rig.CreateUnitViews(sim, watched, clock, projection, out bodies);
+        }
+
+        private int CountHealthBars(UnitViews views, Entity[] characters)
+        {
+            return characters.Count(character => views.TryGetView(character, out var view) && view.HealthBar.gameObject.activeSelf);
         }
 
         /// <summary>

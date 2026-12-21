@@ -173,7 +173,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_sim.Bodies(), Is.Empty, "precondition: Rejoin took the body away");
             Assert.That(_frame.Bodies.Count, Is.EqualTo(0));
             Assert.That(view.Root.activeSelf, Is.False, "back in the pool");
-            Assert.That(view.HealthBar.gameObject.activeSelf, Is.True, "its health bar back");
+            Assert.That(view.HealthBar.gameObject.activeSelf, Is.False, "no health bar until a unit needs one");
             Assert.That(view.Shadow.enabled, Is.True, "its shadow back");
             Assert.That(view.Body.color, Is.EqualTo(_rig.SkinTintOf(_sim, _hero)), "never faded");
             for (int layer = 0; layer < view.Renderers.Length; layer++)
@@ -242,7 +242,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_frame.Bodies.Count, Is.EqualTo(0));
             Assert.That(view.Root.activeSelf, Is.False, "back in the pool");
-            Assert.That(view.HealthBar.gameObject.activeSelf, Is.True, "its health bar back");
+            Assert.That(view.HealthBar.gameObject.activeSelf, Is.False, "no health bar until a unit needs one");
             Assert.That(view.Renderers[(int)UnitLayer.MainHand].enabled, Is.False, "no gear");
             Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(0), "no longer animated");
 

@@ -8,9 +8,9 @@ using UnityEngine.Rendering;
 namespace Pit.Presentation.Units
 {
     /// <summary>
-    /// Builds unit views under the view root, styles them for a look and places a view that stands still (a corpse, a
-    /// fallen character's body). A body is drawn at its sprites' own size (pivot at the feet); health bar sizes are in
-    /// screen tiles, one screen tile being the width of a grid cell.
+    /// Builds unit views under the view root, styles them for a look, places a view that stands still (a corpse, a
+    /// fallen character's body) and shows or hides what only a standing one has. A body is drawn at its sprites' own size (pivot at
+    /// the feet); health bar sizes are in screen tiles, one screen tile being the width of a grid cell.
     /// </summary>
     public sealed class UnitViewFactory
     {
@@ -32,8 +32,8 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// A view with its sprite layers (a sorting group at the feet on the unit layer: the body and one renderer per gear
-        /// layer, hidden until gear is applied to it), a shadow at the feet on the ground layer and a health bar (back, fill) on
-        /// the overlay layer.
+        /// layer, hidden until gear is applied to it), a shadow at the feet on the ground layer and a health bar (frame, fill)
+        /// on the overlay layer, hidden until <see cref="ShowHealthBar"/>.
         /// </summary>
         public UnitView Create()
         {
@@ -62,14 +62,18 @@ namespace Pit.Presentation.Units
 
             var bar = new GameObject("HealthBar");
             bar.transform.SetParent(root.transform, false);
-            // The fill sorts right above its own back, not above every bar's back.
+            // The fill sorts right above its own frame, not above every bar's frame.
             var barGroup = bar.AddComponent<SortingGroup>();
             barGroup.sortingLayerName = _config.OverlayLayer;
-            var back = CreateRenderer("Back", bar.transform, _config.BarSprite, _config.HealthBarBack);
-            back.sortingLayerName = _config.OverlayLayer;
-            var fill = CreateRenderer("Fill", bar.transform, _config.BarSprite, _config.HealthBarFill);
+            var frame = CreateRenderer("Frame", bar.transform, _config.HealthBarFrame, Color.white);
+            frame.sortingLayerName = _config.OverlayLayer;
+            var fill = CreateRenderer("Fill", bar.transform, _config.HealthBarFill, Color.white);
             fill.sortingLayerName = _config.OverlayLayer;
-            fill.sortingOrder = back.sortingOrder + 1;
+            fill.sortingOrder = frame.sortingOrder + 1;
+            // In the middle of the frame, both pivoting at their left middle, so it shrinks to its left edge.
+            float inset = (_config.HealthBarFrame.bounds.size.x - _config.HealthBarFill.bounds.size.x) / 2f;
+            fill.transform.localPosition = new Vector3(inset, 0f, 0f);
+            bar.SetActive(false);
 
             return new UnitView(root, layers.transform, renderers, shadow, bar.transform, fill.transform);
         }
@@ -97,9 +101,9 @@ namespace Pit.Presentation.Units
             view.Look = look;
             view.Frame = -1;
 
-            // The bar sprite pivots at its left middle.
+            // The frame pivots at its left middle.
             float tile = _scene.Grid.cellSize.x;
-            var barBounds = _config.BarSprite.bounds;
+            var barBounds = _config.HealthBarFrame.bounds;
             var barSize = _config.HealthBarSize * tile;
             float bodyTop = look.Idle.Frames[0].bounds.max.y;
             view.HealthBar.localPosition = new Vector3(-barSize.x / 2f, bodyTop + _config.HealthBarOffset * tile + barSize.y / 2f, 0f);
@@ -120,6 +124,32 @@ namespace Pit.Presentation.Units
             var viewPosition = _projection.ToView(position);
             view.Root.transform.localPosition = viewPosition;
             view.Position = viewPosition;
+        }
+
+        /// <summary>
+        /// A view that stands has a shadow; one that lies (a corpse, a body) has neither shadow nor health bar. A view
+        /// standing again (before it is pooled) gets no bar here: <see cref="UnitViews"/> decides it for the unit that
+        /// takes the view.
+        /// </summary>
+        public void ShowStanding(UnitView view, bool isStanding)
+        {
+            view.Shadow.enabled = isStanding;
+            if (!isStanding)
+            {
+                ShowHealthBar(view, false);
+            }
+        }
+
+        /// <summary>Shows or hides the view's health bar, written only when it changes.</summary>
+        public void ShowHealthBar(UnitView view, bool isShown)
+        {
+            if (view.IsHealthBarShown == isShown)
+            {
+                return;
+            }
+
+            view.HealthBar.gameObject.SetActive(isShown);
+            view.IsHealthBarShown = isShown;
         }
 
         private SpriteRenderer CreateRenderer(string name, Transform parent, Sprite? sprite, Color color)

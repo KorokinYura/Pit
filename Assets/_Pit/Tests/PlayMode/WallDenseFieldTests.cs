@@ -7,6 +7,7 @@ using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
@@ -110,6 +111,9 @@ namespace Pit.Tests.PlayMode
         private int _locationIndex = -1;
         private CameraRig? _rig;
         private Camera? _camera;
+        // The game's settings while the test changes them, and the health bars they had.
+        private GameSettings? _settings;
+        private HealthBarDisplay _healthBarsBefore;
 
         public WallDenseFieldTests(int width, int height)
         {
@@ -131,6 +135,12 @@ namespace Pit.Tests.PlayMode
             {
                 _game.SetDecisions(true);
                 _decisionsOff = false;
+            }
+
+            if (_settings != null)
+            {
+                _settings.HealthBars = _healthBarsBefore;
+                _settings = null;
             }
 
             if (_locationIndex >= 0)
@@ -189,6 +199,10 @@ namespace Pit.Tests.PlayMode
             _game.SetDecisions(false);
             _decisionsOff = true;
             _locationIndex = watched.Index;
+            // Nobody is wounded here, but the worst case draws every bar, as the setting or a tap of Alt does.
+            _settings = container.Resolve<GameSettings>();
+            _healthBarsBefore = _settings.HealthBars;
+            _settings.HealthBars = HealthBarDisplay.Always;
             // A unit the AI was walking would keep its last order and could walk off screen: everyone stands first.
             StopAll(entityManager);
             var grid = _game.NavGrid(location);
@@ -254,6 +268,7 @@ namespace Pit.Tests.PlayMode
             int onScreen = CountOnScreen(entityManager, location, scene, projection, 0f);
             var units = container.Resolve<UnitViews>();
             int fullyDrawn = CountFullyDrawn(units, characters);
+            int bars = CountHealthBars(units);
             var size = map.Ground.cellBounds.size;
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
@@ -262,7 +277,7 @@ namespace Pit.Tests.PlayMode
             // The measured frames start on an order frame (WarmUpFrames is a multiple of OrderFrames).
             Assert.That(WarmUpFrames % OrderFrames, Is.Zero, "the measured frames start on an order frame");
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
-            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {units.Visible.Count} views; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {units.Visible.Count} views, {bars} with a health bar; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
             float margin = ScreenMargin * 2f * scene.Camera.orthographicSize * Mathf.Min(1f, scene.Camera.aspect);
             Assert.That(Vector3.Distance(cameraStart, scene.Camera.transform.position), Is.LessThan(margin), "the camera drifted less than the screen's margin since the spawn");
             Assert.That(onScreen, Is.GreaterThanOrEqualTo(UnitCount), "the units stayed on screen");
@@ -272,6 +287,8 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(fullyDrawn, Is.EqualTo(characters.Count), "every spawned character draws its body, gear, hair and beard");
+            Assert.That(units.Visible.Count, Is.GreaterThanOrEqualTo(onScreen), "every unit on screen has a view");
+            Assert.That(bars, Is.EqualTo(units.Visible.Count), "every view shows its health bar");
             _game.AssertBarShown();
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(tickFrameP99CeilingMs), "the p99 of the tick frames");
@@ -323,6 +340,11 @@ namespace Pit.Tests.PlayMode
             return characters.Count(character => units.TryGetView(character, out var view)
                 && _humanoidLayers.All(layer => view.Renderers[(int)layer].enabled && view.Renderers[(int)layer].sprite != null)
                 && !view.Renderers[(int)UnitLayer.Helmet].enabled);
+        }
+
+        private int CountHealthBars(UnitViews units)
+        {
+            return units.Visible.Count(unit => units.TryGetView(unit.Entity, out var view) && view.HealthBar.gameObject.activeInHierarchy);
         }
 
         /// <summary>

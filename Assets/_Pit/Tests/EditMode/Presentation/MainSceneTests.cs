@@ -234,11 +234,12 @@ namespace Pit.Tests.Presentation
             // The fallback look is checked clip by clip in LooksTests.
             Assert.That(config.FallbackLook, Is.Not.Null);
             Assert.That(config.MoveThreshold, Is.GreaterThan(0f));
-            Assert.That(config.BarSprite, Is.Not.Null);
-            Assert.That(config.HealthBarBack.a, Is.GreaterThan(0f));
-            Assert.That(config.HealthBarFill.a, Is.GreaterThan(0f));
-            Assert.That(config.HealthBarSize.x, Is.GreaterThan(0f));
-            Assert.That(config.HealthBarSize.y, Is.GreaterThan(0f));
+            AssertManifestSprite(config.HealthBarFrame);
+            AssertManifestSprite(config.HealthBarFill);
+            var frame = config.HealthBarFrame.rect.size;
+            Assert.That(frame - config.HealthBarFill.rect.size, Is.EqualTo(new Vector2(2f, 2f)), "the fill sits a pixel inside the frame");
+            Assert.That(config.HealthBarSize * config.HealthBarFrame.pixelsPerUnit, Is.EqualTo(frame), "drawn at the art's own size, its pixels whole");
+            Assert.That(config.DetailsTapSeconds, Is.GreaterThan(0f).And.LessThan(1f));
             Assert.That(config.HealthBarOffset, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.SnapDistance, Is.GreaterThan(0f));
             Assert.That(config.CorpseSeconds, Is.GreaterThanOrEqualTo(0f));
@@ -405,17 +406,23 @@ namespace Pit.Tests.Presentation
         [Test]
         public void ShadowLook_AboveLoot_SpriteImported()
         {
-            const string artFolder = "Assets/_Pit/Art/Placeholders/";
             var config = new ShippedPresentation().LoadConfig();
             Assert.That(config.ShadowOrder, Is.GreaterThan(config.LootOrder), "above the loot");
 
-            var shadow = JObject.Parse(File.ReadAllText(artFolder + "visual_pass_m1.manifest.json"))["unit_shadow"]!;
-            const string shadowPath = artFolder + "unit_shadow.png";
-            Assert.That(config.ShadowSprite, Is.Not.Null);
-            Assert.That(config.ShadowSprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>(shadowPath)), "the manifest's shadow");
-            Assert.That(config.ShadowSprite.rect.size, Is.EqualTo(new Vector2((float)shadow["w"]!, (float)shadow["h"]!)));
-            Assert.That(config.ShadowSprite.pivot, Is.EqualTo(new Vector2((float)shadow["pivot_x"]!, (float)shadow["pivot_y"]!)));
-            var importer = (TextureImporter)AssetImporter.GetAtPath(shadowPath);
+            AssertManifestSprite(config.ShadowSprite);
+            Assert.That(config.ShadowSprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Placeholders/unit_shadow.png")), "the manifest's shadow");
+        }
+
+        /// <summary>A sprite of the visual pass's art, imported at its manifest's size and pivot, its pixels whole.</summary>
+        private void AssertManifestSprite(Sprite sprite)
+        {
+            Assert.That(sprite, Is.Not.Null);
+            const string artFolder = "Assets/_Pit/Art/Placeholders/";
+            var entry = JObject.Parse(File.ReadAllText(artFolder + "visual_pass_m1.manifest.json"))[sprite.texture.name];
+            Assert.That(entry, Is.Not.Null, $"{sprite.texture.name} in the manifest");
+            Assert.That(sprite.rect.size, Is.EqualTo(new Vector2((float)entry!["w"]!, (float)entry["h"]!)));
+            Assert.That(sprite.pivot, Is.EqualTo(new Vector2((float)entry["pivot_x"]!, (float)entry["pivot_y"]!)));
+            var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(sprite));
             Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Sprite));
             Assert.That(importer.spriteImportMode, Is.EqualTo(SpriteImportMode.Single));
             Assert.That(importer.spritePixelsPerUnit, Is.EqualTo(64f));

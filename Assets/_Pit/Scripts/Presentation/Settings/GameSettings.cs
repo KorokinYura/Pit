@@ -32,6 +32,9 @@ namespace Pit.Presentation.Settings
 
         public PathDisplay Paths { get; set; } = PathDisplay.Selected;
 
+        /// <summary>Which units have a health bar while <see cref="Input.FieldDetails.IsShown"/> is false; every one has it while it is true.</summary>
+        public HealthBarDisplay HealthBars { get; set; } = HealthBarDisplay.Wounded;
+
         public WindowMode Window { get; set; } = WindowMode.Fullscreen;
 
         /// <summary>Minutes of real time between autosaves; 0 is Off. A value that is not a choice is ignored.</summary>

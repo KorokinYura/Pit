@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Pit.Presentation.Settings;
+using Unity.Collections.LowLevel.Unsafe;
 
 namespace Pit.UI.Settings
 {
@@ -15,6 +16,8 @@ namespace Pit.UI.Settings
 
         // In the buttons' order (Yura, 2026-12-18): Off, Selected, All.
         private readonly PathDisplay[] _paths = { PathDisplay.Off, PathDisplay.Selected, PathDisplay.All };
+        // In HealthBarDisplay's order.
+        private readonly HealthBarDisplay[] _healthBars = { HealthBarDisplay.Wounded, HealthBarDisplay.Always, HealthBarDisplay.KeyOnly };
         // In WindowMode's order.
         private readonly WindowMode[] _windows = { WindowMode.Fullscreen, WindowMode.Windowed };
 
@@ -39,14 +42,18 @@ namespace Pit.UI.Settings
                     }),
                     new SettingsSection("Paths", new[]
                     {
-                        new SettingsLine(SettingsLineKind.Choice, "Path display", "The path a character walks, drawn on the ground: nobody's, the selected character's, or every character's in the watched location.", new[] { "Off", "Selected", "All" }, () => PathIndex(settings.Paths), index => settings.Paths = _paths[index], PathIndex(initial.Paths)),
+                        new SettingsLine(SettingsLineKind.Choice, "Path display", "The path a character walks, drawn on the ground: nobody's, the selected character's, or every character's in the watched location.", new[] { "Off", "Selected", "All" }, () => IndexOf(_paths, settings.Paths), index => settings.Paths = _paths[index], IndexOf(_paths, initial.Paths)),
+                    }),
+                    new SettingsSection("Field", new[]
+                    {
+                        new SettingsLine(SettingsLineKind.Choice, "Health bars", "The health bars over units: only the wounded ones', every unit's, or none until left Alt shows them all. Hold it, or tap it to keep them shown.", new[] { "Wounded", "Always", "On Alt" }, () => IndexOf(_healthBars, settings.HealthBars), index => settings.HealthBars = _healthBars[index], IndexOf(_healthBars, initial.HealthBars)),
                     }),
                 }),
                 new SettingsCategory("Screen", new[]
                 {
                     new SettingsSection("Window", new[]
                     {
-                        new SettingsLine(SettingsLineKind.Choice, "Window mode", screen.IsEditor ? WindowModeOff : "The whole screen, or a window. Alt+Enter switches it too.", new[] { "Fullscreen", "Windowed" }, () => WindowIndex(settings.Window), index => settings.Window = _windows[index], WindowIndex(initial.Window), !screen.IsEditor),
+                        new SettingsLine(SettingsLineKind.Choice, "Window mode", screen.IsEditor ? WindowModeOff : "The whole screen, or a window. Alt+Enter switches it too.", new[] { "Fullscreen", "Windowed" }, () => IndexOf(_windows, settings.Window), index => settings.Window = _windows[index], IndexOf(_windows, initial.Window), !screen.IsEditor),
                     }),
                 }),
                 new SettingsCategory("Game", new[]
@@ -67,25 +74,14 @@ namespace Pit.UI.Settings
             return new SettingsLine(SettingsLineKind.Switch, label, tooltip, Array.Empty<string>(), () => get() ? 1 : 0, value => set(value != 0), initial ? 1 : 0);
         }
 
-        // Loops, not Array.IndexOf: an enum compared through the default comparer may box, and the window reads every frame.
-        private int PathIndex(PathDisplay paths)
+        /// <summary>A choice's index in its buttons' order; the first for a value that has no button.</summary>
+        private int IndexOf<T>(T[] choices, T value) where T : struct, Enum
         {
-            for (int i = 0; i < _paths.Length; i++)
+            // Not Array.IndexOf: an enum compared through the default comparer may box, and the window reads every frame.
+            int number = UnsafeUtility.EnumToInt(value);
+            for (int i = 0; i < choices.Length; i++)
             {
-                if (_paths[i] == paths)
-                {
-                    return i;
-                }
-            }
-
-            return 0;
-        }
-
-        private int WindowIndex(WindowMode window)
-        {
-            for (int i = 0; i < _windows.Length; i++)
-            {
-                if (_windows[i] == window)
+                if (UnsafeUtility.EnumToInt(choices[i]) == number)
                 {
                     return i;
                 }

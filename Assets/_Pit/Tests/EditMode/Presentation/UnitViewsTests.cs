@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Input;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -19,8 +20,12 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.TestTools;
+using UnityEngine.TestTools.Constraints;
+// Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Pit.Tests.Presentation
 {
@@ -229,13 +234,169 @@ namespace Pit.Tests.Presentation
             Assert.That(layers.localPosition, Is.EqualTo(Vector3.zero));
 
             var bar = ViewOf(rat).transform.Find("HealthBar");
-            var back = bar.Find("Back").GetComponent<SpriteRenderer>();
+            var frame = bar.Find("Frame").GetComponent<SpriteRenderer>();
+            var fill = bar.Find("Fill").GetComponent<SpriteRenderer>();
             var feet = ViewOf(rat).transform.position;
-            Assert.That(back.bounds.size.x, Is.EqualTo(_rig.Config.HealthBarSize.x).Within(1e-4f));
-            Assert.That(back.bounds.size.y, Is.EqualTo(_rig.Config.HealthBarSize.y).Within(1e-4f));
-            Assert.That(back.bounds.min.y - feet.y, Is.EqualTo(look.Idle.Frames[0].bounds.max.y + _rig.Config.HealthBarOffset).Within(1e-4f));
-            Assert.That(back.bounds.center.x, Is.EqualTo(feet.x).Within(1e-4f));
-            Assert.That(back.sortingLayerName, Is.EqualTo(_rig.Config.OverlayLayer));
+            Assert.That(frame.bounds.size.x, Is.EqualTo(_rig.Config.HealthBarSize.x).Within(1e-4f));
+            Assert.That(frame.bounds.size.y, Is.EqualTo(_rig.Config.HealthBarSize.y).Within(1e-4f));
+            Assert.That(frame.bounds.min.y - feet.y, Is.EqualTo(look.Idle.Frames[0].bounds.max.y + _rig.Config.HealthBarOffset).Within(1e-4f));
+            Assert.That(frame.bounds.center.x, Is.EqualTo(feet.x).Within(1e-4f));
+            Assert.That(frame.sortingLayerName, Is.EqualTo(_rig.Config.OverlayLayer));
+            // The art's own colors, the fill a pixel (at 64 per unit) inside the frame on every side.
+            const float pixel = 1f / 64f;
+            Assert.That((frame.sprite, frame.color), Is.EqualTo((_rig.Config.HealthBarFrame, Color.white)));
+            Assert.That((fill.sprite, fill.color), Is.EqualTo((_rig.Config.HealthBarFill, Color.white)));
+            Assert.That(fill.sortingOrder, Is.GreaterThan(frame.sortingOrder));
+            Assert.That(Vector2.Distance(fill.bounds.min - frame.bounds.min, new Vector2(pixel, pixel)), Is.LessThan(1e-4f));
+            Assert.That(Vector2.Distance(frame.bounds.max - fill.bounds.max, new Vector2(pixel, pixel)), Is.LessThan(1e-4f));
+        }
+
+        [Test]
+        public void FullHealth_NoBar_WoundedHasOne()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            Assert.That(HasBar(_hero), Is.False, "a character at full health");
+            Assert.That(HasBar(rat), Is.False, "an enemy at full health");
+
+            Wound(_hero);
+            Wound(rat);
+            DrawAtAlpha(1f);
+
+            Assert.That(HasBar(_hero), Is.True);
+            Assert.That(HasBar(rat), Is.True);
+        }
+
+        [Test]
+        public void HealedToFull_BarGoes()
+        {
+            Wound(_hero);
+            DrawAtAlpha(1f);
+            Assert.That(HasBar(_hero), Is.True, "precondition: wounded");
+
+            _sim.EntityManager.SetComponentData(_hero, new Health { Current = MaxHpOf(_hero) });
+            DrawAtAlpha(1f);
+
+            Assert.That(HasBar(_hero), Is.False);
+        }
+
+        [Test]
+        public void DetailsShown_EveryBar()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.Tick();
+            Wound(_hero);
+            _frame.Settings.HealthBars = HealthBarDisplay.KeyOnly;
+            using var input = new EditModeInput();
+            _frame.Controls.Start();
+            try
+            {
+                input.Press(Key.LeftAlt);
+                _frame.Details.Sync(1f);
+                DrawAtAlpha(1f);
+                Assert.That((HasBar(_hero), HasBar(rat)), Is.EqualTo((true, true)));
+
+                input.Release();
+                _frame.Details.Sync(2f);
+                DrawAtAlpha(1f);
+                Assert.That((HasBar(_hero), HasBar(rat)), Is.EqualTo((false, false)));
+            }
+            finally
+            {
+                // The generated Dispose destroys its asset as in play mode.
+                LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
+                _frame.Controls.Dispose();
+            }
+        }
+
+        [Test]
+        public void Always_FullHealthHasBar_SettingFollowedAtOnce()
+        {
+            _frame.Settings.HealthBars = HealthBarDisplay.Always;
+            DrawAtAlpha(1f);
+            Assert.That(HasBar(_hero), Is.True);
+
+            _frame.Settings.HealthBars = HealthBarDisplay.Wounded;
+            DrawAtAlpha(1f);
+            Assert.That(HasBar(_hero), Is.False);
+        }
+
+        [Test]
+        public void KeyOnly_WoundedHasNoBar()
+        {
+            _frame.Settings.HealthBars = HealthBarDisplay.KeyOnly;
+            Wound(_hero);
+
+            DrawAtAlpha(1f);
+
+            Assert.That(HasBar(_hero), Is.False);
+        }
+
+        /// <summary>
+        /// A wounded rat's view, back in the pool, taken by a unit at full health: after lying as a corpse (one tick, the
+        /// death is seen) and straight from the rat (two ticks, no frame saw it, its bar still shown).
+        /// </summary>
+        [TestCase(1)]
+        [TestCase(2)]
+        public void PooledView_NoBarLeftOver(int deathTicks)
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            _sim.Tick();
+            Wound(rat);
+            DrawAtAlpha(1f);
+            Assert.That(HasBar(rat), Is.True, "precondition: wounded");
+            var pooled = ViewFor(rat);
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick(deathTicks);
+            DrawAtAlpha(1f);
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(deathTicks == 1 ? 1 : 0), "precondition");
+            _now += 100f;
+            DrawAtAlpha(1f);
+            Assert.That(pooled.Root.activeSelf, Is.False, "precondition: back in the pool");
+
+            var other = _sim.Hire("other", "warrior");
+            _sim.SendGroup(_sim.CreateGroup(other), "field");
+            DrawAtAlpha(1f);
+
+            Assert.That(ViewFor(other), Is.SameAs(pooled), "precondition: the newcomer took the pooled view");
+            Assert.That(HasBar(other), Is.False);
+            Assert.That(pooled.HealthFill.localScale.x, Is.EqualTo(1f), "its own health, for when Alt shows it");
+        }
+
+        /// <summary>At a sliver of health the fill starts at the frame's left edge and is as long as the health says, on a mirrored unit.</summary>
+        [Test]
+        public void LowHealth_FillFromLeftEdge_NotMirrored()
+        {
+            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(0.5f);
+            StepHero(new float2(-0.25f, 0f), 2);
+            Assert.That(ViewFor(_hero).Layers.localScale.x, Is.EqualTo(-1f), "precondition: mirrored");
+            var stats = _sim.EntityManager.GetComponentData<FinalStats>(_hero);
+            stats.Value.MaxHp = 100;
+            _sim.EntityManager.SetComponentData(_hero, stats);
+            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 5 });
+
+            DrawAtAlpha(1f);
+
+            var frame = ViewFor(_hero).HealthBar.Find("Frame").GetComponent<SpriteRenderer>().bounds;
+            var fill = ViewFor(_hero).HealthFill.GetComponent<SpriteRenderer>().bounds;
+            Assert.That(fill.min.x - frame.min.x, Is.EqualTo(1f / 64f).Within(1e-4f));
+            Assert.That(fill.size.x, Is.EqualTo(0.05f * 27f / 64f).Within(1e-4f));
+        }
+
+        [Test]
+        public void SteadyFrame_NoAllocation()
+        {
+            Wound(_hero);
+            DrawAtAlpha(1f);
+            DrawAtAlpha(1f);
+
+            _now += 1f;
+            _frame.Observe(_now);
+            _frame.Sync(_now);
+            Assert.That(() => _frame.Sync(_now), Is.Not.AllocatingGCMemory());
         }
 
         [Test]
@@ -768,7 +929,8 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
             Assert.That(ViewOf(next), Is.SameAs(ratObject), "precondition: the corpse's view was reused");
             Assert.That(body.color, Is.EqualTo(look.Tint));
-            Assert.That(ratObject.transform.Find("HealthBar").gameObject.activeSelf, Is.True);
+            Assert.That(ViewFor(next).Shadow.enabled, Is.True);
+            Assert.That(ratObject.transform.Find("HealthBar").gameObject.activeSelf, Is.False, "the newcomer is at full health");
             Assert.That(ViewFor(next).Clip, Is.EqualTo(UnitClip.Idle));
         }
 
@@ -1120,6 +1282,21 @@ namespace Pit.Tests.Presentation
             _now += 1f;
             _frame.Observe(_now);
             _frame.Sync(_now + alpha * TickSeconds);
+        }
+
+        private bool HasBar(Entity unit)
+        {
+            return ViewFor(unit).HealthBar.gameObject.activeSelf;
+        }
+
+        private int MaxHpOf(Entity unit)
+        {
+            return _sim.EntityManager.GetComponentData<FinalStats>(unit).Value.MaxHp;
+        }
+
+        private void Wound(Entity unit)
+        {
+            _sim.EntityManager.SetComponentData(unit, new Health { Current = MaxHpOf(unit) - 1 });
         }
 
         private int LocationIndex(string locationKey)

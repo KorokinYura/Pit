@@ -1,6 +1,9 @@
 using System;
+using Pit.Presentation.Input;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using UnityEngine;
 
 namespace Pit.Tests.Support
 {
@@ -18,7 +21,8 @@ namespace Pit.Tests.Support
             Map = new MapView(sim.World, Watched, rig.Scene, rig.Assets, rig.Destroyer, new GroundBlend(rig.Destroyer), Props);
             Clock = new TickClock(sim.World);
             Projection = new IsoProjection(rig.Scene);
-            Units = rig.CreateUnitViews(sim, Watched, Clock, Projection, out var bodies);
+            Details = new FieldDetails(Controls, new FakeScreen(FullScreenMode.FullScreenWindow), rig.Config);
+            Units = rig.CreateUnitViews(sim, Watched, Clock, Projection, out var bodies, settings: Settings, details: Details);
             Bodies = bodies;
         }
 
@@ -32,6 +36,15 @@ namespace Pit.Tests.Support
         public TickClock Clock { get; }
 
         public IsoProjection Projection { get; }
+
+        /// <summary>The settings the unit views read: a new player's, until a test changes one.</summary>
+        public GameSettings Settings { get; } = TestSettings.Make();
+
+        /// <summary>What <see cref="Details"/> reads the keyboard through; a test that presses Alt starts and disposes it.</summary>
+        public Controls Controls { get; } = new Controls();
+
+        /// <summary>Whether every unit has a bar; synced by the test that needs it.</summary>
+        public FieldDetails Details { get; }
 
         /// <summary>The fallen characters' bodies, synced by <see cref="Units"/>.</summary>
         public Bodies Bodies { get; }

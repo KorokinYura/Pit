@@ -16,7 +16,7 @@ namespace Pit.Presentation.Units
     /// the unit views' set: no longer a unit's view (not in <see cref="UnitViews.Visible"/>, so it can't be picked), it
     /// plays die where the unit fell, its health bar and shadow hidden, lies
     /// <see cref="PresentationConfig.CorpseSeconds"/>, fades over <see cref="PresentationConfig.CorpseFadeSeconds"/> and
-    /// goes back to the pool whole (its tint, health bar and shadow back).
+    /// goes back to the pool whole (its tint and shadow back).
     /// An enemy draws no gear, so nothing here touches <see cref="UnitLayers"/>.
     /// A corpse reads nothing from the world; a death in a tick no frame saw leaves none, and a change of the watched
     /// location releases every corpse. Reads the world only: the death events, through a read-only query, and each
@@ -95,8 +95,7 @@ namespace Pit.Presentation.Units
                 }
 
                 _factory.PlaceStill(view, death.Position - _watched.Origin);
-                view.HealthBar.gameObject.SetActive(false);
-                view.Shadow.enabled = false;
+                _factory.ShowStanding(view, false);
                 _animator.Fall(view, now);
                 _views.Add(view);
             }
@@ -138,15 +137,14 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// Gives a corpse's view back whole (its tint, health bar and shadow back), so the unit that takes it next
+        /// Gives a corpse's view back whole (its tint and shadow back), so the unit that takes it next
         /// is drawn as any; the last corpse takes its place (order doesn't matter).
         /// </summary>
         private void ReleaseAt(EntityViewSet<UnitView> unitViews, int index)
         {
             var view = _views[index];
             view.Body.color = view.BodyTint;
-            view.HealthBar.gameObject.SetActive(true);
-            view.Shadow.enabled = true;
+            _factory.ShowStanding(view, true);
             unitViews.Release(view);
             int last = _views.Count - 1;
             _views[index] = _views[last];

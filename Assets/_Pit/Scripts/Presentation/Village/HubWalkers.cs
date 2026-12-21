@@ -174,9 +174,8 @@ namespace Pit.Presentation.Village
         private UnitView CreateView(UnitViewFactory factory)
         {
             var view = factory.Create();
+            // Scenery: its health bar stays hidden, as the factory makes it.
             view.Root.name = "Walker";
-            // Walkers are scenery: no health to show.
-            view.HealthBar.gameObject.SetActive(false);
             return view;
         }
 

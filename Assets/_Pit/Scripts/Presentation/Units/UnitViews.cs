@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using Pit.Presentation.Input;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
 using Pit.Sim.Combat;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
@@ -20,8 +22,9 @@ namespace Pit.Presentation.Units
     /// <summary>
     /// Draws the living units of the watched location as pooled views, each drawn between its two newest tick positions,
     /// with its class's or enemy's look, facing where it moves and playing idle or walk, an attack clip per swing (facing
-    /// its target), a shadow at its feet and a health bar. A unit gets a view when it appears and loses it when it leaves
-    /// the query (dead, destroyed, moved away, or the watched location changed); views are keyed by <see cref="Entity"/>,
+    /// its target), a shadow at its feet and, when <see cref="GameSettings.HealthBars"/> or
+    /// <see cref="FieldDetails.IsShown"/> asks for it, a health bar. A unit gets a view when it appears and loses it
+    /// when it leaves the query (dead, destroyed, moved away, or the watched location changed); views are keyed by <see cref="Entity"/>,
     /// so a reused entity index is a new view. A unit whose death a frame sees keeps its view as a corpse
     /// (<see cref="Corpses"/>); a character that leaves a body is drawn by <see cref="Bodies"/> instead, in views of their
     /// own.
@@ -45,13 +48,15 @@ namespace Pit.Presentation.Units
         private readonly Corpses _corpses;
         private readonly Bodies _bodies;
         private readonly PresentationConfig _config;
+        private readonly GameSettings _settings;
+        private readonly FieldDetails _details;
         private readonly EntityQuery _query;
         private readonly EntityViewSet<UnitView> _views;
         private readonly List<VisibleUnit> _visible = new List<VisibleUnit>();
         // The world's system version at the last walk: a chunk whose equipment or appearance changed after it has a newer one.
         private uint _lastSyncVersion;
 
-        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLooks looks, UnitAnimator animator, Corpses corpses, Bodies bodies, PresentationConfig config, ViewDestroyer destroyer)
+        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLooks looks, UnitAnimator animator, Corpses corpses, Bodies bodies, PresentationConfig config, GameSettings settings, FieldDetails details, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
@@ -64,6 +69,8 @@ namespace Pit.Presentation.Units
             _corpses = corpses;
             _bodies = bodies;
             _config = config;
+            _settings = settings;
+            _details = details;
             // Owned by the world and disposed with it. Dead is enableable: a living unit has it disabled, which None matches.
             // Team, Dead and LocationId are the living-unit definition (LivingUnits); the rest is what a view reads.
             _query = _entityManager.CreateEntityQuery(new EntityQueryDesc
@@ -166,6 +173,8 @@ namespace Pit.Presentation.Units
             _lastSyncVersion = _entityManager.GlobalSystemVersion;
             // Read once per frame: a view's move per tick is mapped through them instead of projecting two positions.
             var axes = _projection.Axes();
+            bool isEveryBarShown = _details.IsShown || _settings.HealthBars == HealthBarDisplay.Always;
+            bool isWoundedBarShown = _settings.HealthBars == HealthBarDisplay.Wounded;
             using var chunks = _query.ToArchetypeChunkArray(Allocator.Temp);
             foreach (var chunk in chunks)
             {
@@ -256,6 +265,9 @@ namespace Pit.Presentation.Units
                         view.HealthFill.localScale = new Vector3(healthFraction, 1f, 1f);
                         view.HealthFraction = healthFraction;
                     }
+
+                    // Also for a view just taken, which may still show the bar of the unit before.
+                    _factory.ShowHealthBar(view, isEveryBarShown || (isWoundedBarShown && healthFraction < 1f));
 
                     var group = hasGroup ? groups[i].Group : Entity.Null;
                     _visible.Add(new VisibleUnit(entity, position, teams[i].Value, isCharacter, group, viewPosition, CalculatePickBounds(view, viewPosition)));
