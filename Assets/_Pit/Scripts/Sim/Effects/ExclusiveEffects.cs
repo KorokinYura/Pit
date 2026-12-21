@@ -19,7 +19,16 @@ namespace Pit.Sim.Effects
         /// </summary>
         public bool WouldTake(DynamicBuffer<ActiveEffect> effects, ContentId effectId, int level, ref ContentBlob content)
         {
-            return LevelHeld(effects, effectId, ref content) <= level;
+            return WouldTake(effects, effectId, level, ref content, out _);
+        }
+
+        /// <summary>
+        /// The same, with the index of the rival it would replace (IndexOfRival; -1 with none), for the system that lands it.
+        /// </summary>
+        public bool WouldTake(DynamicBuffer<ActiveEffect> effects, ContentId effectId, int level, ref ContentBlob content, out int rival)
+        {
+            rival = IndexOfRival(effects, effectId, ref content);
+            return rival < 0 || effects[rival].Level <= level;
         }
 
         /// <summary>
@@ -68,7 +77,7 @@ namespace Pit.Sim.Effects
             return -1;
         }
 
-        /// <summary>The level of the rival on the unit (IndexOfRival); 0 with none.</summary>
+        /// <summary>The level of the rival on the unit (IndexOfRival); 0 with none, so a new application at any level would take it.</summary>
         private int LevelHeld(DynamicBuffer<ActiveEffect> effects, ContentId effectId, ref ContentBlob content)
         {
             int rival = IndexOfRival(effects, effectId, ref content);

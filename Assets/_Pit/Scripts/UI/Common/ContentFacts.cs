@@ -585,7 +585,10 @@ namespace Pit.UI.Common
                 Next = next;
             }
 
-            /// <summary>The level cut into 1…the maximum, as an index.</summary>
+            /// <summary>
+            /// The level cut into 1…the maximum, as an index: the arrays are MaxLevel long, written from the blob, so this is
+            /// SkillBlob.ClampLevel's range; the facts keep no blob to call it on (a re-bake disposes it), only these texts.
+            /// </summary>
             public int IndexOf(int level)
             {
                 return math.clamp(level, 1, Values.Length) - 1;

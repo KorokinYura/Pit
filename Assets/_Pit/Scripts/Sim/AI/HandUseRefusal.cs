@@ -8,9 +8,10 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// Whether SkillUsability refuses a skill-bar slot used by hand, and the words the player reads for it: the one place
-    /// that turns the swing start's refusals into messages, asked at the click (ManualCommandSystem) and again when the
-    /// slot is used (ManualOrders), which also words the refusal of a buff none of its targets would take
-    /// (StrongerEffectActive, from SkillHits.CollectStartTargets once the target is picked).
+    /// of the words for the swing start's refusals, asked at the click (ManualCommandSystem) and again when the slot is
+    /// used (ManualOrders). ManualOrders takes <see cref="Unusable"/> and <see cref="StrongerEffect"/> from here too: the
+    /// latter for a buff none of its targets would take (StrongerEffectActive, from SkillHits.CollectStartTargets once the
+    /// target is picked, which SkillUsability never returns).
     /// </summary>
     internal struct HandUseRefusal
     {
@@ -38,14 +39,14 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The words for one of the swing start's results; false, with no words, for None and Used, which refuse nothing.
+        /// The words for what SkillUsability's CheckItem and Check return; false, with no words, for None, which refuses
+        /// nothing.
         /// </summary>
         private bool IsRefusal(SkillUseResult result, out FixedString128Bytes reason)
         {
             switch (result)
             {
                 case SkillUseResult.None:
-                case SkillUseResult.Used:
                     reason = default;
                     return false;
 
@@ -59,10 +60,6 @@ namespace Pit.Sim.AI
 
                 case SkillUseResult.RequirementsNotMet:
                     reason = "Requirements not met.";
-                    return true;
-
-                case SkillUseResult.StrongerEffectActive:
-                    reason = StrongerEffect;
                     return true;
 
                 default:

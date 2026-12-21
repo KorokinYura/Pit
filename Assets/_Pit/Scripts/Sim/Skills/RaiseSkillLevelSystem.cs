@@ -14,7 +14,8 @@ namespace Pit.Sim.Skills
     /// Raises known skills by one level, where and when learning is allowed. Rejects, in order, a non-character, a dead
     /// character, a skill it doesn't know, a skill at its maximum level, then what SkillPurchase refuses for the next level's
     /// needs (the character's level, the gold, the book). Otherwise pays through SkillPurchase and adds 1 to the skill's
-    /// KnownSkill level; a raised passive flags the permanent stats, so its new level's modifiers apply in this tick. Any
+    /// KnownSkill level; a raised skill that gives stat modifiers (SkillBlob.ChangesStats, the rule learning flags by too)
+    /// flags the permanent stats, so its new level's modifiers apply in this tick. Any
     /// known skill with a next level is raised, a starting one too: the class's Learnable list is learning's alone.
     /// Requests are applied by character PersistentId, then skill id, as learning's; two raises of one skill in a tick
     /// raise it twice when both are paid.
@@ -106,7 +107,7 @@ namespace Pit.Sim.Skills
                 purchase.Pay(character, needs, ref wallet.ValueRW);
                 var known = knownSkills[character];
                 known[entry] = new KnownSkill { SkillId = request.SkillId, Level = level + 1 };
-                if (skill.IsPassive && statsChanged.HasComponent(character))
+                if (skill.ChangesStats && statsChanged.HasComponent(character))
                 {
                     statsChanged.SetComponentEnabled(character, true);
                 }

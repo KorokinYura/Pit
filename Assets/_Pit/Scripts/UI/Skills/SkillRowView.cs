@@ -165,7 +165,7 @@ namespace Pit.UI.Skills
             Book.gameObject.SetActive(hasBook);
             BookCount.gameObject.SetActive(hasBook);
 
-            float left = Put(Level, Level.rectTransform.anchoredPosition.x, $"Character level {_drawn.Level}", _drawn.HasLevel);
+            float left = Put(Level, Level.rectTransform.anchoredPosition.x, _needsText.LevelOf(_drawn), _drawn.HasLevel);
             if (hasGold)
             {
                 Place(GoldIcon.rectTransform, left);
@@ -183,15 +183,7 @@ namespace Pit.UI.Skills
 
             // For the skill's tooltip, whose body reads markup.
             _needs = _needsText.Of(_drawn);
-            _missing = !_isDead ? Missing(gold, book) : _drawn.IsRaisable ? "A dead character can't raise skills" : "A dead character can't learn skills";
-        }
-
-        private string Missing(string gold, string book)
-        {
-            string missing = _drawn.HasLevel ? "" : $", character level {_drawn.Level}";
-            missing += _drawn.HasGold ? "" : $", {gold} gold";
-            missing += _drawn.HasBook ? "" : $", {book}";
-            return missing.Length > 0 ? $"Missing: {missing.Substring(2)}" : "";
+            _missing = !_isDead ? _needsText.MissingOf(_drawn) : _drawn.IsRaisable ? "A dead character can't raise skills" : "A dead character can't learn skills";
         }
 
         /// <summary>Writes a need as wide as it is; returns where the next one goes.</summary>

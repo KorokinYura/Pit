@@ -460,6 +460,68 @@ namespace Pit.Tests.Save
             Assert.That(ReadyTickOf(sim, "a", "battle_cry"), Is.EqualTo(save.Tick + 140));
         }
 
+        /// <summary>
+        /// The whole path of a raise (Plan 06 M3): raised through its request, cast at its new level, saved during the
+        /// cooldown and loaded. battle_cry waits 150 ticks on level 1 and 120 on level 2 (LevelledContent), so the 110 left
+        /// are under the load's cap (the longest up to the known level, 150) and load as they were, without a warning.
+        /// </summary>
+        [Test]
+        public void Raise_Cast_SaveMidCooldown_Load_KeepsLevelAndCooldown()
+        {
+            var content = new LevelledContent().Create();
+            SaveGame save;
+            uint remaining;
+            using (var original = new SimTestWorld(content, decisions: false))
+            {
+                var hero = original.Hire("a", "warrior");
+                original.SetLevel(hero, 2);
+                original.Gold = 100;
+                original.Raise(hero, "battle_cry");
+                Assert.That(original.KnownLevel(hero, "battle_cry"), Is.EqualTo(2), "precondition: raised by its request");
+                original.SendGroup(original.CreateGroup(hero), "arena");
+                original.OrderSkill(hero, "battle_cry", hero);
+                original.Tick();
+                uint readyTick = new SkillCooldownEditor(original.EntityManager.GetBuffer<SkillCooldown>(hero)).GetReadyTick(new ContentId("battle_cry"));
+                Assert.That(readyTick, Is.EqualTo(original.CurrentTick + 120), "precondition: cast at level 2");
+                original.Tick(10);
+                remaining = readyTick - original.CurrentTick;
+                save = _writer.Write(original.World);
+            }
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.KnownLevel(sim.FindCharacter("a"), "battle_cry"), Is.EqualTo(2));
+            Assert.That(ReadyTickOf(sim, "a", "battle_cry"), Is.EqualTo(save.Tick + remaining));
+        }
+
+        /// <summary>
+        /// A passive raised through its request gives its level's modifiers after a load too: toughness gives 15% max HP on
+        /// level 2 (LevelledContent), on a level 3 warrior's 120.
+        /// </summary>
+        [Test]
+        public void RaisedPassive_SaveLoad_ModifiersOfItsLevel()
+        {
+            var content = new LevelledContent().Create();
+            var save = SaveOf(world =>
+            {
+                var hero = world.Hire("a", "warrior");
+                world.SetLevel(hero, 3);
+                world.Gold = 500;
+                world.Learn(hero, "toughness");
+                world.Raise(hero, "toughness");
+                Assert.That(world.EntityManager.GetComponentData<FinalStats>(hero).Value.MaxHp, Is.EqualTo(138), "precondition: raised, +15%");
+            }, content);
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+            sim.Tick();
+
+            Assert.That(report.Warnings, Is.Empty);
+            var hero = sim.FindCharacter("a");
+            Assert.That(sim.KnownLevel(hero, "toughness"), Is.EqualTo(2));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.MaxHp, Is.EqualTo(138));
+        }
+
         /// <summary>A learned skill gone from content is one repair, even with a saved level: the level is not warned about again.</summary>
         [Test]
         public void Load_LearnedSkillGoneWithItsLevel_OneWarning()

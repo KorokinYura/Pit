@@ -101,6 +101,7 @@ namespace Pit.Sim.Content
                 _skills.BuildEffects(ref builder, ref root, definitions.Effects);
                 _skills.RejectChancyBuffs(definitions);
                 _skills.RejectBoundOrRaisedFixedSkills(definitions);
+                _skills.RejectRaiseBelowLearning(definitions);
                 _enemies.BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
                 var setOfItem = _sets.CollectSetPieces(definitions.Sets, definitions.Items, ids);
                 _items.BuildItems(ref builder, ref root, definitions.Items, definitions.Skills, setOfItem, ids);

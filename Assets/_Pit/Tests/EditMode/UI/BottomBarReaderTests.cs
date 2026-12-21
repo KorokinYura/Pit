@@ -453,6 +453,33 @@ namespace Pit.Tests.UI
             Assert.That(stage.Reader.Snapshot.Version, Is.GreaterThan(version + 50), "the cooldown kept changing");
         }
 
+        /// <summary>
+        /// With levels (Plan 06 M3, LevelledContent): a raised looped skill's known level and its level's cooldown are read
+        /// each frame, without allocation once warm.
+        /// </summary>
+        [Test]
+        public void BottomBarReader_Levelled_NoAllocationSteadyState()
+        {
+            using var stage = new BottomBarStage(content: new LevelledContent().Create());
+            stage.Sim.SetControlMode(stage.Hero, ControlMode.Manual);
+            stage.Sim.SetKnownLevel(stage.Hero, "battle_cry", 3);
+            stage.Sim.Give(stage.Hero, "rage_potion", 3);
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry", isLooped: true);
+            stage.SetSlot(stage.Hero, 1, itemKey: "rage_potion");
+            uint now = stage.Sim.CurrentTick;
+            SetReady(stage, "battle_cry", now + 100);
+            stage.Select();
+            using var clocks = stage.Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            var clock = clocks.GetSingletonEntity();
+            ReadFrames(stage, clock, now);
+            Assert.That(stage.Snapshot.Slots[0].SkillLevel, Is.EqualTo(3), "precondition: the known level");
+            uint version = stage.Reader.Snapshot.Version;
+
+            Assert.That(() => ReadFrames(stage, clock, now), Is.Not.AllocatingGCMemory());
+
+            Assert.That(stage.Reader.Snapshot.Version, Is.GreaterThan(version + 50), "the cooldown kept changing");
+        }
+
         /// <summary>100 frames, a tick and some experience each.</summary>
         private void ReadFrames(BottomBarStage stage, Entity clock, uint tick)
         {

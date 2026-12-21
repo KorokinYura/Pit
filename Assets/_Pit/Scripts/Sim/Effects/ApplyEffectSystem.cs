@@ -69,8 +69,7 @@ namespace Pit.Sim.Effects
 
                 ref var effect = ref content.Value.Effects[effectIndex];
                 var held = heldEffects[target];
-                int rival = default(ExclusiveEffects).IndexOfRival(held, effect.Id, ref content.Value);
-                if (rival >= 0 && held[rival].Level > request.Level)
+                if (!default(ExclusiveEffects).WouldTake(held, effect.Id, request.Level, ref content.Value, out int rival))
                 {
                     // Refused before the roll, so a refused request never shifts the rolls of later ones.
                     continue;

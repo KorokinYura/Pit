@@ -145,7 +145,11 @@ namespace Pit.UI.BottomBar
             return readyTick > tick ? (int)math.ceil((float)(readyTick - tick) / ticksPerSecond) : 0;
         }
 
-        /// <summary>The level a slot's use counts at: a consumable's at 1, a skill's at the level the character knows it at; 0 for none.</summary>
+        /// <summary>
+        /// The level of the slot's skill, for its tooltip and cooldown: a skill's at the level the character knows it at; a
+        /// consumable's use skill's only level (1: its EffectPriority is a priority among exclusive effects, not a skill
+        /// level); 0 for none.
+        /// </summary>
         private int LevelOf(int skill, bool isItem, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
         {
             if (skill < 0)

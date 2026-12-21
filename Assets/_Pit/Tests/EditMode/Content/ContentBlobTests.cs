@@ -1396,6 +1396,61 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
+        /// A skill's level 2 needs a character level at least the one every class's Learnable entry for it needs, so a skill
+        /// is never raised below the level it is learned at; the error names the skill and the class. The warrior learns
+        /// whirlwind from level 5, the cleric second_wind from 1 and the warrior from 3.
+        /// </summary>
+        [Test]
+        public void Build_RaiseNeedsLevelBelowLearning_Throws()
+        {
+            var below = new TestContent().Create();
+            Skill(below, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 4, CooldownTicks = 100, DamagePercent = 175 });
+            Assert.That(() => new ContentBlobBuilder().Build(below), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'whirlwind'").And.Message.Contains("'warrior'"));
+
+            var belowOneClass = new TestContent().Create();
+            Skill(belowOneClass, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 2, CooldownTicks = 300, HealPercent = 40 });
+            Assert.That(() => new ContentBlobBuilder().Build(belowOneClass), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'second_wind'").And.Message.Contains("'warrior'"));
+
+            var equal = new TestContent().Create();
+            Skill(equal, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 5, CooldownTicks = 100, DamagePercent = 175 });
+            Skill(equal, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 3, CooldownTicks = 300, HealPercent = 40 });
+            using var blob = new ContentBlobBuilder().Build(equal);
+            Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("whirlwind"))].MaxLevel, Is.EqualTo(2), "the learning level itself");
+        }
+
+        /// <summary>
+        /// Each raise changes at least one value its tooltip shows against the level before it (a damage percent, the heal, the
+        /// effect's strength, the cooldown, a passive modifier), so "Next level:" never stands alone.
+        /// </summary>
+        [Test]
+        public void Build_RaiseChangesNothing_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, CooldownTicks = 100, DamagePercent = 150 }), "'whirlwind'"),
+                (d => Skill(d, "whirlwind").Raises.AddRange(new[]
+                {
+                    new SkillLevelDefinition { Level = 7, CooldownTicks = 100, DamagePercent = 175 },
+                    new SkillLevelDefinition { Level = 9, CooldownTicks = 100, DamagePercent = 175 },
+                }), "'whirlwind'"),
+                (d => Skill(d, "battle_cry").Raises.Add(new SkillLevelDefinition { Level = 4, CooldownTicks = 150 }), "'battle_cry'"),
+                (d => Skill(d, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 4, CooldownTicks = 300, HealPercent = 30 }), "'second_wind'"),
+                (d => Skill(d, "toughness").Raises.Add(new SkillLevelDefinition { Level = 3, PassiveModifiers = { new StatModifier { Stat = StatType.MaxHp, Percent = 10 } } }), "'toughness'"),
+            };
+
+            for (int i = 0; i < cases.Length; i++)
+            {
+                var definitions = new TestContent().Create();
+                cases[i].Break(definitions);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(cases[i].Key).And.Message.Contains("changes nothing"), $"case {i}");
+            }
+
+            var flatOnly = new TestContent().Create();
+            Skill(flatOnly, "toughness").Raises.Add(new SkillLevelDefinition { Level = 3, PassiveModifiers = { new StatModifier { Stat = StatType.MaxHp, Percent = 10, Flat = 5 } } });
+            Assert.That(() => new ContentBlobBuilder().Build(flatOnly), Throws.Nothing, "a modifier's flat part is a change");
+        }
+
+        /// <summary>
         /// A set (Plan 06 M2 Task 5) bakes its key, its items in content order and its steps with their modifiers tagged with
         /// the set only; its items name it, every other item none.
         /// </summary>

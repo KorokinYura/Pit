@@ -356,6 +356,12 @@ namespace Pit.Sim.Content
         /// <summary>Deals damage on every level: a physical percent, a magic percent, or both.</summary>
         public bool Damages => Levels[0].Damages;
 
+        /// <summary>
+        /// Gives stat modifiers while known (a passive's, on every level, naming the same stats): learning or raising it
+        /// rebuilds the character's permanent stats (LearnSkillSystem, RaiseSkillLevelSystem).
+        /// </summary>
+        public bool ChangesStats => Levels[0].PassiveModifiers.Length > 0;
+
         ContentId IContentEntry.Id => Id;
 
         /// <summary>

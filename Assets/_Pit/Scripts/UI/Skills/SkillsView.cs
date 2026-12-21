@@ -208,7 +208,7 @@ namespace Pit.UI.Skills
             NothingToLearn.gameObject.SetActive(_rowCount == 0);
         }
 
-        /// <summary>The line before the raise rows, when skills to learn stand above them; in the gap that ends the last one's step.</summary>
+        /// <summary>The line before the raise rows, when skills to learn stand above them; centered in the gap that ends the last one's step.</summary>
         private void DrawDivider(int learnRows, bool hasRaises)
         {
             bool isShown = learnRows > 0 && hasRaises;
@@ -220,7 +220,10 @@ namespace Pit.UI.Skills
 
             _dividerRows = learnRows;
             float gap = LearnScroll.Step - ((RectTransform)Template.transform).rect.height;
-            RaiseDivider.anchoredPosition = new Vector2(RaiseDivider.anchoredPosition.x, -(learnRows * LearnScroll.Step) + gap);
+            // Its middle on the gap's middle, on whole units, so it reads as a separator, not as either row's edge.
+            float middle = -(learnRows * LearnScroll.Step) + gap / 2f;
+            float height = RaiseDivider.rect.height;
+            RaiseDivider.anchoredPosition = new Vector2(RaiseDivider.anchoredPosition.x, Mathf.Round(middle + (RaiseDivider.pivot.y - 0.5f) * height));
         }
 
         /// <summary>Shows the next rows: the skills to learn, or the known ones to raise.</summary>

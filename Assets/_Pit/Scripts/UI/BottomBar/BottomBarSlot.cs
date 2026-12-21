@@ -19,7 +19,10 @@ namespace Pit.UI.BottomBar
         public readonly int Count;
         /// <summary>False dims the slot (<see cref="Pit.UI.Common.SkillUseCheck"/> decides); cooling down alone doesn't make it so.</summary>
         public readonly bool CanBeUsed;
-        /// <summary>The level its skill counts at, for its tooltip: the known level, 1 for a consumable's use; 0 for an empty slot.</summary>
+        /// <summary>
+        /// Its skill's level, for its tooltip: the known level; for a consumable its use skill's only level, 1 (the item's
+        /// EffectPriority is not a skill level); 0 for an empty slot.
+        /// </summary>
         public readonly int SkillLevel;
 
         public BottomBarSlot(ContentId skillId, ContentId itemId, bool isLooped, SkillRole role, float cooldownLeft, int secondsLeft, int count, bool canBeUsed, int skillLevel)

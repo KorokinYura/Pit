@@ -91,6 +91,7 @@ namespace Pit.Sim.Content
 
             var levels = builder.Allocate(ref entry.Levels, 1 + definition.Raises.Count);
             BuildLevel(ref builder, ref levels[0], first, default, entry.Id);
+            var previous = first;
             int previousLevel = 1;
             for (int r = 0; r < definition.Raises.Count; r++)
             {
@@ -98,6 +99,7 @@ namespace Pit.Sim.Content
                 int level = r + 2;
                 RejectBadLevelNumbers(definition.Key, raise, level, previousLevel);
                 RejectChangedShape(definition, first, raise, level);
+                RejectUnchanged(definition, previous, raise, level);
                 var bookId = _keys.ResolveOptional(raise.Book, ids.Items, "item", definition.Key);
                 if (!bookId.IsNone && !ids.SkillBooks.Contains(bookId))
                 {
@@ -106,6 +108,7 @@ namespace Pit.Sim.Content
 
                 var needs = new SkillNeedsBlob { Level = raise.Level, GoldCost = raise.GoldCost, BookItemId = bookId };
                 BuildLevel(ref builder, ref levels[r + 1], raise, needs, entry.Id);
+                previous = raise;
                 previousLevel = raise.Level;
             }
         }
@@ -143,6 +146,31 @@ namespace Pit.Sim.Content
             if (raise.Damages != first.Damages || raise.Heals != first.Heals || effectChanged || cooldownChanged || modifiersChanged)
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes the skill's shape: it must damage, heal, apply its effect (power above 0; 100 without an effect) and have a cooldown exactly as level 1 does, and its passive modifiers name level 1's stats in the same order.");
+            }
+        }
+
+        /// <summary>
+        /// A raise changes at least one value its tooltip shows against the level before it (M3 [builder]): a damage percent,
+        /// the heal, the effect's strength, the cooldown or a passive modifier's flat or percent part, so the tooltip's
+        /// "Next level:" always lists something.
+        /// </summary>
+        private void RejectUnchanged(SkillDefinition definition, SkillLevelDefinition previous, SkillLevelDefinition raise, int level)
+        {
+            bool isChanged = raise.CooldownTicks != previous.CooldownTicks
+                || raise.DamagePercent != previous.DamagePercent
+                || raise.MagicDamagePercent != previous.MagicDamagePercent
+                || raise.HealPercent != previous.HealPercent
+                || raise.HealAmount != previous.HealAmount
+                || raise.EffectPowerPercent != previous.EffectPowerPercent;
+            // RejectChangedShape ran first: both lists name the same stats in the same order.
+            for (int m = 0; !isChanged && m < raise.PassiveModifiers.Count; m++)
+            {
+                isChanged = raise.PassiveModifiers[m].Flat != previous.PassiveModifiers[m].Flat || raise.PassiveModifiers[m].Percent != previous.PassiveModifiers[m].Percent;
+            }
+
+            if (!isChanged)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes nothing against level {level - 1}: it must change a damage percent, the heal, the effect power, the cooldown or a passive modifier.");
             }
         }
 
@@ -256,6 +284,26 @@ namespace Pit.Sim.Content
                 foreach (var skillKey in enemy.Skills)
                 {
                     RejectBoundOrRaised(definitions.Skills, skillKey, $"a skill of enemy '{enemy.Key}'");
+                }
+            }
+        }
+
+        /// <summary>
+        /// A skill's level 2 needs a character level at least the one each class's Learnable entry for the skill needs (M3
+        /// [builder]), so raising a skill never asks less than learning it did. Runs after the classes and the skills are
+        /// resolved, so every key is known.
+        /// </summary>
+        public void RejectRaiseBelowLearning(ContentDefinitions definitions)
+        {
+            foreach (var characterClass in definitions.Classes)
+            {
+                foreach (var learnable in characterClass.Learnable)
+                {
+                    var skill = definitions.Skills.Find(definition => definition.Key == learnable.Skill);
+                    if (skill.Raises.Count > 0 && skill.Raises[0].Level < learnable.Level)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' level 2 needs character level {skill.Raises[0].Level}, below the level {learnable.Level} class '{characterClass.Key}' learns it at (its Learnable entry).");
+                    }
                 }
             }
         }

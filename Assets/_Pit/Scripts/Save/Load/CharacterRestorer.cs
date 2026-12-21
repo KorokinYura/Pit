@@ -264,8 +264,10 @@ namespace Pit.Save.Load
                     continue;
                 }
 
-                int maxLevel = _content.Value.Skills[_content.Value.FindSkill(new ContentId(saved.Skill))].MaxLevel;
-                int level = Math.Clamp(saved.Level, 1, maxLevel);
+                ref var skill = ref _content.Value.Skills[_content.Value.FindSkill(new ContentId(saved.Skill))];
+                int maxLevel = skill.MaxLevel;
+                // The range is the skill's (ClampLevel); the comparisons below only choose the warning.
+                int level = skill.ClampLevel(saved.Level);
                 if (saved.Level > maxLevel)
                 {
                     _context.Warn($"Character '{record.Name}' knows skill {saved.Skill} at level {saved.Level}, above its maximum of {maxLevel}; it is loaded at level {maxLevel}.");

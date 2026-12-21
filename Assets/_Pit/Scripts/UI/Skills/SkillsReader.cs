@@ -48,15 +48,17 @@ namespace Pit.UI.Skills
 
             var skills = Snapshot.Value;
             var gear = default(SkillUseCheck).GearOf(_entityManager, _character, ref content.Blob.Value);
+            // Taken once per read: every row asks it.
+            var known = _entityManager.GetBuffer<KnownSkill>(_character, true);
             // No short circuit: each is read.
-            bool isChanged = skills.SetOwner(character.Name, character.IsDead) | skills.SetGear(gear) | ReadRows(skills, character, gear, content.Blob);
+            bool isChanged = skills.SetOwner(character.Name, character.IsDead) | skills.SetGear(gear) | ReadRows(skills, character, gear, known, content.Blob);
             if (isChanged)
             {
                 Snapshot.Set(skills);
             }
         }
 
-        private bool ReadRows(SkillsSnapshot skills, in RosterCharacter character, GearTypes gear, BlobAssetReference<ContentBlob> content)
+        private bool ReadRows(SkillsSnapshot skills, in RosterCharacter character, GearTypes gear, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
         {
             int classIndex = content.Value.FindClass(character.ClassId);
             if (classIndex < 0)
@@ -75,25 +77,25 @@ namespace Pit.UI.Skills
                     continue;
                 }
 
-                var row = Knows(skill)
-                    ? ReadKnown(skill, character, gear, content)
+                var row = Knows(known, skill)
+                    ? ReadKnown(skill, character, gear, known, content)
                     : new SkillRow(skill, IsPassive(skill, ref content.Value), false, false);
                 isChanged |= skills.SetRow(count++, row);
             }
 
             for (int i = 0; i < characterClass.Learnable.Length; i++)
             {
-                isChanged |= skills.SetRow(count++, ReadLearnable(characterClass.Learnable[i], character, gear, content));
+                isChanged |= skills.SetRow(count++, ReadLearnable(characterClass.Learnable[i], character, gear, known, content));
             }
 
             return isChanged | skills.EndRowsAt(count);
         }
 
-        private SkillRow ReadLearnable(in LearnableSkillBlob learnable, in RosterCharacter character, GearTypes gear, BlobAssetReference<ContentBlob> content)
+        private SkillRow ReadLearnable(in LearnableSkillBlob learnable, in RosterCharacter character, GearTypes gear, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
         {
-            if (Knows(learnable.SkillId))
+            if (Knows(known, learnable.SkillId))
             {
-                return ReadKnown(learnable.SkillId, character, gear, content);
+                return ReadKnown(learnable.SkillId, character, gear, known, content);
             }
 
             CountBooks(learnable.Needs.BookItemId, content, out int books, out int stashed);
@@ -101,7 +103,7 @@ namespace Pit.UI.Skills
         }
 
         /// <summary>A known skill at its level, with its next level's needs below the maximum; one the content lacks at level 1 of 1.</summary>
-        private SkillRow ReadKnown(ContentId skillId, in RosterCharacter character, GearTypes gear, BlobAssetReference<ContentBlob> content)
+        private SkillRow ReadKnown(ContentId skillId, in RosterCharacter character, GearTypes gear, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
         {
             bool canBeUsed = CanUse(skillId, gear, ref content.Value);
             int index = content.Value.FindSkill(skillId);
@@ -111,7 +113,7 @@ namespace Pit.UI.Skills
             }
 
             ref var skill = ref content.Value.Skills[index];
-            int level = default(KnownLevels).LevelIn(_entityManager.GetBuffer<KnownSkill>(_character, true), ref skill);
+            int level = default(KnownLevels).LevelIn(known, ref skill);
             // A copy of plain values; at the maximum the maximum's own, which the row doesn't read.
             var next = skill.AtLevel(level + 1).Needs;
             int books = 0;
@@ -150,9 +152,8 @@ namespace Pit.UI.Skills
             return index >= 0 && content.Skills[index].IsPassive;
         }
 
-        private bool Knows(ContentId skill)
+        private bool Knows(DynamicBuffer<KnownSkill> known, ContentId skill)
         {
-            var known = _entityManager.GetBuffer<KnownSkill>(_character, true);
             for (int i = 0; i < known.Length; i++)
             {
                 if (known[i].SkillId == skill)

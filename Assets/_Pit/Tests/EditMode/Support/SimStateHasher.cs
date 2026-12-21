@@ -21,11 +21,11 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
-    /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills, heal threshold, search distance, appearance, fallen and its tick, its body's location and position, on its way back after a Rejoin, health, position, swing, manual order),
+    /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, heal threshold, search distance, appearance, fallen and its tick, its body's location and position, on its way back after a Rejoin, health, position, swing, manual order),
     /// every group (target mode, location, members in order), every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
     /// every enemy (location, health, position, effects, cooldowns, swing), spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
-    /// compared bit for bit.
+    /// compared bit for bit; a unit's effects count with their level and strength, its swing with its level.
     /// Two runs with equal hashes played out the same.
     /// </summary>
     public sealed class SimStateHasher
@@ -272,7 +272,8 @@ namespace Pit.Tests.Support
 
         /// <summary>
         /// Skill cooldowns of any unit or character (a character keeps them in the hub), then health, death, exact
-        /// position, effects, swing (enabled, skill, target's PersistentId, start and impact ticks) and manual order of
+        /// position, effects (with their level and strength), swing (enabled, skill, target's PersistentId, start and impact
+        /// ticks, level) and manual order of
         /// a unit in a location.
         /// </summary>
         private void AddUnitState(SimTestWorld sim, Entity unit)
@@ -301,6 +302,8 @@ namespace Pit.Tests.Support
             {
                 Add(effect.EffectId.Value);
                 Add(effect.RemainingTicks);
+                Add(effect.Level);
+                Add(effect.PowerPercent);
             }
 
             var swing = entities.GetComponentData<Swing>(unit);
@@ -309,6 +312,7 @@ namespace Pit.Tests.Support
             Add(IdOf(sim, swing.Target));
             Add((ulong)swing.StartTick);
             Add((ulong)swing.ImpactTick);
+            Add(swing.Level);
 
             if (entities.HasComponent<ManualOrder>(unit))
             {

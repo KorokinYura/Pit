@@ -270,6 +270,51 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
+        /// The pooled view opened for another character after a raise row, the divider and a corner level were shown: none
+        /// of them stays. Mira knows Battle cry at its maximum, so she has no raise row and no divider, and her icon says 3.
+        /// </summary>
+        [Test]
+        public void Reopen_AfterRaiseRow_ForAnotherCharacter_NothingCarriesOver()
+        {
+            UseLevelledContent();
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.SetKnownLevel(other, "battle_cry", 3);
+            var his = OpenOnLearn(_stage.Hero);
+            Assert.That(Shown(his).Select(row => row.Name.text), Has.Member("Battle cry \u2192 level 2"), "precondition: a raise row");
+            Assert.That(his.RaiseDivider.gameObject.activeSelf, Is.True, "precondition: the divider");
+            Assert.That(his.ActiveGrid.Slots[0].Level.text, Is.EqualTo("1"), "precondition: a corner level");
+            _stage.Panel.Windows.TryCloseFocused();
+
+            var hers = OpenOnLearn(other);
+
+            Assert.That(hers, Is.SameAs(his), "the pooled view");
+            Assert.That(Shown(hers).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Whirlwind", "Second wind" }));
+            Assert.That(Shown(hers).Any(row => row.Drawn.IsRaisable || row.Learn.Label.text == "Raise"), Is.False, "no raise row");
+            Assert.That(hers.RaiseDivider.gameObject.activeSelf, Is.False, "no divider");
+            Assert.That(hers.ActiveGrid.Slots[0].Level.text, Is.EqualTo("3"));
+        }
+
+        /// <summary>Only the newest opening's controller hears Raise: one order, for its character.</summary>
+        [Test]
+        public void Reopen_RaiseClickSendsOnce()
+        {
+            UseLevelledContent();
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.Gold = 100;
+            Sim.SetLevel(other, 2);
+            OpenOnLearn(_stage.Hero);
+            _stage.Panel.Windows.TryCloseFocused();
+            var view = OpenOnLearn(other);
+            var raise = Shown(view).Single(row => row.Drawn.IsRaisable);
+            Assert.That(raise.Learn.interactable, Is.True, "precondition");
+
+            _stage.Click(raise.Learn);
+
+            Assert.That(_stage.Panel.CharacterOrders.Raised, Is.EqualTo(new[] { (other, new ContentId("battle_cry")) }));
+            Assert.That(_stage.Panel.CharacterOrders.Learned, Is.Empty);
+        }
+
+        /// <summary>
         /// The next level of each known skill comes after the learnable rows (Plan 06 M3 Task 4): "Battle cry → level 2", its
         /// needs, and Raise, enabled once everything is met; an order is sent once and held until a tick has run.
         /// </summary>
@@ -392,6 +437,8 @@ namespace Pit.Tests.UI
             Assert.That(top, Is.LessThanOrEqualTo(above.anchoredPosition.y - above.rect.height), "below the last skill to learn");
             Assert.That(top - divider.rect.height, Is.GreaterThanOrEqualTo(below.anchoredPosition.y), "above the first skill to raise");
             Assert.That(below.anchoredPosition.y - above.anchoredPosition.y, Is.EqualTo(-view.LearnScroll.Step), "the rows stay a step apart");
+            float gapMiddle = (above.anchoredPosition.y - above.rect.height + below.anchoredPosition.y) / 2f;
+            Assert.That(top - divider.rect.height / 2f, Is.EqualTo(gapMiddle).Within(0.5f), "in the middle of the gap, a separator rather than a row's border");
         }
 
         private void AssertMissing(SkillRowView row, string missing)
