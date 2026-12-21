@@ -18,7 +18,7 @@ namespace Pit.UI.Common
             Warning = tag.Of(config.WarningColor);
         }
 
-        /// <summary>What the item is: its kind line ("One-handed weapon · Rank 1"), its type.</summary>
+        /// <summary>What the item is: its kind line ("One-handed sword · Rank 1"), the hover tooltip's type.</summary>
         public string Kind { get; }
 
         /// <summary>The +N before the name and the enhancement's part of a stat.</summary>

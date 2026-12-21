@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
@@ -22,7 +23,7 @@ namespace Pit.Tests.UI
 {
     public sealed class ItemCardTests
     {
-        private const string SwordKind = "One-handed weapon · Rank 2";
+        private const string SwordKind = "One-handed sword · Rank 2";
         private readonly Entity _instance = new Entity { Index = 5, Version = 1 };
         private ItemStage _stage = null!;
         private TestCardSlot _slot = null!;
@@ -508,48 +509,72 @@ namespace Pit.Tests.UI
             // Measuring a string (GetPreferredValues(string, …)) writes that string into the text's own arrays, so the card's
             // text is kept before and set back after, empty first so the setter doesn't skip it as unchanged.
             string written = body.text;
-            float width = body.GetPreferredValues("One-handed weapon ·", float.PositiveInfinity, float.PositiveInfinity).x + 1f;
+            float width = body.GetPreferredValues("One-handed sword ·", float.PositiveInfinity, float.PositiveInfinity).x + 1f;
             body.rectTransform.sizeDelta = new Vector2(width, 1000f);
             body.text = string.Empty;
             body.text = written;
             body.ForceMeshUpdate();
-            Assert.That((LineText(body, 0), LineText(body, 1)), Is.EqualTo(("One-handed weapon", "· Rank 2")));
+            Assert.That((LineText(body, 0), LineText(body, 1)), Is.EqualTo(("One-handed sword", "· Rank 2")));
             var config = _stage.Ui.Config;
             string kind = default(ColorTag).Of(config.ItemKindColor);
-            Assert.That(body.text, Does.StartWith($"{kind}One-handed weapon <nobr>· Rank 2</nobr></color>\n"), "each later part kept whole with its dot");
+            Assert.That(body.text, Does.StartWith($"{kind}One-handed sword <nobr>· Rank 2</nobr></color>\n"), "each later part kept whole with its dot");
         }
 
         /// <summary>
-        /// Yura's reference: the name's line says the weapon's family or the armor piece's type at its right, left of the
-        /// padlock, in the card and in the tooltip; an item without a type says none.
+        /// Yura (2026-12-21): the card's name line has no type at its right (its kind line names it), so the name has the
+        /// line and, with the padlock, leaves only its room; the hover tooltip, with no kind line, keeps its short type.
         /// </summary>
         [Test]
-        public void Card_TypeAtRight_ArmorAndWeapon()
+        public void Card_NoTypeAtRight_TooltipKeepsIt()
         {
             Card.Open(_slot);
-            Assert.That(Card.Box.Type.gameObject.activeSelf, Is.True);
-            Assert.That(Card.Box.Type.text, Is.EqualTo("Sword"));
-            AssertTypeAtRight(Card.Box, Card.LockRoom);
-
+            Assert.That(Card.Box.Type.text, Is.Empty);
+            Assert.That(Card.Box.Type.gameObject.activeSelf, Is.False);
+            Assert.That(Card.Box.Name.margin.z, Is.EqualTo(Card.LockRoom).Within(0.5f), "the name leaves the padlock's room only");
             Open(new ShownItem(_stage.ClothArmor, place: ItemPlace.Inventory));
-            Assert.That(Card.Box.Type.text, Is.EqualTo("Robe"));
-            AssertTypeAtRight(Card.Box, Card.LockRoom);
-            _slot.CanLock = false;
+            Assert.That(Card.Box.Type.text, Is.Empty);
             Open(new ShownItem(_stage.LeatherCap, place: ItemPlace.Inventory));
-            Assert.That(Card.Box.Type.text, Is.EqualTo("Light"));
-            AssertTypeAtRight(Card.Box, 0f);
-            Open(new ShownItem(_stage.Ring, place: ItemPlace.Inventory));
-            Assert.That(Card.Box.Type.gameObject.activeSelf, Is.False, "a ring has no type");
-            Assert.That(Card.Box.Name.margin.z, Is.Zero, "the name has the line");
+            Assert.That(Card.Box.Type.text, Is.Empty);
 
             var other = _stage.CreateSlot(300f, 300f);
             _stage.Parts.ItemTooltip.Show(other, other, new ShownItem(_stage.Sword));
             var tooltip = _stage.Parts.Tooltip;
             Assert.That(tooltip.Type.text, Is.EqualTo("Sword"));
             AssertTypeAtRight(tooltip, 0f);
+            _stage.Parts.ItemTooltip.Show(other, other, new ShownItem(_stage.ClothArmor));
+            Assert.That(tooltip.Type.text, Is.EqualTo("Robe"));
             tooltip.Show(other, other, "Slash", "A skill.");
             Assert.That(tooltip.Type.gameObject.activeSelf, Is.False, "another tooltip has none");
             Assert.That(tooltip.Name.margin.z, Is.Zero);
+        }
+
+        /// <summary>Yura (2026-12-21): the kind line names what the item is in one phrase, then its rank.</summary>
+        [Test]
+        public void KindLine_NamesTheWeaponOrArmorType()
+        {
+            var cases = new (string Key, EquipmentType Equipment, WeaponType Weapon, ArmorType Armor, string Line)[]
+            {
+                ("fine_sword", EquipmentType.OneHandedWeapon, WeaponType.OneHandedSword, ArmorType.None, "One-handed sword · Rank 2"),
+                ("fine_sword", EquipmentType.TwoHandedWeapon, WeaponType.TwoHandedAxe, ArmorType.None, "Two-handed axe · Rank 2"),
+                ("fine_sword", EquipmentType.Shield, WeaponType.Shield, ArmorType.None, "Shield · Rank 2"),
+                ("fine_sword", EquipmentType.TwoHandedWeapon, WeaponType.MagicBow, ArmorType.None, "Magic bow · Rank 2"),
+                ("leather_cap", EquipmentType.Helmet, WeaponType.None, ArmorType.Light, "Light helmet · Rank 0"),
+                ("cloth_armor", EquipmentType.Armor, WeaponType.None, ArmorType.Robe, "Robe armor · Rank 0"),
+                ("cloth_armor", EquipmentType.Armor, WeaponType.None, ArmorType.Heavy, "Heavy armor · Rank 0"),
+                ("cloth_gloves", EquipmentType.Gloves, WeaponType.None, ArmorType.Robe, "Robe gloves · Rank 0"),
+                ("plain_ring", EquipmentType.Ring, WeaponType.None, ArmorType.None, "Ring"),
+                ("potion", EquipmentType.None, WeaponType.None, ArmorType.None, "Consumable"),
+            };
+            foreach (var kind in cases)
+            {
+                Assert.That(_stage.Assets.TryGetItem(new ContentId(kind.Key), out var asset), Is.True);
+                asset.Equipment = kind.Equipment;
+                asset.Weapon = kind.Weapon;
+                asset.Armor = kind.Armor;
+                var text = new ItemText(_stage.Assets, _stage.Ui.Config, _stage.Parts.Facts, new ItemSetText(_stage.Assets, _stage.Ui.Config, _stage.Parts.Facts), _stage.Parts.SelectedSets);
+
+                Assert.That(Regex.Replace(text.KindLineOf(new ContentId(kind.Key)), "<[^>]*>", ""), Is.EqualTo(kind.Line));
+            }
         }
 
         /// <summary>Yura's reference: a stat the enhancement changed says its base and the enhancement's part in brackets.</summary>
@@ -577,7 +602,7 @@ namespace Pit.Tests.UI
             Open(new ShownItem(_stage.ClothArmor, place: ItemPlace.Inventory, sets: worn));
 
             AssertBody(
-                "Armor · Rank 0", "Max health 5", "Physical defense 1",
+                "Robe armor · Rank 0", "Max health 5", "Physical defense 1",
                 "Cloth set (2/4)", "  Cloth hood", "  Cloth armor", "  Cloth gloves", "  Cloth boots",
                 "2 pieces: Physical defense +1", "4 pieces: Magic defense +1, Max health +10",
                 "About the Cloth armor.", "Price 120", "Right click: equip");

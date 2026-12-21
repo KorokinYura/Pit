@@ -11,7 +11,7 @@ namespace Pit.UI.Common
 {
     /// <summary>
     /// What the interface says about an item, after Yura's reference (2026-12-20): its name with +N before it, the type at
-    /// the name's right, its tooltip's short text and its card's whole one, a set's piece's set (<see cref="ItemSetText"/>)
+    /// the name's right in the hover tooltip (the card's kind line names it instead), its tooltip's short text and its card's whole one, a set's piece's set (<see cref="ItemSetText"/>)
     /// counted on its owner's gear or, for an item of no one's, the selected character's. Each part of the texts in its own
     /// color (Yura, 2026-12-21), the UiConfig's, as markup made once.
     /// </summary>
@@ -73,7 +73,7 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// What the name's line says at its right, made once per item: a weapon's family ("Sword", "Bow"), an armor piece's
+        /// What the hover tooltip's name line says at its right (the card shows none), made once per item: a weapon's family ("Sword", "Bow"), an armor piece's
         /// type ("Robe", "Light", "Heavy"); empty for anything else.
         /// </summary>
         public string TypeOf(ContentId id)
@@ -181,7 +181,7 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// "One-handed weapon · Rank 1", "Consumable": what the item is in one line, as its card and the
+        /// "One-handed sword · Rank 1", "Light helmet · Rank 0", "Consumable": what the item is in one line, as its card and the
         /// shop's and the forge's tooltips say it, made once per item, each later part with its dot kept on one line; in
         /// <see cref="UiConfig.ItemKindColor"/>, no rarity word (Yura, 2026-12-21: the slot's frame shows it). For a text that reads markup; empty for
         /// no item.
@@ -198,7 +198,8 @@ namespace Pit.UI.Common
                 return line;
             }
 
-            _line.Clear().Append(Markup.Kind).Append(asset.Kind == ItemKind.Equipment ? WordsFor(asset.Equipment) : WordsFor(asset.Kind));
+            _line.Clear().Append(Markup.Kind);
+            AppendKind(_line, asset);
             if (_line.Length > Markup.Kind.Length)
             {
                 _line[Markup.Kind.Length] = char.ToUpperInvariant(_line[Markup.Kind.Length]);
@@ -395,6 +396,27 @@ namespace Pit.UI.Common
         private void AddHint(StringBuilder text, string hint)
         {
             AddLine(text, Markup.Hint).Append(hint).Append(EndColor);
+        }
+
+        /// <summary>What the item is: a weapon's type ("one-handed sword"), an armor piece's type and slot ("light helmet"), else its kind.</summary>
+        private void AppendKind(StringBuilder text, ItemAsset asset)
+        {
+            if (asset.Kind != ItemKind.Equipment)
+            {
+                text.Append(WordsFor(asset.Kind));
+            }
+            else if (asset.Weapon != WeaponType.None)
+            {
+                default(GearNames).AppendWeapon(text, asset.Weapon);
+            }
+            else if (asset.Armor != ArmorType.None && asset.Equipment is EquipmentType.Helmet or EquipmentType.Armor or EquipmentType.Gloves or EquipmentType.Boots)
+            {
+                default(GearNames).AppendArmors(text, asset.Armor).Append(' ').Append(WordsFor(asset.Equipment));
+            }
+            else
+            {
+                text.Append(WordsFor(asset.Equipment));
+            }
         }
 
         private string WordsFor(ItemKind kind)

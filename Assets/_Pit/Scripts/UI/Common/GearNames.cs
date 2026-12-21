@@ -6,8 +6,8 @@ namespace Pit.UI.Common
     /// <summary>
     /// Weapon and armor types as the interface names them, lower case, apart by ", ": a family whose one- and two-handed
     /// types are both there is named once ("sword", "axe", "staff"), any other type by its full name ("one-handed sword",
-    /// "spear", "magic bow", "wand"), in the enums' order. A weapon's family alone ("sword", "bow") is what an item's card
-    /// says at its name's right. <c>default(GearNames)</c> is enough to call it.
+    /// "spear", "magic bow", "wand"), in the enums' order. A weapon's family alone ("sword", "bow") is what an item's hover
+    /// tooltip says at its name's right; one type's full name starts the card's kind line. <c>default(GearNames)</c> is enough to call it.
     /// </summary>
     public readonly struct GearNames
     {
@@ -31,6 +31,12 @@ namespace Pit.UI.Common
             AppendPair(text, start, weapons, WeaponType.OneHandedStaff, WeaponType.TwoHandedStaff, Staff, "one-handed staff", "two-handed staff");
             AppendType(text, start, weapons, WeaponType.Wand, Wand);
             return text;
+        }
+
+        /// <summary>One weapon type's full name ("one-handed sword", "spear", "magic bow"); nothing for none.</summary>
+        public StringBuilder AppendWeapon(StringBuilder text, WeaponType weapon)
+        {
+            return AppendWeapons(text, weapon);
         }
 
         /// <summary>The family of a weapon of one type ("sword" for either sword, "bow" for either bow); nothing for none.</summary>

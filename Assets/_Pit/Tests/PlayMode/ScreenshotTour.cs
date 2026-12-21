@@ -186,7 +186,9 @@ namespace Pit.Tests.PlayMode
             Assert.That(card.IsOpen, Is.True, "the weapon's card is open");
             card.Box.Name.ForceMeshUpdate();
             Assert.That(card.Box.Name.GetParsedText(), Does.StartWith("+3 "), "the enhancement before the name");
-            Assert.That(card.Box.Type.gameObject.activeSelf, Is.True, "the weapon's type at the name's right");
+            Assert.That(card.Box.Type.gameObject.activeSelf, Is.False, "no type at the name's right, the kind line names it");
+            card.Box.Description.ForceMeshUpdate();
+            Assert.That(card.Box.Description.GetParsedText(), Does.StartWith("One-handed sword"), "the kind line names the weapon's type");
             Shoot("17-item-card-enhanced");
         }
 
