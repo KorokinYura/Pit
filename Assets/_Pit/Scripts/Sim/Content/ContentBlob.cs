@@ -319,10 +319,8 @@ namespace Pit.Sim.Content
     public struct LearnableSkillBlob
     {
         public ContentId SkillId;
-        public int Level;
-        public int GoldCost;
-        /// <summary>None when no book is needed.</summary>
-        public ContentId BookItemId;
+        /// <summary>What learning it takes, as a raise's level takes its own.</summary>
+        public SkillNeedsBlob Needs;
     }
 
     public struct SkillBlob : IContentEntry
@@ -413,7 +411,7 @@ namespace Pit.Sim.Content
         public bool Damages => DamagePercent > 0 || MagicDamagePercent > 0;
     }
 
-    /// <summary>What raising a skill to a level needs.</summary>
+    /// <summary>What learning a skill or raising it to a level needs.</summary>
     public struct SkillNeedsBlob
     {
         /// <summary>The character's level.</summary>

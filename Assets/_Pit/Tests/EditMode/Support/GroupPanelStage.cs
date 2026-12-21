@@ -242,10 +242,10 @@ namespace Pit.Tests.Support
             return Sim.EntityManager.GetBuffer<GroupMemberEntry>(group, true)[index].Character;
         }
 
-        /// <summary>A buff or a debuff on a character out in a location, after those it has, as if it was just put on it.</summary>
-        public void AddEffect(Entity character, string key, int ticks)
+        /// <summary>A buff or a debuff on a character out in a location, after those it has, as if it was just put on it at that strength.</summary>
+        public void AddEffect(Entity character, string key, int ticks, int powerPercent = 100)
         {
-            Sim.EntityManager.GetBuffer<ActiveEffect>(character).Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = ticks, Level = 1, PowerPercent = 100 });
+            Sim.EntityManager.GetBuffer<ActiveEffect>(character).Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = ticks, Level = 1, PowerPercent = powerPercent });
         }
 
         /// <summary>One frame, with a new tick for the roster: what is watched and selected, the roster, the quests, the waiting reorders, the open windows, the panel, the top bar, then what goes with what it came from.</summary>
@@ -360,7 +360,7 @@ namespace Pit.Tests.Support
 
         private SkillsWindowFactory CreateSkillsFactory()
         {
-            return new SkillsWindowFactory(Sim.World, Roster, new StashCounts(Sim.World), Clock, CharacterOrders, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.SkillTooltip, Parts.Drag);
+            return new SkillsWindowFactory(Sim.World, Roster, new StashCounts(Sim.World), Clock, CharacterOrders, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.SkillTooltip, Parts.SkillNeeds, Parts.Drag);
         }
 
         private StatsWindowFactory CreateStatsFactory()

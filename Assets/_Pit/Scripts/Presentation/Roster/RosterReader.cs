@@ -246,7 +246,7 @@ namespace Pit.Presentation.Roster
             foreach (var effect in effects)
             {
                 int secondsLeft = (effect.RemainingTicks + ticksPerSecond - 1) / ticksPerSecond;
-                _next.AddEffect(new RosterEffect(effect.EffectId, _assets.IsDebuff(effect.EffectId), secondsLeft));
+                _next.AddEffect(new RosterEffect(effect.EffectId, _assets.IsDebuff(effect.EffectId), secondsLeft, effect.PowerPercent));
             }
 
             return effects.Length;

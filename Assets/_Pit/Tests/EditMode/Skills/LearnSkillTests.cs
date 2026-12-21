@@ -416,9 +416,9 @@ namespace Pit.Tests.Skills
             ref var packMule = ref blob.Value.Skills[blob.Value.FindSkill(new ContentId("pack_mule"))];
 
             Assert.That(warrior.Learnable.Length, Is.EqualTo(4));
-            Assert.That(whirlwind.Level, Is.EqualTo(5));
-            Assert.That(whirlwind.GoldCost, Is.EqualTo(0));
-            Assert.That(whirlwind.BookItemId, Is.EqualTo(new ContentId("rare_spellbook")));
+            Assert.That(whirlwind.Needs.Level, Is.EqualTo(5));
+            Assert.That(whirlwind.Needs.GoldCost, Is.EqualTo(0));
+            Assert.That(whirlwind.Needs.BookItemId, Is.EqualTo(new ContentId("rare_spellbook")));
             Assert.That(warrior.FindLearnable(new ContentId("battle_cry")), Is.EqualTo(-1));
             Assert.That(toughness.IsPassive, Is.True);
             Assert.That(toughness.AtLevel(1).PassiveModifiers[0].Percent, Is.EqualTo(10));

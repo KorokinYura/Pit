@@ -447,7 +447,7 @@ namespace Pit.Tests.UI
             ShowTab(view, SkillTab.Learn);
             var config = _stage.Panel.Ui.Config;
             var gold = view.Rows[Toughness];
-            Assert.That(gold.Level.text, Is.EqualTo("Level 2"));
+            Assert.That(gold.Level.text, Is.EqualTo("Character level 2"));
             Assert.That(gold.Level.color, Is.EqualTo(config.DisabledTextColor));
             Assert.That(gold.Gold.text, Is.EqualTo("300"));
             Assert.That(gold.Gold.color, Is.EqualTo(config.WarningColor));
@@ -515,7 +515,7 @@ namespace Pit.Tests.UI
             var assets = _stage.Panel.Assets;
 
             _stage.Panel.Hover(view.Rows[Toughness]);
-            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith($"{assets.SkillDescription(Id("toughness"))}\nMax health +10%\nLevel 2"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith($"{assets.SkillDescription(Id("toughness"))}\nMax health +10%\nNeeds: character level 2"));
         }
 
         [Test]

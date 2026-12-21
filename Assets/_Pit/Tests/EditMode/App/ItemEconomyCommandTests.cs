@@ -149,6 +149,7 @@ namespace Pit.Tests.App
             sender.SwapSkillBarSlots(character, 1, fromSeen, 12, new SkillBarSlot { ItemId = new ContentId("rage_potion") });
             sender.SetHealThreshold(character, 40);
             sender.LearnSkill(character, new ContentId("second_wind"));
+            sender.RaiseSkill(character, new ContentId("battle_cry"));
             var look = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_tan") };
             sender.SetAppearance(character, look);
 
@@ -161,6 +162,8 @@ namespace Pit.Tests.App
             Assert.That((threshold.Character, threshold.Percent), Is.EqualTo((character, 40)));
             var learn = Request<LearnSkillRequest>(entityManager);
             Assert.That((learn.Character, learn.SkillId), Is.EqualTo((character, new ContentId("second_wind"))));
+            var raise = Request<RaiseSkillLevelRequest>(entityManager);
+            Assert.That((raise.Character, raise.SkillId), Is.EqualTo((character, new ContentId("battle_cry"))));
             var appearance = Request<SetAppearanceRequest>(entityManager);
             Assert.That((appearance.Character, appearance.Value), Is.EqualTo((character, look)));
         }

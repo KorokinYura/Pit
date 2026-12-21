@@ -768,6 +768,24 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
+        /// A buff tells the strength it has on the unit (Plan 06 M3): Battle cry applied at level 3, power 150, gives +30%
+        /// attack where its asset says +20%.
+        /// </summary>
+        [Test]
+        public void EffectTip_SaysTheStrengthOnTheUnit()
+        {
+            var group = _stage.CreateGroup(1, "arena");
+            _stage.AddEffect(_stage.Member(group, 0), "battle_cry_fx", 41, powerPercent: 150);
+            _stage.Refresh();
+            LayOut();
+            var icon = IconsOf(_stage.Shown[0].EffectRows[0])[0];
+
+            _stage.Hover(icon);
+
+            Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Does.EndWith("\nPhysical attack +30%\n5 s left"));
+        }
+
+        /// <summary>
         /// A hovered icon describes its effect again as its time runs and writes no string of its own: it allocates no more than
         /// the tooltip's text does when given the same body (TMP keeps a string copy of a text set in the editor only).
         /// </summary>

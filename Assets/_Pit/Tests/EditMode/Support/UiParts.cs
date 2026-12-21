@@ -7,6 +7,7 @@ using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.UI;
 using Pit.UI.Common;
+using Pit.UI.Skills;
 using UnityEngine;
 
 namespace Pit.Tests.Support
@@ -31,6 +32,7 @@ namespace Pit.Tests.Support
             ItemText = new ItemText(assets, ui.Config, Facts, new ItemSetText(assets, ui.Config, Facts), SelectedSets);
             ItemTooltip = new ItemTooltip(Tooltip, ItemText);
             SkillTooltip = new SkillTooltip(Tooltip, assets, Facts);
+            SkillNeeds = new SkillNeedsText(assets, ui.Config);
             DragIcon = Object.Instantiate(ui.Config.DragIconPrefab, canvas, false);
             DragIcon.Attach(ui.Config);
             Drag = new UiDrag(DragIcon, Tooltip);
@@ -53,6 +55,9 @@ namespace Pit.Tests.Support
         public SlotLooks Looks { get; }
 
         public ContentFacts Facts { get; }
+
+        /// <summary>The skills window's needs lines (learning, raising).</summary>
+        public SkillNeedsText SkillNeeds { get; }
 
         public ItemText ItemText { get; }
 

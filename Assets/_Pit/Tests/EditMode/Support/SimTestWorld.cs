@@ -373,6 +373,12 @@ namespace Pit.Tests.Support
             Request(new LearnSkillRequest { Character = character, SkillId = new ContentId(skillKey) });
         }
 
+        /// <summary>Requests raising a known skill's level for a character and runs one tick.</summary>
+        public void Raise(Entity character, string skillKey)
+        {
+            Request(new RaiseSkillLevelRequest { Character = character, SkillId = new ContentId(skillKey) });
+        }
+
         /// <summary>
         /// Sets the level of a skill the character knows directly, adding the skill when it doesn't know it: a setup shortcut
         /// that skips raising. A passive's modifiers follow at the next tick.

@@ -55,5 +55,21 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Tooltip.Description.text, Does.Contain("Weapon: sword, axe"));
             Assert.That(_stage.Tooltip.Description.text, Does.Not.Contain(warning));
         }
+
+        /// <summary>A skill's tooltip on the bar says its known level (Plan 06 M3), and says it again when the skill is raised under the pointer.</summary>
+        [Test]
+        public void Slot_Tooltip_KnownLevel_FollowsARaise()
+        {
+            using var stage = new BottomBarStage(content: new LevelledContent().Create());
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            stage.Refresh();
+            stage.Hover(stage.View.Slots[0]);
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.StartWith("Level 1/3\n").And.Contain("Physical attack +20% for 10 s").And.Contain("Next level:"));
+
+            stage.Sim.SetKnownLevel(stage.Hero, "battle_cry", 3);
+            stage.Refresh();
+
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.StartWith("Level 3/3\n").And.Contain("Physical attack +30% for 10 s").And.EndWith("Maximum level"));
+        }
     }
 }

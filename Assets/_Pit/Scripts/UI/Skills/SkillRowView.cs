@@ -10,9 +10,10 @@ using UnityEngine.UI;
 namespace Pit.UI.Skills
 {
     /// <summary>
-    /// One skill of the Learn list: what it is and what learning it takes, with the button; its slot doesn't drag. Its
-    /// tooltip tells it in full; over the button of one that can't be learned, what is missing. It writes only what
-    /// changed and decides nothing.
+    /// One skill of the Learn list: a skill to learn, or a known skill's next level ("Whirlwind → level 3"), with what
+    /// learning or raising it takes and the button (Learn or Raise); its slot doesn't drag. Its tooltip tells it in full;
+    /// over the button of one that can't be learned or raised, what is missing. It writes only what changed and decides
+    /// nothing.
     /// </summary>
     public sealed class SkillRowView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
@@ -40,6 +41,7 @@ namespace Pit.UI.Skills
         private SlotLooks _looks = null!;
         private Tooltip _tooltip = null!;
         private SkillTooltip _skillTooltip = null!;
+        private SkillNeedsText _needsText = null!;
         private SkillRow _drawn;
         private bool _isDead;
         // What the character holds and wears, for the tooltip's requirement lines.
@@ -57,13 +59,14 @@ namespace Pit.UI.Skills
         private RectTransform Rect => (RectTransform)transform;
 
         /// <summary>Once, before the first draw.</summary>
-        public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip)
+        public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip, SkillNeedsText needsText)
         {
             _config = config;
             _assets = assets;
             _looks = looks;
             _tooltip = tooltip;
             _skillTooltip = skillTooltip;
+            _needsText = needsText;
             Slot.Attach(config);
             Learn.Attach(config);
             Name.color = config.TitleColor;
@@ -105,14 +108,15 @@ namespace Pit.UI.Skills
             _isDead = isDead;
             _gear = gear;
             Slot.Show(_looks.LookOf(row.Skill, default));
-            Name.SetText(_assets.SkillName(row.Skill));
+            Name.SetText(row.IsRaisable ? $"{_assets.SkillName(row.Skill)} \u2192 level {row.SkillLevel + 1}" : _assets.SkillName(row.Skill));
+            Learn.Label.SetText(row.IsRaisable ? "Raise" : "Learn");
             Description.SetText(_assets.SkillDescription(row.Skill));
             SetWidth(Name, Rect.rect.width - SmallGap - Name.rectTransform.anchoredPosition.x);
             DrawNeeds();
             DrawTooltip();
         }
 
-        /// <summary>Whether an order to learn it is on its way.</summary>
+        /// <summary>Whether an order to learn or raise it is on its way.</summary>
         public void Hold(bool isHeld)
         {
             Learn.interactable = !isHeld && _drawn.HasEverything && !_isDead;
@@ -138,15 +142,15 @@ namespace Pit.UI.Skills
 
         private void DrawNeeds()
         {
-            bool isLearnable = _drawn.IsLearnable;
+            bool hasNeeds = _drawn.IsLearnable || _drawn.IsRaisable;
             float learnLeft = ((RectTransform)Learn.transform).anchoredPosition.x;
             // The button is beside the description's last line.
-            SetWidth(Description, (isLearnable ? learnLeft : Rect.rect.width) - SmallGap - Description.rectTransform.anchoredPosition.x);
-            Needs.SetActive(isLearnable);
-            Learn.gameObject.SetActive(isLearnable);
+            SetWidth(Description, (hasNeeds ? learnLeft : Rect.rect.width) - SmallGap - Description.rectTransform.anchoredPosition.x);
+            Needs.SetActive(hasNeeds);
+            Learn.gameObject.SetActive(hasNeeds);
             _needs = "";
             _missing = "";
-            if (!isLearnable)
+            if (!hasNeeds)
             {
                 return;
             }
@@ -155,13 +159,13 @@ namespace Pit.UI.Skills
             bool hasBook = !_drawn.Book.IsNone;
             string gold = _drawn.Gold.ToString("N0", CultureInfo.InvariantCulture);
             string book = hasBook ? _assets.ItemName(_drawn.Book) : "";
-            string count = _drawn.StashCount == SkillRow.NoStash ? $"{_drawn.BookCount}" : $"{_drawn.BookCount}, stash {_drawn.StashCount}";
+            string count = _needsText.CountOf(_drawn);
             GoldIcon.gameObject.SetActive(hasGold);
             Gold.gameObject.SetActive(hasGold);
             Book.gameObject.SetActive(hasBook);
             BookCount.gameObject.SetActive(hasBook);
 
-            float left = Put(Level, Level.rectTransform.anchoredPosition.x, $"Level {_drawn.Level}", _drawn.HasLevel);
+            float left = Put(Level, Level.rectTransform.anchoredPosition.x, $"Character level {_drawn.Level}", _drawn.HasLevel);
             if (hasGold)
             {
                 Place(GoldIcon.rectTransform, left);
@@ -177,14 +181,14 @@ namespace Pit.UI.Skills
                 Place(BookCount.rectTransform, left + Book.rectTransform.rect.width);
             }
 
-            // For the skill's tooltip, whose body reads markup: the book's name as it is.
-            _needs = $"Level {_drawn.Level}" + (hasGold ? $"\n{gold} gold" : "") + (hasBook ? $"\n{default(RawText).Of(book)} (has {count})" : "");
-            _missing = _isDead ? "A dead character can't learn skills" : Missing(gold, book);
+            // For the skill's tooltip, whose body reads markup.
+            _needs = _needsText.Of(_drawn);
+            _missing = !_isDead ? Missing(gold, book) : _drawn.IsRaisable ? "A dead character can't raise skills" : "A dead character can't learn skills";
         }
 
         private string Missing(string gold, string book)
         {
-            string missing = _drawn.HasLevel ? "" : $", level {_drawn.Level}";
+            string missing = _drawn.HasLevel ? "" : $", character level {_drawn.Level}";
             missing += _drawn.HasGold ? "" : $", {gold} gold";
             missing += _drawn.HasBook ? "" : $", {book}";
             return missing.Length > 0 ? $"Missing: {missing.Substring(2)}" : "";
@@ -222,6 +226,10 @@ namespace Pit.UI.Skills
             if (_isLearnHovered && _missing.Length > 0)
             {
                 _tooltip.Show((RectTransform)Learn.transform, Rect, _missing, "");
+            }
+            else if (_isHovered && _drawn.IsKnown)
+            {
+                _skillTooltip.ShowKnown(Rect, Rect, _drawn.Skill, _drawn.SkillLevel, _gear, _needs);
             }
             else if (_isHovered)
             {

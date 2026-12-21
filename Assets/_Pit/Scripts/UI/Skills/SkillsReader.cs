@@ -11,7 +11,8 @@ namespace Pit.UI.Skills
 {
     /// <summary>
     /// Reads what one character knows and can learn for its window, as long as that is open: read-only, with no
-    /// allocation once warm. A character that is gone keeps its last snapshot.
+    /// allocation once warm. A known skill comes with its level and, below its maximum, what raising it takes; one not
+    /// known with what learning it takes. A character that is gone keeps its last snapshot.
     /// </summary>
     public sealed class SkillsReader
     {
@@ -69,10 +70,15 @@ namespace Pit.UI.Skills
             for (int i = 0; i < characterClass.SkillIds.Length; i++)
             {
                 var skill = characterClass.SkillIds[i];
-                if (skill != characterClass.BasicAttackSkillId)
+                if (skill == characterClass.BasicAttackSkillId)
                 {
-                    isChanged |= skills.SetRow(count++, new SkillRow(skill, IsPassive(skill, ref content.Value), Knows(skill), CanUse(skill, gear, ref content.Value)));
+                    continue;
                 }
+
+                var row = Knows(skill)
+                    ? ReadKnown(skill, character, gear, content)
+                    : new SkillRow(skill, IsPassive(skill, ref content.Value), false, false);
+                isChanged |= skills.SetRow(count++, row);
             }
 
             for (int i = 0; i < characterClass.Learnable.Length; i++)
@@ -83,23 +89,53 @@ namespace Pit.UI.Skills
             return isChanged | skills.EndRowsAt(count);
         }
 
-        private SkillRow ReadLearnable(in LearnableSkillBlob needs, in RosterCharacter character, GearTypes gear, BlobAssetReference<ContentBlob> content)
+        private SkillRow ReadLearnable(in LearnableSkillBlob learnable, in RosterCharacter character, GearTypes gear, BlobAssetReference<ContentBlob> content)
         {
-            bool isPassive = IsPassive(needs.SkillId, ref content.Value);
-            if (Knows(needs.SkillId))
+            if (Knows(learnable.SkillId))
             {
-                return new SkillRow(needs.SkillId, isPassive, true, CanUse(needs.SkillId, gear, ref content.Value));
+                return ReadKnown(learnable.SkillId, character, gear, content);
             }
 
+            CountBooks(learnable.Needs.BookItemId, content, out int books, out int stashed);
+            return new SkillRow(learnable.SkillId, IsPassive(learnable.SkillId, ref content.Value), learnable.Needs, character.Level, _roster.Snapshot.Value.Gold, books, stashed);
+        }
+
+        /// <summary>A known skill at its level, with its next level's needs below the maximum; one the content lacks at level 1 of 1.</summary>
+        private SkillRow ReadKnown(ContentId skillId, in RosterCharacter character, GearTypes gear, BlobAssetReference<ContentBlob> content)
+        {
+            bool canBeUsed = CanUse(skillId, gear, ref content.Value);
+            int index = content.Value.FindSkill(skillId);
+            if (index < 0)
+            {
+                return new SkillRow(skillId, false, canBeUsed, 1, 1, default, character.Level, 0, 0, SkillRow.NoStash);
+            }
+
+            ref var skill = ref content.Value.Skills[index];
+            int level = default(KnownLevels).LevelIn(_entityManager.GetBuffer<KnownSkill>(_character, true), ref skill);
+            // A copy of plain values; at the maximum the maximum's own, which the row doesn't read.
+            var next = skill.AtLevel(level + 1).Needs;
             int books = 0;
             int stashed = SkillRow.NoStash;
-            if (!needs.BookItemId.IsNone)
+            if (level < skill.MaxLevel)
             {
-                books = new InventoryEditor(_entityManager.GetBuffer<InventorySlot>(_character, true), content).CountOf(needs.BookItemId);
-                stashed = _roster.Snapshot.Value.IsInHub(_character) ? _stash.Of(needs.BookItemId) : SkillRow.NoStash;
+                CountBooks(next.BookItemId, content, out books, out stashed);
             }
 
-            return new SkillRow(needs.SkillId, isPassive, needs, character.Level, _roster.Snapshot.Value.Gold, books, stashed);
+            return new SkillRow(skillId, skill.IsPassive, canBeUsed, level, skill.MaxLevel, next, character.Level, _roster.Snapshot.Value.Gold, books, stashed);
+        }
+
+        /// <summary>How many of a needed book the character has and, in the hub, the stash; none for no book.</summary>
+        private void CountBooks(ContentId book, BlobAssetReference<ContentBlob> content, out int books, out int stashed)
+        {
+            books = 0;
+            stashed = SkillRow.NoStash;
+            if (book.IsNone)
+            {
+                return;
+            }
+
+            books = new InventoryEditor(_entityManager.GetBuffer<InventorySlot>(_character, true), content).CountOf(book);
+            stashed = _roster.Snapshot.Value.IsInHub(_character) ? _stash.Of(book) : SkillRow.NoStash;
         }
 
         /// <summary>For the bar's reasons that apply to a known skill: the window lists no consumable, so only its requirements.</summary>

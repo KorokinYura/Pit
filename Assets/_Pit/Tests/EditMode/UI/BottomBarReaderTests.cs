@@ -191,6 +191,21 @@ namespace Pit.Tests.UI
             Assert.That(stage.Snapshot.Slots[0].CooldownLeft, Is.EqualTo(0.5f).Within(1e-4f), "50 of level 3's 100 ticks");
         }
 
+        /// <summary>A skill's slot carries the level it is known at, for its tooltip; a consumable's use counts at level 1.</summary>
+        [Test]
+        public void Slot_SkillLevel_KnownLevelOrOneForAnItem()
+        {
+            using var stage = new BottomBarStage(content: new LevelledContent().Create());
+            stage.Sim.SetKnownLevel(stage.Hero, "battle_cry", 2);
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            stage.SetSlot(stage.Hero, 1, itemKey: "rage_potion");
+
+            Read(stage);
+
+            Assert.That(stage.Snapshot.Slots[0].SkillLevel, Is.EqualTo(2));
+            Assert.That(stage.Snapshot.Slots[1].SkillLevel, Is.EqualTo(1));
+        }
+
         /// <summary>10 ticks a second.</summary>
         [TestCase(1, 1)]
         [TestCase(10, 1)]

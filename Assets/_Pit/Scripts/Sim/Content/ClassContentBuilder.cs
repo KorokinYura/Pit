@@ -120,7 +120,7 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' can't learn '{skill.Skill}' this way: it must be a new skill, from level 1, with GoldCost >= 0 and a SkillBook if any.");
                 }
 
-                learnable[l] = new LearnableSkillBlob { SkillId = skillId, Level = skill.Level, GoldCost = skill.GoldCost, BookItemId = bookId };
+                learnable[l] = new LearnableSkillBlob { SkillId = skillId, Needs = new SkillNeedsBlob { Level = skill.Level, GoldCost = skill.GoldCost, BookItemId = bookId } };
             }
         }
 

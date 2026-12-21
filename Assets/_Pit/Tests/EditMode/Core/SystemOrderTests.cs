@@ -64,6 +64,17 @@ namespace Pit.Tests.Core
         }
 
         /// <summary>
+        /// A raise sees the tick's learning (a skill learned and raised in one tick, in that order), and a buyback sees the
+        /// gold and books the raise left (Plan 06 M3).
+        /// </summary>
+        [TestCase(typeof(RaiseSkillLevelSystem), typeof(LearnSkillSystem))]
+        [TestCase(typeof(Pit.Sim.Economy.BuybackItemSystem), typeof(RaiseSkillLevelSystem))]
+        public void CommandGroup_RaiseHasAFixedSlot(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>
         /// A look changes no rule, so it is set last among the commands, after the hire that rolled the first one (and
         /// after turning in quests, the chain's previous end).
         /// </summary>
