@@ -1,0 +1,303 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using Pit.Sim.Economy;
+using Pit.Sim.Items;
+using Pit.Sim.Stats;
+using Unity.Entities;
+
+namespace Pit.Sim.Content
+{
+    /// <summary>
+    /// Bakes the items, the shops that sell them and the recipes that make them, and checks the crystal item against
+    /// the economy.
+    /// </summary>
+    internal sealed class ItemContentBuilder
+    {
+        private readonly ContentKeys _keys;
+
+        public ItemContentBuilder(ContentKeys keys)
+        {
+            _keys = keys;
+        }
+
+        public void BuildItems(ref BlobBuilder builder, ref ContentBlob root, List<ItemDefinition> definitions, List<SkillDefinition> skills, Dictionary<ContentId, ContentId> setOfItem, KnownIds ids)
+        {
+            var sorted = _keys.SortById(definitions, item => item.Key);
+            var array = builder.Allocate(ref root.Items, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ValidateItem(definition);
+                ref var entry = ref array[i];
+                entry.UseSkillId = BuildUseSkill(definition, skills, ids);
+                entry.UseTrigger = definition.UseTrigger;
+                entry.Rarity = definition.Rarity;
+                entry.Id = new ContentId(definition.Key);
+                entry.Key = _keys.ToFixedKey(definition.Key);
+                entry.Kind = definition.Kind;
+                entry.MaxStack = definition.MaxStack;
+                entry.Equipment = definition.Equipment;
+                entry.Weapon = definition.Weapon;
+                entry.Armor = definition.Armor;
+                entry.Rank = definition.Rank;
+                entry.Price = definition.Price;
+                entry.IsSellable = definition.IsSellable;
+                entry.MaxEnhancementLevel = definition.MaxEnhancementLevel;
+                entry.ScrollCategory = definition.ScrollCategory;
+                entry.ScrollType = definition.ScrollType;
+                entry.SetId = setOfItem.TryGetValue(entry.Id, out var setId) ? setId : default;
+                BuildItemModifiers(ref builder, ref entry.Modifiers, definition.Modifiers, entry.Id);
+                BuildItemModifiers(ref builder, ref entry.EnhancementModifiers, definition.EnhancementModifiers, entry.Id);
+            }
+        }
+
+        /// <summary>
+        /// A consumable needs a use skill on its user (Self or Group) that fits its trigger: EffectMissing one with an
+        /// effect, LowHealth one that heals. Other items have none.
+        /// </summary>
+        private ContentId BuildUseSkill(ItemDefinition definition, List<SkillDefinition> skills, KnownIds ids)
+        {
+            if (definition.Kind != ItemKind.Consumable)
+            {
+                if (!string.IsNullOrEmpty(definition.UseSkill) || definition.UseTrigger != default)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is not a consumable, so it has no use skill or trigger.");
+                }
+
+                return default;
+            }
+
+            var skillId = _keys.ResolveRequired(definition.UseSkill!, ids.Skills, "skill", definition.Key);
+            var skill = skills.Find(candidate => candidate.Key == definition.UseSkill);
+            bool isOnUser = !skill.IsPassive && (skill.Target == SkillTarget.Self || skill.Target == SkillTarget.Group);
+            bool fitsTrigger = definition.UseTrigger switch
+            {
+                ConsumableTrigger.EffectMissing => !string.IsNullOrEmpty(skill.Effect),
+                ConsumableTrigger.LowHealth => skill.Heals,
+                _ => false,
+            };
+            if (!isOnUser || !fitsTrigger)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Consumable '{definition.Key}' needs a Self or Group use skill with an effect for EffectMissing or a heal for LowHealth.");
+            }
+
+            return skillId;
+        }
+
+        private void BuildItemModifiers(ref BlobBuilder builder, ref BlobArray<StatModifier> target, List<StatModifier> definitions, ContentId itemId)
+        {
+            var modifiers = builder.Allocate(ref target, definitions.Count);
+            for (int m = 0; m < definitions.Count; m++)
+            {
+                // Tagged only with the item, so the equipment's modifiers can be rebuilt without touching others.
+                var modifier = definitions[m];
+                modifier.SourceItemId = itemId;
+                modifier.SourceEffectId = default;
+                modifier.SourceSkillId = default;
+                modifier.SourceSetId = default;
+                modifiers[m] = modifier;
+            }
+        }
+
+        private void ValidateItem(ItemDefinition definition)
+        {
+            if (definition.MaxStack < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' needs MaxStack >= 1.");
+            }
+
+            if (definition.Kind == ItemKind.Equipment)
+            {
+                if (definition.Equipment == EquipmentType.None || definition.MaxStack != 1)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Equipment '{definition.Key}' needs an equipment type and MaxStack 1.");
+                }
+            }
+            else if (definition.Equipment != EquipmentType.None || definition.Modifiers.Count > 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is not equipment, so it has no equipment type or modifiers.");
+            }
+
+            ValidateItemTypes(definition);
+            var fit = default(EquipmentFit);
+            bool isScroll = definition.Kind == ItemKind.Scroll;
+            if (definition.Rank < 0 || (definition.Rank > 0 && !fit.IsMain(definition.Equipment) && !isScroll))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has rank {definition.Rank}; only main-slot equipment and scrolls rank above 0.");
+            }
+
+            bool hasEnhancement = definition.MaxEnhancementLevel != 0 || definition.EnhancementModifiers.Count > 0;
+            if (hasEnhancement && (definition.MaxEnhancementLevel < 1 || definition.EnhancementModifiers.Count == 0 || !fit.IsMain(definition.Equipment) || definition.Rank < 1))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' can be enhanced only as main-slot equipment of rank 1 or more, with MaxEnhancementLevel >= 1 and enhancement modifiers.");
+            }
+
+            if (isScroll ? definition.ScrollCategory == ScrollCategory.None || definition.Rank < 1 : definition.ScrollCategory != ScrollCategory.None || definition.ScrollType != ScrollType.Normal)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}': a scroll needs a category and rank 1 or more; other items have no scroll data.");
+            }
+
+            if (definition.Price < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has a negative price.");
+            }
+
+            if (definition.Kind == ItemKind.Trophy && (!definition.IsSellable || definition.Price < 1))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is a trophy, so it is sellable with a price above 0.");
+            }
+        }
+
+        /// <summary>
+        /// An item holds at most one type, of a known value. A weapon or a shield needs a weapon type, and its authored
+        /// equipment type must be the one the weapon type takes (the type decides the hands); nothing else has one. A helmet,
+        /// an armor, gloves and boots need an armor type; nothing else has one.
+        /// </summary>
+        private void ValidateItemTypes(ItemDefinition definition)
+        {
+            if (!IsOneKnownBit((int)definition.Weapon, (int)ContentBlobBuilder.KnownWeaponTypes) || !IsOneKnownBit((int)definition.Armor, (int)ContentBlobBuilder.KnownArmorTypes))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has weapon type {definition.Weapon} and armor type {definition.Armor}; an item holds at most one known type of each.");
+            }
+
+            var fit = default(EquipmentFit);
+            if ((fit.HasWeaponType(definition.Equipment) || definition.Weapon != WeaponType.None) && fit.EquipmentTypeOf(definition.Weapon) != definition.Equipment)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is {definition.Equipment} with weapon type {definition.Weapon}; a weapon or a shield needs the weapon type that takes its hands ({definition.Weapon} takes {fit.EquipmentTypeOf(definition.Weapon)}), other items none.");
+            }
+
+            if ((definition.Armor != ArmorType.None) != fit.HasArmorType(definition.Equipment))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is {definition.Equipment} with armor type {definition.Armor}; a helmet, an armor, gloves and boots need one, other items none.");
+            }
+        }
+
+        /// <summary>No bit (0), or one bit among the known ones.</summary>
+        private bool IsOneKnownBit(int value, int known)
+        {
+            return (value & ~known) == 0 && (value & (value - 1)) == 0;
+        }
+
+        /// <summary>A shop sells only priced items (a free one would let a single request fill the whole stash), and never a trophy.</summary>
+        public void BuildShops(ref BlobBuilder builder, ref ContentBlob root, List<ShopDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
+        {
+            var sorted = _keys.SortById(definitions, shop => shop.Key);
+            var array = builder.Allocate(ref root.Shops, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                var items = builder.Allocate(ref entry.ItemIds, definition.Items.Count);
+                var listed = new HashSet<ContentId>();
+                for (int item = 0; item < definition.Items.Count; item++)
+                {
+                    items[item] = _keys.ResolveRequired(definition.Items[item], ids.Items, "item", definition.Key);
+                    if (!listed.Add(items[item]))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Shop '{definition.Key}' lists '{definition.Items[item]}' twice.");
+                    }
+
+                    var key = definition.Items[item];
+                    var sold = itemDefinitions.Find(candidate => candidate.Key == key);
+                    if (sold.Price <= 0)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Shop '{definition.Key}' sells '{key}', which has no price.");
+                    }
+
+                    if (sold.Kind == ItemKind.Trophy)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Shop '{definition.Key}' sells '{key}', a trophy; trophies are only sold to the shop.");
+                    }
+                }
+            }
+        }
+
+        /// <summary>Ingredients are resources or parts (crystals are a resource), 1 to RecipeBlob.MaxIngredients of them, each listed once with a positive count; no recipe makes a trophy.</summary>
+        public void BuildRecipes(ref BlobBuilder builder, ref ContentBlob root, List<RecipeDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
+        {
+            var sorted = _keys.SortById(definitions, recipe => recipe.Key);
+            var array = builder.Allocate(ref root.Recipes, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.ResultItemId = _keys.ResolveRequired(definition.Result, ids.Items, "item", definition.Key);
+                entry.ResultCount = definition.ResultCount;
+                if (definition.Ingredients.Count == 0 || definition.ResultCount < 1)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' needs ingredients and ResultCount >= 1.");
+                }
+
+                if (definition.Ingredients.Count > RecipeBlob.MaxIngredients)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' takes {definition.Ingredients.Count} ingredients; at most {RecipeBlob.MaxIngredients} are allowed.");
+                }
+
+                if (itemDefinitions.Find(candidate => candidate.Key == definition.Result).Kind == ItemKind.Trophy)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' makes '{definition.Result}', a trophy; trophies only drop.");
+                }
+
+                var ingredients = builder.Allocate(ref entry.Ingredients, definition.Ingredients.Count);
+                var listed = new HashSet<ContentId>();
+                for (int n = 0; n < definition.Ingredients.Count; n++)
+                {
+                    var ingredient = definition.Ingredients[n];
+                    var itemId = _keys.ResolveRequired(ingredient.Item, ids.Items, "item", definition.Key);
+                    if (!listed.Add(itemId))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' lists '{ingredient.Item}' twice.");
+                    }
+
+                    var kind = itemDefinitions.Find(candidate => candidate.Key == ingredient.Item).Kind;
+                    if ((kind != ItemKind.Resource && kind != ItemKind.Part) || ingredient.Count < 1)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' takes '{ingredient.Item}': ingredients are resources or parts with Count >= 1.");
+                    }
+
+                    ingredients[n] = new RecipeIngredientBlob { ItemId = itemId, Count = ingredient.Count };
+                }
+            }
+        }
+
+        /// <summary>
+        /// With a crystal item configured, it must be a resource worth exactly <see cref="EconomyRules.CrystalValue"/>
+        /// (selling crystals pays the same share as selling the item they came from), and no recipe may make an item
+        /// that dismantles into more crystals than the recipe takes, or crafting and dismantling would make crystals.
+        /// Without one nothing can be dismantled, so there is nothing to check.
+        /// </summary>
+        public void RejectBadCrystals(ContentDefinitions definitions, EconomyRules economy, KnownIds ids)
+        {
+            if (economy.CrystalItemId.IsNone)
+            {
+                return;
+            }
+
+            if (!ids.Items.Contains(economy.CrystalItemId))
+            {
+                throw new KeyNotFoundException("The economy's crystal item is not in the content.");
+            }
+
+            var crystal = definitions.Items.Find(item => new ContentId(item.Key) == economy.CrystalItemId);
+            if (crystal.Kind != ItemKind.Resource || crystal.Price != economy.CrystalValue)
+            {
+                throw new ArgumentOutOfRangeException(nameof(economy), $"The crystal item '{crystal.Key}' must be a resource with Price equal to CrystalValue ({economy.CrystalValue}).");
+            }
+
+            foreach (var recipe in definitions.Recipes)
+            {
+                var result = definitions.Items.Find(item => item.Key == recipe.Result);
+                long yield = (long)recipe.ResultCount * economy.CalculateDismantleYield(result.Price, result.MaxEnhancementLevel);
+                var crystals = recipe.Ingredients.Find(ingredient => new ContentId(ingredient.Item) == economy.CrystalItemId);
+                int cost = crystals != null ? crystals.Count : 0;
+                if (yield > cost)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{recipe.Key}' takes {cost} crystals but its result dismantles into {yield}; crafting must not make crystals.");
+                }
+            }
+        }
+    }
+}
