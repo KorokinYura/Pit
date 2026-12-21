@@ -14,6 +14,9 @@ namespace Pit.Presentation.Items
     /// </summary>
     public readonly struct WornSets : IEquatable<WornSets>
     {
+        /// <summary>The steps of a set that can be told reached: the width of a set's bitmask of reached steps.</summary>
+        private const int MaxSteps = 32;
+
         // The bake puts set items only on the four armor slots: at most four worn pieces of at most four sets.
         private readonly FixedList32Bytes<ContentId> _pieces;
         private readonly FixedList64Bytes<WornSet> _sets;
@@ -32,7 +35,7 @@ namespace Pit.Presentation.Items
                 var setId = set.Id;
                 int count = rule.CountWorn(ref set, equipment);
                 int reached = 0;
-                for (int step = 0; step < set.Steps.Length && step < 32; step++)
+                for (int step = 0; step < set.Steps.Length && step < MaxSteps; step++)
                 {
                     reached |= rule.IsReached(ref set.Steps[step], count) ? 1 << step : 0;
                 }
@@ -63,7 +66,7 @@ namespace Pit.Presentation.Items
         public int CountOf(ContentId set) => TryFind(set, out var worn) ? worn.Count : 0;
 
         /// <summary>Whether the set's step, by its index in the set's steps, is reached.</summary>
-        public bool IsReached(ContentId set, int step) => TryFind(set, out var worn) && step >= 0 && step < 32 && (worn.Reached & (1 << step)) != 0;
+        public bool IsReached(ContentId set, int step) => TryFind(set, out var worn) && step >= 0 && step < MaxSteps && (worn.Reached & (1 << step)) != 0;
 
         public bool Equals(WornSets other) => IsRead == other.IsRead && _pieces.Equals(other._pieces) && _sets.Equals(other._sets);
 

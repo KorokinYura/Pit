@@ -163,7 +163,7 @@ namespace Pit.Tests.Combat
             Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.RequirementsNotMet), "no weapon, cooling");
             Assert.That(Check(sim, ref usability, rat, Bound), Is.EqualTo(SkillUseResult.RequirementsNotMet), "no equipment at all");
 
-            sim.Equip(hero, "great_axe", 0);
+            sim.Equip(hero, "great_axe", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
             Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.OnCooldown), "an axe, cooling");
 
             SetReadyTick(sim, hero, Bound, sim.CurrentTick + 1);

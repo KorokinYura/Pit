@@ -12,7 +12,7 @@ namespace Pit.UI.Common
 {
     /// <summary>
     /// What each skill, consumable, effect and armor set's step gives, written from the baked content a line each, for the
-    /// tooltips and the item card. The texts
+    /// tooltips and the item card, and which items each set holds. The texts
     /// are built when the content changes, so a tooltip only looks one up and no view reads the world. Stats are named and
     /// written as the stats window has them (<see cref="UiConfig.StatLines"/>).
     /// </summary>
@@ -30,6 +30,9 @@ namespace Pit.UI.Common
         private readonly Dictionary<ContentId, string> _uses = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _effects = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string[]> _setSteps = new Dictionary<ContentId, string[]>();
+        // The sets' membership, from the blob as their counts and steps are: each set item's set, each set's items.
+        private readonly Dictionary<ContentId, ContentId> _setOfItems = new Dictionary<ContentId, ContentId>();
+        private readonly Dictionary<ContentId, ContentId[]> _setPieces = new Dictionary<ContentId, ContentId[]>();
         // Only the skills that need a type.
         private readonly Dictionary<ContentId, Needs> _needs = new Dictionary<ContentId, Needs>();
         private readonly Dictionary<StatType, StatLine> _stats = new Dictionary<StatType, StatLine>();
@@ -105,6 +108,15 @@ namespace Pit.UI.Common
             return _setSteps.TryGetValue(set, out var steps) ? steps : System.Array.Empty<string>();
         }
 
+        /// <summary>The set an item belongs to (<see cref="ItemBlob.SetId"/>); false for an item of no set.</summary>
+        public bool TryGetSetOf(ContentId item, out ContentId set) => _setOfItems.TryGetValue(item, out set);
+
+        /// <summary>A set's pieces in the set's order (<see cref="SetBlob.ItemIds"/>); empty for an unknown set.</summary>
+        public IReadOnlyList<ContentId> SetPieces(ContentId set)
+        {
+            return _setPieces.TryGetValue(set, out var pieces) ? pieces : System.Array.Empty<ContentId>();
+        }
+
         private string Find(Dictionary<ContentId, string> texts, ContentId id)
         {
             return texts.TryGetValue(id, out string text) ? text : string.Empty;
@@ -122,6 +134,8 @@ namespace Pit.UI.Common
             _uses.Clear();
             _effects.Clear();
             _setSteps.Clear();
+            _setOfItems.Clear();
+            _setPieces.Clear();
             _needs.Clear();
             string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_config.WarningColor)}>";
             for (int i = 0; i < blob.Skills.Length; i++)
@@ -137,6 +151,11 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Items.Length; i++)
             {
                 ref var item = ref blob.Items[i];
+                if (!item.SetId.IsNone)
+                {
+                    _setOfItems[item.Id] = item.SetId;
+                }
+
                 int skill = item.UseSkillId.IsNone ? -1 : blob.FindSkill(item.UseSkillId);
                 if (skill >= 0)
                 {
@@ -156,6 +175,7 @@ namespace Pit.UI.Common
             {
                 ref var set = ref blob.Sets[i];
                 _setSteps[set.Id] = StepsOf(ref set);
+                _setPieces[set.Id] = set.ItemIds.ToArray();
             }
         }
 
@@ -329,7 +349,7 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// "Attack +20% for 10 s (50% chance)": what the effect does on one line, how long, and a debuff's base chance below 100%
+        /// "Physical attack +20% for 10 s (50% chance)": what the effect does on one line, how long, and a debuff's base chance below 100%
         /// (before the target's resist; a buff always lands).
         /// </summary>
         private void AppendEffectLine(ref EffectBlob effect, int chancePermille)
@@ -372,7 +392,7 @@ namespace Pit.UI.Common
             }
         }
 
-        /// <summary>A flat part and a percent part, each as "Attack +3" and "Attack +20%".</summary>
+        /// <summary>A flat part and a percent part, each as "Physical attack +3" and "Physical attack +20%".</summary>
         private void AppendModifier(in StatModifier modifier, string separator, int start = 0)
         {
             var stat = LineOf(modifier.Stat);

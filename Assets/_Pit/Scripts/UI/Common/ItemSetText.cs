@@ -11,7 +11,9 @@ namespace Pit.UI.Common
     /// set (2/4)", and the card's block, the set's pieces (those worn in <see cref="UiConfig.SetLitColor"/>, the others in
     /// <see cref="UiConfig.SetDimColor"/>) and its steps ("2 pieces: Physical defense +1", reached ones lit). What is worn,
     /// the count and the reached steps are the snapshot's (<see cref="WornSets"/>, the simulation's rule); the steps' texts
-    /// are <see cref="ContentFacts.SetSteps"/>, in the baked order that the reached steps' indices follow. This only writes
+    /// are <see cref="ContentFacts.SetSteps"/>, in the baked order that the reached steps' indices follow, and which set an
+    /// item is in and its pieces are the baked content's too (<see cref="ContentFacts.SetPieces"/>); the assets give only the
+    /// names. This only writes
     /// them, into a text that reads markup, the content's words inside noparse. It allocates nothing once warm.
     /// </summary>
     public sealed class ItemSetText
@@ -36,13 +38,13 @@ namespace Pit.UI.Common
         /// <summary>Whether the item belongs to a set, which its text says.</summary>
         public bool HasSet(ContentId item)
         {
-            return _assets.TryGetSetOf(item, out _);
+            return _facts.TryGetSetOf(item, out _);
         }
 
         /// <summary>"Cloth set (2/4)", on a line of its own after what the text holds; nothing for an item of no set.</summary>
         public void AppendLine(StringBuilder text, ContentId item, in WornSets worn)
         {
-            if (_assets.TryGetSetOf(item, out var set))
+            if (_facts.TryGetSetOf(item, out var set))
             {
                 AppendHeader(NewLine(text), set, worn);
             }
@@ -54,13 +56,13 @@ namespace Pit.UI.Common
         /// </summary>
         public void AppendBlock(StringBuilder text, ContentId item, in WornSets worn)
         {
-            if (!_assets.TryGetSetOf(item, out var set))
+            if (!_facts.TryGetSetOf(item, out var set))
             {
                 return;
             }
 
             AppendHeader(NewLine(text), set, worn);
-            var pieces = _assets.SetItems(set);
+            var pieces = _facts.SetPieces(set);
             for (int i = 0; i < pieces.Count; i++)
             {
                 var piece = pieces[i];
@@ -80,7 +82,7 @@ namespace Pit.UI.Common
             var number = default(NumberText);
             default(RawText).Append(text, _assets.SetName(set)).Append(" (");
             number.AppendWhole(text, worn.CountOf(set)).Append('/');
-            number.AppendWhole(text, _assets.SetItems(set).Count).Append(')');
+            number.AppendWhole(text, _facts.SetPieces(set).Count).Append(')');
         }
 
         private StringBuilder NewLine(StringBuilder text)

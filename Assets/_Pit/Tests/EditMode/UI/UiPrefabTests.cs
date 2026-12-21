@@ -907,7 +907,7 @@ namespace Pit.Tests.UI
             Assert.That(row.Starter.text, Is.EqualTo((string)list["row"]!["starter"]!["text"]!));
 
             Assert.That(view.Headers.Select(header => header.text), Is.EqualTo(new[] { (string)classes["header"]!["text"]!, "Warrior, level 1" }));
-            Assert.That(view.StatLabels.Select(label => label.text), Is.EqualTo(classes["stats"]!["lines"]!.Select(line => (string)line!)));
+            Assert.That(view.StatLabels.Select(label => label.name), Is.EqualTo(classes["stats"]!["parts"]!.Select(part => (string)part! + "Label")), "named by the stats window's lines at Attach");
             Assert.That(view.StatValues.Select(value => value.horizontalAlignment), Has.All.EqualTo(HorizontalAlignmentOptions.Right));
             Assert.That(view.WearLabel.text, Is.EqualTo((string)classes["startsWearing"]!["text"]!));
             Assert.That(view.WearLines, Has.Length.EqualTo((int)classes["startsWearing"]!["items"]!["maxLines"]!));
@@ -1063,12 +1063,12 @@ namespace Pit.Tests.UI
                 ["Message"] = new Rect((float)tavern["message"]!["x"]!, (float)tavern["message"]!["y"]!, (float)tavern["message"]!["wHire"]!, (float)tavern["message"]!["h"]!),
                 ["Hire"] = new Rect(page.width - (float)bottom["right"]! - hireW, (float)bottom["y"]!, hireW, (float)bottom["h"]!),
             };
-            string[] lines = stats["lines"]!.Select(line => (string)line!).ToArray();
-            for (int i = 0; i < lines.Length; i++)
+            string[] parts = stats["parts"]!.Select(part => (string)part!).ToArray();
+            for (int i = 0; i < parts.Length; i++)
             {
                 var line = new Rect((float)stats["x"]!, (float)stats["y"]! - 2f + i * (float)stats["pitch"]!, (float)stats["w"]!, (float)stats["h"]! + 4f);
-                // Its objects are named by the line in Pascal case: "Physical attack" → PhysicalAttackLabel, PhysicalAttackValue.
-                string part = string.Concat(lines[i].Split(' ').Select(word => char.ToUpperInvariant(word[0]) + word.Substring(1)));
+                // Its objects are named by the manifest's part: PhysicalAttack → PhysicalAttackLabel, PhysicalAttackValue.
+                string part = parts[i];
                 expected[part + "Label"] = line;
                 expected[part + "Value"] = line;
             }

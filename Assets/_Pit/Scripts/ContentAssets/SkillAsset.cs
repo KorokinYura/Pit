@@ -25,10 +25,10 @@ namespace Pit.ContentAssets
         public float Range;
         public int CooldownTicks;
         [Min(0)]
-        [Tooltip("The physical part of a hit: percent of the user's physical attack, lowered by the target's physical defense; adds to Magic Damage Percent. Only on an Enemy skill.")]
+        [Tooltip("The physical part of a hit: percent of the user's physical attack, lowered by the target's physical defense; adds to Magic Damage Percent. Only on a skill whose Target is Enemy.")]
         public int DamagePercent;
         [Min(0)]
-        [Tooltip("The magic part of a hit: percent of the user's magic attack, lowered by the target's magic defense; adds to Damage Percent. Only on an Enemy skill.")]
+        [Tooltip("The magic part of a hit: percent of the user's magic attack, lowered by the target's magic defense; adds to Damage Percent. Only on a skill whose Target is Enemy.")]
         public int MagicDamagePercent;
         [Tooltip("Which crit stats the skill uses and which speed times its hit: AttackSpeed (Physical) or CastSpeed (Magic). The user's basic attack always uses the basic crit stats and AttackSpeed.")]
         [FormerlySerializedAs("DamageKind")]

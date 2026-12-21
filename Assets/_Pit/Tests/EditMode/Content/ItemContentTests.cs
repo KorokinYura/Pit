@@ -487,8 +487,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Magic damage in play (Plan 06 M2 Task 4, Yura's answer 7): the rat king knows spark_strike, a melee magic strike
-        /// timed like its bite, with a magic attack equal to its attack, and the general store sells amber_necklace, whose
-        /// magic defense counts against it (placeholder numbers).
+        /// timed like its bite and cooling longer, with a magic attack equal to its attack, and the general store sells
+        /// amber_necklace, whose magic defense counts against it (placeholder numbers: only their relations are pinned).
         /// </summary>
         [Test]
         public void ShippedMagic_RatKingKnowsSparkStrike_NecklaceGivesMagicDefense()
@@ -501,7 +501,7 @@ namespace Pit.Tests.Content
             ref var bite = ref content.Skills[content.FindSkill(new ContentId("bite"))];
             Assert.That((spark.Target, spark.Kind, spark.DamagePercent, spark.MagicDamagePercent), Is.EqualTo((SkillTarget.Enemy, SkillKind.Magic, 0, 100)));
             Assert.That((spark.Range, spark.ImpactTicks), Is.EqualTo((bite.Range, bite.ImpactTicks)), "reach and timing as bite's");
-            Assert.That(spark.CooldownTicks, Is.EqualTo(60), "6 s at the shipped 10 ticks per second");
+            Assert.That(spark.CooldownTicks, Is.GreaterThan(bite.CooldownTicks), "a cooldown longer than bite's");
 
             ref var king = ref content.Enemies[content.FindEnemy(new ContentId("rat_king"))];
             bool knows = false;
@@ -518,14 +518,15 @@ namespace Pit.Tests.Content
             ref var necklace = ref content.Items[necklaceIndex];
             ref var ring = ref content.Items[content.FindItem(new ContentId("copper_ring"))];
             Assert.That((necklace.Kind, necklace.Equipment, necklace.Weapon, necklace.Armor), Is.EqualTo((ItemKind.Equipment, EquipmentType.Necklace, WeaponType.None, ArmorType.None)));
-            Assert.That(FlatOf(ref necklace, StatType.MagicDefense), Is.EqualTo(3));
+            Assert.That(FlatOf(ref necklace, StatType.MagicDefense), Is.GreaterThan(0), "a magic defense bonus");
             Assert.That(necklace.Price, Is.EqualTo(ring.Price), "priced as copper_ring");
             Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(necklace.Id), Is.True, "the general store sells it");
         }
 
         /// <summary>
-        /// The first armor set (Plan 06 M2 Task 5, Yura's answer 9): cloth_set of the four cloth pieces, 2 pieces Defense +1,
-        /// 4 pieces MagicDefense +1 and MaxHp +10 (placeholders). No other item ships in a set.
+        /// The first armor set (Plan 06 M2 Task 5, Yura's answer 9): cloth_set of the four cloth pieces, a 2-piece and a
+        /// 4-piece step, each giving something and the 4-piece one more (the numbers are placeholders Yura tunes, so only
+        /// their relations are pinned). No other item ships in a set.
         /// </summary>
         [Test]
         public void ShippedClothSet_FourClothPieces_TwoAndFourPieceSteps()
@@ -552,9 +553,10 @@ namespace Pit.Tests.Content
 
             Assert.That(set.Steps.Length, Is.EqualTo(2));
             Assert.That(set.Steps[0].Pieces, Is.EqualTo(2));
-            Assert.That(StepFlats(ref set.Steps[0]), Is.EqualTo(new[] { (StatType.Defense, 1) }));
             Assert.That(set.Steps[1].Pieces, Is.EqualTo(4));
-            Assert.That(StepFlats(ref set.Steps[1]), Is.EqualTo(new[] { (StatType.MagicDefense, 1), (StatType.MaxHp, 10) }));
+            Assert.That(PositiveModifiers(ref set.Steps[0]), Is.GreaterThan(0), "the 2-piece step gives something");
+            Assert.That(PositiveModifiers(ref set.Steps[1]), Is.GreaterThan(0), "the 4-piece step gives something");
+            Assert.That(Total(ref set.Steps[1]), Is.GreaterThan(Total(ref set.Steps[0])), "the 4-piece step gives more than the 2-piece one");
         }
 
         [Test]
@@ -586,17 +588,28 @@ namespace Pit.Tests.Content
             return flat;
         }
 
-        /// <summary>A step's modifiers as (stat, flat), in content order; none of them has a percent.</summary>
-        private (StatType, int)[] StepFlats(ref SetStepBlob step)
+        /// <summary>How many of a step's modifiers raise their stat (a positive flat or percent part).</summary>
+        private int PositiveModifiers(ref SetStepBlob step)
         {
-            var flats = new (StatType, int)[step.Modifiers.Length];
-            for (int i = 0; i < flats.Length; i++)
+            int count = 0;
+            for (int i = 0; i < step.Modifiers.Length; i++)
             {
-                Assert.That(step.Modifiers[i].Percent, Is.Zero);
-                flats[i] = (step.Modifiers[i].Stat, step.Modifiers[i].Flat);
+                count += step.Modifiers[i].Flat > 0 || step.Modifiers[i].Percent > 0 ? 1 : 0;
             }
 
-            return flats;
+            return count;
+        }
+
+        /// <summary>A step's flat and percent parts summed over its modifiers: a rough size to compare steps by.</summary>
+        private int Total(ref SetStepBlob step)
+        {
+            int total = 0;
+            for (int i = 0; i < step.Modifiers.Length; i++)
+            {
+                total += step.Modifiers[i].Flat + step.Modifiers[i].Percent;
+            }
+
+            return total;
         }
 
         private BlobAssetReference<ContentBlob> BuildShipped()

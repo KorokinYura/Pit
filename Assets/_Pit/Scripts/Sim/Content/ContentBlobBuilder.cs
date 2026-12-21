@@ -86,7 +86,7 @@ namespace Pit.Sim.Content
                 BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
                 var setOfItem = CollectSetPieces(definitions.Sets, definitions.Items, ids);
                 BuildItems(ref builder, ref root, definitions.Items, definitions.Skills, setOfItem, ids);
-                BuildSets(ref builder, ref root, definitions.Sets);
+                BuildSets(ref builder, ref root, definitions.Sets, definitions.Items);
                 BuildLootTables(ref builder, ref root, definitions.LootTables, ids);
                 BuildLocations(ref builder, ref root, definitions.Locations, ids);
                 BuildShops(ref builder, ref root, definitions.Shops, definitions.Items, ids);
@@ -641,9 +641,10 @@ namespace Pit.Sim.Content
         /// <summary>
         /// The sets by id, their items in content order (already checked by <see cref="CollectSetPieces"/>). A set needs steps,
         /// each of 1 to its item count pieces, in ascending order (no two steps for one count), and each with a modifier;
-        /// the modifiers are tagged with the set only, so they are rebuilt with the other permanent ones.
+        /// a step can't need more pieces than can be worn at once, one an equipment slot (two helmets count once). The
+        /// modifiers are tagged with the set only, so they are rebuilt with the other permanent ones.
         /// </summary>
-        private void BuildSets(ref BlobBuilder builder, ref ContentBlob root, List<SetDefinition> definitions)
+        private void BuildSets(ref BlobBuilder builder, ref ContentBlob root, List<SetDefinition> definitions, List<ItemDefinition> items)
         {
             var sorted = SortById(definitions, set => set.Key);
             var array = builder.Allocate(ref root.Sets, sorted.Count);
@@ -653,10 +654,13 @@ namespace Pit.Sim.Content
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
                 entry.Key = ToFixedKey(definition.Key);
-                var items = builder.Allocate(ref entry.ItemIds, definition.Items.Count);
+                var itemIds = builder.Allocate(ref entry.ItemIds, definition.Items.Count);
+                // Each set item is an armor piece, and each armor piece type has one slot.
+                var slots = new HashSet<EquipmentType>();
                 for (int n = 0; n < definition.Items.Count; n++)
                 {
-                    items[n] = new ContentId(definition.Items[n]);
+                    itemIds[n] = new ContentId(definition.Items[n]);
+                    slots.Add(items.Find(item => item.Key == definition.Items[n]).Equipment);
                 }
 
                 if (definition.Steps.Count == 0)
@@ -672,6 +676,11 @@ namespace Pit.Sim.Content
                     if (step.Pieces <= previous || step.Pieces > definition.Items.Count)
                     {
                         throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has a step of {step.Pieces} pieces after one of {previous}; steps need 1 to {definition.Items.Count} pieces, in ascending order.");
+                    }
+
+                    if (step.Pieces > slots.Count)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Set '{definition.Key}' has a step of {step.Pieces} pieces; its items fill {slots.Count} equipment slots, so at most {slots.Count} can be worn at once.");
                     }
 
                     if (step.Modifiers.Count == 0)

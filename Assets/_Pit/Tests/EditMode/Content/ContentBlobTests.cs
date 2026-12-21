@@ -1203,14 +1203,30 @@ namespace Pit.Tests.Content
             AddSet(tooMany, "robe_set", "cloth_hood", "cloth_armor").Steps[0].Pieces = 3;
             AssertSetThrows(tooMany, "robe_set");
 
-            foreach (var pieces in new[] { 2, 3 })
+            foreach (var pieces in new[] { 1, 2 })
             {
                 var descending = new TestContent().Create();
-                var set = AddSet(descending, "head_set", "cloth_hood", "cloth_armor", "leather_cap");
-                set.Steps[0].Pieces = 3;
+                var set = AddSet(descending, "robe_set", "cloth_hood", "cloth_armor");
                 set.Steps.Add(new SetStepDefinition { Pieces = pieces, Modifiers = { new StatModifier { Stat = StatType.MaxHp, Flat = 5 } } });
-                AssertSetThrows(descending, "head_set");
+                AssertSetThrows(descending, "robe_set");
             }
+        }
+
+        /// <summary>
+        /// A step can't need more pieces than can be worn at once: one a slot, so a set of two helmets and an armor reaches at
+        /// most 2 pieces, and its step of 3 is refused.
+        /// </summary>
+        [Test]
+        public void Build_SetStepUnreachable_Throws()
+        {
+            var definitions = new TestContent().Create();
+            AddSet(definitions, "head_set", "cloth_hood", "leather_cap", "cloth_armor");
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'head_set'").And.Message.Contains("at most 2"));
+
+            var reachable = new TestContent().Create();
+            AddSet(reachable, "head_set", "cloth_hood", "leather_cap", "cloth_armor").Steps[0].Pieces = 2;
+            using var blob = new ContentBlobBuilder().Build(reachable);
+            Assert.That(blob.Value.Sets[0].Steps[0].Pieces, Is.EqualTo(2), "2 pieces: a helmet and the armor");
         }
 
         /// <summary>Set bonuses exist only on armor pieces (Yura, 2026-12-21): a weapon, a shield, a cloak or a ring in a set is refused.</summary>

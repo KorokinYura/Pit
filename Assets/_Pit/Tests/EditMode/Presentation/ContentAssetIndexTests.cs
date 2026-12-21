@@ -395,9 +395,12 @@ namespace Pit.Tests.Presentation
             LogAssert.NoUnexpectedReceived();
         }
 
-        /// <summary>The item card names an armor piece's set (Plan 06 M2 Task 6): an item finds its set, a set its name.</summary>
+        /// <summary>
+        /// The item card names an armor piece's set (Plan 06 M2 Task 6) by the set's asset; which items a set holds is the
+        /// baked content's (ContentFacts).
+        /// </summary>
         [Test]
-        public void Sets_FoundByItem_NamedOrFallBack()
+        public void Sets_NamedOrFallBack()
         {
             var hood = Create<ItemAsset>("hood");
             var boots = Create<ItemAsset>("boots");
@@ -411,13 +414,6 @@ namespace Pit.Tests.Presentation
             var index = new ContentAssetIndex(catalog);
             var setId = new ContentId("robe_set");
 
-            Assert.That(index.TryGetSetOf(new ContentId("boots"), out var found), Is.True);
-            Assert.That(found, Is.EqualTo(setId));
-            Assert.That(index.TryGetSetOf(new ContentId("hood"), out found), Is.True, "listed before its set");
-            Assert.That(found, Is.EqualTo(setId));
-            Assert.That(index.TryGetSetOf(new ContentId("ring"), out _), Is.False, "of no set");
-            Assert.That(index.SetItems(setId), Is.EqualTo(new[] { new ContentId("hood"), new ContentId("boots") }), "in the set's order");
-            Assert.That(index.SetItems(new ContentId("no_such_set")), Is.Empty);
             Assert.That(index.SetName(setId), Is.EqualTo("Robe set"));
             LogAssert.NoUnexpectedReceived();
             LogAssert.Expect(LogType.Warning, new Regex("set 'nameless_set'"));

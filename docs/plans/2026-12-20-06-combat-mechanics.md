@@ -143,7 +143,7 @@ Branch `plan06-m2-types-magic-sets`. Yura's answers (2026-12-20, M2 thread), rec
 **Files:**
 - Create: `Assets/_Pit/Scripts/Sim/Content/WeaponType.cs`, `ArmorType.cs`.
 - Modify: `ContentAssets/ItemAsset.cs`, `Sim/Content/ContentDefinitions.cs`, `ContentBlob.cs` (`ItemBlob.Weapon`, `ItemBlob.Armor`), `ContentBlobBuilder.cs` (checks), `Authoring/ContentAssetConverter.cs`, `Sim/Items/EquipmentFit.cs`.
-- Content: the shipped items' types (answer 1), `leather_armor.asset` (light, `Defense` and `MaxHp` a bit over `cloth_armor`'s, price likewise, the cloth armor's `Look` with a leather-brown `Tint`, the cloth armor's icon until Task 7), the general store sells it, `warrior.asset` `StartingGear` = `leather_armor`.
+- Content: the shipped items' types (answer 1), `leather_armor.asset` (light, `Defense` and `MaxHp` a bit over `cloth_armor`'s, price likewise, the cloth armor's `Look` with a leather-brown `Tint`, the cloth armor's icon until Task 7 (done in Task 7)), the general store sells it, `warrior.asset` `StartingGear` = `leather_armor`.
 - Test: `Tests/EditMode/Content/ContentBlobTests.cs`, `ItemContentTests.cs`, `Tests/EditMode/Items/EquipmentTests.cs`.
 
 **Interfaces:**
@@ -188,6 +188,7 @@ Branch `plan06-m2-types-magic-sets`. Yura's answers (2026-12-20, M2 thread), rec
 **Interfaces:**
 - Consumes: Task 2's `SkillRequirements.GearOf`, `AreMet`, `SkillBlob.Weapons`, `SkillBlob.Armors`.
 - Produces: a skill tooltip with a line `Weapon: sword, axe` and/or `Armor: light, heavy` under its description: a weapon family is named once when both its one- and two-handed types are listed (sword, axe, staff), else by the type's full name ("one-handed sword", "spear", "shield", "physical bow", "magic bow", "wand"); a line the selected character does not meet now is in `UiConfig.WarningColor`.
+- As built: the skill tooltip's order is the description, then what the skill gives, then the requirement lines (Yura, 2026-12-21).
 
 - Note from Task 2's review: `BottomBarController` sends a cooling slot to the simulation only when it can't be used, so once `CanBeUsed` asks the requirements a cooling slot whose requirements are unmet shows no cooldown message, like a consumable with none left; `interface-bars-and-panels.md` says so next to the consumable case.
 - [ ] **Step 1: Write the failing tests:** `BottomBarReaderTests.Slot_RequirementsNotMet_Dimmed` (and lit again when a sword is put on); `SkillsControllerTests.KnownSkill_RequirementsNotMet_Dimmed` (an active one, and a passive whose armor is not worn), `KnownConsumableSkill_NoItem_Dimmed` if the window lists such a skill; `ContentFactsTests.Requirements_FamiliesNamedOnce` (Whirlwind → "Weapon: sword, axe"), `Requirements_ArmorLine` (Toughness → "Armor: heavy"), `Requirements_Unmet_InWarningColor`.
@@ -203,7 +204,7 @@ Branch `plan06-m2-types-magic-sets`. Yura's answers (2026-12-20, M2 thread), rec
 
 **Files:**
 - Modify: `Sim/Stats/StatType.cs` (`MagicAttack = 130`, `MagicDefense = 140`), `StatBlock.cs` (two fields appended, `Get`, `Set`, `Equals`, `GetHashCode`), `StatRules.cs`, `LevelingRules.cs`, `Sim/Combat/CombatRules.cs`, `SkillHits.cs`, `SkillAsset.cs`, `ContentDefinitions.cs`, `ContentBlob.cs` (`SkillBlob.MagicDamagePercent`), `ContentBlobBuilder.cs`, `ContentAssetConverter.cs`, the UI config's `StatLines` (renamed rows and the two new ones, with tooltips), the debug panel's stat list if it lists stats.
-- Content: `spark_strike.asset` (enemy skill: `Kind` Magic, `DamagePercent` 0, `MagicDamagePercent` 100, `Range` and `ImpactTicks` as `bite`'s, a cooldown of 6 s); the rat king knows it and gets a `MagicAttack` equal to its `Attack`; `amber_necklace.asset` (`Necklace`, `MagicDefense` +3, price as `copper_ring`'s, the copper ring's icon until Task 7), sold by the general store.
+- Content: `spark_strike.asset` (enemy skill: `Kind` Magic, `DamagePercent` 0, `MagicDamagePercent` 100, `Range` and `ImpactTicks` as `bite`'s, a cooldown of 6 s); the rat king knows it and gets a `MagicAttack` equal to its `Attack`; `amber_necklace.asset` (`Necklace`, `MagicDefense` +3, price as `copper_ring`'s, the copper ring's icon until Task 7 (done in Task 7)), sold by the general store.
 - Test: `Tests/EditMode/Combat/CombatRulesTests.cs`, `DamageAndDeathTests.cs`, `Stats/StatRulesTests.cs`, `Content/ContentBlobTests.cs`, `ItemContentTests.cs`.
 
 **Interfaces:**
@@ -277,6 +278,8 @@ Right click: equip
 ```
 
 The type at the right: the armor type ("Robe", "Light", "Heavy") for an armor piece, the weapon family ("Sword", "Axe", "Spear", "Shield", "Bow", "Staff", "Wand") for a weapon; nothing for others. The `+N` moves before the name everywhere the name shows (lists too). A stat changed by enhancement shows its base and the enhancement in brackets. The short tooltip: the name line with its type, the stats, and one line "Cloth set (2/4)". The worn count is the hovered item's owner's (a stash or shop item: the selected character's).
+
+- As built: the stat totals keep their sign ("Physical attack +14 (8 +6)"), as the stats' lines everywhere do; the stats come in the order of `UiConfig.StatLines`; a stat only the enhancement gives has no brackets ("Max health +6", not "(0 +6)").
 
 - [ ] **Step 1: Write the failing tests:** `ItemCardTests.Name_EnhancedPrefix` ("+3 Long sword"), `Card_TypeAtRight_ArmorAndWeapon`, `Card_EnhancedStat_ShowsBaseAndEnhancement`, `Card_SetBlock_WornPiecesAndReachedSteps`, `Tooltip_SetLine_Count`, `Card_NoSet_NoSetBlock`.
 - [ ] **Step 2:** Run them: they fail.

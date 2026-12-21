@@ -195,6 +195,23 @@ namespace Pit.Tests.UI
             Assert.That(_facts.Requirements(Id("keen_eye"), default), Is.EqualTo($"{warning}Weapon: shield</color>\n{warning}Armor: robe, light</color>"));
         }
 
+        /// <summary>
+        /// A set's membership comes from the baked content, as its counts and steps do: each piece finds its set (ItemBlob.SetId),
+        /// a set lists its pieces in the content's order (SetBlob.ItemIds); an item of no set and an unknown set find nothing.
+        /// </summary>
+        [Test]
+        public void SetPieces_FromTheBlob_ItemFindsItsSet()
+        {
+            var set = Id(ClothSetContent.Set);
+            Assert.That(_facts.TryGetSetOf(Id("cloth_gloves"), out var found), Is.True);
+            Assert.That(found, Is.EqualTo(set));
+            Assert.That(_facts.TryGetSetOf(Id("cloth_hood"), out found), Is.True);
+            Assert.That(found, Is.EqualTo(set));
+            Assert.That(_facts.TryGetSetOf(Id("rusty_sword"), out _), Is.False, "of no set");
+            Assert.That(_facts.SetPieces(set), Is.EqualTo(new[] { Id("cloth_hood"), Id("cloth_armor"), Id("cloth_gloves"), Id("cloth_boots") }), "in the set's order");
+            Assert.That(_facts.SetPieces(Id("no_such_set")), Is.Empty);
+        }
+
         [Test]
         public void Lookup_SteadyState_NoAllocation()
         {
@@ -202,11 +219,14 @@ namespace Pit.Tests.UI
             var item = Id("heal_potion");
             var effect = Id("poison");
             var whirlwind = Id("whirlwind");
+            var gloves = Id("cloth_gloves");
             _facts.Read();
             _facts.Skill(skill);
             _facts.Use(item);
             _facts.Effect(effect);
             _facts.Requirements(whirlwind, default);
+            _facts.TryGetSetOf(gloves, out var warmSet);
+            _ = _facts.SetPieces(warmSet).Count;
 
             Assert.That(() =>
             {
@@ -216,6 +236,8 @@ namespace Pit.Tests.UI
                 _facts.Effect(effect);
                 _facts.Requirements(whirlwind, default);
                 _facts.Requirements(whirlwind, Holding(WeaponType.OneHandedAxe));
+                _facts.TryGetSetOf(gloves, out var set);
+                _ = _facts.SetPieces(set).Count;
             }, Is.Not.AllocatingGCMemory());
         }
 

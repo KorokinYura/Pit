@@ -6577,14 +6577,14 @@
         "w": 138,
         "pitch": 13,
         "h": 12,
-        "lines": [
-          "Health",
-          "Physical attack",
-          "Physical defense"
+        "parts": [
+          "MaxHealth",
+          "PhysicalAttack",
+          "PhysicalDefense"
         ],
         "label": "text",
         "value": "digits",
-        "note": "LevelingRules.CalculateBaseStats(..., 1) without gear; the value right aligned"
+        "note": "LevelingRules.CalculateBaseStats(..., 1) without gear; the value right aligned. The labels name MaxHp, Attack and Defense as UiConfig.StatLines does (the stats window's names), written by TavernView; the prefab's text is a placeholder. parts: the lines' objects' names, <part>Label and <part>Value"
       },
       "startsWearing": {
         "x": 10,

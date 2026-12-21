@@ -9,6 +9,7 @@ using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.Common;
@@ -149,7 +150,8 @@ namespace Pit.Tests.UI.Tavern
             var stats = leveling.CalculateBaseStats(warrior.BaseStats, warrior.GrowthPerLevel, 1);
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Warrior, level 1"));
-            Assert.That(view.StatLabels.Select(label => label.text), Is.EqualTo(new[] { "Health", "Physical attack", "Physical defense" }));
+            var names = new[] { StatType.MaxHp, StatType.Attack, StatType.Defense }.Select(stat => Config.StatLines.Single(line => line.Stat == stat).Name);
+            Assert.That(view.StatLabels.Select(label => label.text), Is.EqualTo(names), "named as the stats window names them");
             Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { $"{stats.MaxHp}", $"{stats.Attack}", $"{stats.Defense}" }), "level 1, no gear");
             Assert.That(view.WearLabel.text, Is.EqualTo("Starts wearing:"));
             Assert.That(view.WearLines.Select(line => line.text), Is.EqualTo(new[] { Item("rusty_sword"), Item("cloth_armor"), Item("leather_cap"), "", "" }));
