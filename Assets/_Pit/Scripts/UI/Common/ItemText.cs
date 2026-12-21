@@ -167,12 +167,6 @@ namespace Pit.UI.Common
                 default(RawText).Append(AddLine(text, Markup.Description), asset.Description).Append(EndColor);
             }
 
-            if (asset.MaxEnhancementLevel > 0)
-            {
-                number.AppendWhole(AddLine(text, Markup.Enhancement).Append("Enhancement "), item.Level).Append(" / ");
-                number.AppendWhole(text, asset.MaxEnhancementLevel).Append(EndColor);
-            }
-
             if (item.IsLocked)
             {
                 AddLine(text, Markup.Warning).Append("Locked").Append(EndColor);
@@ -187,9 +181,9 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// "One-handed weapon · Rank 1 · Common", "Consumable · Common": what the item is in one line, as its card and the
+        /// "One-handed weapon · Rank 1", "Consumable": what the item is in one line, as its card and the
         /// shop's and the forge's tooltips say it, made once per item, each later part with its dot kept on one line; in
-        /// <see cref="UiConfig.ItemKindColor"/>, the rarity's word in its name color. For a text that reads markup; empty for
+        /// <see cref="UiConfig.ItemKindColor"/>, no rarity word (Yura, 2026-12-21: the slot's frame shows it). For a text that reads markup; empty for
         /// no item.
         /// </summary>
         public string KindLineOf(ContentId id)
@@ -215,8 +209,7 @@ namespace Pit.UI.Common
                 default(NumberText).AppendWhole(_line.Append(PartStart).Append("Rank "), asset.Rank).Append(PartEnd);
             }
 
-            _line.Append(PartStart).Append(Markup.RarityOf(asset.Rarity)).Append(asset.Rarity.ToString()).Append(EndColor);
-            line = _line.Append(PartEnd).Append(EndColor).ToString();
+            line = _line.Append(EndColor).ToString();
             _kindLines.Add(id, line);
             return line;
         }

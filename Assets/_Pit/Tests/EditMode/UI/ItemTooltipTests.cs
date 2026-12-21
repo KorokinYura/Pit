@@ -173,11 +173,10 @@ namespace Pit.Tests.UI
             ExecuteEvents.Execute(slot.Slot.gameObject, new PointerEventData(null), ExecuteEvents.pointerEnterHandler);
             Assert.That(lines.Writes, Is.EqualTo(1), "hovered");
             Assert.That(lines.View, Is.EqualTo(3), "its view's lines");
-            AssertBody("Physical attack 6", "One-handed weapon · Rank 2 · Rare", "Price 300", "Right click: one to the list");
+            AssertBody("Physical attack 6", "One-handed weapon · Rank 2", "Price 300", "Right click: one to the list");
             var config = _stage.Ui.Config;
             int kind = Parsed().IndexOf("One-handed", System.StringComparison.Ordinal);
-            AssertColor(kind, "One-handed weapon · Rank 2 · ".Length, config.ItemKindColor, "the kind line");
-            AssertColor(kind + "One-handed weapon · Rank 2 · ".Length, "Rare".Length, config.NameColorOf(ItemRarity.Rare), "its rarity's word");
+            AssertColor(kind, "One-handed weapon · Rank 2".Length, config.ItemKindColor, "the kind line");
             AssertColor(Parsed().IndexOf("Price", System.StringComparison.Ordinal), "Price 300".Length, config.PriceColor, "the price");
             AssertColor(Parsed().IndexOf("Right click", System.StringComparison.Ordinal), "Right click: one to the list".Length, config.HintColor, "the hint");
             Assert.That(Tooltip.Description.text, Does.Not.Contain("Left click"));

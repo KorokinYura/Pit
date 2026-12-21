@@ -52,11 +52,11 @@ namespace Pit.UI
         [Tooltip("An item card's description line: a little dimmer than the text.")]
         public Color DescriptionColor;
 
-        [Tooltip("An item's name on its card and in its tooltip, whatever its rarity (Yura, 2026-12-21); its rarity colors its card's rarity word.")]
+        [Tooltip("An item's name on its card and in its tooltip, whatever its rarity (Yura, 2026-12-21); the rarity shows only in the slot's frame.")]
         public Color ItemNameColor;
-        [Tooltip("An item card's kind line (\"One-handed weapon · Rank 1 · \") and an item's type at its name's right; muted.")]
+        [Tooltip("An item card's kind line (\"One-handed weapon · Rank 1\") and an item's type at its name's right; muted.")]
         public Color ItemKindColor;
-        [Tooltip("An item's enhancement: the +N before its name, the enhancement's part of a stat (\"(6 +3)\") and the card's \"Enhancement 3 / 10\" line (Yura, 2026-12-21: one color).")]
+        [Tooltip("An item's enhancement: the +N before its name, the enhancement's part of a stat (\"(6 +3)\") (Yura, 2026-12-21: one color).")]
         public Color EnhancementColor;
         [Tooltip("An item's stat lines and what using it gives, on its card and in its tooltip.")]
         public Color ItemStatColor;

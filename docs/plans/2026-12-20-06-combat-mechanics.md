@@ -253,7 +253,7 @@ The card, after Yura's reference (layout only; our colors and font):
 
 ```
 +3 Long sword                        Sword
-One-handed weapon · Rank 1 · Common
+One-handed weapon · Rank 1
 Physical attack 14 (8 +6)
 ```
 
@@ -261,7 +261,7 @@ An armor piece of a set (only armor pieces have sets):
 
 ```
 Cloth armor                           Robe
-Armor · Rank 0 · Common
+Armor · Rank 0
 Physical defense 1
 Max HP +5
 Cloth set (2/4)
@@ -272,7 +272,7 @@ Cloth set (2/4)
 2 pieces: Physical defense +1         (reached: bright, else dim)
 4 pieces: Magic defense +1, Max HP +10
 <description, dimmer>
-Locked                                (when locked; an enhanceable item also says "Enhancement 3 / 10")
+Locked                                (when locked)
 Price 30
 Right click: equip
 ```

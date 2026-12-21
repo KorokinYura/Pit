@@ -22,7 +22,7 @@ namespace Pit.Tests.UI
 {
     public sealed class ItemCardTests
     {
-        private const string SwordKind = "One-handed weapon · Rank 2 · Rare";
+        private const string SwordKind = "One-handed weapon · Rank 2";
         private readonly Entity _instance = new Entity { Index = 5, Version = 1 };
         private ItemStage _stage = null!;
         private TestCardSlot _slot = null!;
@@ -89,20 +89,20 @@ namespace Pit.Tests.UI
         public void Card_ShowsEverything_WithRightClickHint_NoClickLine()
         {
             Card.Open(_slot);
-            AssertBody(SwordKind, "Max health 4", "Physical attack 8 (6 +2)", "About the Fine sword.", "Enhancement 2 / 10", "Price 120", "Right click: equip");
+            AssertBody(SwordKind, "Max health 4", "Physical attack 8 (6 +2)", "About the Fine sword.", "Price 120", "Right click: equip");
 
             _slot.Item = new ShownItem(_stage.Sword, _instance, 2, isLocked: true, place: ItemPlace.Inventory);
             Card.Sync();
-            AssertBody(SwordKind, "Max health 4", "Physical attack 8 (6 +2)", "About the Fine sword.", "Enhancement 2 / 10", "Locked", "Price 120", "Right click: equip");
+            AssertBody(SwordKind, "Max health 4", "Physical attack 8 (6 +2)", "About the Fine sword.", "Locked", "Price 120", "Right click: equip");
 
             Open(new ShownItem(_stage.Ring, place: ItemPlace.Equipment));
-            AssertBody("Ring · Common", "Physical attack 10%", "Basic crit chance 0.5%", "About the Plain ring.", "Price 120", "Right click: take off");
+            AssertBody("Ring", "Physical attack 10%", "Basic crit chance 0.5%", "About the Plain ring.", "Price 120", "Right click: take off");
             Open(new ShownItem(_stage.Scroll, place: ItemPlace.Inventory));
-            AssertBody("Scroll · Common", "About the Scroll.", "Price 120", "Right click: enhance an item");
+            AssertBody("Scroll", "About the Scroll.", "Price 120", "Right click: enhance an item");
             Open(new ShownItem(_stage.Potion, place: ItemPlace.Inventory));
-            AssertBody("Consumable · Common", "About the Potion.", "Price 120");
+            AssertBody("Consumable", "About the Potion.", "Price 120");
             Open(new ShownItem(_stage.Potion));
-            AssertBody("Consumable · Common", "About the Potion.", "Price 120");
+            AssertBody("Consumable", "About the Potion.", "Price 120");
         }
 
         /// <summary>
@@ -119,23 +119,23 @@ namespace Pit.Tests.UI
 
             Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopGood));
             Assert.That(Card.Lock.gameObject.activeSelf, Is.False, "no padlock");
-            AssertBody(SwordKind, "Physical attack 6", "About the Fine sword.", "Enhancement 0 / 10", "Price 120", "Right click: one to the list");
+            AssertBody(SwordKind, "Physical attack 6", "About the Fine sword.", "Price 120", "Right click: one to the list");
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopGood));
-            AssertBody("Consumable · Common", "About the Potion.", "Price 120", "Right click: one to the list", "Shift+right click: a whole stack");
+            AssertBody("Consumable", "About the Potion.", "Price 120", "Right click: one to the list", "Shift+right click: a whole stack");
             Open(new ShownItem(_stage.Scroll, place: ItemPlace.ShopGood));
-            AssertBody("Scroll · Common", "About the Scroll.", "Price 120", "Right click: one to the list");
+            AssertBody("Scroll", "About the Scroll.", "Price 120", "Right click: one to the list");
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopSale));
-            AssertBody("Consumable · Common", "About the Potion.", "Price 120", "Right click: to the list");
+            AssertBody("Consumable", "About the Potion.", "Price 120", "Right click: to the list");
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopLine));
-            AssertBody("Consumable · Common", "About the Potion.", "Price 120", "Right click: one back", "Shift+right click: the whole line");
+            AssertBody("Consumable", "About the Potion.", "Price 120", "Right click: one back", "Shift+right click: the whole line");
             Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopLine));
-            AssertBody(SwordKind, "Physical attack 6", "About the Fine sword.", "Enhancement 0 / 10", "Price 120", "Right click: one back");
+            AssertBody(SwordKind, "Physical attack 6", "About the Fine sword.", "Price 120", "Right click: one back");
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopSaleLine));
-            AssertBody("Consumable · Common", "About the Potion.", "Price 120", "Right click: back");
+            AssertBody("Consumable", "About the Potion.", "Price 120", "Right click: back");
             Open(new ShownItem(_stage.Sword, isLocked: true, place: ItemPlace.ShopDimmed));
-            AssertBody(SwordKind, "Physical attack 6", "About the Fine sword.", "Enhancement 0 / 10", "Locked", "Price 120");
+            AssertBody(SwordKind, "Physical attack 6", "About the Fine sword.", "Locked", "Price 120");
             Open(new ShownItem(_stage.Ring, place: ItemPlace.ShopDimmed));
-            AssertBody("Ring · Common", "Physical attack 10%", "Basic crit chance 0.5%", "About the Plain ring.", "Price 120", "The shop doesn't buy this.");
+            AssertBody("Ring", "Physical attack 10%", "Basic crit chance 0.5%", "About the Plain ring.", "Price 120", "The shop doesn't buy this.");
             Assert.That(Card.Lock.gameObject.activeSelf, Is.False);
         }
 
@@ -148,9 +148,9 @@ namespace Pit.Tests.UI
             _slot.CanLock = false;
 
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopStashItem));
-            AssertBody("Consumable · Common", "About the Potion.", "Price 120", "Right click: one to the list", "Shift+right click: all of it");
+            AssertBody("Consumable", "About the Potion.", "Price 120", "Right click: one to the list", "Shift+right click: all of it");
             Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopStashItem));
-            AssertBody(SwordKind, "Physical attack 6", "About the Fine sword.", "Enhancement 0 / 10", "Price 120", "Right click: one to the list");
+            AssertBody(SwordKind, "Physical attack 6", "About the Fine sword.", "Price 120", "Right click: one to the list");
         }
 
         /// <summary>A trophy has no use: its kind line says "Trophy" and no right click is offered.</summary>
@@ -159,7 +159,7 @@ namespace Pit.Tests.UI
         {
             Open(new ShownItem(_stage.RatTail, place: ItemPlace.Inventory));
 
-            AssertBody("Trophy · Common", "About the Rat tail.", "Price 120");
+            AssertBody("Trophy", "About the Rat tail.", "Price 120");
             Assert.That(Parsed(), Does.Not.Contain("Right click:"));
         }
 
@@ -169,12 +169,12 @@ namespace Pit.Tests.UI
         {
             Open(new ShownItem(_stage.RagePotion, place: ItemPlace.Inventory));
 
-            AssertBody("Consumable · Common", "Physical attack +30% for 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
+            AssertBody("Consumable", "Physical attack +30% for 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
         }
 
         /// <summary>
-        /// Yura (2026-12-21): each part of the card in its own color, the enhancement and its bonus in one; the rarity colors
-        /// only the rarity's word (builder).
+        /// Yura (2026-12-21): each part of the card in its own color, the enhancement and its bonus in one; no rarity word,
+        /// no Enhancement line (Yura, 2026-12-21).
         /// </summary>
         [Test]
         public void Card_EachPartInItsColor()
@@ -183,14 +183,13 @@ namespace Pit.Tests.UI
             _slot.Item = new ShownItem(_stage.Sword, _instance, 2, isLocked: true, place: ItemPlace.Inventory);
             Card.Open(_slot);
 
-            AssertLineColor("One-handed weapon · Rank 2 · ", config.ItemKindColor, SwordKind);
-            AssertColor(SwordKind.Length - "Rare".Length, "Rare".Length, config.NameColorOf(ItemRarity.Rare), "the rarity's word");
+            AssertLineColor(SwordKind, config.ItemKindColor);
             AssertLineColor("Max health 4", config.ItemStatColor);
             AssertLineColor("Physical attack 8 (6 ", config.ItemStatColor, "Physical attack 8 (6 +2)");
             AssertColor(LineStart("Physical attack 8 (6 +2)") + "Physical attack 8 (6 ".Length, "+2".Length, config.EnhancementColor, "the enhancement's part");
             AssertColor(LineStart("Physical attack 8 (6 +2)") + "Physical attack 8 (6 +2".Length, 1, config.ItemStatColor, "the bracket");
             AssertLineColor("About the Fine sword.", config.DescriptionColor);
-            AssertLineColor("Enhancement 2 / 10", config.EnhancementColor);
+            Assert.That(Parsed(), Does.Not.Contain("Enhancement"), "no enhancement line");
             AssertLineColor("Locked", config.WarningColor);
             AssertLineColor("Price 120", config.PriceColor);
             AssertLineColor("Right click: equip", config.HintColor);
@@ -198,7 +197,7 @@ namespace Pit.Tests.UI
             Open(new ShownItem(_stage.RagePotion, place: ItemPlace.Inventory));
             AssertLineColor("Physical attack +30% for 20 s", config.ItemStatColor);
             AssertLineColor("Cooldown 3 s", config.ItemStatColor);
-            AssertLineColor("Consumable · ", config.ItemKindColor, "Consumable · Common");
+            AssertLineColor("Consumable", config.ItemKindColor);
             _slot.CanLock = false;
             Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopGood));
             AssertLineColor("Right click: one to the list", config.HintColor);
@@ -509,16 +508,15 @@ namespace Pit.Tests.UI
             // Measuring a string (GetPreferredValues(string, …)) writes that string into the text's own arrays, so the card's
             // text is kept before and set back after, empty first so the setter doesn't skip it as unchanged.
             string written = body.text;
-            float width = body.GetPreferredValues("One-handed weapon · Rank 2 ·", float.PositiveInfinity, float.PositiveInfinity).x + 1f;
+            float width = body.GetPreferredValues("One-handed weapon ·", float.PositiveInfinity, float.PositiveInfinity).x + 1f;
             body.rectTransform.sizeDelta = new Vector2(width, 1000f);
             body.text = string.Empty;
             body.text = written;
             body.ForceMeshUpdate();
-            Assert.That((LineText(body, 0), LineText(body, 1)), Is.EqualTo(("One-handed weapon · Rank 2", "· Rare")));
+            Assert.That((LineText(body, 0), LineText(body, 1)), Is.EqualTo(("One-handed weapon", "· Rank 2")));
             var config = _stage.Ui.Config;
             string kind = default(ColorTag).Of(config.ItemKindColor);
-            string rare = default(ColorTag).Of(config.NameColorOf(ItemRarity.Rare));
-            Assert.That(body.text, Does.StartWith($"{kind}One-handed weapon <nobr>· Rank 2</nobr> <nobr>· {rare}Rare</color></nobr></color>\n"), "each later part kept whole with its dot");
+            Assert.That(body.text, Does.StartWith($"{kind}One-handed weapon <nobr>· Rank 2</nobr></color>\n"), "each later part kept whole with its dot");
         }
 
         /// <summary>
@@ -579,7 +577,7 @@ namespace Pit.Tests.UI
             Open(new ShownItem(_stage.ClothArmor, place: ItemPlace.Inventory, sets: worn));
 
             AssertBody(
-                "Armor · Rank 0 · Common", "Max health 5", "Physical defense 1",
+                "Armor · Rank 0", "Max health 5", "Physical defense 1",
                 "Cloth set (2/4)", "  Cloth hood", "  Cloth armor", "  Cloth gloves", "  Cloth boots",
                 "2 pieces: Physical defense +1", "4 pieces: Magic defense +1, Max health +10",
                 "About the Cloth armor.", "Price 120", "Right click: equip");
