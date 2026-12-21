@@ -486,6 +486,7 @@ namespace Pit.Tests.Presentation
             // No frames at all.
             broken.Look.Die = new SpriteClip();
             broken.Look.Tint = Color.cyan;
+            broken.Look.ShadowWidth = 0.7f;
             var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
             catalog.Assets.Add(broken);
             var warnings = new List<string>();
@@ -512,6 +513,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(look.AttackHitFrame, Is.EqualTo(fallback.AttackHitFrame));
                 Assert.That(look.Die, Is.SameAs(fallback.Die));
                 Assert.That(look.Tint, Is.EqualTo(Color.cyan));
+                Assert.That(look.ShadowWidth, Is.EqualTo(0.7f), "its own shadow");
                 Assert.That(warnings, Has.Count.EqualTo(1), "logged once per look");
                 Assert.That(warnings[0], Does.Contain("warrior").And.Contain("Walk").And.Contain("Attack").And.Contain("Die").And.Not.Contain("Idle"));
 
@@ -1223,12 +1225,13 @@ namespace Pit.Tests.Presentation
             return ViewOf(unit).transform.Find("Layers/Body").GetComponent<SpriteRenderer>();
         }
 
-        /// <summary>The shadow is the config's share of the look's first idle frame wide, in its sprite's proportions.</summary>
+        /// <summary>The shadow is drawn as wide as its unit's look says, in its sprite's proportions.</summary>
         private void AssertShadowFits(UnitView view, BodyLook look)
         {
             var sprite = _rig.Config.ShadowSprite.bounds.size;
             var size = view.Shadow.bounds.size;
-            Assert.That(size.x, Is.EqualTo(look.Idle.Frames[0].bounds.size.x * _rig.Config.ShadowWidth).Within(1e-4f));
+            Assert.That(look.ShadowWidth, Is.GreaterThan(0f), "precondition: the look has a shadow width");
+            Assert.That(size.x, Is.EqualTo(look.ShadowWidth).Within(1e-4f));
             Assert.That(size.y / size.x, Is.EqualTo(sprite.y / sprite.x).Within(1e-4f), "not stretched");
         }
 

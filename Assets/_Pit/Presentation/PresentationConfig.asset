@@ -40,6 +40,7 @@ MonoBehaviour:
       FramesPerSecond: 8
     AttackHitFrame: 2
     Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.46875
   UnitLayer: Units
   LayerOrder: 0700000000000000060000000400000005000000080000000a00000009000000030000000200000001000000i
   MoveThreshold: 0.05
@@ -50,7 +51,6 @@ MonoBehaviour:
   CorpseFadeSeconds: 1
   ShadowSprite: {fileID: 21300000, guid: a12f84d7551505d498ad48f47a182f0c, type: 3}
   ShadowOrder: 11
-  ShadowWidth: 0.9
   PropFadeAlpha: 0.45
   PropFadeSeconds: 0.15
   Village: {fileID: 11400000, guid: 5b687ac9225a7844088584dbaaa59073, type: 2}

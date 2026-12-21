@@ -408,7 +408,6 @@ namespace Pit.Tests.Presentation
             const string artFolder = "Assets/_Pit/Art/Placeholders/";
             var config = new ShippedPresentation().LoadConfig();
             Assert.That(config.ShadowOrder, Is.GreaterThan(config.LootOrder), "above the loot");
-            Assert.That(config.ShadowWidth, Is.GreaterThan(0f));
 
             var shadow = JObject.Parse(File.ReadAllText(artFolder + "visual_pass_m1.manifest.json"))["unit_shadow"]!;
             const string shadowPath = artFolder + "unit_shadow.png";

@@ -65,7 +65,7 @@
 
 **Files:** modify `Presentation/Units/UnitViewFactory.cs`, `UnitView.cs`, `UnitViews.cs`, `Corpses.cs`, `Bodies.cs`, `PresentationConfig.cs`; test `Tests/EditMode/Presentation/UnitViewsTests.cs`, `BodiesTests.cs`.
 
-**Interfaces:** produces `UnitView.Shadow` (`SpriteRenderer`, a child of the root at the feet, not of `Layers`, so it never mirrors) and the config fields `ShadowSprite`, `ShadowOrder` (ground layer: above the blends, the paths and the loot) and `ShadowWidth` (a share of the look's first idle frame's width).
+**Interfaces:** produces `UnitView.Shadow` (`SpriteRenderer`, a child of the root at the feet, not of `Layers`, so it never mirrors) and the config fields `ShadowSprite` and `ShadowOrder` (ground layer: above the blends, the paths and the loot) and each look's own `BodyLook.ShadowWidth`, as wide as the drawn body in the mock.
 
 - [ ] **Step 1: failing tests:** `UnitViewsTests.Unit_HasShadow_AtFeet_OnGroundLayer`, `Shadow_WidthFollowsLook` (the rat king's is wider than the rat's), `PooledView_ShadowSizedForNewLook`; `BodiesTests.LyingBody_HasNoShadow` and the same for a corpse (the shadow goes when the die clip starts).
 - [ ] **Step 2:** Implement; the width is written in `UnitViewFactory.Apply`, where the bar is placed. Village walkers get it through the same factory.

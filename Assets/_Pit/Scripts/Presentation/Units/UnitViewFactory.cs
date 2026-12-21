@@ -78,7 +78,7 @@ namespace Pit.Presentation.Units
         /// Tints the body with <paramref name="tint"/> (the look's tint, times a character's skin tone) when it differs from
         /// the tint last written, and for a different look puts the health bar, centered,
         /// <see cref="PresentationConfig.HealthBarOffset"/> screen tiles above the top of the look's first idle frame, makes
-        /// the shadow <see cref="PresentationConfig.ShadowWidth"/> of that frame wide and has the next frame written in full.
+        /// the shadow <see cref="BodyLook.ShadowWidth"/> wide and has the next frame written in full.
         /// A view already styled for that look (a pooled one) keeps its bar and shadow.
         /// </summary>
         public void Apply(UnitView view, BodyLook look, Color tint)
@@ -101,12 +101,11 @@ namespace Pit.Presentation.Units
             float tile = _scene.Grid.cellSize.x;
             var barBounds = _config.BarSprite.bounds;
             var barSize = _config.HealthBarSize * tile;
-            var bodyBounds = look.Idle.Frames[0].bounds;
-            float bodyTop = bodyBounds.max.y;
+            float bodyTop = look.Idle.Frames[0].bounds.max.y;
             view.HealthBar.localPosition = new Vector3(-barSize.x / 2f, bodyTop + _config.HealthBarOffset * tile + barSize.y / 2f, 0f);
             view.HealthBar.localScale = new Vector3(barSize.x / barBounds.size.x, barSize.y / barBounds.size.y, 1f);
 
-            float shadowScale = bodyBounds.size.x * _config.ShadowWidth / _config.ShadowSprite.bounds.size.x;
+            float shadowScale = look.ShadowWidth / _config.ShadowSprite.bounds.size.x;
             view.Shadow.transform.localScale = new Vector3(shadowScale, shadowScale, 1f);
         }
 

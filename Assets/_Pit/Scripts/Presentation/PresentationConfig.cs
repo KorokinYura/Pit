@@ -40,13 +40,10 @@ namespace Pit.Presentation
         [Tooltip("How long a fallen unit takes to fade out after lying (seconds of scaled time); then it is gone.")]
         public float CorpseFadeSeconds;
 
-        [Tooltip("The soft shadow under a standing unit, pivot at its center; drawn in its own colors, scaled to ShadowWidth.")]
+        [Tooltip("The soft shadow under a standing unit, pivot at its center; drawn in its own colors, scaled to the width its unit's look gives (BodyLook.ShadowWidth).")]
         public Sprite ShadowSprite = null!;
         [Tooltip("Order of the shadows on the ground layer (GroundLayer): above LootOrder, so above every map's floor, its blends and the paths too.")]
         public int ShadowOrder;
-        [Tooltip("Width of a shadow, as a share of the width of its unit's look's first idle frame, empty margins included (a humanoid's frame leaves room for gear, so its shadow is wider than its body); its height keeps the sprite's proportions.")]
-        [Min(0f)]
-        public float ShadowWidth;
 
         [Header("Map")]
         [Tooltip("The alpha a Walls prop (a tree crown, a wall) fades to while it is drawn over a unit behind it; 1 keeps it opaque.")]

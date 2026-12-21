@@ -101,7 +101,6 @@ namespace Pit.Tests.Support
             Config.LootOrder = 1;
             Config.ShadowSprite = CreateSprite(Color.black, new Vector2(0.5f, 0.5f));
             Config.ShadowOrder = 2;
-            Config.ShadowWidth = 0.9f;
             // The shipped path look: art pixels at 64 per unit.
             Config.PathDashLength = 5f / 64f;
             Config.PathGapLength = 3f / 64f;
