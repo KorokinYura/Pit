@@ -7665,6 +7665,39 @@
           0.5
         ]
       },
+      "leather_armor": {
+        "file": "Icons/Items/leather_armor.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "iron_armor": {
+        "file": "Icons/Items/iron_armor.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "amber_necklace": {
+        "file": "Icons/Items/amber_necklace.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
       "weapon_scroll": {
         "file": "Icons/Items/weapon_scroll.png",
         "size": [
