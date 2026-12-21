@@ -12,11 +12,11 @@ namespace Pit.Sim.Items
     /// <summary>
     /// Rebuilds the permanent stat modifiers of characters whose PermanentStatsChanged is enabled: drops the old ones,
     /// adds the modifiers of every equipped item in slot order (an item missing from content adds nothing) and its
-    /// enhancement modifiers times the instance's level, then the reached steps of every worn armor set (SetPieces), then
-    /// the passive modifiers of every known skill in learning order whose requirements the equipment meets
-    /// (SkillRequirements: a passive bound to heavy armor gives nothing in a robe), marks the stats dirty and disables the
-    /// flag. Effect modifiers are left alone. Only entities with equipment and a KnownSkill buffer are handled, so
-    /// characters are always made by CharacterFactory.
+    /// enhancement modifiers times the instance's level, then the reached steps of every worn armor set (SetPieces),
+    /// then the passive modifiers of every known skill in learning order, at the level it is known at, whose
+    /// requirements the equipment meets (SkillRequirements: a passive bound to heavy armor gives nothing in a robe),
+    /// marks the stats dirty and disables the flag. Effect modifiers are left alone. Only entities with equipment and a
+    /// KnownSkill buffer are handled, so characters are always made by CharacterFactory.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup))]
     [UpdateAfter(typeof(ApplyEffectSystem))]
@@ -91,7 +91,8 @@ namespace Pit.Sim.Items
                         continue;
                     }
 
-                    ref var passive = ref skill.AtLevel(1).PassiveModifiers;
+                    // AtLevel reads an entry never given a level (0) as level 1, as SkillLevels does.
+                    ref var passive = ref skill.AtLevel(knownSkills[s].Level).PassiveModifiers;
                     for (int m = 0; m < passive.Length; m++)
                     {
                         modifiers.Add(passive[m]);

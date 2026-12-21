@@ -125,7 +125,7 @@ namespace Pit.Sim.Skills
                     containers.GetInventory(bookSource, content).TryRemove(learnable.BookItemId, 1);
                 }
 
-                knownSkills[character].Add(new KnownSkill { SkillId = request.SkillId });
+                knownSkills[character].Add(new KnownSkill { SkillId = request.SkillId, Level = 1 });
 
                 ref var skill = ref content.Value.Skills[skillIndex];
                 if (skill.InventorySlotBonus > 0)

@@ -749,7 +749,7 @@ namespace Pit.Tests.PlayMode
                 int count = warrior == _warriors[GroupSize] ? CrowdedEffects : EffectKeys.Length;
                 for (int i = 0; i < count; i++)
                 {
-                    effects.Add(new ActiveEffect { EffectId = new ContentId(EffectKeys[i % EffectKeys.Length]), RemainingTicks = EffectTicks });
+                    effects.Add(new ActiveEffect { EffectId = new ContentId(EffectKeys[i % EffectKeys.Length]), RemainingTicks = EffectTicks, Level = 1, PowerPercent = 100 });
                 }
             }
         }

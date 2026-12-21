@@ -1,0 +1,37 @@
+using Pit.Sim.Content;
+using Unity.Entities;
+
+namespace Pit.Sim.Skills
+{
+    /// <summary>
+    /// The level a use of a skill counts at, the one reader of it: the swing start asks it once per swing (Swing.Level), and
+    /// what the swing lands, cools down and applies follows from that level. It only reads the KnownSkill buffer, through
+    /// KnownLevels. A system creates it in OnCreate and updates it at the start of every OnUpdate; pass it by ref.
+    /// </summary>
+    public struct SkillLevels
+    {
+        private BufferLookup<KnownSkill> _known;
+
+        /// <summary>Takes the read-only lookup it needs; call in the system's OnCreate.</summary>
+        public SkillLevels(ref SystemState state)
+        {
+            _known = state.GetBufferLookup<KnownSkill>(true);
+        }
+
+        /// <summary>Brings the lookup up to date; call at the start of every OnUpdate before using it.</summary>
+        public void Update(ref SystemState state)
+        {
+            _known.Update(ref state);
+        }
+
+        /// <summary>
+        /// The level the unit knows the skill at, always within 1…the skill's MaxLevel (KnownLevels); 1 for a unit without
+        /// KnownSkill (an enemy, whose skills count as level 1), for its basic attack (never a known skill), for a skill it
+        /// doesn't know and for an entry never given a level.
+        /// </summary>
+        public int LevelOf(Entity unit, ref SkillBlob skill)
+        {
+            return _known.TryGetBuffer(unit, out var known) ? default(KnownLevels).LevelIn(known, ref skill) : 1;
+        }
+    }
+}

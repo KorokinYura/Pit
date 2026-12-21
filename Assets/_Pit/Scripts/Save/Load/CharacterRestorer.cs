@@ -18,8 +18,9 @@ using Unity.Entities;
 namespace Pit.Save.Load
 {
     /// <summary>
-    /// Restores the saved characters with all they carry: look, learned skills, inventory, equipment, skill bar and
-    /// cooldowns. Their groups are restored by <see cref="GroupRestorer"/>, which also marks the fallen ones fallen again.
+    /// Restores the saved characters with all they carry: look, learned skills and skill levels, inventory, equipment,
+    /// skill bar and cooldowns. Their groups are restored by <see cref="GroupRestorer"/>, which also marks the fallen
+    /// ones fallen again.
     /// </summary>
     internal sealed class CharacterRestorer
     {
@@ -79,11 +80,14 @@ namespace Pit.Save.Load
             _commands.SetComponent(character, new HealThreshold { Percent = HealThresholdOf(record) });
             _commands.SetComponent(character, new SearchRadius { Value = SearchRadiusOf(record) });
 
-            var knownSkills = RestoreLearnedSkills(character, ref characterClass, record, out int slotBonus);
+            var knownOrder = KnownSkillsOf(ref characterClass, record, out int slotBonus);
+            var knownSkills = new HashSet<int>(knownOrder);
+            var levels = LevelsOf(record, knownSkills);
+            RestoreKnownSkills(character, knownOrder, levels);
             RestoreInventory(character, record, _config.InventorySlotCount + slotBonus);
             RestoreEquipment(character, record, knownSkills);
             RestoreSkillBar(character, record, knownSkills);
-            RestoreCooldowns(character, record, characterClass.BasicAttackSkillId);
+            RestoreCooldowns(character, record, characterClass.BasicAttackSkillId, levels);
             _commands.SetComponentEnabled<StatsDirty>(character, true);
             _commands.SetComponentEnabled<PermanentStatsChanged>(character, true);
             _context.AddCharacter(record.Id, character);
@@ -199,17 +203,19 @@ namespace Pit.Save.Load
         }
 
         /// <summary>
-        /// Appends the learned skills that still exist to the class skills the factory added, and returns every skill
-        /// the character knows (the basic attack aside) and the inventory slots the learned passives give.
+        /// Every skill the character knows (the basic attack aside) in the order it knows them: the class skills, as the
+        /// factory adds them, then the learned skills that still exist; and the inventory slots the learned passives give.
         /// </summary>
-        private HashSet<int> RestoreLearnedSkills(Entity character, ref ClassBlob characterClass, CharacterRecord record, out int slotBonus)
+        private List<int> KnownSkillsOf(ref ClassBlob characterClass, CharacterRecord record, out int slotBonus)
         {
+            var order = new List<int>();
             var known = new HashSet<int>();
             for (int s = 0; s < characterClass.SkillIds.Length; s++)
             {
                 if (characterClass.SkillIds[s] != characterClass.BasicAttackSkillId)
                 {
                     known.Add(characterClass.SkillIds[s].Value);
+                    order.Add(characterClass.SkillIds[s].Value);
                 }
             }
 
@@ -228,11 +234,61 @@ namespace Pit.Save.Load
                     continue;
                 }
 
-                _commands.AppendToBuffer(character, new KnownSkill { SkillId = new ContentId(skillId) });
+                order.Add(skillId);
                 slotBonus += _content.Value.Skills[skillIndex].InventorySlotBonus;
             }
 
-            return known;
+            return order;
+        }
+
+        /// <summary>
+        /// The saved levels of the known skills; a skill without one is at level 1, so an older save without levels loads
+        /// every skill at level 1, silently. A level of a skill the character doesn't know (also one no longer in content)
+        /// and a repeated one are skipped, a level below 1 loads as 1 and one above the skill's maximum (content that lost
+        /// levels) as that maximum, each with a warning.
+        /// </summary>
+        private Dictionary<int, int> LevelsOf(CharacterRecord record, HashSet<int> knownSkills)
+        {
+            var levels = new Dictionary<int, int>();
+            foreach (var saved in record.SkillLevels ?? new List<SkillLevelRecord>())
+            {
+                // A learned skill gone from content was warned about with the learned skills.
+                if (saved != null && _content.Value.FindSkill(new ContentId(saved.Skill)) < 0 && record.LearnedSkills.Contains(saved.Skill))
+                {
+                    continue;
+                }
+
+                if (saved == null || !knownSkills.Contains(saved.Skill) || levels.ContainsKey(saved.Skill))
+                {
+                    _context.Warn($"Character '{record.Name}' has a level of skill {saved?.Skill} that it doesn't know or that repeats; it is skipped.");
+                    continue;
+                }
+
+                int maxLevel = _content.Value.Skills[_content.Value.FindSkill(new ContentId(saved.Skill))].MaxLevel;
+                int level = Math.Clamp(saved.Level, 1, maxLevel);
+                if (saved.Level > maxLevel)
+                {
+                    _context.Warn($"Character '{record.Name}' knows skill {saved.Skill} at level {saved.Level}, above its maximum of {maxLevel}; it is loaded at level {maxLevel}.");
+                }
+                else if (saved.Level < 1)
+                {
+                    _context.Warn($"Character '{record.Name}' knows skill {saved.Skill} at level {saved.Level}; it is loaded at level 1.");
+                }
+
+                levels.Add(saved.Skill, level);
+            }
+
+            return levels;
+        }
+
+        /// <summary>Rewrites the known skills the factory added (the class skills at level 1) with every known skill at its level.</summary>
+        private void RestoreKnownSkills(Entity character, List<int> knownOrder, Dictionary<int, int> levels)
+        {
+            var known = _commands.SetBuffer<KnownSkill>(character);
+            foreach (int skillId in knownOrder)
+            {
+                known.Add(new KnownSkill { SkillId = new ContentId(skillId), Level = levels.TryGetValue(skillId, out int level) ? level : 1 });
+            }
         }
 
         private void RestoreInventory(Entity character, CharacterRecord record, int size)
@@ -375,9 +431,12 @@ namespace Pit.Save.Load
 
         /// <summary>
         /// Ready ticks from the restored clock; an older save without cooldowns leaves every skill ready. A cooldown
-        /// longer than its skill's longest (a clock that ran backwards) is cut to that longest, with a warning.
+        /// longer than its skill's longest on any level up to the one the character knows (it may have started before a
+        /// raise; a longer one comes from a clock that ran backwards, or content that shortened it) is cut to that
+        /// longest, with a warning.
         /// </summary>
-        private void RestoreCooldowns(Entity character, CharacterRecord record, ContentId basicAttackId)
+        /// <param name="levels">The known skills' levels, as LevelsOf returns them; a skill missing from them is at level 1.</param>
+        private void RestoreCooldowns(Entity character, CharacterRecord record, ContentId basicAttackId, Dictionary<int, int> levels)
         {
             var editor = new SkillCooldownEditor(_commands.SetBuffer<SkillCooldown>(character));
             var restored = new HashSet<int>();
@@ -391,7 +450,8 @@ namespace Pit.Save.Load
                 }
 
                 var skillId = new ContentId(cooldown.SkillId);
-                uint longest = LongestCooldownOf(ref _content.Value.Skills[skillIndex], skillId == basicAttackId);
+                int level = levels.TryGetValue(cooldown.SkillId, out int known) ? known : 1;
+                uint longest = LongestCooldownOf(ref _content.Value.Skills[skillIndex], level, skillId == basicAttackId);
                 uint remaining = Math.Min(cooldown.RemainingTicks, longest);
                 if (remaining != cooldown.RemainingTicks)
                 {
@@ -402,10 +462,19 @@ namespace Pit.Save.Load
             }
         }
 
-        /// <summary>The skill's cooldown at the slowest attack speed (only the basic attack's depends on it).</summary>
-        private uint LongestCooldownOf(ref SkillBlob skill, bool isBasicAttack)
+        /// <summary>
+        /// The skill's longest cooldown on levels 1 up to <paramref name="knownLevel"/> (a cooldown started before a raise
+        /// keeps its level's length) at the slowest attack speed (only the basic attack's depends on it).
+        /// </summary>
+        private uint LongestCooldownOf(ref SkillBlob skill, int knownLevel, bool isBasicAttack)
         {
-            return (uint)Math.Max(0, _combat.CalculateCooldownTicks(skill.AtLevel(1).CooldownTicks, isBasicAttack, _stats.MinSpeedPercent));
+            int longest = 0;
+            for (int level = 1; level <= skill.ClampLevel(knownLevel); level++)
+            {
+                longest = Math.Max(longest, _combat.CalculateCooldownTicks(skill.AtLevel(level).CooldownTicks, isBasicAttack, _stats.MinSpeedPercent));
+            }
+
+            return (uint)longest;
         }
 
         private bool HoldsAlready(DynamicBuffer<SkillBarSlot> skillBar, SkillBarSlotRecord slot)

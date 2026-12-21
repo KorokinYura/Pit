@@ -739,7 +739,7 @@ namespace Pit.Tests.UI
             Assert.That(Bounds(_stage.Tooltip).xMin, Is.GreaterThanOrEqualTo(Bounds(icon.Frame).xMax));
 
             var effects = _stage.Sim.EntityManager.GetBuffer<ActiveEffect>(hero);
-            effects[0] = new ActiveEffect { EffectId = effects[0].EffectId, RemainingTicks = 10 };
+            effects[0] = new ActiveEffect { EffectId = effects[0].EffectId, RemainingTicks = 10, Level = 1, PowerPercent = 100 };
             _stage.Refresh();
             Assert.That(_stage.Tooltip.Description.text, Does.EndWith("1 s left"), "it counts down");
             _stage.Click(icon);

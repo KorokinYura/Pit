@@ -556,8 +556,8 @@ namespace Pit.Tests.Presentation
             character.Xp = 7;
             _sim.EntityManager.SetComponentData(hero, character);
             var effects = _sim.EntityManager.GetBuffer<ActiveEffect>(hero);
-            effects.Add(new ActiveEffect { EffectId = new ContentId("rage_fx"), RemainingTicks = 20 });
-            effects.Add(new ActiveEffect { EffectId = new ContentId("poison"), RemainingTicks = 21 });
+            effects.Add(new ActiveEffect { EffectId = new ContentId("rage_fx"), RemainingTicks = 20, Level = 1, PowerPercent = 100 });
+            effects.Add(new ActiveEffect { EffectId = new ContentId("poison"), RemainingTicks = 21, Level = 1, PowerPercent = 100 });
             Read();
 
             var member = Snapshot.Members[0];

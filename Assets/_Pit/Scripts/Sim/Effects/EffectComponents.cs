@@ -13,5 +13,9 @@ namespace Pit.Sim.Effects
         public Entity Source;
         public ContentId EffectId;
         public int ChancePermille;
+        /// <summary>The level of the use that applies it (the swing's).</summary>
+        public int Level;
+        /// <summary>The effect's strength: a percent of its asset's modifiers and damage per second (the level's EffectPowerPercent).</summary>
+        public int PowerPercent;
     }
 }

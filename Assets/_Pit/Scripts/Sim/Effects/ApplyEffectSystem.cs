@@ -11,9 +11,11 @@ namespace Pit.Sim.Effects
 {
     /// <summary>
     /// Lands requested effects on living targets: a debuff after a chance roll reduced by DebuffResist, a buff always
-    /// (without touching the random). An effect the target already has is refreshed instead of stacked; a new one adds
-    /// its stat modifiers and marks the stats dirty. Requests are handled in a stable order (see OrderRequests) so rolls are
-    /// deterministic, and destroyed.
+    /// (without touching the random). An effect lands at the request's level and power: its stat modifiers are its
+    /// asset's scaled by the power (EffectRules.ScaleModifier). An effect the target already has is refreshed instead
+    /// of stacked (its source, time, level and power become the request's), and a refresh at another power replaces its
+    /// modifiers with the new power's; a new one adds its modifiers. Either marks the stats dirty when modifiers
+    /// changed. Requests are handled in a stable order (see OrderRequests) so rolls are deterministic, and destroyed.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup), OrderFirst = true)]
     public partial struct ApplyEffectSystem : ISystem
@@ -70,16 +72,33 @@ namespace Pit.Sim.Effects
                 }
 
                 var activeEffects = effects[target];
-                if (TryRefresh(activeEffects, request, effect.DurationTicks))
+                var applied = new ActiveEffect { EffectId = effect.Id, Source = request.Source, RemainingTicks = effect.DurationTicks, Level = request.Level, PowerPercent = request.PowerPercent };
+                int index = IndexOf(activeEffects, effect.Id);
+                if (index >= 0)
                 {
-                    continue;
+                    bool isSamePower = activeEffects[index].PowerPercent == request.PowerPercent;
+                    activeEffects[index] = applied;
+                    if (isSamePower)
+                    {
+                        continue;
+                    }
+                }
+                else
+                {
+                    activeEffects.Add(applied);
                 }
 
-                activeEffects.Add(new ActiveEffect { EffectId = effect.Id, Source = request.Source, RemainingTicks = effect.DurationTicks });
+                // Written only now, so a refresh at the same power moves no change version of the modifiers.
                 var targetModifiers = modifiers[target];
+                if (index >= 0)
+                {
+                    // Replaced, never added to the old ones: an effect is on a unit once.
+                    new StatModifierEditor(targetModifiers).RemoveModifiersOf(effect.Id);
+                }
+
                 for (int m = 0; m < effect.Modifiers.Length; m++)
                 {
-                    var modifier = effect.Modifiers[m];
+                    var modifier = rules.ScaleModifier(effect.Modifiers[m], request.PowerPercent);
                     modifier.SourceEffectId = effect.Id;
                     targetModifiers.Add(modifier);
                 }
@@ -95,8 +114,8 @@ namespace Pit.Sim.Effects
         }
 
         /// <summary>
-        /// Requests in an order that depends only on their content (target, source, effect, chance), never on entity
-        /// indices, which are reused and would let unrelated entity churn change who gets which roll.
+        /// Requests in an order that depends only on their content (target, source, effect, chance, level, power),
+        /// never on entity indices, which are reused and would let unrelated entity churn change who gets which roll.
         /// </summary>
         private NativeArray<OrderedRequest> OrderRequests(ComponentLookup<PersistentId> persistentIds)
         {
@@ -118,18 +137,18 @@ namespace Pit.Sim.Effects
             return ordered;
         }
 
-        private bool TryRefresh(DynamicBuffer<ActiveEffect> activeEffects, in ApplyEffectRequest request, int durationTicks)
+        /// <summary>The index of the effect on the unit; -1 when it has none.</summary>
+        private int IndexOf(DynamicBuffer<ActiveEffect> activeEffects, ContentId effectId)
         {
             for (int i = 0; i < activeEffects.Length; i++)
             {
-                if (activeEffects[i].EffectId == request.EffectId)
+                if (activeEffects[i].EffectId == effectId)
                 {
-                    activeEffects[i] = new ActiveEffect { EffectId = request.EffectId, Source = request.Source, RemainingTicks = durationTicks };
-                    return true;
+                    return i;
                 }
             }
 
-            return false;
+            return -1;
         }
 
         private struct OrderedRequest : IComparable<OrderedRequest>
@@ -151,7 +170,17 @@ namespace Pit.Sim.Effects
                     order = Request.EffectId.Value.CompareTo(other.Request.EffectId.Value);
                 }
 
-                return order != 0 ? order : Request.ChancePermille.CompareTo(other.Request.ChancePermille);
+                if (order == 0)
+                {
+                    order = Request.ChancePermille.CompareTo(other.Request.ChancePermille);
+                }
+
+                if (order == 0)
+                {
+                    order = Request.Level.CompareTo(other.Request.Level);
+                }
+
+                return order != 0 ? order : Request.PowerPercent.CompareTo(other.Request.PowerPercent);
             }
         }
     }

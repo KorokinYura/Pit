@@ -368,8 +368,14 @@ namespace Pit.Sim.Content
         public unsafe ref SkillLevelBlob AtLevel(int level)
         {
             AssertHasLevels();
-            int index = math.clamp(level, 1, Levels.Length) - 1;
+            int index = ClampLevel(level) - 1;
             return ref UnsafeUtility.ArrayElementAsRef<SkillLevelBlob>(Levels.GetUnsafePtr(), index);
+        }
+
+        /// <summary>The level cut into 1…<see cref="MaxLevel"/>, the one place of that range.</summary>
+        public int ClampLevel(int level)
+        {
+            return math.clamp(level, 1, Levels.Length);
         }
 
         /// <summary>The bake gives every skill a level; with the checks BlobArray's indexer runs under, an empty list throws.</summary>

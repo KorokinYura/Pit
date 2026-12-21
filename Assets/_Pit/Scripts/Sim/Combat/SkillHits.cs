@@ -122,13 +122,14 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Requests the skill's damage, heal and effect for one target, with the user's stats as they are now. A damaging hit
-        /// sums its physical and magic parts (CombatRules.CalculateDamage), then varies by the damage spread (drawn first),
-        /// then may crit, rolled with <paramref name="crit"/> (chance x, power y); heals and effects never crit.
+        /// Requests the skill's damage, heal and effect for one target, with the user's stats as they are now and the values
+        /// of <paramref name="level"/>, the skill's level <paramref name="levelNumber"/> the use counts at (its effect lands
+        /// with that level and the level's power). A damaging hit sums its physical and magic parts
+        /// (CombatRules.CalculateDamage), then varies by the damage spread (drawn first), then may crit, rolled with
+        /// <paramref name="crit"/> (chance x, power y); heals and effects never crit.
         /// </summary>
-        public void Request(Entity user, Entity target, ref SkillBlob skill, in StatBlock userStats, int2 crit, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
+        public void Request(Entity user, Entity target, ref SkillBlob skill, ref SkillLevelBlob level, int levelNumber, in StatBlock userStats, int2 crit, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
         {
-            ref var level = ref skill.AtLevel(1);
             if (level.Damages)
             {
                 // Read in place: the indexer would copy the whole StatBlock.
@@ -155,7 +156,15 @@ namespace Pit.Sim.Combat
             if (!skill.EffectId.IsNone)
             {
                 var effect = commands.CreateEntity(_effectArchetype);
-                commands.SetComponent(effect, new ApplyEffectRequest { Target = target, Source = user, EffectId = skill.EffectId, ChancePermille = skill.EffectChancePermille });
+                commands.SetComponent(effect, new ApplyEffectRequest
+                {
+                    Target = target,
+                    Source = user,
+                    EffectId = skill.EffectId,
+                    ChancePermille = skill.EffectChancePermille,
+                    Level = levelNumber,
+                    PowerPercent = level.EffectPowerPercent,
+                });
             }
         }
 

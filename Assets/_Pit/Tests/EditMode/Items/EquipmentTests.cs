@@ -356,6 +356,25 @@ namespace Pit.Tests.Items
             Assert.That(ToughnessModifiers(sim, hero), Is.Zero);
         }
 
+        /// <summary>
+        /// A passive gives the modifiers of the level it is known at, at once (Plan 06 M3): toughness at level 2
+        /// (LevelledContent) gives +15% max HP instead of level 1's +10%.
+        /// </summary>
+        [Test]
+        public void Passive_Level2_GivesLevel2Modifiers()
+        {
+            using var sim = new SimTestWorld(new LevelledContent().Create());
+            var hero = LearnedToughness(sim);
+            Assert.That(sim.EntityManager.GetBuffer<StatModifier>(hero).AsNativeArray().ToArray().Single(modifier => modifier.SourceSkillId == new ContentId("toughness")).Percent, Is.EqualTo(10), "precondition: level 1");
+
+            sim.SetKnownLevel(hero, "toughness", 2);
+            sim.Tick();
+
+            var toughness = sim.EntityManager.GetBuffer<StatModifier>(hero).AsNativeArray().ToArray().Where(modifier => modifier.SourceSkillId == new ContentId("toughness")).ToArray();
+            Assert.That(toughness.Select(modifier => (modifier.Stat, modifier.Percent)), Is.EqualTo(new[] { (StatType.MaxHp, 15) }));
+            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(126), "110 + 15 percent, rounded down");
+        }
+
         /// <summary>Two of the cloth set's four pieces (Plan 06 M2 Task 5): its 2-piece step counts, the 4-piece one not yet.</summary>
         [Test]
         public void Set_TwoOfFour_GivesFirstStepOnly()

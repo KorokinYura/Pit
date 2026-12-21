@@ -245,7 +245,7 @@ namespace Pit.Tests.Support
         /// <summary>A buff or a debuff on a character out in a location, after those it has, as if it was just put on it.</summary>
         public void AddEffect(Entity character, string key, int ticks)
         {
-            Sim.EntityManager.GetBuffer<ActiveEffect>(character).Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = ticks });
+            Sim.EntityManager.GetBuffer<ActiveEffect>(character).Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = ticks, Level = 1, PowerPercent = 100 });
         }
 
         /// <summary>One frame, with a new tick for the roster: what is watched and selected, the roster, the quests, the waiting reorders, the open windows, the panel, the top bar, then what goes with what it came from.</summary>

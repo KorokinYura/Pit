@@ -177,6 +177,20 @@ namespace Pit.Tests.UI
             Assert.That(stage.Snapshot.Slots[0].SecondsLeft, Is.Zero, "ready");
         }
 
+        /// <summary>The share left is of the cooldown at the level the skill is known at (LevelledContent: battle_cry 150 ticks on level 1, 100 on level 3).</summary>
+        [Test]
+        public void Cooldown_ShareOfKnownLevelsCooldown()
+        {
+            using var stage = new BottomBarStage(content: new LevelledContent().Create());
+            stage.Sim.SetKnownLevel(stage.Hero, "battle_cry", 3);
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            SetReady(stage, "battle_cry", stage.Sim.CurrentTick + 50);
+
+            Read(stage);
+
+            Assert.That(stage.Snapshot.Slots[0].CooldownLeft, Is.EqualTo(0.5f).Within(1e-4f), "50 of level 3's 100 ticks");
+        }
+
         /// <summary>10 ticks a second.</summary>
         [TestCase(1, 1)]
         [TestCase(10, 1)]

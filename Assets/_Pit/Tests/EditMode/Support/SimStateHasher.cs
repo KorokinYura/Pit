@@ -64,6 +64,7 @@ namespace Pit.Tests.Support
                 foreach (var skill in skills)
                 {
                     Add(skill.SkillId.Value);
+                    Add(skill.Level);
                 }
 
                 Add((int)sim.EntityManager.GetComponentData<Control>(character).Mode);

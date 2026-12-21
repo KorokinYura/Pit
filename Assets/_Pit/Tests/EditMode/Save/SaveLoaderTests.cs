@@ -323,6 +323,156 @@ namespace Pit.Tests.Save
             Assert.That(_serializer.Serialize(reloaded), Is.EqualTo(json));
         }
 
+        /// <summary>
+        /// Skill levels survive a save (Plan 06 M3): a starting skill's (battle_cry, a class skill) and a learned one's
+        /// (strike); only levels above 1 are written.
+        /// </summary>
+        [Test]
+        public void SkillLevels_RoundTrip()
+        {
+            var content = new LevelledContent().Create();
+            var save = SaveOf(world =>
+            {
+                var hero = world.Hire("a", "warrior");
+                world.SetKnownLevel(hero, "battle_cry", 3);
+                world.SetKnownLevel(hero, LevelledContent.Strike, 2);
+                world.SetKnownLevel(hero, "second_wind", 1);
+            }, content);
+            var record = save.Characters.Single();
+            Assert.That(record.SkillLevels.Select(level => (level.Skill, level.Level)), Is.EqualTo(new[] { (Id("battle_cry"), 3), (Id(LevelledContent.Strike), 2) }));
+            string json = _serializer.Serialize(save);
+
+            using var sim = LoadedWorld(json, content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var hero = sim.FindCharacter("a");
+            Assert.That((sim.KnownLevel(hero, "battle_cry"), sim.KnownLevel(hero, LevelledContent.Strike), sim.KnownLevel(hero, "second_wind")), Is.EqualTo((3, 2, 1)));
+            var reloaded = _writer.Write(sim.World);
+            reloaded.NextPersistentId = save.NextPersistentId;
+            Assert.That(_serializer.Serialize(reloaded), Is.EqualTo(json));
+        }
+
+        /// <summary>A save from before skill levels loads every known skill at level 1, silently.</summary>
+        [Test]
+        public void OldSave_NoSkillLevels_AllAtLevelOne()
+        {
+            var content = new LevelledContent().Create();
+            var save = SaveOf(world =>
+            {
+                var hero = world.Hire("a", "warrior");
+                world.SetKnownLevel(hero, "battle_cry", 3);
+                world.SetKnownLevel(hero, LevelledContent.Strike, 2);
+            }, content);
+            var olderJson = JObject.Parse(_serializer.Serialize(save));
+            foreach (var character in olderJson[nameof(SaveGame.Characters)]!.Children<JObject>())
+            {
+                Assert.That(character.Remove(nameof(CharacterRecord.SkillLevels)), Is.True);
+            }
+
+            using var sim = LoadedWorld(olderJson.ToString(), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var hero = sim.FindCharacter("a");
+            Assert.That((sim.KnownLevel(hero, "battle_cry"), sim.KnownLevel(hero, LevelledContent.Strike)), Is.EqualTo((1, 1)));
+        }
+
+        /// <summary>A saved level above the skill's maximum (content lost levels since) is cut to it, with a warning.</summary>
+        [Test]
+        public void Save_LevelAboveMax_CutWithWarning()
+        {
+            var content = new LevelledContent().Create();
+            var save = SaveOf(world => world.Hire("a", "warrior"), content);
+            save.Characters.Single().SkillLevels.Add(new SkillLevelRecord { Skill = Id("battle_cry"), Level = 9 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(sim.KnownLevel(sim.FindCharacter("a"), "battle_cry"), Is.EqualTo(3));
+            Assert.That(report.Warnings, Is.EqualTo(new[] { $"Character 'a' knows skill {Id("battle_cry")} at level 9, above its maximum of 3; it is loaded at level 3." }));
+        }
+
+        /// <summary>
+        /// A level of a skill the character doesn't know (or that no longer exists), a repeated one and one below 1 are
+        /// skipped, each with a warning; the skill stays at level 1.
+        /// </summary>
+        [Test]
+        public void Load_LevelOfUnknownOrRepeatedSkill_SkippedWithWarning()
+        {
+            var content = new LevelledContent().Create();
+            var save = SaveOf(world => world.Hire("a", "warrior"), content);
+            var levels = save.Characters.Single().SkillLevels;
+            levels.Add(new SkillLevelRecord { Skill = Id("battle_cry"), Level = 2 });
+            levels.Add(new SkillLevelRecord { Skill = Id("battle_cry"), Level = 3 });
+            levels.Add(new SkillLevelRecord { Skill = Id(LevelledContent.Strike), Level = 2 });
+            levels.Add(new SkillLevelRecord { Skill = Id("no_such_skill"), Level = 2 });
+            levels.Add(null!);
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(sim.KnownLevel(sim.FindCharacter("a"), "battle_cry"), Is.EqualTo(2), "the first of the repeated ones");
+            Assert.That(sim.KnownLevel(sim.FindCharacter("a"), LevelledContent.Strike), Is.Zero, "a level doesn't teach a skill");
+            Assert.That(report.Warnings.Count, Is.EqualTo(4));
+            Assert.That(report.Warnings[0], Is.EqualTo($"Character 'a' has a level of skill {Id("battle_cry")} that it doesn't know or that repeats; it is skipped."));
+        }
+
+        /// <summary>
+        /// The saved cooldown is cut by the longest cooldown on the levels up to the known one, since a cooldown may have
+        /// started before a raise: battle_cry waits 150, 180 and 100 ticks on levels 1 to 3 here, so at level 3 a saved 400
+        /// loads as 180, with a warning, and at level 1 a saved 170 as 150.
+        /// </summary>
+        [Test]
+        public void Save_CooldownCutByKnownLevel()
+        {
+            var content = new LevelledContent().Create();
+            content.Skills.Find(skill => skill.Key == "battle_cry").Raises[0].CooldownTicks = 180;
+            var save = SaveOf(world =>
+            {
+                world.SetKnownLevel(world.Hire("a", "warrior"), "battle_cry", 3);
+                world.Hire("b", "warrior");
+            }, content);
+            save.Characters.Single(character => character.Name == "a").Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("battle_cry"), RemainingTicks = 400 });
+            save.Characters.Single(character => character.Name == "b").Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("battle_cry"), RemainingTicks = 170 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(ReadyTickOf(sim, "a", "battle_cry"), Is.EqualTo(save.Tick + 180));
+            Assert.That(ReadyTickOf(sim, "b", "battle_cry"), Is.EqualTo(save.Tick + 150));
+            Assert.That(report.Warnings, Is.EqualTo(new[]
+            {
+                $"Character 'a' has a cooldown of 400 ticks for skill {Id("battle_cry")}, longer than the skill's longest of 180; it is loaded as 180.",
+                $"Character 'b' has a cooldown of 170 ticks for skill {Id("battle_cry")}, longer than the skill's longest of 150; it is loaded as 150.",
+            }));
+        }
+
+        /// <summary>
+        /// A cooldown that started at level 1 (140 of battle_cry's 150 ticks) and was saved after a raise to level 3 (100
+        /// ticks, LevelledContent) is no repair: it loads as it was, without a warning.
+        /// </summary>
+        [Test]
+        public void Save_CooldownStartedBeforeRaise_KeptWithoutWarning()
+        {
+            var content = new LevelledContent().Create();
+            var save = SaveOf(world => world.SetKnownLevel(world.Hire("a", "warrior"), "battle_cry", 3), content);
+            save.Characters.Single().Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("battle_cry"), RemainingTicks = 140 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(ReadyTickOf(sim, "a", "battle_cry"), Is.EqualTo(save.Tick + 140));
+        }
+
+        /// <summary>A learned skill gone from content is one repair, even with a saved level: the level is not warned about again.</summary>
+        [Test]
+        public void Load_LearnedSkillGoneWithItsLevel_OneWarning()
+        {
+            var content = new LevelledContent().Create();
+            var save = SaveOf(world => world.SetKnownLevel(world.Hire("a", "warrior"), LevelledContent.Strike, 2), content);
+            Assert.That(save.Characters.Single().SkillLevels.Select(level => level.Skill), Is.EqualTo(new[] { Id(LevelledContent.Strike) }), "precondition: the level is saved");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.EqualTo(new[] { $"Character 'a' knew an unknown skill {Id(LevelledContent.Strike)}; it is forgotten." }));
+        }
+
         /// <summary>A worn item keeps its lock through a save (Yura, 2026-12-12).</summary>
         [Test]
         public void RoundTrip_LockedWornItem_StaysLocked()
@@ -1372,7 +1522,13 @@ namespace Pit.Tests.Save
         /// <summary>A fresh world after its bootstrap tick with the save loaded into it.</summary>
         private SimTestWorld LoadedWorld(string json, out SaveLoadReport report)
         {
-            var sim = new SimTestWorld(ticks: 1);
+            return LoadedWorld(json, null, out report);
+        }
+
+        /// <summary>A fresh world of <paramref name="content"/> (the test content when null) after its bootstrap tick with the save loaded into it.</summary>
+        private SimTestWorld LoadedWorld(string json, ContentDefinitions? content, out SaveLoadReport report)
+        {
+            var sim = new SimTestWorld(content, ticks: 1);
             try
             {
                 report = _loader.Load(sim.World, _serializer.Deserialize(json));
@@ -1384,6 +1540,11 @@ namespace Pit.Tests.Save
             }
 
             return sim;
+        }
+
+        private uint ReadyTickOf(SimTestWorld sim, string characterName, string skillKey)
+        {
+            return new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter(characterName))).GetReadyTick(new ContentId(skillKey));
         }
 
         private int[] StashCounts(SimTestWorld sim)
@@ -1436,9 +1597,9 @@ namespace Pit.Tests.Save
             return events.ToArray().Select(rejection => rejection.Reason.ToString()).ToArray();
         }
 
-        private SaveGame SaveOf(Action<SimTestWorld> setup)
+        private SaveGame SaveOf(Action<SimTestWorld> setup, ContentDefinitions? content = null)
         {
-            using var sim = new SimTestWorld();
+            using var sim = new SimTestWorld(content);
             setup(sim);
             return _writer.Write(sim.World);
         }

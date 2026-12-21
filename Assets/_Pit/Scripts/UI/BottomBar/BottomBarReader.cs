@@ -6,6 +6,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.UI.Common;
@@ -99,7 +100,8 @@ namespace Pit.UI.BottomBar
                 && _entityManager.HasComponent<Control>(character)
                 && _entityManager.HasBuffer<SkillBarSlot>(character)
                 && _entityManager.HasBuffer<SkillCooldown>(character)
-                && _entityManager.HasBuffer<InventorySlot>(character);
+                && _entityManager.HasBuffer<InventorySlot>(character)
+                && _entityManager.HasBuffer<KnownSkill>(character);
         }
 
         private void Fill(Entity character, uint tick, int ticksPerSecond, BlobAssetReference<ContentBlob> content, in CombatRules rules)
@@ -122,13 +124,14 @@ namespace Pit.UI.BottomBar
             var bar = _entityManager.GetBuffer<SkillBarSlot>(character, true);
             var cooldowns = new SkillCooldownEditor(_entityManager.GetBuffer<SkillCooldown>(character, true));
             var inventory = new InventoryEditor(_entityManager.GetBuffer<InventorySlot>(character, true), content);
+            var known = _entityManager.GetBuffer<KnownSkill>(character, true);
             for (int i = 0; i < bar.Length; i++)
             {
                 var slot = bar[i];
                 bool isItem = !slot.ItemId.IsNone;
                 int count = isItem ? inventory.CountOf(slot.ItemId) : 0;
                 var usedSkill = content.Value.UsedSkill(slot.SkillId, slot.ItemId);
-                float cooldownLeft = CooldownLeft(usedSkill, cooldowns, tick, content, rules, stats);
+                float cooldownLeft = CooldownLeft(usedSkill, isItem, known, cooldowns, tick, content, rules, stats);
                 bool canBeUsed = default(SkillUseCheck).CanUse(ref content.Value, usedSkill, slot.ItemId, count, _next.Gear);
                 _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, canBeUsed));
             }
@@ -140,7 +143,8 @@ namespace Pit.UI.BottomBar
             return readyTick > tick ? (int)math.ceil((float)(readyTick - tick) / ticksPerSecond) : 0;
         }
 
-        private float CooldownLeft(ContentId skillId, SkillCooldownEditor cooldowns, uint tick, BlobAssetReference<ContentBlob> content, in CombatRules rules, in StatBlock stats)
+        /// <summary>The share of the cooldown left: a consumable's use counts at level 1, a skill at the level the character knows it at.</summary>
+        private float CooldownLeft(ContentId skillId, bool isItem, DynamicBuffer<KnownSkill> known, SkillCooldownEditor cooldowns, uint tick, BlobAssetReference<ContentBlob> content, in CombatRules rules, in StatBlock stats)
         {
             uint readyTick = cooldowns.GetReadyTick(skillId);
             int skill = readyTick > tick ? content.Value.FindSkill(skillId) : -1;
@@ -150,7 +154,9 @@ namespace Pit.UI.BottomBar
             }
 
             // Never the basic attack: it can't be put on the bar.
-            int length = rules.CalculateCooldownTicks(content.Value.Skills[skill].AtLevel(1).CooldownTicks, false, stats.AttackSpeed);
+            ref var used = ref content.Value.Skills[skill];
+            int level = isItem ? 1 : default(KnownLevels).LevelIn(known, ref used);
+            int length = rules.CalculateCooldownTicks(used.AtLevel(level).CooldownTicks, false, stats.AttackSpeed);
             return length > 0 ? math.saturate((float)(readyTick - tick) / length) : 0f;
         }
     }
