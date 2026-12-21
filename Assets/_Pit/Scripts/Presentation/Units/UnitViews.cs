@@ -20,10 +20,11 @@ namespace Pit.Presentation.Units
     /// <summary>
     /// Draws the living units of the watched location as pooled views, each drawn between its two newest tick positions,
     /// with its class's or enemy's look, facing where it moves and playing idle or walk, an attack clip per swing (facing
-    /// its target) and a health bar. A unit gets a view when it appears and loses it when it leaves the query (dead,
-    /// destroyed, moved away, or the watched location changed); views are keyed by <see cref="Entity"/>, so a reused
-    /// entity index is a new view. A unit whose death a frame sees keeps its view as a corpse (<see cref="Corpses"/>);
-    /// a character that leaves a body is drawn by <see cref="Bodies"/> instead, in views of their own.
+    /// its target), a shadow at its feet and a health bar. A unit gets a view when it appears and loses it when it leaves
+    /// the query (dead, destroyed, moved away, or the watched location changed); views are keyed by <see cref="Entity"/>,
+    /// so a reused entity index is a new view. A unit whose death a frame sees keeps its view as a corpse
+    /// (<see cref="Corpses"/>); a character that leaves a body is drawn by <see cref="Bodies"/> instead, in views of their
+    /// own.
     /// A character is drawn with its appearance (body, skin tone, hair, beard) and its equipment over its body
     /// (<see cref="UnitStyler"/>), re-read only for a view just taken or when its chunk's equipment or appearance may have
     /// changed since the last sync.

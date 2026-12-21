@@ -397,6 +397,34 @@ namespace Pit.Tests.Presentation
             Assert.That(config.PathGoalSprite.rect.size, Is.EqualTo(new Vector2((float)size[0]!, (float)size[1]!)));
         }
 
+        /// <summary>
+        /// The shipped shadow lies on the ground layer above the loot (so above the floor, its blends and the paths too); its
+        /// sprite is the art manifest's, imported as a map sprite: 64 pixels per unit, point filter, no compression, no
+        /// mipmaps, its pivot where the manifest has it.
+        /// </summary>
+        [Test]
+        public void ShadowLook_AboveLoot_SpriteImported()
+        {
+            const string artFolder = "Assets/_Pit/Art/Placeholders/";
+            var config = new ShippedPresentation().LoadConfig();
+            Assert.That(config.ShadowOrder, Is.GreaterThan(config.LootOrder), "above the loot");
+            Assert.That(config.ShadowWidth, Is.GreaterThan(0f));
+
+            var shadow = JObject.Parse(File.ReadAllText(artFolder + "visual_pass_m1.manifest.json"))["unit_shadow"]!;
+            const string shadowPath = artFolder + "unit_shadow.png";
+            Assert.That(config.ShadowSprite, Is.Not.Null);
+            Assert.That(config.ShadowSprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>(shadowPath)), "the manifest's shadow");
+            Assert.That(config.ShadowSprite.rect.size, Is.EqualTo(new Vector2((float)shadow["w"]!, (float)shadow["h"]!)));
+            Assert.That(config.ShadowSprite.pivot, Is.EqualTo(new Vector2((float)shadow["pivot_x"]!, (float)shadow["pivot_y"]!)));
+            var importer = (TextureImporter)AssetImporter.GetAtPath(shadowPath);
+            Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Sprite));
+            Assert.That(importer.spriteImportMode, Is.EqualTo(SpriteImportMode.Single));
+            Assert.That(importer.spritePixelsPerUnit, Is.EqualTo(64f));
+            Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed));
+            Assert.That(importer.mipmapEnabled, Is.False);
+        }
+
         private Color32 ManifestColor(JToken rgba)
         {
             return new Color32((byte)(int)rgba[0]!, (byte)(int)rgba[1]!, (byte)(int)rgba[2]!, (byte)(int)rgba[3]!);

@@ -144,6 +144,22 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void LyingBody_HasNoShadow()
+        {
+            float diedAt = Kill(_hero);
+
+            var view = BodyView(BodyOf(_hero));
+            Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(1), "precondition: the die clip starts");
+            Assert.That(view.Shadow.enabled, Is.False, "none while it falls");
+
+            var die = HeroBody().Die;
+            DrawAt(diedAt + die.Frames.Length / die.FramesPerSecond + 1f);
+
+            Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(0), "precondition: it lies");
+            Assert.That(view.Shadow.enabled, Is.False, "none while it lies");
+        }
+
+        [Test]
         public void Body_Gone_ViewReleased_PooledViewClean()
         {
             _sim.Equip(_hero, "iron_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
@@ -158,6 +174,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_frame.Bodies.Count, Is.EqualTo(0));
             Assert.That(view.Root.activeSelf, Is.False, "back in the pool");
             Assert.That(view.HealthBar.gameObject.activeSelf, Is.True, "its health bar back");
+            Assert.That(view.Shadow.enabled, Is.True, "its shadow back");
             Assert.That(view.Body.color, Is.EqualTo(_rig.SkinTintOf(_sim, _hero)), "never faded");
             for (int layer = 0; layer < view.Renderers.Length; layer++)
             {

@@ -14,12 +14,13 @@ namespace Pit.Presentation.Units
     public sealed class UnitView : IView
     {
         /// <param name="renderers">One per <see cref="UnitLayer"/>, by its value; the body first.</param>
-        public UnitView(GameObject root, Transform layers, SpriteRenderer[] renderers, Transform healthBar, Transform healthFill)
+        public UnitView(GameObject root, Transform layers, SpriteRenderer[] renderers, SpriteRenderer shadow, Transform healthBar, Transform healthFill)
         {
             Root = root;
             Layers = layers;
             Renderers = renderers;
             Body = renderers[(int)UnitLayer.Body];
+            Shadow = shadow;
             HealthBar = healthBar;
             HealthFill = healthFill;
             LayerClips = new GearClips?[renderers.Length];
@@ -47,6 +48,12 @@ namespace Pit.Presentation.Units
 
         /// <summary>Each gear layer's tint as last applied (by <see cref="UnitLayer"/> value).</summary>
         public Color[] LayerTints { get; }
+
+        /// <summary>
+        /// The shadow at the feet, on the ground layer and outside <see cref="Layers"/>, so it never mirrors; disabled while
+        /// the view lies (a corpse, a body).
+        /// </summary>
+        public SpriteRenderer Shadow { get; }
 
         /// <summary>Back and fill of the health bar, sized and placed above the body.</summary>
         public Transform HealthBar { get; }

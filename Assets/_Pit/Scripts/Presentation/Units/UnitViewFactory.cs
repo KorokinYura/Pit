@@ -32,7 +32,8 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// A view with its sprite layers (a sorting group at the feet on the unit layer: the body and one renderer per gear
-        /// layer, hidden until gear is applied to it) and a health bar (back, fill) on the overlay layer.
+        /// layer, hidden until gear is applied to it), a shadow at the feet on the ground layer and a health bar (back, fill) on
+        /// the overlay layer.
         /// </summary>
         public UnitView Create()
         {
@@ -55,6 +56,10 @@ namespace Pit.Presentation.Units
                 renderers[(int)layer] = renderer;
             }
 
+            var shadow = CreateRenderer("Shadow", root.transform, _config.ShadowSprite, Color.white);
+            shadow.sortingLayerName = _config.GroundLayer;
+            shadow.sortingOrder = _config.ShadowOrder;
+
             var bar = new GameObject("HealthBar");
             bar.transform.SetParent(root.transform, false);
             // The fill sorts right above its own back, not above every bar's back.
@@ -66,14 +71,15 @@ namespace Pit.Presentation.Units
             fill.sortingLayerName = _config.OverlayLayer;
             fill.sortingOrder = back.sortingOrder + 1;
 
-            return new UnitView(root, layers.transform, renderers, bar.transform, fill.transform);
+            return new UnitView(root, layers.transform, renderers, shadow, bar.transform, fill.transform);
         }
 
         /// <summary>
         /// Tints the body with <paramref name="tint"/> (the look's tint, times a character's skin tone) when it differs from
         /// the tint last written, and for a different look puts the health bar, centered,
-        /// <see cref="PresentationConfig.HealthBarOffset"/> screen tiles above the top of the look's first idle frame and
-        /// has the next frame written in full. A view already styled for that look (a pooled one) keeps its bar.
+        /// <see cref="PresentationConfig.HealthBarOffset"/> screen tiles above the top of the look's first idle frame, makes
+        /// the shadow <see cref="PresentationConfig.ShadowWidth"/> of that frame wide and has the next frame written in full.
+        /// A view already styled for that look (a pooled one) keeps its bar and shadow.
         /// </summary>
         public void Apply(UnitView view, BodyLook look, Color tint)
         {
@@ -95,9 +101,13 @@ namespace Pit.Presentation.Units
             float tile = _scene.Grid.cellSize.x;
             var barBounds = _config.BarSprite.bounds;
             var barSize = _config.HealthBarSize * tile;
-            float bodyTop = look.Idle.Frames[0].bounds.max.y;
+            var bodyBounds = look.Idle.Frames[0].bounds;
+            float bodyTop = bodyBounds.max.y;
             view.HealthBar.localPosition = new Vector3(-barSize.x / 2f, bodyTop + _config.HealthBarOffset * tile + barSize.y / 2f, 0f);
             view.HealthBar.localScale = new Vector3(barSize.x / barBounds.size.x, barSize.y / barBounds.size.y, 1f);
+
+            float shadowScale = bodyBounds.size.x * _config.ShadowWidth / _config.ShadowSprite.bounds.size.x;
+            view.Shadow.transform.localScale = new Vector3(shadowScale, shadowScale, 1f);
         }
 
         /// <summary>

@@ -57,6 +57,7 @@ namespace Pit.Tests.Presentation.Village
 
             Assert.That(_stage.Walkers.Walkers.All(walker => walker.View.Root.activeSelf && walker.View.Look != null), Is.True, "every walker is drawn and styled");
             Assert.That(_stage.Walkers.Walkers.All(walker => !walker.View.HealthBar.gameObject.activeSelf), Is.True, "a walker shows no health bar");
+            Assert.That(_stage.Walkers.Walkers.All(walker => walker.View.Shadow.enabled && walker.View.Shadow.sprite == _stage.Rig.Config.ShadowSprite), Is.True, "a walker has a shadow");
         }
 
         [Test]

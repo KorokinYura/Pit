@@ -239,6 +239,83 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void Unit_HasShadow_AtFeet_OnGroundLayer()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(0.5f);
+            // Walking left mirrors the layers.
+            StepUnit(rat, new float2(-0.25f, 0f), 2);
+            Assert.That(ViewFor(rat).Layers.localScale.x, Is.EqualTo(-1f), "precondition: mirrored");
+
+            var view = ViewFor(rat);
+            var shadow = view.Shadow;
+            Assert.That(shadow.enabled, Is.True);
+            Assert.That(shadow.sprite, Is.SameAs(_rig.Config.ShadowSprite));
+            Assert.That(shadow.transform.parent, Is.SameAs(view.Root.transform), "outside the mirrored layers");
+            Assert.That(shadow.transform.position, Is.EqualTo(view.Root.transform.position), "at the feet");
+            Assert.That(shadow.transform.lossyScale.x, Is.GreaterThan(0f), "never mirrored");
+            Assert.That(shadow.sortingLayerName, Is.EqualTo(_rig.Config.GroundLayer));
+            Assert.That(shadow.sortingOrder, Is.EqualTo(_rig.Config.ShadowOrder));
+        }
+
+        [Test]
+        public void Shadow_WidthFollowsLook()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            var ratKing = _sim.SpawnEnemy("rat_king", "field", new float2(10.5f, 4.5f));
+            _sim.Tick();
+
+            DrawAtAlpha(1f);
+
+            AssertShadowFits(ViewFor(rat), ShippedEnemy("rat").Look);
+            AssertShadowFits(ViewFor(ratKing), ShippedEnemy("rat_king").Look);
+            Assert.That(ViewFor(ratKing).Shadow.bounds.size.x, Is.GreaterThan(ViewFor(rat).Shadow.bounds.size.x));
+        }
+
+        /// <summary>A rat king's view, its shadow gone while it lay as a corpse, taken from the pool by a character.</summary>
+        [Test]
+        public void PooledView_ShadowSizedForNewLook()
+        {
+            var ratKing = _sim.SpawnEnemy("rat_king", "field", new float2(8.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            var pooled = ViewFor(ratKing);
+            _sim.RequestDamage(ratKing, 100000);
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "precondition: a corpse");
+            var die = ShippedEnemy("rat_king").Look.Die;
+            _now += die.Frames.Length / die.FramesPerSecond + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds;
+            DrawAtAlpha(1f);
+            Assert.That(pooled.Root.activeSelf, Is.False, "precondition: back in the pool");
+
+            var other = _sim.Hire("other", "warrior");
+            _sim.SendGroup(_sim.CreateGroup(other), "field");
+            DrawAtAlpha(1f);
+
+            Assert.That(ViewFor(other), Is.SameAs(pooled), "precondition: the newcomer took the pooled view");
+            Assert.That(pooled.Shadow.enabled, Is.True);
+            AssertShadowFits(pooled, _rig.ShippedBodyOf(_sim, other));
+        }
+
+        [Test]
+        public void Corpse_HasNoShadow()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            var view = ViewFor(rat);
+
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick();
+            DrawAtAlpha(0f);
+
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Die), "precondition: the die clip starts");
+            Assert.That(view.Shadow.enabled, Is.False, "gone when the die clip starts");
+        }
+
+        [Test]
         public void EnemyAndCharacter_UseTheirContentLooks()
         {
             var rat = _sim.TickUntilEnemyIn("field");
@@ -1144,6 +1221,15 @@ namespace Pit.Tests.Presentation
         private SpriteRenderer BodyOf(Entity unit)
         {
             return ViewOf(unit).transform.Find("Layers/Body").GetComponent<SpriteRenderer>();
+        }
+
+        /// <summary>The shadow is the config's share of the look's first idle frame wide, in its sprite's proportions.</summary>
+        private void AssertShadowFits(UnitView view, BodyLook look)
+        {
+            var sprite = _rig.Config.ShadowSprite.bounds.size;
+            var size = view.Shadow.bounds.size;
+            Assert.That(size.x, Is.EqualTo(look.Idle.Frames[0].bounds.size.x * _rig.Config.ShadowWidth).Within(1e-4f));
+            Assert.That(size.y / size.x, Is.EqualTo(sprite.y / sprite.x).Within(1e-4f), "not stretched");
         }
 
         /// <summary>The hero's view drawn and a dead rat's view back in the pool.</summary>
