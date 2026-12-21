@@ -19,6 +19,12 @@ namespace Pit.UI.Enhancing
         /// <summary>The slots a scroll may be offered from (a character's bag, the stash's filled slots).</summary>
         int ScrollPlaces { get; }
 
+        /// <summary>
+        /// The set pieces their owner wears, which the item's text counts: the character's; the default value for the stash's,
+        /// an item of no one's, which counts the selected character's.
+        /// </summary>
+        WornSets Sets { get; }
+
         /// <summary>Why an item of elsewhere can't go into the window's places.</summary>
         string OthersRefusal { get; }
 

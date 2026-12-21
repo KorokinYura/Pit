@@ -10,6 +10,10 @@ namespace Pit.ContentAssets
     [CreateAssetMenu(menuName = "Pit/Content/Set")]
     public sealed class SetAsset : ScriptableObject
     {
+        [Header("Interface")]
+        [Tooltip("What the item card calls it (\"Cloth set\"); empty: its key. Presentation only: no rule reads it.")]
+        public string DisplayName = "";
+        [Header("Rules")]
         public List<ItemAsset> Items = new List<ItemAsset>();
         public List<SetStepEntry> Steps = new List<SetStepEntry>();
     }

@@ -54,8 +54,8 @@ namespace Pit.Tests.UI
         {
             Show(new ShownItem(_stage.Sword, _instance, level: 3, place: ItemPlace.Inventory));
 
-            Assert.That(Tooltip.Name.text, Is.EqualTo("Fine sword +3"));
-            AssertBody("Max health +6", "Physical attack +9");
+            Assert.That(Tooltip.Name.text, Is.EqualTo("+3 Fine sword"));
+            AssertBody("Max health +6", "Physical attack +9 (6 +3)");
         }
 
         [Test]
@@ -94,9 +94,9 @@ namespace Pit.Tests.UI
             var tooltips = _stage.Parts.ItemTooltip;
 
             tooltips.Refresh(_slot, new ShownItem(_stage.Sword, _instance, level: 1));
-            Assert.That(Tooltip.Name.text, Is.EqualTo("Fine sword +1"));
+            Assert.That(Tooltip.Name.text, Is.EqualTo("+1 Fine sword"));
             tooltips.Refresh(_stage.CreateSlot(0f, 0f), new ShownItem(_stage.Ring));
-            Assert.That(Tooltip.Name.text, Is.EqualTo("Fine sword +1"), "another slot's");
+            Assert.That(Tooltip.Name.text, Is.EqualTo("+1 Fine sword"), "another slot's");
             tooltips.Refresh(_slot, default);
             Assert.That(Tooltip.gameObject.activeSelf, Is.False, "emptied");
             tooltips.Refresh(_slot, new ShownItem(_stage.Ring));
@@ -114,6 +114,14 @@ namespace Pit.Tests.UI
         {
             Show(new ShownItem(_stage.SwiftRing));
             AssertBody("Attack speed +10%", "Attack speed +10% of total");
+        }
+
+        /// <summary>An enhanced percent says both its parts as percents, alike (review, Plan 06 M2 Task 6).</summary>
+        [Test]
+        public void PercentStat_Enhanced_BothPartsAsPercents()
+        {
+            Show(new ShownItem(_stage.SwiftRing, level: 1));
+            AssertBody("Attack speed +10%", "Attack speed +15% of total (10% +5%)");
         }
 
         [Test]
@@ -154,7 +162,7 @@ namespace Pit.Tests.UI
             var slot = Object.Instantiate(prefab, _stage.Ui.Canvas.transform, false).GetComponent<ItemSlotView>();
             slot.Attach(_stage.Ui.Config, _stage.Parts.Looks, Tooltip, _stage.Parts.ItemTooltip, lines, 3);
             var sword = new SlotItem(_stage.Sword, 1, Entity.Null, 0, false);
-            slot.Show(sword, ItemPlace.ShopGood, false);
+            slot.ShowAt(sword, ItemPlace.ShopGood, false);
             Assert.That(lines.Writes, Is.EqualTo(0), "not hovered");
 
             ExecuteEvents.Execute(slot.Slot.gameObject, new PointerEventData(null), ExecuteEvents.pointerEnterHandler);
@@ -163,16 +171,64 @@ namespace Pit.Tests.UI
             AssertBody("Physical attack +6", "One-handed weapon, rank 2", "Price 300", "Right click: one to the list");
             Assert.That(Tooltip.Description.text, Does.Not.Contain("Left click"));
 
-            slot.Show(sword, ItemPlace.ShopGood, false);
+            slot.ShowAt(sword, ItemPlace.ShopGood, false);
             Assert.That(lines.Writes, Is.EqualTo(1), "drawn again unchanged");
-            slot.Show(new SlotItem(_stage.Sword, 2, Entity.Null, 0, false), ItemPlace.ShopGood, false);
+            slot.ShowAt(new SlotItem(_stage.Sword, 2, Entity.Null, 0, false), ItemPlace.ShopGood, false);
             Assert.That(lines.Writes, Is.EqualTo(2), "its count changed");
-            slot.Show(new SlotItem(_stage.Sword, 2, Entity.Null, 0, false), ItemPlace.ShopDimmed, true);
+            slot.ShowAt(new SlotItem(_stage.Sword, 2, Entity.Null, 0, false), ItemPlace.ShopDimmed, true);
             Assert.That(lines.Writes, Is.EqualTo(3), "dimmed");
 
             ExecuteEvents.Execute(slot.Slot.gameObject, new PointerEventData(null), ExecuteEvents.pointerExitHandler);
-            slot.Show(sword, ItemPlace.ShopGood, false);
+            slot.ShowAt(sword, ItemPlace.ShopGood, false);
             Assert.That(lines.Writes, Is.EqualTo(3), "the pointer left");
+        }
+
+        /// <summary>
+        /// Yura's reference (answer 10): the short tooltip says the type at the name's right and, for a set's piece, one line
+        /// with how many of the set its owner wears.
+        /// </summary>
+        [Test]
+        public void Tooltip_SetLine_Count()
+        {
+            var worn = _stage.WornSetsOf(_stage.Wear("cloth_hood", "cloth_armor"));
+
+            Show(new ShownItem(_stage.ClothArmor, place: ItemPlace.Inventory, sets: worn));
+
+            Assert.That((Tooltip.Name.text, Tooltip.Type.text), Is.EqualTo(("Cloth armor", "Robe")));
+            Assert.That(Parsed(), Is.EqualTo("Max health +5\nPhysical defense +1\nCloth set (2/4)"));
+            Show(new ShownItem(_stage.LeatherCap, place: ItemPlace.Inventory, sets: worn));
+            Assert.That(Tooltip.Description.gameObject.activeSelf, Is.False, "no set, no stats");
+        }
+
+        /// <summary>A stash item's set line counts the selected character's pieces, and follows them while it shows.</summary>
+        [Test]
+        public void Tooltip_StashItem_FollowsSelectedCharactersPieces()
+        {
+            var hero = _stage.Wear("cloth_hood");
+            _stage.Sim.Tick();
+            Assert.That(_stage.Parts.Selection.TrySelect(hero), Is.True, "precondition");
+            _stage.Parts.SelectedSets.Read();
+            Show(new ShownItem(_stage.ClothArmor, place: ItemPlace.Stash));
+            Assert.That(Parsed(), Does.EndWith("Cloth set (1/4)"));
+
+            _stage.Sim.Equip(hero, "cloth_gloves", default(EquipmentLayout).SlotOf(EquipmentSlotKind.Gloves));
+            _stage.Parts.ItemTooltip.Sync();
+            Assert.That(Parsed(), Does.EndWith("Cloth set (1/4)"), "not read yet");
+            _stage.Parts.SelectedSets.Read();
+            _stage.Parts.ItemTooltip.Sync();
+            Assert.That(Parsed(), Does.EndWith("Cloth set (2/4)"));
+
+            Tooltip.Hide();
+            _stage.Sim.Equip(hero, "cloth_boots", default(EquipmentLayout).SlotOf(EquipmentSlotKind.Boots));
+            _stage.Parts.SelectedSets.Read();
+            _stage.Parts.ItemTooltip.Sync();
+            Assert.That(Tooltip.gameObject.activeSelf, Is.False, "the pointer left: it stays hidden");
+        }
+
+        private string Parsed()
+        {
+            Tooltip.Description.ForceMeshUpdate();
+            return Tooltip.Description.GetParsedText();
         }
 
         private void Show(in ShownItem item)

@@ -22,6 +22,8 @@ namespace Pit.UI.Enhancing
 
         public int ScrollPlaces => _items.Snapshot.Value.Bag.Count;
 
+        public WornSets Sets => _items.Snapshot.Value.Sets;
+
         public string OthersRefusal => "Only this character's own items go here.";
 
         public void Read()

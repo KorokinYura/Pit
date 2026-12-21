@@ -15,8 +15,8 @@ namespace Pit.UI
 {
     /// <summary>
     /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, Esc (the save message first; with nothing else to take it, it opens the settings), the character windows' keys, the groups' waiting
-    /// reorders, the quests' read (one for the quests window and the panel's mark, read while the window is closed too), the content's facts the tooltips say, the save's messages, the tavern opened by a new game (after them), the open windows (so one closed this frame reads nothing), the group panel, the top bar, the bottom bar, the hovered building's name, then what
-    /// goes with what it came from: the item card, the confirmation and the drag. At its start, once the input has started and
+    /// reorders, the quests' read (one for the quests window and the panel's mark, read while the window is closed too), the content's facts the tooltips say and the selected character's set pieces they count, the save's messages, the tavern opened by a new game (after them), the open windows (so one closed this frame reads nothing), the group panel, the top bar, the bottom bar, the hovered building's name, then what
+    /// goes with what it came from: the item tooltip, the item card, the confirmation and the drag. At its start, once the input has started and
     /// everything the windows need exists, it names the keys in the tooltips and prewarms the windows' views.
     /// </summary>
     public sealed class UiLoop : IStartable, ILateTickable
@@ -38,8 +38,10 @@ namespace Pit.UI
         private readonly TavernOnNewGame _newGame;
         private readonly MessageDialog _message;
         private readonly SaveMessages _messages;
+        private readonly SelectedSets _selectedSets;
+        private readonly ItemTooltip _itemTooltip;
 
-        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, QuestsReader quests, WindowStack windows, GroupPanelController panel, TopBarController top, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, ItemCard card, CharacterWindowKeys windowKeys, ContentFacts facts, BuildingTip buildingTip, TavernOnNewGame newGame, MessageDialog message, SaveMessages messages)
+        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, QuestsReader quests, WindowStack windows, GroupPanelController panel, TopBarController top, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, ItemCard card, CharacterWindowKeys windowKeys, ContentFacts facts, BuildingTip buildingTip, TavernOnNewGame newGame, MessageDialog message, SaveMessages messages, SelectedSets selectedSets, ItemTooltip itemTooltip)
         {
             _scale = scale;
             _controls = controls;
@@ -58,6 +60,8 @@ namespace Pit.UI
             _newGame = newGame;
             _message = message;
             _messages = messages;
+            _selectedSets = selectedSets;
+            _itemTooltip = itemTooltip;
         }
 
         public void Start()
@@ -81,8 +85,9 @@ namespace Pit.UI
             _reorders.Sync();
             // Once a frame, before the windows and the panel read it.
             _quests.Read();
-            // Before anything draws a tooltip.
+            // Before anything draws a tooltip or a card.
             _facts.Read();
+            _selectedSets.Read();
             // The save's messages before the tavern of a new game, which waits for them (decision 68).
             _messages.Sync();
             // After PresentationLoop read the roster, before the windows refresh: an opened tavern draws this frame.
@@ -94,6 +99,7 @@ namespace Pit.UI
             _top.Refresh();
             _bar.Refresh(now);
             _buildingTip.Refresh();
+            _itemTooltip.Sync();
             _card.Sync();
             _confirm.Sync();
             _drag.Sync();

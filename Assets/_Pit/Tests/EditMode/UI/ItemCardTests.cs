@@ -1,19 +1,24 @@
 using System;
+using System.Text;
 using NUnit.Framework;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.Common;
+using TMPro;
 using Unity.Entities;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace Pit.Tests.UI
 {
     public sealed class ItemCardTests
     {
+        private const string SwordKind = "One-handed weapon · Rank 2 · Rare";
         private readonly Entity _instance = new Entity { Index = 5, Version = 1 };
         private ItemStage _stage = null!;
         private TestCardSlot _slot = null!;
@@ -53,7 +58,7 @@ namespace Pit.Tests.UI
             Card.Open(_slot);
             Assert.That(Card.IsOpen && Card.gameObject.activeSelf, Is.True);
             Assert.That(Card.transform.parent.childCount - 1, Is.EqualTo(Card.transform.GetSiblingIndex()), "over the windows");
-            Assert.That(Card.Box.Name.text, Is.EqualTo("Fine sword +2"));
+            Assert.That(Card.Box.Name.text, Is.EqualTo("+2 Fine sword"));
             Assert.That(Card.Box.Description.text, Does.Contain("Physical attack +8").And.Not.Contain("Click"));
             Assert.That(Bounds(Card).xMin, Is.GreaterThanOrEqualTo(Bounds(_slot.Rect).xMax), "right of its slot");
             Assert.That(Card.Lock.gameObject.activeSelf, Is.True);
@@ -79,20 +84,20 @@ namespace Pit.Tests.UI
         public void Card_ShowsEverything_WithRightClickHint_NoClickLine()
         {
             Card.Open(_slot);
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Max health +4", "Physical attack +8", "Enhancement 2 / 10", "About the Fine sword.", "Price 120", "Right click: equip");
+            AssertBody(SwordKind, "Max health +4", "Physical attack +8 (6 +2)", "About the Fine sword.", "Enhancement 2 / 10", "Price 120", "Right click: equip");
 
             _slot.Item = new ShownItem(_stage.Sword, _instance, 2, isLocked: true, place: ItemPlace.Inventory);
             Card.Sync();
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Max health +4", "Physical attack +8", "Enhancement 2 / 10", "Locked", "About the Fine sword.", "Price 120", "Right click: equip");
+            AssertBody(SwordKind, "Max health +4", "Physical attack +8 (6 +2)", "About the Fine sword.", "Enhancement 2 / 10", "Locked", "Price 120", "Right click: equip");
 
             Open(new ShownItem(_stage.Ring, place: ItemPlace.Equipment));
-            AssertBody("Common", "Equipment: ring", "Physical attack +10%", "Basic crit chance +0.5%", "About the Plain ring.", "Price 120", "Right click: take off");
+            AssertBody("Ring · Common", "Physical attack +10%", "Basic crit chance +0.5%", "About the Plain ring.", "Price 120", "Right click: take off");
             Open(new ShownItem(_stage.Scroll, place: ItemPlace.Inventory));
-            AssertBody("Common", "Scroll", "About the Scroll.", "Price 120", "Right click: enhance an item");
+            AssertBody("Scroll · Common", "About the Scroll.", "Price 120", "Right click: enhance an item");
             Open(new ShownItem(_stage.Potion, place: ItemPlace.Inventory));
-            AssertBody("Common", "Consumable", "About the Potion.", "Price 120");
+            AssertBody("Consumable · Common", "About the Potion.", "Price 120");
             Open(new ShownItem(_stage.Potion));
-            AssertBody("Common", "Consumable", "About the Potion.", "Price 120");
+            AssertBody("Consumable · Common", "About the Potion.", "Price 120");
         }
 
         /// <summary>
@@ -109,23 +114,23 @@ namespace Pit.Tests.UI
 
             Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopGood));
             Assert.That(Card.Lock.gameObject.activeSelf, Is.False, "no padlock");
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Physical attack +6", "Enhancement 0 / 10", "About the Fine sword.", "Price 120", "Right click: one to the list");
+            AssertBody(SwordKind, "Physical attack +6", "About the Fine sword.", "Enhancement 0 / 10", "Price 120", "Right click: one to the list");
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopGood));
-            AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: one to the list", "Shift+right click: a whole stack");
+            AssertBody("Consumable · Common", "About the Potion.", "Price 120", "Right click: one to the list", "Shift+right click: a whole stack");
             Open(new ShownItem(_stage.Scroll, place: ItemPlace.ShopGood));
-            AssertBody("Common", "Scroll", "About the Scroll.", "Price 120", "Right click: one to the list");
+            AssertBody("Scroll · Common", "About the Scroll.", "Price 120", "Right click: one to the list");
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopSale));
-            AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: to the list");
+            AssertBody("Consumable · Common", "About the Potion.", "Price 120", "Right click: to the list");
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopLine));
-            AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: one back", "Shift+right click: the whole line");
+            AssertBody("Consumable · Common", "About the Potion.", "Price 120", "Right click: one back", "Shift+right click: the whole line");
             Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopLine));
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Physical attack +6", "Enhancement 0 / 10", "About the Fine sword.", "Price 120", "Right click: one back");
+            AssertBody(SwordKind, "Physical attack +6", "About the Fine sword.", "Enhancement 0 / 10", "Price 120", "Right click: one back");
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopSaleLine));
-            AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: back");
+            AssertBody("Consumable · Common", "About the Potion.", "Price 120", "Right click: back");
             Open(new ShownItem(_stage.Sword, isLocked: true, place: ItemPlace.ShopDimmed));
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Physical attack +6", "Enhancement 0 / 10", "Locked", "About the Fine sword.", "Price 120");
+            AssertBody(SwordKind, "Physical attack +6", "About the Fine sword.", "Enhancement 0 / 10", "Locked", "Price 120");
             Open(new ShownItem(_stage.Ring, place: ItemPlace.ShopDimmed));
-            AssertBody("Common", "Equipment: ring", "Physical attack +10%", "Basic crit chance +0.5%", "About the Plain ring.", "Price 120", "The shop doesn't buy this.");
+            AssertBody("Ring · Common", "Physical attack +10%", "Basic crit chance +0.5%", "About the Plain ring.", "Price 120", "The shop doesn't buy this.");
             Assert.That(Card.Lock.gameObject.activeSelf, Is.False);
         }
 
@@ -138,9 +143,9 @@ namespace Pit.Tests.UI
             _slot.CanLock = false;
 
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopStashItem));
-            AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: one to the list", "Shift+right click: all of it");
+            AssertBody("Consumable · Common", "About the Potion.", "Price 120", "Right click: one to the list", "Shift+right click: all of it");
             Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopStashItem));
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Physical attack +6", "Enhancement 0 / 10", "About the Fine sword.", "Price 120", "Right click: one to the list");
+            AssertBody(SwordKind, "Physical attack +6", "About the Fine sword.", "Enhancement 0 / 10", "Price 120", "Right click: one to the list");
         }
 
         /// <summary>A trophy has no use: its kind line says "Trophy" and no right click is offered.</summary>
@@ -149,7 +154,7 @@ namespace Pit.Tests.UI
         {
             Open(new ShownItem(_stage.RatTail, place: ItemPlace.Inventory));
 
-            AssertBody("Common", "Trophy", "About the Rat tail.", "Price 120");
+            AssertBody("Trophy · Common", "About the Rat tail.", "Price 120");
             Assert.That(Parsed(), Does.Not.Contain("Right click:"));
             Assert.That(_stage.Parts.ItemText.KindLineOf(_stage.RatTail), Is.EqualTo("Trophy"));
         }
@@ -160,7 +165,7 @@ namespace Pit.Tests.UI
         {
             Open(new ShownItem(_stage.RagePotion, place: ItemPlace.Inventory));
 
-            AssertBody("Common", "Consumable", "Physical attack +30% for 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
+            AssertBody("Consumable · Common", "Physical attack +30% for 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
         }
 
         [Test]
@@ -326,7 +331,7 @@ namespace Pit.Tests.UI
             _slot.Item = new ShownItem(_stage.Sword, _instance, 3, isLocked: true);
             Card.Sync();
             Assert.That(Card.IsOpen, Is.True, "the same item");
-            Assert.That(Card.Box.Name.text, Is.EqualTo("Fine sword +3"));
+            Assert.That(Card.Box.Name.text, Is.EqualTo("+3 Fine sword"));
             Assert.That(Card.Lock.Control.image.sprite.name, Is.EqualTo("lock_closed"));
 
             // Clicked in the frame it changed.
@@ -341,10 +346,175 @@ namespace Pit.Tests.UI
             Assert.That(Card.IsOpen, Is.False, "emptied");
         }
 
+        /// <summary>Yura's reference (2026-12-20): an enhanced item's +N stands before its name, on the card and in a list row.</summary>
+        [Test]
+        public void Name_EnhancedPrefix()
+        {
+            var item = new ShownItem(_stage.Sword, _instance, 3, place: ItemPlace.Inventory);
+            Open(item);
+
+            Assert.That(Card.Box.Name.text, Is.EqualTo("+3 Fine sword"));
+            Assert.That(_stage.Parts.ItemText.AppendName(new StringBuilder(), item).ToString(), Is.EqualTo("+3 Fine sword"), "a list row's");
+            Assert.That(_stage.Parts.ItemText.NameOf(new ShownItem(_stage.Sword)), Is.EqualTo("Fine sword"), "not enhanced");
+        }
+
+        /// <summary>
+        /// The kind line wraps before a dot, never after one: each later part keeps its dot (review, Plan 06 M2 Task 6).
+        /// </summary>
+        [Test]
+        public void Card_KindLine_WrapsBeforeADot()
+        {
+            Open(new ShownItem(_stage.Sword, place: ItemPlace.Inventory));
+            // Wide enough for the first two parts and the next dot, not for the next part: a plain line would end with the dot.
+            var body = Card.Box.Description;
+            // Measuring a string (GetPreferredValues(string, …)) writes that string into the text's own arrays, so the card's
+            // text is kept before and set back after, empty first so the setter doesn't skip it as unchanged.
+            string written = body.text;
+            float width = body.GetPreferredValues("One-handed weapon · Rank 2 ·", float.PositiveInfinity, float.PositiveInfinity).x + 1f;
+            body.rectTransform.sizeDelta = new Vector2(width, 1000f);
+            body.text = string.Empty;
+            body.text = written;
+            body.ForceMeshUpdate();
+            Assert.That((LineText(body, 0), LineText(body, 1)), Is.EqualTo(("One-handed weapon · Rank 2", "· Rare")));
+            Assert.That(body.text, Does.StartWith("One-handed weapon <nobr>· Rank 2</nobr> <nobr>· Rare</nobr>\n"), "each later part kept whole with its dot");
+        }
+
+        /// <summary>
+        /// Yura's reference: the name's line says the weapon's family or the armor piece's type at its right, left of the
+        /// padlock, in the card and in the tooltip; an item without a type says none.
+        /// </summary>
+        [Test]
+        public void Card_TypeAtRight_ArmorAndWeapon()
+        {
+            Card.Open(_slot);
+            Assert.That(Card.Box.Type.gameObject.activeSelf, Is.True);
+            Assert.That(Card.Box.Type.text, Is.EqualTo("Sword"));
+            AssertTypeAtRight(Card.Box, Card.LockRoom);
+
+            Open(new ShownItem(_stage.ClothArmor, place: ItemPlace.Inventory));
+            Assert.That(Card.Box.Type.text, Is.EqualTo("Robe"));
+            AssertTypeAtRight(Card.Box, Card.LockRoom);
+            _slot.CanLock = false;
+            Open(new ShownItem(_stage.LeatherCap, place: ItemPlace.Inventory));
+            Assert.That(Card.Box.Type.text, Is.EqualTo("Light"));
+            AssertTypeAtRight(Card.Box, 0f);
+            Open(new ShownItem(_stage.Ring, place: ItemPlace.Inventory));
+            Assert.That(Card.Box.Type.gameObject.activeSelf, Is.False, "a ring has no type");
+            Assert.That(Card.Box.Name.margin.z, Is.Zero, "the name has the line");
+
+            var other = _stage.CreateSlot(300f, 300f);
+            _stage.Parts.ItemTooltip.Show(other, other, new ShownItem(_stage.Sword));
+            var tooltip = _stage.Parts.Tooltip;
+            Assert.That(tooltip.Type.text, Is.EqualTo("Sword"));
+            AssertTypeAtRight(tooltip, 0f);
+            tooltip.Show(other, other, "Slash", "A skill.");
+            Assert.That(tooltip.Type.gameObject.activeSelf, Is.False, "another tooltip has none");
+            Assert.That(tooltip.Name.margin.z, Is.Zero);
+        }
+
+        /// <summary>Yura's reference: a stat the enhancement changed says its base and the enhancement's part in brackets.</summary>
+        [Test]
+        public void Card_EnhancedStat_ShowsBaseAndEnhancement()
+        {
+            Open(new ShownItem(_stage.Sword, _instance, 3, place: ItemPlace.Inventory));
+            Assert.That(Parsed().Split('\n'), Does.Contain("Physical attack +9 (6 +3)").And.Contain("Max health +6"), "a stat only the enhancement gives has no brackets");
+
+            Open(new ShownItem(_stage.Sword, place: ItemPlace.Inventory));
+            Assert.That(Parsed().Split('\n'), Does.Contain("Physical attack +6"), "not enhanced: no brackets");
+            Assert.That(Parsed(), Does.Not.Contain("Max health"));
+        }
+
+        /// <summary>
+        /// Yura's reference (answer 10): an armor piece of a set lists the set's pieces, those its owner wears bright, and its
+        /// steps, those reached bright (UiConfig's set colors); the count is its owner's.
+        /// </summary>
+        [Test]
+        public void Card_SetBlock_WornPiecesAndReachedSteps()
+        {
+            var config = _stage.Ui.Config;
+            var worn = _stage.WornSetsOf(_stage.Wear("cloth_hood", "cloth_armor"));
+
+            Open(new ShownItem(_stage.ClothArmor, place: ItemPlace.Inventory, sets: worn));
+
+            AssertBody(
+                "Armor · Rank 0 · Common", "Max health +5", "Physical defense +1",
+                "Cloth set (2/4)", "  Cloth hood", "  Cloth armor", "  Cloth gloves", "  Cloth boots",
+                "2 pieces: Physical defense +1", "4 pieces: Magic defense +1, Max health +10",
+                "About the Cloth armor.", "Price 120", "Right click: equip");
+            AssertLineColor("Cloth set (2/4)", config.TextColor);
+            AssertLineColor("  Cloth hood", config.SetLitColor);
+            AssertLineColor("  Cloth armor", config.SetLitColor);
+            AssertLineColor("  Cloth gloves", config.SetDimColor);
+            AssertLineColor("  Cloth boots", config.SetDimColor);
+            AssertLineColor("2 pieces: Physical defense +1", config.SetLitColor);
+            AssertLineColor("4 pieces: Magic defense +1, Max health +10", config.SetDimColor);
+            AssertLineColor("Price 120", config.TextColor);
+
+            var all = _stage.WornSetsOf(_stage.Wear("cloth_hood", "cloth_armor", "cloth_gloves", "cloth_boots"));
+            _slot.Item = new ShownItem(_stage.ClothArmor, place: ItemPlace.Equipment, sets: all);
+            Card.Sync();
+            Assert.That(Parsed(), Does.Contain("Cloth set (4/4)"), "it follows its owner's gear");
+            AssertLineColor("  Cloth boots", config.SetLitColor);
+            AssertLineColor("4 pieces: Magic defense +1, Max health +10", config.SetLitColor);
+        }
+
+        /// <summary>An item of no one's (a stash's, a shop's) counts the selected character's pieces, and follows them.</summary>
+        [Test]
+        public void Card_StashItem_CountsSelectedCharactersPieces()
+        {
+            var hero = _stage.Wear("cloth_hood", "cloth_armor", "cloth_gloves");
+            _stage.Sim.Tick();
+            Assert.That(_stage.Parts.Selection.TrySelect(hero), Is.True, "precondition");
+            _stage.Parts.SelectedSets.Read();
+            _slot.CanLock = false;
+
+            Open(new ShownItem(_stage.ClothArmor, place: ItemPlace.Stash));
+            Assert.That(Parsed(), Does.Contain("Cloth set (3/4)"));
+
+            _stage.Sim.Equip(hero, "cloth_boots", default(EquipmentLayout).SlotOf(EquipmentSlotKind.Boots));
+            _stage.Parts.SelectedSets.Read();
+            Card.Sync();
+            Assert.That(Parsed(), Does.Contain("Cloth set (4/4)"), "the selected character's gear changed");
+        }
+
+        /// <summary>An item of no set has no set block; a set's item without a wearer counts none worn.</summary>
+        [Test]
+        public void Card_NoSet_NoSetBlock()
+        {
+            Open(new ShownItem(_stage.LeatherCap, place: ItemPlace.Inventory, sets: _stage.WornSetsOf(_stage.Wear("cloth_hood", "cloth_armor"))));
+            Assert.That(Parsed(), Does.Not.Contain("set").And.Not.Contain("pieces:"));
+
+            Open(new ShownItem(_stage.ClothArmor, place: ItemPlace.Stash));
+            Assert.That(Parsed(), Does.Contain("Cloth set (0/4)"), "no one selected");
+            AssertLineColor("  Cloth hood", _stage.Ui.Config.SetDimColor);
+        }
+
+        [Test]
+        public void UiConfig_SetColors_Opaque_LitApartFromDim()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
+
+            Assert.That((config.SetLitColor.a, config.SetDimColor.a), Is.EqualTo((1f, 1f)));
+            Assert.That(config.SetLitColor, Is.Not.EqualTo(config.SetDimColor));
+        }
+
         private void Open(in ShownItem item)
         {
             _slot.Item = item;
             Card.Open(_slot);
+        }
+
+        /// <summary>A drawn line's characters, from its first to its last visible one.</summary>
+        private string LineText(TMP_Text text, int line)
+        {
+            var info = text.textInfo;
+            var drawn = new StringBuilder();
+            for (int i = info.lineInfo[line].firstCharacterIndex; i <= info.lineInfo[line].lastVisibleCharacterIndex; i++)
+            {
+                drawn.Append(info.characterInfo[i].character);
+            }
+
+            return drawn.ToString();
         }
 
         /// <summary>The body as it reads, the markup gone.</summary>
@@ -357,6 +527,27 @@ namespace Pit.Tests.UI
         private void AssertBody(params string[] lines)
         {
             Assert.That(Parsed(), Is.EqualTo(string.Join("\n", lines)));
+        }
+
+        /// <summary>A whole line of the body, its first and last characters, is in a color.</summary>
+        private void AssertLineColor(string line, Color color)
+        {
+            string text = "\n" + Parsed() + "\n";
+            int start = text.IndexOf("\n" + line + "\n", StringComparison.Ordinal);
+            Assert.That(start, Is.GreaterThanOrEqualTo(0), $"no line '{line}'");
+            var characters = Card.Box.Description.textInfo.characterInfo;
+            int first = start + line.Length - line.TrimStart().Length;
+            Assert.That(characters[first].color, Is.EqualTo((Color32)color), $"'{line}' starts");
+            Assert.That(characters[start + line.Length - 1].color, Is.EqualTo((Color32)color), $"'{line}' ends");
+        }
+
+        /// <summary>The type stands on the name's line at the box's right, left of the padlock's room, and the name never runs under it.</summary>
+        private void AssertTypeAtRight(Tooltip box, float room)
+        {
+            int padding = box.GetComponent<VerticalLayoutGroup>().padding.right;
+            Assert.That(Bounds(box.Type).xMax, Is.EqualTo(Bounds(box).xMax - padding - room).Within(1f), "at the right");
+            Assert.That(Bounds(box.Type).yMax, Is.EqualTo(Bounds(box.Name).yMax).Within(1f), "on the name's line");
+            Assert.That(box.Name.margin.z, Is.GreaterThanOrEqualTo(room + box.Type.preferredWidth - 0.5f), "the name leaves it room");
         }
 
         private void ClickLock()

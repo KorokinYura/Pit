@@ -395,6 +395,36 @@ namespace Pit.Tests.Presentation
             LogAssert.NoUnexpectedReceived();
         }
 
+        /// <summary>The item card names an armor piece's set (Plan 06 M2 Task 6): an item finds its set, a set its name.</summary>
+        [Test]
+        public void Sets_FoundByItem_NamedOrFallBack()
+        {
+            var hood = Create<ItemAsset>("hood");
+            var boots = Create<ItemAsset>("boots");
+            var set = Create<SetAsset>("robe_set");
+            set.DisplayName = "Robe set";
+            set.Items.AddRange(new[] { hood, boots });
+            var nameless = Create<SetAsset>("nameless_set");
+            nameless.Items.Add(Create<ItemAsset>("gloves"));
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.AddRange(new ScriptableObject[] { hood, set, boots, nameless, nameless.Items[0], Create<ItemAsset>("ring") });
+            var index = new ContentAssetIndex(catalog);
+            var setId = new ContentId("robe_set");
+
+            Assert.That(index.TryGetSetOf(new ContentId("boots"), out var found), Is.True);
+            Assert.That(found, Is.EqualTo(setId));
+            Assert.That(index.TryGetSetOf(new ContentId("hood"), out found), Is.True, "listed before its set");
+            Assert.That(found, Is.EqualTo(setId));
+            Assert.That(index.TryGetSetOf(new ContentId("ring"), out _), Is.False, "of no set");
+            Assert.That(index.SetItems(setId), Is.EqualTo(new[] { new ContentId("hood"), new ContentId("boots") }), "in the set's order");
+            Assert.That(index.SetItems(new ContentId("no_such_set")), Is.Empty);
+            Assert.That(index.SetName(setId), Is.EqualTo("Robe set"));
+            LogAssert.NoUnexpectedReceived();
+            LogAssert.Expect(LogType.Warning, new Regex("set 'nameless_set'"));
+            Assert.That(index.SetName(new ContentId("nameless_set")), Is.EqualTo("nameless_set"));
+            Assert.That(index.SetName(new ContentId("nameless_set")), Is.EqualTo("nameless_set"), "warned once");
+        }
+
         [Test]
         public void Effects_NameIconAndKind_FallBackWhenMissing()
         {

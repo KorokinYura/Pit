@@ -154,6 +154,41 @@ namespace Pit.Tests.PlayMode
             Shoot("15-skills-unusable-passive");
         }
 
+        /// <summary>
+        /// The item card (Plan 06 M2 Task 6): the hero wears the first two pieces of the content's first set of three or more,
+        /// and the card of the second shows the set's block with those pieces and the steps they reach lit; then the hero
+        /// holds the content's first enhanceable one-handed weapon at +3, and its card shows its name with +3 and the
+        /// enhanced stat with its parts. The world is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ItemCards()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            var (piece, weapon) = DressForCards(hero);
+            yield return OpenByKey(Key.I);
+            // The window reads the gear when it opens; a tick and frames let it draw.
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Inventory.InventoryView>();
+            var card = _game.Container.Resolve<ItemCard>();
+
+            Click(view.Equipment[piece].Slot);
+            yield return Frames(2);
+            Assert.That(card.IsOpen, Is.True, "the set piece's card is open");
+            card.Box.Description.ForceMeshUpdate();
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain(" (2/").And.Contain(" pieces: "), "the set's block, two pieces worn");
+            Shoot("16-item-card-set");
+
+            Click(view.Equipment[weapon].Slot);
+            yield return Frames(2);
+            Assert.That(card.IsOpen, Is.True, "the weapon's card is open");
+            Assert.That(card.Box.Name.text, Does.StartWith("+3 "), "the enhancement before the name");
+            Assert.That(card.Box.Type.gameObject.activeSelf, Is.True, "the weapon's type at the name's right");
+            Shoot("17-item-card-enhanced");
+        }
+
         [UnityTest]
         public IEnumerator Stats()
         {
@@ -325,6 +360,100 @@ namespace Pit.Tests.PlayMode
                 entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
             };
             return (active, passive);
+        }
+
+        /// <summary>
+        /// A setup shortcut, as <see cref="GameScenes.Dress"/>: the hero's set slots are emptied and the first two pieces of
+        /// the content's first set of three or more go on, and the main hand gets the first enhanceable one-handed weapon as
+        /// an instance at +3 (the off hand emptied). Returns the second piece's and the weapon's equipment slots; the
+        /// tear-down puts the gear back and destroys the instance.
+        /// </summary>
+        private (int Piece, int Weapon) DressForCards(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            int set = -1;
+            for (int i = 0; i < content.Sets.Length && set < 0; i++)
+            {
+                set = content.Sets[i].ItemIds.Length >= 3 ? i : -1;
+            }
+
+            Assert.That(set, Is.GreaterThanOrEqualTo(0), "a set of three pieces or more");
+            int weapon = -1;
+            for (int i = 0; i < content.Items.Length && weapon < 0; i++)
+            {
+                ref var item = ref content.Items[i];
+                weapon = item.Equipment == EquipmentType.OneHandedWeapon && item.MaxEnhancementLevel >= 3 && item.EnhancementModifiers.Length > 0 ? i : -1;
+            }
+
+            Assert.That(weapon, Is.GreaterThanOrEqualTo(0), "an enhanceable one-handed weapon");
+            var layout = default(EquipmentLayout);
+            var fit = default(EquipmentFit);
+            var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
+            var previousGear = equipment.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            ref var pieces = ref content.Sets[set].ItemIds;
+            for (int slot = 0; slot < equipment.Length; slot++)
+            {
+                for (int i = 0; i < pieces.Length; i++)
+                {
+                    if (fit.Fits(content.Items[content.FindItem(pieces[i])].Equipment, equipment[slot].Kind))
+                    {
+                        equipment[slot] = new EquipmentSlot { Kind = equipment[slot].Kind };
+                    }
+                }
+            }
+
+            int pieceSlot = -1;
+            for (int i = 0; i < 2; i++)
+            {
+                pieceSlot = layout.SlotOf(KindOf(content.Items[content.FindItem(pieces[i])].Equipment));
+                equipment[pieceSlot] = new EquipmentSlot { Kind = layout.KindAt(pieceSlot), ItemId = pieces[i] };
+            }
+
+            var instance = entityManager.CreateEntity();
+            var weaponId = content.Items[weapon].Id;
+            entityManager.AddComponentData(instance, new ItemInstance { ItemId = weaponId });
+            entityManager.AddComponentData(instance, new Enhancement { Level = 3 });
+            // Creating the instance moved the hero's buffers.
+            equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
+            int mainHand = layout.SlotOf(EquipmentSlotKind.MainHand);
+            equipment[mainHand] = new EquipmentSlot { Kind = EquipmentSlotKind.MainHand, ItemId = weaponId, Instance = instance };
+            equipment[layout.SlotOf(EquipmentSlotKind.OffHand)] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand };
+
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            _restore = () =>
+            {
+                if (entityManager.Exists(instance))
+                {
+                    entityManager.DestroyEntity(instance);
+                }
+
+                if (!entityManager.Exists(hero))
+                {
+                    return;
+                }
+
+                entityManager.GetBuffer<EquipmentSlot>(hero).CopyFrom(previousGear);
+                entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            };
+            return (pieceSlot, mainHand);
+        }
+
+        /// <summary>The slot an armor piece goes on.</summary>
+        private EquipmentSlotKind KindOf(EquipmentType type)
+        {
+            var layout = default(EquipmentLayout);
+            for (int slot = 0; slot < layout.Count; slot++)
+            {
+                if (default(EquipmentFit).Fits(type, layout.KindAt(slot)))
+                {
+                    return layout.KindAt(slot);
+                }
+            }
+
+            Assert.Fail($"no slot for {type}");
+            return EquipmentSlotKind.None;
         }
 
         private SlotView SlotOf(SkillGridView grid, ContentId skill)

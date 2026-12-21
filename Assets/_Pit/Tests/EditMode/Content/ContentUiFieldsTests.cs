@@ -94,6 +94,9 @@ namespace Pit.Tests.Content
                     case ClassAsset characterClass:
                         words.Add((characterClass.name, characterClass.DisplayName));
                         break;
+                    case SetAsset set:
+                        words.Add((set.name, set.DisplayName));
+                        break;
                 }
             }
 
@@ -176,6 +179,15 @@ namespace Pit.Tests.Content
 
             Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Hub"), ("field", "Field"), ("cellar", "Cellar") }));
             Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior") }));
+        }
+
+        /// <summary>The item card names an armor piece's set (Plan 06 M2 Task 6).</summary>
+        [Test]
+        public void EveryShippedSet_HasDisplayName()
+        {
+            var sets = new ShippedContent().LoadCatalog().Assets.OfType<SetAsset>().Select(set => (set.name, set.DisplayName)).ToList();
+
+            Assert.That(sets, Is.EquivalentTo(new[] { ("cloth_set", "Cloth set") }));
         }
 
         [Test]
@@ -372,6 +384,11 @@ namespace Pit.Tests.Content
             foreach (var enemy in bare.OfType<EnemyAsset>())
             {
                 enemy.DisplayName = "";
+            }
+
+            foreach (var set in bare.OfType<SetAsset>())
+            {
+                set.DisplayName = "";
             }
 
             foreach (var appearance in bare.OfType<AppearanceAsset>())

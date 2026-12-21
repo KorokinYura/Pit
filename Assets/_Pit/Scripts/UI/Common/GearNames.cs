@@ -6,22 +6,47 @@ namespace Pit.UI.Common
     /// <summary>
     /// Weapon and armor types as the interface names them, lower case, apart by ", ": a family whose one- and two-handed
     /// types are both there is named once ("sword", "axe", "staff"), any other type by its full name ("one-handed sword",
-    /// "spear", "magic bow", "wand"), in the enums' order. <c>default(GearNames)</c> is enough to call it.
+    /// "spear", "magic bow", "wand"), in the enums' order. A weapon's family alone ("sword", "bow") is what an item's card
+    /// says at its name's right. <c>default(GearNames)</c> is enough to call it.
     /// </summary>
     public readonly struct GearNames
     {
+        private const string Sword = "sword";
+        private const string Axe = "axe";
+        private const string Spear = "spear";
+        private const string Shield = "shield";
+        private const string Bow = "bow";
+        private const string Staff = "staff";
+        private const string Wand = "wand";
+
         public StringBuilder AppendWeapons(StringBuilder text, WeaponType weapons)
         {
             int start = text.Length;
-            AppendFamily(text, start, weapons, WeaponType.OneHandedSword, WeaponType.TwoHandedSword, "sword", "one-handed sword", "two-handed sword");
-            AppendFamily(text, start, weapons, WeaponType.OneHandedAxe, WeaponType.TwoHandedAxe, "axe", "one-handed axe", "two-handed axe");
-            AppendType(text, start, weapons, WeaponType.Spear, "spear");
-            AppendType(text, start, weapons, WeaponType.Shield, "shield");
+            AppendPair(text, start, weapons, WeaponType.OneHandedSword, WeaponType.TwoHandedSword, Sword, "one-handed sword", "two-handed sword");
+            AppendPair(text, start, weapons, WeaponType.OneHandedAxe, WeaponType.TwoHandedAxe, Axe, "one-handed axe", "two-handed axe");
+            AppendType(text, start, weapons, WeaponType.Spear, Spear);
+            AppendType(text, start, weapons, WeaponType.Shield, Shield);
             AppendType(text, start, weapons, WeaponType.PhysicalBow, "physical bow");
             AppendType(text, start, weapons, WeaponType.MagicBow, "magic bow");
-            AppendFamily(text, start, weapons, WeaponType.OneHandedStaff, WeaponType.TwoHandedStaff, "staff", "one-handed staff", "two-handed staff");
-            AppendType(text, start, weapons, WeaponType.Wand, "wand");
+            AppendPair(text, start, weapons, WeaponType.OneHandedStaff, WeaponType.TwoHandedStaff, Staff, "one-handed staff", "two-handed staff");
+            AppendType(text, start, weapons, WeaponType.Wand, Wand);
             return text;
+        }
+
+        /// <summary>The family of a weapon of one type ("sword" for either sword, "bow" for either bow); nothing for none.</summary>
+        public StringBuilder AppendFamily(StringBuilder text, WeaponType weapon)
+        {
+            return weapon switch
+            {
+                WeaponType.OneHandedSword or WeaponType.TwoHandedSword => text.Append(Sword),
+                WeaponType.OneHandedAxe or WeaponType.TwoHandedAxe => text.Append(Axe),
+                WeaponType.Spear => text.Append(Spear),
+                WeaponType.Shield => text.Append(Shield),
+                WeaponType.PhysicalBow or WeaponType.MagicBow => text.Append(Bow),
+                WeaponType.OneHandedStaff or WeaponType.TwoHandedStaff => text.Append(Staff),
+                WeaponType.Wand => text.Append(Wand),
+                _ => text,
+            };
         }
 
         public StringBuilder AppendArmors(StringBuilder text, ArmorType armors)
@@ -33,7 +58,7 @@ namespace Pit.UI.Common
             return text;
         }
 
-        private void AppendFamily(StringBuilder text, int start, WeaponType weapons, WeaponType oneHanded, WeaponType twoHanded, string family, string oneHandedName, string twoHandedName)
+        private void AppendPair(StringBuilder text, int start, WeaponType weapons, WeaponType oneHanded, WeaponType twoHanded, string family, string oneHandedName, string twoHandedName)
         {
             bool hasOne = (weapons & oneHanded) != 0;
             bool hasTwo = (weapons & twoHanded) != 0;

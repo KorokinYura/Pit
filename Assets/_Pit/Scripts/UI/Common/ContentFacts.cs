@@ -11,7 +11,8 @@ using UnityEngine;
 namespace Pit.UI.Common
 {
     /// <summary>
-    /// What each skill, consumable and effect gives, written from the baked content a line each, for the tooltips. The texts
+    /// What each skill, consumable, effect and armor set's step gives, written from the baked content a line each, for the
+    /// tooltips and the item card. The texts
     /// are built when the content changes, so a tooltip only looks one up and no view reads the world. Stats are named and
     /// written as the stats window has them (<see cref="UiConfig.StatLines"/>).
     /// </summary>
@@ -28,6 +29,7 @@ namespace Pit.UI.Common
         private readonly Dictionary<ContentId, string> _skills = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _uses = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _effects = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string[]> _setSteps = new Dictionary<ContentId, string[]>();
         // Only the skills that need a type.
         private readonly Dictionary<ContentId, Needs> _needs = new Dictionary<ContentId, Needs>();
         private readonly Dictionary<StatType, StatLine> _stats = new Dictionary<StatType, StatLine>();
@@ -94,6 +96,15 @@ namespace Pit.UI.Common
         /// <summary>What an effect does, without its duration; empty for an unknown one.</summary>
         public string Effect(ContentId effect) => Find(_effects, effect);
 
+        /// <summary>
+        /// A set's steps, "2 pieces: Physical defense +1", one each in the baked order, so a step's index is its index in
+        /// the set's <see cref="SetBlob.Steps"/> (which WornSets' reached steps use); empty for an unknown set.
+        /// </summary>
+        public IReadOnlyList<string> SetSteps(ContentId set)
+        {
+            return _setSteps.TryGetValue(set, out var steps) ? steps : System.Array.Empty<string>();
+        }
+
         private string Find(Dictionary<ContentId, string> texts, ContentId id)
         {
             return texts.TryGetValue(id, out string text) ? text : string.Empty;
@@ -110,6 +121,7 @@ namespace Pit.UI.Common
             _skills.Clear();
             _uses.Clear();
             _effects.Clear();
+            _setSteps.Clear();
             _needs.Clear();
             string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_config.WarningColor)}>";
             for (int i = 0; i < blob.Skills.Length; i++)
@@ -139,6 +151,33 @@ namespace Pit.UI.Common
                 AppendEffect(ref effect, "\n");
                 _effects[effect.Id] = _text.ToString();
             }
+
+            for (int i = 0; i < blob.Sets.Length; i++)
+            {
+                ref var set = ref blob.Sets[i];
+                _setSteps[set.Id] = StepsOf(ref set);
+            }
+        }
+
+        /// <summary>"2 pieces: Physical defense +1", "4 pieces: Magic defense +1, Max health +10".</summary>
+        private string[] StepsOf(ref SetBlob set)
+        {
+            var steps = new string[set.Steps.Length];
+            for (int s = 0; s < steps.Length; s++)
+            {
+                ref var step = ref set.Steps[s];
+                _text.Clear();
+                default(NumberText).AppendWhole(_text, step.Pieces).Append(step.Pieces == 1 ? " piece: " : " pieces: ");
+                int start = _text.Length;
+                for (int m = 0; m < step.Modifiers.Length; m++)
+                {
+                    AppendModifier(step.Modifiers[m], ", ", start);
+                }
+
+                steps[s] = _text.ToString();
+            }
+
+            return steps;
         }
 
         /// <summary>The requirement lines for each way the gear can fall short, by the unmet bits.</summary>

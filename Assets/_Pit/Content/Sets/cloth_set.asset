@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a41fd33409c84480945846d1e93e704d, type: 3}
   m_Name: cloth_set
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SetAsset
+  DisplayName: Cloth set
   Items:
   - {fileID: 11400000, guid: fdf88dd0bdd82764a9972ddc89942963, type: 2}
   - {fileID: 11400000, guid: 71d61fafdaada1f4a91f6d64cc3ee873, type: 2}

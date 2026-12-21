@@ -1085,7 +1085,7 @@ namespace Pit.Tests.UI.Shop
             ShowTab(shop, ShopTab.Sell);
 
             _stage.Hover(GoodOfSlot(shop, 0));
-            Assert.That(Tooltip.Name.text, Is.EqualTo("Iron sword +3"));
+            Assert.That(Tooltip.Name.text, Is.EqualTo("+3 Iron sword"));
             Assert.That(Lines(), Has.Member($"Sells for {Grouped(rules.CalculateSellPrice(1500, 1))}"));
             _stage.RightClick(GoodOfSlot(shop, 0));
             _stage.Refresh();

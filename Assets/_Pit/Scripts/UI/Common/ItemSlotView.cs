@@ -20,6 +20,7 @@ namespace Pit.UI.Common
         private Sprite? _silhouette;
         private SlotItem _drawn;
         private SlotItem _held;
+        private WornSets _sets;
         private bool _isDrawn;
         private bool _isDimmed;
         private IItemTipLines? _lines;
@@ -85,6 +86,7 @@ namespace Pit.UI.Common
             _isDimmed = false;
             _drawn = default;
             _held = default;
+            _sets = default;
             _tipItem = default;
             Item = default;
             Slot.Forget();
@@ -92,7 +94,7 @@ namespace Pit.UI.Common
 
         public void Show(in SlotItem item)
         {
-            Show(item, default);
+            Show(item, default, default);
         }
 
         /// <param name="held">
@@ -100,9 +102,10 @@ namespace Pit.UI.Common
         /// one is empty; default for none. It is no item of this slot: <see cref="Item"/> stays empty, so it doesn't drag
         /// and takes no clicks, and its hover shows it as an item of elsewhere.
         /// </param>
-        public void Show(in SlotItem item, in SlotItem held)
+        /// <param name="sets">The set pieces the items' owner wears, which their texts count; default for an item of no one's.</param>
+        public void Show(in SlotItem item, in SlotItem held, in WornSets sets)
         {
-            if (_isDrawn && item.Equals(_drawn) && held.Equals(_held))
+            if (_isDrawn && item.Equals(_drawn) && held.Equals(_held) && sets.Equals(_sets))
             {
                 return;
             }
@@ -110,9 +113,10 @@ namespace Pit.UI.Common
             _isDrawn = true;
             _drawn = item;
             _held = held;
-            Item = new ShownItem(item.Id, item.Instance, item.Level, item.IsLocked, _place);
+            _sets = sets;
+            Item = new ShownItem(item.Id, item.Instance, item.Level, item.IsLocked, _place, sets);
             bool showsHeld = Item.IsNone && !held.Id.IsNone;
-            _tipItem = showsHeld ? new ShownItem(held.Id, held.Instance, held.Level) : Item;
+            _tipItem = showsHeld ? new ShownItem(held.Id, held.Instance, held.Level, sets: sets) : Item;
             if (showsHeld)
             {
                 Slot.Show(_looks.LookOf(default, held.Id, isDimmed: true, level: held.Level));
@@ -129,7 +133,7 @@ namespace Pit.UI.Common
 
         /// <summary>A slot of a grid with its own lines: the item at a place, which says what a right click does with it.</summary>
         /// <param name="isDimmed">Drawn darker: nothing can be done with it there (a locked item keeps its padlock).</param>
-        public void Show(in SlotItem item, ItemPlace place, bool isDimmed)
+        public void ShowAt(in SlotItem item, ItemPlace place, bool isDimmed)
         {
             if (_isDrawn && item.Equals(_drawn) && place == _place && isDimmed == _isDimmed)
             {

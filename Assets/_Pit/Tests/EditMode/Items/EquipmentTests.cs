@@ -15,7 +15,7 @@ namespace Pit.Tests.Items
     public sealed class EquipmentTests
     {
         private const string HeavyArmor = "iron_armor";
-        private const string ClothSet = "cloth_set";
+        private const string ClothSet = ClothSetContent.Set;
         private const string IronSet = "iron_set";
 
         [Test]
@@ -429,6 +429,32 @@ namespace Pit.Tests.Items
             Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 1), "base and the boots");
         }
 
+        /// <summary>
+        /// The sets the gear touches (SetPieces.FindWornSets, which the stats and the item card share): each once, in the
+        /// order of the first slot wearing one of its pieces.
+        /// </summary>
+        [Test]
+        public void Set_FindWornSets_EachOnceInSlotOrder()
+        {
+            using var sim = new SimTestWorld(WithSets());
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "iron_helmet", Slot(EquipmentSlotKind.Helmet));
+            sim.Equip(hero, "cloth_gloves", Slot(EquipmentSlotKind.Gloves));
+            sim.Equip(hero, "cloth_boots", Slot(EquipmentSlotKind.Boots));
+            var database = sim.GetSingleton<ContentDatabase>();
+            ref var content = ref database.Blob.Value;
+
+            var sets = default(SetPieces).FindWornSets(sim.EntityManager.GetBuffer<EquipmentSlot>(hero, true), ref content);
+
+            var found = new ContentId[sets.Length];
+            for (int i = 0; i < sets.Length; i++)
+            {
+                found[i] = content.Sets[sets[i]].Id;
+            }
+
+            Assert.That(found, Is.EqualTo(new[] { new ContentId(IronSet), new ContentId(ClothSet) }), "the helmet's slot first, the cloth set once");
+        }
+
         /// <summary>Pieces of two sets combine (Yura, 2026-12-20): each set counts its own pieces and gives its own steps.</summary>
         [Test]
         public void Set_TwoSetsCombined_EachCounts()
@@ -453,27 +479,8 @@ namespace Pit.Tests.Items
         /// </summary>
         private ContentDefinitions WithSets()
         {
-            var content = new TestContent().Create();
-            foreach (var (key, type) in new[] { ("cloth_gloves", EquipmentType.Gloves), ("cloth_boots", EquipmentType.Boots) })
-            {
-                content.Items.Add(new ItemDefinition
-                {
-                    Key = key, Kind = ItemKind.Equipment, MaxStack = 1, Equipment = type, Armor = ArmorType.Robe, Price = 200,
-                    Modifiers = { new StatModifier { Stat = StatType.Defense, Flat = 1 } },
-                });
-            }
-
+            var content = new ClothSetContent().Create();
             content.Items.Add(new ItemDefinition { Key = HeavyArmor, Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Armor, Armor = ArmorType.Heavy, Rank = 1, Price = 2000 });
-            content.Sets.Add(new SetDefinition
-            {
-                Key = ClothSet,
-                Items = { "cloth_hood", "cloth_armor", "cloth_gloves", "cloth_boots" },
-                Steps =
-                {
-                    new SetStepDefinition { Pieces = 2, Modifiers = { new StatModifier { Stat = StatType.Defense, Flat = 1 } } },
-                    new SetStepDefinition { Pieces = 4, Modifiers = { new StatModifier { Stat = StatType.MagicDefense, Flat = 1 }, new StatModifier { Stat = StatType.MaxHp, Flat = 10 } } },
-                },
-            });
             content.Sets.Add(new SetDefinition
             {
                 Key = IronSet,

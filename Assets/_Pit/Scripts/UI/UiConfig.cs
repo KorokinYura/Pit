@@ -52,6 +52,11 @@ namespace Pit.UI
         [Tooltip("An item card's description line: a little dimmer than the text.")]
         public Color DescriptionColor;
 
+        [Tooltip("An item card's set block: a set piece its owner wears, a step it reaches (Yura's reference, 2026-12-20).")]
+        public Color SetLitColor;
+        [Tooltip("An item card's set block: a set piece not worn, a step not reached; dimmer than the text.")]
+        public Color SetDimColor;
+
         [Tooltip("Behind the selected part of a text field's text; translucent.")]
         public Color SelectionColor;
 

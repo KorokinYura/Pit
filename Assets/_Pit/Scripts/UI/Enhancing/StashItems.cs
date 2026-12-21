@@ -24,6 +24,8 @@ namespace Pit.UI.Enhancing
 
         public int ScrollPlaces => _stash.Snapshot.Value.Count;
 
+        public WornSets Sets => default;
+
         public string OthersRefusal => "Only the stash's own items go here.";
 
         public void Read()

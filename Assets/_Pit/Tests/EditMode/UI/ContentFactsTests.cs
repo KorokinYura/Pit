@@ -52,6 +52,17 @@ namespace Pit.Tests.UI
             Object.DestroyImmediate(_config);
         }
 
+        /// <summary>
+        /// A set's steps (Plan 06 M2 Task 6), one text each in the content's order, so a step's index is the one
+        /// WornSets.IsReached takes: its piece count and its modifiers, named by the stat lines.
+        /// </summary>
+        [Test]
+        public void SetSteps_InContentOrder_PiecesAndModifiers()
+        {
+            Assert.That(_facts.SetSteps(Id(ClothSetContent.Set)), Is.EqualTo(new[] { "2 pieces: Physical defense +1", "4 pieces: Magic defense +1, Max health +10" }));
+            Assert.That(_facts.SetSteps(Id("no_such_set")), Is.Empty);
+        }
+
         [Test]
         public void Skill_Attack_DamagePercentKindRangeCooldown()
         {
@@ -275,7 +286,7 @@ namespace Pit.Tests.UI
         /// <summary>The test content and a few skills, effects and items of their own.</summary>
         private ContentDefinitions Content()
         {
-            var content = new TestContent().CreateWithBoundWhirlwind();
+            var content = new ClothSetContent().Add(new TestContent().CreateWithBoundWhirlwind());
             content.Skills.Find(skill => skill.Key == "toughness").Armors = ArmorType.Heavy;
             content.Skills.Find(skill => skill.Key == "spark").Weapons = WeaponType.OneHandedStaff;
             content.Skills.Add(new SkillDefinition { Key = "bolt", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, MagicDamagePercent = 100, Kind = SkillKind.Magic });

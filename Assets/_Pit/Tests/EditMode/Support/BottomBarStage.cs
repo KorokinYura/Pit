@@ -61,7 +61,7 @@ namespace Pit.Tests.Support
                 var orders = new CharacterOrders(Sim.World, Orders, _watched);
                 _rosterClock = new WrittenWorldClock(Sim);
                 Roster = new RosterReader(Sim.World, Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(Sim.World), Load);
-                Parts = new UiParts(Ui, Assets, Controls);
+                Parts = new UiParts(Ui, Assets, Controls, Selection);
                 Reader = new BottomBarReader(Sim.World, Selection, Parts.Looks, Roster, new CharacterHealth(Sim.World));
                 View = Object.Instantiate(Ui.Config.BottomBarPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.SkillTooltip, Parts.Drag);

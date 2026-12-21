@@ -6,8 +6,8 @@ using UnityEngine.UI;
 namespace Pit.UI.Common
 {
     /// <summary>
-    /// A framed text over the canvas: a name and a body. One of them is the tooltip of what is hovered; the item card
-    /// is drawn by another.
+    /// A framed text over the canvas: a name, with an item's type at its right (Yura's reference, 2026-12-20), and a body.
+    /// One of them is the tooltip of what is hovered; the item card is drawn by another.
     /// </summary>
     public sealed class Tooltip : MonoBehaviour
     {
@@ -17,12 +17,17 @@ namespace Pit.UI.Common
 
         public TMP_Text Name = null!;
         public TMP_Text Description = null!;
+        [Tooltip("At the name's right, outside the layout: an item's type; hidden without one. Its left margin is its distance from the name.")]
+        public TMP_Text Type = null!;
         public LayoutElement NameWidth = null!;
         public LayoutElement DescriptionWidth = null!;
 
         private readonly Vector3[] _corners = new Vector3[4];
         private readonly StringBuilder _text = new StringBuilder();
         private UiConfig _config = null!;
+        // Kept free right of the name (the card's padlock), and where the type's right edge stands without it.
+        private float _room;
+        private float _typeRight;
         // Whether there is something to show about what is hovered.
         private bool _hasText;
         private bool _isSilent;
@@ -59,13 +64,15 @@ namespace Pit.UI.Common
         {
             _config = config;
             Description.color = config.TextColor;
+            Type.color = config.DescriptionColor;
+            _typeRight = Type.rectTransform.anchoredPosition.x;
             gameObject.SetActive(false);
         }
 
-        /// <summary>Keeps this much free right of the name.</summary>
+        /// <summary>Keeps this much free right of the name and its type, from the next text on.</summary>
         public void LeaveRoom(float width)
         {
-            Name.margin = new Vector4(Name.margin.x, Name.margin.y, width, Name.margin.w);
+            _room = width;
         }
 
         /// <summary>Shows it whole on the canvas, from the left edge of what is hovered, over a rect it must not cover.</summary>
@@ -83,7 +90,13 @@ namespace Pit.UI.Common
         /// <summary>The same, with a colored name.</summary>
         public void Show(RectTransform hovered, RectTransform over, string name, Color nameColor, StringBuilder body)
         {
-            Write(hovered, name, nameColor, body);
+            Show(hovered, over, name, nameColor, "", body);
+        }
+
+        /// <summary>The same, with an item's type at the name's right; empty for none.</summary>
+        public void Show(RectTransform hovered, RectTransform over, string name, Color nameColor, string type, StringBuilder body)
+        {
+            Write(hovered, name, nameColor, type, body);
             Place(new Vector2(CornerOf(hovered, TopLeft).x, CornerOf(over, TopLeft).y + _config.TooltipGap));
             Appear();
         }
@@ -97,7 +110,7 @@ namespace Pit.UI.Common
         /// <summary>The same, with a body of many parts.</summary>
         public void ShowBeside(RectTransform hovered, RectTransform beside, string name, StringBuilder body)
         {
-            Write(hovered, name, _config.DigitColor, body);
+            Write(hovered, name, _config.DigitColor, "", body);
             PlaceBelowTop(hovered, CornerOf(beside, TopRight).x + _config.TooltipGap);
             Appear();
         }
@@ -111,16 +124,19 @@ namespace Pit.UI.Common
         /// <summary>The same, with a body of many parts.</summary>
         public void ShowBelow(RectTransform hovered, RectTransform under, string name, StringBuilder body)
         {
-            Write(hovered, name, _config.DigitColor, body);
+            Write(hovered, name, _config.DigitColor, "", body);
             float height = ((RectTransform)transform).rect.height;
             Place(new Vector2(CornerOf(hovered, TopLeft).x, CornerOf(under, BottomLeft).y - _config.TooltipGap - height));
             Appear();
         }
 
-        /// <summary>Shows it whole on the canvas, down from the top of what it is about, right of it or, without room there, left of it.</summary>
-        public void ShowAside(RectTransform about, string name, Color nameColor, StringBuilder body)
+        /// <summary>
+        /// Shows it whole on the canvas, down from the top of what it is about, right of it or, without room there, left of
+        /// it, with an item's type at the name's right (empty for none).
+        /// </summary>
+        public void ShowAside(RectTransform about, string name, Color nameColor, string type, StringBuilder body)
         {
-            Write(about, name, nameColor, body);
+            Write(about, name, nameColor, type, body);
             float width = ((RectTransform)transform).rect.width;
             float right = CornerOf(about, TopRight).x + _config.TooltipGap;
             bool isRight = right + width <= ((RectTransform)transform.parent).rect.width;
@@ -136,7 +152,7 @@ namespace Pit.UI.Common
         /// </summary>
         public void ShowAt(RectTransform owner, Vector2 screenPoint, string name)
         {
-            Write(owner, name, _config.DigitColor, _text.Clear());
+            Write(owner, name, _config.DigitColor, "", _text.Clear());
             MoveTo(owner, screenPoint);
             Appear();
         }
@@ -193,18 +209,36 @@ namespace Pit.UI.Common
         }
 
         /// <summary>Written while it may not show too, for when it may; the layout needs it on.</summary>
-        private void Write(RectTransform hovered, string name, Color nameColor, StringBuilder body)
+        private void Write(RectTransform hovered, string name, Color nameColor, string type, StringBuilder body)
         {
             Hovered = hovered;
             _hasText = true;
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
+            WriteType(type);
             Name.color = nameColor;
             Name.SetText(name);
             Fit(Name, NameWidth, name.Length);
             Description.SetText(body);
             Fit(Description, DescriptionWidth, body.Length);
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
+        }
+
+        /// <summary>The type at the right, left of the room kept; the name keeps free what they take.</summary>
+        private void WriteType(string type)
+        {
+            Type.gameObject.SetActive(type.Length > 0);
+            float width = 0f;
+            if (type.Length > 0)
+            {
+                Type.SetText(type);
+                width = Mathf.Ceil(Type.GetPreferredValues(float.PositiveInfinity, float.PositiveInfinity).x);
+                var rect = Type.rectTransform;
+                rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
+                rect.anchoredPosition = new Vector2(_typeRight - _room, rect.anchoredPosition.y);
+            }
+
+            Name.margin = new Vector4(Name.margin.x, Name.margin.y, _room + width, Name.margin.w);
         }
 
         /// <summary>As wide as its text with its margin, up to the width at which it wraps; hidden without one.</summary>

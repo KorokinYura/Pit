@@ -11,7 +11,8 @@ namespace Pit.Presentation
 {
     /// <summary>
     /// Finds the content asset behind a ContentId (its key is the asset's name), for looks, maps and the interface's
-    /// names, descriptions, icons, colors (a skill's role, an item's rarity, a debuff's frame) and a skill's category only: rules read the content blob. Built once from the game's one catalog;
+    /// names, descriptions, icons, colors (a skill's role, an item's rarity, a debuff's frame), a skill's category and an
+    /// item's set (its name, pieces and steps, for the item card) only: rules read the content blob. Built once from the game's one catalog;
     /// each kind has its own lookup; the hub's villagers and shop are listed, and the quests and recipes in the catalog's order. The one appearance asset's hairstyles (both bodies'), beards and skin tones are found by the ContentId
     /// of their keys, with their display names, and its name lists are kept usable for the character editor.
     /// </summary>
@@ -25,6 +26,11 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, LocationAsset> _locations = new Dictionary<ContentId, LocationAsset>();
         private readonly Dictionary<ContentId, QuestAsset> _quests = new Dictionary<ContentId, QuestAsset>();
         private readonly Dictionary<ContentId, RecipeAsset> _recipes = new Dictionary<ContentId, RecipeAsset>();
+        private readonly Dictionary<ContentId, SetAsset> _sets = new Dictionary<ContentId, SetAsset>();
+        // Each set's items' ids in its order, and each item's set: the card finds an armor piece's set and names its pieces
+        // by them, reading no asset's name (which allocates); the bake keeps an item in one set.
+        private readonly Dictionary<ContentId, List<ContentId>> _setItems = new Dictionary<ContentId, List<ContentId>>();
+        private readonly Dictionary<ContentId, ContentId> _setsOfItems = new Dictionary<ContentId, ContentId>();
         private readonly List<ContentId> _itemIds = new List<ContentId>();
         // The windows' rows follow the catalog; the content blob sorts quests and recipes by their ids' hashes.
         private readonly List<ContentId> _questIds = new List<ContentId>();
@@ -44,6 +50,7 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, string> _classFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _questFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _enemyFallbackNames = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _setFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _hairstyleFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _beardFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _skinToneFallbackNames = new Dictionary<ContentId, string>();
@@ -95,6 +102,10 @@ namespace Pit.Presentation
                         Add(_recipes, recipe, "recipe");
                         _recipeIds.Add(new ContentId(recipe.name));
                         break;
+                    case SetAsset set:
+                        Add(_sets, set, "set");
+                        AddSetItems(new ContentId(set.name), set);
+                        break;
                     case AppearanceAsset appearance:
                         AddAppearance(appearance);
                         break;
@@ -125,6 +136,12 @@ namespace Pit.Presentation
 
         /// <summary>Every item's id in the catalog's order.</summary>
         public IReadOnlyList<ContentId> ItemIds => _itemIds;
+
+        /// <summary>The id of the set an item belongs to; false for an item of no set or an unknown id.</summary>
+        public bool TryGetSetOf(ContentId item, out ContentId set) => _setsOfItems.TryGetValue(item, out set);
+
+        /// <summary>The ids of the set's items, in its order; empty for an unknown id.</summary>
+        public IReadOnlyList<ContentId> SetItems(ContentId set) => _setItems.TryGetValue(set, out var items) ? items : Array.Empty<ContentId>();
 
         public bool TryGetQuest(ContentId id, [MaybeNullWhen(false)] out QuestAsset asset) => _quests.TryGetValue(id, out asset);
 
@@ -202,6 +219,13 @@ namespace Pit.Presentation
         {
             TryGetEnemy(id, out var enemy);
             return NameOf(id, enemy != null ? enemy.DisplayName : null, enemy, _enemyFallbackNames, "enemy");
+        }
+
+        /// <summary>The set's display name; without one its key, for an unknown id the id, with one warning per set id.</summary>
+        public string SetName(ContentId id)
+        {
+            _sets.TryGetValue(id, out var set);
+            return NameOf(id, set != null ? set.DisplayName : null, set, _setFallbackNames, "set");
         }
 
         /// <summary>The effect's display name; without one its key, for an unknown id the id, with one warning per effect id.</summary>
@@ -343,6 +367,24 @@ namespace Pit.Presentation
 
                 _hubVillagers.Add(villager);
             }
+        }
+
+        /// <summary>Its items' ids; an empty entry is left out (the content build refuses it).</summary>
+        private void AddSetItems(ContentId id, SetAsset set)
+        {
+            var items = new List<ContentId>(set.Items.Count);
+            foreach (var item in set.Items)
+            {
+                // Unity's null check: it also catches a reference to a deleted asset.
+                if (item != null)
+                {
+                    var itemId = new ContentId(item.name);
+                    items.Add(itemId);
+                    _setsOfItems.TryAdd(itemId, id);
+                }
+            }
+
+            _setItems.Add(id, items);
         }
 
         private void AddShop(LocationAsset location)

@@ -1,6 +1,9 @@
 using Pit.Commands;
 using Pit.Presentation;
+using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
+using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.UI;
 using Pit.UI.Common;
@@ -14,15 +17,18 @@ namespace Pit.Tests.Support
     /// </summary>
     public sealed class UiParts
     {
-        public UiParts(UiStage ui, ContentAssetIndex assets, Controls controls)
+        /// <param name="selection">The stage's selection, whose character's set pieces a stash's or shop's item card counts; null for one of its own.</param>
+        public UiParts(UiStage ui, ContentAssetIndex assets, Controls controls, Selection? selection = null)
         {
             var canvas = ui.Canvas.transform;
+            Selection = selection ?? new Selection(ui.World, new WatchedLocation(ui.World), new CharacterPlace(ui.World), new CharacterHealth(ui.World));
+            SelectedSets = new SelectedSets(ui.World, Selection);
             Tooltip = Object.Instantiate(ui.Config.TooltipPrefab, canvas, false);
             Tooltip.Attach(ui.Config);
             Looks = new SlotLooks(assets, ui.Config);
             Facts = new ContentFacts(ui.World, ui.Config);
             Facts.Read();
-            ItemText = new ItemText(assets, ui.Config, Facts);
+            ItemText = new ItemText(assets, ui.Config, Facts, new ItemSetText(assets, ui.Config, Facts), SelectedSets);
             ItemTooltip = new ItemTooltip(Tooltip, ItemText);
             SkillTooltip = new SkillTooltip(Tooltip, assets, Facts);
             DragIcon = Object.Instantiate(ui.Config.DragIconPrefab, canvas, false);
@@ -38,6 +44,11 @@ namespace Pit.Tests.Support
         }
 
         public Tooltip Tooltip { get; }
+
+        public Selection Selection { get; }
+
+        /// <summary>The selected character's set pieces, read when a test reads them.</summary>
+        public SelectedSets SelectedSets { get; }
 
         public SlotLooks Looks { get; }
 
@@ -77,6 +88,8 @@ namespace Pit.Tests.Support
         /// <summary>The end of a frame, as the UI loop's.</summary>
         public void Sync()
         {
+            SelectedSets.Read();
+            ItemTooltip.Sync();
             Card.Sync();
             Confirm.Sync();
             Drag.Sync();

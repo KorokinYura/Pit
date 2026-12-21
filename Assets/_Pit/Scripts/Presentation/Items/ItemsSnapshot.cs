@@ -38,6 +38,9 @@ namespace Pit.Presentation.Items
         /// <summary>The equipment's slots, by the layout's index.</summary>
         public IReadOnlyList<SlotItem> Equipment => _equipment;
 
+        /// <summary>The set pieces it wears, which its items' cards and tooltips count.</summary>
+        public WornSets Sets { get; private set; }
+
         /// <summary>The same slots as the simulation has them.</summary>
         public ReadOnlySpan<EquipmentSlot> Worn => _worn;
 
@@ -66,6 +69,17 @@ namespace Pit.Presentation.Items
 
             MayDualWield = mayDualWield;
             IsOffHandBlocked = isOffHandBlocked;
+            return true;
+        }
+
+        internal bool SetSets(in WornSets sets)
+        {
+            if (Sets.Equals(sets))
+            {
+                return false;
+            }
+
+            Sets = sets;
             return true;
         }
 

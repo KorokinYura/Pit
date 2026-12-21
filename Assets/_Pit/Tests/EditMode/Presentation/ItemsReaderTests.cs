@@ -81,5 +81,43 @@ namespace Pit.Tests.Presentation
 
             Assert.That(window.Items.Version, Is.EqualTo(version));
         }
+
+        /// <summary>The card's set block (Plan 06 M2 Task 6): the owner's set pieces are read with its items, and a change is a new version.</summary>
+        [Test]
+        public void ReadsWornSets_NewVersionWhenTheyChange()
+        {
+            _stage.Dispose();
+            _stage = new InventoryStage(content: new ClothSetContent().Create());
+            var sim = _stage.Sim;
+            var layout = default(EquipmentLayout);
+            sim.Put(_stage.Worn, layout.SlotOf(EquipmentSlotKind.Helmet), "cloth_hood", 1);
+            sim.Put(_stage.Worn, layout.SlotOf(EquipmentSlotKind.Armor), "cloth_armor", 1);
+            int boots = layout.SlotOf(EquipmentSlotKind.Boots);
+            var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(_stage.Hero);
+            equipment[boots] = new EquipmentSlot { Kind = EquipmentSlotKind.Boots };
+            _stage.Refresh();
+            var reader = new ItemsReader(sim.World, _stage.Panel.Roster, sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>()), _stage.Hero);
+
+            reader.Read();
+            var sets = reader.Snapshot.Value.Sets;
+            var clothSet = new ContentId(ClothSetContent.Set);
+            Assert.That(sets.IsRead, Is.True);
+            Assert.That(sets.IsWorn(new ContentId("cloth_boots")), Is.False, "precondition");
+            Assert.That(sets.CountOf(clothSet), Is.EqualTo(CountWorn(clothSet)), "the rule's count");
+            uint version = reader.Snapshot.Version;
+
+            sim.Put(_stage.Worn, boots, "cloth_boots", 1);
+            reader.Read();
+            Assert.That(reader.Snapshot.Version, Is.GreaterThan(version));
+            Assert.That(reader.Snapshot.Value.Sets.IsWorn(new ContentId("cloth_boots")), Is.True);
+            Assert.That(reader.Snapshot.Value.Sets.CountOf(clothSet), Is.EqualTo(CountWorn(clothSet)));
+        }
+
+        private int CountWorn(ContentId set)
+        {
+            var content = _stage.Sim.GetSingleton<ContentDatabase>();
+            ref var blob = ref content.Blob.Value;
+            return default(SetPieces).CountWorn(ref blob.Sets[blob.FindSet(set)], _stage.Sim.EntityManager.GetBuffer<EquipmentSlot>(_stage.Hero, true));
+        }
     }
 }

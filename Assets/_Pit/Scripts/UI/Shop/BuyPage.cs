@@ -106,7 +106,7 @@ namespace Pit.UI.Shop
                     int place = View.Goods.PlaceOf(i);
                     if (place >= 0)
                     {
-                        View.Goods.ViewAt(i).Show(new SlotItem(goods[_shown[place]].Item, 1, Entity.Null, 0, false), ItemPlace.ShopGood, false);
+                        View.Goods.ViewAt(i).ShowAt(new SlotItem(goods[_shown[place]].Item, 1, Entity.Null, 0, false), ItemPlace.ShopGood, false);
                     }
                 }
             }

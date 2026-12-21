@@ -65,7 +65,7 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             Assert.That(view.Equipment[2].Slot.Icon.sprite, Is.SameAs(_stage.Panel.Assets.ItemIcon(new ContentId("iron_helmet"))));
             Assert.That(view.Equipment[2].Slot.Level.text, Is.EqualTo("+3"));
-            Assert.That(tooltip.Name.text, Is.EqualTo("Iron helmet +3"));
+            Assert.That(tooltip.Name.text, Is.EqualTo("+3 Iron helmet"));
             Assert.That(tooltip.Description.text, Does.Contain(" +").And.Not.Contain("Right click"), "its stats only");
             Sim.CreateItemContainers().Set(_stage.Worn, 2, default);
             _stage.Refresh();

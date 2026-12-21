@@ -159,7 +159,8 @@ namespace Pit.UI.Enhancing
             {
                 _version = data.Version;
                 DrawTitle(shown.Name);
-                ItemSlot.Show(shown.Item);
+                // Its text counts the window's character's set pieces, not the selected character's.
+                ItemSlot.Show(shown.Item, default, shown.Sets);
                 ScrollSlot.Show(shown.Scroll.Item);
                 DrawItem(shown);
                 DrawBonuses(shown);

@@ -9,7 +9,7 @@ namespace Pit.Sim.Items
     /// Armor set bonuses (Yura, 2026-12-20/21; Plan 06 M2): a set's worn count is the number of its distinct items worn,
     /// an enhanced piece counting as its template (its slot keeps the template's id); every step whose piece count is at
     /// most the worn count is reached and adds its modifiers. The one place of that rule: ApplyPermanentStatsSystem adds
-    /// the reached steps through it, and the item card's set block (worn pieces, reached steps) is to ask it too.
+    /// the reached steps through it, and the item card's set block (worn pieces, reached steps) asks it too (WornSets).
     /// <c>default(SetPieces)</c> is enough to call it.
     /// </summary>
     public struct SetPieces
@@ -20,20 +20,10 @@ namespace Pit.Sim.Items
         /// </summary>
         public void AddReachedSteps(DynamicBuffer<StatModifier> modifiers, DynamicBuffer<EquipmentSlot> equipment, ref ContentBlob content)
         {
-            // One entry per worn set: the bake puts set items only on the four armor slots, so at most four (a FixedList64Bytes holds 15 ids).
-            var added = new FixedList64Bytes<ContentId>();
-            for (int slot = 0; slot < equipment.Length; slot++)
+            var sets = FindWornSets(equipment, ref content);
+            for (int i = 0; i < sets.Length; i++)
             {
-                int item = equipment[slot].IsEmpty ? -1 : content.FindItem(equipment[slot].ItemId);
-                var setId = item >= 0 ? content.Items[item].SetId : default;
-                int setIndex = setId.IsNone || added.Contains(setId) ? -1 : content.FindSet(setId);
-                if (setIndex < 0)
-                {
-                    continue;
-                }
-
-                added.Add(setId);
-                ref var set = ref content.Sets[setIndex];
+                ref var set = ref content.Sets[sets[i]];
                 int worn = CountWorn(ref set, equipment);
                 for (int s = 0; s < set.Steps.Length; s++)
                 {
@@ -44,6 +34,28 @@ namespace Pit.Sim.Items
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// The sets the worn items belong to, each once, by their index in <see cref="ContentBlob.Sets"/>, in the order of the
+        /// first slot that wears one. The bake puts set items only on the four armor slots, so at most four (the list holds 15).
+        /// An item or a set missing from content is left out.
+        /// </summary>
+        public FixedList64Bytes<int> FindWornSets(DynamicBuffer<EquipmentSlot> equipment, ref ContentBlob content)
+        {
+            var sets = new FixedList64Bytes<int>();
+            for (int slot = 0; slot < equipment.Length; slot++)
+            {
+                int item = equipment[slot].IsEmpty ? -1 : content.FindItem(equipment[slot].ItemId);
+                var setId = item >= 0 ? content.Items[item].SetId : default;
+                int set = setId.IsNone ? -1 : content.FindSet(setId);
+                if (set >= 0 && !sets.Contains(set) && sets.Length < sets.Capacity)
+                {
+                    sets.Add(set);
+                }
+            }
+
+            return sets;
         }
 
         /// <summary>How many of the set's items are worn; the bake lists each item once, so each counts once.</summary>

@@ -128,7 +128,7 @@ namespace Pit.UI.Shop
                     var item = stash.Items[index];
                     var left = new SlotItem(item.Id, item.Count - ListedOf(stash.Slots[index]), item.Instance, item.Level, item.IsLocked);
                     bool isDimmed = WhyNotSold(item).Length > 0;
-                    View.Goods.ViewAt(i).Show(left, isDimmed ? ItemPlace.ShopDimmed : ItemPlace.ShopStashItem, isDimmed);
+                    View.Goods.ViewAt(i).ShowAt(left, isDimmed ? ItemPlace.ShopDimmed : ItemPlace.ShopStashItem, isDimmed);
                 }
             }
 
