@@ -428,6 +428,8 @@ namespace Pit.Sim.Content
         public int DurationTicks;
         public BlobArray<StatModifier> Modifiers;
         public int DamagePerSecond;
+        /// <summary>The exclusive group (the id of its name); none for an effect exclusive only with itself.</summary>
+        public ContentId GroupId;
 
         ContentId IContentEntry.Id => Id;
     }
@@ -472,6 +474,8 @@ namespace Pit.Sim.Content
         public bool IsSellable;
         public ContentId UseSkillId;
         public ConsumableTrigger UseTrigger;
+        /// <summary>The level a use of the item counts at (Swing.Level), so its effect's priority among exclusive buffs; 1 by default.</summary>
+        public int EffectPriority;
         public ItemRarity Rarity;
         /// <summary>The armor set the item belongs to; none outside a set.</summary>
         public ContentId SetId;

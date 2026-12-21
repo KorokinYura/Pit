@@ -94,6 +94,8 @@ namespace Pit.Sim.Units
         Swinging = 60,
         /// <summary>The user holds or wears none of the skill's types (SkillRequirements).</summary>
         RequirementsNotMet = 70,
+        /// <summary>A buff, and nothing more, that none of its targets would take: each holds a higher level of it or of its group (ExclusiveEffects).</summary>
+        StrongerEffectActive = 80,
     }
 
     /// <summary>Outcome of the unit's last skill attempt; read by AI and UI.</summary>

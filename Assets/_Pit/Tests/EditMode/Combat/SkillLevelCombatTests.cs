@@ -105,7 +105,7 @@ namespace Pit.Tests.Combat
             Assert.That(Hp(sim, hero), Is.EqualTo(98));
         }
 
-        /// <summary>A consumable's use counts at level 1 (its item's priority comes in Task 5).</summary>
+        /// <summary>A consumable's use counts at its item's EffectPriority, 1 unless set (ExclusiveBuffSwingTests has one set to 3).</summary>
         [Test]
         public void ItemUse_CountsAtLevelOne()
         {

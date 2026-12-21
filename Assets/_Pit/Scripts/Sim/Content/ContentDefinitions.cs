@@ -178,6 +178,11 @@ namespace Pit.Sim.Content
         public int DurationTicks;
         public List<StatModifier> Modifiers = new List<StatModifier>();
         public int DamagePerSecond;
+        /// <summary>
+        /// The exclusive group's name, empty for none: a unit holds one effect of a group at a time (ExclusiveEffects).
+        /// Buffs only.
+        /// </summary>
+        public string ExclusiveGroup = string.Empty;
     }
 
     public sealed class EnemyDefinition
@@ -227,6 +232,11 @@ namespace Pit.Sim.Content
         public string? UseSkill;
         /// <summary>Only for <see cref="ItemKind.Consumable"/>: when autobattle uses it from a looped slot.</summary>
         public ConsumableTrigger UseTrigger;
+        /// <summary>
+        /// The level the use skill's effect counts at (ExclusiveEffects), at least 1; above 1 only on a consumable whose use
+        /// skill applies an effect.
+        /// </summary>
+        public int EffectPriority = 1;
         public ItemRarity Rarity;
     }
 

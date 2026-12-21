@@ -615,6 +615,39 @@ namespace Pit.Tests.AI
             AssertNotUsed(sim, hero, "whirlwind");
         }
 
+        /// <summary>
+        /// A rage potion (level 3) used by hand on a hero with a level 5 Battle cry of its group (ExclusiveContent): the
+        /// player reads why, and neither the potion nor its cooldown is spent. A Battle cry used by hand on a group whose
+        /// only member holds the rage potion's is refused with the same words.
+        /// </summary>
+        [Test]
+        public void HandUse_StrongerEffect_SaysSo([Values] bool isItem)
+        {
+            using var sim = HandUseWorld(new ExclusiveContent().Create());
+            var hero = Hero(sim);
+            var effects = sim.EntityManager.GetBuffer<ActiveEffect>(hero);
+            if (isItem)
+            {
+                effects.Add(new ActiveEffect { EffectId = new ContentId("battle_cry_fx"), Source = hero, Level = 5, PowerPercent = 200, RemainingTicks = 100 });
+                PutItem(sim, hero, Slot, "rage_potion");
+                sim.Give(hero, "rage_potion", 1);
+            }
+            else
+            {
+                effects.Add(new ActiveEffect { EffectId = new ContentId("rage_fx"), Source = hero, Level = 3, PowerPercent = 100, RemainingTicks = 200 });
+                PutSkill(sim, hero, Slot, "battle_cry");
+            }
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "A stronger effect of this kind is active.");
+            AssertNotUsed(sim, hero, isItem ? "drink_rage" : "battle_cry");
+            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(isItem ? 1 : 0));
+            var skill = new ContentId(isItem ? "drink_rage" : "battle_cry");
+            Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(hero)).IsReady(skill, sim.CurrentTick), Is.True, "no cooldown spent");
+        }
+
         /// <summary>A skill removed from content since the slot was filled.</summary>
         [Test]
         public void UseSlot_UnknownSkill_RefusedWithReason()

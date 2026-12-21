@@ -1053,6 +1053,51 @@ namespace Pit.Tests.Content
             Assert.That((cloak.Weapon, cloak.Armor), Is.EqualTo((WeaponType.None, ArmorType.None)));
         }
 
+        /// <summary>Only buffs have exclusive groups (Yura, 2026-12-21, M3 answer 5).</summary>
+        [Test]
+        public void Build_GroupOnDebuff_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Effects.Find(effect => effect.Key == "poison").ExclusiveGroup = "venom";
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("poison"));
+        }
+
+        /// <summary>
+        /// An item's EffectPriority is the level its use skill's buff counts at: at least 1, and above 1 only on a consumable
+        /// whose use skill applies an effect (the heal potion's and a trophy's would mean nothing).
+        /// </summary>
+        [Test]
+        public void Build_PriorityWithoutBuff_Throws([Values("heal_potion", "rat_tail")] string itemKey, [Values(0, 2)] int priority)
+        {
+            var definitions = new TestContent().Create();
+            definitions.Items.Find(item => item.Key == itemKey).EffectPriority = priority;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(itemKey));
+        }
+
+        [Test]
+        public void Build_PriorityBelowOne_OnBuffPotion_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Items.Find(item => item.Key == "rage_potion").EffectPriority = 0;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("rage_potion"));
+        }
+
+        /// <summary>A group is baked as the id of its name; an effect without one has none. An item's priority is baked as set, 1 by default.</summary>
+        [Test]
+        public void Build_EffectGroups_Baked()
+        {
+            using var blob = new ContentBlobBuilder().Build(new ExclusiveContent().Create());
+            ref var content = ref blob.Value;
+
+            Assert.That(content.Effects[content.FindEffect(new ContentId("battle_cry_fx"))].GroupId, Is.EqualTo(new ContentId(ExclusiveContent.AttackGroup)));
+            Assert.That(content.Effects[content.FindEffect(new ContentId("rage_fx"))].GroupId, Is.EqualTo(new ContentId(ExclusiveContent.AttackGroup)));
+            Assert.That(content.Effects[content.FindEffect(new ContentId(ExclusiveContent.GuardEffect))].GroupId, Is.EqualTo(new ContentId("defense")));
+            Assert.That(content.Effects[content.FindEffect(new ContentId("poison"))].GroupId.IsNone, Is.True);
+            Assert.That(content.Items[content.FindItem(new ContentId("rage_potion"))].EffectPriority, Is.EqualTo(ExclusiveContent.PotionPriority));
+            Assert.That(content.Items[content.FindItem(new ContentId("heal_potion"))].EffectPriority, Is.EqualTo(1));
+            Assert.That(content.Items[content.FindItem(new ContentId("rat_tail"))].EffectPriority, Is.EqualTo(1));
+        }
+
         /// <summary>The basic attack takes no requirement (M2 [builder]): a character can always swing.</summary>
         [Test]
         public void Build_RequirementOnBasicAttack_Throws()

@@ -86,8 +86,9 @@ namespace Pit.Sim.AI
         /// <summary>
         /// The skill-bar slot used by hand that waits in the order: once the character is not swinging, its skill (an item's
         /// use skill) is used on the target HandUseTarget picks, an item on the character itself; true when it is used in
-        /// this tick. With its skill gone, not usable by then (HandUseRefusal), or no target, it is refused with the reason.
-        /// Either way it waits no more; the order beside it stays.
+        /// this tick. With its skill gone, not usable by then (HandUseRefusal), no target, or a buff none of its targets
+        /// would take (SkillHits.CollectStartTargets, as the swing start asks it in the same tick), it is refused with the
+        /// reason. Either way it waits no more; the order beside it stays.
         /// </summary>
         private bool TryHandUse(Entity character, in ManualOrder order, Entity attackTarget, ref DecisionContext context)
         {
@@ -117,6 +118,15 @@ namespace Pit.Sim.AI
             if (target == Entity.Null)
             {
                 context.RefuseUse(character, "No target in range.");
+                return false;
+            }
+
+            // Only the exclusive buffs' refusal is worded here; a target out of range is left to the swing start, as before.
+            int level = context.Levels.LevelOfUse(character, ref skill, order.UseItemId, ref context.Content.Value);
+            var start = context.Hits.CollectStartTargets(character, target, ref skill, level, context.Content, ref context.HitTargets);
+            if (start == SkillUseResult.StrongerEffectActive)
+            {
+                context.RefuseUse(character, HandUseRefusal.StrongerEffect);
                 return false;
             }
 

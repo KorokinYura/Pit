@@ -21,5 +21,7 @@ namespace Pit.ContentAssets
         public int DurationTicks = 1;
         public List<StatModifierEntry> Modifiers = new List<StatModifierEntry>();
         public int DamagePerSecond;
+        [Tooltip("The exclusive group of a buff: of a group, a unit holds one effect at a time, and a new one replaces it only at an equal or higher level. Empty: none (the effect is still exclusive with itself). Never on a debuff.")]
+        public string ExclusiveGroup = "";
     }
 }

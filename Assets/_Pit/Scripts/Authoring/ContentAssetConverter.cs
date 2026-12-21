@@ -193,6 +193,7 @@ namespace Pit.Authoring
                 DurationTicks = asset.DurationTicks,
                 Modifiers = ToModifiers(asset.Modifiers),
                 DamagePerSecond = asset.DamagePerSecond,
+                ExclusiveGroup = asset.ExclusiveGroup ?? string.Empty,
             };
         }
 
@@ -216,6 +217,7 @@ namespace Pit.Authoring
                 IsSellable = asset.IsSellable,
                 UseSkill = asset.UseSkill != null ? asset.UseSkill.name : null,
                 UseTrigger = asset.UseTrigger,
+                EffectPriority = asset.EffectPriority,
                 Rarity = asset.Rarity,
             };
         }

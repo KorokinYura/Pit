@@ -194,7 +194,7 @@ namespace Pit.Tests.Effects
 
         /// <summary>
         /// A refresh at another power replaces the effect's modifiers with the new power's, never adds them to the old ones;
-        /// the effect takes the new level and power (the level rule of a refresh comes in Task 5).
+        /// the effect takes the new level and power. A lower level is refused instead (ExclusiveEffectsTests).
         /// </summary>
         [Test]
         public void Refresh_OtherPower_ReplacesModifiers()
@@ -211,12 +211,6 @@ namespace Pit.Tests.Effects
             Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(13), "10 + 30%");
             var effect = sim.EntityManager.GetBuffer<ActiveEffect>(target)[0];
             Assert.That((effect.Level, effect.PowerPercent, effect.RemainingTicks), Is.EqualTo((3, 150, 100)));
-
-            RequestEffect(sim, target, BattleCry, 1000);
-            sim.Tick();
-
-            Assert.That(ModifiersOf(sim, target, BattleCry).Select(modifier => modifier.Percent), Is.EqualTo(new[] { 20 }));
-            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(12), "10 + 20%");
         }
 
         /// <summary>

@@ -16,11 +16,13 @@ namespace Pit.Sim.Combat
     /// <summary>
     /// Executes each living unit's ActionIntent once by starting a swing: a unit still swinging gets Swinging; otherwise
     /// SkillUsability says whether the user can use the skill now (its cooldown, the intent's item), then SkillHits whether
-    /// the skill reaches a target now (self, an enemy or ally in range, or the user's group in its location). A usable
-    /// intent starts the cooldown, uses up one item and enables the user's Swing, whose impact comes after the skill's
-    /// ImpactTicks scaled by the user's AttackSpeed (basic attack, Physical) or CastSpeed (Magic), or at once for an intent
-    /// with an item; SkillImpactSystem lands it. The swing counts at the level SkillLevels gives when it starts (1 for an
-    /// intent with an item): the cooldown is that level's, and Swing.Level keeps it for the impact.
+    /// the skill reaches a target now (self, an enemy or ally in range, or the user's group in its location) and, for a
+    /// buff and nothing more, whether any of them would take it (StrongerEffectActive when none would: exclusive buffs),
+    /// before any cooldown or item is spent. A usable intent starts the cooldown, uses up one item and enables the user's
+    /// Swing, whose impact comes after the skill's ImpactTicks scaled by the user's AttackSpeed (basic attack, Physical) or
+    /// CastSpeed (Magic), or at once for an intent with an item; SkillImpactSystem lands it. The swing counts at the level
+    /// SkillLevels gives when it starts (the item's EffectPriority for an intent with an item, whose use skill has one
+    /// level): the cooldown is that level's, and Swing.Level keeps it for the impact.
     /// The outcome goes to LastSkillResult; the intent is always disabled.
     /// Units are processed by PersistentId, so the result is deterministic.
     /// Rules callers rely on: an unknown skill gives InvalidTarget; whether the user owns the skill is not checked
@@ -129,15 +131,14 @@ namespace Pit.Sim.Combat
                 return refusal;
             }
 
-            var result = _hits.CollectTargets(user, intent.Target, ref skill, ref targets);
+            int level = _levels.LevelOfUse(user, ref skill, intent.ItemId, ref content.Value);
+            var result = _hits.CollectStartTargets(user, intent.Target, ref skill, level, content, ref targets);
             if (result != SkillUseResult.Used)
             {
                 return result;
             }
 
             bool usesItem = !intent.ItemId.IsNone;
-            // A consumable's use counts at level 1; the item's own priority comes with exclusive buffs.
-            int level = usesItem ? 1 : _levels.LevelOf(user, ref skill);
             var userStats = _finalStats[user].Value;
             bool isBasicAttack = _hits.IsBasicAttack(user, skill.Id, content);
             int cooldownTicks = rules.CalculateCooldownTicks(skill.AtLevel(level).CooldownTicks, isBasicAttack, userStats.AttackSpeed);

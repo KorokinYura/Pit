@@ -168,6 +168,10 @@ namespace Pit.Sim.Content
             }
         }
 
+        /// <summary>
+        /// Effects with their exclusive group baked as the id of its name (none for an empty one); only a buff may have a
+        /// group (Yura, 2026-12-21, Plan 06 M3).
+        /// </summary>
         public void BuildEffects(ref BlobBuilder builder, ref ContentBlob root, List<EffectDefinition> definitions)
         {
             var sorted = _keys.SortById(definitions, effect => effect.Key);
@@ -180,11 +184,18 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' must last at least one tick.");
                 }
 
+                bool hasGroup = !string.IsNullOrEmpty(definition.ExclusiveGroup);
+                if (hasGroup && definition.IsDebuff)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' is a debuff in the exclusive group '{definition.ExclusiveGroup}'; only buffs have groups.");
+                }
+
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
                 entry.IsDebuff = definition.IsDebuff;
                 entry.DurationTicks = definition.DurationTicks;
                 entry.DamagePerSecond = definition.DamagePerSecond;
+                entry.GroupId = hasGroup ? new ContentId(definition.ExclusiveGroup) : default;
                 var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
                 for (int m = 0; m < definition.Modifiers.Count; m++)
                 {

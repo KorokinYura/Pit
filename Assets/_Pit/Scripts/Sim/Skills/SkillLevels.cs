@@ -5,7 +5,8 @@ namespace Pit.Sim.Skills
 {
     /// <summary>
     /// The level a use of a skill counts at, the one reader of it: the swing start asks it once per swing (Swing.Level), and
-    /// what the swing lands, cools down and applies follows from that level. It only reads the KnownSkill buffer, through
+    /// what the swing lands, cools down and applies follows from that level; hand use and autobattle ask it for the level
+    /// a buff would land at (ExclusiveEffects). It only reads the KnownSkill buffer, through
     /// KnownLevels. A system creates it in OnCreate and updates it at the start of every OnUpdate; pass it by ref.
     /// </summary>
     public struct SkillLevels
@@ -32,6 +33,22 @@ namespace Pit.Sim.Skills
         public int LevelOf(Entity unit, ref SkillBlob skill)
         {
             return _known.TryGetBuffer(unit, out var known) ? default(KnownLevels).LevelIn(known, ref skill) : 1;
+        }
+
+        /// <summary>
+        /// The level a use counts at: with <paramref name="itemId"/> (a consumable used up) its item's EffectPriority, the
+        /// priority of its buff among exclusive effects (its use skill keeps one level, so its values stay level 1's,
+        /// SkillBlob.AtLevel); 1 for an item gone from content; without an item, LevelOf.
+        /// </summary>
+        public int LevelOfUse(Entity unit, ref SkillBlob skill, ContentId itemId, ref ContentBlob content)
+        {
+            if (itemId.IsNone)
+            {
+                return LevelOf(unit, ref skill);
+            }
+
+            int itemIndex = content.FindItem(itemId);
+            return itemIndex >= 0 ? content.Items[itemIndex].EffectPriority : 1;
         }
     }
 }

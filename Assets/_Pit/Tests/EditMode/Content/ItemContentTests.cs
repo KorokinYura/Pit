@@ -367,6 +367,24 @@ namespace Pit.Tests.Content
             Assert.That(drops, Is.True, "the wolf drops its pelt");
         }
 
+        /// <summary>
+        /// The first exclusive group (Yura, 2026-12-21, M3 answer 5): Battle cry's and the rage potion's effects share the
+        /// group "attack", and the potion counts as level 3. The heal potion keeps the default priority.
+        /// </summary>
+        [Test]
+        public void ShippedExclusiveBuffs_CryAndRageInAttack_PotionAtThree()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var attack = new ContentId("attack");
+
+            Assert.That(content.Effects[content.FindEffect(new ContentId("battle_cry_fx"))].GroupId, Is.EqualTo(attack));
+            Assert.That(content.Effects[content.FindEffect(new ContentId("rage_fx"))].GroupId, Is.EqualTo(attack));
+            Assert.That(content.Effects[content.FindEffect(new ContentId("poison"))].GroupId.IsNone, Is.True);
+            Assert.That(content.Items[content.FindItem(new ContentId("rage_potion"))].EffectPriority, Is.EqualTo(3));
+            Assert.That(content.Items[content.FindItem(new ContentId("heal_potion"))].EffectPriority, Is.EqualTo(1));
+        }
+
         /// <summary>The shipped items' types (Yura, 2026-12-20, M2 answer 1), and the warrior starts in the light leather_armor (answer 2).</summary>
         [Test]
         public void ShippedGear_HasItsTypes_WarriorStartsInLeatherArmor()

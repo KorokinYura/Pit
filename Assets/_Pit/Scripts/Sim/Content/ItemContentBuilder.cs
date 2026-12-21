@@ -30,7 +30,8 @@ namespace Pit.Sim.Content
                 var definition = sorted[i];
                 ValidateItem(definition);
                 ref var entry = ref array[i];
-                entry.UseSkillId = BuildUseSkill(definition, skills, ids);
+                entry.UseSkillId = BuildUseSkill(definition, skills, ids, out var useSkill);
+                entry.EffectPriority = BuildEffectPriority(definition, useSkill);
                 entry.UseTrigger = definition.UseTrigger;
                 entry.Rarity = definition.Rarity;
                 entry.Id = new ContentId(definition.Key);
@@ -54,10 +55,12 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// A consumable needs a use skill on its user (Self or Group) that fits its trigger: EffectMissing one with an
-        /// effect, LowHealth one that heals. Other items have none.
+        /// effect, LowHealth one that heals. Other items have none. <paramref name="useSkill"/> is its definition, null
+        /// without one.
         /// </summary>
-        private ContentId BuildUseSkill(ItemDefinition definition, List<SkillDefinition> skills, KnownIds ids)
+        private ContentId BuildUseSkill(ItemDefinition definition, List<SkillDefinition> skills, KnownIds ids, out SkillDefinition? useSkill)
         {
+            useSkill = null;
             if (definition.Kind != ItemKind.Consumable)
             {
                 if (!string.IsNullOrEmpty(definition.UseSkill) || definition.UseTrigger != default)
@@ -82,7 +85,24 @@ namespace Pit.Sim.Content
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Consumable '{definition.Key}' needs a Self or Group use skill with an effect for EffectMissing or a heal for LowHealth.");
             }
 
+            useSkill = skill;
             return skillId;
+        }
+
+        /// <summary>
+        /// The level a use of the item counts at among exclusive effects: at least 1, and above 1 only on a consumable whose
+        /// use skill applies an effect (anywhere else it would mean nothing). <paramref name="useSkill"/> is the use skill
+        /// BuildUseSkill checked, null without one.
+        /// </summary>
+        private int BuildEffectPriority(ItemDefinition definition, SkillDefinition? useSkill)
+        {
+            bool hasEffect = useSkill != null && !string.IsNullOrEmpty(useSkill.Effect);
+            if (definition.EffectPriority < 1 || (definition.EffectPriority > 1 && !hasEffect))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has EffectPriority {definition.EffectPriority}; it is at least 1, and above 1 only on a consumable whose use skill applies an effect.");
+            }
+
+            return definition.EffectPriority;
         }
 
         private void BuildItemModifiers(ref BlobBuilder builder, ref BlobArray<StatModifier> target, List<StatModifier> definitions, ContentId itemId)

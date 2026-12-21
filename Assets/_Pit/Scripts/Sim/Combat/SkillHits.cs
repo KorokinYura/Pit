@@ -34,6 +34,7 @@ namespace Pit.Sim.Combat
         private ComponentLookup<EnemyUnit> _enemies;
         private ComponentLookup<GroupMember> _groupMembers;
         private BufferLookup<GroupMemberEntry> _groupEntries;
+        private BufferLookup<ActiveEffect> _effects;
         private EntityManager _entities;
         private EntityArchetype _damageArchetype;
         private EntityArchetype _healArchetype;
@@ -51,6 +52,7 @@ namespace Pit.Sim.Combat
             _enemies = state.GetComponentLookup<EnemyUnit>(true);
             _groupMembers = state.GetComponentLookup<GroupMember>(true);
             _groupEntries = state.GetBufferLookup<GroupMemberEntry>(true);
+            _effects = state.GetBufferLookup<ActiveEffect>(true);
             _entities = state.EntityManager;
             // A request entity is created with its archetype: one structural change instead of two.
             Span<ComponentType> request = stackalloc ComponentType[1];
@@ -74,6 +76,7 @@ namespace Pit.Sim.Combat
             _enemies.Update(ref state);
             _groupMembers.Update(ref state);
             _groupEntries.Update(ref state);
+            _effects.Update(ref state);
             _entities = state.EntityManager;
         }
 
@@ -101,6 +104,32 @@ namespace Pit.Sim.Combat
                 default:
                     return SkillUseResult.InvalidTarget;
             }
+        }
+
+        /// <summary>
+        /// The targets of a use that starts now, the one check the swing start and hand use share: CollectTargets, then
+        /// StrongerEffectActive when the use at <paramref name="level"/> is a buff and nothing more
+        /// (ExclusiveEffects.IsBuffOnly) and none of its targets would take it, each holding a higher level of its effect or
+        /// of the effect's group. Used when at least one would: the others keep theirs (ApplyEffectSystem drops theirs).
+        /// </summary>
+        public SkillUseResult CollectStartTargets(Entity user, Entity chosenTarget, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content, ref NativeList<Entity> targets)
+        {
+            var result = CollectTargets(user, chosenTarget, ref skill, ref targets);
+            var exclusive = default(ExclusiveEffects);
+            if (result != SkillUseResult.Used || !exclusive.IsBuffOnly(ref skill, ref skill.AtLevel(level), ref content.Value))
+            {
+                return result;
+            }
+
+            for (int i = 0; i < targets.Length; i++)
+            {
+                if (!_effects.TryGetBuffer(targets[i], out var effects) || exclusive.WouldTake(effects, skill.EffectId, level, ref content.Value))
+                {
+                    return SkillUseResult.Used;
+                }
+            }
+
+            return SkillUseResult.StrongerEffectActive;
         }
 
         /// <summary>Whether the skill is the class basic attack of a character or the definition basic attack of an enemy.</summary>
