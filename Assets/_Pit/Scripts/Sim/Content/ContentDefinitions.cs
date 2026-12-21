@@ -23,6 +23,8 @@ namespace Pit.Sim.Content
         public List<ShopDefinition> Shops = new List<ShopDefinition>();
         public List<RecipeDefinition> Recipes = new List<RecipeDefinition>();
         public List<QuestDefinition> Quests = new List<QuestDefinition>();
+        /// <summary>Armor sets; an item is in at most one.</summary>
+        public List<SetDefinition> Sets = new List<SetDefinition>();
         /// <summary>The characters' look options; null for content without them (most test content): hires then get the default look.</summary>
         public AppearanceDefinition? Appearance;
     }
@@ -184,6 +186,25 @@ namespace Pit.Sim.Content
         /// <summary>Only for <see cref="ItemKind.Consumable"/>: when autobattle uses it from a looped slot.</summary>
         public ConsumableTrigger UseTrigger;
         public ItemRarity Rarity;
+    }
+
+    /// <summary>
+    /// An armor set (Plan 06 M2): two or more helmets, armors, gloves and boots, each in no other set, and its steps in
+    /// ascending piece counts; every step whose <see cref="SetStepDefinition.Pieces"/> is at most the number of the set's
+    /// items worn adds its modifiers.
+    /// </summary>
+    public sealed class SetDefinition
+    {
+        public string Key = string.Empty;
+        public List<string> Items = new List<string>();
+        public List<SetStepDefinition> Steps = new List<SetStepDefinition>();
+    }
+
+    /// <summary>A set bonus: the modifiers worn from <see cref="Pieces"/> of the set's items on (1 to the item count).</summary>
+    public sealed class SetStepDefinition
+    {
+        public int Pieces;
+        public List<StatModifier> Modifiers = new List<StatModifier>();
     }
 
     /// <summary>A shop and the items it sells, listed explicitly.</summary>

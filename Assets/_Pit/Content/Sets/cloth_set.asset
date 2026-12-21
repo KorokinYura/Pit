@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a41fd33409c84480945846d1e93e704d, type: 3}
+  m_Name: cloth_set
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SetAsset
+  Items:
+  - {fileID: 11400000, guid: fdf88dd0bdd82764a9972ddc89942963, type: 2}
+  - {fileID: 11400000, guid: 71d61fafdaada1f4a91f6d64cc3ee873, type: 2}
+  - {fileID: 11400000, guid: 435dfff73e5208c4484b7774e84f7bfc, type: 2}
+  - {fileID: 11400000, guid: 8d59e259e0558f64684f366bf62b1db9, type: 2}
+  Steps:
+  - Pieces: 2
+    Modifiers:
+    - Stat: 20
+      Flat: 1
+      Percent: 0
+  - Pieces: 4
+    Modifiers:
+    - Stat: 140
+      Flat: 1
+      Percent: 0
+    - Stat: 0
+      Flat: 10
+      Percent: 0

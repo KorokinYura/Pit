@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -1143,6 +1144,132 @@ namespace Pit.Tests.Content
             Assert.That((toughness.Weapons, toughness.Armors), Is.EqualTo((WeaponType.Shield, ArmorType.Light | ArmorType.Heavy)));
             Assert.That((cry.Weapons, cry.Armors), Is.EqualTo((WeaponType.Wand, ArmorType.None)), "a class's starting skill may be bound");
             Assert.That((slash.Weapons, slash.Armors), Is.EqualTo((WeaponType.None, ArmorType.None)));
+        }
+
+        /// <summary>
+        /// A set (Plan 06 M2 Task 5) bakes its key, its items in content order and its steps with their modifiers tagged with
+        /// the set only; its items name it, every other item none.
+        /// </summary>
+        [Test]
+        public void Build_Set_Baked()
+        {
+            var definitions = new TestContent().Create();
+            var set = AddSet(definitions, "robe_set", "cloth_hood", "cloth_armor");
+            set.Steps[0].Modifiers[0] = new StatModifier { Stat = StatType.Defense, Flat = 2, SourceItemId = new ContentId("cloth_hood"), SourceSkillId = new ContentId("slash"), SourceEffectId = new ContentId("rage") };
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+            var id = new ContentId("robe_set");
+            int index = content.FindSet(id);
+            Assert.That(index, Is.GreaterThanOrEqualTo(0));
+            ref var baked = ref content.Sets[index];
+            Assert.That((baked.Id, baked.Key.ToString()), Is.EqualTo((id, "robe_set")));
+            Assert.That((baked.ItemIds.Length, baked.ItemIds[0], baked.ItemIds[1]), Is.EqualTo((2, new ContentId("cloth_hood"), new ContentId("cloth_armor"))));
+            Assert.That(baked.Steps.Length, Is.EqualTo(1));
+            Assert.That((baked.Steps[0].Pieces, baked.Steps[0].Modifiers.Length), Is.EqualTo((2, 1)));
+            var modifier = baked.Steps[0].Modifiers[0];
+            Assert.That((modifier.Stat, modifier.Flat, modifier.SourceSetId), Is.EqualTo((StatType.Defense, 2, id)));
+            Assert.That(modifier.SourceItemId.IsNone && modifier.SourceSkillId.IsNone && modifier.SourceEffectId.IsNone, Is.True, "tagged with the set only");
+            Assert.That(content.FindSet(new ContentId("no_such_set")), Is.EqualTo(-1));
+
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var item = ref content.Items[i];
+                bool isPiece = item.Id == new ContentId("cloth_hood") || item.Id == new ContentId("cloth_armor");
+                Assert.That(item.SetId, Is.EqualTo(isPiece ? id : default), item.Key.ToString());
+            }
+        }
+
+        /// <summary>An item belongs to at most one set.</summary>
+        [Test]
+        public void Build_ItemInTwoSets_Throws()
+        {
+            var definitions = new TestContent().Create();
+            AddSet(definitions, "robe_set", "cloth_hood", "cloth_armor");
+            AddSet(definitions, "mixed_set", "leather_cap", "cloth_armor");
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'cloth_armor'").And.Message.Contains("'mixed_set'"));
+        }
+
+        /// <summary>Each step needs 1 to the set's item count pieces, in ascending order (no two steps for one count).</summary>
+        [Test]
+        public void Build_SetStepPiecesOutOfRange_Throws()
+        {
+            var zero = new TestContent().Create();
+            AddSet(zero, "robe_set", "cloth_hood", "cloth_armor").Steps[0].Pieces = 0;
+            AssertSetThrows(zero, "robe_set");
+
+            var tooMany = new TestContent().Create();
+            AddSet(tooMany, "robe_set", "cloth_hood", "cloth_armor").Steps[0].Pieces = 3;
+            AssertSetThrows(tooMany, "robe_set");
+
+            foreach (var pieces in new[] { 2, 3 })
+            {
+                var descending = new TestContent().Create();
+                var set = AddSet(descending, "head_set", "cloth_hood", "cloth_armor", "leather_cap");
+                set.Steps[0].Pieces = 3;
+                set.Steps.Add(new SetStepDefinition { Pieces = pieces, Modifiers = { new StatModifier { Stat = StatType.MaxHp, Flat = 5 } } });
+                AssertSetThrows(descending, "head_set");
+            }
+        }
+
+        /// <summary>Set bonuses exist only on armor pieces (Yura, 2026-12-21): a weapon, a shield, a cloak or a ring in a set is refused.</summary>
+        [Test]
+        public void Build_SetWithNonArmorPiece_Throws()
+        {
+            foreach (var key in new[] { "rusty_sword", "wooden_shield", "cloth_cloak", "copper_ring", "rat_tail" })
+            {
+                var definitions = new TestContent().Create();
+                AddSet(definitions, "odd_set", "cloth_hood", key);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'odd_set'").And.Message.Contains($"'{key}'"), key);
+            }
+        }
+
+        /// <summary>
+        /// A set needs two items or more, each once and known, and steps, each with a modifier (a step that gives nothing is a
+        /// typo); a set key is unique like any content key.
+        /// </summary>
+        [Test]
+        public void Build_SetWithoutStepsOrRepeatedItem_Throws()
+        {
+            var oneItem = new TestContent().Create();
+            AddSet(oneItem, "robe_set", "cloth_hood").Steps[0].Pieces = 1;
+            AssertSetThrows(oneItem, "robe_set");
+
+            var twice = new TestContent().Create();
+            AddSet(twice, "robe_set", "cloth_hood", "cloth_hood");
+            AssertSetThrows(twice, "robe_set");
+
+            var noSteps = new TestContent().Create();
+            AddSet(noSteps, "robe_set", "cloth_hood", "cloth_armor").Steps.Clear();
+            AssertSetThrows(noSteps, "robe_set");
+
+            var emptyStep = new TestContent().Create();
+            AddSet(emptyStep, "robe_set", "cloth_hood", "cloth_armor").Steps[0].Modifiers.Clear();
+            AssertSetThrows(emptyStep, "robe_set");
+
+            var unknown = new TestContent().Create();
+            AddSet(unknown, "robe_set", "cloth_hood", "no_such_item");
+            Assert.That(() => new ContentBlobBuilder().Build(unknown), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains("'robe_set'"));
+
+            var duplicate = new TestContent().Create();
+            AddSet(duplicate, "robe_set", "cloth_hood", "cloth_armor");
+            AddSet(duplicate, "robe_set", "leather_cap", "iron_helmet");
+            Assert.That(() => new ContentBlobBuilder().Build(duplicate), Throws.ArgumentException.With.Message.Contains("'robe_set'"));
+        }
+
+        /// <summary>A set of the items with one step: as many pieces as items, Defense +1.</summary>
+        private SetDefinition AddSet(ContentDefinitions definitions, string key, params string[] items)
+        {
+            var set = new SetDefinition { Key = key, Items = new List<string>(items) };
+            set.Steps.Add(new SetStepDefinition { Pieces = items.Length, Modifiers = { new StatModifier { Stat = StatType.Defense, Flat = 1 } } });
+            definitions.Sets.Add(set);
+            return set;
+        }
+
+        private void AssertSetThrows(ContentDefinitions definitions, string key)
+        {
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
         }
 
         private void AssertSkillThrows(ContentDefinitions definitions, string key)

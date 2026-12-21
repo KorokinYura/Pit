@@ -15,6 +15,8 @@ namespace Pit.Tests.Items
     public sealed class EquipmentTests
     {
         private const string HeavyArmor = "iron_armor";
+        private const string ClothSet = "cloth_set";
+        private const string IronSet = "iron_set";
 
         [Test]
         public void Hire_HasTwelveEmptySlotsInLayoutOrder()
@@ -352,6 +354,155 @@ namespace Pit.Tests.Items
 
             Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(110), "taken off");
             Assert.That(ToughnessModifiers(sim, hero), Is.Zero);
+        }
+
+        /// <summary>Two of the cloth set's four pieces (Plan 06 M2 Task 5): its 2-piece step counts, the 4-piece one not yet.</summary>
+        [Test]
+        public void Set_TwoOfFour_GivesFirstStepOnly()
+        {
+            using var sim = new SimTestWorld(WithSets());
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "cloth_gloves", Slot(EquipmentSlotKind.Gloves));
+            sim.Equip(hero, "cloth_boots", Slot(EquipmentSlotKind.Boots));
+            sim.Tick();
+
+            Assert.That(SetModifiers(sim, hero, ClothSet), Is.EqualTo(new[] { (StatType.Defense, 1) }));
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 1 + 1 + 1), "base, the gloves, the boots and the 2-piece step");
+            Assert.That(Stats(sim, hero).MagicDefense, Is.Zero, "no 4-piece step");
+        }
+
+        /// <summary>The full set reaches every step: the partial bonus and the full one together.</summary>
+        [Test]
+        public void Set_Full_GivesEveryStep()
+        {
+            using var sim = new SimTestWorld(WithSets());
+            var hero = sim.Hire("a", "warrior");
+            WearClothSet(sim, hero);
+            sim.Tick();
+
+            Assert.That(SetModifiers(sim, hero, ClothSet), Is.EquivalentTo(new[] { (StatType.Defense, 1), (StatType.MagicDefense, 1), (StatType.MaxHp, 10) }));
+            var stats = Stats(sim, hero);
+            Assert.That(stats.Defense, Is.EqualTo(4 + 4 + 1), "base, one per piece and the 2-piece step");
+            Assert.That(stats.MagicDefense, Is.EqualTo(1));
+            Assert.That(stats.MaxHp, Is.EqualTo(100 + 5 + 10), "base, the cloth armor and the 4-piece step");
+        }
+
+        /// <summary>An enhanced piece (an instance on its slot) counts as its template, and its enhancement adds on top.</summary>
+        [Test]
+        public void Set_EnhancedPieceCountsAsTemplate()
+        {
+            using var sim = new SimTestWorld(WithSets());
+            var hero = sim.Hire("a", "warrior");
+            int helmet = Slot(EquipmentSlotKind.Helmet);
+            sim.Equip(hero, "iron_helmet", helmet);
+            sim.Equip(hero, HeavyArmor, Slot(EquipmentSlotKind.Armor));
+            sim.Put(sim.InventoryOf(hero), 0, "armor_scroll", 1);
+
+            sim.Enhance(sim.EquipmentOf(hero), helmet, sim.InventoryOf(hero), 0);
+            sim.Tick();
+
+            var instance = sim.SeenStack(sim.EquipmentOf(hero), helmet).Instance;
+            Assert.That(instance, Is.Not.EqualTo(Entity.Null), "precondition: the helmet is an enhanced instance");
+            Assert.That(sim.EntityManager.GetComponentData<Enhancement>(instance).Level, Is.EqualTo(1));
+            Assert.That(SetModifiers(sim, hero, IronSet), Is.EqualTo(new[] { (StatType.Attack, 2) }), "both pieces counted");
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12 + 2));
+            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(100 + 5), "the helmet's enhancement level adds too");
+        }
+
+        /// <summary>Taking a piece off rebuilds the stats: a step no longer reached is gone.</summary>
+        [Test]
+        public void Set_PieceTakenOff_StepGone()
+        {
+            using var sim = new SimTestWorld(WithSets());
+            var hero = sim.Hire("a", "warrior");
+            int gloves = Slot(EquipmentSlotKind.Gloves);
+            sim.Equip(hero, "cloth_gloves", gloves);
+            sim.Equip(hero, "cloth_boots", Slot(EquipmentSlotKind.Boots));
+            sim.Tick();
+            Assert.That(SetModifiers(sim, hero, ClothSet), Has.Length.EqualTo(1), "precondition: the 2-piece step");
+
+            sim.MoveItem(sim.EquipmentOf(hero), gloves, sim.InventoryOf(hero), 0);
+            sim.Tick();
+
+            Assert.That(sim.SeenItem(sim.InventoryOf(hero), 0), Is.EqualTo(new ContentId("cloth_gloves")), "precondition: taken off");
+            Assert.That(SetModifiers(sim, hero, ClothSet), Is.Empty);
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 1), "base and the boots");
+        }
+
+        /// <summary>Pieces of two sets combine (Yura, 2026-12-20): each set counts its own pieces and gives its own steps.</summary>
+        [Test]
+        public void Set_TwoSetsCombined_EachCounts()
+        {
+            using var sim = new SimTestWorld(WithSets());
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "iron_helmet", Slot(EquipmentSlotKind.Helmet));
+            sim.Equip(hero, HeavyArmor, Slot(EquipmentSlotKind.Armor));
+            sim.Equip(hero, "cloth_gloves", Slot(EquipmentSlotKind.Gloves));
+            sim.Equip(hero, "cloth_boots", Slot(EquipmentSlotKind.Boots));
+            sim.Tick();
+
+            Assert.That(SetModifiers(sim, hero, ClothSet), Is.EqualTo(new[] { (StatType.Defense, 1) }), "two cloth pieces of four");
+            Assert.That(SetModifiers(sim, hero, IronSet), Is.EqualTo(new[] { (StatType.Attack, 2) }), "both iron pieces");
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12 + 2));
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 3 + 1 + 1 + 1), "base, the helmet, the gloves, the boots and the cloth step");
+        }
+
+        /// <summary>
+        /// The test content with the cloth set as shipped (four robe pieces; 2 pieces: Defense +1; 4 pieces: MagicDefense +1
+        /// and MaxHp +10) and a test-built iron set of the iron helmet and a heavy armor without stats (2 pieces: Attack +2).
+        /// </summary>
+        private ContentDefinitions WithSets()
+        {
+            var content = new TestContent().Create();
+            foreach (var (key, type) in new[] { ("cloth_gloves", EquipmentType.Gloves), ("cloth_boots", EquipmentType.Boots) })
+            {
+                content.Items.Add(new ItemDefinition
+                {
+                    Key = key, Kind = ItemKind.Equipment, MaxStack = 1, Equipment = type, Armor = ArmorType.Robe, Price = 200,
+                    Modifiers = { new StatModifier { Stat = StatType.Defense, Flat = 1 } },
+                });
+            }
+
+            content.Items.Add(new ItemDefinition { Key = HeavyArmor, Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Armor, Armor = ArmorType.Heavy, Rank = 1, Price = 2000 });
+            content.Sets.Add(new SetDefinition
+            {
+                Key = ClothSet,
+                Items = { "cloth_hood", "cloth_armor", "cloth_gloves", "cloth_boots" },
+                Steps =
+                {
+                    new SetStepDefinition { Pieces = 2, Modifiers = { new StatModifier { Stat = StatType.Defense, Flat = 1 } } },
+                    new SetStepDefinition { Pieces = 4, Modifiers = { new StatModifier { Stat = StatType.MagicDefense, Flat = 1 }, new StatModifier { Stat = StatType.MaxHp, Flat = 10 } } },
+                },
+            });
+            content.Sets.Add(new SetDefinition
+            {
+                Key = IronSet,
+                Items = { "iron_helmet", HeavyArmor },
+                Steps = { new SetStepDefinition { Pieces = 2, Modifiers = { new StatModifier { Stat = StatType.Attack, Flat = 2 } } } },
+            });
+            return content;
+        }
+
+        private void WearClothSet(SimTestWorld sim, Entity hero)
+        {
+            sim.Equip(hero, "cloth_hood", Slot(EquipmentSlotKind.Helmet));
+            sim.Equip(hero, "cloth_armor", Slot(EquipmentSlotKind.Armor));
+            sim.Equip(hero, "cloth_gloves", Slot(EquipmentSlotKind.Gloves));
+            sim.Equip(hero, "cloth_boots", Slot(EquipmentSlotKind.Boots));
+        }
+
+        /// <summary>The set's modifiers on the unit, as (stat, flat) in buffer order; each tagged with the set only.</summary>
+        private (StatType, int)[] SetModifiers(SimTestWorld sim, Entity unit, string setKey)
+        {
+            var id = new ContentId(setKey);
+            var modifiers = sim.EntityManager.GetBuffer<StatModifier>(unit).AsNativeArray().ToArray().Where(modifier => modifier.SourceSetId == id).ToArray();
+            Assert.That(modifiers.All(modifier => modifier.SourceItemId.IsNone && modifier.SourceSkillId.IsNone && modifier.SourceEffectId.IsNone), Is.True, $"{setKey}'s modifiers carry only the set's tag");
+            return modifiers.Select(modifier => (modifier.Stat, modifier.Flat)).ToArray();
+        }
+
+        private int Slot(EquipmentSlotKind kind)
+        {
+            return default(EquipmentLayout).SlotOf(kind);
         }
 
         /// <summary>The test content with toughness tied to heavy armor, as shipped, and a heavy body armor without stats.</summary>

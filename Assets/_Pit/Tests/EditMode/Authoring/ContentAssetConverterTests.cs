@@ -367,6 +367,28 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Shops[0].Items, Is.EqualTo(new[] { "ring" }));
         }
 
+        /// <summary>A set asset becomes a set definition: its key, its items' keys in order and its steps with their modifiers.</summary>
+        [Test]
+        public void Convert_SetItemsAndSteps()
+        {
+            var hood = Create<ItemAsset>("hood");
+            var robe = Create<ItemAsset>("robe");
+            var set = Create<SetAsset>("robe_set");
+            set.Items.Add(hood);
+            set.Items.Add(robe);
+            set.Steps.Add(new SetStepEntry { Pieces = 2, Modifiers = { new StatModifierEntry { Stat = StatType.MagicDefense, Flat = 1, Percent = 5 } } });
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { hood, robe, set });
+
+            Assert.That(content.Sets.Count, Is.EqualTo(1));
+            Assert.That(content.Sets[0].Key, Is.EqualTo("robe_set"));
+            Assert.That(content.Sets[0].Items, Is.EqualTo(new[] { "hood", "robe" }));
+            Assert.That(content.Sets[0].Steps.Count, Is.EqualTo(1));
+            Assert.That(content.Sets[0].Steps[0].Pieces, Is.EqualTo(2));
+            var modifier = content.Sets[0].Steps[0].Modifiers[0];
+            Assert.That((modifier.Stat, modifier.Flat, modifier.Percent), Is.EqualTo((StatType.MagicDefense, 1, 5)));
+        }
+
         [Test]
         public void Convert_ConsumableUseSkillAndHealAmounts()
         {

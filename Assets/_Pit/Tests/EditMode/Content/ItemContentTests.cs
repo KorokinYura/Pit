@@ -523,6 +523,40 @@ namespace Pit.Tests.Content
             Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(necklace.Id), Is.True, "the general store sells it");
         }
 
+        /// <summary>
+        /// The first armor set (Plan 06 M2 Task 5, Yura's answer 9): cloth_set of the four cloth pieces, 2 pieces Defense +1,
+        /// 4 pieces MagicDefense +1 and MaxHp +10 (placeholders). No other item ships in a set.
+        /// </summary>
+        [Test]
+        public void ShippedClothSet_FourClothPieces_TwoAndFourPieceSteps()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var id = new ContentId("cloth_set");
+            int index = content.FindSet(id);
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "cloth_set ships");
+            Assert.That(content.Sets.Length, Is.EqualTo(1), "the one set so far");
+            ref var set = ref content.Sets[index];
+            var pieces = new[] { "cloth_hood", "cloth_armor", "cloth_gloves", "cloth_boots" };
+            Assert.That(set.ItemIds.Length, Is.EqualTo(pieces.Length));
+            for (int i = 0; i < pieces.Length; i++)
+            {
+                Assert.That(set.ItemIds[i], Is.EqualTo(new ContentId(pieces[i])), pieces[i]);
+            }
+
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var item = ref content.Items[i];
+                Assert.That(item.SetId, Is.EqualTo(System.Array.IndexOf(pieces, item.Key.ToString()) >= 0 ? id : default), item.Key.ToString());
+            }
+
+            Assert.That(set.Steps.Length, Is.EqualTo(2));
+            Assert.That(set.Steps[0].Pieces, Is.EqualTo(2));
+            Assert.That(StepFlats(ref set.Steps[0]), Is.EqualTo(new[] { (StatType.Defense, 1) }));
+            Assert.That(set.Steps[1].Pieces, Is.EqualTo(4));
+            Assert.That(StepFlats(ref set.Steps[1]), Is.EqualTo(new[] { (StatType.MagicDefense, 1), (StatType.MaxHp, 10) }));
+        }
+
         [Test]
         public void EquipmentFit_IsMain()
         {
@@ -550,6 +584,19 @@ namespace Pit.Tests.Content
             }
 
             return flat;
+        }
+
+        /// <summary>A step's modifiers as (stat, flat), in content order; none of them has a percent.</summary>
+        private (StatType, int)[] StepFlats(ref SetStepBlob step)
+        {
+            var flats = new (StatType, int)[step.Modifiers.Length];
+            for (int i = 0; i < flats.Length; i++)
+            {
+                Assert.That(step.Modifiers[i].Percent, Is.Zero);
+                flats[i] = (step.Modifiers[i].Stat, step.Modifiers[i].Flat);
+            }
+
+            return flats;
         }
 
         private BlobAssetReference<ContentBlob> BuildShipped()
