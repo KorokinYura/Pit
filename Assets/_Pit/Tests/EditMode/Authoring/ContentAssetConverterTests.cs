@@ -157,6 +157,17 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_SkillMagicDamagePercent()
+        {
+            var spark = Create<SkillAsset>("spark_strike");
+            spark.MagicDamagePercent = 100;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { spark });
+
+            Assert.That(content.Skills[0].MagicDamagePercent, Is.EqualTo(100));
+        }
+
+        [Test]
         public void Convert_SkillImpactTicks()
         {
             var slash = Create<SkillAsset>("slash");
@@ -174,7 +185,10 @@ namespace Pit.Tests.Authoring
             foreach (var guid in AssetDatabase.FindAssets("t:SkillAsset", new[] { "Assets/_Pit/Content" }))
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
-                Assert.That(AssetDatabase.LoadAssetAtPath<SkillAsset>(path).Kind, Is.EqualTo(SkillKind.Physical), path);
+                var skill = AssetDatabase.LoadAssetAtPath<SkillAsset>(path);
+                // A skill whose only damage part is magic is a magic skill (Plan 06 M2 Task 4); every other shipped one is physical.
+                bool isMagicOnly = skill.MagicDamagePercent > 0 && skill.DamagePercent == 0;
+                Assert.That(skill.Kind, Is.EqualTo(isMagicOnly ? SkillKind.Magic : SkillKind.Physical), path);
                 count++;
             }
             Assert.That(count, Is.GreaterThan(0));

@@ -1,3 +1,4 @@
+using System;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
@@ -42,6 +43,8 @@ namespace Pit.Tests.UI
             Assert.That(slot.Back.material, Is.SameAs(config.DimmedIconMaterial), "its background, tinted by role, too");
             _stage.Hover(slot);
             Assert.That(_stage.Tooltip.Description.text, Does.Contain($"{warning}Weapon: sword, axe</color>"));
+            string text = _stage.Tooltip.Description.text;
+            Assert.That(text.IndexOf("Cooldown ", StringComparison.Ordinal), Is.GreaterThan(0).And.LessThan(text.IndexOf("Weapon: ", StringComparison.Ordinal)), "what it needs after what it gives (Yura, 2026-12-21)");
 
             _stage.Sim.Equip(_stage.Hero, "great_axe", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
             _stage.Refresh();

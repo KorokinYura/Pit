@@ -9,25 +9,33 @@ namespace Pit.Sim.Combat
     /// <summary>Singleton with combat balance values and formulas.</summary>
     public struct CombatRules : IComponentData
     {
-        /// <summary>Lowest damage a hit with a non-zero damage percent deals, however high the defense.</summary>
+        /// <summary>Lowest damage a hit deals when either of its damage percents (physical or magic) is above 0, however high the defenses.</summary>
         public int MinDamage;
 
         /// <summary>How far a hit's damage varies, in percent either way (0 to 100); 0 means every hit deals its exact damage.</summary>
         public int DamageSpreadPercent;
 
         /// <summary>
-        /// attack * damagePercent / 100 - defense, at least MinDamage and at most int.MaxValue (computed wide, so large
-        /// stats never overflow); a skill without damage deals 0.
+        /// A hit of two parts, each its attack * its percent / 100 minus its defense and never below 0: the physical part
+        /// (attack, damagePercent, defense) and the magic part (magicAttack, magicPercent, magicDefense). The sum is at least
+        /// MinDamage and at most int.MaxValue (computed wide, so large stats never overflow); a skill without either percent
+        /// deals 0.
         /// </summary>
-        public int CalculateDamage(int attack, int damagePercent, int defense)
+        public int CalculateDamage(int attack, int damagePercent, int defense, int magicAttack, int magicPercent, int magicDefense)
         {
-            if (damagePercent == 0)
+            if (damagePercent <= 0 && magicPercent <= 0)
             {
                 return 0;
             }
 
-            long damage = (long)attack * damagePercent / 100 - defense;
+            long damage = PartOf(attack, damagePercent, defense) + PartOf(magicAttack, magicPercent, magicDefense);
             return (int)math.clamp(damage, MinDamage, int.MaxValue);
+        }
+
+        /// <summary>One part of a hit: attack * percent / 100 - defense, never below 0 (so it takes nothing from the other part).</summary>
+        private long PartOf(int attack, int percent, int defense)
+        {
+            return math.max(0L, (long)attack * percent / 100 - defense);
         }
 
         /// <summary>

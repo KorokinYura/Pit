@@ -84,7 +84,10 @@ namespace Pit.Sim.Content
         /// <summary>Edge distance in world units.</summary>
         public float Range;
         public int CooldownTicks;
+        /// <summary>Percent of the user's physical attack (Attack) in a hit, lowered by the target's Defense; ≥ 0.</summary>
         public int DamagePercent;
+        /// <summary>Percent of the user's MagicAttack in a hit, lowered by the target's MagicDefense; ≥ 0, only on an Enemy skill.</summary>
+        public int MagicDamagePercent;
         /// <summary>Which crit stats the skill uses and which speed times its hit (AttackSpeed for Physical, CastSpeed for Magic); the user's basic attack always uses the basic crit stats and AttackSpeed.</summary>
         public SkillKind Kind;
         /// <summary>
@@ -119,6 +122,9 @@ namespace Pit.Sim.Content
 
         /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => HealPercent > 0 || HealAmount > 0;
+
+        /// <summary>Deals damage: a physical percent, a magic percent, or both.</summary>
+        public bool Damages => DamagePercent > 0 || MagicDamagePercent > 0;
     }
 
     public sealed class EffectDefinition

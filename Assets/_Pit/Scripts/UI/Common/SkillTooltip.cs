@@ -7,8 +7,8 @@ using UnityEngine;
 namespace Pit.UI.Common
 {
     /// <summary>
-    /// The tooltip of a skill, wherever it is: its description, what it needs (the lines the shown character's gear doesn't
-    /// meet in the warning color), what it gives (from the content), then what the caller adds.
+    /// The tooltip of a skill, wherever it is: its description, what it gives (from the content), what it needs (the lines
+    /// the shown character's gear doesn't meet in the warning color; Yura, 2026-12-21), then what the caller adds.
     /// </summary>
     public sealed class SkillTooltip
     {
@@ -33,8 +33,8 @@ namespace Pit.UI.Common
             // The body reads markup (an unmet requirement's warning color), so the content's words go in as they are.
             default(RawText).Append(_body, _assets.SkillDescription(skill));
 
-            AddLine(_facts.Requirements(skill, gear));
             AddLine(_facts.Skill(skill));
+            AddLine(_facts.Requirements(skill, gear));
             AddLine(more);
             _tooltip.Show(hovered, over, _assets.SkillName(skill), _body);
         }

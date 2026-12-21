@@ -132,6 +132,8 @@ namespace Pit.Tests.PlayMode
             var hero = Selected();
             var (active, passive) = TeachUnusableSkills(hero);
             yield return OpenByKey(Key.K);
+            // The window reads the gear when it opens, the bar only when the roster walks (a tick), so wait for one.
+            yield return _game.NextTick();
             yield return Frames(3);
             Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();

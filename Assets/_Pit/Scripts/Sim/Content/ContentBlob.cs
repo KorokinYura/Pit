@@ -327,7 +327,10 @@ namespace Pit.Sim.Content
         public SkillTarget Target;
         public float Range;
         public int CooldownTicks;
+        /// <summary>The physical percent: of the user's Attack, lowered by the target's Defense (CombatRules.CalculateDamage).</summary>
         public int DamagePercent;
+        /// <summary>The magic percent: of the user's MagicAttack, lowered by the target's MagicDefense.</summary>
+        public int MagicDamagePercent;
         public SkillKind Kind;
         /// <summary>Ticks from a swing's start to its impact at a speed of 100; see SkillDefinition.ImpactTicks.</summary>
         public int ImpactTicks;
@@ -348,6 +351,9 @@ namespace Pit.Sim.Content
 
         /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => HealPercent > 0 || HealAmount > 0;
+
+        /// <summary>Deals damage: a physical percent, a magic percent, or both.</summary>
+        public bool Damages => DamagePercent > 0 || MagicDamagePercent > 0;
 
         ContentId IContentEntry.Id => Id;
     }

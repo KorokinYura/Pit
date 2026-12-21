@@ -96,6 +96,19 @@ namespace Pit.Tests.UI.Tavern
                 AssertFits(value, "99,999");
             }
 
+            // A label left and its value right share one line: both fit side by side.
+            for (int i = 0; i < view.StatLabels.Length; i++)
+            {
+                var label = view.StatLabels[i];
+                string shown = view.StatValues[i].text;
+                view.StatValues[i].SetText("99,999");
+                view.StatValues[i].ForceMeshUpdate();
+                label.ForceMeshUpdate();
+                Assert.That(label.preferredWidth + view.StatValues[i].preferredWidth, Is.LessThan(label.rectTransform.rect.width), label.text);
+                view.StatValues[i].SetText(shown);
+                view.StatValues[i].ForceMeshUpdate();
+            }
+
             AssertFits(view.WearLabel, "Starts wearing:");
             foreach (string item in new[] { "rusty_sword", "cloth_armor", "leather_cap", "wooden_shield", "cloth_cloak", "cloth_gloves" })
             {

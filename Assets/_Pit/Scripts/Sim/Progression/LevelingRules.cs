@@ -33,6 +33,8 @@ namespace Pit.Sim.Progression
                 PhysicalCritPower = baseStats.PhysicalCritPower + growthPerLevel.PhysicalCritPower * levelsGained,
                 MagicCritChance = baseStats.MagicCritChance + growthPerLevel.MagicCritChance * levelsGained,
                 MagicCritPower = baseStats.MagicCritPower + growthPerLevel.MagicCritPower * levelsGained,
+                MagicAttack = baseStats.MagicAttack + growthPerLevel.MagicAttack * levelsGained,
+                MagicDefense = baseStats.MagicDefense + growthPerLevel.MagicDefense * levelsGained,
             };
         }
     }

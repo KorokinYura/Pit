@@ -54,7 +54,7 @@ namespace Pit.Tests.UI
             Assert.That(Card.IsOpen && Card.gameObject.activeSelf, Is.True);
             Assert.That(Card.transform.parent.childCount - 1, Is.EqualTo(Card.transform.GetSiblingIndex()), "over the windows");
             Assert.That(Card.Box.Name.text, Is.EqualTo("Fine sword +2"));
-            Assert.That(Card.Box.Description.text, Does.Contain("Attack +8").And.Not.Contain("Click"));
+            Assert.That(Card.Box.Description.text, Does.Contain("Physical attack +8").And.Not.Contain("Click"));
             Assert.That(Bounds(Card).xMin, Is.GreaterThanOrEqualTo(Bounds(_slot.Rect).xMax), "right of its slot");
             Assert.That(Card.Lock.gameObject.activeSelf, Is.True);
             Assert.That(Card.Lock.Control.image.sprite.name, Is.EqualTo("lock_open"));
@@ -79,14 +79,14 @@ namespace Pit.Tests.UI
         public void Card_ShowsEverything_WithRightClickHint_NoClickLine()
         {
             Card.Open(_slot);
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Max health +4", "Attack +8", "Enhancement 2 / 10", "About the Fine sword.", "Price 120", "Right click: equip");
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Max health +4", "Physical attack +8", "Enhancement 2 / 10", "About the Fine sword.", "Price 120", "Right click: equip");
 
             _slot.Item = new ShownItem(_stage.Sword, _instance, 2, isLocked: true, place: ItemPlace.Inventory);
             Card.Sync();
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Max health +4", "Attack +8", "Enhancement 2 / 10", "Locked", "About the Fine sword.", "Price 120", "Right click: equip");
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Max health +4", "Physical attack +8", "Enhancement 2 / 10", "Locked", "About the Fine sword.", "Price 120", "Right click: equip");
 
             Open(new ShownItem(_stage.Ring, place: ItemPlace.Equipment));
-            AssertBody("Common", "Equipment: ring", "Attack +10%", "Basic crit chance +0.5%", "About the Plain ring.", "Price 120", "Right click: take off");
+            AssertBody("Common", "Equipment: ring", "Physical attack +10%", "Basic crit chance +0.5%", "About the Plain ring.", "Price 120", "Right click: take off");
             Open(new ShownItem(_stage.Scroll, place: ItemPlace.Inventory));
             AssertBody("Common", "Scroll", "About the Scroll.", "Price 120", "Right click: enhance an item");
             Open(new ShownItem(_stage.Potion, place: ItemPlace.Inventory));
@@ -109,7 +109,7 @@ namespace Pit.Tests.UI
 
             Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopGood));
             Assert.That(Card.Lock.gameObject.activeSelf, Is.False, "no padlock");
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Attack +6", "Enhancement 0 / 10", "About the Fine sword.", "Price 120", "Right click: one to the list");
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Physical attack +6", "Enhancement 0 / 10", "About the Fine sword.", "Price 120", "Right click: one to the list");
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopGood));
             AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: one to the list", "Shift+right click: a whole stack");
             Open(new ShownItem(_stage.Scroll, place: ItemPlace.ShopGood));
@@ -119,13 +119,13 @@ namespace Pit.Tests.UI
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopLine));
             AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: one back", "Shift+right click: the whole line");
             Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopLine));
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Attack +6", "Enhancement 0 / 10", "About the Fine sword.", "Price 120", "Right click: one back");
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Physical attack +6", "Enhancement 0 / 10", "About the Fine sword.", "Price 120", "Right click: one back");
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopSaleLine));
             AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: back");
             Open(new ShownItem(_stage.Sword, isLocked: true, place: ItemPlace.ShopDimmed));
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Attack +6", "Enhancement 0 / 10", "Locked", "About the Fine sword.", "Price 120");
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Physical attack +6", "Enhancement 0 / 10", "Locked", "About the Fine sword.", "Price 120");
             Open(new ShownItem(_stage.Ring, place: ItemPlace.ShopDimmed));
-            AssertBody("Common", "Equipment: ring", "Attack +10%", "Basic crit chance +0.5%", "About the Plain ring.", "Price 120", "The shop doesn't buy this.");
+            AssertBody("Common", "Equipment: ring", "Physical attack +10%", "Basic crit chance +0.5%", "About the Plain ring.", "Price 120", "The shop doesn't buy this.");
             Assert.That(Card.Lock.gameObject.activeSelf, Is.False);
         }
 
@@ -140,7 +140,7 @@ namespace Pit.Tests.UI
             Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopStashItem));
             AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: one to the list", "Shift+right click: all of it");
             Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopStashItem));
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Attack +6", "Enhancement 0 / 10", "About the Fine sword.", "Price 120", "Right click: one to the list");
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Physical attack +6", "Enhancement 0 / 10", "About the Fine sword.", "Price 120", "Right click: one to the list");
         }
 
         /// <summary>A trophy has no use: its kind line says "Trophy" and no right click is offered.</summary>
@@ -160,7 +160,7 @@ namespace Pit.Tests.UI
         {
             Open(new ShownItem(_stage.RagePotion, place: ItemPlace.Inventory));
 
-            AssertBody("Common", "Consumable", "Attack +30% for 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
+            AssertBody("Common", "Consumable", "Physical attack +30% for 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
         }
 
         [Test]

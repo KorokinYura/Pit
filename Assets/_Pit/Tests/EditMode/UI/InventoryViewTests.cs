@@ -101,7 +101,7 @@ namespace Pit.Tests.UI
             _stage.Hover(offHand);
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
             Assert.That(tooltip.Name.text, Is.EqualTo("Great axe"));
-            Assert.That(tooltip.Description.text, Does.Contain("Attack +").And.Not.Contain("Right click"));
+            Assert.That(tooltip.Description.text, Does.Contain("Physical attack +").And.Not.Contain("Right click"));
 
             // Taken off: the off hand is an empty one again, under the pointer too.
             Sim.CreateItemContainers().Set(_stage.Worn, mainHand, default);

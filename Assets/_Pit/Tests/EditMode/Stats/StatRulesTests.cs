@@ -85,6 +85,18 @@ namespace Pit.Tests.Stats
             Assert.That(stats.MagicCritPower, Is.EqualTo(250), "200 + 25%");
         }
 
+        [Test]
+        public void MagicStats_SumModifiers()
+        {
+            var baseStats = new StatBlock { MaxHp = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, Attack = 10, Defense = 4, MagicAttack = 10, MagicDefense = 2 };
+
+            var stats = Calc(baseStats, (StatType.MagicAttack, 10, 0), (StatType.MagicAttack, 0, 50), (StatType.MagicDefense, 3, 0), (StatType.MagicDefense, -20, 0));
+
+            Assert.That(stats.MagicAttack, Is.EqualTo(30), "(10 + 10) * 150 / 100");
+            Assert.That(stats.MagicDefense, Is.EqualTo(0), "never negative");
+            Assert.That((stats.Attack, stats.Defense), Is.EqualTo((10, 4)), "the physical stats untouched");
+        }
+
         private StatBlock Calc(int attack, params (StatType stat, int flat, int percent)[] modifiers)
         {
             return Calc(new StatBlock { MaxHp = 100, Attack = attack, AttackSpeed = 100, MoveSpeed = 100 }, modifiers);

@@ -192,9 +192,9 @@ namespace Pit.UI.Common
         {
             var number = default(NumberText);
             _text.Clear();
-            if (!isUse && skill.DamagePercent > 0)
+            if (!isUse && skill.Damages)
             {
-                number.AppendWhole(NewLine().Append("Damage "), skill.DamagePercent).Append("% of attack (").Append(skill.Kind == SkillKind.Magic ? "magic" : "physical").Append(')');
+                AppendDamage(ref skill);
             }
 
             if (skill.Heals)
@@ -234,6 +234,39 @@ namespace Pit.UI.Common
             }
 
             return _text.ToString();
+        }
+
+        /// <summary>
+        /// "Damage 150% of physical attack": each part the skill scales with, both on one line; its kind (which crit stats and
+        /// speed it uses) in brackets only where it says more: a hybrid ("Damage 100% of physical attack + 50% of magic attack
+        /// (magic)") or a single part of the other type ("Damage 100% of physical attack (magic)").
+        /// </summary>
+        private void AppendDamage(ref SkillBlob skill)
+        {
+            var number = default(NumberText);
+            bool isMagicKind = skill.Kind == SkillKind.Magic;
+            bool hasMagic = skill.MagicDamagePercent > 0;
+            bool showsKind = (skill.DamagePercent > 0 && hasMagic) || hasMagic != isMagicKind;
+            NewLine().Append("Damage ");
+            if (skill.DamagePercent > 0)
+            {
+                number.AppendWhole(_text, skill.DamagePercent).Append("% of physical attack");
+            }
+
+            if (skill.DamagePercent > 0 && skill.MagicDamagePercent > 0)
+            {
+                _text.Append(" + ");
+            }
+
+            if (skill.MagicDamagePercent > 0)
+            {
+                number.AppendWhole(_text, skill.MagicDamagePercent).Append("% of magic attack");
+            }
+
+            if (showsKind)
+            {
+                _text.Append(" (").Append(isMagicKind ? "magic" : "physical").Append(')');
+            }
         }
 
         private void AppendHeal(ref SkillBlob skill)

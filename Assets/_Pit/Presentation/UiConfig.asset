@@ -69,12 +69,20 @@ MonoBehaviour:
     Description: The most health it can have.
     Format: 0
   - Stat: 10
-    Name: Attack
-    Description: The strength of its hits.
+    Name: Physical attack
+    Description: The strength of its basic attack and of its skills' physical damage.
     Format: 0
   - Stat: 20
-    Name: Defense
-    Description: Weakens the hits it takes.
+    Name: Physical defense
+    Description: Weakens the physical damage it takes.
+    Format: 0
+  - Stat: 130
+    Name: Magic attack
+    Description: The strength of its skills' magic damage.
+    Format: 0
+  - Stat: 140
+    Name: Magic defense
+    Description: Weakens the magic damage it takes.
     Format: 0
   - Stat: 30
     Name: Debuff resist

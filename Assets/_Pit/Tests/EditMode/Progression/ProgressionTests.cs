@@ -83,6 +83,17 @@ namespace Pit.Tests.Progression
         }
 
         [Test]
+        public void BaseStats_MagicStatsGrowPerLevel()
+        {
+            var baseStats = new StatBlock { MaxHp = 100, MagicAttack = 10, MagicDefense = 1 };
+            var growth = new StatBlock { MagicAttack = 3, MagicDefense = 2 };
+
+            var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(baseStats, growth, 3);
+
+            Assert.That((stats.MagicAttack, stats.MagicDefense), Is.EqualTo((16, 5)), "10 + 3 * 2 levels, 1 + 2 * 2 levels");
+        }
+
+        [Test]
         public void AddXp_MultipleLevels()
         {
             using var sim = new SimTestWorld();

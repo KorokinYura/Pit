@@ -320,6 +320,7 @@ namespace Pit.Sim.Content
                 entry.Range = definition.Range;
                 entry.CooldownTicks = definition.CooldownTicks;
                 entry.DamagePercent = definition.DamagePercent;
+                entry.MagicDamagePercent = definition.MagicDamagePercent;
                 entry.Kind = definition.Kind;
                 entry.ImpactTicks = definition.ImpactTicks;
                 entry.EffectId = ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key);
@@ -356,10 +357,11 @@ namespace Pit.Sim.Content
                 }
 
                 // Damage is requested for every target, so a Self, Ally or Group skill with damage would hurt friends.
-                bool damagesFriends = definition.DamagePercent > 0 && definition.Target != SkillTarget.Enemy;
-                if (definition.DamagePercent < 0 || !(definition.Range >= 0f) || definition.CooldownTicks < 0 || damagesFriends)
+                bool damagesFriends = definition.Damages && definition.Target != SkillTarget.Enemy;
+                bool negativeDamage = definition.DamagePercent < 0 || definition.MagicDamagePercent < 0;
+                if (negativeDamage || !(definition.Range >= 0f) || definition.CooldownTicks < 0 || damagesFriends)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' needs DamagePercent, Range and CooldownTicks ≥ 0, and only an Enemy skill deals damage.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' needs DamagePercent, MagicDamagePercent, Range and CooldownTicks ≥ 0, and only an Enemy skill deals damage.");
                 }
 
                 // A Group skill reaches the members within its Range, so without one it would reach only its user.

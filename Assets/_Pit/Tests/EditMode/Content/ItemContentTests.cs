@@ -485,6 +485,44 @@ namespace Pit.Tests.Content
             Assert.That(iron.MaxEnhancementLevel, Is.EqualTo(helmet.MaxEnhancementLevel), "enhanced like iron_helmet");
         }
 
+        /// <summary>
+        /// Magic damage in play (Plan 06 M2 Task 4, Yura's answer 7): the rat king knows spark_strike, a melee magic strike
+        /// timed like its bite, with a magic attack equal to its attack, and the general store sells amber_necklace, whose
+        /// magic defense counts against it (placeholder numbers).
+        /// </summary>
+        [Test]
+        public void ShippedMagic_RatKingKnowsSparkStrike_NecklaceGivesMagicDefense()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int sparkIndex = content.FindSkill(new ContentId("spark_strike"));
+            Assert.That(sparkIndex, Is.GreaterThanOrEqualTo(0), "spark_strike ships");
+            ref var spark = ref content.Skills[sparkIndex];
+            ref var bite = ref content.Skills[content.FindSkill(new ContentId("bite"))];
+            Assert.That((spark.Target, spark.Kind, spark.DamagePercent, spark.MagicDamagePercent), Is.EqualTo((SkillTarget.Enemy, SkillKind.Magic, 0, 100)));
+            Assert.That((spark.Range, spark.ImpactTicks), Is.EqualTo((bite.Range, bite.ImpactTicks)), "reach and timing as bite's");
+            Assert.That(spark.CooldownTicks, Is.EqualTo(60), "6 s at the shipped 10 ticks per second");
+
+            ref var king = ref content.Enemies[content.FindEnemy(new ContentId("rat_king"))];
+            bool knows = false;
+            for (int i = 0; i < king.SkillIds.Length; i++)
+            {
+                knows |= king.SkillIds[i] == spark.Id;
+            }
+
+            Assert.That(knows, Is.True, "the rat king knows spark_strike");
+            Assert.That(king.Stats.MagicAttack, Is.EqualTo(king.Stats.Attack).And.GreaterThan(0), "magic attack equal to its attack");
+
+            int necklaceIndex = content.FindItem(new ContentId("amber_necklace"));
+            Assert.That(necklaceIndex, Is.GreaterThanOrEqualTo(0), "amber_necklace ships");
+            ref var necklace = ref content.Items[necklaceIndex];
+            ref var ring = ref content.Items[content.FindItem(new ContentId("copper_ring"))];
+            Assert.That((necklace.Kind, necklace.Equipment, necklace.Weapon, necklace.Armor), Is.EqualTo((ItemKind.Equipment, EquipmentType.Necklace, WeaponType.None, ArmorType.None)));
+            Assert.That(FlatOf(ref necklace, StatType.MagicDefense), Is.EqualTo(3));
+            Assert.That(necklace.Price, Is.EqualTo(ring.Price), "priced as copper_ring");
+            Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(necklace.Id), Is.True, "the general store sells it");
+        }
+
         [Test]
         public void EquipmentFit_IsMain()
         {

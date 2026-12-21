@@ -53,7 +53,7 @@ namespace Pit.UI.Tavern
         public float ClassPitch;
         [Tooltip("The headers' labels: 'Class', then '<class>, level 1'.")]
         public TMP_Text[] Headers = Array.Empty<TMP_Text>();
-        [Tooltip("'Health', 'Attack', 'Defense', left aligned.")]
+        [Tooltip("'Health', 'Physical attack', 'Physical defense' (the stats window's names), left aligned.")]
         public TMP_Text[] StatLabels = Array.Empty<TMP_Text>();
         [Tooltip("The chosen class's level 1 numbers without gear, right aligned, in the labels' order.")]
         public TMP_Text[] StatValues = Array.Empty<TMP_Text>();

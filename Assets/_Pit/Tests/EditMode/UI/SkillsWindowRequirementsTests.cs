@@ -81,16 +81,16 @@ namespace Pit.Tests.UI
             Assert.That(drawn, Does.StartWith(_stage.Panel.Assets.SkillDescription(new ContentId("whirlwind"))));
         }
 
-        /// <summary>Under the description what it needs, then what it gives.</summary>
+        /// <summary>Under the description what it gives, then what it needs (Yura, 2026-12-21).</summary>
         [Test]
-        public void Tooltip_Order_DescriptionRequirementsWhatItGives()
+        public void Tooltip_Order_DescriptionWhatItGivesRequirements()
         {
             var view = Open();
             _stage.Click(view.Tabs[(int)SkillTab.Passive]);
             _stage.Panel.Hover(SlotOf(view.PassiveGrid, "toughness"));
 
             string description = _stage.Panel.Assets.SkillDescription(new ContentId("toughness"));
-            Assert.That(Drawn(), Is.EqualTo($"{description}\nArmor: heavy\nMax health +10%"));
+            Assert.That(Drawn(), Is.EqualTo($"{description}\nMax health +10%\nArmor: heavy"));
         }
 
         private SkillsView Open()

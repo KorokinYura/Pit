@@ -55,14 +55,26 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_Attack_DamagePercentKindRangeCooldown()
         {
-            AssertLines(_facts.Skill(Id("whirlwind")), "Damage 150% of attack (physical)", "Range 0.5", "Cooldown 10 s");
-            AssertLines(_facts.Skill(Id("spark")), "Damage 100% of attack (magic)", "Range 0.5", "Cooldown 2 s");
+            AssertLines(_facts.Skill(Id("whirlwind")), "Damage 150% of physical attack", "Range 0.5", "Cooldown 10 s");
+            AssertLines(_facts.Skill(Id("spark")), "Damage 100% of physical attack (magic)", "Range 0.5", "Cooldown 2 s");
+        }
+
+        /// <summary>
+        /// A skill's damage names each attack it scales with, both parts on one line; the kind in brackets only for a hybrid or a
+        /// single part of the other type (Plan 06 M2 Task 4).
+        /// </summary>
+        [Test]
+        public void Skill_MagicDamage_NamesMagicAttack_KindOnlyWhereItSaysMore()
+        {
+            AssertLines(_facts.Skill(Id("bolt")), "Damage 100% of magic attack", "Range 0.5", "Cooldown 2 s");
+            AssertLines(_facts.Skill(Id("hybrid_strike")), "Damage 100% of physical attack + 50% of magic attack (magic)", "Range 0.5", "Cooldown 2 s");
+            AssertLines(_facts.Skill(Id("spark")), "Damage 100% of physical attack (magic)", "Range 0.5", "Cooldown 2 s");
         }
 
         [Test]
         public void Skill_GroupBuff_EffectModifierDurationRadius()
         {
-            AssertLines(_facts.Skill(Id("battle_cry")), "Attack +20% for 10 s", "Radius 6", "Cooldown 15 s");
+            AssertLines(_facts.Skill(Id("battle_cry")), "Physical attack +20% for 10 s", "Radius 6", "Cooldown 15 s");
         }
 
         [Test]
@@ -76,7 +88,7 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_DebuffWithChance_DamagePerSecondAndChance()
         {
-            AssertLines(_facts.Skill(Id("poison_bite")), "Damage 50% of attack (physical)", "3 damage per second for 5 s (50% chance)", "Range 0.5", "Cooldown 5 s");
+            AssertLines(_facts.Skill(Id("poison_bite")), "Damage 50% of physical attack", "3 damage per second for 5 s (50% chance)", "Range 0.5", "Cooldown 5 s");
         }
 
         [Test]
@@ -98,16 +110,16 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_CooldownNotWhole_OneDecimal()
         {
-            AssertLines(_facts.Skill(Id("jab")), "Damage 80% of attack (physical)", "Range 1.2", "Cooldown 2.5 s");
+            AssertLines(_facts.Skill(Id("jab")), "Damage 80% of physical attack", "Range 1.2", "Cooldown 2.5 s");
         }
 
         [Test]
         public void Use_HealPotion_RestoresAndCooldown_NoRange()
         {
             AssertLines(_facts.Use(Id("heal_potion")), "Restores 40% of maximum health", "Cooldown 3 s");
-            AssertLines(_facts.Use(Id("rage_potion")), "Attack +30% for 20 s", "Cooldown 3 s");
+            AssertLines(_facts.Use(Id("rage_potion")), "Physical attack +30% for 20 s", "Cooldown 3 s");
             // A use skill's reach is no part of a use.
-            AssertLines(_facts.Use(Id("fire_flask")), "Defense -2, 4 damage per second for 3 s", "Cooldown 1 s");
+            AssertLines(_facts.Use(Id("fire_flask")), "Physical defense -2, 4 damage per second for 3 s", "Cooldown 1 s");
         }
 
         [Test]
@@ -120,9 +132,9 @@ namespace Pit.Tests.UI
         [Test]
         public void Effect_ModifiersAndDamage_NoDuration()
         {
-            AssertLines(_facts.Effect(Id("battle_cry_fx")), "Attack +20%");
+            AssertLines(_facts.Effect(Id("battle_cry_fx")), "Physical attack +20%");
             AssertLines(_facts.Effect(Id("poison")), "3 damage per second");
-            AssertLines(_facts.Effect(Id("burn")), "Defense -2", "4 damage per second");
+            AssertLines(_facts.Effect(Id("burn")), "Physical defense -2", "4 damage per second");
         }
 
         [Test]
@@ -249,8 +261,8 @@ namespace Pit.Tests.UI
 
                 _facts.Read();
 
-                AssertLines(_facts.Skill(Id("battle_cry")), "Attack +25% for 10 s", "Radius 6", "Cooldown 15 s");
-                AssertLines(_facts.Effect(Id("battle_cry_fx")), "Attack +25%");
+                AssertLines(_facts.Skill(Id("battle_cry")), "Physical attack +25% for 10 s", "Radius 6", "Cooldown 15 s");
+                AssertLines(_facts.Effect(Id("battle_cry_fx")), "Physical attack +25%");
             }
             finally
             {
@@ -266,6 +278,8 @@ namespace Pit.Tests.UI
             var content = new TestContent().CreateWithBoundWhirlwind();
             content.Skills.Find(skill => skill.Key == "toughness").Armors = ArmorType.Heavy;
             content.Skills.Find(skill => skill.Key == "spark").Weapons = WeaponType.OneHandedStaff;
+            content.Skills.Add(new SkillDefinition { Key = "bolt", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, MagicDamagePercent = 100, Kind = SkillKind.Magic });
+            content.Skills.Add(new SkillDefinition { Key = "hybrid_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5 });
             content.Skills.Add(new SkillDefinition
             {

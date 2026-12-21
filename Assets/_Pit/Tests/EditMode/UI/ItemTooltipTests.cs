@@ -42,11 +42,11 @@ namespace Pit.Tests.UI
 
             Assert.That(Tooltip.Name.text, Is.EqualTo("Fine sword"));
             Assert.That(Tooltip.Name.color, Is.EqualTo(_stage.Ui.Config.NameColorOf(ItemRarity.Rare)));
-            AssertBody("Attack +6");
+            AssertBody("Physical attack +6");
 
             Show(new ShownItem(_stage.Ring, place: ItemPlace.Equipment));
             Assert.That(Tooltip.Name.text, Is.EqualTo("Plain ring"));
-            AssertBody("Attack +10%", "Basic crit chance +0.5%");
+            AssertBody("Physical attack +10%", "Basic crit chance +0.5%");
         }
 
         [Test]
@@ -55,7 +55,7 @@ namespace Pit.Tests.UI
             Show(new ShownItem(_stage.Sword, _instance, level: 3, place: ItemPlace.Inventory));
 
             Assert.That(Tooltip.Name.text, Is.EqualTo("Fine sword +3"));
-            AssertBody("Max health +6", "Attack +9");
+            AssertBody("Max health +6", "Physical attack +9");
         }
 
         [Test]
@@ -139,7 +139,7 @@ namespace Pit.Tests.UI
             bar.Parts.ItemTooltip.Show(_slot, _slot, new ShownItem(new ContentId("iron_sword"), place: ItemPlace.Inventory));
 
             Assert.That(drawn, Is.EqualTo((shown.Name.text, shown.Name.color, shown.Description.text)));
-            Assert.That(drawn.Item3, Does.StartWith("Attack +").And.Not.Contain("Price").And.Not.Contain("Click"));
+            Assert.That(drawn.Item3, Does.StartWith("Physical attack +").And.Not.Contain("Price").And.Not.Contain("Click"));
         }
 
         /// <summary>
@@ -160,7 +160,7 @@ namespace Pit.Tests.UI
             ExecuteEvents.Execute(slot.Slot.gameObject, new PointerEventData(null), ExecuteEvents.pointerEnterHandler);
             Assert.That(lines.Writes, Is.EqualTo(1), "hovered");
             Assert.That(lines.View, Is.EqualTo(3), "its view's lines");
-            AssertBody("Attack +6", "One-handed weapon, rank 2", "Price 300", "Right click: one to the list");
+            AssertBody("Physical attack +6", "One-handed weapon, rank 2", "Price 300", "Right click: one to the list");
             Assert.That(Tooltip.Description.text, Does.Not.Contain("Left click"));
 
             slot.Show(sword, ItemPlace.ShopGood, false);

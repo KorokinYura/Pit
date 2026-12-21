@@ -1067,8 +1067,10 @@ namespace Pit.Tests.UI
             for (int i = 0; i < lines.Length; i++)
             {
                 var line = new Rect((float)stats["x"]!, (float)stats["y"]! - 2f + i * (float)stats["pitch"]!, (float)stats["w"]!, (float)stats["h"]! + 4f);
-                expected[lines[i] + "Label"] = line;
-                expected[lines[i] + "Value"] = line;
+                // Its objects are named by the line in Pascal case: "Physical attack" → PhysicalAttackLabel, PhysicalAttackValue.
+                string part = string.Concat(lines[i].Split(' ').Select(word => char.ToUpperInvariant(word[0]) + word.Substring(1)));
+                expected[part + "Label"] = line;
+                expected[part + "Value"] = line;
             }
 
             for (int i = 0; i < (int)items["maxLines"]!; i++)

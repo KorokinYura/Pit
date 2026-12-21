@@ -477,6 +477,39 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_MagicDamagePercent_Copied()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "spark").MagicDamagePercent = 120;
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            ref var spark = ref content.Value.Skills[content.Value.FindSkill(new ContentId("spark"))];
+            Assert.That((spark.DamagePercent, spark.MagicDamagePercent, spark.Damages), Is.EqualTo((100, 120, true)));
+            Assert.That(content.Value.Skills[content.Value.FindSkill(new ContentId("battle_cry"))].Damages, Is.False);
+        }
+
+        [Test]
+        public void Build_NegativeMagicDamagePercent_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "spark").MagicDamagePercent = -1;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'spark'"));
+        }
+
+        /// <summary>Damage is requested for every target, so magic damage on a Self, Ally or Group skill would hurt friends too.</summary>
+        [Test]
+        public void Build_MagicDamageOnFriendlySkill_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Skill(definitions, "battle_cry").MagicDamagePercent = 10, "'battle_cry'"),
+                (definitions => Skill(definitions, "second_wind").MagicDamagePercent = 10, "'second_wind'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        [Test]
         public void Build_NegativeImpactTicks_Throws()
         {
             var definitions = new TestContent().Create();

@@ -152,6 +152,7 @@ namespace Pit.Authoring
                 Range = asset.Range,
                 CooldownTicks = asset.CooldownTicks,
                 DamagePercent = asset.DamagePercent,
+                MagicDamagePercent = asset.MagicDamagePercent,
                 Kind = asset.Kind,
                 ImpactTicks = asset.ImpactTicks,
                 Effect = asset.Effect != null ? asset.Effect.name : null,
