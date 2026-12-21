@@ -67,8 +67,12 @@ namespace Pit.UI
         public Color EmptySlotColor;
         [Tooltip("The dark part over a slot whose skill cools down; translucent.")]
         public Color CooldownColor;
-        [Tooltip("Over a slot that can't be used; translucent.")]
+        [Tooltip("Over a dead character's portrait; translucent.")]
         public Color DimColor;
+        [Tooltip("Over a slot that can't be used (SlotLook.IsDimmed); translucent, lighter than DimColor, since its icon is drawn grey too.")]
+        public Color DimmedSlotColor;
+        [Tooltip("The icon and background of a slot that can't be used: drawn grey, so it reads apart from a cooldown's dark sweep; GreyIcon.shader.")]
+        public Material DimmedIconMaterial = null!;
         [Tooltip("Seconds of one lap of the light running round a looped slot; all looped slots run in phase.")]
         [Min(0.1f)]
         public float LoopLapSeconds;
@@ -182,8 +186,6 @@ namespace Pit.UI
         [Tooltip("A craft's count at most: the count field, its arrows and Max stop there (decision 41); the field takes as many digits.")]
         [Range(1, 999)]
         public int CraftCountMax = 999;
-        [Tooltip("A recipe row's icon while the stash allows no run of it: the icon's tint, as dark as a dimmed slot's (DimColor over it).")]
-        public Color DimmedIconColor = new Color(0.208f, 0.208f, 0.208f, 1f);
         [Tooltip("The Dismantle tab's grid's slots in a row (manifest forge.dismantle.grid.columns); the window's prefab is laid out for it.")]
         [Min(1)]
         public int DismantleGridColumns = 7;

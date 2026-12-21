@@ -597,8 +597,7 @@ namespace Pit.Tests.AI
         [Test]
         public void HandUse_RequirementsNotMet_SaysSo([Values] bool isCooling)
         {
-            var content = new TestContent().Create();
-            content.Skills.Find(skill => skill.Key == "whirlwind").Weapons = WeaponType.OneHandedSword | WeaponType.TwoHandedSword | WeaponType.OneHandedAxe | WeaponType.TwoHandedAxe;
+            var content = new TestContent().CreateWithBoundWhirlwind();
             using var sim = HandUseWorld(content);
             var hero = Hero(sim);
             PutSkill(sim, hero, Slot, "whirlwind");

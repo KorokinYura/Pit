@@ -129,8 +129,8 @@ namespace Pit.UI.Skills
             {
                 _version = data.Version;
                 DrawTitle(skills.Name);
-                ActiveGrid.Show(skills.Rows, false);
-                PassiveGrid.Show(skills.Rows, true);
+                ActiveGrid.Show(skills.Rows, false, skills.Gear);
+                PassiveGrid.Show(skills.Rows, true, skills.Gear);
                 DrawRows(skills);
             }
 
@@ -197,7 +197,7 @@ namespace Pit.UI.Skills
 
                 var row = _rows[_rowCount++];
                 row.gameObject.SetActive(true);
-                row.Show(skills.Rows[i], skills.IsDead);
+                row.Show(skills.Rows[i], skills.IsDead, skills.Gear);
             }
 
             for (int i = _rowCount; i < _rows.Count; i++)

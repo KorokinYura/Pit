@@ -22,6 +22,7 @@ namespace Pit.UI.Forge
         public FullNameTip NameTip = null!;
 
         private UiConfig _config = null!;
+        private DimmedLook _dimmed;
         // The icon's tint on the prefab, while it is not dimmed.
         private Color _plainIcon;
         private string _name = "";
@@ -37,6 +38,7 @@ namespace Pit.UI.Forge
         public void Attach(UiConfig config, Tooltip tooltip)
         {
             _config = config;
+            _dimmed = new DimmedLook(config);
             _plainIcon = Icon.color;
             NameTip.Attach(tooltip);
             Forget();
@@ -69,7 +71,7 @@ namespace Pit.UI.Forge
             _isChosen = isChosen;
             Button.Choose(isChosen);
             Name.color = isDimmed ? _config.DisabledTextColor : isChosen ? _config.TitleColor : _config.TextColor;
-            Icon.color = isDimmed ? _config.DimmedIconColor : _plainIcon;
+            _dimmed.Paint(Icon, isDimmed, _plainIcon);
         }
 
         /// <summary>Nothing drawn: the next show writes everything.</summary>

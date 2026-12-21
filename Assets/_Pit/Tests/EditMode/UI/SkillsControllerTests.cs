@@ -76,7 +76,7 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Parts.Tooltip.Name.text, Is.EqualTo("Toughness"));
             Assert.That(_stage.Parts.Tooltip.Description.text, Does.EndWith("Level 2\n300 gold"));
             _stage.Panel.Hover(whirlwind);
-            Assert.That(_stage.Parts.Tooltip.Description.text, Does.EndWith("Level 5\nRare spellbook (has 1, stash 0)"));
+            Assert.That(default(DrawnText).Of(_stage.Parts.Tooltip.Description), Does.EndWith("Level 5\nRare spellbook (has 1, stash 0)"));
 
             _stage.Click(whirlwind.Learn);
             Assert.That(_stage.Panel.CharacterOrders.Learned, Is.EqualTo(new[] { (_stage.Hero, new ContentId("whirlwind")) }));

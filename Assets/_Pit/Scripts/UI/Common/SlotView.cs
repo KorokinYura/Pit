@@ -19,7 +19,7 @@ namespace Pit.UI.Common
         public Image Icon = null!;
         [Tooltip("The dark part over a skill that cools down: a radial fill.")]
         public Image Cooldown = null!;
-        [Tooltip("Over a slot that can't be used.")]
+        [Tooltip("Over a slot that can't be used; its icon and background are drawn grey then.")]
         public Image Dim = null!;
         [Tooltip("The light running round a looped slot.")]
         public Image Light = null!;
@@ -39,6 +39,9 @@ namespace Pit.UI.Common
         // What the count's and the level's texts say.
         private int _count = SlotLook.NoCount;
         private int _level;
+        // The look of a dimmed slot's icon and background, and whether they have it.
+        private DimmedLook _dimmed;
+        private bool _isIconGrey;
 
         public Action<PointerEventData.InputButton>? Clicked { get; set; }
 
@@ -77,7 +80,8 @@ namespace Pit.UI.Common
         public void Attach(UiConfig config)
         {
             Cooldown.color = config.CooldownColor;
-            Dim.color = config.DimColor;
+            Dim.color = config.DimmedSlotColor;
+            _dimmed = new DimmedLook(config);
             Count.color = config.DigitColor;
             Level.color = config.DigitColor;
             Hotkey.color = config.HotkeyColor;
@@ -99,6 +103,7 @@ namespace Pit.UI.Common
             SetShown(Cooldown, look.CooldownLeft > 0f);
             Cooldown.fillAmount = look.CooldownLeft;
             SetShown(Dim, look.IsDimmed);
+            SetGrey(look.IsDimmed);
             SetShown(Lock, look.IsLocked);
             SetShown(Count, look.Count != SlotLook.NoCount);
             if (look.Count != _count)
@@ -201,6 +206,19 @@ namespace Pit.UI.Common
             {
                 Dropped?.Invoke();
             }
+        }
+
+        /// <summary>A dimmed slot's look, one for every slot: its icon and its background (tinted by role) grey under the dark overlay.</summary>
+        private void SetGrey(bool isGrey)
+        {
+            if (isGrey == _isIconGrey)
+            {
+                return;
+            }
+
+            _isIconGrey = isGrey;
+            _dimmed.Grey(Icon, isGrey);
+            _dimmed.Grey(Back, isGrey);
         }
 
         private void SetShown(Behaviour part, bool isShown)

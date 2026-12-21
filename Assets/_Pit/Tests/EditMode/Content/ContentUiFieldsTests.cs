@@ -64,6 +64,44 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// The tooltip's body reads markup too (Plan 06 M2 Task 3) and wraps the content's words in noparse: a skill's or an
+        /// effect's description, a book's name among a skill's needs, a class's name in a member's tooltip. None of the
+        /// content's names and descriptions may end it early.
+        /// </summary>
+        [Test]
+        public void ContentWords_HaveNoNoparseEnd()
+        {
+            var words = new List<(string Where, string Text)>();
+            foreach (var asset in new ShippedContent().LoadCatalog().Assets)
+            {
+                switch (asset)
+                {
+                    case ItemAsset item:
+                        words.Add((item.name, item.DisplayName));
+                        words.Add((item.name, item.Description));
+                        break;
+                    case SkillAsset skill:
+                        words.Add((skill.name, skill.DisplayName));
+                        words.Add((skill.name, skill.Description));
+                        break;
+                    case EffectAsset effect:
+                        words.Add((effect.name, effect.DisplayName));
+                        words.Add((effect.name, effect.Description));
+                        break;
+                    case ClassAsset characterClass:
+                        words.Add((characterClass.name, characterClass.DisplayName));
+                        break;
+                }
+            }
+
+            Assert.That(words, Is.Not.Empty);
+            foreach (var (where, text) in words)
+            {
+                Assert.That(text, Does.Not.Contain("</noparse>").IgnoreCase, where);
+            }
+        }
+
         [Test]
         public void EveryStatType_InShippedStatLines()
         {

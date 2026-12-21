@@ -25,6 +25,20 @@ namespace Pit.Tests.Support
             return content;
         }
 
+        /// <summary>The test content with Whirlwind tied to swords and axes, as shipped (Plan 06 M2).</summary>
+        public ContentDefinitions CreateWithBoundWhirlwind()
+        {
+            var content = Create();
+            BindWhirlwind(content);
+            return content;
+        }
+
+        /// <summary>Ties Whirlwind to one- and two-handed swords and axes, as shipped.</summary>
+        public void BindWhirlwind(ContentDefinitions content)
+        {
+            content.Skills.Find(skill => skill.Key == "whirlwind").Weapons = WeaponType.OneHandedSword | WeaponType.TwoHandedSword | WeaponType.OneHandedAxe | WeaponType.TwoHandedAxe;
+        }
+
         /// <summary>
         /// Content with only a starter class (the warrior's stats, its basic attack and nothing else) for a test that adds
         /// its own definitions: the build refuses content without a starter class.

@@ -83,8 +83,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Autobattle_SkipsUnusableLoopedSkill_UsesNext()
         {
-            var content = new TestContent().Create();
-            content.Skills.Find(skill => skill.Key == "whirlwind").Weapons = WeaponType.OneHandedSword | WeaponType.TwoHandedSword | WeaponType.OneHandedAxe | WeaponType.TwoHandedAxe;
+            var content = new TestContent().CreateWithBoundWhirlwind();
             using var sim = new SimTestWorld(content);
             sim.DisableSystem<CharacterDecisionSystem>();
             var hero = Solo(sim, "arena");

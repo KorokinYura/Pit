@@ -9,11 +9,18 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
+using Pit.Sim.Roster;
+using Pit.Sim.Skills;
+using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
+using Pit.UI.Skills;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
@@ -47,6 +54,8 @@ namespace Pit.Tests.PlayMode
         private Entity _group;
         // Null: the camera and the canvas are as the game has them.
         private CameraScreen? _screen;
+        // Puts back what a stop wrote into the world for its picture; null when it wrote nothing.
+        private Action? _restore;
 
         [SetUp]
         public void SetUp()
@@ -64,6 +73,8 @@ namespace Pit.Tests.PlayMode
             _keyboard = null;
             _screen?.Dispose();
             _screen = null;
+            _restore?.Invoke();
+            _restore = null;
 
             if (_group != Entity.Null)
             {
@@ -106,6 +117,39 @@ namespace Pit.Tests.PlayMode
         {
             yield return StartInField();
             yield return ShootOpenedByKey(Key.K, WindowId.Skills, Selected(), "04-skills");
+        }
+
+        /// <summary>
+        /// The hero knows an active skill tied to weapon types and a passive one tied to body armor types, and holds and
+        /// wears nothing: both are dimmed and grey on the bar and in the skills window, next to lit ones, and the pointer
+        /// on the active one shows what it needs in the warning color. The skills are the hero's class's own, picked by
+        /// their requirements; the world is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator SkillsUnusable()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            var (active, passive) = TeachUnusableSkills(hero);
+            yield return OpenByKey(Key.K);
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
+            var bar = Object.FindAnyObjectByType<BottomBarView>();
+
+            var dimmed = SlotOf(view.ActiveGrid, active);
+            AssertDimmed(dimmed, true, "the active skill without its weapon");
+            Assert.That(view.ActiveGrid.Slots, Has.Some.Matches<SlotView>(slot => slot.Icon.enabled && !slot.Dim.enabled), "a lit skill beside it");
+            Assert.That(bar.Slots, Has.Some.Matches<SlotView>(slot => slot.Dim.enabled && IsGrey(slot.Icon) && IsGrey(slot.Back)), "dimmed on the bar too");
+            yield return Hover(dimmed);
+            Shoot("14-skills-unusable");
+
+            Click(view.Tabs[(int)SkillTab.Passive]);
+            yield return Frames(2);
+            var passiveSlot = SlotOf(view.PassiveGrid, passive);
+            AssertDimmed(passiveSlot, true, "the passive skill without its body armor");
+            yield return Hover(passiveSlot);
+            Shoot("15-skills-unusable-passive");
         }
 
         [UnityTest]
@@ -197,10 +241,128 @@ namespace Pit.Tests.PlayMode
 
         private IEnumerator ShootOpenedByKey(Key key, WindowId id, Entity character, string name)
         {
+            yield return OpenByKey(key);
+            yield return ShootWindow(id, character, name);
+        }
+
+        private IEnumerator OpenByKey(Key key)
+        {
             InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState(key));
             yield return null;
             InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState());
-            yield return ShootWindow(id, character, name);
+        }
+
+        private IEnumerator Frames(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// A setup shortcut, as <see cref="GameScenes.Dress"/>: the hero learns its class's first active skill tied to weapon
+        /// types and first passive one tied to body armor types, the active one goes on the bar's first free slot, and its
+        /// hands and body are emptied. Written after a frame's world update, before the presentation's walk; the tear-down
+        /// puts the hero's skills, bar and gear back.
+        /// </summary>
+        private (ContentId Active, ContentId Passive) TeachUnusableSkills(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            ref var learnable = ref content.Classes[content.FindClass(entityManager.GetComponentData<Character>(hero).ClassId)].Learnable;
+            ContentId active = default, passive = default;
+            for (int i = 0; i < learnable.Length; i++)
+            {
+                ref var skill = ref content.Skills[content.FindSkill(learnable[i].SkillId)];
+                if (!skill.IsPassive && skill.Weapons != WeaponType.None && active.IsNone)
+                {
+                    active = skill.Id;
+                }
+                else if (skill.IsPassive && skill.Armors != ArmorType.None && passive.IsNone)
+                {
+                    passive = skill.Id;
+                }
+            }
+
+            Assert.That(active.IsNone || passive.IsNone, Is.False, "the hero's class has an active skill tied to weapons and a passive one tied to armor");
+            var known = entityManager.GetBuffer<KnownSkill>(hero);
+            int knownCount = known.Length;
+            known.Add(new KnownSkill { SkillId = active });
+            known.Add(new KnownSkill { SkillId = passive });
+
+            var bar = entityManager.GetBuffer<SkillBarSlot>(hero);
+            var previousBar = bar.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            int free = Array.FindIndex(previousBar, slot => slot.SkillId.IsNone && slot.ItemId.IsNone);
+            Assert.That(free, Is.InRange(0, Object.FindAnyObjectByType<BottomBarView>().Slots.Count - 1), "a free slot on the bar's first page");
+            bar[free] = new SkillBarSlot { SkillId = active };
+
+            var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
+            var previousGear = equipment.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            for (int i = 0; i < equipment.Length; i++)
+            {
+                var kind = equipment[i].Kind;
+                if (kind == EquipmentSlotKind.MainHand || kind == EquipmentSlotKind.OffHand || kind == EquipmentSlotKind.Armor)
+                {
+                    equipment[i] = new EquipmentSlot { Kind = kind };
+                }
+            }
+
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            _restore = () =>
+            {
+                if (!entityManager.Exists(hero))
+                {
+                    return;
+                }
+
+                entityManager.GetBuffer<KnownSkill>(hero).ResizeUninitialized(knownCount);
+                entityManager.GetBuffer<SkillBarSlot>(hero).CopyFrom(previousBar);
+                entityManager.GetBuffer<EquipmentSlot>(hero).CopyFrom(previousGear);
+                entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            };
+            return (active, passive);
+        }
+
+        private SlotView SlotOf(SkillGridView grid, ContentId skill)
+        {
+            int index = -1;
+            for (int i = 0; i < grid.Skills.Count; i++)
+            {
+                index = grid.Skills[i] == skill ? i : index;
+            }
+
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{skill.Value} is in the grid");
+            return grid.Slots[index];
+        }
+
+        private void AssertDimmed(SlotView slot, bool isDimmed, string what)
+        {
+            Assert.That(slot.Dim.enabled, Is.EqualTo(isDimmed), what);
+            Assert.That(IsGrey(slot.Icon), Is.EqualTo(isDimmed), $"{what}: its icon grey");
+            Assert.That(IsGrey(slot.Back), Is.EqualTo(isDimmed), $"{what}: its background grey too");
+        }
+
+        private bool IsGrey(Image image)
+        {
+            return image.material != null && image.material.shader.name == "Pit/UI/GreyIcon";
+        }
+
+        /// <summary>The pointer comes onto the slot, as the event system tells it; its tooltip shows.</summary>
+        private IEnumerator Hover(Component target)
+        {
+            ExecuteEvents.Execute(target.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler);
+            yield return Frames(2);
+            var tooltip = _game.Container.Resolve<Tooltip>();
+            Assert.That(tooltip.gameObject.activeSelf, Is.True, "the tooltip shows");
+            tooltip.Description.ForceMeshUpdate();
+            Assert.That(tooltip.Description.GetParsedText(), Does.Not.Contain("<color"), "drawn without its markup");
+        }
+
+        private void Click(Component target)
+        {
+            ExecuteEvents.Execute(target.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
         }
 
         /// <summary>The window a click on a building of the village opens.</summary>

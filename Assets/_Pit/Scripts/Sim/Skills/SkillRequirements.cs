@@ -30,9 +30,19 @@ namespace Pit.Sim.Skills
         /// <summary>No weapon types, or one of them held; and no armor types, or the worn one among them.</summary>
         public bool AreMet(ref SkillBlob skill, GearTypes gear)
         {
-            bool isWeaponMet = skill.Weapons == WeaponType.None || (skill.Weapons & gear.Held) != WeaponType.None;
-            bool isArmorMet = skill.Armors == ArmorType.None || (skill.Armors & gear.Worn) != ArmorType.None;
-            return isWeaponMet && isArmorMet;
+            return IsWeaponMet(skill.Weapons, gear.Held) && IsArmorMet(skill.Armors, gear.Worn);
+        }
+
+        /// <summary>The weapon half of <see cref="AreMet"/>, for a caller that tells it apart (the tooltip's line).</summary>
+        public bool IsWeaponMet(WeaponType needed, WeaponType held)
+        {
+            return needed == WeaponType.None || (needed & held) != WeaponType.None;
+        }
+
+        /// <summary>The armor half of <see cref="AreMet"/>.</summary>
+        public bool IsArmorMet(ArmorType needed, ArmorType worn)
+        {
+            return needed == ArmorType.None || (needed & worn) != ArmorType.None;
         }
 
         /// <summary>Whether the skill needs any type at all, so a caller can skip reading the gear of a skill that needs none.</summary>

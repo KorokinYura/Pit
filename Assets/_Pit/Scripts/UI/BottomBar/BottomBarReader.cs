@@ -117,6 +117,7 @@ namespace Pit.UI.BottomBar
             }
 
             _next.Mode = _entityManager.GetComponentData<Control>(character).Mode;
+            _next.Gear = default(SkillUseCheck).GearOf(_entityManager, character, ref content.Value);
 
             var bar = _entityManager.GetBuffer<SkillBarSlot>(character, true);
             var cooldowns = new SkillCooldownEditor(_entityManager.GetBuffer<SkillCooldown>(character, true));
@@ -128,18 +129,9 @@ namespace Pit.UI.BottomBar
                 int count = isItem ? inventory.CountOf(slot.ItemId) : 0;
                 var usedSkill = content.Value.UsedSkill(slot.SkillId, slot.ItemId);
                 float cooldownLeft = CooldownLeft(usedSkill, cooldowns, tick, content, rules, stats);
-                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, CanBeUsed(slot, count)));
+                bool canBeUsed = default(SkillUseCheck).CanUse(ref content.Value, usedSkill, slot.ItemId, count, _next.Gear);
+                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, canBeUsed));
             }
-        }
-
-        /// <summary>
-        /// The one place that decides a slot is dimmed, whoever controls the character: no item is left. No skill has a
-        /// requirement of its own yet; the rule of the first one is shared with the simulation (SkillUsability), not written
-        /// again here.
-        /// </summary>
-        private bool CanBeUsed(in SkillBarSlot slot, int count)
-        {
-            return slot.ItemId.IsNone || count > 0;
         }
 
         private int SecondsLeft(ContentId skillId, SkillCooldownEditor cooldowns, uint tick, int ticksPerSecond)

@@ -12,6 +12,8 @@ namespace Pit.UI.Skills
         public readonly ContentId Skill;
         public readonly bool IsPassive;
         public readonly bool IsKnown;
+        /// <summary>Known, and nothing stops its use now (SkillUseCheck): false dims its icon. A passive one then gives what it gives.</summary>
+        public readonly bool CanBeUsed;
         /// <summary>Not known yet, and the class can learn it: the fields after it are what it takes.</summary>
         public readonly bool IsLearnable;
         public readonly int Level;
@@ -26,15 +28,20 @@ namespace Pit.UI.Skills
         public readonly bool HasLevel;
         public readonly bool HasGold;
 
-        public SkillRow(ContentId skill, bool isPassive, bool isKnown) : this()
+        /// <param name="canBeUsed">Whether nothing stops its use now; a skill not known can't be used anyway.</param>
+        public SkillRow(ContentId skill, bool isPassive, bool isKnown, bool canBeUsed) : this()
         {
             Skill = skill;
             IsPassive = isPassive;
             IsKnown = isKnown;
+            CanBeUsed = isKnown && canBeUsed;
         }
 
-        public SkillRow(ContentId skill, bool isPassive, in LearnableSkillBlob needs, int level, long gold, int bookCount, int stashCount) : this(skill, isPassive, false)
+        /// <summary>A skill not known yet, that the class can learn.</summary>
+        public SkillRow(ContentId skill, bool isPassive, in LearnableSkillBlob needs, int level, long gold, int bookCount, int stashCount) : this()
         {
+            Skill = skill;
+            IsPassive = isPassive;
             IsLearnable = true;
             Level = needs.Level;
             Gold = needs.GoldCost;
@@ -57,6 +64,7 @@ namespace Pit.UI.Skills
             return Skill == other.Skill
                 && IsPassive == other.IsPassive
                 && IsKnown == other.IsKnown
+                && CanBeUsed == other.CanBeUsed
                 && IsLearnable == other.IsLearnable
                 && Level == other.Level
                 && Gold == other.Gold
@@ -74,7 +82,7 @@ namespace Pit.UI.Skills
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Skill, IsKnown, IsLearnable, BookCount, StashCount, HasLevel, HasGold);
+            return HashCode.Combine(Skill, IsKnown, CanBeUsed, IsLearnable, BookCount, StashCount, HasLevel, HasGold);
         }
     }
 }

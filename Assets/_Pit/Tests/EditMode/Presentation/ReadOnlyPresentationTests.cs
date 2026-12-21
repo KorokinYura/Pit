@@ -348,10 +348,12 @@ namespace Pit.Tests.Presentation
             var cooldowns = entityManager.GetBufferTypeHandle<SkillCooldown>(true);
             var health = entityManager.GetComponentTypeHandle<Health>(true);
             var control = entityManager.GetComponentTypeHandle<Control>(true);
+            // Read for the requirements' dimming and tooltip lines.
+            var equipment = entityManager.GetBufferTypeHandle<EquipmentSlot>(true);
             return new[]
             {
                 chunk.GetChangeVersion(ref skillBar), chunk.GetChangeVersion(ref inventory), chunk.GetChangeVersion(ref cooldowns),
-                chunk.GetChangeVersion(ref health), chunk.GetChangeVersion(ref control),
+                chunk.GetChangeVersion(ref health), chunk.GetChangeVersion(ref control), chunk.GetChangeVersion(ref equipment),
             };
         }
 

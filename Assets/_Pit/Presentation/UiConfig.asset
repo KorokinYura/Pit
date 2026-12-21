@@ -47,6 +47,8 @@ MonoBehaviour:
   EmptySlotColor: {r: 0.30588236, g: 0.28235295, b: 0.26666668, a: 1}
   CooldownColor: {r: 0, g: 0, b: 0, a: 0.85882354}
   DimColor: {r: 0, g: 0, b: 0, a: 0.7921569}
+  DimmedSlotColor: {r: 0, g: 0, b: 0, a: 0.6}
+  DimmedIconMaterial: {fileID: 2100000, guid: 34b27914d7714d2b8e7347081dc57af3, type: 2}
   LoopLapSeconds: 1.2
   SlotsPerPage: 10
   RejectionSeconds: 3
@@ -170,7 +172,6 @@ MonoBehaviour:
   QuestRows: 11
   RecipeRows: 11
   CraftCountMax: 999
-  DimmedIconColor: {r: 0.20784314, g: 0.20784314, b: 0.20784314, a: 1}
   DismantleGridColumns: 7
   DismantleGridRows: 7
   DismantleListColumns: 4

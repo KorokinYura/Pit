@@ -11,6 +11,7 @@ using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Pit.UI;
+using Pit.UI.Common;
 using Pit.UI.Tavern;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
@@ -108,6 +109,9 @@ namespace Pit.Tests.UI.Tavern
 
             Assert.That(view.ClassRows.Where(row => row.gameObject.activeSelf).Select(row => row.Class), Is.EqualTo(new[] { Cleric, Warrior }), "the catalog's order");
             Assert.That(cleric.Name.color, Is.EqualTo(Config.DisabledTextColor), "dimmed");
+            Assert.That(cleric.Icon.material, Is.SameAs(Config.DimmedIconMaterial), "its icon greyed, as a dimmed slot's");
+            Assert.That(cleric.Icon.color, Is.EqualTo(new DimmedLook(Config).Darkening), "and darkened");
+            Assert.That(warrior.Icon.material, Is.Not.SameAs(Config.DimmedIconMaterial));
             Assert.That(cleric.Starter.gameObject.activeSelf, Is.False);
             Assert.That(warrior.Name.color, Is.EqualTo(Config.TitleColor), "chosen");
             Assert.That(warrior.Starter.gameObject.activeSelf, Is.True);

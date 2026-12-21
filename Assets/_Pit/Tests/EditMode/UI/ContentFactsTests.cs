@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using NUnit.Framework;
 using Pit.Sim.Content;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Pit.UI;
@@ -140,16 +141,49 @@ namespace Pit.Tests.UI
             Assert.That(_facts.Effect(Id("nothing")), Is.Empty);
         }
 
+        /// <summary>A family's one- and two-handed types make its plain name; any other type keeps its full name, in the enum's order.</summary>
+        [Test]
+        public void Requirements_FamiliesNamedOnce()
+        {
+            Assert.That(_facts.Requirements(Id("whirlwind"), Holding(WeaponType.OneHandedSword)), Is.EqualTo("Weapon: sword, axe"));
+            Assert.That(_facts.Requirements(Id("jab"), Holding(WeaponType.Wand)), Is.EqualTo("Weapon: one-handed sword, two-handed axe, spear, shield, physical bow, magic bow, staff, wand"));
+            Assert.That(_facts.Requirements(Id("spark"), Holding(WeaponType.OneHandedStaff)), Is.EqualTo("Weapon: one-handed staff"));
+        }
+
+        [Test]
+        public void Requirements_ArmorLine()
+        {
+            Assert.That(_facts.Requirements(Id("toughness"), Wearing(ArmorType.Heavy)), Is.EqualTo("Armor: heavy"));
+            Assert.That(_facts.Requirements(Id("keen_eye"), new GearTypes { Held = WeaponType.Shield, Worn = ArmorType.Light }), Is.EqualTo("Weapon: shield\nArmor: robe, light"));
+            Assert.That(_facts.Requirements(Id("battle_cry"), default), Is.Empty, "it needs nothing");
+            Assert.That(_facts.Requirements(Id("nothing"), default), Is.Empty);
+        }
+
+        /// <summary>Each line on its own: the one the gear doesn't meet is wrapped in UiConfig.WarningColor.</summary>
+        [Test]
+        public void Requirements_Unmet_InWarningColor()
+        {
+            string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_config.WarningColor)}>";
+            Assert.That(_facts.Requirements(Id("whirlwind"), default), Is.EqualTo($"{warning}Weapon: sword, axe</color>"));
+            Assert.That(_facts.Requirements(Id("whirlwind"), Holding(WeaponType.Shield | WeaponType.TwoHandedAxe)), Is.EqualTo("Weapon: sword, axe"), "either hand");
+            Assert.That(_facts.Requirements(Id("toughness"), Wearing(ArmorType.Light)), Is.EqualTo($"{warning}Armor: heavy</color>"));
+            Assert.That(_facts.Requirements(Id("keen_eye"), Wearing(ArmorType.Robe)), Is.EqualTo($"{warning}Weapon: shield</color>\nArmor: robe, light"));
+            Assert.That(_facts.Requirements(Id("keen_eye"), Holding(WeaponType.Shield)), Is.EqualTo($"Weapon: shield\n{warning}Armor: robe, light</color>"));
+            Assert.That(_facts.Requirements(Id("keen_eye"), default), Is.EqualTo($"{warning}Weapon: shield</color>\n{warning}Armor: robe, light</color>"));
+        }
+
         [Test]
         public void Lookup_SteadyState_NoAllocation()
         {
             var skill = Id("battle_cry");
             var item = Id("heal_potion");
             var effect = Id("poison");
+            var whirlwind = Id("whirlwind");
             _facts.Read();
             _facts.Skill(skill);
             _facts.Use(item);
             _facts.Effect(effect);
+            _facts.Requirements(whirlwind, default);
 
             Assert.That(() =>
             {
@@ -157,6 +191,8 @@ namespace Pit.Tests.UI
                 _facts.Skill(skill);
                 _facts.Use(item);
                 _facts.Effect(effect);
+                _facts.Requirements(whirlwind, default);
+                _facts.Requirements(whirlwind, Holding(WeaponType.OneHandedAxe));
             }, Is.Not.AllocatingGCMemory());
         }
 
@@ -227,13 +263,26 @@ namespace Pit.Tests.UI
         /// <summary>The test content and a few skills, effects and items of their own.</summary>
         private ContentDefinitions Content()
         {
-            var content = new TestContent().Create();
+            var content = new TestContent().CreateWithBoundWhirlwind();
+            content.Skills.Find(skill => skill.Key == "toughness").Armors = ArmorType.Heavy;
+            content.Skills.Find(skill => skill.Key == "spark").Weapons = WeaponType.OneHandedStaff;
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5 });
-            content.Skills.Add(new SkillDefinition { Key = "jab", Target = SkillTarget.Enemy, Range = 1.2f, CooldownTicks = 25, DamagePercent = 80 });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "jab",
+                Target = SkillTarget.Enemy,
+                Range = 1.2f,
+                CooldownTicks = 25,
+                DamagePercent = 80,
+                Weapons = WeaponType.OneHandedSword | WeaponType.TwoHandedAxe | WeaponType.Spear | WeaponType.Shield | WeaponType.PhysicalBow | WeaponType.MagicBow
+                    | WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff | WeaponType.Wand,
+            });
             content.Skills.Add(new SkillDefinition
             {
                 Key = "keen_eye",
                 IsPassive = true,
+                Weapons = WeaponType.Shield,
+                Armors = ArmorType.Robe | ArmorType.Light,
                 PassiveModifiers = new List<StatModifier>
                 {
                     new StatModifier { Stat = StatType.BasicCritChance, Flat = 25, Percent = 10 },
@@ -262,6 +311,16 @@ namespace Pit.Tests.UI
         private void AssertLines(string text, params string[] lines)
         {
             Assert.That(text.Split('\n'), Is.EqualTo(lines));
+        }
+
+        private GearTypes Holding(WeaponType held)
+        {
+            return new GearTypes { Held = held };
+        }
+
+        private GearTypes Wearing(ArmorType worn)
+        {
+            return new GearTypes { Worn = worn };
         }
 
         private ContentId Id(string key)

@@ -216,16 +216,20 @@ namespace Pit.Tests.UI
             }
         }
 
-        /// <summary>Only the item card's body reads markup (its description's color); it wraps the content's words so none is read.</summary>
+        /// <summary>
+        /// Only the bodies of the item card and of the tooltip read markup (the card's description color, a skill's unmet
+        /// requirement in the warning color); they wrap the content's words in noparse so none is read.
+        /// </summary>
         [Test]
-        public void Prefabs_OnlyTheCardBodyIsRichText()
+        public void Prefabs_OnlyTheCardAndTooltipBodiesAreRichText()
         {
-            var body = Config().ItemCardPrefab.Box.Description;
+            var config = Config();
+            var bodies = new[] { config.ItemCardPrefab.Box.Description, config.TooltipPrefab.Description };
             foreach (var prefab in Prefabs())
             {
                 foreach (var text in prefab.GetComponentsInChildren<TMP_Text>(true))
                 {
-                    Assert.That(text.richText, Is.EqualTo(text == body), $"{prefab.name}/{text.name}");
+                    Assert.That(text.richText, Is.EqualTo(bodies.Contains(text)), $"{prefab.name}/{text.name}");
                 }
             }
         }

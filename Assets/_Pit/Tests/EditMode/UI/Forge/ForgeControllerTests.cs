@@ -168,7 +168,9 @@ namespace Pit.Tests.UI.Forge
             Assert.That(leather.Name.color, Is.Not.EqualTo(Config.DisabledTextColor), "the stash makes it");
             Assert.That(sword.Name.color, Is.EqualTo(Config.DisabledTextColor), "dimmed");
             Assert.That(sword.Icon.sprite, Is.SameAs(_stage.Panel.Assets.ItemIcon(LongSword)));
-            Assert.That(sword.Icon.color, Is.EqualTo(Config.DimmedIconColor), "its icon dimmed");
+            Assert.That(sword.Icon.material, Is.SameAs(Config.DimmedIconMaterial), "its icon greyed, as a dimmed slot's");
+            Assert.That(sword.Icon.color, Is.EqualTo(new DimmedLook(Config).Darkening), "and darkened as a dimmed slot's overlay darkens it");
+            Assert.That(leather.Icon.material, Is.Not.SameAs(Config.DimmedIconMaterial));
             Assert.That(leather.Icon.color, Is.EqualTo(Color.white), "the plain tint");
 
             Sim.Put(_stage.Stash, 0, "leather", 4);

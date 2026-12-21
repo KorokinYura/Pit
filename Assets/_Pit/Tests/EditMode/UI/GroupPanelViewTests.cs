@@ -458,7 +458,7 @@ namespace Pit.Tests.UI
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
             Assert.That(tooltip.Name.text, Is.EqualTo("hero1"));
             int max = member.Drawn.MaxHealth;
-            Assert.That(tooltip.Description.text, Is.EqualTo($"{member.Drawn.ClassName}, level 1\nExperience: 0/{member.Drawn.XpToNext}\nHealth: {max}/{max}\nRight click: inventory"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"{member.Drawn.ClassName}, level 1\nExperience: 0/{member.Drawn.XpToNext}\nHealth: {max}/{max}\nRight click: inventory"));
             Assert.That(Bounds(tooltip).xMin, Is.GreaterThanOrEqualTo(Bounds(_stage.View).xMax));
 
             _stage.Sim.RequestDamage(_stage.Member(group, 1), 7);
@@ -528,7 +528,7 @@ namespace Pit.Tests.UI
             _stage.Hover(_stage.MembersOf(_stage.Shown[0])[0]);
 
             long needed = _stage.Sim.GetSingleton<LevelingRules>().CalculateXpToNextLevel(1);
-            Assert.That(_stage.Tooltip.Description.text, Does.StartWith("Warrior, level 1\n").And.Contain($"Experience: 61/{needed}\nHealth: "));
+            Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Does.StartWith("Warrior, level 1\n").And.Contain($"Experience: 61/{needed}\nHealth: "));
             character.Xp = 62;
             _stage.Sim.EntityManager.SetComponentData(hero, character);
             _stage.Refresh();
@@ -764,7 +764,7 @@ namespace Pit.Tests.UI
 
             string description = _stage.Assets.EffectDescription(new ContentId("poison"));
             Assert.That(description, Is.Not.Empty, "precondition");
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo($"{description}\n3 damage per second\n5 s left"));
+            Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Is.EqualTo($"{description}\n3 damage per second\n5 s left"));
         }
 
         /// <summary>

@@ -4,6 +4,7 @@ using Pit.Presentation;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Items;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -121,6 +122,33 @@ namespace Pit.Tests.UI
             Assert.That(slots[1].Count, Is.EqualTo(0));
             Assert.That(slots[1].CanBeUsed, Is.False, "none left");
             Assert.That(slots[2].CanBeUsed, Is.True, "a skill needs no count");
+        }
+
+        /// <summary>
+        /// A skill whose requirements the hero doesn't meet is dimmed, as the simulation would refuse it (SkillRequirements),
+        /// and lit again once a sword is put on; its gear goes into the snapshot for the tooltip. Whirlwind tied to swords and axes.
+        /// </summary>
+        [Test]
+        public void Slot_RequirementsNotMet_Dimmed()
+        {
+            var content = new TestContent().CreateWithBoundWhirlwind();
+            using var stage = new BottomBarStage(content: content);
+            stage.SetSlot(stage.Hero, 0, skillKey: "whirlwind");
+            stage.SetSlot(stage.Hero, 1, skillKey: "battle_cry");
+
+            Read(stage);
+            Assert.That(stage.Snapshot.Slots[0].CanBeUsed, Is.False, "no weapon");
+            Assert.That(stage.Snapshot.Slots[1].CanBeUsed, Is.True, "it needs nothing");
+            Assert.That(stage.Snapshot.Gear.Held, Is.EqualTo(WeaponType.None));
+
+            stage.Sim.Equip(stage.Hero, "wooden_shield", default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand));
+            Read(stage);
+            Assert.That(stage.Snapshot.Slots[0].CanBeUsed, Is.False, "a shield alone");
+
+            stage.Sim.Equip(stage.Hero, "rusty_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            Read(stage);
+            Assert.That(stage.Snapshot.Slots[0].CanBeUsed, Is.True, "a sword in hand");
+            Assert.That(stage.Snapshot.Gear.Held, Is.EqualTo(WeaponType.OneHandedSword | WeaponType.Shield));
         }
 
         [Test]

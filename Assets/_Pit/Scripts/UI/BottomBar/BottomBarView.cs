@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Pit.Presentation;
+using Pit.Sim.Skills;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using TMPro;
@@ -94,6 +95,8 @@ namespace Pit.UI.BottomBar
         private int _frame;
         private int _hovered = -1;
         private bool _isLockHovered;
+        // What the skills' tooltips were told the character holds and wears.
+        private GearTypes _gear;
 
         private RectTransform Bar => (RectTransform)transform;
 
@@ -195,6 +198,8 @@ namespace Pit.UI.BottomBar
             DrawHealth(snapshot);
             DrawExperience(snapshot);
             DrawPage(page, pageCount);
+            // First: a slot redrawn below shows its tooltip with it.
+            DrawGear(snapshot.Gear);
             DrawSlots(snapshot.Slots, page);
             Switch.Show(!snapshot.IsEmpty, snapshot.IsAuto, AutoFrames[_frame]);
         }
@@ -384,6 +389,21 @@ namespace Pit.UI.BottomBar
             }
         }
 
+        /// <summary>Another weapon or body armor turns a requirement line of the shown tooltip on or off.</summary>
+        private void DrawGear(GearTypes gear)
+        {
+            if (gear.Equals(_gear))
+            {
+                return;
+            }
+
+            _gear = gear;
+            if (_hovered >= 0)
+            {
+                ShowTooltip(_hovered);
+            }
+        }
+
         private SlotLook LookOf(in BottomBarSlot slot)
         {
             if (slot.IsEmpty)
@@ -509,7 +529,7 @@ namespace Pit.UI.BottomBar
             }
             else if (slot.ItemId.IsNone)
             {
-                _skillTooltip.Show(_slots[place].Rect, TooltipBase(), slot.SkillId);
+                _skillTooltip.Show(_slots[place].Rect, TooltipBase(), slot.SkillId, _gear);
             }
             else
             {

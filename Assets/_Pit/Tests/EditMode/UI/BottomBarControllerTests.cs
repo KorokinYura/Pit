@@ -24,7 +24,8 @@ namespace Pit.Tests.UI
         [SetUp]
         public void CreateStage()
         {
-            _stage = new BottomBarStage(heroes: 2);
+            // Whirlwind tied to swords and axes, as shipped; the heroes hold none.
+            _stage = new BottomBarStage(heroes: 2, content: new TestContent().CreateWithBoundWhirlwind());
         }
 
         [TearDown]
@@ -165,6 +166,23 @@ namespace Pit.Tests.UI
             _stage.Click(_stage.View.Slots[0]);
 
             AssertUsed((0, null, "rage_potion"));
+            Assert.That(_stage.View.CooldownLine.activeSelf, Is.False);
+        }
+
+        /// <summary>Waiting wouldn't help either: the simulation refuses it with "Requirements not met.".</summary>
+        [Test]
+        public void CoolingSkill_RequirementsNotMet_AsksAnyway_SaysNoSeconds()
+        {
+            TakeControl();
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "whirlwind");
+            SetReady("whirlwind", 100);
+            _stage.Refresh();
+            Assert.That(_stage.Snapshot.Slots[0].CanBeUsed, Is.False, "precondition: no sword or axe");
+            Assert.That(_stage.Snapshot.Slots[0].SecondsLeft, Is.GreaterThan(0), "precondition: cooling");
+
+            _stage.Click(_stage.View.Slots[0]);
+
+            AssertUsed((0, "whirlwind", null));
             Assert.That(_stage.View.CooldownLine.activeSelf, Is.False);
         }
 

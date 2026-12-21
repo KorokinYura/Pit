@@ -173,9 +173,7 @@ namespace Pit.Tests.Combat
         /// <summary>The test content with whirlwind tied to swords and axes, as shipped.</summary>
         private ContentDefinitions BoundWhirlwind()
         {
-            var content = new TestContent().Create();
-            content.Skills.Find(skill => skill.Key == Bound).Weapons = WeaponType.OneHandedSword | WeaponType.TwoHandedSword | WeaponType.OneHandedAxe | WeaponType.TwoHandedAxe;
-            return content;
+            return new TestContent().CreateWithBoundWhirlwind();
         }
 
         private Entity Solo(SimTestWorld sim)

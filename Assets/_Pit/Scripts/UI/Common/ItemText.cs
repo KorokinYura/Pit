@@ -126,7 +126,7 @@ namespace Pit.UI.Common
 
             if (asset.Description.Length > 0)
             {
-                AddLine(text, descriptionColor).Append("<noparse>").Append(asset.Description).Append("</noparse></color>");
+                default(RawText).Append(AddLine(text, descriptionColor), asset.Description).Append("</color>");
             }
 
             AddLine(text, $"Price {asset.Price}");

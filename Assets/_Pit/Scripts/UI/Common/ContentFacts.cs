@@ -2,9 +2,11 @@ using System.Collections.Generic;
 using System.Text;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Unity.Entities;
 using Unity.Mathematics;
+using UnityEngine;
 
 namespace Pit.UI.Common
 {
@@ -16,6 +18,9 @@ namespace Pit.UI.Common
     public sealed class ContentFacts
     {
         private const int Always = 1000;
+        // The bits of an index into Needs.Texts.
+        private const int WeaponUnmet = 1;
+        private const int ArmorUnmet = 2;
 
         private readonly UiConfig _config;
         private readonly EntityQuery _content;
@@ -23,6 +28,8 @@ namespace Pit.UI.Common
         private readonly Dictionary<ContentId, string> _skills = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _uses = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _effects = new Dictionary<ContentId, string>();
+        // Only the skills that need a type.
+        private readonly Dictionary<ContentId, Needs> _needs = new Dictionary<ContentId, Needs>();
         private readonly Dictionary<StatType, StatLine> _stats = new Dictionary<StatType, StatLine>();
         private readonly StringBuilder _text = new StringBuilder();
         // The content query's order version at the last build: a re-bake replaces the content entity.
@@ -68,6 +75,22 @@ namespace Pit.UI.Common
         /// <summary>What using an item gives; empty for an item without a use skill.</summary>
         public string Use(ContentId item) => Find(_uses, item);
 
+        /// <summary>
+        /// What a skill needs, a line for its weapons ("Weapon: sword, axe") and one for its armor ("Armor: heavy"); a line
+        /// the gear doesn't meet (SkillRequirements) in <see cref="UiConfig.WarningColor"/>. Empty for a skill that needs nothing.
+        /// </summary>
+        public string Requirements(ContentId skill, GearTypes gear)
+        {
+            if (!_needs.TryGetValue(skill, out var needs))
+            {
+                return string.Empty;
+            }
+
+            var requirements = default(SkillRequirements);
+            int unmet = (requirements.IsWeaponMet(needs.Weapons, gear.Held) ? 0 : WeaponUnmet) | (requirements.IsArmorMet(needs.Armors, gear.Worn) ? 0 : ArmorUnmet);
+            return needs.Texts[unmet];
+        }
+
         /// <summary>What an effect does, without its duration; empty for an unknown one.</summary>
         public string Effect(ContentId effect) => Find(_effects, effect);
 
@@ -87,10 +110,16 @@ namespace Pit.UI.Common
             _skills.Clear();
             _uses.Clear();
             _effects.Clear();
+            _needs.Clear();
+            string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_config.WarningColor)}>";
             for (int i = 0; i < blob.Skills.Length; i++)
             {
                 ref var skill = ref blob.Skills[i];
                 _skills[skill.Id] = TextOf(ref blob, ref skill, isUse: false);
+                if (default(SkillRequirements).IsBound(ref skill))
+                {
+                    _needs[skill.Id] = NeedsOf(ref skill, warning);
+                }
             }
 
             for (int i = 0; i < blob.Items.Length; i++)
@@ -109,6 +138,52 @@ namespace Pit.UI.Common
                 _text.Clear();
                 AppendEffect(ref effect, "\n");
                 _effects[effect.Id] = _text.ToString();
+            }
+        }
+
+        /// <summary>The requirement lines for each way the gear can fall short, by the unmet bits.</summary>
+        private Needs NeedsOf(ref SkillBlob skill, string warning)
+        {
+            var texts = new string[(WeaponUnmet | ArmorUnmet) + 1];
+            for (int unmet = 0; unmet < texts.Length; unmet++)
+            {
+                _text.Clear();
+                if (skill.Weapons != WeaponType.None)
+                {
+                    AppendNeed("Weapon: ", (unmet & WeaponUnmet) != 0, warning);
+                    default(GearNames).AppendWeapons(_text, skill.Weapons);
+                    CloseNeed((unmet & WeaponUnmet) != 0);
+                }
+
+                if (skill.Armors != ArmorType.None)
+                {
+                    AppendNeed("Armor: ", (unmet & ArmorUnmet) != 0, warning);
+                    default(GearNames).AppendArmors(_text, skill.Armors);
+                    CloseNeed((unmet & ArmorUnmet) != 0);
+                }
+
+                texts[unmet] = _text.ToString();
+            }
+
+            return new Needs(skill.Weapons, skill.Armors, texts);
+        }
+
+        private void AppendNeed(string label, bool isUnmet, string warning)
+        {
+            NewLine();
+            if (isUnmet)
+            {
+                _text.Append(warning);
+            }
+
+            _text.Append(label);
+        }
+
+        private void CloseNeed(bool isUnmet)
+        {
+            if (isUnmet)
+            {
+                _text.Append("</color>");
             }
         }
 
@@ -270,6 +345,21 @@ namespace Pit.UI.Common
         private StringBuilder NewLine()
         {
             return _text.Length > 0 ? _text.Append('\n') : _text;
+        }
+
+        /// <summary>A skill's required types and its requirement lines, indexed by the unmet bits.</summary>
+        private readonly struct Needs
+        {
+            public readonly WeaponType Weapons;
+            public readonly ArmorType Armors;
+            public readonly string[] Texts;
+
+            public Needs(WeaponType weapons, ArmorType armors, string[] texts)
+            {
+                Weapons = weapons;
+                Armors = armors;
+                Texts = texts;
+            }
         }
 
         /// <summary>The separator, unless this is the first part since <paramref name="start"/>.</summary>
