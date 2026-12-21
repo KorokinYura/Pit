@@ -19,6 +19,12 @@
 
 Content: `Assets/_Pit/Content/Locations/` (the map prefab in `Map`, the spawn zones in `SpawnZones`, entry point; `IsHub` marks the hub). Shipped: `hub`, `field`, `cellar`. The field is the big field (below); the cellar's rat king is a one-cell zone.
 
+### Planned: map edges **[Yura, 2026-12-21]**
+
+- A location's map must not end in an empty color on any of its four sides. A forest is not always the right end, and a cliff dropping away is never one: the end fits the place, indoor maps and mountains too. **[Yura]**
+- The end is chosen **for each side** of a location: forest, shore with water, mountains, or the wall of a hall or a cellar; past it the picture fades into darkness. The sides far from the viewer may be tall (trees, rocks, walls); the near sides stay low (bushes, low rocks, a cut wall), so nothing hides a unit. **[Yura: fine for now]**
+- **[builder]** What is drawn past the edge is only scenery: no unit walks there, and it changes no path or rule.
+
 ## Enemies and spawning
 
 - Enemies live in **spawn zones**: areas of a location's map, each holding `Count` enemies of one type at once (content, per zone, with its enemy type and `RespawnTicks`). **[Yura, 2026-12-07]** **[builder]** Each enemy of a zone has its own slot. A free slot spawns its enemy at the center of a random cell of the zone (the simulation's seeded random), and that cell's center is the enemy's **home**. The roll is uniform over the zone's **free** cells, those no living enemy of the zone has as its home; only when no cell is free does it roll over all the zone's cells. A roll with a single candidate (the last free cell, or a one-cell zone) draws nothing. When the enemy dies, its slot waits the zone's `RespawnTicks` and rolls its cell again, so enemies respawn endlessly and endless farming is possible. On a location's first tick every slot spawns, so a zone with at least as many cells as enemies starts with every enemy on its own cell. A single boss is a one-cell zone of one enemy.
