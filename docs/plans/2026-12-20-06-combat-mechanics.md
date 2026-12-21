@@ -37,7 +37,7 @@
 | Milestone | What Yura sees |
 |---|---|
 | M1 — preparation | Nothing changes in play; all tests green. `CharacterDecisionSystem` and `SaveLoader` split into parts; one skill usability check |
-| M2 — weapon and armor types, magic attack, sets | Items show their weapon or armor type; a warrior skill tied to swords is greyed out and not used with an axe; the stats window shows magic attack and magic defense; jewelry gives magic defense; wearing two pieces of a set shows its partial bonus, four the full one |
+| M2 — weapon and armor types, magic attack, sets | Items show their weapon or armor type; a warrior skill tied to swords and axes (Whirlwind) is greyed out and not used with no weapon or a shield alone; Toughness gives nothing without heavy body armor (the new `iron_armor`); the stats window shows magic attack and magic defense; jewelry gives magic defense; wearing two pieces of a set shows its partial bonus, four the full one |
 | M3 — skill levels and exclusive buffs | The skills window raises a skill's level for gold and a level (a book for some); the warrior's skills hit harder by level; a stronger buff replaces a weaker one of its group, a weaker one is refused |
 | M4 — mana | A mana bar under the HP bar; skills cost mana; HP and mana come back over time; a mana potion; a warrior toggle stance that drains mana and switches off when it runs out |
 | M5 — projectiles and bows | A bow any character can wear: its basic attack shoots arrows; the archer's first version (tavern) with one bow skill; a bandit archer among the enemies; a magic bow with a magic skill on the archer's first version |
@@ -189,6 +189,7 @@ Branch `plan06-m2-types-magic-sets`. Yura's answers (2026-12-20, M2 thread), rec
 - Consumes: Task 2's `SkillRequirements.GearOf`, `AreMet`, `SkillBlob.Weapons`, `SkillBlob.Armors`.
 - Produces: a skill tooltip with a line `Weapon: sword, axe` and/or `Armor: light, heavy` under its description: a weapon family is named once when both its one- and two-handed types are listed (sword, axe, staff), else by the type's full name ("one-handed sword", "spear", "shield", "physical bow", "magic bow", "wand"); a line the selected character does not meet now is in `UiConfig.WarningColor`.
 
+- Note from Task 2's review: `BottomBarController` sends a cooling slot to the simulation only when it can't be used, so once `CanBeUsed` asks the requirements a cooling slot whose requirements are unmet shows no cooldown message, like a consumable with none left; `interface-bars-and-panels.md` says so next to the consumable case.
 - [ ] **Step 1: Write the failing tests:** `BottomBarReaderTests.Slot_RequirementsNotMet_Dimmed` (and lit again when a sword is put on); `SkillsControllerTests.KnownSkill_RequirementsNotMet_Dimmed` (an active one, and a passive whose armor is not worn), `KnownConsumableSkill_NoItem_Dimmed` if the window lists such a skill; `ContentFactsTests.Requirements_FamiliesNamedOnce` (Whirlwind → "Weapon: sword, axe"), `Requirements_ArmorLine` (Toughness → "Armor: heavy"), `Requirements_Unmet_InWarningColor`.
 - [ ] **Step 2:** Run them: they fail.
 - [ ] **Step 3:** Implement as above; the readers read the equipment buffer read-only, allocate nothing once warm, and walk only when they walk today (the roster's walk marks an equipment change).
@@ -283,14 +284,14 @@ The type at the right: the armor type ("Robe", "Light", "Heavy") for an armor pi
 - [ ] **Step 4:** Run the `UI` tests: green. Format, `console get` clean. The screenshot tour (pending if the editor is open) with a card of a set item and of an enhanced weapon; the UI reviewer gets the pictures.
 - [ ] **Step 5:** `docs/design/interface-character-windows.md`: the card's and the tooltip's new layout (Yura, 2026-12-20, reference). Commit `feat: item card and tooltip with types and sets`.
 
-### Task 7: icons of the leather armor and the amber necklace
+### Task 7: icons of the leather armor, the iron armor and the amber necklace
 
 **Reviewers:** design
 **Read:** design items-and-enhancement.md; the art flow (`docs/process.md`); skill `pit-pixel-art`
 
-- [ ] **Step 1:** A cloud session draws `leather_armor.png` and `amber_necklace.png` (32×32, the icons' style) and pushes them on `plan06-m2-types-magic-sets-art` (art flow).
-- [ ] **Step 2:** The PC session merges that branch, imports them as the other item icons are imported, and points the two items' `Icon` at them; the content tests stay green.
-- [ ] **Step 3:** Commit `art: leather armor and amber necklace icons` (the art commit and the merge, as the art flow allows).
+- [ ] **Step 1:** A cloud session draws `leather_armor.png`, `iron_armor.png` and `amber_necklace.png` (32×32, the icons' style) and pushes them on `plan06-m2-types-magic-sets-art` (art flow).
+- [ ] **Step 2:** The PC session merges that branch, imports them as the other item icons are imported, and points the three items' `Icon` at them (the shipped-content tests drop their temporary icon exceptions); the content tests stay green.
+- [ ] **Step 3:** Commit `art: leather armor, iron armor and amber necklace icons` (the art commit and the merge, as the art flow allows).
 
 ### M2 end
 
