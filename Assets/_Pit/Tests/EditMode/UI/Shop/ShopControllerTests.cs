@@ -98,7 +98,7 @@ namespace Pit.Tests.UI.Shop
 
             _stage.Hover(GoodOf(shop, "rusty_sword"));
             Assert.That(Tooltip.Name.text, Is.EqualTo("Rusty sword"));
-            Assert.That(Lines(), Is.SupersetOf(new[] { "One-handed weapon · Rank 0", "Price 300", "Right click: one to the list" }));
+            Assert.That(Lines(), Is.SupersetOf(new[] { "One-handed sword · Rank 0", "Price 300", "Right click: one to the list" }));
             Assert.That(Lines(), Has.None.StartsWith("Shift+right click"), "it doesn't stack");
             _stage.Hover(GoodOf(shop, "rage_potion"));
             Assert.That(Lines(), Is.SupersetOf(new[] { "Consumable", "Price 50", "Right click: one to the list", "Shift+right click: a whole stack (20)" }));

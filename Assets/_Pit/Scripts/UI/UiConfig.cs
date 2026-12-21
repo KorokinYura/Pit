@@ -54,7 +54,7 @@ namespace Pit.UI
 
         [Tooltip("An item's name on its card and in its tooltip, whatever its rarity (Yura, 2026-12-21); the rarity shows only in the slot's frame.")]
         public Color ItemNameColor;
-        [Tooltip("An item card's kind line (\"One-handed weapon · Rank 1\") and an item's type at its name's right; muted.")]
+        [Tooltip("An item card's kind line (\"One-handed sword · Rank 1\") and the hover tooltip's type at an item's name's right; muted.")]
         public Color ItemKindColor;
         [Tooltip("An item's enhancement: the +N before its name, the enhancement's part of a stat (\"(6 +3)\") (Yura, 2026-12-21: one color).")]
         public Color EnhancementColor;

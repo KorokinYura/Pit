@@ -279,6 +279,7 @@ Right click: equip
 
 The type at the right: the armor type ("Robe", "Light", "Heavy") for an armor piece, the weapon family ("Sword", "Axe", "Spear", "Shield", "Bow", "Staff", "Wand") for a weapon; nothing for others. The `+N` moves before the name everywhere the name shows (lists too). A stat changed by enhancement shows its base and the enhancement in brackets. The short tooltip: the name line with its type, the stats, and one line "Cloth set (2/4)". The worn count is the hovered item's owner's (a stash or shop item: the selected character's).
 
+- As built (Yura, 2026-12-21): the card's name line has no type at its right and its kind line names the type in one phrase ("One-handed sword · Rank 1", "Light helmet · Rank 0", "Robe armor · Rank 0"); the mock-ups above show the first version. The hover tooltip keeps its short type.
 - As built: the stat totals keep their sign ("Physical attack +14 (8 +6)"), as the stats' lines everywhere do; the stats come in the order of `UiConfig.StatLines`; a stat only the enhancement gives has no brackets ("Max health +6", not "(0 +6)").
 
 - [ ] **Step 1: Write the failing tests:** `ItemCardTests.Name_EnhancedPrefix` ("+3 Long sword"), `Card_TypeAtRight_ArmorAndWeapon`, `Card_EnhancedStat_ShowsBaseAndEnhancement`, `Card_SetBlock_WornPiecesAndReachedSteps`, `Tooltip_SetLine_Count`, `Card_NoSet_NoSetBlock`.

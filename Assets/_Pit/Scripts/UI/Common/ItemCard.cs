@@ -130,7 +130,7 @@ namespace Pit.UI.Common
             _selectedSets = _text.SelectedSetsVersion;
             Lock.Show(item.IsLocked);
             _text.WriteBody(_body, item, _shiftTarget);
-            Box.ShowAside(_slot!.Rect, item.Level, _text.NameOf(item.Id), _text.TypeOf(item.Id), _body);
+            Box.ShowAside(_slot!.Rect, item.Level, _text.NameOf(item.Id), "", _body);
         }
 
         private void ToggleLock()

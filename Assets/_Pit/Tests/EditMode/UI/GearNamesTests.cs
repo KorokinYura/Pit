@@ -32,7 +32,7 @@ namespace Pit.Tests.UI
             Assert.That(names, Has.None.Contains(","), "one name each");
         }
 
-        /// <summary>The item card's type at the right (Plan 06 M2 Task 6): every weapon type's family, the one- and two-handed alike.</summary>
+        /// <summary>The hover tooltip's type at the right (Plan 06 M2 Task 6): every weapon type's family, the one- and two-handed alike.</summary>
         [Test]
         public void EveryWeaponType_HasAFamily()
         {
@@ -48,10 +48,26 @@ namespace Pit.Tests.UI
             }));
         }
 
+        /// <summary>The kind line's full name of one weapon type (Yura, 2026-12-21): every type has its own, "one-handed sword" apart from "two-handed sword".</summary>
+        [Test]
+        public void EveryWeaponType_HasAFullName()
+        {
+            var names = Enum.GetValues(typeof(WeaponType)).Cast<WeaponType>().Where(type => type != WeaponType.None)
+                .Select(type => (type, default(GearNames).AppendWeapon(new StringBuilder(), type).ToString())).ToList();
+
+            Assert.That(names.Select(name => name.Item2), Is.Unique.And.All.Not.Empty);
+            Assert.That(names, Is.SupersetOf(new[]
+            {
+                (WeaponType.OneHandedSword, "one-handed sword"), (WeaponType.TwoHandedAxe, "two-handed axe"), (WeaponType.Shield, "shield"),
+                (WeaponType.MagicBow, "magic bow"), (WeaponType.Wand, "wand"),
+            }));
+        }
+
         [Test]
         public void None_WritesNothing()
         {
             Assert.That(default(GearNames).AppendFamily(new StringBuilder(), WeaponType.None).ToString(), Is.Empty);
+            Assert.That(default(GearNames).AppendWeapon(new StringBuilder(), WeaponType.None).ToString(), Is.Empty);
             Assert.That(default(GearNames).AppendWeapons(new StringBuilder(), WeaponType.None).ToString(), Is.Empty);
             Assert.That(default(GearNames).AppendArmors(new StringBuilder(), ArmorType.None).ToString(), Is.Empty);
         }
