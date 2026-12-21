@@ -48,8 +48,9 @@ namespace Pit.Tests.Content
             Assert.That(items, Is.Not.Empty);
             foreach (var item in items)
             {
-                // leather_armor borrows cloth_armor's icon until its own is drawn (Plan 06 M2, Yura 2026-12-20).
-                AssertShown(item.name, item.Icon, item.DisplayName, item.Description, item.name == "leather_armor" ? "cloth_armor" : item.name);
+                // leather_armor (Yura 2026-12-20) and iron_armor (Plan 06 M2 Task 2) borrow cloth_armor's icon until their own are drawn.
+                bool isBorrowed = item.name == "leather_armor" || item.name == "iron_armor";
+                AssertShown(item.name, item.Icon, item.DisplayName, item.Description, isBorrowed ? "cloth_armor" : item.name);
             }
         }
 

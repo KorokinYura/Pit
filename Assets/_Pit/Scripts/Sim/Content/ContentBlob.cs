@@ -341,6 +341,10 @@ namespace Pit.Sim.Content
         public int InventorySlotBonus;
         /// <summary>A passive: while it is known, a one-handed weapon fits the off hand.</summary>
         public bool AllowsDualWield;
+        /// <summary>Any of these held in either hand; None: no weapon needed (SkillRequirements).</summary>
+        public WeaponType Weapons;
+        /// <summary>A passive's: the body armor is one of these; None: any (SkillRequirements).</summary>
+        public ArmorType Armors;
 
         /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => HealPercent > 0 || HealAmount > 0;

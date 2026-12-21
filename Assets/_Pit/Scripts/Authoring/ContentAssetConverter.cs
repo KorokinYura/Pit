@@ -162,6 +162,8 @@ namespace Pit.Authoring
                 PassiveModifiers = ToModifiers(asset.PassiveModifiers),
                 InventorySlotBonus = asset.InventorySlotBonus,
                 AllowsDualWield = asset.AllowsDualWield,
+                Weapons = asset.Weapons,
+                Armors = asset.Armors,
             };
         }
 

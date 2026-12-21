@@ -1018,6 +1018,105 @@ namespace Pit.Tests.Content
             Assert.That((cloak.Weapon, cloak.Armor), Is.EqualTo((WeaponType.None, ArmorType.None)));
         }
 
+        /// <summary>The basic attack takes no requirement (M2 [builder]): a character can always swing.</summary>
+        [Test]
+        public void Build_RequirementOnBasicAttack_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "slash").Weapons = WeaponType.OneHandedSword;
+
+            AssertSkillThrows(definitions, "slash");
+        }
+
+        /// <summary>A consumable's use skill takes no requirement (M2 [builder]): a potion works in any hands.</summary>
+        [Test]
+        public void Build_RequirementOnConsumableUseSkill_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "drink_rage").Weapons = WeaponType.OneHandedSword;
+
+            AssertSkillThrows(definitions, "drink_rage");
+        }
+
+        /// <summary>Enemies hold no equipment, so their skills (and basic attacks) take no requirement (M2 [builder]).</summary>
+        [Test]
+        public void Build_RequirementOnEnemySkill_Throws()
+        {
+            foreach (var key in new[] { "bite", "poison_bite" })
+            {
+                var definitions = new TestContent().Create();
+                Skill(definitions, key).Weapons = WeaponType.OneHandedAxe;
+                AssertSkillThrows(definitions, key);
+            }
+        }
+
+        /// <summary>
+        /// A passive that changes slots takes no requirement (M2 [builder]): taking a weapon off must not drop the off hand's
+        /// weapon or shrink a full inventory.
+        /// </summary>
+        [Test]
+        public void Build_RequirementOnDualWieldOrSlotPassive_Throws()
+        {
+            var dualWield = new TestContent().Create();
+            Skill(dualWield, "dual_wield").Weapons = WeaponType.OneHandedSword;
+            AssertSkillThrows(dualWield, "dual_wield");
+
+            var packMule = new TestContent().Create();
+            Skill(packMule, "pack_mule").Armors = ArmorType.Light;
+            AssertSkillThrows(packMule, "pack_mule");
+        }
+
+        /// <summary>Active skills are bound only to weapon types (Yura, 2026-12-21).</summary>
+        [Test]
+        public void Build_ArmorRequirementOnActiveSkill_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "whirlwind").Armors = ArmorType.Heavy;
+
+            AssertSkillThrows(definitions, "whirlwind");
+        }
+
+        /// <summary>A requirement holds only known type bits; several of them mean "any of these".</summary>
+        [Test]
+        public void Build_SkillRequirementUnknownBit_Throws()
+        {
+            var weapon = new TestContent().Create();
+            Skill(weapon, "whirlwind").Weapons = WeaponType.OneHandedSword | (WeaponType)2048;
+            AssertSkillThrows(weapon, "whirlwind");
+
+            var armor = new TestContent().Create();
+            Skill(armor, "toughness").Armors = ArmorType.Heavy | (ArmorType)8;
+            AssertSkillThrows(armor, "toughness");
+        }
+
+        [Test]
+        public void Build_SkillRequirements_Baked()
+        {
+            var definitions = new TestContent().Create();
+            var swordsAndAxes = WeaponType.OneHandedSword | WeaponType.TwoHandedAxe;
+            Skill(definitions, "whirlwind").Weapons = swordsAndAxes;
+            Skill(definitions, "toughness").Weapons = WeaponType.Shield;
+            Skill(definitions, "toughness").Armors = ArmorType.Light | ArmorType.Heavy;
+            Skill(definitions, "battle_cry").Weapons = WeaponType.Wand;
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+            ref var whirlwind = ref content.Skills[content.FindSkill(new ContentId("whirlwind"))];
+            ref var toughness = ref content.Skills[content.FindSkill(new ContentId("toughness"))];
+            ref var cry = ref content.Skills[content.FindSkill(new ContentId("battle_cry"))];
+            ref var slash = ref content.Skills[content.FindSkill(new ContentId("slash"))];
+
+            Assert.That((whirlwind.Weapons, whirlwind.Armors), Is.EqualTo((swordsAndAxes, ArmorType.None)));
+            Assert.That((toughness.Weapons, toughness.Armors), Is.EqualTo((WeaponType.Shield, ArmorType.Light | ArmorType.Heavy)));
+            Assert.That((cry.Weapons, cry.Armors), Is.EqualTo((WeaponType.Wand, ArmorType.None)), "a class's starting skill may be bound");
+            Assert.That((slash.Weapons, slash.Armors), Is.EqualTo((WeaponType.None, ArmorType.None)));
+        }
+
+        private void AssertSkillThrows(ContentDefinitions definitions, string key)
+        {
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
+        }
+
         private ItemDefinition Item(ContentDefinitions definitions, string key)
         {
             return definitions.Items.Find(item => item.Key == key);

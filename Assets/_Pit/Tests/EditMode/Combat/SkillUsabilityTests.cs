@@ -17,6 +17,7 @@ namespace Pit.Tests.Combat
     {
         private const string Skill = "drink_rage";
         private const string Item = "rage_potion";
+        private const string Bound = "whirlwind";
 
         /// <summary>The check alone and the swing start give the same answer, in the same tick.</summary>
         [TestCase(null, false, SkillUseResult.None)]
@@ -141,6 +142,40 @@ namespace Pit.Tests.Combat
             sim.Put(sim.InventoryOf(hero), 0, "no_such_item", 1);
 
             Assert.That(usability.CheckItem(hero, default, Id("no_such_item"), Content(sim)), Is.EqualTo(SkillUseResult.None));
+        }
+
+        /// <summary>
+        /// Requirements are asked before the cooldown (M2 [builder]): waiting doesn't cure them. The swing start gives the
+        /// same answer; a unit without equipment (an enemy) holds and wears nothing.
+        /// </summary>
+        [Test]
+        public void Check_RequirementsNotMet_BeforeCooldown()
+        {
+            using var sim = new SimTestWorld(BoundWhirlwind(), decisions: false);
+            var hero = Solo(sim);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+            sim.OrderSkill(hero, Bound, rat);
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(hero).Value, Is.EqualTo(SkillUseResult.RequirementsNotMet), "the swing start, no weapon");
+
+            SetReadyTick(sim, hero, Bound, sim.CurrentTick + 100);
+            var usability = Usability(sim);
+            Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.RequirementsNotMet), "no weapon, cooling");
+            Assert.That(Check(sim, ref usability, rat, Bound), Is.EqualTo(SkillUseResult.RequirementsNotMet), "no equipment at all");
+
+            sim.Equip(hero, "great_axe", 0);
+            Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.OnCooldown), "an axe, cooling");
+
+            SetReadyTick(sim, hero, Bound, sim.CurrentTick + 1);
+            Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.None), "an axe, ready");
+        }
+
+        /// <summary>The test content with whirlwind tied to swords and axes, as shipped.</summary>
+        private ContentDefinitions BoundWhirlwind()
+        {
+            var content = new TestContent().Create();
+            content.Skills.Find(skill => skill.Key == Bound).Weapons = WeaponType.OneHandedSword | WeaponType.TwoHandedSword | WeaponType.OneHandedAxe | WeaponType.TwoHandedAxe;
+            return content;
         }
 
         private Entity Solo(SimTestWorld sim)

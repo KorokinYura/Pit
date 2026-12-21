@@ -309,13 +309,14 @@ namespace Pit.Tests.Content
         /// Every shipped main-slot item has a look: complete worn clips (and off-hand clips for a one-handed weapon, over
         /// clips for a cloak) that fit the warrior's rig, each cut from a sheet of its own in the new art (drawn in its
         /// colors, so its tint is white: the sprites as drawn). This checks what ships, not a rule. The one exception is a
-        /// tinted variant: leather_armor is drawn with cloth_armor's sheet tinted until its own sprite (Yura, 2026-12-20).
+        /// tinted variant: leather_armor (Yura, 2026-12-20) and iron_armor (Plan 06 M2 Task 2) are drawn with cloth_armor's
+        /// sheet tinted until their own sprites.
         /// </summary>
         [Test]
         public void EveryShippedMainSlotItem_HasCompleteGearLook()
         {
             var warrior = WarriorLook();
-            var tintedVariants = new Dictionary<string, string> { ["leather_armor"] = "cloth_armor" };
+            var tintedVariants = new Dictionary<string, string> { ["leather_armor"] = "cloth_armor", ["iron_armor"] = "cloth_armor" };
             foreach (var item in ShippedMainSlotItems())
             {
                 bool isVariant = tintedVariants.TryGetValue(item.name, out var sheetOwner);

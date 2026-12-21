@@ -107,6 +107,15 @@ namespace Pit.Sim.Content
         public int InventorySlotBonus;
         /// <summary>Only for passive skills: while it is known, a one-handed weapon fits the off hand (EquipmentFit.AreHandsValid).</summary>
         public bool AllowsDualWield;
+        /// <summary>
+        /// The weapon types of which the user must hold one, in either hand (SkillRequirements); None: no weapon needed.
+        /// Never on a basic attack, a consumable's use skill, an enemy's skill or a passive that changes slots.
+        /// </summary>
+        public WeaponType Weapons;
+        /// <summary>
+        /// Only for passive skills: the armor types of which the body armor must be one (SkillRequirements); None: any.
+        /// </summary>
+        public ArmorType Armors;
 
         /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => HealPercent > 0 || HealAmount > 0;

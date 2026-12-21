@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -13,6 +14,8 @@ namespace Pit.Tests.Items
 {
     public sealed class EquipmentTests
     {
+        private const string HeavyArmor = "iron_armor";
+
         [Test]
         public void Hire_HasTwelveEmptySlotsInLayoutOrder()
         {
@@ -308,6 +311,72 @@ namespace Pit.Tests.Items
 
             Assert.That(HasEffect(sim, hero, "battle_cry_fx"), Is.True);
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(18));
+        }
+
+        /// <summary>
+        /// A passive bound to an armor type (Yura, 2026-12-21: Toughness needs heavy armor) gives nothing while the body
+        /// armor is of another type; a heavy helmet doesn't count (only the body piece does).
+        /// </summary>
+        [Test]
+        public void BoundPassive_GivesNothingWithoutItsArmor()
+        {
+            using var sim = new SimTestWorld(HeavyToughness());
+            var hero = LearnedToughness(sim);
+            sim.Equip(hero, "iron_helmet", 2);
+            sim.Equip(hero, "cloth_armor", 3);
+            sim.Tick();
+
+            // Level 2 base MaxHp is 110; the cloth armor adds 5; toughness nothing.
+            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(115));
+            Assert.That(ToughnessModifiers(sim, hero), Is.Zero);
+        }
+
+        /// <summary>Putting the armor on rebuilds the stats with the passive; taking it off drops it again.</summary>
+        [Test]
+        public void BoundPassive_ReturnsWhenArmorPutOn()
+        {
+            using var sim = new SimTestWorld(HeavyToughness());
+            var hero = LearnedToughness(sim);
+            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(110), "precondition: no armor, no toughness");
+
+            sim.Put(sim.InventoryOf(hero), 0, HeavyArmor, 1);
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), 3);
+            sim.Tick();
+
+            Assert.That(sim.SeenItem(sim.EquipmentOf(hero), 3), Is.EqualTo(new ContentId(HeavyArmor)), "precondition: worn");
+            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(121), "110 + 10 percent");
+            Assert.That(ToughnessModifiers(sim, hero), Is.EqualTo(1));
+
+            sim.MoveItem(sim.EquipmentOf(hero), 3, sim.InventoryOf(hero), 0);
+            sim.Tick();
+
+            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(110), "taken off");
+            Assert.That(ToughnessModifiers(sim, hero), Is.Zero);
+        }
+
+        /// <summary>The test content with toughness tied to heavy armor, as shipped, and a heavy body armor without stats.</summary>
+        private ContentDefinitions HeavyToughness()
+        {
+            var content = new TestContent().Create();
+            content.Skills.Find(skill => skill.Key == "toughness").Armors = ArmorType.Heavy;
+            content.Items.Add(new ItemDefinition { Key = HeavyArmor, Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Armor, Armor = ArmorType.Heavy, Rank = 1, Price = 2000 });
+            return content;
+        }
+
+        private Entity LearnedToughness(SimTestWorld sim)
+        {
+            var hero = sim.Hire("a", "warrior");
+            sim.SetLevel(hero, 2);
+            sim.Gold = 300;
+            sim.Learn(hero, "toughness");
+            Assert.That(sim.EntityManager.GetBuffer<KnownSkill>(hero).AsNativeArray().ToArray().Any(known => known.SkillId == new ContentId("toughness")), Is.True, "precondition: learned");
+            return hero;
+        }
+
+        private int ToughnessModifiers(SimTestWorld sim, Entity unit)
+        {
+            var id = new ContentId("toughness");
+            return sim.EntityManager.GetBuffer<StatModifier>(unit).AsNativeArray().ToArray().Count(modifier => modifier.SourceSkillId == id);
         }
 
         private StatBlock Stats(SimTestWorld sim, Entity unit)

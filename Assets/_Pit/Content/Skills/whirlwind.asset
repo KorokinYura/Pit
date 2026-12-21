@@ -29,3 +29,6 @@ MonoBehaviour:
   IsPassive: 0
   PassiveModifiers: []
   InventorySlotBonus: 0
+  AllowsDualWield: 0
+  Weapons: 15
+  Armors: 0

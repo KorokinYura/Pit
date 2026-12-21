@@ -48,5 +48,10 @@ namespace Pit.ContentAssets
         public int InventorySlotBonus;
         [Tooltip("A passive only: while the character knows it, a one-handed weapon fits the off hand.")]
         public bool AllowsDualWield;
+        [Header("Requirements")]
+        [Tooltip("Usable (a passive: works) only while the character holds a weapon of one of these types, in either hand; none: no weapon needed. Never on a basic attack, a consumable's use skill, an enemy's skill, or a passive that allows dual wield or adds inventory slots.")]
+        public WeaponType Weapons;
+        [Tooltip("A passive only: works only while the character's body armor is of one of these types; none: any armor or none.")]
+        public ArmorType Armors;
     }
 }

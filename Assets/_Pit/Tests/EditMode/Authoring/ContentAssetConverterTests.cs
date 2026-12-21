@@ -321,6 +321,22 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_SkillRequirements()
+        {
+            var cut = Create<SkillAsset>("cut");
+            cut.Weapons = WeaponType.OneHandedSword | WeaponType.OneHandedAxe;
+            var guard = Create<SkillAsset>("guard");
+            guard.IsPassive = true;
+            guard.Weapons = WeaponType.Shield;
+            guard.Armors = ArmorType.Heavy;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { cut, guard });
+
+            Assert.That((content.Skills[0].Weapons, content.Skills[0].Armors), Is.EqualTo((WeaponType.OneHandedSword | WeaponType.OneHandedAxe, ArmorType.None)));
+            Assert.That((content.Skills[1].Weapons, content.Skills[1].Armors), Is.EqualTo((WeaponType.Shield, ArmorType.Heavy)));
+        }
+
+        [Test]
         public void Convert_ItemPriceAndShop()
         {
             var ring = Create<ItemAsset>("ring");

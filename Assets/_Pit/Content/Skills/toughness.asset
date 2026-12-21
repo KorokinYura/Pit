@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: toughness
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Toughness
-  Description: Passively raises maximum health.
+  Description: Passively raises maximum health while heavy armor is worn.
   Icon: {fileID: 21300000, guid: c9b6741618cacbe40b6b3f964706e0e1, type: 3}
   Category: 110
   Target: 0
@@ -32,3 +32,6 @@ MonoBehaviour:
     Flat: 0
     Percent: 10
   InventorySlotBonus: 0
+  AllowsDualWield: 0
+  Weapons: 0
+  Armors: 4

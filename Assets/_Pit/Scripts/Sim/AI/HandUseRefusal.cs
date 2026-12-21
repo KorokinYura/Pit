@@ -18,8 +18,8 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The item is asked for before everything else, unlike at the swing start: with none left, waiting for the cooldown
-        /// wouldn't help. <paramref name="skillId"/> is the skill the slot casts (ContentBlob.UsedSkill); one missing from
-        /// content is not refused here, only its item is asked for.
+        /// wouldn't help (the requirements come before the cooldown in Check itself). <paramref name="skillId"/> is the skill
+        /// the slot casts (ContentBlob.UsedSkill); one missing from content is not refused here, only its item is asked for.
         /// </summary>
         public bool IsRefused(Entity character, ContentId skillId, ContentId itemId, ref SkillUsability usability, BlobAssetReference<ContentBlob> content, uint tick, out FixedString128Bytes reason)
         {
@@ -42,6 +42,10 @@ namespace Pit.Sim.AI
 
                 case SkillUseResult.OnCooldown:
                     reason = "Not ready yet.";
+                    return true;
+
+                case SkillUseResult.RequirementsNotMet:
+                    reason = "Requirements not met.";
                     return true;
 
                 default:

@@ -381,7 +381,7 @@ namespace Pit.Tests.Content
             var armor = new (string Key, ArmorType Type)[]
             {
                 ("cloth_hood", ArmorType.Robe), ("cloth_armor", ArmorType.Robe), ("cloth_gloves", ArmorType.Robe), ("cloth_boots", ArmorType.Robe),
-                ("leather_cap", ArmorType.Light), ("leather_armor", ArmorType.Light), ("iron_helmet", ArmorType.Heavy),
+                ("leather_cap", ArmorType.Light), ("leather_armor", ArmorType.Light), ("iron_helmet", ArmorType.Heavy), ("iron_armor", ArmorType.Heavy),
             };
 
             foreach (var (key, type) in weapons)
@@ -424,6 +424,65 @@ namespace Pit.Tests.Content
             var layout = default(EquipmentLayout);
             Assert.That(warrior.StartingGear.Length, Is.EqualTo(1));
             Assert.That((warrior.StartingGear[0].ItemId, warrior.StartingGear[0].Slot), Is.EqualTo((leather.Id, layout.SlotOf(EquipmentSlotKind.Armor))));
+        }
+
+        /// <summary>
+        /// The shipped bound skills (M2 Task 2): whirlwind needs a sword or an axe, one- or two-handed; toughness heavy armor.
+        /// Nothing else ships bound yet.
+        /// </summary>
+        [Test]
+        public void ShippedSkills_WhirlwindNeedsSwordOrAxe_ToughnessHeavyArmor()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var whirlwind = ref content.Skills[content.FindSkill(new ContentId("whirlwind"))];
+            ref var toughness = ref content.Skills[content.FindSkill(new ContentId("toughness"))];
+            var swordsAndAxes = WeaponType.OneHandedSword | WeaponType.TwoHandedSword | WeaponType.OneHandedAxe | WeaponType.TwoHandedAxe;
+
+            Assert.That((whirlwind.Weapons, whirlwind.Armors), Is.EqualTo((swordsAndAxes, ArmorType.None)));
+            Assert.That((toughness.IsPassive, toughness.Weapons, toughness.Armors), Is.EqualTo((true, WeaponType.None, ArmorType.Heavy)));
+            for (int i = 0; i < content.Skills.Length; i++)
+            {
+                ref var skill = ref content.Skills[i];
+                bool isBound = skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
+                Assert.That(isBound, Is.EqualTo(skill.Id == whirlwind.Id || skill.Id == toughness.Id), $"skill {i} bound");
+            }
+        }
+
+        /// <summary>
+        /// Every armor type a shipped passive needs is met by a shipped body armor the general store sells, so the passive can
+        /// work in play: heavy iron_armor for toughness (rank 1, a step above leather_armor; placeholder numbers).
+        /// </summary>
+        [Test]
+        public void ShippedArmorBoundPassives_HaveABodyArmorOfTheirType()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var store = ref content.Shops[content.FindShop(new ContentId("general_store"))];
+            var sold = ArmorType.None;
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var item = ref content.Items[i];
+                sold |= item.Equipment == EquipmentType.Armor && store.Sells(item.Id) ? item.Armor : ArmorType.None;
+            }
+
+            int bound = 0;
+            for (int i = 0; i < content.Skills.Length; i++)
+            {
+                ref var skill = ref content.Skills[i];
+                bound += skill.Armors != ArmorType.None ? 1 : 0;
+                Assert.That(skill.Armors == ArmorType.None || (skill.Armors & sold) != ArmorType.None, Is.True, $"skill {i} needs {skill.Armors}; the store sells body armor of {sold}");
+            }
+
+            Assert.That(bound, Is.GreaterThan(0), "precondition: an armor-bound passive ships");
+            ref var iron = ref content.Items[content.FindItem(new ContentId("iron_armor"))];
+            ref var leather = ref content.Items[content.FindItem(new ContentId("leather_armor"))];
+            ref var helmet = ref content.Items[content.FindItem(new ContentId("iron_helmet"))];
+            Assert.That((iron.Equipment, iron.Armor, iron.Rank), Is.EqualTo((EquipmentType.Armor, ArmorType.Heavy, 1)));
+            Assert.That(FlatOf(ref iron, StatType.Defense), Is.GreaterThan(FlatOf(ref leather, StatType.Defense)), "Defense above leather_armor's");
+            Assert.That(FlatOf(ref iron, StatType.MaxHp), Is.GreaterThan(FlatOf(ref leather, StatType.MaxHp)), "MaxHp above leather_armor's");
+            Assert.That(iron.Price, Is.GreaterThan(helmet.Price), "priced above iron_helmet");
+            Assert.That(iron.MaxEnhancementLevel, Is.EqualTo(helmet.MaxEnhancementLevel), "enhanced like iron_helmet");
         }
 
         [Test]

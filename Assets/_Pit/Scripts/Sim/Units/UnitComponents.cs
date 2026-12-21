@@ -81,6 +81,8 @@ namespace Pit.Sim.Units
         NoItem = 50,
         /// <summary>The unit's previous swing has not landed yet; nothing new starts.</summary>
         Swinging = 60,
+        /// <summary>The user holds or wears none of the skill's types (SkillRequirements).</summary>
+        RequirementsNotMet = 70,
     }
 
     /// <summary>Outcome of the unit's last skill attempt; read by AI and UI.</summary>

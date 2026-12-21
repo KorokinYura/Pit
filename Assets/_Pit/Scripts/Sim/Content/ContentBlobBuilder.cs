@@ -38,6 +38,18 @@ namespace Pit.Sim.Content
         /// <summary>The most enemies one spawn zone holds: a guard against content typos, not a balance value.</summary>
         public const int MaxZoneEnemies = 1000;
 
+        /// <summary>
+        /// Every known WeaponType bit (the highest is Wand), for the item and skill type checks: a value appended to the enum
+        /// must be added here.
+        /// </summary>
+        private const WeaponType KnownWeaponTypes = (WeaponType)((int)WeaponType.Wand * 2 - 1);
+
+        /// <summary>
+        /// Every known ArmorType bit (the highest is Heavy), for the item and skill type checks: a value appended to the enum
+        /// must be added here.
+        /// </summary>
+        private const ArmorType KnownArmorTypes = (ArmorType)((int)ArmorType.Heavy * 2 - 1);
+
         /// <param name="economy">The economy config the content is checked against (the crystal item and its value); its
         /// default configures no crystal item, so no crystal checks run.</param>
         /// <param name="decisions">The AI config enemy reach is checked against (MinSearchRadius); its default has no
@@ -69,6 +81,7 @@ namespace Pit.Sim.Content
                 BuildSkills(ref builder, ref root, definitions.Skills, ids);
                 BuildEffects(ref builder, ref root, definitions.Effects);
                 RejectChancyBuffs(definitions);
+                RejectBoundAlwaysUsableSkills(definitions);
                 BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
                 BuildItems(ref builder, ref root, definitions.Items, definitions.Skills, ids);
                 BuildLootTables(ref builder, ref root, definitions.LootTables, ids);
@@ -316,6 +329,9 @@ namespace Pit.Sim.Content
                 entry.IsPassive = definition.IsPassive;
                 entry.InventorySlotBonus = definition.InventorySlotBonus;
                 entry.AllowsDualWield = definition.AllowsDualWield;
+                entry.Weapons = definition.Weapons;
+                entry.Armors = definition.Armors;
+                RejectBadRequirements(definition);
                 var passiveModifiers = builder.Allocate(ref entry.PassiveModifiers, definition.PassiveModifiers.Count);
                 for (int m = 0; m < definition.PassiveModifiers.Count; m++)
                 {
@@ -550,8 +566,7 @@ namespace Pit.Sim.Content
         /// </summary>
         private void ValidateItemTypes(ItemDefinition definition)
         {
-            // The highest values of the enums: a value appended there must raise its bound here.
-            if (!IsOneKnownBit((int)definition.Weapon, (int)WeaponType.Wand) || !IsOneKnownBit((int)definition.Armor, (int)ArmorType.Heavy))
+            if (!IsOneKnownBit((int)definition.Weapon, (int)KnownWeaponTypes) || !IsOneKnownBit((int)definition.Armor, (int)KnownArmorTypes))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has weapon type {definition.Weapon} and armor type {definition.Armor}; an item holds at most one known type of each.");
             }
@@ -568,10 +583,10 @@ namespace Pit.Sim.Content
             }
         }
 
-        /// <summary>No bit (0), or one bit no higher than the highest known value.</summary>
-        private bool IsOneKnownBit(int value, int highest)
+        /// <summary>No bit (0), or one bit among the known ones.</summary>
+        private bool IsOneKnownBit(int value, int known)
         {
-            return value >= 0 && value <= highest && (value & (value - 1)) == 0;
+            return (value & ~known) == 0 && (value & (value - 1)) == 0;
         }
 
         /// <summary>A shop sells only priced items (a free one would let a single request fill the whole stash), and never a trophy.</summary>
@@ -692,6 +707,64 @@ namespace Pit.Sim.Content
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{recipe.Key}' takes {cost} crystals but its result dismantles into {yield}; crafting must not make crystals.");
                 }
+            }
+        }
+
+        /// <summary>
+        /// A skill's requirements hold only known type bits (several mean "any of these"), and an armor type only on a
+        /// passive: active skills are bound only to weapon types (Yura, 2026-12-21). A passive that changes slots
+        /// (AllowsDualWield, InventorySlotBonus) takes none, so taking a weapon off never drops the off hand's weapon or
+        /// shrinks a filled inventory.
+        /// </summary>
+        private void RejectBadRequirements(SkillDefinition definition)
+        {
+            bool hasUnknownBits = (definition.Weapons & ~KnownWeaponTypes) != WeaponType.None || (definition.Armors & ~KnownArmorTypes) != ArmorType.None;
+            bool changesSlots = definition.AllowsDualWield || definition.InventorySlotBonus != 0;
+            if (hasUnknownBits || (definition.Armors != ArmorType.None && !definition.IsPassive) || (IsBound(definition) && changesSlots))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' needs weapon types {definition.Weapons} and armor types {definition.Armors}; only known types, an armor type only on a passive skill, and none on a passive that allows dual wield or adds inventory slots.");
+            }
+        }
+
+        /// <summary>Whether the skill needs any weapon or armor type.</summary>
+        private bool IsBound(SkillDefinition skill)
+        {
+            return skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
+        }
+
+        /// <summary>
+        /// Skills used where no equipment is asked for take no requirement (M2 [builder]): a class's basic attack (a
+        /// character can always swing), a consumable's use skill (a potion works in any hands), and an enemy's basic attack
+        /// and skills (enemies hold nothing). An unknown key is left to the reference checks.
+        /// </summary>
+        private void RejectBoundAlwaysUsableSkills(ContentDefinitions definitions)
+        {
+            foreach (var characterClass in definitions.Classes)
+            {
+                RejectBound(definitions.Skills, characterClass.BasicAttackSkill, $"the basic attack of class '{characterClass.Key}'");
+            }
+
+            foreach (var item in definitions.Items)
+            {
+                RejectBound(definitions.Skills, item.UseSkill, $"the use skill of item '{item.Key}'");
+            }
+
+            foreach (var enemy in definitions.Enemies)
+            {
+                RejectBound(definitions.Skills, enemy.BasicAttackSkill, $"the basic attack of enemy '{enemy.Key}'");
+                foreach (var skillKey in enemy.Skills)
+                {
+                    RejectBound(definitions.Skills, skillKey, $"a skill of enemy '{enemy.Key}'");
+                }
+            }
+        }
+
+        private void RejectBound(List<SkillDefinition> skills, string? skillKey, string use)
+        {
+            var skill = string.IsNullOrEmpty(skillKey) ? null : skills.Find(definition => definition.Key == skillKey);
+            if (skill != null && IsBound(skill))
+            {
+                throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it takes no weapon or armor type; it has {skill.Weapons} and {skill.Armors}.");
             }
         }
 
