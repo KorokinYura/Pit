@@ -14,7 +14,8 @@ namespace Pit.Presentation.Map
     /// the depth of its side's <see cref="MapEdgeAsset"/>, the edge's ground on the Ground tilemap, a prop on the Walls
     /// tilemap (so it blends, sorts and turns see-through as the map's own) and the darkness, thicker with the distance:
     /// over the ground a shade in a tilemap of its own, on the props a tint. The map's own cells past the outline keep their
-    /// tiles and only darken. The roads that leave the map go on into the dark with no prop over them.
+    /// tiles and only darken. Where it is wholly dark no prop is drawn, the map's own neither: nothing of it would show but
+    /// its shape, over the trees behind it. The roads that leave the map go on into the dark with no prop over them.
     /// </summary>
     public sealed class MapSurroundings
     {
@@ -23,8 +24,6 @@ namespace Pit.Presentation.Map
         // Ground blends half a cell over the cells beside it, so the ones around the last ground cells are dark too: one row
         // along a side, and round an arc those a diagonal step away.
         private const float RimCells = 1.45f;
-        // The sprite shaders' tint.
-        private const string ColorProperty = "_Color";
 
         // An instance field (static is kept for const); a profiler recorder finds the marker by its name.
         private readonly ProfilerMarker _drawMarker = new ProfilerMarker("Pit.MapSurroundings.Draw");
@@ -181,7 +180,7 @@ namespace Pit.Presentation.Map
             return math.cmax(math.abs(cell - nearest)) == 1 && outline.Distance(CenterOf(nearest)) > 0f;
         }
 
-        /// <summary>One cell of the strip: ground, the shade over it, and a prop unless the cell is a gap, a road's or nearly dark.</summary>
+        /// <summary>One cell of the strip: ground, the shade over it, and a prop unless the cell is a gap, a road's, wholly dark or in the last cell's width.</summary>
         private void Grow(MapEdgeAsset edge, int2 cell, float distance, EdgeScatter scatter, Vector3 stepX, Vector3 stepY)
         {
             var place = ToTilemap(cell);
@@ -194,13 +193,13 @@ namespace Pit.Presentation.Map
             }
 
             Shade(place, fade);
-            if (distance <= edge.Depth - 1f && !_keptClear.Contains(cell) && scatter.TryPick(edge, cell, out var prop, out var offset))
+            if (fade < 1f && distance <= edge.Depth - 1f && !_keptClear.Contains(cell) && scatter.TryPick(edge, cell, out var prop, out var offset))
             {
                 _walls.Add(new TileChangeData(place, prop, TintAt(fade), Matrix4x4.Translate(offset.x * stepX + offset.y * stepY)));
             }
         }
 
-        /// <summary>One of the map's own cells past the outline: its tiles stay, under the shade or tinted.</summary>
+        /// <summary>One of the map's own cells past the outline: its tiles stay, under the shade or tinted; in full darkness its props go.</summary>
         private void Darken(LocationMap map, Vector3Int cell, float fade)
         {
             Shade(cell, fade);
@@ -211,10 +210,14 @@ namespace Pit.Presentation.Map
         private void Tint(Tilemap tilemap, Vector3Int cell, float fade, List<TileChangeData> changes)
         {
             var tile = tilemap.GetTile(cell);
-            if (tile != null && fade > 0f)
+            if (tile == null || fade <= 0f)
             {
-                changes.Add(new TileChangeData(cell, tile, TintAt(fade), tilemap.GetTransformMatrix(cell)));
+                return;
             }
+
+            changes.Add(fade < 1f
+                ? new TileChangeData(cell, tile, TintAt(fade), tilemap.GetTransformMatrix(cell))
+                : new TileChangeData(cell, null, Color.white, Matrix4x4.identity));
         }
 
         private void Shade(Vector3Int cell, float fade)
@@ -288,12 +291,6 @@ namespace Pit.Presentation.Map
                 renderer.sharedMaterial = ground.sharedMaterial;
             }
 
-            // On the renderer, not on the tiles or the tilemap: their colors are a byte per channel in linear color, too coarse
-            // for a near black (it came out green).
-            var properties = new MaterialPropertyBlock();
-            properties.SetColor(ColorProperty, _config.EdgeDarkness);
-            renderer.SetPropertyBlock(properties);
-
             return layer;
         }
 
@@ -304,7 +301,9 @@ namespace Pit.Presentation.Map
                 tile = ScriptableObject.CreateInstance<Tile>();
                 tile.name = "EdgeShade";
                 tile.sprite = _config.EdgeShadeSprite;
-                tile.color = new Color(1f, 1f, 1f, fade);
+                // A byte per channel in linear color: exact for black, coarse for a color near it.
+                var darkness = _config.EdgeDarkness;
+                tile.color = new Color(darkness.r, darkness.g, darkness.b, fade);
                 tile.colliderType = Tile.ColliderType.None;
                 _shadeTiles.Add(fade, tile);
             }

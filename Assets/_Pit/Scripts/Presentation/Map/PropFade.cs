@@ -13,24 +13,27 @@ namespace Pit.Presentation.Map
     /// continuous cell coordinates; its own transform moves where it stands) and whose sprite there overlaps the unit's drawn
     /// pick bounds covers it. Only units on the screen or within <see cref="PresentationConfig.PropFadeScreenMargin"/> of it
     /// count: a prop over one that left it comes back.
-    /// A covering prop's alpha moves toward <see cref="PresentationConfig.PropFadeAlpha"/>, or lower the more props stand
-    /// over the unit, so that together they leave <see cref="PresentationConfig.PropFadeVisibleShare"/> of it visible, but
-    /// not below <see cref="PresentationConfig.PropFadeMinAlpha"/>, which under many props leaves less than the share. Their number counts in bands (one, up to 4, 8, 16, more),
-    /// each fading as its largest number needs, and a unit drops to a lower band only when a few less than its top stand over
-    /// it, so walking under a wood doesn't change every crown at each step. A prop over several units takes the lowest of
-    /// their alphas, and never more than its tile's own. A faded prop over nobody goes back to its tile's own alpha, and once
-    /// there leaves the faded set. A fade from opaque takes <see cref="PresentationConfig.PropFadeSeconds"/> however deep, the
-    /// way back as long (0: at once). Decor never fades.
+    /// A covering prop's alpha moves toward <see cref="PresentationConfig.PropFadeAlpha"/>, or lower the more props stand over
+    /// the unit, so that together they leave <see cref="PresentationConfig.PropFadeVisibleShare"/> of it visible, but not
+    /// below <see cref="PresentationConfig.PropFadeMinAlpha"/>, which under many props leaves less than the share. Their
+    /// number counts in bands (one, up to 4, 8, 16, more), each fading as its largest number needs, and a unit drops to a
+    /// lower band only when a few less than its top stand over it, so walking under a wood doesn't change every crown at each
+    /// step. A prop over several units takes the lowest of their alphas, and never more than its tile's own. A faded prop over
+    /// nobody goes back to its tile's own alpha, and once there leaves the faded set. A fade from opaque takes
+    /// <see cref="PresentationConfig.PropFadeSeconds"/> however deep, the way back as long (0: at once). Decor never fades.
     /// Writes only the drawn Walls tilemap's tile colors and flags (a tile loses LockColor when it first fades, so its
     /// color shows), and only for cells in the faded set whose alpha changed: an idle frame writes nothing. The Walls are
     /// the drawn map's shared <see cref="PropIndex"/> (built by <see cref="MapView"/> after drawing, compared in the view
     /// root's space, where <see cref="VisibleUnit.PickBounds"/> lives), read here but never built or cleared; tiles painted
     /// on a drawn map afterwards are not seen. A new map (a watched-location change) or none forgets the set without
     /// touching the old tilemap. The hub's village never fades (an exception to the see-through rule: its walkers are
-    /// scenery). A frame allocates nothing.
+    /// scenery). A frame allocates nothing: the lists are sized with the map, the bands for <see cref="UnitCapacity"/> units
+    /// under two props or more on one screen, and grow only if there are ever more.
     /// </summary>
     public sealed class PropFade : IDisposable
     {
+        // How many units on one screen the bands have room for from the start: twice the 250 the stress tests put there.
+        private const int UnitCapacity = 512;
         // How many fewer props than a lower band's top must stand over a unit before it drops to that band.
         private const int BandSlack = 2;
 
@@ -58,8 +61,8 @@ namespace Pit.Presentation.Map
         private float[] _targets = Array.Empty<float>();
         private int _frame;
         // The bands above the first of the units on the screen, this frame's and the last one's.
-        private Dictionary<Entity, int> _bands = new Dictionary<Entity, int>();
-        private Dictionary<Entity, int> _lastBands = new Dictionary<Entity, int>();
+        private Dictionary<Entity, int> _bands = new Dictionary<Entity, int>(UnitCapacity);
+        private Dictionary<Entity, int> _lastBands = new Dictionary<Entity, int>(UnitCapacity);
         private Tilemap? _walls;
 
         public PropFade(MapView map, PropIndex props, UnitViews units, WatchedLocation watched, PresentationScene scene, PresentationConfig config)
@@ -127,11 +130,23 @@ namespace Pit.Presentation.Map
                 _targets = new float[count];
             }
 
+            Reserve(_over, count);
+            Reserve(_found, count);
+            Reserve(_faded, count);
             Array.Clear(_isFaded, 0, count);
             Array.Clear(_isUnlocked, 0, count);
             Array.Clear(_coveredFrames, 0, count);
             _frame = 0;
             ReadBands();
+        }
+
+        /// <summary>Room for every prop of the map, so no frame grows the list.</summary>
+        private void Reserve(List<int> props, int count)
+        {
+            if (props.Capacity < count)
+            {
+                props.Capacity = count;
+            }
         }
 
         /// <summary>Each band's alpha: so many of it as the band's top, one over the other, leave the config's share visible.</summary>

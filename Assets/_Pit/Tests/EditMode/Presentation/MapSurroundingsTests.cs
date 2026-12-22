@@ -182,7 +182,7 @@ namespace Pit.Tests.Presentation
             Assert.That(droppedByTheArc, Is.GreaterThan(0), "the arc takes cells a sharp corner would have");
         }
 
-        /// <summary>The map's own cells past the arc keep their tiles, under the shade, their props tinted.</summary>
+        /// <summary>The map's own cells past the arc keep their tiles until it is wholly dark, under the shade, their props tinted.</summary>
         [Test]
         public void CutCorner_MapsOwnCellsDarken()
         {
@@ -207,6 +207,64 @@ namespace Pit.Tests.Presentation
             var inner = new Vector3Int(kept.x, kept.y, 0);
             Assert.That(ShadeAt(map, inner), Is.EqualTo(0f));
             Assert.That(map.Walls.GetColor(inner), Is.EqualTo(Color.white));
+        }
+
+        /// <summary>
+        /// Where it is wholly dark past the arc, the map's own props are left out: only their black shapes would show. Its ground stays under the shade, the rest of its props stay, and the prefab keeps them all.
+        /// </summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void CutCorner_WhollyDark_MapsOwnPropsLeftOut(bool hasEdge)
+        {
+            var size = new int2(40, 40);
+            var prefab = _maps.Create(size);
+            for (int y = 0; y < size.y; y++)
+            {
+                for (int x = 0; x < size.x; x++)
+                {
+                    _maps.Paint(prefab.Walls, new int2(x, y), _tree);
+                    _maps.Paint(prefab.Decor, new int2(x, y), _birch);
+                }
+            }
+
+            var map = Object.Instantiate(prefab);
+            _created.Add(map.gameObject);
+            var location = Location(hasEdge ? Edge() : null, sideRadius: 30f);
+            var outline = location.Edges.OutlineOf(size);
+
+            _surroundings.Draw(map, location);
+
+            int leftOut = 0;
+            int darkened = 0;
+            for (int y = 0; y < size.y; y++)
+            {
+                for (int x = 0; x < size.x; x++)
+                {
+                    var cell = new Vector3Int(x, y, 0);
+                    float distance = outline.Distance(Center(cell));
+                    bool isWhollyDark = ShadeAt(map, cell) == 1f;
+                    Assert.That(map.Walls.HasTile(cell), Is.EqualTo(!isWhollyDark), $"the tree at {cell}, {distance} past the arc");
+                    Assert.That(map.Decor.HasTile(cell), Is.EqualTo(!isWhollyDark), $"the decor at {cell}");
+                    Assert.That(map.Ground.GetTile(cell), Is.SameAs(_maps.GroundTile), $"the ground at {cell}");
+                    if (distance <= 0f)
+                    {
+                        Assert.That(map.Walls.GetColor(cell), Is.EqualTo(Color.white), $"{cell} is inside the outline");
+                    }
+
+                    if (distance > Depth)
+                    {
+                        Assert.That(isWhollyDark, Is.True, $"{cell}, {distance} past the arc");
+                    }
+
+                    leftOut += isWhollyDark ? 1 : 0;
+                    darkened += distance > 0f && !isWhollyDark ? 1 : 0;
+                }
+            }
+
+            Assert.That(leftOut, Is.GreaterThan(0), "precondition: the arc leaves cells in the dark");
+            Assert.That(darkened, hasEdge ? Is.GreaterThan(0) : Is.EqualTo(0), "between the arc and the dark they only darken");
+            Assert.That(CellsOf(prefab.Walls), Has.Count.EqualTo(size.x * size.y), "the prefab's own");
+            Assert.That(CellsOf(prefab.Decor), Has.Count.EqualTo(size.x * size.y));
         }
 
         /// <summary>
@@ -289,23 +347,50 @@ namespace Pit.Tests.Presentation
             }
         }
 
-        /// <summary>The darkness's color is the renderer's: a tile's own is a byte per channel in linear color, too coarse for a near black.</summary>
+        /// <summary>The shade is the config's darkness, thinned by the tile's alpha; a byte per channel in linear color, so within its step.</summary>
         [Test]
-        public void Shade_ColorOnTheRenderer()
+        public void Shade_InTheDarknessOfTheConfig()
         {
             var map = _maps.Create(_size);
+
             _surroundings.Draw(map, Location(Edge()));
-            var layer = map.transform.Find("EdgeShade");
-            var properties = new MaterialPropertyBlock();
 
-            layer.GetComponent<TilemapRenderer>().GetPropertyBlock(properties);
+            var shade = map.transform.Find("EdgeShade").GetComponent<Tilemap>().GetColor(new Vector3Int(10, -1, 0));
+            Assert.That(shade.r, Is.EqualTo(_config.EdgeDarkness.r).Within(0.02f));
+            Assert.That(shade.g, Is.EqualTo(_config.EdgeDarkness.g).Within(0.02f));
+            Assert.That(shade.b, Is.EqualTo(_config.EdgeDarkness.b).Within(0.02f));
+        }
 
-            var color = properties.GetColor("_Color");
-            Assert.That(color.r, Is.EqualTo(_config.EdgeDarkness.r).Within(1e-4f));
-            Assert.That(color.g, Is.EqualTo(_config.EdgeDarkness.g).Within(1e-4f));
-            Assert.That(color.b, Is.EqualTo(_config.EdgeDarkness.b).Within(1e-4f));
-            var shade = layer.GetComponent<Tilemap>().GetColor(new Vector3Int(10, -1, 0));
-            Assert.That(new Color(shade.r, shade.g, shade.b), Is.EqualTo(Color.white), "the tiles only thin it");
+        /// <summary>Black comes out as black, not as the nearest color.</summary>
+        [Test]
+        public void BlackDarkness_ShadeExactlyBlack()
+        {
+            _config.EdgeDarkness = Color.black;
+            var map = _maps.Create(_size);
+
+            _surroundings.Draw(map, Location(Edge()));
+
+            var shade = map.transform.Find("EdgeShade").GetComponent<Tilemap>().GetColor(new Vector3Int(10, -Depth - 1, 0));
+            Assert.That(shade, Is.EqualTo(Color.black));
+        }
+
+        /// <summary>A curve that is whole before the depth: the strip's props go on up to there and no farther, its ground up to the depth.</summary>
+        [Test]
+        public void WhollyDarkBeforeTheDepth_StripsPropsEndThere()
+        {
+            _config.EdgeFade = new AnimationCurve(new Keyframe(0f, 0f, 0f, 2f), new Keyframe(0.5f, 1f, 2f, 0f), new Keyframe(1f, 1f, 0f, 0f));
+            var map = _maps.Create(_size);
+
+            _surroundings.Draw(map, Location(Edge()));
+
+            for (int past = 0; past < Depth; past++)
+            {
+                var cell = new Vector3Int(10, -1 - past, 0);
+                bool isWhollyDark = past + 0.5f >= Depth * 0.5f;
+                Assert.That(ShadeAt(map, cell), isWhollyDark ? Is.EqualTo(1f) : Is.LessThan(1f), $"{past} cells past the map");
+                Assert.That(map.Walls.HasTile(cell), Is.EqualTo(!isWhollyDark), $"the tree {past} cells past the map");
+                Assert.That(map.Ground.HasTile(cell), Is.True, $"the ground {past} cells past the map");
+            }
         }
 
         /// <summary>One order for the shade, over every shipped map's floor with its blends and its edges', under the paths.</summary>

@@ -62,6 +62,9 @@ namespace Pit.Tests.Performance
         private const int PathWaypoints = 20;
         // PropFade.Sync for 250 drawn units among the shipped field's walls, idle or busy ([builder]).
         private const double PropFadeCeilingMs = 0.5;
+        // How its units walk: so many ticks one way, a step along x each (cells), then back.
+        private const int PropFadeLegTicks = 12;
+        private const float PropFadeStep = 0.25f;
         // A loose bound on one frame's view sync: catches a frame that redoes work for every view, not noise.
         private const double ViewSyncWorstCeilingMs = 15.0;
         // A loose bound on the big field's worst measured tick: the walkers' long searches land on one tick.
@@ -543,42 +546,64 @@ namespace Pit.Tests.Performance
         [Test]
         public void PropFade_250UnitsAmongWalls_UnderCeiling()
         {
-            MeasurePropFade("among the shipped field's walls", 100f, (walls, size, count) => StandingBehindWalls(walls, size, count), (onScreen, _) =>
+            var run = MeasurePropFade("among the shipped field's walls", 250, (frame, rig) =>
             {
-                Assert.That(onScreen, Is.InRange(10, 125), "spread over the field: a few on the screen, most off it");
+                PointCamera(frame, rig, 100f);
+                return StandingBehindWalls(frame.Map.Instance!.Walls, frame.Watched.Size, 250);
             });
+
+            Assert.That(run.FewestOnScreen, Is.GreaterThan(10), "spread over the field: a few on the screen");
+            Assert.That(run.MostOnScreen, Is.LessThan(125), "most of them off it");
+            AssertPropFade(run, faded: 200, writes: 6000);
         }
 
         /// <summary>
         /// The same with all 250 on one screen at MaxZoom, by the field's low side, in its lowest rows, where the forest past the
-        /// edge puts most trees over a unit.
+        /// edge puts most trees over a unit. They stand cell by cell and walk together, so most trees stay over somebody: the
+        /// case for finding the props, not for writing their colors.
         /// </summary>
         [Test]
         public void PropFade_250UnitsOnOneScreenByTheEdge_UnderCeiling()
         {
             // The middle of the screen a little into the map, so the lowest rows run through it from side to side.
             var middle = new float2(100f, 8f);
-            MeasurePropFade("on one screen by the field's low side", middle, (walls, size, count) => StandingByLowSide(walls, middle.x, count), (onScreen, unitCount) =>
+            var run = MeasurePropFade("on one screen by the field's low side", 250, (frame, rig) =>
             {
-                Assert.That(onScreen, Is.EqualTo(unitCount), "all on the screen");
+                PointCamera(frame, rig, middle);
+                return StandingByLowSide(frame.Map.Instance!.Walls, middle.x, 250);
             });
+
+            Assert.That(run.FewestOnScreen, Is.EqualTo(250), "all on the screen");
+            Assert.That(run.UnderStrip, Is.GreaterThan(125), "the trees past the edge stand over most of them");
+            AssertPropFade(run, faded: 300, writes: 2500);
         }
 
         /// <summary>
-        /// <see cref="PropFade.Sync"/> alone, timed over 250 units standing where <paramref name="stand"/> puts them on the shipped
-        /// field, its map drawn through MapView, the camera at MaxZoom over <paramref name="middle"/>, at the game's cadence (60
-        /// frames a second, the unit views synced untimed before it). Idle: nobody moves and every fade has settled, so the frames
-        /// only find the covering props and write nothing. Busy: everyone walks 3 cells along x and back (teleported a step per
-        /// tick), through the props around them, so cells fade in and out every frame. <paramref name="checkOnScreen"/> gets how
-        /// many units are on the screen, at rest and after every tick of the walk.
+        /// All on one screen at MaxZoom with gaps between them, as many as can behind a wall of their own, on the field's screen
+        /// with most such places, so the trees over them change as they walk: 250, and about as many as the whole field holds.
         /// </summary>
-        private void MeasurePropFade(string setup, float2 middle, Func<Tilemap, int2, int, float2[]> stand, Action<int, int> checkOnScreen)
+        [TestCase(250, 300, 10000)]
+        [TestCase(120, 150, 5000)]
+        public void PropFade_UnitsSpreadOverOneScreen_UnderCeiling(int count, int faded, int writes)
         {
-            const int unitCount = 250;
+            var run = MeasurePropFade("spread over the field's screen with most walls to stand behind", count, (frame, rig) => StandingSpreadOnFullestScreen(frame, rig, count));
+
+            Assert.That(run.FewestOnScreen, Is.EqualTo(count), "all on the screen");
+            AssertPropFade(run, faded, writes);
+        }
+
+        /// <summary>
+        /// <see cref="PropFade.Sync"/> alone, timed over so many units on the shipped field, its map drawn through MapView, the
+        /// camera at MaxZoom; <paramref name="place"/> points it and tells where the units stand. At the game's cadence (60 frames
+        /// a second, the unit views synced untimed before it). Idle: nobody moves and every fade has settled, so the frames only
+        /// find the covering props and write nothing. Busy: everyone walks 3 cells along x and back (teleported a step per tick),
+        /// through the props around them, so cells fade in and out. Finding the props over the units on the screen is timed once
+        /// more by itself after each busy frame: the rest of the busy time is the fading and its writes.
+        /// </summary>
+        private PropFadeRun MeasurePropFade(string setup, int unitCount, Func<PresentationFrame, PresentationRig, float2[]> place)
+        {
             const int idleFrames = 300;
-            const int legTicks = 12;
-            const int busyTicks = 4 * legTicks;
-            const float step = 0.25f;
+            const int busyTicks = 4 * PropFadeLegTicks;
             var content = new TestContent().Create();
             var field = content.Locations.Find(location => location.Key == "field");
             // The shipped field's size, so the units stand inside the location the drawn map covers; no spawns.
@@ -594,15 +619,12 @@ namespace Pit.Tests.Performance
             sim.Tick();
             using var frame = new PresentationFrame(sim, rig);
             using var fade = new PropFade(frame.Map, frame.Props, frame.Units, frame.Watched, rig.Scene, rig.Config);
-            var place = rig.Scene.ViewRoot.TransformPoint(frame.Projection.ToView(middle));
-            rig.Scene.Camera.transform.position = new UnityEngine.Vector3(place.x, place.y, -10f);
-            rig.Scene.Camera.orthographicSize = rig.Config.MaxZoom;
-            var screen = rig.Scene.ScreenRect();
             float frameSeconds = 1f / FramesPerSecond;
             int framesPerTick = FramesPerSecond / sim.GetSingleton<SimConfig>().TicksPerSecond;
             float now = 0f;
             frame.Observe(now);
-            var standing = stand(frame.Map.Instance!.Walls, frame.Watched.Size, unitCount);
+            var standing = place(frame, rig);
+            var screen = rig.Scene.ScreenRect();
             var units = new Entity[unitCount];
             units[0] = hero;
             sim.Teleport(hero, standing[0]);
@@ -621,11 +643,14 @@ namespace Pit.Tests.Performance
                 fade.Sync(frameSeconds);
             }
 
-            int onScreen = CountOnScreen(frame.Units, screen);
-            checkOnScreen(onScreen, unitCount);
-            int fadedAtRest = fade.FadedCount;
+            var run = new PropFadeRun
+            {
+                FadedAtRest = fade.FadedCount,
+                FewestOnScreen = CountOnScreen(frame.Units, screen),
+                MostOnScreen = CountOnScreen(frame.Units, screen),
+                UnderStrip = CountUnderStrip(frame, screen),
+            };
             int writesBefore = fade.Writes;
-            var idleMs = new List<double>();
             for (int i = 0; i < idleFrames; i++)
             {
                 now += frameSeconds;
@@ -633,18 +658,18 @@ namespace Pit.Tests.Performance
                 frame.Sync(now);
                 long start = Stopwatch.GetTimestamp();
                 fade.Sync(frameSeconds);
-                idleMs.Add(ElapsedMs(start));
+                run.IdleMs.Add(ElapsedMs(start));
             }
 
-            int idleWrites = fade.Writes - writesBefore;
-            var busyMs = new List<double>();
+            run.IdleWrites = fade.Writes - writesBefore;
+            var over = new List<int>();
             writesBefore = fade.Writes;
             for (int tick = 0; tick < busyTicks; tick++)
             {
-                float direction = tick / legTicks % 2 == 0 ? 1f : -1f;
+                float direction = tick / PropFadeLegTicks % 2 == 0 ? 1f : -1f;
                 foreach (var unit in units)
                 {
-                    sim.Teleport(unit, sim.LocalPosition(unit) + new float2(step * direction, 0f));
+                    sim.Teleport(unit, sim.LocalPosition(unit) + new float2(PropFadeStep * direction, 0f));
                 }
 
                 sim.Tick();
@@ -655,21 +680,32 @@ namespace Pit.Tests.Performance
                     frame.Sync(now);
                     long start = Stopwatch.GetTimestamp();
                     fade.Sync(frameSeconds);
-                    busyMs.Add(ElapsedMs(start));
+                    run.BusyMs.Add(ElapsedMs(start));
+                    run.FindMs.Add(MeasureMs(() => FindCovering(frame, screen, over)));
                 }
 
-                checkOnScreen(CountOnScreen(frame.Units, screen), unitCount);
+                int onScreen = CountOnScreen(frame.Units, screen);
+                run.FewestOnScreen = math.min(run.FewestOnScreen, onScreen);
+                run.MostOnScreen = math.max(run.MostOnScreen, onScreen);
             }
 
-            int busyWrites = fade.Writes - writesBefore;
-            int visibleCount = frame.Units.Visible.Count;
-            TestContext.WriteLine($"[Stress] prop fade, {visibleCount} units {setup}, {onScreen} on the screen ({FramesPerSecond} frames per second): idle {idleMs.Average():F4} ms per sync (average, {idleMs.Count} frames, worst {idleMs.Max():F4} ms, {fadedAtRest} cells faded at rest, {idleWrites} writes), busy {busyMs.Average():F4} ms per sync (average, {busyMs.Count} frames, worst {busyMs.Max():F4} ms, {busyWrites} writes)");
-            Assert.That(visibleCount, Is.EqualTo(unitCount), "every unit drawn");
-            Assert.That(fadedAtRest, Is.GreaterThan(onScreen / 2), "props cover most units at rest");
-            Assert.That(idleWrites, Is.EqualTo(0), "a settled frame writes nothing");
-            Assert.That(busyWrites, Is.GreaterThan(0), "walking units fade props in and out");
-            Assert.That(idleMs.Average(), Is.LessThan(PropFadeCeilingMs), "idle");
-            Assert.That(busyMs.Average(), Is.LessThan(PropFadeCeilingMs), "busy");
+            run.BusyWrites = fade.Writes - writesBefore;
+            TestContext.WriteLine($"[Stress] prop fade, {frame.Units.Visible.Count} units {setup}, {run.FewestOnScreen} to {run.MostOnScreen} on the screen, {run.UnderStrip} under the trees past the map ({FramesPerSecond} frames per second): idle {run.IdleMs.Average():F4} ms per sync (average, {run.IdleMs.Count} frames, worst {run.IdleMs.Max():F4} ms, {run.FadedAtRest} cells faded at rest, {run.IdleWrites} writes), busy {run.BusyMs.Average():F4} ms per sync (average, {run.BusyMs.Count} frames, worst {run.BusyMs.Max():F4} ms, {run.BusyWrites} writes; finding the props alone {run.FindMs.Average():F4} ms, worst {run.FindMs.Max():F4} ms)");
+            Assert.That(frame.Units.Visible.Count, Is.EqualTo(unitCount), "every unit drawn");
+            return run;
+        }
+
+        /// <summary>
+        /// The ceiling on both phases, and that the run measured what it says: at least so many cells faded at rest and writes
+        /// while walking, a little under what was measured, so a fade that drops units or props can't pass by doing less.
+        /// </summary>
+        private void AssertPropFade(PropFadeRun run, int faded, int writes)
+        {
+            Assert.That(run.FadedAtRest, Is.GreaterThan(faded), "cells faded at rest");
+            Assert.That(run.IdleWrites, Is.EqualTo(0), "a settled frame writes nothing");
+            Assert.That(run.BusyWrites, Is.GreaterThan(writes), "walking units fade props in and out");
+            Assert.That(run.IdleMs.Average(), Is.LessThan(PropFadeCeilingMs), "idle");
+            Assert.That(run.BusyMs.Average(), Is.LessThan(PropFadeCeilingMs), "busy");
         }
 
         [Test]
@@ -1219,6 +1255,14 @@ namespace Pit.Tests.Performance
         /// </summary>
         private float2[] StandingBehindWalls(Tilemap walls, int2 size, int count)
         {
+            var free = PlacesBehindWalls(walls, size);
+            Assert.That(free.Count, Is.GreaterThanOrEqualTo(count), "precondition: enough walls to stand behind");
+            return SpreadOver(free, count);
+        }
+
+        /// <summary>Every place of <see cref="StandingBehindWalls"/>, in cell order.</summary>
+        private List<float2> PlacesBehindWalls(Tilemap walls, int2 size)
+        {
             var bounds = walls.cellBounds;
             var end = bounds.max - Vector3Int.one;
             int tileCount = walls.GetTilesRangeCount(bounds.min, end);
@@ -1237,14 +1281,131 @@ namespace Pit.Tests.Performance
                 }
             }
 
-            Assert.That(free.Count, Is.GreaterThanOrEqualTo(count), "precondition: enough walls to stand behind");
-            var standing = new float2[count];
+            return free;
+        }
+
+        /// <summary>So many of the places, evenly spread over their order.</summary>
+        private float2[] SpreadOver(List<float2> places, int count)
+        {
+            var spread = new float2[count];
             for (int i = 0; i < count; i++)
             {
-                standing[i] = free[i * free.Count / count];
+                spread[i] = places[i * places.Count / count];
             }
 
-            return standing;
+            return spread;
+        }
+
+        /// <summary>
+        /// Points the camera at the screen of the field with most places behind walls, two cells or more apart, where a unit stays
+        /// on the screen through its walk (of the screens over every tenth cell), and gives <paramref name="count"/> of them. If it
+        /// has fewer, the rest stand on its other free cells, as far apart.
+        /// </summary>
+        private float2[] StandingSpreadOnFullestScreen(PresentationFrame frame, PresentationRig rig, int count)
+        {
+            const int stride = 10;
+            var walls = frame.Map.Instance!.Walls;
+            var size = frame.Watched.Size;
+            var behindWalls = PlacesBehindWalls(walls, size);
+            var fullest = new List<float2>();
+            var middle = float2.zero;
+            for (int y = stride; y < size.y; y += stride)
+            {
+                for (int x = stride; x < size.x; x += stride)
+                {
+                    PointCamera(frame, rig, new float2(x, y));
+                    var places = new List<float2>();
+                    AddApart(places, behindWalls, frame, rig.Scene.ScreenRect());
+                    if (places.Count > fullest.Count)
+                    {
+                        fullest = places;
+                        middle = new float2(x, y);
+                    }
+                }
+            }
+
+            PointCamera(frame, rig, middle);
+            int ownWalls = math.min(fullest.Count, count);
+            if (fullest.Count < count)
+            {
+                var outline = FieldOutline(size);
+                var others = new List<float2>();
+                for (int y = 0; y < size.y; y++)
+                {
+                    for (int x = 0; x < size.x; x++)
+                    {
+                        var place = new float2(x + 0.5f, y + 0.5f);
+                        if (outline.Distance(place) < 0f && !walls.HasTile(new Vector3Int(x, y, 0)))
+                        {
+                            others.Add(place);
+                        }
+                    }
+                }
+
+                var all = new List<float2>(fullest);
+                AddApart(all, others, frame, rig.Scene.ScreenRect());
+                Assert.That(all.Count, Is.GreaterThanOrEqualTo(count), "precondition: enough free cells apart on the screen");
+                var rest = SpreadOver(all.GetRange(fullest.Count, all.Count - fullest.Count), count - fullest.Count);
+                fullest.AddRange(rest);
+            }
+
+            TestContext.WriteLine($"[Stress] prop fade, the fullest screen is over {middle}: {ownWalls} of {count} units behind a wall of their own");
+            return SpreadOver(fullest, count);
+        }
+
+        /// <summary>Adds the places on the screen through a whole walk, with a body's width to spare, each two cells or more from every one before it.</summary>
+        private void AddApart(List<float2> places, List<float2> candidates, PresentationFrame frame, UnityEngine.Rect screen)
+        {
+            const float apart = 2f;
+            const float bodySpare = 1f;
+            screen.min += new UnityEngine.Vector2(bodySpare, bodySpare);
+            screen.max -= new UnityEngine.Vector2(bodySpare, bodySpare);
+            var walk = new float2(PropFadeLegTicks * PropFadeStep, 0f);
+            foreach (var place in candidates)
+            {
+                if (screen.Contains(frame.Projection.ToView(place)) && screen.Contains(frame.Projection.ToView(place + walk))
+                    && !places.Exists(other => math.cmax(math.abs(other - place)) < apart))
+                {
+                    places.Add(place);
+                }
+            }
+        }
+
+        /// <summary>The camera at MaxZoom over a place of the drawn location.</summary>
+        private void PointCamera(PresentationFrame frame, PresentationRig rig, float2 middle)
+        {
+            var place = rig.Scene.ViewRoot.TransformPoint(frame.Projection.ToView(middle));
+            rig.Scene.Camera.transform.position = new UnityEngine.Vector3(place.x, place.y, -10f);
+            rig.Scene.Camera.orthographicSize = rig.Config.MaxZoom;
+        }
+
+        /// <summary>Finds the props over every unit on the screen, as PropFade does.</summary>
+        private void FindCovering(PresentationFrame frame, UnityEngine.Rect screen, List<int> over)
+        {
+            foreach (var unit in frame.Units.Visible)
+            {
+                if (screen.Overlaps(unit.PickBounds))
+                {
+                    over.Clear();
+                    frame.Props.FindCovering(unit.PickBounds, unit.Feet, over);
+                }
+            }
+        }
+
+        /// <summary>The units on the screen with a tree of the forest past the map's edge over them.</summary>
+        private int CountUnderStrip(PresentationFrame frame, UnityEngine.Rect screen)
+        {
+            int count = 0;
+            var over = new List<int>();
+            foreach (var unit in frame.Units.Visible)
+            {
+                over.Clear();
+                frame.Props.FindCovering(unit.PickBounds, unit.Feet, over);
+                bool isUnderStrip = over.Exists(prop => frame.Props.CellOf(prop).x < 0 || frame.Props.CellOf(prop).y < 0);
+                count += isUnderStrip && screen.Overlaps(unit.PickBounds) ? 1 : 0;
+            }
+
+            return count;
         }
 
         /// <summary>
@@ -2056,6 +2217,21 @@ namespace Pit.Tests.Performance
                     Assert.That(_xpAfter[i], Is.GreaterThan(_xpBefore[i]), $"tank {i} stopped fighting");
                 }
             }
+        }
+
+        /// <summary>What <see cref="MeasurePropFade"/> measured.</summary>
+        private sealed class PropFadeRun
+        {
+            public readonly List<double> IdleMs = new List<double>();
+            public readonly List<double> BusyMs = new List<double>();
+            /// <summary>The search for the covering props repeated after each busy frame, by itself.</summary>
+            public readonly List<double> FindMs = new List<double>();
+            public int FadedAtRest;
+            public int IdleWrites;
+            public int BusyWrites;
+            public int FewestOnScreen;
+            public int MostOnScreen;
+            public int UnderStrip;
         }
     }
 }

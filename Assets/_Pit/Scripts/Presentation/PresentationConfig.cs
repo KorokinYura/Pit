@@ -47,13 +47,13 @@ namespace Pit.Presentation
         public int ShadowOrder;
 
         [Header("Map")]
-        [Tooltip("The alpha a Walls prop (a tree crown, a wall) fades to while it alone is drawn over a unit behind it, the most it keeps under any rule below.")]
+        [Tooltip("The alpha a Walls prop (a tree crown, a wall) fades to while it alone is drawn over a unit behind it, and the most any prop over a unit keeps. At most 1 - PropFadeVisibleShare, or that share decides for a lone prop too.")]
         [Range(0f, 1f)]
         public float PropFadeAlpha;
         [Tooltip("How long a full fade takes, from opaque however deep and back the same way (seconds of unscaled time, so a fade finishes while the game is paused or sped up); 0 fades and returns at once.")]
         [Min(0f)]
         public float PropFadeSeconds;
-        [Tooltip("The share of a unit meant to stay visible under several props: the more of them, the more see-through each, below PropFadeAlpha, until PropFadeMinAlpha stops it. One prop alone fades to PropFadeAlpha.")]
+        [Tooltip("The share of a unit meant to stay visible under several props: the more of them, the more see-through each, below PropFadeAlpha, until PropFadeMinAlpha stops it.")]
         [Range(0f, 1f)]
         public float PropFadeVisibleShare;
         [Tooltip("The least alpha a prop over a unit keeps, however many stand over it, so a wood over a unit never goes out of sight; it wins over PropFadeVisibleShare, so under very many props less than that share shows.")]
@@ -64,9 +64,9 @@ namespace Pit.Presentation
         public float PropFadeScreenMargin;
 
         [Header("Past the map")]
-        [Tooltip("The darkness a location's surroundings fade into; the main camera's background is the same color.")]
+        [Tooltip("The darkness every location's surroundings fade into, black; the main camera's background is the same color. A color near black but not black would come out coarse (tile colors are a byte per channel in linear color).")]
         public Color EdgeDarkness;
-        [Tooltip("The share of EdgeDarkness (in linear color) over the distance past the map's outline: 0 at the outline (time 0), 1 at the edge's depth (time 1). Ground and props darken alike.")]
+        [Tooltip("The share of EdgeDarkness (in linear color) over the distance past the map's outline: 0 at the outline (time 0), 1 at the edge's depth (time 1) or before it. Ground and props darken alike; where it is 1 no prop is drawn.")]
         public AnimationCurve EdgeFade = null!;
         [Tooltip("A white ground diamond, pivot at its center; tinted by EdgeDarkness over the ground past the outline.")]
         public Sprite EdgeShadeSprite = null!;

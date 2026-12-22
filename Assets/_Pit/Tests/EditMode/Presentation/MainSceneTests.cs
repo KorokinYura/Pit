@@ -250,6 +250,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.PropFadeAlpha, Is.GreaterThan(0f).And.LessThanOrEqualTo(1f), "a prop over a unit fades, never out of sight");
             Assert.That(config.PropFadeSeconds, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.PropFadeVisibleShare, Is.GreaterThan(0f).And.LessThan(1f), "a unit under many props is seen, and so are they");
+            Assert.That(config.PropFadeAlpha, Is.LessThanOrEqualTo(1f - config.PropFadeVisibleShare), "a lone prop fades to PropFadeAlpha, not as the share says");
             Assert.That(config.PropFadeMinAlpha, Is.GreaterThan(0f).And.LessThan(config.PropFadeAlpha), "nor does one of many");
             Assert.That(config.PropFadeScreenMargin, Is.GreaterThan(0f), "props are faded before the unit comes into view");
             Assert.That(config.RoadGapDepth, Is.GreaterThan(0), "trees are taller than a cell");
@@ -469,7 +470,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.ShadowSprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Placeholders/unit_shadow.png")), "the manifest's shadow");
         }
 
-        /// <summary>What lies past a map fades into the color of the empty scene.</summary>
+        /// <summary>What lies past a map fades into the color of the empty scene: pure black (Yura, 2026-12-22), so nothing shows against it.</summary>
         [Test]
         public void CameraBackground_IsTheEdgeDarkness()
         {
@@ -478,7 +479,7 @@ namespace Pit.Tests.Presentation
             try
             {
                 var config = new ShippedPresentation().LoadConfig();
-                Assert.That((Color32)config.EdgeDarkness, Is.EqualTo(new Color32(6, 8, 6, 255)), "the samples' darkness");
+                Assert.That(config.EdgeDarkness, Is.EqualTo(Color.black));
                 var background = FindInScene<PresentationScene>(scene).Camera.backgroundColor;
                 Assert.That(new Color(background.r, background.g, background.b), Is.EqualTo(config.EdgeDarkness));
             }
@@ -508,6 +509,44 @@ namespace Pit.Tests.Presentation
             Assert.That(last, Is.EqualTo(1f).Within(1e-4f));
             AssertManifestSprite(config.EdgeShadeSprite);
             Assert.That(config.EdgeShadeSprite.texture.name, Is.EqualTo("edge_shade"));
+        }
+
+        /// <summary>
+        /// On every shipped edge the darkness is whole a cell and a half before the depth, and the last row before that all but
+        /// dark, so the ground ends in no line; the trees of the row before still show, so the strip isn't cut.
+        /// </summary>
+        [Test]
+        public void EdgeFade_WholeBeforeTheDepth()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            int edges = 0;
+            foreach (var asset in new ShippedContent().LoadCatalog().Assets)
+            {
+                if (asset is not LocationAsset location)
+                {
+                    continue;
+                }
+
+                foreach (var edge in new[] { location.Edges.TopLeft, location.Edges.TopRight, location.Edges.BottomRight, location.Edges.BottomLeft })
+                {
+                    if (edge == null || edge.Depth <= 1)
+                    {
+                        continue;
+                    }
+
+                    edges++;
+                    for (float distance = edge.Depth - 1.5f; distance <= edge.Depth; distance += 0.5f)
+                    {
+                        // Exactly: MapSurroundings leaves the props out at 1.
+                        Assert.That(config.EdgeFade.Evaluate(distance / edge.Depth), Is.EqualTo(1f), $"{location.name}, {distance} past the outline");
+                    }
+
+                    Assert.That(config.EdgeFade.Evaluate((edge.Depth - 2.5f) / edge.Depth), Is.InRange(0.98f, 0.995f), $"{location.name}: the last row that shows");
+                    Assert.That(config.EdgeFade.Evaluate((edge.Depth - 3.5f) / edge.Depth), Is.LessThan(0.95f), $"{location.name}: the row before");
+                }
+            }
+
+            Assert.That(edges, Is.GreaterThan(0));
         }
 
         /// <summary>Every picture of the map edges' art, those a later task draws with too.</summary>

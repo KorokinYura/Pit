@@ -439,7 +439,7 @@ namespace Pit.Tests.Presentation
 
             var drawn = container.Resolve<MapView>().Instance;
             Assert.That(drawn, Is.Not.Null);
-            AssertSameMap(drawn!, Asset("field").Map!);
+            AssertSameMap(drawn!, Asset("field"));
         }
 
         /// <summary>The hub's index into the content's locations, with its size and entry.</summary>
@@ -516,17 +516,23 @@ namespace Pit.Tests.Presentation
             Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(1));
             Assert.That(drawn!.transform.parent, Is.EqualTo(_rig.Scene.MapRoot));
             Assert.That(drawn.transform.localPosition, Is.EqualTo(Vector3.zero));
-            AssertSameMap(drawn, Asset(locationKey).Map!);
+            AssertSameMap(drawn, Asset(locationKey));
         }
 
-        private void AssertSameMap(LocationMap drawn, LocationMap prefab)
+        private void AssertSameMap(LocationMap drawn, LocationAsset location)
         {
+            var prefab = location.Map!;
             Assert.That(drawn, Is.Not.SameAs(prefab), "an instance, not the prefab");
             // The prefab's own cells: past them the drawn map has its surroundings. The same cells hold ground; which tile may
-            // differ (a blend tile's cells hold its Under in play).
-            foreach (var cell in prefab.Ground.cellBounds.allPositionsWithin)
+            // differ (a blend tile's cells hold its Under in play). Past the outline a prop may be left out in the dark
+            // (MapSurroundingsTests has where), never inside it.
+            var bounds = prefab.Ground.cellBounds;
+            var outline = location.Edges.OutlineOf(new int2(bounds.xMax, bounds.yMax));
+            foreach (var cell in bounds.allPositionsWithin)
             {
-                if (drawn.Ground.HasTile(cell) != prefab.Ground.HasTile(cell) || drawn.Walls.GetTile(cell) != prefab.Walls.GetTile(cell))
+                var prop = drawn.Walls.GetTile(cell);
+                bool isLeftOut = prop == null && outline.Distance(new float2(cell.x + 0.5f, cell.y + 0.5f)) > 0f;
+                if (drawn.Ground.HasTile(cell) != prefab.Ground.HasTile(cell) || (prop != prefab.Walls.GetTile(cell) && !isLeftOut))
                 {
                     Assert.Fail($"{prefab.name} is drawn otherwise at {cell}");
                 }

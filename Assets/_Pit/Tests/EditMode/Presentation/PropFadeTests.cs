@@ -349,19 +349,24 @@ namespace Pit.Tests.Presentation
             Assert.That(Walls.GetColor(tree).a, Is.EqualTo(FadeAlpha).Within(1e-4f));
         }
 
-        /// <summary>A tree over two units fades as far as the one under more trees needs, not as its own needs.</summary>
-        [Test]
-        public void TreeOverTwoUnits_LowestTarget()
+        /// <summary>
+        /// A tree over two units fades as far as the one under more trees needs, whichever of the two is looked at first: the
+        /// hero under many and the rat under one, and the other way round.
+        /// </summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TreeOverTwoUnits_LowestTarget(bool isHeroUnderMany)
         {
-            PlaceAlongTheScreen(out _, out var shared, out var overRat, out var rat);
+            PlaceAlongTheScreen(out var overHero, out var shared, out var overRat, out var rat);
+            var others = isHeroUnderMany ? overHero : overRat;
             Frame(1f, map =>
             {
                 map.Walls.SetTile(shared, _tree);
-                overRat.ForEach(tree => map.Walls.SetTile(tree, _tree));
+                others.ForEach(tree => map.Walls.SetTile(tree, _tree));
             });
 
-            Assert.That(PropsOver(_hero), Is.EqualTo(1), "precondition: only the shared one over the hero");
-            Assert.That(PropsOver(rat), Is.EqualTo(5), "precondition");
+            Assert.That(PropsOver(_hero), Is.EqualTo(isHeroUnderMany ? 5 : 1), "precondition");
+            Assert.That(PropsOver(rat), Is.EqualTo(isHeroUnderMany ? 1 : 5), "precondition");
             Assert.That(Walls.GetColor(shared).a, Is.EqualTo(AlphaUnder(8)).Within(1e-4f));
         }
 
@@ -519,26 +524,34 @@ namespace Pit.Tests.Presentation
             Assert.That(most, Is.GreaterThan(16), "precondition: the thickest of the forest");
         }
 
+        /// <summary>From the first fade on: the hero comes under its first trees, five of them, then nothing changes, then it leaves.</summary>
         [Test]
         public void Frame_AllocatesNothing()
         {
             PlaceAlongTheScreen(out var overHero, out var shared, out var overRat, out _);
+            var place = _sim.LocalPosition(_hero);
+            _sim.Teleport(_hero, place + new float2(12f, 12f));
+            _sim.Tick();
+            _cameraOffset = new Vector2(0f, 30f);
             Frame(1f, map =>
             {
                 map.Walls.SetTile(shared, _tree);
                 overHero.ForEach(tree => map.Walls.SetTile(tree, _tree));
                 overRat.ForEach(tree => map.Walls.SetTile(tree, _tree));
             });
-            MoveHeroAway();
-            Frame(1f);
-            _sim.Teleport(_hero, _sim.LocalPosition(_hero) - new float2(12f, 12f));
+            Assert.That(_fade.Writes, Is.EqualTo(0), "precondition: nothing has faded yet");
+            _sim.Teleport(_hero, place);
             _sim.Tick();
-            Frame(0f);
+            _cameraOffset = Vector2.zero;
+            SyncUnits();
 
-            // The second round of fading the same trees, and a frame with nothing to do.
-            Assert.That(() => _fade.Sync(0.05f), Is.Not.AllocatingGCMemory());
+            Assert.That(() => _fade.Sync(0.05f), Is.Not.AllocatingGCMemory(), "the first fade");
+            Assert.That(_fade.FadedCount, Is.EqualTo(9), "precondition: they fade");
             Assert.That(() => _fade.Sync(1f), Is.Not.AllocatingGCMemory());
-            Assert.That(() => _fade.Sync(1f), Is.Not.AllocatingGCMemory());
+            Assert.That(() => _fade.Sync(1f), Is.Not.AllocatingGCMemory(), "settled");
+            MoveHeroAway();
+            SyncUnits();
+            Assert.That(() => _fade.Sync(1f), Is.Not.AllocatingGCMemory(), "the way back");
         }
 
         [Test]
@@ -715,6 +728,15 @@ namespace Pit.Tests.Presentation
             _frame.Sync(_now + TickSeconds);
             PointCamera();
             _fade.Sync(deltaTime);
+        }
+
+        /// <summary>The unit views at the newest tick and the camera, without the fade.</summary>
+        private void SyncUnits()
+        {
+            _now += 1f;
+            _frame.Observe(_now);
+            _frame.Sync(_now + TickSeconds);
+            PointCamera();
         }
 
         /// <summary>A cell unlocked and set to the marker color, as no frame writes it.</summary>

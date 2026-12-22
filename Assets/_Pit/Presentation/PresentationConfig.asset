@@ -57,7 +57,7 @@ MonoBehaviour:
   PropFadeVisibleShare: 0.1
   PropFadeMinAlpha: 0.1
   PropFadeScreenMargin: 1
-  EdgeDarkness: {r: 0.023529412, g: 0.03137255, b: 0.023529412, a: 1}
+  EdgeDarkness: {r: 0, g: 0, b: 0, a: 1}
   EdgeFade:
     serializedVersion: 2
     m_Curve:
@@ -80,7 +80,16 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.9375
+      time: 0.6875
+      value: 0.988
+      inSlope: 0.2
+      outSlope: 0.2
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.8125
       value: 1
       inSlope: 0
       outSlope: 0
