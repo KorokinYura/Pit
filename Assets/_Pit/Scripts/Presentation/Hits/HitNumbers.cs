@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Pit.Presentation.Map;
+using Pit.Presentation.PixelFont;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
@@ -33,9 +34,6 @@ namespace Pit.Presentation.Hits
     /// </summary>
     public sealed class HitNumbers : IDisposable
     {
-        // TextMeshPro (the scene text, not the UI one) draws an em of fontSize / 10 world units: this size is one unit,
-        // and the view's scale makes it about NumberSize screen tiles.
-        private const float UnitFontSize = 10f;
         private const string HitFormat = "{0}";
         private const string HealFormat = "+{0}";
         private const string OutlineColorProperty = "_OutlineColor";
@@ -51,6 +49,7 @@ namespace Pit.Presentation.Hits
         private readonly EntityQuery _hitQuery;
         private readonly EntityQuery _healQuery;
         private readonly EntityQuery _manaQuery;
+        private readonly PixelTextFactory _texts;
         private readonly ViewDestroyer _destroyer;
         private readonly Material _material;
         private readonly ViewPool<HitNumberView> _pool;
@@ -62,7 +61,7 @@ namespace Pit.Presentation.Hits
         private Color _outlineColor;
         private float _outlineWidth;
 
-        public HitNumbers(World world, WatchedLocation watched, TickClock clock, UnitViews units, IsoProjection projection, PresentationScene scene, PresentationConfig config, GameSettings settings, ViewDestroyer destroyer)
+        public HitNumbers(World world, WatchedLocation watched, TickClock clock, UnitViews units, IsoProjection projection, PresentationScene scene, PresentationConfig config, GameSettings settings, PixelTextFactory texts, ViewDestroyer destroyer)
         {
             _watched = watched;
             _clock = clock;
@@ -71,6 +70,7 @@ namespace Pit.Presentation.Hits
             _scene = scene;
             _config = config;
             _settings = settings;
+            _texts = texts;
             _showDamage = settings.ShowDamageNumbers;
             _showHeal = settings.ShowHealNumbers;
             _showRegen = settings.ShowRegenNumbers;
@@ -80,7 +80,7 @@ namespace Pit.Presentation.Hits
             _manaQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ManaEvent>());
             _destroyer = destroyer;
             // One for every number, whatever its size and color: the shader finds the size of a font pixel itself.
-            _material = new Material(config.NumberShader) { name = "HitNumbers", mainTexture = config.NumberFont.atlasTexture };
+            _material = new Material(config.NumberShader) { name = "HitNumbers", mainTexture = config.FieldFont.atlasTexture };
             WriteOutline();
             _pool = new ViewPool<HitNumberView>(Create, destroyer);
         }
@@ -179,12 +179,12 @@ namespace Pit.Presentation.Hits
             var feet = _units.TryGetViewPosition(target, out var drawn) ? drawn : _projection.ToView(position - _watched.Origin);
             float height = kind is NumberKind.Mana or NumberKind.ManaRegeneration ? _config.ManaNumberStartHeight : _config.NumberStartHeight;
             var start = feet + new Vector3(0f, height * tile, 0f);
-            view.Text.color = color;
+            view.Text.Mesh.color = color;
             // Before the mesh is built: TextMeshPro uploads a built one again when its scale changes.
-            Resize(view, ScaleOf(kind, new ScreenPixels(_scene.Camera, _scene.ViewRoot)));
+            view.Text.Resize(ScaleOf(kind, new ScreenPixels(_scene.Camera, _scene.ViewRoot)));
             // No string allocated per number. The mesh is built now, once: the fade then only rewrites its vertex alphas.
-            view.Text.SetText(kind is NumberKind.Damage or NumberKind.CritDamage ? HitFormat : HealFormat, amount);
-            view.Text.ForceMeshUpdate();
+            view.Text.Mesh.SetText(kind is NumberKind.Damage or NumberKind.CritDamage ? HitFormat : HealFormat, amount);
+            view.Text.Mesh.ForceMeshUpdate();
             view.Start = start;
             view.StartTime = now;
             view.Alpha = color.a;
@@ -225,11 +225,11 @@ namespace Pit.Presentation.Hits
                 }
 
                 view.Root.transform.localPosition = screen.Settle(view.Start + new Vector3(0f, rise * progress, 0f));
-                Resize(view, view.Kind == NumberKind.CritDamage ? critScale : scale);
+                view.Text.Resize(view.Kind == NumberKind.CritDamage ? critScale : scale);
                 // During the hold the mesh keeps the alpha Show built it with.
                 if (progress > hold)
                 {
-                    Fade(view.Text, view.Alpha * (1f - progress) / (1f - hold));
+                    Fade(view.Text.Mesh, view.Alpha * (1f - progress) / (1f - hold));
                 }
             }
         }
@@ -245,27 +245,16 @@ namespace Pit.Presentation.Hits
         /// <summary>The scale nearest to the config's size at which a font pixel is whole screen pixels.</summary>
         private float ScaleOf(NumberKind kind, ScreenPixels screen)
         {
-            float fontPixels = _config.NumberFont.faceInfo.pointSize;
-            float wanted = screen.Count(_config.NumberSize * _scene.Grid.cellSize.x) / fontPixels;
-            int pixels = Mathf.Max(1, Mathf.RoundToInt(wanted));
+            float fontPixels = _config.FieldFont.faceInfo.pointSize;
+            float size = _config.NumberSize * _scene.Grid.cellSize.x;
+            int pixels = screen.PerFontPixel(size, fontPixels);
             if (kind == NumberKind.CritDamage)
             {
                 // Far zoomed out both may round to the same: a crit stays the bigger one.
-                pixels = Mathf.Max(pixels + 1, Mathf.RoundToInt(wanted * _config.CritNumberScale));
+                pixels = Mathf.Max(pixels + 1, screen.PerFontPixel(size * _config.CritNumberScale, fontPixels));
             }
 
             return screen.Length(pixels * fontPixels);
-        }
-
-        private void Resize(HitNumberView view, float scale)
-        {
-            if (view.Scale == scale)
-            {
-                return;
-            }
-
-            view.Scale = scale;
-            view.Root.transform.localScale = new Vector3(scale, scale, 1f);
         }
 
         /// <summary>
@@ -341,21 +330,14 @@ namespace Pit.Presentation.Hits
             _active.Clear();
         }
 
-        /// <summary>A text on the overlay layer, centered on its start point and standing on it, never wrapped.</summary>
+        /// <summary>A text at the numbers' order, centered on its start point and standing on it.</summary>
         private HitNumberView Create()
         {
             var root = new GameObject("HitNumber");
             root.transform.SetParent(_scene.ViewRoot, false);
-            var text = root.AddComponent<TextMeshPro>();
-            text.font = _config.NumberFont;
-            // After the font, which brings its own material.
-            text.fontSharedMaterial = _material;
-            text.fontSize = UnitFontSize;
-            text.alignment = TextAlignmentOptions.Bottom;
-            text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.rectTransform.sizeDelta = Vector2.zero;
-            text.renderer.sortingLayerName = _config.OverlayLayer;
-            text.renderer.sortingOrder = _config.NumberOrder;
+            var text = _texts.Create(root, root, _config.NumberOrder);
+            // Instead of the one its font brings.
+            text.Mesh.fontSharedMaterial = _material;
             return new HitNumberView(root, text);
         }
     }

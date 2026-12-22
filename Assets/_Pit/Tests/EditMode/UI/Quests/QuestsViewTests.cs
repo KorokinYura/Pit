@@ -185,7 +185,6 @@ namespace Pit.Tests.UI.Quests
             Assert.That(view.DetailsScroll.Step, Is.EqualTo(line));
             Assert.That(column.sizeDelta.y % line, Is.Zero, "whole lines");
             Assert.That(column.sizeDelta.y, Is.GreaterThan(viewport), "longer than its viewport");
-            Assert.That(view.DetailsScroll.verticalScrollbar.gameObject.activeSelf, Is.True, "the bar while it is longer");
             var info = view.Description.textInfo;
             Assert.That(info.lineCount, Is.GreaterThan(2), "wrapped");
             Assert.That(info.lineInfo[0].baseline - info.lineInfo[1].baseline, Is.EqualTo(line).Within(0.01f), "on 12 px lines");
@@ -209,7 +208,7 @@ namespace Pit.Tests.UI.Quests
             _stage.Click(view.Rows.First(row => row.gameObject.activeSelf && row.Quest == new ContentId("veteran")).Button);
             _stage.Refresh();
             Assert.That(view.DetailsScroll.content.anchoredPosition, Is.EqualTo(Vector2.zero), "another quest from its top");
-            Assert.That(view.DetailsScroll.verticalScrollbar.gameObject.activeSelf, Is.False, "a short one has no bar");
+            Assert.That(view.DetailsScroll.content.sizeDelta.y, Is.LessThanOrEqualTo(viewport), "a short one fits");
         }
 
         /// <summary>A new read of the same quest writes only the objective lines that changed; the rest of the column stays as laid out.</summary>

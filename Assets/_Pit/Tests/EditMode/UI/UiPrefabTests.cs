@@ -560,7 +560,8 @@ namespace Pit.Tests.UI
             Assert.That(new[] { view.ClaimTip, view.TakeTip }.Select(tip => tip.gameObject), Is.EqualTo(new[] { view.Claim.gameObject, view.Take.gameObject }), "on the buttons");
             Assert.That(view.ListScroll.verticalScrollbar, Is.Not.Null);
             Assert.That(view.DetailsScroll.verticalScrollbar, Is.Not.Null);
-            Assert.That(view.DetailsScroll.verticalScrollbarVisibility, Is.EqualTo(ScrollRect.ScrollbarVisibility.Permanent), "the view shows it while the column is longer");
+            Assert.That(view.ListScroll.verticalScrollbarVisibility, Is.EqualTo(ScrollRect.ScrollbarVisibility.Permanent), "always beside the list, as the shop's, the forge's and the tavern's");
+            Assert.That(view.DetailsScroll.verticalScrollbarVisibility, Is.EqualTo(ScrollRect.ScrollbarVisibility.AutoHide), "shown only while the column is longer");
         }
 
         /// <summary>
@@ -1216,7 +1217,7 @@ namespace Pit.Tests.UI
                 ["Scrollbar"] = Block(panel["scrollBar"]!),
             });
             Assert.That(view.Title.transform.parent, Is.SameAs(content.Find("Panel")));
-            Assert.That(view.Lines.verticalScrollbarVisibility, Is.EqualTo(ScrollRect.ScrollbarVisibility.Permanent), "the view shows it while a category is taller");
+            Assert.That(view.Lines.verticalScrollbarVisibility, Is.EqualTo(ScrollRect.ScrollbarVisibility.AutoHide), "shown only while a category is taller");
             Assert.That((view.Lines.vertical, view.Lines.horizontal), Is.EqualTo((true, false)));
 
             var row = (RectTransform)view.CategoryTemplate.transform;

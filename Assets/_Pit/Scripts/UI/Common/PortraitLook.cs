@@ -13,7 +13,7 @@ namespace Pit.UI.Common
     /// <summary>
     /// What a <see cref="CharacterPortrait"/> draws: the character as the world draws it, standing idle, dimmed and marked
     /// when it is dead. One per portrait, made with its window's view. Its look is chosen again only when its equipment or
-    /// its appearance changed.
+    /// its appearance changed, or the helmet setting (<see cref="UnitStyler.ShowsHelmets"/>).
     /// </summary>
     public sealed class PortraitLook : IViewReset
     {
@@ -27,6 +27,7 @@ namespace Pit.UI.Common
         private ContentId _classId;
         private Appearance? _appearance;
         private EquipmentSlot[] _equipment = Array.Empty<EquipmentSlot>();
+        private bool _showsHelmets;
         // What is drawn.
         private int _frame = -1;
         private bool _isDead;
@@ -38,6 +39,12 @@ namespace Pit.UI.Common
             _dim = config.DimColor;
             portrait.Attach(look.LayerOrder);
         }
+
+        /// <summary>
+        /// Whether the helmet setting changed since the look was chosen: a caller that shows it only when its character
+        /// changes shows it again then. False while no look is chosen.
+        /// </summary>
+        public bool IsHelmetSwitched => _body != null && _showsHelmets != _styler.ShowsHelmets;
 
         /// <summary>For a pooled window's next opening: no look chosen, nothing drawn.</summary>
         public void Forget()
@@ -55,7 +62,7 @@ namespace Pit.UI.Common
         /// <summary>Every frame while the portrait is open.</summary>
         public void Show(ContentId classId, Appearance? appearance, ReadOnlySpan<EquipmentSlot> equipment, bool isDead, float unscaledTime)
         {
-            if (_body == null || IsOther(classId, appearance, equipment))
+            if (_body == null || IsHelmetSwitched || IsOther(classId, appearance, equipment))
             {
                 Choose(classId, appearance, equipment);
             }
@@ -100,6 +107,7 @@ namespace Pit.UI.Common
             _classId = classId;
             _appearance = appearance;
             _equipment = equipment.ToArray();
+            _showsHelmets = _styler.ShowsHelmets;
             var look = _styler.ChooseCharacter(classId, appearance, equipment);
             _body = look.Body;
             _tint = look.Tint;

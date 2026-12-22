@@ -80,7 +80,7 @@ namespace Pit.Tests.Presentation
         public void ContentGone_EverythingStaysAsDrawn()
         {
             RemoveContent();
-            // Loot dropped during the gap waits for the content.
+            // Drawing loot needs no content singleton: an item's icon comes from its asset.
             Sim.DropItem("rat_tail", 1, "field", new float2(14.5f, 9.5f));
 
             Assert.DoesNotThrow(() => Loop().LateTick());
@@ -93,7 +93,7 @@ namespace Pit.Tests.Presentation
             Assert.That(Map().Instance, Is.SameAs(_drawnMap));
             Assert.That(_drawnMap != null, Is.True, "the drawn map is kept");
             Assert.That(_stage.Container.Resolve<UnitViews>().Visible, Has.Count.EqualTo(_drawnUnits));
-            Assert.That(ActiveViews(), Is.EqualTo(_drawnViews));
+            Assert.That(ActiveViews(), Is.EqualTo(_drawnViews + 1), "the loot dropped during the gap is drawn too");
             Assert.That(Selection().Selected, Is.EqualTo(_second));
             Assert.That(Camera().IsFollowing, Is.False);
         }
@@ -112,7 +112,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_stage.Container.Resolve<WatchedLocation>().Changed, Is.True);
             AssertNewMap();
             Assert.That(_stage.Container.Resolve<UnitViews>().Visible, Has.Count.EqualTo(_drawnUnits));
-            Assert.That(ActiveViews(), Is.EqualTo(_drawnViews + 1), "the loot dropped during the gap is drawn now");
+            Assert.That(ActiveViews(), Is.EqualTo(_drawnViews + 1), "the loot dropped during the gap stays drawn");
             Assert.That(Selection().Selected, Is.EqualTo(_second));
             Assert.That(Camera().IsFollowing, Is.False);
         }

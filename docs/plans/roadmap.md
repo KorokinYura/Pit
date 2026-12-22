@@ -20,7 +20,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | Main review fixes (after Plan 05) | done (`2026-12-19-main-review-fixes.md`; PR #55) |
 | Agent tooling | done (`2026-12-19-agent-tooling.md`; PRs #58 and #57, the CI) |
 | **06 — combat mechanics** | **in progress**: plan approved (`2026-12-20-06-combat-mechanics.md`, PR #61; 8 milestones); M1 done (PR #62); M2 done (weapon and armor types, magic attack and defense, armor sets; PR #63); M3 done (skill levels, exclusive buffs; PR #66); M4 done (mana, regeneration, toggles; PR #68); M5 (projectiles and bows) detailed with Yura (2026-12-22), in progress |
-| Visual pass | **in progress**: plan approved (`2026-12-21-visual-pass.md`; 3 milestones: a readable field, hits, map edges, PR #65); next: M1; runs beside 06 in a second clone |
+| Visual pass | **in progress**: plan approved (`2026-12-21-visual-pass.md`; 3 milestones: a readable field, hits, map edges, PR #65); M1 done (unit shadows, worn ground, health bars and loot names on Alt, loot icons, the helmet setting; PR #69); next: M2, detailed with Yura first; runs beside 06 in a second clone |
 | 07 — classes | after 06; plan not written yet |
 | 08 — items and crafting | after 07; plan not written yet |
 | 09 — the start of the game and the world | after 08; plan not written yet |
@@ -106,7 +106,7 @@ Found by the whole-`main` review after Death and the new look (`2026-12-09-main-
 
 - Every unit view builds all its layer renderers, though enemies use one.
 - The `Bodies` pool is not prewarmed.
-- Neither is `HitNumbers`' pool: the first mass kill of a session costs one long frame, most of it in the presentation and the UI (`measurements.md`, the Kill enemies burst). Measure `HitNumbers` against `LootViews` in it, then consider prewarming their `ViewPool`s (Plan 05 M5d review). The first use of the numbers' outline shader (`PixelTextOutline`) falls into the same frame and belongs to the same measurement.
+- Neither is `HitNumbers`' pool: the first mass kill of a session costs one long frame, most of it in the presentation and the UI (`measurements.md`, the Kill enemies burst). Measure `HitNumbers` against `LootViews` in it, then consider prewarming their `ViewPool`s (Plan 05 M5d review). `LootLabels` belongs to the same item: the first Alt over a field full of loot builds up to `LootLabelMax` texts in one frame (`LootLabels_500Items_SyncUnderCeiling` prints it, filtered to that test with the process's first use of TextMeshPro and its code's compilation included; the numbers: `measurements.md`; Visual pass Task 4 review). The first use of the numbers' outline shader (`PixelTextOutline`) falls into the same frame and belongs to the same measurement.
 - `BigFieldTests` should place its own hero by the entry, so it does not depend on fixture order (the smoke test leaves the hero at its lone spot; putting it back raised `WallDenseFieldTests`' tick p99 about 4 ms, mechanism not found).
 - `guidelines/locations-and-groups.md`'s body mechanism bullet and `measurements.md`'s superseded runs could move out to their own documents.
 

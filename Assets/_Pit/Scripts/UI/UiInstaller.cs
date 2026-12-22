@@ -52,7 +52,8 @@ namespace Pit.UI
                 throw new InvalidOperationException($"The UI canvas '{_canvas.name}' needs a CanvasScaler.");
             }
 
-            builder.RegisterInstance(_config);
+            // The names of the loot on the field take the colors the windows give items' names.
+            builder.RegisterInstance(_config).AsSelf().As<IItemNameColors>();
             builder.RegisterInstance(_canvas);
             builder.RegisterInstance(scaler);
             builder.Register<UiScale>(Lifetime.Singleton);

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-21, PR #65). M1 is detailed; M2 and M3 are outlines, each detailed with Yura before it starts.
+**Status:** approved by Yura (2026-12-21, PR #65). M1 is done (2026-12-22, PR #69); M2 and M3 are outlines, each detailed with Yura before it starts.
 
 **Goal:** The field reads better and hits are felt: shadows under units, soft worn ground, health bars only where they say something, loot drawn as itself with names on Alt, hits that show on the one who is hit, and a map edge that looks like a place instead of a blue void.
 
@@ -56,7 +56,7 @@
 
 ## M1: a readable field (detailed)
 
-**Art (cloud, branch `visual-pass-m1-field-art`, before Tasks 1 to 3):** `unit_shadow.png` (one soft ellipse in the ground art's pixels, 2:1), `worn_grass_blend_00..15.png` (the 16 blend sprites, made with `field_art.py`'s `dual_set` like dirt's, in the mock's ragged look), `health_bar_frame.png` and `health_bar_fill.png` (the mock's thin framed bar), and their manifest.
+**Art (cloud, branch `visual-pass-m1-field-art`, before Tasks 1 to 3):** `unit_shadow.png` (one soft ellipse in the ground art's pixels, 2:1), `worn_grass_blend_00..15.png` (the 16 blend sprites, made with `field_art.py`'s `dual_set` like dirt's, in the mock's ragged look), `health_bar_frame.png` and `health_bar_fill.png` (the mock's thin framed bar), and their manifest (`visual_pass_m1.manifest.json`; the sprites' sizes and pivots). The worn ground lets the grass show through, so a wide patch reads as trampled, not dug.
 
 ### Task 1: shadows under units
 
@@ -65,7 +65,7 @@
 
 **Files:** modify `Presentation/Units/UnitViewFactory.cs`, `UnitView.cs`, `UnitViews.cs`, `Corpses.cs`, `Bodies.cs`, `PresentationConfig.cs`; test `Tests/EditMode/Presentation/UnitViewsTests.cs`, `BodiesTests.cs`.
 
-**Interfaces:** produces `UnitView.Shadow` (`SpriteRenderer`, a child of the root at the feet, not of `Layers`, so it never mirrors) and the config fields `ShadowSprite`, `ShadowOrder` (ground layer: above the blends, the paths and the loot) and `ShadowWidth` (a share of the look's first idle frame's width).
+**Interfaces:** produces `UnitView.Shadow` (`SpriteRenderer`, a child of the root at the feet, not of `Layers`, so it never mirrors) and the config fields `ShadowSprite` and `ShadowOrder` (ground layer: above the blends, the paths and the loot) and each look's own `BodyLook.ShadowWidth`, as wide as the drawn body in the mock.
 
 - [ ] **Step 1: failing tests:** `UnitViewsTests.Unit_HasShadow_AtFeet_OnGroundLayer`, `Shadow_WidthFollowsLook` (the rat king's is wider than the rat's), `PooledView_ShadowSizedForNewLook`; `BodiesTests.LyingBody_HasNoShadow` and the same for a corpse (the shadow goes when the die clip starts).
 - [ ] **Step 2:** Implement; the width is written in `UnitViewFactory.Apply`, where the bar is placed. Village walkers get it through the same factory.
@@ -105,7 +105,7 @@
 
 **Files:** modify `Presentation/Loot/LootViews.cs`, `LootViewFactory.cs`, `LootView.cs`, `PresentationConfig.cs`, `PresentationLoop.cs`, `PresentationInstaller.cs`; create `Presentation/Loot/LootLabels.cs`; test `LootViewsTests.cs`, `LootLabelsTests.cs`.
 
-**Interfaces:** `LootViews` draws `ContentAssetIndex.ItemIcon(itemId)` untinted, or `LootSprite` for an item without an icon, each scaled to `LootSize` from its own bounds whenever a view takes it (icons are 32 art pixels, so 0.5 of a tile shows them pixel for pixel). `LootLabels.Sync()` runs after `LootViews.Sync()`: while `FieldDetails.IsShown`, one pooled label per ground item on screen, its display name (and "x3" for a stack) in the rarity's color on a dark plate, on the overlay layer over the health bars and under the damage numbers. A partial pickup changes `GroundItem.Count` with no structural change, so the labels read the counts while they are shown instead of relying on `LootViews`' order version.
+**Interfaces:** `LootViews` draws `ContentAssetIndex.ItemIcon(itemId)` untinted, or `LootSprite` for an item without an icon, each scaled to `LootSize` from its own bounds whenever a view takes it (`LootSize` becomes 0.25 of a tile, the mock's size: an icon's 32 art pixels are then as fine as the units'). `LootLabels.Sync()` runs after `LootViews.Sync()`: while `FieldDetails.IsShown`, one pooled label per ground item on screen, its display name (and "x3" for a stack) in the rarity's color on a dark plate, on the overlay layer over the health bars and under the damage numbers. A partial pickup changes `GroundItem.Count` with no structural change, so the labels read the counts while they are shown instead of relying on `LootViews`' order version.
 
 - [ ] **Step 1: failing tests:** `LootViewsTests`: `Item_ShowsItsOwnIcon`, `ItemWithoutIcon_ShowsPlaceholder`, `PooledView_TakesNewIcon`; `LootLabelsTests`: `Hidden_WithoutDetails`, `Shown_NameAndCount`, `LabelsOverlapping_StackUpward`, `MoreThanMax_NearestToScreenCenterShown` (`LootLabelMax`), `PickedUp_LabelGoes`, `PartlyPickedUp_CountFollows`, `SteadyFrame_NoAllocation`.
 - [ ] **Step 2:** Implement; labels are laid out again only when the loot, a count, the camera or the switch changed.
@@ -131,7 +131,7 @@
 The style is number 2 of `v3/hit-styles.gif` (Yura, 2026-12-21); the kinds of hits are in `v3/hit-kinds.gif`.
 
 - What is built: a weapon trail on the attacker's hit frame; a white flash of the one who is hit, a small drawn recoil away from the hit, blood and dust at the impact; a crit's flash and burst in gold and bigger (the numbers keep their colors); a hero being hit that is seen at a glance; a heal. Each reads the `HitEvent` and `HealEvent` that `HitNumbers` reads today; the events are read once and shared.
-- The screen shake on a crit is a switch in the settings, off by default (**[builder]**, since Yura is not sure about it): he tries it in play and decides whether it stays.
+- The screen shake on a crit is a switch in the settings, off by default (**[builder]**, since Yura is not sure about it): he tries it in play and decides whether it stays. Where the switch stands is decided when M2 is detailed: Display has about one line of room left, so a section of its own there would make it scroll, and `docs/design/interface-settings-and-debug.md` says that none of the first categories does.
 - Effects are pooled sprites with frames, not one particle system per hit, so 50 units fighting at once stay under the ceilings; a cap on how many play.
 - Every strength is a config field, so it can be tuned after Yura has played with it.
 - Arrows and spells: only the place where a skill names its hit effect; their art comes with Plan 06 M5 and later.

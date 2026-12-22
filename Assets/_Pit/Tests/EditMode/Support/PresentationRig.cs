@@ -7,9 +7,11 @@ using Pit.Presentation;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.Roster;
+using Pit.UI;
 using TMPro;
 using Unity.Cinemachine;
 using Unity.Entities;
@@ -27,8 +29,8 @@ namespace Pit.Tests.Support
     /// </summary>
     public sealed class PresentationRig : IDisposable
     {
-        /// <summary>The project's number font, the UI's pixel font, as PresentationConfig.asset uses it.</summary>
-        public const string NumberFontPath = "Assets/_Pit/Art/UI/Fonts/ArkPixel10.asset";
+        /// <summary>The font of the field's texts, the UI's pixel font, as PresentationConfig.asset uses it.</summary>
+        public const string FieldFontPath = "Assets/_Pit/Art/UI/Fonts/ArkPixel10.asset";
 
         /// <summary>The shader that draws the numbers with their outline.</summary>
         public const string NumberShaderPath = "Assets/_Pit/Presentation/PixelTextOutline.shader";
@@ -39,10 +41,18 @@ namespace Pit.Tests.Support
         /// <summary>The shipped goal ring of the path line.</summary>
         public const string PathGoalPath = "Assets/_Pit/Art/Paths/path_goal.png";
 
+        /// <summary>The shipped health bar's frame.</summary>
+        public const string HealthBarFramePath = "Assets/_Pit/Art/Placeholders/health_bar_frame.png";
+
+        /// <summary>The shipped health bar's fill.</summary>
+        public const string HealthBarFillPath = "Assets/_Pit/Art/Placeholders/health_bar_fill.png";
+
         private readonly List<Object> _created = new List<Object>();
 
-        public PresentationRig()
+        /// <param name="settings">What the looks and the unit views read; a new player's when null.</param>
+        public PresentationRig(GameSettings? settings = null)
         {
+            Settings = settings ?? TestSettings.Make();
             // First, before any object is created: the index throws on a bad catalog, and a throwing constructor
             // never reaches Dispose. The shipped catalog is an asset, so not destroyed with the rig.
             Catalog = new ShippedContent().LoadCatalog();
@@ -88,17 +98,26 @@ namespace Pit.Tests.Support
             Config.CorpseFadeSeconds = 0.5f;
             Config.PropFadeAlpha = 0.45f;
             Config.PropFadeSeconds = 0.15f;
-            Config.BarSprite = CreateSprite(Color.white, new Vector2(0f, 0.5f));
-            Config.HealthBarBack = Color.black;
-            Config.HealthBarFill = Color.green;
-            Config.HealthBarSize = new Vector2(0.8f, 0.08f);
+            // Assets, so not destroyed with the rig; the shipped bar's size, its art pixels at 64 per unit.
+            Config.HealthBarFrame = AssetDatabase.LoadAssetAtPath<Sprite>(HealthBarFramePath);
+            Config.HealthBarFill = AssetDatabase.LoadAssetAtPath<Sprite>(HealthBarFillPath);
+            Config.HealthBarSize = new Vector2(29f / 64f, 5f / 64f);
             Config.HealthBarOffset = 0.15f;
+            Config.DetailsTapSeconds = 0.25f;
             Config.OverlayLayer = "Overlay";
             Config.LootSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
-            Config.RarityColors = new[] { Color.gray, Color.green, Color.blue, Color.magenta, new Color(1f, 0.5f, 0f) };
             Config.LootSize = 0.4f;
             Config.GroundLayer = "Ground";
             Config.LootOrder = 1;
+            Config.LootLabelMax = 5;
+            Config.LootLabelSize = 0.25f;
+            Config.LootLabelOffset = 0.25f;
+            Config.LootLabelPadding = new Vector2Int(2, 1);
+            Config.LootLabelSpacing = 1;
+            Config.LootLabelPlateColor = new Color(0f, 0f, 0f, 0.7f);
+            Config.LootLabelOrder = 1;
+            Config.ShadowSprite = CreateSprite(Color.black, new Vector2(0.5f, 0.5f));
+            Config.ShadowOrder = 2;
             // The shipped path look: art pixels at 64 per unit.
             Config.PathDashLength = 5f / 64f;
             Config.PathGapLength = 3f / 64f;
@@ -120,8 +139,8 @@ namespace Pit.Tests.Support
             Config.ZoomStep = 1f;
             Config.PanSpeed = 1f;
             // An asset, so not destroyed with the rig.
-            Config.NumberFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(NumberFontPath);
-            Config.NumberOrder = 1;
+            Config.FieldFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FieldFontPath);
+            Config.NumberOrder = 3;
             // An asset, so not destroyed with the rig.
             Config.NumberShader = AssetDatabase.LoadAssetAtPath<Shader>(NumberShaderPath);
             Config.NumberOutlineColor = new Color(0.1f, 0.1f, 0.1f, 1f);
@@ -145,8 +164,10 @@ namespace Pit.Tests.Support
             Config.Village.IdleSecondsMin = 1f;
             Config.Village.IdleSecondsMax = 2f;
             Config.Village.LinkCells = 8f;
+            // An asset, so not destroyed with the rig.
+            NameColors = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
             Looks = new UnitLooks(Assets, Config);
-            Layers = new UnitLayers(Assets, Config);
+            Layers = new UnitLayers(Assets, Config, Settings);
             Animator = new UnitAnimator(Config, Layers);
         }
 
@@ -155,6 +176,9 @@ namespace Pit.Tests.Support
         public PresentationConfig Config { get; }
 
         public ContentCatalog Catalog { get; }
+
+        /// <summary>The settings the gear layers and the unit views read, until a test changes one.</summary>
+        public GameSettings Settings { get; }
 
         /// <summary>The shipped catalog's assets by id, as the presentation container builds them.</summary>
         public ContentAssetIndex Assets { get; }
@@ -167,17 +191,22 @@ namespace Pit.Tests.Support
 
         public UnitAnimator Animator { get; }
 
+        /// <summary>The shipped colors of the items' names, the UI config's.</summary>
+        public IItemNameColors NameColors { get; }
+
         /// <summary>Destroys presentation objects, as the presentation container's one does.</summary>
         public ViewDestroyer Destroyer { get; } = new ViewDestroyer();
 
         /// <summary>
         /// Unit views with their corpses and bodies on this rig's scene, the one place the unit views' constructor is
         /// called from in tests. Looks, layers, animator and the content index default to the rig's (looks and layers
-        /// built on another index pass that index too); the caller disposes the bodies (an
-        /// out parameter, as UnitViews does not own them).
+        /// built on another index pass that index too), the settings to the rig's, the field's details to ones no key
+        /// shows; the caller disposes the bodies (an out parameter, as UnitViews does not own them).
         /// </summary>
-        public UnitViews CreateUnitViews(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection, out Bodies bodies, UnitLooks? looks = null, UnitLayers? layers = null, UnitAnimator? animator = null, ContentAssetIndex? assets = null)
+        public UnitViews CreateUnitViews(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection, out Bodies bodies, UnitLooks? looks = null, UnitLayers? layers = null, UnitAnimator? animator = null, ContentAssetIndex? assets = null, GameSettings? settings = null, FieldDetails? details = null)
         {
+            settings ??= Settings;
+            details ??= new FieldDetails(new Controls(), new FakeScreen(FullScreenMode.FullScreenWindow), Config);
             looks ??= Looks;
             layers ??= Layers;
             animator ??= Animator;
@@ -186,7 +215,7 @@ namespace Pit.Tests.Support
             var styler = new UnitStyler(assets, factory, looks, layers);
             var corpses = new Corpses(sim.World, watched, factory, clock, animator, new CharacterHealth(sim.World), Config);
             bodies = new Bodies(sim.World, watched, clock, factory, styler, layers, animator, Destroyer);
-            return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, corpses, bodies, Config, Destroyer);
+            return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, corpses, bodies, Config, settings, details, Destroyer);
         }
 
         /// <summary>

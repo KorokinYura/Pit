@@ -103,6 +103,21 @@ namespace Pit.Tests.UI
             }
         }
 
+        /// <summary>The field's details: left Alt alone, never right Alt, which is AltGr on many keyboards.</summary>
+        [Test]
+        public void Details_BoundToLeftAlt_NoOtherAction()
+        {
+            foreach (var asset in _assets)
+            {
+                var details = asset.FindAction("World/Details", throwIfNotFound: true);
+                Assert.That(details.type, Is.EqualTo(InputActionType.Button));
+                Assert.That(PathsOf(asset, "World/Details"), Is.EqualTo(new[] { "<Keyboard>/leftAlt" }));
+                Assert.That(ActionsOn(asset, "<Keyboard>/leftAlt"), Is.EqualTo(new[] { "Details" }));
+                Assert.That(ActionsOn(asset, "<Keyboard>/rightAlt"), Is.Empty);
+                Assert.That(ActionsOn(asset, "<Keyboard>/alt"), Is.Empty);
+            }
+        }
+
         /// <summary>Decision 68: Enter and the keypad's Enter answer the save message's OK, a button of the UI's map.</summary>
         [Test]
         public void Submit_IsEnterAndNumpadEnter()

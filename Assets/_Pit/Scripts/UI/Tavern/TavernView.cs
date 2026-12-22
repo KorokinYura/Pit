@@ -395,24 +395,28 @@ namespace Pit.UI.Tavern
 
         /// <summary>
         /// The hub's characters by whole rows from the list's scroll, the chosen one chosen. Drawn again only when the version,
-        /// the scroll's first row or the count changed; a row draws only what changed in its character.
+        /// the scroll's first row or the count changed; a row draws only what changed in its character. The rows' heads
+        /// follow the helmet setting on every call.
         /// </summary>
         /// <param name="version">Grows when the list, a character in it or the chosen one changed.</param>
         public void DrawHub(IReadOnlyList<HubCharacter> characters, Unity.Entities.Entity chosen, uint version)
         {
-            if (!_hub.Place(characters.Count, version, default))
-            {
-                return;
-            }
-
+            bool isPlaced = _hub.Place(characters.Count, version, default);
             for (int i = 0; i < _hub.Rows.Count; i++)
             {
                 int place = _hub.PlaceOf(i);
-                if (place >= 0)
+                if (place < 0)
+                {
+                    continue;
+                }
+
+                if (isPlaced)
                 {
                     var character = characters[place];
                     _hub.Rows[i].Show(character, character.Character == chosen);
                 }
+
+                _hub.Rows[i].FollowHelmets();
             }
         }
 

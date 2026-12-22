@@ -24,10 +24,11 @@ import field_art  # noqa: E402
 import ui_art  # noqa: E402
 import units_art  # noqa: E402
 import village_art  # noqa: E402
+import visual_pass  # noqa: E402
 
-SETS = (field_art, village_art, units_art, beasts, bandit, ui_art)
+SETS = (field_art, visual_pass, village_art, units_art, beasts, bandit, ui_art)
 # The first plain-color placeholders (Plan 03) and the zone painter's tiles: drawn once, no script.
-UNSCRIPTED = ("Placeholders/Units/generic.png", "Placeholders/bar.png", "Placeholders/floor*.png",
+UNSCRIPTED = ("Placeholders/Units/generic.png", "Placeholders/floor*.png",
               "Placeholders/loot.png", "Placeholders/wall.png", "Placeholders/zone_*.png")
 
 

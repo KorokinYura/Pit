@@ -543,6 +543,7 @@ namespace Pit.Tests.Presentation
             new SimInstaller(sim.World).Install(builder);
             new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, TestSettings.Make()).Install(builder);
             builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
+            builder.RegisterInstance(rig.NameColors);
             using var container = builder.Build();
 
             Assert.That(container.Resolve<ContentAssetIndex>().TryGetLocation(new ContentId("field"), out _), Is.True);

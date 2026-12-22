@@ -187,6 +187,7 @@ namespace Pit.Presentation.Units
                 AttackHitFrame = isAttackComplete ? look.AttackHitFrame : fallback.AttackHitFrame,
                 Die = Pick(look.Die, fallback.Die),
                 Tint = look.Tint,
+                ShadowWidth = look.ShadowWidth,
             };
             var replaced = new List<string>();
             AddIfReplaced(replaced, "Idle", look.Idle, complete.Idle);

@@ -100,21 +100,22 @@ namespace Pit.Tests.UI.Settings
 
         /// <summary>
         /// The rows of every category are made once, with the view; a category switch only shows and hides them and puts the
-        /// panel back at its top. A category taller than the panel scrolls, its scroll bar shown; a short one shows none.
+        /// panel back at its top. The game's categories fit the panel, a longer one scrolls. The scroll rect hides its bar
+        /// while the lines fit, in play only, so the screenshot tour's settings stop checks the bar itself.
         /// </summary>
         [Test]
         public void RowsMadeOnce_CategorySwitchOnlyShowsHides_LongScrolls()
         {
             var view = Open();
             var made = view.GetComponentsInChildren<SettingsLineView>(true).ToList();
-            Assert.That(made.Count(line => line.gameObject.activeSelf), Is.EqualTo(4), "Display's lines");
+            Assert.That(made.Count(line => line.gameObject.activeSelf), Is.EqualTo(6), "Display's lines");
             for (int category = 0; category < view.Categories.Count; category++)
             {
                 view.Categories[category].onClick.Invoke();
                 _stage.Refresh();
                 Assert.That(view.GetComponentsInChildren<SettingsLineView>(true), Is.EquivalentTo(made), "none made");
                 Assert.That(made.Where(line => line.gameObject.activeSelf), Is.EquivalentTo(view.LinesOf(category)), "only its own shown");
-                Assert.That(view.Lines.verticalScrollbar.gameObject.activeSelf, Is.False, "it fits");
+                Assert.That(view.Lines.content.rect.height, Is.LessThanOrEqualTo(view.Lines.viewport.rect.height), "it fits");
             }
 
             var categories = new List<SettingsCategory> { Category("Long", 30) };
@@ -125,8 +126,7 @@ namespace Pit.Tests.UI.Settings
                 tall.Attach(_stage.Ui.Config, _stage.Tooltip, categories);
                 tall.Show(0);
                 Canvas.ForceUpdateCanvases();
-                Assert.That(tall.Lines.content.rect.height, Is.GreaterThan(tall.Lines.viewport.rect.height));
-                Assert.That(tall.Lines.verticalScrollbar.gameObject.activeSelf, Is.True, "a category taller than the panel scrolls");
+                Assert.That(tall.Lines.content.rect.height, Is.GreaterThan(tall.Lines.viewport.rect.height), "a category taller than the panel scrolls");
                 Assert.That(tall.Lines.Step, Is.EqualTo(tall.LinePitch), "by whole lines");
             }
             finally

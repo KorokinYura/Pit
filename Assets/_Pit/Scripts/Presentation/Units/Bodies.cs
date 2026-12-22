@@ -18,11 +18,12 @@ namespace Pit.Presentation.Units
     /// its own set and pool (never mixed with the living units' views), drawn until the body is gone (Rejoin, Recall, the
     /// group's return to the hub). A body's view shows its character's appearance (body, skin tone, hair, beard; its class
     /// look without one) and gear (the off hand not drawn, <see cref="UnitLayers.HideOffHand"/>), styled again when the
-    /// character's look changes while it lies, plays die from its first frame when its character's death is in the newest
-    /// tick, facing as the unit's view faced, and otherwise lies on the die clip's last frame at once; it has no health
-    /// bar, is never in <see cref="UnitViews.Visible"/> (so it can't be picked) and doesn't fade. A body gone gives its
-    /// view back whole (its health bar back, no gear shown). Walks the bodies only on a new tick or a change of the
-    /// watched location, and not at all while no body lies anywhere and none is drawn.
+    /// character's look or the helmet setting (<see cref="UnitStyler.ShowsHelmets"/>) changes while it lies, plays die
+    /// from its first frame when its character's death is in the newest tick, facing as the unit's view faced, and
+    /// otherwise lies on the die clip's last frame at once; it has no health bar and no shadow, is never in
+    /// <see cref="UnitViews.Visible"/> (so it can't be picked) and doesn't fade. A body gone gives its view back whole (its
+    /// shadow back, no gear shown). Walks the bodies only on a new tick, a change of the watched location or of the helmet
+    /// setting (the game may be paused then), and not at all while no body lies anywhere and none is drawn.
     /// Reads the world only: one read-only query of the bodies, the newest tick's death events, each drawn body's
     /// character's <see cref="Appearance"/> on a walk, and for a view just taken (or restyled) its character's
     /// <see cref="Character"/> and <see cref="EquipmentSlot"/> buffer.
@@ -43,6 +44,8 @@ namespace Pit.Presentation.Units
         private readonly List<UnitView> _falling = new List<UnitView>();
         // The characters that died in the newest tick, filled for a walk of a tick with deaths.
         private readonly HashSet<Entity> _victims = new HashSet<Entity>();
+        // The helmet setting the bodies were styled under.
+        private bool _showsHelmets;
 
         public Bodies(World world, WatchedLocation watched, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLayers layers, UnitAnimator animator, ViewDestroyer destroyer)
         {
@@ -84,9 +87,11 @@ namespace Pit.Presentation.Units
         /// </summary>
         public void Sync(EntityViewSet<UnitView> unitViews, float now)
         {
-            if (_clock.IsNewTick || _watched.Changed)
+            bool isHelmetSwitched = _showsHelmets != _styler.ShowsHelmets;
+            _showsHelmets = _styler.ShowsHelmets;
+            if (_clock.IsNewTick || _watched.Changed || isHelmetSwitched)
             {
-                Walk(unitViews, now);
+                Walk(unitViews, isHelmetSwitched, now);
             }
 
             Animate(now);
@@ -99,7 +104,7 @@ namespace Pit.Presentation.Units
             _views.Dispose();
         }
 
-        private void Walk(EntityViewSet<UnitView> unitViews, float now)
+        private void Walk(EntityViewSet<UnitView> unitViews, bool isHelmetSwitched, float now)
         {
             // Most of the game no body lies anywhere: nothing to draw and nothing to release.
             if (_views.Count == 0 && _query.IsEmptyIgnoreFilter)
@@ -111,14 +116,14 @@ namespace Pit.Presentation.Units
             _views.BeginFrame();
             if (_watched.IsLocation)
             {
-                Draw(unitViews, now);
+                Draw(unitViews, isHelmetSwitched, now);
             }
 
             _views.EndFrame();
         }
 
         /// <summary>Marks every body of the watched location as drawn; a body seen for the first time is laid down.</summary>
-        private void Draw(EntityViewSet<UnitView> unitViews, float now)
+        private void Draw(EntityViewSet<UnitView> unitViews, bool isHelmetSwitched, float now)
         {
             _views.SelectLocation(_watched.Index);
             FindVictims();
@@ -141,12 +146,13 @@ namespace Pit.Presentation.Units
                 {
                     var view = _views.Get(entities[i], out bool isNew);
                     var character = bodies[i].Character;
-                    // A body never moves: a view is placed once, and styled again only when its character's look changed.
+                    // A body never moves: a view is placed once, and styled again only when its character's look or the
+                    // helmet setting changed.
                     if (isNew)
                     {
                         Lay(view, character, transforms[i].Position.xy - _watched.Origin, unitViews, now);
                     }
-                    else if (IsLookChanged(view, character))
+                    else if (isHelmetSwitched || IsLookChanged(view, character))
                     {
                         Style(view, character);
                         _animator.Animate(view, now);
@@ -174,14 +180,15 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// A view just taken for a body: styled as its character (no off hand), placed where it
-        /// lies, its health bar hidden; it falls from the die clip's first frame, facing as the unit's view faced, when the
-        /// character died in the newest tick and its unit's view is still there, else it lies on the last frame.
+        /// lies, its health bar and shadow hidden; it falls from the die clip's first frame, facing as the unit's view
+        /// faced, when the character died in the newest tick and its unit's view is still there, else it lies on the last
+        /// frame.
         /// </summary>
         private void Lay(UnitView view, Entity character, float2 position, EntityViewSet<UnitView> unitViews, float now)
         {
             Style(view, character);
             _factory.PlaceStill(view, position);
-            view.HealthBar.gameObject.SetActive(false);
+            _factory.ShowStanding(view, false);
             var facing = Facing.Right;
             bool isFalling = false;
             if (_victims.Contains(character) && unitViews.TryGet(character, out var unitView))
@@ -247,12 +254,12 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// A body's view going back to the pool (the body gone, or the watched location changed): whole again, its health
-        /// bar back and no gear shown. Its tint is never changed (a body doesn't fade).
+        /// A body's view going back to the pool (the body gone, or the watched location changed): whole again, its
+        /// shadow back and no gear shown. Its tint is never changed (a body doesn't fade).
         /// </summary>
         private void Restore(UnitView view)
         {
-            view.HealthBar.gameObject.SetActive(true);
+            _factory.ShowStanding(view, true);
             _layers.Clear(view);
             int falling = _falling.IndexOf(view);
             if (falling >= 0)
