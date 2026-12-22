@@ -2,8 +2,10 @@
 
 Usage: python3 -I art/build.py           writes the sprites and manifests that changed
        python3 -I art/build.py --check   writes nothing; lists what differs from Assets/_Pit/Art, exit code 1 if any does
+Both list the PNGs and manifests no script draws, and exit with 1 if there are any.
 Needs art/requirements.txt. How the art gets into the game: docs/architecture/art-pipeline.md.
 """
+import argparse
 import shutil
 import sys
 import tempfile
@@ -61,8 +63,10 @@ def main(is_check):
             for name in changed:
                 (ART / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(drawn / name, ART / name)
-    for name in changed:
-        print("differs:" if is_check else "written:", name)
+                print("written:", name)
+        else:
+            for name in changed:
+                print("differs:" if (ART / name).exists() else "missing:", name)
     for name in orphans:
         print("no script draws:", name)
     print(f"{len(names)} files drawn, {len(changed)} changed, {len(orphans)} without a script")
@@ -70,4 +74,6 @@ def main(is_check):
 
 
 if __name__ == "__main__":
-    sys.exit(main("--check" in sys.argv[1:]))
+    parser = argparse.ArgumentParser(description="Draws Pit's generated art into Assets/_Pit/Art.")
+    parser.add_argument("--check", action="store_true", help="write nothing, list what differs")
+    sys.exit(main(parser.parse_args().check))

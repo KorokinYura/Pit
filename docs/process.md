@@ -16,7 +16,7 @@ For the main (coordinating) session. Implementers and reviewers need only `CLAUD
 | `Presentation/`, `DevTools/`, `Save/`, `App/`, `Commands/` | architecture (+ design if it shows or changes a game rule) |
 | `UI/`, a window, the bottom bar or the group panel | architecture, ui (+ design if it shows or changes a game rule) |
 | Docs only | design |
-| Anything else (only `Tests/` or `tools/`) | architecture |
+| Anything else (only `Tests/`, `tools/` or `art/`) | architecture |
 | Whole-`main` review per plan (what changed since the last one) | all |
 
 - **Per plan:** after a plan's last task, independent reviewers of every role, split by area and run in parallel, review **what changed on `main` since the last whole-`main` review** (the diff from the commit it reviewed, named in the last review-fixes plan's Goal line, or in `roadmap-history.md` when a review needed no fixes, read with the code around it), not just the plan's last diff (a per-task review only sees its own diff, so problems between tasks slip through), plus one cross-cutting pass over the boundaries between areas and the docs' drift (Yura, 2026-12-19). A review of the whole codebase runs only when Yura asks. Their valid findings are fixed in their own PR before the next plan's first task.

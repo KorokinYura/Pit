@@ -1,8 +1,8 @@
 """Mock of a village corner: field grass/road tiles + the cobble set + the village buildings (placed STRIP BY STRIP,
 the way the tilemap will draw them) + props and two people for scale, depth-sorted like the game.
 
-Usage: python3 -I village_scene.py <out png> [<art root>]   (writes <out>.png and <out>_x2.png; the art root is the
-repo's Assets/_Pit/Art unless given, so a sample set can be looked at before it is shipped)
+Usage: python3 -I village_scene.py <out png> [<sample root>]   (writes <out>.png and <out>_x2.png; a file the sample root
+holds is taken from there, every other one from the repo's Assets/_Pit/Art)
 Cell (x, y) -> screen (x - y) * 32, -(x + y) * 16: +x is right-up, +y is left-up; larger x + y is further back.
 """
 import json
@@ -13,9 +13,15 @@ import numpy as np
 from PIL import Image
 
 OUT = sys.argv[1]
-ART = sys.argv[2] if len(sys.argv) > 2 else Path(__file__).resolve().parents[2] / "Assets/_Pit/Art"
-VILLAGE, TILES, UNITS = f"{ART}/Village", f"{ART}/Placeholders", f"{ART}/Units"
-vman = json.load(open(f"{VILLAGE}/village.manifest.json"))
+SHIPPED = Path(__file__).resolve().parents[2] / "Assets/_Pit/Art"
+SAMPLE = Path(sys.argv[2]) if len(sys.argv) > 2 else SHIPPED
+
+
+def art(rel):
+    return SAMPLE / rel if (SAMPLE / rel).exists() else SHIPPED / rel
+
+
+vman = json.load(open(art("Village/village.manifest.json")))
 N = 18
 rng = np.random.default_rng(5)
 W, H = N * 64 + 64, N * 32 + 360
@@ -28,11 +34,11 @@ def center(x, y):
 
 
 def tile(n):
-    return Image.open(f"{TILES}/{n}.png").convert("RGBA")
+    return Image.open(art(f"Placeholders/{n}.png")).convert("RGBA")
 
 
 def vimg(rel):
-    return Image.open(f"{VILLAGE}/{rel}").convert("RGBA")
+    return Image.open(art(f"Village/{rel}")).convert("RGBA")
 
 
 # ---- layout ----
@@ -109,11 +115,11 @@ for key, x, y in trees:
     cx, cy = center(x, y)
     add(x + y, im, im.width / 2, 16, cx, cy)
 
-uman = json.load(open(f"{UNITS}/units.manifest.json"))
+uman = json.load(open(art("Units/units.manifest.json")))
 
 
 def frame(sheet, tint=None):
-    im = Image.open(f"{UNITS}/{sheet}.png").convert("RGBA").crop((0, 0, 82, 116))
+    im = Image.open(art(f"Units/{sheet}.png")).convert("RGBA").crop((0, 0, 82, 116))
     if tint:
         a = np.asarray(im).astype(np.float32)
         a[..., :3] *= np.array(tint, np.float32) / 255.0

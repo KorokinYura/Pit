@@ -116,13 +116,11 @@ def grass_variant(base, seed, extras=None):
     return rgb
 
 
-
-
-def speckled(terrain, pal, seed, count=14):
+def speckled(terrain, pal, seed):
     """The terrain with pebbles and dark specks, repeated on the lattice so they continue across tiles."""
     rng = np.random.default_rng(seed + 1)
     rgb = terrain.copy()
-    for px, py, kind in [(rng.uniform(0, TW), rng.uniform(0, TH), rng.integers(3)) for _ in range(count)]:
+    for px, py, kind in [(rng.uniform(0, TW), rng.uniform(0, TH), rng.integers(3)) for _ in range(14)]:
         for a in range(-2, 3):
             for b in range(-2, 3):
                 x = int(px + a * LATTICE[0][0] + b * LATTICE[1][0])

@@ -36,6 +36,7 @@ Assets/_Pit/
   Art/UI/           the UI kit (frames, slots, buttons, bars, loop animations), listed in `ui.manifest.json`; `Fonts/`: the pixel font, its static bitmap font asset and `LICENSE.md`; `UiAtlas.spriteatlasv2` packs `Art/UI/` and `Art/Icons/` (included in builds)
   Art/Icons/        item and skill icons, 32×32, listed in the same manifest
   Art/Paths/        the path line's map sprites (64 pixels per unit, point, no compression, pivots from `ui.manifest.json`'s `mapSprites`): `path_goal`, the goal ring
+  Art/Village/      the hub's art, listed in `village.manifest.json`: Buildings/ (one sheet each, cut into strips), Objects/ (props), Ground/ (the cobbles and their blends), Tiles/ (their `MapTile`s)
   Art/Palettes/     Placeholders.prefab: the tile palette (isometric) the location maps are painted with; Zones.prefab: the zone tiles' palette;
                     GrassMix.asset: a 2D Tilemap Extras `RandomBrush` over grass a/b/c
   Presentation/     PresentationConfig.asset (every look-and-feel value but the maps, the class and enemy looks and the UI); PathLine.mat (the path lines' unlit sprite material); PixelTextOutline.shader (the numbers' shader; Pit's own shaders live here, referenced from the config asset that uses them, so a build includes them); UiConfig.asset (every look-and-feel value of the UI, its font and its prefabs); SaveSettings.asset (the autosave interval's choices and default, read by `PitLifetimeScope`); DevTools/ (DevToolsConfig.asset and DebugWindow.prefab, which only it names; a release build has neither)
