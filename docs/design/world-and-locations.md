@@ -28,9 +28,9 @@ Content: `Assets/_Pit/Content/Locations/` (the map prefab in `Map`, the spawn zo
 - A location's map must not end in an empty color on any of its four sides. A forest is not always the right end, and a cliff dropping away is never one: the end fits the place, indoor maps and mountains too. **[Yura]**
 - The end is chosen **for each side** of a location: forest, shore with water, mountains, or the wall of a hall or a cellar; past it the picture fades into darkness. The sides far from the viewer may be tall (trees, rocks, walls); the near sides stay low (bushes, low rocks, a cut wall), so nothing hides a unit. **[Yura: fine for now]**
 - Past the edge there is a strip of scenery, then darkness. The camera's center never leaves the map. **[Yura, 2026-12-22]**
-- The near borders of a map are low too: where the field had two rows of trees along its near sides, bushes, stumps and boulders stand, which block as the trees did. **[Yura, 2026-12-22]** The village the same. **[builder]**
+- The near borders of a map are low too: where the field had two rows of trees along its near sides, bushes, stumps and boulders stand, which block as the trees did. **[Yura, 2026-12-22]** The village the same, and logs lie among them. **[builder]**
 - First come the forest (the field, the village) and the walls (the cellar); the shore comes together with the water below, mountains with the first mountain location. **[Yura, 2026-12-22]**
-- **[builder]** What is drawn past the edge is only scenery: no unit walks there, and it changes no path or rule. A road that reaches the edge runs on into the dark.
+- **[builder]** What is drawn past the edge is only scenery: no unit walks there, and it changes no path or rule. A road that reaches the edge runs on into the dark. The cellar gets a stone floor with its walls.
 
 ## Enemies and spawning
 
