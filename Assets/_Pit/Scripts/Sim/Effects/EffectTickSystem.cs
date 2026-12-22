@@ -15,8 +15,8 @@ namespace Pit.Sim.Effects
     /// per second scaled by the effect's power (EffectRules.ScaleByPower), credited to the effect's source only while
     /// that source is a living unit in the ticking unit's location (otherwise the hit has no source, so its kill
     /// credits nobody); ActiveEffect.Source itself never changes, so a source that comes back is credited again. An
-    /// effect that runs out is removed together with its stat modifiers. Runs on the main thread so the damage requests
-    /// exist for ApplyDamageSystem later in the same tick.
+    /// effect that runs out is removed together with its stat modifiers; an endless one (ActiveEffect.Endless, a toggle's) is
+    /// never counted down. Runs on the main thread so the damage requests exist for ApplyDamageSystem later in the same tick.
     /// </summary>
     [UpdateInGroup(typeof(SimActionGroup))]
     [UpdateAfter(typeof(SkillImpactSystem))]
@@ -42,9 +42,9 @@ namespace Pit.Sim.Effects
             // Main-thread buffer and enable-bit writes; the previous tick's stat recalculation job must be done.
             state.CompleteDependency();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
-            bool isSecondTick = tick % (uint)SystemAPI.GetSingleton<SimConfig>().TicksPerSecond == 0;
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var rules = SystemAPI.GetSingleton<EffectRules>();
+            bool isSecondTick = rules.IsSecondTick(tick, SystemAPI.GetSingleton<SimConfig>().TicksPerSecond);
             var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
             var commands = new EntityCommandBuffer(Allocator.Temp);
 
@@ -77,6 +77,12 @@ namespace Pit.Sim.Effects
                     var request = commands.CreateEntity(_damageArchetype);
                     var source = CreditedSource(unit, effect.Source, living);
                     commands.SetComponent(request, new DamageRequest { Target = unit, Source = source, Amount = damagePerSecond });
+                }
+
+                if (effect.RemainingTicks == ActiveEffect.Endless)
+                {
+                    i++;
+                    continue;
                 }
 
                 effect.RemainingTicks--;

@@ -37,7 +37,12 @@ namespace Pit.Tests.Authoring
             var expectedConfig = _expected.CreateSimConfig();
             expectedConfig.StartingActiveCharacterLimit = 3;
             Assert.That(_authoring.CreateSimConfig(), Is.EqualTo(expectedConfig));
-            Assert.That(_authoring.CreateStatRules(), Is.EqualTo(_expected.CreateStatRules()));
+            // TestConfig regenerates nothing so tests keep their numbers; the game gives back 1% of health and mana (Yura).
+            var expectedStats = _expected.CreateStatRules();
+            expectedStats.HpRegenPermille = 10;
+            expectedStats.ManaRegenPermille = 10;
+            Assert.That(_authoring.CreateStatRules(), Is.EqualTo(expectedStats));
+            Assert.That(_authoring.CreateRegenRules(), Is.EqualTo(_expected.CreateRegenRules()));
             // TestConfig has no damage spread so tests keep their numbers; the game spreads by 10%.
             var expectedCombat = _expected.CreateCombatRules();
             expectedCombat.DamageSpreadPercent = 10;
@@ -63,6 +68,28 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void CreateSimConfig_ManaThresholdOutsideZeroToHundred_Throws()
+        {
+            _authoring.DefaultManaThresholdPercent = -1;
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("DefaultManaThresholdPercent"), "below 0");
+
+            _authoring.DefaultManaThresholdPercent = 101;
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("DefaultManaThresholdPercent"), "above 100");
+
+            _authoring.DefaultManaThresholdPercent = 100;
+            Assert.That(_authoring.CreateSimConfig().DefaultManaThresholdPercent, Is.EqualTo(100), "100 is valid");
+        }
+
+        /// <summary>The shipped config, as the game bakes it: mana potions are drunk below 30% (Yura's answer).</summary>
+        [Test]
+        public void ShippedConfig_ManaThreshold()
+        {
+            using var subscene = new SimulationSubscene();
+
+            Assert.That(subscene.Find<SimConfigAuthoring>().CreateSimConfig().DefaultManaThresholdPercent, Is.EqualTo(30));
+        }
+
+        [Test]
         public void CreateCombatRules_CopiesDamageSpread()
         {
             _authoring.DamageSpreadPercent = 25;
@@ -81,6 +108,55 @@ namespace Pit.Tests.Authoring
 
             _authoring.DamageSpreadPercent = 100;
             Assert.That(_authoring.CreateCombatRules().DamageSpreadPercent, Is.EqualTo(100), "100 is valid");
+        }
+
+        [Test]
+        public void CreateStatRules_RegenShareBelowZero_Throws()
+        {
+            _authoring.HpRegenPermille = -1;
+            Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains("HpRegenPermille"));
+
+            _authoring.HpRegenPermille = 0;
+            _authoring.ManaRegenPermille = -1;
+            Assert.That(() => _authoring.CreateStatRules(), Throws.ArgumentException.With.Message.Contains("ManaRegenPermille"));
+
+            _authoring.ManaRegenPermille = 0;
+            Assert.That(_authoring.CreateStatRules(), Is.EqualTo(_expected.CreateStatRules()), "0 is valid: no regeneration");
+        }
+
+        [Test]
+        public void CreateRegenRules_IntervalBelowOne_Throws()
+        {
+            _authoring.RegenIntervalTicks = 0;
+
+            Assert.That(() => _authoring.CreateRegenRules(), Throws.ArgumentException.With.Message.Contains("RegenIntervalTicks"));
+        }
+
+        [Test]
+        public void CreateRegenRules_WakePercentOutsideZeroToHundred_Throws()
+        {
+            _authoring.ToggleWakePercent = -1;
+            Assert.That(() => _authoring.CreateRegenRules(), Throws.ArgumentException.With.Message.Contains("ToggleWakePercent"), "below 0");
+
+            _authoring.ToggleWakePercent = 101;
+            Assert.That(() => _authoring.CreateRegenRules(), Throws.ArgumentException.With.Message.Contains("ToggleWakePercent"), "above 100");
+
+            _authoring.ToggleWakePercent = 100;
+            Assert.That(_authoring.CreateRegenRules().ToggleWakePercent, Is.EqualTo(100), "100 is valid");
+        }
+
+        /// <summary>The shipped config, as the game bakes it: 1% of health and mana every 5 seconds.</summary>
+        [Test]
+        public void ShippedConfig_Regeneration()
+        {
+            using var subscene = new SimulationSubscene();
+            var shipped = subscene.Find<SimConfigAuthoring>();
+
+            var stats = shipped.CreateStatRules();
+            var regen = shipped.CreateRegenRules();
+            Assert.That((stats.HpRegenPermille, stats.ManaRegenPermille), Is.EqualTo((10, 10)));
+            Assert.That((regen.IntervalTicks, regen.ToggleWakePercent), Is.EqualTo((50, 30)));
+            Assert.That(regen.IntervalTicks, Is.EqualTo(5 * shipped.TicksPerSecond), "5 seconds");
         }
 
         [Test]

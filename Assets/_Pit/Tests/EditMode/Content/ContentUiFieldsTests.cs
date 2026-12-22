@@ -115,6 +115,8 @@ namespace Pit.Tests.Content
                 Assert.That(line.Description, Is.Not.Empty, line.Stat.ToString());
                 bool isPermille = line.Stat == StatType.BasicCritChance || line.Stat == StatType.PhysicalCritChance || line.Stat == StatType.MagicCritChance;
                 Assert.That(line.Format == StatFormat.PermilleAsPercent, Is.EqualTo(isPermille), line.Stat.ToString());
+                bool isRegeneration = line.Stat == StatType.HpRegen || line.Stat == StatType.ManaRegen;
+                Assert.That(line.Format == StatFormat.PerInterval, Is.EqualTo(isRegeneration), line.Stat.ToString());
             }
         }
 

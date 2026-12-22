@@ -18,6 +18,10 @@ namespace Pit.Sim.Core
         public int SkillBarSlotCount;
         /// <summary>The active character limit at the start of a game; quest rewards raise it (ActiveCharacterLimit).</summary>
         public int StartingActiveCharacterLimit;
+        /// <summary>
+        /// How near (edge to edge) a living enemy keeps autobattle from picking up loot, and makes it spend mana on a
+        /// buff without a target (DecisionContext.IsEnemyNear).
+        /// </summary>
         public float LootSafeRadius;
         public float PickupRadius;
         /// <summary>Largest offset of a dropped item from the victim's position, on each axis.</summary>
@@ -25,6 +29,8 @@ namespace Pit.Sim.Core
         public float LocationSpacing;
         /// <summary>A new character's HealThreshold: below this percent of MaxHp autobattle drinks a healing potion.</summary>
         public int DefaultHealThresholdPercent;
+        /// <summary>A new character's ManaThreshold: below this percent of MaxMana autobattle drinks a mana potion.</summary>
+        public int DefaultManaThresholdPercent;
         /// <summary>How many quests the quest log holds at once.</summary>
         public int MaxActiveQuests;
         /// <summary>How many ticks a character stays fallen before Rejoin can bring it back into its group's location.</summary>

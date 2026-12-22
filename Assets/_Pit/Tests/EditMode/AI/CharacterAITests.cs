@@ -63,6 +63,81 @@ namespace Pit.Tests.AI
             Assert.That((cry.Level, cry.PowerPercent), Is.EqualTo((3, 150)));
         }
 
+        /// <summary>A looped mana potion is drunk below the character's own threshold (30% at the hire).</summary>
+        [Test]
+        public void Autobattle_BelowManaThreshold_DrinksLoopedPotion()
+        {
+            using var sim = PotionDrinker(out var hero, "mana_potion");
+
+            sim.SetMana(hero, 29);
+            sim.Tick(3);
+
+            Assert.That(ManaOf(sim, hero), Is.EqualTo(69));
+            Assert.That(sim.CountOf(hero, "mana_potion"), Is.EqualTo(2));
+
+            sim.SetManaThreshold(hero, 70);
+            sim.Tick(40);
+            Assert.That(sim.CountOf(hero, "mana_potion"), Is.EqualTo(1), "its own threshold, raised");
+        }
+
+        [Test]
+        public void Autobattle_AtThreshold_KeepsPotion()
+        {
+            using var sim = PotionDrinker(out var hero, "mana_potion");
+
+            sim.SetMana(hero, 30);
+            sim.Tick(5);
+            Assert.That(sim.CountOf(hero, "mana_potion"), Is.EqualTo(3));
+
+            sim.SetManaThreshold(hero, 0);
+            sim.SetMana(hero, 0);
+            sim.Tick(5);
+            Assert.That(sim.CountOf(hero, "mana_potion"), Is.EqualTo(3), "0: never");
+        }
+
+        /// <summary>Both low: the earlier slot's potion first, the other in a later decision.</summary>
+        [Test]
+        public void Autobattle_ManaAndHealthLow_SlotOrder([Values] bool isManaFirst)
+        {
+            string first = isManaFirst ? "mana_potion" : "heal_potion";
+            string second = isManaFirst ? "heal_potion" : "mana_potion";
+            using var sim = PotionDrinker(out var hero, first, second);
+            sim.SetMana(hero, 10);
+            sim.EntityManager.SetComponentData(hero, new Health { Current = 20 });
+
+            for (int tick = 0; tick < 5 && sim.CountOf(hero, first) == 3; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That((sim.CountOf(hero, first), sim.CountOf(hero, second)), Is.EqualTo((2, 3)), "the earlier slot");
+            sim.Tick(3);
+            Assert.That((sim.CountOf(hero, first), sim.CountOf(hero, second)), Is.EqualTo((2, 2)), "then the later one");
+        }
+
+        /// <summary>A looped group or ally skill that restores mana waits until someone it reaches is below its own threshold.</summary>
+        [TestCase(SkillTarget.Group)]
+        [TestCase(SkillTarget.Ally)]
+        public void Autobattle_ManaRestoreForOthers_WhenOneIsBelowItsThreshold(SkillTarget target)
+        {
+            var content = new TestContent().Create();
+            content.Skills.Add(new SkillDefinition { Key = "clear_mind", Target = target, Range = 6f, CooldownTicks = 300, ManaPercent = 25 });
+            using var sim = new SimTestWorld(content);
+            var caster = sim.Hire("caster", "warrior");
+            var other = sim.Hire("other", "warrior");
+            sim.SetKnownLevel(caster, "clear_mind", 1);
+            sim.SetSkillBarSlot(caster, 0, "clear_mind", null, true);
+            sim.SendGroup(sim.CreateGroup(caster, other), "arena");
+            sim.SetMana(other, 30);
+
+            sim.Tick(5);
+            Assert.That(ManaOf(sim, other), Is.EqualTo(30), "nobody is below: it waits");
+
+            sim.SetMana(other, 29);
+            sim.Tick(3);
+            Assert.That(ManaOf(sim, other), Is.EqualTo(54));
+        }
+
         /// <summary>Autobattle walks the whole skill bar, whichever page the player sees, in slot order.</summary>
         [Test]
         public void LoopedSlotOnHiddenPage_StillUsedByAutobattle()
@@ -92,17 +167,19 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// Review focus 2 (M2): a looped skill the swing start would refuse for its requirements (whirlwind tied to swords and
-        /// axes, the warrior holding no weapon) is skipped for the next looped one, and the warrior keeps fighting with its
-        /// basic attack instead of standing there trying it.
+        /// Review focus 2 (M2): a looped skill the swing start would refuse, for its requirements (whirlwind tied to swords and
+        /// axes, the warrior holding no weapon) or for its mana (M4: whirlwind costs more than is left), is skipped for the
+        /// next looped one, and the warrior keeps fighting with its basic attack instead of standing there trying it.
         /// </summary>
         [Test]
-        public void Autobattle_SkipsUnusableLoopedSkill_UsesNext()
+        public void Autobattle_SkipsUnusableLoopedSkill_UsesNext([Values] bool lacksMana)
         {
-            var content = new TestContent().CreateWithBoundWhirlwind();
+            var content = lacksMana ? new TestContent().Create() : new TestContent().CreateWithBoundWhirlwind();
+            content.Skills.Find(skill => skill.Key == "whirlwind").ManaCost = lacksMana ? 8 : 0;
             using var sim = new SimTestWorld(content);
             sim.DisableSystem<CharacterDecisionSystem>();
             var hero = Solo(sim, "arena");
+            sim.SetMana(hero, 7);
             var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(hero);
             for (int slot = 0; slot < bar.Length; slot++)
             {
@@ -123,7 +200,7 @@ namespace Pit.Tests.AI
                 var swing = sim.EntityManager.GetComponentData<Swing>(hero);
                 var last = sim.EntityManager.GetComponentData<LastSkillResult>(hero);
                 Assert.That(swing.SkillId, Is.Not.EqualTo(whirlwind), $"whirlwind swung in tick {tick}");
-                Assert.That(last.Value, Is.Not.EqualTo(SkillUseResult.RequirementsNotMet), $"whirlwind tried in tick {tick}");
+                Assert.That(last.Value, Is.Not.EqualTo(SkillUseResult.RequirementsNotMet).And.Not.EqualTo(SkillUseResult.NoMana), $"whirlwind tried in tick {tick}");
                 slashed |= swing.SkillId == slash;
             }
 
@@ -131,6 +208,41 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.GetBuffer<SkillCooldown>(hero).AsNativeArray().ToArray().Any(cooldown => cooldown.SkillId == cry), Is.True, "the next looped skill is used");
             Assert.That(slashed, Is.True, "the basic attack is used");
             Assert.That(sim.EntityManager.Exists(rat), Is.False, "the rat is fought to death");
+        }
+
+        /// <summary>Every looped skill costs more mana than there is: it fights on with its basic attack, which is free.</summary>
+        [Test]
+        public void Autobattle_NoManaAtAll_BasicAttacks()
+        {
+            var content = new TestContent().Create();
+            var costly = new[] { "whirlwind", "battle_cry", "second_wind" };
+            foreach (string key in costly)
+            {
+                content.Skills.Find(skill => skill.Key == key).ManaCost = 1;
+            }
+
+            using var sim = new SimTestWorld(content);
+            sim.DisableSystem<CharacterDecisionSystem>();
+            var hero = Solo(sim, "arena");
+            sim.SetMana(hero, 0);
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(hero);
+            for (int slot = 0; slot < bar.Length; slot++)
+            {
+                bar[slot] = new SkillBarSlot { SkillId = new ContentId(costly[slot % costly.Length]), IsLooped = true };
+            }
+
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(4.5f, 4.5f));
+            sim.EnableSystem<CharacterDecisionSystem>();
+
+            for (int tick = 0; tick < 600 && sim.EntityManager.Exists(rat); tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(hero).Value, Is.Not.EqualTo(SkillUseResult.NoMana), $"a costly skill tried in tick {tick}");
+            }
+
+            Assert.That(sim.EntityManager.Exists(rat), Is.False, "the rat is fought to death");
+            var used = sim.EntityManager.GetBuffer<SkillCooldown>(hero).AsNativeArray().ToArray().Select(cooldown => cooldown.SkillId);
+            Assert.That(used, Is.EqualTo(new[] { new ContentId("slash") }));
         }
 
         /// <summary>A looped Group buff is wanted while any living member of the group lacks it, not only the caster.</summary>
@@ -644,6 +756,35 @@ namespace Pit.Tests.AI
             // The hash includes the control mode; what is compared is the outcome.
             sim.EntityManager.SetComponentData(hero, new Control { Mode = ControlMode.Auto });
             return new SimStateHasher().Hash(sim);
+        }
+
+        /// <summary>A hero alone in the arena, nobody to fight, with three of each potion looped from the bar's first slot on.</summary>
+        private SimTestWorld PotionDrinker(out Entity hero, params string[] potions)
+        {
+            var sim = new SimTestWorld();
+            try
+            {
+                hero = sim.Hire("hero", "warrior");
+                for (int slot = 0; slot < potions.Length; slot++)
+                {
+                    sim.Give(hero, potions[slot], 3);
+                    sim.SetSkillBarSlot(hero, slot, null, potions[slot], true);
+                }
+
+                sim.SendGroup(sim.CreateGroup(hero), "arena");
+                return sim;
+            }
+            catch
+            {
+                // The test's using never runs for a helper that did not return.
+                sim.Dispose();
+                throw;
+            }
+        }
+
+        private int ManaOf(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<Mana>(unit).Current;
         }
 
         /// <summary>A warrior sent alone to the location on autobattle; it stands at the entry (1.5, 1.5).</summary>

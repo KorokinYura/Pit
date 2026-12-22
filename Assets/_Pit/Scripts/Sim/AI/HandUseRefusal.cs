@@ -1,5 +1,6 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Skills;
 using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Entities;
@@ -8,14 +9,15 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// Whether SkillUsability refuses a skill-bar slot used by hand, and the words the player reads for it: the one place
-    /// of the words for the swing start's refusals, asked at the click (ManualCommandSystem) and again when the slot is
-    /// used (ManualOrders). ManualOrders takes <see cref="Unusable"/> and <see cref="StrongerEffect"/> from here too: the
-    /// latter for a buff none of its targets would take (StrongerEffectActive, from SkillHits.CollectStartTargets once the
-    /// target is picked, which SkillUsability never returns).
+    /// of the words for the swing start's refusals (those for unmet requirements are SkillRequirements.NotMet, which a
+    /// toggle's switch says too), asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
+    /// ManualOrders takes <see cref="Unusable"/> and <see cref="StrongerEffect"/> from here too: the latter for a buff none of
+    /// its targets would take (StrongerEffectActive, from SkillHits.CollectStartTargets once the target is picked, which
+    /// SkillUsability never returns).
     /// </summary>
     internal struct HandUseRefusal
     {
-        /// <summary>The slot's skill or item is gone from content.</summary>
+        /// <summary>The slot's skill or item is gone from content, or its skill is a toggle, which is switched and not used.</summary>
         public const string Unusable = "This slot can't be used.";
 
         /// <summary>A buff, and nothing more, that none of its targets would take (StrongerEffectActive, exclusive buffs).</summary>
@@ -58,8 +60,12 @@ namespace Pit.Sim.AI
                     reason = "Not ready yet.";
                     return true;
 
+                case SkillUseResult.NoMana:
+                    reason = "Not enough mana.";
+                    return true;
+
                 case SkillUseResult.RequirementsNotMet:
-                    reason = "Requirements not met.";
+                    reason = SkillRequirements.NotMet;
                     return true;
 
                 default:

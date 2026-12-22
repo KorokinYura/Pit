@@ -77,9 +77,9 @@ namespace Pit.UI.Skills
                     continue;
                 }
 
-                var row = Knows(known, skill)
+                var row = default(KnownLevels).IndexOf(known, skill) >= 0
                     ? ReadKnown(skill, character, gear, known, content)
-                    : new SkillRow(skill, IsPassive(skill, ref content.Value), false, false);
+                    : new SkillRow(skill, IsPassive(skill, ref content.Value));
                 isChanged |= skills.SetRow(count++, row);
             }
 
@@ -93,7 +93,7 @@ namespace Pit.UI.Skills
 
         private SkillRow ReadLearnable(in LearnableSkillBlob learnable, in RosterCharacter character, GearTypes gear, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
         {
-            if (Knows(known, learnable.SkillId))
+            if (default(KnownLevels).IndexOf(known, learnable.SkillId) >= 0)
             {
                 return ReadKnown(learnable.SkillId, character, gear, known, content);
             }
@@ -105,15 +105,15 @@ namespace Pit.UI.Skills
         /// <summary>A known skill at its level, with its next level's needs below the maximum; one the content lacks at level 1 of 1.</summary>
         private SkillRow ReadKnown(ContentId skillId, in RosterCharacter character, GearTypes gear, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
         {
-            bool canBeUsed = CanUse(skillId, gear, ref content.Value);
             int index = content.Value.FindSkill(skillId);
             if (index < 0)
             {
-                return new SkillRow(skillId, false, canBeUsed, 1, 1, default, character.Level, 0, 0, SkillRow.NoStash);
+                return new SkillRow(skillId, false, AvailabilityOf(skillId, 1, character, gear, ref content.Value), 1, 1, default, character.Level, 0, 0, SkillRow.NoStash);
             }
 
             ref var skill = ref content.Value.Skills[index];
             int level = default(KnownLevels).LevelIn(known, ref skill);
+            var availability = AvailabilityOf(skillId, level, character, gear, ref content.Value);
             // A copy of plain values; at the maximum the maximum's own, which the row doesn't read.
             var next = skill.AtLevel(level + 1).Needs;
             int books = 0;
@@ -123,7 +123,7 @@ namespace Pit.UI.Skills
                 CountBooks(next.BookItemId, content, out books, out stashed);
             }
 
-            return new SkillRow(skillId, skill.IsPassive, canBeUsed, level, skill.MaxLevel, next, character.Level, _roster.Snapshot.Value.Gold, books, stashed);
+            return new SkillRow(skillId, skill.IsPassive, availability, level, skill.MaxLevel, next, character.Level, _roster.Snapshot.Value.Gold, books, stashed);
         }
 
         /// <summary>How many of a needed book the character has and, in the hub, the stash; none for no book.</summary>
@@ -140,29 +140,16 @@ namespace Pit.UI.Skills
             stashed = _roster.Snapshot.Value.IsInHub(_character) ? _stash.Of(book) : SkillRow.NoStash;
         }
 
-        /// <summary>For the bar's reasons that apply to a known skill: the window lists no consumable, so only its requirements.</summary>
-        private bool CanUse(ContentId skill, GearTypes gear, ref ContentBlob content)
+        /// <summary>For the bar's reasons that apply to a known skill: the window lists no consumable, so its requirements and its mana.</summary>
+        private SkillAvailability AvailabilityOf(ContentId skill, int level, in RosterCharacter character, GearTypes gear, ref ContentBlob content)
         {
-            return default(SkillUseCheck).CanUse(ref content, skill, default, 0, gear);
+            return default(SkillUseCheck).Check(ref content, skill, level, default, 0, gear, character.Mana);
         }
 
         private bool IsPassive(ContentId skill, ref ContentBlob content)
         {
             int index = content.FindSkill(skill);
             return index >= 0 && content.Skills[index].IsPassive;
-        }
-
-        private bool Knows(DynamicBuffer<KnownSkill> known, ContentId skill)
-        {
-            for (int i = 0; i < known.Length; i++)
-            {
-                if (known[i].SkillId == skill)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
     }
 }

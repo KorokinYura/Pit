@@ -72,6 +72,22 @@ namespace Pit.Sim.Combat
     {
         public Entity Target;
         public int Amount;
+        /// <summary>The character's own regeneration (RegenerationSystem), not a heal.</summary>
+        public bool IsRegeneration;
+        public int LocationIndex;
+        public float2 Position;
+    }
+
+    /// <summary>
+    /// Event (with SimEvent) for mana that came back, at least 1 point: <see cref="Amount"/> is the whole points actually
+    /// restored (never above max mana). <see cref="Position"/> is the target's world position then.
+    /// </summary>
+    public struct ManaEvent : IComponentData
+    {
+        public Entity Target;
+        public int Amount;
+        /// <summary>The character's own regeneration (RegenerationSystem), not a restore (RestoreManaSystem).</summary>
+        public bool IsRegeneration;
         public int LocationIndex;
         public float2 Position;
     }

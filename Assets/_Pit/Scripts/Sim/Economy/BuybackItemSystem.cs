@@ -20,7 +20,7 @@ namespace Pit.Sim.Economy
     /// Deals are applied in the order of their lines' sale ids, each seeing what the earlier ones of the tick took.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
-    [UpdateAfter(typeof(RaiseSkillLevelSystem))]
+    [UpdateAfter(typeof(SwitchToggleSystem))]
     public partial struct BuybackItemSystem : ISystem
     {
         private EntityQuery _requests;

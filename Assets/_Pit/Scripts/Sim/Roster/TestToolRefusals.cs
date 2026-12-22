@@ -10,7 +10,7 @@ namespace Pit.Sim.Roster
     {
         /// <summary>The group is in no location: nothing to kill there and nobody to heal.</summary>
         public const string GroupInVillage = "The group is in the village.";
-        /// <summary>Every member of the group is alive at full health.</summary>
+        /// <summary>Every member of the group is alive at full health and mana.</summary>
         public const string EveryoneWhole = "Everyone is whole.";
     }
 }

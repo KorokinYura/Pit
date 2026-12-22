@@ -12,6 +12,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(settings.ShowDamageNumbers, Is.True);
             Assert.That(settings.ShowHealNumbers, Is.True);
+            Assert.That(settings.ShowRegenNumbers, Is.False);
             Assert.That(settings.Paths, Is.EqualTo(PathDisplay.Selected));
             Assert.That(settings.HealthBars, Is.EqualTo(HealthBarDisplay.Wounded));
             Assert.That(settings.ShowHelmets, Is.True);

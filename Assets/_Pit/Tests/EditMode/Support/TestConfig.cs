@@ -32,6 +32,7 @@ namespace Pit.Tests.Support
                 LootScatter = 0.3f,
                 LocationSpacing = 1000f,
                 DefaultHealThresholdPercent = 50,
+                DefaultManaThresholdPercent = 30,
                 MaxActiveQuests = 5,
                 RejoinDelayTicks = 0,
                 HandOverDistance = 2f,
@@ -88,6 +89,12 @@ namespace Pit.Tests.Support
         public CombatRules CreateCombatRules()
         {
             return new CombatRules { MinDamage = 1, DamageSpreadPercent = 0 };
+        }
+
+        /// <summary>The game's step; the shares are 0 (CreateStatRules), so nothing regenerates unless a test sets them.</summary>
+        public RegenRules CreateRegenRules()
+        {
+            return new RegenRules { IntervalTicks = 50, ToggleWakePercent = 30 };
         }
 
         /// <summary>The plan's chance table: +0…+4 safe, then 60%, 40%, 10% per two levels.</summary>

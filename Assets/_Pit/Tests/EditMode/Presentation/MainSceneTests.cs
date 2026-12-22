@@ -315,7 +315,7 @@ namespace Pit.Tests.Presentation
             Assert.That(font.fallbackFontAssetTable, Is.Null.Or.Empty, "no fallback fonts of its own");
             Assert.That(TMP_Settings.fallbackFontAssets, Is.Null.Or.Empty, "no general fallback fonts");
             Assert.That(font.faceInfo.scale, Is.EqualTo(1f));
-            var colors = new[] { config.EnemyHitColor, config.EnemyCritColor, config.CharacterHitColor, config.HealColor };
+            var colors = new[] { config.EnemyHitColor, config.EnemyCritColor, config.CharacterHitColor, config.HealColor, config.ManaColor };
             Assert.That(colors, Is.Unique);
             foreach (var color in colors)
             {
@@ -334,6 +334,9 @@ namespace Pit.Tests.Presentation
             Assert.That(config.NumberOrder, Is.GreaterThan(0), "above the health bars");
             Assert.That(config.NumberSize, Is.GreaterThan(0f));
             Assert.That(config.NumberStartHeight, Is.GreaterThan(0f), "a number starts above its unit's feet");
+            Assert.That(config.ManaNumberStartHeight, Is.GreaterThan(0f), "a mana number too");
+            Assert.That(Mathf.Abs(config.NumberStartHeight - config.ManaNumberStartHeight), Is.GreaterThanOrEqualTo(config.NumberSize), "health and mana regained in one tick are both read");
+            Assert.That(config.ManaColor.b, Is.GreaterThan(config.ManaColor.r).And.GreaterThan(config.ManaColor.g), "blue");
             Assert.That(config.CritNumberScale, Is.GreaterThan(1f), "a crit is bigger");
             Assert.That(config.NumberRise, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.NumberSeconds, Is.GreaterThan(0f));

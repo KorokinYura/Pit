@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using NUnit.Framework;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
@@ -128,6 +129,7 @@ namespace Pit.Tests.UI
         public void Use_HealPotion_RestoresAndCooldown_NoRange()
         {
             AssertLines(_facts.Use(Id("heal_potion")), "Restores 40% of maximum health", "Cooldown 3 s");
+            AssertLines(_facts.Use(Id("mana_potion")), "Restores 40% of maximum mana", "Cooldown 3 s");
             AssertLines(_facts.Use(Id("rage_potion")), "Physical attack +30% for 20 s", "Cooldown 3 s");
             // A use skill's reach is no part of a use.
             AssertLines(_facts.Use(Id("fire_flask")), "Physical defense -2, 4 damage per second for 3 s", "Cooldown 1 s");
@@ -180,6 +182,71 @@ namespace Pit.Tests.UI
             Assert.That(_facts.SkillLevel(Id("whirlwind"), 3), Is.EqualTo("Level 3/3"));
             AssertLines(_facts.Skill(Id("whirlwind"), 3), "Damage 200% of physical attack", "Range 0.5", "Cooldown 10 s");
             Assert.That(_facts.NextLevel(Id("whirlwind"), 3), Is.EqualTo("Maximum level"));
+        }
+
+        /// <summary>
+        /// What a use costs stands before the cooldown (Plan 06 M4), and among the next level's lines when it differs. A level
+        /// that costs nothing says nothing, except as the next level of one that costs some.
+        /// </summary>
+        [Test]
+        public void Skill_Tooltip_ManaCost()
+        {
+            AssertLines(_facts.Skill(Id("mana_strike"), 1), "Damage 100% of physical attack", "Range 0.5", "Costs 8 mana", "Cooldown 5 s");
+            AssertLines(_facts.NextLevel(Id("mana_strike"), 1), "Next level:", "Damage 120% of physical attack", "Costs 9 mana");
+            AssertLines(_facts.NextLevel(Id("mana_strike"), 2), "Next level:", "Damage 140% of physical attack", "Cooldown 4 s");
+            AssertLines(_facts.NextLevel(Id("mana_strike"), 3), "Next level:", "Costs 0 mana", "Cooldown 3 s");
+            AssertLines(_facts.Skill(Id("mana_strike"), 4), "Damage 140% of physical attack", "Range 0.5", "Cooldown 3 s");
+        }
+
+        /// <summary>
+        /// While the character's mana is short, the level's own cost line is in UiConfig.WarningColor, as an unmet
+        /// requirement's; the rest of the text, the next level's cost and a skill that costs nothing stay as they are.
+        /// </summary>
+        [Test]
+        public void Skill_LacksMana_CostInWarningColor()
+        {
+            string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_config.WarningColor)}>";
+            AssertLines(_facts.Skill(Id("mana_strike"), 1, lacksMana: true), "Damage 100% of physical attack", "Range 0.5", $"{warning}Costs 8 mana</color>", "Cooldown 5 s");
+            AssertLines(_facts.Skill(Id("mana_strike"), 2, lacksMana: true), "Damage 120% of physical attack", "Range 0.5", $"{warning}Costs 9 mana</color>", "Cooldown 5 s");
+            AssertLines(_facts.NextLevel(Id("mana_strike"), 1), "Next level:", "Damage 120% of physical attack", "Costs 9 mana");
+            Assert.That(_facts.Skill(Id("mana_strike"), 4, lacksMana: true), Is.SameAs(_facts.Skill(Id("mana_strike"), 4)), "free");
+            Assert.That(_facts.Skill(Id("nothing"), 1, lacksMana: true), Is.Empty);
+        }
+
+        /// <summary>
+        /// A toggle (Plan 06 M4) says after its effect, which has no duration, how it works and what it drains; no level
+        /// changes how it works, so the next level names the drain only when it differs.
+        /// </summary>
+        [Test]
+        public void Toggle_Tooltip_Lines()
+        {
+            AssertLines(_facts.Skill(Id("war_stance"), 1), "Physical attack +25%", "Stays on until switched off", "Drains 0.5 mana per second");
+            AssertLines(_facts.NextLevel(Id("war_stance"), 1), "Next level:", "Physical attack +30%");
+            AssertLines(_facts.NextLevel(Id("war_stance"), 2), "Next level:", "Physical attack +35%", "Drains 1.25 mana per second");
+            AssertLines(_facts.NextLevel(Id("war_stance"), 3), "Next level:", "Physical attack +40%", "Drains 0 mana per second");
+            AssertLines(_facts.Skill(Id("war_stance"), 4), "Physical attack +40%", "Stays on until switched off");
+        }
+
+        /// <summary>The share is RegenRules', followed when it changes.</summary>
+        [Test]
+        public void AsleepToggle_ShareOfRegenRules()
+        {
+            Assert.That(_facts.AsleepToggle, Is.EqualTo("Asleep: wakes at 30% mana"));
+
+            var rules = _sim.GetSingleton<RegenRules>();
+            rules.ToggleWakePercent = 45;
+            _sim.SetSingleton(rules);
+            _facts.Read();
+
+            Assert.That(_facts.AsleepToggle, Is.EqualTo("Asleep: wakes at 45% mana"));
+        }
+
+        /// <summary>A mana restore stands after a heal, and among the next level's lines when it differs.</summary>
+        [Test]
+        public void Skill_Tooltip_ManaRestore()
+        {
+            AssertLines(_facts.Skill(Id("deep_breath"), 1), "Restores 10% of maximum health", "Restores 20% of maximum mana", "Cooldown 30 s");
+            AssertLines(_facts.NextLevel(Id("deep_breath"), 1), "Next level:", "Restores 25% of maximum mana");
         }
 
         /// <summary>
@@ -286,6 +353,7 @@ namespace Pit.Tests.UI
                 _facts.Read();
                 _facts.Skill(skill);
                 _facts.Skill(whirlwind, 2);
+                _facts.Skill(whirlwind, 2, lacksMana: true);
                 _facts.SkillLevel(whirlwind, 2);
                 _facts.NextLevel(whirlwind, 2);
                 _facts.Use(item);
@@ -312,8 +380,30 @@ namespace Pit.Tests.UI
             Assert.That(Written(text, StatFormat.Whole, -7), Is.EqualTo("-7"));
 
             var line = new StatLine { Format = StatFormat.PermilleAsPercent };
-            line.Append(text.Clear(), 1234);
-            Assert.That(() => line.Append(text.Clear(), 1234), Is.Not.AllocatingGCMemory());
+            line.Append(text.Clear(), 1234, _facts.PerInterval);
+            Assert.That(() => line.Append(text.Clear(), 1234, _facts.PerInterval), Is.Not.AllocatingGCMemory());
+        }
+
+        /// <summary>
+        /// A regeneration (Plan 06 M4 Task 1): a final stat's hundredths as points with one decimal, an amount something gives as
+        /// whole points, both per regeneration step in seconds; a share of it is a plain percent.
+        /// </summary>
+        [Test]
+        public void StatLine_Regeneration_PerIntervalOfConfig()
+        {
+            var text = new StringBuilder(64);
+            Assert.That(Written(text, StatFormat.PerInterval, 100), Is.EqualTo("1.0 / 5 s"));
+            Assert.That(Written(text, StatFormat.PerInterval, 1059), Is.EqualTo("10.5 / 5 s"), "cut to a tenth, never more than it gives");
+            Assert.That(Amount(text, StatFormat.PerInterval, 2, false), Is.EqualTo("+2 / 5 s"));
+            Assert.That(Amount(text, StatFormat.PerInterval, -2, false), Is.EqualTo("-2 / 5 s"));
+            Assert.That(Amount(text, StatFormat.PerInterval, 50, true), Is.EqualTo("+50%"));
+
+            var line = new StatLine { Format = StatFormat.PerInterval };
+            Assert.That(() => line.Append(text.Clear(), 1059, _facts.PerInterval), Is.Not.AllocatingGCMemory());
+
+            _sim.SetSingleton(new RegenRules { IntervalTicks = 25 });
+            _facts.Read();
+            Assert.That(Written(text, StatFormat.PerInterval, 100), Is.EqualTo("1.0 / 2.5 s"), "a new interval is followed");
         }
 
         /// <summary>
@@ -374,8 +464,32 @@ namespace Pit.Tests.UI
                 new SkillLevelDefinition { Level = 9, GoldCost = 800, Book = "rare_spellbook", CooldownTicks = 100, DamagePercent = 200 },
             });
             content.Skills.Find(skill => skill.Key == "battle_cry").Raises.Add(new SkillLevelDefinition { Level = 4, GoldCost = 300, CooldownTicks = 150, EffectPowerPercent = 150 });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "mana_strike",
+                Target = SkillTarget.Enemy,
+                Range = 0.5f,
+                CooldownTicks = 50,
+                ManaCost = 8,
+                DamagePercent = 100,
+                Raises =
+                {
+                    new SkillLevelDefinition { CooldownTicks = 50, ManaCost = 9, DamagePercent = 120 },
+                    new SkillLevelDefinition { CooldownTicks = 40, ManaCost = 9, DamagePercent = 140 },
+                    new SkillLevelDefinition { CooldownTicks = 30, DamagePercent = 140 },
+                },
+            });
             content.Skills.Add(new SkillDefinition { Key = "bolt", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, MagicDamagePercent = 100, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "hybrid_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "deep_breath",
+                Target = SkillTarget.Self,
+                CooldownTicks = 300,
+                HealPercent = 10,
+                ManaPercent = 20,
+                Raises = { new SkillLevelDefinition { CooldownTicks = 300, HealPercent = 10, ManaPercent = 25 } },
+            });
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5 });
             content.Skills.Add(new SkillDefinition
             {
@@ -408,13 +522,34 @@ namespace Pit.Tests.UI
                 DamagePerSecond = 4,
                 Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Defense, Flat = -2 } },
             });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "war_stance",
+                Target = SkillTarget.Self,
+                IsToggle = true,
+                ManaDrain = 50,
+                Effect = "war_stance_fx",
+                Raises =
+                {
+                    new SkillLevelDefinition { ManaDrain = 50, EffectPowerPercent = 120 },
+                    new SkillLevelDefinition { ManaDrain = 125, EffectPowerPercent = 140 },
+                    new SkillLevelDefinition { EffectPowerPercent = 160 },
+                },
+            });
+            content.Effects.Add(new EffectDefinition { Key = "war_stance_fx", Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Attack, Percent = 25 } } });
             content.Items.Add(new ItemDefinition { Key = "fire_flask", Kind = ItemKind.Consumable, MaxStack = 20, Price = 30, UseSkill = "throw_flask", UseTrigger = ConsumableTrigger.EffectMissing });
             return content;
         }
 
+        private string Amount(StringBuilder text, StatFormat format, int amount, bool isPercent)
+        {
+            new StatLine { Format = format }.AppendAmount(text.Clear(), amount, isPercent, _facts.PerInterval);
+            return text.ToString();
+        }
+
         private string Written(StringBuilder text, StatFormat format, int value)
         {
-            new StatLine { Format = format }.Append(text.Clear(), value);
+            new StatLine { Format = format }.Append(text.Clear(), value, _facts.PerInterval);
             return text.ToString();
         }
 

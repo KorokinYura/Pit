@@ -215,9 +215,9 @@ namespace Pit.UI.GroupPanel
 
         private string Describe(in RosterCharacter member)
         {
-            string health = member.IsDead ? "Dead" : $"Health: {member.Health}/{member.MaxHealth}";
+            string vitals = member.IsDead ? "Dead" : $"Health: {member.Health}/{member.MaxHealth}\nMana: {member.Mana}/{member.MaxMana}";
             // The tooltip's body reads markup: the class's name as it is.
-            return $"{default(RawText).Of(member.DescribeClass())}\nExperience: {member.Xp}/{member.XpToNext}\n{health}\nRight click: inventory";
+            return $"{default(RawText).Of(member.DescribeClass())}\nExperience: {member.Xp}/{member.XpToNext}\n{vitals}\nRight click: inventory";
         }
     }
 }

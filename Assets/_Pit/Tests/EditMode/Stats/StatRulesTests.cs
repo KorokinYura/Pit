@@ -97,12 +97,62 @@ namespace Pit.Tests.Stats
             Assert.That((stats.Attack, stats.Defense), Is.EqualTo((10, 4)), "the physical stats untouched");
         }
 
+        [Test]
+        public void MaxMana_LikeOtherStats_NeverNegative()
+        {
+            var baseStats = new StatBlock { MaxHp = 100, MaxMana = 100 };
+
+            Assert.That(Calc(baseStats, (StatType.MaxMana, 20, 0), (StatType.MaxMana, 0, 50)).MaxMana, Is.EqualTo(180), "(100 + 20) * 150 / 100");
+            Assert.That(Calc(baseStats, (StatType.MaxMana, -500, 0)).MaxMana, Is.EqualTo(0));
+        }
+
+        /// <summary>1% of a maximum of 105 is 1.05 points: no part of it is lost.</summary>
+        [Test]
+        public void Regen_OnePercentOfMax_InHundredths()
+        {
+            var stats = Calc(Regenerating(hpPermille: 10, manaPermille: 20), new StatBlock { MaxHp = 105, MaxMana = 100 }, (StatType.MaxMana, 5, 0));
+
+            Assert.That((stats.HpRegen, stats.ManaRegen), Is.EqualTo((105, 210)), "1% of 105, 2% of the final 105");
+        }
+
+        [Test]
+        public void Regen_FlatAndPercent()
+        {
+            var baseStats = new StatBlock { MaxHp = 100, MaxMana = 100 };
+
+            var stats = Calc(Regenerating(10, 10), baseStats, (StatType.HpRegen, 2, 0), (StatType.HpRegen, 0, 50), (StatType.ManaRegen, 1, 0), (StatType.ManaRegen, 0, -50));
+
+            Assert.That((stats.HpRegen, stats.ManaRegen), Is.EqualTo((450, 100)), "(1 + 2 points) * 150%, (1 + 1 points) * 50%");
+        }
+
+        [Test]
+        public void Regen_NeverNegative_HugeMaximumDoesNotOverflow()
+        {
+            var rules = Regenerating(1000, 10);
+
+            Assert.That(Calc(rules, new StatBlock { MaxHp = 100, MaxMana = 100 }, (StatType.ManaRegen, -50, 0)).ManaRegen, Is.EqualTo(0));
+            Assert.That(Calc(rules, new StatBlock { MaxHp = 20_000_000, MaxMana = 100 }, (StatType.HpRegen, 0, 100)).HpRegen, Is.EqualTo(int.MaxValue));
+        }
+
+        private StatRules Regenerating(int hpPermille, int manaPermille)
+        {
+            var rules = new TestConfig().CreateStatRules();
+            rules.HpRegenPermille = hpPermille;
+            rules.ManaRegenPermille = manaPermille;
+            return rules;
+        }
+
         private StatBlock Calc(int attack, params (StatType stat, int flat, int percent)[] modifiers)
         {
             return Calc(new StatBlock { MaxHp = 100, Attack = attack, AttackSpeed = 100, MoveSpeed = 100 }, modifiers);
         }
 
         private StatBlock Calc(StatBlock baseStats, params (StatType stat, int flat, int percent)[] modifiers)
+        {
+            return Calc(new TestConfig().CreateStatRules(), baseStats, modifiers);
+        }
+
+        private StatBlock Calc(StatRules rules, StatBlock baseStats, params (StatType stat, int flat, int percent)[] modifiers)
         {
             // CalculateFinalStats reads a DynamicBuffer, so the modifiers live on an entity in a throwaway world.
             using var world = new World("StatRulesTest");
@@ -113,7 +163,7 @@ namespace Pit.Tests.Stats
                 buffer.Add(new StatModifier { Stat = stat, Flat = flat, Percent = percent });
             }
 
-            return new TestConfig().CreateStatRules().CalculateFinalStats(baseStats, buffer);
+            return rules.CalculateFinalStats(baseStats, buffer);
         }
     }
 }

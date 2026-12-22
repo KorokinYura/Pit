@@ -295,7 +295,7 @@ namespace Pit.Tests.UI
             var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
             Assert.That((int)manifest["version"]!, Is.GreaterThanOrEqualTo(18));
             var settings = manifest["settings"]!;
-            Assert.That(((int)settings["w"]!, (int)settings["h"]!), Is.EqualTo((440, 280)));
+            Assert.That(((int)settings["w"]!, (int)settings["h"]!), Is.EqualTo((440, 302)));
             Assert.That(settings["categories"]!["labels"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Display", "Screen", "Game" }));
             Assert.That((string)manifest["message"]!["title"]!, Is.EqualTo("Saved game"));
             Assert.That(((int)manifest["topBar"]!["gear"]!["x"]!, (int)manifest["topBar"]!["gear"]!["w"]!), Is.EqualTo((140, 12)));
@@ -334,9 +334,9 @@ namespace Pit.Tests.UI
         public void Manifest_V19_DebugWindowAndWrench()
         {
             var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
-            Assert.That((int)manifest["version"]!, Is.EqualTo(19));
+            Assert.That((int)manifest["version"]!, Is.GreaterThanOrEqualTo(19));
             var debug = manifest["debug"]!;
-            Assert.That(((int)debug["w"]!, (int)debug["h"]!), Is.EqualTo((512, 338)));
+            Assert.That(((int)debug["w"]!, (int)debug["h"]!), Is.EqualTo((512, 352)), "352 tall since the character's mana line");
             Assert.That((string)debug["title"]!, Is.EqualTo("Debug"));
             var wrench = manifest["groupPanel"]!["header"]!["tool"]!["sprites"]!.Select(name => (string)name!).ToArray();
             Assert.That(wrench, Is.EqualTo(new[] { "button_debug", "button_debug_hover", "button_debug_pressed" }));

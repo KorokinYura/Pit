@@ -104,6 +104,34 @@ namespace Pit.Tests.UI
             Assert.That(_stage.CharacterOrders.SearchRadii, Is.Empty);
         }
 
+        /// <summary>"Drink mana at", under the heal threshold's: a slider and an order of its own.</summary>
+        [Test]
+        public void Slider_SendsManaThreshold()
+        {
+            var view = Open(_hero);
+            var sent = _stage.CharacterOrders.ManaThresholds;
+            Assert.That(view.ManaName.text, Is.EqualTo("Drink mana at"));
+            Assert.That((view.Mana.minValue, view.Mana.maxValue, view.Mana.value), Is.EqualTo((0f, 100f, 30f)));
+            Assert.That(view.Mana.Readout.text, Is.EqualTo("30%"));
+            Assert.That(sent, Is.Empty, "shown, not asked for");
+
+            view.Mana.value = 42f;
+            Assert.That(view.Mana.value, Is.EqualTo(40f), "in the heal threshold's steps");
+            _stage.Refresh();
+            Assert.That(sent, Is.EqualTo(new[] { (_hero, 40) }));
+            Assert.That(view.Mana.value, Is.EqualTo(40f), "held: the world shows 30 yet");
+            Assert.That(_stage.CharacterOrders.HealThresholds, Is.Empty);
+            Assert.That(view.Heal.value, Is.EqualTo(50f));
+
+            Sim.SetManaThreshold(_hero, 40);
+            _stage.Refresh();
+            Assert.That(view.Mana.value, Is.EqualTo(40f));
+            Sim.SetManaThreshold(_hero, 15);
+            _stage.Refresh();
+            Assert.That((view.Mana.value, view.Mana.Readout.text), Is.EqualTo((15f, "15%")), "then it follows the world");
+            Assert.That(sent, Has.Count.EqualTo(1));
+        }
+
         /// <summary>The tick after the order didn't take it.</summary>
         [Test]
         public void SliderValueNotTaken_ThumbGoesBack()
@@ -186,8 +214,9 @@ namespace Pit.Tests.UI
             var other = Sim.Hire("Mira", "warrior");
             Sim.SetLevel(_hero, 3);
             Sim.SetHealThreshold(_hero, 30);
+            Sim.SetManaThreshold(_hero, 60);
             var hers = Open(_hero);
-            Assert.That(hers.Heal.value, Is.EqualTo(30f), "precondition");
+            Assert.That((hers.Heal.value, hers.Mana.value), Is.EqualTo((30f, 60f)), "precondition");
             _stage.Windows.TryCloseFocused();
 
             var others = Open(other);
@@ -195,11 +224,13 @@ namespace Pit.Tests.UI
             Assert.That(others, Is.SameAs(hers), "the pooled view");
             Assert.That(others.Frame.Title.text, Is.EqualTo("Stats: Mira"));
             Assert.That(others.Level.text, Is.EqualTo("Level 1"));
-            Assert.That(others.Heal.value, Is.EqualTo(50f));
+            Assert.That((others.Heal.value, others.Mana.value), Is.EqualTo((50f, 30f)));
             Assert.That(others.Heal.Readout.text, Is.EqualTo("50%"));
             others.Heal.value = 70f;
+            others.Mana.value = 20f;
             _stage.Refresh();
             Assert.That(_stage.CharacterOrders.HealThresholds, Is.EqualTo(new[] { (other, 70) }));
+            Assert.That(_stage.CharacterOrders.ManaThresholds, Is.EqualTo(new[] { (other, 20) }));
         }
 
         [Test]

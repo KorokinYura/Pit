@@ -71,6 +71,33 @@ namespace Pit.Tests.UI.Settings
             }
         }
 
+        /// <summary>At the smallest canvas every line's tooltip is whole on the screen, its whole text inside its box.</summary>
+        [Test]
+        public void LineTooltips_WholeOnTheSmallestCanvas()
+        {
+            ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(960f, 540f);
+            var view = Open();
+            var screen = Bounds((RectTransform)_stage.Ui.Canvas.transform);
+            var tooltip = _stage.Tooltip;
+            for (int category = 0; category < view.Categories.Count; category++)
+            {
+                view.Categories[category].onClick.Invoke();
+                _stage.Refresh();
+                Canvas.ForceUpdateCanvases();
+                foreach (var line in view.LinesOf(category))
+                {
+                    _stage.Hover(line.Tip);
+                    tooltip.Description.ForceMeshUpdate();
+                    var box = Bounds((RectTransform)tooltip.transform);
+                    var text = Bounds(tooltip.Description.rectTransform);
+                    Assert.That(screen.Contains(box.min) && screen.Contains(box.max), Is.True, $"{line.Line.Label}: on the screen");
+                    Assert.That(box.Contains(text.min) && box.Contains(text.max), Is.True, $"{line.Line.Label}: inside its box");
+                    Assert.That(tooltip.Description.isTextOverflowing, Is.False, line.Line.Label);
+                    _stage.Leave(line.Tip);
+                }
+            }
+        }
+
         /// <summary>
         /// The rows of every category are made once, with the view; a category switch only shows and hides them and puts the
         /// panel back at its top. The game's categories fit the panel, a longer one scrolls. The scroll rect hides its bar
@@ -81,7 +108,7 @@ namespace Pit.Tests.UI.Settings
         {
             var view = Open();
             var made = view.GetComponentsInChildren<SettingsLineView>(true).ToList();
-            Assert.That(made.Count(line => line.gameObject.activeSelf), Is.EqualTo(5), "Display's lines");
+            Assert.That(made.Count(line => line.gameObject.activeSelf), Is.EqualTo(6), "Display's lines");
             for (int category = 0; category < view.Categories.Count; category++)
             {
                 view.Categories[category].onClick.Invoke();

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and done (2026-12-21, PR #63). M3 detailed with Yura (2026-12-21) and done (2026-12-22, PR #66). M4 to M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
+**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and done (2026-12-21, PR #63). M3 detailed with Yura (2026-12-21) and done (2026-12-22, PR #66). M4 detailed with Yura and done (2026-12-22, PR #68). M5 to M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
 
 **Goal:** The combat mechanics the classes of Plan 07 need, each tried in play on first versions of classes or the existing content: weapon and armor types with the skills tied to them, magic attack and magic defense, armor sets, skill levels, exclusive buffs, mana with regeneration and toggles, projectiles and bows, area and multi-hit attacks with skill upgrades, taunt, resurrection, and stun, knockback and charge.
 
@@ -39,7 +39,7 @@
 | M1 — preparation | Nothing changes in play; all tests green. `CharacterDecisionSystem` and `SaveLoader` split into parts; one skill usability check |
 | M2 — weapon and armor types, magic attack, sets | Items show their weapon or armor type; a warrior skill tied to swords and axes (Whirlwind) is greyed out and not used with no weapon or a shield alone; Toughness gives nothing without heavy body armor (the new `iron_armor`); the stats window shows magic attack and magic defense; jewelry gives magic defense; wearing two pieces of a set shows its partial bonus, four the full one |
 | M3 — skill levels and exclusive buffs | The skills window raises a skill's level for gold and a level (a book for some); the warrior's skills hit harder by level; a stronger buff replaces a weaker one of its group, a weaker one is refused |
-| M4 — mana | A mana bar under the HP bar; skills cost mana; HP and mana come back over time; a mana potion; a warrior toggle stance that drains mana and switches off when it runs out |
+| M4 — mana | Mana bars on the bottom bar and the group panel; skills cost mana; HP and mana come back over time; a mana potion; two warrior stances (toggles) that drain mana, fall asleep without it and wake by themselves |
 | M5 — projectiles and bows | A bow any character can wear: its basic attack shoots arrows; the archer's first version (tavern) with one bow skill; a bandit archer among the enemies; a magic bow with a magic skill on the archer's first version |
 | M6 — area and multi-hit attacks | Whirlwind hits every enemy around the warrior; a skill that hits twice; a passive that upgrades one skill (more hits or a wider area); an area spell or the ice spikes on the elemental mage's first version |
 | M7 — taunt and resurrection | A warrior taunt that turns nearby enemies on it; the healer's first version and a resurrection scroll that raise a dead member where it lies; autobattle using both |
@@ -48,7 +48,7 @@
 ## Global Constraints
 
 - Everything in the Global Constraints of the earlier plans still holds: English only, DI, `static` only when required, naming, SOLID, determinism through `SimRandom` only, presentation and UI never write components, structural changes through an ECB, `-pitSaveDir` for every run an agent starts, no Play Mode in Yura's editor unless he says it is free, asset changes through a throwaway batchmode `-executeMethod` script with the editor closed (deleted afterwards).
-- **Every new number is content or config,** never code: weapon and armor types, set bonuses, skill levels and their needs, mana costs, regeneration (`CombatRules`), projectile speeds, area radii, taunt, stun and knockback durations, `StunImmunityTicks`. Numbers of new content are placeholders; no balancing, no balance report.
+- **Every new number is content or config,** never code: weapon and armor types, set bonuses, skill levels and their needs, mana costs, regeneration (`StatRules`, `RegenRules`), projectile speeds, area radii, taunt, stun and knockback durations, `StunImmunityTicks`. Numbers of new content are placeholders; no balancing, no balance report.
 - **Old saves stay valid:** a save from before a milestone loads with its new fields at their defaults (skills at level 1, full mana, no toggles on), with no warning where the default is the natural one. Shipped content is never renamed; the equipment layout only grows by appending.
 - **Every mechanic ships with real content that uses it** (Yura, 2026-12-20): a skill, an item or an enemy that can be tried in play, on the existing content or a class's first version (hired in the tavern, not a starter class yet).
 - **Free movement:** projectiles, knockback and charge set velocities, never positions (`CLAUDE.md` rule 6); ranges are edge distances.
@@ -437,17 +437,195 @@ The whole-PR review (architecture, design, performance, ui) on the milestone dif
 
 ---
 
-## M4 to M8 — outlines
+## M4 — mana, regeneration and toggles (detailed)
+
+Branch `plan06-m4-mana`. Yura's answers (2026-12-22, M4 thread, to the builder's eleven proposals), recorded in `docs/design/` with this plan and refined by the task that builds each:
+
+1. Mana comes back as slowly as health: 1% of its maximum every 5 seconds, both. The builder proposed five times that for mana (a looped Whirlwind alone empties a warrior's mana in about 3 minutes); Yura refused: mana is scarce **on purpose**, so the player makes more characters and uses consumables; later gear may make up for it.
+2. A toggle's switch is the player's and is remembered. Without mana the toggle **falls asleep**, and it wakes by itself at 30% of max mana. The switch survives death and Rejoin, Recall and a load (replaces "switches off when mana runs out" and "on death", 2026-12-03). The AI still never switches one. A toggle that works is shown among the buffs.
+3. The warrior has 100 mana and 5 more per level. Mana is full on arrival, after Rejoin and after a load, as health is. (Numbers are balanced later.)
+4. Mana is spent when the swing starts and is not given back when the swing is wasted. The cost is a value of each skill level.
+5. Without enough mana the slot is dimmed, a use by hand says "Not enough mana." and autobattle takes the next looped skill.
+6. Enemies don't regenerate. Regeneration can show its numbers over a character: a setting, off at first.
+7. Gear and effects give max mana and regeneration as a number ("+2 mana per 5 s") or a percent. To try: a ring for mana, a necklace for health, in the shop.
+8. A mana potion: 40% of max mana, 40 gold, its own 3 s cooldown. Autobattle drinks a looped one below the character's **mana threshold**, 30% at first, with a slider next to the heal threshold's.
+9. Two warrior toggles that exclude each other, three levels each, learned for gold: Berserker stance (+25% attack, −20% defense) and Guard stance (+30% defense, −15% attack). Each drains 0.5 mana a second and adds up with Battle cry.
+10. A toggle switches at once, without a swing, by a click or its key, also on autobattle, in an unwatched group and in the hub. It can't be looped. Its slot glows while it works, faintly while it sleeps.
+11. The mana bar is on the bottom bar and under the health bar on the group panel (their places and art exist), not over the units.
+
+**[builder]** calls: mana and regeneration are whole points with a remainder in hundredths, so 1% of 105 is not lost. Regeneration lands once per interval, on the ticks divisible by `RegenIntervalTicks`, for everyone at once, so its number appears once in 5 s and no other tick does any work. A character in the hub is no unit and has no `Mana`, as it has no `Health`: it shows as full. A toggle has no cost, cooldown or cast of its own, only the drain. Its effect is an ordinary active effect without an end; it is never in an exclusive buff group, since toggles have their own (`ToggleGroup`: the newest switch wins, whatever the levels). A raise of a working toggle counts at once. A toggle whose weapon requirement is no longer met sleeps too. Mana itself is not saved; the switches are.
+
+What the balance looks like, for the report and not to be tuned: 100 mana, 0.2 back per second; a toggle alone drains it in about 5.5 minutes, then sleeps until 30%, which takes 2.5 minutes with nothing else looped and never comes while looped skills spend every point.
+
+**Review Focus for M4:**
+
+1. A stance asleep on a character whose looped skills spend all mana, then a mana potion. → `ToggleTests.Asleep_PotionOverWakeShare_Wakes`.
+2. A max mana that drops below the current mana (the ring taken off). → `ManaTests.MaxManaDrops_ManaCut`.
+3. Death, Recall or a disband with a toggle working: no modifiers left behind, the switch kept. → `ToggleTests.Recall_EffectGone_SwitchKept`, `Death_…`.
+4. A loaded skill bar or save from before M4: a toggle never comes looped, thresholds and switches at their defaults, no warning. → `SaveTests.OldSave_NoManaFields_Defaults`.
+5. A hand use that waits for a swing and lacks mana when its turn comes. → `HandUseTests.WaitingUse_ManaSpentMeanwhile_RefusedWithWords`.
+
+### Task 1: mana, max mana and regeneration in the simulation
+
+**Reviewers:** architecture, design, performance
+**Read:** design skills.md (Mana), characters-and-progression.md (Classes and stats, Groups), combat.md (Heals), README.md (Saving); guidelines systems, tick, content, locations-and-groups, testing
+
+**Files:**
+- Create: `Sim/Stats/Mana.cs`, `Sim/Combat/RegenRules.cs`, `Sim/Combat/RegenerationSystem.cs`.
+- Modify: `Sim/Stats/StatType.cs`, `StatBlock.cs`, `StatRules.cs`, `RecalculateStatsSystem.cs`, `Sim/Units/UnitFactory.cs`, `Sim/Roster/EntryFormation.cs`, `HealGroupSystem.cs`, `Sim/Combat/CombatComponents.cs` (`HealEvent.IsRegeneration`), `Authoring/SimConfigAuthoring.cs`, the leveling and unit content checks that list the stats, `Tests/EditMode/Support/` (`TestConfig`, `SimStateHasher`), `UI/Common/StatFormat.cs` and `StatLine.cs`, `UiConfig`'s `StatLines`, the stats window's prefab and `ui.manifest.json` `stats` (three more lines, 36 px).
+- Content: `warrior` `MaxMana` 100, growth 5; the config object: `HpRegenPermille` 10, `ManaRegenPermille` 10, `RegenIntervalTicks` 50.
+- Test: `Tests/EditMode/Combat/RegenerationTests.cs`, `Stats/ManaTests.cs` (new), `Stats/StatRulesTests.cs`, `Units/UnitFactoryTests.cs`, `UI/StatsViewTests.cs`.
+
+**Interfaces:**
+- Produces: `StatType.MaxMana = 150`, `HpRegen = 160`, `ManaRegen = 170`, with the same three fields on `StatBlock`. `FinalStats` holds a regeneration in **hundredths of a point per interval**; a modifier's `Flat` on it is in whole points. `StatRules` gains `HpRegenPermille`, `ManaRegenPermille` and computes `HpRegen = (finalMaxHp * HpRegenPermille / 10 + flat * 100) * (100 + percent) / 100`, `ManaRegen` likewise from the final `MaxMana` (in `long`, never below 0; a base regeneration on a class or an enemy is refused when content is baked). `MaxMana` never below 0.
+- Produces: `struct Mana : IComponentData { int Current; int Fraction; }` (`Fraction` 0…99 hundredths) and `struct HealthRegen : IComponentData { int Fraction; }`, both added with the unit set of a **player's** unit only and gone with it; `AddUnitComponents(…, int maxHp, int maxMana)`. `struct RegenRules : IComponentData { int IntervalTicks; int ToggleWakePercent; }` (the latter used from Task 5, baked now: 30) with `bool IsRegenTick(uint tick)` and `Mana Change(Mana mana, int hundredths, int maxMana)` (clamped to 0…max; at either end `Fraction` is 0).
+- Produces: `RegenerationSystem` (`SimActionGroup`, after `EffectTickSystem`): on a regen tick every living unit with `Mana` gets its `ManaRegen` and its `HpRegen`; at full health the fraction is dropped. A gain of 1 HP or more makes a `HealEvent` with `IsRegeneration`. It writes only what changes.
+- `RecalculateStatsSystem` cuts `Mana` to a lower `MaxMana`, as `Health`.
+- As built: `RegenRules` comes from `ISimSettings.CreateRegenRules` (the config and `TestConfig`), and a second `Change` overload does the same for health's points and fraction; the growth per level is refused a regeneration as the base is; an enemy with any `MaxMana` and a class with a negative one are refused too; a stat line gets the step's words (`ContentFacts.PerInterval`, " / 5 s") from its caller, so no view reads the config.
+- `SimConfigAuthoring` refuses, as it does its other values: `RegenIntervalTicks` below 1, a regeneration share below 0, `ToggleWakePercent` outside 0…100.
+
+- [ ] **Step 1: Write the failing tests:** `StatRulesTests.Regen_OnePercentOfMax_InHundredths` (max 105 → 105), `Regen_FlatAndPercent` (max 100, +2, +50% → 450); `RegenerationTests.Tick50_ManaAndHealthRise`, `BetweenRegenTicks_NothingChanges`, `Fraction_Carried` (105 hundredths: 21 points after 20 intervals), `NeverAboveMax_FractionDropped`, `InCombat_StillRegenerates`, `Dead_No`, `Enemy_No`, `HealEvent_IsRegeneration`; `ManaTests.Arrival_Full`, `Rejoin_Full`, `HealGroup_Full`, `MaxManaDrops_ManaCut`, `MaxManaRises_ManaStays`, `Leaves_NoMana`; `UnitFactoryTests.Enemy_HasNoMana`; the config refusals, beside the existing ones; the stats view shows "Max mana 100" and "Mana regeneration 1.0 / 5 s".
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above. A `StatFormat.PerInterval` writes a final regeneration as points with one decimal and " / 5 s", the seconds from the config; a modifier's flat as "+2 / 5 s". Tests whose config leaves the shares at 0 see no regeneration, so the existing ones keep their numbers.
+- [ ] **Step 4:** Run the whole EditMode suite (every unit's archetype changes): green; `StressTests` through `tools/run-editmode-tests.ps1` (pending if the editor is open). Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/` (skills.md Mana: regeneration built; characters: the three stats; README: mana not saved), `guidelines/tick.md` (the system's place). Commit `feat: mana and regeneration`.
+
+### Task 2: the mana bars and the regeneration numbers
+
+**Reviewers:** architecture, ui, design
+**Read:** design interface-bars-and-panels.md (The bottom bar, The group panel), interface-and-graphics.md (Damage and heal numbers), interface-settings-and-debug.md (The settings window); architecture presentation-ui-framework.md, presentation-input-and-settings.md, presentation-units-and-world.md
+
+**Files:**
+- Create: `Presentation/Roster/CharacterMana.cs`.
+- Modify: `UI/BottomBar/BottomBarSnapshot.cs`, `BottomBarReader.cs`, `BottomBarView.cs`, `Presentation/Roster/RosterCharacter.cs`, `RosterReader.cs`, `UI/GroupPanel/MemberEntryView.cs`, `Presentation/Hits/HitNumbers.cs`, `NumberKind.cs`, `Presentation/PresentationConfig.cs`, `Presentation/Settings/GameSettings.cs`, `App/SettingsStore.cs`, `UI/Settings/` (the Display category's combat text section), the bar's and the member's prefabs.
+- Test: `UI/BottomBarReaderTests.cs`, `BottomBarViewTests.cs`, `GroupPanelViewTests.cs`, `Presentation/HitNumbersTests.cs`, `NumberSwitchTests.cs`, `UI/Settings/SettingsControllerTests.cs`.
+
+**Interfaces:**
+- Consumes: Task 1's `Mana`, `FinalStats.MaxMana`, `HealEvent.IsRegeneration`.
+- Produces: `CharacterMana.Read(Entity character) → (int Current, int Max)`: the unit's, full in the hub, 0 for a fallen one; `BottomBarSnapshot.Mana`, `MaxMana`; `RosterCharacter.Mana`, `MaxMana`, `ManaShare`; `GameSettings.ShowRegenNumbers`, false at first and in a settings file without it.
+
+The bottom bar's mana bar shows `40 / 100` as the health bar does; the member's thin bar (`bar_mana_small`) has no text, its tooltip gains the line "Mana: 40/100" under the health's (a dead one's still says only "Dead"). The member's health bar takes the thin art too (`bar_health_small` in `bar_back_small`, as the manifest says). The setting's line, under the heal numbers': "Regeneration numbers", tooltip "Numbers over a unit for the health and mana that come back by themselves." (the heal numbers': "Numbers over a unit for the health and mana that skills and potions give back.") A regeneration number is a heal number (green, `HealColor`) and follows only its own switch.
+
+Note from Task 1: `HealGroupSystem` fills mana too and refuses only a group that lacks neither health nor mana, while the debug panel's Heal group button (`DebugController.IsWhole`) still asks health alone, since the roster has no mana yet: once `RosterCharacter` has it, `IsWhole` asks both.
+
+- [ ] **Step 1: Write the failing tests:** `Read_Mana_FromUnit`, `Read_Hub_FullMana`, `Draw_ManaBar_ShareAndText`, `NoCharacter_ManaBarEmpty`; `Member_ManaBar_Share`, `Member_Dead_ManaEmpty`, `Member_Tooltip_HasMana`; `Regeneration_SwitchOff_NoNumber`, `Regeneration_SwitchOn_Number`, `Heal_IgnoresRegenSwitch`; `RegenNumbers_OffByDefault`, `OldSettingsFile_RegenNumbersOff`, `Reset_RegenNumbersOff`.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above.
+- [ ] **Step 4:** Run the `UI`, `Presentation` and `App` EditMode tests: green. Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/` (interface-bars-and-panels: both bars; interface-and-graphics and interface-settings: the numbers and their switch). Commit `feat: mana bars and regeneration numbers`.
+
+### Task 3: skills cost mana
+
+**Reviewers:** architecture, design, performance, ui
+**Read:** design skills.md (Mana, The skill bar, Skill levels), interface-bars-and-panels.md (Dimming, What a skill … gives), interface-and-graphics.md (Using a skill bar slot by hand); guidelines systems, content, requests, testing
+
+**Files:**
+- Modify: `ContentAssets/SkillAsset.cs`, `SkillLevelEntry.cs` (`int ManaCost`, min 0), `ContentDefinitions.cs`, `ContentBlob.cs` (`SkillLevelBlob.ManaCost`), `SkillContentBuilder.cs`, `ContentAssetConverter.cs`, `Sim/Combat/SkillUsability.cs`, `SkillExecutionSystem.cs`, `Sim/Units/UnitComponents.cs` (`SkillUseResult.NoMana = 90`), `Sim/AI/HandUseRefusal.cs`, `Sim/Combat/RegenRules.cs` (`Spend`, a cost through the one rule of `Change`), `UI/Common/SkillUseCheck.cs`, `SkillAvailability.cs`, `BottomBarSlot.cs`, `BottomBarReader.cs`, `BottomBarController.cs`, `UI/Skills/SkillsReader.cs`, `ContentFacts.cs`.
+- Content: `whirlwind` 8/9/10/11/12, `battle_cry` 12/13/14/15/16, `second_wind` 20/22/24. Placeholders.
+- Test: `Combat/SkillUsabilityTests.cs`, `SkillExecutionTests.cs`, `AI/CharacterAITests.cs`, `HandUseTests.cs`, `Content/ContentBlobTests.cs`, `ItemContentTests.cs`, `UI/BottomBarReaderTests.cs`, `BottomBarControllerTests.cs` (the clicks), `SkillsReaderTests.cs`, `ContentFactsTests.cs`, `Performance/StressTests.cs` (`BigField_FullLoopedBars` spends and regains mana).
+
+**Interfaces:**
+- Produces: `SkillUsability.Check` refuses with `NoMana` after `OnCooldown` and before the item, when the user has `Mana` and its `Current` is below the cost at the level it knows the skill at (`KnownLevels`); a use of a consumable costs nothing, and a unit without `Mana` (an enemy) is never refused. The swing start spends the cost with the cooldown. `SkillUseCheck.Check` takes the skill's level and the character's mana (`CharacterMana`) and compares with the same `SkillLevelBlob.ManaCost`.
+- Bake: a cost below 0, or above 0 on a passive, a basic attack, an enemy's skill or a consumable's use skill, is refused. The cost may differ by level in any way and does not count as the change a raise must bring.
+- `SkillUseCheck.Check` answers with one `SkillAvailability` (`Blocked`, `LacksMana`: the only thing missing is mana, `Usable`), kept in `BottomBarSlot.Availability`. `BottomBarController.UseSlot` treats a slot that lacks only mana as usable while it cools down, so a click says how many seconds are left (Yura, 2026-12-10), not "Not ready yet.".
+- Words: "Not enough mana."; the tooltip's line "Costs 8 mana", before the cooldown, in the warning color while the mana is short (`SkillAvailability.LacksMana`); the next level's values name its cost too.
+
+- [ ] **Step 1: Write the failing tests:** `Check_ManaBelowCost_NoMana`, `Check_ManaEqualsCost_None`, `Check_Order_RequirementsCooldownManaItem`, `Check_Enemy_NeverNoMana`, `Check_Consumable_CostsNothing`, `Check_CostAtKnownLevel`; `Swing_SpendsManaAtStart`, `Swing_Wasted_ManaStaysSpent`, `Swing_Refused_SpendsNothing`, `BasicAttack_Free`; `Autobattle_SkipsUnusableLoopedSkill_UsesNext` (no mana), `Autobattle_NoManaAtAll_BasicAttacks`; `HandUse_NoMana_SaysSo`, `WaitingUse_ManaSpentMeanwhile_RefusedWithWords`; the bake refusals; `Slot_NoMana_Dimmed`, `Slot_NoMana_ClickSendsUse` (ready: the simulation refuses with "Not enough mana."), `Slot_NoManaCoolingDown_ClickSaysSeconds`, `Slot_RequirementUnmetCoolingDown_ClickSendsUse` (as today), `SkillsWindow_NoMana_Dimmed`, `Skill_Tooltip_ManaCost`; `ItemContentTests.WarriorManaCosts`.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above. `Mana` is written only for a cost above 0.
+- [ ] **Step 4:** Run the `Combat`, `AI`, `Content`, `Skills`, `UI`, `Integration` EditMode tests: green; `StressTests` (pending if the editor is open). Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/` (skills.md: costs; interface files: the dimming reason and the refusal), `guidelines/systems.md` (`SkillUsability`'s order). Commit `feat: skills cost mana`.
+
+### Task 4: the mana potion, the mana threshold, the ring and the necklace
+
+**Reviewers:** architecture, design, ui
+**Read:** design skills.md (Mana, The skill bar), items-and-enhancement.md (Consumables, Jewelry), interface-character-windows.md (Stats), README.md (Saving); guidelines requests, content, items, saving, testing
+
+**Files:**
+- Create: `Sim/Skills/ManaThreshold.cs`, `Sim/Combat/RestoreManaRequest.cs`, `RestoreManaSystem.cs`, `EventPlace.cs` (an event's location and position, shared with `ApplyDamageSystem`), `Presentation/Input/ManaThresholdEdits.cs`; `Sim/Skills/ThresholdKind.cs`.
+- Modify: `SetHealThresholdSystem.cs` renamed `SetThresholdSystem.cs`, its request `SetThresholdRequest { Entity Character; ThresholdKind Kind; int Percent; }` (`Heal`, `Mana`), `ICharacterCommandSender` (`SetManaThreshold`), `ConsumableTrigger.LowMana = 20`, `Sim/Content/ItemContentBuilder.cs` (its use-skill check), `Presentation/Hits/HitNumbers.cs`, `NumberKind.cs`, `Presentation/PresentationConfig.cs`, `Authoring/SimConfigAuthoring.cs`, `SkillAsset`/`SkillLevelEntry` … `SkillLevelBlob.ManaPercent`, `SkillHits.cs`, `ExclusiveEffects.IsBuffOnly`, `LoopedSkills.cs`, `DecisionContext.cs`, `CharacterFactory.cs`, `SimConfig` (`DefaultManaThresholdPercent` 30), `CharacterRecord.cs`, `SaveWriter.cs`, `CharacterRestorer.cs`, `StatsReader.cs`, `UI/Stats/`, `ContentFacts.cs`, the stats window's prefab and manifest (a third slider, 30 px).
+- Content: `drink_mana` (self, `ManaPercent` 40, cooldown 30 ticks), `mana_potion` (as `heal_potion`: stack 20, 40 gold, `UseTrigger` LowMana), `sapphire_ring` (ring, 800 gold, +20 max mana, +2 mana regeneration), `jade_necklace` (necklace, 800 gold, +3 health regeneration); all three in `general_store`. Icons from the art branch.
+- Test: `Combat/RestoreManaTests.cs` (new), `Items/ConsumableTests.cs`, `AI/CharacterAITests.cs`, `Skills/` (thresholds), `Save/`, `UI/StatsControllerTests.cs`, `ItemContentTests.cs`.
+
+**Interfaces:**
+- Produces: a skill level with `ManaPercent` above 0 restores that share of each target's max mana at the impact through `RestoreManaRequest { Entity Target; int Amount; }`, applied by `RestoreManaSystem` (`SimResolveGroup`, after `RecalculateStatsSystem`, before `ApplyDamageSystem`) over `RegenRules.Restore`; allowed on an active self, ally or group skill only; above 0 on every level or on none (the values may differ), checked with the level shapes in `SkillContentBuilder`; it is no buff and is not refused at full mana by hand. `ManaEvent { Entity Target; int Amount; int LocationIndex; float2 Position; }` shows "+40" in `PresentationConfig.ManaColor` (blue) with the heal numbers' switch. It has `IsRegeneration` too: `RegenerationSystem` writes one for each whole gain of mana, shown by the regeneration numbers' switch only. A mana number starts at a height of its own (`PresentationConfig.ManaNumberStartHeight`), as health and mana regenerate on one tick.
+- `ItemContentBuilder`: `LowMana` needs a Self or Group use skill with `ManaPercent` above 0; the refusal's words name it. `SimConfigAuthoring` refuses a `DefaultManaThresholdPercent` outside 0…100.
+- `ManaThreshold { int Percent; }` per character; autobattle wants a mana restore on a unit below its own. `CharacterRecord.ManaThresholdPercent` is `int?`: absent in an old save, which loads the default silently; out of 0…100 as the heal threshold's.
+- Stats window: "Drink mana at" 30%, the slider under the heal threshold's, moving by the same step (`UiConfig.HealThresholdStep` renamed `ThresholdStep`). The window grows by 30 px and still opens above the bottom bar at 1080p: a first place is moved up from the bar while there is room (`WindowDrag.KeepWhole`).
+
+- [ ] **Step 1: Write the failing tests:** `Potion_RestoresShareOfMaxMana`, `Potion_NeverAboveMax`, `Restore_DeadTarget_Nothing`, `Restore_ManaEvent`; `Autobattle_BelowManaThreshold_DrinksLoopedPotion`, `Autobattle_AtThreshold_KeepsPotion`, `Autobattle_ManaAndHealthLow_SlotOrder`; `SetThreshold_Mana_LeavesHeal`, `SetThreshold_OutOfRange_Refused`; `SaveTests.ManaThreshold_RoundTrip` (0 too), `OldSave_NoManaFields_Defaults`; `Slider_SendsManaThreshold`; `Ring_RaisesMaxManaAndRegen`, `Necklace_RaisesHealthRegen`; `HitNumbersTests.ManaRestore_BlueNumber`, `ManaRegeneration_OnlyWithItsSwitch`; bake: a mana restore on an enemy-targeted skill or on some levels only, `LowMana` on a skill without one, the threshold out of range.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above; the old heal threshold tests pass with only the request's name changed.
+- [ ] **Step 4:** Run the `Combat`, `Items`, `AI`, `Skills`, `Save`, `Content`, `Presentation`, `UI` EditMode tests: green. Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/` (skills, items, economy, combat's autobattle order, interface-character-windows, interface-and-graphics' numbers and colors, README saving). Commit `feat: mana potion, mana threshold and regeneration gear`.
+
+### Task 5: toggles in the simulation
+
+**Reviewers:** architecture, design, performance
+**Read:** design skills.md (Toggles, Exclusive buffs, Skill levels), combat.md (Buffs and debuffs), characters-and-progression.md (Death), README.md (Saving); guidelines systems, requests, tick, content, saving, testing
+
+**Files:**
+- Create: `Sim/Skills/ActiveToggle.cs`, `SwitchToggleRequest.cs`, `SwitchToggleSystem.cs`, `ActiveToggleEditor.cs`, `Sim/Effects/ToggleUpkeepSystem.cs`, `HeldEffects.cs` (ends an effect before its time).
+- Modify: `SkillAsset.cs` (`bool IsToggle`, `string ToggleGroup`, `int ManaDrain`), `SkillLevelEntry.cs` (`ManaDrain`), definitions, blob, `SkillContentBuilder.cs`, converter, `EffectAsset.cs` (`DurationTicks` 0: endless), `ActiveEffect` (`const int Endless = int.MaxValue`), `ApplyEffectSystem.cs`, `EffectTickSystem.cs`, `CharacterFactory.cs`, `SetSkillBarSlotSystem.cs`, `SkillBarFit.cs` (`CanLoop`), `SkillUsability.cs` (refuses a toggle with `SkillUseResult.IsToggle`, so autobattle and slot uses need no change of their own in `LoopedSkills.cs` and `ManualCommandSystem.cs`), `CharacterDeathSystem.cs` and `RecallGroupSystem.cs` (clear `IsAsleep`), `RosterReader.cs` (no overflow on `Endless`), `ICharacterCommandSender` (`SwitchToggle`), `CharacterRecord.cs` (`List<int> Toggles`), `SaveWriter.cs`, `CharacterRestorer.cs`, `SimStateHasher`.
+- Content: `berserker_stance` (learned at level 3 for 500 gold) and `guard_stance` (level 4, 500 gold), group `stance`, category Toggle, drain 50 on every level; `Raises` to levels 2 and 3: character level 6 and 9, 600 and 1500 gold, effect power 120 and 140; effects `berserker_stance_fx` (Attack +25%, Defense −20%) and `guard_stance_fx` (Defense +30%, Attack −15%). The power scales both sides, so a stronger stance also takes more away (at level 3 Berserker is +35% attack, −28% defense). Placeholders.
+- Test: `Tests/EditMode/Skills/ToggleTests.cs` (new), `Effects/EffectTests.cs`, `Content/ContentBlobTests.cs`, `Save/`, `ItemContentTests.cs`.
+
+**Interfaces:**
+- Produces: `ActiveToggle : IBufferElementData { ContentId SkillId; bool IsAsleep; }` on every character from the hire on, also in the hub and dead: the toggles the player switched on. `SwitchToggleRequest { Entity Character; ContentId SkillId; bool IsOn; ulong PressNumber; }`; `SwitchToggleSystem` (`SimCommandGroup`, after `RaiseSkillLevelSystem`) refuses a non-character, a dead one ("Character is dead."), a skill it doesn't know ("The skill is not known."), one that is no toggle ("This skill can't be switched on."), and only for switching on one that is on no slot of its bar ("The skill is not on the skill bar.") and unmet requirements ("Requirements not met."); never for mana (one without a drain's worth goes on asleep, see the upkeep) or cooldown. Switching on removes the character's other toggles of the group; both ways remove a switched-off toggle's effect with its modifiers in the same tick. Requests go by character id, then `PressNumber` (the sender's count, so the last press of a tick wins; milestone review, 2026-12-22); a repeat changes nothing. A switched-on toggle that left the bar is switched off by `SetSkillBarSlotSystem` after the tick's bar requests; a move or a swap keeps it on (milestone review).
+- `ToggleUpkeepSystem` (`SimActionGroup`, after `SkillImpactSystem`, before `EffectTickSystem`), for living units with `Mana` and a toggle, in buffer order.
+  - **Every tick:** an awake toggle whose requirements are not met falls asleep; an asleep one wakes when `Current * 100 >= MaxMana * ToggleWakePercent` and its requirements are met; an awake one whose effect is missing (arrival, waking) or at another level (a raise) requests it at its known level and power. One whose effect is not held (switched on, arriving, waking) starts only when the mana covers one drain of its level on top of the next drains of the earlier toggles that work (milestone review), else it is asleep; that mana is not taken for the start itself, only on the second tick (at once when the start falls on one), and a working one is not asked between two drains (review, 2026-12-22).
+  - **On `EffectTickSystem`'s second tick only:** each awake toggle takes its level's `ManaDrain` (hundredths of a point) through `RegenRules.Change`; one that can't be paid whole takes nothing and falls asleep.
+  - Falling asleep removes the effect with its modifiers in the same tick.
+- Death and leaving a location clear `IsAsleep` (mana is full at the next arrival), so in the hub a switched-on toggle reads as on. It has no buff there, as no effect exists in the hub.
+- An effect with `DurationTicks` 0 is endless (`RemainingTicks` = `Endless`): required on a toggle's effect, refused on any other when content is baked. It has no countdown in `EffectTickSystem`; it ends only by its toggle, death or leaving. The basic attack, enemies' and consumables' skills are never toggles. Bake: a toggle is active, on itself, with a buff effect no other skill uses and without an `ExclusiveGroup`, no damage, heal, mana restore, cost, cooldown or impact ticks, a drain of 0 or more; a `ToggleGroup` or a drain on a skill that is none is refused.
+- A toggle is never looped: `SetSkillBarSlotSystem` refuses it ("A toggle can't be looped."), a new hire's starting toggle comes unlooped, a saved looped one loads unlooped with a warning; a slot use of one is refused as `Unusable`.
+- Save: the switched-on skills, not asleep or awake; on load one unknown, not known, no toggle any more or on no slot of the bar is dropped, and the second of one group too, each with a warning.
+
+- [ ] **Step 1: Write the failing tests:** `ToggleTests.SwitchOn_EffectSameTick`, `SwitchOff_EffectAndModifiersGone`, `SwitchOn_OtherOfGroupOff` (one effect left, also at a lower level), `Drain_HalfPointPerSecond` (10 s: 5 points), `ManaOut_FallsAsleep_SwitchKept`, `Asleep_WakesAtShare`, `Asleep_PotionOverWakeShare_Wakes`, `Asleep_SwitchOff_StaysOff`, `NoMana_SwitchOff_Works`, `NoMana_SwitchOn_OnAsleep`, `NoMana_StancesInTurn_NoneWorks`, `ManaForOneDrain_SwitchOn_WorksForItsSecond`, `Recall_EffectGone_SwitchKept`, `Send_EffectBackFirstTick`, `Death_EffectGone_Rejoin_Back`, `Hub_SwitchOn_NoDrain`, `Autobattle_NeverSwitches`, `OnAutobattle_Unwatched_Switches`, `StacksWithBattleCry`, `Raise_WorkingToggle_StrongerAtOnce`, `WeaponGone_Sleeps`, every refusal; `Recall_WhileAsleep_ReadsAsOnInHub`; `Endless_NeverRunsOut`; the bake refusals; `SaveTests.Toggles_RoundTrip`, `Toggles_UnknownDropped`, `Toggles_TwoOfGroup_FirstKept`, `LoopedToggle_LoadsUnlooped`; `ItemContentTests.WarriorStances`.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above. `ToggleUpkeepSystem` queries living units with `Mana` and `ActiveToggle` and skips an empty buffer.
+- [ ] **Step 4:** Run the whole EditMode suite: green; `StressTests` with every character in a stance (pending if the editor is open). Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/` (skills.md: toggles built; README saving), `guidelines/tick.md`, `systems.md`. Commit `feat: toggle skills and the warrior's stances`.
+
+### Task 6: toggles in the interface
+
+**Reviewers:** architecture, ui, design
+**Read:** design skills.md (Toggles), interface-bars-and-panels.md (The bottom bar, A member's active effects), interface-character-windows.md (Skills); architecture presentation-ui-framework.md, presentation-character-windows.md
+
+**Files:**
+- Create: `UI/BottomBar/ToggleState.cs`.
+- Modify: `BottomBarSlot.cs`, `BottomBarReader.cs`, `BottomBarController.cs`, `BottomBarView.cs` and its prefab, `SlotView.cs` (words only: the ring is drawn in the light's image), `Presentation/Roster/RosterEffect.cs`, `RosterReader.cs`, `UI/GroupPanel/EffectIconView.cs`, `ContentFacts.cs`, `SkillTooltip.cs`, `NumberText.cs` (hundredths), `SkillBarFit.cs` (the refusal's words, shared with `SetSkillBarSlotSystem`), `Tests/PlayMode/ScreenshotTour.cs`. `UI/Skills/SkillsReader.cs` needed no change: the category comes from the content.
+- Art, from the art branch: `slot_toggle_on`, `slot_toggle_asleep` (36×36 overlays), the icons `berserker_stance`, `guard_stance` and their 10×10 effect icons.
+- Test: `UI/BottomBarControllerTests.cs`, `BottomBarReaderTests.cs`, `BottomBarViewTests.cs`, `GroupPanelViewTests.cs`, `ContentFactsTests.cs`, `NumberTextTests.cs`, `SkillsViewTests.cs` (the headers are the view's), `Presentation/RosterReaderTests.cs`, `Skills/ToggleTests.cs`.
+
+**Interfaces:**
+- Consumes: Task 5's `ActiveToggle`, `ICharacterCommandSender.SwitchToggle`, `ActiveEffect.Endless`.
+- Produces: `ToggleState { None, Off, On, Asleep }` on `BottomBarSlot`. A left click or the key on a toggle sends `SwitchToggle(character, skill, isOn: state is Off)` in either control mode, in the hub and for an unwatched group; a click is held until a simulation tick has run, as Learn is, so a double click is sent once and a refused one doesn't block the slot. A right click sends nothing and says "A toggle can't be looped." over the bar. The slot shows `slot_toggle_on` or `slot_toggle_asleep` over its frame, steady, never the loop's running light; low mana doesn't dim a toggle, unmet requirements do.
+- `RosterEffect.IsEndless` (its `SecondsLeft` is 0): the effect icon's tooltip says "While switched on" instead of the seconds. A sleeping toggle has no icon there.
+- Skill tooltip lines: "Stays on until switched off", "Drains 0.5 mana per second"; on the bar also "Asleep: wakes at 30% mana" while it sleeps (the share from `RegenRules`), unless its weapon requirement is not met, whose own line says it.
+
+- [ ] **Step 1: Write the failing tests:** `Click_ToggleOff_SwitchesOn`, `Click_ToggleAsleep_SwitchesOff`, `Key_Toggle_OnAutobattle_Switches`, `Click_Toggle_InHub_Switches`, `RightClick_Toggle_SaysCantLoop`, `DoubleClick_Toggle_SentOnce`; `Slot_ToggleStates`, `Slot_Toggle_NoMana_NotDimmed`; `View_On_ShowsGlow_NoRunningLight`; `ToggleRings_AreTheManifests`, `Toggle_Asleep_TooltipSaysWhenItWakes`, `Toggle_AsleepWithoutItsWeapon_TooltipSaysNoMana`; `EffectTip_Endless_NoSeconds`; `RosterReader_EndlessEffect_NoSeconds`; `Toggle_Tooltip_Lines`, `AsleepToggle_ShareOfRegenRules`; `SkillsWindow_StancesUnderToggles`; from Task 5's review `ToggleTests.ManaForOneDrain_SwitchOnAtTheDrain_PaysAtOnce`.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above. The screenshot tour gains the bar with a working stance and part of the mana gone, and with a sleeping one, without the pointer and with its tooltip (the slot's hover frame is gold too, so it would hide the sleeping ring).
+- [ ] **Step 4:** Run the `UI` and `Presentation` EditMode tests: green; the tour (pending if the editor is open). Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/` (the interface files). Commit `feat: toggles on the skill bar`.
+
+### Task 7: the art (cloud)
+
+**Reviewers:** none of its own; the imports are reviewed with Tasks 4 and 6.
+
+Drawn in the cloud (`art/ui/icons_p06m4.py` and `kit_p06m4.py`), pushed as PNGs with their manifest entries on `plan06-m4-mana-art`, merged by the PC session before Task 4. Icons 32×32: `mana_potion` (a tall blue vial), `sapphire_ring`, `jade_necklace`, `berserker_stance`, `guard_stance`; effect icons 10×10: `berserker_stance_fx`, `guard_stance_fx`; `slot_toggle_on`, `slot_toggle_asleep` (steady rings, gold and thin blue, so neither is taken for the loop's running green light).
+
+### M4 end
+
+The whole-PR review (architecture, design, performance, ui) on the milestone diff, its fixes as `fix: milestone review findings`; the screenshot tour attached to the PR; the Status line, `roadmap.md` and the design README's state paragraph updated last; Yura's go before merge. The visual pass (`docs/plans/2026-12-21-visual-pass.md`) changes the settings window, `HitNumbers`' surroundings and `PresentationConfig` at the same time: merge `origin/main` before the review and again before the merge.
+
+---
+
+## M5 to M8 — outlines
 
 
 Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions below are asked then, the answers recorded in `docs/design/`, and the milestone's tasks written into this file. The task lists are a first cut.
-
-### M4 — mana, regeneration and toggles
-
-- Tasks (first cut): (1) `MaxMana`, `Mana`, `HpRegen`, `ManaRegen` stats; regeneration on the tick clock from `CombatRules` plus stats; full mana on arrival, after Rejoin and after a load. (2) Mana costs per skill level; `SkillUsability` refuses without mana; the mana bar on the group panel and over the unit; a mana potion. (3) Toggle skills: on and off by hand (never by the AI), mana per second, mutually exclusive groups, off on death, Recall, no mana and in the hub (drains nothing there), saved or not (to ask).
-- Real content: mana costs on the warrior's skills; a mana potion in the shop; a warrior toggle stance (or two exclusive stances).
-- To ask: the bar's colors and where it shows; whether regeneration runs in the hub too and at the same rate; whether toggles survive a save; the first stances' effects.
-- From M1: switching a toggle off must not go through `SkillUsability`'s mana refusal.
 
 ### M5 — projectiles and bows
 
@@ -463,11 +641,12 @@ Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions be
 ### M7 — taunt and resurrection
 
 - Tasks (first cut): (1) the taunt effect (combat, planned taunt): the enemy's target is the source while it lasts and the source is alive there; a taunt skill on the warrior (the tank comes in Plan 07). (2) Resurrection: a skill and a scroll that target a body (`FallenBody`) in range; the member rises in place with the skill's HP share, as a living group member; autobattle uses it when looped (which body first). (3) The healer's first version (class `healer`, in the tavern) with a heal and the resurrection.
-- To ask: taunt's range, duration, whether it always lands; what a taunted enemy does when the taunter is out of its aggro range or can't be reached (proposed: the usual nearest-target rule until the taunt ends); whether a taunt wakes a passive enemy once temperament exists; who autobattle raises first; whether a raised member keeps its Rejoin wait; whether enemies can attack a character during the rise; the scroll's price and source.
+- For the first support skill that restores mana, here or in Plan 07 (from M4 Task 4's review): an Ally skill used by hand picks the member with the lowest health share (`HandUseTarget.PickAlly`), whatever the skill does; one that restores mana should pick by the mana share. No shipped skill restores an ally's mana yet.
+- To ask: taunt's range, duration, whether it always lands; what a taunted enemy does when the taunter is out of its aggro range or can't be reached (proposed: the usual nearest-target rule until the taunt ends); whether a taunt wakes a passive enemy once temperament exists; who autobattle raises first; whether a raised member keeps its Rejoin wait; whether enemies can attack a character during the rise; the scroll's price and source; how much mana a raised member has and whether its switched-on toggle works at once (from M4: today it would come back with full mana and its stance).
 
 ### M8 — stun, knockback and charge
 
 - Tasks (first cut): (1) the stun state (combat, planned control effects) with `StunImmunityTicks`; `SkillUsability` refuses while stunned, a swing in progress is wasted. (2) Knockback as a velocity state for a short time. (3) Charge: `MinRange`, a rush speed field, the hit on arrival; autobattle uses it in its distance band. (4) Bleeding, poison and burning effects as plain damage over time on one skill or weapon each (optional, to ask).
 - Real content: the warrior's charge with a stun chance; a knockback skill; a strong enemy (the rat king) that stuns.
-- To ask: whether stun and knockback show on the unit (an icon, a sound later); the immunity's length; whether the damage-over-time effects come here or with the classes; which words win for a stunned character with none of the item left.
+- To ask: whether stun and knockback show on the unit (an icon, a sound later); the immunity's length; whether the damage-over-time effects come here or with the classes; which words win for a stunned character with none of the item left; whether a stunned character's toggle keeps working and draining, and whether it can be switched (from M4).
 - From M1: enemies go through the same `SkillUsability.Check`.

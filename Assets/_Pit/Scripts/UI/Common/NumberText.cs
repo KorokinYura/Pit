@@ -71,6 +71,22 @@ namespace Pit.UI.Common
             return size % 10 != 0 ? text.Append('.').Append(Digit(size % 10)) : text;
         }
 
+        /// <summary>A number of hundredths with at most two decimals, as "0.##" writes it: 50 is 0.5, 125 is 1.25, 200 is 2.</summary>
+        public StringBuilder AppendHundredths(StringBuilder text, long hundredths)
+        {
+            AppendSign(text, hundredths);
+            ulong size = SizeOf(hundredths);
+            AppendDigits(text, size / 100);
+            ulong tenth = size / 10 % 10;
+            ulong hundredth = size % 10;
+            if (tenth != 0 || hundredth != 0)
+            {
+                text.Append('.').Append(Digit(tenth));
+            }
+
+            return hundredth != 0 ? text.Append(Digit(hundredth)) : text;
+        }
+
         private StringBuilder AppendSign(StringBuilder text, long value)
         {
             return value < 0 ? text.Append('-') : text;

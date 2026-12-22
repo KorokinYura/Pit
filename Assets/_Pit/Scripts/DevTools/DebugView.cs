@@ -26,6 +26,7 @@ namespace Pit.DevTools
         private const string SpeedSign = "x";
         private const string XpWord = "XP ";
         private const string HealthWord = "HP ";
+        private const string ManaWord = "MP ";
         private const string OfSign = " / ";
         private const string DeadText = "HP: dead";
 
@@ -56,7 +57,9 @@ namespace Pit.DevTools
         public FullNameTip ClassLevelTip = null!;
         public TMP_Text Xp = null!;
         public TMP_Text Health = null!;
-        [Tooltip("Shown in place of the four texts with nobody selected.")]
+        [Tooltip("Under the health; empty for a dead character.")]
+        public TMP_Text Mana = null!;
+        [Tooltip("Shown in place of the five texts with nobody selected.")]
         public TMP_Text NoCharacter = null!;
         public CountField XpAmount = null!;
         public HoverTip XpTip = null!;
@@ -282,7 +285,7 @@ namespace Pit.DevTools
             NoRejections.gameObject.SetActive(lines.Count == 0);
         }
 
-        /// <summary>The selected character: its name, class, level, experience and health.</summary>
+        /// <summary>The selected character: its name, class, level, experience, health and mana.</summary>
         public void DrawCharacter(in RosterCharacter character)
         {
             ShowCharacter(true);
@@ -315,6 +318,18 @@ namespace Pit.DevTools
                 else
                 {
                     Write(Health, HealthWord, character.Health, character.MaxHealth);
+                }
+            }
+
+            if (isNew || character.Mana != drawn.Mana || character.MaxMana != drawn.MaxMana || character.IsDead != drawn.IsDead)
+            {
+                if (character.IsDead)
+                {
+                    Mana.SetText("");
+                }
+                else
+                {
+                    Write(Mana, ManaWord, character.Mana, character.MaxMana);
                 }
             }
         }
@@ -496,6 +511,7 @@ namespace Pit.DevTools
             ClassLevel.gameObject.SetActive(isShown);
             Xp.gameObject.SetActive(isShown);
             Health.gameObject.SetActive(isShown);
+            Mana.gameObject.SetActive(isShown);
         }
 
         private void DrawControl(TextButton button, HoverTip tip, string whyNot, ref string? drawn)

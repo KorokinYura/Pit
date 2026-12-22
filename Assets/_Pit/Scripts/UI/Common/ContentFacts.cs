@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
@@ -33,6 +34,7 @@ namespace Pit.UI.Common
         private readonly EntityQuery _content;
         private readonly EntityQuery _simConfig;
         private readonly EntityQuery _effectRules;
+        private readonly EntityQuery _regenRules;
         private readonly Dictionary<ContentId, string> _skills = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _uses = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _effects = new Dictionary<ContentId, string>();
@@ -53,6 +55,8 @@ namespace Pit.UI.Common
         // The content query's order version at the last build: a re-bake replaces the content entity.
         private int? _contentVersion;
         private int _ticksPerSecond;
+        private int _regenIntervalTicks;
+        private int _toggleWakePercent;
         // How an effect's strength scales its values, as the simulation scales them; read with the content.
         private EffectRules _rules;
 
@@ -63,11 +67,12 @@ namespace Pit.UI.Common
             _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             _simConfig = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
             _effectRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EffectRules>());
+            _regenRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<RegenRules>());
         }
 
         /// <summary>
-        /// Rebuilds the texts when the content entity (or the tick rate) changed since the last build; while the content is
-        /// missing, as during a subscene's re-bake, it keeps what it has.
+        /// Rebuilds the texts when the content entity, the tick rate, the regeneration step or the toggles' waking share
+        /// changed since the last build; while the content is missing, as during a subscene's re-bake, it keeps what it has.
         /// </summary>
         public void Read()
         {
@@ -76,27 +81,47 @@ namespace Pit.UI.Common
             if (!_content.TryGetSingleton<ContentDatabase>(out var content)
                 || !_simConfig.TryGetSingleton<SimConfig>(out var config)
                 || !_effectRules.TryGetSingleton<EffectRules>(out var rules)
+                || !_regenRules.TryGetSingleton<RegenRules>(out var regen)
                 || !content.Blob.IsCreated)
             {
                 return;
             }
 
-            if (version == _contentVersion && config.TicksPerSecond == _ticksPerSecond)
+            if (version == _contentVersion
+                && config.TicksPerSecond == _ticksPerSecond
+                && regen.IntervalTicks == _regenIntervalTicks
+                && regen.ToggleWakePercent == _toggleWakePercent)
             {
                 return;
             }
 
             _contentVersion = version;
             _ticksPerSecond = config.TicksPerSecond;
+            _regenIntervalTicks = regen.IntervalTicks;
+            _toggleWakePercent = regen.ToggleWakePercent;
             _rules = rules;
+            _text.Clear().Append(" / ");
+            AppendSeconds(_text, _regenIntervalTicks);
+            PerInterval = _text.ToString();
+            AsleepToggle = $"Asleep: wakes at {_toggleWakePercent}% mana";
             Build(ref content.Blob.Value);
         }
+
+        /// <summary>How a regeneration's number ends, by the regeneration step's length: " / 5 s".</summary>
+        public string PerInterval { get; private set; } = "";
+
+        /// <summary>What a sleeping toggle waits for, by RegenRules: "Asleep: wakes at 30% mana".</summary>
+        public string AsleepToggle { get; private set; } = "";
 
         /// <summary>What a skill gives on level 1, as learning gives it; empty for an unknown one.</summary>
         public string Skill(ContentId skill) => Find(_skills, skill);
 
         /// <summary>What a skill gives on a level, cut into 1…its maximum; empty for an unknown one.</summary>
-        public string Skill(ContentId skill, int level) => _levels.TryGetValue(skill, out var texts) ? texts.Values[texts.IndexOf(level)] : string.Empty;
+        /// <param name="lacksMana">The character's mana is short of the cost: its line is in <see cref="UiConfig.WarningColor"/>.</param>
+        public string Skill(ContentId skill, int level, bool lacksMana = false)
+        {
+            return _levels.TryGetValue(skill, out var texts) ? (lacksMana ? texts.LackingMana : texts.Values)[texts.IndexOf(level)] : string.Empty;
+        }
 
         /// <summary>"Level 2/5", the level cut into 1…the maximum; empty for a skill of one level and an unknown one.</summary>
         public string SkillLevel(ContentId skill, int level) => _levels.TryGetValue(skill, out var texts) ? texts.Titles[texts.IndexOf(level)] : string.Empty;
@@ -217,7 +242,7 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Skills.Length; i++)
             {
                 ref var skill = ref blob.Skills[i];
-                var texts = LevelTextsOf(ref blob, ref skill);
+                var texts = LevelTextsOf(ref blob, ref skill, warning);
                 _levels[skill.Id] = texts;
                 _skills[skill.Id] = texts.Values[0];
                 if (default(SkillRequirements).IsBound(ref skill))
@@ -317,13 +342,14 @@ namespace Pit.UI.Common
         }
 
         /// <summary>Every level's texts of a skill: what it gives, its "Level 2/5" line and what the next level gives.</summary>
-        private LevelTexts LevelTextsOf(ref ContentBlob blob, ref SkillBlob skill)
+        private LevelTexts LevelTextsOf(ref ContentBlob blob, ref SkillBlob skill, string warning)
         {
             int count = skill.MaxLevel;
-            var texts = new LevelTexts(new string[count], new string[count], new string[count]);
+            var texts = new LevelTexts(values: new string[count], lackingMana: new string[count], titles: new string[count], next: new string[count]);
             for (int level = 1; level <= count; level++)
             {
                 texts.Values[level - 1] = TextOf(ref blob, ref skill, level, isUse: false);
+                texts.LackingMana[level - 1] = skill.AtLevel(level).ManaCost > 0 ? TextOf(ref blob, ref skill, level, isUse: false, warning) : texts.Values[level - 1];
                 texts.Titles[level - 1] = count > 1 ? $"Level {level}/{count}" : string.Empty;
                 texts.Next[level - 1] = count == 1 ? string.Empty : level == count ? "Maximum level" : NextLevelOf(ref blob, ref skill, level + 1);
             }
@@ -363,11 +389,12 @@ namespace Pit.UI.Common
         }
 
         /// <param name="isUse">A consumable's use: no damage and no reach.</param>
-        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, bool isUse)
+        /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
+        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, bool isUse, string costColor = "")
         {
             var number = default(NumberText);
             _text.Clear();
-            AppendLevel(ref blob, ref skill, level, isUse, isWhole: true);
+            AppendLevel(ref blob, ref skill, level, isUse, isWhole: true, costColor);
             if (skill.InventorySlotBonus > 0)
             {
                 number.AppendWhole(NewLine().Append("Inventory +"), skill.InventorySlotBonus).Append(" slots");
@@ -381,12 +408,17 @@ namespace Pit.UI.Common
             return _text.ToString();
         }
 
-        /// <summary>What a level gives, a line each: damage, heal, effect (at the level's strength), reach, cooldown, modifiers.</summary>
+        /// <summary>
+        /// What a level gives, a line each: damage, heal, mana restore, effect (at the level's strength), reach, then for a
+        /// toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's modifiers.
+        /// </summary>
         /// <param name="isUse">A consumable's use: no damage and no reach.</param>
         /// <param name="isWhole">
-        /// With what no level changes: the range or radius, and an effect's duration and chance. False for a next level's lines.
+        /// With what no level changes: the range or radius, that a toggle stays on, and an effect's duration and chance. False
+        /// for a next level's lines.
         /// </param>
-        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isUse, bool isWhole)
+        /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
+        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isUse, bool isWhole, string costColor = "")
         {
             ref var level = ref skill.AtLevel(levelNumber);
             if (!isUse && level.Damages)
@@ -397,6 +429,11 @@ namespace Pit.UI.Common
             if (level.Heals)
             {
                 AppendHeal(ref level);
+            }
+
+            if (level.RestoresMana)
+            {
+                default(NumberText).AppendWhole(NewLine().Append("Restores "), level.ManaPercent).Append("% of maximum mana");
             }
 
             int effect = skill.EffectId.IsNone ? -1 : blob.FindEffect(skill.EffectId);
@@ -410,6 +447,22 @@ namespace Pit.UI.Common
                 AppendReach(ref skill);
             }
 
+            if (isWhole && skill.IsToggle)
+            {
+                NewLine().Append("Stays on until switched off");
+            }
+
+            // A next level's lines are compared by place, so they name a drain or a cost of 0 too when another level has one.
+            if (level.ManaDrain > 0 || (!isWhole && skill.IsToggle))
+            {
+                default(NumberText).AppendHundredths(NewLine().Append("Drains "), level.ManaDrain).Append(" mana per second");
+            }
+
+            if (level.ManaCost > 0 || (!isWhole && CostsMana(ref skill)))
+            {
+                default(NumberText).AppendWhole(NewLine().Append(costColor).Append("Costs "), level.ManaCost).Append(" mana").Append(costColor.Length > 0 ? ColorTag.End : "");
+            }
+
             if (level.CooldownTicks > 0)
             {
                 AppendSeconds(NewLine().Append("Cooldown "), level.CooldownTicks);
@@ -419,6 +472,20 @@ namespace Pit.UI.Common
             {
                 AppendModifier(level.PassiveModifiers[i], "\n");
             }
+        }
+
+        /// <summary>On any of its levels.</summary>
+        private bool CostsMana(ref SkillBlob skill)
+        {
+            for (int level = 1; level <= skill.MaxLevel; level++)
+            {
+                if (skill.AtLevel(level).ManaCost > 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -529,14 +596,14 @@ namespace Pit.UI.Common
             if (modifier.Flat != 0)
             {
                 Separate(separator, start);
-                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Flat, isPercent: false);
+                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Flat, isPercent: false, PerInterval);
                 _text.Append(isWhole ? NoBreakEnd : "");
             }
 
             if (modifier.Percent != 0)
             {
                 Separate(separator, start);
-                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Percent, isPercent: true);
+                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Percent, isPercent: true, PerInterval);
                 _text.Append(isWhole ? NoBreakEnd : "");
             }
         }
@@ -571,16 +638,21 @@ namespace Pit.UI.Common
             return _text.Length > 0 ? _text.Append('\n') : _text;
         }
 
-        /// <summary>A skill's texts by level, index 0 = level 1: what it gives, its level line and what the next level gives.</summary>
+        /// <summary>
+        /// A skill's texts by level, index 0 = level 1: what it gives, the same with its cost in the warning color, its level
+        /// line and what the next level gives.
+        /// </summary>
         private readonly struct LevelTexts
         {
             public readonly string[] Values;
+            public readonly string[] LackingMana;
             public readonly string[] Titles;
             public readonly string[] Next;
 
-            public LevelTexts(string[] values, string[] titles, string[] next)
+            public LevelTexts(string[] values, string[] lackingMana, string[] titles, string[] next)
             {
                 Values = values;
+                LackingMana = lackingMana;
                 Titles = titles;
                 Next = next;
             }

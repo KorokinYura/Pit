@@ -618,7 +618,7 @@ namespace Pit.Tests.PlayMode
             int made = 0;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var factory = new UnitFactory(commands);
-            var characterFactory = new CharacterFactory(commands);
+            var characterFactory = new CharacterFactory(commands, content);
             for (int i = 0; i < missing; i++)
             {
                 ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
@@ -634,7 +634,7 @@ namespace Pit.Tests.PlayMode
                     };
                     made++;
                     var character = characterFactory.Create(persistentId, new FixedString64Bytes($"crowd{i}"), ref characterClass, stats, look, config, decisions);
-                    factory.AddUnitComponents(character, location.Index, position, position, TeamKind.Players, characterClass.BodyRadius, characterCollider, stats.MaxHp);
+                    factory.AddUnitComponents(character, location.Index, position, position, TeamKind.Players, characterClass.BodyRadius, characterCollider, stats.MaxHp, stats.MaxMana);
                 }
                 else
                 {

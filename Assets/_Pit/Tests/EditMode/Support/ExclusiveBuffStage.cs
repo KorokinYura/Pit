@@ -1,6 +1,5 @@
 using System.Linq;
 using Pit.Sim.Content;
-using Pit.Sim.Items;
 using Pit.Sim.Units;
 using Unity.Entities;
 
@@ -54,8 +53,7 @@ namespace Pit.Tests.Support
 
         public int CountOf(Entity unit, string itemKey)
         {
-            var id = new ContentId(itemKey);
-            return _sim.EntityManager.GetBuffer<InventorySlot>(unit).AsNativeArray().ToArray().Where(slot => slot.ItemId == id).Sum(slot => slot.Count);
+            return _sim.CountOf(unit, itemKey);
         }
     }
 }

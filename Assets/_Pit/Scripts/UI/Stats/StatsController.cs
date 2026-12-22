@@ -8,29 +8,32 @@ using UnityEngine;
 namespace Pit.UI.Stats
 {
     /// <summary>
-    /// A character's stats window, with the two settings of its autobattle. A slider the player moved keeps its thumb
+    /// A character's stats window, with the three settings of its autobattle. A slider the player moved keeps its thumb
     /// until the world shows the value; otherwise it follows the world.
     /// </summary>
     public sealed class StatsController : IWindow
     {
-        private const float MaxHealPercent = 100f;
+        private const float MaxPercent = 100f;
 
         private readonly StatsView _view;
         private readonly StatsReader _stats;
         private readonly TickClock _clock;
         private readonly HealThresholdEdits _heal;
+        private readonly ManaThresholdEdits _mana;
         private readonly SearchRadiusEdits _search;
 
-        public StatsController(StatsView view, Entity character, StatsReader stats, TickClock clock, HealThresholdEdits heal, SearchRadiusEdits search)
+        public StatsController(StatsView view, Entity character, StatsReader stats, TickClock clock, HealThresholdEdits heal, ManaThresholdEdits mana, SearchRadiusEdits search)
         {
             _view = view;
             Character = character;
             _stats = stats;
             _clock = clock;
             _heal = heal;
+            _mana = mana;
             _search = search;
             Draw();
             view.Heal.Moved = percent => heal.Want(character, Mathf.RoundToInt(percent));
+            view.Mana.Moved = percent => mana.Want(character, Mathf.RoundToInt(percent));
             view.Search.Moved = radius => search.Want(character, radius);
         }
 
@@ -56,7 +59,12 @@ namespace Pit.UI.Stats
             var stats = _stats.Snapshot.Value;
             if (!_heal.IsEditing(Character, _clock.Tick))
             {
-                _view.Heal.Show(stats.HealPercent, 0f, MaxHealPercent);
+                _view.Heal.Show(stats.HealPercent, 0f, MaxPercent);
+            }
+
+            if (!_mana.IsEditing(Character, _clock.Tick))
+            {
+                _view.Mana.Show(stats.ManaPercent, 0f, MaxPercent);
             }
 
             if (!_search.IsEditing(Character, _clock.Tick))

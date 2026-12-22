@@ -16,20 +16,24 @@ namespace Pit.UI.Stats
         private readonly RosterReader _roster;
         private readonly TickClock _clock;
         private readonly HealThresholdEdits _heal;
+        private readonly ManaThresholdEdits _mana;
         private readonly SearchRadiusEdits _search;
         private readonly UiConfig _config;
+        private readonly ContentFacts _facts;
         private readonly Tooltip _tooltip;
         // One for every window, owned by the world and disposed with it.
         private readonly EntityQuery _rules;
 
-        public StatsWindowFactory(World world, RosterReader roster, TickClock clock, HealThresholdEdits heal, SearchRadiusEdits search, UiConfig config, Tooltip tooltip)
+        public StatsWindowFactory(World world, RosterReader roster, TickClock clock, HealThresholdEdits heal, ManaThresholdEdits mana, SearchRadiusEdits search, UiConfig config, ContentFacts facts, Tooltip tooltip)
         {
             _world = world;
             _roster = roster;
             _clock = clock;
             _heal = heal;
+            _mana = mana;
             _search = search;
             _config = config;
+            _facts = facts;
             _tooltip = tooltip;
             _rules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<DecisionRules>());
         }
@@ -38,13 +42,13 @@ namespace Pit.UI.Stats
 
         public void Prepare(WindowView view)
         {
-            view.GetComponent<StatsView>().Attach(_config, _tooltip);
+            view.GetComponent<StatsView>().Attach(_config, _facts, _tooltip);
         }
 
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             var content = view.GetComponent<StatsView>();
-            return new StatsController(content, character, new StatsReader(_world, _roster, _rules, character), _clock, _heal, _search);
+            return new StatsController(content, character, new StatsReader(_world, _roster, _rules, character), _clock, _heal, _mana, _search);
         }
     }
 }

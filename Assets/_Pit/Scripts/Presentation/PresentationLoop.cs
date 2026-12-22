@@ -31,6 +31,7 @@ namespace Pit.Presentation
         private readonly LootViews _loot;
         private readonly LootLabels _lootLabels;
         private readonly HealThresholdEdits _healEdits;
+        private readonly ManaThresholdEdits _manaEdits;
         private readonly SearchRadiusEdits _radiusEdits;
         private readonly Selection _selection;
         private readonly PathLines _paths;
@@ -38,7 +39,7 @@ namespace Pit.Presentation
         private readonly HubWalkers _walkers;
         private readonly CameraRig _camera;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, FieldDetails details, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, FieldDetails details, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
         {
             _screen = screen;
             _watched = watched;
@@ -53,6 +54,7 @@ namespace Pit.Presentation
             _loot = loot;
             _lootLabels = lootLabels;
             _healEdits = healEdits;
+            _manaEdits = manaEdits;
             _radiusEdits = radiusEdits;
             _selection = selection;
             _paths = paths;
@@ -83,6 +85,7 @@ namespace Pit.Presentation
             _lootLabels.Sync();
             // What the sliders asked for this frame.
             _healEdits.Send(_clock.Tick);
+            _manaEdits.Send(_clock.Tick);
             _radiusEdits.Send(_clock.Tick);
             _selection.Sync();
             // After the unit views (their drawn feet) and the selection (whose line stands out).

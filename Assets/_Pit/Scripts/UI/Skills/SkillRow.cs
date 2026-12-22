@@ -1,5 +1,6 @@
 using System;
 using Pit.Sim.Content;
+using Pit.UI.Common;
 
 namespace Pit.UI.Skills
 {
@@ -15,8 +16,8 @@ namespace Pit.UI.Skills
         public readonly ContentId Skill;
         public readonly bool IsPassive;
         public readonly bool IsKnown;
-        /// <summary>Known, and nothing stops its use now (SkillUseCheck): false dims its icon. A passive one then gives what it gives.</summary>
-        public readonly bool CanBeUsed;
+        /// <summary>What <see cref="SkillUseCheck"/> says of a known skill; Blocked for one not known.</summary>
+        public readonly SkillAvailability Availability;
         /// <summary>Not known yet, and the class can learn it: the needs below are what learning it takes.</summary>
         public readonly bool IsLearnable;
         /// <summary>The character's level the needs ask for.</summary>
@@ -38,23 +39,21 @@ namespace Pit.UI.Skills
         /// <summary>The skill's highest level; 0 for a skill not known.</summary>
         public readonly int MaxLevel;
 
-        /// <param name="canBeUsed">Whether nothing stops its use now; a skill not known can't be used anyway.</param>
-        public SkillRow(ContentId skill, bool isPassive, bool isKnown, bool canBeUsed) : this()
+        /// <summary>A skill not known, which the class can't learn either.</summary>
+        public SkillRow(ContentId skill, bool isPassive) : this()
         {
             Skill = skill;
             IsPassive = isPassive;
-            IsKnown = isKnown;
-            CanBeUsed = isKnown && canBeUsed;
         }
 
         /// <summary>A known skill at its level; below its maximum, with what raising it to the next level takes.</summary>
         /// <param name="next">The next level's needs; read only below the maximum.</param>
-        public SkillRow(ContentId skill, bool isPassive, bool canBeUsed, int skillLevel, int maxLevel, in SkillNeedsBlob next, int level, long gold, int bookCount, int stashCount) : this()
+        public SkillRow(ContentId skill, bool isPassive, SkillAvailability availability, int skillLevel, int maxLevel, in SkillNeedsBlob next, int level, long gold, int bookCount, int stashCount) : this()
         {
             Skill = skill;
             IsPassive = isPassive;
             IsKnown = true;
-            CanBeUsed = canBeUsed;
+            Availability = availability;
             SkillLevel = skillLevel;
             MaxLevel = maxLevel;
             IsRaisable = skillLevel < maxLevel;
@@ -87,6 +86,9 @@ namespace Pit.UI.Skills
             HasGold = gold >= needs.GoldCost;
         }
 
+        /// <summary>Known, and nothing stops its use now: false dims its icon. A passive one then gives what it gives.</summary>
+        public bool CanBeUsed => Availability == SkillAvailability.Usable;
+
         public bool HasBook => Book.IsNone || BookCount > 0 || StashCount > 0;
 
         /// <summary>Learning it or raising it takes nothing the character lacks.</summary>
@@ -100,7 +102,7 @@ namespace Pit.UI.Skills
             return Skill == other.Skill
                 && IsPassive == other.IsPassive
                 && IsKnown == other.IsKnown
-                && CanBeUsed == other.CanBeUsed
+                && Availability == other.Availability
                 && IsLearnable == other.IsLearnable
                 && Level == other.Level
                 && Gold == other.Gold
@@ -121,7 +123,7 @@ namespace Pit.UI.Skills
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Skill, IsKnown, CanBeUsed, IsLearnable, IsRaisable, SkillLevel, BookCount, StashCount);
+            return HashCode.Combine(Skill, IsKnown, Availability, IsLearnable, IsRaisable, SkillLevel, BookCount, StashCount);
         }
     }
 }

@@ -14,6 +14,7 @@ using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Tests.Support;
+using Unity.Collections;
 using Unity.Entities;
 using VContainer;
 
@@ -150,6 +151,7 @@ namespace Pit.Tests.App
             sender.SetHealThreshold(character, 40);
             sender.LearnSkill(character, new ContentId("second_wind"));
             sender.RaiseSkill(character, new ContentId("battle_cry"));
+            sender.SwitchToggle(character, new ContentId("guard_stance"), true);
             var look = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_tan") };
             sender.SetAppearance(character, look);
 
@@ -158,14 +160,51 @@ namespace Pit.Tests.App
             var swap = Request<SwapSkillBarSlotsRequest>(entityManager);
             Assert.That((swap.Character, swap.From, swap.FromSkillId, swap.FromItemId), Is.EqualTo((character, 1, new ContentId("whirlwind"), default(ContentId))));
             Assert.That((swap.To, swap.ToSkillId, swap.ToItemId), Is.EqualTo((12, default(ContentId), new ContentId("rage_potion"))));
-            var threshold = Request<SetHealThresholdRequest>(entityManager);
-            Assert.That((threshold.Character, threshold.Percent), Is.EqualTo((character, 40)));
+            var threshold = Request<SetThresholdRequest>(entityManager);
+            Assert.That((threshold.Character, threshold.Kind, threshold.Percent), Is.EqualTo((character, ThresholdKind.Heal, 40)));
             var learn = Request<LearnSkillRequest>(entityManager);
             Assert.That((learn.Character, learn.SkillId), Is.EqualTo((character, new ContentId("second_wind"))));
             var raise = Request<RaiseSkillLevelRequest>(entityManager);
             Assert.That((raise.Character, raise.SkillId), Is.EqualTo((character, new ContentId("battle_cry"))));
+            var toggle = Request<SwitchToggleRequest>(entityManager);
+            Assert.That((toggle.Character, toggle.SkillId, toggle.IsOn), Is.EqualTo((character, new ContentId("guard_stance"), true)));
             var appearance = Request<SetAppearanceRequest>(entityManager);
             Assert.That((appearance.Character, appearance.Value), Is.EqualTo((character, look)));
+        }
+
+        /// <summary>
+        /// Each switch is numbered after the one sent before it, whoever it is for: requests of one tick are applied in the
+        /// order the player pressed (SwitchToggleSystem).
+        /// </summary>
+        [Test]
+        public void CharacterSender_SwitchToggle_NumbersThePresses()
+        {
+            using var world = new World("Character");
+            var sender = new CharacterCommandSender(new SimRequestWriter(world));
+            var first = world.EntityManager.CreateEntity();
+            var second = world.EntityManager.CreateEntity();
+
+            sender.SwitchToggle(first, new ContentId("guard_stance"), true);
+            sender.SwitchToggle(second, new ContentId("guard_stance"), true);
+            sender.SwitchToggle(first, new ContentId("berserker_stance"), true);
+
+            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SwitchToggleRequest>());
+            var sent = query.ToComponentDataArray<SwitchToggleRequest>(Allocator.Temp).ToArray().OrderBy(request => request.PressNumber).ToArray();
+            Assert.That(sent.Select(request => (request.Character, request.SkillId)), Is.EqualTo(new[] { (first, new ContentId("guard_stance")), (second, new ContentId("guard_stance")), (first, new ContentId("berserker_stance")) }));
+            Assert.That(sent.Select(request => request.PressNumber), Is.Unique);
+        }
+
+        /// <summary>Its request is the heal threshold's too, so it has a world of its own here.</summary>
+        [Test]
+        public void CharacterSender_ManaThreshold_WritesItsKind()
+        {
+            using var world = new World("Character");
+            var character = world.EntityManager.CreateEntity();
+
+            new CharacterCommandSender(new SimRequestWriter(world)).SetManaThreshold(character, 25);
+
+            var threshold = Request<SetThresholdRequest>(world.EntityManager);
+            Assert.That((threshold.Character, threshold.Kind, threshold.Percent), Is.EqualTo((character, ThresholdKind.Mana, 25)));
         }
 
         [Test]

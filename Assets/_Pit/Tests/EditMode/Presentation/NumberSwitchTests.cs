@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Settings;
+using Pit.Sim.Combat;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -98,6 +99,128 @@ namespace Pit.Tests.Presentation
             Draw(0.01f);
 
             Assert.That(Texts(), Is.EqualTo(new[] { "5" }));
+        }
+
+        [Test]
+        public void Regeneration_SwitchOff_NoNumber()
+        {
+            Regenerate();
+
+            Draw();
+
+            Assert.That(Texts(), Is.Empty, "off at first");
+            Assert.That(_numbers.ActiveCount, Is.EqualTo(0));
+        }
+
+        /// <summary>A heal's number, shown also with the heal numbers off.</summary>
+        [Test]
+        public void Regeneration_SwitchOn_Number([Values] bool showsHeals)
+        {
+            _settings.ShowRegenNumbers = true;
+            _settings.ShowHealNumbers = showsHeals;
+            Regenerate();
+
+            Draw();
+
+            Assert.That(Texts(), Is.EqualTo(new[] { "+1" }));
+            Assert.That(_stage.ActiveNumbers()[0].color, Is.EqualTo(_stage.Rig.Config.HealColor));
+        }
+
+        /// <summary>Both in one tick: each follows its own switch.</summary>
+        [Test]
+        public void Heal_IgnoresRegenSwitch()
+        {
+            _sim.RequestHeal(_hero, 10);
+            Regenerate();
+            Draw();
+            Assert.That(Texts(), Is.EqualTo(new[] { "+10" }), "the regeneration's off");
+
+            _settings.ShowRegenNumbers = true;
+            _settings.ShowHealNumbers = false;
+            Draw(0.01f);
+            Assert.That(Texts(), Is.Empty, "the heal's released");
+            _sim.RequestHeal(_hero, 10);
+            Regenerate();
+            Draw(0.01f);
+            Assert.That(Texts(), Is.EqualTo(new[] { "+1" }));
+
+            _settings.ShowHealNumbers = true;
+            _settings.ShowRegenNumbers = false;
+            Draw(0.01f);
+            Assert.That(Texts(), Is.Empty, "the regeneration's released");
+        }
+
+        /// <summary>Regained mana follows the regeneration numbers' switch alone, whatever the heal numbers' says.</summary>
+        [Test]
+        public void ManaRegeneration_OnlyWithItsSwitch([Values] bool showsHeals)
+        {
+            _settings.ShowHealNumbers = showsHeals;
+            RegenerateMana();
+            Draw();
+            Assert.That(Texts(), Is.Empty, "off at first");
+
+            _settings.ShowRegenNumbers = true;
+            RegenerateMana();
+            Draw();
+            Assert.That(Texts(), Is.EqualTo(new[] { "+2" }));
+            Assert.That(_stage.ActiveNumbers()[0].color, Is.EqualTo(_stage.Rig.Config.ManaColor));
+
+            _settings.ShowRegenNumbers = false;
+            Draw(0.01f);
+            Assert.That(Texts(), Is.Empty, "released");
+        }
+
+        /// <summary>Restored mana follows the heal numbers' switch alone.</summary>
+        [Test]
+        public void ManaRestore_WithTheHealNumbersSwitch([Values] bool showsRegen)
+        {
+            _settings.ShowRegenNumbers = showsRegen;
+            RestoreMana();
+            Draw();
+            Assert.That(Texts(), Is.EqualTo(new[] { "+40" }));
+
+            _settings.ShowHealNumbers = false;
+            Draw(0.01f);
+            Assert.That(Texts(), Is.Empty, "released");
+
+            RestoreMana();
+            Draw();
+            Assert.That(Texts(), Is.Empty);
+        }
+
+        private void RestoreMana()
+        {
+            _sim.SetMana(_hero, 10);
+            _sim.RequestMana(_hero, 40);
+            _sim.Tick();
+        }
+
+        /// <summary>The hero regains 2 mana, and no health, in the newest tick.</summary>
+        private void RegenerateMana()
+        {
+            var regen = _sim.GetSingleton<RegenRules>();
+            regen.IntervalTicks = 1;
+            _sim.SetSingleton(regen);
+            _sim.SetMana(_hero, 10);
+            var stats = _sim.EntityManager.GetComponentData<FinalStats>(_hero);
+            stats.Value.ManaRegen = 200;
+            _sim.EntityManager.SetComponentData(_hero, stats);
+            _sim.Tick();
+        }
+
+        /// <summary>The hero, hurt, regains 1 health in the newest tick, the one the heals asked before it land in.</summary>
+        private void Regenerate()
+        {
+            var regen = _sim.GetSingleton<RegenRules>();
+            // Every tick, so nothing asked before is handled in an earlier one.
+            regen.IntervalTicks = 1;
+            _sim.SetSingleton(regen);
+            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 50 });
+            var stats = _sim.EntityManager.GetComponentData<FinalStats>(_hero);
+            // In hundredths of a point.
+            stats.Value.HpRegen = 100;
+            _sim.EntityManager.SetComponentData(_hero, stats);
+            _sim.Tick();
         }
 
         private void Draw(float seconds = 1f)

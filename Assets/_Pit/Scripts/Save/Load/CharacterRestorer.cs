@@ -19,8 +19,8 @@ namespace Pit.Save.Load
 {
     /// <summary>
     /// Restores the saved characters with all they carry: look, learned skills and skill levels, inventory, equipment,
-    /// skill bar and cooldowns. Their groups are restored by <see cref="GroupRestorer"/>, which also marks the fallen
-    /// ones fallen again.
+    /// skill bar, switched-on toggles and cooldowns. Their groups are restored by <see cref="GroupRestorer"/>,
+    /// which also marks the fallen ones fallen again.
     /// </summary>
     internal sealed class CharacterRestorer
     {
@@ -74,10 +74,11 @@ namespace Pit.Save.Load
             var name = new FixedString64Bytes();
             name.CopyFromTruncated(record.Name ?? string.Empty);
             var stats = _context.GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, level);
-            var character = new CharacterFactory(_commands).Create(record.Id, name, ref characterClass, stats, AppearanceOf(record), _config, _decisions);
+            var character = new CharacterFactory(_commands, _content).Create(record.Id, name, ref characterClass, stats, AppearanceOf(record), _config, _decisions);
             _commands.SetComponent(character, new Character { ClassId = characterClass.Id, Level = level, Xp = Math.Max(0, record.Xp) });
             _commands.SetComponent(character, new Control { Mode = ControlOf(record) });
             _commands.SetComponent(character, new HealThreshold { Percent = HealThresholdOf(record) });
+            _commands.SetComponent(character, new ManaThreshold { Percent = ManaThresholdOf(record) });
             _commands.SetComponent(character, new SearchRadius { Value = SearchRadiusOf(record) });
 
             var knownOrder = KnownSkillsOf(ref characterClass, record, out int slotBonus);
@@ -86,7 +87,8 @@ namespace Pit.Save.Load
             RestoreKnownSkills(character, knownOrder, levels);
             RestoreInventory(character, record, _config.InventorySlotCount + slotBonus);
             RestoreEquipment(character, record, knownSkills);
-            RestoreSkillBar(character, record, knownSkills);
+            var skillBar = RestoreSkillBar(character, record, knownSkills);
+            RestoreToggles(character, record, knownSkills, skillBar);
             RestoreCooldowns(character, record, characterClass.BasicAttackSkillId, levels);
             _commands.SetComponentEnabled<StatsDirty>(character, true);
             _commands.SetComponentEnabled<PermanentStatsChanged>(character, true);
@@ -197,6 +199,19 @@ namespace Pit.Save.Load
             if (percent != record.HealThresholdPercent)
             {
                 _context.Warn($"Character '{record.Name}' has a heal threshold of {record.HealThresholdPercent}%; it is loaded as {percent}%.");
+            }
+
+            return percent;
+        }
+
+        /// <summary>The config's for a save from before Plan 06 M4, which has none.</summary>
+        private int ManaThresholdOf(CharacterRecord record)
+        {
+            int saved = record.ManaThresholdPercent ?? _config.DefaultManaThresholdPercent;
+            int percent = Math.Clamp(saved, 0, 100);
+            if (percent != saved)
+            {
+                _context.Warn($"Character '{record.Name}' has a mana threshold of {saved}%; it is loaded as {percent}%.");
             }
 
             return percent;
@@ -404,7 +419,8 @@ namespace Pit.Save.Load
             return slot >= 0 ? slot : throw new InvalidOperationException($"The equipment layout has no {kind} slot.");
         }
 
-        private void RestoreSkillBar(Entity character, CharacterRecord record, HashSet<int> knownSkills)
+        /// <summary>The bar as restored: each saved slot it can't hold is cleared, with a warning.</summary>
+        private DynamicBuffer<SkillBarSlot> RestoreSkillBar(Entity character, CharacterRecord record, HashSet<int> knownSkills)
         {
             var skillBar = _commands.SetBuffer<SkillBarSlot>(character);
             skillBar.Resize(_config.SkillBarSlotCount, NativeArrayOptions.ClearMemory);
@@ -427,7 +443,51 @@ namespace Pit.Save.Load
                     continue;
                 }
 
-                skillBar[slot.Slot] = new SkillBarSlot { SkillId = new ContentId(slot.SkillId), ItemId = new ContentId(slot.ItemId), IsLooped = slot.IsLooped };
+                bool isLooped = slot.IsLooped && fit.CanLoop(_content, new ContentId(slot.SkillId));
+                if (isLooped != slot.IsLooped)
+                {
+                    _context.Warn($"{place} loops a toggle; it is loaded unlooped.");
+                }
+
+                skillBar[slot.Slot] = new SkillBarSlot { SkillId = new ContentId(slot.SkillId), ItemId = new ContentId(slot.ItemId), IsLooped = isLooped };
+            }
+
+            return skillBar;
+        }
+
+        /// <summary>
+        /// Switches the saved toggles back on, none asleep. One that is gone from content, that the character doesn't know,
+        /// that is no toggle any more or that repeats is dropped, and so is one on no slot of the restored bar (the player
+        /// couldn't switch it off) and one beside an earlier toggle of its group, each with a warning. A save from before
+        /// toggles has none.
+        /// </summary>
+        private void RestoreToggles(Entity character, CharacterRecord record, HashSet<int> knownSkills, DynamicBuffer<SkillBarSlot> skillBar)
+        {
+            var toggles = _commands.SetBuffer<ActiveToggle>(character);
+            foreach (int skillId in record.Toggles ?? new List<int>())
+            {
+                var id = new ContentId(skillId);
+                int skillIndex = _content.Value.FindSkill(id);
+                bool isKnownToggle = skillIndex >= 0 && knownSkills.Contains(skillId) && _content.Value.Skills[skillIndex].IsToggle;
+                if (!isKnownToggle || new ActiveToggleEditor(toggles).IndexOf(id) >= 0)
+                {
+                    _context.Warn($"Character '{record.Name}' has skill {skillId} switched on, which it doesn't know, is no toggle or repeats; it is switched off.");
+                    continue;
+                }
+
+                if (!default(SkillBarFit).Holds(skillBar, id))
+                {
+                    _context.Warn($"Character '{record.Name}' has skill {skillId} switched on, which is on no slot of its skill bar; it is switched off.");
+                    continue;
+                }
+
+                if (new ActiveToggleEditor(toggles).IndexOfGroup(_content.Value.Skills[skillIndex].ToggleGroupId, ref _content.Value) >= 0)
+                {
+                    _context.Warn($"Character '{record.Name}' has skill {skillId} switched on beside another toggle of its group; it is switched off.");
+                    continue;
+                }
+
+                toggles.Add(new ActiveToggle { SkillId = id });
             }
         }
 
@@ -479,11 +539,17 @@ namespace Pit.Save.Load
             return (uint)longest;
         }
 
+        /// <summary>For a slot with a skill or an item: whether an earlier slot has the same one.</summary>
         private bool HoldsAlready(DynamicBuffer<SkillBarSlot> skillBar, SkillBarSlotRecord slot)
         {
+            if (slot.SkillId != 0)
+            {
+                return default(SkillBarFit).Holds(skillBar, new ContentId(slot.SkillId));
+            }
+
             for (int i = 0; i < skillBar.Length; i++)
             {
-                if ((slot.SkillId != 0 && skillBar[i].SkillId.Value == slot.SkillId) || (slot.ItemId != 0 && skillBar[i].ItemId.Value == slot.ItemId))
+                if (skillBar[i].ItemId.Value == slot.ItemId)
                 {
                     return true;
                 }

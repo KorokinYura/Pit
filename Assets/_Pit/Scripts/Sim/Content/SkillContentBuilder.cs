@@ -9,7 +9,7 @@ namespace Pit.Sim.Content
 {
     /// <summary>
     /// Bakes the skills and the effects, and checks how other content uses them: a skill's weapon and armor
-    /// requirements, a buff's chance and an enemy skill's reach.
+    /// requirements, a toggle's effect, a buff's chance and an enemy skill's reach.
     /// </summary>
     internal sealed class SkillContentBuilder
     {
@@ -36,6 +36,8 @@ namespace Pit.Sim.Content
                 entry.EffectId = _keys.ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key);
                 entry.EffectChancePermille = definition.EffectChancePermille;
                 entry.IsPassive = definition.IsPassive;
+                entry.IsToggle = definition.IsToggle;
+                entry.ToggleGroupId = string.IsNullOrEmpty(definition.ToggleGroup) ? default : new ContentId(definition.ToggleGroup);
                 entry.InventorySlotBonus = definition.InventorySlotBonus;
                 entry.AllowsDualWield = definition.AllowsDualWield;
                 entry.Weapons = definition.Weapons;
@@ -49,9 +51,15 @@ namespace Pit.Sim.Content
 
                 var first = definition.FirstLevel;
                 RejectBadLevelNumbers(definition.Key, first, 1, 1);
+                RejectBadManaCost(definition, first, 1);
                 if (first.Heals && definition.Target == SkillTarget.Enemy)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' heals {definition.HealPercent}% + {definition.HealAmount}, but an Enemy skill heals nobody.");
+                }
+
+                if (first.RestoresMana && (definition.IsPassive || definition.Target == SkillTarget.Enemy))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' restores {definition.ManaPercent}% of max mana, but only an active Self, Ally or Group skill restores mana.");
                 }
 
                 // Damage is requested for every target, so a Self, Ally or Group skill with damage would hurt friends.
@@ -98,6 +106,7 @@ namespace Pit.Sim.Content
                 var raise = definition.Raises[r];
                 int level = r + 2;
                 RejectBadLevelNumbers(definition.Key, raise, level, previousLevel);
+                RejectBadManaCost(definition, raise, level);
                 RejectChangedShape(definition, first, raise, level);
                 RejectUnchanged(definition, previous, raise, level);
                 var bookId = _keys.ResolveOptional(raise.Book, ids.Items, "item", definition.Key);
@@ -114,23 +123,36 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// One check for every level, level 1 included: its needs and values are never negative, its heal percent is at most
-        /// 100, and the character level it needs is at least the previous level's (level 1 needs none of its own: 1).
+        /// One check for every level, level 1 included: its needs and values are never negative, its heal and mana percents
+        /// are at most 100, and the character level it needs is at least the previous level's (level 1 needs none of its own: 1).
         /// </summary>
         private void RejectBadLevelNumbers(string skillKey, SkillLevelDefinition values, int level, int previousLevel)
         {
             bool badNeeds = values.Level < previousLevel || values.GoldCost < 0;
             bool badValues = values.CooldownTicks < 0 || values.DamagePercent < 0 || values.MagicDamagePercent < 0 || values.HealAmount < 0 || values.EffectPowerPercent < 0;
-            if (badNeeds || badValues || values.HealPercent < 0 || values.HealPercent > 100)
+            bool badShares = values.HealPercent < 0 || values.HealPercent > 100 || values.ManaPercent < 0 || values.ManaPercent > 100;
+            if (badNeeds || badValues || badShares)
             {
-                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{skillKey}' level {level} needs character level {values.Level} (at least the previous level's {previousLevel}) and gold {values.GoldCost}; its gold, cooldown, damage percents, heal and effect power must be ≥ 0, its heal percent at most 100.");
+                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{skillKey}' level {level} needs character level {values.Level} (at least the previous level's {previousLevel}) and gold {values.GoldCost}; its gold, cooldown, damage percents, heal and effect power must be ≥ 0, its heal and mana percents 0…100.");
             }
         }
 
         /// <summary>
-        /// Every level has level 1's shape (M3 [builder]): it damages, heals, applies the effect and has a cooldown on every
-        /// level or on none (a skill without an effect keeps effect power 100), and a passive's modifiers name level 1's stats
-        /// in its order.
+        /// One check for every level, level 1 included: its mana cost is never negative, and a passive has none, since nobody
+        /// uses it. The cost may differ by level in any way (it is no part of the skill's shape).
+        /// </summary>
+        private void RejectBadManaCost(SkillDefinition definition, SkillLevelDefinition values, int level)
+        {
+            if (values.ManaCost < 0 || (definition.IsPassive && values.ManaCost != 0))
+            {
+                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{definition.Key}' level {level} costs {values.ManaCost} mana; a cost must be ≥ 0, and 0 on a passive skill.");
+            }
+        }
+
+        /// <summary>
+        /// Every level has level 1's shape (M3 [builder]): it damages, heals, restores mana, applies the effect and has a
+        /// cooldown on every level or on none (a skill without an effect keeps effect power 100), and a passive's modifiers
+        /// name level 1's stats in its order.
         /// </summary>
         private void RejectChangedShape(SkillDefinition definition, SkillLevelDefinition first, SkillLevelDefinition raise, int level)
         {
@@ -143,16 +165,18 @@ namespace Pit.Sim.Content
             }
 
             bool cooldownChanged = (raise.CooldownTicks > 0) != (first.CooldownTicks > 0);
-            if (raise.Damages != first.Damages || raise.Heals != first.Heals || effectChanged || cooldownChanged || modifiersChanged)
+            bool resultChanged = raise.Damages != first.Damages || raise.Heals != first.Heals || raise.RestoresMana != first.RestoresMana;
+            if (resultChanged || effectChanged || cooldownChanged || modifiersChanged)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes the skill's shape: it must damage, heal, apply its effect (power above 0; 100 without an effect) and have a cooldown exactly as level 1 does, and its passive modifiers name level 1's stats in the same order.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes the skill's shape: it must damage, heal, restore mana, apply its effect (power above 0; 100 without an effect) and have a cooldown exactly as level 1 does, and its passive modifiers name level 1's stats in the same order.");
             }
         }
 
         /// <summary>
         /// A raise changes at least one value its tooltip shows against the level before it (M3 [builder]): a damage percent,
-        /// the heal, the effect's strength, the cooldown or a passive modifier's flat or percent part, so the tooltip's
-        /// "Next level:" always lists something.
+        /// the heal, the mana restore, the effect's strength, the cooldown or a passive modifier's flat or percent part, so the
+        /// tooltip's "Next level:" always lists something. The mana cost doesn't count (M4): a raise that only costs more or
+        /// less gives nothing; a toggle's drain is a cost too.
         /// </summary>
         private void RejectUnchanged(SkillDefinition definition, SkillLevelDefinition previous, SkillLevelDefinition raise, int level)
         {
@@ -161,6 +185,7 @@ namespace Pit.Sim.Content
                 || raise.MagicDamagePercent != previous.MagicDamagePercent
                 || raise.HealPercent != previous.HealPercent
                 || raise.HealAmount != previous.HealAmount
+                || raise.ManaPercent != previous.ManaPercent
                 || raise.EffectPowerPercent != previous.EffectPowerPercent;
             // RejectChangedShape ran first: both lists name the same stats in the same order.
             for (int m = 0; !isChanged && m < raise.PassiveModifiers.Count; m++)
@@ -170,17 +195,20 @@ namespace Pit.Sim.Content
 
             if (!isChanged)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes nothing against level {level - 1}: it must change a damage percent, the heal, the effect power, the cooldown or a passive modifier.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes nothing against level {level - 1}: it must change a damage percent, the heal, the mana restore, the effect power, the cooldown or a passive modifier.");
             }
         }
 
         private void BuildLevel(ref BlobBuilder builder, ref SkillLevelBlob level, SkillLevelDefinition definition, SkillNeedsBlob needs, ContentId skillId)
         {
             level.CooldownTicks = definition.CooldownTicks;
+            level.ManaCost = definition.ManaCost;
+            level.ManaDrain = definition.ManaDrain;
             level.DamagePercent = definition.DamagePercent;
             level.MagicDamagePercent = definition.MagicDamagePercent;
             level.HealPercent = definition.HealPercent;
             level.HealAmount = definition.HealAmount;
+            level.ManaPercent = definition.ManaPercent;
             level.EffectPowerPercent = definition.EffectPowerPercent;
             level.Needs = needs;
             var modifiers = builder.Allocate(ref level.PassiveModifiers, definition.PassiveModifiers.Count);
@@ -198,7 +226,7 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// Effects with their exclusive group baked as the id of its name (none for an empty one); only a buff may have a
-        /// group (Yura, 2026-12-21, Plan 06 M3).
+        /// group (Yura, 2026-12-21, Plan 06 M3). A duration of 0 is an endless effect, whose use RejectBadToggles checks.
         /// </summary>
         public void BuildEffects(ref BlobBuilder builder, ref ContentBlob root, List<EffectDefinition> definitions)
         {
@@ -207,9 +235,9 @@ namespace Pit.Sim.Content
             for (int i = 0; i < sorted.Count; i++)
             {
                 var definition = sorted[i];
-                if (definition.DurationTicks <= 0)
+                if (definition.DurationTicks < 0)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' must last at least one tick.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' lasts {definition.DurationTicks} ticks; it must last at least one tick, or 0 for a toggle's endless effect.");
                 }
 
                 bool hasGroup = !string.IsNullOrEmpty(definition.ExclusiveGroup);
@@ -261,29 +289,87 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// Skills used where no equipment is asked for and no level is kept take no requirement (M2 [builder]) and no raises
-        /// (M3 [builder]): a class's basic attack (a character can always swing, and it keeps one level), a consumable's use
-        /// skill (a potion works in any hands; its values are its level 1) and an enemy's basic attack and skills (enemies
-        /// hold nothing and count as level 1). An unknown key is left to the reference checks.
+        /// A toggle (M4, [builder]) is an active Self skill with nothing a use would have: no damage, heal, mana restore, mana
+        /// cost, cooldown or impact ticks. It works through its effect: an endless buff no other skill applies, without an
+        /// exclusive group, so the effect ends only with its toggle. Its drain is ≥ 0 on every level. Any other skill has no
+        /// toggle group and no drain, and any other effect ends by itself. Runs after the skills and effects are resolved, so
+        /// every key is known.
         /// </summary>
-        public void RejectBoundOrRaisedFixedSkills(ContentDefinitions definitions)
+        public void RejectBadToggles(ContentDefinitions definitions)
+        {
+            foreach (var skill in definitions.Skills)
+            {
+                if (skill.IsToggle)
+                {
+                    RejectBadToggle(skill, definitions);
+                }
+                else if (!string.IsNullOrEmpty(skill.ToggleGroup) || skill.ManaDrain != 0 || skill.Raises.Exists(raise => raise.ManaDrain != 0))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' is no toggle, so it has no toggle group and drains no mana.");
+                }
+            }
+
+            foreach (var effect in definitions.Effects)
+            {
+                if (effect.DurationTicks == 0 && !definitions.Skills.Exists(skill => skill.IsToggle && skill.Effect == effect.Key))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{effect.Key}' is no toggle's effect, so it must last at least one tick.");
+                }
+            }
+        }
+
+        private void RejectBadToggle(SkillDefinition toggle, ContentDefinitions definitions)
+        {
+            bool hasUse = toggle.Damages || toggle.Heals || toggle.RestoresMana || toggle.CooldownTicks != 0 || toggle.ImpactTicks != 0;
+            bool hasCost = toggle.ManaCost != 0 || toggle.Raises.Exists(raise => raise.ManaCost != 0);
+            if (toggle.IsPassive || toggle.Target != SkillTarget.Self || hasUse || hasCost)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{toggle.Key}' is a toggle, so it must be active, with Target Self and without damage, heal, mana restore, mana cost, cooldown or impact ticks.");
+            }
+
+            if (toggle.ManaDrain < 0 || toggle.Raises.Exists(raise => raise.ManaDrain < 0))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{toggle.Key}' drains a negative amount of mana on one of its levels; a drain must be ≥ 0.");
+            }
+
+            var effect = definitions.Effects.Find(definition => definition.Key == toggle.Effect);
+            if (effect == null || effect.IsDebuff || effect.DurationTicks != 0 || !string.IsNullOrEmpty(effect.ExclusiveGroup))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{toggle.Key}' is a toggle, so it needs an effect that is a buff, lasts 0 ticks (endless) and has no exclusive group; it has '{toggle.Effect}'.");
+            }
+
+            var other = definitions.Skills.Find(skill => skill != toggle && skill.Effect == toggle.Effect);
+            if (other != null)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{toggle.Effect}' belongs to the toggle '{toggle.Key}', so '{other.Key}' can't apply it too.");
+            }
+        }
+
+        /// <summary>
+        /// Skills used where no equipment is asked for, no level is kept and no mana is paid take no requirement (M2 [builder]),
+        /// no raises (M3 [builder]) and no mana cost, and are no toggle, which nobody would switch there (M4): a class's basic
+        /// attack (a character can always swing, and it keeps one level), a consumable's use skill (a
+        /// potion works in any hands; its values are its level 1) and an enemy's basic attack and skills (enemies hold nothing,
+        /// count as level 1 and have no mana). An unknown key is left to the reference checks.
+        /// </summary>
+        public void RejectBadFixedSkills(ContentDefinitions definitions)
         {
             foreach (var characterClass in definitions.Classes)
             {
-                RejectBoundOrRaised(definitions.Skills, characterClass.BasicAttackSkill, $"the basic attack of class '{characterClass.Key}'");
+                RejectBadFixedSkill(definitions.Skills, characterClass.BasicAttackSkill, $"the basic attack of class '{characterClass.Key}'");
             }
 
             foreach (var item in definitions.Items)
             {
-                RejectBoundOrRaised(definitions.Skills, item.UseSkill, $"the use skill of item '{item.Key}'");
+                RejectBadFixedSkill(definitions.Skills, item.UseSkill, $"the use skill of item '{item.Key}'");
             }
 
             foreach (var enemy in definitions.Enemies)
             {
-                RejectBoundOrRaised(definitions.Skills, enemy.BasicAttackSkill, $"the basic attack of enemy '{enemy.Key}'");
+                RejectBadFixedSkill(definitions.Skills, enemy.BasicAttackSkill, $"the basic attack of enemy '{enemy.Key}'");
                 foreach (var skillKey in enemy.Skills)
                 {
-                    RejectBoundOrRaised(definitions.Skills, skillKey, $"a skill of enemy '{enemy.Key}'");
+                    RejectBadFixedSkill(definitions.Skills, skillKey, $"a skill of enemy '{enemy.Key}'");
                 }
             }
         }
@@ -308,9 +394,14 @@ namespace Pit.Sim.Content
             }
         }
 
-        private void RejectBoundOrRaised(List<SkillDefinition> skills, string? skillKey, string use)
+        private void RejectBadFixedSkill(List<SkillDefinition> skills, string? skillKey, string use)
         {
             var skill = string.IsNullOrEmpty(skillKey) ? null : skills.Find(definition => definition.Key == skillKey);
+            if (skill != null && skill.IsToggle)
+            {
+                throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it can't be a toggle.");
+            }
+
             if (skill != null && IsBound(skill))
             {
                 throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it takes no weapon or armor type; it has {skill.Weapons} and {skill.Armors}.");
@@ -319,6 +410,11 @@ namespace Pit.Sim.Content
             if (skill != null && skill.Raises.Count > 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it has one level; it has {skill.Raises.Count} raises.");
+            }
+
+            if (skill != null && skill.ManaCost != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it costs no mana; it costs {skill.ManaCost}.");
             }
         }
 

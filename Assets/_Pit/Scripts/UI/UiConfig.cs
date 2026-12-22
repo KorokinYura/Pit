@@ -128,9 +128,10 @@ namespace Pit.UI
         [Header("Stats")]
         [Tooltip("The stats as the interface names and writes them, in the order it lists them; one that isn't here isn't shown.")]
         public StatLine[] StatLines = new StatLine[0];
-        [Tooltip("The heal threshold's slider moves by this many percent.")]
+        [Tooltip("The heal threshold's slider and the mana threshold's move by this many percent.")]
         [Min(1)]
-        public int HealThresholdStep = 1;
+        [FormerlySerializedAs("HealThresholdStep")]
+        public int ThresholdStep = 1;
         [Tooltip("The search distance's slider moves by this many world units.")]
         [Min(0.01f)]
         public float SearchRadiusStep = 0.1f;

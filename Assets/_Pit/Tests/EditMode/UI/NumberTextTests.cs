@@ -40,6 +40,19 @@ namespace Pit.Tests.UI
         }
 
         [TestCase(0L)]
+        [TestCase(5L)]
+        [TestCase(50L)]
+        [TestCase(125L)]
+        [TestCase(200L)]
+        [TestCase(12340L)]
+        [TestCase(-75L)]
+        public void AppendHundredths_AsTwoDecimals(long hundredths)
+        {
+            string expected = (hundredths / 100m).ToString("0.##", CultureInfo.InvariantCulture);
+            Assert.That(default(NumberText).AppendHundredths(_text.Clear(), hundredths).ToString(), Is.EqualTo(expected));
+        }
+
+        [TestCase(0L)]
         [TestCase(1234567L)]
         [TestCase(-1234L)]
         [TestCase(long.MinValue)]
@@ -65,6 +78,7 @@ namespace Pit.Tests.UI
             number.AppendGrouped(_text.Clear(), long.MinValue);
             number.AppendGrouped(_text.Clear(), 1234567);
             number.AppendPermilleAsPercent(_text.Clear(), 125);
+            number.AppendHundredths(_text.Clear(), long.MinValue);
             number.AppendWhole(_text.Clear(), long.MinValue);
         }
     }

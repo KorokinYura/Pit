@@ -86,6 +86,23 @@ namespace Pit.Tests.UI
             Assert.That(grid.Headers[0].color, Is.EqualTo(config.TitleColor));
         }
 
+        /// <summary>The warrior's stances (Plan 06 M4) stand under a header of their own, last on the Active tab, without a bar's glow.</summary>
+        [Test]
+        public void SkillsWindow_StancesUnderToggles()
+        {
+            var content = new ToggleContent().Create();
+            // The window lists the class's own skills.
+            content.Classes.Find(characterClass => characterClass.Key == "warrior").Skills.AddRange(new[] { ToggleContent.Berserker, ToggleContent.Guard });
+            Restage(new ShippedContent().LoadCatalog(), content);
+            Sim.SetKnownLevel(_stage.Hero, ToggleContent.Berserker, 1);
+            Sim.SetKnownLevel(_stage.Hero, ToggleContent.Guard, 2);
+            var view = Open();
+
+            Assert.That(ShownHeaders(view.ActiveGrid), Is.EqualTo(new[] { "Buffs", "Toggles" }));
+            Assert.That(view.ActiveGrid.Skills, Is.EqualTo(new[] { Id("battle_cry"), Id(ToggleContent.Berserker), Id(ToggleContent.Guard) }));
+            Assert.That(view.ActiveGrid.Slots.Take(3).Select(slot => slot.Dim.enabled), Has.All.False);
+        }
+
         [Test]
         public void ActiveTab_CategoryWithoutKnownSkill_Hidden()
         {
@@ -189,6 +206,40 @@ namespace Pit.Tests.UI
             _stage.Panel.Hover(slot);
             ShowTab(view, SkillTab.Learn);
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
+        }
+
+        /// <summary>
+        /// A known skill's own cost is in the warning color while the character's mana is short, on its tab and on the row that
+        /// raises it, and follows the mana under the pointer; the next level's cost never is.
+        /// </summary>
+        [Test]
+        public void SkillTooltip_LacksMana_CostInWarningColor_FollowsTheMana()
+        {
+            var content = new LevelledContent().Create();
+            var cry = content.Skills.Find(skill => skill.Key == "battle_cry");
+            (cry.ManaCost, cry.Raises[0].ManaCost, cry.Raises[1].ManaCost) = (12, 13, 14);
+            _stage.Dispose();
+            // A stage that fails to be made leaves nothing for the tear down to dispose again.
+            _stage = null!;
+            _stage = new InventoryStage(content: content);
+            string warning = default(ColorTag).Of(_stage.Panel.Ui.Config.WarningColor);
+            Sim.SendGroup(Sim.CreateGroup(_stage.Hero), "arena");
+            Sim.SetMana(_stage.Hero, 11);
+            var view = Open();
+            var tooltip = _stage.Parts.Tooltip;
+
+            _stage.Panel.Hover(view.ActiveGrid.Slots[0]);
+            Assert.That(tooltip.Description.text, Does.Contain($"\n{warning}Costs 12 mana</color>\n").And.Contain("\nCosts 13 mana\n"));
+            Sim.SetMana(_stage.Hero, 12);
+            _stage.Refresh();
+            Assert.That(tooltip.Description.text, Does.Contain("\nCosts 12 mana\n"), "the mana came back");
+
+            ShowTab(view, SkillTab.Learn);
+            _stage.Panel.Hover(view.Rows.Single(row => row.gameObject.activeSelf && row.Drawn.Skill == Id("battle_cry")));
+            Assert.That(tooltip.Description.text, Does.Contain("\nCosts 12 mana\n"));
+            Sim.SetMana(_stage.Hero, 11);
+            _stage.Refresh();
+            Assert.That(tooltip.Description.text, Does.Contain($"\n{warning}Costs 12 mana</color>\n").And.Contain("\nCosts 13 mana\n"), "the mana went");
         }
 
         [Test]

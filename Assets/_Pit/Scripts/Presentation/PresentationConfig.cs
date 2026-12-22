@@ -151,12 +151,16 @@ namespace Pit.Presentation
         public Color EnemyCritColor;
         [Tooltip("Damage to a character, crit or not.")]
         public Color CharacterHitColor;
-        [Tooltip("Health restored, to anyone.")]
+        [Tooltip("Health restored, to anyone, and health regenerated.")]
         public Color HealColor;
+        [Tooltip("Mana restored and mana regenerated.")]
+        public Color ManaColor;
         [Tooltip("Height of a number's letters (one em), in screen tiles; drawn at the nearest size where a font pixel is whole screen pixels.")]
         public float NumberSize;
         [Tooltip("How high above its unit's drawn feet a number starts, in screen tiles: above the body, so it doesn't cover it.")]
         public float NumberStartHeight;
+        [Tooltip("The same for a mana number: a height of its own, a number's size or more away from the other, so health and mana that come back in one tick are both read.")]
+        public float ManaNumberStartHeight;
         [Tooltip("A crit's number is this many times bigger, on either side, to the nearest whole screen pixels per font pixel.")]
         public float CritNumberScale;
         [Tooltip("How far a number rises over its life, in screen tiles.")]

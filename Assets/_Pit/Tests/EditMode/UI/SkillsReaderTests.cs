@@ -2,7 +2,9 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.Presentation.Items;
 using Pit.Sim.Content;
+using Pit.Sim.Roster;
 using Pit.Tests.Support;
+using Pit.UI.Common;
 using Pit.UI.Skills;
 using Unity.Entities;
 
@@ -24,7 +26,10 @@ namespace Pit.Tests.UI
         [SetUp]
         public void SetUp()
         {
-            _stage = new InventoryStage(content: new LevelledContent().Create());
+            var content = new LevelledContent().Create();
+            var cry = content.Skills.Find(skill => skill.Key == "battle_cry");
+            (cry.ManaCost, cry.Raises[0].ManaCost, cry.Raises[1].ManaCost) = (12, 13, 14);
+            _stage = new InventoryStage(content: content);
             try
             {
                 _content = Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
@@ -92,6 +97,47 @@ namespace Pit.Tests.UI
 
             Sim.SetKnownLevel(_stage.Hero, "battle_cry", 7);
             Assert.That(Read(Id("battle_cry")).SkillLevel, Is.EqualTo(3), "a level the skill no longer has reads as its maximum");
+        }
+
+        /// <summary>
+        /// A known skill that costs more mana than the character has, at the level it is known at, can't be used: the window
+        /// dims it as the bar does. A fallen character has no mana.
+        /// </summary>
+        [Test]
+        public void SkillsWindow_NoMana_Dimmed()
+        {
+            Assert.That(Read(Id("battle_cry")).CanBeUsed, Is.True, "in the hub: full mana");
+
+            Sim.SendGroup(Sim.CreateGroup(_stage.Hero), "arena");
+            Sim.SetMana(_stage.Hero, 12);
+            Assert.That(Read(Id("battle_cry")).CanBeUsed, Is.True, "exactly the cost");
+
+            Sim.SetKnownLevel(_stage.Hero, "battle_cry", 2);
+            Assert.That(Read(Id("battle_cry")).CanBeUsed, Is.False, "level 2 costs one more");
+
+            Sim.SetMana(_stage.Hero, 13);
+            Assert.That(Read(Id("battle_cry")).CanBeUsed, Is.True);
+
+            Sim.RequestDamage(_stage.Hero, 100000);
+            Sim.Tick();
+            Assert.That(Sim.EntityManager.IsComponentEnabled<Fallen>(_stage.Hero), Is.True, "precondition: fallen");
+            Assert.That(Read(Id("battle_cry")).CanBeUsed, Is.False, "fallen");
+        }
+
+        /// <summary>The row tells mana, which comes back, from a requirement, as the bar's slot does: the tooltip's cost line reads it.</summary>
+        [Test]
+        public void KnownRow_Availability_LacksManaOnlyWhenNothingElseIsMissing()
+        {
+            Sim.Gold = 500;
+            Sim.Learn(_stage.Hero, "pack_mule");
+            Sim.SendGroup(Sim.CreateGroup(_stage.Hero), "arena");
+            Sim.SetMana(_stage.Hero, 11);
+            Assert.That(Read(Id("battle_cry")).Availability, Is.EqualTo(SkillAvailability.LacksMana));
+            Assert.That(Read(Id("pack_mule")).Availability, Is.EqualTo(SkillAvailability.Usable), "it costs nothing");
+
+            Sim.SetMana(_stage.Hero, 12);
+            Assert.That(Read(Id("battle_cry")).Availability, Is.EqualTo(SkillAvailability.Usable));
+            Assert.That(Read(Id("whirlwind")).Availability, Is.EqualTo(SkillAvailability.Blocked), "not known");
         }
 
         private SkillRow Read(ContentId skill)

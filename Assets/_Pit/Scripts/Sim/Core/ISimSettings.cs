@@ -25,6 +25,8 @@ namespace Pit.Sim.Core
 
         CombatRules CreateCombatRules();
 
+        RegenRules CreateRegenRules();
+
         EffectRules CreateEffectRules();
 
         DecisionRules CreateDecisionRules();

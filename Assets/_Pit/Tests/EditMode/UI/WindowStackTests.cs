@@ -765,6 +765,7 @@ namespace Pit.Tests.UI
             Assert.That(AllViews(), Is.EquivalentTo(pooled));
             Assert.That(view.gameObject.activeSelf, Is.False, "hidden in its pool");
             part.Heal = view.Content.gameObject.AddComponent<PixelSlider>();
+            part.Mana = part.Heal;
             part.Search = part.Heal;
             Assert.That(Open(_inventory, _hero).View, Is.SameAs(view), "the view went back and is taken again");
             Assert.That(AllViews(), Is.EquivalentTo(pooled));

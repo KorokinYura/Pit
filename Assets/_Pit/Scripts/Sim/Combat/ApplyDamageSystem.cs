@@ -1,6 +1,5 @@
 using System;
 using Pit.Sim.Core;
-using Pit.Sim.Locations;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -24,9 +23,6 @@ namespace Pit.Sim.Combat
     [UpdateAfter(typeof(RecalculateStatsSystem))]
     public partial struct ApplyDamageSystem : ISystem
     {
-        /// <summary>The location index of an event whose target is in no location, like the hub view's: nothing draws it.</summary>
-        private const int NoLocation = -1;
-
         private EntityQuery _requests;
         private EntityQuery _heals;
         private EntityArchetype _hitEventArchetype;
@@ -82,13 +78,14 @@ namespace Pit.Sim.Combat
                 }
 
                 healths[heal.Target] = new Health { Current = current + restored };
+                var place = new EventPlace(heal.Target, state.EntityManager, transforms);
                 var healEvent = commands.CreateEntity(_healEventArchetype);
                 commands.SetComponent(healEvent, new HealEvent
                 {
                     Target = heal.Target,
                     Amount = restored,
-                    LocationIndex = LocationOf(ref state, heal.Target),
-                    Position = PositionOf(heal.Target, transforms),
+                    LocationIndex = place.LocationIndex,
+                    Position = place.Position,
                 });
             }
 
@@ -103,6 +100,7 @@ namespace Pit.Sim.Combat
 
                 healths[damage.Target] = new Health { Current = math.max(0, healths[damage.Target].Current - damage.Amount) };
                 lastDamagedBy[damage.Target] = new LastDamagedBy { Source = damage.Source };
+                var place = new EventPlace(damage.Target, state.EntityManager, transforms);
                 var hitEvent = commands.CreateEntity(_hitEventArchetype);
                 commands.SetComponent(hitEvent, new HitEvent
                 {
@@ -111,8 +109,8 @@ namespace Pit.Sim.Combat
                     Amount = damage.Amount,
                     IsCritical = damage.IsCritical,
                     TargetTeam = teams.TryGetComponent(damage.Target, out var team) ? team.Value : default,
-                    LocationIndex = LocationOf(ref state, damage.Target),
-                    Position = PositionOf(damage.Target, transforms),
+                    LocationIndex = place.LocationIndex,
+                    Position = place.Position,
                 });
             }
 
@@ -129,16 +127,6 @@ namespace Pit.Sim.Combat
         {
             return healths.HasComponent(target) && healths[target].Current > 0
                 && dead.HasComponent(target) && !dead.IsComponentEnabled(target);
-        }
-
-        private int LocationOf(ref SystemState state, Entity target)
-        {
-            return state.EntityManager.HasComponent<LocationId>(target) ? state.EntityManager.GetSharedComponent<LocationId>(target).Index : NoLocation;
-        }
-
-        private float2 PositionOf(Entity target, ComponentLookup<LocalTransform> transforms)
-        {
-            return transforms.TryGetComponent(target, out var transform) ? transform.Position.xy : float2.zero;
         }
 
         /// <summary>

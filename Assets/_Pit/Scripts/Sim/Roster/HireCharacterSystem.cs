@@ -56,7 +56,7 @@ namespace Pit.Sim.Roster
             ref var ids = ref SystemAPI.GetSingletonRW<PersistentIdAllocator>().ValueRW;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
-            var characters = new CharacterFactory(commands);
+            var characters = new CharacterFactory(commands, content);
             var rule = new HireRule();
             var names = new CharacterNames();
 

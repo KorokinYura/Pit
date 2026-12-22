@@ -39,7 +39,7 @@ namespace Pit.Tests.DevTools
             _watched = new WatchedLocation(_sim.World);
             _clock = new TickClock(_sim.World);
             _rejections = new Rejections(_sim.World, _clock);
-            _roster = new RosterReader(_sim.World, assets, _clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(_sim.World), new LoadStatus());
+            _roster = new CharacterReads(_sim.World).CreateRoster(assets, _clock, new ShippedPresentation().LoadConfig(), new LoadStatus());
             _locations = new SendableLocations(_sim.World, assets);
             _quickStart = Create(new SimCommandSender(_requests));
             Read();

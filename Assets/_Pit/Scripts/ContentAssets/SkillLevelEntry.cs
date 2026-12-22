@@ -24,6 +24,12 @@ namespace Pit.ContentAssets
         [Min(0)]
         public int CooldownTicks;
         [Min(0)]
+        [Tooltip("Mana a use costs on this level; may be above, equal to or below the other levels'. It does not count as the change a raise must bring.")]
+        public int ManaCost;
+        [Min(0)]
+        [Tooltip("A toggle's: mana taken every second on this level, in hundredths of a point. Like the cost, it does not count as the change a raise must bring.")]
+        public int ManaDrain;
+        [Min(0)]
         public int DamagePercent;
         [Min(0)]
         public int MagicDamagePercent;
@@ -31,6 +37,9 @@ namespace Pit.ContentAssets
         public int HealPercent;
         [Min(0)]
         public int HealAmount;
+        [Range(0, 100)]
+        [Tooltip("Percent of each target's MaxMana restored at once; above 0 on every level or on none.")]
+        public int ManaPercent;
         [Min(0)]
         [Tooltip("The strength of the skill's effect on this level: a percent of its effect asset's modifiers and damage per second; above 0 on a skill with an effect, 100 on one without.")]
         public int EffectPowerPercent = 100;

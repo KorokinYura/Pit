@@ -5,6 +5,7 @@ using Pit.Authoring;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
@@ -444,6 +445,53 @@ namespace Pit.Tests.Content
             {
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains(key), key);
             }
+        }
+
+        /// <summary>A regeneration is a share of the maximum (StatRules) plus modifiers: a base one would be read by nothing.</summary>
+        [TestCase(StatType.HpRegen)]
+        [TestCase(StatType.ManaRegen)]
+        public void Build_BaseRegeneration_Throws(StatType regeneration)
+        {
+            var onClass = new TestContent().Create();
+            onClass.Classes.Find(c => c.Key == "warrior").BaseStats.Set(regeneration, 1);
+            var onGrowth = new TestContent().Create();
+            onGrowth.Classes.Find(c => c.Key == "warrior").GrowthPerLevel.Set(regeneration, 1);
+            var onEnemy = new TestContent().Create();
+            onEnemy.Enemies.Find(e => e.Key == "rat").Stats.Set(regeneration, 1);
+
+            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onGrowth, "warrior"), (onEnemy, "rat") })
+            {
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("regeneration"), key);
+            }
+        }
+
+        [Test]
+        public void Build_NegativeClassMana_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Classes.Find(c => c.Key == "warrior").BaseStats.MaxMana = -1;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'warrior'").And.Message.Contains("MaxMana"));
+        }
+
+        /// <summary>A growth below 0 would take the maximum below 0 on some level.</summary>
+        [Test]
+        public void Build_NegativeClassManaGrowth_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Classes.Find(c => c.Key == "warrior").GrowthPerLevel.MaxMana = -1;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'warrior'").And.Message.Contains("MaxMana"));
+        }
+
+        /// <summary>Enemies have no mana (Yura): one on an enemy would be read by nothing.</summary>
+        [Test]
+        public void Build_EnemyWithMana_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Enemies.Find(e => e.Key == "rat").Stats.MaxMana = 50;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'rat'").And.Message.Contains("MaxMana"));
         }
 
         [Test]
@@ -1396,6 +1444,169 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
+        /// Each level bakes its own mana cost (Plan 06 M4), in any relation to the others: more, less or none; a skill that
+        /// names none is free.
+        /// </summary>
+        [Test]
+        public void Build_ManaCost_OfEachLevel()
+        {
+            var definitions = new TestContent().Create();
+            var whirlwind = Skill(definitions, "whirlwind");
+            whirlwind.ManaCost = 8;
+            whirlwind.Raises.Add(new SkillLevelDefinition { Level = 7, CooldownTicks = 100, DamagePercent = 175, ManaCost = 12 });
+            whirlwind.Raises.Add(new SkillLevelDefinition { Level = 9, CooldownTicks = 100, DamagePercent = 200, ManaCost = 5 });
+            whirlwind.Raises.Add(new SkillLevelDefinition { Level = 11, CooldownTicks = 100, DamagePercent = 225 });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var content = ref blob.Value;
+            ref var baked = ref content.Skills[content.FindSkill(new ContentId("whirlwind"))];
+            Assert.That((baked.AtLevel(1).ManaCost, baked.AtLevel(2).ManaCost, baked.AtLevel(3).ManaCost, baked.AtLevel(4).ManaCost), Is.EqualTo((8, 12, 5, 0)));
+            Assert.That(content.Skills[content.FindSkill(new ContentId("battle_cry"))].AtLevel(1).ManaCost, Is.Zero);
+        }
+
+        /// <summary>
+        /// A cost is never negative, and only a skill a character uses with its own mana has one: not a passive, a basic
+        /// attack, an enemy's skill or a consumable's use skill. A raise that changes only the cost still changes nothing.
+        /// </summary>
+        [Test]
+        public void Build_BadManaCost_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, "whirlwind").ManaCost = -1, "'whirlwind'"),
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, CooldownTicks = 100, DamagePercent = 175, ManaCost = -1 }), "'whirlwind'"),
+                (d => Skill(d, "toughness").ManaCost = 1, "'toughness'"),
+                (d => Skill(d, "toughness").Raises.Add(new SkillLevelDefinition { Level = 3, ManaCost = 1, PassiveModifiers = { new StatModifier { Stat = StatType.MaxHp, Percent = 15 } } }), "'toughness'"),
+                (d => Skill(d, "slash").ManaCost = 1, "'slash'"),
+                (d => Skill(d, "bite").ManaCost = 1, "'bite'"),
+                (d => Skill(d, "poison_bite").ManaCost = 1, "'poison_bite'"),
+                (d => Skill(d, "drink_rage").ManaCost = 1, "'drink_rage'"),
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, CooldownTicks = 100, DamagePercent = 150, ManaCost = 5 }), "'whirlwind'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>A toggle bakes its flag, its group, each level's drain, and its effect as endless (Plan 06 M4 Task 5).</summary>
+        [Test]
+        public void Build_Toggle_Baked()
+        {
+            var definitions = new ToggleContent().Create();
+            Skill(definitions, ToggleContent.Guard).Raises[0].ManaDrain = 0;
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var content = ref blob.Value;
+            ref var guard = ref content.Skills[content.FindSkill(new ContentId(ToggleContent.Guard))];
+            Assert.That((guard.IsToggle, guard.ToggleGroupId), Is.EqualTo((true, new ContentId(ToggleContent.Group))));
+            Assert.That((guard.AtLevel(1).ManaDrain, guard.AtLevel(2).ManaDrain, guard.AtLevel(3).ManaDrain), Is.EqualTo((50, 0, 50)));
+            Assert.That(content.Skills[content.FindSkill(new ContentId(ToggleContent.BladeFocus))].ToggleGroupId.IsNone, Is.True);
+            Assert.That(content.Effects[content.FindEffect(guard.EffectId)].FullTicks, Is.EqualTo(ActiveEffect.Endless));
+            ref var cry = ref content.Skills[content.FindSkill(new ContentId("battle_cry"))];
+            Assert.That((cry.IsToggle, cry.ToggleGroupId.IsNone, content.Effects[content.FindEffect(cry.EffectId)].FullTicks), Is.EqualTo((false, true, 100)));
+        }
+
+        /// <summary>
+        /// A toggle is an active skill on its user with an endless buff of its own, outside the exclusive groups, and nothing a
+        /// use would have; only a toggle has a group or a drain, and only its effect is endless; and it is no skill used where
+        /// nobody switches it.
+        /// </summary>
+        [Test]
+        public void Build_BadToggle_Throws()
+        {
+            const string toggle = "'" + ToggleContent.Guard + "'";
+            const string effect = "'" + ToggleContent.GuardEffect + "'";
+            const string focus = "'" + ToggleContent.BladeFocus + "'";
+            var cases = new (Action<SkillDefinition, ContentDefinitions> Break, string Key)[]
+            {
+                ((guard, d) => guard.IsPassive = true, toggle),
+                ((guard, d) => guard.Target = SkillTarget.Enemy, toggle),
+                ((guard, d) => (guard.Target, guard.Range) = (SkillTarget.Group, 5f), toggle),
+                ((guard, d) => (guard.HealPercent, guard.Raises[0].HealPercent, guard.Raises[1].HealPercent) = (10, 10, 10), toggle),
+                ((guard, d) => (guard.ManaPercent, guard.Raises[0].ManaPercent, guard.Raises[1].ManaPercent) = (10, 10, 10), toggle),
+                ((guard, d) => guard.ManaCost = 1, toggle),
+                ((guard, d) => guard.Raises[1].ManaCost = 1, toggle),
+                ((guard, d) => (guard.CooldownTicks, guard.Raises[0].CooldownTicks, guard.Raises[1].CooldownTicks) = (10, 10, 10), toggle),
+                ((guard, d) => guard.ImpactTicks = 1, toggle),
+                ((guard, d) => guard.ManaDrain = -1, toggle),
+                ((guard, d) => guard.Raises[0].ManaDrain = -1, toggle),
+                ((guard, d) =>
+                {
+                    guard.Effect = null;
+                    guard.Raises.Clear();
+                }, toggle),
+                ((guard, d) => Effect(d, ToggleContent.GuardEffect).DurationTicks = 10, toggle),
+                ((guard, d) => Effect(d, ToggleContent.GuardEffect).IsDebuff = true, toggle),
+                ((guard, d) => Effect(d, ToggleContent.GuardEffect).ExclusiveGroup = "defense", toggle),
+                ((guard, d) => Skill(d, "battle_cry").Effect = ToggleContent.GuardEffect, effect),
+                ((guard, d) => Skill(d, ToggleContent.BladeFocus).Effect = ToggleContent.GuardEffect, effect),
+                ((guard, d) => Skill(d, "whirlwind").ToggleGroup = ToggleContent.Group, "'whirlwind'"),
+                ((guard, d) => Skill(d, "whirlwind").ManaDrain = 50, "'whirlwind'"),
+                ((guard, d) => Skill(d, "battle_cry").Raises[0].ManaDrain = 50, "'battle_cry'"),
+                ((guard, d) => Effect(d, "battle_cry_fx").DurationTicks = 0, "'battle_cry_fx'"),
+                ((guard, d) => d.Effects.Add(new EffectDefinition { Key = "unused_fx", DurationTicks = 0 }), "'unused_fx'"),
+                ((guard, d) => Effect(d, "battle_cry_fx").DurationTicks = -1, "'battle_cry_fx'"),
+                ((guard, d) => d.Classes[0].BasicAttackSkill = ToggleContent.BladeFocus, focus),
+                ((guard, d) => d.Enemies.Find(enemy => enemy.Key == "rat_king").Skills.Add(ToggleContent.BladeFocus), focus),
+                ((guard, d) => Item(d, "rage_potion").UseSkill = ToggleContent.BladeFocus, focus),
+            };
+
+            for (int i = 0; i < cases.Length; i++)
+            {
+                var definitions = new ToggleContent().Create();
+                // Without its weapon need, so the fixed skills' cases reach the toggle's own refusal.
+                Skill(definitions, ToggleContent.BladeFocus).Weapons = WeaponType.None;
+                Assert.That(() => new ContentBlobBuilder().Build(definitions).Dispose(), Throws.Nothing, $"precondition of case {i}");
+                cases[i].Break(Skill(definitions, ToggleContent.Guard), definitions);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(cases[i].Key), $"case {i}");
+            }
+        }
+
+        /// <summary>Each level bakes its own mana restore (Plan 06 M4), and a change of it alone is a change worth a raise.</summary>
+        [Test]
+        public void Build_ManaRestore_OfEachLevel()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "second_wind").ManaPercent = 10;
+            Skill(definitions, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 3, CooldownTicks = 300, HealPercent = 30, ManaPercent = 25 });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var baked = ref blob.Value.Skills[blob.Value.FindSkill(new ContentId("second_wind"))];
+            Assert.That((baked.AtLevel(1).ManaPercent, baked.AtLevel(2).ManaPercent, baked.RestoresMana), Is.EqualTo((10, 25, true)));
+            Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("battle_cry"))].RestoresMana, Is.False);
+        }
+
+        /// <summary>
+        /// A mana restore is 0…100 percent, on every level or on none, and only on an active skill for the user's own side.
+        /// </summary>
+        [Test]
+        public void Build_BadManaRestore_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, "second_wind").ManaPercent = -1, "'second_wind'"),
+                (d => Skill(d, "second_wind").ManaPercent = 101, "'second_wind'"),
+                (d => Skill(d, "whirlwind").ManaPercent = 10, "'whirlwind'"),
+                (d => Skill(d, "toughness").ManaPercent = 10, "'toughness'"),
+                (d =>
+                {
+                    Skill(d, "second_wind").ManaPercent = 10;
+                    Skill(d, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 3, CooldownTicks = 300, HealPercent = 40 });
+                }, "'second_wind'"),
+                (d => Skill(d, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 3, CooldownTicks = 300, HealPercent = 40, ManaPercent = 10 }), "'second_wind'"),
+                (d =>
+                {
+                    Skill(d, "second_wind").ManaPercent = 10;
+                    Skill(d, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 3, CooldownTicks = 300, HealPercent = 40, ManaPercent = 101 });
+                }, "'second_wind'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>
         /// A skill's level 2 needs a character level at least the one every class's Learnable entry for it needs, so a skill
         /// is never raised below the level it is learned at; the error names the skill and the class. The warrior learns
         /// whirlwind from level 5, the cleric second_wind from 1 and the warrior from 3.
@@ -1590,6 +1801,11 @@ namespace Pit.Tests.Content
         private void AssertSetThrows(ContentDefinitions definitions, string key)
         {
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
+        }
+
+        private EffectDefinition Effect(ContentDefinitions definitions, string key)
+        {
+            return definitions.Effects.Find(effect => effect.Key == key);
         }
 
         private void AssertSkillThrows(ContentDefinitions definitions, string key)

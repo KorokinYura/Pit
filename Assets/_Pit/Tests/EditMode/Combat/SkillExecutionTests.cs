@@ -4,6 +4,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
 using Pit.Sim.Progression;
+using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -15,6 +16,7 @@ namespace Pit.Tests.Combat
     public sealed class SkillExecutionTests
     {
         private const string Arena = "arena";
+        private const int ImpactTicks = 3;
 
         [Test]
         public void Slash_HitsAdjacentEnemy()
@@ -346,6 +348,131 @@ namespace Pit.Tests.Combat
             Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(98), "bite: attack 6 - defense 4");
         }
 
+        /// <summary>Taken when the swing starts, not when it lands; the hundredths regenerated so far stay.</summary>
+        [Test]
+        public void Swing_SpendsManaAtStart()
+        {
+            using var sim = NewSim(CostlyContent());
+            var hero = Solo(sim);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
+            sim.SetMana(hero, 50, fraction: 30);
+
+            sim.OrderSkill(hero, "whirlwind", rat);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.True, "precondition: it has not landed");
+            Assert.That(ManaOf(sim, hero), Is.EqualTo(new Mana { Current = 42, Fraction = 30 }));
+
+            sim.Tick(ImpactTicks);
+            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(30), "precondition: it landed");
+            Assert.That(ManaOf(sim, hero), Is.EqualTo(new Mana { Current = 42, Fraction = 30 }), "nothing more at the impact");
+        }
+
+        /// <summary>The target walked out of reach before the hit: the mana is gone, as the cooldown is.</summary>
+        [Test]
+        public void Swing_Wasted_ManaStaysSpent()
+        {
+            using var sim = NewSim(CostlyContent());
+            var hero = Solo(sim);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
+
+            sim.OrderSkill(hero, "whirlwind", rat);
+            sim.Tick();
+            sim.Teleport(rat, new float2(6.5f, 1.5f));
+            sim.Tick(ImpactTicks);
+
+            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(30), "precondition: wasted");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "precondition: over");
+            Assert.That(ManaOf(sim, hero).Current, Is.EqualTo(92));
+        }
+
+        /// <summary>A move order cancels the swing: the mana is gone, as the cooldown is.</summary>
+        [Test]
+        public void Swing_Cancelled_ManaStaysSpent()
+        {
+            using var sim = NewSim(CostlyContent());
+            var hero = Solo(sim);
+            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
+
+            sim.OrderSkill(hero, "whirlwind", rat);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.True, "precondition: swinging");
+            sim.OrderManualMove(hero, new float2(1.5f, 4.5f));
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "precondition: cancelled");
+            Assert.That(ManaOf(sim, hero).Current, Is.EqualTo(92));
+        }
+
+        [Test]
+        public void Swing_Refused_SpendsNothing()
+        {
+            using var sim = NewSim(CostlyContent());
+            var hero = Solo(sim);
+            var far = sim.SpawnEnemy("rat", Arena, new float2(6.5f, 1.5f));
+            var near = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
+
+            sim.OrderSkill(hero, "whirlwind", far);
+            sim.Tick();
+            Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.OutOfRange), "precondition");
+            Assert.That(ManaOf(sim, hero).Current, Is.EqualTo(100));
+
+            sim.SetMana(hero, 7);
+            sim.OrderSkill(hero, "whirlwind", near);
+            sim.Tick();
+            Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.NoMana));
+            Assert.That(ManaOf(sim, hero).Current, Is.EqualTo(7));
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "nothing started");
+        }
+
+        /// <summary>A free skill leaves the mana alone: it is not even written, so its change version stays.</summary>
+        [Test]
+        public void BasicAttack_Free()
+        {
+            using var sim = NewSim(CostlyContent());
+            var hero = Solo(sim);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
+            sim.SetMana(hero, 0);
+            uint version = ManaVersion(sim, hero);
+
+            sim.OrderSkill(hero, "slash", rat);
+            sim.Tick();
+
+            Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.Used));
+            Assert.That(ManaOf(sim, hero).Current, Is.Zero);
+            Assert.That(ManaVersion(sim, hero), Is.EqualTo(version), "not written");
+        }
+
+        [Test]
+        public void Swing_SpendsCostOfKnownLevel()
+        {
+            var content = new LevelledContent().Create();
+            var cry = content.Skills.Find(skill => skill.Key == "battle_cry");
+            (cry.ManaCost, cry.Raises[0].ManaCost, cry.Raises[1].ManaCost) = (12, 13, 20);
+            using var sim = NewSim(content);
+            var hero = Solo(sim);
+            sim.SetKnownLevel(hero, "battle_cry", 3);
+
+            sim.OrderSkill(hero, "battle_cry", Entity.Null);
+            sim.Tick();
+
+            Assert.That(ManaOf(sim, hero).Current, Is.EqualTo(80));
+        }
+
+        /// <summary>A unit without mana (an enemy) uses a skill that costs some all the same.</summary>
+        [Test]
+        public void Enemy_CostlySkill_Used()
+        {
+            using var sim = NewSim(CostlyContent());
+            var hero = Solo(sim);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
+
+            sim.OrderSkill(rat, "whirlwind", hero);
+            sim.Tick();
+
+            Assert.That(Result(sim, rat), Is.EqualTo(SkillUseResult.Used));
+        }
+
         /// <summary>A test world without AI decisions, so intents set by the tests are the only ones.</summary>
         private SimTestWorld NewSim(ContentDefinitions? content = null)
         {
@@ -359,6 +486,27 @@ namespace Pit.Tests.Combat
             content.Skills.Add(new SkillDefinition { Key = "guard", Target = SkillTarget.Self, CooldownTicks = 10, Effect = "battle_cry_fx" });
             content.Skills.Add(new SkillDefinition { Key = "bless", Target = SkillTarget.Ally, Range = 1f, CooldownTicks = 10, Effect = "battle_cry_fx" });
             return content;
+        }
+
+        /// <summary>Test content whose whirlwind costs 8 mana and lands ImpactTicks after its start.</summary>
+        private ContentDefinitions CostlyContent()
+        {
+            var content = new TestContent().Create();
+            var whirlwind = content.Skills.Find(skill => skill.Key == "whirlwind");
+            whirlwind.ManaCost = 8;
+            whirlwind.ImpactTicks = ImpactTicks;
+            return content;
+        }
+
+        private Mana ManaOf(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<Mana>(unit);
+        }
+
+        private uint ManaVersion(SimTestWorld sim, Entity unit)
+        {
+            var mana = sim.EntityManager.GetComponentTypeHandle<Mana>(true);
+            return sim.EntityManager.GetChunk(unit).GetChangeVersion(ref mana);
         }
 
         /// <summary>A warrior sent alone to the arena; it stands at the entry (1.5, 1.5).</summary>

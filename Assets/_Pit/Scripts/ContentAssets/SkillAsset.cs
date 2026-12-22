@@ -25,6 +25,9 @@ namespace Pit.ContentAssets
         public float Range;
         public int CooldownTicks;
         [Min(0)]
+        [Tooltip("Mana a use costs, taken when its swing starts and not given back when the hit is wasted; without enough mana it can't be used. Never on a passive, a basic attack, an enemy's skill or a consumable's use skill.")]
+        public int ManaCost;
+        [Min(0)]
         [Tooltip("The physical part of a hit: percent of the user's physical attack, lowered by the target's physical defense; adds to Magic Damage Percent. Only on a skill whose Target is Enemy.")]
         public int DamagePercent;
         [Min(0)]
@@ -45,6 +48,9 @@ namespace Pit.ContentAssets
         [Min(0)]
         [Tooltip("HP restored to each target at once; adds to Heal Percent.")]
         public int HealAmount;
+        [Range(0, 100)]
+        [Tooltip("Percent of each target's MaxMana restored at once; only on an active Self, Ally or Group skill.")]
+        public int ManaPercent;
         [Header("Passive")]
         [Tooltip("Never used; it works through its passive data while the character knows it.")]
         public bool IsPassive;
@@ -53,6 +59,14 @@ namespace Pit.ContentAssets
         public int InventorySlotBonus;
         [Tooltip("A passive only: while the character knows it, a one-handed weapon fits the off hand.")]
         public bool AllowsDualWield;
+        [Header("Toggle")]
+        [Tooltip("Switched on and off instead of used: its effect works while it is on and its mana lasts. Active, with Target Self and an effect of its own that lasts 0 ticks and has no exclusive group; no damage, heal, mana restore, mana cost, cooldown or impact ticks. Never looped, and never a basic attack, an enemy's skill or a consumable's use skill.")]
+        public bool IsToggle;
+        [Tooltip("A toggle only: of a group, a character has one switched on, the newest whatever the levels. Empty: none.")]
+        public string ToggleGroup = "";
+        [Min(0)]
+        [Tooltip("A toggle only: mana taken every second while it works, in hundredths of a point (50 is half a point). Without that much it falls asleep.")]
+        public int ManaDrain;
         [Header("Requirements")]
         [Tooltip("Usable (a passive: works) only while the character holds a weapon of one of these types, in either hand; none: no weapon needed. Never on a basic attack, a consumable's use skill, an enemy's skill, or a passive that allows dual wield or adds inventory slots.")]
         public WeaponType Weapons;

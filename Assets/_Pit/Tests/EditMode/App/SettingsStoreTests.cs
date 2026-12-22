@@ -178,6 +178,25 @@ namespace Pit.Tests.App
         }
 
         [Test]
+        public void OldSettingsFile_RegenNumbersOff()
+        {
+            var store = new SettingsStore(_path, new AtomicFile());
+            store.Save(Settings(s => s.ShowRegenNumbers = true));
+            var saved = TestSettings.Make();
+            store.Load(saved);
+            Assert.That(saved.ShowRegenNumbers, Is.True, "precondition: the file keeps it");
+
+            // A file written before the regeneration switch existed.
+            File.WriteAllText(_path, "{\"ShowDamageNumbers\":true,\"ShowHealNumbers\":true,\"Paths\":1,\"Window\":0,\"AutosaveMinutes\":5}");
+            var settings = TestSettings.Make();
+            store.Load(settings);
+
+            Assert.That(settings.ShowRegenNumbers, Is.False);
+            Assert.That(settings.Paths, Is.EqualTo(PathDisplay.All), "the rest is read");
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
         public void BrokenFile_DefaultsAndWarning()
         {
             File.WriteAllText(_path, "{ not json");

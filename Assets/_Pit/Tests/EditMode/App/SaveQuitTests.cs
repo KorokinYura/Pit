@@ -32,7 +32,7 @@ namespace Pit.Tests.App
         private const float LoadSeconds = 60f;
         private const float UiSeconds = 10f;
 
-        /// <summary>A test that failed in play is still in it, and the next EditMode test must not run there: this waits until play is over (the test framework only asks for it, and gives it one frame). A passed one left by itself. Either way the assets play mode left stale are unloaded.</summary>
+        /// <summary>A test that failed in play is still in it, and the next EditMode test must not run there: this waits until play is over (the test framework only asks for it, and gives it one frame). A passed one left by itself.</summary>
         [UnityTearDown]
         public IEnumerator LeavePlayMode()
         {
@@ -40,17 +40,13 @@ namespace Pit.Tests.App
             {
                 yield return new ExitPlayMode();
             }
-
-            // The project enters play mode without a domain reload: it drops the native sprites, but the content assets already
-            // loaded keep their old Sprite objects, which are not the ones drawn from then on (Is.SameAs tells them apart).
-            // Unloaded here, the assets load afresh with whole sprites for the tests after this one.
-            EditorUtility.UnloadUnusedAssetsImmediate();
         }
 
         [UnityTest]
         public IEnumerator LeavingPlay_WritesSave_PrintsSaveTime()
         {
             string save = ScratchSave();
+            UnloadAssets();
             yield return new EnterPlayMode();
             yield return LoadGame();
             var container = Scope().Container;
@@ -82,6 +78,7 @@ namespace Pit.Tests.App
         {
             string save = ScratchSave();
             File.WriteAllText(save, "not a save");
+            UnloadAssets();
             yield return new EnterPlayMode();
             LogAssert.ignoreFailingMessages = true;
             try
@@ -122,6 +119,16 @@ namespace Pit.Tests.App
             yield return new ExitPlayMode();
             Assert.That(File.ReadAllText(save + ".broken"), Is.EqualTo("not a save"), "the broken save kept aside");
             Assert.That(new SaveSerializer().Deserialize(File.ReadAllText(save)), Is.Not.Null, "the new game saved at the quit");
+        }
+
+        /// <summary>
+        /// Before entering play: play starts without a domain reload and makes the loaded sprites anew, while a content asset
+        /// an earlier test loaded lives on with its references to the old ones: equal to the new by ==, not the same objects.
+        /// The tests after this one that compare sprites with SameAs failed on that. Unloaded, the content is loaded whole again.
+        /// </summary>
+        private void UnloadAssets()
+        {
+            EditorUtility.UnloadUnusedAssetsImmediate();
         }
 
         /// <summary>The run's scratch save, with no save files left from an earlier test; ignores the test without a scratch directory.</summary>

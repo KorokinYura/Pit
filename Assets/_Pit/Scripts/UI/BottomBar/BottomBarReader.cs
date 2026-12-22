@@ -28,6 +28,7 @@ namespace Pit.UI.BottomBar
         private readonly SlotLooks _looks;
         private readonly RosterReader _roster;
         private readonly CharacterHealth _health;
+        private readonly CharacterMana _mana;
         private readonly EntityQuery _clock;
         private readonly EntityQuery _content;
         private readonly EntityQuery _rules;
@@ -38,13 +39,14 @@ namespace Pit.UI.BottomBar
         // Filled at every walk; changes places with the shown one when it differs.
         private BottomBarSnapshot _next = new BottomBarSnapshot();
 
-        public BottomBarReader(World world, Selection selection, SlotLooks looks, RosterReader roster, CharacterHealth health)
+        public BottomBarReader(World world, Selection selection, SlotLooks looks, RosterReader roster, CharacterHealth health, CharacterMana mana)
         {
             _entityManager = world.EntityManager;
             _selection = selection;
             _looks = looks;
             _roster = roster;
             _health = health;
+            _mana = mana;
             // Owned by the world and disposed with it.
             _clock = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
             _content = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
@@ -101,7 +103,8 @@ namespace Pit.UI.BottomBar
                 && _entityManager.HasBuffer<SkillBarSlot>(character)
                 && _entityManager.HasBuffer<SkillCooldown>(character)
                 && _entityManager.HasBuffer<InventorySlot>(character)
-                && _entityManager.HasBuffer<KnownSkill>(character);
+                && _entityManager.HasBuffer<KnownSkill>(character)
+                && _entityManager.HasBuffer<ActiveToggle>(character);
         }
 
         private void Fill(Entity character, uint tick, int ticksPerSecond, BlobAssetReference<ContentBlob> content, in CombatRules rules)
@@ -111,6 +114,7 @@ namespace Pit.UI.BottomBar
             _next.Id = _entityManager.GetComponentData<PersistentId>(character).Value;
             _next.Name = _entityManager.GetComponentData<CharacterName>(character).Value;
             (_next.Health, _next.MaxHealth, _) = _health.Read(character);
+            (_next.Mana, _next.MaxMana) = _mana.Read(character);
             if (_roster.Snapshot.Value.TryFindCharacter(character, out var listed))
             {
                 _next.Level = listed.Level;
@@ -125,6 +129,7 @@ namespace Pit.UI.BottomBar
             var cooldowns = new SkillCooldownEditor(_entityManager.GetBuffer<SkillCooldown>(character, true));
             var inventory = new InventoryEditor(_entityManager.GetBuffer<InventorySlot>(character, true), content);
             var known = _entityManager.GetBuffer<KnownSkill>(character, true);
+            var switchedOn = _entityManager.GetBuffer<ActiveToggle>(character, true);
             for (int i = 0; i < bar.Length; i++)
             {
                 var slot = bar[i];
@@ -134,9 +139,27 @@ namespace Pit.UI.BottomBar
                 int skill = usedSkill.IsNone ? -1 : content.Value.FindSkill(usedSkill);
                 int level = LevelOf(skill, isItem, known, content);
                 float cooldownLeft = CooldownLeft(usedSkill, skill, level, cooldowns, tick, content, rules, stats);
-                bool canBeUsed = default(SkillUseCheck).CanUse(ref content.Value, usedSkill, slot.ItemId, count, _next.Gear);
-                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, canBeUsed, level));
+                var availability = default(SkillUseCheck).Check(ref content.Value, usedSkill, level, slot.ItemId, count, _next.Gear, _next.Mana);
+                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, availability, level, ToggleOf(skill, switchedOn, ref content.Value)));
             }
+        }
+
+        /// <summary>In the hub a switched-on toggle reads as on: only a unit in a location has one asleep.</summary>
+        /// <param name="skill">The slot's skill's index in the content; -1 for none.</param>
+        private ToggleState ToggleOf(int skill, DynamicBuffer<ActiveToggle> switchedOn, ref ContentBlob content)
+        {
+            if (skill < 0 || !content.Skills[skill].IsToggle)
+            {
+                return ToggleState.None;
+            }
+
+            int entry = new ActiveToggleEditor(switchedOn).IndexOf(content.Skills[skill].Id);
+            if (entry < 0)
+            {
+                return ToggleState.Off;
+            }
+
+            return switchedOn[entry].IsAsleep ? ToggleState.Asleep : ToggleState.On;
         }
 
         private int SecondsLeft(ContentId skillId, SkillCooldownEditor cooldowns, uint tick, int ticksPerSecond)

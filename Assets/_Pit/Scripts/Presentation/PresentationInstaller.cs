@@ -76,6 +76,7 @@ namespace Pit.Presentation
             builder.Register<Selection>(Lifetime.Singleton);
             builder.Register<PathLines>(Lifetime.Singleton);
             builder.Register<CharacterHealth>(Lifetime.Singleton);
+            builder.Register<CharacterMana>(Lifetime.Singleton);
             builder.Register<CharacterPlace>(Lifetime.Singleton);
             builder.Register<HandOverReach>(Lifetime.Singleton);
             builder.Register<RosterReader>(Lifetime.Singleton);
@@ -96,6 +97,7 @@ namespace Pit.Presentation
             builder.Register<PlayerOrders>(Lifetime.Singleton);
             builder.Register<BuildingHover>(Lifetime.Singleton);
             builder.Register<HealThresholdEdits>(Lifetime.Singleton);
+            builder.Register<ManaThresholdEdits>(Lifetime.Singleton);
             builder.Register<SearchRadiusEdits>(Lifetime.Singleton);
             // The input actions, shared with the UI.
             builder.RegisterEntryPoint<Controls>().AsSelf();

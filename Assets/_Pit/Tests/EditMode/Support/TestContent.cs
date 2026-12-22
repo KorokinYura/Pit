@@ -86,7 +86,7 @@ namespace Pit.Tests.Support
                 IsStarter = true,
                 BodyRadius = UnitRadius,
                 BaseStats = WarriorStats(),
-                GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1 },
+                GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1, MaxMana = 5 },
                 BasicAttackSkill = "slash",
                 Skills = new List<string> { "slash", "battle_cry" },
                 Learnable = new List<LearnableSkillDefinition>
@@ -103,8 +103,8 @@ namespace Pit.Tests.Support
             {
                 Key = "cleric",
                 BodyRadius = UnitRadius,
-                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
-                GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1 },
+                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, MaxMana = 100 },
+                GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1, MaxMana = 5 },
                 BasicAttackSkill = "slash",
                 Skills = new List<string> { "slash", "battle_cry" },
                 Learnable = new List<LearnableSkillDefinition>
@@ -116,7 +116,7 @@ namespace Pit.Tests.Support
 
         private StatBlock WarriorStats()
         {
-            return new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
+            return new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, MaxMana = 100 };
         }
 
         private SkillDefinition Slash()
@@ -131,6 +131,7 @@ namespace Pit.Tests.Support
             content.Skills.Add(new SkillDefinition { Key = "bite", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 12, DamagePercent = 100 });
             content.Skills.Add(new SkillDefinition { Key = "drink_rage", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, DamagePercent = 0, Effect = "rage_fx" });
             content.Skills.Add(new SkillDefinition { Key = "drink_heal", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, DamagePercent = 0, HealPercent = 40 });
+            content.Skills.Add(new SkillDefinition { Key = "drink_mana", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, ManaPercent = 40 });
             content.Skills.Add(new SkillDefinition { Key = "drink_bandage", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, HealAmount = 30 });
             content.Skills.Add(new SkillDefinition { Key = "whirlwind", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 100, DamagePercent = 150 });
             content.Skills.Add(new SkillDefinition { Key = "spark", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, Kind = SkillKind.Magic });
@@ -200,6 +201,7 @@ namespace Pit.Tests.Support
             content.Items.Add(new ItemDefinition { Key = "rat_tail", Kind = ItemKind.Trophy, MaxStack = 999, Price = 4 });
             content.Items.Add(new ItemDefinition { Key = "rage_potion", Kind = ItemKind.Consumable, MaxStack = 20, Price = 50, UseSkill = "drink_rage", UseTrigger = ConsumableTrigger.EffectMissing });
             content.Items.Add(new ItemDefinition { Key = "heal_potion", Kind = ItemKind.Consumable, MaxStack = 20, Price = 40, UseSkill = "drink_heal", UseTrigger = ConsumableTrigger.LowHealth });
+            content.Items.Add(new ItemDefinition { Key = "mana_potion", Kind = ItemKind.Consumable, MaxStack = 20, Price = 40, UseSkill = "drink_mana", UseTrigger = ConsumableTrigger.LowMana });
             content.Items.Add(new ItemDefinition { Key = "bandage", Kind = ItemKind.Consumable, MaxStack = 20, Price = 15, UseSkill = "drink_bandage", UseTrigger = ConsumableTrigger.LowHealth });
             content.Items.Add(new ItemDefinition { Key = "crystal", Kind = ItemKind.Resource, MaxStack = 999, Price = 500 });
             content.Items.Add(new ItemDefinition { Key = "iron_ore", Kind = ItemKind.Resource, MaxStack = 999, Price = 2 });

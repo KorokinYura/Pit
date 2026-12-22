@@ -22,5 +22,14 @@ namespace Pit.Sim.Stats
         MagicAttack = 130,
         /// <summary>Cuts the magic part of the hits it takes, as Defense the physical part.</summary>
         MagicDefense = 140,
+        /// <summary>The most mana a character can have; an enemy has no mana.</summary>
+        MaxMana = 150,
+        /// <summary>
+        /// Health regained at every regeneration step (RegenRules.IntervalTicks). In FinalStats it is in hundredths of a point;
+        /// a modifier's Flat is in whole points.
+        /// </summary>
+        HpRegen = 160,
+        /// <summary>Mana regained at every regeneration step, in the units of <see cref="HpRegen"/>.</summary>
+        ManaRegen = 170,
     }
 }

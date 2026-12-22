@@ -32,8 +32,8 @@ namespace Pit.UI.BottomBar
         public TMP_Text Name = null!;
         public Image HealthFill = null!;
         public TMP_Text HealthText = null!;
-        [Tooltip("Hidden until the game has mana.")]
-        public GameObject ManaBar = null!;
+        public Image ManaFill = null!;
+        public TMP_Text ManaText = null!;
         [Tooltip("The experience gained on the level.")]
         public Image ExperienceFill = null!;
         public TMP_Text ExperienceText = null!;
@@ -74,6 +74,10 @@ namespace Pit.UI.BottomBar
         public Sprite[] LoopFrames = new Sprite[0];
         public Sprite[] AutoFrames = new Sprite[0];
 
+        [Header("A switched-on toggle's ring over its slot, steady")]
+        public Sprite ToggleOn = null!;
+        public Sprite ToggleAsleep = null!;
+
         private readonly List<SlotView> _slots = new List<SlotView>();
         // What each slot view shows.
         private BottomBarSlot[] _drawn = new BottomBarSlot[0];
@@ -89,6 +93,8 @@ namespace Pit.UI.BottomBar
         private FixedString64Bytes _name;
         private int _health = -1;
         private int _maxHealth = -1;
+        private int _mana = -1;
+        private int _maxMana = -1;
         private int _level = -1;
         private long _xp = -1;
         private long _xpToNext = -1;
@@ -138,6 +144,7 @@ namespace Pit.UI.BottomBar
             _drag = drag;
             Name.color = config.TextColor;
             HealthText.color = config.DigitColor;
+            ManaText.color = config.DigitColor;
             ExperienceText.color = config.DigitColor;
             LevelText.color = config.DigitColor;
             // They lie on the bright gold.
@@ -196,6 +203,7 @@ namespace Pit.UI.BottomBar
             var snapshot = data.Value;
             DrawName(snapshot.Name);
             DrawHealth(snapshot);
+            DrawMana(snapshot);
             DrawExperience(snapshot);
             DrawPage(page, pageCount);
             // First: a slot redrawn below shows its tooltip with it.
@@ -222,11 +230,11 @@ namespace Pit.UI.BottomBar
             }
 
             _frame = frame;
-            foreach (var slot in _slots)
+            for (int i = 0; i < _slots.Count; i++)
             {
-                if (slot.HasLight)
+                if (HasRunningLight(_drawn[i]))
                 {
-                    slot.ShowLight(LoopFrames[frame]);
+                    _slots[i].ShowLight(LoopFrames[frame]);
                 }
             }
 
@@ -325,14 +333,34 @@ namespace Pit.UI.BottomBar
 
             _health = health;
             _maxHealth = maxHealth;
-            HealthFill.fillAmount = maxHealth > 0 ? (float)health / maxHealth : 0f;
-            if (snapshot.IsEmpty)
+            DrawVital(HealthFill, HealthText, health, maxHealth, snapshot.IsEmpty);
+        }
+
+        private void DrawMana(BottomBarSnapshot snapshot)
+        {
+            int mana = snapshot.Mana;
+            int maxMana = snapshot.MaxMana;
+            if (mana == _mana && maxMana == _maxMana)
             {
-                HealthText.SetText("");
+                return;
+            }
+
+            _mana = mana;
+            _maxMana = maxMana;
+            DrawVital(ManaFill, ManaText, mana, maxMana, snapshot.IsEmpty);
+        }
+
+        /// <summary>A vital's bar and its numbers; with no character an empty bar without them.</summary>
+        private void DrawVital(Image fill, TMP_Text text, int current, int max, bool isEmpty)
+        {
+            fill.fillAmount = max > 0 ? (float)current / max : 0f;
+            if (isEmpty)
+            {
+                text.SetText("");
             }
             else
             {
-                HealthText.SetText("{0} / {1}", (float)health, (float)maxHealth);
+                text.SetText("{0} / {1}", (float)current, (float)max);
             }
         }
 
@@ -378,16 +406,43 @@ namespace Pit.UI.BottomBar
                     continue;
                 }
 
-                // Another skill or item, or its skill raised: the tooltip says something else.
-                bool isOther = !slot.HoldsSameAs(_drawn[i]) || slot.SkillLevel != _drawn[i].SkillLevel;
+                // Another skill or item, its skill raised, its mana short or enough again, or its toggle waiting for mana or no
+                // more: the tooltip says something else.
+                bool isOther = !slot.HoldsSameAs(_drawn[i])
+                    || slot.SkillLevel != _drawn[i].SkillLevel
+                    || slot.Availability != _drawn[i].Availability
+                    || IsWaitingForMana(slot) != IsWaitingForMana(_drawn[i]);
                 _drawn[i] = slot;
                 _slots[i].Show(LookOf(slot));
-                _slots[i].ShowLight(slot.IsLooped && !slot.IsEmpty ? LoopFrames[_frame] : null);
+                _slots[i].ShowLight(LightOf(slot));
                 if (isOther && i == _hovered)
                 {
                     ShowTooltip(i);
                 }
             }
+        }
+
+        /// <summary>A toggle asleep with its requirements met; without them no mana wakes it, and their line says so.</summary>
+        private bool IsWaitingForMana(in BottomBarSlot slot)
+        {
+            return slot.Toggle == ToggleState.Asleep && slot.Availability != SkillAvailability.Blocked;
+        }
+
+        /// <summary>A toggle is never looped: its light is its own ring, which stands still.</summary>
+        private bool HasRunningLight(in BottomBarSlot slot)
+        {
+            return slot.IsLooped && !slot.IsEmpty && slot.Toggle == ToggleState.None;
+        }
+
+        /// <summary>Over the slot's frame: a switched-on toggle's ring, a looped slot's running light, or null for none.</summary>
+        private Sprite? LightOf(in BottomBarSlot slot)
+        {
+            return slot.Toggle switch
+            {
+                ToggleState.On => ToggleOn,
+                ToggleState.Asleep => ToggleAsleep,
+                _ => HasRunningLight(slot) ? LoopFrames[_frame] : null,
+            };
         }
 
         /// <summary>Another weapon or body armor turns a requirement line of the shown tooltip on or off.</summary>
@@ -530,7 +585,7 @@ namespace Pit.UI.BottomBar
             }
             else if (slot.ItemId.IsNone)
             {
-                _skillTooltip.ShowKnown(_slots[place].Rect, TooltipBase(), slot.SkillId, slot.SkillLevel, _gear);
+                _skillTooltip.ShowKnown(_slots[place].Rect, TooltipBase(), slot.SkillId, slot.SkillLevel, _gear, slot.Availability, isWaitingForMana: IsWaitingForMana(slot));
             }
             else
             {

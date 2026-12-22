@@ -24,6 +24,10 @@ namespace Pit.UI.BottomBar
 
         public int MaxHealth { get; set; }
 
+        public int Mana { get; set; }
+
+        public int MaxMana { get; set; }
+
         /// <summary>0 when no character is selected.</summary>
         public int Level { get; set; }
 
@@ -52,6 +56,8 @@ namespace Pit.UI.BottomBar
             Name = default;
             Health = 0;
             MaxHealth = 0;
+            Mana = 0;
+            MaxMana = 0;
             Level = 0;
             Xp = 0;
             XpToNext = 0;
@@ -67,6 +73,8 @@ namespace Pit.UI.BottomBar
                 || Name != other.Name
                 || Health != other.Health
                 || MaxHealth != other.MaxHealth
+                || Mana != other.Mana
+                || MaxMana != other.MaxMana
                 || Level != other.Level
                 || Xp != other.Xp
                 || XpToNext != other.XpToNext
