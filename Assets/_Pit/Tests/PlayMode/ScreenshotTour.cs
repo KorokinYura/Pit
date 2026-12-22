@@ -324,7 +324,7 @@ namespace Pit.Tests.PlayMode
             yield return Frames(2);
             AssertOpenWindows(0);
             Assert.That(LootNames(), Is.Zero, "no names without Alt");
-            Shoot("18-field-loot");
+            Shoot("20-field-loot");
 
             var details = _game.Container.Resolve<FieldDetails>();
             InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState(Key.LeftAlt));
@@ -338,7 +338,7 @@ namespace Pit.Tests.PlayMode
             yield return Frames(2);
             Assert.That(details.IsShown, Is.True, "Alt shows the details");
             Assert.That(LootNames(), Is.GreaterThanOrEqualTo(labelled), "a name over every item dropped");
-            Shoot("19-field-details");
+            Shoot("21-field-details");
 
             InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState());
             yield return Frames(3);
@@ -366,12 +366,12 @@ namespace Pit.Tests.PlayMode
             yield return Frames(2);
             AssertOpenWindows(0);
             AssertHelmetDrawn(hero, true);
-            Shoot("20-helmets-on");
+            Shoot("22-helmets-on");
 
             settings.ShowHelmets = false;
             yield return null;
             AssertHelmetDrawn(hero, false);
-            Shoot("21-helmets-off");
+            Shoot("23-helmets-off");
 
             settings.ShowHelmets = true;
             yield return OpenByKey(Key.I);
@@ -380,13 +380,13 @@ namespace Pit.Tests.PlayMode
             var window = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Inventory.InventoryView>();
             var drawn = window.Portrait.Layers[(int)UnitLayer.Helmet];
             Assert.That(drawn.enabled, Is.True, "the drawing wears the helmet");
-            Shoot("22-inventory-helmets-on");
+            Shoot("24-inventory-helmets-on");
 
             settings.ShowHelmets = false;
             yield return null;
             Assert.That(drawn.enabled, Is.False, "the drawing without it");
             Assert.That(window.Equipment[default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet)].Slot.Icon.enabled, Is.True, "still in its slot");
-            Shoot("23-inventory-helmets-off");
+            Shoot("25-inventory-helmets-off");
         }
 
         /// <summary>One of every enemy of the content in a row up from the hero, on open ground, standing on its shadow; taken away after.</summary>
@@ -405,7 +405,7 @@ namespace Pit.Tests.PlayMode
                 Assert.That(view!.Shadow.enabled, Is.True, "on its shadow");
             }
 
-            Shoot("24-enemies");
+            Shoot("26-enemies");
         }
 
         /// <summary>The game at the tour's size: Quick start's group in the field, watched, and no window open.</summary>
