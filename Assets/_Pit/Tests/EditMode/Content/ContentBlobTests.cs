@@ -840,7 +840,7 @@ namespace Pit.Tests.Content
             ref var content = ref blob.Value;
             var owners = new Dictionary<ContentId, string>();
 
-            foreach (var key in new[] { "rat", "rat_king", "wolf", "bandit" })
+            foreach (var key in new[] { "rat", "rat_king", "wolf", "bandit", "bandit_archer" })
             {
                 Assert.That(content.FindEnemy(new ContentId(key)), Is.GreaterThanOrEqualTo(0), $"{key} ships");
             }
@@ -853,6 +853,20 @@ namespace Pit.Tests.Content
                 Assert.That(content.FindLootTable(enemy.LootTableId), Is.GreaterThanOrEqualTo(0), $"{key}: its loot table ships");
                 Assert.That(owners.TryAdd(enemy.LootTableId, key), Is.True, $"{key} shares its loot table with {(owners.TryGetValue(enemy.LootTableId, out var other) ? other : "")}");
             }
+        }
+
+        /// <summary>The bandit archer drops what the bandit does, as often, and now and then the bow it shoots (Yura, 2026-12-22).</summary>
+        [Test]
+        public void ShippedBanditArcher_DropsTheBanditsLootAndRarelyAShortBow()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var entries = LootOf(ref content, "bandit_archer");
+            var bow = entries.FindAll(entry => entry.ItemId == new ContentId("short_bow"));
+
+            Assert.That(bow.ConvertAll(entry => (entry.ChancePermille, entry.Min, entry.Max)), Is.EqualTo(new[] { (20, 1, 1) }));
+            entries.RemoveAll(entry => entry.ItemId == new ContentId("short_bow"));
+            Assert.That(entries, Is.EqualTo(LootOf(ref content, "bandit")));
         }
 
         /// <summary>The field's enemies get harder from rat to wolf to bandit: hit points, attack, experience and the gold range strictly rise.</summary>
@@ -876,6 +890,20 @@ namespace Pit.Tests.Content
                 Assert.That(content.Enemies[stronger].GoldMin, Is.GreaterThan(content.Enemies[weaker].GoldMin), $"{pair}: GoldMin");
                 Assert.That(content.Enemies[stronger].GoldMax, Is.GreaterThan(content.Enemies[weaker].GoldMax), $"{pair}: GoldMax");
             }
+        }
+
+        private List<LootEntryBlob> LootOf(ref ContentBlob content, string enemyKey)
+        {
+            int enemy = content.FindEnemy(new ContentId(enemyKey));
+            Assert.That(enemy, Is.GreaterThanOrEqualTo(0), $"{enemyKey} ships");
+            ref var table = ref content.LootTables[content.FindLootTable(content.Enemies[enemy].LootTableId)];
+            var entries = new List<LootEntryBlob>();
+            for (int i = 0; i < table.Entries.Length; i++)
+            {
+                entries.Add(table.Entries[i]);
+            }
+
+            return entries;
         }
 
         [Test]

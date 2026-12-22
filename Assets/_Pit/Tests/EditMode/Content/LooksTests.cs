@@ -19,7 +19,7 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The shipped looks: complete for every class and enemy, the humanoid set (bodies, hair, beards, gear) cut from the
-    /// new art's sheets, the redrawn enemies (rat, rat king, wolf, bandit) cut from theirs; only the fallback stays a
+    /// new art's sheets, the redrawn enemies (rat, rat king, wolf, bandit, bandit archer) cut from theirs; only the fallback stays a
     /// placeholder.
     /// </summary>
     public sealed class LooksTests
@@ -37,6 +37,7 @@ namespace Pit.Tests.Content
         private readonly (string Name, string Manifest)[] _redrawnEnemies =
         {
             ("rat", "beasts.manifest.json"), ("rat_king", "beasts.manifest.json"), ("wolf", "beasts.manifest.json"), ("bandit", "bandit.manifest.json"),
+            ("bandit_archer", "bandit_archer.manifest.json"),
         };
 
         [Test]
@@ -73,7 +74,7 @@ namespace Pit.Tests.Content
             const float mapPixelsPerUnit = 64f;
             var mock = new Dictionary<string, float>
             {
-                ["warrior"] = 30f, ["male body"] = 30f, ["female body"] = 30f, ["bandit"] = 30f, ["rat"] = 34f, ["wolf"] = 46f, ["rat_king"] = 65f,
+                ["warrior"] = 30f, ["male body"] = 30f, ["female body"] = 30f, ["bandit"] = 30f, ["bandit_archer"] = 30f, ["rat"] = 34f, ["wolf"] = 46f, ["rat_king"] = 65f,
             };
             var appearance = ShippedAppearance();
             var looks = ShippedLooks();
@@ -115,7 +116,7 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The bandit swings a blade, a beast bites; a class's look has none, since a character's is its weapon's.</summary>
+        /// <summary>The bandit swings a blade, its archer shoots, a beast bites; a class's look has none, since a character's is its weapon's.</summary>
         [Test]
         public void ShippedLooks_OnlyTheBanditHasATrail()
         {
@@ -541,9 +542,9 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The rat, the rat king and the wolf (New look Task 11) and the bandit (New look Task 12) are redrawn in the new
+        /// The rat, the rat king and the wolf (New look Task 11), the bandit (New look Task 12) and its archer (Plan 06 M5) are redrawn in the new
         /// art: each cut from its own sheet in Art/Units, the frames in index order as their manifests (beasts.manifest.json,
-        /// bandit.manifest.json) name them, with the manifests' clip lengths, frame rates and hit frame, drawn in their own colors.
+        /// bandit.manifest.json, bandit_archer.manifest.json) name them, with the manifests' clip lengths, frame rates and hit frame, drawn in their own colors.
         /// </summary>
         [Test]
         public void RedrawnEnemies_CutFromTheNewArt()
@@ -655,7 +656,7 @@ namespace Pit.Tests.Content
             float warriorRadius = looks.Find(shipped => shipped.Name == "warrior").Radius;
             looks.Add(("male body", appearance.MaleBody, warriorRadius));
             looks.Add(("female body", appearance.FemaleBody, warriorRadius));
-            foreach (var name in new[] { "warrior", "male body", "female body", "rat", "rat_king", "wolf", "bandit" })
+            foreach (var name in new[] { "warrior", "male body", "female body", "rat", "rat_king", "wolf", "bandit", "bandit_archer" })
             {
                 var (_, look, radius) = looks.Find(shipped => shipped.Name == name);
                 foreach (var sprite in Sprites(look))

@@ -724,6 +724,40 @@ namespace Pit.Tests.PlayMode
             yield return ShootOnItsWay(hero, unusable, "43-field-archer-other-bow");
         }
 
+        /// <summary>
+        /// The hero before the nearest enemy that shoots, where it lives, among those that live around it (the bandits' camp,
+        /// Plan 06 M5 Task 7), the camera as close as it goes: the enemy with its bow drawn, then its arrow on its way. Only the
+        /// enemies decide. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator EnemyArcher()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            var (shooter, shot) = NearestShooter(hero);
+            _game.SetDecisions(false);
+            StandBefore(hero, shooter);
+            ZoomIn();
+            yield return Play(SettleSeconds * 3f);
+
+            var look = _game.Container.Resolve<UnitLooks>().ForEnemy(_game.World.EntityManager.GetComponentData<EnemyUnit>(shooter).DefinitionId);
+            var drawn = look.Attack.Frames[look.AttackHitFrame - 1];
+            var views = _game.Container.Resolve<UnitViews>();
+            _game.SetEnemyDecisions(true);
+            yield return WaitUntil(() => views.TryGetView(shooter, out var view) && view.Renderers[(int)UnitLayer.Body].sprite == drawn, "the bow is drawn");
+            Time.timeScale = 0f;
+            yield return Frames(2);
+            AssertOpenWindows(0);
+            Shoot("45-field-enemy-archer-draws");
+
+            yield return WaitUntil(() => IsInTheAir(shooter, shot), "the shot is in the air");
+            Time.timeScale = 0f;
+            yield return _game.NextTick();
+            yield return Frames(2);
+            Assert.That(_game.Container.Resolve<ProjectileViews>().Count, Is.GreaterThan(0), "the arrow is drawn");
+            Shoot("46-field-enemy-archer-arrow");
+        }
+
         /// <summary>The game at the tour's size: Quick start's group in the field, watched, and no window open.</summary>
         private IEnumerator StartInField()
         {
@@ -1366,6 +1400,61 @@ namespace Pit.Tests.PlayMode
             yield return Frames(2);
             AssertOpenWindows(0);
             Shoot(name);
+        }
+
+        /// <summary>The living enemy nearest to the hero in its location whose basic attack is a shot, and that shot.</summary>
+        private (Entity Shooter, ContentId Shot) NearestShooter(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            var place = entityManager.GetComponentData<LocalTransform>(hero).Position;
+            var nearest = (Shooter: Entity.Null, Shot: default(ContentId));
+            float least = float.MaxValue;
+            foreach (var unit in _game.Living(entityManager.GetSharedComponent<LocationId>(hero).Index))
+            {
+                if (!entityManager.HasComponent<EnemyUnit>(unit))
+                {
+                    continue;
+                }
+
+                var attack = content.Enemies[content.FindEnemy(entityManager.GetComponentData<EnemyUnit>(unit).DefinitionId)].BasicAttackSkillId;
+                float distance = math.distance(place, entityManager.GetComponentData<LocalTransform>(unit).Position);
+                if (content.Skills[content.FindSkill(attack)].IsShot && distance < least)
+                {
+                    least = distance;
+                    nearest = (unit, attack);
+                }
+            }
+
+            Assert.That(nearest.Shooter, Is.Not.EqualTo(Entity.Null), "the location has an enemy that shoots");
+            return nearest;
+        }
+
+        /// <summary>
+        /// A setup shortcut: the hero, whole, stands down the screen from the enemy, within its shot. The tear-down puts the hero back
+        /// and lets everyone decide again.
+        /// </summary>
+        private void StandBefore(Entity hero, Entity enemy)
+        {
+            var entityManager = _game.World.EntityManager;
+            var transform = entityManager.GetComponentData<LocalTransform>(hero);
+            var health = entityManager.GetComponentData<Health>(hero);
+            _restore += () =>
+            {
+                _game.SetDecisions(true);
+                if (entityManager.Exists(hero))
+                {
+                    entityManager.SetComponentData(hero, transform);
+                    entityManager.SetComponentData(hero, health);
+                }
+            };
+            var place = entityManager.GetComponentData<LocalTransform>(enemy);
+            place.Position.xy += OnScreen(-2.2f, -2f);
+            entityManager.SetComponentData(hero, place);
+            entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) });
+            entityManager.SetComponentEnabled<MoveIntent>(hero, false);
+            entityManager.SetComponentEnabled<Swing>(hero, false);
         }
 
         private Entity Toughest(List<Entity> units)

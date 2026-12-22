@@ -197,7 +197,7 @@ namespace Pit.Tests.Content
             var enemies = assets.OfType<EnemyAsset>().Select(enemy => (enemy.name, enemy.DisplayName)).ToList();
 
             Assert.That(quests, Is.EquivalentTo(new[] { ("king_slayer", "King slayer"), ("rat_hunt", "Rat hunt"), ("tail_collector", "Tail collector"), ("veteran", "Veteran") }));
-            Assert.That(enemies, Is.EquivalentTo(new[] { ("rat", "Rat"), ("rat_king", "Rat king"), ("wolf", "Wolf"), ("bandit", "Bandit") }));
+            Assert.That(enemies, Is.EquivalentTo(new[] { ("rat", "Rat"), ("rat_king", "Rat king"), ("wolf", "Wolf"), ("bandit", "Bandit"), ("bandit_archer", "Bandit archer") }));
             foreach (var quest in assets.OfType<QuestAsset>())
             {
                 Assert.That(quest.Description, Is.Not.Empty, $"{quest.name}: no description");

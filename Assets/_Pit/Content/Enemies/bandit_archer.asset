@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e6fe3e331bd77446ae36aed8cd2ee9d, type: 3}
+  m_Name: bandit_archer
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EnemyAsset
+  DisplayName: Bandit archer
+  Stats:
+    MaxHp: 100
+    Attack: 13
+    Defense: 4
+    DebuffResist: 0
+    AttackSpeed: 100
+    MoveSpeed: 100
+    BasicCritChance: 0
+    BasicCritPower: 200
+    PhysicalCritChance: 0
+    PhysicalCritPower: 200
+    MagicCritChance: 0
+    MagicCritPower: 200
+    CastSpeed: 100
+    MagicAttack: 0
+    MagicDefense: 0
+    MaxMana: 0
+    HpRegen: 0
+    ManaRegen: 0
+    ShotRange: 0
+  BodyRadius: 0.3
+  Look:
+    Idle:
+      Frames:
+      - {fileID: -1582364803, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: -26630096, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: 1075827501, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: -1836010550, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      FramesPerSecond: 4
+    Walk:
+      Frames:
+      - {fileID: 1439115109, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: 201928153, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: -1803840662, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: 989755527, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: 443490907, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: 708660124, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      FramesPerSecond: 10
+    Attack:
+      Frames:
+      - {fileID: -376510294, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: -1480049904, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: 1055337539, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: -1936214846, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: -1780767424, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      FramesPerSecond: 10
+    Die:
+      Frames:
+      - {fileID: 256137106, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: -353924009, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: -249017028, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      - {fileID: -1436256751, guid: 2455f295f82e4d24b93a1cfcabd9b8c4, type: 3}
+      FramesPerSecond: 8
+    AttackHitFrame: 2
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.46875
+    Trail: 0
+  BasicAttack: {fileID: 11400000, guid: b291c1cd797f25c4e916b6e842c70724, type: 2}
+  Skills: []
+  XpReward: 100
+  GoldMin: 6
+  GoldMax: 14
+  LootTable: {fileID: 11400000, guid: 41dcface84dafea42b129c8e050ceda2, type: 2}
+  AggroRange: 6
