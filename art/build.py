@@ -19,6 +19,7 @@ sys.dont_write_bytecode = True
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 import bandit  # noqa: E402
+import bandit_archer  # noqa: E402
 import beasts  # noqa: E402
 import field_art  # noqa: E402
 import projectiles  # noqa: E402
@@ -26,7 +27,7 @@ import ui_art  # noqa: E402
 import units_art  # noqa: E402
 import village_art  # noqa: E402
 
-SETS = (field_art, village_art, units_art, beasts, bandit, projectiles, ui_art)
+SETS = (field_art, village_art, units_art, beasts, bandit, bandit_archer, projectiles, ui_art)
 # The first plain-color placeholders (Plan 03) and the zone painter's tiles: drawn once, no script.
 UNSCRIPTED = ("Placeholders/Units/generic.png", "Placeholders/bar.png", "Placeholders/floor*.png",
               "Placeholders/loot.png", "Placeholders/wall.png", "Placeholders/zone_*.png")

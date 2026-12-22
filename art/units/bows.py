@@ -77,7 +77,7 @@ def draw_bow(canvas, grip, deg, seed, key="short_bow", pull=None, bend=0.0):
     bow = canvas.mask
     nock = 0.9 if look.curl else 0.97
     ends = [at(-nock), at(nock)]
-    string = _line([ends[0], pull, ends[1]] if pull else ends, canvas) & ~bow
+    string = line([ends[0], pull, ends[1]] if pull else ends, canvas) & ~bow
     canvas.rgba[string, :3] = look.string
     canvas.rgba[string, 3] = 255
     if look.is_runic:
@@ -99,7 +99,7 @@ def _pixel(point, canvas):
     return m
 
 
-def _line(points, canvas):
+def line(points, canvas):
     """A one-pixel line through points: one pixel per step along its longer side."""
     m = np.zeros(canvas.mask.shape, bool)
     for (ax, ay), (bx, by) in zip(points, points[1:]):

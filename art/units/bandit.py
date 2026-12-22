@@ -115,7 +115,7 @@ HOOD = Material((112, 88, 64), (86, 66, 46), (64, 48, 34), (44, 32, 22), grain=0
 def draw_head(out, pose, seed, cut):
     """A short dark beard and mustache, and a ragged brown hood whose brim shadows the eyes."""
     from body import _px, FACE_AXIS
-    h, a, b = gear._head_axes(pose)
+    h = gear._head_axes(pose)[0]
     c = Canvas()
     m = (hair.short_beard(pose)[0] | hair.mustache(pose)[0]) & ~cut(hair.Z_BEARD)
     c.part(m, BEARD, seed + 1)
@@ -124,7 +124,12 @@ def draw_head(out, pose, seed, cut):
             c.pixels(_px(h.at(FACE_AXIS + da, -6)), (30, 20, 16))
     c.finish(soft=hair._face(pose), soft_color=BEARD.shades[3])
     out[c.mask] = c.rgba[c.mask]
-    # The hood: the cloth hood's cut, ragged at its lower edge; the face under the brim in shadow.
+    draw_hood(out, pose, seed + 2, cut, HOOD)
+
+
+def draw_hood(out, pose, seed, cut, cloth):
+    """The cloth hood's cut, ragged at its lower edge; the face under the brim in shadow."""
+    h, a, b = gear._head_axes(pose)
     hood = ellipse(*h.at(0.0, 0.8), 9.8, 9.8)
     hood |= polygon(h.poly([(-9.8, 0.0), (-10.2, -7.0), (-8.8, -10.4), (8.8, -10.4), (10.2, -7.0), (9.8, 0.0)]))
     opening = ellipse(*h.at(0.0, -2.4), 6.2, 6.6) & (b <= 3.4)
@@ -134,9 +139,9 @@ def draw_head(out, pose, seed, cut):
     shade_band = opening & (b > 0.6) & (b <= 3.4) & (out[..., 3] > 0)
     out[shade_band, :3] *= 0.62
     c = Canvas()
-    c.part(hood & ~hidden, HOOD, seed + 2)
-    c.pixels(dilate(opening) & hood & ~hidden, HOOD.shades[3])
-    c.pixels(hood & ~hidden & (b < -6) & (np.floor(a + 31) % 4 == 0), HOOD.shades[2])
+    c.part(hood & ~hidden, cloth, seed)
+    c.pixels(dilate(opening) & hood & ~hidden, cloth.shades[3])
+    c.pixels(hood & ~hidden & (b < -6) & (np.floor(a + 31) % 4 == 0), cloth.shades[2])
     c.finish()
     out[c.mask] = c.rgba[c.mask]
 
@@ -185,7 +190,8 @@ def image(rgba):
     return im.resize((W * SCALE, H * SCALE), Image.NEAREST).crop((0, TOP * SCALE, W * SCALE, H * SCALE))
 
 
-def write(art_root):
+def write_unit(art_root, key, draw_frame, poses, skin_tone):
+    """One flattened humanoid unit: <key>.png and <key>.manifest.json, a row per clip of the shared rig."""
     out = Path(art_root) / "Units"
     out.mkdir(parents=True, exist_ok=True)
     fw, fh = W * SCALE, (H - TOP) * SCALE
@@ -196,16 +202,19 @@ def write(art_root):
     rects = []
     for row, (clip, count) in enumerate(rig.CLIPS):
         for i in range(count):
-            pose = rig.POSES[clip](i)
             x, y = i * cell_w, row * cell_h
-            sheet.alpha_composite(image(draw(pose, clip, i)), (x, y))
-            rects.append({"name": f"bandit_{clip}_{i}", "clip": clip, "index": i, "x": x, "y": height - y - fh,
+            sheet.alpha_composite(image(draw_frame(poses[clip](i), clip, i)), (x, y))
+            rects.append({"name": f"{key}_{clip}_{i}", "clip": clip, "index": i, "x": x, "y": height - y - fh,
                           "width": fw, "height": fh})
-    sheet.save(out / "bandit.png")
+    sheet.save(out / f"{key}.png")
     manifest = {"pixelsPerUnit": 128, "frameSize": [fw, fh], "pivot": [0.5, 0.0], "filter": "point",
                 "attackHitFrame": rig.ATTACK_HIT_FRAME, "clips": dict(rig.CLIPS), "frameRates": FRAME_RATES,
-                "skinTone": SKIN_TONE, "sheets": {"bandit": {"layer": "Body", "frames": rects}}}
-    (out / "bandit.manifest.json").write_text(json.dumps(manifest, indent=1), newline="\n")
+                "skinTone": skin_tone, "sheets": {key: {"layer": "Body", "frames": rects}}}
+    (out / f"{key}.manifest.json").write_text(json.dumps(manifest, indent=1), newline="\n")
+
+
+def write(art_root):
+    write_unit(art_root, "bandit", draw, rig.POSES, SKIN_TONE)
 
 
 if __name__ == "__main__":
