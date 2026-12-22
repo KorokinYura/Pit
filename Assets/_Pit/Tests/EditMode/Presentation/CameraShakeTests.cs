@@ -266,6 +266,8 @@ namespace Pit.Tests.Presentation
             var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _frame.Units, _frame.Watched, _frame.Projection);
             selection.Sync();
             camera.Sync();
+            // The rig centers the follow camera on the location it enters; its twin does the same.
+            _twin.CancelDamping();
             Draw();
             var before = _rig.Scene.CameraTarget.position;
             camera.Pan(new Vector2(40f, -20f));

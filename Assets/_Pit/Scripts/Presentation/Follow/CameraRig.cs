@@ -12,7 +12,8 @@ namespace Pit.Presentation.Follow
     /// frees the camera from the selection until <see cref="Follow"/>, another character is selected or another location
     /// is watched; it never takes the target off the drawn map. Entering the hub view moves the target to the hub's entry
     /// (the village gate) and frees it: in the hub it never follows (a selection change or Follow does nothing) and only
-    /// pans. Entering a location follows again, from the location's entry while nobody can be followed there.
+    /// pans. Entering a location follows again, from the location's entry while nobody can be followed there. Either way
+    /// the picture is on the new target at once: the last map's coordinates mean nothing on this one.
     /// </summary>
     public sealed class CameraRig
     {
@@ -42,27 +43,31 @@ namespace Pit.Presentation.Follow
         public float CurrentZoom { get; private set; }
 
         /// <summary>
-        /// Panned away (false) or following the selected character (true, also at the start and whenever another
-        /// character is selected).
+        /// Panned away or in the hub view (false), or following the selected character (true, also at the start and
+        /// whenever another character is selected or another location is watched).
         /// </summary>
         public bool IsFollowing { get; private set; } = true;
 
         /// <summary>
         /// Call after <see cref="UnitViews.Sync"/> and <see cref="Selection.Sync"/> of the same frame. A change of the
-        /// selected character makes the camera follow again.
+        /// selected character or of the watched location makes the camera follow again.
         /// </summary>
         public void Sync()
         {
-            // A re-bake is a change of the same location: the camera stays.
-            bool isNewLocation = _watched.Changed && _watched.IsLocation && _watched.Index != _locationIndex;
-            if (_watched.Changed && _watched.IsHub && !_isInHub)
+            bool isNewPlace = _watched.IsHub ? !_isInHub : _watched.IsLocation && _watched.Index != _locationIndex;
+            if (_watched.Changed && isNewPlace)
             {
-                MoveToEntry();
-                IsFollowing = false;
+                EnterMap();
             }
-            else if (isNewLocation || (!_watched.IsHub && _isInHub))
+            else if (_watched.Changed)
             {
-                // Another map: where the player panned to on the last one means nothing here.
+                // The same map baked again, perhaps smaller.
+                MoveTo(KeepOverMap(_scene.CameraTarget.position));
+            }
+
+            if (!_watched.IsHub && _isInHub)
+            {
+                // Out of the hub view, into a location or into none that can be read.
                 IsFollowing = true;
             }
 
@@ -83,11 +88,6 @@ namespace Pit.Presentation.Follow
 
             if (!IsFollowing || !_units.TryGetViewPosition(_selection.Selected, out var viewPosition))
             {
-                if (isNewLocation)
-                {
-                    MoveToEntry();
-                }
-
                 return;
             }
 
@@ -148,9 +148,16 @@ namespace Pit.Presentation.Follow
             return kept.Equals(local) ? position : ToWorld(kept);
         }
 
-        private void MoveToEntry()
+        /// <summary>
+        /// Another map is drawn: the target starts at its entry (a character to follow takes it on in the same frame), and
+        /// the follow camera's next update centers on the target. Not a warp, which would keep the way the camera still
+        /// had to go on the last map.
+        /// </summary>
+        private void EnterMap()
         {
-            MoveTo(ToWorld(_watched.Entry));
+            _scene.CameraTarget.position = ToWorld(_watched.Entry);
+            _scene.FollowCamera.CancelDamping();
+            IsFollowing = !_watched.IsHub;
         }
 
         /// <summary>A local position of the drawn map in the scene's space, where the target lives.</summary>

@@ -505,7 +505,9 @@ namespace Pit.Tests.Presentation
             var follow = presentation.FollowCamera;
             Assert.That(follow, Is.Not.Null);
             Assert.That(follow.Follow, Is.EqualTo(presentation.CameraTarget));
-            Assert.That(follow.GetComponent<CinemachinePositionComposer>(), Is.Not.Null, "a position composer");
+            var composer = follow.GetComponent<CinemachinePositionComposer>();
+            Assert.That(composer, Is.Not.Null, "a position composer");
+            Assert.That(composer.CenterOnActivate, Is.True, "a canceled damping centers the target (CameraRig, another location)");
             Assert.That(follow.Lens.ModeOverride, Is.EqualTo(LensSettings.OverrideModes.Orthographic));
             Assert.That(follow.Lens.OrthographicSize, Is.EqualTo(config.DefaultZoom));
             Assert.That(Vector3.Angle(follow.transform.forward, Vector3.forward), Is.LessThan(0.01f), "looks along +z, unrotated, as the 2D views expect");
