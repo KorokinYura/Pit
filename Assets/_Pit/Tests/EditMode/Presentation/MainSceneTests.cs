@@ -482,6 +482,9 @@ namespace Pit.Tests.Presentation
             Assert.That(importer.packingSettings.enableRotation, Is.False);
             Assert.That(importer.packingSettings.enableTightPacking, Is.False);
             var config = new ShippedPresentation().LoadConfig();
+            // A packed sprite's texture is its atlas's page, here in EditMode too.
+            Assert.That(config.HealthBarFrame.packed, Is.True);
+            Assert.That(config.HealthBarFrame.texture, Is.SameAs(config.HealthBarFill.texture), "one page");
             var packables = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(atlasPath).GetPackables();
             Assert.That(packables.Select(AssetDatabase.GetAssetPath), Is.EquivalentTo(new[] { AssetDatabase.GetAssetPath(config.HealthBarFrame), AssetDatabase.GetAssetPath(config.HealthBarFill) }));
         }
