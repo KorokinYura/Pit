@@ -350,9 +350,17 @@ namespace Pit.Tests.Presentation
         {
             Assert.That(config.FlashShader, Is.SameAs(AssetDatabase.LoadAssetAtPath<Shader>(PresentationRig.FlashShaderPath)));
             Assert.That(ShaderUtil.ShaderHasError(config.FlashShader), Is.False);
-            Assert.That(config.FlashSteps, Is.Not.Empty);
-            Assert.That(config.FlashSteps, Is.Ordered.Descending);
-            Assert.That(config.FlashSteps, Has.All.GreaterThan(0f).And.All.LessThanOrEqualTo(1f));
+            foreach (var steps in new[] { config.EnemyFlashSteps, config.CharacterFlashSteps, config.HealFlashSteps })
+            {
+                Assert.That(steps, Is.Not.Empty);
+                Assert.That(steps, Has.Length.EqualTo(config.EnemyFlashSteps.Length), "every flash is as long");
+                Assert.That(steps, Is.Ordered.Descending);
+                Assert.That(steps, Has.All.GreaterThan(0f).And.All.LessThanOrEqualTo(1f));
+            }
+
+            Assert.That(config.EnemyFlashSteps[0], Is.GreaterThan(0.8f), "an enemy is a white shape for a moment");
+            Assert.That(config.CharacterFlashSteps[0], Is.LessThanOrEqualTo(0.5f), "a character's face and armor stay readable");
+            Assert.That(config.HealFlashSteps[0], Is.LessThanOrEqualTo(0.5f), "so do a healed one's");
             Assert.That(config.FlashStepSeconds, Is.GreaterThan(0f));
             Assert.That(config.EnemyFlashColor, Is.EqualTo(Color.white));
             Assert.That(config.CharacterFlashColor.r, Is.GreaterThan(config.CharacterFlashColor.g).And.GreaterThan(config.CharacterFlashColor.b), "red");

@@ -194,7 +194,8 @@ namespace Pit.Presentation.Units
         public void ResetReaction(UnitView view)
         {
             view.Flash = null;
-            view.Recoil = Vector2.zero;
+            view.IsRecoiling = false;
+            view.RecoilPlace = Vector2.zero;
             ShowMaterial(view, view.OwnMaterial);
             ShowOffset(view, Vector2.zero);
         }

@@ -140,11 +140,20 @@ namespace Pit.Presentation.Units
         /// <summary>When <see cref="Flash"/> started, in the presentation's (scaled) seconds.</summary>
         public float FlashStart { get; set; }
 
-        /// <summary>The farthest point of the recoil it plays, from its feet in the view's space; zero for none.</summary>
-        public Vector2 Recoil { get; set; }
+        /// <summary>Whether it plays a recoil; its points below are from its feet, in the view's space.</summary>
+        public bool IsRecoiling { get; set; }
 
-        /// <summary>When <see cref="Recoil"/> started, in the presentation's (scaled) seconds.</summary>
+        /// <summary>When the recoil started, in the presentation's (scaled) seconds.</summary>
         public float RecoilStart { get; set; }
+
+        /// <summary>Where the recoil started: where the one before had it, else at its feet. Valid only while <see cref="IsRecoiling"/>.</summary>
+        public Vector2 RecoilFrom { get; set; }
+
+        /// <summary>Where the recoil turns back to its feet. Valid only while <see cref="IsRecoiling"/>.</summary>
+        public Vector2 RecoilPeak { get; set; }
+
+        /// <summary>Where the recoil has it now, before <see cref="Offset"/> settles it on whole pixels; zero without one.</summary>
+        public Vector2 RecoilPlace { get; set; }
 
         /// <summary>
         /// Whether <c>HitReactions</c> has it on its list; its own mark, which giving the view back leaves alone, so a view

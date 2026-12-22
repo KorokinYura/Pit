@@ -166,7 +166,9 @@ namespace Pit.Tests.Support
             Config.NumberHoldShare = 0.4f;
             // An asset, so not destroyed with the rig.
             Config.FlashShader = AssetDatabase.LoadAssetAtPath<Shader>(FlashShaderPath);
-            Config.FlashSteps = new[] { 0.9f, 0.6f, 0.2f };
+            Config.EnemyFlashSteps = new[] { 0.9f, 0.6f, 0.2f };
+            Config.CharacterFlashSteps = new[] { 0.5f, 0.3f, 0.1f };
+            Config.HealFlashSteps = new[] { 0.4f, 0.25f, 0.15f };
             Config.FlashStepSeconds = 0.05f;
             Config.EnemyFlashColor = Color.white;
             Config.CharacterFlashColor = Color.red;

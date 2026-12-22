@@ -91,11 +91,11 @@ Decided with Yura in the Plan 05 discussion (2026-12-09) and built by `docs/plan
 ## Hit reactions **[Yura, 2026-12-21]**
 
 - The one who is hit **flashes**, and an **enemy also recoils** a little. **[Yura]** A character never recoils. **[Yura, 2026-12-22]** Both start with the hit's number. **[builder]**
-- **[builder]** An enemy flashes white, a character red, so a hero in trouble is seen at a glance; a unit that is healed (by a skill or a potion) flashes green. The flash covers the whole drawn unit with its gear and dies away in steps (`EnemyFlashColor`, `CharacterFlashColor`, `HealFlashColor`, `FlashSteps`, `FlashStepSeconds` in `PresentationConfig`).
+- **[builder]** An enemy flashes white, a character red, so a hero in trouble is seen at a glance; a unit that is healed (by a skill or a potion) flashes green. The flash covers the whole drawn unit with its gear and dies away in steps; a character's and a heal's is softer than an enemy's, so the face and the armor stay readable under many attackers (`EnemyFlashColor`, `CharacterFlashColor`, `HealFlashColor`, `EnemyFlashSteps`, `CharacterFlashSteps`, `HealFlashSteps`, `FlashStepSeconds` in `PresentationConfig`).
 - **[builder]** The recoil slides the drawn enemy away from its attacker and back (`RecoilSeconds`, `RecoilDistance`), farther for a crit (`CritRecoilScale`). Only the drawing moves: where the unit stands, its bar, its shadow and where it can be clicked stay. A hit without a drawn attacker (gone, or damage with no source) only flashes.
 - **[builder]** The one who dies of the hit flashes as it falls, without a recoil.
 - Damage over time makes no flash and no recoil. **[Yura, 2026-12-22]** **[builder]** Nor does regeneration or restored mana.
-- **[builder]** A new hit starts both again; one that can start no recoil (no drawn attacker) restarts only the flash and lets a running recoil finish. Of several at the same moment on one unit, a hit is shown over a heal and a crit over a plain hit; a heal never cuts a recoil short.
+- **[builder]** A new hit starts the flash again, and pushes the enemy on from where it is drawn, away from the new attacker, without a jump back to its feet; however many hits come, it never slides beyond a single crit's distance (to the pixel: the drawing is settled on whole pixels), and it is back soon after the last one (`RecoilSeconds`). A hit from the opposite side pushes it back from where it is, so near the farthest point it only returns to about its feet. One that can start no recoil (no drawn attacker) restarts only the flash and lets a running recoil finish. Of several at the same moment on one unit, a hit is shown over a heal and a crit over a plain hit; a heal never cuts a recoil short.
 
 ## Hit effects **[Yura, 2026-12-21]**
 

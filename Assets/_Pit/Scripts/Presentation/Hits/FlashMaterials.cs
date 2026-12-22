@@ -5,8 +5,9 @@ using UnityEngine;
 namespace Pit.Presentation.Hits
 {
     /// <summary>
-    /// The materials a flashing unit is drawn with: one per kind of flash and step (<see cref="PresentationConfig.FlashSteps"/>),
-    /// made once at the start and shared by every unit that flashes, so nothing is made or set per unit.
+    /// The materials a flashing unit is drawn with: one per kind of flash and step (each kind has its own
+    /// strengths, as <see cref="PresentationConfig.EnemyFlashSteps"/>), made once at the start and shared by every unit that
+    /// flashes, so nothing is made or set per unit.
     /// </summary>
     public sealed class FlashMaterials : IDisposable
     {
@@ -20,25 +21,28 @@ namespace Pit.Presentation.Hits
         public FlashMaterials(PresentationConfig config, ViewDestroyer destroyer)
         {
             _destroyer = destroyer;
-            StepCount = config.FlashSteps.Length;
             var kinds = (FlashKind[])Enum.GetValues(typeof(FlashKind));
             _materials = new Material[kinds.Length][];
             foreach (var kind in kinds)
             {
-                var steps = new Material[StepCount];
+                float[] shares = SharesOf(kind, config);
+                var steps = new Material[shares.Length];
                 for (int step = 0; step < steps.Length; step++)
                 {
                     steps[step] = new Material(config.FlashShader) { name = $"Flash{kind}{step}" };
                     steps[step].SetColor(ColorProperty, ColorOf(kind, config));
-                    steps[step].SetFloat(ShareProperty, config.FlashSteps[step]);
+                    steps[step].SetFloat(ShareProperty, shares[step]);
                 }
 
                 _materials[(int)kind] = steps;
             }
         }
 
-        /// <summary>How many steps a flash has.</summary>
-        public int StepCount { get; }
+        /// <summary>How many steps a flash of a kind has.</summary>
+        public int StepCountOf(FlashKind kind)
+        {
+            return _materials[(int)kind].Length;
+        }
 
         public Material Of(FlashKind kind, int step)
         {
@@ -55,6 +59,16 @@ namespace Pit.Presentation.Hits
                     _destroyer.Destroy(material);
                 }
             }
+        }
+
+        private float[] SharesOf(FlashKind kind, PresentationConfig config)
+        {
+            return kind switch
+            {
+                FlashKind.Character => config.CharacterFlashSteps,
+                FlashKind.Heal => config.HealFlashSteps,
+                _ => config.EnemyFlashSteps,
+            };
         }
 
         private Color ColorOf(FlashKind kind, PresentationConfig config)

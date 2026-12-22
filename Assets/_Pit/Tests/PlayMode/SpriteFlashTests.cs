@@ -149,11 +149,17 @@ namespace Pit.Tests.PlayMode
             body.sharedMaterial = view.OwnMaterial;
             var own = Photograph(body);
             Assert.That(own.Distinct().Count(), Is.GreaterThan(4), $"{what}: a sprite is in the picture");
-            foreach (var (kind, color) in new[] { (FlashKind.Enemy, _config!.EnemyFlashColor), (FlashKind.Character, _config.CharacterFlashColor), (FlashKind.Heal, _config.HealFlashColor) })
+            var flashes = new[]
             {
-                for (int step = 0; step < materials.StepCount; step++)
+                (FlashKind.Enemy, _config!.EnemyFlashColor, _config.EnemyFlashSteps),
+                (FlashKind.Character, _config.CharacterFlashColor, _config.CharacterFlashSteps),
+                (FlashKind.Heal, _config.HealFlashColor, _config.HealFlashSteps),
+            };
+            foreach (var (kind, color, steps) in flashes)
+            {
+                for (int step = 0; step < steps.Length; step++)
                 {
-                    float share = _config.FlashSteps[step];
+                    float share = steps[step];
                     body.sharedMaterial = materials.Of(kind, step);
                     AssertMixed(own, Photograph(body), color, share, 1f, $"{what}, {kind}, step {step}");
                     body.color = new Color(tint.r, tint.g, tint.b, tint.a * 0.5f);

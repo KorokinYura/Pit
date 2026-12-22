@@ -301,16 +301,106 @@ namespace Pit.Tests.Presentation
             var view = ViewOf(_rat);
             Hit(_rat, _hero);
             Draw(_rig.Config.RecoilSeconds * 0.5f);
-            Assert.That(OffsetOf(view), Is.Not.EqualTo(Vector2.zero), "precondition: it recoils");
+            var before = OffsetOf(view);
+            Assert.That(before, Is.Not.EqualTo(Vector2.zero), "precondition: it recoils");
             Assert.That(view.Body.sharedMaterial, Is.Not.SameAs(_materials.Of(FlashKind.Enemy, 0)), "precondition: the first flash is past");
 
             Hit(_rat, _hero);
 
             AssertFlash(view, FlashKind.Enemy, 0);
+            Assert.That(OffsetOf(view), Is.EqualTo(before), "goes on from where it is");
+            Draw(_rig.Config.RecoilSeconds * 0.25f);
+            Assert.That(OffsetOf(view).magnitude, Is.GreaterThan(before.magnitude), "farther out");
+            Draw(_rig.Config.RecoilSeconds * 0.25f);
+            Assert.That(OffsetOf(view).magnitude, Is.EqualTo(_rig.Config.RecoilDistance * _rig.Config.CritRecoilScale).Within(Pixel), "as far as a crit");
+            AssertAway(view, _hero, OffsetOf(view));
+            AssertWholePixels(OffsetOf(view));
+            Assert.That(_reactions.ActiveCount, Is.EqualTo(1), "one view, animated once");
+            Draw(_rig.Config.RecoilSeconds * 0.5f + Step);
+            Assert.That(OffsetOf(view), Is.EqualTo(Vector2.zero), "over as soon after the last hit as a single one's");
+            Assert.That(_reactions.ActiveCount, Is.Zero);
+        }
+
+        /// <summary>
+        /// Blows faster than a recoil, crits among them, at every point of it, from one side or from two by turns: each starts
+        /// where the enemy is drawn and none carries it beyond a crit's distance.
+        /// </summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ManyHits_NoJump_NeverBeyondACrit(bool isFromBothSides)
+        {
+            // Mirrors the hero's place across the rat.
+            var other = _sim.SpawnEnemy("rat", "field", _ratPlace * 2f - _heroPlace);
+            _sim.Tick();
+            Draw(1f);
+            var view = ViewOf(_rat);
+            float farthest = _rig.Config.RecoilDistance * _rig.Config.CritRecoilScale;
+            for (int i = 0; i < 24; i++)
+            {
+                Wound(_rat);
+                var before = OffsetOf(view);
+
+                Hit(_rat, isFromBothSides && i % 2 == 1 ? other : _hero, isCritical: i % 3 == 2);
+
+                Assert.That(OffsetOf(view), Is.EqualTo(before), $"hit {i} starts where the enemy is");
+                // From a third of the way out to well on the way back.
+                for (int frame = 0; frame <= 3 + i % 8; frame++)
+                {
+                    Draw(0.02f);
+                    // Rounded to whole pixels each way.
+                    Assert.That(OffsetOf(view).magnitude, Is.LessThanOrEqualTo(farthest + Pixel * 0.75f), $"hit {i}, frame {frame}");
+                }
+            }
+
+            Draw(_rig.Config.RecoilSeconds);
+            Assert.That(OffsetOf(view), Is.EqualTo(Vector2.zero));
+            Assert.That(_reactions.ActiveCount, Is.Zero);
+        }
+
+        /// <summary>A push from the other side, early on the way out, carries the enemy past its feet toward the first attacker.</summary>
+        [Test]
+        public void HitFromTheOtherSide_PushedBackPastItsFeet()
+        {
+            // Mirrors the hero's place across the rat.
+            var other = _sim.SpawnEnemy("rat", "field", _ratPlace * 2f - _heroPlace);
+            _sim.Tick();
+            Draw(1f);
+            var view = ViewOf(_rat);
+            Hit(_rat, _hero);
+            // Half as far out as it goes.
+            Draw(_rig.Config.RecoilSeconds / 6f);
+            AssertAway(view, _hero, OffsetOf(view));
+
+            Hit(_rat, other);
+            Draw(_rig.Config.RecoilSeconds * 0.5f);
+
+            Assert.That(OffsetOf(view).magnitude, Is.EqualTo(_rig.Config.RecoilDistance * 0.5f).Within(Pixel));
+            AssertAway(view, other, OffsetOf(view));
+            Draw(_rig.Config.RecoilSeconds * 0.5f + Step);
+            Assert.That(OffsetOf(view), Is.EqualTo(Vector2.zero));
+        }
+
+        /// <summary>A view given back in the middle of a recoil: the next unit's starts at its feet and goes as far as any single one.</summary>
+        [Test]
+        public void ViewRetakenDuringRecoil_NextRecoilsFromItsFeet()
+        {
+            var view = ViewOf(_rat);
+            Hit(_rat, _hero);
+            Draw(_rig.Config.RecoilSeconds * 0.5f);
+            // Died in a tick no frame saw: no corpse.
+            _sim.RequestDamage(_rat, 1000);
+            _sim.Tick(2);
+            Draw(Step);
+            var next = _sim.SpawnEnemy("rat", "field", _ratPlace);
+            _sim.Tick();
+            Draw(1f);
+            Assert.That(ViewOf(next), Is.SameAs(view), "precondition: the same view");
+
+            Hit(next, _hero);
+
             Assert.That(OffsetOf(view), Is.EqualTo(Vector2.zero));
             Draw(_rig.Config.RecoilSeconds * 0.5f);
             Assert.That(OffsetOf(view).magnitude, Is.EqualTo(_rig.Config.RecoilDistance).Within(Pixel));
-            Assert.That(_reactions.ActiveCount, Is.EqualTo(1), "one view, animated once");
         }
 
         /// <summary>A view given back in the middle of a flash and a recoil: its unit gone unseen, or its location no longer watched.</summary>
@@ -546,22 +636,22 @@ namespace Pit.Tests.Presentation
         public void Materials_ColorAndShareOfEachStep_DestroyedOnDispose()
         {
             var config = _rig.Config;
-            Assert.That(_materials.StepCount, Is.EqualTo(config.FlashSteps.Length));
-            var colors = new Dictionary<FlashKind, Color>
+            var flashes = new[]
             {
-                [FlashKind.Enemy] = config.EnemyFlashColor,
-                [FlashKind.Character] = config.CharacterFlashColor,
-                [FlashKind.Heal] = config.HealFlashColor,
+                (Kind: FlashKind.Enemy, Color: config.EnemyFlashColor, Steps: config.EnemyFlashSteps),
+                (Kind: FlashKind.Character, Color: config.CharacterFlashColor, Steps: config.CharacterFlashSteps),
+                (Kind: FlashKind.Heal, Color: config.HealFlashColor, Steps: config.HealFlashSteps),
             };
             var made = new List<Material>();
-            foreach (var (kind, color) in colors)
+            foreach (var (kind, color, steps) in flashes)
             {
-                for (int step = 0; step < config.FlashSteps.Length; step++)
+                Assert.That(_materials.StepCountOf(kind), Is.EqualTo(steps.Length), $"{kind}");
+                for (int step = 0; step < steps.Length; step++)
                 {
                     var material = _materials.Of(kind, step);
                     Assert.That(material.shader, Is.SameAs(config.FlashShader));
                     Assert.That(material.GetColor("_FlashColor"), Is.EqualTo(color), $"{kind}");
-                    Assert.That(material.GetFloat("_FlashShare"), Is.EqualTo(config.FlashSteps[step]), $"{kind}, step {step}");
+                    Assert.That(material.GetFloat("_FlashShare"), Is.EqualTo(steps[step]), $"{kind}, step {step}");
                     made.Add(material);
                 }
             }

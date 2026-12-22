@@ -175,8 +175,12 @@ namespace Pit.Presentation
         [Header("Hit reactions")]
         [Tooltip("Draws a flashing unit's layers (SpriteFlash.shader): as the default sprite material, mixed toward the flash's color.")]
         public Shader FlashShader = null!;
-        [Tooltip("How much of the flash's color each step of a flash shows, first to last (1 is that color alone); then the unit is drawn as before.")]
-        public float[] FlashSteps = null!;
+        [Tooltip("How much of the flash's color each step of a hit enemy's flash shows, first to last (1 is that color alone); then it is drawn as before.")]
+        public float[] EnemyFlashSteps = { 0.9f, 0.6f, 0.2f };
+        [Tooltip("The same for a character that is hit: softer, so its face and armor stay readable while many hit it.")]
+        public float[] CharacterFlashSteps = { 0.5f, 0.33f, 0.11f };
+        [Tooltip("The same for whoever is healed.")]
+        public float[] HealFlashSteps = { 0.5f, 0.33f, 0.11f };
         [Tooltip("How long each step of a flash lasts (seconds of scaled time).")]
         [Min(0f)]
         public float FlashStepSeconds;
@@ -191,7 +195,8 @@ namespace Pit.Presentation
         public float RecoilSeconds;
         [Tooltip("How far it slides, in screen tiles; settled on whole pixels of its sheet.")]
         public float RecoilDistance;
-        [Tooltip("A crit slides it this many times farther.")]
+        [Tooltip("A crit slides it this many times farther; hits in a row never slide it beyond that.")]
+        [Min(1f)]
         public float CritRecoilScale;
 
         [Header("Hit effects")]

@@ -11,8 +11,8 @@ namespace Pit.Presentation.Hits
     /// What a hit or a heal does to the drawn unit: it flashes (an enemy that is hit, a character that is hit and a healed
     /// unit each in their own color), and a standing enemy that is hit slides away from its attacker's drawn feet and back,
     /// farther for a crit. Damage over time and regeneration show nothing here. Of one tick's events on a unit a hit wins
-    /// over a heal and a crit over a plain hit; a new one starts the flash and the recoil again, but one that has no recoil
-    /// of its own (a heal, a hit without a drawn attacker) lets the one playing finish.
+    /// over a heal and a crit over a plain hit; a new one starts the flash again and the recoil anew from where the unit is, but
+    /// one that has no recoil of its own (a heal, a hit without a drawn attacker) lets the one playing finish.
     /// Drawing only: it moves the sprite layers and changes their material (<see cref="UnitViewFactory"/>). The state is on
     /// the <see cref="UnitView"/>, and whoever gives a view back clears it (<see cref="UnitViewFactory.ResetReaction"/>);
     /// this class only walks the views it started.
@@ -98,7 +98,10 @@ namespace Pit.Presentation.Hits
             }
         }
 
-        /// <summary>Away from where the attacker is drawn; nowhere when it isn't, or stands at the same spot.</summary>
+        /// <summary>
+        /// On from where the enemy is now, away from where the attacker is drawn, no farther than a crit alone goes; none when
+        /// the attacker isn't drawn, or stands at the same spot.
+        /// </summary>
         private void Recoil(UnitView view, in HitEvent hit, float now)
         {
             if (!_units.TryGetDrawn(hit.Source, out var attacker))
@@ -113,9 +116,12 @@ namespace Pit.Presentation.Hits
                 return;
             }
 
-            float distance = _config.RecoilDistance * _scene.Grid.cellSize.x * (hit.IsCritical ? _config.CritRecoilScale : 1f);
-            view.Recoil = away * distance;
+            float distance = _config.RecoilDistance * _scene.Grid.cellSize.x;
+            float critDistance = distance * _config.CritRecoilScale;
+            view.IsRecoiling = true;
             view.RecoilStart = now;
+            view.RecoilFrom = view.RecoilPlace;
+            view.RecoilPeak = Vector2.ClampMagnitude(view.RecoilPlace + (away * (hit.IsCritical ? critDistance : distance)), critDistance);
         }
 
         private void Animate(float now)
@@ -126,7 +132,7 @@ namespace Pit.Presentation.Hits
                 AnimateFlash(view, now);
                 AnimateRecoil(view, now);
                 // Over, or the view was given back in the meantime.
-                if (view.Flash == null && view.Recoil == Vector2.zero)
+                if (view.Flash == null && !view.IsRecoiling)
                 {
                     view.IsReacting = false;
                     int last = _active.Count - 1;
@@ -145,7 +151,7 @@ namespace Pit.Presentation.Hits
 
             // Compared before the cast: a step of no length is over at once.
             float step = (now - view.FlashStart) / _config.FlashStepSeconds;
-            if (step < _materials.StepCount)
+            if (step < _materials.StepCountOf(kind))
             {
                 _factory.ShowMaterial(view, _materials.Of(kind, (int)step));
                 return;
@@ -155,10 +161,13 @@ namespace Pit.Presentation.Hits
             _factory.ShowMaterial(view, view.OwnMaterial);
         }
 
-        /// <summary>Out and back along half a sine wave, on whole pixels of the unit's sheet, so its pixels stay on their grid.</summary>
+        /// <summary>
+        /// Out to the peak and back to the feet along half a sine wave, on whole pixels of the unit's sheet, so its pixels
+        /// stay on their grid. The way out is from where the recoil started, so it never leaves the reach of its two ends.
+        /// </summary>
         private void AnimateRecoil(UnitView view, float now)
         {
-            if (view.Recoil == Vector2.zero)
+            if (!view.IsRecoiling)
             {
                 return;
             }
@@ -166,14 +175,17 @@ namespace Pit.Presentation.Hits
             float progress = (now - view.RecoilStart) / _config.RecoilSeconds;
             if (!(progress < 1f))
             {
-                view.Recoil = Vector2.zero;
+                view.IsRecoiling = false;
+                view.RecoilPlace = Vector2.zero;
                 _factory.ShowOffset(view, Vector2.zero);
                 return;
             }
 
+            var from = progress < 0.5f ? view.RecoilFrom : Vector2.zero;
+            view.RecoilPlace = from + ((view.RecoilPeak - from) * Mathf.Sin(progress * Mathf.PI));
             float pixels = view.Look!.Idle.Frames[0].pixelsPerUnit;
-            var offset = view.Recoil * (Mathf.Sin(progress * Mathf.PI) * pixels);
-            _factory.ShowOffset(view, new Vector2(Mathf.Round(offset.x), Mathf.Round(offset.y)) / pixels);
+            var settled = view.RecoilPlace * pixels;
+            _factory.ShowOffset(view, new Vector2(Mathf.Round(settled.x), Mathf.Round(settled.y)) / pixels);
         }
     }
 }
