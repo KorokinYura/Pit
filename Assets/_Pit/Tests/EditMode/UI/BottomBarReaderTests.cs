@@ -142,7 +142,7 @@ namespace Pit.Tests.UI
             Read(stage);
             Assert.That(stage.Snapshot.Slots[0].CanBeUsed, Is.False, "no weapon");
             Assert.That(stage.Snapshot.Slots[1].CanBeUsed, Is.True, "it needs nothing");
-            Assert.That(stage.Snapshot.Gear.Held, Is.EqualTo(WeaponType.None));
+            Assert.That(stage.Snapshot.User.Gear.Held, Is.EqualTo(WeaponType.None));
 
             stage.Sim.Equip(stage.Hero, "wooden_shield", default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand));
             Read(stage);
@@ -151,7 +151,7 @@ namespace Pit.Tests.UI
             stage.Sim.Equip(stage.Hero, "rusty_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
             Read(stage);
             Assert.That(stage.Snapshot.Slots[0].CanBeUsed, Is.True, "a sword in hand");
-            Assert.That(stage.Snapshot.Gear.Held, Is.EqualTo(WeaponType.OneHandedSword | WeaponType.Shield));
+            Assert.That(stage.Snapshot.User.Gear.Held, Is.EqualTo(WeaponType.OneHandedSword | WeaponType.Shield));
         }
 
         /// <summary>

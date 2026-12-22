@@ -246,6 +246,12 @@ namespace Pit.Tests.PlayMode
         public void SetDecisions(bool isOn)
         {
             World.Unmanaged.ResolveSystemStateRef(World.GetExistingSystem<CharacterDecisionSystem>()).Enabled = isOn;
+            SetEnemyDecisions(isOn);
+        }
+
+        /// <summary>Turns only the enemies' decisions on or off, as <see cref="SetDecisions"/>.</summary>
+        public void SetEnemyDecisions(bool isOn)
+        {
             World.Unmanaged.ResolveSystemStateRef(World.GetExistingSystem<EnemyDecisionSystem>()).Enabled = isOn;
         }
 

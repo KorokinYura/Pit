@@ -140,6 +140,40 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.Hire.interactable, Is.True);
         }
 
+        /// <summary>
+        /// The shipped classes in the shipped tavern: the warrior first, then the archer with its own icon, dimmed until someone is
+        /// hired; chosen, it shows its numbers and the bow and the armor it starts with, and the hire is allowed.
+        /// </summary>
+        [Test]
+        public void Tavern_ListsArcher()
+        {
+            _stage.Dispose();
+            _stage = new GroupPanelStage(hasWindows: true, content: new ArcherContent().CreateShipped());
+            Frame();
+            var id = new ContentId(ArcherContent.Archer);
+            var view = Open();
+            var archer = Row(view, id);
+
+            Assert.That(view.ClassRows.Where(row => row.gameObject.activeSelf).Select(row => row.Class), Is.EqualTo(new[] { Warrior, id }));
+            Assert.That(Controller().Chosen, Is.EqualTo(Warrior));
+            Assert.That((archer.Name.text, archer.Icon.sprite.name), Is.EqualTo(("Archer", "archer")));
+            Assert.That(archer.Starter.gameObject.activeSelf, Is.False);
+            Assert.That(archer.Name.color, Is.EqualTo(Config.DisabledTextColor));
+            _stage.Hover(archer.Tip);
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo(RosterRefusals.NotStarter));
+            _stage.Leave(archer.Tip);
+
+            Sim.Hire("Mira", "warrior");
+            Frame();
+            _stage.Click(archer.Button);
+            Frame();
+
+            Assert.That(view.Headers[1].text, Is.EqualTo("Archer, level 1"));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "80", "12", "3" }));
+            Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item("short_bow"), Item("leather_armor") }));
+            Assert.That(archer.Name.color, Is.EqualTo(Config.TitleColor), "chosen, no longer dimmed");
+        }
+
         [Test]
         public void ClassNumbers_LevelOneWithoutGear_StartsWearingOnePerLine()
         {

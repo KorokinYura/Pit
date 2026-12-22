@@ -56,6 +56,23 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Tooltip.Description.text, Does.Not.Contain(warning));
         }
 
+        /// <summary>A shot's range on the bar is the hero's, and follows its ShotRange while the pointer stays on the slot.</summary>
+        [Test]
+        public void Slot_Tooltip_ShotRange_IsTheHeros()
+        {
+            using var stage = new BottomBarStage(content: new ArcherContent().Create());
+            stage.SetSlot(stage.Hero, 0, skillKey: ArcherContent.PowerShot);
+            stage.Refresh();
+            stage.Hover(stage.View.Slots[0]);
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain("\nShoots an arrow\n").And.Contain("\nRange 6\n"));
+
+            stage.Sim.SetKnownLevel(stage.Hero, ArcherContent.EagleEye, 1);
+            stage.Sim.Tick(2);
+            stage.Refresh();
+
+            Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain("\nRange 7\n"));
+        }
+
         /// <summary>A skill's tooltip on the bar says its known level (Plan 06 M3), and says it again when the skill is raised under the pointer.</summary>
         [Test]
         public void Slot_Tooltip_KnownLevel_FollowsARaise()

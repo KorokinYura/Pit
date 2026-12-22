@@ -93,6 +93,37 @@ namespace Pit.Tests.UI
             Assert.That(Drawn(), Is.EqualTo($"{description}\nMax health +10%\nArmor: heavy"));
         }
 
+        /// <summary>
+        /// A shot's range in the window is the character's: of a known skill and of one still to learn; it follows when the
+        /// character learns to shoot farther under the pointer.
+        /// </summary>
+        [Test]
+        public void Tooltip_ShotRange_IsTheCharacters()
+        {
+            var content = new ArcherContent().Create();
+            var warrior = content.Classes.Find(characterClass => characterClass.Key == "warrior");
+            warrior.Skills.Add(ArcherContent.PowerShot);
+            warrior.Learnable.Add(new LearnableSkillDefinition { Skill = ArcherContent.ArcaneArrow });
+            _stage.Dispose();
+            _stage = new InventoryStage(content: content);
+            var view = Open();
+            var shot = SlotOf(view.ActiveGrid, ArcherContent.PowerShot);
+            _stage.Panel.Hover(shot);
+            Assert.That(Drawn(), Does.Contain("\nShoots an arrow\n").And.Contain("\nRange 6\n"));
+
+            Sim.SetKnownLevel(_stage.Hero, ArcherContent.EagleEye, 1);
+            Sim.Tick(2);
+            _stage.Refresh();
+            Assert.That(Drawn(), Does.Contain("\nRange 7\n"), "the shown tooltip follows");
+
+            _stage.Panel.Leave(shot);
+            _stage.Click(view.Tabs[(int)SkillTab.Learn]);
+            _stage.Refresh();
+            var row = view.Rows.Single(shown => shown.gameObject.activeSelf && shown.Drawn.Skill == new ContentId(ArcherContent.ArcaneArrow));
+            _stage.Panel.Hover(row);
+            Assert.That(Drawn(), Does.Contain("\nRange 7\n"), "of a skill to learn too");
+        }
+
         private SkillsView Open()
         {
             return _stage.Panel.Open<SkillsView>(WindowId.Skills, _stage.Hero);

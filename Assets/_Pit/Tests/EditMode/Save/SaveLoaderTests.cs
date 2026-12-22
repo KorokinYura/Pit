@@ -89,6 +89,59 @@ namespace Pit.Tests.Save
             Assert.That(Enumerable.Range(0, equipment.Length).All(slot => equipment[slot].IsEmpty), Is.True, "no armor added on load");
         }
 
+        /// <summary>An archer (Plan 06 M5) comes back as it was: its class, level, skills, bar and what it holds, on the shipped content.</summary>
+        [Test]
+        public void Archer_RoundTrip()
+        {
+            var content = new ArcherContent().CreateShipped();
+            string json = _serializer.Serialize(SaveOf(
+                world =>
+                {
+                    world.Hire("starter", "warrior");
+                    var hired = world.Hire("a", ArcherContent.Archer);
+                    world.SetLevel(hired, 4);
+                    world.Gold = 1400;
+                    world.Learn(hired, ArcherContent.ArcaneArrow);
+                    world.Learn(hired, ArcherContent.EagleEye);
+                    world.Raise(hired, ArcherContent.PowerShot);
+                    world.SetSkillBarSlot(hired, 3, ArcherContent.ArcaneArrow, null, isLooped: true);
+                    world.Equip(hired, BowContent.RuneBow, 0);
+                },
+                content));
+
+            using var sim = LoadedWorld(json, content, out var report);
+            sim.Tick();
+
+            Assert.That(report.Warnings, Is.Empty);
+            var archer = sim.FindCharacter("a");
+            var character = sim.EntityManager.GetComponentData<Character>(archer);
+            Assert.That((character.ClassId, character.Level), Is.EqualTo((new ContentId(ArcherContent.Archer), 4)));
+            Assert.That((sim.KnownLevel(archer, ArcherContent.PowerShot), sim.KnownLevel(archer, ArcherContent.ArcaneArrow), sim.KnownLevel(archer, ArcherContent.EagleEye)), Is.EqualTo((2, 1, 1)));
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(archer);
+            Assert.That((bar[0].SkillId, bar[0].IsLooped), Is.EqualTo((new ContentId(ArcherContent.PowerShot), true)));
+            Assert.That((bar[3].SkillId, bar[3].IsLooped), Is.EqualTo((new ContentId(ArcherContent.ArcaneArrow), true)));
+            Assert.That(sim.SeenItem(sim.EquipmentOf(archer), 0), Is.EqualTo(new ContentId(BowContent.RuneBow)));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(archer).Value.ShotRange, Is.EqualTo(10), "Eagle eye works after the load");
+        }
+
+        /// <summary>A save from before the archer shipped loads as before, and the new class can then be hired. A class is saved by its key, not by its place.</summary>
+        [Test]
+        public void OldSave_WithoutArcher_Loads()
+        {
+            var old = new ArcherContent().CreateShipped();
+            Assert.That(old.Classes.RemoveAll(characterClass => characterClass.Key == ArcherContent.Archer), Is.EqualTo(1), "precondition");
+            string json = _serializer.Serialize(SaveOf(world => world.Hire("a", "warrior"), old));
+            var content = new ArcherContent().CreateShipped();
+            content.Classes.Reverse();
+
+            using var sim = LoadedWorld(json, content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<Character>(sim.FindCharacter("a")).ClassId, Is.EqualTo(new ContentId("warrior")));
+            sim.Gold = 1_000_000;
+            Assert.That(sim.Hire("b", ArcherContent.Archer), Is.Not.EqualTo(Entity.Null), "the hired count came with the save");
+        }
+
         [Test]
         public void Load_GroupInLocation_ReentersWithFullHealth()
         {

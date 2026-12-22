@@ -15,8 +15,9 @@ namespace Pit.UI.Common
     /// <summary>
     /// What each skill (on each of its levels), consumable, effect (at its own strength; at another, written when first
     /// asked for), bow's shot and armor set's step gives, written from the baked content a line each, for the tooltips and
-    /// the item card, and which items each set holds. The texts are built when the content changes, so a tooltip only looks
-    /// one up and no view reads the world. Stats are named and written as the stats window has them (<see cref="UiConfig.StatLines"/>).
+    /// the item card, and which items each set holds. The texts are built when the content changes (a shot's with a
+    /// character's own range when first asked for), so a tooltip only looks one up and no view reads the world. Stats are
+    /// named and written as the stats window has them (<see cref="UiConfig.StatLines"/>).
     /// </summary>
     public sealed class ContentFacts
     {
@@ -35,12 +36,13 @@ namespace Pit.UI.Common
         private readonly EntityQuery _simConfig;
         private readonly EntityQuery _effectRules;
         private readonly EntityQuery _regenRules;
-        private readonly Dictionary<ContentId, string> _skills = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _uses = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _basicAttacks = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _effects = new Dictionary<ContentId, string>();
         // Each skill's texts by level (index 0 = level 1).
         private readonly Dictionary<ContentId, LevelTexts> _levels = new Dictionary<ContentId, LevelTexts>();
+        // A shot's text with a character's shot range in it: written when first asked for, then kept.
+        private readonly Dictionary<(ContentId Skill, int Level, bool LacksMana, int ShotRange), string> _rangedShots = new Dictionary<(ContentId Skill, int Level, bool LacksMana, int ShotRange), string>();
         // Each effect's modifiers and damage per second, kept from the blob for the texts at other strengths.
         private readonly Dictionary<ContentId, EffectValues> _effectValues = new Dictionary<ContentId, EffectValues>();
         // An effect's text at a strength other than its own, by ScaledKey: written when first asked for, then kept.
@@ -114,14 +116,19 @@ namespace Pit.UI.Common
         /// <summary>What a sleeping toggle waits for, by RegenRules: "Asleep: wakes at 30% mana".</summary>
         public string AsleepToggle { get; private set; } = "";
 
-        /// <summary>What a skill gives on level 1, as learning gives it; empty for an unknown one.</summary>
-        public string Skill(ContentId skill) => Find(_skills, skill);
-
-        /// <summary>What a skill gives on a level, cut into 1…its maximum; empty for an unknown one.</summary>
+        /// <summary>What a skill gives on a level (1: as learning gives it), cut into 1…its maximum; empty for an unknown one.</summary>
         /// <param name="lacksMana">The character's mana is short of the cost: its line is in <see cref="UiConfig.WarningColor"/>.</param>
-        public string Skill(ContentId skill, int level, bool lacksMana = false)
+        /// <param name="shotRange">The character's ShotRange, in tenths of a tile, for a shot's range; 0 for the skill's own.</param>
+        public string Skill(ContentId skill, int level = 1, bool lacksMana = false, int shotRange = 0)
         {
-            return _levels.TryGetValue(skill, out var texts) ? (lacksMana ? texts.LackingMana : texts.Values)[texts.IndexOf(level)] : string.Empty;
+            if (!_levels.TryGetValue(skill, out var texts))
+            {
+                return string.Empty;
+            }
+
+            int index = texts.IndexOf(level);
+            string own = (lacksMana ? texts.LackingMana : texts.Values)[index];
+            return texts.IsShot && shotRange != 0 ? RangedShot(skill, index + 1, lacksMana, shotRange, own) : own;
         }
 
         /// <summary>"Level 2/5", the level cut into 1…the maximum; empty for a skill of one level and an unknown one.</summary>
@@ -208,6 +215,32 @@ namespace Pit.UI.Common
             return _setPieces.TryGetValue(set, out var pieces) ? pieces : System.Array.Empty<ContentId>();
         }
 
+        /// <param name="own">The text with the skill's own range, said while the content is missing.</param>
+        private string RangedShot(ContentId skill, int level, bool lacksMana, int shotRange, string own)
+        {
+            var key = (skill, level, lacksMana, shotRange);
+            if (_rangedShots.TryGetValue(key, out string text))
+            {
+                return text;
+            }
+
+            if (!_content.TryGetSingleton<ContentDatabase>(out var content) || !content.Blob.IsCreated)
+            {
+                return own;
+            }
+
+            ref var blob = ref content.Blob.Value;
+            int index = blob.FindSkill(skill);
+            if (index < 0)
+            {
+                return own;
+            }
+
+            text = TextOf(ref blob, ref blob.Skills[index], level, isUse: false, lacksMana ? default(ColorTag).Of(_config.WarningColor) : "", shotRange);
+            _rangedShots[key] = text;
+            return text;
+        }
+
         private string Find(Dictionary<ContentId, string> texts, ContentId id)
         {
             return texts.TryGetValue(id, out string text) ? text : string.Empty;
@@ -221,8 +254,8 @@ namespace Pit.UI.Common
                 _stats[line.Stat] = line;
             }
 
-            _skills.Clear();
             _levels.Clear();
+            _rangedShots.Clear();
             _scaledEffects.Clear();
             _effectValues.Clear();
             _uses.Clear();
@@ -247,9 +280,7 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Skills.Length; i++)
             {
                 ref var skill = ref blob.Skills[i];
-                var texts = LevelTextsOf(ref blob, ref skill, warning);
-                _levels[skill.Id] = texts;
-                _skills[skill.Id] = texts.Values[0];
+                _levels[skill.Id] = LevelTextsOf(ref blob, ref skill, warning);
                 if (default(SkillRequirements).IsBound(ref skill))
                 {
                     _needs[skill.Id] = NeedsOf(ref skill, warning);
@@ -371,7 +402,7 @@ namespace Pit.UI.Common
         private LevelTexts LevelTextsOf(ref ContentBlob blob, ref SkillBlob skill, string warning)
         {
             int count = skill.MaxLevel;
-            var texts = new LevelTexts(values: new string[count], lackingMana: new string[count], titles: new string[count], next: new string[count]);
+            var texts = new LevelTexts(skill.IsShot, values: new string[count], lackingMana: new string[count], titles: new string[count], next: new string[count]);
             for (int level = 1; level <= count; level++)
             {
                 texts.Values[level - 1] = TextOf(ref blob, ref skill, level, isUse: false);
@@ -416,11 +447,12 @@ namespace Pit.UI.Common
 
         /// <param name="isUse">A consumable's use: no damage and no reach.</param>
         /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
-        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, bool isUse, string costColor = "")
+        /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
+        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, bool isUse, string costColor = "", int shotRange = 0)
         {
             var number = default(NumberText);
             _text.Clear();
-            AppendLevel(ref blob, ref skill, level, isUse, isWhole: true, costColor);
+            AppendLevel(ref blob, ref skill, level, isUse, isWhole: true, costColor, shotRange);
             if (skill.InventorySlotBonus > 0)
             {
                 number.AppendWhole(NewLine().Append("Inventory +"), skill.InventorySlotBonus).Append(" slots");
@@ -435,18 +467,24 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// What a level gives, a line each: damage, heal, mana restore, effect (at the level's strength), reach, then for a
-        /// toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's modifiers.
+        /// What a level gives, a line each: that it is a shot, damage, heal, mana restore, effect (at the level's strength), reach,
+        /// then for a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's modifiers.
         /// </summary>
         /// <param name="isUse">A consumable's use: no damage and no reach.</param>
         /// <param name="isWhole">
-        /// With what no level changes: the range or radius, that a toggle stays on, and an effect's duration and chance. False
-        /// for a next level's lines.
+        /// With what no level changes: that it is a shot, the range or radius, that a toggle stays on, and an effect's duration
+        /// and chance. False for a next level's lines.
         /// </param>
         /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
-        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isUse, bool isWhole, string costColor = "")
+        /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
+        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isUse, bool isWhole, string costColor = "", int shotRange = 0)
         {
             ref var level = ref skill.AtLevel(levelNumber);
+            if (isWhole && !isUse && skill.IsShot)
+            {
+                NewLine().Append("Shoots an arrow");
+            }
+
             if (!isUse && level.Damages)
             {
                 AppendDamage(skill.Kind, ref level);
@@ -470,7 +508,7 @@ namespace Pit.UI.Common
 
             if (isWhole && !isUse)
             {
-                AppendReach(ref skill);
+                AppendReach(ref skill, shotRange);
             }
 
             if (isWhole && skill.IsToggle)
@@ -634,8 +672,9 @@ namespace Pit.UI.Common
             }
         }
 
-        /// <summary>"Range 0.5" for an enemy or an ally, "Radius 20" for the group, nothing for oneself.</summary>
-        private void AppendReach(ref SkillBlob skill)
+        /// <summary>"Range 0.5" for an enemy or an ally, "Radius 20" for the group, nothing for oneself; how far, as the simulation reaches.</summary>
+        /// <param name="shotRange">The user's, in tenths of a tile: only a shot has it.</param>
+        private void AppendReach(ref SkillBlob skill, int shotRange)
         {
             if (skill.IsPassive || skill.Target == SkillTarget.Self)
             {
@@ -643,7 +682,8 @@ namespace Pit.UI.Common
             }
 
             NewLine().Append(skill.Target == SkillTarget.Group ? "Radius " : "Range ");
-            default(NumberText).AppendTenths(_text, (long)math.round(skill.Range * 10f));
+            float range = default(CombatRules).ReachOf(ref skill, new StatBlock { ShotRange = shotRange }).Range;
+            default(NumberText).AppendTenths(_text, (long)math.round(range * 10f));
         }
 
         /// <summary>Ticks as seconds with at most one decimal: "15 s", "2.5 s".</summary>
@@ -670,13 +710,16 @@ namespace Pit.UI.Common
         /// </summary>
         private readonly struct LevelTexts
         {
+            /// <summary>Whether it reaches as far as its user shoots, so that its text depends on the user.</summary>
+            public readonly bool IsShot;
             public readonly string[] Values;
             public readonly string[] LackingMana;
             public readonly string[] Titles;
             public readonly string[] Next;
 
-            public LevelTexts(string[] values, string[] lackingMana, string[] titles, string[] next)
+            public LevelTexts(bool isShot, string[] values, string[] lackingMana, string[] titles, string[] next)
             {
+                IsShot = isShot;
                 Values = values;
                 LackingMana = lackingMana;
                 Titles = titles;

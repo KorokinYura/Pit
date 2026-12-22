@@ -83,6 +83,66 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("spark")), "Damage 100% of physical attack (magic)", "Range 0.5", "Cooldown 2 s");
         }
 
+        /// <summary>
+        /// A shot says so, and its range is the character's where the tooltip knows one: the skill's own and the character's
+        /// ShotRange (in tenths of a tile), as the simulation adds them (CombatRules.ReachOf). A blow's range has no such bonus,
+        /// and the next level's lines say neither, as no level changes them.
+        /// </summary>
+        [Test]
+        public void Shot_Tooltip_RangeWithBonus()
+        {
+            var aimed = Id("aimed_shot");
+            string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_config.WarningColor)}>";
+
+            AssertLines(_facts.Skill(aimed), "Shoots an arrow", "Damage 400% of physical attack", "Range 6", "Costs 10 mana", "Cooldown 8 s");
+            AssertLines(_facts.Skill(aimed, 1, shotRange: 10), "Shoots an arrow", "Damage 400% of physical attack", "Range 7", "Costs 10 mana", "Cooldown 8 s");
+            AssertLines(_facts.Skill(aimed, 2, lacksMana: true, shotRange: 15), "Shoots an arrow", "Damage 440% of physical attack", "Range 7.5", $"{warning}Costs 10 mana</color>", "Cooldown 8 s");
+            Assert.That(_facts.Skill(aimed, 9, shotRange: 10), Is.EqualTo(_facts.Skill(aimed, 2, shotRange: 10)), "cut to the maximum");
+            AssertLines(_facts.NextLevel(aimed, 1), "Next level:", "Damage 440% of physical attack");
+
+            Assert.That(_facts.Skill(Id("whirlwind"), 1, shotRange: 10), Is.SameAs(_facts.Skill(Id("whirlwind"))), "a blow reaches as far");
+            Assert.That(_facts.Skill(Id("nothing"), 1, shotRange: 10), Is.Empty);
+        }
+
+        /// <summary>A range with a bonus is written from the content of the last read, and once; without the content the skill's own range is said.</summary>
+        [Test]
+        public void Shot_RangeWithBonus_FollowsTheContent()
+        {
+            var aimed = Id("aimed_shot");
+            string before = _facts.Skill(aimed, 1, shotRange: 10);
+            Assert.That(_facts.Skill(aimed, 1, shotRange: 10), Is.SameAs(before), "written once");
+            var entityManager = _sim.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            entityManager.DestroyEntity(query.GetSingletonEntity());
+            _facts.Read();
+            Assert.That(_facts.Skill(aimed, 1, shotRange: 10), Is.SameAs(before), "kept while the content is missing");
+            Assert.That(_facts.Skill(aimed, 1, shotRange: 20), Does.Contain("Range 6"), "nothing to write another from");
+
+            var content = Content();
+            content.Skills.Find(skill => skill.Key == "aimed_shot").Range = 4f;
+            var blob = new ContentBlobBuilder().Build(content);
+            try
+            {
+                entityManager.AddComponentData(entityManager.CreateEntity(), new ContentDatabase { Blob = blob });
+                _facts.Read();
+
+                Assert.That(_facts.Skill(aimed, 1, shotRange: 10), Does.Contain("Range 5"));
+                Assert.That(_facts.Skill(aimed, 1, shotRange: 25), Does.Contain("Range 6.5"));
+            }
+            finally
+            {
+                entityManager.DestroyEntity(query.GetSingletonEntity());
+                blob.Dispose();
+            }
+        }
+
+        /// <summary>A passive's shot range reads in tiles, as the stats window has it, not in the stat's tenths.</summary>
+        [Test]
+        public void Skill_ShotRangePassive_SaysTiles()
+        {
+            AssertLines(_facts.Skill(Id("far_sight")), "Shot range +1 tile");
+        }
+
         [Test]
         public void Skill_GroupBuff_EffectModifierDurationRadius()
         {
@@ -343,11 +403,13 @@ namespace Pit.Tests.UI
             var item = Id("heal_potion");
             var effect = Id("poison");
             var whirlwind = Id("whirlwind");
+            var aimed = Id("aimed_shot");
             var skillEffect = Id("battle_cry_fx");
             var gloves = Id("cloth_gloves");
             _facts.Read();
             _facts.Skill(skill);
             _facts.Skill(whirlwind, 2);
+            _facts.Skill(aimed, 1, lacksMana: true, shotRange: 10);
             _facts.SkillLevel(whirlwind, 2);
             _facts.NextLevel(whirlwind, 2);
             _facts.Use(item);
@@ -363,6 +425,7 @@ namespace Pit.Tests.UI
                 _facts.Skill(skill);
                 _facts.Skill(whirlwind, 2);
                 _facts.Skill(whirlwind, 2, lacksMana: true);
+                _facts.Skill(aimed, 1, lacksMana: true, shotRange: 10);
                 _facts.SkillLevel(whirlwind, 2);
                 _facts.NextLevel(whirlwind, 2);
                 _facts.Use(item);
@@ -511,6 +574,18 @@ namespace Pit.Tests.UI
                     new SkillLevelDefinition { CooldownTicks = 30, DamagePercent = 140 },
                 },
             });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "aimed_shot",
+                Target = SkillTarget.Enemy,
+                Range = 6f,
+                CooldownTicks = 80,
+                ManaCost = 10,
+                DamagePercent = 400,
+                ProjectileSpeed = 12f,
+                Raises = { new SkillLevelDefinition { CooldownTicks = 80, ManaCost = 10, DamagePercent = 440 } },
+            });
+            content.Skills.Add(new SkillDefinition { Key = "far_sight", IsPassive = true, PassiveModifiers = new List<StatModifier> { new StatModifier { Stat = StatType.ShotRange, Flat = 10 } } });
             content.Skills.Add(new SkillDefinition { Key = "bolt", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, MagicDamagePercent = 100, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "hybrid_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition

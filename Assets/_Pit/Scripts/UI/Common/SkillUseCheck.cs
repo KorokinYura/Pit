@@ -1,6 +1,7 @@
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Skills;
+using Pit.Sim.Stats;
 using Unity.Entities;
 
 namespace Pit.UI.Common
@@ -14,12 +15,17 @@ namespace Pit.UI.Common
     /// </summary>
     public readonly struct SkillUseCheck
     {
-        /// <summary>What a character holds and wears, read-only, for <see cref="Check"/> and the tooltips; nothing for one without equipment.</summary>
-        public GearTypes GearOf(EntityManager entityManager, Entity character, ref ContentBlob content)
+        /// <summary>
+        /// What a character brings to its skills, read-only, for <see cref="Check"/> and the tooltips: what it holds and wears
+        /// (nothing without equipment) and how much farther it shoots (0 without stats).
+        /// </summary>
+        public SkillUser UserOf(EntityManager entityManager, Entity character, ref ContentBlob content)
         {
-            return entityManager.HasBuffer<EquipmentSlot>(character)
+            var gear = entityManager.HasBuffer<EquipmentSlot>(character)
                 ? default(SkillRequirements).GearOf(entityManager.GetBuffer<EquipmentSlot>(character, true), ref content)
                 : default;
+            int shotRange = entityManager.HasComponent<FinalStats>(character) ? entityManager.GetComponentData<FinalStats>(character).Value.ShotRange : 0;
+            return new SkillUser(gear, shotRange);
         }
 
         /// <param name="skill">The skill used: a consumable's use skill for a bar slot that holds one.</param>

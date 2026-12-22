@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.AI;
@@ -18,6 +19,8 @@ namespace Pit.Tests.AI
 {
     public sealed class CharacterAITests
     {
+        private const int TargetHealth = 100_000;
+
         [Test]
         public void AutoWarrior_KillsRat()
         {
@@ -208,6 +211,82 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.GetBuffer<SkillCooldown>(hero).AsNativeArray().ToArray().Any(cooldown => cooldown.SkillId == cry), Is.True, "the next looped skill is used");
             Assert.That(slashed, Is.True, "the basic attack is used");
             Assert.That(sim.EntityManager.Exists(rat), Is.False, "the rat is fought to death");
+        }
+
+        /// <summary>
+        /// The same for a skill tied to a kind of bow (M5): with the Short bow the archer passes over Arcane arrow, looped before
+        /// Power shot, and shoots on; with the Rune bow in its hands it is the other way round.
+        /// </summary>
+        [Test]
+        public void Autobattle_SkipsUnusableLoopedSkill_UsesNext_BowSkills()
+        {
+            using var sim = NewShootingRange(out var archer);
+            sim.SetKnownLevel(archer, ArcherContent.ArcaneArrow, 1);
+            sim.PutOnBar(archer, 0, ArcherContent.ArcaneArrow, isLooped: true);
+            sim.PutOnBar(archer, 1, ArcherContent.PowerShot, isLooped: true);
+            sim.SpawnEnemy("rat", "arena", new float2(6.5f, 1.5f));
+
+            var withShortBow = Swings(sim, archer, 100);
+            sim.Equip(archer, BowContent.RuneBow, 0);
+            sim.Tick();
+            var withRuneBow = Swings(sim, archer, 100);
+
+            Assert.That(withShortBow, Has.Member(Id(ArcherContent.PowerShot)).And.Member(Id(BowContent.Shot)).And.No.Member(Id(ArcherContent.ArcaneArrow)));
+            Assert.That(withRuneBow, Has.Member(Id(ArcherContent.ArcaneArrow)).And.Member(Id(BowContent.Shot)).And.No.Member(Id(ArcherContent.PowerShot)));
+        }
+
+        /// <summary>Power shot goes first and again as soon as it is ready; between two of them the bow's own shots, from where the archer stands.</summary>
+        [Test]
+        public void Autobattle_Archer_PowerShotThenShots()
+        {
+            using var sim = NewShootingRange(out var archer);
+            var place = sim.LocalPosition(archer);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(6.5f, 1.5f));
+
+            var swings = Swings(sim, archer, 85);
+
+            Assert.That(swings[0], Is.EqualTo(Id(ArcherContent.PowerShot)));
+            Assert.That(swings.Skip(1).TakeWhile(skill => skill == Id(BowContent.Shot)).Count(), Is.InRange(2, 3), "8 seconds of a shot every 3");
+            Assert.That(swings.Last(), Is.EqualTo(Id(ArcherContent.PowerShot)), "ready again");
+            Assert.That(math.distance(sim.LocalPosition(archer), place), Is.LessThan(0.01f), "it stands");
+            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(TargetHealth));
+        }
+
+        /// <summary>Learned, Eagle eye lets it shoot at a target 6.9 from its edge without a step; without it the archer walks up to 6 first.</summary>
+        [Test]
+        public void EagleEye_ShootsFromSeven([Values] bool knowsIt)
+        {
+            using var sim = NewShootingRange(out var archer);
+            if (knowsIt)
+            {
+                sim.Gold = 500;
+                sim.SetLevel(archer, 3);
+                sim.Learn(archer, ArcherContent.EagleEye);
+                sim.Tick();
+            }
+
+            var place = sim.LocalPosition(archer);
+            sim.SpawnEnemy("rat", "arena", place + new float2(7.5f, 0f));
+
+            var swings = Swings(sim, archer, 40);
+
+            Assert.That(swings, Is.Not.Empty);
+            Assert.That(math.distance(sim.LocalPosition(archer), place), knowsIt ? Is.LessThan(0.01f) : Is.GreaterThan(0.5f));
+        }
+
+        /// <summary>Without its bow it is a poor warrior: Power shot, looped, holds nothing up, and it walks to the target and slashes.</summary>
+        [Test]
+        public void Autobattle_ArcherWithoutBow_WalksUpAndSlashes()
+        {
+            using var sim = NewShootingRange(out var archer);
+            sim.MoveItem(sim.EquipmentOf(archer), 0, sim.InventoryOf(archer), 0);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(6.5f, 1.5f));
+
+            var swings = Swings(sim, archer, 100);
+
+            Assert.That(swings.Distinct(), Is.EqualTo(new[] { Id("slash") }));
+            Assert.That(math.distance(sim.LocalPosition(archer), sim.LocalPosition(rat)) - 0.6f, Is.LessThan(0.6f), "at melee range");
+            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(TargetHealth));
         }
 
         /// <summary>Every looped skill costs more mana than there is: it fights on with its basic attack, which is free.</summary>
@@ -813,6 +892,53 @@ namespace Pit.Tests.AI
                 sim.Dispose();
                 throw;
             }
+        }
+
+        /// <summary>The shipped archer, as hired, alone in the arena at (1.5, 1.5), with enemies that stand still and that no test kills.</summary>
+        private SimTestWorld NewShootingRange(out Entity archer)
+        {
+            var content = new ArcherContent().Create();
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = TargetHealth;
+            var sim = new SimTestWorld(content);
+            try
+            {
+                sim.DisableSystem<EnemyDecisionSystem>();
+                sim.Hire("starter", "warrior");
+                archer = sim.Hire("archer", ArcherContent.Archer);
+                sim.SendGroup(sim.CreateGroup(archer), "arena");
+                return sim;
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+        }
+
+        /// <summary>The skills the unit swings over so many ticks, in their order; none is tried that it can't use.</summary>
+        private List<ContentId> Swings(SimTestWorld sim, Entity unit, int ticks)
+        {
+            var swings = new List<ContentId>();
+            uint last = sim.CurrentTick;
+            for (int i = 0; i < ticks; i++)
+            {
+                sim.Tick();
+                var swing = sim.EntityManager.GetComponentData<Swing>(unit);
+                if (swing.StartTick > last)
+                {
+                    swings.Add(swing.SkillId);
+                    last = swing.StartTick;
+                }
+
+                Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(unit).Value, Is.Not.EqualTo(SkillUseResult.RequirementsNotMet), $"tick {i}");
+            }
+
+            return swings;
+        }
+
+        private ContentId Id(string key)
+        {
+            return new ContentId(key);
         }
 
         private int ManaOf(SimTestWorld sim, Entity unit)
