@@ -1,6 +1,6 @@
 # Pit: the development process
 
-For the main (coordinating) session. Implementers and reviewers need only `CLAUDE.md`, the guidelines and the files their task or agent file names.
+For the main (coordinating) session. Implementers and reviewers need only "Test runs" below, `CLAUDE.md`, the guidelines and the files their task or agent file names.
 
 ## Process (required)
 
@@ -32,15 +32,17 @@ Yura's PC is shared by every code thread and by Yura, so it runs what only it ca
 | When | On Yura's PC | On GitHub |
 |---|---|---|
 | After a task and each of its fix rounds | the affected EditMode tests | the full EditMode suite, on the task's push |
-| A task that can slow the game down (a hot path: movement, AI, physics queries, combat, a view or window drawn every frame) | also the speed tests of what it touches, by `-Filter`, once, when its review is done | |
+| A task that can slow the game down (a hot path: movement, AI, physics queries, combat, a view or window drawn every frame) | also the speed tests of what it touches, by `-Filter`, once, before its performance review | |
 | A task whose result only PlayMode shows (a shader, input, scene loading, a new tour stop) | also those PlayMode tests or stops, by `-Filter` | |
-| The milestone's end, after the whole-PR review's fixes and the last merge of `main` | the EditMode speed tests (`-Filter Pit.Tests.Performance`), the full PlayMode suite (it holds the rendered speed tests) and the screenshot tour, once each | the full EditMode suite |
+| The milestone's end, after the whole-PR review's fixes and the last merge of `main` | through the script, once each: the full EditMode suite (its speed tests and `SaveQuitTests` run nowhere else) and the full PlayMode suite (it holds the rendered speed tests), with the comparisons against `main` that the plan asks for | the full EditMode suite |
+| A milestone that changes what the screen shows | the screenshot tour, before the whole-PR review; after it only the stops its fixes change | |
 
 - **Affected tests** are the test folders of the areas the diff touches and of the code that uses what it changed (search for the changed types), with the checks that guard the whole: `SystemOrderTests` for a new or moved system, `ReadOnlyPresentationTests` for UI or presentation, `Content` for an asset or a content field, `Save` for saved state. `Balance` and `Integration` take a third of the suite's time in 30 tests: only for a change to what they play. A change that touches everything (every unit's archetype) runs its own area's tests and leaves the rest to GitHub.
 - **Only what failed runs again**, by `-Filter`: a red test, then its fixture once it is fixed. A speed test that is red runs again alone on a quiet PC before anyone looks for a cause in the code (`guidelines/performance-tests.md`). A commit after the milestone's runs repeats only the runs whose result it can change.
 - **The milestone's draft PR:** the main session opens it to `main` with the milestone's first code push, because GitHub runs the suite only for a PR; at the milestone's end it completes the description and marks the PR ready. A PR that conflicts with `main` gets no run: merge `origin/main` first.
-- **Nobody waits for GitHub between tasks:** the main session reads the last run's result before it starts the next task and before it reports the milestone. A red run is a red test: its fix comes before the next task's commit, as a commit of its own (`fix: …`), and is named in the next report. A newer push cancels the older run, which is fine: it covers both.
-- **Before the merge** the last commit that changes more than docs has a green GitHub run. A docs-only commit (`docs/`, `art/`, `.claude/`, the root's `.md` files) that is pushed on its own to a PR with code, such as the milestone's status update, has `[skip ci]` in its message, or the whole suite runs again for it. Never put it on a commit that changes anything else, or push it together with one.
+- **Nobody waits for GitHub between tasks:** the next task starts while the run is going. The main session reads the run's result before it pushes that next task, since a newer push cancels the older run. A red run is a red test: its fix is pushed first, as a commit of its own (`fix: …`), and is named in the next report.
+- **Before the merge** the last commit that changes more than docs has a green GitHub run, newer than the last code merge into `main`: a run tests the PR together with `main` as it was then. Otherwise merge `origin/main` and wait for the new run. Merge with a merge commit, never a squash. After the merge the main session reads the run on `main`; a red one is fixed before anything else merges.
+- **`[skip ci]`:** a docs-only commit (`docs/`, `art/`, `.claude/`, the root's `.md` files) that is pushed on its own to a PR with code, such as the milestone's status update, has it in its message, or the whole suite runs again for it. Never put it on a commit that changes anything else, or push it together with one.
 - **Check-in after a long run:** a session that waits for a long run on the PC, for GitHub, for another thread or for a promised window on the PC schedules its own check (`send_later`) for just after the expected end, before it ends its turn. If the result is not there at the check, it finds out why, and schedules the next check or tells Yura. A Remote Control session without `send_later` gives the expected end to the thread that started it, and that thread schedules the check. A finished run does not always wake the session that waits for it.
 
 How long they take (2026-12-22; correct this table when a run shows otherwise):

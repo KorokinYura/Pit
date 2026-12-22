@@ -1,17 +1,14 @@
 # Compiles the project and runs the EditMode suite on GitHub's Linux runners (GameCI). This is each task's full
-# EditMode run (docs/process.md, "Test runs"); Yura's PC runs only a task's own tests.
-# Runs on every push to a pull request to main, draft or not, so a milestone's draft PR gets a run per task, and on
-# main after a merge, where it also saves the Library that later runs start from. A push that changes nothing Unity
-# reads is left out, see paths-ignore. A newer push to the same PR cancels the older run: it covers the older commits
-# too. On demand: Actions > CI > Run workflow.
+# EditMode run (docs/process.md, "Test runs"). When it runs and what it leaves out:
+# docs/architecture/guidelines/testing.md. Don't make the check required on main: a run left out by paths-ignore or
+# [skip ci] would stay pending and block the merge.
 # The repository is public (since 2026-12-22), so the runners are free; private again, every run counts against the
-# account's free minutes. Timed tests ignore themselves here (no --burst-force-sync-compilation) and the balance report
-# is Explicit, so neither runs. PlayMode, performance and the screenshot tour stay on Yura's PC
-# (tools/run-editmode-tests.ps1).
+# account's free minutes.
 # Secrets (repository settings > Secrets and variables > Actions): UNITY_LICENSE (the contents of a Personal
 # licence's Unity_lic.ulf), UNITY_EMAIL, UNITY_PASSWORD. GitHub gives them to no pull request from a fork, so the job
-# skips those. Never change the trigger to pull_request_target, which would run a stranger's code with them, and keep
-# the actions pinned to a commit: a tag can be moved to other code.
+# skips those. Never change the trigger to pull_request_target, which would run a stranger's code with them. The actions
+# are pinned to a commit and the GameCI command line tool, which gets the secrets, to a version; only the Unity image
+# follows its tag.
 name: CI
 
 on:
@@ -28,7 +25,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.head_ref || github.ref }}
+  # The number, not the branch's name, which a fork's pull request could share.
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -48,7 +46,7 @@ jobs:
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      # The newest Library saved for the same packages and editor: this PR's own or main's.
+      # A Library saved for the same packages and editor: this PR's own if it saved one, else main's newest.
       - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: library
         with:
@@ -69,14 +67,15 @@ jobs:
           checkName: EditMode results
           # GameCI publishes the 6000.6 images as version 4 only.
           containerRegistryImageVersion: 4
+          cliVersion: v0.1.84
           # Coverage stays at the action's default: game-ci CLI v0.1.83 rejects coverageEnabled: false
           # ("Unknown argument: noCoverageEnabled") and exits before Unity starts.
 
-      # On main after every run, red or not; in a PR only when nothing was restored (new packages, or no Library on
+      # On main after every run, red or not; elsewhere only when nothing was restored (new packages, or no Library on
       # main yet), since the repository keeps 10 GB of caches and a Library takes over 1 GB. The key is the restore
       # step's: the run changes the hashed files, so a key made here again would never be found.
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        if: ${{ !cancelled() && (github.event_name != 'pull_request' || steps.library.outputs.cache-matched-key == '') }}
+        if: ${{ !cancelled() && (github.ref == 'refs/heads/main' || steps.library.outputs.cache-matched-key == '') }}
         with:
           path: Library
           key: ${{ steps.library.outputs.cache-primary-key }}
