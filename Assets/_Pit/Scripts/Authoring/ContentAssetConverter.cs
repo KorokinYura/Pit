@@ -168,6 +168,19 @@ namespace Pit.Authoring
                 AllowsDualWield = asset.AllowsDualWield,
                 Weapons = asset.Weapons,
                 Armors = asset.Armors,
+                Raises = asset.Raises.ConvertAll(raise => new SkillLevelDefinition
+                {
+                    Level = raise.Level,
+                    GoldCost = raise.GoldCost,
+                    Book = raise.Book != null ? raise.Book.name : null,
+                    CooldownTicks = raise.CooldownTicks,
+                    DamagePercent = raise.DamagePercent,
+                    MagicDamagePercent = raise.MagicDamagePercent,
+                    HealPercent = raise.HealPercent,
+                    HealAmount = raise.HealAmount,
+                    EffectPowerPercent = raise.EffectPowerPercent,
+                    PassiveModifiers = ToModifiers(raise.PassiveModifiers),
+                }),
             };
         }
 
@@ -180,6 +193,7 @@ namespace Pit.Authoring
                 DurationTicks = asset.DurationTicks,
                 Modifiers = ToModifiers(asset.Modifiers),
                 DamagePerSecond = asset.DamagePerSecond,
+                ExclusiveGroup = asset.ExclusiveGroup ?? string.Empty,
             };
         }
 
@@ -203,6 +217,7 @@ namespace Pit.Authoring
                 IsSellable = asset.IsSellable,
                 UseSkill = asset.UseSkill != null ? asset.UseSkill.name : null,
                 UseTrigger = asset.UseTrigger,
+                EffectPriority = asset.EffectPriority,
                 Rarity = asset.Rarity,
             };
         }

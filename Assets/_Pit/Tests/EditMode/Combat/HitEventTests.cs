@@ -67,7 +67,7 @@ namespace Pit.Tests.Combat
             using var sim = NewSim(new TestContent().Create());
             var hero = Solo(sim);
             var king = SpawnKing(sim);
-            sim.EntityManager.GetBuffer<ActiveEffect>(king).Add(new ActiveEffect { EffectId = new ContentId("poison"), Source = hero, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(king).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, Source = hero, RemainingTicks = 50 });
 
             int before = Hp(sim, king);
             int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;

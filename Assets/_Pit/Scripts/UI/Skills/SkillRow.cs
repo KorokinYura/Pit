@@ -3,7 +3,10 @@ using Pit.Sim.Content;
 
 namespace Pit.UI.Skills
 {
-    /// <summary>One skill of a character's class, and where the character stands with it.</summary>
+    /// <summary>
+    /// One skill of a character's class, and where the character stands with it: a skill not known with what learning it
+    /// takes, or a known one with its level and, below its maximum, what raising it to the next level takes.
+    /// </summary>
     public readonly struct SkillRow : IEquatable<SkillRow>
     {
         /// <summary>A <see cref="StashCount"/> of a character that isn't in the hub: the stash is out of its reach.</summary>
@@ -14,8 +17,9 @@ namespace Pit.UI.Skills
         public readonly bool IsKnown;
         /// <summary>Known, and nothing stops its use now (SkillUseCheck): false dims its icon. A passive one then gives what it gives.</summary>
         public readonly bool CanBeUsed;
-        /// <summary>Not known yet, and the class can learn it: the fields after it are what it takes.</summary>
+        /// <summary>Not known yet, and the class can learn it: the needs below are what learning it takes.</summary>
         public readonly bool IsLearnable;
+        /// <summary>The character's level the needs ask for.</summary>
         public readonly int Level;
         /// <summary>0 for none.</summary>
         public readonly int Gold;
@@ -27,6 +31,12 @@ namespace Pit.UI.Skills
         public readonly int StashCount;
         public readonly bool HasLevel;
         public readonly bool HasGold;
+        /// <summary>Known and below its maximum level: the needs above are what raising it to the next level takes.</summary>
+        public readonly bool IsRaisable;
+        /// <summary>The level the skill is known at, within 1…<see cref="MaxLevel"/> (KnownLevels); 0 for a skill not known.</summary>
+        public readonly int SkillLevel;
+        /// <summary>The skill's highest level; 0 for a skill not known.</summary>
+        public readonly int MaxLevel;
 
         /// <param name="canBeUsed">Whether nothing stops its use now; a skill not known can't be used anyway.</param>
         public SkillRow(ContentId skill, bool isPassive, bool isKnown, bool canBeUsed) : this()
@@ -37,8 +47,33 @@ namespace Pit.UI.Skills
             CanBeUsed = isKnown && canBeUsed;
         }
 
+        /// <summary>A known skill at its level; below its maximum, with what raising it to the next level takes.</summary>
+        /// <param name="next">The next level's needs; read only below the maximum.</param>
+        public SkillRow(ContentId skill, bool isPassive, bool canBeUsed, int skillLevel, int maxLevel, in SkillNeedsBlob next, int level, long gold, int bookCount, int stashCount) : this()
+        {
+            Skill = skill;
+            IsPassive = isPassive;
+            IsKnown = true;
+            CanBeUsed = canBeUsed;
+            SkillLevel = skillLevel;
+            MaxLevel = maxLevel;
+            IsRaisable = skillLevel < maxLevel;
+            if (!IsRaisable)
+            {
+                return;
+            }
+
+            Level = next.Level;
+            Gold = next.GoldCost;
+            Book = next.BookItemId;
+            BookCount = bookCount;
+            StashCount = stashCount;
+            HasLevel = level >= next.Level;
+            HasGold = gold >= next.GoldCost;
+        }
+
         /// <summary>A skill not known yet, that the class can learn.</summary>
-        public SkillRow(ContentId skill, bool isPassive, in LearnableSkillBlob needs, int level, long gold, int bookCount, int stashCount) : this()
+        public SkillRow(ContentId skill, bool isPassive, in SkillNeedsBlob needs, int level, long gold, int bookCount, int stashCount) : this()
         {
             Skill = skill;
             IsPassive = isPassive;
@@ -54,7 +89,8 @@ namespace Pit.UI.Skills
 
         public bool HasBook => Book.IsNone || BookCount > 0 || StashCount > 0;
 
-        public bool HasEverything => IsLearnable && HasLevel && HasGold && HasBook;
+        /// <summary>Learning it or raising it takes nothing the character lacks.</summary>
+        public bool HasEverything => (IsLearnable || IsRaisable) && HasLevel && HasGold && HasBook;
 
         /// <summary>Goes on the skill bar.</summary>
         public bool IsUsable => IsKnown && !IsPassive;
@@ -72,7 +108,10 @@ namespace Pit.UI.Skills
                 && BookCount == other.BookCount
                 && StashCount == other.StashCount
                 && HasLevel == other.HasLevel
-                && HasGold == other.HasGold;
+                && HasGold == other.HasGold
+                && IsRaisable == other.IsRaisable
+                && SkillLevel == other.SkillLevel
+                && MaxLevel == other.MaxLevel;
         }
 
         public override bool Equals(object? obj)
@@ -82,7 +121,7 @@ namespace Pit.UI.Skills
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Skill, IsKnown, CanBeUsed, IsLearnable, BookCount, StashCount, HasLevel, HasGold);
+            return HashCode.Combine(Skill, IsKnown, CanBeUsed, IsLearnable, IsRaisable, SkillLevel, BookCount, StashCount);
         }
     }
 }

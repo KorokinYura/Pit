@@ -47,6 +47,22 @@ namespace Pit.Tests.AI
             Assert.That(HasEffect(sim, hero, "battle_cry_fx"), Is.True);
         }
 
+        /// <summary>Autobattle's looped buff counts at the level the caster knows it at (LevelledContent: battle_cry level 3, power 150).</summary>
+        [Test]
+        public void Autobattle_LoopedBuff_CastAtKnownLevel()
+        {
+            using var sim = new SimTestWorld(new LevelledContent().Create());
+            var hero = sim.Hire("hero", "warrior");
+            sim.SetKnownLevel(hero, "battle_cry", 3);
+            sim.SendGroup(sim.CreateGroup(hero), "arena");
+            sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+
+            sim.Tick(2);
+
+            var cry = sim.EntityManager.GetBuffer<ActiveEffect>(hero).AsNativeArray().ToArray().Single(effect => effect.EffectId == new ContentId("battle_cry_fx"));
+            Assert.That((cry.Level, cry.PowerPercent), Is.EqualTo((3, 150)));
+        }
+
         /// <summary>Autobattle walks the whole skill bar, whichever page the player sees, in slot order.</summary>
         [Test]
         public void LoopedSlotOnHiddenPage_StillUsedByAutobattle()
@@ -129,7 +145,7 @@ namespace Pit.Tests.AI
             memberBar[0] = default;
             sim.DisableSystem<CharacterDecisionSystem>();
             sim.SendGroup(sim.CreateGroup(caster, member), "arena");
-            sim.EntityManager.GetBuffer<ActiveEffect>(caster).Add(new ActiveEffect { EffectId = new ContentId("battle_cry_fx"), Source = caster, RemainingTicks = 100 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(caster).Add(new ActiveEffect { EffectId = new ContentId("battle_cry_fx"), Source = caster, RemainingTicks = 100, Level = 1, PowerPercent = 100 });
             sim.EnableSystem<CharacterDecisionSystem>();
 
             sim.Tick();
@@ -665,7 +681,7 @@ namespace Pit.Tests.AI
             memberBar[0] = default;
             sim.DisableSystem<CharacterDecisionSystem>();
             sim.SendGroup(sim.CreateGroup(caster, member), "arena");
-            sim.EntityManager.GetBuffer<ActiveEffect>(caster).Add(new ActiveEffect { EffectId = new ContentId("battle_cry_fx"), Source = caster, RemainingTicks = 100 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(caster).Add(new ActiveEffect { EffectId = new ContentId("battle_cry_fx"), Source = caster, RemainingTicks = 100, Level = 1, PowerPercent = 100 });
             foreach (var (unit, x) in new[] { (caster, 1f), (member, 1f + centers) })
             {
                 sim.EntityManager.SetComponentData(unit, new BodyRadius { Value = 0.5f });

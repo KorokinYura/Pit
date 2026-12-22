@@ -80,6 +80,7 @@ namespace Pit.Save
                 }
 
                 WriteLearnedSkills(entities, character, ref content, data.ClassId, record.LearnedSkills);
+                WriteSkillLevels(entities.GetBuffer<KnownSkill>(character, true), record.SkillLevels);
                 WriteItemSlots(entities, entities.GetBuffer<InventorySlot>(character, true), record.Inventory);
                 WriteEquipment(entities, entities.GetBuffer<EquipmentSlot>(character, true), record.Equipment);
                 WriteSkillBar(entities.GetBuffer<SkillBarSlot>(character, true), record.SkillBar);
@@ -96,6 +97,18 @@ namespace Pit.Save
                 if (classIndex < 0 || !IsClassSkill(ref content.Classes[classIndex], known.SkillId))
                 {
                     records.Add(known.SkillId.Value);
+                }
+            }
+        }
+
+        /// <summary>Only skills above level 1, in the order the character knows them.</summary>
+        private void WriteSkillLevels(DynamicBuffer<KnownSkill> known, List<SkillLevelRecord> records)
+        {
+            foreach (var skill in known)
+            {
+                if (skill.Level > 1)
+                {
+                    records.Add(new SkillLevelRecord { Skill = skill.SkillId.Value, Level = skill.Level });
                 }
             }
         }

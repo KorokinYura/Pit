@@ -8,5 +8,7 @@ namespace Pit.Sim.Skills
     public struct KnownSkill : IBufferElementData
     {
         public ContentId SkillId;
+        /// <summary>1 on learning and hire, raised up to the skill's MaxLevel; 0 is never written and reads as 1 (SkillLevels).</summary>
+        public int Level;
     }
 }

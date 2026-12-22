@@ -378,7 +378,8 @@ namespace Pit.UI.BottomBar
                     continue;
                 }
 
-                bool isOther = !slot.HoldsSameAs(_drawn[i]);
+                // Another skill or item, or its skill raised: the tooltip says something else.
+                bool isOther = !slot.HoldsSameAs(_drawn[i]) || slot.SkillLevel != _drawn[i].SkillLevel;
                 _drawn[i] = slot;
                 _slots[i].Show(LookOf(slot));
                 _slots[i].ShowLight(slot.IsLooped && !slot.IsEmpty ? LoopFrames[_frame] : null);
@@ -529,7 +530,7 @@ namespace Pit.UI.BottomBar
             }
             else if (slot.ItemId.IsNone)
             {
-                _skillTooltip.Show(_slots[place].Rect, TooltipBase(), slot.SkillId, _gear);
+                _skillTooltip.ShowKnown(_slots[place].Rect, TooltipBase(), slot.SkillId, slot.SkillLevel, _gear);
             }
             else
             {

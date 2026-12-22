@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Unity.Entities;
@@ -11,14 +12,16 @@ using UnityEngine;
 namespace Pit.UI.Common
 {
     /// <summary>
-    /// What each skill, consumable, effect and armor set's step gives, written from the baked content a line each, for the
-    /// tooltips and the item card, and which items each set holds. The texts
-    /// are built when the content changes, so a tooltip only looks one up and no view reads the world. Stats are named and
-    /// written as the stats window has them (<see cref="UiConfig.StatLines"/>).
+    /// What each skill (on each of its levels), consumable, effect (at its own strength; at another, written when first
+    /// asked for) and armor set's step gives, written from the baked content a line each, for the tooltips and the item card, and which items
+    /// each set holds. The texts are built when the content changes, so a tooltip only looks one up and no view reads the
+    /// world. Stats are named and written as the stats window has them (<see cref="UiConfig.StatLines"/>).
     /// </summary>
     public sealed class ContentFacts
     {
         private const int Always = 1000;
+        // An effect's own strength: its asset's values.
+        private const int FullPower = 100;
         // The bits of an index into Needs.Texts.
         private const int WeaponUnmet = 1;
         private const int ArmorUnmet = 2;
@@ -29,9 +32,16 @@ namespace Pit.UI.Common
         private readonly UiConfig _config;
         private readonly EntityQuery _content;
         private readonly EntityQuery _simConfig;
+        private readonly EntityQuery _effectRules;
         private readonly Dictionary<ContentId, string> _skills = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _uses = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _effects = new Dictionary<ContentId, string>();
+        // Each skill's texts by level (index 0 = level 1).
+        private readonly Dictionary<ContentId, LevelTexts> _levels = new Dictionary<ContentId, LevelTexts>();
+        // Each effect's modifiers and damage per second, kept from the blob for the texts at other strengths.
+        private readonly Dictionary<ContentId, EffectValues> _effectValues = new Dictionary<ContentId, EffectValues>();
+        // An effect's text at a strength other than its own, by ScaledKey: written when first asked for, then kept.
+        private readonly Dictionary<long, string> _scaledEffects = new Dictionary<long, string>();
         private readonly Dictionary<ContentId, string[]> _setSteps = new Dictionary<ContentId, string[]>();
         // The sets' membership, from the blob as their counts and steps are: each set item's set, each set's items.
         private readonly Dictionary<ContentId, ContentId> _setOfItems = new Dictionary<ContentId, ContentId>();
@@ -43,6 +53,8 @@ namespace Pit.UI.Common
         // The content query's order version at the last build: a re-bake replaces the content entity.
         private int? _contentVersion;
         private int _ticksPerSecond;
+        // How an effect's strength scales its values, as the simulation scales them; read with the content.
+        private EffectRules _rules;
 
         public ContentFacts(World world, UiConfig config)
         {
@@ -50,6 +62,7 @@ namespace Pit.UI.Common
             // Owned by the world and disposed with it.
             _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             _simConfig = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
+            _effectRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EffectRules>());
         }
 
         /// <summary>
@@ -62,6 +75,7 @@ namespace Pit.UI.Common
             int version = _content.GetCombinedComponentOrderVersion(false);
             if (!_content.TryGetSingleton<ContentDatabase>(out var content)
                 || !_simConfig.TryGetSingleton<SimConfig>(out var config)
+                || !_effectRules.TryGetSingleton<EffectRules>(out var rules)
                 || !content.Blob.IsCreated)
             {
                 return;
@@ -74,11 +88,25 @@ namespace Pit.UI.Common
 
             _contentVersion = version;
             _ticksPerSecond = config.TicksPerSecond;
+            _rules = rules;
             Build(ref content.Blob.Value);
         }
 
-        /// <summary>What a skill gives; empty for an unknown one.</summary>
+        /// <summary>What a skill gives on level 1, as learning gives it; empty for an unknown one.</summary>
         public string Skill(ContentId skill) => Find(_skills, skill);
+
+        /// <summary>What a skill gives on a level, cut into 1…its maximum; empty for an unknown one.</summary>
+        public string Skill(ContentId skill, int level) => _levels.TryGetValue(skill, out var texts) ? texts.Values[texts.IndexOf(level)] : string.Empty;
+
+        /// <summary>"Level 2/5", the level cut into 1…the maximum; empty for a skill of one level and an unknown one.</summary>
+        public string SkillLevel(ContentId skill, int level) => _levels.TryGetValue(skill, out var texts) ? texts.Titles[texts.IndexOf(level)] : string.Empty;
+
+        /// <summary>
+        /// "Next level:" and the next level's lines that differ from this level's (no reach, an effect without its duration
+        /// and chance, a cooldown only when it changes); "Maximum level" on the last; empty for a skill of one level and an
+        /// unknown one.
+        /// </summary>
+        public string NextLevel(ContentId skill, int level) => _levels.TryGetValue(skill, out var texts) ? texts.Next[texts.IndexOf(level)] : string.Empty;
 
         /// <summary>What using an item gives; empty for an item without a use skill.</summary>
         public string Use(ContentId item) => Find(_uses, item);
@@ -101,6 +129,36 @@ namespace Pit.UI.Common
 
         /// <summary>What an effect does, without its duration; empty for an unknown one.</summary>
         public string Effect(ContentId effect) => Find(_effects, effect);
+
+        /// <summary>
+        /// What an effect does on a unit at a strength (ActiveEffect.PowerPercent), without its duration: each modifier part
+        /// and the damage per second scaled as the unit has them (EffectRules.ScaleModifier); empty for an unknown one. A
+        /// strength's text is written the first time it is asked for, then kept until the content changes.
+        /// </summary>
+        public string Effect(ContentId effect, int powerPercent)
+        {
+            if (powerPercent == FullPower)
+            {
+                return Effect(effect);
+            }
+
+            long key = ScaledKey(effect, powerPercent);
+            if (_scaledEffects.TryGetValue(key, out string text))
+            {
+                return text;
+            }
+
+            if (!_effectValues.TryGetValue(effect, out var values))
+            {
+                return string.Empty;
+            }
+
+            _text.Clear();
+            AppendEffect(values, "\n", powerPercent);
+            text = _text.ToString();
+            _scaledEffects[key] = text;
+            return text;
+        }
 
         /// <summary>
         /// A set's steps, "2 pieces: Physical defense +1", one each in the baked order, so a step's index is its index in
@@ -135,6 +193,9 @@ namespace Pit.UI.Common
             }
 
             _skills.Clear();
+            _levels.Clear();
+            _scaledEffects.Clear();
+            _effectValues.Clear();
             _uses.Clear();
             _effects.Clear();
             _setSteps.Clear();
@@ -142,10 +203,23 @@ namespace Pit.UI.Common
             _setPieces.Clear();
             _needs.Clear();
             string warning = default(ColorTag).Of(_config.WarningColor);
+            // First: the skills' effect lines read them.
+            for (int i = 0; i < blob.Effects.Length; i++)
+            {
+                ref var effect = ref blob.Effects[i];
+                var values = new EffectValues(effect.Modifiers.ToArray(), effect.DamagePerSecond);
+                _effectValues[effect.Id] = values;
+                _text.Clear();
+                AppendEffect(values, "\n", FullPower);
+                _effects[effect.Id] = _text.ToString();
+            }
+
             for (int i = 0; i < blob.Skills.Length; i++)
             {
                 ref var skill = ref blob.Skills[i];
-                _skills[skill.Id] = TextOf(ref blob, ref skill, isUse: false);
+                var texts = LevelTextsOf(ref blob, ref skill);
+                _levels[skill.Id] = texts;
+                _skills[skill.Id] = texts.Values[0];
                 if (default(SkillRequirements).IsBound(ref skill))
                 {
                     _needs[skill.Id] = NeedsOf(ref skill, warning);
@@ -163,16 +237,8 @@ namespace Pit.UI.Common
                 int skill = item.UseSkillId.IsNone ? -1 : blob.FindSkill(item.UseSkillId);
                 if (skill >= 0)
                 {
-                    _uses[item.Id] = TextOf(ref blob, ref blob.Skills[skill], isUse: true);
+                    _uses[item.Id] = TextOf(ref blob, ref blob.Skills[skill], 1, isUse: true);
                 }
-            }
-
-            for (int i = 0; i < blob.Effects.Length; i++)
-            {
-                ref var effect = ref blob.Effects[i];
-                _text.Clear();
-                AppendEffect(ref effect, "\n");
-                _effects[effect.Id] = _text.ToString();
             }
 
             for (int i = 0; i < blob.Sets.Length; i++)
@@ -250,42 +316,58 @@ namespace Pit.UI.Common
             }
         }
 
+        /// <summary>Every level's texts of a skill: what it gives, its "Level 2/5" line and what the next level gives.</summary>
+        private LevelTexts LevelTextsOf(ref ContentBlob blob, ref SkillBlob skill)
+        {
+            int count = skill.MaxLevel;
+            var texts = new LevelTexts(new string[count], new string[count], new string[count]);
+            for (int level = 1; level <= count; level++)
+            {
+                texts.Values[level - 1] = TextOf(ref blob, ref skill, level, isUse: false);
+                texts.Titles[level - 1] = count > 1 ? $"Level {level}/{count}" : string.Empty;
+                texts.Next[level - 1] = count == 1 ? string.Empty : level == count ? "Maximum level" : NextLevelOf(ref blob, ref skill, level + 1);
+            }
+
+            return texts;
+        }
+
+        /// <summary>
+        /// "Next level:", then the level's lines that differ from the previous level's, each written without what no level
+        /// changes (the reach, an effect's duration and chance). A raise keeps its skill's shape (the bake refuses one that
+        /// doesn't), so the two levels' lines stand in the same order.
+        /// </summary>
+        private string NextLevelOf(ref ContentBlob blob, ref SkillBlob skill, int level)
+        {
+            _text.Clear();
+            AppendLevel(ref blob, ref skill, level - 1, isUse: false, isWhole: false);
+            string[] current = _text.ToString().Split('\n');
+            _text.Clear();
+            AppendLevel(ref blob, ref skill, level, isUse: false, isWhole: false);
+            string[] next = _text.ToString().Split('\n');
+            _text.Clear();
+            _text.Append("Next level:");
+            for (int i = 0; i < next.Length; i++)
+            {
+                if (i >= current.Length || next[i] != current[i])
+                {
+                    _text.Append('\n').Append(next[i]);
+                }
+            }
+
+            return _text.ToString();
+        }
+
+        private long ScaledKey(ContentId effect, int powerPercent)
+        {
+            return ((long)effect.Value << 32) | (uint)powerPercent;
+        }
+
         /// <param name="isUse">A consumable's use: no damage and no reach.</param>
-        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, bool isUse)
+        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, bool isUse)
         {
             var number = default(NumberText);
             _text.Clear();
-            if (!isUse && skill.Damages)
-            {
-                AppendDamage(ref skill);
-            }
-
-            if (skill.Heals)
-            {
-                AppendHeal(ref skill);
-            }
-
-            int effect = skill.EffectId.IsNone ? -1 : blob.FindEffect(skill.EffectId);
-            if (effect >= 0)
-            {
-                AppendEffectLine(ref blob.Effects[effect], skill.EffectChancePermille);
-            }
-
-            if (!isUse)
-            {
-                AppendReach(ref skill);
-            }
-
-            if (skill.CooldownTicks > 0)
-            {
-                AppendSeconds(NewLine().Append("Cooldown "), skill.CooldownTicks);
-            }
-
-            for (int i = 0; i < skill.PassiveModifiers.Length; i++)
-            {
-                AppendModifier(skill.PassiveModifiers[i], "\n");
-            }
-
+            AppendLevel(ref blob, ref skill, level, isUse, isWhole: true);
             if (skill.InventorySlotBonus > 0)
             {
                 number.AppendWhole(NewLine().Append("Inventory +"), skill.InventorySlotBonus).Append(" slots");
@@ -299,31 +381,71 @@ namespace Pit.UI.Common
             return _text.ToString();
         }
 
+        /// <summary>What a level gives, a line each: damage, heal, effect (at the level's strength), reach, cooldown, modifiers.</summary>
+        /// <param name="isUse">A consumable's use: no damage and no reach.</param>
+        /// <param name="isWhole">
+        /// With what no level changes: the range or radius, and an effect's duration and chance. False for a next level's lines.
+        /// </param>
+        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isUse, bool isWhole)
+        {
+            ref var level = ref skill.AtLevel(levelNumber);
+            if (!isUse && level.Damages)
+            {
+                AppendDamage(skill.Kind, ref level);
+            }
+
+            if (level.Heals)
+            {
+                AppendHeal(ref level);
+            }
+
+            int effect = skill.EffectId.IsNone ? -1 : blob.FindEffect(skill.EffectId);
+            if (effect >= 0)
+            {
+                AppendEffectLine(ref blob.Effects[effect], skill.EffectChancePermille, level.EffectPowerPercent, isWhole);
+            }
+
+            if (isWhole && !isUse)
+            {
+                AppendReach(ref skill);
+            }
+
+            if (level.CooldownTicks > 0)
+            {
+                AppendSeconds(NewLine().Append("Cooldown "), level.CooldownTicks);
+            }
+
+            for (int i = 0; i < level.PassiveModifiers.Length; i++)
+            {
+                AppendModifier(level.PassiveModifiers[i], "\n");
+            }
+        }
+
         /// <summary>
         /// "Damage 150% of physical attack": each part the skill scales with, both on one line; its kind (which crit stats and
         /// speed it uses) in brackets only where it says more: a hybrid ("Damage 100% of physical attack + 50% of magic attack
         /// (magic)") or a single part of the other type ("Damage 100% of physical attack (magic)").
         /// </summary>
-        private void AppendDamage(ref SkillBlob skill)
+        private void AppendDamage(SkillKind kind, ref SkillLevelBlob level)
         {
             var number = default(NumberText);
-            bool isMagicKind = skill.Kind == SkillKind.Magic;
-            bool hasMagic = skill.MagicDamagePercent > 0;
-            bool showsKind = (skill.DamagePercent > 0 && hasMagic) || hasMagic != isMagicKind;
+            bool isMagicKind = kind == SkillKind.Magic;
+            bool hasMagic = level.MagicDamagePercent > 0;
+            bool showsKind = (level.DamagePercent > 0 && hasMagic) || hasMagic != isMagicKind;
             NewLine().Append("Damage ");
-            if (skill.DamagePercent > 0)
+            if (level.DamagePercent > 0)
             {
-                number.AppendWhole(_text, skill.DamagePercent).Append("% of physical attack");
+                number.AppendWhole(_text, level.DamagePercent).Append("% of physical attack");
             }
 
-            if (skill.DamagePercent > 0 && skill.MagicDamagePercent > 0)
+            if (level.DamagePercent > 0 && level.MagicDamagePercent > 0)
             {
                 _text.Append(" + ");
             }
 
-            if (skill.MagicDamagePercent > 0)
+            if (level.MagicDamagePercent > 0)
             {
-                number.AppendWhole(_text, skill.MagicDamagePercent).Append("% of magic attack");
+                number.AppendWhole(_text, level.MagicDamagePercent).Append("% of magic attack");
             }
 
             if (showsKind)
@@ -332,23 +454,23 @@ namespace Pit.UI.Common
             }
         }
 
-        private void AppendHeal(ref SkillBlob skill)
+        private void AppendHeal(ref SkillLevelBlob level)
         {
             var number = default(NumberText);
             NewLine().Append("Restores ");
-            if (skill.HealPercent > 0)
+            if (level.HealPercent > 0)
             {
-                number.AppendWhole(_text, skill.HealPercent).Append("% of maximum health");
+                number.AppendWhole(_text, level.HealPercent).Append("% of maximum health");
             }
 
-            if (skill.HealPercent > 0 && skill.HealAmount > 0)
+            if (level.HealPercent > 0 && level.HealAmount > 0)
             {
                 _text.Append(" and ");
             }
 
-            if (skill.HealAmount > 0)
+            if (level.HealAmount > 0)
             {
-                number.AppendWhole(_text, skill.HealAmount).Append(" health");
+                number.AppendWhole(_text, level.HealAmount).Append(" health");
             }
         }
 
@@ -356,12 +478,13 @@ namespace Pit.UI.Common
         /// "Physical attack +20% for 10 s (50% chance)": what the effect does on one line, how long, and a debuff's base chance below 100%
         /// (before the target's resist; a buff always lands).
         /// </summary>
-        private void AppendEffectLine(ref EffectBlob effect, int chancePermille)
+        /// <param name="isWhole">With the duration and the chance; false for a next level's line, which only says the strength.</param>
+        private void AppendEffectLine(ref EffectBlob effect, int chancePermille, int powerPercent, bool isWhole)
         {
             int start = _text.Length;
             NewLine();
             int parts = _text.Length;
-            AppendEffect(ref effect, ", ");
+            AppendEffect(_effectValues[effect.Id], ", ", powerPercent);
             if (_text.Length == parts)
             {
                 // It does nothing a line could say.
@@ -369,30 +492,32 @@ namespace Pit.UI.Common
                 return;
             }
 
-            if (effect.DurationTicks > 0)
+            if (isWhole && effect.DurationTicks > 0)
             {
                 AppendSeconds(_text.Append(" for "), effect.DurationTicks);
             }
 
-            if (effect.IsDebuff && chancePermille < Always)
+            if (isWhole && effect.IsDebuff && chancePermille < Always)
             {
                 default(NumberText).AppendPermilleAsPercent(_text.Append(" ("), chancePermille).Append(" chance)");
             }
         }
 
-        /// <summary>Each modifier and the damage per second, apart by a separator.</summary>
-        private void AppendEffect(ref EffectBlob effect, string separator)
+        /// <summary>Each modifier and the damage per second at a strength (EffectRules, as a unit has them), apart by a separator.</summary>
+        private void AppendEffect(in EffectValues effect, string separator, int powerPercent)
         {
+            var rules = _rules;
             int start = _text.Length;
             for (int i = 0; i < effect.Modifiers.Length; i++)
             {
-                AppendModifier(effect.Modifiers[i], separator, start);
+                AppendModifier(rules.ScaleModifier(effect.Modifiers[i], powerPercent), separator, start);
             }
 
-            if (effect.DamagePerSecond > 0)
+            int damagePerSecond = rules.ScaleByPower(effect.DamagePerSecond, powerPercent);
+            if (damagePerSecond > 0)
             {
                 Separate(separator, start);
-                default(NumberText).AppendWhole(_text, effect.DamagePerSecond).Append(" damage per second");
+                default(NumberText).AppendWhole(_text, damagePerSecond).Append(" damage per second");
             }
         }
 
@@ -444,6 +569,43 @@ namespace Pit.UI.Common
         private StringBuilder NewLine()
         {
             return _text.Length > 0 ? _text.Append('\n') : _text;
+        }
+
+        /// <summary>A skill's texts by level, index 0 = level 1: what it gives, its level line and what the next level gives.</summary>
+        private readonly struct LevelTexts
+        {
+            public readonly string[] Values;
+            public readonly string[] Titles;
+            public readonly string[] Next;
+
+            public LevelTexts(string[] values, string[] titles, string[] next)
+            {
+                Values = values;
+                Titles = titles;
+                Next = next;
+            }
+
+            /// <summary>
+            /// The level cut into 1…the maximum, as an index: the arrays are MaxLevel long, written from the blob, so this is
+            /// SkillBlob.ClampLevel's range; the facts keep no blob to call it on (a re-bake disposes it), only these texts.
+            /// </summary>
+            public int IndexOf(int level)
+            {
+                return math.clamp(level, 1, Values.Length) - 1;
+            }
+        }
+
+        /// <summary>An effect's own values, as its asset has them.</summary>
+        private readonly struct EffectValues
+        {
+            public readonly StatModifier[] Modifiers;
+            public readonly int DamagePerSecond;
+
+            public EffectValues(StatModifier[] modifiers, int damagePerSecond)
+            {
+                Modifiers = modifiers;
+                DamagePerSecond = damagePerSecond;
+            }
         }
 
         /// <summary>A skill's required types and its requirement lines, indexed by the unmet bits.</summary>

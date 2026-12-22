@@ -367,6 +367,24 @@ namespace Pit.Tests.Content
             Assert.That(drops, Is.True, "the wolf drops its pelt");
         }
 
+        /// <summary>
+        /// The first exclusive group (Yura, 2026-12-21, M3 answer 5): Battle cry's and the rage potion's effects share the
+        /// group "attack", and the potion counts as level 3. The heal potion keeps the default priority.
+        /// </summary>
+        [Test]
+        public void ShippedExclusiveBuffs_CryAndRageInAttack_PotionAtThree()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var attack = new ContentId("attack");
+
+            Assert.That(content.Effects[content.FindEffect(new ContentId("battle_cry_fx"))].GroupId, Is.EqualTo(attack));
+            Assert.That(content.Effects[content.FindEffect(new ContentId("rage_fx"))].GroupId, Is.EqualTo(attack));
+            Assert.That(content.Effects[content.FindEffect(new ContentId("poison"))].GroupId.IsNone, Is.True);
+            Assert.That(content.Items[content.FindItem(new ContentId("rage_potion"))].EffectPriority, Is.EqualTo(3));
+            Assert.That(content.Items[content.FindItem(new ContentId("heal_potion"))].EffectPriority, Is.EqualTo(1));
+        }
+
         /// <summary>The shipped items' types (Yura, 2026-12-20, M2 answer 1), and the warrior starts in the light leather_armor (answer 2).</summary>
         [Test]
         public void ShippedGear_HasItsTypes_WarriorStartsInLeatherArmor()
@@ -499,9 +517,9 @@ namespace Pit.Tests.Content
             Assert.That(sparkIndex, Is.GreaterThanOrEqualTo(0), "spark_strike ships");
             ref var spark = ref content.Skills[sparkIndex];
             ref var bite = ref content.Skills[content.FindSkill(new ContentId("bite"))];
-            Assert.That((spark.Target, spark.Kind, spark.DamagePercent, spark.MagicDamagePercent), Is.EqualTo((SkillTarget.Enemy, SkillKind.Magic, 0, 100)));
+            Assert.That((spark.Target, spark.Kind, spark.AtLevel(1).DamagePercent, spark.AtLevel(1).MagicDamagePercent), Is.EqualTo((SkillTarget.Enemy, SkillKind.Magic, 0, 100)));
             Assert.That((spark.Range, spark.ImpactTicks), Is.EqualTo((bite.Range, bite.ImpactTicks)), "reach and timing as bite's");
-            Assert.That(spark.CooldownTicks, Is.GreaterThan(bite.CooldownTicks), "a cooldown longer than bite's");
+            Assert.That(spark.AtLevel(1).CooldownTicks, Is.GreaterThan(bite.AtLevel(1).CooldownTicks), "a cooldown longer than bite's");
 
             ref var king = ref content.Enemies[content.FindEnemy(new ContentId("rat_king"))];
             bool knows = false;
@@ -557,6 +575,80 @@ namespace Pit.Tests.Content
             Assert.That(PositiveModifiers(ref set.Steps[0]), Is.GreaterThan(0), "the 2-piece step gives something");
             Assert.That(PositiveModifiers(ref set.Steps[1]), Is.GreaterThan(0), "the 4-piece step gives something");
             Assert.That(Total(ref set.Steps[1]), Is.GreaterThan(Total(ref set.Steps[0])), "the 4-piece step gives more than the 2-piece one");
+        }
+
+        /// <summary>
+        /// The warrior's skill levels (Plan 06 M3 Task 4, placeholders): Whirlwind and Battle cry 5 levels, Second wind and
+        /// Toughness 3, its other skills one; each level's needs never go down from the previous level's (the character's level
+        /// and the gold), its values never weaken, and the cooldown stays level 1's (Yura: the same on every level for now).
+        /// </summary>
+        [Test]
+        public void WarriorSkillLevels()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3) };
+            foreach (var (key, levels) in expected)
+            {
+                ref var skill = ref content.Skills[content.FindSkill(new ContentId(key))];
+                Assert.That(skill.MaxLevel, Is.EqualTo(levels), key);
+                for (int level = 2; level <= skill.MaxLevel; level++)
+                {
+                    ref var previous = ref skill.AtLevel(level - 1);
+                    ref var next = ref skill.AtLevel(level);
+                    string at = $"{key} level {level}";
+                    Assert.That(next.Needs.Level, Is.GreaterThan(1), at);
+                    Assert.That(next.Needs.GoldCost, Is.GreaterThan(0), at);
+                    int learnable = warrior.FindLearnable(skill.Id);
+                    if (level == 2 && learnable >= 0)
+                    {
+                        // Not below what learning it took.
+                        Assert.That(next.Needs.Level, Is.GreaterThanOrEqualTo(warrior.Learnable[learnable].Needs.Level), at);
+                        Assert.That(next.Needs.GoldCost, Is.GreaterThanOrEqualTo(warrior.Learnable[learnable].Needs.GoldCost), at);
+                    }
+
+                    if (level > 2)
+                    {
+                        Assert.That(next.Needs.Level, Is.GreaterThan(previous.Needs.Level), at);
+                        Assert.That(next.Needs.GoldCost, Is.GreaterThan(previous.Needs.GoldCost), at);
+                    }
+
+                    Assert.That(next.CooldownTicks, Is.EqualTo(skill.AtLevel(1).CooldownTicks), at);
+                    Assert.That(next.DamagePercent, Is.GreaterThanOrEqualTo(previous.DamagePercent), at);
+                    Assert.That(next.HealPercent, Is.GreaterThanOrEqualTo(previous.HealPercent), at);
+                    Assert.That(next.EffectPowerPercent, Is.GreaterThanOrEqualTo(previous.EffectPowerPercent), at);
+                    for (int m = 0; m < next.PassiveModifiers.Length; m++)
+                    {
+                        Assert.That(next.PassiveModifiers[m].Percent, Is.GreaterThan(previous.PassiveModifiers[m].Percent), at);
+                    }
+                }
+            }
+
+            ref var whirlwind = ref content.Skills[content.FindSkill(new ContentId("whirlwind"))];
+            Assert.That(whirlwind.AtLevel(5).Needs.BookItemId, Is.EqualTo(new ContentId("rare_spellbook")));
+            Assert.That(whirlwind.AtLevel(4).Needs.BookItemId.IsNone, Is.True);
+            Assert.That(whirlwind.AtLevel(5).DamagePercent, Is.EqualTo(250));
+            Assert.That(content.Skills[content.FindSkill(new ContentId("battle_cry"))].AtLevel(3).EffectPowerPercent, Is.EqualTo(150));
+            Assert.That(content.Skills[content.FindSkill(new ContentId("second_wind"))].AtLevel(3).HealPercent, Is.EqualTo(50));
+            Assert.That(content.Skills[content.FindSkill(new ContentId("toughness"))].AtLevel(3).PassiveModifiers[0].Percent, Is.EqualTo(20));
+            for (int i = 0; i < warrior.SkillIds.Length; i++)
+            {
+                var id = warrior.SkillIds[i];
+                if (Array.FindIndex(expected, entry => new ContentId(entry.Key) == id) < 0)
+                {
+                    Assert.That(content.Skills[content.FindSkill(id)].MaxLevel, Is.EqualTo(1), $"class skill {i}");
+                }
+            }
+
+            for (int i = 0; i < warrior.Learnable.Length; i++)
+            {
+                var id = warrior.Learnable[i].SkillId;
+                if (Array.FindIndex(expected, entry => new ContentId(entry.Key) == id) < 0)
+                {
+                    Assert.That(content.Skills[content.FindSkill(id)].MaxLevel, Is.EqualTo(1), $"learnable {i}");
+                }
+            }
         }
 
         [Test]

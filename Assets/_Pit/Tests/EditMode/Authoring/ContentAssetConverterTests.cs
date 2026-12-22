@@ -461,6 +461,26 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Items[0].Rarity, Is.EqualTo(ItemRarity.Epic));
         }
 
+        /// <summary>A skill's raises (Plan 06 M3 Task 2) convert in order, with their needs, values and book key.</summary>
+        [Test]
+        public void Convert_SkillRaises()
+        {
+            var book = Create<ItemAsset>("whirlwind_book");
+            book.Kind = ItemKind.SkillBook;
+            var whirlwind = Create<SkillAsset>("whirlwind");
+            whirlwind.Raises.Add(new SkillLevelEntry { Level = 7, GoldCost = 400, CooldownTicks = 90, DamagePercent = 175, MagicDamagePercent = 5, HealPercent = 1, HealAmount = 2, EffectPowerPercent = 120 });
+            whirlwind.Raises.Add(new SkillLevelEntry { Level = 9, Book = book, PassiveModifiers = { new StatModifierEntry { Stat = StatType.MaxHp, Percent = 15 } } });
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { book, whirlwind });
+
+            var raises = content.Skills[0].Raises;
+            Assert.That(raises.Count, Is.EqualTo(2));
+            Assert.That((raises[0].Level, raises[0].GoldCost, raises[0].Book, raises[0].CooldownTicks), Is.EqualTo((7, 400, (string?)null, 90)));
+            Assert.That((raises[0].DamagePercent, raises[0].MagicDamagePercent, raises[0].HealPercent, raises[0].HealAmount, raises[0].EffectPowerPercent), Is.EqualTo((175, 5, 1, 2, 120)));
+            Assert.That((raises[1].Level, raises[1].Book, raises[1].EffectPowerPercent), Is.EqualTo((9, "whirlwind_book", 100)));
+            Assert.That((raises[1].PassiveModifiers.Count, raises[1].PassiveModifiers[0].Stat, raises[1].PassiveModifiers[0].Percent), Is.EqualTo((1, StatType.MaxHp, 15)));
+        }
+
         [Test]
         public void Convert_QuestReferencesBecomeKeys()
         {
@@ -751,7 +771,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(content.Items[content.FindItem(new ContentId("stable_weapon_scroll"))].Price, Is.EqualTo(30000), "Yura, 2026-12-07: stable scrolls cost 10x too");
                 Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
-                Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].HealAmount, Is.EqualTo(30));
+                Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(30));
                 Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(5), "pack_mule, toughness, whirlwind, second_wind, dual_wield");
                 int chanceTableLength = configObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille.Length;
                 for (int i = 0; i < content.Items.Length; i++)

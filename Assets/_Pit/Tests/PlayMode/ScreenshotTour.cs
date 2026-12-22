@@ -167,6 +167,45 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// Skill levels (Plan 06 M3 Task 4): the hero knows its first known skill of three levels or more at level 2; the Learn
+        /// tab lists its next level after the skills to learn, with Raise and the pointer on it, and the Active or Passive
+        /// tab shows the level in the icon's corner. The world is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator SkillLevels()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            var (skill, isPassive) = RaiseFirstLevelledSkill(hero);
+            yield return OpenByKey(Key.K);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
+
+            Click(view.Tabs[(int)SkillTab.Learn]);
+            view.LearnScroll.verticalNormalizedPosition = 0f;
+            yield return Frames(2);
+            SkillRowView? raise = null;
+            foreach (var row in view.Rows)
+            {
+                raise = raise == null && row.gameObject.activeSelf && row.Drawn.Skill == skill ? row : raise;
+            }
+
+            Assert.That(raise, Is.Not.Null, "the skill's next level is listed");
+            Assert.That(raise!.Learn.Label.text, Is.EqualTo("Raise"));
+            yield return Hover(raise);
+            Shoot("18-skills-raise");
+
+            Click(view.Tabs[(int)(isPassive ? SkillTab.Passive : SkillTab.Active)]);
+            yield return Frames(2);
+            var slot = SlotOf(isPassive ? view.PassiveGrid : view.ActiveGrid, skill);
+            Assert.That((slot.Level.enabled, slot.Level.text), Is.EqualTo((true, "2")), "the level in the icon's corner");
+            // No pointer on it: its tooltip would lie over the corner.
+            Shoot("19-skills-levelled");
+        }
+
+        /// <summary>
         /// The item card (Plan 06 M2 Task 6): the hero wears the first two pieces of the content's first set of three or more,
         /// and the card of the second shows the set's block with those pieces and the steps they reach lit; then the hero
         /// holds the content's first enhanceable one-handed weapon at +3, and its card shows its name with +3 and the
@@ -480,6 +519,49 @@ namespace Pit.Tests.PlayMode
                 entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
             };
             return (active, passive);
+        }
+
+        /// <summary>
+        /// A setup shortcut: the hero's first known skill of more than one level is set to level 2, as a raise would. Returns
+        /// it and whether it is passive; the tear-down puts its level back.
+        /// </summary>
+        private (ContentId Skill, bool IsPassive) RaiseFirstLevelledSkill(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            var known = entityManager.GetBuffer<KnownSkill>(hero);
+            int entry = -1;
+            for (int i = 0; i < known.Length && entry < 0; i++)
+            {
+                int index = content.FindSkill(known[i].SkillId);
+                entry = index >= 0 && content.Skills[index].MaxLevel > 2 ? i : entry;
+            }
+
+            Assert.That(entry, Is.GreaterThanOrEqualTo(0), "the hero knows a skill of three levels or more");
+            var previous = known[entry];
+            bool isPassive = content.Skills[content.FindSkill(previous.SkillId)].IsPassive;
+            known[entry] = new KnownSkill { SkillId = previous.SkillId, Level = 2 };
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            _restore = () =>
+            {
+                if (!entityManager.Exists(hero))
+                {
+                    return;
+                }
+
+                var skills = entityManager.GetBuffer<KnownSkill>(hero);
+                for (int i = 0; i < skills.Length; i++)
+                {
+                    if (skills[i].SkillId == previous.SkillId)
+                    {
+                        skills[i] = previous;
+                    }
+                }
+
+                entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            };
+            return (previous.SkillId, isPassive);
         }
 
         /// <summary>

@@ -1244,7 +1244,7 @@ namespace Pit.Tests.Presentation
 
                     if (hasEffect && tick % EffectTicks == 0)
                     {
-                        sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new ApplyEffectRequest { Target = hero, EffectId = new ContentId("battle_cry_fx"), ChancePermille = 1000 });
+                        sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new ApplyEffectRequest { Target = hero, EffectId = new ContentId("battle_cry_fx"), ChancePermille = 1000, Level = 1, PowerPercent = 100 });
                     }
 
                     if (withReads)

@@ -6,6 +6,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -485,7 +486,7 @@ namespace Pit.Tests.Content
             using var content = new ContentBlobBuilder().Build(definitions);
 
             ref var spark = ref content.Value.Skills[content.Value.FindSkill(new ContentId("spark"))];
-            Assert.That((spark.DamagePercent, spark.MagicDamagePercent, spark.Damages), Is.EqualTo((100, 120, true)));
+            Assert.That((spark.AtLevel(1).DamagePercent, spark.AtLevel(1).MagicDamagePercent, spark.Damages), Is.EqualTo((100, 120, true)));
             Assert.That(content.Value.Skills[content.Value.FindSkill(new ContentId("battle_cry"))].Damages, Is.False);
         }
 
@@ -1052,6 +1053,51 @@ namespace Pit.Tests.Content
             Assert.That((cloak.Weapon, cloak.Armor), Is.EqualTo((WeaponType.None, ArmorType.None)));
         }
 
+        /// <summary>Only buffs have exclusive groups (Yura, 2026-12-21, M3 answer 5).</summary>
+        [Test]
+        public void Build_GroupOnDebuff_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Effects.Find(effect => effect.Key == "poison").ExclusiveGroup = "venom";
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("poison"));
+        }
+
+        /// <summary>
+        /// An item's EffectPriority is the level its use skill's buff counts at: at least 1, and above 1 only on a consumable
+        /// whose use skill applies an effect (the heal potion's and a trophy's would mean nothing).
+        /// </summary>
+        [Test]
+        public void Build_PriorityWithoutBuff_Throws([Values("heal_potion", "rat_tail")] string itemKey, [Values(0, 2)] int priority)
+        {
+            var definitions = new TestContent().Create();
+            definitions.Items.Find(item => item.Key == itemKey).EffectPriority = priority;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(itemKey));
+        }
+
+        [Test]
+        public void Build_PriorityBelowOne_OnBuffPotion_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Items.Find(item => item.Key == "rage_potion").EffectPriority = 0;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("rage_potion"));
+        }
+
+        /// <summary>A group is baked as the id of its name; an effect without one has none. An item's priority is baked as set, 1 by default.</summary>
+        [Test]
+        public void Build_EffectGroups_Baked()
+        {
+            using var blob = new ContentBlobBuilder().Build(new ExclusiveContent().Create());
+            ref var content = ref blob.Value;
+
+            Assert.That(content.Effects[content.FindEffect(new ContentId("battle_cry_fx"))].GroupId, Is.EqualTo(new ContentId(ExclusiveContent.AttackGroup)));
+            Assert.That(content.Effects[content.FindEffect(new ContentId("rage_fx"))].GroupId, Is.EqualTo(new ContentId(ExclusiveContent.AttackGroup)));
+            Assert.That(content.Effects[content.FindEffect(new ContentId(ExclusiveContent.GuardEffect))].GroupId, Is.EqualTo(new ContentId("defense")));
+            Assert.That(content.Effects[content.FindEffect(new ContentId("poison"))].GroupId.IsNone, Is.True);
+            Assert.That(content.Items[content.FindItem(new ContentId("rage_potion"))].EffectPriority, Is.EqualTo(ExclusiveContent.PotionPriority));
+            Assert.That(content.Items[content.FindItem(new ContentId("heal_potion"))].EffectPriority, Is.EqualTo(1));
+            Assert.That(content.Items[content.FindItem(new ContentId("rat_tail"))].EffectPriority, Is.EqualTo(1));
+        }
+
         /// <summary>The basic attack takes no requirement (M2 [builder]): a character can always swing.</summary>
         [Test]
         public void Build_RequirementOnBasicAttack_Throws()
@@ -1144,6 +1190,264 @@ namespace Pit.Tests.Content
             Assert.That((toughness.Weapons, toughness.Armors), Is.EqualTo((WeaponType.Shield, ArmorType.Light | ArmorType.Heavy)));
             Assert.That((cry.Weapons, cry.Armors), Is.EqualTo((WeaponType.Wand, ArmorType.None)), "a class's starting skill may be bound");
             Assert.That((slash.Weapons, slash.Armors), Is.EqualTo((WeaponType.None, ArmorType.None)));
+        }
+
+        /// <summary>
+        /// A skill without raises (Plan 06 M3 Task 2) bakes one level from its own fields, with effect power 100 and no needs
+        /// (learning's are on the class); any level asked for is clamped to it.
+        /// </summary>
+        [Test]
+        public void Build_SkillWithoutRaises_OneLevelFromItsFields()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "spark").MagicDamagePercent = 40;
+            Skill(definitions, "drink_bandage").HealPercent = 5;
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+            ref var spark = ref content.Skills[content.FindSkill(new ContentId("spark"))];
+            ref var bandage = ref content.Skills[content.FindSkill(new ContentId("drink_bandage"))];
+            ref var toughness = ref content.Skills[content.FindSkill(new ContentId("toughness"))];
+
+            Assert.That((spark.MaxLevel, bandage.MaxLevel, toughness.MaxLevel), Is.EqualTo((1, 1, 1)));
+            ref var attack = ref spark.AtLevel(1);
+            Assert.That((attack.CooldownTicks, attack.DamagePercent, attack.MagicDamagePercent, attack.HealPercent, attack.HealAmount, attack.EffectPowerPercent), Is.EqualTo((20, 100, 40, 0, 0, 100)));
+            Assert.That((attack.Needs.Level, attack.Needs.GoldCost, attack.Needs.BookItemId), Is.EqualTo((0, 0, default(ContentId))), "level 1's needs are the class's");
+            Assert.That((attack.Damages, attack.Heals, spark.Damages, spark.Heals), Is.EqualTo((true, false, true, false)));
+
+            ref var heal = ref bandage.AtLevel(1);
+            Assert.That((heal.HealPercent, heal.HealAmount, heal.Heals, heal.Damages, bandage.Heals), Is.EqualTo((5, 30, true, false, true)));
+
+            ref var passive = ref toughness.AtLevel(1);
+            Assert.That(passive.PassiveModifiers.Length, Is.EqualTo(1));
+            var modifier = passive.PassiveModifiers[0];
+            Assert.That((modifier.Stat, modifier.Percent, modifier.SourceSkillId), Is.EqualTo((StatType.MaxHp, 10, new ContentId("toughness"))));
+
+            Assert.That((spark.AtLevel(0).DamagePercent, spark.AtLevel(5).MagicDamagePercent), Is.EqualTo((100, 40)), "clamped to 1…MaxLevel");
+        }
+
+        /// <summary>
+        /// Raises bake as levels 2 and up, in the order listed, with their needs and values; a raised passive's modifiers are
+        /// tagged with the skill only, like level 1's.
+        /// </summary>
+        [Test]
+        public void Build_SkillRaises_LevelsInOrder()
+        {
+            var definitions = new TestContent().Create();
+            var whirlwind = Skill(definitions, "whirlwind");
+            whirlwind.Raises.Add(new SkillLevelDefinition { Level = 7, GoldCost = 400, CooldownTicks = 90, DamagePercent = 175 });
+            whirlwind.Raises.Add(new SkillLevelDefinition { Level = 9, GoldCost = 800, Book = "rare_spellbook", CooldownTicks = 80, DamagePercent = 200 });
+            Skill(definitions, "battle_cry").Raises.Add(new SkillLevelDefinition { Level = 4, GoldCost = 100, CooldownTicks = 150, EffectPowerPercent = 125 });
+            Skill(definitions, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 5, CooldownTicks = 300, HealPercent = 35, HealAmount = 12 });
+            Skill(definitions, "toughness").Raises.Add(new SkillLevelDefinition
+            {
+                Level = 3,
+                PassiveModifiers = { new StatModifier { Stat = StatType.MaxHp, Percent = 15, SourceItemId = new ContentId("rusty_sword") } },
+            });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+            ref var baked = ref content.Skills[content.FindSkill(new ContentId("whirlwind"))];
+            Assert.That(baked.MaxLevel, Is.EqualTo(3));
+            ref var first = ref baked.AtLevel(1);
+            ref var second = ref baked.AtLevel(2);
+            ref var third = ref baked.AtLevel(3);
+            Assert.That((first.CooldownTicks, first.DamagePercent, first.Needs.Level, first.Needs.GoldCost), Is.EqualTo((100, 150, 0, 0)));
+            Assert.That((second.CooldownTicks, second.DamagePercent, second.EffectPowerPercent), Is.EqualTo((90, 175, 100)));
+            Assert.That((second.Needs.Level, second.Needs.GoldCost, second.Needs.BookItemId), Is.EqualTo((7, 400, default(ContentId))));
+            Assert.That((third.CooldownTicks, third.DamagePercent), Is.EqualTo((80, 200)));
+            Assert.That((third.Needs.Level, third.Needs.GoldCost, third.Needs.BookItemId), Is.EqualTo((9, 800, new ContentId("rare_spellbook"))));
+            Assert.That(baked.AtLevel(4).DamagePercent, Is.EqualTo(200), "clamped to MaxLevel");
+
+            ref var cry = ref content.Skills[content.FindSkill(new ContentId("battle_cry"))];
+            Assert.That((cry.AtLevel(1).EffectPowerPercent, cry.AtLevel(2).EffectPowerPercent), Is.EqualTo((100, 125)));
+
+            ref var wind = ref content.Skills[content.FindSkill(new ContentId("second_wind"))];
+            Assert.That((wind.AtLevel(2).HealPercent, wind.AtLevel(2).HealAmount, wind.AtLevel(2).Heals), Is.EqualTo((35, 12, true)));
+
+            ref var toughness = ref content.Skills[content.FindSkill(new ContentId("toughness"))];
+            Assert.That(toughness.AtLevel(2).PassiveModifiers.Length, Is.EqualTo(1));
+            var modifier = toughness.AtLevel(2).PassiveModifiers[0];
+            Assert.That((modifier.Stat, modifier.Percent, modifier.SourceSkillId), Is.EqualTo((StatType.MaxHp, 15, new ContentId("toughness"))));
+            Assert.That(modifier.SourceItemId.IsNone, Is.True, "tagged with the skill only");
+        }
+
+        /// <summary>
+        /// Every level has level 1's shape (M3 [builder]): it damages, heals, applies its effect and has a cooldown on every
+        /// level or on none (a raise that forgets its cooldown fails), and a passive's modifiers name the same stats in the
+        /// same order.
+        /// </summary>
+        [Test]
+        public void Build_RaiseChangesShape_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { CooldownTicks = 100 }), "'whirlwind'"),
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { CooldownTicks = 100, DamagePercent = 160, HealAmount = 10 }), "'whirlwind'"),
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { CooldownTicks = 100, DamagePercent = 160, EffectPowerPercent = 150 }), "'whirlwind'"),
+                (d => Skill(d, "second_wind").Raises.Add(new SkillLevelDefinition { CooldownTicks = 300 }), "'second_wind'"),
+                (d => Skill(d, "battle_cry").Raises.Add(new SkillLevelDefinition { CooldownTicks = 150, EffectPowerPercent = 0 }), "'battle_cry'"),
+                (d => Skill(d, "toughness").Raises.Add(new SkillLevelDefinition { PassiveModifiers = { new StatModifier { Stat = StatType.Attack, Percent = 15 } } }), "'toughness'"),
+                (d => Skill(d, "toughness").Raises.Add(new SkillLevelDefinition()), "'toughness'"),
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { DamagePercent = 160 }), "'whirlwind'"),
+                (d => Skill(d, "toughness").Raises.Add(new SkillLevelDefinition { CooldownTicks = 10, PassiveModifiers = { new StatModifier { Stat = StatType.MaxHp, Percent = 15 } } }), "'toughness'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>
+        /// A skill without levels never comes from the bake, but its AtLevel reads through a pointer: the editor's checks
+        /// refuse an empty list as BlobArray's own indexer refuses an index out of range.
+        /// </summary>
+        [Test]
+        public void AtLevel_NoLevels_Throws()
+        {
+            var builder = new BlobBuilder(Allocator.Temp);
+            ref var root = ref builder.ConstructRoot<SkillBlob>();
+            builder.Allocate(ref root.Levels, 0);
+            using var skill = builder.CreateBlobAssetReference<SkillBlob>(Allocator.Temp);
+            builder.Dispose();
+
+            Assert.That(() => { skill.Value.AtLevel(1); }, Throws.TypeOf<IndexOutOfRangeException>());
+        }
+
+        /// <summary>A raise's needs and values are never negative, its character level at least 1 and its heal percent at most 100.</summary>
+        [Test]
+        public void Build_RaiseNegativeValue_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { DamagePercent = 160, CooldownTicks = -1 }), "'whirlwind'"),
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { CooldownTicks = 100, DamagePercent = 160, GoldCost = -1 }), "'whirlwind'"),
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { CooldownTicks = 100, DamagePercent = 160, Level = 0 }), "'whirlwind'"),
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { CooldownTicks = 100, DamagePercent = 160, MagicDamagePercent = -1 }), "'whirlwind'"),
+                (d =>
+                {
+                    Skill(d, "spark").MagicDamagePercent = 10;
+                    Skill(d, "spark").Raises.Add(new SkillLevelDefinition { CooldownTicks = 20, DamagePercent = -1, MagicDamagePercent = 20 });
+                }, "'spark'"),
+                (d => Skill(d, "second_wind").Raises.Add(new SkillLevelDefinition { CooldownTicks = 300, HealPercent = 40, HealAmount = -1 }), "'second_wind'"),
+                (d => Skill(d, "second_wind").Raises.Add(new SkillLevelDefinition { CooldownTicks = 300, HealPercent = 101 }), "'second_wind'"),
+                (d => Skill(d, "battle_cry").Raises.Add(new SkillLevelDefinition { CooldownTicks = 150, EffectPowerPercent = -10 }), "'battle_cry'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>Needs never go down: a level needs a character level at least the previous raise's.</summary>
+        [Test]
+        public void Build_RaiseNeedsLevelBelowPrevious_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 9, CooldownTicks = 100, DamagePercent = 175 });
+            Skill(definitions, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, CooldownTicks = 100, DamagePercent = 200 });
+            AssertSkillThrows(definitions, "whirlwind");
+
+            var equal = new TestContent().Create();
+            Skill(equal, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, CooldownTicks = 100, DamagePercent = 175 });
+            Skill(equal, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, CooldownTicks = 100, DamagePercent = 200 });
+            using var blob = new ContentBlobBuilder().Build(equal);
+            Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("whirlwind"))].MaxLevel, Is.EqualTo(3), "an equal level is no step down");
+        }
+
+        /// <summary>A raise's book is a known SkillBook item, as learning's is.</summary>
+        [Test]
+        public void Build_RaiseBookNotABook_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "whirlwind").Raises.Add(new SkillLevelDefinition { CooldownTicks = 100, DamagePercent = 175, Book = "rusty_sword" });
+            AssertSkillThrows(definitions, "whirlwind");
+
+            var unknown = new TestContent().Create();
+            Skill(unknown, "whirlwind").Raises.Add(new SkillLevelDefinition { CooldownTicks = 100, DamagePercent = 175, Book = "no_such_book" });
+            Assert.That(() => new ContentBlobBuilder().Build(unknown), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains("'whirlwind'"));
+        }
+
+        /// <summary>A passive that adds slots or allows dual wield has one level (M3 [builder]).</summary>
+        [Test]
+        public void Build_RaisesOnSlotOrDualWieldPassive_Throws()
+        {
+            var packMule = new TestContent().Create();
+            Skill(packMule, "pack_mule").Raises.Add(new SkillLevelDefinition());
+            AssertSkillThrows(packMule, "pack_mule");
+
+            var dualWield = new TestContent().Create();
+            Skill(dualWield, "dual_wield").Raises.Add(new SkillLevelDefinition());
+            AssertSkillThrows(dualWield, "dual_wield");
+        }
+
+        /// <summary>
+        /// A basic attack, an enemy's skill and a consumable's use skill keep one level (Yura's answers 1 and 7, M3 [builder]):
+        /// nobody raises them, and they count as level 1.
+        /// </summary>
+        [Test]
+        public void Build_RaisesOnBasicAttackOrEnemyOrConsumableSkill_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, "slash").Raises.Add(new SkillLevelDefinition { CooldownTicks = 10, DamagePercent = 120 }), "'slash'"),
+                (d => Skill(d, "bite").Raises.Add(new SkillLevelDefinition { CooldownTicks = 12, DamagePercent = 120 }), "'bite'"),
+                (d => Skill(d, "poison_bite").Raises.Add(new SkillLevelDefinition { CooldownTicks = 50, DamagePercent = 60 }), "'poison_bite'"),
+                (d => Skill(d, "drink_rage").Raises.Add(new SkillLevelDefinition { CooldownTicks = 30 }), "'drink_rage'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>
+        /// A skill's level 2 needs a character level at least the one every class's Learnable entry for it needs, so a skill
+        /// is never raised below the level it is learned at; the error names the skill and the class. The warrior learns
+        /// whirlwind from level 5, the cleric second_wind from 1 and the warrior from 3.
+        /// </summary>
+        [Test]
+        public void Build_RaiseNeedsLevelBelowLearning_Throws()
+        {
+            var below = new TestContent().Create();
+            Skill(below, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 4, CooldownTicks = 100, DamagePercent = 175 });
+            Assert.That(() => new ContentBlobBuilder().Build(below), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'whirlwind'").And.Message.Contains("'warrior'"));
+
+            var belowOneClass = new TestContent().Create();
+            Skill(belowOneClass, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 2, CooldownTicks = 300, HealPercent = 40 });
+            Assert.That(() => new ContentBlobBuilder().Build(belowOneClass), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'second_wind'").And.Message.Contains("'warrior'"));
+
+            var equal = new TestContent().Create();
+            Skill(equal, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 5, CooldownTicks = 100, DamagePercent = 175 });
+            Skill(equal, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 3, CooldownTicks = 300, HealPercent = 40 });
+            using var blob = new ContentBlobBuilder().Build(equal);
+            Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("whirlwind"))].MaxLevel, Is.EqualTo(2), "the learning level itself");
+        }
+
+        /// <summary>
+        /// Each raise changes at least one value its tooltip shows against the level before it (a damage percent, the heal, the
+        /// effect's strength, the cooldown, a passive modifier), so "Next level:" never stands alone.
+        /// </summary>
+        [Test]
+        public void Build_RaiseChangesNothing_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, CooldownTicks = 100, DamagePercent = 150 }), "'whirlwind'"),
+                (d => Skill(d, "whirlwind").Raises.AddRange(new[]
+                {
+                    new SkillLevelDefinition { Level = 7, CooldownTicks = 100, DamagePercent = 175 },
+                    new SkillLevelDefinition { Level = 9, CooldownTicks = 100, DamagePercent = 175 },
+                }), "'whirlwind'"),
+                (d => Skill(d, "battle_cry").Raises.Add(new SkillLevelDefinition { Level = 4, CooldownTicks = 150 }), "'battle_cry'"),
+                (d => Skill(d, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 4, CooldownTicks = 300, HealPercent = 30 }), "'second_wind'"),
+                (d => Skill(d, "toughness").Raises.Add(new SkillLevelDefinition { Level = 3, PassiveModifiers = { new StatModifier { Stat = StatType.MaxHp, Percent = 10 } } }), "'toughness'"),
+            };
+
+            for (int i = 0; i < cases.Length; i++)
+            {
+                var definitions = new TestContent().Create();
+                cases[i].Break(definitions);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(cases[i].Key).And.Message.Contains("changes nothing"), $"case {i}");
+            }
+
+            var flatOnly = new TestContent().Create();
+            Skill(flatOnly, "toughness").Raises.Add(new SkillLevelDefinition { Level = 3, PassiveModifiers = { new StatModifier { Stat = StatType.MaxHp, Percent = 10, Flat = 5 } } });
+            Assert.That(() => new ContentBlobBuilder().Build(flatOnly), Throws.Nothing, "a modifier's flat part is a change");
         }
 
         /// <summary>

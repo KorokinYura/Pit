@@ -447,7 +447,7 @@ namespace Pit.Tests.UI
             ShowTab(view, SkillTab.Learn);
             var config = _stage.Panel.Ui.Config;
             var gold = view.Rows[Toughness];
-            Assert.That(gold.Level.text, Is.EqualTo("Level 2"));
+            Assert.That(gold.Level.text, Is.EqualTo("Character level 2"));
             Assert.That(gold.Level.color, Is.EqualTo(config.DisabledTextColor));
             Assert.That(gold.Gold.text, Is.EqualTo("300"));
             Assert.That(gold.Gold.color, Is.EqualTo(config.WarningColor));
@@ -515,7 +515,7 @@ namespace Pit.Tests.UI
             var assets = _stage.Panel.Assets;
 
             _stage.Panel.Hover(view.Rows[Toughness]);
-            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith($"{assets.SkillDescription(Id("toughness"))}\nMax health +10%\nLevel 2"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith($"{assets.SkillDescription(Id("toughness"))}\nMax health +10%\nNeeds: character level 2"));
         }
 
         [Test]
@@ -535,6 +535,36 @@ namespace Pit.Tests.UI
             Sim.Give(_stage.Hero, "rare_spellbook", 1);
             RefreshFrames(window, 1);
             Assert.That(view.Rows[Whirlwind].BookCount.text, Does.StartWith(" 2"), "the frames read");
+        }
+
+        /// <summary>
+        /// With levels (Plan 06 M3, LevelledContent): raise rows after the skills to learn, the divider, the icons' corner
+        /// levels, a raise's book count and the known levels read each frame, all without allocation once warm.
+        /// </summary>
+        [Test]
+        public void SkillsWindow_Levelled_NoAllocationSteadyState()
+        {
+            var content = new LevelledContent().Create();
+            // Battle cry known at level 2: its level 3 takes the book.
+            content.Skills.Find(skill => skill.Key == "battle_cry").Raises[1].Book = "rare_spellbook";
+            _stage.Dispose();
+            _stage = null!;
+            _stage = new InventoryStage(content: content);
+            Sim.SetKnownLevel(_stage.Hero, "battle_cry", 2);
+            Sim.Give(_stage.Hero, "rare_spellbook", 1);
+            var view = Open();
+            ShowTab(view, SkillTab.Learn);
+            var window = _stage.Panel.Windows.Open(WindowId.Skills, _stage.Hero);
+            RefreshFrames(window, 10);
+            var raise = ShownRows(view).Single(row => row.Drawn.IsRaisable && row.Drawn.Skill == Id("battle_cry"));
+            Assert.That(view.RaiseDivider.gameObject.activeSelf, Is.True, "precondition: the divider");
+            Assert.That(view.ActiveGrid.Slots[0].Level.text, Is.EqualTo("2"), "precondition: the corner level");
+
+            Assert.That(() => RefreshFrames(window, 60), Is.Not.AllocatingGCMemory());
+
+            Sim.Give(_stage.Hero, "rare_spellbook", 1);
+            RefreshFrames(window, 1);
+            Assert.That(raise.BookCount.text, Does.StartWith(" 2"), "the frames read");
         }
 
         private void RefreshFrames(IWindow window, int frames)

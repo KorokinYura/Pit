@@ -22,3 +22,4 @@ MonoBehaviour:
     Flat: 0
     Percent: 30
   DamagePerSecond: 0
+  ExclusiveGroup: attack

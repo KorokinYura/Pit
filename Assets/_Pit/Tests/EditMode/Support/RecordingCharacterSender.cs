@@ -19,6 +19,8 @@ namespace Pit.Tests.Support
 
         public List<(Entity Character, ContentId Skill)> Learned { get; } = new List<(Entity Character, ContentId Skill)>();
 
+        public List<(Entity Character, ContentId Skill)> Raised { get; } = new List<(Entity Character, ContentId Skill)>();
+
         public List<(Entity Character, Appearance Look)> Looks { get; } = new List<(Entity Character, Appearance Look)>();
 
         public void SetSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId, bool isLooped)
@@ -44,6 +46,11 @@ namespace Pit.Tests.Support
         public void LearnSkill(Entity character, ContentId skillId)
         {
             Learned.Add((character, skillId));
+        }
+
+        public void RaiseSkill(Entity character, ContentId skillId)
+        {
+            Raised.Add((character, skillId));
         }
 
         public void SetAppearance(Entity character, Appearance appearance)

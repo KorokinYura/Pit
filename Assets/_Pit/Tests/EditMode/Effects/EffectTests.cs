@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -58,7 +59,9 @@ namespace Pit.Tests.Effects
             RequestEffect(sim, target, BattleCry, 1000, firstSource);
             sim.Tick();
             var effects = sim.EntityManager.GetBuffer<ActiveEffect>(target);
-            effects[0] = new ActiveEffect { EffectId = effects[0].EffectId, Source = effects[0].Source, RemainingTicks = 3 };
+            var shortened = effects[0];
+            shortened.RemainingTicks = 3;
+            effects[0] = shortened;
 
             RequestEffect(sim, target, BattleCry, 1000, secondSource);
             sim.Tick();
@@ -127,7 +130,7 @@ namespace Pit.Tests.Effects
         {
             using var sim = new SimTestWorld();
             var target = CreateTarget(sim);
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, RemainingTicks = 50 });
 
             sim.Tick(9);
             Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(100));
@@ -139,6 +142,104 @@ namespace Pit.Tests.Effects
             Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(85));
             Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(0));
             Assert.That(DamageRequests(sim).Length, Is.EqualTo(0));
+        }
+
+        /// <summary>
+        /// A buff's modifiers are its effect asset's scaled by the power of the level it was cast at: battle_cry at level 3
+        /// (LevelledContent, power 150) turns battle_cry_fx's +20% attack into +30%.
+        /// </summary>
+        [Test]
+        public void Buff_Level3_ModifiersScaledByPower()
+        {
+            using var sim = new SimTestWorld(new LevelledContent().Create(), decisions: false);
+            var hero = sim.Hire("hero", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), "arena");
+            sim.SetKnownLevel(hero, "battle_cry", 3);
+
+            sim.OrderSkill(hero, "battle_cry", hero);
+            sim.Tick();
+
+            var modifiers = ModifiersOf(sim, hero, BattleCry);
+            Assert.That(modifiers.Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.Attack, 0, 30) }));
+            var effect = sim.EntityManager.GetBuffer<ActiveEffect>(hero)[0];
+            Assert.That((effect.Level, effect.PowerPercent), Is.EqualTo((3, 150)));
+        }
+
+        /// <summary>A flat or percent modifier scaled by power rounds toward zero.</summary>
+        [Test]
+        public void ScaleModifier_RoundsTowardZero()
+        {
+            var rules = new TestConfig().CreateEffectRules();
+            var scaled = rules.ScaleModifier(new StatModifier { Stat = StatType.Defense, Flat = -5, Percent = 7 }, 150);
+
+            Assert.That((scaled.Stat, scaled.Flat, scaled.Percent), Is.EqualTo((StatType.Defense, -7, 10)));
+            Assert.That(rules.ScaleByPower(3, 125), Is.EqualTo(3));
+        }
+
+        /// <summary>A debuff's damage per second scales with its power too: poison's 3 at 200% hits for 6.</summary>
+        [Test]
+        public void Debuff_PowerScalesDamagePerSecond()
+        {
+            using var sim = new SimTestWorld();
+            var target = CreateTarget(sim);
+            RequestEffect(sim, target, Poison, 1000, level: 2, powerPercent: 200);
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(1), "precondition: landed");
+
+            // Any ten ticks in a row hold exactly one second's tick.
+            sim.Tick(10);
+
+            Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(94));
+        }
+
+        /// <summary>
+        /// A refresh at another power replaces the effect's modifiers with the new power's, never adds them to the old ones;
+        /// the effect takes the new level and power. A lower level is refused instead (ExclusiveEffectsTests).
+        /// </summary>
+        [Test]
+        public void Refresh_OtherPower_ReplacesModifiers()
+        {
+            using var sim = new SimTestWorld();
+            var target = CreateTarget(sim);
+            RequestEffect(sim, target, BattleCry, 1000);
+            sim.Tick();
+
+            RequestEffect(sim, target, BattleCry, 1000, level: 3, powerPercent: 150);
+            sim.Tick();
+
+            Assert.That(ModifiersOf(sim, target, BattleCry).Select(modifier => modifier.Percent), Is.EqualTo(new[] { 30 }));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(13), "10 + 30%");
+            var effect = sim.EntityManager.GetBuffer<ActiveEffect>(target)[0];
+            Assert.That((effect.Level, effect.PowerPercent, effect.RemainingTicks), Is.EqualTo((3, 150, 100)));
+        }
+
+        /// <summary>
+        /// Two applications of one effect at different powers in the same tick land in content order (the lower level
+        /// first), whatever order their requests were made in: the unit ends with one set of modifiers, the last one's.
+        /// </summary>
+        [Test]
+        public void SameTick_OtherPowers_OneSetOfModifiers([Values] bool reverse)
+        {
+            using var sim = new SimTestWorld();
+            var target = CreateTarget(sim);
+            var source = sim.EntityManager.CreateEntity();
+            if (reverse)
+            {
+                RequestEffect(sim, target, BattleCry, 1000, source, level: 3, powerPercent: 150);
+                RequestEffect(sim, target, BattleCry, 1000, source);
+            }
+            else
+            {
+                RequestEffect(sim, target, BattleCry, 1000, source);
+                RequestEffect(sim, target, BattleCry, 1000, source, level: 3, powerPercent: 150);
+            }
+
+            sim.Tick();
+
+            Assert.That(ModifiersOf(sim, target, BattleCry).Select(modifier => modifier.Percent), Is.EqualTo(new[] { 30 }));
+            var effects = sim.EntityManager.GetBuffer<ActiveEffect>(target);
+            Assert.That(effects.Length, Is.EqualTo(1));
+            Assert.That((effects[0].Level, effects[0].PowerPercent), Is.EqualTo((3, 150)));
         }
 
         [Test]
@@ -160,7 +261,7 @@ namespace Pit.Tests.Effects
         {
             using var sim = new SimTestWorld();
             var target = CreateTarget(sim);
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, RemainingTicks = 50 });
             sim.EntityManager.SetComponentEnabled<Dead>(target, true);
 
             sim.Tick(20);
@@ -251,7 +352,7 @@ namespace Pit.Tests.Effects
         /// </summary>
         private void AddPoison(SimTestWorld sim, Entity target, Entity source)
         {
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Source = source, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Level = 1, PowerPercent = 100, Source = source, RemainingTicks = 50 });
             sim.EntityManager.SetComponentData(target, new LastDamagedBy { Source = source });
         }
 
@@ -335,10 +436,16 @@ namespace Pit.Tests.Effects
             return target;
         }
 
-        private void RequestEffect(SimTestWorld sim, Entity target, string effectKey, int chancePermille, Entity source = default)
+        private void RequestEffect(SimTestWorld sim, Entity target, string effectKey, int chancePermille, Entity source = default, int level = 1, int powerPercent = 100)
         {
             var request = sim.EntityManager.CreateEntity();
-            sim.EntityManager.AddComponentData(request, new ApplyEffectRequest { Target = target, Source = source, EffectId = new ContentId(effectKey), ChancePermille = chancePermille });
+            sim.EntityManager.AddComponentData(request, new ApplyEffectRequest { Target = target, Source = source, EffectId = new ContentId(effectKey), ChancePermille = chancePermille, Level = level, PowerPercent = powerPercent });
+        }
+
+        private StatModifier[] ModifiersOf(SimTestWorld sim, Entity unit, string effectKey)
+        {
+            var id = new ContentId(effectKey);
+            return sim.EntityManager.GetBuffer<StatModifier>(unit).AsNativeArray().ToArray().Where(modifier => modifier.SourceEffectId == id).ToArray();
         }
 
         private DamageRequest[] DamageRequests(SimTestWorld sim)

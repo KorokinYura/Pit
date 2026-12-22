@@ -11,11 +11,12 @@ using Unity.Entities;
 namespace Pit.Sim.Effects
 {
     /// <summary>
-    /// Advances the active effects of living units: once per second an effect with damage over time requests damage,
-    /// credited to the effect's source only while that source is a living unit in the ticking unit's location (otherwise
-    /// the hit has no source, so its kill credits nobody); ActiveEffect.Source itself never changes, so a source that
-    /// comes back is credited again. An effect that runs out is removed together with its stat modifiers.
-    /// Runs on the main thread so the damage requests exist for ApplyDamageSystem later in the same tick.
+    /// Advances the active effects of living units: once per second an effect with damage over time requests its damage
+    /// per second scaled by the effect's power (EffectRules.ScaleByPower), credited to the effect's source only while
+    /// that source is a living unit in the ticking unit's location (otherwise the hit has no source, so its kill
+    /// credits nobody); ActiveEffect.Source itself never changes, so a source that comes back is credited again. An
+    /// effect that runs out is removed together with its stat modifiers. Runs on the main thread so the damage requests
+    /// exist for ApplyDamageSystem later in the same tick.
     /// </summary>
     [UpdateInGroup(typeof(SimActionGroup))]
     [UpdateAfter(typeof(SkillImpactSystem))]
@@ -32,6 +33,7 @@ namespace Pit.Sim.Effects
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<SimConfig>();
             state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<EffectRules>();
         }
 
         [BurstCompile]
@@ -42,6 +44,7 @@ namespace Pit.Sim.Effects
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             bool isSecondTick = tick % (uint)SystemAPI.GetSingleton<SimConfig>().TicksPerSecond == 0;
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            var rules = SystemAPI.GetSingleton<EffectRules>();
             var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
             var commands = new EntityCommandBuffer(Allocator.Temp);
 
@@ -50,7 +53,7 @@ namespace Pit.Sim.Effects
                          .WithPresent<StatsDirty>()
                          .WithEntityAccess())
             {
-                if (TickEffects(unit, effects, modifiers, content, isSecondTick, living, ref commands))
+                if (TickEffects(unit, effects, modifiers, content, rules, isSecondTick, living, ref commands))
                 {
                     SystemAPI.SetComponentEnabled<StatsDirty>(unit, true);
                 }
@@ -61,14 +64,14 @@ namespace Pit.Sim.Effects
         }
 
         /// <summary>Ticks every effect of one unit in order; returns true when one ran out.</summary>
-        private bool TickEffects(Entity unit, DynamicBuffer<ActiveEffect> effects, DynamicBuffer<StatModifier> modifiers, BlobAssetReference<ContentBlob> content, bool isSecondTick, in LivingUnits living, ref EntityCommandBuffer commands)
+        private bool TickEffects(Entity unit, DynamicBuffer<ActiveEffect> effects, DynamicBuffer<StatModifier> modifiers, BlobAssetReference<ContentBlob> content, in EffectRules rules, bool isSecondTick, in LivingUnits living, ref EntityCommandBuffer commands)
         {
             bool expired = false;
             int i = 0;
             while (i < effects.Length)
             {
                 var effect = effects[i];
-                int damagePerSecond = isSecondTick ? DamagePerSecond(content, effect.EffectId) : 0;
+                int damagePerSecond = isSecondTick ? rules.ScaleByPower(DamagePerSecond(content, effect.EffectId), effect.PowerPercent) : 0;
                 if (damagePerSecond > 0)
                 {
                     var request = commands.CreateEntity(_damageArchetype);

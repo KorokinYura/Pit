@@ -31,3 +31,4 @@ MonoBehaviour:
   ScrollType: 0
   UseSkill: {fileID: 11400000, guid: d1e552d6057df8d47a76163be285f496, type: 2}
   UseTrigger: 0
+  EffectPriority: 3

@@ -90,7 +90,10 @@ namespace Pit.UI.Common
             _room = width;
         }
 
-        /// <summary>Shows it whole on the canvas, from the left edge of what is hovered, over a rect it must not cover.</summary>
+        /// <summary>
+        /// Shows it whole on the canvas, from the left edge of what is hovered, over a rect it must not cover (under it when
+        /// there is no room above).
+        /// </summary>
         public void Show(RectTransform hovered, RectTransform over, string name, string description)
         {
             Show(hovered, over, name, TextOf(description));
@@ -220,9 +223,14 @@ namespace Pit.UI.Common
             return _text.Clear().Append(text);
         }
 
+        /// <summary>Above the rect it must not cover; without room there, below it, as ShowAt turns, so it never covers it.</summary>
         private void PlaceOver(RectTransform hovered, RectTransform over)
         {
-            Place(new Vector2(CornerOf(hovered, TopLeft).x, CornerOf(over, TopLeft).y + _config.TooltipGap));
+            float height = ((RectTransform)transform).rect.height;
+            float above = CornerOf(over, TopLeft).y + _config.TooltipGap;
+            bool hasRoom = above + height <= ((RectTransform)transform.parent).rect.height;
+            float bottom = hasRoom ? above : CornerOf(over, BottomLeft).y - _config.TooltipGap - height;
+            Place(new Vector2(CornerOf(hovered, TopLeft).x, bottom));
             Appear();
         }
 

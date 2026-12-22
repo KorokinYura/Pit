@@ -13,7 +13,8 @@ namespace Pit.UI.Skills
 {
     /// <summary>
     /// The skills window's content, on its prefab: three tabs, the known active and passive skills as grids by category
-    /// and the skills to learn as a list of rows. Every tab is drawn on a new snapshot; a tab switch only shows another.
+    /// and, as a list of rows, the skills to learn, then the next level of each known skill below its maximum. Every tab is
+    /// drawn on a new snapshot; a tab switch only shows another.
     /// It tells <see cref="SkillsController"/> what the player did; it decides nothing.
     /// </summary>
     public sealed class SkillsView : MonoBehaviour, IViewReset
@@ -37,6 +38,8 @@ namespace Pit.UI.Skills
         public SkillRowView Template = null!;
         [Tooltip("In the Learn list when nothing is left to learn.")]
         public TMP_Text NothingToLearn = null!;
+        [Tooltip("A line, as a category header's, in the gap between the last skill to learn and the first to raise; it ignores the layout, so the rows stay a scroll step apart.")]
+        public RectTransform RaiseDivider = null!;
 
         private readonly SkillCategories _categories = new SkillCategories();
         private readonly List<SkillRowView> _rows = new List<SkillRowView>();
@@ -46,10 +49,13 @@ namespace Pit.UI.Skills
         private SlotLooks _looks = null!;
         private Tooltip _tooltip = null!;
         private SkillTooltip _skillTooltip = null!;
+        private SkillNeedsText _needsText = null!;
         private uint _version;
         private FixedString64Bytes _name;
         // The Learn list's shown rows.
         private int _rowCount;
+        // The skills to learn above the divider when it was placed; -1: not placed.
+        private int _dividerRows = -1;
 
         /// <summary>Every row of the Learn list made so far; those past the skills to learn are hidden.</summary>
         public IReadOnlyList<SkillRowView> Rows => _rows;
@@ -58,6 +64,9 @@ namespace Pit.UI.Skills
         public SkillTab Tab { get; private set; }
 
         public Action<ContentId>? LearnClicked { get; set; }
+
+        /// <summary>A known skill's Raise, on its next level's row.</summary>
+        public Action<ContentId>? RaiseClicked { get; set; }
 
         /// <summary>A known active skill is dragged from its slot, to go on the bar.</summary>
         public Action<ContentId, SlotView>? DragStarted { get; set; }
@@ -69,7 +78,7 @@ namespace Pit.UI.Skills
         public Action<GameObject?>? DragEnded { get; set; }
 
         /// <summary>Once, when the view is made.</summary>
-        public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip)
+        public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip, SkillNeedsText needsText)
         {
             _config = config;
             _tabs = new TabStrip(Tabs, TabLabels, config);
@@ -77,12 +86,13 @@ namespace Pit.UI.Skills
             _looks = looks;
             _tooltip = tooltip;
             _skillTooltip = skillTooltip;
+            _needsText = needsText;
             Template.gameObject.SetActive(false);
             TitleTip.Attach(tooltip);
             NothingToLearn.color = config.DisabledTextColor;
             foreach (var grid in new[] { ActiveGrid, PassiveGrid })
             {
-                grid.Attach(config, assets, looks, tooltip, skillTooltip, _categories);
+                grid.Attach(config, assets, looks, tooltip, skillTooltip, _categories, _needsText);
                 grid.DragStarted = (skill, slot) => DragStarted?.Invoke(skill, slot);
                 grid.DragMoved = point => DragMoved?.Invoke(point);
                 grid.DragEnded = over => DragEnded?.Invoke(over);
@@ -104,7 +114,10 @@ namespace Pit.UI.Skills
             _version = 0;
             _name = default;
             _rowCount = 0;
+            _dividerRows = -1;
+            RaiseDivider.gameObject.SetActive(false);
             LearnClicked = null;
+            RaiseClicked = null;
             DragStarted = null;
             DragMoved = null;
             DragEnded = null;
@@ -121,7 +134,7 @@ namespace Pit.UI.Skills
         }
 
         /// <summary>Draws what changed since the last draw.</summary>
-        /// <param name="held">The skills that an order to learn just went out for.</param>
+        /// <param name="held">The skills that an order to learn or raise just went out for.</param>
         public void Draw(ObservableData<SkillsSnapshot> data, TickHold<ContentId> held)
         {
             var skills = data.Value;
@@ -179,13 +192,47 @@ namespace Pit.UI.Skills
             }
         }
 
-        /// <summary>The class's skills not known yet, in its order.</summary>
+        /// <summary>The class's skills not known yet, then the known ones below their maximum level, each in its order.</summary>
         private void DrawRows(SkillsSnapshot skills)
         {
             _rowCount = 0;
+            AddRows(skills, isRaise: false);
+            int learnRows = _rowCount;
+            AddRows(skills, isRaise: true);
+            DrawDivider(learnRows, _rowCount > learnRows);
+            for (int i = _rowCount; i < _rows.Count; i++)
+            {
+                _rows[i].gameObject.SetActive(false);
+            }
+
+            NothingToLearn.gameObject.SetActive(_rowCount == 0);
+        }
+
+        /// <summary>The line before the raise rows, when skills to learn stand above them; centered in the gap that ends the last one's step.</summary>
+        private void DrawDivider(int learnRows, bool hasRaises)
+        {
+            bool isShown = learnRows > 0 && hasRaises;
+            RaiseDivider.gameObject.SetActive(isShown);
+            if (!isShown || learnRows == _dividerRows)
+            {
+                return;
+            }
+
+            _dividerRows = learnRows;
+            float gap = LearnScroll.Step - ((RectTransform)Template.transform).rect.height;
+            // Its middle on the gap's middle, on whole units, so it reads as a separator, not as either row's edge.
+            float middle = -(learnRows * LearnScroll.Step) + gap / 2f;
+            float height = RaiseDivider.rect.height;
+            RaiseDivider.anchoredPosition = new Vector2(RaiseDivider.anchoredPosition.x, Mathf.Round(middle + (RaiseDivider.pivot.y - 0.5f) * height));
+        }
+
+        /// <summary>Shows the next rows: the skills to learn, or the known ones to raise.</summary>
+        private void AddRows(SkillsSnapshot skills, bool isRaise)
+        {
             for (int i = 0; i < skills.Rows.Count; i++)
             {
-                if (!skills.Rows[i].IsLearnable)
+                var shown = skills.Rows[i];
+                if (isRaise ? !shown.IsRaisable : !shown.IsLearnable)
                 {
                     continue;
                 }
@@ -197,23 +244,22 @@ namespace Pit.UI.Skills
 
                 var row = _rows[_rowCount++];
                 row.gameObject.SetActive(true);
-                row.Show(skills.Rows[i], skills.IsDead, skills.Gear);
+                row.Show(shown, skills.IsDead, skills.Gear);
             }
-
-            for (int i = _rowCount; i < _rows.Count; i++)
-            {
-                _rows[i].gameObject.SetActive(false);
-            }
-
-            NothingToLearn.gameObject.SetActive(_rowCount == 0);
         }
 
         private void MakeRow()
         {
             var row = Instantiate(Template, Template.transform.parent, false);
-            row.Attach(_config, _assets, _looks, _tooltip, _skillTooltip);
-            row.Learn.onClick.AddListener(() => LearnClicked?.Invoke(row.Drawn.Skill));
+            row.Attach(_config, _assets, _looks, _tooltip, _skillTooltip, _needsText);
+            row.Learn.onClick.AddListener(() => Press(row.Drawn));
             _rows.Add(row);
+        }
+
+        private void Press(in SkillRow row)
+        {
+            var clicked = row.IsRaisable ? RaiseClicked : LearnClicked;
+            clicked?.Invoke(row.Skill);
         }
     }
 }

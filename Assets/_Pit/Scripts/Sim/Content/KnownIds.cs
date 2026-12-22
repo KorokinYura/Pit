@@ -1,0 +1,22 @@
+#nullable enable
+using System.Collections.Generic;
+
+namespace Pit.Sim.Content
+{
+    /// <summary>Ids that references may point to, collected before building so order between kinds does not matter.</summary>
+    internal sealed class KnownIds
+    {
+        public HashSet<ContentId> Skills = new HashSet<ContentId>();
+        public HashSet<ContentId> Effects = new HashSet<ContentId>();
+        public HashSet<ContentId> Enemies = new HashSet<ContentId>();
+        /// <summary>Enemies of BodyRadius ContentBlobBuilder.MaxNarrowBodyRadius or more.</summary>
+        public HashSet<ContentId> WideEnemies = new HashSet<ContentId>();
+        public HashSet<ContentId> Items = new HashSet<ContentId>();
+        public HashSet<ContentId> LootTables = new HashSet<ContentId>();
+        public HashSet<ContentId> Locations = new HashSet<ContentId>();
+        public HashSet<ContentId> Quests = new HashSet<ContentId>();
+        public HashSet<ContentId> PassiveSkills = new HashSet<ContentId>();
+        /// <summary>Items of kind SkillBook.</summary>
+        public HashSet<ContentId> SkillBooks = new HashSet<ContentId>();
+    }
+}

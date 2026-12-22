@@ -20,9 +20,12 @@ namespace Pit.UI.Common
         public readonly Sprite? Silhouette;
         /// <summary>The item's enhancement level, drawn as +N in place of the count; 0 for none.</summary>
         public readonly int Level;
+        /// <summary>A skill's level, drawn as N where an item's +N goes; 0 for none.</summary>
+        public readonly int SkillLevel;
 
-        public SlotLook(Sprite? icon, Color back, int count, float cooldownLeft, bool isDimmed, bool isLocked = false, Sprite? silhouette = null, int level = 0)
+        public SlotLook(Sprite? icon, Color back, int count, float cooldownLeft, bool isDimmed, bool isLocked = false, Sprite? silhouette = null, int level = 0, int skillLevel = 0)
         {
+            SkillLevel = skillLevel;
             Icon = icon;
             Back = back;
             Count = count;

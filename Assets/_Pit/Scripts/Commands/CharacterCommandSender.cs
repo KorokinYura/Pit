@@ -48,6 +48,11 @@ namespace Pit.Commands
             _writer.Write(new LearnSkillRequest { Character = character, SkillId = skillId });
         }
 
+        public void RaiseSkill(Entity character, ContentId skillId)
+        {
+            _writer.Write(new RaiseSkillLevelRequest { Character = character, SkillId = skillId });
+        }
+
         public void SetAppearance(Entity character, Appearance appearance)
         {
             _writer.Write(new SetAppearanceRequest { Character = character, Value = appearance });

@@ -1,0 +1,275 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.Sim.Content
+{
+    /// <summary>
+    /// Bakes the locations: their walkable cells, connected regions and spawn zones, with the checks that keep a wide
+    /// enemy out of tight space.
+    /// </summary>
+    internal sealed class LocationContentBuilder
+    {
+        private readonly ContentKeys _keys;
+
+        public LocationContentBuilder(ContentKeys keys)
+        {
+            _keys = keys;
+        }
+
+        public void BuildLocations(ref BlobBuilder builder, ref ContentBlob root, List<LocationDefinition> definitions, KnownIds ids)
+        {
+            var sorted = _keys.SortById(definitions, location => location.Key);
+            var array = builder.Allocate(ref root.Locations, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                BuildLocation(ref builder, ref array[i], sorted[i], ids);
+            }
+
+            var order = builder.Allocate(ref root.LocationOrder, definitions.Count);
+            for (int i = 0; i < definitions.Count; i++)
+            {
+                order[i] = sorted.IndexOf(definitions[i]);
+            }
+        }
+
+        private void BuildLocation(ref BlobBuilder builder, ref LocationBlob entry, LocationDefinition definition, KnownIds ids)
+        {
+            if (definition.Size.x < 1 || definition.Size.y < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Location '{definition.Key}' has size {definition.Size}; both sides must be at least 1.");
+            }
+
+            entry.Id = new ContentId(definition.Key);
+            entry.Key = _keys.ToFixedKey(definition.Key);
+            entry.Size = definition.Size;
+            entry.EntryPosition = definition.EntryPosition;
+            entry.IsHub = definition.IsHub;
+
+            var walkable = builder.Allocate(ref entry.Walkable, definition.Size.x * definition.Size.y);
+            for (int c = 0; c < walkable.Length; c++)
+            {
+                walkable[c] = true;
+            }
+
+            foreach (var cell in definition.BlockedCells)
+            {
+                if (cell.x < 0 || cell.y < 0 || cell.x >= definition.Size.x || cell.y >= definition.Size.y)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Blocked cell {cell} is outside location '{definition.Key}' of size {definition.Size}.");
+                }
+
+                walkable[cell.y * definition.Size.x + cell.x] = false;
+            }
+
+            if (!IsOnWalkableCell(definition.EntryPosition, walkable, definition.Size))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"The entry point {definition.EntryPosition} of location '{definition.Key}' must stand on a walkable cell inside its map.");
+            }
+
+            var regions = BuildRegions(ref builder, ref entry.Regions, walkable, definition.Size);
+
+            var zones = builder.Allocate(ref entry.SpawnZones, definition.SpawnZones.Count);
+            for (int z = 0; z < definition.SpawnZones.Count; z++)
+            {
+                BuildSpawnZone(ref builder, ref zones[z], definition.SpawnZones[z], z, definition, walkable, regions, ids);
+            }
+        }
+
+        /// <summary>
+        /// A zone's cells are baked sorted by y, then x, without repeats, so the spawn roll (an index into them) never
+        /// depends on the order they were painted or listed in.
+        /// </summary>
+        private void BuildSpawnZone(ref BlobBuilder builder, ref SpawnZoneBlob target, SpawnZoneDefinition zone, int index, LocationDefinition location, BlobBuilderArray<bool> walkable, int[] regions, KnownIds ids)
+        {
+            string name = $"Spawn zone {index} of location '{location.Key}'";
+            if (location.IsHub)
+            {
+                throw new ArgumentException($"{name}: the hub has no enemies.");
+            }
+
+            if (zone.Count < 1 || zone.Count > ContentBlobBuilder.MaxZoneEnemies || zone.RespawnTicks < 1)
+            {
+                throw new ArgumentException($"{name} needs 1 <= Count <= {ContentBlobBuilder.MaxZoneEnemies} and RespawnTicks >= 1 (it has {zone.Count} and {zone.RespawnTicks}).");
+            }
+
+            var enemyId = string.IsNullOrEmpty(zone.Enemy) ? default : new ContentId(zone.Enemy);
+            if (!ids.Enemies.Contains(enemyId))
+            {
+                throw new ArgumentException($"{name} spawns '{zone.Enemy}', which is not a known enemy.");
+            }
+
+            var cells = new List<int2>(new HashSet<int2>(zone.Cells));
+            cells.Sort((a, b) => a.y != b.y ? a.y.CompareTo(b.y) : a.x.CompareTo(b.x));
+            if (cells.Count == 0)
+            {
+                throw new ArgumentException($"{name} has no cells.");
+            }
+
+            foreach (var cell in cells)
+            {
+                if (!IsWalkableCell(cell, walkable, location.Size))
+                {
+                    throw new ArgumentException($"{name} has cell {cell}, which is not walkable ground inside its map.");
+                }
+            }
+
+            if (ids.WideEnemies.Contains(enemyId))
+            {
+                RejectTightSpace($"{name} spawns the wide enemy '{zone.Enemy}'", cells, walkable, regions, location.Size);
+            }
+
+            target.EnemyId = enemyId;
+            target.Count = zone.Count;
+            target.RespawnTicks = zone.RespawnTicks;
+            var baked = builder.Allocate(ref target.Cells, cells.Count);
+            for (int c = 0; c < cells.Count; c++)
+            {
+                baked[c] = cells[c];
+            }
+        }
+
+        /// <summary>
+        /// A wide enemy must fit wherever it spawns and can chase: every neighbor of its zone's cells, corners included, is
+        /// walkable, and no passage in the zone's connected region is one cell wide. A cell outside the map is blocked.
+        /// </summary>
+        private void RejectTightSpace(string zoneName, List<int2> cells, BlobBuilderArray<bool> walkable, int[] regions, int2 size)
+        {
+            var zoneRegions = new HashSet<int>();
+            foreach (var cell in cells)
+            {
+                for (int n = 0; n < 9; n++)
+                {
+                    if (!IsWalkableCell(cell + new int2(n % 3 - 1, n / 3 - 1), walkable, size))
+                    {
+                        throw new ArgumentException($"{zoneName} on cell {cell}, which has a blocked neighbor; all 8 must be walkable.");
+                    }
+                }
+
+                zoneRegions.Add(regions[cell.y * size.x + cell.x]);
+            }
+
+            for (int c = 0; c < regions.Length; c++)
+            {
+                var cell = new int2(c % size.x, c / size.x);
+                bool isInZoneRegion = zoneRegions.Contains(regions[c]);
+                if (isInZoneRegion && (IsTightPassage(cell, new int2(0, 1), walkable, size) || IsTightPassage(cell, new int2(1, 0), walkable, size)))
+                {
+                    throw new ArgumentException($"{zoneName}, but a passage it can reach is one cell wide at cell {cell}; it must be two.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// True when walls leave only one cell of width to a body moving along <paramref name="ahead"/> (one step in x or y)
+        /// through <paramref name="cell"/>: both sides of the cell are blocked, or a side of it and the other side of the
+        /// walkable cell ahead (their nearest corners are one cell apart).
+        /// </summary>
+        private bool IsTightPassage(int2 cell, int2 ahead, BlobBuilderArray<bool> walkable, int2 size)
+        {
+            var side = ahead.yx;
+            bool isLeftBlocked = !IsWalkableCell(cell - side, walkable, size);
+            bool isRightBlocked = !IsWalkableCell(cell + side, walkable, size);
+            if (isLeftBlocked && isRightBlocked)
+            {
+                return true;
+            }
+
+            var next = cell + ahead;
+            return IsWalkableCell(next, walkable, size)
+                && ((isLeftBlocked && !IsWalkableCell(next + side, walkable, size)) || (isRightBlocked && !IsWalkableCell(next - side, walkable, size)));
+        }
+
+        private bool IsOnWalkableCell(float2 position, BlobBuilderArray<bool> walkable, int2 size)
+        {
+            return math.all(math.isfinite(position)) && IsWalkableCell((int2)math.floor(position), walkable, size);
+        }
+
+        private bool IsWalkableCell(int2 cell, BlobBuilderArray<bool> walkable, int2 size)
+        {
+            bool isInside = cell.x >= 0 && cell.y >= 0 && cell.x < size.x && cell.y < size.y;
+            return isInside && walkable[cell.y * size.x + cell.x];
+        }
+
+        /// <summary>
+        /// Labels each walkable cell with its connected region (4-neighbour flood fill; blocked cells get -1).
+        /// Pathfinding never cuts corners, so two cells are reachable from each other exactly when their labels match.
+        /// Returns the labels.
+        /// </summary>
+        private int[] BuildRegions(ref BlobBuilder builder, ref BlobArray<int> target, BlobBuilderArray<bool> walkable, int2 size)
+        {
+            var isWalkable = new bool[walkable.Length];
+            for (int c = 0; c < isWalkable.Length; c++)
+            {
+                isWalkable[c] = walkable[c];
+            }
+
+            var labels = LabelRegions(isWalkable, size);
+            var regions = builder.Allocate(ref target, labels.Length);
+            for (int c = 0; c < labels.Length; c++)
+            {
+                regions[c] = labels[c];
+            }
+
+            return labels;
+        }
+
+        private int[] LabelRegions(bool[] walkable, int2 size)
+        {
+            var labels = new int[walkable.Length];
+            Array.Fill(labels, -1);
+            int nextRegion = 0;
+            var frontier = new Queue<int>();
+            for (int seed = 0; seed < walkable.Length; seed++)
+            {
+                if (!walkable[seed] || labels[seed] >= 0)
+                {
+                    continue;
+                }
+
+                labels[seed] = nextRegion;
+                frontier.Enqueue(seed);
+                while (frontier.Count > 0)
+                {
+                    int cell = frontier.Dequeue();
+                    int x = cell % size.x;
+                    int y = cell / size.x;
+                    if (x > 0)
+                    {
+                        Flood(cell - 1);
+                    }
+
+                    if (x < size.x - 1)
+                    {
+                        Flood(cell + 1);
+                    }
+
+                    if (y > 0)
+                    {
+                        Flood(cell - size.x);
+                    }
+
+                    if (y < size.y - 1)
+                    {
+                        Flood(cell + size.x);
+                    }
+                }
+
+                nextRegion++;
+            }
+
+            return labels;
+
+            void Flood(int neighbor)
+            {
+                if (walkable[neighbor] && labels[neighbor] < 0)
+                {
+                    labels[neighbor] = nextRegion;
+                    frontier.Enqueue(neighbor);
+                }
+            }
+        }
+    }
+}

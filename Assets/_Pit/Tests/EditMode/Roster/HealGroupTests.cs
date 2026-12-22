@@ -26,7 +26,7 @@ namespace Pit.Tests.Roster
             SetHealth(sim, heroes[1], 1);
             SetHealth(sim, outsider, 7);
             var effect = new ContentId("rage_fx");
-            sim.EntityManager.GetBuffer<ActiveEffect>(heroes[0]).Add(new ActiveEffect { EffectId = effect, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(heroes[0]).Add(new ActiveEffect { EffectId = effect, RemainingTicks = 50, Level = 1, PowerPercent = 100 });
             sim.EntityManager.GetBuffer<StatModifier>(heroes[0]).Add(new StatModifier { Stat = StatType.Attack, Percent = 30, SourceEffectId = effect });
 
             Heal(sim, GroupOf(sim, heroes[0]));

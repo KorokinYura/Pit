@@ -34,6 +34,7 @@ namespace Pit.Sim.Combat
         private ComponentLookup<EnemyUnit> _enemies;
         private ComponentLookup<GroupMember> _groupMembers;
         private BufferLookup<GroupMemberEntry> _groupEntries;
+        private BufferLookup<ActiveEffect> _effects;
         private EntityManager _entities;
         private EntityArchetype _damageArchetype;
         private EntityArchetype _healArchetype;
@@ -51,6 +52,7 @@ namespace Pit.Sim.Combat
             _enemies = state.GetComponentLookup<EnemyUnit>(true);
             _groupMembers = state.GetComponentLookup<GroupMember>(true);
             _groupEntries = state.GetBufferLookup<GroupMemberEntry>(true);
+            _effects = state.GetBufferLookup<ActiveEffect>(true);
             _entities = state.EntityManager;
             // A request entity is created with its archetype: one structural change instead of two.
             Span<ComponentType> request = stackalloc ComponentType[1];
@@ -74,6 +76,7 @@ namespace Pit.Sim.Combat
             _enemies.Update(ref state);
             _groupMembers.Update(ref state);
             _groupEntries.Update(ref state);
+            _effects.Update(ref state);
             _entities = state.EntityManager;
         }
 
@@ -103,6 +106,32 @@ namespace Pit.Sim.Combat
             }
         }
 
+        /// <summary>
+        /// The targets of a use that starts now, the one check the swing start and hand use share: CollectTargets, then
+        /// StrongerEffectActive when the use at <paramref name="level"/> is a buff and nothing more
+        /// (ExclusiveEffects.IsBuffOnly) and none of its targets would take it, each holding a higher level of its effect or
+        /// of the effect's group. Used when at least one would: the others keep theirs (ApplyEffectSystem drops theirs).
+        /// </summary>
+        public SkillUseResult CollectStartTargets(Entity user, Entity chosenTarget, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content, ref NativeList<Entity> targets)
+        {
+            var result = CollectTargets(user, chosenTarget, ref skill, ref targets);
+            var exclusive = default(ExclusiveEffects);
+            if (result != SkillUseResult.Used || !exclusive.IsBuffOnly(ref skill, ref skill.AtLevel(level), ref content.Value))
+            {
+                return result;
+            }
+
+            for (int i = 0; i < targets.Length; i++)
+            {
+                if (!_effects.TryGetBuffer(targets[i], out var effects) || exclusive.WouldTake(effects, skill.EffectId, level, ref content.Value))
+                {
+                    return SkillUseResult.Used;
+                }
+            }
+
+            return SkillUseResult.StrongerEffectActive;
+        }
+
         /// <summary>Whether the skill is the class basic attack of a character or the definition basic attack of an enemy.</summary>
         public bool IsBasicAttack(Entity unit, ContentId skillId, BlobAssetReference<ContentBlob> content)
         {
@@ -122,17 +151,19 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Requests the skill's damage, heal and effect for one target, with the user's stats as they are now. A damaging hit
-        /// sums its physical and magic parts (CombatRules.CalculateDamage), then varies by the damage spread (drawn first),
-        /// then may crit, rolled with <paramref name="crit"/> (chance x, power y); heals and effects never crit.
+        /// Requests the skill's damage, heal and effect for one target, with the user's stats as they are now and the values
+        /// of <paramref name="level"/>, the skill's level <paramref name="levelNumber"/> the use counts at (its effect lands
+        /// with that level and the level's power). A damaging hit sums its physical and magic parts
+        /// (CombatRules.CalculateDamage), then varies by the damage spread (drawn first), then may crit, rolled with
+        /// <paramref name="crit"/> (chance x, power y); heals and effects never crit.
         /// </summary>
-        public void Request(Entity user, Entity target, ref SkillBlob skill, in StatBlock userStats, int2 crit, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
+        public void Request(Entity user, Entity target, ref SkillBlob skill, ref SkillLevelBlob level, int levelNumber, in StatBlock userStats, int2 crit, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
         {
-            if (skill.Damages)
+            if (level.Damages)
             {
                 // Read in place: the indexer would copy the whole StatBlock.
                 ref readonly var targetStats = ref _finalStats.GetRefRO(target).ValueRO.Value;
-                int amount = rules.CalculateDamage(userStats.Attack, skill.DamagePercent, targetStats.Defense, userStats.MagicAttack, skill.MagicDamagePercent, targetStats.MagicDefense);
+                int amount = rules.CalculateDamage(userStats.Attack, level.DamagePercent, targetStats.Defense, userStats.MagicAttack, level.MagicDamagePercent, targetStats.MagicDefense);
                 amount = rules.ApplySpread(ref random, amount);
                 bool isCritical = rules.RollCrit(ref random, crit.x);
                 if (isCritical)
@@ -144,9 +175,9 @@ namespace Pit.Sim.Combat
                 commands.SetComponent(damage, new DamageRequest { Target = target, Source = user, Amount = amount, IsCritical = isCritical });
             }
 
-            if (skill.Heals)
+            if (level.Heals)
             {
-                int amount = rules.CalculateHeal(_finalStats[target].Value.MaxHp, skill.HealPercent, skill.HealAmount);
+                int amount = rules.CalculateHeal(_finalStats[target].Value.MaxHp, level.HealPercent, level.HealAmount);
                 var heal = commands.CreateEntity(_healArchetype);
                 commands.SetComponent(heal, new HealRequest { Target = target, Source = user, Amount = amount });
             }
@@ -154,7 +185,15 @@ namespace Pit.Sim.Combat
             if (!skill.EffectId.IsNone)
             {
                 var effect = commands.CreateEntity(_effectArchetype);
-                commands.SetComponent(effect, new ApplyEffectRequest { Target = target, Source = user, EffectId = skill.EffectId, ChancePermille = skill.EffectChancePermille });
+                commands.SetComponent(effect, new ApplyEffectRequest
+                {
+                    Target = target,
+                    Source = user,
+                    EffectId = skill.EffectId,
+                    ChancePermille = skill.EffectChancePermille,
+                    Level = levelNumber,
+                    PowerPercent = level.EffectPowerPercent,
+                });
             }
         }
 

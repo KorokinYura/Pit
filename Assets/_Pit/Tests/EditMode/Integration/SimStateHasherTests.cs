@@ -1,8 +1,10 @@
 using System;
 using NUnit.Framework;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
 using Pit.Sim.Roster;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -92,6 +94,38 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "order target", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Target = hero));
             AssertChangesHash(sim, "waiting skill", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseSkillId = new ContentId("drink_rage")));
             AssertChangesHash(sim, "waiting item", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseItemId = new ContentId("rage_potion")));
+        }
+
+        /// <summary>What skill levels add (Plan 06 M3): a known skill's level, an effect's level and strength, a swing's level.</summary>
+        [Test]
+        public void Hash_ChangesWith_KnownLevel_EffectLevelAndPower_SwingLevel()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), "arena");
+            var entities = sim.EntityManager;
+            Assert.That(entities.HasComponent<LocalTransform>(hero), Is.True, "precondition: in the arena");
+            entities.GetBuffer<ActiveEffect>(hero).Add(new ActiveEffect { EffectId = new ContentId("rage_fx"), RemainingTicks = 10, Level = 1, PowerPercent = 100 });
+
+            AssertChangesHash(sim, "known level", () => sim.SetKnownLevel(hero, "battle_cry", 2));
+            AssertChangesHash(sim, "effect level", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.Level = 2));
+            AssertChangesHash(sim, "effect power", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.PowerPercent = 150));
+            AssertChangesHash(sim, "swing level", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.Level = 3;
+                entities.SetComponentData(hero, swing);
+            });
+        }
+
+        private delegate void EffectEdit(ref ActiveEffect effect);
+
+        private void EditEffect(SimTestWorld sim, Entity unit, EffectEdit edit)
+        {
+            var effects = sim.EntityManager.GetBuffer<ActiveEffect>(unit);
+            var effect = effects[0];
+            edit(ref effect);
+            effects[0] = effect;
         }
 
         private delegate void OrderEdit(ref ManualOrder order);

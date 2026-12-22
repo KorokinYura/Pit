@@ -177,6 +177,35 @@ namespace Pit.Tests.UI
             Assert.That(stage.Snapshot.Slots[0].SecondsLeft, Is.Zero, "ready");
         }
 
+        /// <summary>The share left is of the cooldown at the level the skill is known at (LevelledContent: battle_cry 150 ticks on level 1, 100 on level 3).</summary>
+        [Test]
+        public void Cooldown_ShareOfKnownLevelsCooldown()
+        {
+            using var stage = new BottomBarStage(content: new LevelledContent().Create());
+            stage.Sim.SetKnownLevel(stage.Hero, "battle_cry", 3);
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            SetReady(stage, "battle_cry", stage.Sim.CurrentTick + 50);
+
+            Read(stage);
+
+            Assert.That(stage.Snapshot.Slots[0].CooldownLeft, Is.EqualTo(0.5f).Within(1e-4f), "50 of level 3's 100 ticks");
+        }
+
+        /// <summary>A skill's slot carries the level it is known at, for its tooltip; a consumable's use counts at level 1.</summary>
+        [Test]
+        public void Slot_SkillLevel_KnownLevelOrOneForAnItem()
+        {
+            using var stage = new BottomBarStage(content: new LevelledContent().Create());
+            stage.Sim.SetKnownLevel(stage.Hero, "battle_cry", 2);
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            stage.SetSlot(stage.Hero, 1, itemKey: "rage_potion");
+
+            Read(stage);
+
+            Assert.That(stage.Snapshot.Slots[0].SkillLevel, Is.EqualTo(2));
+            Assert.That(stage.Snapshot.Slots[1].SkillLevel, Is.EqualTo(1));
+        }
+
         /// <summary>10 ticks a second.</summary>
         [TestCase(1, 1)]
         [TestCase(10, 1)]
@@ -424,6 +453,33 @@ namespace Pit.Tests.UI
             Assert.That(stage.Reader.Snapshot.Version, Is.GreaterThan(version + 50), "the cooldown kept changing");
         }
 
+        /// <summary>
+        /// With levels (Plan 06 M3, LevelledContent): a raised looped skill's known level and its level's cooldown are read
+        /// each frame, without allocation once warm.
+        /// </summary>
+        [Test]
+        public void BottomBarReader_Levelled_NoAllocationSteadyState()
+        {
+            using var stage = new BottomBarStage(content: new LevelledContent().Create());
+            stage.Sim.SetControlMode(stage.Hero, ControlMode.Manual);
+            stage.Sim.SetKnownLevel(stage.Hero, "battle_cry", 3);
+            stage.Sim.Give(stage.Hero, "rage_potion", 3);
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry", isLooped: true);
+            stage.SetSlot(stage.Hero, 1, itemKey: "rage_potion");
+            uint now = stage.Sim.CurrentTick;
+            SetReady(stage, "battle_cry", now + 100);
+            stage.Select();
+            using var clocks = stage.Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            var clock = clocks.GetSingletonEntity();
+            ReadFrames(stage, clock, now);
+            Assert.That(stage.Snapshot.Slots[0].SkillLevel, Is.EqualTo(3), "precondition: the known level");
+            uint version = stage.Reader.Snapshot.Version;
+
+            Assert.That(() => ReadFrames(stage, clock, now), Is.Not.AllocatingGCMemory());
+
+            Assert.That(stage.Reader.Snapshot.Version, Is.GreaterThan(version + 50), "the cooldown kept changing");
+        }
+
         /// <summary>100 frames, a tick and some experience each.</summary>
         private void ReadFrames(BottomBarStage stage, Entity clock, uint tick)
         {
@@ -458,7 +514,7 @@ namespace Pit.Tests.UI
         {
             ref var content = ref stage.Sim.GetSingleton<ContentDatabase>().Blob.Value;
             var stats = stage.Sim.EntityManager.GetComponentData<FinalStats>(stage.Hero).Value;
-            int baseTicks = content.Skills[content.FindSkill(new ContentId(skillKey))].CooldownTicks;
+            int baseTicks = content.Skills[content.FindSkill(new ContentId(skillKey))].AtLevel(1).CooldownTicks;
             return stage.Sim.GetSingleton<CombatRules>().CalculateCooldownTicks(baseTicks, false, stats.AttackSpeed);
         }
 

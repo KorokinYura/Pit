@@ -11,8 +11,12 @@ namespace Pit.Presentation.Roster
         /// <summary>Whole seconds, rounded up: they change once a second, so the roster does too.</summary>
         public readonly int SecondsLeft;
 
-        public RosterEffect(ContentId id, bool isDebuff, int secondsLeft)
+        /// <summary>Its strength on the unit: a percent of its asset's modifiers and damage per second (ActiveEffect.PowerPercent).</summary>
+        public readonly int PowerPercent;
+
+        public RosterEffect(ContentId id, bool isDebuff, int secondsLeft, int powerPercent)
         {
+            PowerPercent = powerPercent;
             Id = id;
             IsDebuff = isDebuff;
             SecondsLeft = secondsLeft;
@@ -20,7 +24,7 @@ namespace Pit.Presentation.Roster
 
         public bool Equals(RosterEffect other)
         {
-            return Id == other.Id && IsDebuff == other.IsDebuff && SecondsLeft == other.SecondsLeft;
+            return Id == other.Id && IsDebuff == other.IsDebuff && SecondsLeft == other.SecondsLeft && PowerPercent == other.PowerPercent;
         }
 
         public override bool Equals(object? obj)
@@ -30,7 +34,7 @@ namespace Pit.Presentation.Roster
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Id, IsDebuff, SecondsLeft);
+            return HashCode.Combine(Id, IsDebuff, SecondsLeft, PowerPercent);
         }
     }
 }

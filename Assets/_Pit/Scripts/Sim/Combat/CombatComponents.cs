@@ -31,6 +31,11 @@ namespace Pit.Sim.Combat
         public uint StartTick;
         /// <summary>The tick the hit lands in; equal to <see cref="StartTick"/> for an instant skill.</summary>
         public uint ImpactTick;
+        /// <summary>
+        /// The level the swing counts at, fixed at its start (SkillLevels.LevelOfUse: a skill's known level; a consumable's
+        /// item's EffectPriority, its priority among exclusive effects), so a raise mid-swing changes nothing until the next swing.
+        /// </summary>
+        public int Level;
     }
 
     /// <summary>Event (with SimEvent) created when a unit's health reaches 0; the kill is credited to <see cref="Killer"/>.</summary>

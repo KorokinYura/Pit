@@ -68,6 +68,7 @@ namespace Pit.UI
             builder.Register<ItemText>(Lifetime.Singleton);
             builder.Register<ItemTooltip>(Lifetime.Singleton);
             builder.Register<SkillTooltip>(Lifetime.Singleton);
+            builder.Register<SkillNeedsText>(Lifetime.Singleton);
             builder.Register(CreateDragIcon, Lifetime.Singleton);
             builder.Register<UiDrag>(Lifetime.Singleton);
             builder.Register(CreateItemCard, Lifetime.Singleton);

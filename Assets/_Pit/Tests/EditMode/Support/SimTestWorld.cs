@@ -373,6 +373,49 @@ namespace Pit.Tests.Support
             Request(new LearnSkillRequest { Character = character, SkillId = new ContentId(skillKey) });
         }
 
+        /// <summary>Requests raising a known skill's level for a character and runs one tick.</summary>
+        public void Raise(Entity character, string skillKey)
+        {
+            Request(new RaiseSkillLevelRequest { Character = character, SkillId = new ContentId(skillKey) });
+        }
+
+        /// <summary>
+        /// Sets the level of a skill the character knows directly, adding the skill when it doesn't know it: a setup shortcut
+        /// that skips raising. A passive's modifiers follow at the next tick.
+        /// </summary>
+        public void SetKnownLevel(Entity character, string skillKey, int level)
+        {
+            var id = new ContentId(skillKey);
+            var known = EntityManager.GetBuffer<KnownSkill>(character);
+            for (int i = 0; i < known.Length; i++)
+            {
+                if (known[i].SkillId == id)
+                {
+                    known[i] = new KnownSkill { SkillId = id, Level = level };
+                    EntityManager.SetComponentEnabled<PermanentStatsChanged>(character, true);
+                    return;
+                }
+            }
+
+            known.Add(new KnownSkill { SkillId = id, Level = level });
+            EntityManager.SetComponentEnabled<PermanentStatsChanged>(character, true);
+        }
+
+        /// <summary>The level of a skill the character knows as its KnownSkill entry holds it; 0 when it doesn't know it.</summary>
+        public int KnownLevel(Entity character, string skillKey)
+        {
+            var id = new ContentId(skillKey);
+            foreach (var known in EntityManager.GetBuffer<KnownSkill>(character, true))
+            {
+                if (known.SkillId == id)
+                {
+                    return known.Level;
+                }
+            }
+
+            return 0;
+        }
+
         /// <summary>Sets a character's level and its class base stats for that level directly: a setup shortcut that skips XP.</summary>
         public void SetLevel(Entity character, int level)
         {
