@@ -231,22 +231,9 @@ The samples, composed from the shipped maps and the new art: `/mnt/project-files
 
 **Beside others:** Plan 06 M5 changes `PresentationInstaller.cs`; whoever merges second resolves it. Living world M1 gives the edge's plants its material, so they stay on one tilemap renderer of their own.
 
-### Task 1: solid ground costs no blend
+### Task 1: dropped
 
-**Optional since 2026-12-22, 21:38:** Yura lets the field's entry ceiling rise (Task 2), so this task stays only if it was already done by then.
-
-**Reviewers:** architecture, performance
-**Read:** architecture maps.md, measurements.md (`BigFieldTests`); guidelines views-and-maps, testing, performance-tests
-
-The strip of Task 2 is dark grass, a blending tile: without this it would add 13,400 tile writes to the field's 35,000 and take its entry (87 to 94 ms on 2026-12-22) to an estimated 109 to 121 ms, at the ceiling of 120.
-
-**Files:** modify `MapTile.cs`, `GroundBlend.cs`, the dark grass, dirt and road tiles; test `GroundBlendTests.cs`, `LocationMapsTests.cs`.
-
-**Interfaces:** `bool MapTile.IsSolid`: the tile's full blend (`Blend[15]`) covers the whole diamond (worn grass's doesn't, it lets the grass through). `GroundBlend.Draw` skips the inside of a solid tile's patch: a cell whose eight neighbors hold the same solid tile keeps its painted tile and gets no `Under`; a corner whose four cells are all such cells gets no blend tile. Everything else is drawn as before.
-
-- [ ] **Step 1: failing tests:** `SolidPatch_InsideKeepsItsTile_NoBlend`, `SolidPatch_BorderBlendsAsBefore`, `NotSolid_BlendedThroughout`, `MapsLastCells_CountAsBorder`; content: `SolidTiles_FullBlendIsOpaque` for every blending ground tile, both ways.
-- [ ] **Step 2:** Implement. Look at a patch's inside beside its border in a rendered picture: the painted tile and `Blend[15]` differ in their grain, and no line may show.
-- [ ] **Step 3:** Tests green, format, maps.md; print `Pit.GroundBlend.Draw` in `BigFieldTests` before and after. Commit `perf: the inside of a solid ground patch is drawn without blends`.
+It was to draw the inside of a patch of dark grass without blends, so that the strip doesn't lengthen the field's entry. Yura (2026-12-22): the entry's ceiling may rise, it isn't critical. If the village's entry doesn't fit its own ceiling (Task 2), this is the first remedy: a `MapTile.IsSolid` for tiles whose `Blend[15]` covers the whole diamond; a cell whose eight neighbors hold the same solid tile keeps its painted tile without an `Under`, and a corner between four such cells gets no blend tile.
 
 ### Task 2: the strip past the map
 
@@ -272,7 +259,7 @@ The strip of Task 2 is dark grass, a blending tile: without this it would add 13
 
 - [ ] **Step 1: failing tests:** `MapEdgesTests`: `EverySide_StripOfItsDepth`, `EmptySide_NothingPastTheMap`, `CornerCell_BelongsToTheSideItIsFartherPast`, `CornerTie_FirstSideInOrder` (all four corners), `ErasedOuterRow_StripStartsAtTheMap`, `OneRow_NoDarkness`, `Prop_OnlyAtItsLevels`, `Level_FromTheCornerOfFarAndNear` (a map that isn't square), `Prefab_Untouched`, `SameLocation_SameScenery`, `OtherLocation_OtherScenery`, `RoadAtTheEdge_RunsOn_NoPropOnIt`, `Shade_DarkerRowByRow`, `ShadeOrder_AboveBlendsBelowPath`, `PropsRenderer_LikeTheWalls`; `MapViewTests`: `DrawnMap_EdgeBlendsIntoTheGround`, `PropIndex_WithoutEdgeProps`, `LocationSwitch_EdgesGo`; `MapEdgeContentTests`: `FieldAndHub_ForestOnEverySide`, `NearSides_NoTallProp` (on a near side a `Row` sprite is at most `NearPropMaxHeight` high, a constant of the test, 72 px, and a higher `Props` sprite grows only from level -8 up), `EdgeAsset_ChangesNoBlob`; `MainSceneTests.CameraBackground_IsTheEdgeDarkness`, and its manifest check (`AssertManifestSprite`) reads `map_edges.manifest.json` too.
 - [ ] **Step 2:** Import the art and implement.
-- [ ] **Step 3:** Tests green, format, docs (maps.md, a Planned line of the design becomes built for this part). Measure in `BigFieldTests` (a quiet machine): the switch into the field stays under `EntryCeilingMs` (120; 74 to 99 seen; Yura, 2026-12-22: it may rise, "it isn't critical": if the runs don't fit, up to 150, noted in measurements.md), the switch to the hub under `HubEntryCeilingMs` (49); if not, first the props' `NativeArray` overload of `SetTiles` and a smaller `Depth`, then the coordinator; no other ceiling is raised. Compare the printed draw calls with and without the props' tint, and look for props popping at the screen's border while panning (the renderer's `Auto` culling bounds). Commit `feat: forest past the map's edges`.
+- [ ] **Step 3:** Tests green, format, docs (maps.md, a Planned line of the design becomes built for this part). Measure in `BigFieldTests` (a quiet machine): the switch into the field stays under `EntryCeilingMs` (120; 74 to 99 seen; Yura, 2026-12-22: it may rise, "it isn't critical": if the runs don't fit, up to 150, noted in measurements.md; 109 to 121 are estimated), the switch to the hub under `HubEntryCeilingMs` (49, unchanged; 23 to 32 seen, 7 to 9 more estimated); if not, first the dropped Task 1, the props' `NativeArray` overload of `SetTiles` and a smaller `Depth`, then the coordinator; no other ceiling is raised. Compare the printed draw calls with and without the props' tint, and look for props popping at the screen's border while panning (the renderer's `Auto` culling bounds). Commit `feat: forest past the map's edges`.
 
 ### Task 3: the near borders are low
 
