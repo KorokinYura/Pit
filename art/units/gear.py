@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from draw import Material, capsule, ellipse, polygon, dilate
+from draw import Material, capsule, ellipse, polygon, dilate, erode
 from local import Frame
 
 GREEN = Material((112, 132, 88), (84, 104, 68), (62, 78, 52), (42, 54, 38), grain=0.12)
@@ -43,6 +43,81 @@ def draw_tunic(canvas, pose, seed, cut):
     for b in (9.0, 7.0, 5.0, 3.0, -2.0, -4.0, -6.0, -8.0):
         canvas.pixels(_px(t.at(0.6, b)) & ~hidden, GREEN.shades[3])
     canvas.part(_sleeve(pose, "n"), GREEN, seed + 4)
+    canvas.finish()
+
+
+HIDE = Material((168, 112, 62), (136, 86, 46), (102, 62, 34), (68, 40, 24), grain=0.06)
+HIDE_DARK = Material((112, 64, 40), (86, 48, 30), (64, 35, 23), (44, 25, 17), grain=0.05)
+STITCH = (208, 172, 118)
+MAIL = Material((124, 130, 146), (96, 102, 118), (70, 75, 90), (48, 52, 64), grain=0.0)
+PLATE = Material((214, 220, 228), (170, 177, 189), (124, 131, 145), (84, 90, 104), grain=0.0)
+
+
+def _pauldron(pose, side, rx, ry):
+    x, y = getattr(pose, f"shoulder_{side}")
+    return ellipse(x, y - 0.2, rx, ry)
+
+
+def _belt(canvas, t, hidden, seed, metal):
+    belt = polygon(t.poly([(-6.0, 1.4), (6.2, 1.4), (6.2, -0.6), (-6.0, -0.6)]))
+    canvas.part(belt & ~hidden, HIDE_DARK, seed)
+    buckle = polygon(t.poly([(-0.4, 1.4), (1.6, 1.4), (1.6, -0.6), (-0.4, -0.6)]))
+    canvas.pixels(buckle & ~hidden, metal)
+
+
+def draw_leather_armor(canvas, pose, seed, cut):
+    """A brown leather coat as on its icon: dark shoulder pads, a laced front, light stitches along the panels."""
+    from body import _px
+    t = Frame.of_torso(pose)
+    hidden = cut(Z_TUNIC)
+    canvas.part(_sleeve(pose, "f") & ~cut(Z_FAR_SLEEVE), HIDE, seed + 1)
+    canvas.part(tunic(pose) & ~hidden, HIDE, seed + 2)
+    a, b = t.coords()
+    hem = tunic(pose) & (b < -9.4)
+    canvas.pixels(hem & ~hidden, HIDE.shades[2])
+    _belt(canvas, t, hidden, seed + 3, BRASS)
+    for k in (10.0, 8.0, 6.0, 4.0):
+        canvas.pixels(_px(t.at(0.6, k)) & ~hidden, HIDE.shades[3])
+        canvas.pixels(_px(t.at(0.6, k - 1.0)) & ~hidden, STITCH)
+    for k in (-3.0, -5.0, -7.0):
+        canvas.pixels(_px(t.at(0.6, k)) & ~hidden, HIDE.shades[3])
+    for side in (-1, 1):
+        for k in (8.0, 6.0, 4.0, -3.0, -5.0, -7.0):
+            canvas.pixels(_px(t.at(0.6 + side * 3.8, k)) & ~hidden, STITCH)
+    canvas.part(_sleeve(pose, "n"), HIDE, seed + 4)
+    canvas.part(_pauldron(pose, "f", 3.5, 2.7) & ~hidden, HIDE_DARK, seed + 5)
+    canvas.part(_pauldron(pose, "n", 3.5, 2.7), HIDE_DARK, seed + 6)
+    canvas.finish()
+
+
+def _links(canvas, mask):
+    """Chain mail: dark gaps between the links, on the pixel grid."""
+    yy, xx = np.indices(mask.shape)
+    canvas.pixels(mask & (yy % 2 == 0) & ((xx + yy // 2) % 2 == 0), MAIL.shades[3])
+
+
+def draw_iron_armor(canvas, pose, seed, cut):
+    """Heavy armor as on its icon: a steel breastplate and round shoulder plates over chain mail."""
+    from body import _px
+    t = Frame.of_torso(pose)
+    hidden = cut(Z_TUNIC)
+    far = _sleeve(pose, "f") & ~cut(Z_FAR_SLEEVE)
+    canvas.part(far, MAIL, seed + 1)
+    _links(canvas, erode(far))
+    coat = tunic(pose) & ~hidden
+    canvas.part(coat, MAIL, seed + 2)
+    _links(canvas, erode(coat))
+    chest = tunic(pose) & polygon(t.poly([(-6.4, 15.4), (6.8, 15.4), (6.6, 8.0), (5.0, 1.2), (-4.6, 1.2), (-6.2, 8.0)]))
+    canvas.part(chest & ~hidden, PLATE, seed + 3)
+    for k in range(2, 11):
+        canvas.pixels(_px(t.at(0.6, float(k))) & chest & ~hidden, PLATE.shades[0])
+        canvas.pixels(_px(t.at(1.6, float(k))) & chest & ~hidden, PLATE.shades[2])
+    _belt(canvas, t, hidden, seed + 4, PLATE.shades[1])
+    near = _sleeve(pose, "n")
+    canvas.part(near, MAIL, seed + 5)
+    _links(canvas, erode(near))
+    canvas.part(_pauldron(pose, "f", 3.9, 3.3) & ~hidden, PLATE, seed + 6)
+    canvas.part(_pauldron(pose, "n", 3.9, 3.3), PLATE, seed + 7)
     canvas.finish()
 
 
