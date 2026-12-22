@@ -1,6 +1,7 @@
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Unity.Entities;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace Pit.Presentation.Follow
@@ -8,9 +9,10 @@ namespace Pit.Presentation.Follow
     /// <summary>
     /// Points the follow camera: moves <see cref="PresentationScene.CameraTarget"/> to the selected character's drawn view
     /// (with nothing selected it stays where it is) and sets the zoom, the follow camera's orthographic size. A pan
-    /// frees the camera from the selection until <see cref="Follow"/> or another character is selected. Entering the hub
-    /// view moves the target to the hub's entry (the village gate) and frees it: in the hub it never follows (a selection
-    /// change or Follow does nothing) and only pans; leaving the hub view for a location follows again.
+    /// frees the camera from the selection until <see cref="Follow"/>, another character is selected or another location
+    /// is watched; it never takes the target off the drawn map. Entering the hub view moves the target to the hub's entry
+    /// (the village gate) and frees it: in the hub it never follows (a selection change or Follow does nothing) and only
+    /// pans. Entering a location follows again, from the location's entry while nobody can be followed there.
     /// </summary>
     public sealed class CameraRig
     {
@@ -22,6 +24,8 @@ namespace Pit.Presentation.Follow
         private readonly IsoProjection _projection;
         private Entity _followed;
         private bool _isInHub;
+        // The watched location's index as of the last frame; -1 when it was none.
+        private int _locationIndex = -1;
 
         public CameraRig(PresentationScene scene, PresentationConfig config, Selection selection, UnitViews units, WatchedLocation watched, IsoProjection projection)
         {
@@ -49,18 +53,21 @@ namespace Pit.Presentation.Follow
         /// </summary>
         public void Sync()
         {
+            // A re-bake is a change of the same location: the camera stays.
+            bool isNewLocation = _watched.Changed && _watched.IsLocation && _watched.Index != _locationIndex;
             if (_watched.Changed && _watched.IsHub && !_isInHub)
             {
-                MoveTo(_scene.ViewRoot.TransformPoint(_projection.ToView(_watched.Entry)));
+                MoveToEntry();
                 IsFollowing = false;
             }
-            else if (!_watched.IsHub && _isInHub)
+            else if (isNewLocation || (!_watched.IsHub && _isInHub))
             {
-                // Back from the hub view: the selection is followed again.
+                // Another map: where the player panned to on the last one means nothing here.
                 IsFollowing = true;
             }
 
             _isInHub = _watched.IsHub;
+            _locationIndex = _watched.Index;
             if (_isInHub)
             {
                 // Nothing is followed in the village; a selection made there isn't a change once it is left.
@@ -76,6 +83,11 @@ namespace Pit.Presentation.Follow
 
             if (!IsFollowing || !_units.TryGetViewPosition(_selection.Selected, out var viewPosition))
             {
+                if (isNewLocation)
+                {
+                    MoveToEntry();
+                }
+
                 return;
             }
 
@@ -85,7 +97,7 @@ namespace Pit.Presentation.Follow
 
         /// <summary>
         /// Moves the camera against a drag of the pointer, so the ground under it follows it (1:1 at a
-        /// <see cref="PresentationConfig.PanSpeed"/> of 1), and stops following.
+        /// <see cref="PresentationConfig.PanSpeed"/> of 1), no farther than the drawn map's edges, and stops following.
         /// </summary>
         public void Pan(Vector2 screenDelta)
         {
@@ -99,7 +111,7 @@ namespace Pit.Presentation.Follow
             float worldPerPixel = 2f * camera.orthographicSize / camera.pixelHeight;
             var view = camera.transform;
             var worldDelta = (view.right * screenDelta.x + view.up * screenDelta.y) * worldPerPixel;
-            MoveTo(_scene.CameraTarget.position - worldDelta * _config.PanSpeed);
+            MoveTo(KeepOverMap(_scene.CameraTarget.position - worldDelta * _config.PanSpeed));
             IsFollowing = false;
         }
 
@@ -118,6 +130,33 @@ namespace Pit.Presentation.Follow
         public void Zoom(float steps)
         {
             SetZoom(CurrentZoom + steps * _config.ZoomStep);
+        }
+
+        /// <summary>
+        /// The nearest place on the drawn map along its two axes, so a pan slides along an edge; the position itself on
+        /// the map, or with no map drawn.
+        /// </summary>
+        private Vector3 KeepOverMap(Vector3 position)
+        {
+            if (!_watched.IsLocation && !_watched.IsHub)
+            {
+                return position;
+            }
+
+            var local = _projection.ToLocal(_scene.ViewRoot.InverseTransformPoint(position));
+            var kept = math.clamp(local, float2.zero, _watched.Size);
+            return kept.Equals(local) ? position : ToWorld(kept);
+        }
+
+        private void MoveToEntry()
+        {
+            MoveTo(ToWorld(_watched.Entry));
+        }
+
+        /// <summary>A local position of the drawn map in the scene's space, where the target lives.</summary>
+        private Vector3 ToWorld(float2 localPosition)
+        {
+            return _scene.ViewRoot.TransformPoint(_projection.ToView(localPosition));
         }
 
         /// <summary>Moves the target, and the follow camera with it at once, so the composer's damping doesn't trail it.</summary>
