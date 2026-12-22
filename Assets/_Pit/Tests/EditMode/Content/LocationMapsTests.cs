@@ -25,6 +25,8 @@ namespace Pit.Tests.Content
         private const string VillagePalettePath = "Assets/_Pit/Art/Palettes/Village.prefab";
         private const int LeastWalkSpots = 40;
         private const int ZoneTileCount = 16;
+        private const string RoadTile = "road_tile";
+        private const string GardenTile = "garden_row_tile";
         private const string TilesFolder = PlaceholderTiles.Folder;
         private const string GrassMixPath = "Assets/_Pit/Art/Palettes/GrassMix.asset";
         private const string RendererPath = "Assets/Settings/Renderer2D.asset";
@@ -422,6 +424,85 @@ namespace Pit.Tests.Content
             Assert.That(config.UnitLayer, Is.EqualTo("Units"), "unit bodies sort with the props");
         }
 
+        /// <summary>
+        /// The forest closes a map's rounded corners: a cell past the outline is blocked, but on a leaving road and beside it, where
+        /// no tree may cover it, and in the village's garden, which the border leaves as it is.
+        /// </summary>
+        [Test]
+        public void CutCorners_AreBlocked()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
+            int cutCells = 0;
+            foreach (var location in ShippedLocations())
+            {
+                var map = location.Map!;
+                var ground = PaintedTiles(map.Ground);
+                var outline = location.Edges.OutlineOf(SizeOf(ground));
+                var ways = RoadWays(location, config);
+                foreach (var painted in ground.Keys)
+                {
+                    var cell = new int2(painted.x, painted.y);
+                    if (outline.Distance(new float2(cell) + 0.5f) <= 0f)
+                    {
+                        continue;
+                    }
+
+                    cutCells++;
+                    var decor = map.Decor.GetTile(painted);
+                    bool isOpen = ways.Exists(place => Covers(cell, place, config)) || (decor != null && decor.name == GardenTile);
+                    Assert.That(map.Walls.HasTile(painted) || isOpen, Is.True, $"{location.name}: {cell} lies past the outline and is walkable");
+                }
+            }
+
+            Assert.That(cutCells, Is.GreaterThan(0), "precondition: the shipped maps have rounded corners");
+        }
+
+        /// <summary>
+        /// The road of the field and of the village leads from the entry to every cell it leaves the map by, and none of the
+        /// forest's trees stands where it would cover the road's last cells or whoever enters.
+        /// </summary>
+        [Test]
+        public void RoadsThatLeave_ReachTheMapsEnd()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
+            foreach (var location in ShippedLocations())
+            {
+                var edges = location.Edges;
+                var trees = new[] { edges.TopLeft, edges.TopRight, edges.BottomRight, edges.BottomLeft }
+                    .Where(edge => edge != null).SelectMany(edge => edge!.Props).Select(prop => (TileBase)prop.Tile!).ToList();
+                if (trees.Count == 0)
+                {
+                    continue;
+                }
+
+                Assert.That(edges.Roads, Is.Not.Empty, $"{location.name}: a road leaves through the forest");
+                var map = location.Map!;
+                var ground = PaintedTiles(map.Ground);
+                var size = SizeOf(ground);
+                var road = new bool[size.x * size.y];
+                foreach (var painted in ground)
+                {
+                    road[painted.Key.y * size.x + painted.Key.x] = painted.Value.name == RoadTile && !map.Walls.HasTile(painted.Key);
+                }
+
+                var entry = (int2)math.floor(location.EntryPosition);
+                Assert.That(IsWalkable(road, size, entry), Is.True, $"{location.name}: the entry {entry} is on the road");
+                var reached = Reach(road, size, entry);
+                foreach (var leaving in edges.Roads)
+                {
+                    Assert.That(reached[leaving.Cell.y * size.x + leaving.Cell.x], Is.True, $"{location.name}: the road goes on from the entry to {leaving.Cell}");
+                }
+
+                var ways = RoadWays(location, config);
+                ways.Add(entry);
+                foreach (var wall in PaintedTiles(map.Walls))
+                {
+                    var cell = new int2(wall.Key.x, wall.Key.y);
+                    Assert.That(trees.Contains(wall.Value) && ways.Exists(place => Covers(cell, place, config)), Is.False, $"{location.name}: {wall.Value.name} at {cell} covers the road or the entry");
+                }
+            }
+        }
+
         [Test]
         public void Hub_OneWalkableRegion_NoZones_EntryWalkable()
         {
@@ -651,6 +732,38 @@ namespace Pit.Tests.Content
             }
 
             return group;
+        }
+
+        /// <summary>
+        /// The cells of the location's leaving roads: the last ones on the map, as many as the config keeps clear, and the first past
+        /// it, as many as can cover a cell of the map.
+        /// </summary>
+        private List<int2> RoadWays(LocationAsset location, PresentationConfig config)
+        {
+            var ways = new List<int2>();
+            foreach (var road in location.Edges.Roads)
+            {
+                for (int along = 1 - config.RoadGapOnMap; along <= 1; along++)
+                {
+                    ways.Add(road.Cell + along * road.Step);
+                }
+            }
+
+            return ways;
+        }
+
+        /// <summary>Whether a tall prop on <paramref name="prop"/> would cover <paramref name="place"/>: straight down the screen from it.</summary>
+        private bool Covers(int2 prop, int2 place, PresentationConfig config)
+        {
+            var offset = prop - place;
+            int up = offset.x + offset.y;
+            return math.abs(offset.x - offset.y) <= config.RoadGapAside && up <= 1 && up >= -2 * config.RoadGapDepth;
+        }
+
+        /// <summary>One past the last painted cell along each axis, as the bake reads a map's size.</summary>
+        private int2 SizeOf(Dictionary<Vector3Int, TileBase> ground)
+        {
+            return new int2(ground.Keys.Max(cell => cell.x), ground.Keys.Max(cell => cell.y)) + 1;
         }
 
         private LocationAsset HubAsset()

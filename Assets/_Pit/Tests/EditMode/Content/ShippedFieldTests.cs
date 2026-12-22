@@ -14,7 +14,7 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The shipped field as built (Large maps Task 10; Yura repaints it freely, so these check the rules of its layout,
-    /// not its cells): a 200×200 map in one walkable region, about a tenth of it blocked, rats by the entry, wolves
+    /// not its cells): a 200×200 map in one walkable region, about an eighth of it blocked, rats by the entry, wolves
     /// farther, bandits farthest, and zones of different enemies far enough apart that autobattle doesn't wander over.
     /// </summary>
     public sealed class ShippedFieldTests

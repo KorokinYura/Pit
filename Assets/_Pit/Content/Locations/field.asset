@@ -76,4 +76,22 @@ MonoBehaviour:
     BottomLeft: {fileID: 11400000, guid: b640adcc9b93c474ab981399a0973c90, type: 2}
     SideRadius: 34
     EndRadius: 14
-    Roads: []
+    Roads:
+    - Cell:
+        x: 0
+        y: 0
+      Step:
+        x: -1
+        y: -1
+    - Cell:
+        x: 1
+        y: 0
+      Step:
+        x: -1
+        y: -1
+    - Cell:
+        x: 0
+        y: 1
+      Step:
+        x: -1
+        y: -1
