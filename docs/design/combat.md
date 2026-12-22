@@ -22,7 +22,7 @@
 
 - A heal restores a percent of max HP, a flat amount, or both added up (`HealPercent`, `HealAmount` on the skill). Health never goes above max HP.
 - Healing used automatically follows the heal threshold of the unit to be healed: an ally below its own threshold, the healer itself below its own (see skills). **[Yura, 2026-12-06]** A character's own looped mana potion follows its mana threshold **[Yura, 2026-12-22]**; **[builder]** a looped skill that restores the mana of an ally or the group follows the threshold of the unit it would restore, the same way (see skills, Mana).
-- **[builder]** Every heal shows the HP it restored as a number (healing a character in green, **[Yura, 2026-12-07]**; see interface and graphics). A heal that restored nothing (at full health) shows none.
+- **[builder]** Every heal shows the HP it restored as a number, regeneration only with its own setting (healing a character in green, **[Yura, 2026-12-07]**; see interface and graphics). A heal that restored nothing (at full health) shows none.
 
 ## Buffs and debuffs
 

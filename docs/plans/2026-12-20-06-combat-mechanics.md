@@ -614,7 +614,7 @@ Note from Task 1: `HealGroupSystem` fills mana too and refuses only a group that
 
 **Reviewers:** none of its own; the imports are reviewed with Tasks 4 and 6.
 
-Drawn in the cloud (`/mnt/project-files/art/ui/`, `icons.py` and a `kit_p06m4.py`), pushed as PNGs with their manifest entries on `plan06-m4-mana-art`, merged by the PC session before Task 4. Icons 32×32: `mana_potion` (the healing potion's bottle, blue), `sapphire_ring`, `jade_necklace`, `berserker_stance`, `guard_stance`; effect icons 10×10: `berserker_stance_fx`, `guard_stance_fx`; `slot_toggle_on`, `slot_toggle_asleep` (a steady gold ring, so it is not taken for the loop's running green light).
+Drawn in the cloud (`art/ui/icons_p06m4.py` and `kit_p06m4.py`), pushed as PNGs with their manifest entries on `plan06-m4-mana-art`, merged by the PC session before Task 4. Icons 32×32: `mana_potion` (a tall blue vial), `sapphire_ring`, `jade_necklace`, `berserker_stance`, `guard_stance`; effect icons 10×10: `berserker_stance_fx`, `guard_stance_fx`; `slot_toggle_on`, `slot_toggle_asleep` (steady rings, gold and thin blue, so neither is taken for the loop's running green light).
 
 ### M4 end
 
@@ -642,11 +642,11 @@ Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions be
 
 - Tasks (first cut): (1) the taunt effect (combat, planned taunt): the enemy's target is the source while it lasts and the source is alive there; a taunt skill on the warrior (the tank comes in Plan 07). (2) Resurrection: a skill and a scroll that target a body (`FallenBody`) in range; the member rises in place with the skill's HP share, as a living group member; autobattle uses it when looped (which body first). (3) The healer's first version (class `healer`, in the tavern) with a heal and the resurrection.
 - For the first support skill that restores mana, here or in Plan 07 (from M4 Task 4's review): an Ally skill used by hand picks the member with the lowest health share (`HandUseTarget.PickAlly`), whatever the skill does; one that restores mana should pick by the mana share. No shipped skill restores an ally's mana yet.
-- To ask: taunt's range, duration, whether it always lands; what a taunted enemy does when the taunter is out of its aggro range or can't be reached (proposed: the usual nearest-target rule until the taunt ends); whether a taunt wakes a passive enemy once temperament exists; who autobattle raises first; whether a raised member keeps its Rejoin wait; whether enemies can attack a character during the rise; the scroll's price and source.
+- To ask: taunt's range, duration, whether it always lands; what a taunted enemy does when the taunter is out of its aggro range or can't be reached (proposed: the usual nearest-target rule until the taunt ends); whether a taunt wakes a passive enemy once temperament exists; who autobattle raises first; whether a raised member keeps its Rejoin wait; whether enemies can attack a character during the rise; the scroll's price and source; how much mana a raised member has and whether its switched-on toggle works at once (from M4: today it would come back with full mana and its stance).
 
 ### M8 — stun, knockback and charge
 
 - Tasks (first cut): (1) the stun state (combat, planned control effects) with `StunImmunityTicks`; `SkillUsability` refuses while stunned, a swing in progress is wasted. (2) Knockback as a velocity state for a short time. (3) Charge: `MinRange`, a rush speed field, the hit on arrival; autobattle uses it in its distance band. (4) Bleeding, poison and burning effects as plain damage over time on one skill or weapon each (optional, to ask).
 - Real content: the warrior's charge with a stun chance; a knockback skill; a strong enemy (the rat king) that stuns.
-- To ask: whether stun and knockback show on the unit (an icon, a sound later); the immunity's length; whether the damage-over-time effects come here or with the classes; which words win for a stunned character with none of the item left.
+- To ask: whether stun and knockback show on the unit (an icon, a sound later); the immunity's length; whether the damage-over-time effects come here or with the classes; which words win for a stunned character with none of the item left; whether a stunned character's toggle keeps working and draining, and whether it can be switched (from M4).
 - From M1: enemies go through the same `SkillUsability.Check`.
