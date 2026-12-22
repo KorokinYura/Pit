@@ -67,21 +67,88 @@ namespace Pit.Tests.Combat
             using var sim = NewSim(new TestContent().Create());
             var hero = Solo(sim);
             var king = SpawnKing(sim);
-            sim.EntityManager.GetBuffer<ActiveEffect>(king).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, Source = hero, RemainingTicks = 50 });
-
             int before = Hp(sim, king);
-            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
-            for (int tick = 0; tick < ticksPerSecond && Hp(sim, king) == before; tick++)
-            {
-                sim.Tick();
-            }
+            TickUntilPoisonHits(sim, king, hero);
 
-            Assert.That(Hp(sim, king), Is.LessThan(before), "precondition: the poison hit");
             var hits = HitsOn(sim, king);
             Assert.That(hits.Count, Is.EqualTo(1));
             Assert.That(hits[0].Amount, Is.EqualTo(before - Hp(sim, king)));
             Assert.That(hits[0].IsCritical, Is.False);
             Assert.That(hits[0].Source, Is.EqualTo(hero));
+        }
+
+        [Test]
+        public void PoisonTick_HitIsOverTime()
+        {
+            using var sim = NewSim(new TestContent().Create());
+            var hero = Solo(sim);
+            var king = SpawnKing(sim);
+            TickUntilPoisonHits(sim, king, hero);
+
+            var hits = HitsOn(sim, king);
+            Assert.That(hits.Count, Is.EqualTo(1));
+            Assert.That(hits[0].IsOverTime, Is.True);
+            Assert.That(hits[0].EffectId, Is.EqualTo(new ContentId("poison")), "names its effect");
+        }
+
+        [Test]
+        public void Swing_HitIsNotOverTime()
+        {
+            using var sim = NewSim(new TestContent().Create());
+            var hero = Solo(sim);
+            var king = SpawnKing(sim);
+
+            sim.OrderSkill(hero, "slash", king);
+            sim.Tick();
+
+            var hits = HitsOn(sim, king);
+            Assert.That(hits.Count, Is.EqualTo(1), "precondition: the swing landed");
+            Assert.That(hits[0].IsOverTime, Is.False);
+            Assert.That(hits[0].EffectId.IsNone, Is.True, "names no effect");
+        }
+
+        /// <summary>Alike in target, source and amount: the blow's event comes first, whichever was requested first.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void EqualBlowAndPoison_FixedOrder(bool isPoisonFirst)
+        {
+            using var sim = NewSim(new TestContent().Create());
+            var hero = Solo(sim);
+            var king = SpawnKing(sim);
+
+            var poison = new ContentId("poison");
+            sim.RequestDamage(king, 5, source: hero, effectId: isPoisonFirst ? poison : default);
+            sim.RequestDamage(king, 5, source: hero, effectId: isPoisonFirst ? default : poison);
+            sim.Tick();
+
+            var hits = HitsOn(sim, king);
+            Assert.That(hits.Count, Is.EqualTo(2));
+            Assert.That(hits[0].IsOverTime, Is.False, "the blow first");
+            Assert.That(hits[1].IsOverTime, Is.True, "then the poison");
+        }
+
+        /// <summary>
+        /// A blow (0) and the ticks of two effects, alike in target, source and amount: one order, whichever was requested
+        /// first. An id is a hash, so it may be negative; the blow comes first even so.
+        /// </summary>
+        [TestCase(0, 5, -5)]
+        [TestCase(-5, 5, 0)]
+        [TestCase(5, -5, 0)]
+        [TestCase(-5, 0, 5)]
+        public void EqualTicksOfTwoEffects_FixedOrder(int first, int second, int third)
+        {
+            using var sim = NewSim(new TestContent().Create());
+            var hero = Solo(sim);
+            var king = SpawnKing(sim);
+
+            foreach (int effect in new[] { first, second, third })
+            {
+                sim.RequestDamage(king, 5, source: hero, effectId: new ContentId(effect));
+            }
+
+            sim.Tick();
+
+            Assert.That(HitsOn(sim, king).ConvertAll(hit => hit.EffectId.Value), Is.EqualTo(new[] { 0, 5, -5 }));
         }
 
         [Test]
@@ -168,6 +235,21 @@ namespace Pit.Tests.Combat
         private Entity SpawnKing(SimTestWorld sim)
         {
             return sim.SpawnEnemy("rat_king", Arena, new float2(2.5f, 1.5f));
+        }
+
+        /// <summary>Poisons the target from the source and ticks until the poison's first damage, within a second.</summary>
+        private void TickUntilPoisonHits(SimTestWorld sim, Entity target, Entity source)
+        {
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, Source = source, RemainingTicks = 50 });
+
+            int before = Hp(sim, target);
+            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
+            for (int tick = 0; tick < ticksPerSecond && Hp(sim, target) == before; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(Hp(sim, target), Is.LessThan(before), "precondition: the poison hit");
         }
 
         private List<HitEvent> HitsOn(SimTestWorld sim, Entity target)

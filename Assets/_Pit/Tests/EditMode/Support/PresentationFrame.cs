@@ -1,4 +1,5 @@
 using System;
+using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Settings;
@@ -9,7 +10,7 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// The presentation classes up to the unit views for a test world and rig, in the loop's order: <see cref="Observe"/>
-    /// (watched location, map, clock), then <see cref="Sync"/> (unit views, with the bodies). Later classes of the loop are
+    /// (watched location, map, clock, the tick's events), then <see cref="Sync"/> (unit views, with the bodies). Later classes of the loop are
     /// built on its parts by the test that needs them. <see cref="Dispose"/> releases the unit views and the bodies, then
     /// the map (its blend's runtime tiles with it), as the container does; dispose it before the rig and the world.
     /// </summary>
@@ -21,6 +22,7 @@ namespace Pit.Tests.Support
             Watched = new WatchedLocation(sim.World);
             Map = new MapView(sim.World, Watched, rig.Scene, rig.Assets, rig.Destroyer, new GroundBlend(rig.Destroyer), Props);
             Clock = new TickClock(sim.World);
+            Events = new CombatEvents(sim.World, Watched, Clock);
             Projection = new IsoProjection(rig.Scene);
             Details = new FieldDetails(Controls, new FakeScreen(FullScreenMode.FullScreenWindow), rig.Config);
             Units = rig.CreateUnitViews(sim, Watched, Clock, Projection, out var bodies, settings: Settings, details: Details);
@@ -35,6 +37,9 @@ namespace Pit.Tests.Support
         public MapView Map { get; }
 
         public TickClock Clock { get; }
+
+        /// <summary>The newest tick's hits, heals and mana restores.</summary>
+        public CombatEvents Events { get; }
 
         public IsoProjection Projection { get; }
 
@@ -52,12 +57,13 @@ namespace Pit.Tests.Support
 
         public UnitViews Units { get; }
 
-        /// <summary>Everything before the unit views: watched location, map and clock.</summary>
+        /// <summary>Everything before the unit views: watched location, map, clock and the tick's events.</summary>
         public void Observe(float now)
         {
             Watched.Refresh();
             Map.Sync();
             Clock.Observe(now);
+            Events.Sync();
         }
 
         /// <summary>Reads the drawn map's props again, as MapView does after drawing: for a test that repainted the drawn Walls.</summary>

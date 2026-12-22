@@ -7,7 +7,6 @@ using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Physics;
 using TMPro;
-using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -19,8 +18,8 @@ namespace Pit.Presentation.Hits
     /// <see cref="HitEvent"/> (a crit bigger), the HP each <see cref="HealEvent"/> and the mana each
     /// <see cref="ManaEvent"/> restored (what regenerated too, by a switch of its own), colored by who was hit, heals and
     /// mana each in their own color (<see cref="PresentationConfig"/>).
-    /// Events are read once, on the frame that first sees a new tick; when several ticks ran in one frame only the newest
-    /// tick's events still exist, so the numbers of the skipped ones are lost. A number starts
+    /// The events are this frame's <see cref="CombatEvents"/>; when several ticks ran in one frame only the newest tick's
+    /// are there, so the numbers of the skipped ones are lost. A number starts
     /// <see cref="PresentationConfig.NumberStartHeight"/> above its target's drawn position (where the hit was, when the
     /// target has no view: a killed enemy), a mana one <see cref="PresentationConfig.ManaNumberStartHeight"/>, so it never
     /// covers the health that came back in the same tick; it rises over <see cref="PresentationConfig.NumberSeconds"/>, then goes back to
@@ -30,7 +29,7 @@ namespace Pit.Presentation.Hits
     /// number nearest to the config's size, and a number moves by whole pixels (<see cref="ScreenPixels"/>). Every
     /// number is drawn with one material of this class's own, which gives it the config's outline. A change of the
     /// watched location releases every number. A kind whose <see cref="GameSettings"/> switch is off shows no numbers,
-    /// and switching it off releases its numbers on screen. Reads the world only through read-only queries.
+    /// and switching it off releases its numbers on screen.
     /// </summary>
     public sealed class HitNumbers : IDisposable
     {
@@ -39,16 +38,13 @@ namespace Pit.Presentation.Hits
         private const string OutlineColorProperty = "_OutlineColor";
         private const string OutlineWidthProperty = "_OutlineWidth";
 
+        private readonly CombatEvents _events;
         private readonly WatchedLocation _watched;
-        private readonly TickClock _clock;
         private readonly UnitViews _units;
         private readonly IsoProjection _projection;
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
         private readonly GameSettings _settings;
-        private readonly EntityQuery _hitQuery;
-        private readonly EntityQuery _healQuery;
-        private readonly EntityQuery _manaQuery;
         private readonly PixelTextFactory _texts;
         private readonly ViewDestroyer _destroyer;
         private readonly Material _material;
@@ -61,10 +57,10 @@ namespace Pit.Presentation.Hits
         private Color _outlineColor;
         private float _outlineWidth;
 
-        public HitNumbers(World world, WatchedLocation watched, TickClock clock, UnitViews units, IsoProjection projection, PresentationScene scene, PresentationConfig config, GameSettings settings, PixelTextFactory texts, ViewDestroyer destroyer)
+        public HitNumbers(CombatEvents events, WatchedLocation watched, UnitViews units, IsoProjection projection, PresentationScene scene, PresentationConfig config, GameSettings settings, PixelTextFactory texts, ViewDestroyer destroyer)
         {
+            _events = events;
             _watched = watched;
-            _clock = clock;
             _units = units;
             _projection = projection;
             _scene = scene;
@@ -74,10 +70,6 @@ namespace Pit.Presentation.Hits
             _showDamage = settings.ShowDamageNumbers;
             _showHeal = settings.ShowHealNumbers;
             _showRegen = settings.ShowRegenNumbers;
-            // Owned by the world and disposed with it.
-            _hitQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HitEvent>());
-            _healQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HealEvent>());
-            _manaQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ManaEvent>());
             _destroyer = destroyer;
             // One for every number, whatever its size and color: the shader finds the size of a font pixel itself.
             _material = new Material(config.NumberShader) { name = "HitNumbers", mainTexture = config.FieldFont.atlasTexture };
@@ -88,7 +80,7 @@ namespace Pit.Presentation.Hits
         /// <summary>The numbers on screen now.</summary>
         public int ActiveCount => _active.Count;
 
-        /// <summary>Call after <see cref="UnitViews.Sync"/> of the same frame, so a number starts where its target is drawn.</summary>
+        /// <summary>Call after <see cref="CombatEvents.Sync"/> and <see cref="UnitViews.Sync"/> of the same frame, so a number starts where its target is drawn.</summary>
         public void Sync(float now)
         {
             if (_watched.Changed)
@@ -97,25 +89,13 @@ namespace Pit.Presentation.Hits
             }
 
             FollowSettings();
-            if (_watched.IsLocation && _clock.IsNewTick)
+            if (_showDamage)
             {
-                // Most ticks have no hit, heal or mana restore: then nothing is copied.
-                if (_showDamage && !_hitQuery.IsEmptyIgnoreFilter)
-                {
-                    ShowHits(now);
-                }
-
-                if ((_showHeal || _showRegen) && !_healQuery.IsEmptyIgnoreFilter)
-                {
-                    ShowHeals(now);
-                }
-
-                if ((_showHeal || _showRegen) && !_manaQuery.IsEmptyIgnoreFilter)
-                {
-                    ShowMana(now);
-                }
+                ShowHits(now);
             }
 
+            ShowHeals(now);
+            ShowMana(now);
             Animate(now);
         }
 
@@ -129,14 +109,10 @@ namespace Pit.Presentation.Hits
 
         private void ShowHits(float now)
         {
-            using var hits = _hitQuery.ToComponentDataArray<HitEvent>(Allocator.Temp);
-            foreach (var hit in hits)
+            var hits = _events.Hits;
+            for (int i = 0; i < hits.Count; i++)
             {
-                if (hit.LocationIndex != _watched.Index)
-                {
-                    continue;
-                }
-
+                var hit = hits[i];
                 var color = hit.TargetTeam == TeamKind.Players ? _config.CharacterHitColor
                     : hit.IsCritical ? _config.EnemyCritColor
                     : _config.EnemyHitColor;
@@ -146,12 +122,13 @@ namespace Pit.Presentation.Hits
 
         private void ShowHeals(float now)
         {
-            using var heals = _healQuery.ToComponentDataArray<HealEvent>(Allocator.Temp);
-            foreach (var heal in heals)
+            var heals = _events.Heals;
+            for (int i = 0; i < heals.Count; i++)
             {
+                var heal = heals[i];
                 var kind = heal.IsRegeneration ? NumberKind.Regeneration : NumberKind.Heal;
                 // Asked before Show: a number switched off costs no text layout.
-                if (heal.LocationIndex == _watched.Index && IsShown(kind))
+                if (IsShown(kind))
                 {
                     Show(heal.Target, heal.Position, _config.HealColor, kind, heal.Amount, now);
                 }
@@ -160,11 +137,12 @@ namespace Pit.Presentation.Hits
 
         private void ShowMana(float now)
         {
-            using var restores = _manaQuery.ToComponentDataArray<ManaEvent>(Allocator.Temp);
-            foreach (var restore in restores)
+            var restores = _events.Restores;
+            for (int i = 0; i < restores.Count; i++)
             {
+                var restore = restores[i];
                 var kind = restore.IsRegeneration ? NumberKind.ManaRegeneration : NumberKind.Mana;
-                if (restore.LocationIndex == _watched.Index && IsShown(kind))
+                if (IsShown(kind))
                 {
                     Show(restore.Target, restore.Position, _config.ManaColor, kind, restore.Amount, now);
                 }

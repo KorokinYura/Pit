@@ -795,7 +795,12 @@ namespace Pit.Tests.Performance
 
                 sim.Tick();
                 float now = stage.DrawUpToNumbers(tickSeconds);
-                double ms = MeasureMs(() => stage.Numbers.Sync(now));
+                // The events' read is timed with the numbers it feeds; reading the same tick again gives the same events.
+                double ms = MeasureMs(() =>
+                {
+                    stage.Frame.Events.Sync();
+                    stage.Numbers.Sync(now);
+                });
                 if (frame >= warmUpFrames)
                 {
                     frameMs[frame - warmUpFrames] = ms;
@@ -805,7 +810,7 @@ namespace Pit.Tests.Performance
 
             double millisecondsPerSync = frameMs.Sum() / measuredFrames;
             double worstMs = frameMs.Max();
-            TestContext.WriteLine($"[Stress] {lowestActive}+ active hit numbers ({hitsPerTick} new per frame): {millisecondsPerSync:F3} ms per number sync, worst {worstMs:F3} ms");
+            TestContext.WriteLine($"[Stress] {lowestActive}+ active hit numbers ({hitsPerTick} new per frame): {millisecondsPerSync:F3} ms per number sync with the events' read, worst {worstMs:F3} ms");
             Assert.That(lowestActive, Is.GreaterThanOrEqualTo(activeCount), "about activeCount numbers were on screen in every measured frame");
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
         }

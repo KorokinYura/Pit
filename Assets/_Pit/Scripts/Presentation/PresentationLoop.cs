@@ -23,6 +23,7 @@ namespace Pit.Presentation
         private readonly MapView _map;
         private readonly BuildingHover _hover;
         private readonly TickClock _clock;
+        private readonly CombatEvents _events;
         private readonly Rejections _rejections;
         private readonly FieldDetails _details;
         private readonly UnitViews _units;
@@ -39,13 +40,14 @@ namespace Pit.Presentation
         private readonly HubWalkers _walkers;
         private readonly CameraRig _camera;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, FieldDetails details, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
         {
             _screen = screen;
             _watched = watched;
             _map = map;
             _hover = hover;
             _clock = clock;
+            _events = events;
             _rejections = rejections;
             _details = details;
             _units = units;
@@ -74,6 +76,8 @@ namespace Pit.Presentation
             // The building under the pointer (sampled in Update) lit on the map just drawn.
             _hover.Sync();
             _clock.Observe(now);
+            // The tick's hits, heals and mana restores, read once for all that shows them.
+            _events.Sync();
             _rejections.Sync();
             // Whether Alt shows the field's details, before what draws them; real time: a tap is as long at any game speed.
             _details.Sync(Time.unscaledTime);

@@ -54,6 +54,7 @@ namespace Pit.Presentation
             builder.Register<PropIndex>(Lifetime.Singleton);
             builder.Register<MapView>(Lifetime.Singleton);
             builder.Register<TickClock>(Lifetime.Singleton);
+            builder.Register<CombatEvents>(Lifetime.Singleton);
             builder.Register<IScreen, UnityScreen>(Lifetime.Singleton);
             builder.Register<ScreenMode>(Lifetime.Singleton);
             builder.Register<Rejections>(Lifetime.Singleton);

@@ -26,7 +26,7 @@ namespace Pit.Tests.Support
                 Rig = new PresentationRig();
                 Frame = new PresentationFrame(Sim, Rig);
                 Settings = TestSettings.Make();
-                Numbers = new HitNumbers(Sim.World, Frame.Watched, Frame.Clock, Frame.Units, Frame.Projection, Rig.Scene, Rig.Config, Settings, new PixelTextFactory(Rig.Config), Rig.Destroyer);
+                Numbers = new HitNumbers(Frame.Events, Frame.Watched, Frame.Units, Frame.Projection, Rig.Scene, Rig.Config, Settings, new PixelTextFactory(Rig.Config), Rig.Destroyer);
                 Hero = Sim.Hire("hero", "warrior");
                 Group = Sim.CreateGroup(Hero);
                 Sim.SendGroup(Group, "field");
@@ -60,8 +60,8 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>
-        /// A frame <paramref name="seconds"/> after the last one up to the numbers (watched location, map, clock, unit
-        /// views); returns the frame's time for <see cref="HitNumbers.Sync"/>.
+        /// A frame <paramref name="seconds"/> after the last one up to the numbers (watched location, map, clock, the
+        /// tick's events, unit views); returns the frame's time for <see cref="HitNumbers.Sync"/>.
         /// </summary>
         public float DrawUpToNumbers(float seconds)
         {
