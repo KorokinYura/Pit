@@ -19,6 +19,10 @@
 
 Content: `Assets/_Pit/Content/Locations/` (the map prefab in `Map`, the spawn zones in `SpawnZones`, entry point; `IsHub` marks the hub). Shipped: `hub`, `field`, `cellar`. The field is the big field (below); the cellar's rat king is a one-cell zone.
 
+### Planned: water **[Yura, 2026-12-22]**
+
+- Maps may have water, first as ponds: one or two on the field, one in the village. Nobody walks on it. **[Yura]** **[builder]** It is a ground tile that blocks its cells, an exception to two rules above: a cell with ground and no wall is walkable, and anything that blocks is painted on the wall layer (water lies flat, under the units). Paths go around it, and attack, aggro and pickup ranges cross it as they cross walls. How it looks: interface and graphics, Living grass, trees and water.
+
 ### Planned: map edges **[Yura, 2026-12-21]**
 
 - A location's map must not end in an empty color on any of its four sides. A forest is not always the right end, and a cliff dropping away is never one: the end fits the place, indoor maps and mountains too. **[Yura]**
