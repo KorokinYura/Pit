@@ -155,8 +155,17 @@ def flagstones(seed, base):
     return cv
 
 
+def shade():
+    """The ground's diamond in plain white; the game tints it with the darkness."""
+    cv = Canvas(TW, TH)
+    for y, x in zip(*np.nonzero(fa.DMASK)):
+        cv.put(x, y, np.array((255, 255, 255), np.float32))
+    return cv
+
+
 def sprites():
     out = {
+        "edge_shade": shade(),
         "thicket_a": thicket(41, ((-17, 11, 21, 15), (17, 10, 22, 14), (0, 6, 24, 13)), LEAF),
         "thicket_b": thicket(42, ((-14, 12, 23, 14), (15, 11, 22, 15), (-2, 5, 26, 11)), BRAMBLE, twigs=4),
         "thicket_c": thicket(43, ((-10, 10, 26, 15), (20, 7, 19, 11), (2, 4, 18, 9)), LEAF, twigs=2),
