@@ -15,7 +15,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, "../village")]
 import numpy as np  # noqa: E402
 import field_art as fa  # noqa: E402
 import village_art as va  # noqa: E402
-from gen import Canvas, crown, hexc, outline_soft, pick, ramp, shadow, LEAF, TW, TH  # noqa: E402
+from gen import Canvas, crown, hexc, outline_soft, pick, ramp, shadow, trunk, LEAF, TW, TH  # noqa: E402
 
 BRAMBLE = ramp("#141d10", "#1c2814", "#27341a", "#344422", "#43552b", "#546734", "#677a40", "#7d904d")
 STONE = ramp("#17140f", "#221e18", "#2f2a22", "#3d362c", "#4b4337", "#5a5143", "#6a5f50", "#7b6f5e", "#8c7f6c")
@@ -37,6 +37,31 @@ def thicket(seed, clumps, pal, twigs=0):
             cv.put(x + lean * step, by - 8 - step, pick(fa.DEAD, 0.35 + 0.3 * rng.random()))
     for dx, up, rx, ry in clumps:
         crown(cv, rng, cx + dx, by - up, rx, ry, lobes=6, lift=-0.05, pal=pal)
+    outline_soft(cv)
+    return cv
+
+
+def young_tree(seed, birch=False):
+    """A tree of a man's height and a half, its crown starting low."""
+    rng = np.random.default_rng(seed)
+    cv, cx, by = fa.prop_canvas(80, 124)
+    shadow(cv, cx + 5, by - 1, 24, 7)
+    trunk(cv, rng, cx, by, by - 60, 6, 3, birch=birch)
+    if birch:
+        crown(cv, rng, cx, by - 54, 22, 36, lobes=16, pal=fa.BIRCH_LEAF, density=0.85)
+    else:
+        crown(cv, rng, cx, by - 56, 29, 30, lobes=11)
+    outline_soft(cv)
+    return cv
+
+
+def tall_bush(seed):
+    """A bush as high as a man, many thin stems from one root."""
+    rng = np.random.default_rng(seed)
+    cv, cx, by = fa.prop_canvas(88, 92)
+    shadow(cv, cx + 4, by, 33, 9)
+    for dx, up, rx, ry in ((1, 42, 21, 20), (-15, 27, 20, 18), (16, 25, 20, 17), (0, 13, 30, 14)):
+        crown(cv, rng, cx + dx, by - up, rx, ry, lobes=8, lift=-0.03)
     outline_soft(cv)
     return cv
 
@@ -169,6 +194,10 @@ def sprites():
         "thicket_a": thicket(41, ((-17, 11, 21, 15), (17, 10, 22, 14), (0, 6, 24, 13)), LEAF),
         "thicket_b": thicket(42, ((-14, 12, 23, 14), (15, 11, 22, 15), (-2, 5, 26, 11)), BRAMBLE, twigs=4),
         "thicket_c": thicket(43, ((-10, 10, 26, 15), (20, 7, 19, 11), (2, 4, 18, 9)), LEAF, twigs=2),
+        "tall_bush": tall_bush(44),
+        "young_tree": young_tree(45),
+        "young_birch": young_tree(46, birch=True),
+        "young_pine": fa.pine(47, size=(72, 132), tiers_count=6, reach=(5, 22), foot=14, trunk_width=6),
         "floor": flagstones(61, 0.42),
         "floor_dark": flagstones(62, 0.35),
         "floor_light": flagstones(63, 0.48),

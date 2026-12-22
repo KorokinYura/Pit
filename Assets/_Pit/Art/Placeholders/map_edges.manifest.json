@@ -23,6 +23,30 @@
   "pivot_x": 46.0,
   "pivot_y": 16
  },
+ "tall_bush": {
+  "w": 88,
+  "h": 92,
+  "pivot_x": 44.0,
+  "pivot_y": 16
+ },
+ "young_tree": {
+  "w": 80,
+  "h": 124,
+  "pivot_x": 40.0,
+  "pivot_y": 16
+ },
+ "young_birch": {
+  "w": 80,
+  "h": 124,
+  "pivot_x": 40.0,
+  "pivot_y": 16
+ },
+ "young_pine": {
+  "w": 72,
+  "h": 132,
+  "pivot_x": 36.0,
+  "pivot_y": 16
+ },
  "floor": {
   "w": 64,
   "h": 32,
