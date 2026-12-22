@@ -338,19 +338,14 @@ namespace Pit.Tests.Content
         /// <summary>
         /// Every shipped main-slot item has a look: complete worn clips (and off-hand clips for a one-handed weapon, over
         /// clips for a cloak) that fit the warrior's rig, each cut from a sheet of its own in the new art (drawn in its
-        /// colors, so its tint is white: the sprites as drawn). This checks what ships, not a rule. The one exception is a
-        /// tinted variant: leather_armor (Yura, 2026-12-20) and iron_armor (Plan 06 M2 Task 2) are drawn with cloth_armor's
-        /// sheet tinted until their own sprites.
+        /// colors, so its tint is white: the sprites as drawn). This checks what ships, not a rule.
         /// </summary>
         [Test]
         public void EveryShippedMainSlotItem_HasCompleteGearLook()
         {
             var warrior = WarriorLook();
-            var tintedVariants = new Dictionary<string, string> { ["leather_armor"] = "cloth_armor", ["iron_armor"] = "cloth_armor" };
             foreach (var item in ShippedMainSlotItems())
             {
-                bool isVariant = tintedVariants.TryGetValue(item.name, out var sheetOwner);
-                string sheet = isVariant ? sheetOwner! : item.name;
                 Assert.That(item.Look.Worn.IsEmpty, Is.False, $"{item.name}: worn look");
                 AssertFitsRig(item.Look.Worn, warrior, $"{item.name}: worn");
                 bool isOneHanded = item.Equipment == EquipmentType.OneHandedWeapon;
@@ -365,23 +360,40 @@ namespace Pit.Tests.Content
                 if (isCloak)
                 {
                     AssertFitsRig(item.Look.Over, warrior, $"{item.name}: over");
-                    Assert.That(AssetDatabase.GetAssetPath(item.Look.Over.Idle.Frames[0]), Is.EqualTo($"{UnitsFolder}{item.name}_over.png"), $"{item.name}: over, its own sheet");
+                    Assert.That(Sprites(item.Look.Over).Select(AssetDatabase.GetAssetPath), Is.All.EqualTo($"{UnitsFolder}{item.name}_over.png"), $"{item.name}: over, its own sheet");
                 }
 
                 if (isOneHanded)
                 {
-                    Assert.That(AssetDatabase.GetAssetPath(item.Look.OffHand.Idle.Frames[0]), Is.EqualTo($"{UnitsFolder}{item.name}_offhand.png"), $"{item.name}: off hand, its own sheet");
+                    Assert.That(Sprites(item.Look.OffHand).Select(AssetDatabase.GetAssetPath), Is.All.EqualTo($"{UnitsFolder}{item.name}_offhand.png"), $"{item.name}: off hand, its own sheet");
                 }
 
-                string worn = AssetDatabase.GetAssetPath(item.Look.Worn.Idle.Frames[0]);
-                Assert.That(worn, Is.EqualTo($"{UnitsFolder}{sheet}.png"), isVariant ? $"{item.name}: {sheet}'s sheet" : $"{item.name}: a sheet of its own");
-                if (isVariant)
+                Assert.That(Sprites(item.Look.Worn).Select(AssetDatabase.GetAssetPath), Is.All.EqualTo($"{UnitsFolder}{item.name}.png"), $"{item.name}: a sheet of its own");
+                Assert.That(item.Look.Tint, Is.EqualTo(Color.white), $"{item.name}: drawn in its own colors");
+            }
+        }
+
+        /// <summary>
+        /// Every shipped main-slot item's clips (worn, off hand, over) are the frames units.manifest.json names for its
+        /// sheets, in index order, at the manifest's frame rates; a kind of clips the manifest gives no sheet is empty.
+        /// </summary>
+        [Test]
+        public void EveryShippedMainSlotItem_CutAsTheManifestSays()
+        {
+            const string manifestFile = "units.manifest.json";
+            var manifest = JObject.Parse(File.ReadAllText(UnitsFolder + manifestFile));
+            foreach (var item in ShippedMainSlotItems())
+            {
+                var itemSheets = manifest["items"]?[item.name];
+                Assert.That(itemSheets, Is.Not.Null, $"{manifestFile} names {item.name}'s sheets");
+                foreach (var (kind, clips) in new[] { ("Worn", item.Look.Worn), ("OffHand", item.Look.OffHand), ("Over", item.Look.Over) })
                 {
-                    Assert.That(item.Look.Tint, Is.Not.EqualTo(Color.white), $"{item.name}: tinted");
-                }
-                else
-                {
-                    Assert.That(item.Look.Tint, Is.EqualTo(Color.white), $"{item.name}: drawn in its own colors");
+                    string? sheet = (string?)itemSheets![kind];
+                    Assert.That(clips.IsEmpty, Is.EqualTo(sheet == null), $"{item.name}: {kind} clips only with a sheet in {manifestFile}");
+                    if (sheet != null)
+                    {
+                        AssertCutFromSheet(manifest, manifestFile, sheet, clips.Idle, clips.Walk, clips.Attack, clips.Die);
+                    }
                 }
             }
         }
@@ -507,20 +519,7 @@ namespace Pit.Tests.Content
                 var (_, look, _) = looks.Find(shipped => shipped.Name == name);
                 Assert.That(look, Is.Not.Null, $"{name} ships with a look");
                 var manifest = JObject.Parse(File.ReadAllText(UnitsFolder + manifestFile));
-                var sheet = manifest["sheets"]?[name];
-                Assert.That(sheet, Is.Not.Null, $"{manifestFile} names the {name} sheet");
-                foreach (var (clip, sprites) in new[] { ("idle", look.Idle), ("walk", look.Walk), ("attack", look.Attack), ("die", look.Die) })
-                {
-                    var frameNames = sheet!["frames"]!.Where(frame => (string?)frame["clip"] == clip).OrderBy(frame => (int)frame["index"]!).Select(frame => (string?)frame["name"]).ToArray();
-                    Assert.That(frameNames, Has.Length.EqualTo((int)manifest["clips"]![clip]!), $"{manifestFile}: {name} {clip} frames as its clip length");
-                    Assert.That(sprites.Frames.Select(frame => frame.name), Is.EqualTo(frameNames), $"{name} {clip}: the manifest's frames in index order");
-                    Assert.That(sprites.FramesPerSecond, Is.EqualTo((float)manifest["frameRates"]![clip]!), $"{name} {clip} frame rate");
-                    foreach (var frame in sprites.Frames)
-                    {
-                        Assert.That(AssetDatabase.GetAssetPath(frame), Is.EqualTo(UnitsFolder + name + ".png"), frame.name);
-                    }
-                }
-
+                AssertCutFromSheet(manifest, manifestFile, name, look.Idle, look.Walk, look.Attack, look.Die);
                 Assert.That(look.AttackHitFrame, Is.EqualTo((int)manifest["attackHitFrame"]!), name);
                 Assert.That(look.Tint, Is.EqualTo(Color.white), $"{name}: drawn in its own colors");
             }
@@ -852,6 +851,24 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(clips.Fits(rig), Is.True, name);
+        }
+
+        /// <summary>The clips are the sheet's frames as its manifest names them: in index order, of its clip lengths and frame rates.</summary>
+        private void AssertCutFromSheet(JObject manifest, string manifestFile, string name, SpriteClip idle, SpriteClip walk, SpriteClip attack, SpriteClip die)
+        {
+            var sheet = manifest["sheets"]?[name];
+            Assert.That(sheet, Is.Not.Null, $"{manifestFile} names the {name} sheet");
+            foreach (var (clip, sprites) in new[] { ("idle", idle), ("walk", walk), ("attack", attack), ("die", die) })
+            {
+                var frameNames = sheet!["frames"]!.Where(frame => (string?)frame["clip"] == clip).OrderBy(frame => (int)frame["index"]!).Select(frame => (string?)frame["name"]).ToArray();
+                Assert.That(frameNames, Has.Length.EqualTo((int)manifest["clips"]![clip]!), $"{manifestFile}: {name} {clip} frames as its clip length");
+                Assert.That(sprites.Frames.Select(frame => frame.name), Is.EqualTo(frameNames), $"{name} {clip}: the manifest's frames in index order");
+                Assert.That(sprites.FramesPerSecond, Is.EqualTo((float)manifest["frameRates"]![clip]!), $"{name} {clip} frame rate");
+                foreach (var frame in sprites.Frames)
+                {
+                    Assert.That(AssetDatabase.GetAssetPath(frame), Is.EqualTo(UnitsFolder + name + ".png"), frame.name);
+                }
+            }
         }
 
         /// <summary>A sheet's pixels, read from its PNG (the imported textures are not readable).</summary>
