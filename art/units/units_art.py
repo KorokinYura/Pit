@@ -14,6 +14,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
 import body
+import bows
 import gear
 import hair
 import rig
@@ -39,6 +40,10 @@ def _beard(key, seed):
 
 def _sword(key, seed, off_hand=False):
     return lambda c, p, cut, clip, i: gear.draw_sword(c, p, clip, i, seed, key, off_hand)
+
+
+def _bow(key, seed):
+    return lambda c, p, cut, clip, i: bows.draw_held(c, p, clip, i, seed, key)
 
 
 SHEETS = {
@@ -74,6 +79,9 @@ SHEETS = {
     "long_sword": ("MainHand", _sword("long_sword", 63)),
     "long_sword_offhand": ("OffHand", _sword("long_sword", 63, True)),
     "great_axe": ("MainHand", lambda c, p, cut, clip, i: gear.draw_axe(c, p, clip, i, 64)),
+    # Plan 06 M5: bows, two-handed, drawn in the main hand like the great axe.
+    "short_bow": ("MainHand", _bow("short_bow", 65)),
+    "rune_bow": ("MainHand", _bow("rune_bow", 66)),
     "wooden_shield": ("OffHand", lambda c, p, cut, clip, i: gear.draw_shield(c, p, clip, i, 71)),
 }
 
@@ -87,6 +95,8 @@ ITEMS = {
     "iron_sword": {"Worn": "iron_sword", "OffHand": "iron_sword_offhand"},
     "long_sword": {"Worn": "long_sword", "OffHand": "long_sword_offhand"},
     "great_axe": {"Worn": "great_axe"},
+    "short_bow": {"Worn": "short_bow"},
+    "rune_bow": {"Worn": "rune_bow"},
     "wooden_shield": {"Worn": "wooden_shield"},
     "leather_cap": {"Worn": "leather_cap"},
     "iron_helmet": {"Worn": "iron_helmet"},
