@@ -31,6 +31,7 @@
 - Main-slot equipment has a rank (0 = the starting rank). Each rank has several items of each type, from weaker to stronger; that grading is only content (stats and price).
 - The shop sells every item of the starting rank and the weakest items of the next rank; better items come from rare drops and crafting.
 - Jewelry has no rank and no enhancement; future slots get their own upgrade methods.
+- Planned (Plan 06 M4): items may add max mana and health or mana regeneration, as a number or a percent; the first are a ring for mana (`sapphire_ring`) and a necklace for health (`jade_necklace`). **[Yura, 2026-12-22]**
 
 ## Inventory, stash and loot
 
