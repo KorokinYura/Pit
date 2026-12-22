@@ -32,6 +32,10 @@ namespace Pit.UI.Common
                     // Hundredths of a point, cut to a tenth.
                     AppendOneDecimal(text, value / 10).Append(perInterval);
                     break;
+                case StatFormat.Tiles:
+                    // What it adds to a distance, so with a plus.
+                    AppendTiles(value >= 0 ? text.Append('+') : text, value);
+                    break;
                 default:
                     number.AppendWhole(text, value);
                     break;
@@ -75,7 +79,23 @@ namespace Pit.UI.Common
                 return;
             }
 
+            if (Format == StatFormat.Tiles)
+            {
+                AppendTiles(text, amount);
+                return;
+            }
+
             Append(text, amount, perInterval);
+        }
+
+        /// <summary>A distance in tenths of a tile: "1 tile", "1.5 tiles", and "0" alone.</summary>
+        private readonly void AppendTiles(StringBuilder text, int tenths)
+        {
+            default(NumberText).AppendTenths(text, tenths);
+            if (tenths != 0)
+            {
+                text.Append(tenths == 10 || tenths == -10 ? " tile" : " tiles");
+            }
         }
 
         /// <summary>A number of tenths, always with its decimal: 50 is 5.0.</summary>

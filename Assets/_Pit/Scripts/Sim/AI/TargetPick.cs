@@ -1,6 +1,8 @@
+using Pit.Sim.Combat;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
+using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -31,7 +33,7 @@ namespace Pit.Sim.AI
         /// picked this tick (or a manual member of it is ordered to attack), else the nearest; the pick is claimed for the
         /// group.
         /// </summary>
-        public Entity Pick(GroupTargetMode mode, Entity group, bool keepsToLeader, NativeList<SensedUnit> candidates, in TargetReach reach, ref GroupLeaders leaders)
+        public Entity Pick(GroupTargetMode mode, Entity group, bool keepsToLeader, NativeList<TargetCandidate> candidates, in TargetReach reach, ref GroupLeaders leaders)
         {
             switch (mode)
             {
@@ -47,13 +49,13 @@ namespace Pit.Sim.AI
             }
         }
 
-        private Entity Defend(Entity group, NativeList<SensedUnit> candidates, in TargetReach reach)
+        private Entity Defend(Entity group, NativeList<TargetCandidate> candidates, in TargetReach reach)
         {
             var nearest = Entity.Null;
             for (int i = 0; i < candidates.Length; i++)
             {
                 // Once the nearest is known, only an attacker can still win, so reach is checked for nothing else.
-                bool isAttacker = IsAttackingGroup(candidates[i].Unit, group);
+                bool isAttacker = IsAttackingGroup(candidates[i].Enemy.Unit, group);
                 if ((!isAttacker && nearest != Entity.Null) || !reach.CanReach(candidates[i]))
                 {
                     continue;
@@ -61,21 +63,21 @@ namespace Pit.Sim.AI
 
                 if (isAttacker)
                 {
-                    return candidates[i].Unit;
+                    return candidates[i].Enemy.Unit;
                 }
 
-                nearest = candidates[i].Unit;
+                nearest = candidates[i].Enemy.Unit;
             }
 
             return nearest;
         }
 
-        private Entity Spread(Entity group, NativeList<SensedUnit> candidates, in TargetReach reach, ref GroupLeaders leaders)
+        private Entity Spread(Entity group, NativeList<TargetCandidate> candidates, in TargetReach reach, ref GroupLeaders leaders)
         {
             var nearest = Entity.Null;
             for (int i = 0; i < candidates.Length; i++)
             {
-                var enemy = candidates[i].Unit;
+                var enemy = candidates[i].Enemy.Unit;
                 bool isClaimed = leaders.IsClaimed(group, enemy);
                 if ((isClaimed && nearest != Entity.Null) || !reach.CanReach(candidates[i]))
                 {
@@ -101,7 +103,7 @@ namespace Pit.Sim.AI
             return target != Entity.Null && _groupMembers.HasComponent(target) && _groupMembers[target].Group == group;
         }
 
-        private bool IsReachableCandidate(NativeList<SensedUnit> candidates, Entity enemy, in TargetReach reach)
+        private bool IsReachableCandidate(NativeList<TargetCandidate> candidates, Entity enemy, in TargetReach reach)
         {
             if (enemy == Entity.Null)
             {
@@ -110,7 +112,7 @@ namespace Pit.Sim.AI
 
             for (int i = 0; i < candidates.Length; i++)
             {
-                if (candidates[i].Unit == enemy)
+                if (candidates[i].Enemy.Unit == enemy)
                 {
                     return reach.CanReach(candidates[i]);
                 }
@@ -120,25 +122,36 @@ namespace Pit.Sim.AI
         }
     }
 
-    /// <summary>Whether a character can reach a candidate: within its basic attack range, or its cell can be walked to.</summary>
-    public struct TargetReach
+    /// <summary>
+    /// Whether a character can reach a candidate: its cell can be walked to, or the basic attack covers it from where the
+    /// character stands. The cells come first: a shot's line costs a ray, and the pick asks this only as far as it needs.
+    /// </summary>
+    public readonly struct TargetReach
     {
-        private NavGridView _map;
-        private int2 _startCell;
-        private float _basicAttackRange;
-        [ReadOnly] private ComponentLookup<LocalTransform> _transforms;
+        private readonly NavGridView _map;
+        private readonly int2 _startCell;
+        private readonly UnitBody _body;
+        private readonly SkillReach _basicAttack;
+        private readonly ShotLine _line;
+        [ReadOnly] private readonly ComponentLookup<LocalTransform> _transforms;
+        [ReadOnly] private readonly ComponentLookup<BodyRadius> _radii;
 
-        public TargetReach(in NavGridView map, float2 position, float basicAttackRange, ComponentLookup<LocalTransform> transforms)
+        public TargetReach(in NavGridView map, in UnitBody body, in SkillReach basicAttack, in ShotLine line, ComponentLookup<LocalTransform> transforms, ComponentLookup<BodyRadius> radii)
         {
             _map = map;
-            _startCell = map.ToCell(position);
-            _basicAttackRange = basicAttackRange;
+            _startCell = map.ToCell(body.Position);
+            _body = body;
+            _basicAttack = basicAttack;
+            _line = line;
             _transforms = transforms;
+            _radii = radii;
         }
 
-        public bool CanReach(in SensedUnit candidate)
+        public bool CanReach(in TargetCandidate candidate)
         {
-            return candidate.Distance <= _basicAttackRange || _map.AreConnected(_startCell, _map.ToCell(_transforms[candidate.Unit].Position.xy));
+            var enemy = new UnitBody(_transforms[candidate.Enemy.Unit].Position.xy, _radii[candidate.Enemy.Unit].Value);
+            return (!candidate.OnlyFromHere && _map.AreConnected(_startCell, _map.ToCell(enemy.Position)))
+                || _basicAttack.Covers(_body, enemy, _line);
         }
     }
 }

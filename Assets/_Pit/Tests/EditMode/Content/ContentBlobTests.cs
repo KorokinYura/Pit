@@ -465,6 +465,23 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>An enemy's reach is checked on its skills' Range alone (RejectLongEnemyReach), so no unit has a base of it.</summary>
+        [Test]
+        public void Build_BaseShotRange_Throws()
+        {
+            var onClass = new TestContent().Create();
+            onClass.Classes.Find(c => c.Key == "warrior").BaseStats.ShotRange = 10;
+            var onGrowth = new TestContent().Create();
+            onGrowth.Classes.Find(c => c.Key == "warrior").GrowthPerLevel.ShotRange = 1;
+            var onEnemy = new TestContent().Create();
+            onEnemy.Enemies.Find(e => e.Key == "rat").Stats.ShotRange = 10;
+
+            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onGrowth, "warrior"), (onEnemy, "rat") })
+            {
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("ShotRange"), key);
+            }
+        }
+
         [Test]
         public void Build_NegativeClassMana_Throws()
         {

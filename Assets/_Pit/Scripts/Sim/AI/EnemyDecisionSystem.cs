@@ -5,6 +5,7 @@ using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
@@ -16,12 +17,13 @@ using Unity.Transforms;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// Writes intents for living enemies. Target: the nearest living player unit within AggroRange that the enemy can
-    /// either hit from where it stands (within the longest range of its enemy-targeted skills) or walk to (connected on
-    /// the nav grid). With a target the enemy uses the first enemy-targeted skill in range that it can use now
-    /// (SkillUsability; its skills, then the basic attack); in basic attack range with none usable now, or when the
-    /// target can't be walked to, it waits in place; otherwise it walks until the target is within basic attack range; a
-    /// swinging enemy (Swing enabled) gets no ActionIntent until its swing has landed. Without a target it walks back home.
+    /// Writes intents for living enemies. Target: the nearest living player unit within AggroRange that the enemy can either
+    /// walk to (connected on the nav grid) or hit from where it stands (one of its enemy-targeted skills covers it,
+    /// SkillReach: in range, and for a shot with a clear line). With a target the enemy uses the first enemy-targeted skill
+    /// that covers it and that it can use now (SkillUsability; its skills, then the basic attack); when the basic attack
+    /// covers it but none is usable now, or the target can't be walked to, it waits in place; otherwise it walks until the
+    /// basic attack covers the target, for a shot in range with its line blocked on toward the target; a swinging enemy
+    /// (Swing enabled) gets no ActionIntent until its swing has landed. Without a target it walks back home.
     /// Every enemy's EnemyTarget is set to its target, or Entity.Null without one, every tick. Enemies are processed
     /// per location in registry order, then by PersistentId, so the result is deterministic.
     /// </summary>
@@ -45,6 +47,7 @@ namespace Pit.Sim.AI
             _usability = new SkillUsability(ref state);
             state.RequireForUpdate(_enemies);
             state.RequireForUpdate<DecisionRules>();
+            state.RequireForUpdate<CombatRules>();
             state.RequireForUpdate<MovementRules>();
             state.RequireForUpdate<LocationRegistry>();
             state.RequireForUpdate<SimClock>();
@@ -61,12 +64,16 @@ namespace Pit.Sim.AI
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
+            var collisionWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
             var context = new EnemyDecisionContext
             {
                 Rules = SystemAPI.GetSingleton<DecisionRules>(),
                 Tick = SystemAPI.GetSingleton<SimClock>().Tick,
                 Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
-                Sensor = new UnitSensor(SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, SystemAPI.GetSingleton<MovementRules>().SensorMargin, persistentIds, SystemAPI.GetComponentLookup<Dead>(true), radii, transforms),
+                Sensor = new UnitSensor(collisionWorld, SystemAPI.GetSingleton<MovementRules>().SensorMargin, persistentIds, SystemAPI.GetComponentLookup<Dead>(true), radii, transforms),
+                Combat = SystemAPI.GetSingleton<CombatRules>(),
+                Line = new ShotLine(collisionWorld),
+                Stats = SystemAPI.GetComponentLookup<FinalStats>(true),
                 Transforms = transforms,
                 Radii = radii,
                 Usability = _usability,
@@ -127,8 +134,7 @@ namespace Pit.Sim.AI
             }
 
             var targetBody = context.Body(target);
-            float distance = body.EdgeDistanceTo(targetBody);
-            if (TryPickSkill(enemy, ref definition, distance, ref context, out var skillId))
+            if (TryPickSkill(enemy, ref definition, body, targetBody, ref context, out var skillId))
             {
                 context.MoveIntents.SetComponentEnabled(enemy, false);
                 if (!context.Swings.IsComponentEnabled(enemy))
@@ -141,33 +147,33 @@ namespace Pit.Sim.AI
             }
 
             ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(definition.BasicAttackSkillId)];
-            if (distance <= basicAttack.Range || !canWalkTo)
+            var reach = context.ReachOf(enemy, ref basicAttack);
+            if (!canWalkTo || reach.Covers(body, targetBody, context.Line))
             {
-                // In reach with no skill usable now, or a target behind walls that a skill reaches: hold position.
+                // In reach with no skill usable now, or a target it can't walk to that a skill reaches: hold position.
                 context.MoveIntents.SetComponentEnabled(enemy, false);
                 return;
             }
 
-            // The stop distance is measured to the target's center, so its radius is added to reach its edge.
-            context.Move(enemy, targetBody.Position, basicAttack.Range + targetBody.Radius);
+            context.Move(enemy, targetBody.Position, reach.StopDistanceTo(body, targetBody));
         }
 
         /// <summary>
-        /// The nearest player unit within AggroRange that the enemy can hit from here (within its longest enemy-targeted
-        /// skill range) or walk to. A target it can't walk to would make movement search the whole grid on every replan
-        /// and freeze the enemy, so out of skill range it is ignored. <paramref name="canWalkTo"/> tells which case it is.
+        /// The nearest player unit within AggroRange that the enemy can walk to or hit from here (CanHitFromHere, asked second:
+        /// a shot's line costs a ray). A target it can't walk to would make movement search the whole grid on every replan
+        /// and freeze the enemy, so one it can't hit from here either is ignored. <paramref name="canWalkTo"/> tells which case it is.
         /// </summary>
         private bool TryFindTarget(Entity enemy, ref EnemyBlob definition, in NavGridView map, ref EnemyDecisionContext context, out Entity target, out bool canWalkTo)
         {
             var body = context.Body(enemy);
-            float reach = LongestReach(ref definition, ref context);
             var startCell = map.ToCell(body.Position);
             context.Sensor.CollectNearestFirst(body, definition.AggroRange, CollisionLayers.Player, enemy, ref context.Sensed);
             for (int i = 0; i < context.Sensed.Length; i++)
             {
                 var candidate = context.Sensed[i];
-                canWalkTo = map.AreConnected(startCell, map.ToCell(context.Transforms[candidate.Unit].Position.xy));
-                if (canWalkTo || candidate.Distance <= reach)
+                var candidateBody = context.Body(candidate.Unit);
+                canWalkTo = map.AreConnected(startCell, map.ToCell(candidateBody.Position));
+                if (canWalkTo || CanHitFromHere(enemy, ref definition, body, candidateBody, ref context))
                 {
                     target = candidate.Unit;
                     return true;
@@ -179,32 +185,36 @@ namespace Pit.Sim.AI
             return false;
         }
 
-        /// <summary>The longest range among the enemy's enemy-targeted skills, the basic attack included.</summary>
-        private float LongestReach(ref EnemyBlob definition, ref EnemyDecisionContext context)
+        /// <summary>One of the enemy's enemy-targeted skills, the basic attack included, covers the target, usable now or not.</summary>
+        private bool CanHitFromHere(Entity enemy, ref EnemyBlob definition, in UnitBody body, in UnitBody target, ref EnemyDecisionContext context)
         {
-            float reach = 0f;
             for (int i = 0; i <= definition.SkillIds.Length; i++)
             {
                 var skillId = i < definition.SkillIds.Length ? definition.SkillIds[i] : definition.BasicAttackSkillId;
                 ref var skill = ref context.Content.Value.Skills[context.Content.Value.FindSkill(skillId)];
-                if (skill.Target == SkillTarget.Enemy)
+                if (skill.Target == SkillTarget.Enemy && context.ReachOf(enemy, ref skill).Covers(body, target, context.Line))
                 {
-                    reach = math.max(reach, skill.Range);
+                    return true;
                 }
             }
 
-            return reach;
+            return false;
         }
 
-        /// <summary>The first skill aimed at enemies whose range covers <paramref name="distance"/> and that the enemy can use now: own skills in order, then the basic attack.</summary>
-        private bool TryPickSkill(Entity enemy, ref EnemyBlob definition, float distance, ref EnemyDecisionContext context, out ContentId skillId)
+        /// <summary>
+        /// The first skill aimed at enemies that covers the target and that the enemy can use now: own skills in order, then
+        /// the basic attack. A shot's line is asked for last, so only a usable one in range casts its ray.
+        /// </summary>
+        private bool TryPickSkill(Entity enemy, ref EnemyBlob definition, in UnitBody body, in UnitBody target, ref EnemyDecisionContext context, out ContentId skillId)
         {
             for (int i = 0; i <= definition.SkillIds.Length; i++)
             {
                 skillId = i < definition.SkillIds.Length ? definition.SkillIds[i] : definition.BasicAttackSkillId;
                 ref var skill = ref context.Content.Value.Skills[context.Content.Value.FindSkill(skillId)];
-                if (skill.Target == SkillTarget.Enemy && distance <= skill.Range
-                    && context.Usability.Check(enemy, ref skill, default, context.Content, context.Tick) == SkillUseResult.None)
+                var reach = context.ReachOf(enemy, ref skill);
+                if (skill.Target == SkillTarget.Enemy && reach.IsInRange(body, target)
+                    && context.Usability.Check(enemy, ref skill, default, context.Content, context.Tick) == SkillUseResult.None
+                    && reach.Covers(body, target, context.Line))
                 {
                     return true;
                 }
@@ -221,6 +231,10 @@ namespace Pit.Sim.AI
             public uint Tick;
             public BlobAssetReference<ContentBlob> Content;
             public UnitSensor Sensor;
+            public CombatRules Combat;
+            /// <summary>Asked only through SkillReach.Covers: every question is a ray.</summary>
+            public ShotLine Line;
+            public ComponentLookup<FinalStats> Stats;
             public ComponentLookup<LocalTransform> Transforms;
             public ComponentLookup<BodyRadius> Radii;
             public SkillUsability Usability;
@@ -234,6 +248,12 @@ namespace Pit.Sim.AI
             public UnitBody Body(Entity unit)
             {
                 return new UnitBody(Transforms[unit].Position.xy, Radii[unit].Value);
+            }
+
+            /// <summary>How far the skill reaches in this enemy's hands (CombatRules.ReachOf with its final stats).</summary>
+            public SkillReach ReachOf(Entity unit, ref SkillBlob skill)
+            {
+                return Combat.ReachOf(ref skill, Stats.GetRefRO(unit).ValueRO.Value);
             }
 
             public void Move(Entity unit, float2 targetPosition, float stopDistance)

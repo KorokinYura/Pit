@@ -41,6 +41,9 @@ namespace Pit.Sim.AI
         public SkillLevels Levels;
         /// <summary>The targets a hand use would start on (SkillHits.CollectStartTargets), as the swing start finds them.</summary>
         public SkillHits Hits;
+        public CombatRules Combat;
+        /// <summary>Asked only through SkillReach.Covers: every question is a ray.</summary>
+        public ShotLine Line;
         public ComponentLookup<PersistentId> PersistentIds;
         public ComponentLookup<LocalTransform> Transforms;
         public ComponentLookup<BodyRadius> Radii;
@@ -76,7 +79,7 @@ namespace Pit.Sim.AI
         public EntityCommandBuffer Refusals;
         /// <summary>The leaders of the location being decided, and what their groups share this tick.</summary>
         public GroupLeaders Leaders;
-        public NativeList<SensedUnit> Candidates;
+        public NativeList<TargetCandidate> Candidates;
         /// <summary>Scratch for Hits' target lists.</summary>
         public NativeList<Entity> HitTargets;
         /// <summary>Edge distance to the nearest living enemy of the location, beyond the search radius too; float.MaxValue with none.</summary>
@@ -105,6 +108,12 @@ namespace Pit.Sim.AI
         public UnitBody Body(Entity unit)
         {
             return new UnitBody(Transforms[unit].Position.xy, Radii[unit].Value);
+        }
+
+        /// <summary>How far the skill reaches in this unit's hands (CombatRules.ReachOf with its final stats).</summary>
+        public SkillReach ReachOf(Entity unit, ref SkillBlob skill)
+        {
+            return Combat.ReachOf(ref skill, Stats.GetRefRO(unit).ValueRO.Value);
         }
 
         /// <summary>
@@ -203,13 +212,16 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Basic attack when in range and usable, hold when in range and not usable, otherwise walk into range, or stand when
-        /// <paramref name="mayWalk"/> is false (CharacterDecisionSystem.IsWalkHeld).
+        /// Basic attack when its reach covers the target and it is usable, hold when it covers it and is not usable, otherwise
+        /// walk into range, and for a shot in range with its line blocked on toward the target until the line opens; or
+        /// stand when <paramref name="mayWalk"/> is false (CharacterDecisionSystem.IsWalkHeld).
         /// </summary>
         public void Engage(Entity character, Entity target, ref SkillBlob basicAttack, bool mayWalk)
         {
+            var body = Body(character);
             var targetBody = Body(target);
-            if (Body(character).EdgeDistanceTo(targetBody) <= basicAttack.Range)
+            var reach = ReachOf(character, ref basicAttack);
+            if (reach.Covers(body, targetBody, Line))
             {
                 MoveIntents.SetComponentEnabled(character, false);
                 if (CanUse(character, ref basicAttack, default))
@@ -226,8 +238,7 @@ namespace Pit.Sim.AI
                 return;
             }
 
-            // The stop distance is measured to the target's center, so its radius is added to reach its edge.
-            Move(character, targetBody.Position, basicAttack.Range + targetBody.Radius);
+            Move(character, targetBody.Position, reach.StopDistanceTo(body, targetBody));
         }
     }
 }

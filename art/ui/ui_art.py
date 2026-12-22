@@ -318,17 +318,18 @@ SKILLS = {'w': 380,
                    'note': 'a learnable skill: the Learn text button (button*) at the bottom right, on the needs line, '
                            'disabled until all is met'}}}
 STATS = {'w': 260,
- 'h': 398,
+ 'h': 410,
  'coords': 'x and y in the content rect (window.content), w and h of the whole window',
- 'note': "398 tall since Plan 06 M4 Task 4 (the third slider, 30 px); 368 since Task 1 (three more stat lines, 36 px; 332 "
-         "since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, was 300): 8 px of room under the last slider",
+ 'note': "410 tall since Plan 06 M5 Task 2 (one more stat line, 12 px); 398 since M4 Task 4 (the third slider, 30 px); 368 "
+         "since M4 Task 1 (three more stat lines, 36 px; 332 since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, "
+         "was 300): 8 px of room under the last slider",
  'level': {'x': 0, 'y': 0, 'h': 12, 'note': "'Level N' left (colors.text.title), the class's name right"},
  'xp': {'x': 0, 'y': 14, 'w': 246, 'h': 12, 'note': "bar_back with bar_xp inside (2 px inset), the value centered ('45/600')"},
  'health': {'x': 0, 'y': 28, 'w': 246, 'h': 12, 'note': 'bar_back with bar_health inside, the value centered'},
- 'list': {'x': 0, 'y': 44, 'w': 246, 'h': 224, 'sprite': 'panel', 'inset': 6, 'lineH': 12,
+ 'list': {'x': 0, 'y': 44, 'w': 246, 'h': 236, 'sprite': 'panel', 'inset': 6, 'lineH': 12,
           'note': "one line per UiConfig.StatLines entry: the name left (colors.text.text), the value right "
-                  "(colors.text.digits); 18 stats fill it; the stat's description is its tooltip"},
- 'sliders': {'y': [272, 302, 332],
+                  "(colors.text.digits); 19 stats fill it; the stat's description is its tooltip"},
+ 'sliders': {'y': [284, 314, 344],
              'label': {'h': 12, 'note': "the name left, the value right (colors.text.digits): 'Heal at' 40%, "
                                         "'Drink mana at' 30%, 'Search distance' 6.0"},
              'slider': {'dy': 14, 'h': 12, 'w': 246,

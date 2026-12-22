@@ -5250,9 +5250,9 @@
   },
   "stats": {
     "w": 260,
-    "h": 398,
+    "h": 410,
     "coords": "x and y in the content rect (window.content), w and h of the whole window",
-    "note": "398 tall since Plan 06 M4 Task 4 (the third slider, 30 px); 368 since Task 1 (three more stat lines, 36 px; 332 since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, was 300): 8 px of room under the last slider",
+    "note": "410 tall since Plan 06 M5 Task 2 (one more stat line, 12 px); 398 since M4 Task 4 (the third slider, 30 px); 368 since M4 Task 1 (three more stat lines, 36 px; 332 since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, was 300): 8 px of room under the last slider",
     "level": {
       "x": 0,
       "y": 0,
@@ -5277,17 +5277,17 @@
       "x": 0,
       "y": 44,
       "w": 246,
-      "h": 224,
+      "h": 236,
       "sprite": "panel",
       "inset": 6,
       "lineH": 12,
-      "note": "one line per UiConfig.StatLines entry: the name left (colors.text.text), the value right (colors.text.digits); 18 stats fill it; the stat's description is its tooltip"
+      "note": "one line per UiConfig.StatLines entry: the name left (colors.text.text), the value right (colors.text.digits); 19 stats fill it; the stat's description is its tooltip"
     },
     "sliders": {
       "y": [
-        272,
-        302,
-        332
+        284,
+        314,
+        344
       ],
       "label": {
         "h": 12,

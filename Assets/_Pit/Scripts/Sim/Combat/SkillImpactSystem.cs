@@ -15,14 +15,15 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// Lands every due swing (enabled Swing with ImpactTick at or before this tick) of a living unit, by PersistentId:
-    /// collects the skill's targets again with the same rules SkillExecutionSystem checked at the start (alive in the
-    /// user's location, on the side the skill wants, in range; a Group skill reaches the members alive in the location)
-    /// and requests damage, heals, mana restores and effects for each, then disables the Swing. A target that died, left or
-    /// walked out of range meanwhile takes nothing; the cooldown stays spent. Damage, crits and heals use the user's stats
-    /// now, at the impact, a mana restore its target's maximum; a crit is rolled per damaged target with the user's crit
-    /// stats for the attack (the basic attack pair for its basic attack, else the pair of the skill's Kind). The level's
-    /// values are the swing's (Swing.Level, fixed at its start), so a raise mid-swing changes nothing until the next swing. A
-    /// swing of a dead or removed unit never lands: Dead units are skipped and Swing leaves with the unit.
+    /// collects the skill's targets again with the same rules SkillExecutionSystem checked at the start (alive in the user's
+    /// location, on the side the skill wants, in range, a shot's clear line not asked for again; a Group skill reaches the
+    /// members alive in the location) and requests damage, heals, mana restores and effects for each, then disables the
+    /// Swing. A target that died, left or walked out of range meanwhile takes nothing; the cooldown stays spent. Damage,
+    /// crits and heals use the user's stats now, at the impact, a mana restore its target's maximum; a crit is rolled per
+    /// damaged target with the user's crit stats for the attack (the basic attack pair for its basic attack, else the pair
+    /// of the skill's Kind). The level's values are the swing's (Swing.Level, fixed at its start), so a raise mid-swing
+    /// changes nothing until the next swing. A swing of a dead or removed unit never lands: Dead units are skipped and Swing
+    /// leaves with the unit.
     /// A shot (a skill with a ProjectileSpeed) requests nothing here: for each target a Projectile leaves from the user's
     /// position with its stats and crit of now, and ProjectileFlightSystem lands the hit when it arrives.
     /// </summary>
@@ -123,7 +124,7 @@ namespace Pit.Sim.Combat
             }
 
             ref var skill = ref content.Value.Skills[skillIndex];
-            if (_hits.CollectTargets(user, swing.Target, ref skill, ref targets) != SkillUseResult.Used)
+            if (_hits.CollectTargets(user, swing.Target, ref skill, rules, ref targets) != SkillUseResult.Used)
             {
                 return;
             }

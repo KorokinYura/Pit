@@ -186,6 +186,77 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.GetComponentData<PathState>(rat).PathFailed, Is.False, "no path search toward the unreachable hero");
         }
 
+        /// <summary>A rat whose bite flies 4 tiles bites from there: it takes no step toward the hero.</summary>
+        [Test]
+        public void Enemy_Shoots_FromItsRange()
+        {
+            using var sim = new SimTestWorld(WithShootingRats(new TestContent().Create()));
+            var hero = Solo(sim, "field");
+            sim.DisableSystem<CharacterDecisionSystem>();
+            // 3.4 from the rat, edge to edge.
+            sim.Teleport(hero, new float2(6.5f, 10.5f));
+            sim.Tick();
+            var rat = SingleEnemy(sim, "rat");
+
+            for (int tick = 0; tick < 30; tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(rat), Is.False, $"tick {tick}");
+            }
+
+            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.LessThan(100));
+            Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.LessThan(0.05f));
+        }
+
+        /// <summary>In range behind a tree the enemy walks until its line opens, then stands and shoots: it never walks again.</summary>
+        [Test]
+        public void Enemy_BlockedLine_Approaches()
+        {
+            var content = WithShootingRats(new TestContent().Create());
+            content.Locations.Find(location => location.Key == "field").BlockedCells.Add(new int2(8, 10));
+            using var sim = new SimTestWorld(content);
+            var hero = Solo(sim, "field");
+            sim.DisableSystem<CharacterDecisionSystem>();
+            sim.Teleport(hero, new float2(6.5f, 10.5f));
+            sim.Tick(2);
+            var rat = SingleEnemy(sim, "rat");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(rat), Is.True, "it has no line from its home");
+
+            bool hasStood = false;
+            for (int tick = 0; tick < 100; tick++)
+            {
+                sim.Tick();
+                bool isWalking = sim.EntityManager.IsComponentEnabled<MoveIntent>(rat);
+                Assert.That(hasStood && isWalking, Is.False, $"it walks again at tick {tick}");
+                hasStood |= !isWalking;
+                Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(rat).Value, Is.Not.EqualTo(SkillUseResult.NoClearLine));
+            }
+
+            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.LessThan(100));
+            Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.GreaterThan(0.2f));
+        }
+
+        /// <summary>A shot, unlike the ranged skill above, makes no target of a hero across a wall it can't walk around.</summary>
+        [Test]
+        public void Enemy_ShotAcrossWall_IgnoresHero()
+        {
+            using var sim = new SimTestWorld(WithShootingRats(FieldWithWall()));
+            var hero = Solo(sim, "field");
+            sim.DisableSystem<CharacterDecisionSystem>();
+            sim.Teleport(hero, new float2(6.5f, 10.5f));
+            sim.Tick();
+            var rat = SingleEnemy(sim, "rat");
+
+            for (int tick = 0; tick < 30; tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.EntityManager.GetComponentData<EnemyTarget>(rat).Value, Is.EqualTo(Entity.Null), $"tick {tick}");
+                Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(rat), Is.False, $"tick {tick}");
+            }
+
+            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(100));
+        }
+
         [Test]
         public void Sensor_CollectsNearestFirst()
         {
@@ -276,6 +347,14 @@ namespace Pit.Tests.AI
             sim.Observe(group);
             sim.SendGroup(group, locationKey);
             return hero;
+        }
+
+        /// <summary>The content with a rat whose basic attack flies 4 tiles.</summary>
+        private ContentDefinitions WithShootingRats(ContentDefinitions content)
+        {
+            content.Skills.Add(new SkillDefinition { Key = "shoot", Target = SkillTarget.Enemy, Range = 4f, CooldownTicks = 10, DamagePercent = 100, ProjectileSpeed = 12f });
+            content.Enemies.Find(enemy => enemy.Key == "rat").BasicAttackSkill = "shoot";
+            return content;
         }
 
         /// <summary>Test content whose field has a wall along column 8, splitting the rat's home (10.5, 10.5) from the entry side.</summary>

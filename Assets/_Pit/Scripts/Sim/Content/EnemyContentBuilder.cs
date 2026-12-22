@@ -33,6 +33,7 @@ namespace Pit.Sim.Content
                 _units.RejectBadCritStats(definition.Stats, definition.Key);
                 _units.RejectEnemyMana(definition.Stats, definition.Key);
                 _units.RejectBaseRegeneration(definition.Stats, definition.Key);
+                _units.RejectBaseShotRange(definition.Stats, definition.Key);
                 _units.RejectBadBody(definition.Stats, definition.BodyRadius, ContentBlobBuilder.MaxWideBodyRadius, definition.Key);
                 RejectBadRewards(definition);
                 entry.Stats = definition.Stats;

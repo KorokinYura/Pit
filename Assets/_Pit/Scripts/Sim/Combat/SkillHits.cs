@@ -16,7 +16,7 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// The skill rules that starting a swing and landing it share: which units a skill reaches (self, an enemy or ally
-    /// alive in the user's location and in range, or the user's group in its location and in range), which attack is the
+    /// alive in the user's location and in reach, or the user's group in its location and in range), which attack is the
     /// user's basic attack, and the damage, heal, mana and effect requests of one target. A system creates it in OnCreate and
     /// updates it at the start of every OnUpdate.
     /// Rules callers rely on: a Group skill always reaches its user, and of the user's group only the members alive in its
@@ -86,8 +86,11 @@ namespace Pit.Sim.Combat
         /// <summary>Built on demand from the current lookups, so it never holds stale copies of them.</summary>
         private LivingUnits Living => new LivingUnits(_teams, _dead, _entities);
 
-        /// <summary>Fills <paramref name="targets"/> for the skill; returns Used when there is at least one valid target in range.</summary>
-        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, ref SkillBlob skill, ref NativeList<Entity> targets)
+        /// <summary>
+        /// Fills <paramref name="targets"/> for the skill; returns Used when there is at least one valid target in range. The
+        /// impact's check: it asks for no clear line, so a target that stepped behind a tree during the swing is still shot.
+        /// </summary>
+        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, ref SkillBlob skill, in CombatRules rules, ref NativeList<Entity> targets)
         {
             targets.Clear();
             switch (skill.Target)
@@ -97,12 +100,12 @@ namespace Pit.Sim.Combat
                     return SkillUseResult.Used;
 
                 case SkillTarget.Group:
-                    CollectGroup(user, ref skill, ref targets);
+                    CollectGroup(user, rules.ReachOf(ref skill, _finalStats[user].Value).Range, ref targets);
                     return SkillUseResult.Used;
 
                 case SkillTarget.Enemy:
                 case SkillTarget.Ally:
-                    return CollectChosenTarget(user, chosenTarget, ref skill, ref targets);
+                    return CollectChosenTarget(user, chosenTarget, ref skill, rules.ReachOf(ref skill, _finalStats[user].Value), ref targets);
 
                 default:
                     return SkillUseResult.InvalidTarget;
@@ -111,13 +114,20 @@ namespace Pit.Sim.Combat
 
         /// <summary>
         /// The targets of a use that starts now, the one check the swing start and hand use share: CollectTargets, then
-        /// StrongerEffectActive when the use at <paramref name="level"/> is a buff and nothing more
-        /// (ExclusiveEffects.IsBuffOnly) and none of its targets would take it, each holding a higher level of its effect or
-        /// of the effect's group. Used when at least one would: the others keep theirs (ApplyEffectSystem drops theirs).
+        /// NoClearLine for a shot whose line to its target is blocked, then StrongerEffectActive when the use at
+        /// <paramref name="level"/> is a buff and nothing more (ExclusiveEffects.IsBuffOnly) and none of its targets would
+        /// take it, each holding a higher level of its effect or of the effect's group. Used when at least one would: the
+        /// others keep theirs (ApplyEffectSystem drops theirs).
         /// </summary>
-        public SkillUseResult CollectStartTargets(Entity user, Entity chosenTarget, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content, ref NativeList<Entity> targets)
+        public SkillUseResult CollectStartTargets(Entity user, Entity chosenTarget, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content, in CombatRules rules, in ShotLine line, ref NativeList<Entity> targets)
         {
-            var result = CollectTargets(user, chosenTarget, ref skill, ref targets);
+            var result = CollectTargets(user, chosenTarget, ref skill, rules, ref targets);
+            if (result == SkillUseResult.Used && skill.IsShot && !rules.ReachOf(ref skill, _finalStats[user].Value).Covers(Body(user), Body(chosenTarget), line))
+            {
+                targets.Clear();
+                return SkillUseResult.NoClearLine;
+            }
+
             var exclusive = default(ExclusiveEffects);
             if (result != SkillUseResult.Used || !exclusive.IsBuffOnly(ref skill, ref skill.AtLevel(level), ref content.Value))
             {
@@ -208,7 +218,7 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>The chosen unit when it is alive in the user's location, on the side the skill wants and in range.</summary>
-        private SkillUseResult CollectChosenTarget(Entity user, Entity chosenTarget, ref SkillBlob skill, ref NativeList<Entity> targets)
+        private SkillUseResult CollectChosenTarget(Entity user, Entity chosenTarget, ref SkillBlob skill, in SkillReach reach, ref NativeList<Entity> targets)
         {
             bool wantsEnemy = skill.Target == SkillTarget.Enemy;
             if (!Living.IsAliveInLocationOf(chosenTarget, user) || (_teams[chosenTarget].Value != _teams[user].Value) != wantsEnemy)
@@ -216,7 +226,7 @@ namespace Pit.Sim.Combat
                 return SkillUseResult.InvalidTarget;
             }
 
-            if (Body(user).EdgeDistanceTo(Body(chosenTarget)) > skill.Range)
+            if (!reach.IsInRange(Body(user), Body(chosenTarget)))
             {
                 return SkillUseResult.OutOfRange;
             }
@@ -227,9 +237,9 @@ namespace Pit.Sim.Combat
 
         /// <summary>
         /// The user and every member of its group that GroupReach reaches (alive in its location, its edge within the
-        /// skill's Range of the user's); an enemy has no group.
+        /// skill's range of the user's); an enemy has no group.
         /// </summary>
-        private void CollectGroup(Entity user, ref SkillBlob skill, ref NativeList<Entity> targets)
+        private void CollectGroup(Entity user, float range, ref NativeList<Entity> targets)
         {
             if (!_groupMembers.HasComponent(user) || !_groupEntries.HasBuffer(_groupMembers[user].Group))
             {
@@ -244,7 +254,7 @@ namespace Pit.Sim.Combat
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
-                if (member == user || reach.Reaches(body, locationIndex, member, skill.Range))
+                if (member == user || reach.Reaches(body, locationIndex, member, range))
                 {
                     targets.Add(member);
                 }

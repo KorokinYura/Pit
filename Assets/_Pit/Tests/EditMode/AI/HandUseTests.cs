@@ -27,6 +27,8 @@ namespace Pit.Tests.AI
         private const int OtherSlot = 2;
         private const int SwingSlot = 3;
         private const int SwingTicks = 6;
+        private readonly float2 _behindTree = new float2(5.5f, 1.5f);
+        private readonly float2 _inTheOpen = new float2(1.5f, 7.5f);
 
         [Test]
         public void UseSlot_SelfBuff_UsedNextTick()
@@ -70,6 +72,97 @@ namespace Pit.Tests.AI
             Click(sim, hero, Slot);
             sim.Tick();
             AssertUsedNow(sim, hero, "drink_rage");
+        }
+
+        [Test]
+        public void HandUse_NoClearLine_SaysSo([Values] bool isAttackOrdered)
+        {
+            using var sim = HandUseWorld(ShotContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "shoot");
+            var rat = sim.SpawnEnemy("rat", "arena", _behindTree);
+            sim.Tick();
+            if (isAttackOrdered)
+            {
+                sim.OrderManualAttack(hero, rat);
+            }
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "No clear shot.");
+            AssertNotUsed(sim, hero, "shoot");
+        }
+
+        /// <summary>A shot by hand goes to the nearest enemy with a clear line, past the attack order's target without one.</summary>
+        [Test]
+        public void HandUse_PicksNearestWithClearLine([Values] bool isAttackOrdered)
+        {
+            using var sim = HandUseWorld(ShotContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "shoot");
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 8.5f));
+            var nearest = sim.SpawnEnemy("rat", "arena", _inTheOpen);
+            var blocked = sim.SpawnEnemy("rat", "arena", _behindTree);
+            sim.Tick();
+            if (isAttackOrdered)
+            {
+                sim.OrderManualAttack(hero, blocked);
+            }
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, "shoot");
+            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(nearest));
+        }
+
+        /// <summary>A rat 7.5 from the hero's edge is out of the shot's 7, and in reach with one tile of ShotRange.</summary>
+        [Test]
+        public void HandUse_ShotRange_ReachesFarther([Values] bool hasBonus)
+        {
+            using var sim = HandUseWorld(ShotContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "shoot");
+            if (hasBonus)
+            {
+                sim.EntityManager.GetBuffer<StatModifier>(hero).Add(new StatModifier { Stat = StatType.ShotRange, Flat = 10 });
+                sim.EntityManager.SetComponentEnabled<StatsDirty>(hero, true);
+            }
+
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 9.6f));
+            sim.Tick();
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            if (hasBonus)
+            {
+                AssertUsedNow(sim, hero, "shoot");
+                Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(rat));
+            }
+            else
+            {
+                AssertRefused(sim, hero, "No target in range.");
+            }
+        }
+
+        /// <summary>Without orders a character that shoots stands and shoots the nearest enemy its line reaches; with none, nobody.</summary>
+        [Test]
+        public void ManualIdle_ShootsInReach()
+        {
+            var content = ShotContent();
+            content.Classes.Find(c => c.Key == "warrior").BasicAttackSkill = "shoot";
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            sim.SpawnEnemy("rat", "arena", _behindTree);
+            sim.Tick(5);
+            Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(hero).Value, Is.EqualTo(SkillUseResult.None), "the only one is behind the tree");
+
+            var inTheOpen = sim.SpawnEnemy("rat", "arena", _inTheOpen);
+            sim.Tick(2);
+
+            Assert.That((SwingOf(sim, hero).SkillId, SwingOf(sim, hero).Target), Is.EqualTo((new ContentId("shoot"), inTheOpen)));
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False);
         }
 
         [Test]
@@ -1074,6 +1167,18 @@ namespace Pit.Tests.AI
         {
             PutSkill(sim, character, slot, skillKey);
             return SetCooling(sim, character, skillKey, ticks);
+        }
+
+        /// <summary>
+        /// The content with "shoot", a skill that flies 7 tiles, and a tree on the line from the entry to
+        /// <see cref="_behindTree"/>.
+        /// </summary>
+        private ContentDefinitions ShotContent()
+        {
+            var content = Content();
+            content.Skills.Add(new SkillDefinition { Key = "shoot", Target = SkillTarget.Enemy, Range = 7f, CooldownTicks = 10, DamagePercent = 100, ProjectileSpeed = 12f });
+            content.Locations.Find(location => location.Key == "arena").BlockedCells.Add(new int2(3, 1));
+            return content;
         }
 
         private uint SetCooling(SimTestWorld sim, Entity character, string skillKey, int ticks)
