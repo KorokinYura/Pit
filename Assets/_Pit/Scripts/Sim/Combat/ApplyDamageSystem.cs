@@ -121,6 +121,7 @@ namespace Pit.Sim.Combat
                     Amount = damage.Amount,
                     IsCritical = damage.IsCritical,
                     EffectId = damage.EffectId,
+                    ShotWay = damage.ShotWay,
                     TargetTeam = targetTeam.Value,
                     LocationIndex = place.LocationIndex,
                     Position = place.Position,
@@ -157,7 +158,7 @@ namespace Pit.Sim.Combat
             var ordered = new NativeArray<HealthChange>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, requests[i].IsCritical, requests[i].EffectId, persistentIds);
+                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, requests[i].IsCritical, requests[i].EffectId, requests[i].ShotWay, persistentIds);
             }
 
             requests.Dispose();
@@ -172,7 +173,7 @@ namespace Pit.Sim.Combat
             var ordered = new NativeArray<HealthChange>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, isCritical: false, effectId: default, persistentIds);
+                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, isCritical: false, effectId: default, shotWay: default, persistentIds);
             }
 
             requests.Dispose();
@@ -198,8 +199,10 @@ namespace Pit.Sim.Combat
             public int Amount;
             public bool IsCritical;
             public ContentId EffectId;
+            /// <summary>Carried to the event and left out of the order: only the drawing reads it.</summary>
+            public float2 ShotWay;
 
-            public HealthChange(Entity target, Entity source, int amount, bool isCritical, ContentId effectId, ComponentLookup<PersistentId> persistentIds)
+            public HealthChange(Entity target, Entity source, int amount, bool isCritical, ContentId effectId, float2 shotWay, ComponentLookup<PersistentId> persistentIds)
             {
                 TargetId = persistentIds.HasComponent(target) ? persistentIds[target].Value : 0;
                 SourceId = persistentIds.HasComponent(source) ? persistentIds[source].Value : SourcelessId;
@@ -208,6 +211,7 @@ namespace Pit.Sim.Combat
                 Amount = amount;
                 IsCritical = isCritical;
                 EffectId = effectId;
+                ShotWay = shotWay;
             }
 
             public int CompareTo(HealthChange other)

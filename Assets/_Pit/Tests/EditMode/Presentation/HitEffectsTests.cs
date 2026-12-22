@@ -332,6 +332,27 @@ namespace Pit.Tests.Presentation
             Assert.That(SingleBlood().flipX, Is.False);
         }
 
+        /// <summary>
+        /// An arrow's hit: the star, blood and dust fly the way it flew, not away from where its shooter is by now, or was; and
+        /// no trail, though the shooter holds a sword by the time it lands.
+        /// </summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Shot_BloodTheWayItFlew_NoTrail(bool isShooterGone)
+        {
+            Assert.That(ViewOf(_hero).Trail, Is.EqualTo(SwingTrail.Blade), "precondition: a sword in its hand");
+            // To the left on the screen, though the hero stands to the left of the rat.
+            _sim.RequestDamage(_rat, 1, source: isShooterGone ? Entity.Null : _hero, shotWay: new float2(-1f, 0f));
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(_effects.ActiveCount, Is.EqualTo(3), "star, blood and dust, no trail");
+            foreach (var renderer in new[] { Single(_clips.Impact), SingleBlood(), Single(_clips.Dust) })
+            {
+                Assert.That(renderer.flipX, Is.True, renderer.sprite.name);
+            }
+        }
+
         [Test]
         public void KilledTarget_EffectsAtItsPlace()
         {
@@ -665,7 +686,7 @@ namespace Pit.Tests.Presentation
 
         private HitEffects CreateEffects()
         {
-            return new HitEffects(_frame.Events, _frame.Watched, _frame.Units, _rig.Looks, _rig.Assets, _frame.Projection, _rig.Scene, _rig.Config, _rig.Destroyer);
+            return new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, _rig.Assets, _frame.Projection, _rig.Scene, _rig.Config, _rig.Destroyer);
         }
 
         /// <summary>The config's clips are read when the effects are made.</summary>

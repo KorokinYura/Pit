@@ -36,6 +36,7 @@ namespace Pit.Tests.Combat
             Assert.That(hit.Source, Is.EqualTo(hero));
             Assert.That(hit.Amount, Is.EqualTo(10), "slash: attack 12 - defense 2");
             Assert.That(hit.IsCritical, Is.False);
+            Assert.That(hit.IsShot, Is.False, "a blow");
             Assert.That(hit.TargetTeam, Is.EqualTo(TeamKind.Enemies));
             Assert.That(hit.LocationIndex, Is.EqualTo(LocationIndex(sim, Arena)));
             Assert.That(math.distance(hit.Position, sim.EntityManager.GetComponentData<LocalTransform>(king).Position.xy), Is.LessThan(1e-4f));

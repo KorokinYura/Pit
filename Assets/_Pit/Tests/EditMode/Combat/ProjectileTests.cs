@@ -464,6 +464,41 @@ namespace Pit.Tests.Combat
             Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(hero).Source, Is.EqualTo(Entity.Null));
         }
 
+        /// <summary>
+        /// The hit says which way the projectile flew, whatever became of the shooter: it walked off, fell or is gone. At point
+        /// blank, where the projectile never moved, it is the way from the shooter.
+        /// </summary>
+        [TestCase(6f, false)]
+        [TestCase(6f, true)]
+        [TestCase(0.2f, false)]
+        public void Hit_SaysTheWayTheProjectileFlew(float distance, bool isShooterGone)
+        {
+            using var sim = NewSim();
+            var hero = Solo(sim);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(Entry.x, Entry.y + distance));
+
+            Fire(sim, rat, hero);
+            if (isShooterGone)
+            {
+                sim.RequestDamage(rat, 1000);
+            }
+            else
+            {
+                sim.Teleport(rat, Entry + new float2(3f, 0f));
+            }
+
+            var hits = Events<HitEvent>(sim).Where(hit => hit.Target == hero).ToList();
+            for (int i = 0; i < 6 && hits.Count == 0; i++)
+            {
+                sim.Tick();
+                hits = Events<HitEvent>(sim).Where(hit => hit.Target == hero).ToList();
+            }
+
+            Assert.That(hits, Has.Count.EqualTo(1));
+            Assert.That(hits[0].IsShot, Is.True);
+            Assert.That(math.distance(hits[0].ShotWay, new float2(0f, -1f)), Is.LessThan(1e-3f), $"{hits[0].ShotWay}");
+        }
+
         /// <summary>The effect keeps its shooter as the source even when that one is gone, as every effect does.</summary>
         [Test]
         public void EffectLandsAtArrival([Values] bool isShooterRecalled)

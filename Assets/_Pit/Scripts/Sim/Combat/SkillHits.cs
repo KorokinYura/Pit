@@ -160,7 +160,7 @@ namespace Pit.Sim.Combat
                 }
 
                 var damage = commands.CreateEntity(_damageArchetype);
-                commands.SetComponent(damage, new DamageRequest { Target = target, Source = origin.Credited, Amount = amount, IsCritical = isCritical });
+                commands.SetComponent(damage, new DamageRequest { Target = target, Source = origin.Credited, Amount = amount, IsCritical = isCritical, ShotWay = origin.ShotWay });
             }
 
             if (level.Heals)

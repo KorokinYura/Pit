@@ -19,5 +19,7 @@ namespace Pit.Sim.Combat
         public StatBlock Stats;
         /// <summary>The crit chance (x) and power (y) of the attack (CombatRules.CritOf).</summary>
         public int2 Crit;
+        /// <summary>The way its projectile flew when it landed (HitEvent.ShotWay); zero for a swing's own hit.</summary>
+        public float2 ShotWay;
     }
 }

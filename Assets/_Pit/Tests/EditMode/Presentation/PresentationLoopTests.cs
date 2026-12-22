@@ -8,10 +8,12 @@ using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
+using Pit.Presentation.Projectiles;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Tests.Support;
@@ -170,6 +172,60 @@ namespace Pit.Tests.Presentation
             Assert.That(container.Resolve<HitEffects>().ActiveCount, Is.GreaterThan(0));
             var dust = rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().Single(renderer => rig.Config.HitEffects.Dust.Frames.Contains(renderer.sprite));
             Assert.That(dust.transform.position, Is.EqualTo(view!.Root.transform.position));
+        }
+
+        /// <summary>
+        /// A real shot from afar, its shooter still there or fallen while the arrow flew: the frame that shows its hit no longer
+        /// shows the arrow, and the enemy flashes, bleeds and starts to recoil the way the arrow came, without a trail.
+        /// </summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Loop_ArrowLands_FlashBloodAndRecoilInTheSameFrame(bool isShooterFallen)
+        {
+            using var sim = new SimTestWorld(new BowContent().Create(), decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
+            var hero = sim.Hire("hero", "warrior");
+            var group = sim.CreateGroup(hero, sim.Hire("other", "warrior"));
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            sim.Equip(hero, BowContent.ShortBow, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            // Tough enough to stand after it.
+            var rat = sim.SpawnEnemy("rat_king", "field", sim.LocalPosition(hero) + new float2(5f, 0f));
+            sim.OrderSkill(hero, BowContent.Shot, rat);
+            for (int i = 0; i < 10 && sim.CountEntitiesWith<Projectile>() == 0; i++)
+            {
+                sim.Tick();
+            }
+
+            var arrows = container.Resolve<ProjectileViews>();
+            loop.LateTick();
+            Assert.That(arrows.Count, Is.EqualTo(1), "precondition: an arrow in the air");
+            if (isShooterFallen)
+            {
+                sim.RequestDamage(hero, 100000);
+                sim.Tick();
+                loop.LateTick();
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.True, "precondition: the shooter fell");
+                Assert.That(sim.CountEntitiesWith<Projectile>(), Is.EqualTo(1), "precondition: its arrow flies on");
+            }
+
+            for (int i = 0; i < 10 && sim.CountEntitiesWith<Projectile>() > 0; i++)
+            {
+                sim.Tick();
+                loop.LateTick();
+            }
+
+            Assert.That(container.Resolve<CombatEvents>().Hits.Select(hit => hit.Target), Is.EqualTo(new[] { rat }), "precondition: it landed");
+            Assert.That(arrows.Count, Is.Zero, "no arrow beside its hit");
+            Assert.That(container.Resolve<UnitViews>().TryGetView(rat, out var view), Is.True);
+            Assert.That(view!.Flash, Is.EqualTo(FlashKind.Enemy));
+            Assert.That(view.IsRecoiling, Is.True);
+            var projection = container.Resolve<IsoProjection>();
+            Vector2 flown = projection.ToView(new float2(1f, 0f)) - projection.ToView(float2.zero);
+            Assert.That(Vector2.Dot(view.RecoilPeak.normalized, flown.normalized), Is.GreaterThan(0.99f), $"{view.RecoilPeak} is along {flown}");
+            Assert.That(container.Resolve<HitEffects>().ActiveCount, Is.EqualTo(isShooterFallen ? 6 : 3), "star, blood and dust on each one hurt, no trail");
         }
 
         /// <summary>The shake comes after the tick's events: the frame that first sees a crit already shakes, killing blow or not.</summary>

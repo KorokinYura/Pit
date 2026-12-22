@@ -70,6 +70,7 @@ namespace Pit.Presentation
             builder.Register<UnitViews>(Lifetime.Singleton);
             builder.Register<ProjectileViews>(Lifetime.Singleton);
             builder.Register<FlashMaterials>(Lifetime.Singleton);
+            builder.Register<HitWays>(Lifetime.Singleton);
             builder.Register<HitReactions>(Lifetime.Singleton);
             builder.Register<HitEffects>(Lifetime.Singleton);
             builder.Register<PropFade>(Lifetime.Singleton);
