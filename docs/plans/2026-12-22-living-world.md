@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** written 2026-12-22, waits for Yura's OK. M1 is detailed; M2 and M3 are outlines, each detailed with Yura before it starts.
+**Status:** approved by Yura 2026-12-22 (PR #71); starts right after the visual pass is done (Yura). M1 is detailed; M2 and M3 are outlines, each detailed with Yura before it starts.
 
 **Goal:** Grass, trees and water move: a light wind sways every plant, meadow grass parts under whoever walks through it, and ponds ripple.
 
@@ -30,7 +30,7 @@
 
 **Out of this plan:** the windy weather and every other weather, night, birds and insects, sound, the windmill's turning sails, falling leaves; enemies that wander (planned as patrols, `docs/design/world-and-locations.md`).
 
-**Where it runs:** code tasks in the second clone `E:\MyProjects\Pit-visual` on Yura's PC, under the visual pass plan's rules for that clone ("Where it runs" there). It starts when the visual pass is done, so the two never share a branch or the clone. `CLAUDE.md` (Skills, no git worktrees) allows that clone for the visual pass only: Yura's OK on this plan covers this one too, and M1's PR adds it to that line. Art is drawn in the cloud and imported by the PC session (the art flow).
+**Where it runs:** code tasks in the second clone `E:\MyProjects\Pit-visual` on Yura's PC, under the visual pass plan's rules for that clone ("Where it runs" there). It starts when the visual pass is done, so the two never share a branch or the clone. `CLAUDE.md` (Skills, no git worktrees) allows that clone for the visual pass only; Yura agreed that this plan uses it too (2026-12-22), and M1's PR adds it to that line. Art is drawn in the cloud and imported by the PC session (the art flow).
 
 **Milestones (one branch and PR to `main` each):**
 
