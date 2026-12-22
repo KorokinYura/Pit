@@ -1,4 +1,5 @@
 using Pit.Sim.Content;
+using Pit.Sim.Effects;
 using Pit.Sim.Units;
 using Unity.Entities;
 
@@ -17,7 +18,7 @@ namespace Pit.Sim.AI
         /// that needs it, or an Enemy skill on the target in range) or a consumable whose trigger holds (see
         /// TryUseConsumable). A unit "lacks" a buff when it holds neither the effect nor one of its exclusive group at the
         /// level the use counts at or higher (DecisionContext.WantsEffect), so a buff the swing start would refuse is skipped
-        /// for the next slot.
+        /// for the next slot. So is a buff that costs mana while there is nothing to fight (IsWorthItsMana).
         /// </summary>
         public bool TryUseLoopedSkill(Entity character, Entity target, ref DecisionContext context)
         {
@@ -52,7 +53,9 @@ namespace Pit.Sim.AI
                 }
 
                 ref var skill = ref context.Content.Value.Skills[skillIndex];
-                if (context.CanUse(character, ref skill, default) && TryChooseSkillTarget(character, target, ref skill, ref context, out var skillTarget))
+                if (context.CanUse(character, ref skill, default)
+                    && IsWorthItsMana(character, target, ref skill, ref context)
+                    && TryChooseSkillTarget(character, target, ref skill, ref context, out var skillTarget))
                 {
                     context.Act(character, skillId, skillTarget);
                     return true;
@@ -60,6 +63,22 @@ namespace Pit.Sim.AI
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Mana is scarce, so a skill that costs some at its known level and is a buff and nothing more
+        /// (ExclusiveEffects.IsBuffOnly) waits until the character has a target to attack or a living enemy is near
+        /// (DecisionContext.IsEnemyNear); every other skill is worth its mana.
+        /// </summary>
+        private bool IsWorthItsMana(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context)
+        {
+            if (target != Entity.Null || context.IsEnemyNear)
+            {
+                return true;
+            }
+
+            ref var level = ref skill.AtLevel(context.Levels.LevelOf(character, ref skill));
+            return level.ManaCost == 0 || !default(ExclusiveEffects).IsBuffOnly(ref skill, ref level, ref context.Content.Value);
         }
 
         /// <summary>

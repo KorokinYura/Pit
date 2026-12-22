@@ -62,6 +62,7 @@ namespace Pit.Authoring
         [Min(1)]
         public int GroundItemDespawnTicks = 600;
         [Min(0f)]
+        [Tooltip("How near (edge to edge) a living enemy keeps autobattle from picking up loot, and makes it spend mana on a buff without a target.")]
         public float LootSafeRadius = 5f;
         [Min(0f)]
         public float PickupRadius = 0.3f;

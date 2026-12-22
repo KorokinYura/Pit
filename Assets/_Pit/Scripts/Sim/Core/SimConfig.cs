@@ -18,6 +18,10 @@ namespace Pit.Sim.Core
         public int SkillBarSlotCount;
         /// <summary>The active character limit at the start of a game; quest rewards raise it (ActiveCharacterLimit).</summary>
         public int StartingActiveCharacterLimit;
+        /// <summary>
+        /// How near (edge to edge) a living enemy keeps autobattle from picking up loot, and makes it spend mana on a
+        /// buff without a target (DecisionContext.IsEnemyNear).
+        /// </summary>
         public float LootSafeRadius;
         public float PickupRadius;
         /// <summary>Largest offset of a dropped item from the victim's position, on each axis.</summary>

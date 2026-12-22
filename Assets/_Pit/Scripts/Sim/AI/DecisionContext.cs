@@ -82,6 +82,12 @@ namespace Pit.Sim.AI
         /// <summary>Edge distance to the nearest living enemy of the location, beyond the search radius too; float.MaxValue with none.</summary>
         public float NearestEnemyDistance;
 
+        /// <summary>
+        /// A living enemy of the location, a target or not, is within LootSafeRadius of the character being decided on
+        /// autobattle (NearestEnemyDistance, measured from current positions just before by AutobattleTargets).
+        /// </summary>
+        public bool IsEnemyNear => NearestEnemyDistance <= LootSafeRadius;
+
         public bool IsLeader(Entity character)
         {
             return Leaders.IsLeader(character, GroupMembers[character].Group);
