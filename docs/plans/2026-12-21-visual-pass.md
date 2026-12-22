@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-21, PR #65). M1 is detailed; M2 and M3 are outlines, each detailed with Yura before it starts.
+**Status:** approved by Yura (2026-12-21, PR #65). M1 is done (2026-12-22); M2 and M3 are outlines, each detailed with Yura before it starts.
 
 **Goal:** The field reads better and hits are felt: shadows under units, soft worn ground, health bars only where they say something, loot drawn as itself with names on Alt, hits that show on the one who is hit, and a map edge that looks like a place instead of a blue void.
 
