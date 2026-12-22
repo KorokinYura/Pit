@@ -52,7 +52,9 @@ How long they take (2026-12-22; correct this table when a run shows otherwise):
 | The full EditMode suite on Yura's PC, Unity's start included | about 5 minutes |
 | The full PlayMode suite on Yura's PC | 26 minutes; 15 of them are `GroupPanelFieldTests`' two screen sizes, and all its tests but the speed tests take half a minute |
 | The screenshot tour on Yura's PC | 1 minute and Unity's start |
-| GitHub | 25 to 35 minutes from nothing: 4 to start, 9 to import and compile, the rest the tests; less with a saved `Library` |
+| GitHub, with a saved `Library` | 15 minutes, 10 of them the tests |
+| GitHub, new packages (nothing saved) | 18 minutes |
+| GitHub, if the repository is private again (half the processors) | 25 to 35 minutes |
 
 ## Models (Yura, 2026-12-19)
 
