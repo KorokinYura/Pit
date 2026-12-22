@@ -1,11 +1,11 @@
 # Pit: the development process
 
-For the main (coordinating) session. Implementers and reviewers need only `CLAUDE.md`, the guidelines and the files their task or agent file names.
+For the main (coordinating) session. Implementers and reviewers need only "Test runs" below, `CLAUDE.md`, the guidelines and the files their task or agent file names.
 
 ## Process (required)
 
-- **Milestones (Yura, 2026-12-04):** a plan is split into milestones of 3–6 tasks, each with a result Yura can see (for example "units are visible and walk"). Each milestone is its own branch and PR to `main`, merged when its tests are green and the whole PR has been reviewed. One commit per task stays. A new milestone may start in a fresh session that reads the plan, `docs/design/`, the guidelines and the previous milestone's PR.
-- **Per task (Yura, 2026-12-04):** the main session only coordinates. A fresh implementer subagent implements the task and runs its tests, reading the task, `docs/design/README.md` and the `docs/design/` files the task names, the guidelines core and the topic files the task names (both as a minimum: it opens more where its work leads; Yura, 2026-12-14), plus the area doc of what it touches, the skills it invokes and the code it touches. Then fresh reviewer subagents, one per role the review table names, review the diff; valid findings go back to an implementer. The main session commits (one task = one commit), reports to Yura and goes on to the next task without waiting: Yura's go is asked once per milestone, before its PR merges (Yura, 2026-12-19). A design, balance or plan conflict still stops the work until Yura answers.
+- **Milestones (Yura, 2026-12-04):** a plan is split into milestones of 3–6 tasks, each with a result Yura can see (for example "units are visible and walk"). Each milestone is its own branch and PR to `main` (a draft from the first code push, "Test runs"), merged when its tests are green and the whole PR has been reviewed. One commit per task stays. A new milestone may start in a fresh session that reads the plan, `docs/design/`, the guidelines and the previous milestone's PR.
+- **Per task (Yura, 2026-12-04):** the main session only coordinates. A fresh implementer subagent implements the task and runs its tests ("Test runs"), reading the task, `docs/design/README.md` and the `docs/design/` files the task names, the guidelines core and the topic files the task names (both as a minimum: it opens more where its work leads; Yura, 2026-12-14), plus the area doc of what it touches, the skills it invokes and the code it touches. Then fresh reviewer subagents, one per role the review table names, review the diff; valid findings go back to an implementer. The main session commits (one task = one commit), pushes, reports to Yura and goes on to the next task without waiting: Yura's go is asked once per milestone, before its PR merges (Yura, 2026-12-19). A design, balance or plan conflict still stops the work until Yura answers.
 - **Reviewers (Yura, 2026-12-06):** the project agents `pit-architecture-reviewer`, `pit-design-reviewer`, `pit-performance-reviewer` and `pit-ui-reviewer` (`.claude/agents/`; the table and `**Reviewers:**` lines use the middle word) replace subagent-driven-development's general-purpose task reviewer: each gets the skill's task-review prompt and adds its lens. Reviewers of one task may run in parallel. A plan task's `**Reviewers:**` line overrides the table. A milestone's whole-PR review uses the table on the whole diff (the union of the roles its tasks touched). A fix-loop re-review is run by the reviewer(s) whose findings were fixed (coordinator, 2026-12-07). A session that does not list the agents dispatches a general-purpose reviewer on `opus` (or a cheaper model for a small re-review) with the agent file's body prepended to its prompt and told it is read-only.
 
 | The diff touches | Reviewers |
@@ -24,6 +24,37 @@ For the main (coordinating) session. Implementers and reviewers need only `CLAUD
 - **Branches (Yura, 2026-12-19):** a branch is deleted once its PR merges into `main` (GitHub deletes a PR's branch on merge); a milestone's `-art` branch, which has no PR, is deleted by the main session after the milestone's PR merges.
 - **Plan status:** it lives in the plan's `**Status:**` line, in `docs/plans/roadmap.md` and in the design README's "State on" paragraph; the main session updates all three in the milestone's PR, as its last change before merge.
 - **Art flow (Yura, 2026-12-09):** a cloud session may draw art with the scripts in `art/` ([art-pipeline.md](architecture/art-pipeline.md)) and push them with the PNGs and manifests on its own `<milestone branch>-art` branch; the PC Remote Control session merges that branch into the milestone branch and imports the art as the task's commit. The art commit and the merge are the exception to "one task = one commit".
+
+## Test runs (Yura, 2026-12-22)
+
+Yura's PC is shared by every code thread and by Yura, so it runs what only it can, and everything else runs on GitHub. This section wins over an older plan's step that asks for more.
+
+| When | On Yura's PC | On GitHub |
+|---|---|---|
+| After a task and each of its fix rounds | the affected EditMode tests | the full EditMode suite, on the task's push |
+| A task that can slow the game down (a hot path: movement, AI, physics queries, combat, a view or window drawn every frame) | also the speed tests of what it touches, by `-Filter`, once, before its performance review, or at the end of its review if it has none | |
+| A task whose result only PlayMode shows (a shader, input, scene loading, a new tour stop) | also those PlayMode tests or stops, by `-Filter` | |
+| The milestone's end, after the whole-PR review's fixes and the last merge of `main` | through the script, once each: the full EditMode suite (its speed tests and `SaveQuitTests` run nowhere else) and the full PlayMode suite (it holds the rendered speed tests), with the comparisons against `main` that the plan asks for | the full EditMode suite |
+| A milestone that changes what the screen shows | the screenshot tour, before the whole-PR review; after it only the stops its fixes change | |
+
+- **Affected tests** are the test folders of the areas the diff touches and of the code that uses what it changed (search for the changed types), with the checks that guard the whole: `SystemOrderTests` for a new or moved system, `ReadOnlyPresentationTests` for UI or presentation, `Content` for an asset or a content field, `Save` for saved state. `Balance` and `Integration` take a third of the suite's time in 30 tests: only for a change to what they play. A change that touches everything (every unit's archetype) runs its own area's tests and leaves the rest to GitHub.
+- **Only what failed runs again**, by `-Filter`: a red test, then its fixture once it is fixed. A speed test that is red runs again alone on a quiet PC before anyone looks for a cause in the code (`guidelines/performance-tests.md`). A commit after the milestone's runs repeats only the runs whose result it can change.
+- **The milestone's draft PR:** the main session opens it to `main` with the milestone's first code push, because GitHub runs the suite only for a PR; at the milestone's end it completes the description and marks the PR ready. A PR that conflicts with `main` gets no run: merge `origin/main` first.
+- **Nobody waits for GitHub between tasks:** the next task starts while the run is going. The main session reads the run's result before it pushes that next task, since a newer push cancels the older run. A red run is a red test: its fix is pushed first, as a commit of its own (`fix: …`), and is named in the next report.
+- **Before the merge** the last commit that changes more than docs has a green GitHub run whose push or PR event came after the last code merge into `main`: a run tests the PR together with `main` as it was then. Otherwise merge `origin/main` and wait for the new run. Merge with a merge commit, never a squash. After the merge the main session reads the run on `main`; a red one is fixed before anything else merges.
+- **`[skip ci]`:** a docs-only commit (`docs/`, `art/`, `.claude/`, the root's `.md` files) that is pushed on its own to a PR with code, such as the milestone's status update, has it in its message, or the whole suite runs again for it. Never put it on a commit that changes anything else, or push it together with one.
+- **Check-in after a long run:** a session that waits for a long run on the PC, for GitHub, for another thread or for a promised window on the PC schedules its own check (`send_later`) for just after the expected end, before it ends its turn. If the result is not there at the check, it finds out why, and schedules the next check or tells Yura. A Remote Control session without `send_later` gives the expected end to the thread that started it, and that thread schedules the check. A finished run does not always wake the session that waits for it.
+
+How long they take (2026-12-22; correct this table when a run shows otherwise):
+
+| Run | Time |
+|---|---|
+| The full EditMode suite on Yura's PC, Unity's start included | about 5 minutes |
+| The full PlayMode suite on Yura's PC | about 16 minutes, an estimate: 26 measured before `GroupPanelFieldTests` was cut from 15 minutes to about 4; all its tests but the speed tests take half a minute |
+| The screenshot tour on Yura's PC | 1 minute and Unity's start |
+| GitHub, with a saved `Library` | 15 minutes, 10 of them the tests |
+| GitHub, new packages (nothing saved) | 18 minutes |
+| GitHub, if the repository is private again (half the processors) | 25 to 35 minutes |
 
 ## Models (Yura, 2026-12-19)
 
@@ -49,6 +80,6 @@ The rule, the visibility lines and the implementers' and reviewers' skills: `CLA
 - Designs go to `docs/design/`, not `docs/superpowers/specs/`; plans go to `docs/plans/`, not `docs/superpowers/plans/`.
 - No git worktrees: `CLAUDE.md` "Skills" (every agent needs it).
 - Yura's go once per milestone (Yura, 2026-12-19; before that, after every task): the main session reports after each task and goes on, and stops for Yura only at the milestone's PR and on a design, balance or plan conflict.
-- One task = one commit: the subagent-driven-development implementer commits itself, so the main session squashes the task's commits (implementer and fix rounds) into one before reporting. The fixes from a milestone's whole-PR review (subagent-driven-development's final review fix wave) land as one separate commit `fix: milestone review findings`, reported to Yura like a task.
-- Milestones and reviews stay as in Process: each milestone ends in a PR to `main` (finishing-a-development-branch's PR option, never a local merge), and after a plan's last task the whole-`main` review still runs.
+- One task = one commit: the subagent-driven-development implementer commits itself, so the main session squashes the task's commits (implementer and fix rounds) into one before reporting. A red GitHub run found after the push is the exception: a commit of its own ("Test runs"). The fixes from a milestone's whole-PR review (subagent-driven-development's final review fix wave) land as one separate commit `fix: milestone review findings`, reported to Yura like a task.
+- Milestones and reviews stay as in Process: each milestone ends in a PR to `main` (finishing-a-development-branch's PR option, never a local merge; the draft is open already, so it is marked ready instead of created), and after a plan's last task the whole-`main` review still runs.
 - Rulings: subagent-driven-development's "rulings, not stalls", its preflight rulings and parking a finding at the fix-loop cap cover only code-level choices. A design, balance or plan conflict goes to Yura in the task report (say so openly), and every `Ruling:` or parked line from the ledger is listed in that report.

@@ -1,21 +1,32 @@
-# Compiles the project and runs the EditMode suite on GitHub's Linux runners (GameCI), as a trial (Yura, 2026-12-19).
-# Runs when a pull request to main is opened, reopened or marked ready, and on demand (Actions > CI > Run workflow,
-# shown once this file is on main), not on every push, to stay inside the private repository's free minutes. A PR
-# re-runs it by going back to draft and ready again. GitHub keeps a PR's Library cache for that PR's own re-runs only. Timed tests ignore themselves here (no
-# --burst-force-sync-compilation) and the balance report is Explicit, so neither runs. PlayMode, performance and the
-# screenshot tour stay on Yura's PC (tools/run-editmode-tests.ps1).
+# Compiles the project and runs the EditMode suite on GitHub's Linux runners (GameCI). This is each task's full
+# EditMode run (docs/process.md, "Test runs"). When it runs and what it leaves out:
+# docs/architecture/guidelines/testing.md. Don't make the check required on main: a run left out by paths-ignore or
+# [skip ci] would stay pending and block the merge.
+# The repository is public (since 2026-12-22), so the runners are free; private again, every run counts against the
+# account's free minutes.
 # Secrets (repository settings > Secrets and variables > Actions): UNITY_LICENSE (the contents of a Personal
-# licence's Unity_lic.ulf), UNITY_EMAIL, UNITY_PASSWORD.
+# licence's Unity_lic.ulf), UNITY_EMAIL, UNITY_PASSWORD. GitHub gives them to no pull request from a fork, so the job
+# skips those. Never change the trigger to pull_request_target, which would run a stranger's code with them. The actions
+# are pinned to a commit and the GameCI command line tool, which gets the secrets, to a version; only the Unity image
+# follows its tag.
 name: CI
 
 on:
   pull_request:
     branches: [main]
-    types: [opened, reopened, ready_for_review]
+    paths-ignore: &not-unity
+      - 'docs/**'
+      - 'art/**'
+      - '.claude/**'
+      - '*.md'
+  push:
+    branches: [main]
+    paths-ignore: *not-unity
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.head_ref || github.ref }}
+  # The number, not the branch's name, which a fork's pull request could share.
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -25,48 +36,70 @@ permissions:
 jobs:
   editmode:
     name: Compile and EditMode tests
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       # The Unity image and a DOTS Library need more room than the runner leaves free.
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: actions/cache/restore@v4
+      # A Library saved for the same packages and editor: this PR's own if it saved one, else main's newest.
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: library
         with:
           path: Library
-          key: Library-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.asmdef') }}
+          key: Library-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             Library-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
 
-      - uses: game-ci/unity-test-runner@v4.4.0
+      # A failure here is judged by the next step, so the job goes on.
+      - uses: game-ci/unity-test-runner@32e57712352b500e17974b245a6dce9e11a73213 # v4.4.0
         id: tests
-        env:
+        continue-on-error: true
+        env: &unity-account
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
+        with: &edit-mode
           testMode: editmode
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: EditMode results
           # GameCI publishes the 6000.6 images as version 4 only.
           containerRegistryImageVersion: 4
+          cliVersion: v0.1.84
           # Coverage stays at the action's default: game-ci CLI v0.1.83 rejects coverageEnabled: false
           # ("Unknown argument: noCoverageEnabled") and exits before Unity starts.
 
-      # Saved even after a red run, so the next run of this PR imports less.
-      - uses: actions/cache/save@v4
-        if: always()
+      # Unity's licence server sometimes times out (2026-12-20 and 2026-12-22); GameCI goes on without a licence and the
+      # editor refuses to start. Only then the tests get a second try; any other failure fails the job here.
+      - name: Was it only the licence server?
+        id: licence
+        if: steps.tests.outcome == 'failure'
+        run: |
+          test ! -f artifacts/editmode-results.xml
+          grep -q "No valid Unity Editor license found" artifacts/editmode.log
+          sleep 60
+
+      - uses: game-ci/unity-test-runner@32e57712352b500e17974b245a6dce9e11a73213 # v4.4.0
+        if: steps.licence.outcome == 'success'
+        env: *unity-account
+        with: *edit-mode
+
+      # On main after every run whose tests ran, red or not; elsewhere only when nothing was restored (new packages, or
+      # no Library on main yet), since the repository keeps 10 GB of caches and a Library takes over 1 GB. The key is
+      # the restore step's: the run changes the hashed files, so a key made here again would never be found.
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: ${{ !cancelled() && hashFiles('artifacts/editmode-results.xml') != '' && (github.ref == 'refs/heads/main' || steps.library.outputs.cache-matched-key == '') }}
         with:
           path: Library
-          key: Library-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ hashFiles('Assets/**/*.asmdef') }}
+          key: ${{ steps.library.outputs.cache-primary-key }}
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: editmode-results
-          path: ${{ steps.tests.outputs.artifactsPath }}
+          path: artifacts
           retention-days: 7
