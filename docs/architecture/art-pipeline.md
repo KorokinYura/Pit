@@ -9,6 +9,7 @@ How it should look: `docs/design/character-graphics.md` (units), `docs/design/in
 | Script in `art/` | Draws into `Assets/_Pit/Art/` | Sizes and pivots |
 |---|---|---|
 | `field/field_art.py` (on `field/gen.py`: canvas, palettes, foliage, noise) | `Placeholders/`: ground tiles, `<name>_blend_00` … `_15`, trees, rocks, decor | 64 pixels per unit; a tile is a 64×32 diamond, its pivot the center; a prop's pivot is the middle, 16 px above the bottom; no manifest |
+| `field/visual_pass.py` | `Placeholders/`: `worn_grass_blend_00` … `_15`, `unit_shadow`, `health_bar_frame`, `health_bar_fill` | 64 pixels per unit; `visual_pass_m1.manifest.json` |
 | `village/village_art.py` | `Village/`, and in `Placeholders/` the fences, `log` and `stump` | 64 pixels per unit; pivots and strips only from `village.manifest.json` |
 | `units/units_art.py` (`rig`, `body`, `gear`, `hair`, `villager`) | `Units/`: bodies, hair, beards, gear and the villagers' clothes, one sheet each | 128 pixels per unit; `units.manifest.json` |
 | `units/beasts.py`, `units/bandit.py` | `Units/`: `rat`, `rat_king`, `wolf`; `bandit` | 128 pixels per unit; `beasts.manifest.json`, `bandit.manifest.json` |
