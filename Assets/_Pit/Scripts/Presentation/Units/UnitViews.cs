@@ -14,6 +14,7 @@ using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Profiling;
 using Unity.Transforms;
 using UnityEngine;
 
@@ -53,6 +54,7 @@ namespace Pit.Presentation.Units
         private readonly EntityQuery _query;
         private readonly EntityViewSet<UnitView> _views;
         private readonly List<VisibleUnit> _visible = new List<VisibleUnit>();
+        private readonly ProfilerMarker _syncMarker = new ProfilerMarker("Pit.UnitViews.Sync");
         // The world's system version at the last walk: a chunk whose equipment or appearance changed after it has a newer one.
         private uint _lastSyncVersion;
         // The helmet setting the characters were styled under.
@@ -130,6 +132,7 @@ namespace Pit.Presentation.Units
         /// <summary>Call after <see cref="WatchedLocation.Refresh"/> and <see cref="TickClock.Observe"/> of the same frame.</summary>
         public void Sync(float now)
         {
+            using var marker = _syncMarker.Auto();
             _visible.Clear();
             _views.BeginFrame();
             if (_watched.IsLocation)

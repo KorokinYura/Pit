@@ -483,6 +483,31 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// An enemy with more ShotRange would shoot from beyond the reach the bake checked, so no skill used on an enemy may
+        /// carry it; one that lowers it, or a buff of the user's own side, may.
+        /// </summary>
+        [TestCase("poison_bite", 1, 0, true)]
+        [TestCase("poison_bite", 0, 1, true)]
+        [TestCase("poison_bite", -10, 50, true)]
+        [TestCase("poison_bite", -10, -50, false)]
+        [TestCase("battle_cry", 10, 50, false)]
+        public void Build_ShotRangeRaisedOnEnemy_Throws(string skillKey, int flat, int percent, bool isRefused)
+        {
+            var definitions = new TestContent().Create();
+            string effectKey = Skill(definitions, skillKey).Effect!;
+            definitions.Effects.Find(effect => effect.Key == effectKey).Modifiers.Add(new StatModifier { Stat = StatType.ShotRange, Flat = flat, Percent = percent });
+
+            if (isRefused)
+            {
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{skillKey}'").And.Message.Contains($"'{effectKey}'").And.Message.Contains("ShotRange"));
+                return;
+            }
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            Assert.That(blob.IsCreated, Is.True);
+        }
+
         [Test]
         public void Build_NegativeClassMana_Throws()
         {

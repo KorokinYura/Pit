@@ -24,7 +24,7 @@ namespace Pit.Tests.Combat
     public sealed class ShotTests
     {
         private const string Arena = "arena";
-        private const string Shoot = "shoot";
+        private const string Shoot = ShootContent.Shoot;
         private const int ArenaSize = 10;
         private const int ManyTicks = 200;
         /// <summary>The arena's entry, where a lone hero stands.</summary>
@@ -463,25 +463,13 @@ namespace Pit.Tests.Combat
             var warrior = content.Classes.Find(c => c.Key == "warrior");
             warrior.BasicAttackSkill = Shoot;
             warrior.Skills = new List<string> { Shoot };
-            var sim = new SimTestWorld(content);
-            try
-            {
-                sim.DisableSystem<EnemyDecisionSystem>();
-            }
-            catch
-            {
-                sim.Dispose();
-                throw;
-            }
-
-            return sim;
+            return new SimTestWorld(content, enemyDecisions: false);
         }
 
         /// <summary>The test content with shoot, rats no test kills and these cells of the arena blocked.</summary>
         private ContentDefinitions ShotContent(params int2[] blocked)
         {
-            var content = new TestContent().Create();
-            content.Skills.Add(new SkillDefinition { Key = Shoot, Target = SkillTarget.Enemy, Range = 7f, CooldownTicks = 10, DamagePercent = 100, ProjectileSpeed = 12f });
+            var content = new ShootContent().Add(new TestContent().Create());
             content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = 100_000;
             content.Locations.Find(location => location.Key == Arena).BlockedCells.AddRange(blocked);
             return content;
@@ -530,8 +518,7 @@ namespace Pit.Tests.Combat
         /// <summary>Gives the unit the modifier and runs the tick that counts it in.</summary>
         private void AddShotRange(SimTestWorld sim, Entity unit, int tenths)
         {
-            sim.EntityManager.GetBuffer<StatModifier>(unit).Add(new StatModifier { Stat = StatType.ShotRange, Flat = tenths });
-            sim.EntityManager.SetComponentEnabled<StatsDirty>(unit, true);
+            sim.AddModifier(unit, StatType.ShotRange, tenths);
             sim.Tick();
         }
 

@@ -15,7 +15,12 @@ namespace Pit.Sim.Combat
         public bool IsCritical;
         /// <summary>The effect whose damage over time this is (EffectTickSystem); none for a blow.</summary>
         public ContentId EffectId;
-        /// <summary>The way the projectile that landed this flew, a unit vector along the ground; zero for what no projectile brought.</summary>
+        /// <summary>A projectile landed it, not a swing or an effect.</summary>
+        public bool IsShot;
+        /// <summary>
+        /// The way the projectile that landed this flew, a unit vector along the ground; zero for what no projectile brought,
+        /// and for a shot whose shooter and target were at one point.
+        /// </summary>
         public float2 ShotWay;
     }
 
@@ -65,7 +70,12 @@ namespace Pit.Sim.Combat
         public bool IsCritical;
         /// <summary>The effect whose damage over time this is (EffectTickSystem); none for a blow.</summary>
         public ContentId EffectId;
-        /// <summary>The way the projectile that landed this flew, a unit vector along the ground; zero for what no projectile brought.</summary>
+        /// <summary>A projectile landed it, not a swing or an effect.</summary>
+        public bool IsShot;
+        /// <summary>
+        /// The way the projectile that landed this flew, a unit vector along the ground; zero for what no projectile brought,
+        /// and for a shot whose shooter and target were at one point.
+        /// </summary>
         public float2 ShotWay;
         public TeamKind TargetTeam;
         public int LocationIndex;
@@ -73,9 +83,6 @@ namespace Pit.Sim.Combat
 
         /// <summary>An effect's damage over time, not a blow.</summary>
         public bool IsOverTime => !EffectId.IsNone;
-
-        /// <summary>A projectile landed it, not a swing.</summary>
-        public bool IsShot => math.any(ShotWay != 0f);
     }
 
     /// <summary>

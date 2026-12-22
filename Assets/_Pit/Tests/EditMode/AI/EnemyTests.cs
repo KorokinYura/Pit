@@ -130,7 +130,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Enemy_IgnoresHeroItCannotReach()
         {
-            using var sim = new SimTestWorld(FieldWithWall());
+            using var sim = new SimTestWorld(new TestContent().CreateFieldWithWall());
             var hero = Solo(sim, "field");
             sim.Teleport(hero, new float2(6.5f, 10.5f));
             sim.Tick();
@@ -150,7 +150,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Enemy_ReturnsHomeWhenTargetEndsUpBehindWall()
         {
-            using var sim = new SimTestWorld(FieldWithWall());
+            using var sim = new SimTestWorld(new TestContent().CreateFieldWithWall());
             var hero = Solo(sim, "field");
             sim.Teleport(hero, new float2(10.5f, 14.5f));
             sim.Tick(15);
@@ -170,7 +170,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Enemy_HitsHeroBehindWallWithRangedSkill_WithoutMoving()
         {
-            var content = FieldWithWall();
+            var content = new TestContent().CreateFieldWithWall();
             content.Skills.Add(new SkillDefinition { Key = "spit", Target = SkillTarget.Enemy, Range = 4f, CooldownTicks = 50, DamagePercent = 100 });
             content.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add("spit");
             using var sim = new SimTestWorld(content);
@@ -244,7 +244,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Enemy_ShotAcrossWall_IgnoresHero()
         {
-            using var sim = new SimTestWorld(WithShootingRats(FieldWithWall()));
+            using var sim = new SimTestWorld(WithShootingRats(new TestContent().CreateFieldWithWall()));
             var hero = Solo(sim, "field");
             sim.DisableSystem<CharacterDecisionSystem>();
             sim.Teleport(hero, new float2(6.5f, 10.5f));
@@ -506,22 +506,8 @@ namespace Pit.Tests.AI
         /// <summary>The content with a rat whose basic attack flies 4 tiles.</summary>
         private ContentDefinitions WithShootingRats(ContentDefinitions content)
         {
-            content.Skills.Add(new SkillDefinition { Key = "shoot", Target = SkillTarget.Enemy, Range = 4f, CooldownTicks = 10, DamagePercent = 100, ProjectileSpeed = 12f });
-            content.Enemies.Find(enemy => enemy.Key == "rat").BasicAttackSkill = "shoot";
-            return content;
-        }
-
-        /// <summary>Test content whose field has a wall along column 8, splitting the rat's home (10.5, 10.5) from the entry side.</summary>
-        private ContentDefinitions FieldWithWall()
-        {
-            var content = new TestContent().Create();
-            var field = content.Locations.Find(location => location.Key == "field");
-            for (int y = 0; y < 20; y++)
-            {
-                field.BlockedCells.Add(new int2(8, y));
-            }
-
-            return content;
+            content.Enemies.Find(enemy => enemy.Key == "rat").BasicAttackSkill = ShootContent.Shoot;
+            return new ShootContent().Add(content, range: 4f);
         }
 
         private Entity SingleEnemy(SimTestWorld sim, string enemyKey)

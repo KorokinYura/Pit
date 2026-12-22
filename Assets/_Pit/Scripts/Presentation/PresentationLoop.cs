@@ -91,7 +91,7 @@ namespace Pit.Presentation
             // Whether Alt shows the field's details, before what draws them; real time: a tap is as long at any game speed.
             _details.Sync(Time.unscaledTime);
             _units.Sync(now);
-            // Before all that shows a hit: the frame of a shot's flash, blood and number no longer shows its arrow.
+            // In the order it reads: what is in the field, then the signs of a hit; nothing visible depends on it.
             _projectiles.Sync(now);
             // On the unit views just drawn, this tick's corpses and bodies too; scaled time, so they stand still in a paused game.
             _reactions.Sync(now);

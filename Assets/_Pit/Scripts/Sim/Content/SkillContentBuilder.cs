@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Pit.Sim.AI;
+using Pit.Sim.Stats;
 using Unity.Entities;
 
 namespace Pit.Sim.Content
@@ -500,8 +501,32 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
+        /// No skill used on an enemy has an effect that raises ShotRange, flat or percent: an enemy that shoots would reach
+        /// farther than <see cref="RejectLongEnemyReach"/> checked. Runs after the effects are resolved, so every effect key is
+        /// known.
+        /// </summary>
+        public void RejectRaisedEnemyShotRange(ContentDefinitions definitions)
+        {
+            foreach (var skill in definitions.Skills)
+            {
+                if (skill.Target != SkillTarget.Enemy || string.IsNullOrEmpty(skill.Effect))
+                {
+                    continue;
+                }
+
+                var effect = definitions.Effects.Find(definition => definition.Key == skill.Effect);
+                if (effect.Modifiers.Exists(modifier => modifier.Stat == StatType.ShotRange && (modifier.Flat > 0 || modifier.Percent > 0)))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' is used on an enemy and its effect '{effect.Key}' raises ShotRange: the enemy would shoot from beyond the reach the bake checks.");
+                }
+            }
+        }
+
+        /// <summary>
         /// No enemy's basic attack or enemy-targeted skill may reach beyond <see cref="DecisionRules.MinSearchRadius"/>, so
-        /// nothing hits a character from outside its search distance. Skipped without a search range (the default rules).
+        /// nothing hits a character from outside its search distance. It reads a skill's Range alone, which holds because no
+        /// enemy gets a ShotRange (UnitContentChecks.RejectBaseShotRange, <see cref="RejectRaisedEnemyShotRange"/>). Skipped
+        /// without a search range (the default rules).
         /// Runs after the skills are resolved, so every key is known.
         /// </summary>
         public void RejectLongEnemyReach(ContentDefinitions definitions, DecisionRules decisions)

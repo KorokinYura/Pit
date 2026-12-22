@@ -78,6 +78,24 @@ namespace Pit.Tests.Support
             return content;
         }
 
+        /// <summary>The test content with the wall of <see cref="AddFieldWall"/>.</summary>
+        public ContentDefinitions CreateFieldWithWall()
+        {
+            return AddFieldWall(Create());
+        }
+
+        /// <summary>Walls off the field's column 8, between the rat's home (10.5, 10.5) and the entry's side.</summary>
+        public ContentDefinitions AddFieldWall(ContentDefinitions content)
+        {
+            var field = content.Locations.Find(location => location.Key == "field");
+            for (int y = 0; y < field.Size.y; y++)
+            {
+                field.BlockedCells.Add(new int2(8, y));
+            }
+
+            return content;
+        }
+
         private void AddClasses(ContentDefinitions content)
         {
             content.Classes.Add(new ClassDefinition

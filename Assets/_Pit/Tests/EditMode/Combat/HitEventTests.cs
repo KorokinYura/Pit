@@ -152,6 +152,32 @@ namespace Pit.Tests.Combat
             Assert.That(HitsOn(sim, king).ConvertAll(hit => hit.EffectId.Value), Is.EqualTo(new[] { 0, 5, -5 }));
         }
 
+        /// <summary>
+        /// A blow and three arrows without a source, alike in target and amount: one order, whichever was requested first, so
+        /// storage never picks the last one, whose way the recoil takes. The blow first, then the arrows by their ways.
+        /// </summary>
+        [TestCase(0, 1, 2, 3)]
+        [TestCase(3, 2, 1, 0)]
+        [TestCase(1, 0, 3, 2)]
+        [TestCase(2, 3, 0, 1)]
+        public void EqualBlowAndShots_FixedOrder(int first, int second, int third, int fourth)
+        {
+            using var sim = NewSim(new TestContent().Create());
+            Solo(sim);
+            var king = SpawnKing(sim);
+            // The second arrow landed where it left, so it has no way.
+            var ways = new float2?[] { null, new float2(-1f, 0f), float2.zero, new float2(0f, 1f) };
+
+            foreach (int index in new[] { first, second, third, fourth })
+            {
+                sim.RequestDamage(king, 5, shotWay: ways[index]);
+            }
+
+            sim.Tick();
+
+            Assert.That(HitsOn(sim, king).ConvertAll(hit => hit.IsShot ? hit.ShotWay : (float2?)null), Is.EqualTo(ways));
+        }
+
         [Test]
         public void HitOnDeadTarget_NoEvent()
         {

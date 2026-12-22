@@ -226,10 +226,10 @@ namespace Pit.Tests.AI
             sim.PutOnBar(archer, 1, ArcherContent.PowerShot, isLooped: true);
             sim.SpawnEnemy("rat", "arena", new float2(6.5f, 1.5f));
 
-            var withShortBow = Swings(sim, archer, 100);
+            var withShortBow = sim.SkillsSwung(archer, 100);
             sim.Equip(archer, BowContent.RuneBow, 0);
             sim.Tick();
-            var withRuneBow = Swings(sim, archer, 100);
+            var withRuneBow = sim.SkillsSwung(archer, 100);
 
             Assert.That(withShortBow, Has.Member(Id(ArcherContent.PowerShot)).And.Member(Id(BowContent.Shot)).And.No.Member(Id(ArcherContent.ArcaneArrow)));
             Assert.That(withRuneBow, Has.Member(Id(ArcherContent.ArcaneArrow)).And.Member(Id(BowContent.Shot)).And.No.Member(Id(ArcherContent.PowerShot)));
@@ -243,7 +243,7 @@ namespace Pit.Tests.AI
             var place = sim.LocalPosition(archer);
             var rat = sim.SpawnEnemy("rat", "arena", new float2(6.5f, 1.5f));
 
-            var swings = Swings(sim, archer, 85);
+            var swings = sim.SkillsSwung(archer, 85);
 
             Assert.That(swings[0], Is.EqualTo(Id(ArcherContent.PowerShot)));
             Assert.That(swings.Skip(1).TakeWhile(skill => skill == Id(BowContent.Shot)).Count(), Is.InRange(2, 3), "8 seconds of a shot every 3");
@@ -268,7 +268,7 @@ namespace Pit.Tests.AI
             var place = sim.LocalPosition(archer);
             sim.SpawnEnemy("rat", "arena", place + new float2(7.5f, 0f));
 
-            var swings = Swings(sim, archer, 40);
+            var swings = sim.SkillsSwung(archer, 40);
 
             Assert.That(swings, Is.Not.Empty);
             Assert.That(math.distance(sim.LocalPosition(archer), place), knowsIt ? Is.LessThan(0.01f) : Is.GreaterThan(0.5f));
@@ -282,7 +282,7 @@ namespace Pit.Tests.AI
             sim.MoveItem(sim.EquipmentOf(archer), 0, sim.InventoryOf(archer), 0);
             var rat = sim.SpawnEnemy("rat", "arena", new float2(6.5f, 1.5f));
 
-            var swings = Swings(sim, archer, 100);
+            var swings = sim.SkillsSwung(archer, 100);
 
             Assert.That(swings.Distinct(), Is.EqualTo(new[] { Id("slash") }));
             Assert.That(math.distance(sim.LocalPosition(archer), sim.LocalPosition(rat)) - 0.6f, Is.LessThan(0.6f), "at melee range");
@@ -771,14 +771,12 @@ namespace Pit.Tests.AI
         [Test]
         public void Autobattle_LoopedShot_BlockedLine_Walks()
         {
-            var content = new TestContent().Create();
-            content.Skills.Add(new SkillDefinition { Key = "shoot", Target = SkillTarget.Enemy, Range = 7f, CooldownTicks = 1000, DamagePercent = 100, ProjectileSpeed = 12f });
+            var content = new ShootContent().Add(new TestContent().Create(), cooldownTicks: 1000);
             content.Locations.Find(location => location.Key == "arena").BlockedCells.Add(new int2(4, 1));
-            using var sim = new SimTestWorld(content);
-            sim.DisableSystem<EnemyDecisionSystem>();
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
             var hero = sim.Hire("hero", "warrior");
             var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(hero);
-            bar[0] = new SkillBarSlot { SkillId = new ContentId("shoot"), IsLooped = true };
+            bar[0] = new SkillBarSlot { SkillId = new ContentId(ShootContent.Shoot), IsLooped = true };
             sim.SendGroup(sim.CreateGroup(hero), "arena");
             var start = sim.LocalPosition(hero);
             var rat = sim.SpawnEnemy("rat", "arena", new float2(7.5f, 1.5f));
@@ -792,7 +790,7 @@ namespace Pit.Tests.AI
             }
 
             var result = sim.EntityManager.GetComponentData<LastSkillResult>(hero);
-            Assert.That((result.SkillId, result.Value), Is.EqualTo((new ContentId("shoot"), SkillUseResult.Used)));
+            Assert.That((result.SkillId, result.Value), Is.EqualTo((new ContentId(ShootContent.Shoot), SkillUseResult.Used)));
             Assert.That(math.distance(sim.LocalPosition(hero), start), Is.GreaterThan(0.2f), "it walked first");
             Assert.That(math.distance(sim.LocalPosition(hero), sim.LocalPosition(rat)), Is.GreaterThan(2f), "from far out of melee reach");
         }
@@ -899,10 +897,9 @@ namespace Pit.Tests.AI
         {
             var content = new ArcherContent().Create();
             content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = TargetHealth;
-            var sim = new SimTestWorld(content);
+            var sim = new SimTestWorld(content, enemyDecisions: false);
             try
             {
-                sim.DisableSystem<EnemyDecisionSystem>();
                 sim.Hire("starter", "warrior");
                 archer = sim.Hire("archer", ArcherContent.Archer);
                 sim.SendGroup(sim.CreateGroup(archer), "arena");
@@ -913,27 +910,6 @@ namespace Pit.Tests.AI
                 sim.Dispose();
                 throw;
             }
-        }
-
-        /// <summary>The skills the unit swings over so many ticks, in their order; none is tried that it can't use.</summary>
-        private List<ContentId> Swings(SimTestWorld sim, Entity unit, int ticks)
-        {
-            var swings = new List<ContentId>();
-            uint last = sim.CurrentTick;
-            for (int i = 0; i < ticks; i++)
-            {
-                sim.Tick();
-                var swing = sim.EntityManager.GetComponentData<Swing>(unit);
-                if (swing.StartTick > last)
-                {
-                    swings.Add(swing.SkillId);
-                    last = swing.StartTick;
-                }
-
-                Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(unit).Value, Is.Not.EqualTo(SkillUseResult.RequirementsNotMet), $"tick {i}");
-            }
-
-            return swings;
         }
 
         private ContentId Id(string key)

@@ -236,18 +236,7 @@ namespace Pit.Tests.AI
         /// <summary>A test world in which enemies don't decide.</summary>
         private SimTestWorld SpreadWorld()
         {
-            var sim = new SimTestWorld();
-            try
-            {
-                sim.DisableSystem<EnemyDecisionSystem>();
-            }
-            catch
-            {
-                sim.Dispose();
-                throw;
-            }
-
-            return sim;
+            return new SimTestWorld(enemyDecisions: false);
         }
 
         /// <summary>Warriors hired in the given order, grouped in that order and sent to the arena in the mode.</summary>

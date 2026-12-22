@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
@@ -273,11 +272,11 @@ namespace Pit.Tests.Combat
             sim.PutOnBar(hero, 0, "whirlwind", isLooped: true);
             sim.SpawnEnemy("rat", Arena, Near);
 
-            var withBow = SkillsSwung(sim, hero, 2 * ShotCooldown);
+            var withBow = sim.SkillsSwung(hero, 2 * ShotCooldown);
             sim.Equip(hero, Sword, MainHand);
-            var withSword = SkillsSwung(sim, hero, ShotCooldown);
+            var withSword = sim.SkillsSwung(hero, ShotCooldown);
 
-            Assert.That(withBow, Is.EquivalentTo(new[] { new ContentId(BowContent.Shot) }));
+            Assert.That(withBow.Distinct(), Is.EquivalentTo(new[] { new ContentId(BowContent.Shot) }));
             Assert.That(withSword, Does.Contain(new ContentId("whirlwind")));
         }
 
@@ -321,18 +320,7 @@ namespace Pit.Tests.Combat
         /// <summary>A world in which only the characters decide.</summary>
         private SimTestWorld NewAutobattle(ContentDefinitions content)
         {
-            var sim = new SimTestWorld(content);
-            try
-            {
-                sim.DisableSystem<EnemyDecisionSystem>();
-            }
-            catch
-            {
-                sim.Dispose();
-                throw;
-            }
-
-            return sim;
+            return new SimTestWorld(content, enemyDecisions: false);
         }
 
         /// <summary>A character sent alone to the arena with this in its main hand (null: nothing).</summary>
@@ -371,26 +359,6 @@ namespace Pit.Tests.Combat
         private uint ReadyTick(SimTestWorld sim, Entity unit, string skillKey)
         {
             return new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(unit)).GetReadyTick(new ContentId(skillKey));
-        }
-
-        /// <summary>The skills the unit swings over so many ticks.</summary>
-        private HashSet<ContentId> SkillsSwung(SimTestWorld sim, Entity unit, int ticks)
-        {
-            var skills = new HashSet<ContentId>();
-            uint from = sim.CurrentTick;
-            for (int i = 0; i < ticks; i++)
-            {
-                sim.Tick();
-                var swing = sim.EntityManager.GetComponentData<Swing>(unit);
-                if (swing.StartTick > from)
-                {
-                    skills.Add(swing.SkillId);
-                }
-
-                Assert.That(Result(sim, unit), Is.Not.EqualTo(SkillUseResult.RequirementsNotMet), $"tick {i}");
-            }
-
-            return skills;
         }
 
         private int DamageTo(SimTestWorld sim, Entity rat)

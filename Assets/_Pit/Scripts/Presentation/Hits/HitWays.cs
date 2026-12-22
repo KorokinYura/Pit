@@ -20,7 +20,7 @@ namespace Pit.Presentation.Hits
             _projection = projection;
         }
 
-        /// <summary>The way on the screen, a unit vector; zero when a blow's attacker isn't drawn or stands at the same spot.</summary>
+        /// <summary>The way on the screen, a unit vector; zero when a blow's attacker isn't drawn or stands at the same spot, and for a shot that has no way.</summary>
         /// <param name="feet">Where the one who is hit is drawn, in the view root's space.</param>
         public Vector2 Of(in HitEvent hit, Vector3 feet)
         {

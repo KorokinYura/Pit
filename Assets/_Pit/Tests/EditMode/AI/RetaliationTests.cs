@@ -33,15 +33,13 @@ namespace Pit.Tests.AI
         [Test]
         public void HitFromAfar_GoesForAttacker()
         {
-            var content = new TestContent().Create();
-            content.Skills.Add(new SkillDefinition { Key = "shoot", Target = SkillTarget.Enemy, Range = 7f, CooldownTicks = 10, DamagePercent = 100, ProjectileSpeed = 12f });
-            using var sim = NewSim(content);
+            using var sim = NewSim(new ShootContent().Add(new TestContent().Create()));
             var hero = Solo(sim, new float2(3.5f, 10.5f));
             var rat = sim.TickUntilEnemyIn(Field);
             sim.Tick(5);
             Assert.That(TargetOf(sim, rat), Is.EqualTo(Entity.Null), "precondition: beyond its aggro range");
 
-            sim.OrderSkill(hero, "shoot", rat);
+            sim.OrderSkill(hero, ShootContent.Shoot, rat);
             for (int tick = 0; tick < 20 && sim.EntityManager.GetComponentData<Health>(rat).Current == 30; tick++)
             {
                 sim.Tick();
@@ -144,7 +142,7 @@ namespace Pit.Tests.AI
         [Test]
         public void UnreachableCharacterInAggroRange_DoesNotComeFirst()
         {
-            using var sim = NewSim(WithWall(SlowRats()));
+            using var sim = NewSim(new TestContent().AddFieldWall(SlowRats()));
             var archer = sim.Hire("archer", "warrior");
             var guard = sim.Hire("guard", "warrior");
             Send(sim, archer, guard);
@@ -276,7 +274,7 @@ namespace Pit.Tests.AI
         [Test]
         public void AttackerUnreachable_Ignored()
         {
-            using var sim = NewSim(WithWall(new TestContent().Create()));
+            using var sim = NewSim(new TestContent().CreateFieldWithWall());
             var hero = Solo(sim, Far);
             var rat = sim.TickUntilEnemyIn(Field);
 
@@ -296,7 +294,7 @@ namespace Pit.Tests.AI
         [Test]
         public void AttackerUnreachable_InSkillRange_HitFromHere()
         {
-            var content = WithWall(new TestContent().Create());
+            var content = new TestContent().CreateFieldWithWall();
             content.Skills.Add(new SkillDefinition { Key = "spit", Target = SkillTarget.Enemy, Range = 4f, CooldownTicks = 50, DamagePercent = 100 });
             var definition = content.Enemies.Find(enemy => enemy.Key == "rat");
             definition.Skills.Add("spit");
@@ -483,18 +481,6 @@ namespace Pit.Tests.AI
         {
             var content = new TestContent().Create();
             content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MoveSpeed = 10;
-            return content;
-        }
-
-        /// <summary>A wall along the field's column 8, between the rat's home and the entry's side.</summary>
-        private ContentDefinitions WithWall(ContentDefinitions content)
-        {
-            var field = content.Locations.Find(location => location.Key == Field);
-            for (int y = 0; y < 20; y++)
-            {
-                field.BlockedCells.Add(new int2(8, y));
-            }
-
             return content;
         }
     }

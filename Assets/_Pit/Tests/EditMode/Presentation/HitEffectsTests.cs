@@ -353,6 +353,19 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>An arrow that landed where it left has no way, and still no trail.</summary>
+        [Test]
+        public void ShotWithoutAWay_NoTrail()
+        {
+            Assert.That(ViewOf(_hero).Trail, Is.EqualTo(SwingTrail.Blade), "precondition: a sword in its hand");
+
+            _sim.RequestDamage(_rat, 1, source: _hero, shotWay: float2.zero);
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(_effects.ActiveCount, Is.EqualTo(3), "star, blood and dust, no trail");
+        }
+
         [Test]
         public void KilledTarget_EffectsAtItsPlace()
         {

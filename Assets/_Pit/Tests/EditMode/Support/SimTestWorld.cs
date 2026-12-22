@@ -33,8 +33,8 @@ namespace Pit.Tests.Support
     /// A World with every Pit.Sim, Unity Physics and Unity Transforms system and the core singletons.
     /// Each Tick runs exactly one fixed step. The config and rules come from <see cref="TestConfig"/> unless other settings
     /// are given (the balance report runs the shipped ones). <c>decisions: false</c> switches the AI off (see
-    /// <see cref="DisableDecisions"/>), <c>ticks</c> runs that many ticks before the constructor returns and
-    /// <c>stashCapacity</c> replaces the config's.
+    /// <see cref="DisableDecisions"/>), <c>enemyDecisions: false</c> the enemies' only, <c>ticks</c> runs that many ticks
+    /// before the constructor returns and <c>stashCapacity</c> replaces the config's.
     /// </summary>
     public sealed class SimTestWorld : IDisposable
     {
@@ -48,7 +48,7 @@ namespace Pit.Tests.Support
         // The shop deals' ids, numbered as ShopCommandSender numbers them.
         private ulong _lastDealId;
 
-        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null, bool decisions = true, int ticks = 0, int? stashCapacity = null)
+        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null, bool decisions = true, bool enemyDecisions = true, int ticks = 0, int? stashCapacity = null)
         {
             World = new World("SimTest");
             EntityManager = World.EntityManager;
@@ -98,6 +98,10 @@ namespace Pit.Tests.Support
                 if (!decisions)
                 {
                     DisableDecisions();
+                }
+                else if (!enemyDecisions)
+                {
+                    DisableSystem<EnemyDecisionSystem>();
                 }
 
                 Tick(ticks);
@@ -474,6 +478,37 @@ namespace Pit.Tests.Support
             EntityManager.SetComponentEnabled<StatsDirty>(character, true);
         }
 
+        /// <summary>Gives a unit a flat modifier of no source; its final stats count it in from the next tick on.</summary>
+        public void AddModifier(Entity unit, StatType stat, int flat)
+        {
+            EntityManager.GetBuffer<StatModifier>(unit).Add(new StatModifier { Stat = stat, Flat = flat });
+            EntityManager.SetComponentEnabled<StatsDirty>(unit, true);
+        }
+
+        /// <summary>
+        /// The skills the unit swings over so many ticks, in their order. A test failure when it tries one whose requirements
+        /// it doesn't meet.
+        /// </summary>
+        public List<ContentId> SkillsSwung(Entity unit, int ticks)
+        {
+            var skills = new List<ContentId>();
+            uint last = CurrentTick;
+            for (int i = 0; i < ticks; i++)
+            {
+                Tick();
+                var swing = EntityManager.GetComponentData<Swing>(unit);
+                if (swing.StartTick > last)
+                {
+                    skills.Add(swing.SkillId);
+                    last = swing.StartTick;
+                }
+
+                NUnit.Framework.Assert.That(EntityManager.GetComponentData<LastSkillResult>(unit).Value, NUnit.Framework.Is.Not.EqualTo(SkillUseResult.RequirementsNotMet), $"tick {i}");
+            }
+
+            return skills;
+        }
+
         /// <summary>Requests running a recipe with stash ingredients and runs one tick.</summary>
         public void Craft(string recipeKey, int times = 1)
         {
@@ -685,11 +720,11 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>Requests damage for the next tick, as an attack or effect would.</summary>
-        /// <param name="shotWay">The way the projectile that lands it flew; none for a blow.</param>
-        public void RequestDamage(Entity target, int amount, bool isCritical = false, Entity source = default, ContentId effectId = default, float2 shotWay = default)
+        /// <param name="shotWay">The way the projectile that lands it flew, zero when it never moved; null for a blow.</param>
+        public void RequestDamage(Entity target, int amount, bool isCritical = false, Entity source = default, ContentId effectId = default, float2? shotWay = null)
         {
             var request = EntityManager.CreateEntity();
-            EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = amount, IsCritical = isCritical, EffectId = effectId, ShotWay = shotWay });
+            EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = amount, IsCritical = isCritical, EffectId = effectId, IsShot = shotWay.HasValue, ShotWay = shotWay.GetValueOrDefault() });
         }
 
         /// <summary>Requests a heal for the next tick, as a heal skill would.</summary>

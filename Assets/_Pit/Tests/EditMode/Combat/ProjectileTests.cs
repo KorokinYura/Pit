@@ -26,7 +26,7 @@ namespace Pit.Tests.Combat
     public sealed class ProjectileTests
     {
         private const string Arena = "arena";
-        private const string Shoot = "shoot";
+        private const string Shoot = ShootContent.Shoot;
         /// <summary>The arena's entry, where a lone hero stands.</summary>
         private static readonly float2 Entry = new float2(1.5f, 1.5f);
         /// <summary>6 tiles from the entry, center to center.</summary>
@@ -325,7 +325,7 @@ namespace Pit.Tests.Combat
             var rat = sim.SpawnEnemy("rat", Arena, Far);
 
             Fire(sim, hero, rat);
-            AddModifier(sim, rat, StatType.Defense, 5);
+            sim.AddModifier(rat, StatType.Defense, 5);
             sim.Tick(5);
 
             Assert.That(Hp(sim, rat), Is.EqualTo(23), "30 - (12 - 5)");
@@ -338,13 +338,13 @@ namespace Pit.Tests.Combat
             using var sim = NewSim();
             var hero = Solo(sim);
             var rat = sim.SpawnEnemy("rat", Arena, Far);
-            AddModifier(sim, hero, StatType.PhysicalCritChance, 999);
-            AddModifier(sim, hero, StatType.PhysicalCritPower, 200);
+            sim.AddModifier(hero, StatType.PhysicalCritChance, 999);
+            sim.AddModifier(hero, StatType.PhysicalCritPower, 200);
             sim.Tick();
             uint beforeShot = sim.GetSingleton<SimRandom>().Value.state;
 
             Fire(sim, hero, rat);
-            AddModifier(sim, hero, StatType.PhysicalCritChance, -999);
+            sim.AddModifier(hero, StatType.PhysicalCritChance, -999);
             sim.Tick(4);
             Assert.That(Stats(sim, hero).PhysicalCritChance, Is.Zero, "precondition: no chance any more");
             Assert.That(sim.GetSingleton<SimRandom>().Value.state, Is.EqualTo(beforeShot), "no roll before the arrival");
@@ -497,6 +497,22 @@ namespace Pit.Tests.Combat
             Assert.That(hits, Has.Count.EqualTo(1));
             Assert.That(hits[0].IsShot, Is.True);
             Assert.That(math.distance(hits[0].ShotWay, new float2(0f, -1f)), Is.LessThan(1e-3f), $"{hits[0].ShotWay}");
+        }
+
+        /// <summary>Shooter and target at one point: there is no way to say, and it is a shot all the same.</summary>
+        [Test]
+        public void Hit_AtTheShootersPoint_IsAShot()
+        {
+            using var sim = NewSim();
+            var hero = Solo(sim);
+            var rat = sim.SpawnEnemy("rat", Arena, Entry);
+
+            Fire(sim, rat, hero);
+
+            var hits = Events<HitEvent>(sim).Where(hit => hit.Target == hero).ToList();
+            Assert.That(hits, Has.Count.EqualTo(1));
+            Assert.That(hits[0].ShotWay, Is.EqualTo(float2.zero), "precondition: no way");
+            Assert.That(hits[0].IsShot, Is.True);
         }
 
         /// <summary>The effect keeps its shooter as the source even when that one is gone, as every effect does.</summary>
@@ -670,9 +686,7 @@ namespace Pit.Tests.Combat
 
         private ContentDefinitions ShotContent()
         {
-            var content = new TestContent().Create();
-            content.Skills.Add(new SkillDefinition { Key = Shoot, Target = SkillTarget.Enemy, Range = 7f, CooldownTicks = 10, DamagePercent = 100, ProjectileSpeed = 12f });
-            return content;
+            return new ShootContent().Add(new TestContent().Create());
         }
 
         private void Poison(ContentDefinitions content, string skillKey)
@@ -707,12 +721,6 @@ namespace Pit.Tests.Combat
         {
             sim.OrderSkill(shooter, Shoot, target);
             sim.Tick();
-        }
-
-        private void AddModifier(SimTestWorld sim, Entity unit, StatType stat, int flat)
-        {
-            sim.EntityManager.GetBuffer<StatModifier>(unit).Add(new StatModifier { Stat = stat, Flat = flat });
-            sim.EntityManager.SetComponentEnabled<StatsDirty>(unit, true);
         }
 
         private Entity[] Projectiles(SimTestWorld sim)

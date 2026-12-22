@@ -117,6 +117,7 @@ namespace Pit.Sim.Combat
                     Level = projectile.Level,
                     Stats = projectile.SourceStats,
                     Crit = projectile.Crit,
+                    IsShot = true,
                     // Its last step; one that lands in the tick it left in has flown none and is over the target's body.
                     ShotWay = math.normalizesafe(velocities[entity].Linear.xy, math.normalizesafe(way)),
                 };

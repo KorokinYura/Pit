@@ -80,7 +80,8 @@ namespace Pit.Tests.PlayMode
         private const int WarmUpFrames = 120;
         // Units get a new walk target this often (frames), so they keep walking among the walls and props.
         private const int OrderFrames = 120;
-        // Arrows in the air in every measured frame: as many as the screen may hold characters to shoot them.
+        // Arrows in the air in every measured frame: as many as the screen may hold characters to shoot them, all at once. That
+        // is a volley's peak, harsher than play, where 50 archers keep about 10 to 14 in the air.
         private const int ArrowCount = 50;
         // An arrow this near its target (tiles) turns to another one: more than it and the target walk toward each other in
         // the three ticks the longest frame may hold (Maximum Allowed Timestep), so none lands.
@@ -412,7 +413,7 @@ namespace Pit.Tests.PlayMode
 
             string PartsOf(List<int> measured)
             {
-                var markers = new[] { "Pit.HitReactions.Sync", "Pit.HitEffects.Sync", "Pit.HitNumbers.Sync", "Default World Unity.Entities.FixedStepSimulationSystemGroup" };
+                var markers = new[] { "Pit.UnitViews.Sync", "Pit.ProjectileViews.Sync", "Pit.HitReactions.Sync", "Pit.HitEffects.Sync", "Pit.HitNumbers.Sync", "Default World Unity.Entities.FixedStepSimulationSystemGroup" };
                 var times = markers.Select(name => $"{name} {measured.Average(i => frames.MarkerMsAt(i, name)):F3} ms (worst {measured.Max(i => frames.MarkerMsAt(i, name)):F3})");
                 return $"{string.Join(", ", times)}, the camera render {measured.Average(i => frames.RenderMs[i]):F2} ms (worst {measured.Max(i => frames.RenderMs[i]):F2})";
             }

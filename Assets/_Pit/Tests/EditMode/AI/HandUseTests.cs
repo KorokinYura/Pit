@@ -1,6 +1,5 @@
 using System.Linq;
 using NUnit.Framework;
-using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -79,7 +78,7 @@ namespace Pit.Tests.AI
         {
             using var sim = HandUseWorld(ShotContent());
             var hero = Hero(sim);
-            PutSkill(sim, hero, Slot, "shoot");
+            PutSkill(sim, hero, Slot, ShootContent.Shoot);
             var rat = sim.SpawnEnemy("rat", "arena", _behindTree);
             sim.Tick();
             if (isAttackOrdered)
@@ -91,7 +90,7 @@ namespace Pit.Tests.AI
             sim.Tick();
 
             AssertRefused(sim, hero, "No clear shot.");
-            AssertNotUsed(sim, hero, "shoot");
+            AssertNotUsed(sim, hero, ShootContent.Shoot);
         }
 
         /// <summary>A shot by hand goes to the nearest enemy with a clear line, past the attack order's target without one.</summary>
@@ -100,7 +99,7 @@ namespace Pit.Tests.AI
         {
             using var sim = HandUseWorld(ShotContent());
             var hero = Hero(sim);
-            PutSkill(sim, hero, Slot, "shoot");
+            PutSkill(sim, hero, Slot, ShootContent.Shoot);
             sim.SpawnEnemy("rat", "arena", new float2(1.5f, 8.5f));
             var nearest = sim.SpawnEnemy("rat", "arena", _inTheOpen);
             var blocked = sim.SpawnEnemy("rat", "arena", _behindTree);
@@ -113,7 +112,7 @@ namespace Pit.Tests.AI
             Click(sim, hero, Slot);
             sim.Tick();
 
-            AssertUsedNow(sim, hero, "shoot");
+            AssertUsedNow(sim, hero, ShootContent.Shoot);
             Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(nearest));
         }
 
@@ -123,11 +122,10 @@ namespace Pit.Tests.AI
         {
             using var sim = HandUseWorld(ShotContent());
             var hero = Hero(sim);
-            PutSkill(sim, hero, Slot, "shoot");
+            PutSkill(sim, hero, Slot, ShootContent.Shoot);
             if (hasBonus)
             {
-                sim.EntityManager.GetBuffer<StatModifier>(hero).Add(new StatModifier { Stat = StatType.ShotRange, Flat = 10 });
-                sim.EntityManager.SetComponentEnabled<StatsDirty>(hero, true);
+                sim.AddModifier(hero, StatType.ShotRange, 10);
             }
 
             var rat = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 9.6f));
@@ -137,7 +135,7 @@ namespace Pit.Tests.AI
 
             if (hasBonus)
             {
-                AssertUsedNow(sim, hero, "shoot");
+                AssertUsedNow(sim, hero, ShootContent.Shoot);
                 Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(rat));
             }
             else
@@ -152,7 +150,7 @@ namespace Pit.Tests.AI
         {
             var content = ShotContent();
             var warrior = content.Classes.Find(c => c.Key == "warrior");
-            warrior.BasicAttackSkill = "shoot";
+            warrior.BasicAttackSkill = ShootContent.Shoot;
             warrior.Skills.Remove("slash");
             using var sim = HandUseWorld(content);
             var hero = Hero(sim);
@@ -163,7 +161,7 @@ namespace Pit.Tests.AI
             var inTheOpen = sim.SpawnEnemy("rat", "arena", _inTheOpen);
             sim.Tick(2);
 
-            Assert.That((SwingOf(sim, hero).SkillId, SwingOf(sim, hero).Target), Is.EqualTo((new ContentId("shoot"), inTheOpen)));
+            Assert.That((SwingOf(sim, hero).SkillId, SwingOf(sim, hero).Target), Is.EqualTo((new ContentId(ShootContent.Shoot), inTheOpen)));
             Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False);
         }
 
@@ -1102,18 +1100,7 @@ namespace Pit.Tests.AI
         /// <summary>A test world in which enemies don't decide.</summary>
         private SimTestWorld HandUseWorld(ContentDefinitions? content = null)
         {
-            var sim = new SimTestWorld(content);
-            try
-            {
-                sim.DisableSystem<EnemyDecisionSystem>();
-            }
-            catch
-            {
-                sim.Dispose();
-                throw;
-            }
-
-            return sim;
+            return new SimTestWorld(content, enemyDecisions: false);
         }
 
         private Entity Hero(SimTestWorld sim)
@@ -1172,13 +1159,12 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// The content with "shoot", a skill that flies 7 tiles, and a tree on the line from the entry to
+        /// The content with <see cref="ShootContent.Shoot"/>, a skill that flies 7 tiles, and a tree on the line from the entry to
         /// <see cref="_behindTree"/>.
         /// </summary>
         private ContentDefinitions ShotContent()
         {
-            var content = Content();
-            content.Skills.Add(new SkillDefinition { Key = "shoot", Target = SkillTarget.Enemy, Range = 7f, CooldownTicks = 10, DamagePercent = 100, ProjectileSpeed = 12f });
+            var content = new ShootContent().Add(Content());
             content.Locations.Find(location => location.Key == "arena").BlockedCells.Add(new int2(3, 1));
             return content;
         }

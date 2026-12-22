@@ -7,6 +7,7 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
+using Unity.Profiling;
 using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -32,6 +33,7 @@ namespace Pit.Presentation.Projectiles
         private readonly ContentAssetIndex _assets;
         private readonly EntityQuery _query;
         private readonly EntityViewSet<ProjectileView> _views;
+        private readonly ProfilerMarker _syncMarker = new ProfilerMarker("Pit.ProjectileViews.Sync");
 
         public ProjectileViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, PresentationScene scene, PresentationConfig config, ContentAssetIndex assets, ViewDestroyer destroyer)
         {
@@ -57,6 +59,7 @@ namespace Pit.Presentation.Projectiles
         /// <summary>Call after <see cref="WatchedLocation.Refresh"/> and <see cref="TickClock.Observe"/> of the same frame.</summary>
         public void Sync(float now)
         {
+            using var marker = _syncMarker.Auto();
             _views.BeginFrame();
             // Most frames nothing flies anywhere.
             if (_watched.IsLocation && !_query.IsEmptyIgnoreFilter)
