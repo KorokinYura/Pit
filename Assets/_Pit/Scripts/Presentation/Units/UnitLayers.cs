@@ -110,6 +110,13 @@ namespace Pit.Presentation.Units
             return _shown;
         }
 
+        /// <summary>The trail a character drawn with a choice leaves: its main hand's, else its off hand's.</summary>
+        public SwingTrail TrailOf(ReadOnlySpan<WornGear> gear)
+        {
+            var trail = gear[(int)UnitLayer.MainHand].Trail;
+            return trail != SwingTrail.None ? trail : gear[(int)UnitLayer.OffHand].Trail;
+        }
+
         /// <summary>Shows a choice on a view. Call after the view's body look is applied.</summary>
         public void Apply(UnitView view, ReadOnlySpan<WornGear> gear)
         {
@@ -282,11 +289,11 @@ namespace Pit.Presentation.Units
             }
 
             var (clips, kind) = ClipsFor(look, layer, item.Equipment);
-            return Fit(clips, body, $"Item '{item.name}' has {kind} clips", look.Tint);
+            return Fit(clips, body, $"Item '{item.name}' has {kind} clips", look.Tint, look.Trail);
         }
 
         /// <summary>Clips drawn with a tint when they fit the body; none hide the layer, clips that don't fit hide it with a warning.</summary>
-        private WornGear Fit(GearClips? clips, BodyLook body, string owner, Color tint)
+        private WornGear Fit(GearClips? clips, BodyLook body, string owner, Color tint, SwingTrail trail = SwingTrail.None)
         {
             if (clips == null || clips.IsEmpty)
             {
@@ -300,7 +307,7 @@ namespace Pit.Presentation.Units
                 return _hidden;
             }
 
-            return new WornGear(clips, tint);
+            return new WornGear(clips, tint, trail);
         }
 
         /// <summary>

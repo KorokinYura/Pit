@@ -17,6 +17,13 @@ namespace Pit.Presentation.Units
             return frameCount > 0 ? Mathf.Min(FramesSince(framesPerSecond, elapsed), frameCount - 1) : 0;
         }
 
+        /// <summary>The frame of a clip played once that then ends: -1 once it is over.</summary>
+        public int PassingFrame(int frameCount, float framesPerSecond, float elapsed)
+        {
+            int frame = FramesSince(framesPerSecond, elapsed);
+            return frame < frameCount ? frame : -1;
+        }
+
         /// <summary>
         /// The frame of an attack clip <paramref name="elapsed"/> seconds after its swing started, so that its
         /// <paramref name="hitFrame"/> shows exactly at the impact, <paramref name="secondsToImpact"/> after the start: the

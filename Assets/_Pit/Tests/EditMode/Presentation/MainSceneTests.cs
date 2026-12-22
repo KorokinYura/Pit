@@ -60,6 +60,7 @@ namespace Pit.Tests.Presentation
                 AssertLootLook(config);
                 AssertNumberLook(config);
                 AssertReactionLook(config);
+                AssertHitEffectLook(config);
                 AssertFollowCamera(presentation, config);
                 var eventSystem = FindInScene<EventSystem>(scene);
                 Assert.That(eventSystem.GetComponent<InputSystemUIInputModule>(), Is.Not.Null, "the EventSystem reads the Input System");
@@ -359,6 +360,14 @@ namespace Pit.Tests.Presentation
             Assert.That(config.RecoilSeconds, Is.GreaterThan(0f));
             Assert.That(config.RecoilDistance, Is.GreaterThan(0f).And.LessThan(0.5f), "a few pixels");
             Assert.That(config.CritRecoilScale, Is.GreaterThan(1f), "a crit's is longer");
+        }
+
+        /// <summary>The shipped hit effects' place and limits (HitArtImportTests has their clips).</summary>
+        private void AssertHitEffectLook(PresentationConfig config)
+        {
+            Assert.That(config.HitEffectOrder + 2, Is.LessThan(0), "the stars, the topmost, too are below the health bars");
+            Assert.That(config.HitHeightShare, Is.GreaterThan(0f).And.LessThan(1f), "on the body");
+            Assert.That(config.HitDebrisMax, Is.GreaterThan(0).And.LessThan(config.HitEffectMax), "the trails and stars are the last to go missing");
         }
 
         /// <summary>

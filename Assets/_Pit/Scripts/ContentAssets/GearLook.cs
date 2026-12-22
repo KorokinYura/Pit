@@ -5,7 +5,7 @@ namespace Pit.ContentAssets
 {
     /// <summary>
     /// How a main-slot item is drawn on a character: its clips when worn in its own slot, the clips of a one-handed
-    /// weapon held in the off hand (dual wield), a cloak's clips over the shoulders, and a tint.
+    /// weapon held in the off hand (dual wield), a cloak's clips over the shoulders, a tint, and the trail its swing leaves.
     /// </summary>
     [Serializable]
     public sealed class GearLook
@@ -18,5 +18,7 @@ namespace Pit.ContentAssets
         public GearClips Over = new GearClips();
         [Tooltip("Multiplies the gear's colors; white draws the sprites as they are.")]
         public Color Tint = Color.white;
+        [Tooltip("The trail its swing leaves when it lands: Blade for a one-handed weapon, Wide for a two-handed one, None for everything that doesn't swing. A weapon that isn't drawn (no clips in the hand that holds it, or clips that don't fit the body) leaves none either.")]
+        public SwingTrail Trail;
     }
 }

@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Pit.Commands;
 using Pit.ContentAssets;
 using Pit.Presentation;
+using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
@@ -49,6 +50,8 @@ namespace Pit.Tests.Support
 
         /// <summary>The shipped health bar's fill.</summary>
         public const string HealthBarFillPath = "Assets/_Pit/Art/Placeholders/health_bar_fill.png";
+
+        private const float HitFramesPerSecond = 20f;
 
         private readonly List<Object> _created = new List<Object>();
 
@@ -171,6 +174,24 @@ namespace Pit.Tests.Support
             Config.RecoilSeconds = 0.3f;
             Config.RecoilDistance = 0.11f;
             Config.CritRecoilScale = 1.35f;
+            // The shipped art's frame counts.
+            Config.HitEffects = new HitEffectClips
+            {
+                Trail = CreateClip(3, HitFramesPerSecond),
+                TrailCrit = CreateClip(3, HitFramesPerSecond),
+                TrailWide = CreateClip(4, HitFramesPerSecond),
+                TrailWideCrit = CreateClip(4, HitFramesPerSecond),
+                Impact = CreateClip(3, HitFramesPerSecond),
+                ImpactCrit = CreateClip(3, HitFramesPerSecond),
+                Blood = new[] { CreateClip(9, HitFramesPerSecond), CreateClip(9, HitFramesPerSecond) },
+                BloodCrit = CreateClip(10, HitFramesPerSecond),
+                Dust = CreateClip(8, HitFramesPerSecond),
+                Heal = CreateClip(18, HitFramesPerSecond),
+            };
+            Config.HitEffectOrder = -3;
+            Config.HitHeightShare = 0.45f;
+            Config.HitDebrisMax = 100;
+            Config.HitEffectMax = 150;
             Config.Village = Track(ScriptableObject.CreateInstance<VillageConfig>());
             Config.Village.Seed = 1;
             Config.Village.WalkSpeed = 2f;
@@ -294,9 +315,9 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>A clip of distinct generated frames (pivot at the feet).</summary>
-        public SpriteClip CreateClip(int frames)
+        public SpriteClip CreateClip(int frames, float framesPerSecond = 8f)
         {
-            var clip = new SpriteClip { Frames = new Sprite[frames] };
+            var clip = new SpriteClip { Frames = new Sprite[frames], FramesPerSecond = framesPerSecond };
             for (int i = 0; i < frames; i++)
             {
                 clip.Frames[i] = CreateSprite(Color.white, new Vector2(0.5f, 0f));

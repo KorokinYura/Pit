@@ -28,6 +28,7 @@ namespace Pit.Presentation
         private readonly FieldDetails _details;
         private readonly UnitViews _units;
         private readonly HitReactions _reactions;
+        private readonly HitEffects _effects;
         private readonly PropFade _fade;
         private readonly HitNumbers _numbers;
         private readonly LootViews _loot;
@@ -41,7 +42,7 @@ namespace Pit.Presentation
         private readonly HubWalkers _walkers;
         private readonly CameraRig _camera;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, HitReactions reactions, PropFade fade, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, HitReactions reactions, HitEffects effects, PropFade fade, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
         {
             _screen = screen;
             _watched = watched;
@@ -53,6 +54,7 @@ namespace Pit.Presentation
             _details = details;
             _units = units;
             _reactions = reactions;
+            _effects = effects;
             _fade = fade;
             _numbers = numbers;
             _loot = loot;
@@ -86,6 +88,8 @@ namespace Pit.Presentation
             _units.Sync(now);
             // On the views just drawn, this tick's corpses and bodies too; scaled time, so they stand still in a paused game.
             _reactions.Sync(now);
+            // Where those views stand; under the numbers, on the same time.
+            _effects.Sync(now);
             // Unscaled: a fade is a view effect, so it finishes while the game is paused or sped up.
             _fade.Sync(Time.unscaledDeltaTime);
             _numbers.Sync(now);

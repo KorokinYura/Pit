@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Presentation;
+using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
@@ -139,6 +140,40 @@ namespace Pit.Tests.Presentation
             Assert.That(units.CorpseCount, Is.EqualTo(1), "precondition: it fell");
             Assert.That(view!.Flash, Is.EqualTo(FlashKind.Enemy));
             Assert.That(view.Body.sharedMaterial, Is.Not.SameAs(view.OwnMaterial));
+        }
+
+        /// <summary>
+        /// The effects come after the unit views and the tick's events: in the frame that first sees a killing blow its
+        /// effects are drawn, at the feet of the corpse drawn in that frame.
+        /// </summary>
+        [Test]
+        public void Loop_EnemyKilled_EffectsInTheSameFrame()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            var builder = new ContainerBuilder();
+            new SimInstaller(sim.World).Install(builder);
+            new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, TestSettings.Make()).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
+            builder.RegisterInstance(rig.NameColors);
+            using var container = builder.Build();
+            var loop = container.Resolve<IReadOnlyList<ILateTickable>>().OfType<PresentationLoop>().Single();
+            var hero = sim.Hire("hero", "warrior");
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            var rat = sim.SpawnEnemy("rat", "field", new float2(12.5f, 12.5f));
+            sim.Tick();
+            loop.LateTick();
+            Assert.That(container.Resolve<UnitViews>().TryGetView(rat, out var view), Is.True, "precondition: drawn alive");
+
+            sim.RequestDamage(rat, 100000, source: hero);
+            sim.Tick();
+            loop.LateTick();
+
+            Assert.That(container.Resolve<HitEffects>().ActiveCount, Is.GreaterThan(0));
+            var dust = rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().Single(renderer => rig.Config.HitEffects.Dust.Frames.Contains(renderer.sprite));
+            Assert.That(dust.transform.position, Is.EqualTo(view!.Root.transform.position));
         }
 
         private (ThresholdKind Kind, int Percent)[] ThresholdsAsked(SimTestWorld sim)

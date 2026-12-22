@@ -682,6 +682,7 @@ namespace Pit.Tests.Presentation
             broken.Look.Die = new SpriteClip();
             broken.Look.Tint = Color.cyan;
             broken.Look.ShadowWidth = 0.7f;
+            broken.Look.Trail = SwingTrail.Blade;
             var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
             catalog.Assets.Add(broken);
             var warnings = new List<string>();
@@ -709,6 +710,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(look.Die, Is.SameAs(fallback.Die));
                 Assert.That(look.Tint, Is.EqualTo(Color.cyan));
                 Assert.That(look.ShadowWidth, Is.EqualTo(0.7f), "its own shadow");
+                Assert.That(look.Trail, Is.EqualTo(SwingTrail.Blade), "its own trail");
                 Assert.That(warnings, Has.Count.EqualTo(1), "logged once per look");
                 Assert.That(warnings[0], Does.Contain("warrior").And.Contain("Walk").And.Contain("Attack").And.Contain("Die").And.Not.Contain("Idle"));
 

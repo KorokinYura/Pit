@@ -1,6 +1,6 @@
 # Interface and graphics
 
-**Interface files (split on 2026-12-19, text moved verbatim):** this file keeps the camera, the controls, the look, the two kinds of windows, the global windows, the hub's windows, the planned interface, the planned hit feedback, the hit reactions, the health bars and the loot on the field, the damage and heal numbers and the settings. The rest:
+**Interface files (split on 2026-12-19, text moved verbatim):** this file keeps the camera, the controls, the look, the two kinds of windows, the global windows, the hub's windows, the planned interface, the planned shake, the hit reactions and effects, the health bars and the loot on the field, the damage and heal numbers and the settings. The rest:
 
 - [interface-bars-and-panels.md](interface-bars-and-panels.md): the bottom bar, the top bar, the group panel, the groups window.
 - [interface-character-windows.md](interface-character-windows.md): the inventory, skills, stats and enhancement windows.
@@ -84,13 +84,9 @@ Decided with Yura in the Plan 05 discussion (2026-12-09) and built by `docs/plan
 - Weather and night are only the look: they change no rule, so combat never depends on them or on which group is watched. **[Yura, 2026-12-08]**
 - **[builder]** Night is a time of day, not a weather: a day and night cycle on the presentation's own clock (real time while the game runs; its length in `PresentationConfig`) darkens the watched outdoor location at night, and any weather can come at night too (rain at night). Each outdoor location has its own weather, which changes now and then (each weather lasts a random time within a range in `PresentationConfig`) with a smooth transition; indoor locations (the cellar, dungeons) have neither weather nor night, which the location asset marks (`IsIndoor`). Weather rolls use the presentation's own random, never the simulation's, so they shift no game roll. Since only the watched location is drawn, the weather lives entirely in the presentation; it and the time of day are not saved. Night stays dark enough to feel but never hides units, damage numbers or clicks. Swaying grass and trees are drawn by animating their tiles' sprites, so the map stays the same painted Tilemap. A setting turns weather and night off (saved with the settings, apart from the game save).
 
-## Planned: hit feedback **[Yura, 2026-12-21]**
+## Planned: the crit's shake **[Yura, 2026-12-21]**
 
-- An attack and the one who is hit both show it: the weapon leaves a white trail; the one who is hit flashes (built, see Hit reactions below), with a burst of blood and dust; an enemy also recoils a little (built, there too); a crit's trail and burst are gold and bigger. Yura chose this look from four drawn styles. **[Yura]** A killing blow has no look of its own, the blood has no switch, and a beast's bite leaves only the burst, no trail. **[Yura, 2026-12-22]** **[builder]** An enemy that dies of the hit bleeds like any other.
-- **[builder]** A heal (a skill's or a potion's, on each unit healed) has a green ring and rising crosses beside its flash. Regeneration and restored mana show only their numbers. A tick of poison comes with a small cloud of sour gas around the one it hurts, without a flash, blood or recoil. **[Yura, 2026-12-22]** **[builder]** The cloud is named by the effect, so bleeding and burning get their own later. The damage and heal numbers keep their colors (below).
-- **[builder]** Only a hit that lands shows effects, at its impact. The trail is the main hand weapon's, else the off hand's (one trail with two weapons, wider for a two-handed one); bare hands and bows leave none. Only so many effects play at once (`HitEffectMax`, and `HitDebrisMax` for blood, dust and clouds). Buffs, debuffs and stances get no new look.
-- The screen shake when one of the player's characters lands a crit is a setting, off by default. **[builder; Yura is not sure he wants it]**
-- **[builder]** Drawing only: the shake never moves a body, changes a range or slows the game. Arrows and spells get their own effects together with their skills.
+- The screen shake when one of the player's characters lands a crit is a setting, off by default. **[builder; Yura is not sure he wants it]** **[builder]** Drawing only: it never moves a body, changes a range or slows the game.
 
 ## Hit reactions **[Yura, 2026-12-21]**
 
@@ -100,6 +96,16 @@ Decided with Yura in the Plan 05 discussion (2026-12-09) and built by `docs/plan
 - **[builder]** The one who dies of the hit flashes as it falls, without a recoil.
 - Damage over time makes no flash and no recoil. **[Yura, 2026-12-22]** **[builder]** Nor does regeneration or restored mana.
 - **[builder]** A new hit starts both again; one that can start no recoil (no drawn attacker) restarts only the flash and lets a running recoil finish. Of several at the same moment on one unit, a hit is shown over a heal and a crit over a plain hit; a heal never cuts a recoil short.
+
+## Hit effects **[Yura, 2026-12-21]**
+
+- A hit is seen on both sides: the attacker's weapon leaves a white trail, and the one who is hit has a star, a burst of blood and dust at its feet. A crit's trail and star are gold and bigger, and its blood is more. Yura chose this look from four drawn styles. **[Yura]** A killing blow has no look of its own, the blood has no switch, and a beast's bite leaves only the burst, no trail. **[Yura, 2026-12-22]** **[builder]** An enemy that dies of the hit bleeds like any other.
+- **[builder]** Only a hit that lands shows effects, at its impact, together with its number. The blood flies away from the attacker. The trail is the main hand weapon's, else the off hand's: one trail per swing, with two weapons too, gold if any of its hits crit, and wider for a two-handed weapon. Bare hands and bows leave none; a bandit's blade leaves one. Each weapon's and enemy's look names its trail (`Trail`).
+- A tick of poison comes with a small cloud of sour gas around the one it hurts, without a flash, blood or recoil. **[Yura, 2026-12-22]** **[builder]** The effect names its cloud (`TickClip`), so bleeding and burning get their own later; an effect without one shows only the number.
+- **[builder]** A heal (a skill's or a potion's, on each unit healed) has a green ring and rising crosses at the feet. Regeneration and restored mana show only their numbers.
+- **[builder]** The effects lie over the units and under the health bars and the numbers. Only so many play at once (`HitEffectMax`, and `HitDebrisMax` for blood, dust and clouds, which stop first). The star lies over the trail. Buffs, debuffs and stances have no such look.
+- **[builder]** An effect stays where it started. The trail points the way the attacker faces, even if the one who is hit is behind it. The effects stand still while the game is paused, and a change of the watched location clears them.
+- **Planned [builder]:** arrows and spells get their own effects together with their skills.
 
 ## Health bars on the field **[Yura, 2026-12-21]**
 

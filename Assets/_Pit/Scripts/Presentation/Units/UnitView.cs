@@ -81,6 +81,11 @@ namespace Pit.Presentation.Units
         /// <summary>The body's color as last styled (its look's tint, times a character's skin tone); a corpse fades from it.</summary>
         public Color BodyTint { get; set; }
 
+        /// <summary>
+        /// The trail its swing leaves, as last styled: a character's main hand's, else its off hand's; an enemy's own.
+        /// </summary>
+        public SwingTrail Trail { get; set; }
+
         /// <summary>The appearance its layers were last applied with; null for a unit without one.</summary>
         public Appearance? Appearance { get; set; }
 

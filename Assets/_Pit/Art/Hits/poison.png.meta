@@ -1,0 +1,581 @@
+fileFormatVersion: 2
+guid: fd90b97d876fd284592c7d21e52e8995
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5005990984189769374
+    second: poison_0
+  - first:
+      213: -887327768880906463
+    second: poison_1
+  - first:
+      213: 3296144372841241373
+    second: poison_2
+  - first:
+      213: 16603674079127399
+    second: poison_3
+  - first:
+      213: -3208200363666331675
+    second: poison_4
+  - first:
+      213: 4963051859535109326
+    second: poison_5
+  - first:
+      213: 1857658034762302972
+    second: poison_6
+  - first:
+      213: -5585360812121815564
+    second: poison_7
+  - first:
+      213: 7711235960852598200
+    second: poison_8
+  - first:
+      213: 1898930808520803737
+    second: poison_9
+  - first:
+      213: 3523528926636673674
+    second: poison_10
+  - first:
+      213: 6677814888139664212
+    second: poison_11
+  - first:
+      213: -7244532632857069251
+    second: poison_12
+  - first:
+      213: -7557216322988057329
+    second: poison_13
+  - first:
+      213: 2972838720485653175
+    second: poison_14
+  - first:
+      213: -773878140454722295
+    second: poison_15
+  - first:
+      213: -8121592284304450590
+    second: poison_16
+  - first:
+      213: -8984235883147228998
+    second: poison_17
+  - first:
+      213: 5456052395330080762
+    second: poison_18
+  - first:
+      213: -5389354014036951801
+    second: poison_19
+  - first:
+      213: -656664820857703913
+    second: poison_20
+  - first:
+      213: -2306673615922718181
+    second: poison_21
+  - first:
+      213: -966447462286629428
+    second: poison_22
+  - first:
+      213: -3254951682718762220
+    second: poison_23
+  - first:
+      213: -841277356893297518
+    second: poison_24
+  - first:
+      213: 3414640856939450472
+    second: poison_25
+  - first:
+      213: 4588876995869757330
+    second: poison_26
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: poison_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a0041c8aca0e4447bf0551752747713
+      internalID: -5005990984189769374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_1
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9f402f865d74a04db43c7b5eb797340
+      internalID: -887327768880906463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_2
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2989a2575cacb73438e73110d0773fec
+      internalID: 3296144372841241373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_3
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d864777874d28ca47bec324ae9bbbeaa
+      internalID: 16603674079127399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_4
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25d417b49e347e54ca0123a7f8320cb5
+      internalID: -3208200363666331675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_5
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2fa60476f698ee48bfb972aa9fbfef0
+      internalID: 4963051859535109326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_6
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f29ecba5ff5c08642957c51c383d50e1
+      internalID: 1857658034762302972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_7
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1f0da3b1cddb5c41a280bd4e03e226d
+      internalID: -5585360812121815564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_8
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5680b64f7e86afe4b882366754a13e5f
+      internalID: 7711235960852598200
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_9
+      rect:
+        serializedVersion: 2
+        x: 522
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e81c5383dccee6c47b2d7976702070ec
+      internalID: 1898930808520803737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_10
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ab09b50a47971e94ebd9ef32ddb7e7ad
+      internalID: 3523528926636673674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_11
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 235533795180af348a37a6b1bb2e33d9
+      internalID: 6677814888139664212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_12
+      rect:
+        serializedVersion: 2
+        x: 696
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d5a01b72bf87d74b94f3715bc5bdc17
+      internalID: -7244532632857069251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_13
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b87af3989f93de49ba677673c128c95
+      internalID: -7557216322988057329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_14
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 953728e2c8f3e1b4d9228f4a9d13960f
+      internalID: 2972838720485653175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: poison_15
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 0
+        width: 56
+        height: 64
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 29a6fd956d1d58c44807278b21ded48a
+      internalID: -773878140454722295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 0ed800c0e9c34a945882aaa08de2aeca
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      poison_0: -5005990984189769374
+      poison_1: -887327768880906463
+      poison_10: 3523528926636673674
+      poison_11: 6677814888139664212
+      poison_12: -7244532632857069251
+      poison_13: -7557216322988057329
+      poison_14: 2972838720485653175
+      poison_15: -773878140454722295
+      poison_2: 3296144372841241373
+      poison_3: 16603674079127399
+      poison_4: -3208200363666331675
+      poison_5: 4963051859535109326
+      poison_6: 1857658034762302972
+      poison_7: -5585360812121815564
+      poison_8: 7711235960852598200
+      poison_9: 1898930808520803737
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

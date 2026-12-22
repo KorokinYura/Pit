@@ -9,6 +9,7 @@ using Pit.Sim.Physics;
 using TMPro;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace Pit.Presentation.Hits
@@ -57,6 +58,8 @@ namespace Pit.Presentation.Hits
         private Color _outlineColor;
         private float _outlineWidth;
 
+        private readonly ProfilerMarker _syncMarker = new ProfilerMarker("Pit.HitNumbers.Sync");
+
         public HitNumbers(CombatEvents events, WatchedLocation watched, UnitViews units, IsoProjection projection, PresentationScene scene, PresentationConfig config, GameSettings settings, PixelTextFactory texts, ViewDestroyer destroyer)
         {
             _events = events;
@@ -83,6 +86,7 @@ namespace Pit.Presentation.Hits
         /// <summary>Call after <see cref="CombatEvents.Sync"/> and <see cref="UnitViews.Sync"/> of the same frame, so a number starts where its target is drawn.</summary>
         public void Sync(float now)
         {
+            using var marker = _syncMarker.Auto();
             if (_watched.Changed)
             {
                 ReleaseAll();

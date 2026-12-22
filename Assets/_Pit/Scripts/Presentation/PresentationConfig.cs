@@ -1,4 +1,5 @@
 using Pit.ContentAssets;
+using Pit.Presentation.Hits;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using TMPro;
@@ -192,6 +193,21 @@ namespace Pit.Presentation
         public float RecoilDistance;
         [Tooltip("A crit slides it this many times farther.")]
         public float CritRecoilScale;
+
+        [Header("Hit effects")]
+        [Tooltip("The trails, stars, blood, dust and the heal's light.")]
+        public HitEffectClips HitEffects = new HitEffectClips();
+        [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails and the heal's light one above, the stars two above: all below the health bars, which are at order 0.")]
+        public int HitEffectOrder;
+        [Tooltip("Where on the one who is hit the star and the blood are: this share of the height of its look's first idle frame, from its feet.")]
+        [Range(0f, 1f)]
+        public float HitHeightShare;
+        [Tooltip("New blood, dust and damage over time's clips are drawn only while fewer effects than this are on screen, so in a crush the trails and stars are the last to go missing.")]
+        [Min(0)]
+        public int HitDebrisMax;
+        [Tooltip("The most effects on screen at once; a new one past it is not drawn.")]
+        [Min(0)]
+        public int HitEffectMax;
 
         [Header("Groups")]
         [Tooltip("How long a group still shows as in combat after the last tick a living enemy targeted one of its living members (seconds of simulation time), so the icon doesn't flicker between swings.")]
