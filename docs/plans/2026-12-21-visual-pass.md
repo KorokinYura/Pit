@@ -19,7 +19,7 @@
 3. Loot lies on the ground as its own item icon.
 4. A setting "don't show the helmet".
 5. Hits need effects and a reaction of the one who is hit, in the second of the four drawn styles (medium: a white trail and flash, a recoil, blood and dust, a crit in gold). Yura is not sure about its screen shake.
-6. The map edge must be solved for all four sides, for indoor maps and mountains too. A forest is not always right; no cliff drop. The approach of the second mock is fine for now: an edge kind per side, tall things only on the far sides, low ones on the near sides, then darkness.
+6. The map edge must be solved for all four sides, for indoor maps and mountains too. A forest is not always right; no cliff drop. The approach of the second mock is fine for now: an edge kind per side, tall things only on the far sides, low ones on the near sides, then darkness. (Replaced for the forest by the decisions of 2026-12-22 in M3: the same forest on every side.)
 7. The work runs in a second clone of the project, beside Plan 06.
 
 **Out of this plan:** redrawing the characters so they look less flat (Yura: later); the cellar's look (a placeholder location) but for its walls and floor (M3); arrow and spell effects (they come with their skills in Plan 06, M5 and later; M2 only leaves them a place to plug in); weather and night; enhancement glow; key rebinding.

@@ -464,6 +464,7 @@ namespace Pit.Tests.Content
         [Test]
         public void RoadsThatLeave_ReachTheMapsEnd()
         {
+            int checkedLocations = 0;
             var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
             foreach (var location in ShippedLocations())
             {
@@ -475,6 +476,7 @@ namespace Pit.Tests.Content
                     continue;
                 }
 
+                checkedLocations++;
                 Assert.That(edges.Roads, Is.Not.Empty, $"{location.name}: a road leaves through the forest");
                 var map = location.Map!;
                 var ground = PaintedTiles(map.Ground);
@@ -501,6 +503,8 @@ namespace Pit.Tests.Content
                     Assert.That(trees.Contains(wall.Value) && ways.Exists(place => Covers(cell, place, config)), Is.False, $"{location.name}: {wall.Value.name} at {cell} covers the road or the entry");
                 }
             }
+
+            Assert.That(checkedLocations, Is.GreaterThan(0), "precondition: a shipped location has a forest and its road");
         }
 
         [Test]
