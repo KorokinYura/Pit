@@ -39,7 +39,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _watched = new WatchedLocation(_sim.World);
             _props = new PropIndex();
-            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new MapSurroundings(_rig.Config, _rig.Destroyer), new GroundBlend(_rig.Destroyer), _props);
+            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer)), new GroundBlend(_rig.Destroyer), _props);
         }
 
         [TearDown]
@@ -276,32 +276,36 @@ namespace Pit.Tests.Presentation
             var field = SendAndWatch("a", "field");
             Draw();
             var fieldMap = _map.Instance!;
-            var shade = fieldMap.transform.Find("EdgeShade").GetComponent<Tilemap>();
-            var shadeTile = shade.GetTile(new Vector3Int(100, -3, 0));
-            Assert.That(shadeTile != null, Is.True, "precondition: the field's surroundings are shaded");
+            var shade = new DrawnShade(fieldMap).Mesh;
+            Assert.That(shade != null, Is.True, "precondition: the field's surroundings are shaded");
 
             SendAndWatch("b", "cellar");
             Draw();
 
             Assert.That(fieldMap == null, Is.True);
-            Assert.That(shadeTile == null, Is.True, "the field's runtime shade tiles are destroyed");
+            Assert.That(shade == null, Is.True, "the field's shade is destroyed");
             Assert.That(_map.Instance!.transform.Find("EdgeShade") == null, Is.True, "the cellar has no edges yet");
 
             // In and out again and again: the same scenery, and nothing left behind.
             int tiles = 0;
+            int meshes = 0;
             int propCount = 0;
             for (int visit = 0; visit < 3; visit++)
             {
                 _sim.Observe(field);
                 Draw();
                 int runtimeTiles = Resources.FindObjectsOfTypeAll<Tile>().Length;
+                int runtimeMeshes = Resources.FindObjectsOfTypeAll<Mesh>().Length;
+                Assert.That(new DrawnShade(_map.Instance!).Mesh != null, Is.True, $"visit {visit}: shaded");
                 if (visit > 0)
                 {
                     Assert.That(runtimeTiles, Is.EqualTo(tiles), $"visit {visit}");
+                    Assert.That(runtimeMeshes, Is.EqualTo(meshes), $"visit {visit}");
                     Assert.That(_props.Count, Is.EqualTo(propCount), $"visit {visit}");
                 }
 
                 tiles = runtimeTiles;
+                meshes = runtimeMeshes;
                 propCount = _props.Count;
                 Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(1));
                 _sim.Observe(Entity.Null);
@@ -524,18 +528,26 @@ namespace Pit.Tests.Presentation
             var prefab = location.Map!;
             Assert.That(drawn, Is.Not.SameAs(prefab), "an instance, not the prefab");
             // The prefab's own cells: past them the drawn map has its surroundings. The same cells hold ground; which tile may
-            // differ (a blend tile's cells hold its Under in play). Past the outline a prop may be left out in the dark
-            // (MapSurroundingsTests has where), never inside it.
+            // differ (a blend tile's cells hold its Under in play). A prop may be left out only where it is wholly dark.
             var bounds = prefab.Ground.cellBounds;
-            var outline = location.Edges.OutlineOf(new int2(bounds.xMax, bounds.yMax));
+            var size = new int2(bounds.xMax, bounds.yMax);
+            var outline = location.Edges.OutlineOf(size);
             foreach (var cell in bounds.allPositionsWithin)
             {
                 var prop = drawn.Walls.GetTile(cell);
-                bool isLeftOut = prop == null && outline.Distance(new float2(cell.x + 0.5f, cell.y + 0.5f)) > 0f;
+                bool isLeftOut = prop == null && IsWhollyDark(new float2(cell.x + 0.5f, cell.y + 0.5f));
                 if (drawn.Ground.HasTile(cell) != prefab.Ground.HasTile(cell) || (prop != prefab.Walls.GetTile(cell) && !isLeftOut))
                 {
                     Assert.Fail($"{prefab.name} is drawn otherwise at {cell}");
                 }
+            }
+
+            bool IsWhollyDark(float2 center)
+            {
+                float distance = outline.Distance(center);
+                var edge = location.Edges.EdgeAt(center, size);
+                // Props darken by half cells: a quarter of one before the dark already rounds to it.
+                return distance > 0f && (edge == null || _rig.Config.EdgeFade.Evaluate(math.min(distance + 0.25f, edge.Depth) / edge.Depth) >= 1f);
             }
         }
     }

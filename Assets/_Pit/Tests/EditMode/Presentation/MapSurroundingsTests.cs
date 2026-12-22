@@ -43,8 +43,9 @@ namespace Pit.Tests.Presentation
             _config.RoadGapDepth = 7;
             _config.RoadGapAside = 2;
             _config.RoadGapOnMap = 8;
-            _config.EdgeShadeSprite = _maps.CreateTile("shade", MapLayer.Ground, 64).sprite;
-            _surroundings = new MapSurroundings(_config, new ViewDestroyer());
+            _config.EdgeShadeMaterial = new Material(Shader.Find(PresentationRig.PathShader));
+            _created.Add(_config.EdgeShadeMaterial);
+            _surroundings = new MapSurroundings(_config, new EdgeShade(_config, new ViewDestroyer()));
             _ground = _maps.CreateTile("edge_ground_tile", MapLayer.Ground);
             _tree = _maps.CreateTile("tree_tile", MapLayer.Walls, 144);
             _tree.flags = TileFlags.LockColor;
@@ -91,11 +92,12 @@ namespace Pit.Tests.Presentation
 
             _surroundings.Draw(map, location);
 
+            var shade = new DrawnShade(map);
             for (int y = 0; y < _size.y; y++)
             {
                 var past = new Vector3Int(_size.x, y, 0);
                 Assert.That(map.Ground.HasTile(past) || map.Walls.HasTile(past), Is.False, $"nothing at {past}");
-                Assert.That(ShadeAt(map, past), Is.EqualTo(0f), "the camera's background is the darkness");
+                Assert.That(shade.Covers(past), Is.False, "the camera's background is the darkness");
             }
 
             Assert.That(map.Ground.HasTile(new Vector3Int(3, _size.y, 0)), Is.True, "the other sides have theirs");
@@ -199,13 +201,15 @@ namespace Pit.Tests.Presentation
             var cell = new Vector3Int(cut.x, cut.y, 0);
             Assert.That(location.Edges.OutlineOf(_size).Distance(Center(cell)), Is.GreaterThan(1f).And.LessThan(Depth), "precondition: past the arc, on the map");
             Assert.That(map.Ground.GetTile(cell), Is.SameAs(_maps.GroundTile));
-            Assert.That(ShadeAt(map, cell), Is.GreaterThan(0f).And.LessThan(1f));
+            var shade = new DrawnShade(map);
+            Assert.That(shade.Covers(cell), Is.True);
+            Assert.That(shade.At(cut.x, cut.y + 1), Is.GreaterThan(0f).And.LessThan(1f), "its outer corner");
             Assert.That(map.Walls.GetTile(cell), Is.SameAs(_tree));
             Assert.That(map.Walls.GetColor(cell).r, Is.LessThan(1f), "a wall prop darkens");
             Assert.That(map.Decor.GetTile(cell), Is.SameAs(_birch));
             Assert.That(map.Decor.GetColor(cell), Is.EqualTo(map.Walls.GetColor(cell)), "and decor as much");
             var inner = new Vector3Int(kept.x, kept.y, 0);
-            Assert.That(ShadeAt(map, inner), Is.EqualTo(0f));
+            Assert.That(shade.Covers(inner), Is.False);
             Assert.That(map.Walls.GetColor(inner), Is.EqualTo(Color.white));
         }
 
@@ -234,6 +238,7 @@ namespace Pit.Tests.Presentation
 
             _surroundings.Draw(map, location);
 
+            var shade = new DrawnShade(map);
             int leftOut = 0;
             int darkened = 0;
             for (int y = 0; y < size.y; y++)
@@ -242,7 +247,8 @@ namespace Pit.Tests.Presentation
                 {
                     var cell = new Vector3Int(x, y, 0);
                     float distance = outline.Distance(Center(cell));
-                    bool isWhollyDark = ShadeAt(map, cell) == 1f;
+                    // Props darken by half cells, so the last quarter of one rounds up to the depth.
+                    bool isWhollyDark = distance >= (hasEdge ? Depth - 0.25f : 1e-4f);
                     Assert.That(map.Walls.HasTile(cell), Is.EqualTo(!isWhollyDark), $"the tree at {cell}, {distance} past the arc");
                     Assert.That(map.Decor.HasTile(cell), Is.EqualTo(!isWhollyDark), $"the decor at {cell}");
                     Assert.That(map.Ground.GetTile(cell), Is.SameAs(_maps.GroundTile), $"the ground at {cell}");
@@ -251,9 +257,9 @@ namespace Pit.Tests.Presentation
                         Assert.That(map.Walls.GetColor(cell), Is.EqualTo(Color.white), $"{cell} is inside the outline");
                     }
 
-                    if (distance > Depth)
+                    if (distance > Depth + 1f)
                     {
-                        Assert.That(isWhollyDark, Is.True, $"{cell}, {distance} past the arc");
+                        Assert.That(shade.IsWhollyDark(cell), Is.True, $"{cell}, {distance} past the arc");
                     }
 
                     leftOut += isWhollyDark ? 1 : 0;
@@ -281,8 +287,9 @@ namespace Pit.Tests.Presentation
             _surroundings.Draw(map, location);
 
             Assert.That(location.Edges.OutlineOf(new int2(40, 40)).Distance(Center(beside)), Is.GreaterThan(Depth + 2f), "precondition: far past the strip");
-            Assert.That(ShadeAt(map, beside), Is.EqualTo(1f));
-            Assert.That(ShadeAt(map, new Vector3Int(-2, 38, 0)), Is.EqualTo(0f), "no farther");
+            var shade = new DrawnShade(map);
+            Assert.That(shade.IsWhollyDark(beside), Is.True);
+            Assert.That(shade.Covers(new Vector3Int(-2, 38, 0)), Is.False, "no farther");
         }
 
         /// <summary>Nor does the strip's own ground shine past its last cells.</summary>
@@ -293,11 +300,12 @@ namespace Pit.Tests.Presentation
 
             _surroundings.Draw(map, Location(Edge()));
 
-            Assert.That(ShadeAt(map, new Vector3Int(10, -Depth - 1, 0)), Is.EqualTo(1f));
-            Assert.That(ShadeAt(map, new Vector3Int(10, -Depth - 2, 0)), Is.EqualTo(0f));
+            var shade = new DrawnShade(map);
+            Assert.That(shade.IsWhollyDark(new Vector3Int(10, -Depth - 1, 0)), Is.True);
+            Assert.That(shade.Covers(new Vector3Int(10, -Depth - 2, 0)), Is.False);
         }
 
-        /// <summary>A side without an edge is dark from the outline on: what the map has past its arc is covered whole.</summary>
+        /// <summary>A side without an edge is dark from the outline on: every cell corner past the arc, and only those.</summary>
         [Test]
         public void CutCorner_EmptySide_DarkAtOnce()
         {
@@ -305,8 +313,15 @@ namespace Pit.Tests.Presentation
 
             _surroundings.Draw(map, Location(null, sideRadius: 8f));
 
-            Assert.That(ShadeAt(map, new Vector3Int(0, _size.y - 1, 0)), Is.EqualTo(1f));
-            Assert.That(ShadeAt(map, new Vector3Int(10, 8, 0)), Is.EqualTo(0f));
+            var shade = new DrawnShade(map);
+            var outline = new MapOutline(_size, 8f, 0f);
+            Assert.That(shade.IsWhollyDark(new Vector3Int(0, _size.y - 1, 0)), Is.True);
+            foreach (var (corner, alpha) in shade.Alphas)
+            {
+                Assert.That(alpha, Is.EqualTo(outline.Distance(corner) > 0f ? 1f : 0f), $"{corner}");
+            }
+
+            Assert.That(shade.Covers(new Vector3Int(10, 8, 0)), Is.False);
         }
 
         [Test]
@@ -317,7 +332,7 @@ namespace Pit.Tests.Presentation
 
             _surroundings.Draw(map, Location(Edge()));
 
-            Assert.That(ShadeAt(map, Vector3Int.zero), Is.EqualTo(0f));
+            Assert.That(new DrawnShade(map).Covers(Vector3Int.zero), Is.False);
             Assert.That(map.Walls.GetColor(Vector3Int.zero), Is.EqualTo(Color.white));
             Assert.That(map.Ground.HasTile(new Vector3Int(-1, -1, 0)), Is.True);
         }
@@ -329,12 +344,13 @@ namespace Pit.Tests.Presentation
 
             _surroundings.Draw(map, Location(Edge()));
 
+            var shade = new DrawnShade(map);
             for (int past = 0; past < Depth; past++)
             {
+                Assert.That(shade.At(10, -past), Is.EqualTo((float)past / Depth).Within(1e-5f), $"the corner {past} cells past the map");
                 var cell = new Vector3Int(10, -1 - past, 0);
-                // The curve at the cell's center, as a share of the depth; here it is a straight line.
+                // The curve at the cell's center, as a share of the depth; here it is a straight line, so the shade is as dark there.
                 float expected = (past + 0.5f) / Depth;
-                Assert.That(ShadeAt(map, cell), Is.EqualTo(expected).Within(1e-3f), $"{past} cells past the map");
                 if (past < Depth - 1)
                 {
                     // Tint and shade darken alike in linear color: what is left of the picture's own light is the same.
@@ -347,7 +363,156 @@ namespace Pit.Tests.Presentation
             }
         }
 
-        /// <summary>The shade is the config's darkness, thinned by the tile's alpha; a byte per channel in linear color, so within its step.</summary>
+        /// <summary>
+        /// Every corner of the shade has the curve's value at its own distance, not rounded: none inside the outline, all from
+        /// the depth on, round the arcs too.
+        /// </summary>
+        [Test]
+        public void Shade_EachCornerByItsOwnDistance()
+        {
+            var map = _maps.Create(_size);
+            var location = Location(Edge(), sideRadius: 8f, endRadius: 3f);
+            var outline = location.Edges.OutlineOf(_size);
+
+            _surroundings.Draw(map, location);
+
+            var shade = new DrawnShade(map);
+            int inside = 0;
+            int between = 0;
+            int dark = 0;
+            foreach (var (corner, alpha) in shade.Alphas)
+            {
+                float distance = outline.Distance(corner);
+                Assert.That(alpha, Is.EqualTo(math.saturate(distance / Depth)).Within(1e-5f), $"{corner}, {distance} past the outline");
+                Assert.That(distance > 0f || alpha == 0f, Is.True, $"{corner} is inside");
+                Assert.That(distance < Depth || alpha == 1f, Is.True, $"{corner} is past the depth");
+                inside += distance < 0f ? 1 : 0;
+                between += distance > 0f && distance < Depth && math.abs(distance * 2f - math.round(distance * 2f)) > 0.1f ? 1 : 0;
+                dark += distance > Depth ? 1 : 0;
+            }
+
+            Assert.That(inside, Is.GreaterThan(0), "the arc's cells reach into the map");
+            Assert.That(between, Is.GreaterThan(0), "precondition: distances that are no half cells");
+            Assert.That(dark, Is.GreaterThan(0));
+        }
+
+        /// <summary>
+        /// Two triangles on every cell that lies past the outline wholly or in part, up to the row past the strip: no gap and no
+        /// cell of its own brightness, since the corners are shared (<see cref="DrawnShade"/> refuses two vertices on one).
+        /// </summary>
+        [Test]
+        public void Shade_EveryCellPastTheOutline_WhollyOrPartly()
+        {
+            var map = _maps.Create(_size);
+            var location = Location(Edge(), sideRadius: 8f, endRadius: 3f);
+            var outline = location.Edges.OutlineOf(_size);
+
+            _surroundings.Draw(map, location);
+
+            var shade = new DrawnShade(map);
+            int crossed = 0;
+            foreach (var cell in Around())
+            {
+                var low = new float2(cell.x, cell.y);
+                float farthest = math.max(math.max(outline.Distance(low), outline.Distance(low + 1f)), math.max(outline.Distance(low + new float2(1f, 0f)), outline.Distance(low + new float2(0f, 1f))));
+                float center = outline.Distance(low + 0.5f);
+                if (center <= Depth + 1f)
+                {
+                    Assert.That(shade.Covers(cell), Is.EqualTo(farthest > 0f), $"{cell}, its farthest corner {farthest} past the outline");
+                }
+
+                crossed += center <= 0f && farthest > 0f ? 1 : 0;
+            }
+
+            Assert.That(crossed, Is.GreaterThan(0), "precondition: cells the arc cuts, their centers inside");
+            foreach (var cell in shade.Cells)
+            {
+                var triangles = shade.TrianglesOf(cell);
+                Assert.That(triangles, Has.Count.EqualTo(6), $"{cell}");
+                Assert.That(math.abs(Cross(triangles, 0)) + math.abs(Cross(triangles, 3)), Is.EqualTo(2), $"{cell} covered whole");
+                Assert.That(new HashSet<int2>(triangles), Has.Count.EqualTo(4), $"{cell}: all its corners");
+            }
+
+            int Cross(IReadOnlyList<int2> corners, int first)
+            {
+                var a = corners[first + 1] - corners[first];
+                var b = corners[first + 2] - corners[first];
+                return a.x * b.y - a.y * b.x;
+            }
+        }
+
+        /// <summary>Each cell is split between its two corners most alike, along the arc and not across it, so the splits show as no zigzag.</summary>
+        [Test]
+        public void Shade_SplitAlongTheArc()
+        {
+            var map = _maps.Create(_size);
+
+            _surroundings.Draw(map, Location(Edge(), sideRadius: 8f, endRadius: 3f));
+
+            var shade = new DrawnShade(map);
+            var ways = new HashSet<bool>();
+            foreach (var cell in shade.Cells)
+            {
+                float rising = math.abs(shade.At(cell.x, cell.y) - shade.At(cell.x + 1, cell.y + 1));
+                float falling = math.abs(shade.At(cell.x + 1, cell.y) - shade.At(cell.x, cell.y + 1));
+                if (math.abs(rising - falling) < 1e-3f)
+                {
+                    continue;
+                }
+
+                // The corners on the split are in both triangles.
+                int uses = 0;
+                foreach (var corner in shade.TrianglesOf(cell))
+                {
+                    uses += corner.Equals(cell) ? 1 : 0;
+                }
+
+                Assert.That(uses == 2, Is.EqualTo(rising < falling), $"{cell}");
+                ways.Add(uses == 2);
+            }
+
+            Assert.That(ways, Has.Count.EqualTo(2), "precondition: both ways");
+        }
+
+        /// <summary>The renderer's box holds the whole shade, so the camera never leaves out a part it sees.</summary>
+        [Test]
+        public void Shade_BoundsHoldEveryVertex()
+        {
+            var map = _maps.Create(_size);
+
+            _surroundings.Draw(map, Location(Edge()));
+
+            var shade = new DrawnShade(map);
+            Assert.That(shade.Mesh, Is.Not.Null);
+            var bounds = shade.Renderer!.bounds;
+            bounds.Expand(1e-3f);
+            foreach (var vertex in shade.Mesh!.vertices)
+            {
+                Assert.That(bounds.Contains(shade.Renderer.transform.TransformPoint(vertex)), Is.True, $"{vertex}");
+            }
+        }
+
+        /// <summary>The next map's shade is its own: nothing of the one before is left in it.</summary>
+        [Test]
+        public void Shade_DrawnAgain_OnlyItsOwn()
+        {
+            var first = _maps.Create(_size);
+            var second = _maps.Create(new int2(12, 12));
+            _surroundings.Draw(first, Location(Edge(), sideRadius: 8f));
+            _surroundings.Clear();
+
+            _surroundings.Draw(second, Location(Edge()));
+
+            var alphas = new DrawnShade(second).Alphas;
+            Assert.That(alphas, Is.Not.Empty);
+            var outline = new MapOutline(new int2(12, 12), 0f, 0f);
+            foreach (var (corner, alpha) in alphas)
+            {
+                Assert.That(alpha, Is.EqualTo(math.saturate(outline.Distance(corner) / Depth)).Within(1e-5f), $"{corner}");
+            }
+        }
+
+        /// <summary>The shade is the config's darkness, thinned by its alpha; in linear color, which the project blends in and a mesh's colors are taken for.</summary>
         [Test]
         public void Shade_InTheDarknessOfTheConfig()
         {
@@ -355,10 +520,15 @@ namespace Pit.Tests.Presentation
 
             _surroundings.Draw(map, Location(Edge()));
 
-            var shade = map.transform.Find("EdgeShade").GetComponent<Tilemap>().GetColor(new Vector3Int(10, -1, 0));
-            Assert.That(shade.r, Is.EqualTo(_config.EdgeDarkness.r).Within(0.02f));
-            Assert.That(shade.g, Is.EqualTo(_config.EdgeDarkness.g).Within(0.02f));
-            Assert.That(shade.b, Is.EqualTo(_config.EdgeDarkness.b).Within(0.02f));
+            var darkness = _config.EdgeDarkness.linear;
+            var colors = new DrawnShade(map).Colors;
+            Assert.That(colors, Is.Not.Empty);
+            foreach (var color in colors)
+            {
+                Assert.That(color.r, Is.EqualTo(darkness.r).Within(1e-5f));
+                Assert.That(color.g, Is.EqualTo(darkness.g).Within(1e-5f));
+                Assert.That(color.b, Is.EqualTo(darkness.b).Within(1e-5f));
+            }
         }
 
         /// <summary>Black comes out as black, not as the nearest color.</summary>
@@ -370,8 +540,9 @@ namespace Pit.Tests.Presentation
 
             _surroundings.Draw(map, Location(Edge()));
 
-            var shade = map.transform.Find("EdgeShade").GetComponent<Tilemap>().GetColor(new Vector3Int(10, -Depth - 1, 0));
-            Assert.That(shade, Is.EqualTo(Color.black));
+            var colors = new DrawnShade(map).Colors;
+            Assert.That(colors, Has.Some.EqualTo(Color.black));
+            Assert.That(colors, Has.All.Matches<Color>(color => color.r == 0f && color.g == 0f && color.b == 0f));
         }
 
         /// <summary>A curve that is whole before the depth: the strip's props go on up to there and no farther, its ground up to the depth.</summary>
@@ -383,11 +554,12 @@ namespace Pit.Tests.Presentation
 
             _surroundings.Draw(map, Location(Edge()));
 
+            var shade = new DrawnShade(map);
             for (int past = 0; past < Depth; past++)
             {
                 var cell = new Vector3Int(10, -1 - past, 0);
                 bool isWhollyDark = past + 0.5f >= Depth * 0.5f;
-                Assert.That(ShadeAt(map, cell), isWhollyDark ? Is.EqualTo(1f) : Is.LessThan(1f), $"{past} cells past the map");
+                Assert.That(shade.IsWhollyDark(cell), Is.EqualTo(isWhollyDark), $"{past} cells past the map");
                 Assert.That(map.Walls.HasTile(cell), Is.EqualTo(!isWhollyDark), $"the tree {past} cells past the map");
                 Assert.That(map.Ground.HasTile(cell), Is.True, $"the ground {past} cells past the map");
             }
@@ -400,13 +572,21 @@ namespace Pit.Tests.Presentation
             var map = _maps.Create(_size);
             _surroundings.Draw(map, Location(Edge()));
 
-            var renderer = map.transform.Find("EdgeShade").GetComponent<TilemapRenderer>();
-            Assert.That(renderer.sortingLayerName, Is.EqualTo("Ground"));
+            var renderer = new DrawnShade(map).Renderer;
+            Assert.That(renderer, Is.Not.Null);
+            Assert.That(renderer!.sortingLayerName, Is.EqualTo("Ground"));
             Assert.That(renderer.sortingOrder, Is.EqualTo(_config.EdgeShadeOrder));
-            Assert.That(renderer.mode, Is.EqualTo(TilemapRenderer.Mode.Chunk));
+            // Shared, not a copy: a copy would be left behind.
+            Assert.That(renderer.sharedMaterial, Is.SameAs(_config.EdgeShadeMaterial));
+            Assert.That(renderer.transform.localToWorldMatrix, Is.EqualTo(map.transform.localToWorldMatrix));
 
             var shipped = new ShippedPresentation().LoadConfig();
+            // Paths, loot and shadows follow on this layer in that order (MainSceneTests); props, decor and units have a layer above it.
             Assert.That(shipped.EdgeShadeOrder, Is.LessThan(shipped.PathOrder));
+            Assert.That(shipped.GroundLayer, Is.EqualTo("Ground"));
+            Assert.That(SortingLayer.GetLayerValueFromName("Ground"), Is.LessThan(SortingLayer.GetLayerValueFromName("Units")));
+            // In one render queue, or the queue would decide before the order does.
+            Assert.That(shipped.EdgeShadeMaterial.renderQueue, Is.EqualTo((int)UnityEngine.Rendering.RenderQueue.Transparent));
             foreach (var asset in new ShippedContent().LoadCatalog().Assets)
             {
                 if (asset is not LocationAsset { Map: { } painted } location)
@@ -425,7 +605,10 @@ namespace Pit.Tests.Presentation
                     AddBlending(blending, edge != null ? edge.Ground : null);
                 }
 
-                Assert.That(shipped.EdgeShadeOrder, Is.GreaterThan(painted.Ground.GetComponent<TilemapRenderer>().sortingOrder + blending.Count), location.name);
+                var ground = painted.Ground.GetComponent<TilemapRenderer>();
+                Assert.That(ground.sortingLayerName, Is.EqualTo(shipped.GroundLayer), location.name);
+                Assert.That(ground.sharedMaterial.renderQueue, Is.EqualTo(shipped.EdgeShadeMaterial.renderQueue), location.name);
+                Assert.That(shipped.EdgeShadeOrder, Is.GreaterThan(ground.sortingOrder + blending.Count), location.name);
             }
         }
 
@@ -440,7 +623,10 @@ namespace Pit.Tests.Presentation
 
             var past = new Vector3Int(10, -1, 0);
             Assert.That(map.Ground.GetTile(past), Is.SameAs(_ground));
-            Assert.That(ShadeAt(map, past), Is.EqualTo(0f));
+            var shade = new DrawnShade(map);
+            Assert.That(shade.At(10, 0), Is.EqualTo(0f));
+            Assert.That(shade.At(10, -1), Is.EqualTo(0f), "to its end");
+            Assert.That(shade.At(10, -2), Is.EqualTo(1f), "past it");
             Assert.That(map.Ground.HasTile(new Vector3Int(10, -2, 0)), Is.False);
         }
 
@@ -686,16 +872,16 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void Clear_DestroysTheRuntimeTiles()
+        public void Clear_DestroysTheShadesMesh()
         {
             var map = _maps.Create(_size);
             _surroundings.Draw(map, Location(Edge()));
-            var tile = map.transform.Find("EdgeShade").GetComponent<Tilemap>().GetTile(new Vector3Int(10, -2, 0));
-            Assert.That(tile != null, Is.True, "precondition: shaded");
+            var mesh = new DrawnShade(map).Mesh;
+            Assert.That(mesh != null, Is.True, "precondition: shaded");
 
             _surroundings.Clear();
 
-            Assert.That(tile == null, Is.True);
+            Assert.That(mesh == null, Is.True);
         }
 
         /// <summary>A prop's crown, some 7 cells tall and a cell to each side on the screen, is over the road's cell.</summary>
@@ -782,13 +968,6 @@ namespace Pit.Tests.Presentation
         private float Distance(Vector3Int cell)
         {
             return new MapOutline(_size, 0f, 0f).Distance(Center(cell));
-        }
-
-        /// <summary>The shade's alpha at a cell; 0 where there is none.</summary>
-        private float ShadeAt(LocationMap map, Vector3Int cell)
-        {
-            var layer = map.transform.Find("EdgeShade");
-            return layer != null && layer.GetComponent<Tilemap>().HasTile(cell) ? layer.GetComponent<Tilemap>().GetColor(cell).a : 0f;
         }
 
         private List<Vector3Int> CellsOf(Tilemap tilemap)

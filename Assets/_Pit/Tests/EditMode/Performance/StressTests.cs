@@ -597,8 +597,8 @@ namespace Pit.Tests.Performance
         /// camera at MaxZoom; <paramref name="place"/> points it and tells where the units stand. At the game's cadence (60 frames
         /// a second, the unit views synced untimed before it). Idle: nobody moves and every fade has settled, so the frames only
         /// find the covering props and write nothing. Busy: everyone walks 3 cells along x and back (teleported a step per tick),
-        /// through the props around them, so cells fade in and out. Finding the props over the units on the screen is timed once
-        /// more by itself after each busy frame: the rest of the busy time is the fading and its writes.
+        /// through the props around them, so cells fade in and out. Finding the props over the units it looks at is timed once
+        /// more by itself after each busy frame: the search alone, at least; the rest is the fading and its writes.
         /// </summary>
         private PropFadeRun MeasurePropFade(string setup, int unitCount, Func<PresentationFrame, PresentationRig, float2[]> place)
         {
@@ -625,6 +625,9 @@ namespace Pit.Tests.Performance
             frame.Observe(now);
             var standing = place(frame, rig);
             var screen = rig.Scene.ScreenRect();
+            float margin = rig.Config.PropFadeScreenMargin;
+            // What PropFade looks at: the screen and the margin around it.
+            var searched = new UnityEngine.Rect(screen.x - margin, screen.y - margin, screen.width + 2f * margin, screen.height + 2f * margin);
             var units = new Entity[unitCount];
             units[0] = hero;
             sim.Teleport(hero, standing[0]);
@@ -681,7 +684,7 @@ namespace Pit.Tests.Performance
                     long start = Stopwatch.GetTimestamp();
                     fade.Sync(frameSeconds);
                     run.BusyMs.Add(ElapsedMs(start));
-                    run.FindMs.Add(MeasureMs(() => FindCovering(frame, screen, over)));
+                    run.FindMs.Add(MeasureMs(() => FindCovering(frame, searched, over)));
                 }
 
                 int onScreen = CountOnScreen(frame.Units, screen);
@@ -690,7 +693,7 @@ namespace Pit.Tests.Performance
             }
 
             run.BusyWrites = fade.Writes - writesBefore;
-            TestContext.WriteLine($"[Stress] prop fade, {frame.Units.Visible.Count} units {setup}, {run.FewestOnScreen} to {run.MostOnScreen} on the screen, {run.UnderStrip} under the trees past the map ({FramesPerSecond} frames per second): idle {run.IdleMs.Average():F4} ms per sync (average, {run.IdleMs.Count} frames, worst {run.IdleMs.Max():F4} ms, {run.FadedAtRest} cells faded at rest, {run.IdleWrites} writes), busy {run.BusyMs.Average():F4} ms per sync (average, {run.BusyMs.Count} frames, worst {run.BusyMs.Max():F4} ms, {run.BusyWrites} writes; finding the props alone {run.FindMs.Average():F4} ms, worst {run.FindMs.Max():F4} ms)");
+            TestContext.WriteLine($"[Stress] prop fade, {frame.Units.Visible.Count} units {setup}, {run.FewestOnScreen} to {run.MostOnScreen} on the screen, {run.UnderStrip} under the trees past the map ({FramesPerSecond} frames per second): idle {run.IdleMs.Average():F4} ms per sync (average, {run.IdleMs.Count} frames, worst {run.IdleMs.Max():F4} ms, {run.FadedAtRest} cells faded at rest, {run.IdleWrites} writes), busy {run.BusyMs.Average():F4} ms per sync (average, {run.BusyMs.Count} frames, worst {run.BusyMs.Max():F4} ms, {run.BusyWrites} writes; the search for the props alone, at least {run.FindMs.Average():F4} ms, worst {run.FindMs.Max():F4} ms)");
             Assert.That(frame.Units.Visible.Count, Is.EqualTo(unitCount), "every unit drawn");
             return run;
         }
@@ -1379,12 +1382,15 @@ namespace Pit.Tests.Performance
             rig.Scene.Camera.orthographicSize = rig.Config.MaxZoom;
         }
 
-        /// <summary>Finds the props over every unit on the screen, as PropFade does.</summary>
-        private void FindCovering(PresentationFrame frame, UnityEngine.Rect screen, List<int> over)
+        /// <summary>
+        /// Finds the props over every unit in <paramref name="searched"/>, as PropFade does: the search alone, at least, since what
+        /// PropFade does with each prop it finds is not in it.
+        /// </summary>
+        private void FindCovering(PresentationFrame frame, UnityEngine.Rect searched, List<int> over)
         {
             foreach (var unit in frame.Units.Visible)
             {
-                if (screen.Overlaps(unit.PickBounds))
+                if (searched.Overlaps(unit.PickBounds))
                 {
                     over.Clear();
                     frame.Props.FindCovering(unit.PickBounds, unit.Feet, over);

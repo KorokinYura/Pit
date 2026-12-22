@@ -109,7 +109,7 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  EdgeShadeSprite: {fileID: 21300000, guid: 819918891e6ae4c4f9f2dcf2dc7aecde, type: 3}
+  EdgeShadeMaterial: {fileID: 2100000, guid: 6fcee03a5842158418789938ee9f5673, type: 2}
   EdgeShadeOrder: 8
   RoadGapDepth: 7
   RoadGapAside: 2

@@ -507,8 +507,9 @@ namespace Pit.Tests.Presentation
             }
 
             Assert.That(last, Is.EqualTo(1f).Within(1e-4f));
-            AssertManifestSprite(config.EdgeShadeSprite);
-            Assert.That(config.EdgeShadeSprite.texture.name, Is.EqualTo("edge_shade"));
+            Assert.That(config.EdgeShadeMaterial, Is.Not.Null);
+            Assert.That(config.EdgeShadeMaterial.shader.name, Is.EqualTo(PresentationRig.PathShader), "unlit, blended by alpha, in the mesh's own colors");
+            Assert.That(config.EdgeShadeMaterial.color, Is.EqualTo(Color.white), "and nothing but those");
         }
 
         /// <summary>

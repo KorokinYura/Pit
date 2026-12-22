@@ -112,7 +112,7 @@ namespace Pit.Tests.Support
             // Not the shipped values: any fade from nothing to darkness.
             Config.EdgeDarkness = new Color(0.02f, 0.03f, 0.02f);
             Config.EdgeFade = AnimationCurve.Linear(0f, 0f, 1f, 1f);
-            Config.EdgeShadeSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
+            Config.EdgeShadeMaterial = Track(new Material(Shader.Find(PathShader)));
             Config.EdgeShadeOrder = -1;
             Config.RoadGapDepth = 7;
             Config.RoadGapAside = 2;
@@ -294,7 +294,7 @@ namespace Pit.Tests.Support
         public HubPointer CreateHubPointer(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection)
         {
             var props = new PropIndex();
-            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, Destroyer), new GroundBlend(Destroyer), props);
+            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, new EdgeShade(Config, Destroyer)), new GroundBlend(Destroyer), props);
             return new HubPointer(Scene, watched, props, Looks, CreateHubWalkers(sim, watched, map, CreateRoster(sim, clock), projection));
         }
 

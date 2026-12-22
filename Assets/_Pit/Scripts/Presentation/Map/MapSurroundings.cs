@@ -13,13 +13,13 @@ namespace Pit.Presentation.Map
     /// and <see cref="PropIndex"/> read it: for every cell past the map's rounded outline (<see cref="LocationEdges"/>), up to
     /// the depth of its side's <see cref="MapEdgeAsset"/>, the edge's ground on the Ground tilemap, a prop on the Walls
     /// tilemap (so it blends, sorts and turns see-through as the map's own) and the darkness, thicker with the distance:
-    /// over the ground a shade in a tilemap of its own, on the props a tint. The map's own cells past the outline keep their
+    /// over the ground the <see cref="EdgeShade"/>, on the props a tint. The map's own cells past the outline keep their
     /// tiles and only darken. Where it is wholly dark no prop is drawn, the map's own neither: nothing of it would show but
     /// its shape, over the trees behind it. The roads that leave the map go on into the dark with no prop over them.
     /// </summary>
     public sealed class MapSurroundings
     {
-        // The darkness goes by half cells, so a few runtime tiles draw all of the shade.
+        // The props darken by half cells: a tilemap searches its distinct colors for every tile set, so they stay few.
         private const float StepsPerCell = 2f;
         // Ground blends half a cell over the cells beside it, so the ones around the last ground cells are dark too: one row
         // along a side, and round an arc those a diagonal step away.
@@ -28,23 +28,19 @@ namespace Pit.Presentation.Map
         // An instance field (static is kept for const); a profiler recorder finds the marker by its name.
         private readonly ProfilerMarker _drawMarker = new ProfilerMarker("Pit.MapSurroundings.Draw");
         private readonly PresentationConfig _config;
-        private readonly ViewDestroyer _destroyer;
-        // The shade tiles of the drawn map, by their alpha.
-        private readonly Dictionary<float, Tile> _shadeTiles = new Dictionary<float, Tile>();
+        private readonly EdgeShade _shade;
         // What the drawn map gets, gathered cell by cell and set at once.
         private readonly Dictionary<int2, TileBase> _roadTiles = new Dictionary<int2, TileBase>();
         private readonly HashSet<int2> _keptClear = new HashSet<int2>();
         private readonly List<Vector3Int> _groundCells = new List<Vector3Int>();
         private readonly List<TileBase> _groundTiles = new List<TileBase>();
-        private readonly List<Vector3Int> _shadeCells = new List<Vector3Int>();
-        private readonly List<TileBase> _shades = new List<TileBase>();
         private readonly List<TileChangeData> _walls = new List<TileChangeData>();
         private readonly List<TileChangeData> _decor = new List<TileChangeData>();
 
-        public MapSurroundings(PresentationConfig config, ViewDestroyer destroyer)
+        public MapSurroundings(PresentationConfig config, EdgeShade shade)
         {
             _config = config;
-            _destroyer = destroyer;
+            _shade = shade;
         }
 
         /// <summary>Draws the location's surroundings onto <paramref name="map"/>, its drawn instance.</summary>
@@ -69,15 +65,10 @@ namespace Pit.Presentation.Map
             Forget();
         }
 
-        /// <summary>Destroys the runtime tiles of the drawn map; call when the map goes.</summary>
+        /// <summary>Destroys the drawn map's shade; call when the map goes.</summary>
         public void Clear()
         {
-            foreach (var tile in _shadeTiles.Values)
-            {
-                _destroyer.Destroy(tile);
-            }
-
-            _shadeTiles.Clear();
+            _shade.Clear();
         }
 
         /// <summary>Walks every leaving road on into the dark: its ground tile on each cell, and the cells no prop may stand on.</summary>
@@ -125,13 +116,14 @@ namespace Pit.Presentation.Map
             }
         }
 
-        /// <summary>Goes over every cell past the outline, those of the map in its cut corners among them.</summary>
+        /// <summary>Goes over every cell past the outline, those of the map in its cut corners among them, and those the outline cuts.</summary>
         private void Gather(LocationMap map, LocationEdges edges, MapOutline outline, int2 size, EdgeScatter scatter)
         {
             // One row past the last cell that can be dark.
             int reach = edges.LargestDepth() + 2;
             // The map's cells this far from its sides are all on the outline's inner side.
             int cut = Mathf.CeilToInt(outline.LargestRadius);
+            _shade.Begin(map, edges, outline, size, reach);
             // The cell's axes in the tilemap's space, for a prop's shift.
             var origin = map.Walls.GetCellCenterLocal(Vector3Int.zero);
             var stepX = map.Walls.GetCellCenterLocal(Vector3Int.right) - origin;
@@ -153,13 +145,15 @@ namespace Pit.Presentation.Map
                     float distance = outline.Distance(center);
                     if (distance <= 0f)
                     {
+                        // Its far corners may lie past the arc.
+                        _shade.Cover(cell);
                         continue;
                     }
 
                     var edge = edges.EdgeAt(center, size);
                     if (IsOnMap(cell, size) && map.Ground.HasTile(ToTilemap(cell)))
                     {
-                        Darken(map, ToTilemap(cell), FadeAt(edge, distance));
+                        Darken(map, cell, PropFadeAt(edge, distance));
                     }
                     else if (edge != null && distance <= edge.Depth)
                     {
@@ -167,7 +161,7 @@ namespace Pit.Presentation.Map
                     }
                     else if ((edge != null && distance <= edge.Depth + RimCells) || IsBesideCutCorner(outline, cell, size))
                     {
-                        Shade(ToTilemap(cell), 1f);
+                        _shade.Cover(cell);
                     }
                 }
             }
@@ -184,7 +178,7 @@ namespace Pit.Presentation.Map
         private void Grow(MapEdgeAsset edge, int2 cell, float distance, EdgeScatter scatter, Vector3 stepX, Vector3 stepY)
         {
             var place = ToTilemap(cell);
-            float fade = FadeAt(edge, distance);
+            float fade = PropFadeAt(edge, distance);
             var ground = _roadTiles.TryGetValue(cell, out var road) ? road : edge.Ground;
             if (ground != null)
             {
@@ -192,7 +186,7 @@ namespace Pit.Presentation.Map
                 _groundTiles.Add(ground);
             }
 
-            Shade(place, fade);
+            _shade.Cover(cell);
             if (fade < 1f && distance <= edge.Depth - 1f && !_keptClear.Contains(cell) && scatter.TryPick(edge, cell, out var prop, out var offset))
             {
                 _walls.Add(new TileChangeData(place, prop, TintAt(fade), Matrix4x4.Translate(offset.x * stepX + offset.y * stepY)));
@@ -200,11 +194,11 @@ namespace Pit.Presentation.Map
         }
 
         /// <summary>One of the map's own cells past the outline: its tiles stay, under the shade or tinted; in full darkness its props go.</summary>
-        private void Darken(LocationMap map, Vector3Int cell, float fade)
+        private void Darken(LocationMap map, int2 cell, float fade)
         {
-            Shade(cell, fade);
-            Tint(map.Walls, cell, fade, _walls);
-            Tint(map.Decor, cell, fade, _decor);
+            _shade.Cover(cell);
+            Tint(map.Walls, ToTilemap(cell), fade, _walls);
+            Tint(map.Decor, ToTilemap(cell), fade, _decor);
         }
 
         private void Tint(Tilemap tilemap, Vector3Int cell, float fade, List<TileChangeData> changes)
@@ -220,27 +214,11 @@ namespace Pit.Presentation.Map
                 : new TileChangeData(cell, null, Color.white, Matrix4x4.identity));
         }
 
-        private void Shade(Vector3Int cell, float fade)
+        /// <summary>How dark a prop this far past the outline is: as the shade there, in whole steps up to the edge's depth.</summary>
+        private float PropFadeAt(MapEdgeAsset? edge, float distance)
         {
-            if (fade > 0f)
-            {
-                _shadeCells.Add(cell);
-                _shades.Add(ShadeTile(fade));
-            }
-        }
-
-        /// <summary>
-        /// How dark it is this far past the outline, 0 to 1: the config's curve over the edge's depth, in whole steps; nothing on
-        /// an edge of a single cell, everything past the depth and on a side without an edge.
-        /// </summary>
-        private float FadeAt(MapEdgeAsset? edge, float distance)
-        {
-            if (edge == null || distance > edge.Depth)
-            {
-                return 1f;
-            }
-
-            return edge.Depth <= 1 ? 0f : Mathf.Clamp01(_config.EdgeFade.Evaluate(math.round(distance * StepsPerCell) / StepsPerCell / edge.Depth));
+            bool isStepped = edge != null && distance <= edge.Depth;
+            return _shade.FadeAt(edge, isStepped ? math.round(distance * StepsPerCell) / StepsPerCell : distance);
         }
 
         /// <summary>
@@ -270,45 +248,7 @@ namespace Pit.Presentation.Map
                 map.Decor.SetTiles(_decor.ToArray(), true);
             }
 
-            if (_shadeCells.Count > 0)
-            {
-                CreateShadeLayer(map).SetTiles(_shadeCells.ToArray(), _shades.ToArray());
-            }
-        }
-
-        private Tilemap CreateShadeLayer(LocationMap map)
-        {
-            var layerObject = new GameObject("EdgeShade");
-            layerObject.transform.SetParent(map.transform, false);
-            var layer = layerObject.AddComponent<Tilemap>();
-            layer.tileAnchor = map.Ground.tileAnchor;
-            var renderer = layerObject.AddComponent<TilemapRenderer>();
-            renderer.mode = TilemapRenderer.Mode.Chunk;
-            renderer.sortingLayerName = _config.GroundLayer;
-            renderer.sortingOrder = _config.EdgeShadeOrder;
-            if (map.Ground.TryGetComponent<TilemapRenderer>(out var ground))
-            {
-                renderer.sharedMaterial = ground.sharedMaterial;
-            }
-
-            return layer;
-        }
-
-        private Tile ShadeTile(float fade)
-        {
-            if (!_shadeTiles.TryGetValue(fade, out var tile))
-            {
-                tile = ScriptableObject.CreateInstance<Tile>();
-                tile.name = "EdgeShade";
-                tile.sprite = _config.EdgeShadeSprite;
-                // A byte per channel in linear color: exact for black, coarse for a color near it.
-                var darkness = _config.EdgeDarkness;
-                tile.color = new Color(darkness.r, darkness.g, darkness.b, fade);
-                tile.colliderType = Tile.ColliderType.None;
-                _shadeTiles.Add(fade, tile);
-            }
-
-            return tile;
+            _shade.Build(map);
         }
 
         /// <summary>The tiles are assets; no reason to keep them referenced.</summary>
@@ -318,8 +258,6 @@ namespace Pit.Presentation.Map
             _keptClear.Clear();
             _groundCells.Clear();
             _groundTiles.Clear();
-            _shadeCells.Clear();
-            _shades.Clear();
             _walls.Clear();
             _decor.Clear();
         }

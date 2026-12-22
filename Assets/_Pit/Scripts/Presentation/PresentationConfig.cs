@@ -64,12 +64,12 @@ namespace Pit.Presentation
         public float PropFadeScreenMargin;
 
         [Header("Past the map")]
-        [Tooltip("The darkness every location's surroundings fade into, black; the main camera's background is the same color. A color near black but not black would come out coarse (tile colors are a byte per channel in linear color).")]
+        [Tooltip("The darkness every location's surroundings fade into, black; the main camera's background is the same color. A color near black but not black would come out coarse on the props (tile colors are a byte per channel in linear color).")]
         public Color EdgeDarkness;
         [Tooltip("The share of EdgeDarkness (in linear color) over the distance past the map's outline: 0 at the outline (time 0), 1 at the edge's depth (time 1) or before it. Ground and props darken alike; where it is 1 no prop is drawn.")]
         public AnimationCurve EdgeFade = null!;
-        [Tooltip("A white ground diamond, pivot at its center; tinted by EdgeDarkness over the ground past the outline.")]
-        public Sprite EdgeShadeSprite = null!;
+        [Tooltip("The shade over the ground past the outline: an unlit sprite material drawing vertex colors, white itself.")]
+        public Material EdgeShadeMaterial = null!;
         [Tooltip("Order of that shade on the ground layer: above every map's Ground and blend orders, below PathOrder.")]
         public int EdgeShadeOrder;
         [Tooltip("The gap a leaving road gets: how many cells straight behind its own a tree covers on the screen, by its sprite.")]
