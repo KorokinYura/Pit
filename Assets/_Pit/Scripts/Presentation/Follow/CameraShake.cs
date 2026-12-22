@@ -92,7 +92,7 @@ namespace Pit.Presentation.Follow
         private Vector3 OffsetAt(float progress)
         {
             var screen = new ScreenPixels(_scene.Camera, _scene.ViewRoot);
-            float farthest = _config.ShakePixels / _config.PathGoalSprite.pixelsPerUnit;
+            float farthest = _config.ShakePixels / _config.ArtPixelsPerUnit;
             float pixels = screen.Count(farthest) * (1f - progress);
             float angle = progress * _config.ShakeTurns * 2f * Mathf.PI;
             return new Vector3(screen.Length((int)(Mathf.Cos(angle) * pixels)), screen.Length((int)(Mathf.Sin(angle) * pixels)), 0f);

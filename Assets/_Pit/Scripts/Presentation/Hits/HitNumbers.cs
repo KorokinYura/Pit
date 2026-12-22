@@ -21,16 +21,16 @@ namespace Pit.Presentation.Hits
     /// mana each in their own color (<see cref="PresentationConfig"/>).
     /// The events are this frame's <see cref="CombatEvents"/>; when several ticks ran in one frame only the newest tick's
     /// are there, so the numbers of the skipped ones are lost. A number starts
-    /// <see cref="PresentationConfig.NumberStartHeight"/> above its target's drawn position (where the hit was, when the
-    /// target has no view: a killed enemy), a mana one <see cref="PresentationConfig.ManaNumberStartHeight"/>, so it never
-    /// covers the health that came back in the same tick; it rises over <see cref="PresentationConfig.NumberSeconds"/>, then goes back to
-    /// the pool. It keeps its color's alpha for <see cref="PresentationConfig.NumberHoldShare"/> of that time and fades
-    /// evenly to nothing over the rest; a number's text is laid out once, when it appears, and the fade rewrites only
-    /// the alphas of its mesh. The font is a pixel one: at every zoom a font pixel is drawn as whole screen pixels, the
-    /// number nearest to the config's size, and a number moves by whole pixels (<see cref="ScreenPixels"/>). Every
-    /// number is drawn with one material of this class's own, which gives it the config's outline. A change of the
-    /// watched location releases every number. A kind whose <see cref="GameSettings"/> switch is off shows no numbers,
-    /// and switching it off releases its numbers on screen.
+    /// <see cref="PresentationConfig.NumberStartHeight"/> above where its target is drawn, one that fell in the same tick as
+    /// its corpse or body too (where the event says, when it isn't drawn), as <see cref="HitEffects"/> are; a mana one
+    /// <see cref="PresentationConfig.ManaNumberStartHeight"/>, so it never covers the health that came back in the same tick;
+    /// it rises over <see cref="PresentationConfig.NumberSeconds"/>, then goes back to the pool. It keeps its color's alpha
+    /// for <see cref="PresentationConfig.NumberHoldShare"/> of that time and fades evenly to nothing over the rest; a
+    /// number's text is laid out once, when it appears, and the fade rewrites only the alphas of its mesh. The font is a
+    /// pixel one: at every zoom a font pixel is drawn as whole screen pixels, the number nearest to the config's size, and a
+    /// number moves by whole pixels (<see cref="ScreenPixels"/>). Every number is drawn with one material of this class's
+    /// own, which gives it the config's outline. A change of the watched location releases every number. A kind whose
+    /// <see cref="GameSettings"/> switch is off shows no numbers, and switching it off releases its numbers on screen.
     /// </summary>
     public sealed class HitNumbers : IDisposable
     {
@@ -80,7 +80,7 @@ namespace Pit.Presentation.Hits
             _pool = new ViewPool<HitNumberView>(Create, destroyer);
         }
 
-        /// <summary>The numbers on screen now.</summary>
+        /// <summary>The numbers drawn now in the watched location, on the screen or not.</summary>
         public int ActiveCount => _active.Count;
 
         /// <summary>Call after <see cref="CombatEvents.Sync"/> and <see cref="UnitViews.Sync"/> of the same frame, so a number starts where its target is drawn.</summary>
@@ -153,12 +153,12 @@ namespace Pit.Presentation.Hits
             }
         }
 
-        /// <param name="position">World position of the target at the event, used when the target has no view.</param>
+        /// <param name="position">World position of the target at the event, used when the target isn't drawn.</param>
         private void Show(Entity target, float2 position, Color color, NumberKind kind, int amount, float now)
         {
             var view = _pool.Get();
             float tile = _scene.Grid.cellSize.x;
-            var feet = _units.TryGetViewPosition(target, out var drawn) ? drawn : _projection.ToView(position - _watched.Origin);
+            var feet = _units.TryGetDrawn(target, out var drawn) ? drawn.Position : _projection.ToView(position - _watched.Origin);
             float height = kind is NumberKind.Mana or NumberKind.ManaRegeneration ? _config.ManaNumberStartHeight : _config.NumberStartHeight;
             var start = feet + new Vector3(0f, height * tile, 0f);
             view.Text.Mesh.color = color;

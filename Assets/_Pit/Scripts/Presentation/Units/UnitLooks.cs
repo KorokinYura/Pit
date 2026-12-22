@@ -178,13 +178,13 @@ namespace Pit.Presentation.Units
                 return fallback;
             }
 
-            bool isAttackComplete = look.Attack != null && look.IsAttackComplete;
+            var attack = look.Attack != null && look.IsAttackComplete ? look.Attack : null;
             var complete = new BodyLook
             {
                 Idle = Pick(look.Idle, fallback.Idle),
                 Walk = Pick(look.Walk, fallback.Walk),
-                Attack = isAttackComplete ? look.Attack : fallback.Attack,
-                AttackHitFrame = isAttackComplete ? look.AttackHitFrame : fallback.AttackHitFrame,
+                Attack = attack ?? fallback.Attack,
+                AttackHitFrame = attack != null ? look.AttackHitFrame : fallback.AttackHitFrame,
                 Die = Pick(look.Die, fallback.Die),
                 Tint = look.Tint,
                 ShadowWidth = look.ShadowWidth,

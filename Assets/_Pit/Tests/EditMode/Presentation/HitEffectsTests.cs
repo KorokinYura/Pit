@@ -61,7 +61,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _clips = _rig.Config.HitEffects;
             _frame = new PresentationFrame(_sim, _rig);
-            _effects = new HitEffects(_frame.Events, _frame.Watched, _frame.Units, _rig.Looks, _rig.Assets, _frame.Projection, _rig.Scene, _rig.Config, _rig.Destroyer);
+            _effects = CreateEffects();
             _hero = _sim.Hire("hero", "warrior");
             Equip(_hero, "iron_sword", EquipmentSlotKind.MainHand);
             var group = _sim.CreateGroup(_hero);
@@ -436,6 +436,25 @@ namespace Pit.Tests.Presentation
             Assert.That(_effects.ActiveCount, Is.EqualTo(1));
         }
 
+        /// <summary>One healed and killed in the same tick just falls, as its flash does: no light from the corpse or the body.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void HealedAndFellInOneTick_NoLight(bool isCharacter)
+        {
+            var fallen = isCharacter ? _hero : _rat;
+            _sim.EntityManager.SetComponentData(fallen, new Health { Current = 1 });
+            _sim.RequestHeal(fallen, 5);
+            _sim.RequestDamage(fallen, 100000);
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(_frame.Events.Heals, Has.Count.EqualTo(1), "precondition: it was healed");
+            Assert.That(_frame.Units.TryGetDrawn(fallen, out _), Is.True, "precondition: it lies there");
+            Assert.That(_frame.Units.TryGetView(fallen, out _), Is.False, "precondition: it fell");
+            Assert.That(Shown(_clips.Heal), Is.Empty);
+            Single(_clips.Dust);
+        }
+
         /// <summary>Each frame of the clip in its turn, then hidden, and the next hit takes the same objects.</summary>
         [Test]
         public void ClipOver_BackToPool()
@@ -596,6 +615,7 @@ namespace Pit.Tests.Presentation
             _clips.Blood = new SpriteClip[0];
             _clips.Dust = new SpriteClip();
             _clips.Impact = new SpriteClip { Frames = new Sprite[] { null! } };
+            RebuildEffects();
 
             Hit(_rat, _hero);
 
@@ -641,6 +661,18 @@ namespace Pit.Tests.Presentation
             Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory(), "the end");
             Assert.That(_effects.ActiveCount, Is.Zero, "precondition: over");
             Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory(), "nobody was hit");
+        }
+
+        private HitEffects CreateEffects()
+        {
+            return new HitEffects(_frame.Events, _frame.Watched, _frame.Units, _rig.Looks, _rig.Assets, _frame.Projection, _rig.Scene, _rig.Config, _rig.Destroyer);
+        }
+
+        /// <summary>The config's clips are read when the effects are made.</summary>
+        private void RebuildEffects()
+        {
+            _effects.Dispose();
+            _effects = CreateEffects();
         }
 
         /// <summary>A bite, a critical blow, a poison tick and a heal for the next tick.</summary>

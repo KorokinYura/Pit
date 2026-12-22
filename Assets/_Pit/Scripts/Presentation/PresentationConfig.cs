@@ -202,15 +202,15 @@ namespace Pit.Presentation
         [Header("Hit effects")]
         [Tooltip("The trails, stars, blood, dust and the heal's light.")]
         public HitEffectClips HitEffects = new HitEffectClips();
-        [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails and the heal's light one above, the stars two above: all below the health bars, which are at order 0.")]
+        [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails and the heal's light one above, the stars two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it, orders 1 and 2) and the numbers (NumberOrder).")]
         public int HitEffectOrder;
         [Tooltip("Where on the one who is hit the star and the blood are: this share of the height of its look's first idle frame, from its feet.")]
         [Range(0f, 1f)]
         public float HitHeightShare;
-        [Tooltip("New blood, dust and damage over time's clips are drawn only while fewer effects than this are on screen, so in a crush the trails and stars are the last to go missing.")]
+        [Tooltip("New blood, dust and damage over time's clips are drawn only while fewer effects than this play in the watched location (on the screen or not), so in a crush the trails and stars are the last to go missing.")]
         [Min(0)]
         public int HitDebrisMax;
-        [Tooltip("The most effects on screen at once; a new one past it is not drawn.")]
+        [Tooltip("The most effects at once in the watched location, on the screen or not; a new one past it is not drawn.")]
         [Min(0)]
         public int HitEffectMax;
 
@@ -233,7 +233,7 @@ namespace Pit.Presentation
         [Tooltip("How long the view shakes after a crit of one of the player's characters, with that setting on (seconds of real time).")]
         [Min(0f)]
         public float ShakeSeconds;
-        [Tooltip("The farthest the shake moves the view, at its start, in art pixels (64 per unit, PathGoalSprite's); it dies away from there and is drawn in whole screen pixels, rounded down.")]
+        [Tooltip("The farthest the shake moves the view, at its start, in art pixels (ArtPixelsPerUnit); it dies away from there and is drawn in whole screen pixels, rounded down.")]
         [Min(0f)]
         public float ShakePixels;
         [Tooltip("How many times the shake goes round (right, up, left, down) in that time.")]
@@ -243,5 +243,8 @@ namespace Pit.Presentation
         [Header("Window")]
         [Tooltip("Size of the built game's window in Windowed mode (screen pixels), clamped to the display; the player can resize it by its edges.")]
         public int2 WindowedSize;
+
+        /// <summary>The field art's pixel grid, in pixels per unit: the goal ring's, drawn on it.</summary>
+        public float ArtPixelsPerUnit => PathGoalSprite.pixelsPerUnit;
     }
 }

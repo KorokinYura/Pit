@@ -146,7 +146,7 @@ The style is number 2 of `v3/hit-styles.gif` (Yura, 2026-12-21); the kinds of hi
 
 **Art (cloud, branch `visual-pass-m2-hits-art`, before Task 3):** `Art/Hits/` by `art/field/hit_effects.py`: `trail`, `trail_crit`, `trail_wide`, `trail_wide_crit`, `impact`, `impact_crit`, `blood_0`, `blood_1`, `blood_crit`, `dust`, `heal`, `poison`, with `hits.manifest.json` (64 pixels per unit, 20 frames per second, a pivot per sheet).
 
-**Beside Plan 06 M5:** its branch changes `EffectTickSystem`, `ApplyDamageSystem` and `PresentationLoop` too; whoever merges second resolves it. An arrow's hit comes as an ordinary `HitEvent`, so it gets the flash, the recoil, the star and the blood with no work of its own; a bow's trail is `None`.
+**Beside Plan 06 M5:** its branch changes `EffectTickSystem`, `ApplyDamageSystem` and `PresentationLoop` too; whoever merges second resolves it. An arrow's hit comes as an ordinary `HitEvent`, so it gets the flash, the recoil, the star and the blood with no work of its own; a bow's trail is `None`. `short_bow` and `rune_bow` are two-handed, so with them `LooksTests.ShippedGear_WeaponsNameTheirTrail`, which expects `Wide` of every two-handed weapon, needs a case for a bow (`None`); a bow never gets `Wide`. The merge keeps M2's two effect sections (`presentation-units-and-world.md`: hit reactions, hit effects) and settles the frame order, in `PresentationLoop` and in `guidelines/presentation-rules.md`.
 
 ### Task 1: the hit events read once, damage over time marked
 

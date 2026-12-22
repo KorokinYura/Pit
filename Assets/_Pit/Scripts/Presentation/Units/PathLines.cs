@@ -50,7 +50,7 @@ namespace Pit.Presentation.Units
         private readonly List<Entity> _gone = new List<Entity>();
         private readonly List<Mesh> _meshes = new List<Mesh>();
         private readonly ProfilerMarker _syncMarker = new ProfilerMarker("Pit.PathLines.Sync");
-        // The pixels per unit of the art grid the dashes and the ring snap to (the ring's own).
+        // The pixels per unit of the art grid the dashes and the ring snap to.
         private readonly float _pixelsPerUnit;
         // The ring's half width and half height without its shadow row: the line stops outside this ellipse.
         private readonly Vector2 _ringRadii;
@@ -81,7 +81,7 @@ namespace Pit.Presentation.Units
             _rulesQuery = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<MovementRules>());
             _pool = new ViewPool<PathLine>(Create, destroyer);
             var ring = config.PathGoalSprite;
-            _pixelsPerUnit = ring.pixelsPerUnit;
+            _pixelsPerUnit = config.ArtPixelsPerUnit;
             var size = ring.bounds.size;
             _ringRadii = new Vector2(size.x / 2f, (size.y - config.PathShadowOffset) / 2f);
             _color = config.PathColor;
