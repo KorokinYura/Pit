@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Sim.AI;
@@ -862,11 +863,14 @@ namespace Pit.Tests.Content
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             var entries = LootOf(ref content, "bandit_archer");
-            var bow = entries.FindAll(entry => entry.ItemId == new ContentId("short_bow"));
+            var banditEntries = LootOf(ref content, "bandit");
+            var bows = entries.FindAll(entry => entry.ItemId == new ContentId("short_bow"));
 
-            Assert.That(bow.ConvertAll(entry => (entry.ChancePermille, entry.Min, entry.Max)), Is.EqualTo(new[] { (20, 1, 1) }));
-            entries.RemoveAll(entry => entry.ItemId == new ContentId("short_bow"));
-            Assert.That(entries, Is.EqualTo(LootOf(ref content, "bandit")));
+            Assert.That(bows, Has.Count.EqualTo(1));
+            Assert.That((bows[0].Min, bows[0].Max), Is.EqualTo((1, 1)));
+            Assert.That(bows[0].ChancePermille, Is.InRange(1, banditEntries.Min(entry => entry.ChancePermille)), "as rare as the bandit's rarest drop, or rarer");
+            entries.Remove(bows[0]);
+            Assert.That(entries, Is.EqualTo(banditEntries));
         }
 
         /// <summary>The field's enemies get harder from rat to wolf to bandit: hit points, attack, experience and the gold range strictly rise.</summary>

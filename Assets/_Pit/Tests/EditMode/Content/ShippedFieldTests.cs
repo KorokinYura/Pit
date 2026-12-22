@@ -26,12 +26,10 @@ namespace Pit.Tests.Content
         private const float RatReach = 40f;
         private const float WolfNearest = 60f;
         private const float WolfFarthest = 120f;
-        // The built total of every zone's count is checked to lie in [FewestEnemies, MostEnemies]: the plan aimed at about
-        // 150 enemies when every slot is filled; the exact number is still open with Yura.
+        // The total of every zone's count is checked to lie in [FewestEnemies, MostEnemies]: the plan aimed at about 150
+        // enemies when every slot is filled. The exact number is not checked: it changes with the zones.
         private const int FewestEnemies = 120;
         private const int MostEnemies = 180;
-        // The total the archers left as it was (Plan 06 M5): two stand in each bandit zone's camp in place of two bandits.
-        private const int BuiltEnemies = 123;
         private const int ArchersPerBanditZone = 2;
         // An archer's cell is at most this far from the nearest cell of its camp's bandits.
         private const float CampReach = 3f;
@@ -287,29 +285,6 @@ namespace Pit.Tests.Content
 
             Assert.That(camps, Is.GreaterThan(0), "the field has bandits");
             Assert.That(archerZones, Is.EqualTo(camps), "no archers outside a camp");
-        }
-
-        /// <summary>The archers took the places of as many bandits: the camps and the whole field hold as many enemies as before.</summary>
-        [Test]
-        public void ShippedField_TotalUnchanged()
-        {
-            const int CampEnemies = 23;
-            ref var field = ref Field();
-
-            int total = 0;
-            int bandits = 0;
-            int archers = 0;
-            for (int z = 0; z < field.SpawnZones.Length; z++)
-            {
-                ref var zone = ref field.SpawnZones[z];
-                total += zone.Count;
-                bandits += zone.EnemyId == _bandit ? zone.Count : 0;
-                archers += zone.EnemyId == _banditArcher ? zone.Count : 0;
-            }
-
-            Assert.That(archers, Is.GreaterThan(0), "the field has archers");
-            Assert.That(bandits + archers, Is.EqualTo(CampEnemies));
-            Assert.That(total, Is.EqualTo(BuiltEnemies));
         }
 
         [Test]

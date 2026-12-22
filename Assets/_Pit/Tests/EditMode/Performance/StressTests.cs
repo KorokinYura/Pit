@@ -222,7 +222,7 @@ namespace Pit.Tests.Performance
 
             var ticks = run.Measure(MeasuredTicks);
 
-            TestContext.WriteLine($"[Stress] big field ({run.Describe()}): {ticks.Describe()}, spawn tick {run.SpawnTickMs:F3} ms; living enemies in the field during the measured ticks: fewest {ticks.LivingEnemies.Min()}, average {ticks.LivingEnemies.Average():F1}");
+            TestContext.WriteLine($"[Stress] big field ({run.Describe()}): {ticks.Describe()}, spawn tick {run.SpawnTickMs:F3} ms; living enemies in the field during the measured ticks: fewest {ticks.LivingEnemies.Min()}, average {ticks.LivingEnemies.Average():F1}; {run.DescribeShots()}");
             Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
             Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
             Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
@@ -251,7 +251,7 @@ namespace Pit.Tests.Performance
 
             var ticks = run.Measure(MeasuredTicks);
 
-            TestContext.WriteLine($"[Stress] big field, full looped bars ({run.Describe()}): {ticks.Describe()}; the fighters spent {run.ManaSpent:F2} mana and regained {run.ManaRegained:F2}, and were short of mana for a ready skill in {run.ShortOfManaTicks} fighter ticks");
+            TestContext.WriteLine($"[Stress] big field, full looped bars ({run.Describe()}): {ticks.Describe()}; the fighters spent {run.ManaSpent:F2} mana and regained {run.ManaRegained:F2}, and were short of mana for a ready skill in {run.ShortOfManaTicks} fighter ticks; {run.DescribeShots()}");
             Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
             Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
             Assert.That(run.ManaSpent, Is.GreaterThan(0.0), "looped skills with a cost were used");
@@ -277,7 +277,7 @@ namespace Pit.Tests.Performance
 
             var ticks = run.Measure(MeasuredTicks);
 
-            TestContext.WriteLine($"[Stress] big field, a bow in every hand and full looped bars ({run.Describe()}): {ticks.Describe()}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all; arrows in the air after a tick {run.Flying.Average():F2} on average, most {run.Flying.Max()}, some after {run.Flying.Count(flying => flying > 0)} of {MeasuredTicks} ticks");
+            TestContext.WriteLine($"[Stress] big field, a bow in every hand and full looped bars ({run.Describe()}): {ticks.Describe()}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all; arrows in the air after a tick {run.Flying.Average():F2} on average, most {run.Flying.Max()}, some after {run.Flying.Count(flying => flying > 0)} of {MeasuredTicks} ticks; {run.DescribeShots()}");
             TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
             Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
             Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
@@ -304,7 +304,7 @@ namespace Pit.Tests.Performance
 
             var ticks = run.Measure(MeasuredTicks);
 
-            TestContext.WriteLine($"[Stress] big field, everyone in a stance ({run.Describe()}): {ticks.Describe()}; the fighters' stances worked in {run.StanceAwakeTicks} fighter ticks and slept in {run.StanceAsleepTicks}, the fighters spent {run.ManaSpent:F2} mana and regained {run.ManaRegained:F2}");
+            TestContext.WriteLine($"[Stress] big field, everyone in a stance ({run.Describe()}): {ticks.Describe()}; the fighters' stances worked in {run.StanceAwakeTicks} fighter ticks and slept in {run.StanceAsleepTicks}, the fighters spent {run.ManaSpent:F2} mana and regained {run.ManaRegained:F2}; {run.DescribeShots()}");
             Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
             Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
             Assert.That(run.StanceAwakeTicks + run.StanceAsleepTicks, Is.EqualTo(run.FighterCount * MeasuredTicks), "every fighter's stance stayed switched on");
@@ -1592,6 +1592,8 @@ namespace Pit.Tests.Performance
             private readonly int _costlySkillMana;
             private long[] _xpBefore = Array.Empty<long>();
             private int _tick;
+            private int _characterShots;
+            private int _enemyShots;
 
             /// <param name="splitSpawnTick">
             /// Runs the spawn tick system by system (<see cref="SimTestWorld.TickBySystem"/>) and keeps its split in
@@ -1750,6 +1752,15 @@ namespace Pit.Tests.Performance
                 return $"200×200 shipped field, {SpawnedEnemies} enemies spawned in the field, {_fighters.Length} warriors fighting in zones of {string.Join("/", _zoneNames)}, {_walkers.Length} walkers ordered to the farthest corner every {OrderIntervalTicks} ticks, {UnitCount()} units in the field";
             }
 
+            /// <summary>
+            /// The projectiles launched in the measured ticks, by who shot them: the bandit archers shoot in every field, the
+            /// characters only with bows.
+            /// </summary>
+            public string DescribeShots()
+            {
+                return $"shots in the measured ticks: {_enemyShots} by enemies, {_characterShots} by characters";
+            }
+
             /// <summary>How many static wall bodies every location has and how many wall colliders they share.</summary>
             public string DescribeWalls()
             {
@@ -1782,8 +1793,9 @@ namespace Pit.Tests.Performance
             /// Runs and times ticks (walker orders on the cadence, written before a tick and counted in it); each tick's path
             /// requests and the living enemies in the field after it (counted outside the timing) come back with its time.
             /// With <paramref name="splits"/> the ticks run system by system (<see cref="SimTestWorld.TickBySystem"/>), each tick's
-            /// times by system added to it. The projectiles in the air are counted after every tick (<see cref="Flying"/>). The
-            /// fighters' mana is compared after every tick, outside the timing too (<see cref="ManaSpent"/>, <see cref="ManaRegained"/>,
+            /// times by system added to it. The projectiles in the air are counted after every tick (<see cref="Flying"/>), and
+            /// those launched in it by their shooter's side (<see cref="DescribeShots"/>). The fighters' mana is
+            /// compared after every tick, outside the timing too (<see cref="ManaSpent"/>, <see cref="ManaRegained"/>,
             /// <see cref="ShortOfManaTicks"/>), and their stances counted (<see cref="StanceAwakeTicks"/>,
             /// <see cref="StanceAsleepTicks"/>).
             /// </summary>
@@ -1813,6 +1825,7 @@ namespace Pit.Tests.Performance
                     searches[i] = _sim.LastPathSearches();
                     livingEnemies[i] = LivingEnemies();
                     Flying.Add(_sim.CountEntitiesWith<Projectile>());
+                    CountShots();
                     CountMana(mana);
                     CountStances();
                     if (split != null)
@@ -1909,6 +1922,27 @@ namespace Pit.Tests.Performance
                     _sim.PutOnBar(characters[i], _sim.EntityManager.GetBuffer<SkillBarSlot>(characters[i], true).Length - 1, stance);
                     _sim.SwitchToggle(characters[i], stance, true);
                     Assert.That(_sim.EntityManager.GetBuffer<ActiveToggle>(characters[i], true).Length, Is.EqualTo(1), $"precondition: character {i} is in its stance");
+                }
+            }
+
+            /// <summary>
+            /// Counts the projectiles this tick launched. One is still there after its tick: even a shot at a touching target
+            /// flies a step first. Only one whose target died in that very tick is missed.
+            /// </summary>
+            private void CountShots()
+            {
+                using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Projectile>());
+                using var projectiles = query.ToComponentDataArray<Projectile>(Allocator.Temp);
+                foreach (var projectile in projectiles)
+                {
+                    if (projectile.LaunchTick != _sim.CurrentTick)
+                    {
+                        continue;
+                    }
+
+                    bool isCharacters = _fighters.Contains(projectile.Source) || _walkers.Contains(projectile.Source);
+                    _characterShots += isCharacters ? 1 : 0;
+                    _enemyShots += isCharacters ? 0 : 1;
                 }
             }
 
