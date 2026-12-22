@@ -21,7 +21,7 @@ Content: `Assets/_Pit/Content/Locations/` (the map prefab in `Map`, the spawn zo
 
 ### Planned: water **[Yura, 2026-12-22]**
 
-- Maps may have water, first as ponds: one or two on the field, one in the village. Nobody walks on it. **[Yura]** **[builder]** It is a ground tile that blocks its cells, the one exception to "a cell with ground and no wall is walkable"; paths go around it, and attack, aggro and pickup ranges cross it as they cross walls. How it looks: interface and graphics, Living grass, trees and water.
+- Maps may have water, first as ponds: one or two on the field, one in the village. Nobody walks on it. **[Yura]** **[builder]** It is a ground tile that blocks its cells, an exception to two rules above: a cell with ground and no wall is walkable, and anything that blocks is painted on the wall layer (water lies flat, under the units). Paths go around it, and attack, aggro and pickup ranges cross it as they cross walls. How it looks: interface and graphics, Living grass, trees and water.
 
 ### Planned: map edges **[Yura, 2026-12-21]**
 

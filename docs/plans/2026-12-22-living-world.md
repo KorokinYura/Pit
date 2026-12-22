@@ -4,7 +4,7 @@
 
 **Status:** written 2026-12-22, waits for Yura's OK. M1 is detailed; M2 and M3 are outlines, each detailed with Yura before it starts.
 
-**Goal:** Grass, trees and water move: a light wind sways every plant, tall grass parts under whoever walks through it, and ponds ripple.
+**Goal:** Grass, trees and water move: a light wind sways every plant, meadow grass parts under whoever walks through it, and ponds ripple.
 
 **Architecture:** Presentation only, except the one flag that makes a water tile block (M3). A sprite shader shifts a plant's pixels by whole art pixels; how much each pixel moves is painted in a second texture that comes with the sprite (a **sway mask**), so the painted maps, their sorting, the fade over units and the hover stay as they are. One class, `Wind`, runs the clock and the gusts for every material that uses them.
 
@@ -12,7 +12,7 @@
 
 **Spec:** `docs/design/interface-and-graphics.md` (Planned: living grass, trees and water), `docs/design/world-and-locations.md` (Planned: water). The mock Yura approved (project files, outside the repo): `/mnt/project-files/living-world/v4/` (`index.html` runs in a browser; `template.html` holds the motion's formulas, `build.py` the tufts' and the reeds' drawing).
 
-**Decisions (Yura, 2026-12-22, in the thread "Оживить траву, деревья и воду"):**
+**Decisions (Yura, 2026-12-22, in the thread about bringing grass, trees and water to life):**
 
 1. Grass, trees and water first; birds, weather, night and sound stay later ideas.
 2. Tall grass that reacts to being stepped on, knee-high. It stands up again almost at once (a second was too long).
@@ -30,14 +30,14 @@
 
 **Out of this plan:** the windy weather and every other weather, night, birds and insects, sound, the windmill's turning sails, falling leaves; enemies that wander (planned as patrols, `docs/design/world-and-locations.md`).
 
-**Where it runs:** code tasks in the second clone `E:\MyProjects\Pit-visual` on Yura's PC, under the visual pass plan's rules for that clone ("Where it runs" there). It starts when the visual pass is done, so the two never share a branch or the clone. Art is drawn in the cloud and imported by the PC session (the art flow).
+**Where it runs:** code tasks in the second clone `E:\MyProjects\Pit-visual` on Yura's PC, under the visual pass plan's rules for that clone ("Where it runs" there). It starts when the visual pass is done, so the two never share a branch or the clone. `CLAUDE.md` (Skills, no git worktrees) allows that clone for the visual pass only: Yura's OK on this plan covers this one too, and M1's PR adds it to that line. Art is drawn in the cloud and imported by the PC session (the art flow).
 
 **Milestones (one branch and PR to `main` each):**
 
 | Milestone | Branch | What Yura sees |
 |---|---|---|
 | M1: wind | `living-world-m1-wind` | Every tree, bush, flower and tuft on the field and in the village sways in travelling gusts |
-| M2: tall grass | `living-world-m2-tall-grass` | Knee-high meadows on the field that part under characters and enemies |
+| M2: meadow grass | `living-world-m2-meadow-grass` | Knee-high meadows on the field that part under characters and enemies |
 | M3: water | `living-world-m3-water` | Ponds on the field and in the village with ripples, glints, foam and reeds |
 
 ## Global Constraints
@@ -50,7 +50,7 @@
 - A sprite that exists keeps its name, canvas and pivot; sprites are not redrawn for the wind.
 - The frame ceilings of `docs/architecture/measurements.md` stay as they are; each milestone runs `WallDenseFieldTests`, `BigFieldTests` and `VillageTests` against `main` in turn and writes the numbers there. A ceiling that would have to rise is Yura's decision.
 - `main` is merged into the milestone branch before its PR, since Plan 06 moves at the same time.
-- Each milestone's PR carries the screenshot tour's pictures; a still can't show motion, so it also carries a short GIF made from frames the PlayMode test writes.
+- Each milestone's PR carries the screenshot tour's pictures; a still can't show motion, so it also carries a short GIF (Task 3 builds what writes its frames).
 
 ## Review Focus
 
@@ -58,18 +58,24 @@
 2. **A tree fading over a unit while it sways**: the crown fades as today, and the unit stays visible. → Task 2.
 3. **The game left running for a day** (farming in the background): the wind still moves smoothly, with no jumps from a large clock. → Task 3.
 4. **A long frame or the window restored after hours**: plants don't jump across the screen or freeze. → Task 3.
-5. **Zoomed out to the farthest**: thousands of moving pixels don't shimmer or flicker. → Task 2, looked at in the GIF at `MaxZoom`.
+5. **A zoom where an art pixel is no whole number of screen pixels**, and the farthest one: an art pixel never tears in two and the crowns don't shimmer. → Task 2, and looked at in Task 3's GIF at `MaxZoom`.
 
 ---
 
 ## M1: wind (detailed)
 
-**Art (cloud, branch `living-world-m1-wind-art`, before Task 1):** `art/field/wind.py`, a new set in `build.py`'s `SETS`, draws:
+**First, a probe (PC, before the art; thrown away after it):** the whole approach rests on a custom secondary texture reaching a custom shader through an `Individual` tilemap. Unity's manual doesn't say so; a forum answer confirms it for normal maps (https://discussions.unity.com/t/separate-normal-maps-for-separate-tiles-on-a-tilemap/835293), and a fixed Unity bug once made such textures white for atlas sprites (https://issuetracker.unity.com/issues/15817/secondary-textures-appear-white-when-sampling-them-from-the-sprite-atlas-in-tilemaps-in-a-shader). With two throwaway masks and a shader that shows the mask, in one `Individual` tilemap:
 
-- the **sway masks** `<sprite>_sway.png`, each the size of its sprite and filled over the whole canvas (the shader reads the mask where the shifted pixel lands, also where the sprite is transparent), for `tree`, `pine`, `birch`, `dead_tree`, `bush`, `fern`, `tall_grass`, `flowers_red`, `flowers_yellow` and the village's `flower_bed` and `garden_row`. Channels: **R** the bend at a full gust (255 = 8 art pixels), 0 at and below the foot, growing with height to the power 1.5; **G** the leaves' flutter (255 = 2 art pixels), 0 on trunks and bare branches; **B** the pixel's height above the foot in art pixels; **A** its distance right of the pivot in art pixels plus 128. The mock's values (`TREE`, `PINE`, `BIR` and the props in `template.html`) are the start;
+1. a tile with `_SwayMask` gets its own mask. If not, stop and report: the plan needs another way to carry the mask;
+2. a tile without one, drawn right after it, gets the material's default (black). If not, every other `Walls` and `Decor` sprite gets a black mask of its size, and Task 1's second test asks for that instead;
+3. both still hold for a tile whose color was changed as `PropFade` does.
+
+**Art (cloud, branch `living-world-m1-wind-art`, after the probe, before Task 1):** `art/field/wind.py`, a new set in `build.py`'s `SETS`, draws:
+
+- the **sway masks** `<sprite>_sway.png`, each the size of its sprite and filled over the whole canvas (the shader reads the mask where the shifted pixel lands, also where the sprite is transparent), for `tree`, `pine`, `birch`, `dead_tree`, `bush`, `fern`, `tall_grass`, `flowers_red`, `flowers_yellow` and the village's `flower_bed` and `garden_row`. Channels: **R** how far the pixel shifts at `bend` = 1 (255 = 8 art pixels): the plant's `sway` times (height above the foot / the plant's height) to the power 1.5, 0 at and below the foot; **G** the leaves' flutter (255 = 2 art pixels), 0 on trunks and bare branches; **B** the pixel's height above the foot in art pixels; **A** its distance right of the pivot in art pixels plus 128. The mock's values (`TREE`, `PINE`, `BIR` and the props in `template.html`) are the start. The mock's `bend` (`bendAt` plus the trees' slow sway) reaches about 2 times the wind's strength: about 0.8 in the light wind;
 - the **short tufts** `grass_tuft_a.png` to `grass_tuft_c.png` (64×44, pivot like `flowers_red`: the middle, 16 px above the bottom), each with about five tufts of 3 to 5 blades, 9 to 13 px high, in the ground's own greens (the mock's `low`), and their masks.
 
-The largest shift must fit the sprite's empty margin at that height; `wind.py` stops with the sprite's name if it doesn't (all listed sprites have at least 7 px but `dead_tree`, which has none on its right: its bend is small enough for its upper branches to stay inside, or 0).
+At strength 1 (`bend` = 2, room for the windy weather) the shift must fit the sprite's empty margin at every height; `wind.py` stops with the sprite's name if it doesn't. `dead_tree` has no margin on its right near its top, so its `sway` is small; the others fit with the mock's values.
 
 ### Task 1: the masks come into the game
 
@@ -78,44 +84,45 @@ The largest shift must fit the sprite's empty margin at that height; `wind.py` s
 
 **Files:** `Art/Placeholders/`, `Art/Village/Objects/` (the masks and tufts with their `.meta`; each plant sprite's `.meta` names its mask); create `Art/Placeholders/Tiles/grass_tuft_a_tile.asset` to `_c_tile.asset` and put them on the `Placeholders` palette; modify `Tests/EditMode/Support/PlaceholderTiles.cs`, `Tests/EditMode/Content/LocationMapsTests.cs`.
 
-**Interfaces:** produces the secondary texture name `_SwayMask` on every plant sprite: data, not color (sRGB off, alpha is not transparency), point filter, no compression, no mipmaps. The tufts' tiles are `MapLayer.Decor`.
+**Interfaces:** produces the secondary texture name `_SwayMask` on every plant sprite: data, not color (texture type Default, sRGB off, alpha is not transparency, Non-Power of 2: None), point filter, no compression, no mipmaps. The tufts' tiles are `MapLayer.Decor`.
 
 - [ ] **Step 1: failing tests:** `LocationMapsTests.Plants_HaveASwayMaskOfTheirSize` (every plant tile of the list above: its sprite has one secondary texture `_SwayMask` with the sprite's width and height), `ThingsThatStandStill_HaveNoSwayMask` (boulder, log, stump, stone, pebbles, mushrooms, branch, every fence, wall, building strip and village object but the two plants), `SwayMasks_AreImportedAsData`.
 - [ ] **Step 2:** Import the art. `PlaceholderTiles.Decor` gets the three tufts. `ShippedField_*` asks every outdoor tile on the field: until Task 4 paints the tufts, list them there as not painted yet, and take that out in Task 4.
-- [ ] **Step 3:** Tests green, docs (`maps.md`: the masks and their channels; `art-pipeline.md`: the script's row), commit `feat: sway masks for the plants, short grass tufts`.
+- [ ] **Step 3:** Tests green, docs (`maps.md`: the masks and their channels; `art-pipeline.md`: the script's row and the masks' import, which is not `Sprite`), commit `feat: sway masks for the plants, short grass tufts`.
 
 ### Task 2: plants bend in the wind
 
 **Reviewers:** architecture, performance
 **Read:** design interface-and-graphics.md; architecture maps.md, presentation-units-and-world.md; guidelines views-and-maps, presentation-rules, testing, performance-tests
 
-**Files:** create `Assets/_Pit/Presentation/Wind.hlsl` (the gusts, shared with M2's and M3's shaders), `Plant.shader` (`Pit/Plant`), `Plant.mat`, `Scripts/Presentation/Map/Wind.cs`; modify `MapView.cs`, `PresentationConfig.cs` and its asset, `PresentationInstaller.cs`; tests `Tests/EditMode/Presentation/WindTests.cs`, `MapViewTests.cs`, `Tests/PlayMode/PlantShaderTests.cs` (built like `HitNumberOutlineTests`).
+**Files:** create `Assets/_Pit/Presentation/Wind.hlsl` (the gusts, shared with M2's and M3's shaders), `Plant.shader` (`Pit/Plant`), `Plant.mat`, `Scripts/Presentation/Map/Wind.cs`; modify `MapView.cs`, `PresentationConfig.cs` and its asset, `PresentationInstaller.cs`, and what draws the visual pass's map edges; test support `Tests/EditMode/Support/PresentationRig.cs` (owns one `Wind` and disposes it), `PresentationFrame.cs`; tests `Tests/EditMode/Presentation/WindTests.cs`, `MapViewTests.cs`, `MainSceneTests.cs`, `Tests/PlayMode/PlantShaderTests.cs` (built like `HitNumberOutlineTests`).
 
 **Interfaces:**
 - `PresentationConfig.PlantMaterial` (`Material`).
 - `sealed class Wind : IDisposable`, `Material PlantMaterial { get; }`: a runtime copy of the config's material, so play never changes the asset, destroyed through `ViewDestroyer`.
-- `MapView.Sync` gives `Wind.PlantMaterial` to the drawn instance's `Walls` and `Decor` renderers after `HideZones`; the prefabs keep their painted material.
+- `MapView.Sync` gives `Wind.PlantMaterial` to the drawn instance's `Walls` and `Decor` renderers after `HideZones`; the prefabs keep their painted material. The plants of the visual pass's edge scenery get it too, so a forest edge doesn't stand still behind moving trees.
 
-`Plant.shader` starts from the locked URP's `Shaders/2D/Sprite-Lit-Default.shader` (the maps' material today, so 2D lights keep working for the night) and changes only where the sprite is sampled: from the mask, `foot = position - (A - 128, B) / 64`; the gust and the slow sway at `foot`, so a whole plant bends together; the flutter per clump of 6×5 art pixels; `shift = round(R * bend + G * flutter)` in texels, and `_MainTex` is read at `uv - shift`. `_SwayMask`'s default is `"black"`: no mask, no motion.
+`Plant.shader` starts from the locked URP's `Shaders/2D/Sprite-Lit-Default.shader` (the maps' material today, so 2D lights keep working for the night) and changes only where the sprite is sampled: first the position is moved to its texel's center (`texel = floor(uv * size) + 0.5; position += (texel - uv * size) / 64`), so every screen pixel of an art pixel computes the same shift and none tears; then from the mask, `foot = position - (A - 128, B) / 64`; the gust and the slow sway at `foot`, so a whole plant bends together; the flutter per clump of 6×5 art pixels; `shift = round(R * bend + G * flutter)` in texels, and `_MainTex` is read at `uv - shift`. `_SwayMask`'s default is `"black"`: no mask, no motion.
 
-- [ ] **Step 1: a probe, before anything else:** whether a tile without `_SwayMask`, drawn right after one with it by the same `Individual` tilemap, gets the material's default. Unity's manual doesn't say it (the forum confirms only per-sprite secondary textures in `Individual` mode: https://discussions.unity.com/t/separate-normal-maps-for-separate-tiles-on-a-tilemap/835293). If it doesn't, every `Walls` and `Decor` sprite gets a mask, the still ones a shared black one per size, and Task 1's second test turns around. Report the result.
-- [ ] **Step 2: failing tests:** `WindTests.PlantMaterial_IsACopy`, `Dispose_DestroysIt`; `MapViewTests.DrawnMap_WallsAndDecorUseThePlantMaterial`, `DrawnMap_GroundKeepsItsMaterial`, `Prefab_KeepsItsMaterial`; `PlantShaderTests`, with the wind's values set by the test: `NoWind_DrawsTheSpriteAsIs` (pixel for pixel like `Sprite-Lit-Default`), `Wind_MovesTheCrown_NotTheFoot`, `Wind_DrawsOnlyTheSpritesOwnColors` (whole pixels: nothing is blended), `PropBesideATree_DoesNotMove`, `FadedTree_KeepsItsAlpha`.
-- [ ] **Step 3:** Implement, with fixed values for the time and the gusts until Task 3. Tests green; `tools/format.ps1`; docs (`maps.md`, Drawing a map); commit `feat: plants bend in the wind`.
+- [ ] **Step 1: failing tests:** `WindTests.PlantMaterial_IsACopy`, `Dispose_DestroysIt`; `MapViewTests.DrawnMap_WallsAndDecorUseThePlantMaterial`, `DrawnMap_GroundKeepsItsMaterial`, `Prefab_KeepsItsMaterial`, `EdgePlants_UseThePlantMaterial`; `MainSceneTests`: the config has its `PlantMaterial` and its shader has no errors; `PlantShaderTests`, with the wind's values set by the test: `NoWind_DrawsTheSpriteAsIs` (pixel for pixel like `Sprite-Lit-Default`), `Wind_MovesTheCrown_NotTheFoot`, `Wind_DrawsOnlyTheSpritesOwnColors` (nothing is blended), `Wind_EveryTexelStaysWhole` (at 1.4 and at 5 screen pixels per texel, over several wind times: all screen pixels of a texel are equal), `PropBesideATree_DoesNotMove`, `FadedTree_KeepsItsAlpha`.
+- [ ] **Step 2:** Implement, with fixed values for the time and the gusts until Task 3.
+- [ ] **Step 3:** Run `WallDenseFieldTests` against `main` now, before the maps get more sprites, and report the difference. Tests green; `tools/format.ps1`; docs (`maps.md`, Drawing a map); commit `feat: plants bend in the wind`.
 
 ### Task 3: gusts travel across the map
 
 **Reviewers:** architecture, performance
 **Read:** design interface-and-graphics.md; architecture presentation-units-and-world.md; guidelines presentation-rules, testing
 
-**Files:** modify `Wind.cs`, `PresentationLoop.cs`, `PresentationConfig.cs` and its asset, `guidelines/presentation-rules.md` (the frame order); tests `WindTests.cs`, `PresentationLoopTests.cs`.
+**Files:** modify `Wind.cs`, `PresentationLoop.cs`, `PresentationConfig.cs` and its asset, `guidelines/presentation-rules.md` (the frame order), `Tests/PlayMode/ScreenshotTour.cs`; tests `WindTests.cs`, `PlantShaderTests.cs`.
 
 **Interfaces:**
 - `Wind.Sync(float deltaTime)`, called by `PresentationLoop` right after `PropFade.Sync` with `Time.unscaledDeltaTime`. It advances a clock and the distance the gusts have travelled, both kept as `double`, and writes them with the strength to every material it holds (M2 and M3 add theirs).
 - `PresentationConfig`, header "Wind", with the mock's light wind as the start: `WindStrength` 0.42 (0: no wind), `GustSpeed` 0.63 (tiles per second), `GustSize` (1.5, 0.95) (tiles), `MaxWindStep` 0.1 (seconds: a longer frame moves the wind by this much).
 
-- [ ] **Step 1: failing tests:** `Sync_MovesTheGusts`, `NoStrength_WritesNoBend`, `LongFrame_MovesAtMostMaxWindStep`, `AfterADay_AFrameStillMovesTheClock` (the value the material gets, a `float`, still grows by one 60 fps frame's step within a tenth of it: wrap both values where the shader's pattern repeats), `AtTheWrap_ThePatternIsTheSame`, `SteadyFrame_NoAllocation`; `PresentationLoopTests`: the wind is synced after the fade, also at time scale 0.
+- [ ] **Step 1: failing tests:** `Sync_MovesTheGusts`, `NoStrength_WritesNoBend`, `LongFrame_MovesAtMostMaxWindStep`, `AfterADay_AFrameStillMovesTheClock` (the value the material gets, a `float`, still grows by one 60 fps frame's step within a tenth of it: wrap both values where the shader's pattern repeats), `SteadyFrame_NoAllocation`; `PlantShaderTests.AtTheWrap_ThePictureIsTheSame` (drawn just before and just after the wrap), `Paused_TheWindGoesOn` (PlayMode, `Time.timeScale` 0, as `HitNumberOutlineTests` does).
 - [ ] **Step 2:** Implement. The gust pattern repeats after a whole number of its cells and every sway and flutter speed is a whole multiple of the clock's base turn, so wrapping shows no jump.
-- [ ] **Step 3:** Compare a GIF of the field with the mock at the same zoom; tune the config, not the shader. Tests green; docs; commit `feat: gusts of wind travel across the map`.
+- [ ] **Step 3:** The screenshot tour also writes 60 numbered frames of the field, 1/15 s apart, at the default zoom and at `MaxZoom` (`TestResults/screenshots/wind/`); the cloud session joins them into the GIF with Pillow.
+- [ ] **Step 4:** Compare the GIF with the mock at the same zoom; tune the config, not the shader. Tests green; docs; commit `feat: gusts of wind travel across the map`.
 
 ### Task 4: short tufts on the flat grass
 
@@ -124,16 +131,17 @@ The largest shift must fit the sprite's empty margin at that height; `wind.py` s
 
 **Files:** `Content/Locations/Maps/field_map.prefab`, `hub_map.prefab`; tests `Tests/EditMode/Content/ShippedFieldTests.cs`, `LocationMapsTests.cs`.
 
-- [ ] **Step 1: failing tests:** `ShippedFieldTests.ShippedField_TuftsOnTheFlatGrass`: tufts stand on 12 to 20% of the walkable cells whose ground is plain grass, none on roads, dirt, worn grass or the entry; `ShippedField_DecorOnAboutATenthOfWalkableCells` counts the decor without the tufts, its bounds unchanged. The same two checks for the village.
+- [ ] **Step 1: failing tests:** `ShippedFieldTests.ShippedField_TuftsOnTheFlatGrass`: tufts stand on 12 to 20% of the walkable cells whose ground is plain grass (`grass_a_tile`, `grass_b_tile`, `grass_c_tile`), none on any other ground or on the entry; `ShippedField_DecorOnAboutATenthOfWalkableCells` counts the decor without the tufts, its bounds unchanged. For the village only the tufts' check: it has no rule for its decor's share.
 - [ ] **Step 2:** Paint them once with a throwaway batchmode script (editor closed, a fixed seed, in loose groups, only on cells without decor), as the field art pass did. No other tile of the maps changes: the test run compares ground, walls and zones with `main`.
-- [ ] **Step 3:** Tests green; `world-and-locations.md` (the big field: the tufts' share); commit `feat: short tufts of grass on the field and in the village`.
+- [ ] **Step 3:** The tufts up to double the field's decor sprites (about 2,600 to 4,400 beside today's 4,000), so run `WallDenseFieldTests` before the commit; if a ceiling breaks, lower the share and say so in the report.
+- [ ] **Step 4:** Tests green; `world-and-locations.md` (the big field: the tufts' share); commit `feat: short tufts of grass on the field and in the village`.
 
 **Milestone end:** `WallDenseFieldTests`, `BigFieldTests` and `VillageTests` against `main`; the tour; the GIF at the default zoom and at `MaxZoom`; the design docs' Planned rules for the wind and the flat ground become built; the whole-PR review; `main` merged in; the PR with the pictures; Yura's go.
 
-## M2: tall grass (outline)
+## M2: meadow grass (outline)
 
-- A new `Decor` tile `meadow_grass` is painted for a meadow's cells. When a map is drawn, each meadow cell becomes a few rows of blades, one behind another (runtime tilemaps, as `GroundBlend` makes them), so a unit stands between the rows: the blades nearer to the viewer cover its feet.
-- What presses the grass is a small texture over the visible part of the map, written once a frame from the feet of the drawn units: which way the blades lean and how far. It fades within about half a second after a short hold (0.15 s, config). The grass shader reads it together with `Wind.hlsl`. Nothing of it reaches the simulation.
+- A new `Decor` tile `meadow_grass` is painted for a meadow's cells (in place of the tufts there; neither the decor's nor the tufts' share counts it, and `world-and-locations.md`, the big field, says so). When a map is drawn, each meadow cell becomes a few rows of blades, one behind another (runtime tilemaps, as `GroundBlend` makes them), so a unit stands between the rows: the blades nearer to the viewer cover its feet.
+- What presses the grass is a small texture over the visible part of the map, written once a frame from the feet of the drawn units: which way the blades lean and how far. Pressed grass waits `GrassHoldSeconds`, then rises over `GrassRiseSeconds` (`PresentationConfig`; the mock's values are the start). The grass shader reads it together with `Wind.hlsl`. Nothing of it reaches the simulation.
 - Loot and lying bodies press the grass down too, so neither is hidden (**[builder]**, to be agreed with Yura).
 - Measured first: the meadow's rows are the most sprites this plan adds; a ceiling for the number of meadow cells on one screen comes out of that measurement.
 - **To ask before it starts:** where the meadows lie on the field and how large they are; whether loot and bodies press the grass; whether the village gets a small one.
@@ -141,6 +149,6 @@ The largest shift must fit the sprite's empty margin at that height; `wind.py` s
 ## M3: water (outline)
 
 - `MapTile` gets a flag that its ground tile blocks; `MapReader` counts such a cell as blocked (the bake's rule and `docs/design/world-and-locations.md` change together). Water blends into the shore on the dual grid like the other ground; its blend tilemap is drawn with a water shader: depth tones, ripples from two moving noise layers, glints, foam that breathes along the shore, rings now and then.
-- Reeds are a `Decor` tile with a sway mask. The visual pass's shore edge (M3 there) uses the same water, so a location by a lake has one water.
+- Reeds are a `Decor` tile with a sway mask. The visual pass draws its shore edge first (M3 there); this milestone switches that shore to this water, so the game has one.
 - The field and the village are repainted by hand for the ponds. The field stays one walkable region, no zone or road loses a cell, no passage narrows to one cell; the village's walk spots stay linked.
-- **To ask before it starts:** where the ponds lie; whether a stream with a bridge is wanted; whether arrows fly over water (they do unless Plan 06 M5 decided otherwise); whether fish ripple the water.
+- **To ask before it starts:** whether water may block as a ground tile (Yura's rule of 2026-12-07: what blocks is painted on the wall layer); where the ponds lie; whether a stream with a bridge is wanted; whether arrows fly over water (they do unless Plan 06 M5 decided otherwise); whether fish ripple the water.
