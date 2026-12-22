@@ -1,0 +1,822 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Pit.ContentAssets;
+using Pit.Presentation.Hits;
+using Pit.Presentation.Units;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
+using Pit.Sim.Physics;
+using Pit.Sim.Stats;
+using Pit.Tests.Support;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.TestTools.Constraints;
+// Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
+using Is = UnityEngine.TestTools.Constraints.Is;
+
+namespace Pit.Tests.Presentation
+{
+    /// <summary>
+    /// The trails, stars, blood, dust and heals drawn over the field: a hero with a one-handed sword and a rat to its right
+    /// on the screen, both standing still in the watched field. An effect is found by the clip its sprite is of.
+    /// </summary>
+    public sealed class HitEffectsTests
+    {
+        private const float Step = 0.01f;
+        private const float Near = 1e-4f;
+
+        private readonly float2 _heroPlace = new float2(6.5f, 6.5f);
+        private readonly float2 _ratPlace = new float2(8.5f, 6.5f);
+        private readonly ContentId _poison = new ContentId("poison");
+
+        private SimTestWorld _sim = null!;
+        private PresentationRig _rig = null!;
+        private PresentationFrame _frame = null!;
+        private HitEffects _effects = null!;
+        private HitEffectClips _clips = null!;
+        private Entity _hero;
+        private Entity _rat;
+        private float _now;
+
+        [SetUp]
+        public void CreateWorld()
+        {
+            _now = 100f;
+            var content = new TestContent().Create();
+            // Drawn with the shipped bandit's look, which has a blade.
+            content.Enemies.Add(new EnemyDefinition
+            {
+                Key = "bandit",
+                BodyRadius = 0.3f,
+                Stats = new StatBlock { MaxHp = 30, Attack = 6, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
+                BasicAttackSkill = "bite",
+                LootTable = "bandit_loot",
+                AggroRange = 5f,
+            });
+            content.LootTables.Add(new LootTableDefinition { Key = "bandit_loot", Entries = new List<LootEntryDefinition> { new LootEntryDefinition { Item = "rat_tail", ChancePermille = 1000, Min = 1, Max = 1 } } });
+            _sim = new SimTestWorld(content, decisions: false);
+            _rig = new PresentationRig();
+            _clips = _rig.Config.HitEffects;
+            _frame = new PresentationFrame(_sim, _rig);
+            _effects = CreateEffects();
+            _hero = _sim.Hire("hero", "warrior");
+            Equip(_hero, "iron_sword", EquipmentSlotKind.MainHand);
+            var group = _sim.CreateGroup(_hero);
+            _sim.SendGroup(group, "field");
+            _sim.Observe(group);
+            _sim.Teleport(_hero, _heroPlace);
+            _rat = _sim.SpawnEnemy("rat", "field", _ratPlace);
+            _sim.Tick();
+            Draw(1f);
+        }
+
+        [TearDown]
+        public void DisposeWorld()
+        {
+            // In reverse, and only what SetUp got to build before a throw.
+            _effects?.Dispose();
+            _frame?.Dispose();
+            _rig?.Dispose();
+            _sim?.Dispose();
+            _effects = null!;
+            _frame = null!;
+            _rig = null!;
+            _sim = null!;
+        }
+
+        [Test]
+        public void Hit_StarAndBloodAtTarget_DustAtFeet()
+        {
+            Hit(_rat, _hero);
+
+            var feet = FeetOf(_rat);
+            var struck = feet + new Vector2(0f, HitHeightOf(ViewOf(_rat).Look!));
+            AssertAt(Single(_clips.Impact), struck);
+            AssertAt(SingleBlood(), struck);
+            AssertAt(Single(_clips.Dust), feet);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(4), "and the trail");
+        }
+
+        [Test]
+        public void Crit_GoldAndBigger()
+        {
+            Hit(_rat, _hero, isCritical: true);
+
+            var struck = FeetOf(_rat) + new Vector2(0f, HitHeightOf(ViewOf(_rat).Look!));
+            AssertAt(Single(_clips.ImpactCrit), struck);
+            AssertAt(Single(_clips.BloodCrit), struck);
+            Single(_clips.TrailCrit);
+            Single(_clips.Dust);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(4), "none of the plain ones");
+        }
+
+        [Test]
+        public void Trail_OfMainHandWeapon()
+        {
+            Hit(_rat, _hero);
+
+            AssertAt(Single(_clips.Trail), FeetOf(_hero));
+        }
+
+        [Test]
+        public void TwoHanded_WideTrail()
+        {
+            // Worn after the view was styled: the trail follows the weapon.
+            Equip(_hero, "great_axe", EquipmentSlotKind.MainHand);
+            _sim.Tick();
+            Draw(Step);
+
+            Hit(_rat, _hero);
+            AssertAt(Single(_clips.TrailWide), FeetOf(_hero));
+            Assert.That(Shown(_clips.Trail), Is.Empty);
+
+            Hit(_rat, _hero, isCritical: true);
+            Single(_clips.TrailWideCrit);
+        }
+
+        [Test]
+        public void BareHands_NoTrail()
+        {
+            Unequip(_hero, EquipmentSlotKind.MainHand);
+            // A shield is no weapon.
+            Equip(_hero, "wooden_shield", EquipmentSlotKind.OffHand);
+            _sim.Tick();
+            Draw(Step);
+
+            Hit(_rat, _hero);
+
+            Single(_clips.Impact);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(3), "star, blood and dust");
+        }
+
+        [Test]
+        public void Beast_ImpactOnly()
+        {
+            Hit(_hero, _rat);
+
+            AssertAt(Single(_clips.Impact), FeetOf(_hero) + new Vector2(0f, HitHeightOf(ViewOf(_hero).Look!)));
+            SingleBlood();
+            Single(_clips.Dust);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(3), "no trail");
+        }
+
+        [Test]
+        public void Bandit_ItsBladesTrail()
+        {
+            var bandit = Spawn("bandit", _heroPlace - new float2(2f, 0f));
+
+            Hit(_hero, bandit);
+
+            AssertAt(Single(_clips.Trail), FeetOf(bandit));
+        }
+
+        /// <summary>A unit has its own trail, whichever one the view it takes had before.</summary>
+        [Test]
+        public void PooledView_NoTrailOfTheUnitBefore()
+        {
+            var bandit = Spawn("bandit", _heroPlace - new float2(2f, 0f));
+            var view = ViewOf(bandit);
+            Assert.That(view.Trail, Is.EqualTo(SwingTrail.Blade), "precondition");
+            // Dead in a tick no frame saw: no corpse, the view goes to the pool.
+            _sim.RequestDamage(bandit, 100000);
+            _sim.Tick(2);
+            Draw(1f);
+
+            var beast = Spawn("rat_king", _heroPlace - new float2(2f, 0f));
+
+            Assert.That(ViewOf(beast), Is.SameAs(view), "precondition: the same view");
+            Assert.That(view.Trail, Is.EqualTo(SwingTrail.None));
+        }
+
+        [Test]
+        public void TwoTargetsOneSwing_OneTrail()
+        {
+            var other = SpawnOtherRat();
+
+            _sim.RequestDamage(other, 1, source: _hero);
+            Hit(_rat, _hero);
+
+            Single(_clips.Trail);
+            Assert.That(Shown(_clips.Impact), Has.Count.EqualTo(2), "a star on each");
+            Assert.That(Shown(_clips.Dust), Has.Count.EqualTo(2));
+        }
+
+        /// <summary>Two hits in a row don't bleed alike.</summary>
+        [Test]
+        public void TwoHits_BloodTakesTurns()
+        {
+            var other = SpawnOtherRat();
+
+            _sim.RequestDamage(other, 1, source: _hero);
+            Hit(_rat, _hero);
+
+            foreach (var blood in _clips.Blood)
+            {
+                Single(blood);
+            }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void OneOfTwoCrits_GoldTrail(bool isCritFirst)
+        {
+            // The events themselves, in both orders: which one the simulation writes first is its own business.
+            _sim.Tick();
+            foreach (bool isCritical in new[] { isCritFirst, !isCritFirst })
+            {
+                AddHit(new HitEvent { Target = _rat, Source = _hero, Amount = 1, IsCritical = isCritical, TargetTeam = TeamKind.Enemies });
+            }
+
+            Draw(Step);
+
+            Single(_clips.TrailCrit);
+            Assert.That(Shown(_clips.Trail), Is.Empty);
+            Single(_clips.Impact);
+            Single(_clips.ImpactCrit);
+        }
+
+        [Test]
+        public void OffHandWeaponOnly_ItsTrail()
+        {
+            Unequip(_hero, EquipmentSlotKind.MainHand);
+            Equip(_hero, "iron_sword", EquipmentSlotKind.OffHand);
+            _sim.Tick();
+            Draw(Step);
+
+            Hit(_rat, _hero);
+
+            Single(_clips.Trail);
+        }
+
+        [Test]
+        public void TwoWeapons_TheMainHandsTrail()
+        {
+            Equip(_hero, "great_axe", EquipmentSlotKind.MainHand);
+            Equip(_hero, "iron_sword", EquipmentSlotKind.OffHand);
+            _sim.Tick();
+            Draw(Step);
+
+            Hit(_rat, _hero);
+
+            Single(_clips.TrailWide);
+            Assert.That(Shown(_clips.Trail), Is.Empty);
+        }
+
+        [Test]
+        public void AttackerRight_FacesRight()
+        {
+            Hit(_rat, _hero);
+
+            AssertMirrored(false);
+        }
+
+        /// <summary>The hero walks up to the rat from its right: it faces left and its blow throws the blood left.</summary>
+        [Test]
+        public void AttackerLeft_Mirrored()
+        {
+            _sim.Teleport(_hero, _ratPlace + new float2(3f, 0f));
+            _sim.Tick();
+            Draw(1f);
+            for (int i = 0; i < 2; i++)
+            {
+                _sim.Teleport(_hero, _sim.LocalPosition(_hero) - new float2(0.25f, 0f));
+                _sim.Tick();
+                Draw(1f);
+            }
+
+            Assert.That(ViewOf(_hero).Facing, Is.EqualTo(Facing.Left), "precondition: faces the rat");
+
+            Hit(_rat, _hero);
+
+            Assert.That(_effects.ActiveCount, Is.EqualTo(4));
+            AssertMirrored(true);
+        }
+
+        /// <summary>A whirl hits one behind the back: the trail as the attacker faces, the blood away from it.</summary>
+        [Test]
+        public void TargetBehind_TrailAsTheAttackerFaces_BloodAway()
+        {
+            var behind = Spawn("rat", _heroPlace - new float2(2f, 0f));
+            Assert.That(ViewOf(_hero).Facing, Is.EqualTo(Facing.Right), "precondition");
+
+            Hit(behind, _hero);
+
+            Assert.That(Single(_clips.Trail).flipX, Is.False);
+            foreach (var renderer in new[] { Single(_clips.Impact), SingleBlood(), Single(_clips.Dust) })
+            {
+                Assert.That(renderer.flipX, Is.True, renderer.sprite.name);
+            }
+        }
+
+        [Test]
+        public void NoSource_FacesRight()
+        {
+            Hit(_rat, Entity.Null);
+
+            Assert.That(_effects.ActiveCount, Is.EqualTo(3), "no trail");
+            AssertMirrored(false);
+        }
+
+        /// <summary>Straight below the attacker on the screen: neither side.</summary>
+        [Test]
+        public void TargetStraightBelow_FacesRight()
+        {
+            var below = Spawn("rat", _heroPlace - new float2(1.3f, 1.3f));
+            Assert.That(FeetOf(below).x, Is.EqualTo(FeetOf(_hero).x).Within(Near), "precondition");
+
+            Hit(below, _hero);
+
+            Assert.That(SingleBlood().flipX, Is.False);
+        }
+
+        [Test]
+        public void KilledTarget_EffectsAtItsPlace()
+        {
+            var feet = FeetOf(_rat);
+            float height = HitHeightOf(ViewOf(_rat).Look!);
+
+            Hit(_rat, _hero, 100000);
+
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "precondition: it fell");
+            AssertAt(Single(_clips.Impact), feet + new Vector2(0f, height));
+            AssertAt(Single(_clips.Dust), feet);
+            Single(_clips.Trail);
+        }
+
+        /// <summary>A unit gone from the field in the tick it was hit in (recalled): the event says where, the fallback look how high.</summary>
+        [Test]
+        public void TargetWithoutView_AtTheEventsPosition()
+        {
+            var place = new float2(9.5f, 7.5f);
+            _sim.Tick();
+            var gone = _sim.EntityManager.CreateEntity();
+            AddHit(new HitEvent { Target = gone, Source = _hero, Amount = 1, TargetTeam = TeamKind.Players, Position = place + _frame.Watched.Origin });
+            Draw(Step);
+
+            Vector2 feet = _frame.Projection.ToView(place);
+            AssertAt(Single(_clips.Dust), feet);
+            AssertAt(Single(_clips.Impact), feet + new Vector2(0f, HitHeightOf(_rig.Config.FallbackLook)));
+        }
+
+        /// <summary>An attacker that falls in the tick of its own blow is still drawn: its swing keeps its trail.</summary>
+        [Test]
+        public void AttackerFellOnTheSameTick_TrailStays()
+        {
+            _sim.RequestDamage(_hero, 100000);
+
+            Hit(_rat, _hero);
+
+            Assert.That(_frame.Units.TryGetView(_hero, out _), Is.False, "precondition: the hero fell");
+            Single(_clips.Trail);
+        }
+
+        [Test]
+        public void SmallTarget_LowerImpact()
+        {
+            Hit(_rat, _hero);
+            float onRat = Single(_clips.Impact).transform.localPosition.y - FeetOf(_rat).y;
+            Draw(10f);
+            Hit(_hero, _rat);
+            float onHero = Single(_clips.Impact).transform.localPosition.y - FeetOf(_hero).y;
+
+            Assert.That(onRat, Is.GreaterThan(0f).And.LessThan(onHero * 0.8f));
+        }
+
+        [Test]
+        public void PoisonTick_CloudAtFeet_NoStarNoBlood()
+        {
+            var clip = _rig.Assets.TickClip(_poison);
+            Assert.That(clip, Is.Not.Null, "precondition: poison ships with a cloud");
+
+            // From its right, where a blow would throw the blood left.
+            _sim.RequestDamage(_hero, 1, source: _rat, effectId: _poison);
+            _sim.Tick();
+            Draw(Step);
+
+            var cloud = Single(clip!);
+            AssertAt(cloud, FeetOf(_hero));
+            Assert.That(cloud.flipX, Is.False);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1), "no star, no blood, no dust");
+        }
+
+        [TestCase("rage_fx")]
+        [TestCase("no_such_effect")]
+        public void EffectWithoutTickClip_NumberOnly(string effect)
+        {
+            _sim.RequestDamage(_rat, 1, source: _hero, effectId: new ContentId(effect));
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(_frame.Events.Hits, Has.Count.EqualTo(1), "precondition: it was hurt");
+            Assert.That(_effects.ActiveCount, Is.Zero);
+        }
+
+        [Test]
+        public void Heal_Shown_RegenerationNot()
+        {
+            _sim.Tick();
+            var regeneration = _sim.EntityManager.CreateEntity();
+            _sim.EntityManager.AddComponentData(regeneration, new HealEvent { Target = _hero, Amount = 1, IsRegeneration = true, LocationIndex = _frame.Watched.Index });
+            Draw(Step);
+            Assert.That(_frame.Events.Heals, Has.Count.EqualTo(1), "precondition: it regenerated");
+            Assert.That(_effects.ActiveCount, Is.Zero);
+            _sim.EntityManager.DestroyEntity(regeneration);
+
+            Wound(_hero);
+            _sim.RequestHeal(_hero, 5);
+            _sim.Tick();
+            Draw(Step);
+
+            var light = Single(_clips.Heal);
+            AssertAt(light, FeetOf(_hero));
+            Assert.That(light.flipX, Is.False);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1));
+        }
+
+        /// <summary>One healed and killed in the same tick just falls, as its flash does: no light from the corpse or the body.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void HealedAndFellInOneTick_NoLight(bool isCharacter)
+        {
+            var fallen = isCharacter ? _hero : _rat;
+            _sim.EntityManager.SetComponentData(fallen, new Health { Current = 1 });
+            _sim.RequestHeal(fallen, 5);
+            _sim.RequestDamage(fallen, 100000);
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(_frame.Events.Heals, Has.Count.EqualTo(1), "precondition: it was healed");
+            Assert.That(_frame.Units.TryGetDrawn(fallen, out _), Is.True, "precondition: it lies there");
+            Assert.That(_frame.Units.TryGetView(fallen, out _), Is.False, "precondition: it fell");
+            Assert.That(Shown(_clips.Heal), Is.Empty);
+            Single(_clips.Dust);
+        }
+
+        /// <summary>Each frame of the clip in its turn, then hidden, and the next hit takes the same objects.</summary>
+        [Test]
+        public void ClipOver_BackToPool()
+        {
+            Hit(_rat, _hero);
+            var star = Single(_clips.Impact);
+            float frameSeconds = 1f / _clips.Impact.FramesPerSecond;
+            Assert.That(star.sprite, Is.SameAs(_clips.Impact.Frames[0]));
+
+            Draw(frameSeconds + Step);
+            Assert.That(star.sprite, Is.SameAs(_clips.Impact.Frames[1]));
+            Draw(frameSeconds);
+            Assert.That(star.sprite, Is.SameAs(_clips.Impact.Frames[2]));
+            Draw(frameSeconds);
+
+            Assert.That(star.gameObject.activeSelf, Is.False, "hidden after its last frame");
+            SingleBlood();
+            Draw(10f);
+            Assert.That(_effects.ActiveCount, Is.Zero);
+            int objects = _rig.Scene.ViewRoot.childCount;
+
+            Hit(_rat, _hero);
+
+            Assert.That(_effects.ActiveCount, Is.EqualTo(4));
+            Assert.That(_rig.Scene.ViewRoot.childCount, Is.EqualTo(objects), "taken from the pool");
+        }
+
+        /// <summary>Views that drew a mirrored bite and its blood draw a heal and a blow to the right as new ones do.</summary>
+        [Test]
+        public void ViewsTakenAgain_NothingLeftOfTheEffectBefore()
+        {
+            Hit(_hero, _rat);
+            Assert.That(SingleBlood().flipX, Is.True, "precondition: mirrored");
+            Draw(10f);
+            Wound(_hero);
+            _sim.RequestHeal(_hero, 5);
+
+            Hit(_rat, _hero);
+
+            Assert.That(_effects.ActiveCount, Is.EqualTo(5));
+            AssertMirrored(false);
+            foreach (var clip in new[] { _clips.Trail, _clips.Impact, _clips.Dust, _clips.Heal })
+            {
+                Assert.That(Single(clip).sprite, Is.SameAs(clip.Frames[0]));
+            }
+
+            AssertOrders();
+        }
+
+        [Test]
+        public void Orders_OverUnits_BelowHealthBars()
+        {
+            Hit(_rat, _hero);
+
+            Assert.That(Effects(), Has.Count.EqualTo(4), "precondition");
+            foreach (var renderer in Effects())
+            {
+                Assert.That(renderer.sortingLayerName, Is.EqualTo(_rig.Config.OverlayLayer));
+                Assert.That(renderer.sortingOrder, Is.LessThan(0), "below the health bars");
+            }
+
+            AssertOrders();
+        }
+
+        /// <summary>An effect plays where it started; the one it is on walks on.</summary>
+        [Test]
+        public void UnitsMoved_EffectsStay()
+        {
+            Hit(_rat, _hero);
+            var places = Effects().ToDictionary(renderer => renderer, renderer => renderer.transform.position);
+            Assert.That(places, Has.Count.EqualTo(4), "precondition");
+
+            _sim.Teleport(_rat, _ratPlace + new float2(0.5f, 0f));
+            _sim.Teleport(_hero, _heroPlace + new float2(0.5f, 0f));
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(Effects(), Is.EquivalentTo(places.Keys));
+            foreach (var (renderer, place) in places)
+            {
+                Assert.That(renderer.transform.position, Is.EqualTo(place));
+            }
+        }
+
+        [Test]
+        public void Paused_Stands()
+        {
+            Hit(_rat, _hero);
+            Draw(1.5f / _clips.Impact.FramesPerSecond);
+            var sprites = Effects().Select(renderer => renderer.sprite).ToList();
+
+            Draw(0f);
+            Draw(0f);
+
+            Assert.That(Single(_clips.Impact).sprite, Is.SameAs(_clips.Impact.Frames[1]), "precondition: it plays");
+            Assert.That(Effects().Select(renderer => renderer.sprite), Is.EqualTo(sprites));
+        }
+
+        [Test]
+        public void Limits_BloodAndDustStopFirst()
+        {
+            _rig.Config.HitDebrisMax = 4;
+            _rig.Config.HitEffectMax = 6;
+            Hit(_rat, _hero);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(4), "precondition: trail, star, blood, dust");
+
+            Hit(_rat, _hero);
+            Assert.That(Shown(_clips.Trail), Has.Count.EqualTo(2));
+            Assert.That(Shown(_clips.Impact), Has.Count.EqualTo(2));
+            Assert.That(Shown(_clips.Dust), Has.Count.EqualTo(1), "no more dust");
+            Assert.That(_clips.Blood.Sum(blood => Shown(blood).Count), Is.EqualTo(1), "no more blood");
+
+            _sim.RequestDamage(_hero, 1, source: _rat, effectId: _poison);
+            Hit(_rat, _hero);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(6), "nothing past the most");
+        }
+
+        /// <summary>In one crowded tick the trails and stars are drawn, not the first hits' blood.</summary>
+        [Test]
+        public void Limits_TrailsAndStarsBeforeBloodInOneTick()
+        {
+            _rig.Config.HitDebrisMax = 4;
+            _rig.Config.HitEffectMax = 4;
+            var other = SpawnOtherRat();
+            _sim.RequestDamage(other, 1, source: _hero);
+            _sim.RequestDamage(_hero, 1, source: _rat);
+
+            Hit(_rat, _hero);
+
+            Single(_clips.Trail);
+            Assert.That(Shown(_clips.Impact), Has.Count.EqualTo(3));
+            Assert.That(_effects.ActiveCount, Is.EqualTo(4));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void WatchedChanged_Released(bool toHub)
+        {
+            var otherGroup = _sim.CreateGroup(_sim.Hire("other", "warrior"));
+            _sim.SendGroup(otherGroup, "cellar");
+            _sim.Tick();
+            Draw(1f);
+            Hit(_rat, _hero);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(4), "precondition");
+
+            _sim.Observe(toHub ? Entity.Null : otherGroup);
+            _sim.Tick();
+            Draw(Step);
+
+            Assert.That(_effects.ActiveCount, Is.Zero);
+            Assert.That(Effects(), Is.Empty);
+        }
+
+        /// <summary>A config without blood, or with an effect not filled in: the hit has the rest.</summary>
+        [Test]
+        public void NoBloodAndUnfinishedClips_TheRestShown()
+        {
+            _clips.Blood = new SpriteClip[0];
+            _clips.Dust = new SpriteClip();
+            _clips.Impact = new SpriteClip { Frames = new Sprite[] { null! } };
+            RebuildEffects();
+
+            Hit(_rat, _hero);
+
+            Single(_clips.Trail);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Disposed_ObjectsGone()
+        {
+            Hit(_rat, _hero);
+            Draw((_clips.Impact.Frames.Length + 0.5f) / _clips.Impact.FramesPerSecond);
+            Assert.That(_effects.ActiveCount, Is.InRange(1, 3), "precondition: shown and pooled ones");
+            var effects = _rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>(true).Where(renderer => renderer.transform.parent == _rig.Scene.ViewRoot).ToList();
+            Assert.That(effects, Has.Count.EqualTo(4), "precondition");
+
+            _effects.Dispose();
+
+            Assert.That(effects.All(renderer => renderer == null), Is.True);
+        }
+
+        [Test]
+        public void SteadyFrame_NoAllocation()
+        {
+            // The same tick once before: its views are in the pool.
+            QueueFullTick();
+            _sim.Tick();
+            Draw(Step);
+            Draw(10f);
+
+            QueueFullTick();
+            _sim.Tick();
+            _now += Step;
+            _frame.Observe(_now);
+            _frame.Sync(_now);
+            Assert.That((_frame.Events.Hits.Count, _frame.Events.Heals.Count), Is.EqualTo((3, 1)), "precondition: a bite, a blow, a poison tick and a heal");
+            Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory(), "every kind shown");
+            Assert.That(_effects.ActiveCount, Is.EqualTo(9), "precondition: they were");
+            _now += 1f / _clips.Impact.FramesPerSecond;
+            _frame.Observe(_now);
+            Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory(), "the next frames of the clips");
+            _now += 10f;
+            Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory(), "the end");
+            Assert.That(_effects.ActiveCount, Is.Zero, "precondition: over");
+            Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory(), "nobody was hit");
+        }
+
+        private HitEffects CreateEffects()
+        {
+            return new HitEffects(_frame.Events, _frame.Watched, _frame.Units, _rig.Looks, _rig.Assets, _frame.Projection, _rig.Scene, _rig.Config, _rig.Destroyer);
+        }
+
+        /// <summary>The config's clips are read when the effects are made.</summary>
+        private void RebuildEffects()
+        {
+            _effects.Dispose();
+            _effects = CreateEffects();
+        }
+
+        /// <summary>A bite, a critical blow, a poison tick and a heal for the next tick.</summary>
+        private void QueueFullTick()
+        {
+            Wound(_hero);
+            _sim.EntityManager.SetComponentData(_rat, new Health { Current = 20 });
+            _sim.RequestHeal(_hero, 5);
+            _sim.RequestDamage(_hero, 1, source: _rat, effectId: _poison);
+            _sim.RequestDamage(_hero, 1, source: _rat);
+            _sim.RequestDamage(_rat, 1, isCritical: true, source: _hero);
+        }
+
+        /// <summary>One blow in a new tick, drawn as the tick comes.</summary>
+        private void Hit(Entity target, Entity source, int amount = 1, bool isCritical = false)
+        {
+            _sim.RequestDamage(target, amount, isCritical, source);
+            _sim.Tick();
+            Draw(Step);
+        }
+
+        /// <summary>A hit's event in the watched field, as the tick just run would have written it.</summary>
+        private void AddHit(HitEvent hit)
+        {
+            hit.LocationIndex = _frame.Watched.Index;
+            _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), hit);
+        }
+
+        /// <summary>A frame <paramref name="seconds"/> after the last one, in the loop's order.</summary>
+        private void Draw(float seconds)
+        {
+            _now += seconds;
+            _frame.Observe(_now);
+            _frame.Sync(_now);
+            _effects.Sync(_now);
+        }
+
+        /// <summary>After a tick: the unit views see a direct write only when it is newer than their last walk.</summary>
+        private void Equip(Entity character, string item, EquipmentSlotKind slot)
+        {
+            _sim.Tick();
+            _sim.Equip(character, item, default(EquipmentLayout).SlotOf(slot));
+        }
+
+        private void Unequip(Entity character, EquipmentSlotKind slot)
+        {
+            _sim.Tick();
+            var equipment = _sim.EntityManager.GetBuffer<EquipmentSlot>(character);
+            equipment[default(EquipmentLayout).SlotOf(slot)] = new EquipmentSlot { Kind = slot };
+        }
+
+        private void Wound(Entity unit)
+        {
+            _sim.EntityManager.SetComponentData(unit, new Health { Current = 20 });
+        }
+
+        private Entity SpawnOtherRat()
+        {
+            return Spawn("rat", _ratPlace + new float2(2f, 0f));
+        }
+
+        private Entity Spawn(string enemy, float2 place)
+        {
+            var unit = _sim.SpawnEnemy(enemy, "field", place);
+            _sim.Tick();
+            Draw(1f);
+            return unit;
+        }
+
+        private UnitView ViewOf(Entity unit)
+        {
+            Assert.That(_frame.Units.TryGetView(unit, out var view), Is.True, $"{unit} has a view");
+            return view!;
+        }
+
+        private Vector2 FeetOf(Entity unit)
+        {
+            return ViewOf(unit).Root.transform.localPosition;
+        }
+
+        private float HitHeightOf(BodyLook look)
+        {
+            return look.Idle.Frames[0].bounds.max.y * _rig.Config.HitHeightShare;
+        }
+
+        /// <summary>The renderers of the effects drawn now: right under the view root, where units and texts have none.</summary>
+        private List<SpriteRenderer> Effects()
+        {
+            var effects = new List<SpriteRenderer>();
+            foreach (Transform child in _rig.Scene.ViewRoot)
+            {
+                if (child.gameObject.activeSelf && child.TryGetComponent<SpriteRenderer>(out var renderer))
+                {
+                    effects.Add(renderer);
+                }
+            }
+
+            return effects;
+        }
+
+        private List<SpriteRenderer> Shown(SpriteClip clip)
+        {
+            return Effects().Where(renderer => clip.Frames.Contains(renderer.sprite)).ToList();
+        }
+
+        private SpriteRenderer Single(SpriteClip clip)
+        {
+            var shown = Shown(clip);
+            Assert.That(shown, Has.Count.EqualTo(1), "one effect of the clip");
+            return shown[0];
+        }
+
+        private SpriteRenderer SingleBlood()
+        {
+            var shown = _clips.Blood.SelectMany(Shown).ToList();
+            Assert.That(shown, Has.Count.EqualTo(1), "one splash of blood");
+            return shown[0];
+        }
+
+        private void AssertAt(SpriteRenderer effect, Vector2 place)
+        {
+            Assert.That(Vector2.Distance(effect.transform.localPosition, place), Is.LessThan(Near), $"{effect.transform.localPosition} is at {place}");
+        }
+
+        private void AssertMirrored(bool isMirrored)
+        {
+            var effects = Effects();
+            Assert.That(effects, Is.Not.Empty);
+            foreach (var effect in effects)
+            {
+                Assert.That(effect.flipX, Is.EqualTo(isMirrored), effect.sprite.name);
+            }
+        }
+
+        /// <summary>The trails and heals over the blood and the dust, the stars over all.</summary>
+        private void AssertOrders()
+        {
+            var debris = _clips.Blood.Append(_clips.BloodCrit).Append(_clips.Dust).SelectMany(clip => clip.Frames).ToHashSet();
+            var stars = _clips.Impact.Frames.Concat(_clips.ImpactCrit.Frames).ToHashSet();
+            foreach (var effect in Effects())
+            {
+                int order = _rig.Config.HitEffectOrder + (debris.Contains(effect.sprite) ? 0 : stars.Contains(effect.sprite) ? 2 : 1);
+                Assert.That(effect.sortingOrder, Is.EqualTo(order));
+            }
+        }
+    }
+}

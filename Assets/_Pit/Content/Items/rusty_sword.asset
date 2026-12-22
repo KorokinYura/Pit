@@ -109,6 +109,7 @@ MonoBehaviour:
         Frames: []
         FramesPerSecond: 8
     Tint: {r: 1, g: 1, b: 1, a: 1}
+    Trail: 10
   ScrollCategory: 0
   ScrollType: 0
   UseSkill: {fileID: 0}

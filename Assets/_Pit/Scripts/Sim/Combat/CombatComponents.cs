@@ -13,6 +13,8 @@ namespace Pit.Sim.Combat
         public int Amount;
         /// <summary>A crit (shown as a bigger number); damage over time never is.</summary>
         public bool IsCritical;
+        /// <summary>The effect whose damage over time this is (EffectTickSystem); none for a blow.</summary>
+        public ContentId EffectId;
     }
 
     /// <summary>
@@ -59,9 +61,14 @@ namespace Pit.Sim.Combat
         public Entity Source;
         public int Amount;
         public bool IsCritical;
+        /// <summary>The effect whose damage over time this is (EffectTickSystem); none for a blow.</summary>
+        public ContentId EffectId;
         public TeamKind TargetTeam;
         public int LocationIndex;
         public float2 Position;
+
+        /// <summary>An effect's damage over time, not a blow.</summary>
+        public bool IsOverTime => !EffectId.IsNone;
     }
 
     /// <summary>

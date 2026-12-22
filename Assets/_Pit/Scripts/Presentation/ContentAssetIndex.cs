@@ -23,6 +23,7 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, ItemAsset> _items = new Dictionary<ContentId, ItemAsset>();
         private readonly Dictionary<ContentId, SkillAsset> _skills = new Dictionary<ContentId, SkillAsset>();
         private readonly Dictionary<ContentId, EffectAsset> _effects = new Dictionary<ContentId, EffectAsset>();
+        private readonly HashSet<ContentId> _brokenTickClips = new HashSet<ContentId>();
         private readonly Dictionary<ContentId, LocationAsset> _locations = new Dictionary<ContentId, LocationAsset>();
         private readonly Dictionary<ContentId, QuestAsset> _quests = new Dictionary<ContentId, QuestAsset>();
         private readonly Dictionary<ContentId, RecipeAsset> _recipes = new Dictionary<ContentId, RecipeAsset>();
@@ -164,6 +165,30 @@ namespace Pit.Presentation
 
         /// <summary>The effect's icon; null (the caller draws its frame alone) for an effect without one or an unknown id.</summary>
         public Sprite? EffectIcon(ContentId id) => _effects.TryGetValue(id, out var effect) ? Assigned(effect.Icon) : null;
+
+        /// <summary>
+        /// The clip a hit of the effect's damage over time plays; null for an effect without one, an unknown id and, with one
+        /// warning per effect, a clip that is only half filled in.
+        /// </summary>
+        public SpriteClip? TickClip(ContentId id)
+        {
+            if (!_effects.TryGetValue(id, out var effect) || effect.TickClip.Frames.Length == 0)
+            {
+                return null;
+            }
+
+            if (effect.TickClip.IsComplete)
+            {
+                return effect.TickClip;
+            }
+
+            if (_brokenTickClips.Add(id))
+            {
+                Debug.LogWarning($"Effect '{effect.name}' has an incomplete TickClip: a missing frame or no frame rate; its ticks show the number alone.");
+            }
+
+            return null;
+        }
 
         /// <summary>Whether its icon gets a debuff's frame; false for an unknown id.</summary>
         public bool IsDebuff(ContentId id) => _effects.TryGetValue(id, out var effect) && effect.IsDebuff;

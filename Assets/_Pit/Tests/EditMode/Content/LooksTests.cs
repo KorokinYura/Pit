@@ -90,6 +90,37 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// Every shipped weapon names the trail its swing leaves: a one-handed one the blade's, every two-handed one the wide
+        /// one; nothing else that is worn has one. No bow ships yet: it will be the exception, a two-handed weapon without a trail.
+        /// </summary>
+        [Test]
+        public void ShippedGear_WeaponsNameTheirTrail()
+        {
+            var items = ShippedMainSlotItems();
+            Assert.That(items.Select(item => item.Equipment), Is.SupersetOf(new[] { EquipmentType.OneHandedWeapon, EquipmentType.TwoHandedWeapon }), "precondition");
+            foreach (var item in items)
+            {
+                var trail = item.Equipment switch
+                {
+                    EquipmentType.OneHandedWeapon => SwingTrail.Blade,
+                    EquipmentType.TwoHandedWeapon => SwingTrail.Wide,
+                    _ => SwingTrail.None,
+                };
+                Assert.That(item.Look.Trail, Is.EqualTo(trail), item.name);
+            }
+        }
+
+        /// <summary>The bandit swings a blade, a beast bites; a class's look has none, since a character's is its weapon's.</summary>
+        [Test]
+        public void ShippedLooks_OnlyTheBanditHasATrail()
+        {
+            foreach (var (name, look, _) in ShippedLooks())
+            {
+                Assert.That(look.Trail, Is.EqualTo(name == "bandit" ? SwingTrail.Blade : SwingTrail.None), name);
+            }
+        }
+
         [Test]
         public void ShippedLayerOrder_HoldsEveryLayerOnce()
         {

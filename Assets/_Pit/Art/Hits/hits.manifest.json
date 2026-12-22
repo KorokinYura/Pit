@@ -1,0 +1,733 @@
+{
+ "pixelsPerUnit": 64,
+ "framesPerSecond": 20,
+ "filter": "point",
+ "sheets": {
+  "trail": {
+   "pivot": [
+    0.42857142857142855,
+    0.2727272727272727
+   ],
+   "frames": [
+    {
+     "name": "trail_0",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 88
+    },
+    {
+     "name": "trail_1",
+     "x": 114,
+     "y": 0,
+     "width": 112,
+     "height": 88
+    },
+    {
+     "name": "trail_2",
+     "x": 228,
+     "y": 0,
+     "width": 112,
+     "height": 88
+    }
+   ]
+  },
+  "trail_crit": {
+   "pivot": [
+    0.42857142857142855,
+    0.2727272727272727
+   ],
+   "frames": [
+    {
+     "name": "trail_crit_0",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 88
+    },
+    {
+     "name": "trail_crit_1",
+     "x": 114,
+     "y": 0,
+     "width": 112,
+     "height": 88
+    },
+    {
+     "name": "trail_crit_2",
+     "x": 228,
+     "y": 0,
+     "width": 112,
+     "height": 88
+    }
+   ]
+  },
+  "trail_wide": {
+   "pivot": [
+    0.42857142857142855,
+    0.2727272727272727
+   ],
+   "frames": [
+    {
+     "name": "trail_wide_0",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 88
+    },
+    {
+     "name": "trail_wide_1",
+     "x": 114,
+     "y": 0,
+     "width": 112,
+     "height": 88
+    },
+    {
+     "name": "trail_wide_2",
+     "x": 228,
+     "y": 0,
+     "width": 112,
+     "height": 88
+    },
+    {
+     "name": "trail_wide_3",
+     "x": 342,
+     "y": 0,
+     "width": 112,
+     "height": 88
+    }
+   ]
+  },
+  "trail_wide_crit": {
+   "pivot": [
+    0.42857142857142855,
+    0.2727272727272727
+   ],
+   "frames": [
+    {
+     "name": "trail_wide_crit_0",
+     "x": 0,
+     "y": 0,
+     "width": 112,
+     "height": 88
+    },
+    {
+     "name": "trail_wide_crit_1",
+     "x": 114,
+     "y": 0,
+     "width": 112,
+     "height": 88
+    },
+    {
+     "name": "trail_wide_crit_2",
+     "x": 228,
+     "y": 0,
+     "width": 112,
+     "height": 88
+    },
+    {
+     "name": "trail_wide_crit_3",
+     "x": 342,
+     "y": 0,
+     "width": 112,
+     "height": 88
+    }
+   ]
+  },
+  "impact": {
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "frames": [
+    {
+     "name": "impact_0",
+     "x": 0,
+     "y": 0,
+     "width": 32,
+     "height": 32
+    },
+    {
+     "name": "impact_1",
+     "x": 34,
+     "y": 0,
+     "width": 32,
+     "height": 32
+    },
+    {
+     "name": "impact_2",
+     "x": 68,
+     "y": 0,
+     "width": 32,
+     "height": 32
+    }
+   ]
+  },
+  "impact_crit": {
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "frames": [
+    {
+     "name": "impact_crit_0",
+     "x": 0,
+     "y": 0,
+     "width": 32,
+     "height": 32
+    },
+    {
+     "name": "impact_crit_1",
+     "x": 34,
+     "y": 0,
+     "width": 32,
+     "height": 32
+    },
+    {
+     "name": "impact_crit_2",
+     "x": 68,
+     "y": 0,
+     "width": 32,
+     "height": 32
+    }
+   ]
+  },
+  "blood_0": {
+   "pivot": [
+    0.40625,
+    0.42857142857142855
+   ],
+   "frames": [
+    {
+     "name": "blood_0_0",
+     "x": 0,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_0_1",
+     "x": 66,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_0_2",
+     "x": 132,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_0_3",
+     "x": 198,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_0_4",
+     "x": 264,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_0_5",
+     "x": 330,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_0_6",
+     "x": 396,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_0_7",
+     "x": 462,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_0_8",
+     "x": 528,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    }
+   ]
+  },
+  "blood_1": {
+   "pivot": [
+    0.40625,
+    0.42857142857142855
+   ],
+   "frames": [
+    {
+     "name": "blood_1_0",
+     "x": 0,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_1_1",
+     "x": 66,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_1_2",
+     "x": 132,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_1_3",
+     "x": 198,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_1_4",
+     "x": 264,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_1_5",
+     "x": 330,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_1_6",
+     "x": 396,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_1_7",
+     "x": 462,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    },
+    {
+     "name": "blood_1_8",
+     "x": 528,
+     "y": 0,
+     "width": 64,
+     "height": 56
+    }
+   ]
+  },
+  "blood_crit": {
+   "pivot": [
+    0.4090909090909091,
+    0.40625
+   ],
+   "frames": [
+    {
+     "name": "blood_crit_0",
+     "x": 0,
+     "y": 0,
+     "width": 88,
+     "height": 64
+    },
+    {
+     "name": "blood_crit_1",
+     "x": 90,
+     "y": 0,
+     "width": 88,
+     "height": 64
+    },
+    {
+     "name": "blood_crit_2",
+     "x": 180,
+     "y": 0,
+     "width": 88,
+     "height": 64
+    },
+    {
+     "name": "blood_crit_3",
+     "x": 270,
+     "y": 0,
+     "width": 88,
+     "height": 64
+    },
+    {
+     "name": "blood_crit_4",
+     "x": 360,
+     "y": 0,
+     "width": 88,
+     "height": 64
+    },
+    {
+     "name": "blood_crit_5",
+     "x": 450,
+     "y": 0,
+     "width": 88,
+     "height": 64
+    },
+    {
+     "name": "blood_crit_6",
+     "x": 540,
+     "y": 0,
+     "width": 88,
+     "height": 64
+    },
+    {
+     "name": "blood_crit_7",
+     "x": 630,
+     "y": 0,
+     "width": 88,
+     "height": 64
+    },
+    {
+     "name": "blood_crit_8",
+     "x": 720,
+     "y": 0,
+     "width": 88,
+     "height": 64
+    },
+    {
+     "name": "blood_crit_9",
+     "x": 810,
+     "y": 0,
+     "width": 88,
+     "height": 64
+    }
+   ]
+  },
+  "dust": {
+   "pivot": [
+    0.5,
+    0.25
+   ],
+   "frames": [
+    {
+     "name": "dust_0",
+     "x": 0,
+     "y": 0,
+     "width": 48,
+     "height": 24
+    },
+    {
+     "name": "dust_1",
+     "x": 50,
+     "y": 0,
+     "width": 48,
+     "height": 24
+    },
+    {
+     "name": "dust_2",
+     "x": 100,
+     "y": 0,
+     "width": 48,
+     "height": 24
+    },
+    {
+     "name": "dust_3",
+     "x": 150,
+     "y": 0,
+     "width": 48,
+     "height": 24
+    },
+    {
+     "name": "dust_4",
+     "x": 200,
+     "y": 0,
+     "width": 48,
+     "height": 24
+    },
+    {
+     "name": "dust_5",
+     "x": 250,
+     "y": 0,
+     "width": 48,
+     "height": 24
+    },
+    {
+     "name": "dust_6",
+     "x": 300,
+     "y": 0,
+     "width": 48,
+     "height": 24
+    },
+    {
+     "name": "dust_7",
+     "x": 350,
+     "y": 0,
+     "width": 48,
+     "height": 24
+    }
+   ]
+  },
+  "heal": {
+   "pivot": [
+    0.5,
+    0.19444444444444445
+   ],
+   "frames": [
+    {
+     "name": "heal_0",
+     "x": 0,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_1",
+     "x": 74,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_2",
+     "x": 148,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_3",
+     "x": 222,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_4",
+     "x": 296,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_5",
+     "x": 370,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_6",
+     "x": 444,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_7",
+     "x": 518,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_8",
+     "x": 592,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_9",
+     "x": 666,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_10",
+     "x": 740,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_11",
+     "x": 814,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_12",
+     "x": 888,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_13",
+     "x": 962,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_14",
+     "x": 1036,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_15",
+     "x": 1110,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_16",
+     "x": 1184,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    },
+    {
+     "name": "heal_17",
+     "x": 1258,
+     "y": 0,
+     "width": 72,
+     "height": 72
+    }
+   ]
+  },
+  "poison": {
+   "pivot": [
+    0.5,
+    0.09375
+   ],
+   "frames": [
+    {
+     "name": "poison_0",
+     "x": 0,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_1",
+     "x": 58,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_2",
+     "x": 116,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_3",
+     "x": 174,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_4",
+     "x": 232,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_5",
+     "x": 290,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_6",
+     "x": 348,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_7",
+     "x": 406,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_8",
+     "x": 464,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_9",
+     "x": 522,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_10",
+     "x": 580,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_11",
+     "x": 638,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_12",
+     "x": 696,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_13",
+     "x": 754,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_14",
+     "x": 812,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    },
+    {
+     "name": "poison_15",
+     "x": 870,
+     "y": 0,
+     "width": 56,
+     "height": 64
+    }
+   ]
+  }
+ }
+}

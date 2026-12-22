@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Hits;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.PixelFont;
@@ -32,7 +33,10 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
+using UnityEngine.TestTools.Constraints;
 using UnityEngine.Tilemaps;
+// Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
+using Is = UnityEngine.TestTools.Constraints.Is;
 using Vector3Int = UnityEngine.Vector3Int;
 
 namespace Pit.Tests.Performance
@@ -795,7 +799,12 @@ namespace Pit.Tests.Performance
 
                 sim.Tick();
                 float now = stage.DrawUpToNumbers(tickSeconds);
-                double ms = MeasureMs(() => stage.Numbers.Sync(now));
+                // The events' read is timed with the numbers it feeds; reading the same tick again gives the same events.
+                double ms = MeasureMs(() =>
+                {
+                    stage.Frame.Events.Sync();
+                    stage.Numbers.Sync(now);
+                });
                 if (frame >= warmUpFrames)
                 {
                     frameMs[frame - warmUpFrames] = ms;
@@ -805,9 +814,134 @@ namespace Pit.Tests.Performance
 
             double millisecondsPerSync = frameMs.Sum() / measuredFrames;
             double worstMs = frameMs.Max();
-            TestContext.WriteLine($"[Stress] {lowestActive}+ active hit numbers ({hitsPerTick} new per frame): {millisecondsPerSync:F3} ms per number sync, worst {worstMs:F3} ms");
+            TestContext.WriteLine($"[Stress] {lowestActive}+ active hit numbers ({hitsPerTick} new per frame): {millisecondsPerSync:F3} ms per number sync with the events' read, worst {worstMs:F3} ms");
             Assert.That(lowestActive, Is.GreaterThanOrEqualTo(activeCount), "about activeCount numbers were on screen in every measured frame");
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
+        }
+
+        /// <summary>
+        /// The effects of 50 units in one brawl, harder than any fight: 25 geared warriors and 25 rats, each hitting and hit in
+        /// every tick (a shipped swing takes ten), every seventh hit a crit, with a poison tick and a heal, and in every tick
+        /// one of the rats dies of it and another takes its place. At the game's cadence (60 frames a second, the unit views
+        /// synced untimed before it) <see cref="HitEffects.Sync"/> alone is timed; the most effects allowed are on screen.
+        /// Once warm it allocates nothing.
+        /// </summary>
+        [Test]
+        public void HitEffects_50Fighting_SyncUnderCeiling()
+        {
+            const int pairCount = 25;
+            const int warmUpTicks = 30;
+            const int measuredTicks = 100;
+            const int allocationTicks = 10;
+            const int critEvery = 7;
+            const int sturdyHealth = 10_000_000;
+            var content = new CrowdedContent().Create(1, 1, _locationSize);
+            content.Locations.Find(location => location.Key == "crowd0").SpawnZones.Clear();
+            using var sim = new SimTestWorld(content, decisions: false);
+            using var rig = new PresentationRig();
+            sim.Tick();
+            sim.ActiveCharacterLimit = pairCount;
+            var warriors = HireGeared(sim, pairCount);
+            var group = sim.CreateGroup(warriors);
+            sim.SendGroup(group, "crowd0");
+            sim.Observe(group);
+            TickUntilUnitCount(sim, "crowd0", pairCount);
+            var rats = new Entity[pairCount];
+            for (int i = 0; i < pairCount; i++)
+            {
+                sim.Teleport(warriors[i], PlaceOf(i));
+                sim.EntityManager.SetComponentData(warriors[i], new Health { Current = sturdyHealth });
+                rats[i] = SpawnRat(i);
+            }
+
+            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
+            // No MapView: the crowd locations are not in the shipped catalog.
+            var watched = new WatchedLocation(sim.World);
+            var clock = new TickClock(sim.World);
+            var events = new CombatEvents(sim.World, watched, clock);
+            var projection = new IsoProjection(rig.Scene);
+            using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
+            using var ownedBodies = bodies;
+            using var effects = new HitEffects(events, watched, views, rig.Looks, rig.Assets, projection, rig.Scene, rig.Config, rig.Destroyer);
+
+            var frameMs = new List<double>();
+            var tickFrameMs = new List<double>();
+            int frame = 0;
+            int hit = 0;
+            int fewestHits = int.MaxValue;
+            int fewestActive = int.MaxValue;
+            int mostActive = 0;
+            int deaths = 0;
+            for (int tick = 0; tick < warmUpTicks + measuredTicks + allocationTicks; tick++)
+            {
+                bool isMeasured = tick >= warmUpTicks && tick < warmUpTicks + measuredTicks;
+                bool isAllocationChecked = tick >= warmUpTicks + measuredTicks;
+                Brawl(tick);
+                sim.Tick();
+                bool isTickFrame = true;
+                for (; frame * ticksPerSecond < (tick + 1) * FramesPerSecond; frame++, isTickFrame = false)
+                {
+                    float now = (float)frame / FramesPerSecond;
+                    watched.Refresh();
+                    clock.Observe(now);
+                    events.Sync();
+                    views.Sync(now);
+                    if (isAllocationChecked)
+                    {
+                        Assert.That(() => effects.Sync(now), Is.Not.AllocatingGCMemory(), $"tick {tick}, frame {frame}");
+                        continue;
+                    }
+
+                    double ms = MeasureMs(() => effects.Sync(now));
+                    if (isMeasured)
+                    {
+                        frameMs.Add(ms);
+                        fewestActive = Math.Min(fewestActive, effects.ActiveCount);
+                        mostActive = Math.Max(mostActive, effects.ActiveCount);
+                        if (isTickFrame)
+                        {
+                            tickFrameMs.Add(ms);
+                            fewestHits = Math.Min(fewestHits, events.Hits.Count);
+                            deaths += views.CorpseCount > 0 ? 1 : 0;
+                        }
+                    }
+                }
+            }
+
+            double average = frameMs.Average();
+            TestContext.WriteLine($"[Stress] hit effects of {2 * pairCount} units hitting and hit in every tick ({fewestHits}+ hits a tick, {fewestActive} to {mostActive} effects on screen, one death a tick), {frameMs.Count} frames at {FramesPerSecond} a second: {average:F3} ms per sync, worst {frameMs.Max():F3} ms; the {tickFrameMs.Count} frames with a new tick: {tickFrameMs.Average():F3} ms");
+            Assert.That(fewestHits, Is.GreaterThanOrEqualTo(2 * pairCount), "everyone is hit in every tick");
+            Assert.That(deaths, Is.EqualTo(measuredTicks), "corpses lie in every measured tick");
+            Assert.That(mostActive, Is.EqualTo(rig.Config.HitEffectMax), "the most effects allowed");
+            Assert.That(fewestActive, Is.GreaterThanOrEqualTo(2 * pairCount));
+            Assert.That(average, Is.LessThan(ViewSyncCeilingMs));
+
+            float2 PlaceOf(int pair) => new float2(4f + 4f * (pair % 5), 4f + 4f * (pair / 5));
+
+            Entity SpawnRat(int pair)
+            {
+                var rat = sim.SpawnEnemy("rat", "crowd0", PlaceOf(pair) + new float2(1f, 0f));
+                sim.EntityManager.SetComponentData(rat, new Health { Current = sturdyHealth });
+                return rat;
+            }
+
+            // The rat that died in the tick before has its place taken, and the next one's turn comes.
+            void Brawl(int tick)
+            {
+                for (int i = 0; i < pairCount; i++)
+                {
+                    if (!sim.EntityManager.Exists(rats[i]) || sim.EntityManager.IsComponentEnabled<Dead>(rats[i]))
+                    {
+                        rats[i] = SpawnRat(i);
+                    }
+
+                    sim.RequestDamage(warriors[i], 1, hit++ % critEvery == 0, rats[i]);
+                    sim.RequestDamage(rats[i], i == tick % pairCount ? 2 * sturdyHealth : 1, hit++ % critEvery == 0, warriors[i]);
+                }
+
+                sim.RequestDamage(warriors[tick % pairCount], 1, effectId: new ContentId("poison"));
+                sim.RequestHeal(warriors[(tick + 1) % pairCount], 1);
+            }
         }
 
         /// <summary>

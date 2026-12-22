@@ -1,4 +1,5 @@
 using Pit.ContentAssets;
+using Pit.Presentation.Hits;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using TMPro;
@@ -171,6 +172,48 @@ namespace Pit.Presentation
         [Range(0f, 1f)]
         public float NumberHoldShare;
 
+        [Header("Hit reactions")]
+        [Tooltip("Draws a flashing unit's layers (SpriteFlash.shader): as the default sprite material, mixed toward the flash's color.")]
+        public Shader FlashShader = null!;
+        [Tooltip("How much of the flash's color each step of a hit enemy's flash shows, first to last (1 is that color alone); then it is drawn as before.")]
+        public float[] EnemyFlashSteps = { 0.9f, 0.6f, 0.2f };
+        [Tooltip("The same for a character that is hit: softer, so its face and armor stay readable while many hit it.")]
+        public float[] CharacterFlashSteps = { 0.5f, 0.33f, 0.11f };
+        [Tooltip("The same for whoever is healed.")]
+        public float[] HealFlashSteps = { 0.5f, 0.33f, 0.11f };
+        [Tooltip("How long each step of a flash lasts (seconds of scaled time).")]
+        [Min(0f)]
+        public float FlashStepSeconds;
+        [Tooltip("The flash of an enemy that is hit.")]
+        public Color EnemyFlashColor;
+        [Tooltip("The flash of a character that is hit.")]
+        public Color CharacterFlashColor;
+        [Tooltip("The flash of a unit that is healed (not of one that regenerates).")]
+        public Color HealFlashColor;
+        [Tooltip("How long an enemy that is hit takes to slide away from its attacker and back (seconds of scaled time).")]
+        [Min(0f)]
+        public float RecoilSeconds;
+        [Tooltip("How far it slides, in screen tiles; settled on whole pixels of its sheet.")]
+        public float RecoilDistance;
+        [Tooltip("A crit slides it this many times farther; hits in a row never slide it beyond that.")]
+        [Min(1f)]
+        public float CritRecoilScale;
+
+        [Header("Hit effects")]
+        [Tooltip("The trails, stars, blood, dust and the heal's light.")]
+        public HitEffectClips HitEffects = new HitEffectClips();
+        [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails and the heal's light one above, the stars two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it, orders 1 and 2) and the numbers (NumberOrder).")]
+        public int HitEffectOrder;
+        [Tooltip("Where on the one who is hit the star and the blood are: this share of the height of its look's first idle frame, from its feet.")]
+        [Range(0f, 1f)]
+        public float HitHeightShare;
+        [Tooltip("New blood, dust and damage over time's clips are drawn only while fewer effects than this play in the watched location (on the screen or not), so in a crush the trails and stars are the last to go missing.")]
+        [Min(0)]
+        public int HitDebrisMax;
+        [Tooltip("The most effects at once in the watched location, on the screen or not; a new one past it is not drawn.")]
+        [Min(0)]
+        public int HitEffectMax;
+
         [Header("Groups")]
         [Tooltip("How long a group still shows as in combat after the last tick a living enemy targeted one of its living members (seconds of simulation time), so the icon doesn't flicker between swings.")]
         [Min(0f)]
@@ -187,9 +230,21 @@ namespace Pit.Presentation
         public float ZoomStep;
         [Tooltip("How far the camera moves per pixel of a middle-button drag: 1 keeps the ground under the cursor.")]
         public float PanSpeed;
+        [Tooltip("How long the view shakes after a crit of one of the player's characters, with that setting on (seconds of real time).")]
+        [Min(0f)]
+        public float ShakeSeconds;
+        [Tooltip("The farthest the shake moves the view, at its start, in art pixels (ArtPixelsPerUnit); it dies away from there and is drawn in whole screen pixels, rounded down.")]
+        [Min(0f)]
+        public float ShakePixels;
+        [Tooltip("How many times the shake goes round (right, up, left, down) in that time.")]
+        [Min(0f)]
+        public float ShakeTurns;
 
         [Header("Window")]
         [Tooltip("Size of the built game's window in Windowed mode (screen pixels), clamped to the display; the player can resize it by its edges.")]
         public int2 WindowedSize;
+
+        /// <summary>The field art's pixel grid, in pixels per unit: the goal ring's, drawn on it.</summary>
+        public float ArtPixelsPerUnit => PathGoalSprite.pixelsPerUnit;
     }
 }

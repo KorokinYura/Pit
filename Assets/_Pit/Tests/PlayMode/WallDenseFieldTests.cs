@@ -6,12 +6,14 @@ using Pit.ContentAssets;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -21,6 +23,7 @@ using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Entities;
@@ -92,6 +95,20 @@ namespace Pit.Tests.PlayMode
         // (it was 37 ms over the ~120-character crowd's 24.5 ms; measurements.md).
         private const double HumanoidTickFrameP99CeilingMs = 35.0;
 
+        // The brawl's units, half of them characters: each hits and is hit as often as a shipped sword's swing lands (every
+        // ten ticks), a tenth of them in each tick, so in every frame some flash.
+        private const int BrawlUnits = 50;
+        private const int BrawlTicksBetweenHits = 10;
+        // Every seventh hit is a crit.
+        private const int BrawlCritEvery = 7;
+        // What the frames of a brawl show at the least; at most two thirds of what a run shows (10 and 50).
+        private const int BrawlFewestReacting = 6;
+        private const int BrawlFewestEffects = 33;
+        // The same crowd without hits, printed beside the brawl's frames.
+        private const int PlainTickFrames = 60;
+        // The most frames until the first hits show: they land in the next tick.
+        private const int FirstHitFrames = 600;
+
         private readonly GameScenes _game = new GameScenes();
         // The camera is damped (it still trails the hero when the test starts, and a pan keeps that distance): it has stopped
         // once it moves less than this (world units) in a window (seconds). Not per frame: a short frame barely moves it.
@@ -104,6 +121,10 @@ namespace Pit.Tests.PlayMode
 
         private readonly List<Entity> _spawned = new List<Entity>();
         private readonly List<Entity> _dropped = new List<Entity>();
+        // Who hits and is hit, characters and bandits in turns, and the tick their last hits were asked for in.
+        private readonly List<Entity> _brawlers = new List<Entity>();
+        private uint _brawlTick;
+        private int _brawlHits;
         // The humanoid case's gear: a sheet on every drawn equipment slot but the helmet, which would hide the hair.
         private readonly (EquipmentSlotKind Slot, string Item)[] _gear =
         {
@@ -199,7 +220,19 @@ namespace Pit.Tests.PlayMode
             return Measure(Crowd.Humanoids, HumanoidTickFrameP99CeilingMs);
         }
 
-        private IEnumerator Measure(Crowd crowd, double tickFrameP99CeilingMs)
+        /// <summary>
+        /// The humanoid crowd with 50 of its units, spread among the others and half of them characters in full gear, hitting
+        /// each other at every swing: flashes, recoils, trails, stars, blood, dust and numbers all the time, under the crowd's
+        /// own ceilings. Prints the same crowd's frames before the first hit, with the time of each part beside the brawl's, and
+        /// the frame in which all 50 are hit at once (see <see cref="PrintFirstHits"/>).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator WallDenseMap_50Hitting_FrameUnderCeiling()
+        {
+            return Measure(Crowd.Humanoids, HumanoidTickFrameP99CeilingMs, isBrawl: true);
+        }
+
+        private IEnumerator Measure(Crowd crowd, double tickFrameP99CeilingMs, bool isBrawl = false)
         {
             if (!_game.UsesScratchSave())
             {
@@ -272,6 +305,16 @@ namespace Pit.Tests.PlayMode
             int decor = CountTiles(map.Decor, screen);
 
             var renderMs = frames.RenderMs;
+            var reactions = container.Resolve<HitReactions>();
+            var effects = container.Resolve<HitEffects>();
+            int fewestReacting = int.MaxValue;
+            int fewestEffects = int.MaxValue;
+            if (isBrawl)
+            {
+                ChooseBrawlers(entityManager);
+                yield return PrintFirstHits(cells, grid, reactions, effects);
+            }
+
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 // Harness work inside the measured frames: new walk targets on screen for the units it spawned, then their (short) paths.
@@ -280,7 +323,17 @@ namespace Pit.Tests.PlayMode
                     OrderWalks(entityManager, cells, grid, ref random);
                 }
 
+                if (isBrawl)
+                {
+                    HitInTurns(entityManager);
+                }
+
                 yield return frames.Next(frame >= WarmUpFrames);
+                if (frame >= WarmUpFrames)
+                {
+                    fewestReacting = Mathf.Min(fewestReacting, reactions.ActiveCount);
+                    fewestEffects = Mathf.Min(fewestEffects, effects.ActiveCount);
+                }
             }
 
             var frameMs = frames.FrameMs;
@@ -300,8 +353,15 @@ namespace Pit.Tests.PlayMode
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
             TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {views} views, {bars} with a health bar; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
             float drift = Vector3.Distance(cameraStart, scene.Camera.transform.position);
-            // Before the asserts on the times, so a slow run still shows it.
-            yield return PrintDetails(location, cells, characterCell, grid);
+            if (isBrawl)
+            {
+                TestContext.WriteLine($"[Perf] the brawl of {BrawlUnits} units in it, each hit every {BrawlTicksBetweenHits} ticks: {fewestReacting}+ units flash or recoil and {fewestEffects}+ effects are drawn in every measured frame; {Parts(frames)}");
+            }
+            else
+            {
+                // Before the asserts on the times, so a slow run still shows it.
+                yield return PrintDetails(location, cells, characterCell, grid);
+            }
 
             float margin = ScreenMargin * 2f * scene.Camera.orthographicSize * Mathf.Min(1f, scene.Camera.aspect);
             Assert.That(drift, Is.LessThan(margin), "the camera drifted less than the screen's margin since the spawn");
@@ -317,6 +377,117 @@ namespace Pit.Tests.PlayMode
             _game.AssertBarShown();
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(tickFrameP99CeilingMs), "the p99 of the tick frames");
+            if (isBrawl)
+            {
+                // After the times, so a floor set wrong never hides them.
+                Assert.That(fewestReacting, Is.GreaterThanOrEqualTo(BrawlFewestReacting), "units flash or recoil in every measured frame");
+                Assert.That(fewestEffects, Is.GreaterThanOrEqualTo(BrawlFewestEffects), "effects are drawn in every measured frame");
+            }
+        }
+
+        /// <summary>What the parts of a tick frame and of any other frame take on average, for the printout.</summary>
+        private string Parts(RenderedFrames frames)
+        {
+            var indices = Enumerable.Range(0, frames.FrameMs.Count).ToList();
+            return $"parts of a tick frame: {PartsOf(indices.Where(i => frames.IsTickFrame[i]).ToList())}; of another frame: {PartsOf(indices.Where(i => !frames.IsTickFrame[i]).ToList())}";
+
+            string PartsOf(List<int> measured)
+            {
+                var markers = new[] { "Pit.HitReactions.Sync", "Pit.HitEffects.Sync", "Pit.HitNumbers.Sync", "Default World Unity.Entities.FixedStepSimulationSystemGroup" };
+                var times = markers.Select(name => $"{name} {measured.Average(i => frames.MarkerMsAt(i, name)):F3} ms (worst {measured.Max(i => frames.MarkerMsAt(i, name)):F3})");
+                return $"{string.Join(", ", times)}, the camera render {measured.Average(i => frames.RenderMs[i]):F2} ms (worst {measured.Max(i => frames.RenderMs[i]):F2})";
+            }
+        }
+
+        /// <summary>Half of the brawl's units characters, half bandits, taken evenly from the whole crowd, in turns.</summary>
+        private void ChooseBrawlers(EntityManager entityManager)
+        {
+            const int perSide = BrawlUnits / 2;
+            var characters = _spawned.Where(unit => entityManager.HasComponent<Character>(unit)).ToList();
+            var bandits = _spawned.Where(unit => !entityManager.HasComponent<Character>(unit)).ToList();
+            Assert.That(Mathf.Min(characters.Count, bandits.Count), Is.GreaterThanOrEqualTo(perSide), "precondition: enough of both");
+            for (int i = 0; i < perSide; i++)
+            {
+                _brawlers.Add(characters[i * characters.Count / perSide]);
+                _brawlers.Add(bandits[i * bandits.Count / perSide]);
+            }
+        }
+
+        /// <summary>
+        /// The crowd's frames before any hit, walking as it does in the brawl, then the frame in which all of the brawl's units
+        /// are hit at once, the first hits of the run, and the one that renders them: a flash, a trail and a star each, which
+        /// reach the debris' limit, so no blood or dust.
+        /// </summary>
+        private IEnumerator PrintFirstHits(List<int2> cells, NavGridView grid, HitReactions reactions, HitEffects effects)
+        {
+            var entityManager = _game.World.EntityManager;
+            var random = new Random(3);
+            using var plain = new RenderedFrames(_game, _camera!, _width, _height, tickFrames: PlainTickFrames);
+            using var first = new RenderedFrames(_game, _camera!, _width, _height, FirstHitFrames);
+            for (int frame = 0; frame < WarmUpFrames || plain.NeedsTickFrames(); frame++)
+            {
+                if (frame % OrderFrames == 0)
+                {
+                    OrderWalks(entityManager, cells, grid, ref random);
+                }
+
+                yield return plain.Next(frame >= WarmUpFrames);
+            }
+
+            Assert.That((reactions.ActiveCount, effects.ActiveCount), Is.EqualTo((0, 0)), "nobody is hit yet");
+            for (int i = 0; i < _brawlers.Count; i++)
+            {
+                RequestHit(entityManager, i);
+            }
+
+            int reacting = 0;
+            int drawn = 0;
+            while (reacting == 0)
+            {
+                yield return first.Next(true);
+                reacting = reactions.ActiveCount;
+                drawn = effects.ActiveCount;
+            }
+
+            yield return first.Next(true);
+            int shown = first.FrameMs.Count - 2;
+            TestContext.WriteLine($"[Perf] the crowd before any hit at {_width}x{_height} pixels: {plain.TickSplit()}; {plain.Counters()}; {Parts(plain)}; the first hits, {_brawlers.Count} units at once ({reacting} flash, {drawn} effects): the frame that shows them {first.FrameMs[shown]:F2} ms, the next one, the first to render them, {first.FrameMs[shown + 1]:F2} ms (camera render {first.RenderMs[shown + 1]:F2} ms, SetPass calls {first.SetPassCalls[shown + 1]}); {first.FrameSplit("the frame that shows them", shown)}; {first.FrameSplit("the frame that renders them", shown + 1)}");
+            Assert.That(reacting, Is.EqualTo(_brawlers.Count), "everyone flashes at once");
+        }
+
+        /// <summary>In each new tick a tenth of the brawl's units is hit, each by the next one, which is of the other side.</summary>
+        private void HitInTurns(EntityManager entityManager)
+        {
+            uint tick = Clock(entityManager).Tick;
+            if (tick == _brawlTick)
+            {
+                return;
+            }
+
+            _brawlTick = tick;
+            for (int i = 0; i < _brawlers.Count; i++)
+            {
+                // One of every ten in a row, each ten a turn later than the last, so as many in every tick and of both sides.
+                if ((i + i / BrawlTicksBetweenHits) % BrawlTicksBetweenHits == tick % BrawlTicksBetweenHits)
+                {
+                    RequestHit(entityManager, i);
+                }
+            }
+        }
+
+        /// <summary>A hit for one point in the next tick; the unit is healed first, so nobody dies of it.</summary>
+        private void RequestHit(EntityManager entityManager, int index)
+        {
+            var target = _brawlers[index];
+            entityManager.SetComponentData(target, new Health { Current = BrawlUnits });
+            var source = _brawlers[(index + 1) % _brawlers.Count];
+            entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = target, Source = source, Amount = 1, IsCritical = _brawlHits++ % BrawlCritEvery == 0 });
+        }
+
+        private SimClock Clock(EntityManager entityManager)
+        {
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            return query.GetSingleton<SimClock>();
         }
 
         /// <summary>
@@ -701,6 +872,7 @@ namespace Pit.Tests.PlayMode
             commands.Dispose();
             _spawned.Clear();
             _dropped.Clear();
+            _brawlers.Clear();
             StopAll(entityManager);
         }
 

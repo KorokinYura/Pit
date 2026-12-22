@@ -5,13 +5,13 @@ using UnityEngine.Serialization;
 namespace Pit.ContentAssets
 {
     /// <summary>
-    /// One animation of a body: its frames, drawn from the front facing right (facing left is their mirror image),
-    /// played at <see cref="FramesPerSecond"/>.
+    /// One animation of a body or of an effect: its frames, drawn from the front facing right (facing left is their mirror
+    /// image), played at <see cref="FramesPerSecond"/>.
     /// </summary>
     [Serializable]
     public sealed class SpriteClip
     {
-        [Tooltip("Frames seen from the front (three-quarters toward the viewer), facing right, pivot at the feet.")]
+        [Tooltip("Frames seen from the front (three-quarters toward the viewer), facing right. A body's pivot is at its feet, an effect's where its field says.")]
         [FormerlySerializedAs("Front")]
         public Sprite[] Frames = Array.Empty<Sprite>();
         [Min(0.01f)]

@@ -96,6 +96,8 @@ namespace Pit.Tests.Presentation
                 var tint = new UnityEngine.Color(0.6f, 0.4f, 0.3f, 1f);
                 villager.Outfit.Add(new VillagerGear { Slot = EquipmentSlotKind.Armor, Look = new GearLook { Worn = armor.Worn, Tint = tint } });
                 var view = _factory.Create();
+                // As a pooled view may come from a fighter.
+                view.Trail = SwingTrail.Blade;
 
                 _styler.StyleVillager(view, villager);
 
@@ -111,6 +113,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(_rig.Assets.TryGetBeard(new ContentId("beard_full"), out var beard), Is.True);
                 Assert.That(view.LayerClips[(int)UnitLayer.Beard], Is.SameAs(beard!.Look), "its beard");
                 Assert.That(view.LayerClips[(int)UnitLayer.MainHand], Is.Null, "nothing else");
+                Assert.That(view.Trail, Is.EqualTo(SwingTrail.None), "a villager swings nothing");
 
                 // A headwear hides the hair as a helmet does; no beard key is no beard.
                 villager.Beard = "";

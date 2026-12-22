@@ -1,0 +1,132 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using Pit.ContentAssets;
+using Pit.Tests.Support;
+using UnityEditor;
+using UnityEditor.U2D;
+using UnityEngine;
+using UnityEngine.U2D;
+
+namespace Pit.Tests.Content
+{
+    /// <summary>
+    /// The hit effects' art is imported and cut as its manifest says and packed into one atlas of its own, and the shipped
+    /// clips play whole sheets of it: the config's trails, stars, blood, dust and heal, and each damage over time's own.
+    /// </summary>
+    public sealed class HitArtImportTests
+    {
+        private const string Folder = "Assets/_Pit/Art/Hits";
+        private const string ManifestPath = Folder + "/hits.manifest.json";
+        private const string AtlasPath = Folder + "/HitsAtlas.spriteatlasv2";
+
+        [Test]
+        public void Sheets_ImportedAndCutAsTheManifestSays()
+        {
+            var manifest = Manifest();
+            var sheets = Sheets(manifest);
+            Assert.That(manifest["filter"]!.Value<string>(), Is.EqualTo("point"), "the filter asserted below");
+            Assert.That(Directory.GetFiles(Folder, "*.png").Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(sheets.Keys), "the manifest lists every sheet");
+
+            foreach (var (name, sheet) in sheets)
+            {
+                var importer = (TextureImporter)AssetImporter.GetAtPath(PathOf(name));
+                Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Sprite), name);
+                Assert.That(importer.spriteImportMode, Is.EqualTo(SpriteImportMode.Multiple), name);
+                Assert.That(importer.spritePixelsPerUnit, Is.EqualTo(manifest["pixelsPerUnit"]!.Value<float>()), name);
+                Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point), name);
+                Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed), name);
+                Assert.That(importer.mipmapEnabled, Is.False, name);
+                Assert.That(importer.wrapMode, Is.EqualTo(TextureWrapMode.Clamp), name);
+
+                var frames = (JArray)sheet["frames"]!;
+                var sprites = Sprites(name);
+                Assert.That(sprites.Keys, Is.EquivalentTo(frames.Select(frame => frame["name"]!.Value<string>())), name);
+                var pivot = new Vector2(sheet["pivot"]![0]!.Value<float>(), sheet["pivot"]![1]!.Value<float>());
+                foreach (var frame in frames)
+                {
+                    var sprite = sprites[frame["name"]!.Value<string>()!];
+                    var rect = new Rect(frame["x"]!.Value<float>(), frame["y"]!.Value<float>(), frame["width"]!.Value<float>(), frame["height"]!.Value<float>());
+                    Assert.That(sprite.rect, Is.EqualTo(rect), sprite.name);
+                    Assert.That(Vector2.Distance(sprite.pivot, pivot * rect.size), Is.LessThan(1e-2f), $"{sprite.name}: pivot {sprite.pivot}");
+                }
+            }
+        }
+
+        [Test]
+        public void Sheets_InOneAtlas()
+        {
+            var importer = AssetImporter.GetAtPath(AtlasPath) as SpriteAtlasImporter;
+            Assert.That(importer, Is.Not.Null, "a Sprite Atlas V2 ships");
+            Assert.That(importer!.includeInBuild, Is.True, "packed into players");
+            Assert.That(importer.textureSettings.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(importer.textureSettings.generateMipMaps, Is.False);
+            Assert.That(importer.packingSettings.enableRotation, Is.False);
+            Assert.That(importer.packingSettings.enableTightPacking, Is.False);
+            var packables = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(AtlasPath).GetPackables();
+            Assert.That(packables.Select(AssetDatabase.GetAssetPath), Is.EqualTo(new[] { Folder }), "the whole folder");
+        }
+
+        [Test]
+        public void ConfigClips_WholeSheets()
+        {
+            var clips = new ShippedPresentation().LoadConfig().HitEffects;
+            AssertPlays(clips.Trail, "trail");
+            AssertPlays(clips.TrailCrit, "trail_crit");
+            AssertPlays(clips.TrailWide, "trail_wide");
+            AssertPlays(clips.TrailWideCrit, "trail_wide_crit");
+            AssertPlays(clips.Impact, "impact");
+            AssertPlays(clips.ImpactCrit, "impact_crit");
+            Assert.That(clips.Blood, Has.Length.EqualTo(2));
+            AssertPlays(clips.Blood[0], "blood_0");
+            AssertPlays(clips.Blood[1], "blood_1");
+            AssertPlays(clips.BloodCrit, "blood_crit");
+            AssertPlays(clips.Dust, "dust");
+            AssertPlays(clips.Heal, "heal");
+        }
+
+        /// <summary>Every shipped damage over time shows itself; only it has a clip, for only it ticks.</summary>
+        [Test]
+        public void DamageOverTime_NamesItsOwnClip()
+        {
+            var effects = new ShippedContent().LoadCatalog().Assets.OfType<EffectAsset>().ToList();
+            Assert.That(effects.Where(effect => effect.TickClip.Frames.Length > 0), Is.EquivalentTo(effects.Where(effect => effect.DamagePerSecond > 0)));
+            AssertPlays(effects.Single(effect => effect.name == "poison").TickClip, "poison");
+            foreach (var effect in effects.Where(effect => effect.DamagePerSecond > 0))
+            {
+                Assert.That(effect.TickClip.IsComplete, Is.True, effect.name);
+            }
+        }
+
+        private void AssertPlays(SpriteClip clip, string name)
+        {
+            var manifest = Manifest();
+            var sprites = Sprites(name);
+            Assert.That(clip.IsComplete, Is.True, name);
+            Assert.That(clip.FramesPerSecond, Is.EqualTo(manifest["framesPerSecond"]!.Value<float>()), name);
+            Assert.That(clip.Frames, Is.EqualTo(Sheets(manifest)[name]["frames"]!.Select(frame => sprites[frame["name"]!.Value<string>()!])), $"{name}: every frame in order");
+        }
+
+        private JObject Manifest()
+        {
+            return JObject.Parse(File.ReadAllText(ManifestPath));
+        }
+
+        private Dictionary<string, JToken> Sheets(JObject manifest)
+        {
+            return ((JObject)manifest["sheets"]!).Properties().ToDictionary(sheet => sheet.Name, sheet => sheet.Value);
+        }
+
+        private Dictionary<string, Sprite> Sprites(string sheet)
+        {
+            return AssetDatabase.LoadAllAssetsAtPath(PathOf(sheet)).OfType<Sprite>().ToDictionary(sprite => sprite.name);
+        }
+
+        private string PathOf(string sheet)
+        {
+            return $"{Folder}/{sheet}.png";
+        }
+    }
+}

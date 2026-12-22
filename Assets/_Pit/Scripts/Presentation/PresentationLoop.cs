@@ -23,9 +23,12 @@ namespace Pit.Presentation
         private readonly MapView _map;
         private readonly BuildingHover _hover;
         private readonly TickClock _clock;
+        private readonly CombatEvents _events;
         private readonly Rejections _rejections;
         private readonly FieldDetails _details;
         private readonly UnitViews _units;
+        private readonly HitReactions _reactions;
+        private readonly HitEffects _effects;
         private readonly PropFade _fade;
         private readonly HitNumbers _numbers;
         private readonly LootViews _loot;
@@ -38,17 +41,21 @@ namespace Pit.Presentation
         private readonly RosterReader _roster;
         private readonly HubWalkers _walkers;
         private readonly CameraRig _camera;
+        private readonly CameraShake _shake;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, FieldDetails details, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, HitReactions reactions, HitEffects effects, PropFade fade, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera, CameraShake shake)
         {
             _screen = screen;
             _watched = watched;
             _map = map;
             _hover = hover;
             _clock = clock;
+            _events = events;
             _rejections = rejections;
             _details = details;
             _units = units;
+            _reactions = reactions;
+            _effects = effects;
             _fade = fade;
             _numbers = numbers;
             _loot = loot;
@@ -61,6 +68,7 @@ namespace Pit.Presentation
             _roster = roster;
             _walkers = walkers;
             _camera = camera;
+            _shake = shake;
         }
 
         public void LateTick()
@@ -74,10 +82,16 @@ namespace Pit.Presentation
             // The building under the pointer (sampled in Update) lit on the map just drawn.
             _hover.Sync();
             _clock.Observe(now);
+            // The tick's hits, heals and mana restores, read once for all that shows them.
+            _events.Sync();
             _rejections.Sync();
             // Whether Alt shows the field's details, before what draws them; real time: a tap is as long at any game speed.
             _details.Sync(Time.unscaledTime);
             _units.Sync(now);
+            // On the views just drawn, this tick's corpses and bodies too; scaled time, so they stand still in a paused game.
+            _reactions.Sync(now);
+            // Where those views stand; under the numbers, on the same time.
+            _effects.Sync(now);
             // Unscaled: a fade is a view effect, so it finishes while the game is paused or sped up.
             _fade.Sync(Time.unscaledDeltaTime);
             _numbers.Sync(now);
@@ -95,6 +109,8 @@ namespace Pit.Presentation
             // The hub view's walkers, from the roster just read.
             _walkers.Sync(now);
             _camera.Sync();
+            // The tick's crits on the drawn picture, over the camera's own place; real time, so it ends in a paused game.
+            _shake.Sync(Time.unscaledTime);
         }
     }
 }

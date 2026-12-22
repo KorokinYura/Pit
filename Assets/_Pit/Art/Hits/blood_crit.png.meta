@@ -1,0 +1,392 @@
+fileFormatVersion: 2
+guid: 81577988c888a4041a0c2ceb26fae813
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5630484840105374271
+    second: blood_crit_0
+  - first:
+      213: -3647903107444864717
+    second: blood_crit_1
+  - first:
+      213: -2272132554335272421
+    second: blood_crit_2
+  - first:
+      213: 9114279432736099026
+    second: blood_crit_3
+  - first:
+      213: 8961421122607774265
+    second: blood_crit_4
+  - first:
+      213: 4591495792300815552
+    second: blood_crit_5
+  - first:
+      213: -1617572870000426752
+    second: blood_crit_6
+  - first:
+      213: 5167404949363991105
+    second: blood_crit_7
+  - first:
+      213: -7536345361226469997
+    second: blood_crit_8
+  - first:
+      213: 8202814918805546754
+    second: blood_crit_9
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: blood_crit_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 88
+        height: 64
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.40625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e91f60a1ad3bd9044a3a0a1d3d0ae1df
+      internalID: -5630484840105374271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blood_crit_1
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 0
+        width: 88
+        height: 64
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.40625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 814fe7b353d8bb0469169edcae0db4b7
+      internalID: -3647903107444864717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blood_crit_2
+      rect:
+        serializedVersion: 2
+        x: 180
+        y: 0
+        width: 88
+        height: 64
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.40625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27252ce7e5194294f8172d44b7a8090e
+      internalID: -2272132554335272421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blood_crit_3
+      rect:
+        serializedVersion: 2
+        x: 270
+        y: 0
+        width: 88
+        height: 64
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.40625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 18ab298e190d2c9469f040d5bc514990
+      internalID: 9114279432736099026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blood_crit_4
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 0
+        width: 88
+        height: 64
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.40625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b0c33c89c21fe754683257995156c40f
+      internalID: 8961421122607774265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blood_crit_5
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 0
+        width: 88
+        height: 64
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.40625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 687ecc53fa241534599db4a6784b36ce
+      internalID: 4591495792300815552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blood_crit_6
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 0
+        width: 88
+        height: 64
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.40625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 204e7efffde0b794c8c6b36026489270
+      internalID: -1617572870000426752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blood_crit_7
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 0
+        width: 88
+        height: 64
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.40625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a0c3d50f086f044da2bebff549f3c7c
+      internalID: 5167404949363991105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blood_crit_8
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 0
+        width: 88
+        height: 64
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.40625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c537d11f30f89c469146ad259ccc5a4
+      internalID: -7536345361226469997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: blood_crit_9
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 0
+        width: 88
+        height: 64
+      alignment: 9
+      pivot: {x: 0.4090909, y: 0.40625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eadfdbf7a624d824893143aae8cbfaaa
+      internalID: 8202814918805546754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: acf4ed90799b687429e383b122948b3c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      blood_crit_0: -5630484840105374271
+      blood_crit_1: -3647903107444864717
+      blood_crit_2: -2272132554335272421
+      blood_crit_3: 9114279432736099026
+      blood_crit_4: 8961421122607774265
+      blood_crit_5: 4591495792300815552
+      blood_crit_6: -1617572870000426752
+      blood_crit_7: 5167404949363991105
+      blood_crit_8: -7536345361226469997
+      blood_crit_9: 8202814918805546754
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

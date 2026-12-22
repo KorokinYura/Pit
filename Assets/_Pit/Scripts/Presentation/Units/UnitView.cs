@@ -8,8 +8,9 @@ namespace Pit.Presentation.Units
     /// <summary>
     /// The drawn objects of one unit, the two tick positions it is drawn between, what it shows (look, facing, clip) and
     /// the values last written to its objects (a pooled view keeps them, so a write that would change nothing is
-    /// skipped). Plain data: <see cref="UnitViews"/> moves and animates it, <see cref="UnitViewFactory"/> builds and
-    /// styles it.
+    /// skipped), and the flash and recoil it plays. Plain data: <see cref="UnitViews"/> moves and animates it,
+    /// <c>HitReactions</c> starts and plays its flash and recoil, <see cref="UnitViewFactory"/> builds and styles it and
+    /// ends both.
     /// </summary>
     public sealed class UnitView : IView
     {
@@ -25,13 +26,17 @@ namespace Pit.Presentation.Units
             HealthFill = healthFill;
             LayerClips = new GearClips?[renderers.Length];
             LayerTints = new Color[renderers.Length];
+            OwnMaterial = Body.sharedMaterial;
+            Material = OwnMaterial;
         }
 
         /// <summary>Stands at the unit's feet in the view root's space; everything else is its child.</summary>
         public GameObject Root { get; }
 
         /// <summary>
-        /// The body's sprite layers, sorted as one at the feet (a sorting group); its x scale is -1 for a mirrored facing.
+        /// The body's sprite layers, under a still parent at the feet that sorts them as one (a sorting group), so moving
+        /// them (<see cref="Offset"/>) never changes what the unit is drawn in front of; its x scale is -1 for a mirrored
+        /// facing.
         /// </summary>
         public Transform Layers { get; }
 
@@ -76,6 +81,11 @@ namespace Pit.Presentation.Units
         /// <summary>The body's color as last styled (its look's tint, times a character's skin tone); a corpse fades from it.</summary>
         public Color BodyTint { get; set; }
 
+        /// <summary>
+        /// The trail its swing leaves, as last styled: a character's main hand's, else its off hand's; an enemy's own.
+        /// </summary>
+        public SwingTrail Trail { get; set; }
+
         /// <summary>The appearance its layers were last applied with; null for a unit without one.</summary>
         public Appearance? Appearance { get; set; }
 
@@ -114,5 +124,41 @@ namespace Pit.Presentation.Units
 
         /// <summary>The health fill's x scale as last written.</summary>
         public float HealthFraction { get; set; }
+
+        /// <summary>The material its layers were built with, which draws them while it doesn't flash.</summary>
+        public Material OwnMaterial { get; }
+
+        /// <summary>The material every layer has, a hidden one too, as last written.</summary>
+        public Material Material { get; set; }
+
+        /// <summary>Where <see cref="Layers"/> stands from the feet, in the view's space, as last written.</summary>
+        public Vector2 Offset { get; set; }
+
+        /// <summary>The flash it shows; null for none.</summary>
+        public FlashKind? Flash { get; set; }
+
+        /// <summary>When <see cref="Flash"/> started, in the presentation's (scaled) seconds.</summary>
+        public float FlashStart { get; set; }
+
+        /// <summary>Whether it plays a recoil; its points below are from its feet, in the view's space.</summary>
+        public bool IsRecoiling { get; set; }
+
+        /// <summary>When the recoil started, in the presentation's (scaled) seconds.</summary>
+        public float RecoilStart { get; set; }
+
+        /// <summary>Where the recoil started: where the one before had it, else at its feet. Valid only while <see cref="IsRecoiling"/>.</summary>
+        public Vector2 RecoilFrom { get; set; }
+
+        /// <summary>Where the recoil turns back to its feet. Valid only while <see cref="IsRecoiling"/>.</summary>
+        public Vector2 RecoilPeak { get; set; }
+
+        /// <summary>Where the recoil has it now, before <see cref="Offset"/> settles it on whole pixels; zero without one.</summary>
+        public Vector2 RecoilPlace { get; set; }
+
+        /// <summary>
+        /// Whether <c>HitReactions</c> has it on its list; its own mark, which giving the view back leaves alone, so a view
+        /// taken again and hit before the next sync is not listed twice.
+        /// </summary>
+        public bool IsReacting { get; set; }
     }
 }

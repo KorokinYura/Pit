@@ -95,7 +95,7 @@ namespace Pit.Presentation.Units
         /// <summary>
         /// Where a click hits a body drawn with the look, relative to its feet and unscaled: the bounds of the look's first
         /// idle frame (its trimmed mesh). One area for every frame and facing, so a click never misses on a frame
-        /// change; read once per look.
+        /// change; read once per look. Its top is the body's height for the hit effects too (<see cref="PresentationConfig.HitHeightShare"/>).
         /// </summary>
         public Rect PickBoundsOf(in BodyLook look)
         {
@@ -178,16 +178,17 @@ namespace Pit.Presentation.Units
                 return fallback;
             }
 
-            bool isAttackComplete = look.Attack != null && look.IsAttackComplete;
+            var attack = look.Attack != null && look.IsAttackComplete ? look.Attack : null;
             var complete = new BodyLook
             {
                 Idle = Pick(look.Idle, fallback.Idle),
                 Walk = Pick(look.Walk, fallback.Walk),
-                Attack = isAttackComplete ? look.Attack : fallback.Attack,
-                AttackHitFrame = isAttackComplete ? look.AttackHitFrame : fallback.AttackHitFrame,
+                Attack = attack ?? fallback.Attack,
+                AttackHitFrame = attack != null ? look.AttackHitFrame : fallback.AttackHitFrame,
                 Die = Pick(look.Die, fallback.Die),
                 Tint = look.Tint,
                 ShadowWidth = look.ShadowWidth,
+                Trail = look.Trail,
             };
             var replaced = new List<string>();
             AddIfReplaced(replaced, "Idle", look.Idle, complete.Idle);

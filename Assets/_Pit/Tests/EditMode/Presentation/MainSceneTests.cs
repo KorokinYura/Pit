@@ -59,6 +59,8 @@ namespace Pit.Tests.Presentation
                 AssertUnitLook(config!);
                 AssertLootLook(config);
                 AssertNumberLook(config);
+                AssertReactionLook(config);
+                AssertHitEffectLook(config);
                 AssertFollowCamera(presentation, config);
                 var eventSystem = FindInScene<EventSystem>(scene);
                 Assert.That(eventSystem.GetComponent<InputSystemUIInputModule>(), Is.Not.Null, "the EventSystem reads the Input System");
@@ -343,6 +345,39 @@ namespace Pit.Tests.Presentation
             Assert.That(config.NumberHoldShare, Is.GreaterThan(0f).And.LessThan(1f), "a number is undimmed for a while, then fades");
         }
 
+        /// <summary>The shipped flash and recoil of one who is hit: short, dying away, each kind in a color of its own.</summary>
+        private void AssertReactionLook(PresentationConfig config)
+        {
+            Assert.That(config.FlashShader, Is.SameAs(AssetDatabase.LoadAssetAtPath<Shader>(PresentationRig.FlashShaderPath)));
+            Assert.That(ShaderUtil.ShaderHasError(config.FlashShader), Is.False);
+            foreach (var steps in new[] { config.EnemyFlashSteps, config.CharacterFlashSteps, config.HealFlashSteps })
+            {
+                Assert.That(steps, Is.Not.Empty);
+                Assert.That(steps, Has.Length.EqualTo(config.EnemyFlashSteps.Length), "every flash is as long");
+                Assert.That(steps, Is.Ordered.Descending);
+                Assert.That(steps, Has.All.GreaterThan(0f).And.All.LessThanOrEqualTo(1f));
+            }
+
+            Assert.That(config.EnemyFlashSteps[0], Is.GreaterThan(0.8f), "an enemy is a white shape for a moment");
+            Assert.That(config.CharacterFlashSteps[0], Is.LessThanOrEqualTo(0.5f), "a character's face and armor stay readable");
+            Assert.That(config.HealFlashSteps[0], Is.LessThanOrEqualTo(0.5f), "so do a healed one's");
+            Assert.That(config.FlashStepSeconds, Is.GreaterThan(0f));
+            Assert.That(config.EnemyFlashColor, Is.EqualTo(Color.white));
+            Assert.That(config.CharacterFlashColor.r, Is.GreaterThan(config.CharacterFlashColor.g).And.GreaterThan(config.CharacterFlashColor.b), "red");
+            Assert.That(config.HealFlashColor.g, Is.GreaterThan(config.HealFlashColor.r).And.GreaterThan(config.HealFlashColor.b), "green");
+            Assert.That(config.RecoilSeconds, Is.GreaterThan(0f));
+            Assert.That(config.RecoilDistance, Is.GreaterThan(0f).And.LessThan(0.5f), "a few pixels");
+            Assert.That(config.CritRecoilScale, Is.GreaterThan(1f), "a crit's is longer");
+        }
+
+        /// <summary>The shipped hit effects' place and limits (HitArtImportTests has their clips).</summary>
+        private void AssertHitEffectLook(PresentationConfig config)
+        {
+            Assert.That(config.HitEffectOrder + 2, Is.LessThan(0), "the stars, the topmost, too are below the health bars");
+            Assert.That(config.HitHeightShare, Is.GreaterThan(0f).And.LessThan(1f), "on the body");
+            Assert.That(config.HitDebrisMax, Is.GreaterThan(0).And.LessThan(config.HitEffectMax), "the trails and stars are the last to go missing");
+        }
+
         /// <summary>
         /// The path line and its goal ring sort on the ground layer above every shipped map's floor and its blends, as the
         /// loot does, and below the loot, so an item on a path stays seen.
@@ -479,6 +514,16 @@ namespace Pit.Tests.Presentation
             Assert.That(config.DefaultZoom, Is.LessThanOrEqualTo(config.MaxZoom));
             Assert.That(config.ZoomStep, Is.GreaterThan(0f));
             Assert.That(config.PanSpeed, Is.GreaterThan(0f));
+            var offset = presentation.CameraOffset;
+            Assert.That(offset, Is.Not.Null, "what the crit's shake writes");
+            Assert.That(offset.gameObject, Is.EqualTo(follow.gameObject), "on the follow camera");
+            Assert.That(offset.enabled, Is.True);
+            Assert.That(offset.ApplyAfter, Is.EqualTo(CinemachineCore.Stage.Noise), "after the composer");
+            Assert.That(offset.PreserveComposition, Is.False, "it would turn the camera");
+            Assert.That(offset.Offset, Is.EqualTo(Vector3.zero), "at rest");
+            Assert.That(config.ShakeSeconds, Is.GreaterThan(0f).And.LessThan(0.5f), "a fraction of a second");
+            Assert.That(config.ShakePixels, Is.InRange(1f, 2f), "a pixel or two");
+            Assert.That(config.ShakeTurns, Is.GreaterThan(0f));
         }
 
         private void AssertSortingLayerExists(string name)

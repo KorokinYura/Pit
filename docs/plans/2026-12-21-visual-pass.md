@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-21, PR #65). M1 is done (2026-12-22, PR #69); M2 and M3 are outlines, each detailed with Yura before it starts.
+**Status:** approved by Yura (2026-12-21, PR #65). M1 is done (2026-12-22, PR #69); M2 is done (2026-12-22, PR #72); M3 is an outline, detailed with Yura before it starts.
 
 **Goal:** The field reads better and hits are felt: shadows under units, soft worn ground, health bars only where they say something, loot drawn as itself with names on Alt, hits that show on the one who is hit, and a map edge that looks like a place instead of a blue void.
 
-**Architecture:** Presentation only: nothing in `Pit.Sim` changes, no rule, no saved game field. Every piece extends the class that draws its neighbor today (`UnitViewFactory`, `UnitViews`, `LootViews`, `GroundBlend`, `HitNumbers`' reading of the hit events) and polls `GameSettings` each frame as `HitNumbers` does. Sizes, colors, times and strengths are `PresentationConfig` fields.
+**Architecture:** Presentation only: no rule and no saved game field changes; `Pit.Sim` gets one field on its hit event (M2 Task 1). Every piece extends the class that draws its neighbor today (`UnitViewFactory`, `UnitViews`, `LootViews`, `GroundBlend`, `HitNumbers`' reading of the hit events) and polls `GameSettings` each frame as `HitNumbers` does. Sizes, colors, times and strengths are `PresentationConfig` fields.
 
 **Tech Stack:** Unity 6.6, URP 2D, the Input System, TextMeshPro, VContainer 1.19, uGUI (the settings window), Unity Test Framework; art: Python 3 + Pillow in the cloud (`art/`, `docs/architecture/art-pipeline.md`, skill `pit-pixel-art`).
 
@@ -126,16 +126,90 @@
 
 **Milestone end:** the rendered performance tests and the tour (with a frame with Alt on), the whole-PR review, `main` merged in, the PR with the pictures, Yura's go.
 
-## M2: hits (outline)
+## M2: hits (detailed)
 
-The style is number 2 of `v3/hit-styles.gif` (Yura, 2026-12-21); the kinds of hits are in `v3/hit-kinds.gif`.
+The style is number 2 of `v3/hit-styles.gif` (Yura, 2026-12-21); the kinds of hits are in `v3/hit-kinds.gif`; the drawn frames in a scene: `/mnt/project-files/visual-discussion/m2-hits/hits-frames.gif`.
 
-- What is built: a weapon trail on the attacker's hit frame; a white flash of the one who is hit, a small drawn recoil away from the hit, blood and dust at the impact; a crit's flash and burst in gold and bigger (the numbers keep their colors); a hero being hit that is seen at a glance; a heal. Each reads the `HitEvent` and `HealEvent` that `HitNumbers` reads today; the events are read once and shared.
-- The screen shake on a crit is a switch in the settings, off by default (**[builder]**, since Yura is not sure about it): he tries it in play and decides whether it stays. Where the switch stands is decided when M2 is detailed: Display has about one line of room left, so a section of its own there would make it scroll, and `docs/design/interface-settings-and-debug.md` says that none of the first categories does.
-- Effects are pooled sprites with frames, not one particle system per hit, so 50 units fighting at once stay under the ceilings; a cap on how many play.
-- Every strength is a config field, so it can be tuned after Yura has played with it.
-- Arrows and spells: only the place where a skill names its hit effect; their art comes with Plan 06 M5 and later.
-- **To ask before it starts:** whether heroes recoil too, whether a killing blow gets its own look, whether blood needs a switch, what the beasts' bites leave instead of a weapon's trail (**[builder]** proposal: no trail, only the impact).
+**Decisions (Yura, 2026-12-22):** heroes don't recoil; a killing blow looks like any other; no switch for the blood; a beast's bite leaves only the impact, no trail.
+
+**What it looks like [builder unless marked]:**
+
+- A hit is seen at its swing's impact, in the tick its number appears: the trail of the attacker's weapon, a star where it lands, blood and dust, the flash and the recoil all start together.
+- One who is hit flashes: an enemy white, a character red, so a hero in trouble is seen at a glance. An enemy also slides a few pixels away from the attacker and back; a character stays **[Yura]**. The feet the game knows never move: the picking, the bar, the number and the shadow stay where they are.
+- A crit's trail and star are gold and bigger, its blood is more, its recoil a little longer.
+- An enemy that dies of the hit flashes, falls and bleeds as usual, without the recoil (it is already falling).
+- Damage over time makes no flash, blood or recoil. A poison tick comes with a small cloud of sour gas around the one it hurts **[Yura, 2026-12-22]**; each effect names its own cloud, so a later bleeding or burning gets another.
+- Of several events on one unit in one tick a hit wins over a heal and a crit over a plain hit; a heal never cuts a recoil short.
+- A heal (a skill's or a potion's, on each unit healed) shows a green ring and rising crosses at the feet and a short green flash; regeneration and restored mana show nothing new.
+- The trail belongs to the weapon's look: a one-handed blade, a two-handed one (wider), or none (bare hands, beasts, bows). A character swings its main hand's, else its off hand's; one trail per swing, with two weapons too, gold if any of its hits crit.
+- The shake moves only the drawn picture by a pixel or two for a fraction of a second, when one of the player's characters lands a crit in the watched location.
+
+**Art (cloud, branch `visual-pass-m2-hits-art`, before Task 3):** `Art/Hits/` by `art/field/hit_effects.py`: `trail`, `trail_crit`, `trail_wide`, `trail_wide_crit`, `impact`, `impact_crit`, `blood_0`, `blood_1`, `blood_crit`, `dust`, `heal`, `poison`, with `hits.manifest.json` (64 pixels per unit, 20 frames per second, a pivot per sheet).
+
+**Beside Plan 06 M5:** its branch changes `EffectTickSystem`, `ApplyDamageSystem` and `PresentationLoop` too; whoever merges second resolves it. An arrow's hit comes as an ordinary `HitEvent`, so it gets the flash, the recoil, the star and the blood with no work of its own; a bow's trail is `None`. `short_bow` and `rune_bow` are two-handed, so with them `LooksTests.ShippedGear_WeaponsNameTheirTrail`, which expects `Wide` of every two-handed weapon, needs a case for a bow (`None`); a bow never gets `Wide`. The merge keeps M2's two effect sections (`presentation-units-and-world.md`: hit reactions, hit effects) and settles the frame order, in `PresentationLoop` and in `guidelines/presentation-rules.md`.
+
+### Task 1: the hit events read once, damage over time marked
+
+**Reviewers:** architecture, design, performance
+**Read:** design combat.md, interface-and-graphics.md; architecture presentation-units-and-world.md; guidelines systems, requests, presentation-rules, testing
+
+**Files:** modify `Sim/Combat/CombatComponents.cs`, `Sim/Combat/ApplyDamageSystem.cs`, `Sim/Effects/EffectTickSystem.cs`, `Presentation/Hits/HitNumbers.cs`, `PresentationLoop.cs`, `PresentationInstaller.cs`; create `Presentation/Hits/CombatEvents.cs`; test `Combat/HitEventTests.cs`, `Presentation/HitNumbersTests.cs`, new `Presentation/CombatEventsTests.cs`.
+
+**Interfaces:** the plan's one change in `Pit.Sim`, no rule: `ContentId EffectId` on `DamageRequest` (set by `EffectTickSystem`, none for a blow) and copied to `HitEvent`, whose `IsOverTime` asks whether there is one; `ApplyDamageSystem`'s `HealthChange` carries it and compares it last, so a blow and a poison tick alike in everything else keep a fixed order. `CombatEvents.Sync()` runs after `TickClock.Observe`; `IReadOnlyList<HitEvent> Hits`, `IReadOnlyList<HealEvent> Heals`, `IReadOnlyList<ManaEvent> Restores` hold the newest tick's events of the watched location, and are empty on a frame without a new tick and in the hub view (on the frame the watched location changed they are the new location's, as the numbers show today). Lists reused, no allocation; an empty query costs one check. `HitNumbers` takes `CombatEvents` instead of its three queries and shows what it showed.
+
+- [ ] **Step 1: failing tests:** `HitEventTests.PoisonTick_HitIsOverTime`, `Swing_HitIsNotOverTime`, `EqualBlowAndPoison_FixedOrder`; `CombatEventsTests`: `NewTick_EventsOfWatchedLocation`, `SameTickNextFrame_Empty`, `OtherLocation_LeftOut`, `HubView_Empty`, `NoEvents_NoAllocation`. The `HitNumbers` tests stay green unchanged but for their setup.
+- [ ] **Step 2:** Implement.
+- [ ] **Step 3:** Tests green, format, docs; commit `refactor: hit events read once for the presentation`.
+
+### Task 2: the one who is hit flashes and recoils
+
+**Reviewers:** architecture, design, performance
+**Read:** design interface-and-graphics.md (hit feedback), character-graphics.md; architecture presentation-units-and-world.md; guidelines presentation-rules, testing, performance-tests
+
+**Files:** create `Presentation/Hits/HitReactions.cs`, `Presentation/Hits/FlashMaterials.cs`, `Presentation/Units/FlashKind.cs`, a sprite shader `SpriteFlash` beside `PixelTextOutline`; modify `UnitView.cs`, `UnitViews.cs`, `UnitViewFactory.cs`, `Corpses.cs`, `Bodies.cs`, `PresentationConfig.cs`, `PresentationLoop.cs`, `PresentationInstaller.cs`; test new `Presentation/HitReactionsTests.cs`, PlayMode `SpriteFlashTests.cs`, `MainSceneTests.cs`, `PresentationLoopTests.cs`, `UnitViewsTests.cs`, `PresentationRig.cs`.
+
+**Interfaces:** consumes `CombatEvents`. `UnitViews.TryGetDrawn(Entity unit, out UnitView view)` gives the unit's view, or the corpse's or body's view that fell on this tick (`Corpses` and `Bodies` each keep a map from victim to view for the newest tick). `HitReactions.Sync(float now)` runs after `UnitViews.Sync`, on scaled time. The reaction's state lives on `UnitView`, and one reset clears it with the material and the offset: called by the restore the unit set gets (it has none today), by `Corpses` when it takes and releases a view, and by `Bodies`' restore. So a view pooled and taken again within a frame, before this sync, starts clean.
+
+- Flash: for its time the view's renderers get a flash material (`sharedMaterial`); its shader (`PresentationConfig.FlashShader`) starts from the locked URP version's `Sprite-Lit-Default`, the one the views are drawn with, so the tint, the skin tone, the mirroring and a corpse's fade stay, and mixes the color toward the flash color in sRGB, after the lights, keeping the alpha. `FlashMaterials` makes one material per color and step at start, so flashing units still batch and no property block is used, and destroys them through `ViewDestroyer`. Steps: `EnemyFlashSteps` (0.9, 0.6, 0.2 of the color), the softer `CharacterFlashSteps` and `HealFlashSteps` (0.5, 0.33, 0.11; after Task 2's pictures, so a hero hit by many stays readable), `FlashStepSeconds` (0.05); colors `EnemyFlashColor` (white), `CharacterFlashColor` and `HealFlashColor` (the damage and heal numbers' red and green).
+- Recoil: the sorting group moves to a new still parent of `Layers`, at the feet, so the recoil never changes what the unit is drawn in front of; the recoil is an offset of `Layers` in the view's space, away from the attacker's drawn feet, out and back (half a sine) over `RecoilSeconds` (0.3) by `RecoilDistance` screen tiles (0.11, the mock's 7 px), times `CritRecoilScale` (1.35), settled on whole pixels of the unit sheets (their sprites' pixels per unit). Only a standing enemy; none without a source view (gone, killed on that tick and already pooled, or damage without a source) or with the two at one spot.
+- A hit during a reaction starts the flash again; the newest color wins. A new recoil goes on from the current offset, never beyond `RecoilDistance` x `CritRecoilScale`, and is at zero `RecoilSeconds` after the last hit; a hit that can start no recoil lets a running one finish. A view released, pooled or taken as a corpse gets its own material and a zero offset back in the one place that restores it.
+
+- [ ] **Step 1: failing tests:** `Enemy_FlashesWhite_ThenOwnMaterial`, `Character_FlashesRed_NoRecoil`, `Enemy_RecoilsAwayFromAttacker_AndReturns`, `Recoil_RootBarShadowAndPickStay`, `Crit_RecoilsFarther`, `MirroredEnemy_RecoilsAwayToo`, `KilledEnemy_FlashesNoRecoil`, `OverTime_NoReaction`, `NoSource_FlashOnly`, `HitAgain_StartsAgain`, `PooledView_CleanMaterialAndOffset`, `Heal_FlashesGreen_RegenerationNot`, `GearSwappedDuringFlash_AllLayersFlash`, `ViewRetakenSameFrame_NoReaction`, `Recoil_SortPointStays`, `HitAndHealInOneTick_HitWins`, `CorpseFading_AlphaKept`, `SteadyFrame_NoAllocation`.
+- [ ] **Step 2:** Implement; gear and hair layers flash with the body.
+- [ ] **Step 3:** Tests green, format, docs (Planned becomes built for this part); a rendered look at the shader in PlayMode (`HitNumberOutlineTests` is the model): a flashing unit is white with its alpha unchanged, and a tinted one looks between the steps as its own material draws it. Commit `feat: the one who is hit flashes, enemies recoil`.
+
+### Task 3: trails, impacts, blood, dust and the heal
+
+**Reviewers:** architecture, design, performance
+**Read:** design interface-and-graphics.md (hit feedback), items-and-enhancement.md; architecture presentation-units-and-world.md, art-pipeline.md; guidelines presentation-rules, items, testing, performance-tests
+
+**Files:** import `Art/Hits/`; create `Presentation/Hits/HitEffects.cs`, `HitEffectView.cs`, `HitEffectClips.cs`, `ContentAssets/SwingTrail.cs`; modify `GearLook.cs`, `BodyLook.cs`, `EffectAsset.cs`, `ContentAssetIndex.cs`, `WornGear.cs`, `UnitLooks.cs`, `ClipPlayer.cs`, the weapons' and the bandit's assets, `UnitLayers.cs` or `UnitStyler.cs` (which trail a view swings), `UnitView.cs`, `PresentationConfig.cs`, `PresentationLoop.cs`, `PresentationInstaller.cs`; test new `Presentation/HitEffectsTests.cs`, `Content/LooksTests.cs`, `MainSceneTests.cs`, `Content/HitArtImportTests.cs`, `Performance/StressTests.cs`, PlayMode `WallDenseFieldTests.cs`.
+
+**Interfaces:** `enum SwingTrail { None = 0, Blade = 10, Wide = 20 }`, a field of `GearLook` (weapons: one-handed `Blade`, two-handed `Wide`) and of `BodyLook` (the bandit `Blade`, beasts `None`); a character swings its main hand's trail, `UnitView.Trail`. The effects are `SpriteClip`s in a `HitEffectClips` block of `PresentationConfig`; a damage over time's is `SpriteClip TickClip` on its effect's own asset (presentation only, the converter doesn't read it; empty: the number alone), found by `ContentId EffectId` on `HitEvent` (Task 1). `poison` ships with the `poison` sheet. `HitEffects.Sync(float now)` runs after `HitReactions.Sync` and before the numbers: per hit not over time a star and blood at the target's `HitHeightShare` (0.45) of its look's first idle frame, dust at its feet; per hit over time its effect's clip at the target's feet, facing right; and once per attacker and tick its trail at the attacker's feet (none for an attacker without a drawn view); per heal that isn't regeneration the heal at the feet. An effect stays where it started, plays once on scaled time, faces away from the attacker (the trail as the attacker faces) by `flipX`, to the right without one or straight above or below it; a target without a drawn view gets them at the event's position, the height that of the fallback look, and sorts on `OverlayLayer` below the health bars (`HitEffectOrder`); dust and the heal's ring too. A pooled view per effect, with two limits: new blood, dust and clouds only while fewer than `HitDebrisMax` (100) effects are drawn, anything new only below `HitEffectMax` (150). A change of the watched location releases all.
+
+- [ ] **Step 1: failing tests:** `Hit_StarAndBloodAtTarget_DustAtFeet`, `Crit_GoldAndBigger`, `Trail_OfMainHandWeapon`, `TwoHanded_WideTrail`, `BareHands_NoTrail`, `Beast_ImpactOnly`, `TwoTargetsOneSwing_OneTrail`, `AttackerLeft_Mirrored`, `KilledTarget_EffectsAtItsPlace`, `SmallTarget_LowerImpact`, `PoisonTick_CloudAtFeet_NoStarNoBlood`, `EffectWithoutTickClip_NumberOnly`, `Heal_Shown_RegenerationNot`, `ClipOver_BackToPool`, `Paused_Stands`, `Limits_BloodAndDustStopFirst`, `OffHandWeaponOnly_ItsTrail`, `OneOfTwoCrits_GoldTrail`, `NoSource_FacesRight`, `WatchedChanged_Released`, `SteadyFrame_NoAllocation`; the content tests: every shipped weapon names its trail, every clip is complete, the sheets match the manifest.
+- [ ] **Step 2:** Import the art and implement.
+- [ ] **Step 3:** `StressTests.HitEffects_50Fighting_SyncUnderCeiling`; the rendered field test gets a case with 50 units each hit once per shipped swing (every 10 ticks), under the shipped ceilings (none is raised).
+- [ ] **Step 4:** Tests green, format, docs; commit `feat: weapon trails, blood and dust, a heal's light`.
+
+### Task 4: the screen shake, a setting
+
+**Reviewers:** architecture, design, ui
+**Read:** design interface-settings-and-debug.md, interface-and-graphics.md; architecture presentation-input-and-settings.md; guidelines presentation-rules, testing
+
+**Files:** create `Presentation/Follow/CameraShake.cs`; modify `GameSettings.cs`, `App/SettingsStore.cs`, `SettingsCatalog.cs`, `SettingsWindow.prefab`, `ScreenPixels.cs`, `PresentationConfig.cs`, `PresentationScene.cs`, the main scene's follow camera, `PresentationLoop.cs`, `PresentationInstaller.cs`; tests beside theirs, `MainSceneTests.cs`.
+
+**Interfaces:** `GameSettings.ShakeOnCrit` (default false, saved like the others). The line: Display, the section "Combat text" becomes "Combat", its fourth switch "Screen shake", tooltip "The view shakes a little when one of your characters lands a critical hit." The category still fits without scrolling (it is then full: the next line there needs a higher window). `CameraShake.Sync(float unscaledNow)`: a crit in `CombatEvents.Hits` on an enemy starts a shake of `ShakeSeconds` (0.2) by at most `ShakePixels` (2) art pixels, in whole screen pixels, going round `ShakeTurns` (3) times and fading out; a crit during a shake starts it again, never adds up; a change of the watched location ends it. It writes a `CinemachineCameraOffset` on `FollowCamera` (Apply After: Noise, after everything that places the camera: [the manual](https://docs.unity3d.com/Packages/com.unity.cinemachine@6.6/manual/CinemachineCameraOffset.html); in the locked 6.6.0 it adds only to the state's `PositionCorrection`, which every update starts from zero), never `CameraTarget`: after it the camera is exactly where it would be, and panning and following are not disturbed. The pointer reads the camera as drawn, so for that moment its place in the world is off by the same pixel or two; accepted.
+
+- [ ] **Step 1: failing tests:** `Off_CritNoShake`, `On_CritShakes_ReturnsExactly`, `On_PlainHitNoShake`, `CharacterCritted_NoShake`, `OtherLocation_NoShake`, `CritAgain_NoStrongerThanMax`, `SwitchedOffDuringShake_StopsAtOnce`, `LocationChanged_StopsAtOnce`, `Panning_NotDisturbed`; the settings tests: saved, loaded, an old file without it reads off, Reset puts it off, the category doesn't scroll.
+- [ ] **Step 2:** Implement.
+- [ ] **Step 3:** Tests green, format, docs; commit `feat: a setting that shakes the screen on a crit`.
+
+**Docs in Tasks 1 to 4:** the frame order in `guidelines/presentation-rules.md` and the area doc change with each task's commit.
+
+**Review focus:** (1) a unit hit on the very tick it dies, leaves or is recalled; (2) a pooled view with the flash or offset of the unit before; (3) game speed x5 and pause: several ticks in one frame, effects standing still; (4) 50 units hitting at once: the cap, batching, no allocation; (5) a helmet or weapon changed in the middle of a flash.
+
+**Milestone end:** the rendered performance tests and the tour (with a frame at a hit's impact, one at a crit's and one of a heal, each set up so that it is the same every run), the whole-PR review, `main` merged in, the PR with the pictures, Yura's go.
 
 ## M3: map edges (outline)
 

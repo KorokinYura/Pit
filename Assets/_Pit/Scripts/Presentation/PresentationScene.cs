@@ -20,5 +20,7 @@ namespace Pit.Presentation
         public Camera Camera = null!;
         [Tooltip("Orthographic Cinemachine camera that follows CameraTarget; its lens size is the zoom.")]
         public CinemachineCamera FollowCamera = null!;
+        [Tooltip("The follow camera's offset on the screen, applied after everything that places it (Apply After: Noise) and never kept by it; the crit's shake writes it, zero at rest.")]
+        public CinemachineCameraOffset CameraOffset = null!;
     }
 }

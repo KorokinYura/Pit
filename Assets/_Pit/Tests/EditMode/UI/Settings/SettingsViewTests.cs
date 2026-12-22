@@ -108,7 +108,7 @@ namespace Pit.Tests.UI.Settings
         {
             var view = Open();
             var made = view.GetComponentsInChildren<SettingsLineView>(true).ToList();
-            Assert.That(made.Count(line => line.gameObject.activeSelf), Is.EqualTo(6), "Display's lines");
+            Assert.That(made.Count(line => line.gameObject.activeSelf), Is.EqualTo(7), "Display's lines");
             for (int category = 0; category < view.Categories.Count; category++)
             {
                 view.Categories[category].onClick.Invoke();

@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Pit.Commands;
 using Pit.ContentAssets;
 using Pit.Presentation;
+using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
@@ -23,7 +24,7 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// The presentation scene built in code (an isometric grid with cell size (1, 0.5, 1) and the map root under it, a
-    /// view root, a camera target, an orthographic camera (1280×720 pixels) with a CinemachineBrain and a Cinemachine camera following the target) and a config with
+    /// view root, a camera target, an orthographic camera (1280×720 pixels) with a CinemachineBrain and a Cinemachine camera with its offset following the target) and a config with
     /// generated 4×4 sprites, the number font, colors, sizes, the project's sorting layers, a zoom range and the input values,
     /// a complete fallback look of generated frames, and the shipped content catalog with its looks.
     /// </summary>
@@ -34,6 +35,9 @@ namespace Pit.Tests.Support
 
         /// <summary>The shader that draws the numbers with their outline.</summary>
         public const string NumberShaderPath = "Assets/_Pit/Presentation/PixelTextOutline.shader";
+
+        /// <summary>The shader that draws a flashing unit.</summary>
+        public const string FlashShaderPath = "Assets/_Pit/Presentation/SpriteFlash.shader";
 
         /// <summary>The shader of the shipped path material, an unlit sprite one.</summary>
         public const string PathShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
@@ -46,6 +50,8 @@ namespace Pit.Tests.Support
 
         /// <summary>The shipped health bar's fill.</summary>
         public const string HealthBarFillPath = "Assets/_Pit/Art/Placeholders/health_bar_fill.png";
+
+        private const float HitFramesPerSecond = 20f;
 
         private readonly List<Object> _created = new List<Object>();
 
@@ -77,6 +83,8 @@ namespace Pit.Tests.Support
             Scene.FollowCamera = CreateObject("FollowCamera").AddComponent<CinemachineCamera>();
             Scene.FollowCamera.Follow = Scene.CameraTarget;
             Scene.FollowCamera.Lens.ModeOverride = LensSettings.OverrideModes.Orthographic;
+            Scene.CameraOffset = Scene.FollowCamera.gameObject.AddComponent<CinemachineCameraOffset>();
+            Scene.CameraOffset.ApplyAfter = CinemachineCore.Stage.Noise;
 
             Config = Track(ScriptableObject.CreateInstance<PresentationConfig>());
             Config.FallbackLook = new BodyLook
@@ -138,6 +146,9 @@ namespace Pit.Tests.Support
             Config.MaxZoom = 12f;
             Config.ZoomStep = 1f;
             Config.PanSpeed = 1f;
+            Config.ShakeSeconds = 0.2f;
+            Config.ShakePixels = 2f;
+            Config.ShakeTurns = 3f;
             // An asset, so not destroyed with the rig.
             Config.FieldFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FieldFontPath);
             Config.NumberOrder = 3;
@@ -158,6 +169,36 @@ namespace Pit.Tests.Support
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;
             Config.NumberHoldShare = 0.4f;
+            // An asset, so not destroyed with the rig.
+            Config.FlashShader = AssetDatabase.LoadAssetAtPath<Shader>(FlashShaderPath);
+            Config.EnemyFlashSteps = new[] { 0.9f, 0.6f, 0.2f };
+            Config.CharacterFlashSteps = new[] { 0.5f, 0.3f, 0.1f };
+            Config.HealFlashSteps = new[] { 0.4f, 0.25f, 0.15f };
+            Config.FlashStepSeconds = 0.05f;
+            Config.EnemyFlashColor = Color.white;
+            Config.CharacterFlashColor = Color.red;
+            Config.HealFlashColor = Color.green;
+            Config.RecoilSeconds = 0.3f;
+            Config.RecoilDistance = 0.11f;
+            Config.CritRecoilScale = 1.35f;
+            // The shipped art's frame counts.
+            Config.HitEffects = new HitEffectClips
+            {
+                Trail = CreateClip(3, HitFramesPerSecond),
+                TrailCrit = CreateClip(3, HitFramesPerSecond),
+                TrailWide = CreateClip(4, HitFramesPerSecond),
+                TrailWideCrit = CreateClip(4, HitFramesPerSecond),
+                Impact = CreateClip(3, HitFramesPerSecond),
+                ImpactCrit = CreateClip(3, HitFramesPerSecond),
+                Blood = new[] { CreateClip(9, HitFramesPerSecond), CreateClip(9, HitFramesPerSecond) },
+                BloodCrit = CreateClip(10, HitFramesPerSecond),
+                Dust = CreateClip(8, HitFramesPerSecond),
+                Heal = CreateClip(18, HitFramesPerSecond),
+            };
+            Config.HitEffectOrder = -3;
+            Config.HitHeightShare = 0.45f;
+            Config.HitDebrisMax = 100;
+            Config.HitEffectMax = 150;
             Config.Village = Track(ScriptableObject.CreateInstance<VillageConfig>());
             Config.Village.Seed = 1;
             Config.Village.WalkSpeed = 2f;
@@ -281,9 +322,9 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>A clip of distinct generated frames (pivot at the feet).</summary>
-        public SpriteClip CreateClip(int frames)
+        public SpriteClip CreateClip(int frames, float framesPerSecond = 8f)
         {
-            var clip = new SpriteClip { Frames = new Sprite[frames] };
+            var clip = new SpriteClip { Frames = new Sprite[frames], FramesPerSecond = framesPerSecond };
             for (int i = 0; i < frames; i++)
             {
                 clip.Frames[i] = CreateSprite(Color.white, new Vector2(0.5f, 0f));

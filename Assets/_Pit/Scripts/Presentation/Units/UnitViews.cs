@@ -87,7 +87,7 @@ namespace Pit.Presentation.Units
                 },
                 None = new[] { ComponentType.ReadOnly<Dead>() },
             });
-            _views = new EntityViewSet<UnitView>(_query, _factory.Create, destroyer);
+            _views = new EntityViewSet<UnitView>(_query, _factory.Create, destroyer, _factory.ResetReaction);
         }
 
         /// <summary>The watched location's living units as of the newest tick; empty in the hub view.</summary>
@@ -116,6 +116,15 @@ namespace Pit.Presentation.Units
         public bool TryGetView(Entity unit, [MaybeNullWhen(false)] out UnitView view)
         {
             return _views.TryGet(unit, out view);
+        }
+
+        /// <summary>
+        /// The view a unit is drawn in this frame, also when it died in the tick this frame first sees: then the corpse or
+        /// the body that fell.
+        /// </summary>
+        public bool TryGetDrawn(Entity unit, [MaybeNullWhen(false)] out UnitView view)
+        {
+            return _views.TryGet(unit, out view) || _corpses.TryGetFallen(unit, out view) || _bodies.TryGetFallen(unit, out view);
         }
 
         /// <summary>Call after <see cref="WatchedLocation.Refresh"/> and <see cref="TickClock.Observe"/> of the same frame.</summary>
