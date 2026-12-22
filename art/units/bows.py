@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from draw import Material, capsule, dilate
+from draw import Material, capsule
 
 YEW = Material((186, 138, 84), (150, 104, 60), (114, 76, 44), (78, 50, 30), grain=0.10)
 WRAP = Material((120, 80, 48), (92, 60, 36), (68, 44, 26), (46, 30, 18), grain=0.0)
@@ -16,7 +16,6 @@ SILVER = Material((214, 218, 230), (164, 170, 190), (116, 122, 146), (78, 82, 10
 HEMP = (222, 212, 184)
 MOONLIGHT = (196, 190, 255)
 RUNE = (128, 176, 255)
-GLOW = (122, 104, 255)
 
 
 class Bow:
@@ -80,15 +79,6 @@ def draw_bow(canvas, grip, deg, seed, key="short_bow", pull=None, bend=0.0):
     string = line([ends[0], pull, ends[1]] if pull else ends, canvas) & ~bow
     canvas.rgba[string, :3] = look.string
     canvas.rgba[string, 3] = 255
-    if look.is_runic:
-        _glow(canvas, bow)
-
-
-def _glow(canvas, mask):
-    """A faint light round the limbs: one soft ring; the gap to the string stays open, so the bow reads as a bow."""
-    ring = dilate(mask) & ~canvas.mask
-    canvas.rgba[ring, :3] = GLOW
-    canvas.rgba[ring, 3] = 90
 
 
 def _pixel(point, canvas):
