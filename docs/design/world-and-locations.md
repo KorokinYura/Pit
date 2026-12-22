@@ -26,11 +26,11 @@ Content: `Assets/_Pit/Content/Locations/` (the map prefab in `Map`, the spawn zo
 ### Planned: map edges **[Yura, 2026-12-21]**
 
 - A location's map must not end in an empty color on any of its four sides. A forest is not always the right end, and a cliff dropping away is never one: the end fits the place, indoor maps and mountains too. **[Yura]**
-- The end is chosen **for each side** of a location: forest, shore with water, mountains, or the wall of a hall or a cellar; past it the picture fades into darkness. The sides far from the viewer may be tall (trees, rocks, walls); the near sides stay low (bushes, low rocks, a cut wall), so nothing hides a unit. **[Yura: fine for now]**
+- The end is chosen **for each side** of a location: forest, shore with water, mountains, or the wall of a hall or a cellar; past it the picture fades into darkness. **[Yura: fine for now]** A forest is the same on every side: low bushes on the near sides beside tall trees on the far ones look artificial. **[Yura, 2026-12-22]** The near trees turn see-through over a unit like any prop. A hall's near walls are cut low. **[builder]**
 - Past the edge there is a strip of scenery, then darkness. The camera's center never leaves the map. **[Yura, 2026-12-22]**
-- The near borders of a map are low too: where the field had two rows of trees along its near sides, bushes, stumps and boulders stand, which block as the trees did. **[Yura, 2026-12-22]** Where the tall far side meets the low near one, the forest comes down gradually, through young trees and tall bushes, along a rounded corner: a location's corners are not sharp. **[Yura, 2026-12-22]** The forest's line is uneven, with single bushes before it. **[builder]** The village the same, and logs lie among them. **[builder]**
+- A location's corners are not sharp: the forest rounds them. **[Yura, 2026-12-22]** Its line is uneven, with single bushes before it, and what it grows over is blocked. A road leaves the map through a gap in the forest, where nothing covers whoever enters. **[builder]**
 - First come the forest (the field, the village) and the walls (the cellar); the shore comes together with the water below, mountains with the first mountain location. **[Yura, 2026-12-22]**
-- **[builder]** What is drawn past the edge is only scenery: no unit walks there, and it changes no path or rule. A road that reaches the edge runs on into the dark. The cellar gets a stone floor with its walls.
+- **[builder]** What is drawn past the edge is only scenery: no unit walks there, and it changes no path or rule. The cellar gets a stone floor with its walls.
 
 ## Enemies and spawning
 
