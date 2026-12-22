@@ -35,6 +35,40 @@ namespace Pit.ContentAssets
             return new MapOutline(size, SideRadius, EndRadius);
         }
 
+        /// <summary>
+        /// The edge of the side a position is farthest past, or nearest to on the map of this size; of two as far, the first in
+        /// the order top left, top right, bottom right, bottom left. Null on a side without one.
+        /// </summary>
+        public MapEdgeAsset? EdgeAt(float2 position, int2 size)
+        {
+            var edge = TopLeft;
+            float farthest = position.y - size.y;
+            Compare(position.x - size.x, TopRight);
+            Compare(-position.y, BottomRight);
+            Compare(-position.x, BottomLeft);
+            return edge;
+
+            void Compare(float past, MapEdgeAsset? side)
+            {
+                if (past > farthest)
+                {
+                    farthest = past;
+                    edge = side;
+                }
+            }
+        }
+
+        /// <summary>The depth of the deepest side's edge; 0 without any.</summary>
+        public int LargestDepth()
+        {
+            return math.max(math.max(DepthOf(TopLeft), DepthOf(TopRight)), math.max(DepthOf(BottomRight), DepthOf(BottomLeft)));
+        }
+
+        private int DepthOf(MapEdgeAsset? edge)
+        {
+            return edge != null ? edge.Depth : 0;
+        }
+
         [Serializable]
         public struct LeavingRoad
         {

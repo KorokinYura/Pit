@@ -43,6 +43,10 @@ namespace Pit.Tests.Content
             {
                 var edge = AssetDatabase.LoadAssetAtPath<MapEdgeAsset>(AssetDatabase.GUIDToAssetPath(guid));
                 Assert.That(edge.Depth, Is.GreaterThanOrEqualTo(1), edge.name);
+                Assert.That(edge.Density, Is.GreaterThan(0f).And.LessThanOrEqualTo(1f), $"{edge.name}: density");
+                Assert.That(edge.StandSize, Is.GreaterThanOrEqualTo(1f), $"{edge.name}: stand size");
+                Assert.That(edge.PropShift, Is.InRange(0f, 0.5f), $"{edge.name}: prop shift");
+                Assert.That(edge.Props, Is.Not.Empty, $"{edge.name}: props");
                 if (edge.Ground != null)
                 {
                     Assert.That(edge.Ground.Layer, Is.EqualTo(MapLayer.Ground), edge.name);
@@ -54,6 +58,19 @@ namespace Pit.Tests.Content
                     Assert.That(prop.Tile!.Layer, Is.EqualTo(MapLayer.Walls), $"{edge.name}: {prop.Tile.name}");
                     Assert.That(prop.Tile.sprite, Is.Not.Null, $"{edge.name}: {prop.Tile.name}");
                     Assert.That(prop.Weight, Is.GreaterThan(0f), $"{edge.name}: {prop.Tile.name}");
+                }
+            }
+        }
+
+        [Test]
+        public void ShippedLocations_NoNegativeRadius()
+        {
+            foreach (var asset in new ShippedContent().LoadCatalog().Assets)
+            {
+                if (asset is LocationAsset location)
+                {
+                    Assert.That(location.Edges.SideRadius, Is.GreaterThanOrEqualTo(0f), $"{location.name}: side radius");
+                    Assert.That(location.Edges.EndRadius, Is.GreaterThanOrEqualTo(0f), $"{location.name}: end radius");
                 }
             }
         }
@@ -96,6 +113,7 @@ namespace Pit.Tests.Content
             var shipped = BakedBytes();
             int depth = edge!.Depth;
             float radius = edges.SideRadius;
+            var topRight = edges.TopRight;
             try
             {
                 edge.Depth = depth + 3;
@@ -109,7 +127,7 @@ namespace Pit.Tests.Content
                 // The shipped assets themselves, never saved.
                 edge.Depth = depth;
                 edges.SideRadius = radius;
-                edges.TopRight = edge;
+                edges.TopRight = topRight;
             }
         }
 

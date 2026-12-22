@@ -45,8 +45,9 @@ namespace Pit.Tests.PlayMode
         // The worst frame of the switch back into the field (its map instantiated; Yura accepted about 81 ms, 2026-12-08).
         // 120, not 100: the later fixture's entry measured about 98 ms in full PlayMode runs (controller ruling, 2026-12-08);
         // since the switch recorder sets are made after the measured frames (Review fixes Task 2) both entries measure 75 to
-        // 81 ms (measurements.md). Yura confirmed 120 ms on 2026-12-08.
-        private const double EntryCeilingMs = 120.0;
+        // 81 ms (measurements.md). Yura confirmed 120 ms on 2026-12-08. 150 since the forest past the field's edges is drawn at the
+        // entry too (121 and 134 ms, visual pass M3): Yura let it rise on 2026-12-22, "it isn't critical".
+        private const double EntryCeilingMs = 150.0;
         // The worst frame of the switch to the hub, which draws the village (its map instantiated, its ground blended and its
         // props indexed; Plan 05 Task 16): 1.5 times the worst measured switch (32.01 ms at 1920x1080 in the full PlayMode run of
         // the M4 review fixes, 2026-12-13; measurements.md), rounded up.

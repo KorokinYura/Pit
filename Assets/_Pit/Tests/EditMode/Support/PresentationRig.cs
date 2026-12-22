@@ -106,11 +106,17 @@ namespace Pit.Tests.Support
             Config.CorpseFadeSeconds = 0.5f;
             Config.PropFadeAlpha = 0.45f;
             Config.PropFadeSeconds = 0.15f;
+            Config.PropFadeVisibleShare = 0.1f;
+            Config.PropFadeMinAlpha = 0.1f;
+            Config.PropFadeScreenMargin = 1f;
             // Not the shipped values: any fade from nothing to darkness.
             Config.EdgeDarkness = new Color(0.02f, 0.03f, 0.02f);
             Config.EdgeFade = AnimationCurve.Linear(0f, 0f, 1f, 1f);
             Config.EdgeShadeSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
             Config.EdgeShadeOrder = -1;
+            Config.RoadGapDepth = 7;
+            Config.RoadGapAside = 2;
+            Config.RoadGapOnMap = 8;
             // Assets, so not destroyed with the rig; the shipped bar's size, its art pixels at 64 per unit.
             Config.HealthBarFrame = AssetDatabase.LoadAssetAtPath<Sprite>(HealthBarFramePath);
             Config.HealthBarFill = AssetDatabase.LoadAssetAtPath<Sprite>(HealthBarFillPath);

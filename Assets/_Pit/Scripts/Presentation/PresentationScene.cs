@@ -22,5 +22,17 @@ namespace Pit.Presentation
         public CinemachineCamera FollowCamera = null!;
         [Tooltip("The follow camera's offset on the screen, applied after everything that places it (Apply After: Noise) and never kept by it; the crit's shake writes it, zero at rest.")]
         public CinemachineCameraOffset CameraOffset = null!;
+
+        /// <summary>
+        /// What the camera shows, in the view root's space. The camera moves and zooms at the end of a frame, so whoever asks
+        /// before it gets the last frame's. Neither the camera nor the view root is turned.
+        /// </summary>
+        public Rect ScreenRect()
+        {
+            float halfHeight = Camera.orthographicSize;
+            Vector2 middle = ViewRoot.InverseTransformPoint(Camera.transform.position);
+            Vector2 half = ViewRoot.InverseTransformVector(new Vector3(halfHeight * Camera.aspect, halfHeight, 0f));
+            return new Rect(middle - half, 2f * half);
+        }
     }
 }

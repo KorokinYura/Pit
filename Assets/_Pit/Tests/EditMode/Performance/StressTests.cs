@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.Authoring;
+using Pit.ContentAssets;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Loot;
@@ -536,13 +537,42 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// Fading props over 250 units standing among the shipped field's walls (each one cell behind a Walls tile, so a tree
-        /// or wall covers it), the field's map drawn through MapView: <see cref="PropFade.Sync"/> alone is timed, at the game's
-        /// cadence (60 frames a second, the unit views synced untimed before it). Idle: nobody moves and every fade has
-        /// settled, so the frames only find the covering props and write nothing. Busy: everyone walks 3 cells along x and
-        /// back (teleported a step per tick), through the props around them, so cells fade in and out every frame.
+        /// or wall covers it), spread over the whole map, the camera over its middle at MaxZoom: most are off the screen, where
+        /// nothing fades.
         /// </summary>
         [Test]
         public void PropFade_250UnitsAmongWalls_UnderCeiling()
+        {
+            MeasurePropFade("among the shipped field's walls", 100f, (walls, size, count) => StandingBehindWalls(walls, size, count), (onScreen, _) =>
+            {
+                Assert.That(onScreen, Is.InRange(10, 125), "spread over the field: a few on the screen, most off it");
+            });
+        }
+
+        /// <summary>
+        /// The same with all 250 on one screen at MaxZoom, by the field's low side, in its lowest rows, where the forest past the
+        /// edge puts most trees over a unit.
+        /// </summary>
+        [Test]
+        public void PropFade_250UnitsOnOneScreenByTheEdge_UnderCeiling()
+        {
+            // The middle of the screen a little into the map, so the lowest rows run through it from side to side.
+            var middle = new float2(100f, 8f);
+            MeasurePropFade("on one screen by the field's low side", middle, (walls, size, count) => StandingByLowSide(walls, middle.x, count), (onScreen, unitCount) =>
+            {
+                Assert.That(onScreen, Is.EqualTo(unitCount), "all on the screen");
+            });
+        }
+
+        /// <summary>
+        /// <see cref="PropFade.Sync"/> alone, timed over 250 units standing where <paramref name="stand"/> puts them on the shipped
+        /// field, its map drawn through MapView, the camera at MaxZoom over <paramref name="middle"/>, at the game's cadence (60
+        /// frames a second, the unit views synced untimed before it). Idle: nobody moves and every fade has settled, so the frames
+        /// only find the covering props and write nothing. Busy: everyone walks 3 cells along x and back (teleported a step per
+        /// tick), through the props around them, so cells fade in and out every frame. <paramref name="checkOnScreen"/> gets how
+        /// many units are on the screen, at rest and after every tick of the walk.
+        /// </summary>
+        private void MeasurePropFade(string setup, float2 middle, Func<Tilemap, int2, int, float2[]> stand, Action<int, int> checkOnScreen)
         {
             const int unitCount = 250;
             const int idleFrames = 300;
@@ -563,12 +593,16 @@ namespace Pit.Tests.Performance
             sim.Observe(group);
             sim.Tick();
             using var frame = new PresentationFrame(sim, rig);
-            using var fade = new PropFade(frame.Map, frame.Props, frame.Units, frame.Watched, rig.Config);
+            using var fade = new PropFade(frame.Map, frame.Props, frame.Units, frame.Watched, rig.Scene, rig.Config);
+            var place = rig.Scene.ViewRoot.TransformPoint(frame.Projection.ToView(middle));
+            rig.Scene.Camera.transform.position = new UnityEngine.Vector3(place.x, place.y, -10f);
+            rig.Scene.Camera.orthographicSize = rig.Config.MaxZoom;
+            var screen = rig.Scene.ScreenRect();
             float frameSeconds = 1f / FramesPerSecond;
             int framesPerTick = FramesPerSecond / sim.GetSingleton<SimConfig>().TicksPerSecond;
             float now = 0f;
             frame.Observe(now);
-            var standing = StandingBehindWalls(frame.Map.Instance!.Walls, frame.Watched.Size, unitCount);
+            var standing = stand(frame.Map.Instance!.Walls, frame.Watched.Size, unitCount);
             var units = new Entity[unitCount];
             units[0] = hero;
             sim.Teleport(hero, standing[0]);
@@ -587,6 +621,8 @@ namespace Pit.Tests.Performance
                 fade.Sync(frameSeconds);
             }
 
+            int onScreen = CountOnScreen(frame.Units, screen);
+            checkOnScreen(onScreen, unitCount);
             int fadedAtRest = fade.FadedCount;
             int writesBefore = fade.Writes;
             var idleMs = new List<double>();
@@ -621,13 +657,15 @@ namespace Pit.Tests.Performance
                     fade.Sync(frameSeconds);
                     busyMs.Add(ElapsedMs(start));
                 }
+
+                checkOnScreen(CountOnScreen(frame.Units, screen), unitCount);
             }
 
             int busyWrites = fade.Writes - writesBefore;
             int visibleCount = frame.Units.Visible.Count;
-            TestContext.WriteLine($"[Stress] prop fade, {visibleCount} units among the shipped field's walls ({FramesPerSecond} frames per second): idle {idleMs.Average():F4} ms per sync (average, {idleMs.Count} frames, worst {idleMs.Max():F4} ms, {fadedAtRest} cells faded at rest, {idleWrites} writes), busy {busyMs.Average():F4} ms per sync (average, {busyMs.Count} frames, worst {busyMs.Max():F4} ms, {busyWrites} writes)");
+            TestContext.WriteLine($"[Stress] prop fade, {visibleCount} units {setup}, {onScreen} on the screen ({FramesPerSecond} frames per second): idle {idleMs.Average():F4} ms per sync (average, {idleMs.Count} frames, worst {idleMs.Max():F4} ms, {fadedAtRest} cells faded at rest, {idleWrites} writes), busy {busyMs.Average():F4} ms per sync (average, {busyMs.Count} frames, worst {busyMs.Max():F4} ms, {busyWrites} writes)");
             Assert.That(visibleCount, Is.EqualTo(unitCount), "every unit drawn");
-            Assert.That(fadedAtRest, Is.GreaterThan(unitCount / 2), "props cover most units at rest");
+            Assert.That(fadedAtRest, Is.GreaterThan(onScreen / 2), "props cover most units at rest");
             Assert.That(idleWrites, Is.EqualTo(0), "a settled frame writes nothing");
             Assert.That(busyWrites, Is.GreaterThan(0), "walking units fade props in and out");
             Assert.That(idleMs.Average(), Is.LessThan(PropFadeCeilingMs), "idle");
@@ -1176,7 +1214,8 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// Where <paramref name="count"/> units stand one cell behind (x + 1, y + 1) a Walls tile whose own cell there is free,
-        /// spread evenly over such tiles of the map of this size, not of its surroundings, in cell order; cell centers, in local positions.
+        /// spread evenly over such tiles of the field of this size, in cell order; cell centers, in local positions. Only within the
+        /// field's outline: the drawn walls go on past it, where no unit stands.
         /// </summary>
         private float2[] StandingBehindWalls(Tilemap walls, int2 size, int count)
         {
@@ -1186,15 +1225,15 @@ namespace Pit.Tests.Performance
             var cells = new Vector3Int[tileCount];
             var tiles = new TileBase[tileCount];
             tileCount = walls.GetTilesRangeNonAlloc(bounds.min, end, cells, tiles);
+            var outline = FieldOutline(size);
             var free = new List<float2>();
             for (int i = 0; i < tileCount; i++)
             {
                 var behind = cells[i] + new Vector3Int(1, 1, 0);
-                // The drawn walls go on past the map (its surroundings), where no unit stands; the places are the map's own.
-                bool isMaps = cells[i].x >= 0 && cells[i].y >= 0 && behind.x < size.x && behind.y < size.y;
-                if (isMaps && !walls.HasTile(behind))
+                var wall = new float2(cells[i].x + 0.5f, cells[i].y + 0.5f);
+                if (outline.Distance(wall) < 0f && outline.Distance(wall + 1f) < 0f && !walls.HasTile(behind))
                 {
-                    free.Add(new float2(behind.x + 0.5f, behind.y + 0.5f));
+                    free.Add(wall + 1f);
                 }
             }
 
@@ -1206,6 +1245,48 @@ namespace Pit.Tests.Performance
             }
 
             return standing;
+        }
+
+        /// <summary>
+        /// Where <paramref name="count"/> units stand in the field's lowest rows, the lowest first, on every free cell of the 60
+        /// around <paramref name="middle"/> along x; cell centers, in local positions.
+        /// </summary>
+        private float2[] StandingByLowSide(Tilemap walls, float middle, int count)
+        {
+            const int reach = 30;
+            var standing = new List<float2>();
+            for (int y = 0; standing.Count < count; y++)
+            {
+                for (int x = (int)middle - reach; x < (int)middle + reach && standing.Count < count; x++)
+                {
+                    if (!walls.HasTile(new Vector3Int(x, y, 0)))
+                    {
+                        standing.Add(new float2(x + 0.5f, y + 0.5f));
+                    }
+                }
+
+                Assert.That(y, Is.LessThan(12), "precondition: enough free cells by the side");
+            }
+
+            return standing.ToArray();
+        }
+
+        /// <summary>The outline of the shipped field, on a map of this size.</summary>
+        private MapOutline FieldOutline(int2 size)
+        {
+            var field = (LocationAsset)new ShippedContent().LoadCatalog().Assets.Find(asset => asset is LocationAsset && asset.name == "field");
+            return field.Edges.OutlineOf(size);
+        }
+
+        private int CountOnScreen(UnitViews views, UnityEngine.Rect screen)
+        {
+            int count = 0;
+            foreach (var unit in views.Visible)
+            {
+                count += screen.Overlaps(unit.PickBounds) ? 1 : 0;
+            }
+
+            return count;
         }
 
         /// <summary>One rendered frame at <paramref name="now"/>: refresh and clock as the loop does, then the timed view sync.</summary>

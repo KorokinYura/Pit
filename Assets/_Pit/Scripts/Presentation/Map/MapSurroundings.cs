@@ -23,11 +23,6 @@ namespace Pit.Presentation.Map
         // Ground blends half a cell over the cells beside it, so the ones around the last ground cells are dark too: one row
         // along a side, and round an arc those a diagonal step away.
         private const float RimCells = 1.45f;
-        // What a tree covers on the screen, by its sprite: the cells up to 7 straight behind its own and 2 to each side. A road
-        // is kept clear past the map and along its last 8 cells on it.
-        private const int CoveredUp = 7;
-        private const int CoveredAside = 2;
-        private const int RoadCellsOnMap = 8;
         // The sprite shaders' tint.
         private const string ColorProperty = "_Color";
 
@@ -57,6 +52,8 @@ namespace Pit.Presentation.Map
         public void Draw(LocationMap map, LocationAsset location)
         {
             using var scope = _drawMarker.Auto();
+            // A draw that threw left its cells.
+            Forget();
             // An erased outer row leaves the bounds as they were.
             map.Ground.CompressBounds();
             var size = new int2(map.Ground.cellBounds.xMax, map.Ground.cellBounds.yMax);
@@ -95,7 +92,7 @@ namespace Pit.Presentation.Map
                     continue;
                 }
 
-                for (int i = 0; i < RoadCellsOnMap; i++)
+                for (int i = 0; i < _config.RoadGapOnMap; i++)
                 {
                     KeepClear(road.Cell - i * road.Step);
                 }
@@ -111,16 +108,17 @@ namespace Pit.Presentation.Map
         private bool IsOnStrip(LocationEdges edges, MapOutline outline, int2 cell, int2 size)
         {
             var center = CenterOf(cell);
-            var edge = EdgeAt(edges, center, size);
+            var edge = edges.EdgeAt(center, size);
             return edge != null && outline.Distance(center) <= edge.Depth;
         }
 
         /// <summary>No prop on the cells straight down the screen from this one, whose sprites would cover it.</summary>
         private void KeepClear(int2 cell)
         {
-            for (int down = 0; down <= CoveredUp; down++)
+            int beside = _config.RoadGapAside;
+            for (int down = 0; down <= _config.RoadGapDepth; down++)
             {
-                for (int aside = -CoveredAside; aside <= CoveredAside; aside++)
+                for (int aside = -beside; aside <= beside; aside++)
                 {
                     // Down the screen is one cell back along both axes; aside goes half a cell each, x first.
                     _keptClear.Add(cell + new int2(((aside + 1) >> 1) - down, -(aside >> 1) - down));
@@ -132,7 +130,7 @@ namespace Pit.Presentation.Map
         private void Gather(LocationMap map, LocationEdges edges, MapOutline outline, int2 size, EdgeScatter scatter)
         {
             // One row past the last cell that can be dark.
-            int reach = DeepestOf(edges) + 2;
+            int reach = edges.LargestDepth() + 2;
             // The map's cells this far from its sides are all on the outline's inner side.
             int cut = Mathf.CeilToInt(outline.LargestRadius);
             // The cell's axes in the tilemap's space, for a prop's shift.
@@ -159,7 +157,7 @@ namespace Pit.Presentation.Map
                         continue;
                     }
 
-                    var edge = EdgeAt(edges, center, size);
+                    var edge = edges.EdgeAt(center, size);
                     if (IsOnMap(cell, size) && map.Ground.HasTile(ToTilemap(cell)))
                     {
                         Darken(map, ToTilemap(cell), FadeAt(edge, distance));
@@ -249,36 +247,6 @@ namespace Pit.Presentation.Map
         private Color TintAt(float fade)
         {
             return Color.Lerp(Color.white, _config.EdgeDarkness.linear, fade).gamma;
-        }
-
-        /// <summary>The edge of the side the position is farthest past, or nearest to on the map; of two as far, the first in the order below.</summary>
-        private MapEdgeAsset? EdgeAt(LocationEdges edges, float2 position, int2 size)
-        {
-            var edge = edges.TopLeft;
-            float farthest = position.y - size.y;
-            Compare(position.x - size.x, edges.TopRight);
-            Compare(-position.y, edges.BottomRight);
-            Compare(-position.x, edges.BottomLeft);
-            return edge;
-
-            void Compare(float past, MapEdgeAsset? side)
-            {
-                if (past > farthest)
-                {
-                    farthest = past;
-                    edge = side;
-                }
-            }
-        }
-
-        private int DeepestOf(LocationEdges edges)
-        {
-            return math.max(math.max(DepthOf(edges.TopLeft), DepthOf(edges.TopRight)), math.max(DepthOf(edges.BottomRight), DepthOf(edges.BottomLeft)));
-        }
-
-        private int DepthOf(MapEdgeAsset? edge)
-        {
-            return edge != null ? edge.Depth : 0;
         }
 
         /// <summary>Everything gathered onto the map, one call per tilemap; the props with their tint and place, past the tiles' own locks.</summary>

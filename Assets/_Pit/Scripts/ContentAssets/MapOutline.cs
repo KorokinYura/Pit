@@ -66,12 +66,13 @@ namespace Pit.ContentAssets
             return pastX <= 0f || pastY <= 0f ? math.max(-inwardX, -inwardY) : math.sqrt(pastX * pastX + pastY * pastY) - radius;
         }
 
-        /// <summary>Whether a position off the map lies out from an arc (<paramref name="outward"/> is its corner's way), and its nearest place on it.</summary>
+        /// <summary>Whether a position lies past an arc (<paramref name="outward"/> is its corner's way), and its nearest place on it.</summary>
         private bool IsPastArc(float2 position, float2 center, float2 outward, float radius, out float2 kept)
         {
             var offset = position - center;
             kept = center + radius * math.normalizesafe(offset);
-            return math.all(offset * outward > 0f);
+            // Past the arc too: a large radius's corner reaches over the map, past sides of another corner's.
+            return math.all(offset * outward > 0f) && math.lengthsq(offset) > radius * radius;
         }
     }
 }

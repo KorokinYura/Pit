@@ -249,6 +249,12 @@ namespace Pit.Tests.Presentation
             Assert.That(config.CorpseFadeSeconds, Is.GreaterThan(0f), "a corpse fades out, it doesn't pop");
             Assert.That(config.PropFadeAlpha, Is.GreaterThan(0f).And.LessThanOrEqualTo(1f), "a prop over a unit fades, never out of sight");
             Assert.That(config.PropFadeSeconds, Is.GreaterThanOrEqualTo(0f));
+            Assert.That(config.PropFadeVisibleShare, Is.GreaterThan(0f).And.LessThan(1f), "a unit under many props is seen, and so are they");
+            Assert.That(config.PropFadeMinAlpha, Is.GreaterThan(0f).And.LessThan(config.PropFadeAlpha), "nor does one of many");
+            Assert.That(config.PropFadeScreenMargin, Is.GreaterThan(0f), "props are faded before the unit comes into view");
+            Assert.That(config.RoadGapDepth, Is.GreaterThan(0), "trees are taller than a cell");
+            Assert.That(config.RoadGapAside, Is.GreaterThan(0));
+            Assert.That(config.RoadGapOnMap, Is.GreaterThan(0));
             AssertSortingLayerExists(config.UnitLayer);
             AssertSortingLayerExists(config.OverlayLayer);
         }

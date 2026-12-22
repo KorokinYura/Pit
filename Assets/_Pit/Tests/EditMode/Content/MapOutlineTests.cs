@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Unity.Mathematics;
@@ -82,6 +83,41 @@ namespace Pit.Tests.Content
             Assert.That(_outline.Distance(kept), Is.EqualTo(0f).Within(Tolerance));
         }
 
+        /// <summary>
+        /// One radius much larger than the other: a big arc's corner reaches over the map's middle and past its other sides, where
+        /// the nearest place is a side's or the small arc's. Against the nearest of the outline's own points.
+        /// </summary>
+        [TestCase(40, 36f, 0f)]
+        [TestCase(40, 0f, 36f)]
+        [TestCase(26, 22f, 6f)]
+        [TestCase(24, 22f, 6f)]
+        public void Clamp_UnevenRadii_NearestPoint(int side, float sideRadius, float endRadius)
+        {
+            var outline = new MapOutline(side, sideRadius, endRadius);
+            var line = PointsOf(outline, side, sideRadius, endRadius);
+            for (float y = -8.25f; y < side + 8f; y += 0.5f)
+            {
+                for (float x = -8.25f; x < side + 8f; x += 0.5f)
+                {
+                    var position = new float2(x, y);
+                    if (outline.Distance(position) <= 0f)
+                    {
+                        continue;
+                    }
+
+                    float nearest = float.MaxValue;
+                    foreach (var point in line)
+                    {
+                        nearest = math.min(nearest, math.distance(position, point));
+                    }
+
+                    var kept = outline.Clamp(position);
+                    Assert.That(outline.Distance(kept), Is.LessThan(1e-3f), $"{position} kept at {kept}: on the outline");
+                    Assert.That(math.distance(position, kept), Is.LessThan(nearest + 1e-2f), $"{position} kept at {kept}");
+                }
+            }
+        }
+
         /// <summary>Radii meant for a bigger map (one painted smaller): all shrink alike until two neighbors fit a side.</summary>
         [Test]
         public void RadiiTooBigForTheMap_ShrinkToFit()
@@ -102,6 +138,40 @@ namespace Pit.Tests.Content
         {
             Assert.That(_outline.LargestRadius, Is.EqualTo(10f));
             Assert.That(new MapOutline(new int2(20, 24), 30f, 10f).LargestRadius, Is.EqualTo(15f).Within(Tolerance));
+        }
+
+        /// <summary>Points along a square map's outline, close to each other: those of its sides and of its corners' circles that lie on it.</summary>
+        private List<float2> PointsOf(MapOutline outline, float side, float sideRadius, float endRadius)
+        {
+            const int steps = 2000;
+            float fit = math.min(1f, side / (sideRadius + endRadius));
+            float wide = fit * sideRadius;
+            float end = fit * endRadius;
+            var points = new List<float2>();
+            for (int i = 0; i <= steps; i++)
+            {
+                float along = side * i / steps;
+                Add(new float2(along, 0f));
+                Add(new float2(along, side));
+                Add(new float2(0f, along));
+                Add(new float2(side, along));
+                math.sincos(2f * math.PI * i / steps, out float sin, out float cos);
+                var way = new float2(cos, sin);
+                Add(new float2(wide, side - wide) + wide * way);
+                Add(new float2(side - wide, wide) + wide * way);
+                Add(end + end * way);
+                Add(side - end + end * way);
+            }
+
+            return points;
+
+            void Add(float2 point)
+            {
+                if (math.abs(outline.Distance(point)) < 1e-3f)
+                {
+                    points.Add(point);
+                }
+            }
         }
     }
 }

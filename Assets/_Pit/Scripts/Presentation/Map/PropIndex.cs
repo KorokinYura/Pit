@@ -9,11 +9,11 @@ namespace Pit.Presentation.Map
 {
     /// <summary>
     /// The drawn map's Walls props in the view root's space, read once per map: each tile's cell, and its depth (x + y) and
-    /// its sprite's rect where it stands (the cell's center, moved by the tile's own transform), bucketed on a uniform grid of the view root's space (each prop in every
-    /// bucket its rect overlaps; one flat array of starts and one of items, filled by a counting pass), so finding the props
-    /// over a unit visits only the buckets under its body and calls into no tilemap. Props are numbered 0 to Count - 1; a
-    /// frame's covering props are marked with the frame's stamp, so a prop over several units or buckets counts once and
-    /// no set is hashed. Each prop keeps its tile's <see cref="MapTile.Building"/> kind and <see cref="MapTile.HoverSprite"/>,
+    /// its sprite's rect where it stands (the cell's center, moved by the tile's own transform), bucketed on a uniform grid of
+    /// the view root's space (each prop in every bucket its rect overlaps; one flat array of starts and one of items, filled
+    /// by a counting pass), so finding the props over a unit visits only the buckets under its body and calls into no tilemap.
+    /// Props are numbered 0 to Count - 1; a search marks the props it finds with its own stamp, so a prop in several buckets
+    /// counts once and no set is hashed. Each prop keeps its tile's <see cref="MapTile.Building"/> kind and <see cref="MapTile.HoverSprite"/>,
     /// so what a point is over is read here, never from the live tilemap (whose tiles the hover swaps). Its arrays only
     /// grow, so a rebuild for a map no bigger than one before allocates nothing. One index per drawn map: MapView builds it
     /// after drawing and clears it when the map goes; PropFade, HubPointer and BuildingHover read it.
@@ -33,7 +33,7 @@ namespace Pit.Presentation.Map
         private int[] _bucketStarts = Array.Empty<int>();
         private int[] _cursors = Array.Empty<int>();
         private int[] _items = Array.Empty<int>();
-        // The frame stamp a prop was last found covering at; the current frame's is _stamp.
+        // The number of the search a prop was last found in; the last search's is _stamp.
         private int[] _stamps = Array.Empty<int>();
         private int _stamp;
         private int _count;
@@ -62,18 +62,6 @@ namespace Pit.Presentation.Map
             return _props[prop].HoverSprite;
         }
 
-        /// <summary>Whether the prop was found covering a unit since the last <see cref="BeginFrame"/>.</summary>
-        public bool IsCovering(int prop)
-        {
-            return _stamps[prop] == _stamp;
-        }
-
-        /// <summary>Starts a frame: no prop is covering until <see cref="FindCovering"/> finds it.</summary>
-        public void BeginFrame()
-        {
-            _stamp++;
-        }
-
         /// <summary>Reads <paramref name="walls"/>, whose local space maps into the view root's by <paramref name="toView"/>.</summary>
         public void Build(Tilemap walls, Matrix4x4 toView)
         {
@@ -97,8 +85,7 @@ namespace Pit.Presentation.Map
             Grow(ref _props, tileCount);
             Grow(ref _stamps, tileCount);
             Array.Clear(_stamps, 0, tileCount);
-            // Above every cleared stamp: nothing is covering before the first frame.
-            _stamp = 1;
+            _stamp = 0;
             tileCount = walls.GetTilesRangeNonAlloc(bounds.min, end, _cells, _tiles);
             for (int i = 0; i < tileCount; i++)
             {
@@ -135,9 +122,9 @@ namespace Pit.Presentation.Map
         }
 
         /// <summary>
-        /// Marks every prop nearer to the viewer than <paramref name="feet"/> (its cell center's x + y below the feet's, in
-        /// continuous cell coordinates) whose rect overlaps <paramref name="body"/> (both in the view root's space) as covering
-        /// this frame, and adds the ones not yet marked this frame to <paramref name="found"/>.
+        /// Adds to <paramref name="found"/> every prop nearer to the viewer than <paramref name="feet"/> (the x + y of where it
+        /// stands below the feet's, in continuous cell coordinates) whose rect overlaps <paramref name="body"/> (both in the
+        /// view root's space), each once, whatever an earlier search found.
         /// </summary>
         public void FindCovering(Rect body, Vector2 feet, List<int> found)
         {
@@ -146,6 +133,7 @@ namespace Pit.Presentation.Map
                 return;
             }
 
+            _stamp++;
             float depth = DepthOf(feet);
             int firstColumn = Mathf.Max(ColumnOf(body.xMin), 0);
             int lastColumn = Mathf.Min(ColumnOf(body.xMax), _columns - 1);
@@ -233,7 +221,7 @@ namespace Pit.Presentation.Map
             return false;
         }
 
-        /// <summary>The depth of a point of the view root's space: its x + y in continuous cell coordinates (cell centers at whole numbers), compared with a prop's cell x + y.</summary>
+        /// <summary>The depth of a point of the view root's space: its x + y in continuous cell coordinates (cell centers at whole numbers), compared with that of where a prop stands.</summary>
         private float DepthOf(Vector2 feet)
         {
             var feetCell = _space.ToCell(feet);
@@ -314,7 +302,7 @@ namespace Pit.Presentation.Map
             return Mathf.FloorToInt((y - _gridOrigin.y) / BucketSize);
         }
 
-        /// <summary>A sprite's drawn rect relative to its pivot (the cell's center), in the view root's space; read once per sprite.</summary>
+        /// <summary>A sprite's drawn rect relative to its pivot (where its tile stands), in the view root's space; read once per sprite.</summary>
         private Rect RectOf(Sprite sprite, Matrix4x4 toView)
         {
             if (_spriteRects.TryGetValue(sprite, out var rect))

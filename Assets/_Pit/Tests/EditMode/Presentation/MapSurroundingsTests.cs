@@ -40,6 +40,9 @@ namespace Pit.Tests.Presentation
             _config.EdgeDarkness = new Color(0.1f, 0.2f, 0.1f);
             _config.EdgeFade = AnimationCurve.Linear(0f, 0f, 1f, 1f);
             _config.EdgeShadeOrder = 7;
+            _config.RoadGapDepth = 7;
+            _config.RoadGapAside = 2;
+            _config.RoadGapOnMap = 8;
             _config.EdgeShadeSprite = _maps.CreateTile("shade", MapLayer.Ground, 64).sprite;
             _surroundings = new MapSurroundings(_config, new ViewDestroyer());
             _ground = _maps.CreateTile("edge_ground_tile", MapLayer.Ground);
@@ -517,6 +520,84 @@ namespace Pit.Tests.Presentation
             }
 
             Assert.That(open, Is.GreaterThan(0), "precondition: there is a gap");
+        }
+
+        /// <summary>A road down the screen out of a rounded corner, as the field's will: clear past the arc too.</summary>
+        [Test]
+        public void DiagonalRoad_OutOfARoundedCorner_NothingCoversIt()
+        {
+            var road = _maps.CreateTile("road_tile", MapLayer.Ground);
+            var map = _maps.Create(_size);
+            _maps.Paint(map.Ground, int2.zero, road);
+            var location = Location(Edge(), sideRadius: 6f, endRadius: 4f);
+            var step = new int2(-1, -1);
+            AddRoad(location, int2.zero, step);
+            var outline = location.Edges.OutlineOf(_size);
+            Assert.That(outline.Distance(new float2(0.5f, 0.5f)), Is.GreaterThan(0f), "precondition: its last cell on the map lies past the arc");
+
+            _surroundings.Draw(map, location);
+
+            var way = new List<int2>();
+            for (int along = -7; along <= 0 || outline.Distance(new float2(along * step) + 0.5f) <= Depth; along++)
+            {
+                way.Add(along * step);
+                if (along >= 0)
+                {
+                    Assert.That(map.Ground.GetTile(new Vector3Int(-along, -along, 0)), Is.SameAs(road), $"{along} down the road");
+                }
+            }
+
+            Assert.That(way, Has.Count.GreaterThan(9), "precondition: it goes on past the map");
+            int open = 0;
+            foreach (var cell in Around())
+            {
+                float distance = outline.Distance(Center(cell));
+                if (IsOnMap(cell) || distance <= 0f || distance > Depth - 1)
+                {
+                    continue;
+                }
+
+                bool covers = way.Exists(place => Covers(new int2(cell.x, cell.y), place));
+                Assert.That(map.Walls.HasTile(cell), Is.EqualTo(!covers), $"{cell}");
+                open += covers ? 1 : 0;
+            }
+
+            Assert.That(open, Is.GreaterThan(0), "precondition: there is a gap");
+        }
+
+        [Test]
+        public void RoadGap_AsWideAsTheConfigSays()
+        {
+            _config.RoadGapDepth = 0;
+            _config.RoadGapAside = 0;
+            _config.RoadGapOnMap = 0;
+            var map = _maps.Create(_size);
+            var location = Location(Edge());
+            AddRoad(location, new int2(0, 6), new int2(-1, 0));
+
+            _surroundings.Draw(map, location);
+
+            for (int past = 1; past < Depth; past++)
+            {
+                Assert.That(map.Walls.HasTile(new Vector3Int(-past, 6, 0)), Is.False, $"the road's own cell {past} past the map");
+                Assert.That(map.Walls.HasTile(new Vector3Int(-past, 5, 0)), Is.True, "beside it");
+                Assert.That(map.Walls.HasTile(new Vector3Int(-past, 7, 0)), Is.True, "on its other side");
+            }
+        }
+
+        /// <summary>A draw that threw on the way left its cells gathered; the next map doesn't get them.</summary>
+        [Test]
+        public void DrawAfterAFailedOne_OnlyItsOwnCells()
+        {
+            var broken = _maps.Create(_size);
+            Object.DestroyImmediate(broken.Decor.gameObject);
+            Assert.That(() => _surroundings.Draw(broken, Location(Edge(), sideRadius: 8f)), Throws.Exception, "precondition: it fails halfway");
+            var map = _maps.Create(_size);
+
+            _surroundings.Draw(map, Location(null));
+
+            Assert.That(CellsOf(map.Ground), Has.Count.EqualTo(_size.x * _size.y));
+            Assert.That(map.transform.Find("EdgeShade") == null, Is.True);
         }
 
         [Test]

@@ -47,12 +47,21 @@ namespace Pit.Presentation
         public int ShadowOrder;
 
         [Header("Map")]
-        [Tooltip("The alpha a Walls prop (a tree crown, a wall) fades to while it is drawn over a unit behind it; 1 keeps it opaque.")]
+        [Tooltip("The alpha a Walls prop (a tree crown, a wall) fades to while it alone is drawn over a unit behind it, the most it keeps under any rule below.")]
         [Range(0f, 1f)]
         public float PropFadeAlpha;
-        [Tooltip("How long a full fade takes, from opaque to PropFadeAlpha and back the same way (seconds of unscaled time, so a fade finishes while the game is paused or sped up); 0 fades and returns at once.")]
+        [Tooltip("How long a full fade takes, from opaque however deep and back the same way (seconds of unscaled time, so a fade finishes while the game is paused or sped up); 0 fades and returns at once.")]
         [Min(0f)]
         public float PropFadeSeconds;
+        [Tooltip("The share of a unit meant to stay visible under several props: the more of them, the more see-through each, below PropFadeAlpha, until PropFadeMinAlpha stops it. One prop alone fades to PropFadeAlpha.")]
+        [Range(0f, 1f)]
+        public float PropFadeVisibleShare;
+        [Tooltip("The least alpha a prop over a unit keeps, however many stand over it, so a wood over a unit never goes out of sight; it wins over PropFadeVisibleShare, so under very many props less than that share shows.")]
+        [Range(0f, 1f)]
+        public float PropFadeMinAlpha;
+        [Tooltip("Props fade only over units on the screen or this close to it (screen tiles), so they are faded when the unit comes into view.")]
+        [Min(0f)]
+        public float PropFadeScreenMargin;
 
         [Header("Past the map")]
         [Tooltip("The darkness a location's surroundings fade into; the main camera's background is the same color.")]
@@ -63,6 +72,15 @@ namespace Pit.Presentation
         public Sprite EdgeShadeSprite = null!;
         [Tooltip("Order of that shade on the ground layer: above every map's Ground and blend orders, below PathOrder.")]
         public int EdgeShadeOrder;
+        [Tooltip("The gap a leaving road gets: how many cells straight behind its own a tree covers on the screen, by its sprite.")]
+        [Min(0)]
+        public int RoadGapDepth;
+        [Tooltip("And how many half steps to each side of it.")]
+        [Min(0)]
+        public int RoadGapAside;
+        [Tooltip("How many of the road's last cells on the map are kept clear of the trees past it too.")]
+        [Min(0)]
+        public int RoadGapOnMap;
 
         [Header("Village")]
         [Tooltip("How the hub's walkers walk: their seed, speed, idle times and the walk spots' link distance.")]

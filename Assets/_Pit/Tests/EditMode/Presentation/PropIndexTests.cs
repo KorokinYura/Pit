@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation.Map;
@@ -64,6 +65,29 @@ namespace Pit.Tests.Presentation
             Assert.That(index.FindAt(center + new Vector2(0f, -0.7f), buildingsOnly: true), Is.EqualTo(-1), "only the crown there");
             Assert.That(index.FindAt(center + new Vector2(2.5f, 0f), buildingsOnly: false), Is.EqualTo(-1), "nothing there");
             Assert.That(index.FindAt(new Vector2(40f, -30f), buildingsOnly: false), Is.EqualTo(-1), "off the map");
+        }
+
+        /// <summary>Two units under the same props each find all of them, each once, though a crown lies in several buckets.</summary>
+        [Test]
+        public void FindCovering_EveryUnitItsOwn()
+        {
+            var map = _maps.Create(new int2(8, 8));
+            var tree = _maps.CreateTile("tree_tile", MapLayer.Walls, 144);
+            _maps.Paint(map.Walls, new int2(3, 3), tree);
+            _maps.Paint(map.Walls, new int2(4, 2), tree);
+            var index = new PropIndex();
+            index.Build(map.Walls, map.Walls.transform.localToWorldMatrix);
+            var feet = (Vector2)map.Walls.GetCellCenterLocal(new Vector3Int(4, 4, 0));
+            // Between the two crowns and wider than a bucket.
+            var body = new Rect(feet.x - 1.5f, feet.y - 0.2f, 3f, 0.4f);
+            var first = new List<int>();
+            var second = new List<int>();
+
+            index.FindCovering(body, feet, first);
+            index.FindCovering(body, feet, second);
+
+            Assert.That(first, Is.EquivalentTo(new[] { 0, 1 }));
+            Assert.That(second, Is.EquivalentTo(first));
         }
 
         /// <summary>A tile standing off its cell's center (its own transform) is found, and compared in depth, where it is drawn.</summary>
