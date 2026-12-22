@@ -343,7 +343,7 @@ namespace Pit.Tests.PlayMode
             int fullyDrawn = CountFullyDrawn(units, characters);
             int views = units.Visible.Count;
             int bars = CountHealthBars(units);
-            var size = map.Ground.cellBounds.size;
+            var size = watched.Size;
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);

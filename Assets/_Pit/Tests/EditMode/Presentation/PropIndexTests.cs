@@ -65,5 +65,26 @@ namespace Pit.Tests.Presentation
             Assert.That(index.FindAt(center + new Vector2(2.5f, 0f), buildingsOnly: false), Is.EqualTo(-1), "nothing there");
             Assert.That(index.FindAt(new Vector2(40f, -30f), buildingsOnly: false), Is.EqualTo(-1), "off the map");
         }
+
+        /// <summary>A tile standing off its cell's center (its own transform) is found, and compared in depth, where it is drawn.</summary>
+        [Test]
+        public void ShiftedTile_RectFollows()
+        {
+            var map = _maps.Create(new int2(6, 6));
+            var cell = new Vector3Int(3, 3, 0);
+            _maps.Paint(map.Walls, new int2(3, 3), _maps.CreateTile("tree_tile", MapLayer.Walls, 64));
+            // 0.4 of a cell on along both axes: straight up the screen by 0.8 of a row (a quarter unit each).
+            map.Walls.SetTransformMatrix(cell, Matrix4x4.Translate(new Vector3(0f, 0.2f, 0f)));
+            var index = new PropIndex();
+
+            index.Build(map.Walls, map.Walls.transform.localToWorldMatrix);
+
+            var center = (Vector2)map.Walls.GetCellCenterLocal(cell);
+            Assert.That(index.FindAt(center + new Vector2(0f, 0.9f), buildingsOnly: false), Is.EqualTo(0), "above the unshifted rect's top at 0.75");
+            Assert.That(index.FindAt(center + new Vector2(0f, -0.1f), buildingsOnly: false), Is.EqualTo(-1), "below the shifted one's bottom at -0.05");
+            var over = center + new Vector2(0f, 0.5f);
+            Assert.That(index.IsDrawnInFront(over, center + new Vector2(0f, 0.25f)), Is.True, "feet farther than the tile's foot");
+            Assert.That(index.IsDrawnInFront(over, center + new Vector2(0f, 0.15f)), Is.False, "feet nearer than it, though farther than its cell's center");
+        }
     }
 }

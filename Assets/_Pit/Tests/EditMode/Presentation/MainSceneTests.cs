@@ -27,6 +27,7 @@ namespace Pit.Tests.Presentation
     {
         private const string MainScenePath = "Assets/_Pit/Scenes/Main.unity";
         private const string RendererPath = "Assets/Settings/Renderer2D.asset";
+        private const string ArtFolder = "Assets/_Pit/Art/Placeholders/";
 
         [Test]
         public void MainScene_PresentationWired()
@@ -462,13 +463,70 @@ namespace Pit.Tests.Presentation
             Assert.That(config.ShadowSprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Placeholders/unit_shadow.png")), "the manifest's shadow");
         }
 
+        /// <summary>What lies past a map fades into the color of the empty scene.</summary>
+        [Test]
+        public void CameraBackground_IsTheEdgeDarkness()
+        {
+            bool wasLoaded = SceneManager.GetSceneByPath(MainScenePath).isLoaded;
+            var scene = wasLoaded ? SceneManager.GetSceneByPath(MainScenePath) : EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Additive);
+            try
+            {
+                var config = new ShippedPresentation().LoadConfig();
+                Assert.That((Color32)config.EdgeDarkness, Is.EqualTo(new Color32(6, 8, 6, 255)), "the samples' darkness");
+                var background = FindInScene<PresentationScene>(scene).Camera.backgroundColor;
+                Assert.That(new Color(background.r, background.g, background.b), Is.EqualTo(config.EdgeDarkness));
+            }
+            finally
+            {
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        /// <summary>The shipped fade only darkens on the way out, from the picture as it is to the darkness alone.</summary>
+        [Test]
+        public void EdgeFade_FromNothingToDarkness()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            float last = config.EdgeFade.Evaluate(0f);
+            Assert.That(last, Is.EqualTo(0f).Within(1e-4f));
+            for (int i = 1; i <= 32; i++)
+            {
+                float fade = config.EdgeFade.Evaluate(i / 32f);
+                Assert.That(fade, Is.GreaterThanOrEqualTo(last - 1e-4f), $"at {i} of 32");
+                last = fade;
+            }
+
+            Assert.That(last, Is.EqualTo(1f).Within(1e-4f));
+            AssertManifestSprite(config.EdgeShadeSprite);
+            Assert.That(config.EdgeShadeSprite.texture.name, Is.EqualTo("edge_shade"));
+        }
+
+        /// <summary>Every picture of the map edges' art, those a later task draws with too.</summary>
+        [Test]
+        public void MapEdgeArt_ImportedAsItsManifest()
+        {
+            foreach (var entry in JObject.Parse(File.ReadAllText(ArtFolder + "map_edges.manifest.json")))
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + entry.Key + ".png");
+                Assert.That(sprite, Is.Not.Null, entry.Key);
+                AssertManifestSprite(sprite);
+            }
+        }
+
         /// <summary>A sprite of the visual pass's art, imported at its manifest's size and pivot, its pixels whole.</summary>
         private void AssertManifestSprite(Sprite sprite)
         {
             Assert.That(sprite, Is.Not.Null);
-            const string artFolder = "Assets/_Pit/Art/Placeholders/";
-            var entry = JObject.Parse(File.ReadAllText(artFolder + "visual_pass_m1.manifest.json"))[sprite.texture.name];
-            Assert.That(entry, Is.Not.Null, $"{sprite.texture.name} in the manifest");
+            JToken? entry = null;
+            foreach (var manifest in new[] { "visual_pass_m1.manifest.json", "map_edges.manifest.json" })
+            {
+                entry ??= JObject.Parse(File.ReadAllText(ArtFolder + manifest))[sprite.texture.name];
+            }
+
+            Assert.That(entry, Is.Not.Null, $"{sprite.texture.name} in a manifest");
             Assert.That(sprite.rect.size, Is.EqualTo(new Vector2((float)entry!["w"]!, (float)entry["h"]!)));
             Assert.That(sprite.pivot, Is.EqualTo(new Vector2((float)entry["pivot_x"]!, (float)entry["pivot_y"]!)));
             var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(sprite));

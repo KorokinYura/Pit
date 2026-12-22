@@ -263,7 +263,7 @@ namespace Pit.Tests.Presentation
         public void Panning_NotDisturbed()
         {
             var selection = new Selection(_sim.World, _frame.Watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
-            var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _frame.Units, _frame.Watched, _frame.Projection);
+            var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _frame.Units, _frame.Watched, _frame.Projection, _rig.Assets);
             selection.Sync();
             camera.Sync();
             // The rig centers the follow camera on the location it enters; its twin does the same.

@@ -204,7 +204,7 @@ namespace Pit.Tests.PlayMode
             var square = Square(walkers.Spots);
             PanTo(rig, scene, config, projection, square);
             yield return SettleCamera(frames);
-            var screen = OnScreenCells(scene, projection, map.Ground.cellBounds.size);
+            var screen = OnScreenCells(scene, projection, watched.Size);
             int walls = screen.Count(cell => map.Walls.HasTile(new Vector3Int(cell.x, cell.y, 0)));
             int decor = screen.Count(cell => map.Decor.HasTile(new Vector3Int(cell.x, cell.y, 0)));
             var building = BuildingOnScreen(map, scene);
@@ -899,7 +899,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>The village's cells whose centers are on screen.</summary>
-        private List<int2> OnScreenCells(PresentationScene scene, IsoProjection projection, Vector3Int size)
+        private List<int2> OnScreenCells(PresentationScene scene, IsoProjection projection, int2 size)
         {
             var cells = new List<int2>();
             for (int y = 0; y < size.y; y++)

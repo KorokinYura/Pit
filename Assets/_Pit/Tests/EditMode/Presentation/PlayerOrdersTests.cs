@@ -46,7 +46,7 @@ namespace Pit.Tests.Presentation
             _projection = new IsoProjection(_rig.Scene);
             _units = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies);
             _selection = new Selection(_sim.World, _watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
-            _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection);
+            _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection, _rig.Assets);
             var pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
             _orders = new PlayerOrders(pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _ui, _selection, characterOrders, _camera, new BuildingOpeners(), new HoveredBuilding());
@@ -469,7 +469,7 @@ namespace Pit.Tests.Presentation
             Assert.That(selection.Selected, Is.EqualTo(Entity.Null), "precondition: nothing is selected");
             var pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
-            var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _units, _watched, _projection);
+            var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _units, _watched, _projection, _rig.Assets);
             return new PlayerOrders(pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _ui, selection, characterOrders, camera, new BuildingOpeners(), new HoveredBuilding());
         }
 

@@ -568,7 +568,7 @@ namespace Pit.Tests.Performance
             int framesPerTick = FramesPerSecond / sim.GetSingleton<SimConfig>().TicksPerSecond;
             float now = 0f;
             frame.Observe(now);
-            var standing = StandingBehindWalls(frame.Map.Instance!.Walls, unitCount);
+            var standing = StandingBehindWalls(frame.Map.Instance!.Walls, frame.Watched.Size, unitCount);
             var units = new Entity[unitCount];
             units[0] = hero;
             sim.Teleport(hero, standing[0]);
@@ -1176,9 +1176,9 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// Where <paramref name="count"/> units stand one cell behind (x + 1, y + 1) a Walls tile whose own cell there is free,
-        /// spread evenly over the map's such tiles in cell order; cell centers, in local positions.
+        /// spread evenly over such tiles of the map of this size, not of its surroundings, in cell order; cell centers, in local positions.
         /// </summary>
-        private float2[] StandingBehindWalls(Tilemap walls, int count)
+        private float2[] StandingBehindWalls(Tilemap walls, int2 size, int count)
         {
             var bounds = walls.cellBounds;
             var end = bounds.max - Vector3Int.one;
@@ -1190,7 +1190,9 @@ namespace Pit.Tests.Performance
             for (int i = 0; i < tileCount; i++)
             {
                 var behind = cells[i] + new Vector3Int(1, 1, 0);
-                if (!walls.HasTile(behind))
+                // The drawn walls go on past the map (its surroundings), where no unit stands; the places are the map's own.
+                bool isMaps = cells[i].x >= 0 && cells[i].y >= 0 && behind.x < size.x && behind.y < size.y;
+                if (isMaps && !walls.HasTile(behind))
                 {
                     free.Add(new float2(behind.x + 0.5f, behind.y + 0.5f));
                 }

@@ -23,13 +23,16 @@ Content: `Assets/_Pit/Content/Locations/` (the map prefab in `Map`, the spawn zo
 
 - Maps may have water, first as ponds: one or two on the field, one in the village. Nobody walks on it. **[Yura]** **[builder]** It is a ground tile that blocks its cells, an exception to two rules above: a cell with ground and no wall is walkable, and anything that blocks is painted on the wall layer (water lies flat, under the units). Paths go around it, and attack, aggro and pickup ranges cross it as they cross walls. How it looks: interface and graphics, Living grass, trees and water.
 
-### Planned: map edges **[Yura, 2026-12-21]**
+### Map edges **[Yura, 2026-12-21]**
+
+Built: the forest past the field and the village, with the corners rounded for it, the darkness, the camera and the village's road (Visual pass M3 Task 2). Planned: the forest painted into the maps' own corners with the field's road leaving, the cellar's walls and floor, the shore, the mountains.
 
 - A location's map must not end in an empty color on any of its four sides. A forest is not always the right end, and a cliff dropping away is never one: the end fits the place, indoor maps and mountains too. **[Yura]**
 - The end is chosen **for each side** of a location: forest, shore with water, mountains, or the wall of a hall or a cellar; past it the picture fades into darkness. **[Yura: fine for now]** A forest is the same on every side: low bushes on the near sides beside tall trees on the far ones look artificial. **[Yura, 2026-12-22]** The near trees turn see-through over a unit like any prop. A hall's near walls are cut low. **[builder]**
 - Past the edge there is a strip of scenery, then darkness. The camera's center never leaves the map (built: interface and graphics, Free camera). **[Yura, 2026-12-22]**
 - A location's corners are not sharp: the forest rounds them. **[Yura, 2026-12-22]** Its line is uneven, with single bushes before it, and what it grows over is blocked. A road leaves the map through a gap in the forest, where nothing covers whoever enters. **[builder]**
 - First come the forest (the field, the village) and the walls (the cellar); the shore comes together with the water below, mountains with the first mountain location. **[Yura, 2026-12-22]**
+- **[builder]** What an edge is made of is content: a `MapEdgeAsset` per kind of edge (how deep, the ground, the trees with their weights, how dense, how big the stands), named per side by the location with its corner radii and its leaving roads (`LocationAsset.Edges`). The forest is a mix of grown and young trees in stands. How the darkness grows is one curve for every place (`EdgeFade` in `PresentationConfig`). A place looks the same on every visit.
 - **[builder]** What is drawn past the edge is only scenery: no unit walks there, and it changes no path or rule. The cellar gets a stone floor with its walls.
 
 ## Enemies and spawning

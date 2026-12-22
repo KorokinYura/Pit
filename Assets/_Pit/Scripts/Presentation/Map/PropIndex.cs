@@ -8,8 +8,8 @@ using UnityEngine.Tilemaps;
 namespace Pit.Presentation.Map
 {
     /// <summary>
-    /// The drawn map's Walls props in the view root's space, read once per map: each tile's cell, its depth (x + y) and its
-    /// sprite's rect placed at the cell's center, bucketed on a uniform grid of the view root's space (each prop in every
+    /// The drawn map's Walls props in the view root's space, read once per map: each tile's cell, and its depth (x + y) and
+    /// its sprite's rect where it stands (the cell's center, moved by the tile's own transform), bucketed on a uniform grid of the view root's space (each prop in every
     /// bucket its rect overlaps; one flat array of starts and one of items, filled by a counting pass), so finding the props
     /// over a unit visits only the buckets under its body and calls into no tilemap. Props are numbered 0 to Count - 1; a
     /// frame's covering props are marked with the frame's stamp, so a prop over several units or buckets counts once and
@@ -110,11 +110,13 @@ namespace Pit.Presentation.Map
                 }
 
                 var rect = RectOf(sprite, toView);
-                rect.position += _space.CenterOf(cell.x, cell.y);
+                // A tile may stand off its cell's center by its own transform (the props past the map do).
+                Vector2 offset = toView.MultiplyVector(walls.GetTransformMatrix(cell).GetColumn(3));
+                rect.position += _space.CenterOf(cell.x, cell.y) + offset;
                 var tile = _tiles[i] as MapTile;
                 var kind = tile != null ? tile.Building : BuildingKind.None;
                 var hover = tile != null ? tile.HoverSprite : null;
-                _props[_count++] = new Prop(cell, rect, cell.x + cell.y, kind, hover);
+                _props[_count++] = new Prop(cell, rect, cell.x + cell.y + _space.DepthAlong(offset), kind, hover);
             }
 
             // The tiles are assets; no reason to keep them referenced.
@@ -341,11 +343,11 @@ namespace Pit.Presentation.Map
         {
             public readonly Vector3Int Cell;
             public readonly Rect Rect;
-            public readonly int Depth;
+            public readonly float Depth;
             public readonly BuildingKind Kind;
             public readonly Sprite? HoverSprite;
 
-            public Prop(Vector3Int cell, Rect rect, int depth, BuildingKind kind, Sprite? hoverSprite)
+            public Prop(Vector3Int cell, Rect rect, float depth, BuildingKind kind, Sprite? hoverSprite)
             {
                 Cell = cell;
                 Rect = rect;
@@ -377,6 +379,12 @@ namespace Pit.Presentation.Map
             public Vector2 CenterOf(int x, int y)
             {
                 return _origin + x * _stepX + y * _stepY;
+            }
+
+            /// <summary>How much farther (x + y, in cells) a step of the view root's space leads; exactly 0 for none.</summary>
+            public float DepthAlong(Vector2 step)
+            {
+                return (step.x * (_stepY.y - _stepX.y) + step.y * (_stepX.x - _stepY.x)) / _determinant;
             }
 
             /// <summary>The continuous cell coordinates (centers at whole numbers) of a point of the view root's space.</summary>

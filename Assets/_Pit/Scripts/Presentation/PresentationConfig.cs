@@ -54,6 +54,16 @@ namespace Pit.Presentation
         [Min(0f)]
         public float PropFadeSeconds;
 
+        [Header("Past the map")]
+        [Tooltip("The darkness a location's surroundings fade into; the main camera's background is the same color.")]
+        public Color EdgeDarkness;
+        [Tooltip("The share of EdgeDarkness (in linear color) over the distance past the map's outline: 0 at the outline (time 0), 1 at the edge's depth (time 1). Ground and props darken alike.")]
+        public AnimationCurve EdgeFade = null!;
+        [Tooltip("A white ground diamond, pivot at its center; tinted by EdgeDarkness over the ground past the outline.")]
+        public Sprite EdgeShadeSprite = null!;
+        [Tooltip("Order of that shade on the ground layer: above every map's Ground and blend orders, below PathOrder.")]
+        public int EdgeShadeOrder;
+
         [Header("Village")]
         [Tooltip("How the hub's walkers walk: their seed, speed, idle times and the walk spots' link distance.")]
         public VillageConfig Village = null!;

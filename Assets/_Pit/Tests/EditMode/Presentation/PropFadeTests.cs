@@ -85,6 +85,53 @@ namespace Pit.Tests.Presentation
             Assert.That(Walls.GetTileFlags(tree) & TileFlags.LockColor, Is.EqualTo(TileFlags.None), "unlocked so its color shows");
         }
 
+        /// <summary>
+        /// The strip past the map stands on the same Walls: its trees fade over a unit at the map's last row and come back
+        /// darkened as the strip draws them, not white.
+        /// </summary>
+        [Test]
+        public void UnitBehindAStripTree_ItFades_BackToItsTint()
+        {
+            _sim.Teleport(_hero, new float2(18.5f, 0.6f));
+            _sim.Tick();
+            _now += 1f;
+            _frame.Observe(_now);
+            var own = new System.Collections.Generic.Dictionary<Vector3Int, Color>();
+            foreach (var cell in Walls.cellBounds.allPositionsWithin)
+            {
+                if (cell.y < 0 && Walls.HasTile(cell))
+                {
+                    own.Add(cell, Walls.GetColor(cell));
+                }
+            }
+
+            _frame.Sync(_now + TickSeconds);
+            _fade.Sync(1f);
+
+            var faded = new System.Collections.Generic.List<Vector3Int>();
+            foreach (var tree in own)
+            {
+                var color = Walls.GetColor(tree.Key);
+                Assert.That(new Color(color.r, color.g, color.b), Is.EqualTo(new Color(tree.Value.r, tree.Value.g, tree.Value.b)), $"{tree.Key} keeps its tint");
+                if (color.a < 1f)
+                {
+                    Assert.That(color.a, Is.EqualTo(FadeAlpha).Within(1e-4f), $"{tree.Key}");
+                    faded.Add(tree.Key);
+                }
+            }
+
+            Assert.That(faded, Is.Not.Empty, "a strip tree is over the hero");
+            Assert.That(faded, Has.Some.Matches<Vector3Int>(cell => own[cell].r < 1f), "and a darkened one");
+
+            MoveHeroAway();
+            Frame(1f);
+
+            foreach (var cell in faded)
+            {
+                Assert.That(Walls.GetColor(cell), Is.EqualTo(own[cell]), $"{cell} is back at its own color");
+            }
+        }
+
         [Test]
         public void TreeOnSameRow_DrawnOverFeet_Fades()
         {

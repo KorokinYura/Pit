@@ -106,6 +106,11 @@ namespace Pit.Tests.Support
             Config.CorpseFadeSeconds = 0.5f;
             Config.PropFadeAlpha = 0.45f;
             Config.PropFadeSeconds = 0.15f;
+            // Not the shipped values: any fade from nothing to darkness.
+            Config.EdgeDarkness = new Color(0.02f, 0.03f, 0.02f);
+            Config.EdgeFade = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+            Config.EdgeShadeSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
+            Config.EdgeShadeOrder = -1;
             // Assets, so not destroyed with the rig; the shipped bar's size, its art pixels at 64 per unit.
             Config.HealthBarFrame = AssetDatabase.LoadAssetAtPath<Sprite>(HealthBarFramePath);
             Config.HealthBarFill = AssetDatabase.LoadAssetAtPath<Sprite>(HealthBarFillPath);
@@ -283,7 +288,7 @@ namespace Pit.Tests.Support
         public HubPointer CreateHubPointer(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection)
         {
             var props = new PropIndex();
-            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new GroundBlend(Destroyer), props);
+            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, Destroyer), new GroundBlend(Destroyer), props);
             return new HubPointer(Scene, watched, props, Looks, CreateHubWalkers(sim, watched, map, CreateRoster(sim, clock), projection));
         }
 

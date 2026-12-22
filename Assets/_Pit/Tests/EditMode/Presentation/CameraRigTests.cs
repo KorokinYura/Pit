@@ -1,4 +1,6 @@
 using NUnit.Framework;
+using Pit.ContentAssets;
+using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
@@ -29,6 +31,9 @@ namespace Pit.Tests.Presentation
         private Selection _selection = null!;
         private CameraRig _camera = null!;
         private Entity _hero;
+        private readonly System.Collections.Generic.List<Object> _created = new System.Collections.Generic.List<Object>();
+        // The field's outline, a rectangle until a test rounds it.
+        private LocationEdges _fieldEdges = null!;
         private BlobAssetReference<ContentBlob> _rebaked;
         private float _now = 100f;
 
@@ -48,7 +53,7 @@ namespace Pit.Tests.Presentation
             _projection = new IsoProjection(_rig.Scene);
             _units = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies);
             _selection = new Selection(_sim.World, _watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
-            _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection);
+            _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection, PlainLocations());
             _hero = _sim.Hire("hero", "warrior");
             var group = _sim.CreateGroup(_hero);
             _sim.SendGroup(group, "field");
@@ -65,6 +70,13 @@ namespace Pit.Tests.Presentation
             {
                 _rebaked.Dispose();
             }
+
+            foreach (var created in _created)
+            {
+                Object.DestroyImmediate(created);
+            }
+
+            _created.Clear();
         }
 
         [Test]
@@ -257,6 +269,42 @@ namespace Pit.Tests.Presentation
             Assert.That(PictureOffTarget(), Is.LessThan(1e-3f), "the picture's middle is at the edge too");
         }
 
+        /// <summary>The field's corners are rounded: straight at one the camera stops at its arc, and along it the camera slides.</summary>
+        [Test]
+        public void Pan_IntoACutCorner_StopsAtTheArc()
+        {
+            _fieldEdges.SideRadius = 8f;
+            _fieldEdges.EndRadius = 3f;
+            DrawHeroInTheMiddle();
+            var outline = _fieldEdges.OutlineOf(_watched.Size);
+
+            PanBy(new float2(0f, 8f) - TargetLocal() + new float2(-40f, 52f));
+
+            // The left corner's arc, its center 8 cells from both sides; past it at 45 degrees from there.
+            var center = new float2(8f, _watched.Size.y - 8f);
+            Assert.That(outline.Distance(TargetLocal()), Is.EqualTo(0f).Within(1e-3f), $"on the outline, at {TargetLocal()}");
+            Assert.That(math.distance(TargetLocal(), center), Is.EqualTo(8f).Within(1e-3f), "on the arc");
+
+            PanBy(new float2(-3f, -3f));
+
+            Assert.That(outline.Distance(TargetLocal()), Is.EqualTo(0f).Within(1e-3f), "along it");
+            Assert.That(TargetLocal().y, Is.LessThan(17f), "it slid");
+        }
+
+        /// <summary>A unit may still stand past an arc; the camera goes with it there.</summary>
+        [Test]
+        public void HeroInACutCorner_FollowedThere()
+        {
+            _fieldEdges.SideRadius = 8f;
+            _sim.Teleport(_hero, new float2(0.7f, 19.3f));
+            _sim.Tick();
+
+            Draw(alpha: 1f);
+
+            Assert.That(_fieldEdges.OutlineOf(_watched.Size).Distance(TargetLocal()), Is.GreaterThan(1f), "precondition: past the arc");
+            AssertTargetOnView(_hero);
+        }
+
         [Test]
         public void Pan_AlongAnEdge_Slides()
         {
@@ -445,6 +493,26 @@ namespace Pit.Tests.Presentation
             Assert.That(_units.TryGetViewPosition(unit, out var viewPosition), Is.True);
             var expected = _rig.Scene.ViewRoot.TransformPoint(viewPosition);
             Assert.That(Vector3.Distance(_rig.Scene.CameraTarget.position, expected), Is.LessThan(1e-4f), $"target at {_rig.Scene.CameraTarget.position}, view at {expected}");
+        }
+
+        /// <summary>The test content's locations as assets with sharp corners (the shipped ones are rounded for their own, bigger maps).</summary>
+        private ContentAssetIndex PlainLocations()
+        {
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            _created.Add(catalog);
+            foreach (var key in new[] { "field", "cellar", "hub" })
+            {
+                var location = ScriptableObject.CreateInstance<LocationAsset>();
+                location.name = key;
+                _created.Add(location);
+                catalog.Assets.Add(location);
+                if (key == "field")
+                {
+                    _fieldEdges = location.Edges;
+                }
+            }
+
+            return new ContentAssetIndex(catalog);
         }
 
         /// <summary>A group whose only member lies dead in the cellar.</summary>

@@ -31,3 +31,23 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 12f5e6c3bb484c4429e741185ff06ec3, type: 2}
   - {fileID: 11400000, guid: bfa17e76ea306564d9003b99f16abb6a, type: 2}
   Shop: {fileID: 11400000, guid: 3a0b385c1aade5d45a2ccbb7b25ad77d, type: 2}
+  Edges:
+    TopLeft: {fileID: 11400000, guid: b640adcc9b93c474ab981399a0973c90, type: 2}
+    TopRight: {fileID: 11400000, guid: b640adcc9b93c474ab981399a0973c90, type: 2}
+    BottomRight: {fileID: 11400000, guid: b640adcc9b93c474ab981399a0973c90, type: 2}
+    BottomLeft: {fileID: 11400000, guid: b640adcc9b93c474ab981399a0973c90, type: 2}
+    SideRadius: 22
+    EndRadius: 6
+    Roads:
+    - Cell:
+        x: 0
+        y: 6
+      Step:
+        x: -1
+        y: 0
+    - Cell:
+        x: 0
+        y: 7
+      Step:
+        x: -1
+        y: 0

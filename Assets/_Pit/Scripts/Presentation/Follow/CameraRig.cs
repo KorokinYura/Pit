@@ -1,3 +1,4 @@
+using Pit.ContentAssets;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Unity.Entities;
@@ -10,7 +11,8 @@ namespace Pit.Presentation.Follow
     /// Points the follow camera: moves <see cref="PresentationScene.CameraTarget"/> to the selected character's drawn view
     /// (with nothing selected it stays where it is) and sets the zoom, the follow camera's orthographic size. A pan
     /// frees the camera from the selection until <see cref="Follow"/>, another character is selected or another location
-    /// is watched; it never takes the target off the drawn map. Entering the hub view moves the target to the hub's entry
+    /// is watched; it never takes the target past the drawn map's outline (its corners are rounded; a followed character
+    /// is never held back by it). Entering the hub view moves the target to the hub's entry
     /// (the village gate) and frees it: in the hub it never follows (a selection change or Follow does nothing) and only
     /// pans. Entering a location follows again, from the location's entry while nobody can be followed there. Either way
     /// the picture is on the new target at once: the last map's coordinates mean nothing on this one.
@@ -23,12 +25,13 @@ namespace Pit.Presentation.Follow
         private readonly UnitViews _units;
         private readonly WatchedLocation _watched;
         private readonly IsoProjection _projection;
+        private readonly ContentAssetIndex _assets;
         private Entity _followed;
         private bool _isInHub;
         // The watched location's index as of the last frame; -1 when it was none.
         private int _locationIndex = -1;
 
-        public CameraRig(PresentationScene scene, PresentationConfig config, Selection selection, UnitViews units, WatchedLocation watched, IsoProjection projection)
+        public CameraRig(PresentationScene scene, PresentationConfig config, Selection selection, UnitViews units, WatchedLocation watched, IsoProjection projection, ContentAssetIndex assets)
         {
             _scene = scene;
             _config = config;
@@ -36,6 +39,7 @@ namespace Pit.Presentation.Follow
             _units = units;
             _watched = watched;
             _projection = projection;
+            _assets = assets;
             SetZoom(config.DefaultZoom);
         }
 
@@ -133,8 +137,8 @@ namespace Pit.Presentation.Follow
         }
 
         /// <summary>
-        /// The nearest place on the drawn map along its two axes, so a pan slides along an edge; the position itself on
-        /// the map, or with no map drawn.
+        /// The nearest place within the drawn map's outline, so a pan slides along its sides and round its corners; the
+        /// position itself within it, or with no map drawn.
         /// </summary>
         private Vector3 KeepOverMap(Vector3 position)
         {
@@ -144,8 +148,14 @@ namespace Pit.Presentation.Follow
             }
 
             var local = _projection.ToLocal(_scene.ViewRoot.InverseTransformPoint(position));
-            var kept = math.clamp(local, float2.zero, _watched.Size);
+            var kept = Outline().Clamp(local);
             return kept.Equals(local) ? position : ToWorld(kept);
+        }
+
+        /// <summary>The line the map's surroundings start at; the plain rectangle for a location without an asset.</summary>
+        private MapOutline Outline()
+        {
+            return _assets.TryGetLocation(_watched.Id, out var location) ? location.Edges.OutlineOf(_watched.Size) : new MapOutline(_watched.Size, 0f, 0f);
         }
 
         /// <summary>
