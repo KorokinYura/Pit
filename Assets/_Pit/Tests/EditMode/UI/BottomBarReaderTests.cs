@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
@@ -11,6 +12,7 @@ using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Pit.UI;
+using Pit.UI.Common;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.TestTools.Constraints;
@@ -149,6 +151,38 @@ namespace Pit.Tests.UI
             Read(stage);
             Assert.That(stage.Snapshot.Slots[0].CanBeUsed, Is.True, "a sword in hand");
             Assert.That(stage.Snapshot.Gear.Held, Is.EqualTo(WeaponType.OneHandedSword | WeaponType.Shield));
+        }
+
+        /// <summary>
+        /// A skill that costs more mana than the hero has, at the level it is known at, is dimmed, and the slot says that mana
+        /// is all it lacks; exactly the cost is enough, as in the simulation. A consumable costs none; with a requirement
+        /// unmet the mana is not all that is missing.
+        /// </summary>
+        [Test]
+        public void Slot_NoMana_Dimmed()
+        {
+            var content = new LevelledContent().Create();
+            new TestContent().BindWhirlwind(content);
+            content.Skills.Find(skill => skill.Key == "whirlwind").ManaCost = 8;
+            var cry = content.Skills.Find(skill => skill.Key == "battle_cry");
+            (cry.ManaCost, cry.Raises[0].ManaCost, cry.Raises[1].ManaCost) = (12, 13, 14);
+            using var stage = new BottomBarStage(content: content);
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            stage.SetSlot(stage.Hero, 1, itemKey: "rage_potion");
+            stage.SetSlot(stage.Hero, 2, skillKey: "whirlwind");
+            stage.Sim.Give(stage.Hero, "rage_potion", 1);
+
+            stage.Sim.SetMana(stage.Hero, 12);
+            Read(stage);
+            Assert.That(Looks(stage), Is.EqualTo(new[] { SkillAvailability.Usable, SkillAvailability.Usable, SkillAvailability.Blocked }), "exactly the cost; whirlwind lacks a weapon");
+
+            stage.Sim.SetKnownLevel(stage.Hero, "battle_cry", 2);
+            Read(stage);
+            Assert.That(Looks(stage), Is.EqualTo(new[] { SkillAvailability.LacksMana, SkillAvailability.Usable, SkillAvailability.Blocked }), "level 2 costs one more");
+
+            stage.Sim.SetMana(stage.Hero, 0);
+            Read(stage);
+            Assert.That(Looks(stage), Is.EqualTo(new[] { SkillAvailability.LacksMana, SkillAvailability.Usable, SkillAvailability.Blocked }), "no mana: whirlwind lacks more than mana");
         }
 
         [Test]
@@ -523,6 +557,12 @@ namespace Pit.Tests.UI
             Assert.That(() => ReadFrames(stage, clock, now), Is.Not.AllocatingGCMemory());
 
             Assert.That(stage.Reader.Snapshot.Version, Is.GreaterThan(version + 50), "the cooldown kept changing");
+        }
+
+        /// <summary>Of the first three slots.</summary>
+        private SkillAvailability[] Looks(BottomBarStage stage)
+        {
+            return stage.Snapshot.Slots.Take(3).Select(slot => slot.Availability).ToArray();
         }
 
         /// <summary>100 frames, a tick and some experience each.</summary>

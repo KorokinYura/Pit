@@ -86,6 +86,11 @@ namespace Pit.Sim.Content
         /// <summary>Edge distance in world units.</summary>
         public float Range;
         public int CooldownTicks;
+        /// <summary>
+        /// Mana a use costs, taken at its swing's start; ≥ 0. 0 on a passive, a basic attack, an enemy's skill and a
+        /// consumable's use skill.
+        /// </summary>
+        public int ManaCost;
         /// <summary>Percent of the user's physical attack (Attack) in a hit, lowered by the target's Defense; ≥ 0.</summary>
         public int DamagePercent;
         /// <summary>Percent of the user's MagicAttack in a hit, lowered by the target's MagicDefense; ≥ 0, only on an Enemy skill.</summary>
@@ -131,6 +136,7 @@ namespace Pit.Sim.Content
         public SkillLevelDefinition FirstLevel => new SkillLevelDefinition
         {
             CooldownTicks = CooldownTicks,
+            ManaCost = ManaCost,
             DamagePercent = DamagePercent,
             MagicDamagePercent = MagicDamagePercent,
             HealPercent = HealPercent,
@@ -154,6 +160,8 @@ namespace Pit.Sim.Content
         /// <summary>A SkillBook item taken from the character's inventory, or from the stash in the hub; null for none.</summary>
         public string? Book;
         public int CooldownTicks;
+        /// <summary>Mana a use costs on this level; ≥ 0, in any relation to the other levels'.</summary>
+        public int ManaCost;
         public int DamagePercent;
         public int MagicDamagePercent;
         /// <summary>0…100.</summary>

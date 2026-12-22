@@ -92,17 +92,19 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// Review focus 2 (M2): a looped skill the swing start would refuse for its requirements (whirlwind tied to swords and
-        /// axes, the warrior holding no weapon) is skipped for the next looped one, and the warrior keeps fighting with its
-        /// basic attack instead of standing there trying it.
+        /// Review focus 2 (M2): a looped skill the swing start would refuse, for its requirements (whirlwind tied to swords and
+        /// axes, the warrior holding no weapon) or for its mana (M4: whirlwind costs more than is left), is skipped for the
+        /// next looped one, and the warrior keeps fighting with its basic attack instead of standing there trying it.
         /// </summary>
         [Test]
-        public void Autobattle_SkipsUnusableLoopedSkill_UsesNext()
+        public void Autobattle_SkipsUnusableLoopedSkill_UsesNext([Values] bool lacksMana)
         {
-            var content = new TestContent().CreateWithBoundWhirlwind();
+            var content = lacksMana ? new TestContent().Create() : new TestContent().CreateWithBoundWhirlwind();
+            content.Skills.Find(skill => skill.Key == "whirlwind").ManaCost = lacksMana ? 8 : 0;
             using var sim = new SimTestWorld(content);
             sim.DisableSystem<CharacterDecisionSystem>();
             var hero = Solo(sim, "arena");
+            sim.SetMana(hero, 7);
             var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(hero);
             for (int slot = 0; slot < bar.Length; slot++)
             {
@@ -123,7 +125,7 @@ namespace Pit.Tests.AI
                 var swing = sim.EntityManager.GetComponentData<Swing>(hero);
                 var last = sim.EntityManager.GetComponentData<LastSkillResult>(hero);
                 Assert.That(swing.SkillId, Is.Not.EqualTo(whirlwind), $"whirlwind swung in tick {tick}");
-                Assert.That(last.Value, Is.Not.EqualTo(SkillUseResult.RequirementsNotMet), $"whirlwind tried in tick {tick}");
+                Assert.That(last.Value, Is.Not.EqualTo(SkillUseResult.RequirementsNotMet).And.Not.EqualTo(SkillUseResult.NoMana), $"whirlwind tried in tick {tick}");
                 slashed |= swing.SkillId == slash;
             }
 
@@ -131,6 +133,41 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.GetBuffer<SkillCooldown>(hero).AsNativeArray().ToArray().Any(cooldown => cooldown.SkillId == cry), Is.True, "the next looped skill is used");
             Assert.That(slashed, Is.True, "the basic attack is used");
             Assert.That(sim.EntityManager.Exists(rat), Is.False, "the rat is fought to death");
+        }
+
+        /// <summary>Every looped skill costs more mana than there is: it fights on with its basic attack, which is free.</summary>
+        [Test]
+        public void Autobattle_NoManaAtAll_BasicAttacks()
+        {
+            var content = new TestContent().Create();
+            var costly = new[] { "whirlwind", "battle_cry", "second_wind" };
+            foreach (string key in costly)
+            {
+                content.Skills.Find(skill => skill.Key == key).ManaCost = 1;
+            }
+
+            using var sim = new SimTestWorld(content);
+            sim.DisableSystem<CharacterDecisionSystem>();
+            var hero = Solo(sim, "arena");
+            sim.SetMana(hero, 0);
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(hero);
+            for (int slot = 0; slot < bar.Length; slot++)
+            {
+                bar[slot] = new SkillBarSlot { SkillId = new ContentId(costly[slot % costly.Length]), IsLooped = true };
+            }
+
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(4.5f, 4.5f));
+            sim.EnableSystem<CharacterDecisionSystem>();
+
+            for (int tick = 0; tick < 600 && sim.EntityManager.Exists(rat); tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(hero).Value, Is.Not.EqualTo(SkillUseResult.NoMana), $"a costly skill tried in tick {tick}");
+            }
+
+            Assert.That(sim.EntityManager.Exists(rat), Is.False, "the rat is fought to death");
+            var used = sim.EntityManager.GetBuffer<SkillCooldown>(hero).AsNativeArray().ToArray().Select(cooldown => cooldown.SkillId);
+            Assert.That(used, Is.EqualTo(new[] { new ContentId("slash") }));
         }
 
         /// <summary>A looped Group buff is wanted while any living member of the group lacks it, not only the caster.</summary>

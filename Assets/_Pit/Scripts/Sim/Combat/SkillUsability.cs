@@ -1,6 +1,7 @@
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Skills;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Entities;
 
@@ -18,6 +19,8 @@ namespace Pit.Sim.Combat
         private BufferLookup<SkillCooldown> _cooldowns;
         private BufferLookup<InventorySlot> _inventories;
         private BufferLookup<EquipmentSlot> _equipment;
+        private ComponentLookup<Mana> _mana;
+        private SkillLevels _levels;
 
         /// <summary>Takes the read-only lookups it needs; call in the system's OnCreate.</summary>
         public SkillUsability(ref SystemState state)
@@ -25,6 +28,8 @@ namespace Pit.Sim.Combat
             _cooldowns = state.GetBufferLookup<SkillCooldown>(true);
             _inventories = state.GetBufferLookup<InventorySlot>(true);
             _equipment = state.GetBufferLookup<EquipmentSlot>(true);
+            _mana = state.GetComponentLookup<Mana>(true);
+            _levels = new SkillLevels(ref state);
         }
 
         /// <summary>Brings the lookups up to date; call at the start of every OnUpdate before using it.</summary>
@@ -33,12 +38,16 @@ namespace Pit.Sim.Combat
             _cooldowns.Update(ref state);
             _inventories.Update(ref state);
             _equipment.Update(ref state);
+            _mana.Update(ref state);
+            _levels.Update(ref state);
         }
 
         /// <summary>
         /// None when nothing refuses the use, else the first refusal: RequirementsNotMet (SkillRequirements; waiting doesn't
-        /// cure it, so it comes before the cooldown), OnCooldown, then the item's (CheckItem). A user without equipment (an
-        /// enemy) holds and wears nothing. <paramref name="itemId"/> is the consumable the use takes one of; none for a plain
+        /// cure it, so it comes before the cooldown), OnCooldown, NoMana (the cost of the level the user knows the skill at;
+        /// waiting cures it too), then the item's (CheckItem). A user without equipment (an enemy) holds and wears nothing;
+        /// one without mana (an enemy too) pays nothing, and nor does a consumable's use, whose skill has no cost (the bake
+        /// refuses one). <paramref name="itemId"/> is the consumable the use takes one of; none for a plain
         /// skill.
         /// </summary>
         public SkillUseResult Check(Entity user, ref SkillBlob skill, ContentId itemId, BlobAssetReference<ContentBlob> content, uint tick)
@@ -51,6 +60,11 @@ namespace Pit.Sim.Combat
             if (!new SkillCooldownEditor(_cooldowns[user]).IsReady(skill.Id, tick))
             {
                 return SkillUseResult.OnCooldown;
+            }
+
+            if (_mana.TryGetComponent(user, out var mana) && !skill.AtLevel(_levels.LevelOf(user, ref skill)).IsAffordable(mana.Current))
+            {
+                return SkillUseResult.NoMana;
             }
 
             return CheckItem(user, skill.Id, itemId, content);

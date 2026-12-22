@@ -393,7 +393,10 @@ namespace Pit.UI.Common
             return _text.ToString();
         }
 
-        /// <summary>What a level gives, a line each: damage, heal, effect (at the level's strength), reach, cooldown, modifiers.</summary>
+        /// <summary>
+        /// What a level gives, a line each: damage, heal, effect (at the level's strength), reach, then what a use costs and
+        /// its cooldown, then a passive's modifiers.
+        /// </summary>
         /// <param name="isUse">A consumable's use: no damage and no reach.</param>
         /// <param name="isWhole">
         /// With what no level changes: the range or radius, and an effect's duration and chance. False for a next level's lines.
@@ -422,6 +425,12 @@ namespace Pit.UI.Common
                 AppendReach(ref skill);
             }
 
+            // A next level's lines are compared by place, so they name a cost of 0 too when another level has one.
+            if (level.ManaCost > 0 || (!isWhole && CostsMana(ref skill)))
+            {
+                default(NumberText).AppendWhole(NewLine().Append("Costs "), level.ManaCost).Append(" mana");
+            }
+
             if (level.CooldownTicks > 0)
             {
                 AppendSeconds(NewLine().Append("Cooldown "), level.CooldownTicks);
@@ -431,6 +440,20 @@ namespace Pit.UI.Common
             {
                 AppendModifier(level.PassiveModifiers[i], "\n");
             }
+        }
+
+        /// <summary>On any of its levels.</summary>
+        private bool CostsMana(ref SkillBlob skill)
+        {
+            for (int level = 1; level <= skill.MaxLevel; level++)
+            {
+                if (skill.AtLevel(level).ManaCost > 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

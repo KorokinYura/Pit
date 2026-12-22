@@ -616,6 +616,56 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
+        /// A ready skill the hero has too little mana for is refused with its reason; while it cools down too, the cooldown is
+        /// the reason (mana comes back by itself, so waiting helps against both).
+        /// </summary>
+        [Test]
+        public void HandUse_NoMana_SaysSo([Values] bool isCooling)
+        {
+            using var sim = HandUseWorld(CostlyWhirlwind(Content()));
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "whirlwind");
+            sim.SetMana(hero, 7);
+            if (isCooling)
+            {
+                SetCooling(sim, hero, "whirlwind", 100);
+            }
+
+            TwoRatsInRange(sim);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, isCooling ? "Not ready yet." : "Not enough mana.");
+            AssertNotUsed(sim, hero, "whirlwind");
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(hero).Current, Is.EqualTo(7));
+        }
+
+        /// <summary>
+        /// A use waits for the swing in progress; the mana it had when it was clicked is spent before its turn: refused with
+        /// the same words.
+        /// </summary>
+        [Test]
+        public void WaitingUse_ManaSpentMeanwhile_RefusedWithWords()
+        {
+            using var sim = HandUseWorld(CostlyWhirlwind(SlowContent()));
+            var hero = Hero(sim);
+            TwoRatsInRange(sim);
+            PutSkill(sim, hero, Slot, "whirlwind");
+            sim.SetMana(hero, 8);
+            uint landed = StartSwing(sim, hero);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: enough mana, so the use waits");
+            sim.SetMana(hero, 7);
+            TickUntil(sim, landed);
+
+            AssertRefused(sim, hero, "Not enough mana.");
+            AssertNotUsed(sim, hero, "whirlwind");
+        }
+
+        /// <summary>
         /// A rage potion (level 3) used by hand on a hero with a level 5 Battle cry of its group (ExclusiveContent): the
         /// player reads why, and neither the potion nor its cooldown is spent. A Battle cry used by hand on a group whose
         /// only member holds the rage potion's is refused with the same words.
@@ -929,6 +979,13 @@ namespace Pit.Tests.AI
         {
             var content = Content();
             content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = SwingTicks;
+            return content;
+        }
+
+        /// <summary>The content with a whirlwind that costs 8 mana.</summary>
+        private ContentDefinitions CostlyWhirlwind(ContentDefinitions content)
+        {
+            content.Skills.Find(skill => skill.Key == "whirlwind").ManaCost = 8;
             return content;
         }
 

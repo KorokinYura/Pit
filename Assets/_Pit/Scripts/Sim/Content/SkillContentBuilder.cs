@@ -49,6 +49,7 @@ namespace Pit.Sim.Content
 
                 var first = definition.FirstLevel;
                 RejectBadLevelNumbers(definition.Key, first, 1, 1);
+                RejectBadManaCost(definition, first, 1);
                 if (first.Heals && definition.Target == SkillTarget.Enemy)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' heals {definition.HealPercent}% + {definition.HealAmount}, but an Enemy skill heals nobody.");
@@ -98,6 +99,7 @@ namespace Pit.Sim.Content
                 var raise = definition.Raises[r];
                 int level = r + 2;
                 RejectBadLevelNumbers(definition.Key, raise, level, previousLevel);
+                RejectBadManaCost(definition, raise, level);
                 RejectChangedShape(definition, first, raise, level);
                 RejectUnchanged(definition, previous, raise, level);
                 var bookId = _keys.ResolveOptional(raise.Book, ids.Items, "item", definition.Key);
@@ -128,6 +130,18 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
+        /// One check for every level, level 1 included: its mana cost is never negative, and a passive has none, since nobody
+        /// uses it. The cost may differ by level in any way (it is no part of the skill's shape).
+        /// </summary>
+        private void RejectBadManaCost(SkillDefinition definition, SkillLevelDefinition values, int level)
+        {
+            if (values.ManaCost < 0 || (definition.IsPassive && values.ManaCost != 0))
+            {
+                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{definition.Key}' level {level} costs {values.ManaCost} mana; a cost must be ≥ 0, and 0 on a passive skill.");
+            }
+        }
+
+        /// <summary>
         /// Every level has level 1's shape (M3 [builder]): it damages, heals, applies the effect and has a cooldown on every
         /// level or on none (a skill without an effect keeps effect power 100), and a passive's modifiers name level 1's stats
         /// in its order.
@@ -152,7 +166,8 @@ namespace Pit.Sim.Content
         /// <summary>
         /// A raise changes at least one value its tooltip shows against the level before it (M3 [builder]): a damage percent,
         /// the heal, the effect's strength, the cooldown or a passive modifier's flat or percent part, so the tooltip's
-        /// "Next level:" always lists something.
+        /// "Next level:" always lists something. The mana cost doesn't count (M4): a raise that only costs more or less gives
+        /// nothing.
         /// </summary>
         private void RejectUnchanged(SkillDefinition definition, SkillLevelDefinition previous, SkillLevelDefinition raise, int level)
         {
@@ -177,6 +192,7 @@ namespace Pit.Sim.Content
         private void BuildLevel(ref BlobBuilder builder, ref SkillLevelBlob level, SkillLevelDefinition definition, SkillNeedsBlob needs, ContentId skillId)
         {
             level.CooldownTicks = definition.CooldownTicks;
+            level.ManaCost = definition.ManaCost;
             level.DamagePercent = definition.DamagePercent;
             level.MagicDamagePercent = definition.MagicDamagePercent;
             level.HealPercent = definition.HealPercent;
@@ -261,29 +277,30 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// Skills used where no equipment is asked for and no level is kept take no requirement (M2 [builder]) and no raises
-        /// (M3 [builder]): a class's basic attack (a character can always swing, and it keeps one level), a consumable's use
-        /// skill (a potion works in any hands; its values are its level 1) and an enemy's basic attack and skills (enemies
-        /// hold nothing and count as level 1). An unknown key is left to the reference checks.
+        /// Skills used where no equipment is asked for, no level is kept and no mana is paid take no requirement (M2 [builder]),
+        /// no raises (M3 [builder]) and no mana cost (M4): a class's basic attack (a character can always swing, and it keeps
+        /// one level), a consumable's use skill (a potion works in any hands; its values are its level 1) and an enemy's basic
+        /// attack and skills (enemies hold nothing, count as level 1 and have no mana). An unknown key is left to the
+        /// reference checks.
         /// </summary>
-        public void RejectBoundOrRaisedFixedSkills(ContentDefinitions definitions)
+        public void RejectBadFixedSkills(ContentDefinitions definitions)
         {
             foreach (var characterClass in definitions.Classes)
             {
-                RejectBoundOrRaised(definitions.Skills, characterClass.BasicAttackSkill, $"the basic attack of class '{characterClass.Key}'");
+                RejectBadFixedSkill(definitions.Skills, characterClass.BasicAttackSkill, $"the basic attack of class '{characterClass.Key}'");
             }
 
             foreach (var item in definitions.Items)
             {
-                RejectBoundOrRaised(definitions.Skills, item.UseSkill, $"the use skill of item '{item.Key}'");
+                RejectBadFixedSkill(definitions.Skills, item.UseSkill, $"the use skill of item '{item.Key}'");
             }
 
             foreach (var enemy in definitions.Enemies)
             {
-                RejectBoundOrRaised(definitions.Skills, enemy.BasicAttackSkill, $"the basic attack of enemy '{enemy.Key}'");
+                RejectBadFixedSkill(definitions.Skills, enemy.BasicAttackSkill, $"the basic attack of enemy '{enemy.Key}'");
                 foreach (var skillKey in enemy.Skills)
                 {
-                    RejectBoundOrRaised(definitions.Skills, skillKey, $"a skill of enemy '{enemy.Key}'");
+                    RejectBadFixedSkill(definitions.Skills, skillKey, $"a skill of enemy '{enemy.Key}'");
                 }
             }
         }
@@ -308,7 +325,7 @@ namespace Pit.Sim.Content
             }
         }
 
-        private void RejectBoundOrRaised(List<SkillDefinition> skills, string? skillKey, string use)
+        private void RejectBadFixedSkill(List<SkillDefinition> skills, string? skillKey, string use)
         {
             var skill = string.IsNullOrEmpty(skillKey) ? null : skills.Find(definition => definition.Key == skillKey);
             if (skill != null && IsBound(skill))
@@ -319,6 +336,11 @@ namespace Pit.Sim.Content
             if (skill != null && skill.Raises.Count > 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it has one level; it has {skill.Raises.Count} raises.");
+            }
+
+            if (skill != null && skill.ManaCost != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it costs no mana; it costs {skill.ManaCost}.");
             }
         }
 

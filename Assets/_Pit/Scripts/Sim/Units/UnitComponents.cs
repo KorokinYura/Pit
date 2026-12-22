@@ -99,6 +99,8 @@ namespace Pit.Sim.Units
         /// or an equal one with more time left than it would last (ExclusiveEffects).
         /// </summary>
         StrongerEffectActive = 80,
+        /// <summary>The user has mana, but less than the skill costs at the level it knows it at.</summary>
+        NoMana = 90,
     }
 
     /// <summary>Outcome of the unit's last skill attempt; read by AI and UI.</summary>

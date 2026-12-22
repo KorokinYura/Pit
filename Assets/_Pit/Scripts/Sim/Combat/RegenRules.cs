@@ -20,17 +20,23 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>The mana after gaining (or, below 0, losing) hundredths of a point; see the other overload.</summary>
-        public Mana Change(Mana mana, int hundredths, int maxMana)
+        public Mana Change(Mana mana, long hundredths, int maxMana)
         {
             var (current, fraction) = Change(mana.Current, mana.Fraction, hundredths, maxMana);
             return new Mana { Current = current, Fraction = fraction };
+        }
+
+        /// <summary>The mana after a use took whole points of it (a skill's ManaCost); its hundredths stay.</summary>
+        public Mana Spend(Mana mana, int points, int maxMana)
+        {
+            return Change(mana, -(long)points * Hundredths, maxMana);
         }
 
         /// <summary>
         /// Whole points and the hundredths on top of them after a change in hundredths, kept within 0…max; empty or full, the
         /// fraction is 0.
         /// </summary>
-        public (int Current, int Fraction) Change(int current, int fraction, int hundredths, int max)
+        public (int Current, int Fraction) Change(int current, int fraction, long hundredths, int max)
         {
             // In long: a huge maximum in hundredths is above int.MaxValue.
             long total = (long)current * Hundredths + fraction + hundredths;

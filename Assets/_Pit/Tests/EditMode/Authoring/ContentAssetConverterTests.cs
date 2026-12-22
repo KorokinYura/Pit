@@ -468,7 +468,8 @@ namespace Pit.Tests.Authoring
             var book = Create<ItemAsset>("whirlwind_book");
             book.Kind = ItemKind.SkillBook;
             var whirlwind = Create<SkillAsset>("whirlwind");
-            whirlwind.Raises.Add(new SkillLevelEntry { Level = 7, GoldCost = 400, CooldownTicks = 90, DamagePercent = 175, MagicDamagePercent = 5, HealPercent = 1, HealAmount = 2, EffectPowerPercent = 120 });
+            whirlwind.ManaCost = 8;
+            whirlwind.Raises.Add(new SkillLevelEntry { Level = 7, GoldCost = 400, CooldownTicks = 90, ManaCost = 9, DamagePercent = 175, MagicDamagePercent = 5, HealPercent = 1, HealAmount = 2, EffectPowerPercent = 120 });
             whirlwind.Raises.Add(new SkillLevelEntry { Level = 9, Book = book, PassiveModifiers = { new StatModifierEntry { Stat = StatType.MaxHp, Percent = 15 } } });
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { book, whirlwind });
@@ -478,6 +479,7 @@ namespace Pit.Tests.Authoring
             Assert.That((raises[0].Level, raises[0].GoldCost, raises[0].Book, raises[0].CooldownTicks), Is.EqualTo((7, 400, (string?)null, 90)));
             Assert.That((raises[0].DamagePercent, raises[0].MagicDamagePercent, raises[0].HealPercent, raises[0].HealAmount, raises[0].EffectPowerPercent), Is.EqualTo((175, 5, 1, 2, 120)));
             Assert.That((raises[1].Level, raises[1].Book, raises[1].EffectPowerPercent), Is.EqualTo((9, "whirlwind_book", 100)));
+            Assert.That((content.Skills[0].ManaCost, raises[0].ManaCost, raises[1].ManaCost), Is.EqualTo((8, 9, 0)));
             Assert.That((raises[1].PassiveModifiers.Count, raises[1].PassiveModifiers[0].Stat, raises[1].PassiveModifiers[0].Percent), Is.EqualTo((1, StatType.MaxHp, 15)));
         }
 

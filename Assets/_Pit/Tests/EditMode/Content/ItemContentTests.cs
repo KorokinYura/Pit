@@ -558,6 +558,28 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
+        /// The warrior's mana costs (Plan 06 M4 Task 3; the numbers are placeholders Yura tunes, and a cost may
+        /// differ by level in any way): each of its active skills but the basic attack costs mana on every level, and the
+        /// first level no more than a new warrior has. The bake refuses a cost on its passives.
+        /// </summary>
+        [Test]
+        public void WarriorManaCosts()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            foreach (string key in new[] { "whirlwind", "battle_cry", "second_wind" })
+            {
+                ref var skill = ref content.Skills[content.FindSkill(new ContentId(key))];
+                Assert.That(skill.AtLevel(1).ManaCost, Is.LessThanOrEqualTo(warrior.BaseStats.MaxMana), key);
+                for (int level = 1; level <= skill.MaxLevel; level++)
+                {
+                    Assert.That(skill.AtLevel(level).ManaCost, Is.GreaterThan(0), $"{key} level {level}");
+                }
+            }
+        }
+
+        /// <summary>
         /// The first armor set (Plan 06 M2 Task 5, Yura's answer 9): cloth_set of the four cloth pieces, a 2-piece and a
         /// 4-piece step, each giving something and the 4-piece one more (the numbers are placeholders Yura tunes, so only
         /// their relations are pinned). No other item ships in a set.

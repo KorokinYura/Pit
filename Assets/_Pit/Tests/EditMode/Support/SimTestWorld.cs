@@ -380,6 +380,12 @@ namespace Pit.Tests.Support
             Request(new RaiseSkillLevelRequest { Character = character, SkillId = new ContentId(skillKey) });
         }
 
+        /// <summary>Sets a unit's mana directly, past the rules.</summary>
+        public void SetMana(Entity unit, int current, int fraction = 0)
+        {
+            EntityManager.SetComponentData(unit, new Mana { Current = current, Fraction = fraction });
+        }
+
         /// <summary>
         /// Sets the level of a skill the character knows directly, adding the skill when it doesn't know it: a setup shortcut
         /// that skips raising. A passive's modifiers follow at the next tick.

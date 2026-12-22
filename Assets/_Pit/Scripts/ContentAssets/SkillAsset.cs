@@ -25,6 +25,9 @@ namespace Pit.ContentAssets
         public float Range;
         public int CooldownTicks;
         [Min(0)]
+        [Tooltip("Mana a use costs, taken when its swing starts and not given back when the hit is wasted; without enough mana it can't be used. Never on a passive, a basic attack, an enemy's skill or a consumable's use skill.")]
+        public int ManaCost;
+        [Min(0)]
         [Tooltip("The physical part of a hit: percent of the user's physical attack, lowered by the target's physical defense; adds to Magic Damage Percent. Only on a skill whose Target is Enemy.")]
         public int DamagePercent;
         [Min(0)]

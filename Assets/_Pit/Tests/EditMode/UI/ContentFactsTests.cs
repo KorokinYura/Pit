@@ -184,6 +184,20 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
+        /// What a use costs stands before the cooldown (Plan 06 M4), and among the next level's lines when it differs. A level
+        /// that costs nothing says nothing, except as the next level of one that costs some.
+        /// </summary>
+        [Test]
+        public void Skill_Tooltip_ManaCost()
+        {
+            AssertLines(_facts.Skill(Id("mana_strike"), 1), "Damage 100% of physical attack", "Range 0.5", "Costs 8 mana", "Cooldown 5 s");
+            AssertLines(_facts.NextLevel(Id("mana_strike"), 1), "Next level:", "Damage 120% of physical attack", "Costs 9 mana");
+            AssertLines(_facts.NextLevel(Id("mana_strike"), 2), "Next level:", "Damage 140% of physical attack", "Cooldown 4 s");
+            AssertLines(_facts.NextLevel(Id("mana_strike"), 3), "Next level:", "Costs 0 mana", "Cooldown 3 s");
+            AssertLines(_facts.Skill(Id("mana_strike"), 4), "Damage 140% of physical attack", "Range 0.5", "Cooldown 3 s");
+        }
+
+        /// <summary>
         /// An effect on a unit at its strength (Plan 06 M3, the group panel's buff tooltip): each modifier part and the damage
         /// per second scaled as the unit has them (EffectRules.ScaleModifier, rounded toward zero).
         /// </summary>
@@ -397,6 +411,21 @@ namespace Pit.Tests.UI
                 new SkillLevelDefinition { Level = 9, GoldCost = 800, Book = "rare_spellbook", CooldownTicks = 100, DamagePercent = 200 },
             });
             content.Skills.Find(skill => skill.Key == "battle_cry").Raises.Add(new SkillLevelDefinition { Level = 4, GoldCost = 300, CooldownTicks = 150, EffectPowerPercent = 150 });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "mana_strike",
+                Target = SkillTarget.Enemy,
+                Range = 0.5f,
+                CooldownTicks = 50,
+                ManaCost = 8,
+                DamagePercent = 100,
+                Raises =
+                {
+                    new SkillLevelDefinition { CooldownTicks = 50, ManaCost = 9, DamagePercent = 120 },
+                    new SkillLevelDefinition { CooldownTicks = 40, ManaCost = 9, DamagePercent = 140 },
+                    new SkillLevelDefinition { CooldownTicks = 30, DamagePercent = 140 },
+                },
+            });
             content.Skills.Add(new SkillDefinition { Key = "bolt", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, MagicDamagePercent = 100, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "hybrid_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5 });

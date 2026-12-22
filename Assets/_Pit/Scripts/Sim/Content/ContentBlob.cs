@@ -397,6 +397,8 @@ namespace Pit.Sim.Content
     public struct SkillLevelBlob
     {
         public int CooldownTicks;
+        /// <summary>Mana a use costs, taken at its swing's start (SkillExecutionSystem); 0: free.</summary>
+        public int ManaCost;
         /// <summary>The physical percent: of the user's Attack, lowered by the target's Defense (CombatRules.CalculateDamage).</summary>
         public int DamagePercent;
         /// <summary>The magic percent: of the user's MagicAttack, lowered by the target's MagicDefense.</summary>
@@ -415,6 +417,12 @@ namespace Pit.Sim.Content
 
         /// <summary>Deals damage: a physical percent, a magic percent, or both.</summary>
         public bool Damages => DamagePercent > 0 || MagicDamagePercent > 0;
+
+        /// <summary>Whether this much mana (whole points) pays a use: the one comparison of the cost, for the simulation and the interface.</summary>
+        public bool IsAffordable(int mana)
+        {
+            return mana >= ManaCost;
+        }
     }
 
     /// <summary>What learning a skill or raising it to a level needs.</summary>

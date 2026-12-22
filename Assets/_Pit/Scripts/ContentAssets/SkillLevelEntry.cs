@@ -24,6 +24,9 @@ namespace Pit.ContentAssets
         [Min(0)]
         public int CooldownTicks;
         [Min(0)]
+        [Tooltip("Mana a use costs on this level; may be above, equal to or below the other levels'. It does not count as the change a raise must bring.")]
+        public int ManaCost;
+        [Min(0)]
         public int DamagePercent;
         [Min(0)]
         public int MagicDamagePercent;

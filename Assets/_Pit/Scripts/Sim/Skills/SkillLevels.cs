@@ -5,9 +5,10 @@ namespace Pit.Sim.Skills
 {
     /// <summary>
     /// The level a use of a skill counts at, the one reader of it: the swing start asks it once per swing (Swing.Level), and
-    /// what the swing lands, cools down and applies follows from that level; hand use and autobattle ask it for the level
-    /// a buff would land at (ExclusiveEffects). It only reads the KnownSkill buffer, through
-    /// KnownLevels. A system creates it in OnCreate and updates it at the start of every OnUpdate; pass it by ref.
+    /// what the swing lands, cools down and applies follows from that level; SkillUsability asks it for the mana cost on every
+    /// check of a ready skill whose user has mana; hand use and autobattle ask it for the level a buff would land at
+    /// (ExclusiveEffects). It only reads the KnownSkill buffer, through KnownLevels. A system creates it in OnCreate and
+    /// updates it at the start of every OnUpdate; pass it by ref.
     /// </summary>
     public struct SkillLevels
     {

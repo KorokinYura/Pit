@@ -137,8 +137,8 @@ namespace Pit.UI.BottomBar
                 int skill = usedSkill.IsNone ? -1 : content.Value.FindSkill(usedSkill);
                 int level = LevelOf(skill, isItem, known, content);
                 float cooldownLeft = CooldownLeft(usedSkill, skill, level, cooldowns, tick, content, rules, stats);
-                bool canBeUsed = default(SkillUseCheck).CanUse(ref content.Value, usedSkill, slot.ItemId, count, _next.Gear);
-                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, canBeUsed, level));
+                var availability = default(SkillUseCheck).Check(ref content.Value, usedSkill, level, slot.ItemId, count, _next.Gear, _next.Mana);
+                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, availability, level));
             }
         }
 

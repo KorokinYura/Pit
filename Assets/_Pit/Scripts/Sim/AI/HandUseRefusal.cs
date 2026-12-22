@@ -58,6 +58,10 @@ namespace Pit.Sim.AI
                     reason = "Not ready yet.";
                     return true;
 
+                case SkillUseResult.NoMana:
+                    reason = "Not enough mana.";
+                    return true;
+
                 case SkillUseResult.RequirementsNotMet:
                     reason = "Requirements not met.";
                     return true;

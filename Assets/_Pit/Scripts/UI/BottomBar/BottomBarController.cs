@@ -121,8 +121,8 @@ namespace Pit.UI.BottomBar
 
         /// <summary>
         /// Uses a slot by hand: a left click or its key. An empty or missing slot sends nothing; nor does one that isn't
-        /// ready, which says how long it still cools down. One that can't be used anyway is sent, for the simulation to
-        /// say why.
+        /// ready, which says how long it still cools down, also when it lacks only mana, which comes back meanwhile. One that
+        /// can't be used anyway is sent, for the simulation to say why.
         /// </summary>
         public void UseSlot(int place)
         {
@@ -131,7 +131,7 @@ namespace Pit.UI.BottomBar
                 return;
             }
 
-            if (slot.SecondsLeft == 0 || !slot.CanBeUsed)
+            if (slot.SecondsLeft == 0 || slot.Availability == SkillAvailability.Blocked)
             {
                 _orders.UseSlot(Shown.Character, index, slot.Content);
             }

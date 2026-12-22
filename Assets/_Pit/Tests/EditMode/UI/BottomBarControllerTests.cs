@@ -24,8 +24,11 @@ namespace Pit.Tests.UI
         [SetUp]
         public void CreateStage()
         {
-            // Whirlwind tied to swords and axes, as shipped; the heroes hold none.
-            _stage = new BottomBarStage(heroes: 2, content: new TestContent().CreateWithBoundWhirlwind());
+            // Whirlwind tied to swords and axes, as shipped; the heroes hold none. It and Second wind cost mana.
+            var content = new TestContent().CreateWithBoundWhirlwind();
+            content.Skills.Find(skill => skill.Key == "whirlwind").ManaCost = 8;
+            content.Skills.Find(skill => skill.Key == "second_wind").ManaCost = 20;
+            _stage = new BottomBarStage(heroes: 2, content: content);
         }
 
         [TearDown]
@@ -179,6 +182,55 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             Assert.That(_stage.Snapshot.Slots[0].CanBeUsed, Is.False, "precondition: no sword or axe");
             Assert.That(_stage.Snapshot.Slots[0].SecondsLeft, Is.GreaterThan(0), "precondition: cooling");
+
+            _stage.Click(_stage.View.Slots[0]);
+
+            AssertUsed((0, "whirlwind", null));
+            Assert.That(_stage.View.CooldownLine.activeSelf, Is.False);
+        }
+
+        /// <summary>Ready but without the mana: the simulation refuses it with "Not enough mana.".</summary>
+        [Test]
+        public void Slot_NoMana_ClickSendsUse()
+        {
+            TakeControl();
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "second_wind");
+            _stage.Sim.SetMana(_stage.Hero, 19);
+            _stage.Refresh();
+            Assert.That(_stage.Snapshot.Slots[0].CanBeUsed, Is.False, "precondition: dimmed");
+
+            _stage.Click(_stage.View.Slots[0]);
+
+            AssertUsed((0, "second_wind", null));
+            Assert.That(_stage.View.CooldownLine.activeSelf, Is.False);
+        }
+
+        /// <summary>Mana comes back while it cools down, so the seconds are the answer, not the simulation's "Not ready yet.".</summary>
+        [Test]
+        public void Slot_NoManaCoolingDown_ClickSaysSeconds()
+        {
+            TakeControl();
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "second_wind");
+            _stage.Sim.SetMana(_stage.Hero, 19);
+            SetReady("second_wind", 25);
+            _stage.Refresh();
+            Assert.That(_stage.Snapshot.Slots[0].CanBeUsed, Is.False, "precondition: dimmed");
+
+            _stage.Click(_stage.View.Slots[0]);
+
+            AssertCooldown($"{_stage.Assets.SkillName(new ContentId("second_wind"))}: 3 s");
+            Assert.That(_stage.Orders.Sent, Is.Empty);
+        }
+
+        /// <summary>Mana missing too changes nothing: waiting doesn't bring the weapon, so the simulation is asked.</summary>
+        [Test]
+        public void Slot_RequirementUnmetCoolingDown_ClickSendsUse()
+        {
+            TakeControl();
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "whirlwind");
+            _stage.Sim.SetMana(_stage.Hero, 0);
+            SetReady("whirlwind", 100);
+            _stage.Refresh();
 
             _stage.Click(_stage.View.Slots[0]);
 

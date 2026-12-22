@@ -105,15 +105,15 @@ namespace Pit.UI.Skills
         /// <summary>A known skill at its level, with its next level's needs below the maximum; one the content lacks at level 1 of 1.</summary>
         private SkillRow ReadKnown(ContentId skillId, in RosterCharacter character, GearTypes gear, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
         {
-            bool canBeUsed = CanUse(skillId, gear, ref content.Value);
             int index = content.Value.FindSkill(skillId);
             if (index < 0)
             {
-                return new SkillRow(skillId, false, canBeUsed, 1, 1, default, character.Level, 0, 0, SkillRow.NoStash);
+                return new SkillRow(skillId, false, CanUse(skillId, 1, character, gear, ref content.Value), 1, 1, default, character.Level, 0, 0, SkillRow.NoStash);
             }
 
             ref var skill = ref content.Value.Skills[index];
             int level = default(KnownLevels).LevelIn(known, ref skill);
+            bool canBeUsed = CanUse(skillId, level, character, gear, ref content.Value);
             // A copy of plain values; at the maximum the maximum's own, which the row doesn't read.
             var next = skill.AtLevel(level + 1).Needs;
             int books = 0;
@@ -140,10 +140,10 @@ namespace Pit.UI.Skills
             stashed = _roster.Snapshot.Value.IsInHub(_character) ? _stash.Of(book) : SkillRow.NoStash;
         }
 
-        /// <summary>For the bar's reasons that apply to a known skill: the window lists no consumable, so only its requirements.</summary>
-        private bool CanUse(ContentId skill, GearTypes gear, ref ContentBlob content)
+        /// <summary>For the bar's reasons that apply to a known skill: the window lists no consumable, so its requirements and its mana.</summary>
+        private bool CanUse(ContentId skill, int level, in RosterCharacter character, GearTypes gear, ref ContentBlob content)
         {
-            return default(SkillUseCheck).CanUse(ref content, skill, default, 0, gear);
+            return default(SkillUseCheck).Check(ref content, skill, level, default, 0, gear, character.Mana) == SkillAvailability.Usable;
         }
 
         private bool IsPassive(ContentId skill, ref ContentBlob content)

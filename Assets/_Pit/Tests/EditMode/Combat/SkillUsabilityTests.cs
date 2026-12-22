@@ -2,6 +2,7 @@ using NUnit.Framework;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -168,6 +169,119 @@ namespace Pit.Tests.Combat
 
             SetReadyTick(sim, hero, Bound, sim.CurrentTick + 1);
             Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.None), "an axe, ready");
+        }
+
+        /// <summary>One point short of the cost: refused, by the check alone and by the swing start.</summary>
+        [Test]
+        public void Check_ManaBelowCost_NoMana()
+        {
+            using var sim = new SimTestWorld(Costly("battle_cry", 8), decisions: false);
+            var hero = Solo(sim);
+            sim.SetMana(hero, 7, fraction: 99);
+
+            var usability = Usability(sim);
+            Assert.That(Check(sim, ref usability, hero, "battle_cry"), Is.EqualTo(SkillUseResult.NoMana));
+
+            sim.OrderSkill(hero, "battle_cry", Entity.Null);
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(hero).Value, Is.EqualTo(SkillUseResult.NoMana), "the swing start");
+        }
+
+        [Test]
+        public void Check_ManaEqualsCost_None()
+        {
+            using var sim = new SimTestWorld(Costly("battle_cry", 8), decisions: false);
+            var hero = Solo(sim);
+            sim.SetMana(hero, 8);
+
+            var usability = Usability(sim);
+
+            Assert.That(Check(sim, ref usability, hero, "battle_cry"), Is.EqualTo(SkillUseResult.None));
+        }
+
+        /// <summary>
+        /// The first refusal wins: what waiting doesn't cure, the cooldown, the mana, the item. No skill costs mana and takes
+        /// an item of its own (the bake refuses it), so the item here is another skill's.
+        /// </summary>
+        [Test]
+        public void Check_Order_RequirementsCooldownManaItem()
+        {
+            var content = BoundWhirlwind();
+            content.Skills.Find(skill => skill.Key == Bound).ManaCost = 8;
+            using var sim = new SimTestWorld(content, decisions: false);
+            var hero = Solo(sim);
+            sim.SetMana(hero, 0);
+            SetReadyTick(sim, hero, Bound, sim.CurrentTick + 100);
+
+            var usability = Usability(sim);
+            Assert.That(Check(sim, ref usability, hero, Bound, Item), Is.EqualTo(SkillUseResult.RequirementsNotMet), "nothing is there");
+
+            sim.Equip(hero, "great_axe", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            Assert.That(Check(sim, ref usability, hero, Bound, Item), Is.EqualTo(SkillUseResult.OnCooldown), "an axe");
+
+            SetReadyTick(sim, hero, Bound, sim.CurrentTick + 1);
+            Assert.That(Check(sim, ref usability, hero, Bound, Item), Is.EqualTo(SkillUseResult.NoMana), "ready");
+
+            sim.SetMana(hero, 8);
+            Assert.That(Check(sim, ref usability, hero, Bound, Item), Is.EqualTo(SkillUseResult.InvalidTarget), "with mana, the item is asked for");
+            Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.None), "without an item");
+        }
+
+        /// <summary>An enemy has no mana, so nothing refuses it for a cost.</summary>
+        [Test]
+        public void Check_Enemy_NeverNoMana()
+        {
+            using var sim = new SimTestWorld(Costly("battle_cry", 8), decisions: false);
+            Solo(sim);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+            Assert.That(sim.EntityManager.HasComponent<Mana>(rat), Is.False, "precondition");
+
+            var usability = Usability(sim);
+
+            Assert.That(Check(sim, ref usability, rat, "battle_cry"), Is.EqualTo(SkillUseResult.None));
+        }
+
+        [Test]
+        public void Check_Consumable_CostsNothing()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            var hero = Solo(sim);
+            sim.Give(hero, Item, 1);
+            sim.SetMana(hero, 0);
+
+            var usability = Usability(sim);
+            Assert.That(Check(sim, ref usability, hero, Skill, Item), Is.EqualTo(SkillUseResult.None));
+
+            sim.OrderSkill(hero, Skill, hero, Item);
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(hero).Value, Is.EqualTo(SkillUseResult.Used));
+        }
+
+        /// <summary>The cost of the level the character knows the skill at, whether it grows or falls with the level.</summary>
+        [TestCase(1, SkillUseResult.None)]
+        [TestCase(2, SkillUseResult.NoMana)]
+        [TestCase(3, SkillUseResult.None)]
+        public void Check_CostAtKnownLevel(int level, SkillUseResult expected)
+        {
+            var content = new LevelledContent().Create();
+            var cry = content.Skills.Find(skill => skill.Key == "battle_cry");
+            (cry.ManaCost, cry.Raises[0].ManaCost, cry.Raises[1].ManaCost) = (15, 16, 10);
+            using var sim = new SimTestWorld(content, decisions: false);
+            var hero = Solo(sim);
+            sim.SetKnownLevel(hero, "battle_cry", level);
+            sim.SetMana(hero, 15);
+
+            var usability = Usability(sim);
+
+            Assert.That(Check(sim, ref usability, hero, "battle_cry"), Is.EqualTo(expected));
+        }
+
+        /// <summary>The test content with one skill costing mana.</summary>
+        private ContentDefinitions Costly(string skillKey, int manaCost)
+        {
+            var content = new TestContent().Create();
+            content.Skills.Find(skill => skill.Key == skillKey).ManaCost = manaCost;
+            return content;
         }
 
         /// <summary>The test content with whirlwind tied to swords and axes, as shipped.</summary>

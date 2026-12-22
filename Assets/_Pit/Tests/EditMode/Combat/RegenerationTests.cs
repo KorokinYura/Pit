@@ -233,6 +233,20 @@ namespace Pit.Tests.Combat
             Assert.That(changed, Is.EqualTo(new Mana { Current = expected, Fraction = expectedFraction }));
         }
 
+        /// <summary>A use's cost goes through the same rule: the hundredths stay, and what isn't there can't be taken.</summary>
+        [TestCase(40, 30, 12, 28, 30)]
+        [TestCase(12, 30, 12, 0, 30)]
+        [TestCase(12, 0, 12, 0, 0)]
+        [TestCase(100, 0, 8, 92, 0)]
+        [TestCase(5, 50, 8, 0, 0)]
+        [TestCase(5, 50, int.MaxValue, 0, 0)]
+        public void Spend_WholePoints_FractionKept(int current, int fraction, int points, int expected, int expectedFraction)
+        {
+            var left = new TestConfig().CreateRegenRules().Spend(new Mana { Current = current, Fraction = fraction }, points, 100);
+
+            Assert.That(left, Is.EqualTo(new Mana { Current = expected, Fraction = expectedFraction }));
+        }
+
         private SimTestWorld Started(ContentDefinitions? content = null, int permille = 10)
         {
             var sim = new SimTestWorld(content, decisions: false, ticks: 1);

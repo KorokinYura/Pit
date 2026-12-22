@@ -161,8 +161,10 @@ namespace Pit.Tests.Performance
         /// The big field of <see cref="BigField_FourGroups_TickUnderCeiling"/> with every character's skill bar full of looped
         /// slots (M2 Task 2): whirlwind, whose requirement the unarmed warriors don't meet, then battle_cry, second_wind,
         /// rage_potion (none drops in the field, so none is held) and heal_potion (bandits may drop it, so a fighter may pick
-        /// some up), over and over, so most decisions ask SkillUsability of every slot. Under the same ceilings; at the end
-        /// of the run no fighter's last attempt was a refused bound slot.
+        /// some up), over and over, so most decisions ask SkillUsability of every slot. The shipped costs and regeneration
+        /// shares make mana move in it (M4 Task 3): the fighters spend and regain some while it is measured, and every
+        /// second one starts the measured ticks almost out of it, the usual state of looped skills in long play. Under the same
+        /// ceilings; at the end of the run no fighter's last attempt was a slot refused for its requirements or its mana.
         /// </summary>
         [Test]
         public void BigField_FullLoopedBars_TickUnderCeiling()
@@ -170,6 +172,7 @@ namespace Pit.Tests.Performance
             Assert.That(WarmUpTicks % BigFieldRun.OrderIntervalTicks, Is.Zero, "the measured ticks start on a walk order tick");
             using var run = new BigFieldRun(fullLoopedBars: true);
             run.Run(WarmUpTicks);
+            run.DrainHalfOfTheFighters();
             run.RememberExperience();
 
             var tickMs = run.Measure(MeasuredTicks, out var searches, out _);
@@ -178,9 +181,12 @@ namespace Pit.Tests.Performance
             var sorted = tickMs.OrderBy(ms => ms).ToArray();
             double p99 = sorted[(int)(sorted.Length * 0.99)];
             int worstTick = Array.IndexOf(tickMs, sorted[sorted.Length - 1]);
-            TestContext.WriteLine($"[Stress] big field, full looped bars ({run.Describe()}): {average:F3} ms per tick (average), p99 {p99:F3} ms, worst {sorted[sorted.Length - 1]:F3} ms (measured tick {worstTick}, {worstTick % BigFieldRun.OrderIntervalTicks} ticks after a walk order, {searches[worstTick].Searches} path requests closing {searches[worstTick].ClosedCells} cells in it)");
+            TestContext.WriteLine($"[Stress] big field, full looped bars ({run.Describe()}): {average:F3} ms per tick (average), p99 {p99:F3} ms, worst {sorted[sorted.Length - 1]:F3} ms (measured tick {worstTick}, {worstTick % BigFieldRun.OrderIntervalTicks} ticks after a walk order, {searches[worstTick].Searches} path requests closing {searches[worstTick].ClosedCells} cells in it); the fighters spent {run.ManaSpent:F2} mana and regained {run.ManaRegained:F2}, and were short of mana for a ready skill in {run.ShortOfManaTicks} fighter ticks");
             Assert.That(average, Is.LessThan(TickCeilingMs));
             Assert.That(sorted[sorted.Length - 1], Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
+            Assert.That(run.ManaSpent, Is.GreaterThan(0.0), "looped skills with a cost were used");
+            Assert.That(run.ManaRegained, Is.GreaterThan(0.0), "mana came back");
+            Assert.That(run.ShortOfManaTicks, Is.GreaterThan(0), "some fighter had a skill ready but too little mana for it");
             run.AssertFightersFoughtThroughout();
             run.AssertNoLoopedSlotRefused();
         }
@@ -967,6 +973,9 @@ namespace Pit.Tests.Performance
             private const float ArrivalDistance = 1f;
             /// <summary>Tied to swords and axes; the warriors are unarmed.</summary>
             private const string UnmetSkill = "whirlwind";
+            /// <summary>The looped skill the fighters spend their mana on; every warrior starts with it, at level 1.</summary>
+            private const string CostlySkill = "battle_cry";
+            private const int ManaHundredths = 100;
 
             private readonly SimTestWorld _sim;
             private readonly float2[] _corners;
@@ -975,14 +984,15 @@ namespace Pit.Tests.Performance
             private readonly Entity[] _walkers;
             private readonly XpTotals _xp;
             /// <summary>
-            /// The full looped bar's pattern, repeated over every slot: the skill whose requirement is unmet, two skills that
-            /// are ready or cooling, and two consumables: rage_potion, which nobody holds, and heal_potion, which a fighter
-            /// may pick up from a bandit's loot.
+            /// The full looped bar's pattern, repeated over every slot: the skill whose requirement is unmet, the costly
+            /// skill, which is ready, cooling or short of mana, second_wind, and two consumables: rage_potion, which nobody holds,
+            /// and heal_potion, which a fighter may pick up from a bandit's loot.
             /// </summary>
             private readonly (string? Skill, string? Item)[] _loopedBar =
             {
-                (UnmetSkill, null), ("battle_cry", null), ("second_wind", null), (null, "rage_potion"), (null, "heal_potion"),
+                (UnmetSkill, null), (CostlySkill, null), ("second_wind", null), (null, "rage_potion"), (null, "heal_potion"),
             };
+            private readonly int _costlySkillMana;
             private long[] _xpBefore = Array.Empty<long>();
             private int _tick;
 
@@ -998,6 +1008,7 @@ namespace Pit.Tests.Performance
                 {
                     content = new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets);
                     content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats.MaxHp = SturdyMaxHp;
+                    _costlySkillMana = content.Skills.Find(skill => skill.Key == CostlySkill).ManaCost;
                     _sim = new SimTestWorld(content, 1, subscene.Find<SimConfigAuthoring>());
                 }
 
@@ -1098,6 +1109,17 @@ namespace Pit.Tests.Performance
 
             public int RepathIntervalTicks { get; }
 
+            /// <summary>The mana the fighters' skills took in the measured ticks, in points.</summary>
+            public double ManaSpent { get; private set; }
+
+            /// <summary>The mana the fighters regained in the measured ticks, in points.</summary>
+            public double ManaRegained { get; private set; }
+
+            /// <summary>
+            /// After how many measured ticks, summed over the fighters, one had its costly skill ready but too little mana for it.
+            /// </summary>
+            public int ShortOfManaTicks { get; private set; }
+
             public string Describe()
             {
                 return $"200×200 shipped field, {SpawnedEnemies} enemies spawned in the field, {_fighters.Length} warriors fighting in zones of {string.Join("/", _zoneNames)}, {_walkers.Length} walkers ordered to the farthest corner every {OrderIntervalTicks} ticks, {UnitCount()} units in the field";
@@ -1136,13 +1158,15 @@ namespace Pit.Tests.Performance
             /// requests come back in <paramref name="searches"/> and the living enemies in the field after it in
             /// <paramref name="livingEnemies"/> (counted outside the timing). With <paramref name="bySystem"/> the ticks run system by
             /// system (<see cref="SimTestWorld.TickBySystem"/>), the times summed into it and the slowest tick's split kept in
-            /// <paramref name="worstSplit"/>.
+            /// <paramref name="worstSplit"/>. The fighters' mana is compared after every tick, outside the timing too
+            /// (<see cref="ManaSpent"/>, <see cref="ManaRegained"/>, <see cref="ShortOfManaTicks"/>).
             /// </summary>
             public double[] Measure(int ticks, out PathSearchCounts[] searches, out int[] livingEnemies, Dictionary<string, double>? bySystem = null, Dictionary<string, double>? worstSplit = null)
             {
                 var tickMs = new double[ticks];
                 searches = new PathSearchCounts[ticks];
                 livingEnemies = new int[ticks];
+                var mana = _fighters.Select(ManaOf).ToArray();
                 var split = new Dictionary<string, double>();
                 var stopwatch = new Stopwatch();
                 for (int i = 0; i < ticks; i++)
@@ -1163,6 +1187,7 @@ namespace Pit.Tests.Performance
                     tickMs[i] = stopwatch.Elapsed.TotalMilliseconds;
                     searches[i] = _sim.LastPathSearches();
                     livingEnemies[i] = LivingEnemies();
+                    CountMana(mana);
                     if (bySystem == null)
                     {
                         continue;
@@ -1248,14 +1273,25 @@ namespace Pit.Tests.Performance
 
             /// <summary>
             /// At the end of the run (checked once, outside the measured ticks), no fighter's last skill attempt was refused for
-            /// its requirements and none swings the bound skill: autobattle skipped the bound slots.
+            /// its requirements or its mana and none swings the bound skill: autobattle skipped the slots it couldn't use.
             /// </summary>
             public void AssertNoLoopedSlotRefused()
             {
                 for (int i = 0; i < _fighters.Length; i++)
                 {
-                    Assert.That(_sim.EntityManager.GetComponentData<LastSkillResult>(_fighters[i]).Value, Is.Not.EqualTo(SkillUseResult.RequirementsNotMet), $"fighter {i}");
+                    Assert.That(_sim.EntityManager.GetComponentData<LastSkillResult>(_fighters[i]).Value, Is.Not.EqualTo(SkillUseResult.RequirementsNotMet).And.Not.EqualTo(SkillUseResult.NoMana), $"fighter {i}");
                     Assert.That(_sim.EntityManager.GetComponentData<Swing>(_fighters[i]).SkillId, Is.Not.EqualTo(new ContentId(UnmetSkill)), $"fighter {i} swung the bound skill");
+                }
+            }
+
+            /// <summary>
+            /// Leaves every second fighter half its costly skill's mana: too little for it now, enough after some regeneration.
+            /// </summary>
+            public void DrainHalfOfTheFighters()
+            {
+                for (int i = 0; i < _fighters.Length; i += 2)
+                {
+                    _sim.SetMana(_fighters[i], _costlySkillMana / 2);
                 }
             }
 
@@ -1273,6 +1309,34 @@ namespace Pit.Tests.Performance
             public void Dispose()
             {
                 _sim.Dispose();
+            }
+
+            /// <summary>Adds each fighter's change since <paramref name="last"/> (hundredths of a point) to what was spent or regained.</summary>
+            private void CountMana(int[] last)
+            {
+                for (int i = 0; i < _fighters.Length; i++)
+                {
+                    int now = ManaOf(_fighters[i]);
+                    ManaSpent += math.max(last[i] - now, 0) / (double)ManaHundredths;
+                    ManaRegained += math.max(now - last[i], 0) / (double)ManaHundredths;
+                    last[i] = now;
+                    ShortOfManaTicks += IsShortOfMana(_fighters[i]) ? 1 : 0;
+                }
+            }
+
+            /// <summary>In hundredths of a point.</summary>
+            private int ManaOf(Entity fighter)
+            {
+                var mana = _sim.EntityManager.GetComponentData<Mana>(fighter);
+                return mana.Current * ManaHundredths + mana.Fraction;
+            }
+
+            /// <summary>Its costly skill has cooled down, so only the mana refuses it.</summary>
+            private bool IsShortOfMana(Entity fighter)
+            {
+                var cooldowns = new SkillCooldownEditor(_sim.EntityManager.GetBuffer<SkillCooldown>(fighter, true));
+                return cooldowns.IsReady(new ContentId(CostlySkill), _sim.CurrentTick)
+                    && _sim.EntityManager.GetComponentData<Mana>(fighter).Current < _costlySkillMana;
             }
 
             private void FillLoopedBar(Entity character)

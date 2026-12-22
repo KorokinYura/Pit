@@ -1433,6 +1433,51 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
+        /// Each level bakes its own mana cost (Plan 06 M4), in any relation to the others: more, less or none; a skill that
+        /// names none is free.
+        /// </summary>
+        [Test]
+        public void Build_ManaCost_OfEachLevel()
+        {
+            var definitions = new TestContent().Create();
+            var whirlwind = Skill(definitions, "whirlwind");
+            whirlwind.ManaCost = 8;
+            whirlwind.Raises.Add(new SkillLevelDefinition { Level = 7, CooldownTicks = 100, DamagePercent = 175, ManaCost = 12 });
+            whirlwind.Raises.Add(new SkillLevelDefinition { Level = 9, CooldownTicks = 100, DamagePercent = 200, ManaCost = 5 });
+            whirlwind.Raises.Add(new SkillLevelDefinition { Level = 11, CooldownTicks = 100, DamagePercent = 225 });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var content = ref blob.Value;
+            ref var baked = ref content.Skills[content.FindSkill(new ContentId("whirlwind"))];
+            Assert.That((baked.AtLevel(1).ManaCost, baked.AtLevel(2).ManaCost, baked.AtLevel(3).ManaCost, baked.AtLevel(4).ManaCost), Is.EqualTo((8, 12, 5, 0)));
+            Assert.That(content.Skills[content.FindSkill(new ContentId("battle_cry"))].AtLevel(1).ManaCost, Is.Zero);
+        }
+
+        /// <summary>
+        /// A cost is never negative, and only a skill a character uses with its own mana has one: not a passive, a basic
+        /// attack, an enemy's skill or a consumable's use skill. A raise that changes only the cost still changes nothing.
+        /// </summary>
+        [Test]
+        public void Build_BadManaCost_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, "whirlwind").ManaCost = -1, "'whirlwind'"),
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, CooldownTicks = 100, DamagePercent = 175, ManaCost = -1 }), "'whirlwind'"),
+                (d => Skill(d, "toughness").ManaCost = 1, "'toughness'"),
+                (d => Skill(d, "toughness").Raises.Add(new SkillLevelDefinition { Level = 3, ManaCost = 1, PassiveModifiers = { new StatModifier { Stat = StatType.MaxHp, Percent = 15 } } }), "'toughness'"),
+                (d => Skill(d, "slash").ManaCost = 1, "'slash'"),
+                (d => Skill(d, "bite").ManaCost = 1, "'bite'"),
+                (d => Skill(d, "poison_bite").ManaCost = 1, "'poison_bite'"),
+                (d => Skill(d, "drink_rage").ManaCost = 1, "'drink_rage'"),
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, CooldownTicks = 100, DamagePercent = 150, ManaCost = 5 }), "'whirlwind'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>
         /// A skill's level 2 needs a character level at least the one every class's Learnable entry for it needs, so a skill
         /// is never raised below the level it is learned at; the error names the skill and the class. The warrior learns
         /// whirlwind from level 5, the cleric second_wind from 1 and the warrior from 3.
