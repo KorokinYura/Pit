@@ -79,6 +79,7 @@ jobs:
         id: licence
         if: steps.tests.outcome == 'failure'
         run: |
+          test ! -f artifacts/editmode-results.xml
           grep -q "No valid Unity Editor license found" artifacts/editmode.log
           sleep 60
 
@@ -87,9 +88,9 @@ jobs:
         env: *unity-account
         with: *edit-mode
 
-      # On main after every run whose tests ran, red or not; elsewhere only when nothing was restored (new packages, or no Library on
-      # main yet), since the repository keeps 10 GB of caches and a Library takes over 1 GB. The key is the restore
-      # step's: the run changes the hashed files, so a key made here again would never be found.
+      # On main after every run whose tests ran, red or not; elsewhere only when nothing was restored (new packages, or
+      # no Library on main yet), since the repository keeps 10 GB of caches and a Library takes over 1 GB. The key is
+      # the restore step's: the run changes the hashed files, so a key made here again would never be found.
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         if: ${{ !cancelled() && hashFiles('artifacts/editmode-results.xml') != '' && (github.ref == 'refs/heads/main' || steps.library.outputs.cache-matched-key == '') }}
         with:
