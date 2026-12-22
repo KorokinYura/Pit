@@ -21,6 +21,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | Agent tooling | done (`2026-12-19-agent-tooling.md`; PRs #58 and #57, the CI) |
 | **06 — combat mechanics** | **in progress**: plan approved (`2026-12-20-06-combat-mechanics.md`, PR #61; 8 milestones); M1 done (PR #62); M2 done (weapon and armor types, magic attack and defense, armor sets; PR #63); M3 done (skill levels, exclusive buffs; PR #66); M4 done (mana, regeneration, toggles; PR #68); next: M5, detailed with Yura first |
 | Visual pass | **in progress**: plan approved (`2026-12-21-visual-pass.md`; 3 milestones: a readable field, hits, map edges, PR #65); M1 done (unit shadows, worn ground, health bars and loot names on Alt, loot icons, the helmet setting; PR #69); M2 (hits) detailed with Yura (2026-12-22), in progress; runs beside 06 in a second clone |
+| Living world | plan approved (PR #71, `2026-12-22-living-world.md`; 3 milestones: wind, meadow grass, water); starts right after the visual pass (Yura, 2026-12-22), in the same second clone |
 | 07 — classes | after 06; plan not written yet |
 | 08 — items and crafting | after 07; plan not written yet |
 | 09 — the start of the game and the world | after 08; plan not written yet |
