@@ -13,11 +13,12 @@ using UnityEngine;
 namespace Pit.UI.Common
 {
     /// <summary>
-    /// What each skill (on each of its levels), consumable, effect (at its own strength; at another, written when first
-    /// asked for), bow's shot and armor set's step gives, written from the baked content a line each, for the tooltips and
-    /// the item card, and which items each set holds. The texts are built when the content changes (a shot's with a
-    /// character's own range when first asked for), so a tooltip only looks one up and no view reads the world. Stats are
-    /// named and written as the stats window has them (<see cref="UiConfig.StatLines"/>).
+    /// What each skill (on each of its levels), consumable, effect, bow's shot and armor set's step gives, written from the
+    /// baked content a line each, for the tooltips and the item card, and which items each set holds. The texts are built
+    /// when the content changes, so a tooltip only looks one up. Two are written when first asked for, then kept until the
+    /// content changes: an effect's at a strength other than its own, from the values kept here, and a shot's with a
+    /// character's own range, which reads the content singleton. Stats are named and written as the stats window has them
+    /// (<see cref="UiConfig.StatLines"/>).
     /// </summary>
     public sealed class ContentFacts
     {
@@ -35,6 +36,7 @@ namespace Pit.UI.Common
         private readonly EntityQuery _content;
         private readonly EntityQuery _simConfig;
         private readonly EntityQuery _effectRules;
+        private readonly EntityQuery _combatRules;
         private readonly EntityQuery _regenRules;
         private readonly Dictionary<ContentId, string> _uses = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _basicAttacks = new Dictionary<ContentId, string>();
@@ -62,6 +64,8 @@ namespace Pit.UI.Common
         private int _toggleWakePercent;
         // How an effect's strength scales its values, as the simulation scales them; read with the content.
         private EffectRules _rules;
+        // How far a skill reaches, as the simulation reaches; read with the content.
+        private CombatRules _combat;
 
         public ContentFacts(World world, UiConfig config)
         {
@@ -70,6 +74,7 @@ namespace Pit.UI.Common
             _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             _simConfig = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
             _effectRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EffectRules>());
+            _combatRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CombatRules>());
             _regenRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<RegenRules>());
         }
 
@@ -84,6 +89,7 @@ namespace Pit.UI.Common
             if (!_content.TryGetSingleton<ContentDatabase>(out var content)
                 || !_simConfig.TryGetSingleton<SimConfig>(out var config)
                 || !_effectRules.TryGetSingleton<EffectRules>(out var rules)
+                || !_combatRules.TryGetSingleton<CombatRules>(out var combat)
                 || !_regenRules.TryGetSingleton<RegenRules>(out var regen)
                 || !content.Blob.IsCreated)
             {
@@ -103,6 +109,7 @@ namespace Pit.UI.Common
             _regenIntervalTicks = regen.IntervalTicks;
             _toggleWakePercent = regen.ToggleWakePercent;
             _rules = rules;
+            _combat = combat;
             _text.Clear().Append(" / ");
             AppendSeconds(_text, _regenIntervalTicks);
             PerInterval = _text.ToString();
@@ -682,7 +689,7 @@ namespace Pit.UI.Common
             }
 
             NewLine().Append(skill.Target == SkillTarget.Group ? "Radius " : "Range ");
-            float range = default(CombatRules).ReachOf(ref skill, new StatBlock { ShotRange = shotRange }).Range;
+            float range = _combat.ReachOf(ref skill, new StatBlock { ShotRange = shotRange }).Range;
             default(NumberText).AppendTenths(_text, (long)math.round(range * 10f));
         }
 

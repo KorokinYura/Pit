@@ -36,7 +36,7 @@ namespace Pit.Tests.UI
         [TearDown]
         public void TearDown()
         {
-            _stage.Dispose();
+            _stage?.Dispose();
         }
 
         /// <summary>
@@ -100,12 +100,7 @@ namespace Pit.Tests.UI
         [Test]
         public void Tooltip_ShotRange_IsTheCharacters()
         {
-            var content = new ArcherContent().Create();
-            var warrior = content.Classes.Find(characterClass => characterClass.Key == "warrior");
-            warrior.Skills.Add(ArcherContent.PowerShot);
-            warrior.Learnable.Add(new LearnableSkillDefinition { Skill = ArcherContent.ArcaneArrow });
-            _stage.Dispose();
-            _stage = new InventoryStage(content: content);
+            UseShots();
             var view = Open();
             var shot = SlotOf(view.ActiveGrid, ArcherContent.PowerShot);
             _stage.Panel.Hover(shot);
@@ -119,14 +114,58 @@ namespace Pit.Tests.UI
             _stage.Panel.Leave(shot);
             _stage.Click(view.Tabs[(int)SkillTab.Learn]);
             _stage.Refresh();
-            var row = view.Rows.Single(shown => shown.gameObject.activeSelf && shown.Drawn.Skill == new ContentId(ArcherContent.ArcaneArrow));
-            _stage.Panel.Hover(row);
+            _stage.Panel.Hover(ArcaneArrowRow(view));
             Assert.That(Drawn(), Does.Contain("\nRange 7\n"), "of a skill to learn too");
+        }
+
+        /// <summary>The pooled window, opened for a character without the bonus after one with it: its shots have their own range again.</summary>
+        [Test]
+        public void Reopen_ForCharacterWithoutShotRange_OwnRange()
+        {
+            UseShots();
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.SetKnownLevel(_stage.Hero, ArcherContent.EagleEye, 1);
+            Sim.Tick(2);
+            var his = Open();
+            var shot = SlotOf(his.ActiveGrid, ArcherContent.PowerShot);
+            _stage.Panel.Hover(shot);
+            Assert.That(Drawn(), Does.Contain("\nRange 7\n"), "precondition: with the bonus");
+            _stage.Panel.Leave(shot);
+            _stage.Panel.Windows.TryCloseFocused();
+
+            var hers = _stage.Panel.Open<SkillsView>(WindowId.Skills, other);
+
+            Assert.That(hers, Is.SameAs(his), "the pooled view");
+            shot = SlotOf(hers.ActiveGrid, ArcherContent.PowerShot);
+            _stage.Panel.Hover(shot);
+            Assert.That(Drawn(), Does.Contain("\nRange 6\n"));
+            _stage.Panel.Leave(shot);
+            _stage.Click(hers.Tabs[(int)SkillTab.Learn]);
+            _stage.Refresh();
+            _stage.Panel.Hover(ArcaneArrowRow(hers));
+            Assert.That(Drawn(), Does.Contain("\nRange 6\n"), "of a skill to learn too");
+        }
+
+        /// <summary>The stage again, with a warrior who knows Power shot and can learn Arcane arrow.</summary>
+        private void UseShots()
+        {
+            var content = new ArcherContent().Create();
+            var warrior = content.Classes.Find(characterClass => characterClass.Key == "warrior");
+            warrior.Skills.Add(ArcherContent.PowerShot);
+            warrior.Learnable.Add(new LearnableSkillDefinition { Skill = ArcherContent.ArcaneArrow });
+            _stage.Dispose();
+            _stage = null!;
+            _stage = new InventoryStage(content: content);
         }
 
         private SkillsView Open()
         {
             return _stage.Panel.Open<SkillsView>(WindowId.Skills, _stage.Hero);
+        }
+
+        private SkillRowView ArcaneArrowRow(SkillsView view)
+        {
+            return view.Rows.Single(shown => shown.gameObject.activeSelf && shown.Drawn.Skill == new ContentId(ArcherContent.ArcaneArrow));
         }
 
         /// <summary>The description's text as drawn, its markup read.</summary>

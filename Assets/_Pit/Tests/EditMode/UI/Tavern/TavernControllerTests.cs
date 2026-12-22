@@ -148,6 +148,7 @@ namespace Pit.Tests.UI.Tavern
         public void Tavern_ListsArcher()
         {
             _stage.Dispose();
+            _stage = null!;
             _stage = new GroupPanelStage(hasWindows: true, content: new ArcherContent().CreateShipped());
             Frame();
             var id = new ContentId(ArcherContent.Archer);

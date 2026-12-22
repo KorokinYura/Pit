@@ -1,11 +1,13 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.Authoring;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Tests.Support;
+using Unity.Collections;
 using Unity.Entities;
 
 namespace Pit.Tests.Integration
@@ -13,7 +15,11 @@ namespace Pit.Tests.Integration
     /// <summary>The archer's first version (Plan 06 M5 Task 6) from the hire to the field, on the shipped content.</summary>
     public sealed class ArcherTests
     {
-        private const int FarmTicks = 6000;
+        // Ten minutes, asked about in thirds.
+        private const int FarmThirds = 3;
+        private const int FarmThirdTicks = 2000;
+        // Set by the player in the stats window: with the default a lone character soon has no enemy in reach and stands still.
+        private const float FarmSearchRadius = 12f;
 
         [Test]
         public void Archer_NotAStarter_RefusedFirst()
@@ -68,20 +74,45 @@ namespace Pit.Tests.Integration
             Assert.That(AreMet(sim, archer, ArcherContent.ArcaneArrow), Is.False, "the Short bow is no magic bow");
         }
 
-        /// <summary>Alone in the shipped field on autobattle it finds enemies, shoots Power shot when it is ready, and gets experience and gold.</summary>
+        /// <summary>
+        /// Alone in the shipped field with the shipped settings and a raised search distance, on autobattle, it goes on killing:
+        /// some in each third of the time. When it falls the player recalls it and sends it again; one that lives and stands
+        /// still gets no help. It shoots Power shot when it is ready, and gets experience and gold.
+        /// </summary>
         [Test]
         public void HiredArcher_Farms()
         {
-            using var sim = NewSim(decisions: true);
+            using var subscene = new SimulationSubscene();
+            var settings = subscene.Find<SimConfigAuthoring>();
+            using var sim = new SimTestWorld(new ArcherContent().CreateShipped(), settings: settings, ticks: 1);
+            sim.Gold = 2 * settings.CreateEconomyRules().HireCost;
             var archer = HireArcher(sim);
+            sim.SetSearchRadius(archer, FarmSearchRadius);
             sim.Gold = 0;
-            sim.SendGroup(sim.CreateGroup(archer), "field");
+            var group = sim.CreateGroup(archer);
+            sim.SendGroup(group, "field");
+            using var died = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<UnitDiedEvent>());
+            var kills = new int[FarmThirds];
             int powerShots = 0;
             uint lastSwing = 0;
 
-            for (int tick = 0; tick < FarmTicks; tick++)
+            for (int tick = 0; tick < FarmThirds * FarmThirdTicks; tick++)
             {
+                if (sim.EntityManager.GetComponentData<Group>(group).Location == Entity.Null)
+                {
+                    sim.Queue(new SendGroupRequest { Group = group, LocationId = new ContentId("field") });
+                }
+                else if (sim.EntityManager.IsComponentEnabled<Fallen>(archer))
+                {
+                    sim.Queue(new RecallGroupRequest { Group = group });
+                }
+
                 sim.Tick();
+                using (var deaths = died.ToComponentDataArray<UnitDiedEvent>(Allocator.Temp))
+                {
+                    kills[tick / FarmThirdTicks] += deaths.Count(death => death.Killer == archer);
+                }
+
                 if (!sim.EntityManager.HasComponent<Swing>(archer))
                 {
                     continue;
@@ -93,6 +124,7 @@ namespace Pit.Tests.Integration
             }
 
             var character = sim.EntityManager.GetComponentData<Character>(archer);
+            Assert.That(kills, Has.All.GreaterThan(0), $"kills by thirds: {string.Join(", ", kills)}");
             Assert.That(character.Level > 1 || character.Xp > 0, Is.True, "experience");
             Assert.That(sim.Gold, Is.GreaterThan(0));
             Assert.That(powerShots, Is.GreaterThan(1));
