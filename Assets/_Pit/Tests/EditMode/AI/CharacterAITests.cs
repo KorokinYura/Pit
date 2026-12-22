@@ -685,6 +685,39 @@ namespace Pit.Tests.AI
             Assert.That(MoveTarget(sim, hero), Is.EqualTo(Position(sim, rat)), "not dropped: it goes for the rat's new spot");
         }
 
+        /// <summary>
+        /// A looped shot whose line a tree blocks is skipped, not tried every tick: the warrior walks toward its target for
+        /// its melee attack, and shoots on the way as soon as the line opens.
+        /// </summary>
+        [Test]
+        public void Autobattle_LoopedShot_BlockedLine_Walks()
+        {
+            var content = new TestContent().Create();
+            content.Skills.Add(new SkillDefinition { Key = "shoot", Target = SkillTarget.Enemy, Range = 7f, CooldownTicks = 1000, DamagePercent = 100, ProjectileSpeed = 12f });
+            content.Locations.Find(location => location.Key == "arena").BlockedCells.Add(new int2(4, 1));
+            using var sim = new SimTestWorld(content);
+            sim.DisableSystem<EnemyDecisionSystem>();
+            var hero = sim.Hire("hero", "warrior");
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(hero);
+            bar[0] = new SkillBarSlot { SkillId = new ContentId("shoot"), IsLooped = true };
+            sim.SendGroup(sim.CreateGroup(hero), "arena");
+            var start = sim.LocalPosition(hero);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(7.5f, 1.5f));
+
+            sim.Tick();
+            Assert.That(MoveTarget(sim, hero), Is.EqualTo(Position(sim, rat)));
+            Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(hero).Value, Is.EqualTo(SkillUseResult.None), "not tried");
+            for (int tick = 0; tick < 100 && sim.EntityManager.GetComponentData<LastSkillResult>(hero).Value == SkillUseResult.None; tick++)
+            {
+                sim.Tick();
+            }
+
+            var result = sim.EntityManager.GetComponentData<LastSkillResult>(hero);
+            Assert.That((result.SkillId, result.Value), Is.EqualTo((new ContentId("shoot"), SkillUseResult.Used)));
+            Assert.That(math.distance(sim.LocalPosition(hero), start), Is.GreaterThan(0.2f), "it walked first");
+            Assert.That(math.distance(sim.LocalPosition(hero), sim.LocalPosition(rat)), Is.GreaterThan(2f), "from far out of melee reach");
+        }
+
         private int SetRetryTicks(SimTestWorld sim, int retryTicks)
         {
             var rules = sim.GetSingleton<DecisionRules>();

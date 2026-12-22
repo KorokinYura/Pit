@@ -144,6 +144,22 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void LyingBody_HasNoShadow()
+        {
+            float diedAt = Kill(_hero);
+
+            var view = BodyView(BodyOf(_hero));
+            Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(1), "precondition: the die clip starts");
+            Assert.That(view.Shadow.enabled, Is.False, "none while it falls");
+
+            var die = HeroBody().Die;
+            DrawAt(diedAt + die.Frames.Length / die.FramesPerSecond + 1f);
+
+            Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(0), "precondition: it lies");
+            Assert.That(view.Shadow.enabled, Is.False, "none while it lies");
+        }
+
+        [Test]
         public void Body_Gone_ViewReleased_PooledViewClean()
         {
             _sim.Equip(_hero, "iron_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
@@ -157,7 +173,8 @@ namespace Pit.Tests.Presentation
             Assert.That(_sim.Bodies(), Is.Empty, "precondition: Rejoin took the body away");
             Assert.That(_frame.Bodies.Count, Is.EqualTo(0));
             Assert.That(view.Root.activeSelf, Is.False, "back in the pool");
-            Assert.That(view.HealthBar.gameObject.activeSelf, Is.True, "its health bar back");
+            Assert.That(view.HealthBar.gameObject.activeSelf, Is.False, "no health bar until a unit needs one");
+            Assert.That(view.Shadow.enabled, Is.True, "its shadow back");
             Assert.That(view.Body.color, Is.EqualTo(_rig.SkinTintOf(_sim, _hero)), "never faded");
             for (int layer = 0; layer < view.Renderers.Length; layer++)
             {
@@ -183,6 +200,51 @@ namespace Pit.Tests.Presentation
             Assert.That(mainHand.enabled, Is.True);
             Assert.That(Item("iron_sword").Look.Worn.Die.Frames, Has.Member(mainHand.sprite), "the sword lies with the body");
             Assert.That(view.Renderers[(int)UnitLayer.OffHand].enabled, Is.False, "the shield is not drawn");
+        }
+
+        /// <summary>
+        /// The helmet switch while the game stands still: a falling body and a lying one are redrawn in the next frame, with
+        /// no bar, shadow or off hand brought back, and the die clip neither starts over nor moves.
+        /// </summary>
+        [Test]
+        public void HelmetsSwitched_RedrawnNextFrame()
+        {
+            _sim.EntityManager.SetComponentData(_hero, new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") });
+            _sim.Equip(_hero, "iron_helmet", _layout.SlotOf(EquipmentSlotKind.Helmet));
+            _sim.Equip(_hero, "wooden_shield", _layout.SlotOf(EquipmentSlotKind.OffHand));
+            float diedAt = Kill(_hero);
+            var view = BodyView(BodyOf(_hero));
+            var die = HeroBody().Die;
+            Assert.That(die.Frames, Has.Length.GreaterThan(2), "precondition: a clip with a middle");
+            DrawAt(diedAt + 1.5f / die.FramesPerSecond);
+            Assert.That(view.Body.sprite, Is.SameAs(die.Frames[1]), "precondition: it falls");
+            Assert.That(IsShown(view, UnitLayer.Helmet), Is.True, "precondition: with its helmet");
+
+            _frame.Settings.ShowHelmets = false;
+            DrawAt(_now);
+
+            Assert.That(_frame.Clock.IsNewTick, Is.False, "precondition: the game stands still");
+            AssertBareheaded(view, 1);
+            Assert.That(view.Body.sprite, Is.SameAs(die.Frames[1]), "the same frame");
+            Assert.That(view.ClipStart, Is.EqualTo(diedAt), "the clip goes on");
+            Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(1), "still falling");
+
+            int last = die.Frames.Length - 1;
+            DrawAt(diedAt + die.Frames.Length / die.FramesPerSecond + 1f);
+            _frame.Settings.ShowHelmets = true;
+            DrawAt(_now);
+            Assert.That(IsShown(view, UnitLayer.Helmet), Is.True, "back on, lying");
+            Assert.That(IsShown(view, UnitLayer.Hair), Is.False);
+
+            _frame.Settings.ShowHelmets = false;
+            DrawAt(_now);
+            AssertBareheaded(view, last);
+            Assert.That(view.Body.sprite, Is.SameAs(die.Frames[last]), "on the last frame");
+            Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(0), "it doesn't fall again");
+            int walks = _frame.Bodies.Walks;
+
+            DrawAt(_now + 1f);
+            Assert.That(_frame.Bodies.Walks, Is.EqualTo(walks), "nothing walked once followed");
         }
 
         [Test]
@@ -225,7 +287,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_frame.Bodies.Count, Is.EqualTo(0));
             Assert.That(view.Root.activeSelf, Is.False, "back in the pool");
-            Assert.That(view.HealthBar.gameObject.activeSelf, Is.True, "its health bar back");
+            Assert.That(view.HealthBar.gameObject.activeSelf, Is.False, "no health bar until a unit needs one");
             Assert.That(view.Renderers[(int)UnitLayer.MainHand].enabled, Is.False, "no gear");
             Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(0), "no longer animated");
 
@@ -422,6 +484,22 @@ namespace Pit.Tests.Presentation
             }
 
             throw new AssertionException($"{entity} is not visible.");
+        }
+
+        /// <summary>A body with its hair instead of its helmet, on a frame of its die clip, and nothing of a standing unit.</summary>
+        private void AssertBareheaded(UnitView view, int frame)
+        {
+            Assert.That(IsShown(view, UnitLayer.Helmet), Is.False, "no helmet");
+            Assert.That(IsShown(view, UnitLayer.Hair), Is.True, "its hair");
+            Assert.That(view.Renderers[(int)UnitLayer.Hair].sprite, Is.SameAs(view.LayerClips[(int)UnitLayer.Hair]!.Die.Frames[frame]), "lying with it");
+            Assert.That(IsShown(view, UnitLayer.OffHand), Is.False, "no off hand");
+            Assert.That(view.Shadow.enabled, Is.False, "no shadow");
+            Assert.That(view.HealthBar.gameObject.activeSelf, Is.False, "no health bar");
+        }
+
+        private bool IsShown(UnitView view, UnitLayer layer)
+        {
+            return view.Renderers[(int)layer].enabled;
         }
 
         /// <summary>The hero's look: its appearance's body (the male and female bodies are drawn apart).</summary>

@@ -123,8 +123,9 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// The name's color where a window names an item (the enhancement window, the forge, the quests): the rarity's name
-        /// color, apart from the slot's background. A card and a tooltip name it in <see cref="UiConfig.ItemNameColor"/>.
+        /// An item's name in its rarity's name color, for the enhancement window (the forge, the quests and the loot's names on
+        /// the field take the same color from the config), apart from the slot's background. Every item's card and tooltip
+        /// name it in <see cref="UiConfig.ItemNameColor"/>, whatever its rarity.
         /// </summary>
         public Color ColorOf(in ShownItem item)
         {
@@ -141,7 +142,7 @@ namespace Pit.UI.Common
             if (_assets.TryGetItem(item.Id, out var asset))
             {
                 AddStats(text, asset, item.Level);
-                AddUse(text, item.Id);
+                AddFact(text, _facts.Use(item.Id));
                 _sets.AppendLine(text, item.Id, SetsOf(item));
             }
         }
@@ -163,7 +164,8 @@ namespace Pit.UI.Common
             var number = default(NumberText);
             AddLine(text, KindLineOf(item.Id, asset));
             AddStats(text, asset, item.Level);
-            AddUse(text, item.Id);
+            AddFact(text, _facts.BasicAttack(item.Id));
+            AddFact(text, _facts.Use(item.Id));
             _sets.AppendBlock(text, item.Id, SetsOf(item));
             if (asset.Description.Length > 0)
             {
@@ -232,13 +234,12 @@ namespace Pit.UI.Common
             }
         }
 
-        /// <summary>What using it gives, a line each; nothing for an item without a use.</summary>
-        private void AddUse(StringBuilder text, ContentId item)
+        /// <summary>What the content says an item gives besides its stats, in their color; nothing for an empty text.</summary>
+        private void AddFact(StringBuilder text, string fact)
         {
-            string use = _facts.Use(item);
-            if (use.Length > 0)
+            if (fact.Length > 0)
             {
-                AddLine(text, Markup.Stat).Append(use).Append(EndColor);
+                AddLine(text, Markup.Stat).Append(fact).Append(EndColor);
             }
         }
 

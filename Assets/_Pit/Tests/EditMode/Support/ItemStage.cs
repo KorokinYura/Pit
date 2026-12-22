@@ -18,8 +18,9 @@ namespace Pit.Tests.Support
     /// The interface's shared parts with a rare one-handed sword (+6 attack, +1 attack and +2 health an upgrade, up to 10), a common
     /// ring (+10% attack, 5 permille of basic crit chance), another (+10 and
     /// +10% attack speed), a potion, a scroll and a trophy (the rat tail), the four robe pieces of the cloth set (two steps:
-    /// 2 pieces defense +1, 4 pieces magic defense +1 and health +10) and a light leather cap of no set; and the test
-    /// content's healing and rage potions, over a world of the test content with the cloth set (<see cref="ClothSetContent"/>).
+    /// 2 pieces defense +1, 4 pieces magic defense +1 and health +10), a light leather cap of no set and a short bow; and
+    /// the test content's healing and rage potions, over a world of the test content with the cloth set
+    /// (<see cref="ClothSetContent"/>) and the bows (<see cref="BowContent"/>).
     /// </summary>
     public sealed class ItemStage : IDisposable
     {
@@ -28,7 +29,7 @@ namespace Pit.Tests.Support
 
         public ItemStage()
         {
-            Sim = new SimTestWorld(new ClothSetContent().Create(), decisions: false);
+            Sim = new SimTestWorld(new BowContent().Add(new ClothSetContent().Create()), decisions: false);
             try
             {
                 Ui = new UiStage(Sim.World);
@@ -77,6 +78,10 @@ namespace Pit.Tests.Support
                 var helmet = Create(catalog, "leather_cap", "Leather cap", ItemKind.Equipment);
                 helmet.Equipment = EquipmentType.Helmet;
                 helmet.Armor = ArmorType.Light;
+                var bow = Create(catalog, BowContent.ShortBow, "Short bow", ItemKind.Equipment);
+                bow.Equipment = EquipmentType.TwoHandedWeapon;
+                bow.Weapon = WeaponType.PhysicalBow;
+                bow.Modifiers.Add(new StatModifierEntry { Stat = StatType.Attack, Flat = 3 });
                 Assets = new ContentAssetIndex(catalog);
                 Parts = new UiParts(Ui, Assets, new Controls());
             }
@@ -108,6 +113,9 @@ namespace Pit.Tests.Support
 
         /// <summary>A light helmet of no set.</summary>
         public ContentId LeatherCap { get; } = new ContentId("leather_cap");
+
+        /// <summary>The test content's short bow, whose shot its world knows.</summary>
+        public ContentId ShortBow { get; } = new ContentId(BowContent.ShortBow);
 
         public SimTestWorld Sim { get; }
 

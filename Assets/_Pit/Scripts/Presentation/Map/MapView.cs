@@ -15,7 +15,7 @@ namespace Pit.Presentation.Map
     /// nothing, with a warning naming it (once per change). After drawing, the drawn map's Walls props are read once into
     /// the shared <see cref="PropIndex"/> (in the view root's space), which the fade, the hover and the pointer read.
     /// The drawn instance's Zones tilemap renderer is disabled, so spawn zones are never drawn in play, and its blending ground
-    /// tiles (road, dirt, dark and dry grass) blend into the grass (<see cref="GroundBlend"/>, built once per drawn map, its runtime tiles destroyed with the map).
+    /// tiles (those with a blend set, see maps.md) blend into the grass (<see cref="GroundBlend"/>, built once per drawn map, its runtime tiles destroyed with the map).
     /// Without the content singleton the watched location freezes and the map stays as drawn.
     /// </summary>
     public sealed class MapView : IDisposable

@@ -465,6 +465,23 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>An enemy's reach is checked on its skills' Range alone (RejectLongEnemyReach), so no unit has a base of it.</summary>
+        [Test]
+        public void Build_BaseShotRange_Throws()
+        {
+            var onClass = new TestContent().Create();
+            onClass.Classes.Find(c => c.Key == "warrior").BaseStats.ShotRange = 10;
+            var onGrowth = new TestContent().Create();
+            onGrowth.Classes.Find(c => c.Key == "warrior").GrowthPerLevel.ShotRange = 1;
+            var onEnemy = new TestContent().Create();
+            onEnemy.Enemies.Find(e => e.Key == "rat").Stats.ShotRange = 10;
+
+            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onGrowth, "warrior"), (onEnemy, "rat") })
+            {
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("ShotRange"), key);
+            }
+        }
+
         [Test]
         public void Build_NegativeClassMana_Throws()
         {
@@ -584,6 +601,37 @@ namespace Pit.Tests.Content
             var definitions = new TestContent().Create();
             Skill(definitions, "toughness").ImpactTicks = 2;
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("toughness"));
+        }
+
+        /// <summary>A skill with a projectile speed is a shot (Plan 06 M5), any other is not.</summary>
+        [Test]
+        public void Build_ProjectileSpeed_Copied()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "slash").ProjectileSpeed = 12f;
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            ref var slash = ref content.Value.Skills[content.Value.FindSkill(new ContentId("slash"))];
+            ref var bite = ref content.Value.Skills[content.Value.FindSkill(new ContentId("bite"))];
+            Assert.That((slash.ProjectileSpeed, slash.IsShot, bite.ProjectileSpeed, bite.IsShot), Is.EqualTo((12f, true, 0f, false)));
+        }
+
+        /// <summary>A projectile speed is finite and never negative, and only an active Enemy skill that is no toggle flies.</summary>
+        [Test]
+        public void Build_BadProjectileSpeed_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Skill(definitions, "slash").ProjectileSpeed = -1f, "'slash' has ProjectileSpeed"),
+                (definitions => Skill(definitions, "slash").ProjectileSpeed = float.NaN, "'slash' has ProjectileSpeed"),
+                (definitions => Skill(definitions, "slash").ProjectileSpeed = float.PositiveInfinity, "'slash' has ProjectileSpeed"),
+                (definitions => (Skill(definitions, "toughness").Target, Skill(definitions, "toughness").ProjectileSpeed) = (SkillTarget.Enemy, 12f), "'toughness' has ProjectileSpeed"),
+                (definitions => (Skill(definitions, "slash").IsToggle, Skill(definitions, "slash").ProjectileSpeed) = (true, 12f), "'slash' has ProjectileSpeed"),
+                (definitions => Skill(definitions, "battle_cry").ProjectileSpeed = 12f, "'battle_cry' has ProjectileSpeed"),
+                (definitions => Skill(definitions, "second_wind").ProjectileSpeed = 12f, "'second_wind' has ProjectileSpeed"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
         }
 
         [Test]
@@ -1154,6 +1202,102 @@ namespace Pit.Tests.Content
             Skill(definitions, "slash").Weapons = WeaponType.OneHandedSword;
 
             AssertSkillThrows(definitions, "slash");
+        }
+
+        /// <summary>
+        /// The skills a class, an enemy or an item names as its basic attack know it (Plan 06 M5), and no other skill; a bow
+        /// names its shot.
+        /// </summary>
+        [Test]
+        public void Build_IsBasicAttack_OfClassesEnemiesAndItems()
+        {
+            using var blob = new ContentBlobBuilder().Build(new BowContent().Create());
+            ref var content = ref blob.Value;
+
+            var basic = new List<ContentId>();
+            for (int i = 0; i < content.Skills.Length; i++)
+            {
+                if (content.Skills[i].IsBasicAttack)
+                {
+                    basic.Add(content.Skills[i].Id);
+                }
+            }
+
+            Assert.That(basic, Is.EquivalentTo(new[] { new ContentId("slash"), new ContentId("bite"), new ContentId(BowContent.Shot) }));
+            Assert.That(content.Items[content.FindItem(new ContentId(BowContent.ShortBow))].BasicAttackSkillId, Is.EqualTo(new ContentId(BowContent.Shot)));
+            Assert.That(content.Items[content.FindItem(new ContentId("rusty_sword"))].BasicAttackSkillId.IsNone, Is.True);
+        }
+
+        /// <summary>
+        /// A bow of either type names its shot and nothing else does; the shot flies to an enemy, hits physically (every
+        /// bow's basic shot does, a magic bow's too) and obeys the rules of every basic attack: no weapon or armor type, no
+        /// raises, no mana cost, no toggle.
+        /// </summary>
+        [Test]
+        public void Build_BadBowAttack_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Item(d, BowContent.ShortBow).BasicAttackSkill = null, "'short_bow'"),
+                (d => Item(d, BowContent.RuneBow).BasicAttackSkill = null, "'rune_bow'"),
+                (d => Item(d, BowContent.RuneBow).BasicAttackSkill = "", "'rune_bow'"),
+                (d => Item(d, "rusty_sword").BasicAttackSkill = BowContent.Shot, "'rusty_sword'"),
+                (d => Item(d, "wooden_shield").BasicAttackSkill = BowContent.Shot, "'wooden_shield'"),
+                (d => Item(d, "copper_ring").BasicAttackSkill = BowContent.Shot, "'copper_ring'"),
+                (d => Item(d, "rage_potion").BasicAttackSkill = BowContent.Shot, "'rage_potion'"),
+                (d => Item(d, "rat_tail").BasicAttackSkill = BowContent.Shot, "'rat_tail'"),
+                (d => Item(d, BowContent.ShortBow).BasicAttackSkill = "slash", "'short_bow'"),
+                (d => Skill(d, BowContent.Shot).ProjectileSpeed = 0f, "'bow_shot'"),
+                (d => Skill(d, BowContent.Shot).Kind = SkillKind.Magic, "'bow_shot'"),
+                (d => Skill(d, BowContent.Shot).MagicDamagePercent = 50, "'bow_shot'"),
+                (d => (Skill(d, BowContent.Shot).DamagePercent, Skill(d, BowContent.Shot).Effect) = (0, "poison"), "'bow_shot'"),
+                (d => Skill(d, BowContent.Shot).Weapons = WeaponType.PhysicalBow, "'bow_shot'"),
+                (d => Skill(d, BowContent.Shot).Raises.Add(new SkillLevelDefinition { CooldownTicks = 30, DamagePercent = 300 }), "'bow_shot'"),
+                (d => Skill(d, BowContent.Shot).ManaCost = 1, "'bow_shot'"),
+                (d => Skill(d, BowContent.Shot).IsToggle = true, "'bow_shot'"),
+            };
+
+            for (int i = 0; i < cases.Length; i++)
+            {
+                var definitions = new BowContent().Create();
+                cases[i].Break(definitions);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(cases[i].Key), $"case {i}");
+            }
+
+            var unknown = new BowContent().Create();
+            Item(unknown, BowContent.ShortBow).BasicAttackSkill = "no_such_skill";
+            Assert.That(() => new ContentBlobBuilder().Build(unknown), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains("'short_bow'"));
+        }
+
+        /// <summary>
+        /// A basic attack, whoever's it is, is no class's or enemy's ordinary skill: used as one it would share the basic
+        /// attack's cooldown and crits. A class may list its own (the characters don't know it as a skill), and an enemy may
+        /// share another's as its own basic attack.
+        /// </summary>
+        [Test]
+        public void Build_BasicAttackAsOrdinarySkill_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Warrior(d).Skills.Add(BowContent.Shot), "'bow_shot'"),
+                (d => Warrior(d).Skills.Add("bite"), "'bite'"),
+                (d => Warrior(d).Learnable.Add(new LearnableSkillDefinition { Skill = BowContent.Shot, Level = 1 }), "'bow_shot'"),
+                (d => Warrior(d).Learnable.Add(new LearnableSkillDefinition { Skill = "bite", Level = 1 }), "'bite'"),
+                (d => Rat(d).Skills.Add(BowContent.Shot), "'bow_shot'"),
+                (d => Rat(d).Skills.Add("slash"), "'slash'"),
+                (d => Rat(d).Skills.Add("bite"), "'bite'"),
+            };
+
+            for (int i = 0; i < cases.Length; i++)
+            {
+                var definitions = new BowContent().Create();
+                cases[i].Break(definitions);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(cases[i].Key), $"case {i}");
+            }
+
+            var shared = new BowContent().Create();
+            Rat(shared).BasicAttackSkill = BowContent.Shot;
+            Assert.That(() => new ContentBlobBuilder().Build(shared).Dispose(), Throws.Nothing, "an enemy's own basic attack may be a bow's");
         }
 
         /// <summary>A consumable's use skill takes no requirement (M2 [builder]): a potion works in any hands.</summary>

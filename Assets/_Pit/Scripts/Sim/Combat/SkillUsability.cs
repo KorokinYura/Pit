@@ -46,11 +46,11 @@ namespace Pit.Sim.Combat
         /// <summary>
         /// None when nothing refuses the use, else the first refusal: IsToggle (a toggle is switched, never used, so no order,
         /// slot or autobattle starts one), RequirementsNotMet (SkillRequirements; waiting doesn't cure it, so it comes before the
-        /// cooldown), OnCooldown, NoMana (the cost of the level the user knows the skill at;
-        /// waiting cures it too), then the item's (CheckItem). A user without equipment (an enemy) holds and wears nothing;
-        /// one without mana (an enemy too) pays nothing, and nor does a consumable's use, whose skill has no cost (the bake
-        /// refuses one). <paramref name="itemId"/> is the consumable the use takes one of; none for a plain
-        /// skill.
+        /// cooldown), OnCooldown (a basic attack while any basic attack of the user is on cooldown: they share one), NoMana
+        /// (the cost of the level the user knows the skill at; waiting cures it too), then the item's (CheckItem).
+        /// A user without equipment (an enemy) holds and wears nothing; one without mana (an enemy too) pays nothing, and nor
+        /// does a consumable's use, whose skill has no cost (the bake refuses one). <paramref name="itemId"/> is the
+        /// consumable the use takes one of; none for a plain skill.
         /// </summary>
         public SkillUseResult Check(Entity user, ref SkillBlob skill, ContentId itemId, BlobAssetReference<ContentBlob> content, uint tick)
         {
@@ -64,7 +64,9 @@ namespace Pit.Sim.Combat
                 return SkillUseResult.RequirementsNotMet;
             }
 
-            if (!new SkillCooldownEditor(_cooldowns[user]).IsReady(skill.Id, tick))
+            var cooldowns = new SkillCooldownEditor(_cooldowns[user]);
+            bool isReady = skill.IsBasicAttack ? cooldowns.IsBasicAttackReady(tick, ref content.Value) : cooldowns.IsReady(skill.Id, tick);
+            if (!isReady)
             {
                 return SkillUseResult.OnCooldown;
             }

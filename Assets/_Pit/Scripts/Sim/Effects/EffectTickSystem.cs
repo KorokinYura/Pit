@@ -75,7 +75,7 @@ namespace Pit.Sim.Effects
                 if (damagePerSecond > 0)
                 {
                     var request = commands.CreateEntity(_damageArchetype);
-                    var source = CreditedSource(unit, effect.Source, living);
+                    var source = living.CreditedSource(effect.Source, unit);
                     commands.SetComponent(request, new DamageRequest { Target = unit, Source = source, Amount = damagePerSecond });
                 }
 
@@ -99,15 +99,6 @@ namespace Pit.Sim.Effects
             }
 
             return expired;
-        }
-
-        /// <summary>
-        /// The effect's source when it is a living unit in the unit's location (LivingUnits), else Entity.Null: a source
-        /// that died, is in the hub, is in another location or was destroyed gets no credit.
-        /// </summary>
-        private Entity CreditedSource(Entity unit, Entity source, in LivingUnits living)
-        {
-            return living.IsAliveInLocationOf(source, unit) ? source : Entity.Null;
         }
 
         /// <summary>0 for an effect missing from content (e.g. removed since a save), so it still runs out.</summary>

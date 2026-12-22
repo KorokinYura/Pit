@@ -394,9 +394,7 @@ namespace Pit.UI.Quests
             }
 
             var content = DetailsScroll.content;
-            float height = line * LineHeight;
-            content.sizeDelta = new Vector2(content.sizeDelta.x, height);
-            DetailsScroll.verticalScrollbar.gameObject.SetActive(height > DetailsScroll.viewport.rect.height);
+            content.sizeDelta = new Vector2(content.sizeDelta.x, line * LineHeight);
         }
 
         /// <summary>The quest's objective lines, placed already: a taken quest's progress, a met one in the success color; the need only elsewhere.</summary>

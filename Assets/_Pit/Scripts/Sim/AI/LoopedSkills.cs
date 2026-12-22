@@ -15,7 +15,7 @@ namespace Pit.Sim.AI
         /// The first looped skill-bar slot that is worth using now: a usable skill (a Self buff the character lacks, a Self
         /// heal or mana restore when the character is below its heal or mana threshold, a Group skill of these when any
         /// living member of the group lacks the effect or is below its threshold, an Ally one for a group member in range
-        /// that needs it, or an Enemy skill on the target in range) or a consumable whose trigger holds (see
+        /// that needs it, or an Enemy skill on the target its reach covers, a shot's line included) or a consumable whose trigger holds (see
         /// TryUseConsumable). A unit "lacks" a buff when it holds neither the effect nor one of its exclusive group at the
         /// level the use counts at or higher (DecisionContext.WantsEffect), so a buff the swing start would refuse is skipped
         /// for the next slot. So is a buff that costs mana while there is nothing to fight (IsWorthItsMana).
@@ -144,7 +144,7 @@ namespace Pit.Sim.AI
 
                 case SkillTarget.Enemy:
                     skillTarget = target;
-                    return target != Entity.Null && context.Body(character).EdgeDistanceTo(context.Body(target)) <= skill.Range;
+                    return target != Entity.Null && context.ReachOf(character, ref skill).Covers(context.Body(character), context.Body(target), context.Line);
 
                 default:
                     return false;
@@ -185,12 +185,13 @@ namespace Pit.Sim.AI
             }
 
             var reach = context.Reach;
+            float range = context.ReachOf(character, ref skill).Range;
             var body = context.Body(character);
             var members = context.GroupEntries[group];
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
-                if (member != character && reach.Reaches(body, context.LocationIndex, member, skill.Range) && IsWanted(member, ref skill, level, ref context))
+                if (member != character && reach.Reaches(body, context.LocationIndex, member, range) && IsWanted(member, ref skill, level, ref context))
                 {
                     return true;
                 }
@@ -213,12 +214,13 @@ namespace Pit.Sim.AI
             }
 
             var reach = context.Reach;
+            float range = context.ReachOf(character, ref skill).Range;
             var body = context.Body(character);
             var members = context.GroupEntries[group];
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
-                if (reach.Reaches(body, context.LocationIndex, member, skill.Range) && IsWanted(member, ref skill, level, ref context))
+                if (reach.Reaches(body, context.LocationIndex, member, range) && IsWanted(member, ref skill, level, ref context))
                 {
                     ally = member;
                     return true;

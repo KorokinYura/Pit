@@ -135,6 +135,15 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Use(Id("fire_flask")), "Physical defense -2, 4 damage per second for 3 s", "Cooldown 1 s");
         }
 
+        /// <summary>A bow's shot on one line, its numbers from the skill, rounded as everywhere; nothing for another item.</summary>
+        [Test]
+        public void BasicAttack_Bow_PercentRangeCooldown()
+        {
+            Assert.That(_facts.BasicAttack(Id(BowContent.ShortBow)), Is.EqualTo("Shoots arrows: 180% of physical attack, range 5.5, every 2.5 s"));
+            Assert.That(_facts.BasicAttack(Id("iron_sword")), Is.Empty);
+            Assert.That(_facts.BasicAttack(Id("no_such_item")), Is.Empty);
+        }
+
         [Test]
         public void Use_ItemWithoutUseSkill_WritesNothing()
         {
@@ -407,6 +416,27 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
+        /// The shot range (Plan 06 M5 Task 2), in tenths of a tile: always what it adds, so with a plus, but an item's total of
+        /// it is written without one, as every total is.
+        /// </summary>
+        [Test]
+        public void StatLine_Tiles_AddedDistance()
+        {
+            var text = new StringBuilder(64);
+            Assert.That(Written(text, StatFormat.Tiles, 0), Is.EqualTo("+0"));
+            Assert.That(Written(text, StatFormat.Tiles, 10), Is.EqualTo("+1 tile"));
+            Assert.That(Written(text, StatFormat.Tiles, 25), Is.EqualTo("+2.5 tiles"));
+            Assert.That(Amount(text, StatFormat.Tiles, 10, false), Is.EqualTo("+1 tile"));
+            Assert.That(Amount(text, StatFormat.Tiles, -5, false), Is.EqualTo("-0.5 tiles"));
+            Assert.That(Amount(text, StatFormat.Tiles, 50, true), Is.EqualTo("+50%"));
+            var line = new StatLine { Format = StatFormat.Tiles };
+            line.AppendTotal(text.Clear(), 10, isPercent: false, _facts.PerInterval);
+            Assert.That(text.ToString(), Is.EqualTo("1 tile"));
+
+            Assert.That(() => line.Append(text.Clear(), 25, _facts.PerInterval), Is.Not.AllocatingGCMemory());
+        }
+
+        /// <summary>
         /// A re-bake destroys the content entity and makes a new one: rebuilt then, from the new entity even with the same blob,
         /// and kept through the gap between.
         /// </summary>
@@ -455,7 +485,9 @@ namespace Pit.Tests.UI
         /// <summary>The test content and a few skills, effects and items of their own.</summary>
         private ContentDefinitions Content()
         {
-            var content = new ClothSetContent().Add(new TestContent().CreateWithBoundWhirlwind());
+            var content = new BowContent().Add(new ClothSetContent().Add(new TestContent().CreateWithBoundWhirlwind()));
+            var shot = content.Skills.Find(skill => skill.Key == BowContent.Shot);
+            (shot.DamagePercent, shot.Range, shot.CooldownTicks) = (180, 5.5f, 25);
             content.Skills.Find(skill => skill.Key == "toughness").Armors = ArmorType.Heavy;
             content.Skills.Find(skill => skill.Key == "spark").Weapons = WeaponType.OneHandedStaff;
             content.Skills.Find(skill => skill.Key == "whirlwind").Raises.AddRange(new[]

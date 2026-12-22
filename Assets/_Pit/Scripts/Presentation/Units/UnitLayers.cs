@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Pit.ContentAssets;
+using Pit.Presentation.Settings;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
@@ -13,10 +14,11 @@ namespace Pit.Presentation.Units
     /// hand, helmet, armor, gloves, boots, cloak), with its look's worn clips; a one-handed weapon in the off hand with its
     /// look's off-hand clips; a cloak also on the second cloak layer with its look's over clips (no other item's over
     /// clips are drawn); its appearance's hairstyle and beard on their layers, in their own colors, the hair hidden while
-    /// the helmet layer shows an item. An item or option without a look (no frames in those clips) is not drawn; one whose
-    /// clips don't match the body's frame counts is not drawn either and logged once. Each item and option is checked once
-    /// per layer and body look and remembered. A villager's outfit is chosen the same way from its pieces' looks (by
-    /// <see cref="GearLook"/>, beside the choice by item id), each piece on its slot's layer.
+    /// the helmet layer shows an item. While <see cref="GameSettings.ShowHelmets"/> is off a character is chosen as if its
+    /// helmet slot were empty; a villager keeps its headwear. An item or option without a look (no frames in those clips) is
+    /// not drawn; one whose clips don't match the body's frame counts is not drawn either and logged once. Each item and
+    /// option is checked once per layer and body look and remembered. A villager's outfit is chosen the same way from its
+    /// pieces' looks (by <see cref="GearLook"/>, beside the choice by item id), each piece on its slot's layer.
     /// Also sorts a view's layers by <see cref="PresentationConfig.LayerOrder"/>, one order whichever way the unit faces
     /// (units are drawn from the front only). The layers play the body's clip and frame (<see cref="UnitAnimator"/>).
     /// </summary>
@@ -24,6 +26,7 @@ namespace Pit.Presentation.Units
     {
         private readonly ContentAssetIndex _assets;
         private readonly PresentationConfig _config;
+        private readonly GameSettings _settings;
         private readonly WornGear _hidden = new WornGear(null, Color.white);
         private readonly Dictionary<(ContentId Item, UnitLayer Layer, BodyLook Body), WornGear> _gear = new Dictionary<(ContentId, UnitLayer, BodyLook), WornGear>();
         // Villagers' outfit pieces, by their look's reference.
@@ -31,14 +34,21 @@ namespace Pit.Presentation.Units
         // The last choice, by UnitLayer value.
         private readonly WornGear[] _shown;
 
-        public UnitLayers(ContentAssetIndex assets, PresentationConfig config)
+        public UnitLayers(ContentAssetIndex assets, PresentationConfig config, GameSettings settings)
         {
             _assets = assets;
             _config = config;
+            _settings = settings;
             int count = Enum.GetValues(typeof(UnitLayer)).Length;
             _shown = new WornGear[count];
             CheckOrder(config.LayerOrder, count);
         }
+
+        /// <summary>
+        /// Whether a character chosen now is drawn with its helmet. No event tells of a change: a drawer that keeps a choice
+        /// compares this with the value it chose under, each frame.
+        /// </summary>
+        public bool ShowsHelmets => _settings.ShowHelmets;
 
         /// <summary>How many times equipment was applied to a view: the sync re-reads it only when it can have changed.</summary>
         public int AppliedCount { get; private set; }
@@ -49,16 +59,18 @@ namespace Pit.Presentation.Units
         /// <summary>
         /// What each layer shows over a body, by <see cref="UnitLayer"/> value: each main slot's item on its layer, and the
         /// appearance's hairstyle (unless the helmet layer shows an item) and beard; nothing on the layers of empty slots,
-        /// of no beard and of what can't be drawn. <paramref name="appearance"/> is null for a character drawn without one
-        /// (<see cref="UnitStyler"/> decides). Valid until the next choice.
+        /// of no beard, of a helmet while <see cref="ShowsHelmets"/> is false and of what can't be drawn.
+        /// <paramref name="appearance"/> is null for a character drawn without one (<see cref="UnitStyler"/> decides).
+        /// Valid until the next choice.
         /// </summary>
         public ReadOnlySpan<WornGear> Choose(BodyLook body, ReadOnlySpan<EquipmentSlot> equipment, Appearance? appearance)
         {
             Array.Fill(_shown, _hidden);
+            bool showsHelmets = ShowsHelmets;
             for (int i = 0; i < equipment.Length; i++)
             {
                 var slot = equipment[i];
-                if (!slot.IsEmpty && TryGetLayer(slot.Kind, out var layer))
+                if (!slot.IsEmpty && TryGetLayer(slot.Kind, out var layer) && (showsHelmets || layer != UnitLayer.Helmet))
                 {
                     _shown[(int)layer] = Resolve(slot.ItemId, layer, body);
                     if (layer == UnitLayer.Cloak)

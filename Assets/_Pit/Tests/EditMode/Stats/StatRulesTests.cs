@@ -106,6 +106,17 @@ namespace Pit.Tests.Stats
             Assert.That(Calc(baseStats, (StatType.MaxMana, -500, 0)).MaxMana, Is.EqualTo(0));
         }
 
+        [Test]
+        public void ShotRange_FlatAdds()
+        {
+            var baseStats = new StatBlock { MaxHp = 100 };
+
+            Assert.That(Calc(baseStats).ShotRange, Is.EqualTo(0));
+            Assert.That(Calc(baseStats, (StatType.ShotRange, 10, 0), (StatType.ShotRange, 5, 0)).ShotRange, Is.EqualTo(15));
+            Assert.That(Calc(baseStats, (StatType.ShotRange, 10, 0), (StatType.ShotRange, 0, 50)).ShotRange, Is.EqualTo(15));
+            Assert.That(Calc(baseStats, (StatType.ShotRange, -10, 0)).ShotRange, Is.EqualTo(0), "never below 0");
+        }
+
         /// <summary>1% of a maximum of 105 is 1.05 points: no part of it is lost.</summary>
         [Test]
         public void Regen_OnePercentOfMax_InHundredths()

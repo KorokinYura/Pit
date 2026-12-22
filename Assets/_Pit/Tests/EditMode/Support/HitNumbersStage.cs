@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Pit.Presentation.Hits;
+using Pit.Presentation.PixelFont;
 using Pit.Presentation.Settings;
 using TMPro;
 using Unity.Entities;
@@ -25,7 +26,7 @@ namespace Pit.Tests.Support
                 Rig = new PresentationRig();
                 Frame = new PresentationFrame(Sim, Rig);
                 Settings = TestSettings.Make();
-                Numbers = new HitNumbers(Sim.World, Frame.Watched, Frame.Clock, Frame.Units, Frame.Projection, Rig.Scene, Rig.Config, Settings, Rig.Destroyer);
+                Numbers = new HitNumbers(Sim.World, Frame.Watched, Frame.Clock, Frame.Units, Frame.Projection, Rig.Scene, Rig.Config, Settings, new PixelTextFactory(Rig.Config), Rig.Destroyer);
                 Hero = Sim.Hire("hero", "warrior");
                 Group = Sim.CreateGroup(Hero);
                 Sim.SendGroup(Group, "field");

@@ -57,13 +57,22 @@ namespace Pit.Sim.Roster
     /// </summary>
     public struct Fallen : IComponentData, IEnableableComponent
     {
-        /// <summary>The tick it died in, for SimConfig.RejoinDelayTicks.</summary>
+        /// <summary>
+        /// The tick it died in, for SimConfig.RejoinDelayTicks. Kept while disabled, for <see cref="HasFallenSince"/>.
+        /// </summary>
         public uint Tick;
         /// <summary>Its <see cref="FallenBody"/>; Entity.Null while it has none (right after a load, until its group goes back in).</summary>
         public Entity Body;
 
         /// <summary>Whether it has been fallen for at least <paramref name="delayTicks"/> (SimConfig.RejoinDelayTicks), so Rejoin takes it.</summary>
         public readonly bool IsPastRejoinDelay(uint tick, int delayTicks) => tick - Tick >= (uint)delayTicks;
+
+        /// <summary>
+        /// Whether its last fall was in <paramref name="tick"/> or later, so what was at its life then is over, although a
+        /// Rejoin may have raised it since, before anyone saw it dead: a projectile launched at it (ProjectileFlightSystem), an
+        /// enemy it hit (EnemyDecisionSystem). A character that never fell has the tick 0, before every launch and hit.
+        /// </summary>
+        public readonly bool HasFallenSince(uint tick) => Tick >= tick;
     }
 
     /// <summary>

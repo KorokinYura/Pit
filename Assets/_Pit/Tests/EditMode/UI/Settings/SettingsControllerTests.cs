@@ -70,7 +70,7 @@ namespace Pit.Tests.UI.Settings
                 string path = Path.Combine(directory, "settings.json");
                 var defaults = new SettingsDefaults(TestSettings.Make());
                 var lines = Catalog.Categories.SelectMany(category => category.Sections).SelectMany(section => section.Lines).ToList();
-                Assert.That(lines.Count(line => line.Kind != SettingsLineKind.Note), Is.EqualTo(6), "three switches, two choices, the stepper");
+                Assert.That(lines.Count(line => line.Kind != SettingsLineKind.Note), Is.EqualTo(8), "four switches, three choices, the stepper");
                 for (int index = 0; index < lines.Count; index++)
                 {
                     var kind = lines[index].Kind;
@@ -134,6 +134,8 @@ namespace Pit.Tests.UI.Settings
             built.ShowHealNumbers = false;
             built.ShowRegenNumbers = true;
             built.Paths = PathDisplay.All;
+            built.HealthBars = HealthBarDisplay.Always;
+            built.ShowHelmets = false;
             built.Window = WindowMode.Windowed;
             built.AutosaveMinutes = 0;
             var catalog = new SettingsCatalog(TestSettings.Make(), new SettingsDefaults(built), _stage.Screen);
@@ -141,7 +143,7 @@ namespace Pit.Tests.UI.Settings
 
             Assert.That(lines.Select(line => (line.Label, line.Default)), Is.EqualTo(new[]
             {
-                ("Damage numbers", 0), ("Heal numbers", 0), ("Regeneration numbers", 1), ("Path display", 2), ("Window mode", 1), ("Autosave", 3),
+                ("Damage numbers", 0), ("Heal numbers", 0), ("Regeneration numbers", 1), ("Path display", 2), ("Health bars", 1), ("Helmets", 0), ("Window mode", 1), ("Autosave", 3),
             }));
             Assert.That(catalog.Categories.Select(category => category.IsDefault), Has.All.False, "the live settings are the shipped ones");
         }
@@ -197,6 +199,53 @@ namespace Pit.Tests.UI.Settings
             Assert.That(line.ChoiceLabels[2].color, Is.EqualTo(_stage.Ui.Config.ChosenColor));
             Assert.That(line.ChoiceLabels[1].color, Is.EqualTo(_stage.Ui.Config.TextColor));
             Assert.That(_stage.SettingsStore.Saved, Has.Count.EqualTo(1));
+        }
+
+        /// <summary>Health bars' buttons Wounded, Always, On Alt, under the section Field, each with its whole label.</summary>
+        [Test]
+        public void HealthBars_InField_WoundedAlwaysOnAlt_LabelsFit()
+        {
+            var field = Catalog.Categories[0].Sections.SingleOrDefault(section => section.Title == "Field");
+            Assert.That(field, Is.Not.Null, "Display's section");
+            var view = Open();
+            var line = Line(view, "Health bars");
+            Assert.That(field!.Lines, Has.Member(line.Line));
+            Assert.That(line.ChoiceLabels.Select(label => label.text), Is.EqualTo(new[] { "Wounded", "Always", "On Alt" }));
+            Assert.That(line.Choices.Select(choice => choice.IsChosen), Is.EqualTo(new[] { true, false, false }), "Wounded by default");
+            foreach (var label in line.ChoiceLabels.Append(line.Label))
+            {
+                Assert.That(label.GetPreferredValues(label.text).x, Is.LessThanOrEqualTo(label.rectTransform.rect.width), label.text);
+            }
+
+            foreach (var (button, value) in new[] { (2, HealthBarDisplay.KeyOnly), (1, HealthBarDisplay.Always), (0, HealthBarDisplay.Wounded) })
+            {
+                line.Choices[button].onClick.Invoke();
+                _stage.Refresh();
+                Assert.That(_stage.Settings.HealthBars, Is.EqualTo(value));
+            }
+
+            Assert.That(_stage.SettingsStore.Saved.Select(saved => saved.HealthBars), Is.EqualTo(new[] { HealthBarDisplay.KeyOnly, HealthBarDisplay.Always, HealthBarDisplay.Wounded }));
+        }
+
+        /// <summary>The helmets' switch, in Display's last section, on by default, its tooltip saying what off does.</summary>
+        [Test]
+        public void Helmets_InCharacters_OnByDefault_SwitchSaved()
+        {
+            var characters = Catalog.Categories[0].Sections.Last();
+            Assert.That(characters.Title, Is.EqualTo("Characters"));
+            var view = Open();
+            var line = Line(view, "Helmets");
+            Assert.That(characters.Lines, Is.EqualTo(new[] { line.Line }));
+            AssertLook(line.Switch!, true);
+            _stage.Hover(line.Tip);
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Helmets and hoods drawn on your characters. Off shows their hair; the helmet still protects."));
+
+            line.Switch!.onClick.Invoke();
+            _stage.Refresh();
+
+            Assert.That(_stage.Settings.ShowHelmets, Is.False);
+            AssertLook(line.Switch, false);
+            Assert.That(_stage.SettingsStore.Saved.Select(saved => saved.ShowHelmets), Is.EqualTo(new[] { false }));
         }
 
         /// <summary>The autosave stepper goes over the choices then Off, both ways round.</summary>

@@ -65,6 +65,7 @@ namespace Pit.Sim.Stats
                 MaxMana = maxMana,
                 HpRegen = ApplyRegen(maxHp, HpRegenPermille, flat.HpRegen, percent.HpRegen),
                 ManaRegen = ApplyRegen(maxMana, ManaRegenPermille, flat.ManaRegen, percent.ManaRegen),
+                ShotRange = Apply(baseStats.ShotRange, flat.ShotRange, percent.ShotRange, 0),
             };
         }
 

@@ -295,7 +295,7 @@ namespace Pit.Tests.UI
             var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
             Assert.That((int)manifest["version"]!, Is.GreaterThanOrEqualTo(18));
             var settings = manifest["settings"]!;
-            Assert.That(((int)settings["w"]!, (int)settings["h"]!), Is.EqualTo((440, 280)));
+            Assert.That(((int)settings["w"]!, (int)settings["h"]!), Is.EqualTo((440, 302)));
             Assert.That(settings["categories"]!["labels"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Display", "Screen", "Game" }));
             Assert.That((string)manifest["message"]!["title"]!, Is.EqualTo("Saved game"));
             Assert.That(((int)manifest["topBar"]!["gear"]!["x"]!, (int)manifest["topBar"]!["gear"]!["w"]!), Is.EqualTo((140, 12)));

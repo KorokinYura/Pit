@@ -8,6 +8,7 @@ using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
+using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
@@ -46,6 +47,8 @@ using Unity.Mathematics;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
 using VContainer;
 using VContainer.Unity;
 using Selection = Pit.Presentation.Follow.Selection;
@@ -181,6 +184,13 @@ namespace Pit.Tests.Presentation
         public void PathLinesFrame_LeavesStateHash()
         {
             Assert.That(RunWatchedField(withReads: true, killsMember: true, readsPaths: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
+        }
+
+        /// <summary>Alt held all the time: every unit's health bar and the names of the loot, some of it a stack nobody takes.</summary>
+        [Test]
+        public void FieldDetailsFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, showsDetails: true), Is.EqualTo(RunWatchedField(withReads: false, showsDetails: true)));
         }
 
         /// <summary>The locations that a group in the hub can be sent to.</summary>
@@ -1148,7 +1158,7 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the dev tools with
         /// the open Debug window run around every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false, bool showsDetails = false)
         {
             using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : null, seed: 3);
             using var rig = new PresentationRig();
@@ -1212,7 +1222,23 @@ namespace Pit.Tests.Presentation
                     container.Resolve<GameSettings>().Paths = PathDisplay.All;
                 }
 
+                using var input = new EditModeInput();
+                if (showsDetails)
+                {
+                    var place = new float2(12.5f, 12.5f);
+                    sim.DropItem("rat_tail", 3, "field", place);
+                    if (withReads)
+                    {
+                        // The generated Dispose, which the container calls, destroys its asset as in play mode.
+                        LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("^PitControls: Destroy may not be called from edit mode"));
+                        container.Resolve<Controls>().Start();
+                        rig.Scene.Camera.transform.position = rig.Scene.ViewRoot.TransformPoint(new IsoProjection(rig.Scene).ToView(place)) + new Vector3(0f, 0f, -10f);
+                        input.Press(Key.LeftAlt);
+                    }
+                }
+
                 int mostPaths = 0;
+                int mostNames = 0;
                 var handOvers = new List<HandOver>();
                 for (int tick = 0; tick < Ticks; tick++)
                 {
@@ -1287,6 +1313,7 @@ namespace Pit.Tests.Presentation
                         }
 
                         mostPaths = Mathf.Max(mostPaths, container.Resolve<PathLines>().Count);
+                        mostNames = Mathf.Max(mostNames, container.Resolve<LootLabels>().Count);
                     }
                 }
 
@@ -1297,6 +1324,12 @@ namespace Pit.Tests.Presentation
                     Assert.That(container.Resolve<BottomBarReader>().Snapshot.Value.Character, Is.EqualTo(hero), "the bar shows the hero");
                     Assert.That(container.Resolve<RosterReader>().Snapshot.Value.Members[0].Character, Is.EqualTo(hero), "the roster lists the hero");
                     Assert.That(container.Resolve<ContentFacts>().Skill(new ContentId("battle_cry")), Is.Not.Empty, "the UI read what the skills give");
+                    if (showsDetails)
+                    {
+                        Assert.That(container.Resolve<FieldDetails>().IsShown, Is.True, "the details were shown");
+                        Assert.That(mostNames, Is.GreaterThan(0), "and the loot named");
+                    }
+
                     if (readsPanel)
                     {
                         var panel = container.Resolve<GroupPanelView>();

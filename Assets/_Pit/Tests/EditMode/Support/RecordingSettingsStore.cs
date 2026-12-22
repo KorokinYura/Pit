@@ -19,6 +19,8 @@ namespace Pit.Tests.Support
                 ShowHealNumbers = settings.ShowHealNumbers,
                 ShowRegenNumbers = settings.ShowRegenNumbers,
                 Paths = settings.Paths,
+                HealthBars = settings.HealthBars,
+                ShowHelmets = settings.ShowHelmets,
                 Window = settings.Window,
             });
         }

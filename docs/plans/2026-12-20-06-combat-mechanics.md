@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and done (2026-12-21, PR #63). M3 detailed with Yura (2026-12-21) and done (2026-12-22, PR #66). M4 detailed with Yura and done (2026-12-22, PR #68). M5 to M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
+**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and done (2026-12-21, PR #63). M3 detailed with Yura (2026-12-21) and done (2026-12-22, PR #66). M4 detailed with Yura and done (2026-12-22, PR #68). M5 detailed with Yura (2026-12-22), in progress. M6 to M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
 
 **Goal:** The combat mechanics the classes of Plan 07 need, each tried in play on first versions of classes or the existing content: weapon and armor types with the skills tied to them, magic attack and magic defense, armor sets, skill levels, exclusive buffs, mana with regeneration and toggles, projectiles and bows, area and multi-hit attacks with skill upgrades, taunt, resurrection, and stun, knockback and charge.
 
@@ -40,7 +40,7 @@
 | M2 — weapon and armor types, magic attack, sets | Items show their weapon or armor type; a warrior skill tied to swords and axes (Whirlwind) is greyed out and not used with no weapon or a shield alone; Toughness gives nothing without heavy body armor (the new `iron_armor`); the stats window shows magic attack and magic defense; jewelry gives magic defense; wearing two pieces of a set shows its partial bonus, four the full one |
 | M3 — skill levels and exclusive buffs | The skills window raises a skill's level for gold and a level (a book for some); the warrior's skills hit harder by level; a stronger buff replaces a weaker one of its group, a weaker one is refused |
 | M4 — mana | Mana bars on the bottom bar and the group panel; skills cost mana; HP and mana come back over time; a mana potion; two warrior stances (toggles) that drain mana, fall asleep without it and wake by themselves |
-| M5 — projectiles and bows | A bow any character can wear: its basic attack shoots arrows; the archer's first version (tavern) with one bow skill; a bandit archer among the enemies; a magic bow with a magic skill on the archer's first version |
+| M5 — projectiles and bows | A bow any character can wear: its basic attack shoots arrows; the archer's first version (tavern) with one bow skill; a bandit archer among the enemies; a magic bow with a magic skill on the archer's first version; an enemy that is hit goes for its attacker from any distance |
 | M6 — area and multi-hit attacks | Whirlwind hits every enemy around the warrior; a skill that hits twice; a passive that upgrades one skill (more hits or a wider area); an area spell or the ice spikes on the elemental mage's first version |
 | M7 — taunt and resurrection | A warrior taunt that turns nearby enemies on it; the healer's first version and a resurrection scroll that raise a dead member where it lies; autobattle using both |
 | M8 — stun, knockback and charge | A skill that stuns, one that knocks back, the warrior's charge between its minimum and maximum range; a boss that can't be stunned forever |
@@ -622,21 +622,206 @@ The whole-PR review (architecture, design, performance, ui) on the milestone dif
 
 ---
 
-## M5 to M8 — outlines
+## M5 — projectiles and bows (detailed)
+
+Branch `plan06-m5-bows`. Yura's answers (2026-12-22, M5 thread, to the builder's eleven proposals), recorded in `docs/design/` with this plan and refined by the task that builds each:
+
+1. A shot is possible only when the straight line to the target crosses no wall, tree, rock or fence. Otherwise the shooter walks until the line opens. Melee does not change.
+2. An enemy that was hit goes for its attacker from any distance, and walks home when nobody has hit it for 5 seconds. **For now** (Yura): it may change with the leash (combat, planned temperament).
+3. The search distance's minimum rises from 3 to 5 tiles, and the bandit archer shoots from 5, so nothing hits a character from outside its search distance. A saved distance below 5 becomes 5.
+4. An arrow flies after its target at 12 tiles a second and hits only it. Neither side can walk out of its way.
+5. When the target dies or leaves the location, the arrow vanishes and nobody is hurt.
+6. The shooter's attack is fixed at the release; the target's defense, the damage spread and the crit are taken at the arrival. The arrow of a shooter that died meanwhile still hurts, but its kill gives no experience or gold, as with poison.
+7. A bow is two-handed, its range 6 tiles; the archer does not run from enemies. A shot hits harder than a melee blow and comes less often: **250% of attack every 3 seconds** (Yura's second answer, instead of the builder's 130% every 1.5 s). Attack speed speeds it up. Passives may raise the range.
+8. The shop sells the Short bow (rank 0, 300 gold) and the magic Rune bow (rank 1, 1500 gold, more magic attack). Any class may hold them.
+9. The class Archer is hired in the tavern, but not as the first character. It starts with the Short bow and the leather armor, knows Power shot (a physical bow only) and learns Arcane arrow (a magic bow only) for gold. Both cost 10 mana, cool down for 8 seconds and have 3 levels.
+10. The bandit archer: 100 health against the bandit's 140, a little less damage, its own loot table with a rare Short bow. Two stand in each of the three bandit zones in place of two bandits; the field's total stays.
+11. Art: an arrow, a magic arrow (Arcane arrow's only; every other shot flies the plain one), icons, and a bandit archer with a real shooting animation. On the player's characters the bow is seen in the hands, with the attack motion they have. A real shooting stance is proposed for Plan 07.
+
+**[builder]** calls: with a basic shot of 250%, the proposed 200% Power shot and 150% Arcane arrow would be weaker than the shot they replace, so they are 400% and 300% (told to Yura, 2026-12-22). Every archer number is a placeholder. The target's line is asked for only when the swing starts: a target that steps behind a tree during the swing or the flight is still hit (answer 4). At the release the usual checks of hit timing hold (alive, there, in range). An enemy with a character in its aggro range attacks the nearest one as before; it goes for its attacker only when there is none, so a warrior in front still protects the archer. Damage over time counts as a hit while its source is alive there. The basic attacks of all weapons share one cooldown, so swapping weapons never gives an extra blow. The archer without a bow strikes with the warrior's `slash`. Arrows in flight are not saved. The shot range is a stat (`ShotRange`, 0 at first, in tenths of a tile) added to the range of every skill that flies. To try it: the archer's passive Eagle eye, +1 tile.
+
+What the balance looks like, for the report and not to be tuned: against no defense the bow makes 83% of attack a second and the sword 100%; defense is taken from each hit, so against a bandit (defense 5) with 15 attack the sword makes 10 a second and the bow 10.8.
+
+**Review Focus for M5:**
+
+1. A target that dies, is recalled or changes location with arrows in the air; two arrows that arrive in one tick when the first kills. → `ProjectileTests.TargetDies_ProjectileGone_NoHit`, `TargetRecalled_…`, `TwoArriveSameTick_FirstKills_SecondNoHit`.
+2. A shooter that never finds a line: an enemy behind a fence it can't walk around, or one seen across a wall. It must not stand still forever or shoot through. → `ShotTests.BlockedLine_WalksUntilClear`, `BlockedLine_Unreachable_PicksAnother`.
+3. An enemy shot from beyond its aggro range whose attacker dies, leaves or can't be reached. → `RetaliationTests.AttackerDead_GoesHome`, `AttackerRecalled_…`, `AttackerUnreachable_Ignored`.
+4. A weapon taken off or swapped during a swing, a cooldown or a flight. → `WeaponAttackTests.BowTakenOffMidSwing_ShotStillLeaves`, `SwapWeapon_CooldownKept`, `SwapWeapon_ArrowKeepsItsDamage`.
+5. A looped bow skill with a sword in hand, or with the line blocked: autobattle goes on. → `CharacterAITests.Autobattle_SkipsUnusableLoopedSkill_UsesNext` (a bow skill), `Autobattle_LoopedShot_BlockedLine_Walks`.
+
+### Task 1: projectiles in the simulation
+
+**Reviewers:** architecture, design, performance
+**Read:** design combat.md (Hits and damage, Hit timing, Bows and ranged attacks), characters-and-progression.md (Levels and experience: credit); guidelines systems, tick, movement, content, testing
+
+**Files:**
+- Create: `Sim/Combat/Projectile.cs`, `Sim/Combat/ProjectileFlightSystem.cs`.
+- Modify: `ContentAssets/SkillAsset.cs` (`float ProjectileSpeed`, tiles a second, 0: none), `ContentDefinitions.cs`, `ContentAssetConverter.cs`, `ContentBlob.cs` (`SkillBlob.ProjectileSpeed`, `bool IsShot => ProjectileSpeed > 0f`), `SkillContentBuilder.cs`, `SkillImpactSystem.cs`, `SkillHits.cs`, `Tests/EditMode/Support/SimStateHasher.cs`.
+- Test: `Tests/EditMode/Combat/ProjectileTests.cs` (new), `Content/ContentBlobTests.cs`.
+
+**Interfaces:**
+- Produces: `struct Projectile : IComponentData { Entity Target; Entity Source; ContentId SkillId; int Level; StatBlock SourceStats; int2 Crit; uint LaunchTick; ulong SourceId; bool LastStep; }` on an entity with `LocalTransform`, `PhysicsVelocity`, `PhysicsWorldIndex` and the shooter's `LocationId`; no collider, no mass, no gravity, so nothing touches it and physics only moves it by its velocity (checked in the 6.6.0 package: `PhysicsWorldBuilder` takes a body with `PhysicsVelocity` and without `PhysicsMass` as kinematic, gravity factor 0). It is no unit: no `PersistentId`, `Team` or `Health`.
+- `SkillImpactSystem.Land`: for a skill with `IsShot` each collected target gets a projectile at the shooter's position instead of `SkillHits.Request`; `SourceStats` and `Crit` (`CombatRules.CritOf`) are the shooter's now.
+- `ProjectileFlightSystem` (`SimActionGroup`, after `SkillImpactSystem`, before `EffectTickSystem`), in the order of `LaunchTick`, then `SourceId`, then the target's `PersistentId`: a projectile whose target is not alive in its location (or fell since the launch) is destroyed; one whose position is within the target's body radius of its center arrives: `SkillHits.Request` with the projectile's stats, crit and level, then it is destroyed; any other gets the velocity toward the target's center of `ProjectileSpeed`, at most what brings it there in one step; that step is its last (`LastStep`), and at the next look it arrives wherever its target has walked meanwhile, so no speed outruns it. A shot at a touching target may arrive in the tick it left.
+- Credit: the `DamageRequest.Source` is the shooter while it is alive in the target's location, else `Entity.Null` (`LivingUnits`, as `EffectTickSystem` has it); an effect keeps the shooter as its source, as effects do.
+- Bake: `ProjectileSpeed` below 0 or not finite is refused, and one above 0 on a skill that is passive, a toggle or does not target an enemy.
+
+- [ ] **Step 1: Write the failing tests:** `Impact_LaunchesProjectile_NoDamageYet`, `Arrives_AfterDistanceOverSpeed` (6 tiles at 12/s: tick 5 or 6 after the release), `PointBlank_HitsAtOnce`, `TargetWalksAway_StillHit`, `HitsOnlyItsTarget` (an enemy in between is unhurt), `TargetDies_ProjectileGone_NoHit`, `TargetRecalled_ProjectileGone_NoHit`, `TwoArriveSameTick_FirstKills_SecondNoHit` ("first" by `ApplyDamageSystem`'s order, the lower source id: it gets the kill; the second does no damage and its effect lands on nobody), `AttackFixedAtRelease` (a buff that ends in flight), `DefenseAtArrival`, `ShooterDied_StillHurts_NoReward`, `ShooterRecalled_NoReward`, `EffectLandsAtArrival`, `EnemyShot_HitsCharacter`, `SameSeed_SameResult` (state hash); the bake refusals.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above. Projectiles are created and destroyed through one Temp ECB per system.
+- [ ] **Step 4:** Run the `Combat`, `Effects`, `Content`, `Integration` EditMode tests: green. Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/combat.md` (the flight built), `guidelines/tick.md`, `systems.md` (a projectile is a body without a collider). Commit `feat: projectiles`.
+
+### Task 2: a clear line and the shot range
+
+**Reviewers:** architecture, design, performance, ui
+**Read:** design combat.md (Enemies, Hit timing, Autobattle, Bows and ranged attacks), world-and-locations.md (Locations: ranges), interface-character-windows.md (Stats); guidelines movement, systems, requests, testing
+
+**Files:**
+- Create: `Sim/Combat/ShotLine.cs`, `Sim/Combat/SkillReach.cs`.
+- Modify: `SkillHits.cs`, `Sim/Units/UnitComponents.cs` (`SkillUseResult.NoClearLine = 110`), `Sim/Stats/StatType.cs` (`ShotRange = 180`), `StatBlock.cs`, `StatRules.cs`, `Sim/Combat/CombatRules.cs`, `Sim/AI/DecisionContext.cs`, `CharacterDecisionSystem.cs`, `AutobattleTargets.cs`, `TargetPick.cs` (`TargetReach`), `LoopedSkills.cs`, `ManualOrders.cs`, `HandUseTarget.cs`, `HandUseRefusal.cs`, `EnemyDecisionSystem.cs`, `UI/Common/StatFormat.cs`, `UiConfig`'s `StatLines`, the stats window's prefab and manifest (one more line).
+- Test: `Tests/EditMode/Combat/ShotTests.cs` (new), `AI/CharacterAITests.cs`, `AI/EnemyTests.cs`, `AI/HandUseTests.cs`, `Stats/StatRulesTests.cs`, `UI/StatsViewTests.cs`.
+
+**Interfaces:**
+- Consumes: Task 1's `SkillBlob.IsShot`.
+- Produces: `struct ShotLine { ShotLine(in CollisionWorld world); bool IsClear(float2 from, float2 to); }`: a `CastRay` between the two centers against `CollisionLayers.ForQuery(CollisionLayers.Wall)`; units never block. `struct SkillReach { float Range; bool NeedsLine; bool Covers(in UnitBody user, in UnitBody target, in ShotLine line); }`, the distance checked first, the line only for a shot in range; `CombatRules.ReachOf(ref SkillBlob skill, in StatBlock userStats)` gives it: `Range`, plus `ShotRange / 10` for a shot. **Every** range check of an enemy- or ally-targeted skill goes through it, in the AI and at the swing start; a skill that does not fly behaves as before.
+- `StatType.ShotRange`: an int in tenths of a tile, never below 0, final base 0; a base or growth on a class or an enemy is refused when content is baked (enemy reach is checked on `Range`). The stats window's line "Shot range" shows it as "+1 tile" ("+0" without any).
+- `SkillHits`: at the swing start a shot whose line is blocked is refused with `NoClearLine`, after `OutOfRange`; at the impact the range is checked again through the same `ReachOf`, the line is not asked. By hand: "No clear shot."
+- AI: `Engage` attacks when the reach covers the target; in range with the line blocked it walks on toward the target (`StopDistance` 0 plus its radius) until the line opens, or stands when it may not walk. `TargetReach.CanReach`: connected cells first, the reach only when they are not. An enemy (candidate) the character can attack from where it stands is always a candidate, a dropped one too, as in melee today. An enemy picks a skill only when its reach covers the target, and walks on when only the line is missing. `HandUseTarget.PickEnemy` and an idle manual character's strike take the nearest enemy the reach covers.
+
+- [ ] **Step 1: Write the failing tests:** `ShotTests.Line_WallTreeFence_Blocked`, `Line_UnitsBetween_Clear`, `SwingStart_BlockedLine_NoClearLine`, `Melee_AcrossWall_StillHits`, `TargetBehindTreeMidSwing_StillShot`, `BlockedLine_WalksUntilClear`, `BlockedLine_Unreachable_PicksAnother`, `InRange_ClearLine_Stands`, `ShotRange_AddsToShots_NotToMelee`, `ShotRange_AtImpact_NotWasted`; `Autobattle_LoopedShot_BlockedLine_Walks`; `Enemy_Shoots_FromItsRange`, `Enemy_BlockedLine_Approaches`; `HandUse_NoClearLine_SaysSo`, `HandUse_PicksNearestWithClearLine`, `ManualIdle_ShootsInReach`; `StatRulesTests.ShotRange_FlatAdds`; the bake refusal; `StatsViewTests.ShotRange_Tiles`.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above.
+- [ ] **Step 4:** Run the whole EditMode suite: green; `StressTests` through `tools/run-editmode-tests.ps1` (pending if the editor is open): the melee cases must not get slower, since a melee reach never casts a ray. Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/` (combat.md, world-and-locations.md's ranges, interface-character-windows.md), `guidelines/movement.md` (Ranges: the exception for shots). Commit `feat: shots need a clear line`.
+
+### Task 3: enemies answer their attacker, and the search minimum
+
+**Reviewers:** architecture, design, performance
+**Read:** design combat.md (Enemies, Autobattle: search distance), README.md (Saving); guidelines systems, saving, testing
+
+**Files:**
+- Create: `Sim/Combat/LastAttacker.cs`.
+- Modify: `ApplyDamageSystem.cs`, `Sim/Units/UnitFactory.cs` (enemies only), `EnemyDecisionSystem.cs`, `Sim/AI/DecisionRules.cs`, `Authoring/SimConfigAuthoring.cs`, `Save/Load/CharacterRestorer.cs`, `Tests/EditMode/Support/` (`TestConfig`, `SimStateHasher`).
+- Content: the config object in `Simulation.unity` and the authoring defaults: `MinSearchRadius` 5, `RetaliationTicks` 50. `TestConfig` keeps its minimum of 3 (tests of the search distance and the focus modes set 3); `SimConfigAuthoringTests` expects the game's 5.
+- Test: `Tests/EditMode/AI/RetaliationTests.cs` (new), `Save/SaveLoaderTests.cs`, `Authoring/SimConfigAuthoringTests.cs`.
+
+**Interfaces:**
+- Produces: `struct LastAttacker : IComponentData { Entity Unit; uint Tick; }` on enemies, written by `ApplyDamageSystem` for each applied hit **with** a source (a hit without one leaves it). `DecisionRules.RetaliationTicks` (config, at least 1).
+- `EnemyDecisionSystem.TryFindTarget`: the characters in aggro range as before; with none it can reach, its `LastAttacker.Unit` while that is alive in its location, `tick - Tick < RetaliationTicks`, and it can walk to it or hit it from where it stands. It is the enemy's `EnemyTarget` like any other, so Defend counts it. Later the enemy walks home as today.
+- `SearchRadiusOf`: a saved distance above 0 and below the minimum loads as the minimum, **silently** (the minimum was raised); a negative one or one above the maximum still warns.
+
+- [ ] **Step 1: Write the failing tests:** `RetaliationTests.HitFromAfar_GoesForAttacker`, `NotHitForRetaliationTicks_GoesHome`, `HitAgain_KeepsChasing`, `CharacterInAggroRange_ComesFirst`, `AttackerDead_GoesHome`, `AttackerRecalled_GoesHome`, `AttackerUnreachable_Ignored`, `PoisonOfLivingSource_Counts`, `SourcelessHit_KeepsAttacker`, `Neighbors_NotPulled`; `SaveLoaderTests.SearchRadius_BelowRaisedMinimum_SilentlyRaised`, `SearchRadius_AboveMaximum_ClampedWithWarning`; the config refusal.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above. The attacker is looked at only when the sensor found nobody.
+- [ ] **Step 4:** Run the `AI`, `Combat`, `Save`, `Authoring`, `Integration`, `Content` EditMode tests: green. Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/combat.md` (Enemies; the Search distance bullet's clamp; planned bows). Commit `feat: enemies answer their attacker`.
+
+### Task 4: bows
+
+**Reviewers:** architecture, design, performance, ui
+**Read:** design combat.md (Bows and ranged attacks), items-and-enhancement.md (Item model, Equipment slots, Ranks), interface-character-windows.md (Inventory: the item card), character-graphics.md; guidelines content, items, systems, saving, testing; architecture art-pipeline.md
+
+**Files:**
+- Create: `Sim/Combat/WeaponAttack.cs`.
+- Modify: `ContentAssets/ItemAsset.cs` (`SkillAsset? BasicAttack`), definitions, converter, `ContentBlob.cs` (`ItemBlob.BasicAttackSkillId`, `SkillBlob.IsBasicAttack`), `ItemContentBuilder.cs`, `SkillContentBuilder.cs`, `SkillHits.cs`, `SkillExecutionSystem.cs`, `SkillImpactSystem.cs`, `SkillUsability.cs`, `CharacterDecisionSystem.cs`, `CharacterRestorer.cs` (cooldowns), `UI/Common/ItemText.cs`.
+- Content: skill `bow_shot` (enemy, range 6, 250% physical, cooldown 30 ticks, impact 4, physical, projectile speed 12); items `short_bow` (physical bow, rank 0, 300 gold, +3 attack) and `rune_bow` (magic bow, rank 1, 1500 gold, +4 attack, +8 magic attack, enhanced to 10 by +1 attack and +1 magic attack a level), both two-handed with `bow_shot`; both in `general_store`. Looks and icons from the art branch, whose PNGs (all of them, Tasks 5 to 7's too) are imported here with their right settings.
+- Test: `Tests/EditMode/Combat/WeaponAttackTests.cs` (new), `Content/ContentBlobTests.cs`, `Content/ItemContentTests.cs`, `Save/SaveLoaderTests.cs`, `UI/` (the item card).
+
+**Interfaces:**
+- Consumes: Task 1's `ProjectileSpeed`, Task 2's `SkillReach`.
+- Produces: `WeaponAttack.Of(ContentId classId, DynamicBuffer<EquipmentSlot> equipment, ref ContentBlob content) → ContentId`: the main hand's item's `BasicAttackSkillId`, else the class's; the one answer for the AI and any reader. `SkillBlob.IsBasicAttack`, baked true for every skill a class, an enemy or an item names as its basic attack, replaces `SkillHits.IsBasicAttack` (deleted).
+- `SkillUsability.Check`: a basic attack is on cooldown while **any** basic attack of the unit is. `CharacterRestorer` cuts a saved cooldown of any basic attack at its own longest, as the class's today.
+- Bake: a physical or magic bow without `BasicAttack` is refused, and one on any other item; a basic attack of an item obeys the basic attack's rules (`RejectBadFixedSkills`) and is a shot at an enemy; a skill that is a basic attack somewhere may not be an ordinary skill of a class or an enemy.
+- The item card of a bow: "Shoots arrows: 250% of physical attack, range 6, every 3 s", from the content.
+
+- [ ] **Step 1: Write the failing tests:** `WeaponAttackTests.Bow_AnyClass_Shoots`, `NoBow_ClassAttack`, `Shot_UsesBasicCrit`, `AttackSpeed_ShortensShot`, `MagicBow_BasicShotPhysical`, `SwapWeapon_CooldownKept`, `BowTakenOffMidSwing_ShotStillLeaves`, `SwapWeapon_ArrowKeepsItsDamage`, `Autobattle_WithBow_StaysAtRange`, `WarriorWithBow_WhirlwindSkipped`; the bake refusals; `ItemContentTests.ShippedBows`, `Store_SellsBows`; `SaveLoaderTests.BowCooldown_RoundTrip`; the card's line.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above.
+- [ ] **Step 4:** Run the whole EditMode suite: green. Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/` (combat.md, items-and-enhancement.md, interface-character-windows.md, character-graphics.md), `guidelines/content.md`. Commit `feat: bows`.
+
+### Task 5: arrows on the screen
+
+**Reviewers:** architecture, performance
+**Read:** design character-graphics.md, combat.md (Bows and ranged attacks); architecture presentation-units-and-world.md, performance-tests.md, measurements.md; guidelines testing
+
+**Files:**
+- Create: `Presentation/Projectiles/ProjectileView.cs`, `ProjectileViews.cs`.
+- Modify: `ContentAssets/SkillAsset.cs` (`Sprite? ProjectileSprite`, required with a `ProjectileSpeed`), `Presentation/PresentationConfig.cs` (`ProjectileHeight`), `PresentationLoop.cs` (after the units, before the numbers), the presentation's container registration, `Tests/PlayMode/ScreenshotTour.cs`.
+- Content: `bow_shot` gets `arrow`.
+- Test: `Tests/EditMode/Presentation/ProjectileViewsTests.cs` (new), `Performance/StressTests.cs`, the rendered performance test's scene.
+
+**Interfaces:**
+- Consumes: Task 1's `Projectile`.
+- Produces: `ProjectileViews.Sync(float now)` over an `EntityViewSet<ProjectileView>` of the watched location: the sprite of the projectile's skill, `ProjectileHeight` above the ground, turned along its way on the screen, gliding between the last two ticks as the units do, sorted with them. It is drawn at its target when the hit's number appears (`ProjectileFlightSystem` arrives a tick after the body was reached). A new location or a vanished target releases it. No allocation per frame once the pool is warm.
+- `StressTests`: `BigField_Archers_TickUnderCeiling` (`BigField_FullLoopedBars`'s case with a bow in every hand and arrows in the air), a 528-unit crowd case with bows in the walled locations (`CrowdRun`, walled: lines open and close there, which restarts paths), which prints the path requests and closed cells and asserts how many arrows fly and how many enemies chase an attacker beyond their aggro range (a low `AggroRange` in the case, so many do), and `ProjectileViews_100Flying_SyncUnderCeiling`; the ceilings are those of the sibling tests, the numbers go to `measurements.md`.
+
+- [ ] **Step 1: Write the failing tests:** `Launch_ViewAppears`, `Flight_ViewGlidesBetweenTicks`, `View_TurnedAlongItsWay`, `Arrival_ViewReleasedWithTheNumber`, `OtherLocation_NotDrawn`, `WatchedChanges_Released`, `SkillSprite_Used`; the two stress cases; the converter refuses a shot without a sprite.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above. The tour gains a picture with arrows in the air.
+- [ ] **Step 4:** Run the `Presentation` EditMode tests: green; the performance tests and the tour (pending if the editor is open). Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/character-graphics.md`, `presentation-units-and-world.md`, `measurements.md`. Commit `feat: arrows on the screen`.
+
+### Task 6: the archer
+
+**Reviewers:** architecture, design, ui
+**Read:** design characters-and-progression.md (Classes, First versions of classes), skills.md (Skill levels, Weapon skills), interface-village-windows.md (The tavern window), interface-bars-and-panels.md (What a skill … gives); guidelines content, testing
+
+**Files:**
+- Content: class `archer` (not a starter; 80 health +8, 12 attack +2, 8 magic attack +1, 3 defense +1, 100 mana +5, the warrior's crits, body and look; basic attack `slash`; `StartingGear` `short_bow`, `leather_armor`). Skills: `power_shot` (from the start; range 6, 400/440/480% physical, 10 mana, cooldown 80, impact 4, physical, speed 12, sprite `arrow`, `Weapons` physical bow); `arcane_arrow` (learned at level 2 for 500 gold; 300/330/360% magic, kind magic, sprite `arcane_arrow`, `Weapons` magic bow, the rest the same); their levels 2 and 3 at character level 4 and 7 for 400 and 1000 gold; `eagle_eye` (a passive learned at level 3 for 500 gold, one level, `ShotRange` +10). Icons from the art branch. The catalog lists them.
+- Modify: `UI/Common/ContentFacts.cs`.
+- Test: `Tests/EditMode/Content/ItemContentTests.cs`, `AI/CharacterAITests.cs`, `UI/ContentFactsTests.cs`, `UI/Tavern/TavernControllerTests.cs`, `Tests/EditMode/Integration/` (a hired archer farms).
+
+**Interfaces:**
+- A shot's tooltip: "Shoots an arrow", and the range with the character's `ShotRange` in it where the tooltip knows the character ("Range 7"), the content's elsewhere.
+
+- [ ] **Step 1: Write the failing tests:** `ArcherContent` (gear, skills, needs), `Archer_NotAStarter_RefusedFirst`, `Hire_Archer_WearsBow_PowerShotLooped`, `Autobattle_Archer_PowerShotThenShots`, `Autobattle_SkipsUnusableLoopedSkill_UsesNext` (Arcane arrow with the Short bow), `EagleEye_ShootsFromSeven`, `Shot_Tooltip_RangeWithBonus`, `Tavern_ListsArcher`.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above.
+- [ ] **Step 4:** Run the whole EditMode suite: green. Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/` (characters: the first version built; skills.md; the interface files). Commit `feat: the archer's first version`.
+
+### Task 7: the bandit archer
+
+**Reviewers:** design, performance
+**Read:** design world-and-locations.md (Enemies and spawning, The big field), combat.md (Enemies); guidelines content, testing; architecture maps.md, art-pipeline.md
+
+**Files:**
+- Content: skill `bandit_shot` (as `bow_shot`, range 5); enemy `bandit_archer` (100 health, 13 attack, 4 defense, radius 0.3, aggro 6, 100 experience, 6–14 gold, `bandit_shot` as its basic attack, its own look); loot `bandit_archer_loot` (the bandit's entries, and `short_bow` at 20 permille). `field`: three zones of two archers each (`zone_13` to `zone_15`), each on some of the cells of one bandit zone, `RespawnTicks` 300; the bandits' counts 8, 7, 8 become 6, 5, 6. A throwaway batchmode script repaints the cells (`maps.md`).
+- Test: `Content/ShippedFieldTests.cs`: a bandit camp's own enemies may stand together (`bandit` and `bandit_archer`; every other pair keeps its distance), the archers' zones lie inside the camp, the order by distance counts them as bandits, and the total is unchanged; `AI/EnemyTests.cs`.
+
+- [ ] **Step 1: Write the failing tests:** `ShippedField_TwoArchersInEachBanditZone`, `ShippedField_TotalUnchanged`, `BanditArcher_WeakerThanBandit`, `BanditArcher_OutsideAggro_AnswersShot`.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Paint and add the content.
+- [ ] **Step 4:** Run the `Content`, `AI`, `Integration` EditMode tests: green; `StressTests`' big field (pending if the editor is open). `console get` clean.
+- [ ] **Step 5:** `docs/design/world-and-locations.md`. Commit `feat: bandit archers`.
+
+### Task 8: the art (cloud)
+
+**Reviewers:** none of its own; the imports are reviewed with Tasks 4 to 7.
+
+Runs first, beside Tasks 1 to 3: drawn in the cloud with the repo's scripts and the skill `pit-pixel-art`, pushed as PNGs with their manifest entries on `plan06-m5-bows-art`, merged by the PC session before Task 4. Projectiles, pointing right, the pivot in the middle: `arrow`, `arcane_arrow` (glowing, blue-violet). Gear sheets for the hands on the shared rig, all clips, as `great_axe` has them: `short_bow`, `rune_bow`. Icons 32×32: `short_bow`, `rune_bow`, `power_shot`, `arcane_arrow`, `eagle_eye`, and the class icon `archer` as the warrior's. The unit `bandit_archer`: the bandit's rig and clips, lighter clothes and a hood, a bow in hand, and an attack clip that draws the string and releases on the hit frame (2 of 5).
+
+### M5 end
+
+The whole-PR review (architecture, design, performance, ui) on the milestone diff, its fixes as `fix: milestone review findings`; the screenshot tour attached to the PR; the Status line, `roadmap.md` and the design README's state paragraph updated last; Yura's go before merge. The visual pass runs beside it: merge `origin/main` before the review and again before the merge.
+
+---
+
+## M6 to M8 — outlines
 
 
 Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions below are asked then, the answers recorded in `docs/design/`, and the milestone's tasks written into this file. The task lists are a first cut.
-
-### M5 — projectiles and bows
-
-- Tasks (first cut): (1) a projectile entity (velocity, target, owner, skill), launched at the impact, hit checked on arrival; the open bow questions of the design README answered first. (2) A bow overrides its holder's basic attack with a shot (a bow skill on the weapon item); the AI stays in shot range. (3) The projectile view (sprite, rotation) and its pool; a stress case with many arrows. (4) The archer's first version (class asset `archer`, in the tavern, not a starter), a bow skill, the magic bow and a magic skill; the bandit archer enemy with its own loot table.
-- To ask (design README section 6, Bows): the arrow's speed, whether it follows its target, what a miss means, what is checked again on arrival; whether enemies' arrows can be dodged by walking (no, if it follows); the bandit archer's look (an art task) and where it spawns.
 
 ### M6 — area and multi-hit attacks, skill upgrades
 
 - Tasks (first cut): (1) area targets in `SkillHits`: around the user or around the target, with a radius and an optional cap on targets, walls blocking as for group skills. (2) Multi-hit: a hit count with an interval, each hit rolled on its own. (3) Upgrade passives: a passive that names an active skill and adds hits, radius or damage percent to it. (4) The elemental mage's first version (in the tavern) with an area spell, or the ice spikes on projectiles.
 - Real content: Whirlwind made an area attack around the warrior (its description already promises it); a two-hit skill; one upgrade passive.
 - To ask: the area shapes needed (circle around the user, around the target; a cone?), whether area hits can crit and show one number each, whether the ice spikes come here or with the mage in Plan 07.
+
+From M5: projectiles are handled in the order launch tick, shooter, target; two hits of one swing on one target need one more key (the hit's index), else their rolls depend on chunk order.
 
 ### M7 — taunt and resurrection
 

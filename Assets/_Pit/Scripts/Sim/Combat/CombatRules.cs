@@ -121,6 +121,17 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
+        /// How far a skill reaches in this user's hands: its Range, and for a shot the user's ShotRange (tenths of a tile)
+        /// on top and a clear line.
+        /// </summary>
+        public SkillReach ReachOf(ref SkillBlob skill, in StatBlock userStats)
+        {
+            return skill.IsShot
+                ? new SkillReach(skill.Range + (userStats.ShotRange / 10f), needsLine: true)
+                : new SkillReach(skill.Range, needsLine: false);
+        }
+
+        /// <summary>
         /// Ticks from a swing's start to its impact: baseImpactTicks * 100 / speedPercent (the matching speed, percent,
         /// 100 = base, never below StatRules.MinSpeedPercent), never below 1; a base of 0 stays 0 (lands in the start tick).
         /// </summary>

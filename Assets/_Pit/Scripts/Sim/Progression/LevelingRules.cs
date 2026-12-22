@@ -35,7 +35,7 @@ namespace Pit.Sim.Progression
                 MagicCritPower = baseStats.MagicCritPower + growthPerLevel.MagicCritPower * levelsGained,
                 MagicAttack = baseStats.MagicAttack + growthPerLevel.MagicAttack * levelsGained,
                 MagicDefense = baseStats.MagicDefense + growthPerLevel.MagicDefense * levelsGained,
-                // A regeneration has no base to grow (UnitContentChecks): StatRules starts it from the maximum.
+                // A regeneration and ShotRange have no base to grow (UnitContentChecks): StatRules starts the former from the maximum.
                 MaxMana = baseStats.MaxMana + growthPerLevel.MaxMana * levelsGained,
             };
         }

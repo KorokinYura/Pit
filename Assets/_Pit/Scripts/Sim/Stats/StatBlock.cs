@@ -35,6 +35,8 @@ namespace Pit.Sim.Stats
         public int HpRegen;
         /// <summary>See <see cref="StatType.ManaRegen"/>; only final stats have it, as <see cref="HpRegen"/>.</summary>
         public int ManaRegen;
+        /// <summary>See <see cref="StatType.ShotRange"/>; only final stats have it, as <see cref="HpRegen"/>.</summary>
+        public int ShotRange;
 
         public int Get(StatType stat)
         {
@@ -58,6 +60,7 @@ namespace Pit.Sim.Stats
                 case StatType.MaxMana: return MaxMana;
                 case StatType.HpRegen: return HpRegen;
                 case StatType.ManaRegen: return ManaRegen;
+                case StatType.ShotRange: return ShotRange;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }
@@ -84,6 +87,7 @@ namespace Pit.Sim.Stats
                 case StatType.MaxMana: MaxMana = value; break;
                 case StatType.HpRegen: HpRegen = value; break;
                 case StatType.ManaRegen: ManaRegen = value; break;
+                case StatType.ShotRange: ShotRange = value; break;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }
@@ -107,7 +111,8 @@ namespace Pit.Sim.Stats
                 && MagicDefense == other.MagicDefense
                 && MaxMana == other.MaxMana
                 && HpRegen == other.HpRegen
-                && ManaRegen == other.ManaRegen;
+                && ManaRegen == other.ManaRegen
+                && ShotRange == other.ShotRange;
         }
 
         public override bool Equals(object obj)
@@ -117,7 +122,7 @@ namespace Pit.Sim.Stats
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(HashCode.Combine(MaxHp, Attack, Defense, DebuffResist, AttackSpeed, MoveSpeed, CastSpeed), MagicAttack, MagicDefense, MaxMana, HpRegen, ManaRegen);
+            return HashCode.Combine(HashCode.Combine(MaxHp, Attack, Defense, DebuffResist, AttackSpeed, MoveSpeed, CastSpeed), MagicAttack, MagicDefense, MaxMana, HpRegen, ManaRegen, ShotRange);
         }
     }
 }

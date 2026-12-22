@@ -40,6 +40,7 @@ namespace Pit.Sim.Content
                 entry.MaxStack = definition.MaxStack;
                 entry.Equipment = definition.Equipment;
                 entry.Weapon = definition.Weapon;
+                entry.BasicAttackSkillId = BuildBasicAttack(definition, skills, ids);
                 entry.Armor = definition.Armor;
                 entry.Rank = definition.Rank;
                 entry.Price = definition.Price;
@@ -87,6 +88,36 @@ namespace Pit.Sim.Content
             }
 
             useSkill = skill;
+            return skillId;
+        }
+
+        /// <summary>
+        /// A physical or magic bow names the shot its holder's basic attack is, and nothing else names one (Plan 06 M5). It
+        /// flies to an enemy (RejectBadProjectileSpeed lets nothing else fly) and is a physical hit alone, since a magic bow's
+        /// basic shot is physical too; what else every basic attack must be is RejectBadFixedSkills'.
+        /// </summary>
+        private ContentId BuildBasicAttack(ItemDefinition definition, List<SkillDefinition> skills, KnownIds ids)
+        {
+            bool isBow = definition.Weapon == WeaponType.PhysicalBow || definition.Weapon == WeaponType.MagicBow;
+            bool hasAttack = !string.IsNullOrEmpty(definition.BasicAttackSkill);
+            if (isBow != hasAttack)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' {(isBow ? "is a bow, so it needs a basic attack" : "is not a bow, so it has no basic attack")}.");
+            }
+
+            if (!hasAttack)
+            {
+                return default;
+            }
+
+            var skillId = _keys.ResolveRequired(definition.BasicAttackSkill!, ids.Skills, "skill", definition.Key);
+            var skill = skills.Find(candidate => candidate.Key == definition.BasicAttackSkill);
+            bool isPhysical = skill.Kind == SkillKind.Physical && skill.DamagePercent > 0 && skill.MagicDamagePercent == 0;
+            if (skill.ProjectileSpeed <= 0f || !isPhysical)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Bow '{definition.Key}' needs a basic attack that flies (ProjectileSpeed above 0) and deals physical damage only; '{skill.Key}' does not.");
+            }
+
             return skillId;
         }
 

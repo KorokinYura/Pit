@@ -120,12 +120,15 @@ namespace Pit.Authoring
         [Header("AI")]
         [Min(0f)]
         public float ReturnHomeDistance = 0.2f;
+        [Min(1)]
+        [Tooltip("An enemy that was hit goes for its attacker from any distance, while no character it can reach is in its aggro range, and walks home once nobody has hit it for this many ticks.")]
+        public int RetaliationTicks = 50;
         [Min(0f)]
         [Tooltip("A new character's autobattle search distance: how far from its body (edge distance) it looks for enemies and loot.")]
         public float DefaultSearchRadius = 8f;
         [Min(0f)]
         [Tooltip("The smallest search distance a character can set; no enemy attack or enemy-targeted skill may reach farther (checked at bake). Above 0.")]
-        public float MinSearchRadius = 3f;
+        public float MinSearchRadius = 5f;
         [Min(0f)]
         [Tooltip("The largest search distance a character can set.")]
         public float MaxSearchRadius = 20f;
@@ -294,7 +297,7 @@ namespace Pit.Authoring
 
         /// <summary>
         /// Throws ArgumentException unless 0 &lt; MinSearchRadius ≤ DefaultSearchRadius ≤ MaxSearchRadius and
-        /// RegroupStopDistance ≤ RegroupDistance and UnreachableRetryTicks ≥ 1.
+        /// RegroupStopDistance ≤ RegroupDistance and UnreachableRetryTicks ≥ 1 and RetaliationTicks ≥ 1.
         /// </summary>
         public DecisionRules CreateDecisionRules()
         {
@@ -313,9 +316,15 @@ namespace Pit.Authoring
                 throw new ArgumentException($"SimConfigAuthoring needs UnreachableRetryTicks ({UnreachableRetryTicks}) >= 1.");
             }
 
+            if (RetaliationTicks < 1)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs RetaliationTicks ({RetaliationTicks}) >= 1.");
+            }
+
             return new DecisionRules
             {
                 ReturnHomeDistance = ReturnHomeDistance,
+                RetaliationTicks = RetaliationTicks,
                 DefaultSearchRadius = DefaultSearchRadius,
                 MinSearchRadius = MinSearchRadius,
                 MaxSearchRadius = MaxSearchRadius,

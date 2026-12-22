@@ -14,9 +14,9 @@ namespace Pit.UI.Common
 {
     /// <summary>
     /// What each skill (on each of its levels), consumable, effect (at its own strength; at another, written when first
-    /// asked for) and armor set's step gives, written from the baked content a line each, for the tooltips and the item card, and which items
-    /// each set holds. The texts are built when the content changes, so a tooltip only looks one up and no view reads the
-    /// world. Stats are named and written as the stats window has them (<see cref="UiConfig.StatLines"/>).
+    /// asked for), bow's shot and armor set's step gives, written from the baked content a line each, for the tooltips and
+    /// the item card, and which items each set holds. The texts are built when the content changes, so a tooltip only looks
+    /// one up and no view reads the world. Stats are named and written as the stats window has them (<see cref="UiConfig.StatLines"/>).
     /// </summary>
     public sealed class ContentFacts
     {
@@ -37,6 +37,7 @@ namespace Pit.UI.Common
         private readonly EntityQuery _regenRules;
         private readonly Dictionary<ContentId, string> _skills = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _uses = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _basicAttacks = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _effects = new Dictionary<ContentId, string>();
         // Each skill's texts by level (index 0 = level 1).
         private readonly Dictionary<ContentId, LevelTexts> _levels = new Dictionary<ContentId, LevelTexts>();
@@ -136,6 +137,9 @@ namespace Pit.UI.Common
         /// <summary>What using an item gives; empty for an item without a use skill.</summary>
         public string Use(ContentId item) => Find(_uses, item);
 
+        /// <summary>The basic attack an item gives whoever holds it, on one line (a bow's shot); empty for an item without one.</summary>
+        public string BasicAttack(ContentId item) => Find(_basicAttacks, item);
+
         /// <summary>
         /// What a skill needs, a line for its weapons ("Weapon: sword, axe") and one for its armor ("Armor: heavy"); a line
         /// the gear doesn't meet (SkillRequirements) in <see cref="UiConfig.WarningColor"/>. Empty for a skill that needs nothing.
@@ -222,6 +226,7 @@ namespace Pit.UI.Common
             _scaledEffects.Clear();
             _effectValues.Clear();
             _uses.Clear();
+            _basicAttacks.Clear();
             _effects.Clear();
             _setSteps.Clear();
             _setOfItems.Clear();
@@ -264,6 +269,12 @@ namespace Pit.UI.Common
                 {
                     _uses[item.Id] = TextOf(ref blob, ref blob.Skills[skill], 1, isUse: true);
                 }
+
+                int basicAttack = item.BasicAttackSkillId.IsNone ? -1 : blob.FindSkill(item.BasicAttackSkillId);
+                if (basicAttack >= 0)
+                {
+                    _basicAttacks[item.Id] = ShotOf(ref blob.Skills[basicAttack]);
+                }
             }
 
             for (int i = 0; i < blob.Sets.Length; i++)
@@ -272,6 +283,21 @@ namespace Pit.UI.Common
                 _setSteps[set.Id] = StepsOf(ref set);
                 _setPieces[set.Id] = set.ItemIds.ToArray();
             }
+        }
+
+        /// <summary>
+        /// "Shoots arrows: 250% of physical attack, range 6, every 3 s": a bow's shot by the skill's own numbers, before the holder's
+        /// attack speed and shot range; the bake gives only bows one, and only a physical shot.
+        /// </summary>
+        private string ShotOf(ref SkillBlob shot)
+        {
+            ref var level = ref shot.AtLevel(1);
+            var number = default(NumberText);
+            _text.Clear();
+            number.AppendWhole(_text.Append("Shoots arrows: "), level.DamagePercent).Append("% of physical attack, range ");
+            number.AppendTenths(_text, (long)math.round(shot.Range * 10f)).Append(", every ");
+            AppendSeconds(_text, level.CooldownTicks);
+            return _text.ToString();
         }
 
         /// <summary>"2 pieces: Physical defense +1", "4 pieces: Magic defense +1, Max health +10", each modifier in &lt;nobr&gt;.</summary>

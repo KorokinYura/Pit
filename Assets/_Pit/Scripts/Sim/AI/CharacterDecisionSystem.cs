@@ -34,7 +34,8 @@ namespace Pit.Sim.AI
     /// ended the way of that one. With more unreachable enemies than DroppedTarget.Capacity, a walk toward a new target
     /// waits for the failed search's RepathTick (IsWalkHeld).
     /// Autobattle looks for enemies and loot only within the character's own SearchRadius (edge distance from its body).
-    /// Melee range is checked through walls (as for enemies).
+    /// Every range is a SkillReach (CombatRules.ReachOf): melee range is checked through walls (as for enemies), a shot needs
+    /// a clear line.
     /// A swinging character (Swing enabled) gets no ActionIntent, potions included, until its swing has landed.
     /// </summary>
     [UpdateInGroup(typeof(SimInputGroup))]
@@ -57,7 +58,7 @@ namespace Pit.Sim.AI
         {
             _characters = SystemAPI.QueryBuilder()
                 .WithAll<Character, PersistentId, LocalTransform, BodyRadius, LocationId, Control, SearchRadius>()
-                .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot>()
+                .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot, EquipmentSlot>()
                 .WithAllRW<ManualOrder, DroppedTarget>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
                 .WithPresent<Swing>()
@@ -79,6 +80,7 @@ namespace Pit.Sim.AI
             state.RequireForUpdate<SimConfig>();
             state.RequireForUpdate<MovementRules>();
             state.RequireForUpdate<DecisionRules>();
+            state.RequireForUpdate<CombatRules>();
             state.RequireForUpdate<ObservedGroup>();
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<ContentDatabase>();
@@ -104,7 +106,10 @@ namespace Pit.Sim.AI
             var stats = SystemAPI.GetComponentLookup<FinalStats>(true);
             var groupEntries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
             var movement = SystemAPI.GetSingleton<MovementRules>();
-            var sensor = new UnitSensor(SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, movement.SensorMargin, persistentIds, dead, radii, transforms);
+            var combat = SystemAPI.GetSingleton<CombatRules>();
+            var collisionWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
+            var line = new ShotLine(collisionWorld);
+            var sensor = new UnitSensor(collisionWorld, movement.SensorMargin, persistentIds, dead, radii, transforms);
             var living = new LivingUnits(teams, dead, state.EntityManager);
             var context = new DecisionContext
             {
@@ -120,6 +125,8 @@ namespace Pit.Sim.AI
                 Usability = _usability,
                 Levels = _levels,
                 Hits = _hits,
+                Combat = combat,
+                Line = line,
                 PersistentIds = persistentIds,
                 Transforms = transforms,
                 Radii = radii,
@@ -135,6 +142,7 @@ namespace Pit.Sim.AI
                 Velocities = SystemAPI.GetComponentLookup<PhysicsVelocity>(true),
                 GroundItems = SystemAPI.GetComponentLookup<GroundItem>(true),
                 Inventories = SystemAPI.GetBufferLookup<InventorySlot>(true),
+                Equipment = SystemAPI.GetBufferLookup<EquipmentSlot>(true),
                 Healths = healths,
                 Stats = stats,
                 HealThresholds = SystemAPI.GetComponentLookup<HealThreshold>(true),
@@ -149,8 +157,8 @@ namespace Pit.Sim.AI
                 Swings = SystemAPI.GetComponentLookup<Swing>(true),
                 Tactics = SystemAPI.GetComponentLookup<GroupTactics>(true),
                 Picks = new TargetPick(SystemAPI.GetComponentLookup<EnemyTarget>(true), groupMembers),
-                HandTargets = new HandUseTarget(sensor, living, persistentIds, transforms, radii, healths, stats, groupMembers, groupEntries),
-                Candidates = new NativeList<SensedUnit>(16, Allocator.Temp),
+                HandTargets = new HandUseTarget(sensor, line, combat, living, persistentIds, transforms, radii, healths, stats, groupMembers, groupEntries),
+                Candidates = new NativeList<TargetCandidate>(16, Allocator.Temp),
                 HitTargets = new NativeList<Entity>(8, Allocator.Temp),
             };
             var groups = _groups.ToEntityArray(Allocator.Temp);
@@ -223,16 +231,15 @@ namespace Pit.Sim.AI
 
         private void Decide(Entity character, in NavGridView map, NativeArray<Entity> enemies, NativeArray<Entity> items, ref DecisionContext context)
         {
-            int classIndex = context.Content.Value.FindClass(context.Characters[character].ClassId);
-            if (classIndex < 0)
+            if (context.Content.Value.FindClass(context.Characters[character].ClassId) < 0)
             {
                 // A class removed from content since the character was saved: nothing sensible to do.
                 context.MoveIntents.SetComponentEnabled(character, false);
                 return;
             }
 
-            ref var characterClass = ref context.Content.Value.Classes[classIndex];
-            ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(characterClass.BasicAttackSkillId)];
+            var basicAttackId = default(WeaponAttack).Of(context.Characters[character].ClassId, context.Equipment[character], ref context.Content.Value);
+            ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(basicAttackId)];
             if (context.IsFollowingOrders(character))
             {
                 _manualOrders.FollowManualOrder(character, ref basicAttack, ref context);
@@ -253,7 +260,7 @@ namespace Pit.Sim.AI
                 : GroupTargetMode.Defend;
             // Spread searches only from the character itself and, idle, stands: it keeps to no leader.
             var leader = mode == GroupTargetMode.Spread ? Entity.Null : ReachableLeader(character, group, map, ref context);
-            var target = _targets.FindReachableTarget(character, group, mode, leader, map, enemies, basicAttack.Range, ref context);
+            var target = _targets.FindReachableTarget(character, group, mode, leader, map, enemies, context.ReachOf(character, ref basicAttack), ref context);
             if (context.Leaders.IsLeader(character, group))
             {
                 context.Leaders.SetLeaderTarget(group, target);

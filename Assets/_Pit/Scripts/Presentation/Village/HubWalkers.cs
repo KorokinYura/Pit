@@ -33,7 +33,8 @@ namespace Pit.Presentation.Village
     /// Outside the hub view it reads nothing and its walkers keep their places and views, hidden (they don't move), so
     /// coming back restyles nothing. A character's walker is styled as its unit in a location is
     /// (<see cref="UnitStyler.StyleCharacter"/>) and restyled only when its chunk's equipment or appearance changed and
-    /// its own items or look differ from those it was styled with; a villager's once (<see cref="UnitStyler.StyleVillager"/>).
+    /// its own items or look differ from those it was styled with, or when the helmet setting changed
+    /// (<see cref="UnitStyler.ShowsHelmets"/>); a villager's once (<see cref="UnitStyler.StyleVillager"/>).
     /// An idle walker writes no position and no look (its idle clip still plays). Views come from a pool of its own (with
     /// their health bars hidden) and go through the <see cref="ViewDestroyer"/>; nothing is created per frame once every
     /// walker has a view. Reads the world only (the roster's snapshot, one read-only query of the characters' looks and the
@@ -75,6 +76,8 @@ namespace Pit.Presentation.Village
         private uint _rosterVersion;
         // The world's system version at the last look check: a chunk whose equipment or appearance changed after it has a newer one.
         private uint _lastLookVersion;
+        // The helmet setting the characters' walkers were styled under.
+        private bool _showsHelmets;
 
         public HubWalkers(World world, WatchedLocation watched, MapView map, RosterReader roster, IsoProjection projection, UnitViewFactory factory, UnitStyler styler, UnitAnimator animator, ContentAssetIndex assets, PresentationConfig config, ViewDestroyer destroyer)
         {
@@ -174,9 +177,8 @@ namespace Pit.Presentation.Village
         private UnitView CreateView(UnitViewFactory factory)
         {
             var view = factory.Create();
+            // Scenery: its health bar stays hidden, as the factory makes it.
             view.Root.name = "Walker";
-            // Walkers are scenery: no health to show.
-            view.HealthBar.gameObject.SetActive(false);
             return view;
         }
 
@@ -317,12 +319,14 @@ namespace Pit.Presentation.Village
 
         /// <summary>
         /// Restyles the walkers of characters whose items or look differ from those they were styled with, looking only in
-        /// the chunks whose equipment or appearance changed since the last check.
+        /// the chunks whose equipment or appearance changed since the last check; all of them when the helmet setting changed.
         /// </summary>
         private void Restyle()
         {
             uint lastVersion = _lastLookVersion;
             _lastLookVersion = _entityManager.GlobalSystemVersion;
+            bool isHelmetSwitched = _showsHelmets != _styler.ShowsHelmets;
+            _showsHelmets = _styler.ShowsHelmets;
             if (_byCharacter.Count == 0)
             {
                 return;
@@ -340,7 +344,7 @@ namespace Pit.Presentation.Village
             {
                 bool hasAppearance = chunk.Has(ref appearanceHandle);
                 // Whole-chunk granularity: true when any system wrote (or could write) them since the last check.
-                if (!chunk.DidChange(ref equipmentHandle, lastVersion) && !(hasAppearance && chunk.DidChange(ref appearanceHandle, lastVersion)))
+                if (!isHelmetSwitched && !chunk.DidChange(ref equipmentHandle, lastVersion) && !(hasAppearance && chunk.DidChange(ref appearanceHandle, lastVersion)))
                 {
                     continue;
                 }
@@ -357,7 +361,7 @@ namespace Pit.Presentation.Village
                     }
 
                     var worn = equipment[i];
-                    if (IsStyledAs(walker, worn, hasAppearance, hasAppearance ? appearances[i] : default))
+                    if (!isHelmetSwitched && IsStyledAs(walker, worn, hasAppearance, hasAppearance ? appearances[i] : default))
                     {
                         continue;
                     }

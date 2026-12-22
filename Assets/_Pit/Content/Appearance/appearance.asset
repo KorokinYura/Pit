@@ -46,6 +46,7 @@ MonoBehaviour:
       FramesPerSecond: 8
     AttackHitFrame: 2
     Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.46875
   FemaleBody:
     Idle:
       Frames:
@@ -80,6 +81,7 @@ MonoBehaviour:
       FramesPerSecond: 8
     AttackHitFrame: 2
     Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.46875
   MaleHairstyles:
   - Key: hair_short
     DisplayName: Short

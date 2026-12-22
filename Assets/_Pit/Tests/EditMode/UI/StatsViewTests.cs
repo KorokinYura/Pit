@@ -162,6 +162,18 @@ namespace Pit.Tests.UI
             Assert.That(ValueOf(view, "Health regeneration"), Is.EqualTo("14.5 / 5 s"));
         }
 
+        [TestCase(0, "+0")]
+        [TestCase(10, "+1 tile")]
+        [TestCase(15, "+1.5 tiles")]
+        public void ShotRange_Tiles(int tenths, string text)
+        {
+            var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
+            stats.ShotRange = tenths;
+            Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
+
+            Assert.That(ValueOf(Open(), "Shot range"), Is.EqualTo(text));
+        }
+
         [Test]
         public void FitsAtSmallestCanvas()
         {
@@ -172,6 +184,7 @@ namespace Pit.Tests.UI
             var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
             stats.HpRegen = 99_990;
             stats.ManaRegen = 99_990;
+            stats.ShotRange = 9_995;
             Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
             _stage.Refresh();
             _layout.LayOut();
@@ -181,7 +194,7 @@ namespace Pit.Tests.UI
             Assert.That(_layout.BoundsOf(view).yMin, Is.GreaterThanOrEqualTo(barTop - 0.01f), "above the bottom bar");
             Assert.That(_layout.BoundsOf(view.Frame.Title).xMax, Is.LessThan(_layout.BoundsOf(view.Frame.CloseButton).xMin));
             var parts = view.Rows.Cast<Component>().Concat(new Component[] { view.Level, view.Xp, view.Health, view.Heal, view.Mana, view.Search, view.HealName, view.ManaName, view.SearchName }).ToArray();
-            Assert.That(view.Rows, Has.Count.EqualTo(18), "precondition");
+            Assert.That(view.Rows, Has.Count.EqualTo(19), "precondition");
             foreach (var part in parts)
             {
                 Assert.That(_layout.IsInside(view, part), Is.True, part.name);
@@ -197,6 +210,8 @@ namespace Pit.Tests.UI
             Assert.That(sliders.Select(slider => _layout.BoundsOf(slider).y), Is.Ordered.Descending, "heal, mana, search distance from the top");
             foreach (var row in view.Rows)
             {
+                Assert.That(_layout.IsInside(row.transform.parent, row), Is.True, $"{row.Name.text} in the list's panel");
+
                 // Its tooltip is of its own line, and of all of it.
                 var taken = _layout.BoundsOf(row.Value);
                 var padding = row.Value.raycastPadding;

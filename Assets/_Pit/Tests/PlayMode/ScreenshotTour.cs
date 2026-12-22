@@ -10,11 +10,18 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
+using Pit.Presentation.Units;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
+using Pit.Sim.Loot;
+using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
@@ -22,7 +29,10 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Settings;
 using Pit.UI.Skills;
 using Pit.UI.Windowing;
+using TMPro;
 using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -222,6 +232,8 @@ namespace Pit.Tests.PlayMode
             yield return OpenByKey(Key.I);
             // The window reads the gear when it opens; a tick and frames let it draw.
             yield return _game.NextTick();
+            // The canvas is drawn through the camera here, so it moves with a walking hero, and a card whose slot moves closes.
+            Time.timeScale = 0f;
             yield return Frames(3);
             Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Inventory.InventoryView>();
@@ -243,6 +255,31 @@ namespace Pit.Tests.PlayMode
             card.Box.Description.ForceMeshUpdate();
             Assert.That(card.Box.Description.GetParsedText(), Does.StartWith("One-handed sword"), "the kind line names the weapon's type");
             Shoot("17-item-card-enhanced");
+        }
+
+        /// <summary>The card of the content's highest-rank weapon that shoots (a bow, Plan 06 M5), held by the hero: its shot stands after its stats. The hero's hands are put back after.</summary>
+        [UnityTest]
+        public IEnumerator BowCard()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            HoldBow(hero);
+            yield return OpenByKey(Key.I);
+            // The window reads the gear when it opens; a tick and frames let it draw.
+            yield return _game.NextTick();
+            // As in ItemCards: a card whose slot moves closes.
+            Time.timeScale = 0f;
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Inventory.InventoryView>();
+            var card = _game.Container.Resolve<ItemCard>();
+
+            Click(view.Equipment[default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand)].Slot);
+            yield return Frames(2);
+            Assert.That(card.IsOpen, Is.True, "the bow's card is open");
+            card.Box.Description.ForceMeshUpdate();
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("Shoots arrows: "), "the shot it gives");
+            Shoot("33-item-card-bow");
         }
 
         /// <summary>
@@ -333,11 +370,13 @@ namespace Pit.Tests.PlayMode
             yield return ShootOpenedByKey(Key.G, WindowId.Groups, Entity.Null, "06-groups");
         }
 
+        /// <summary>The first quest's text fits its place, so its scroll bar is hidden.</summary>
         [UnityTest]
         public IEnumerator Quests()
         {
             yield return StartInField();
             yield return ShootOpenedByKey(Key.J, WindowId.Quests, Entity.Null, "07-quests");
+            yield return AssertBarOnlyWhileTaller(_game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Quests.QuestsView>().DetailsScroll);
         }
 
         [UnityTest]
@@ -364,13 +403,14 @@ namespace Pit.Tests.PlayMode
             yield return ShootBuildingWindow(BuildingKind.Tavern, WindowId.Tavern, "11-tavern");
         }
 
-        /// <summary>Esc with no window to close opens the settings; then the tooltips of the two switches that share the healing between them.</summary>
+        /// <summary>Esc with no window to close opens the settings. The first category's lines fit the panel, so its scroll bar is hidden. Then the tooltips of the two switches that share the healing between them.</summary>
         [UnityTest]
         public IEnumerator Settings()
         {
             yield return StartInField();
             yield return ShootOpenedByKey(Key.Escape, WindowId.Settings, Entity.Null, "12-settings");
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SettingsView>();
+            yield return AssertBarOnlyWhileTaller(view.Lines);
             var numbers = new List<SettingsLineView>();
             foreach (var line in view.LinesOf(0))
             {
@@ -393,6 +433,126 @@ namespace Pit.Tests.PlayMode
         {
             yield return StartInField();
             yield return ShootOpenedByKey(Key.Backquote, WindowId.Debug, Entity.Null, "13-debug");
+        }
+
+        /// <summary>
+        /// The loot on the ground, then the same moment with Alt held: every unit's health bar and the names of the loot.
+        /// The game stands still for both; the items and the units' health are written into the world and put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FieldDetails()
+        {
+            yield return StartInField();
+            yield return WaitUntil(() => UnitsOnScreen().Count >= 3, "three units on the screen");
+            Time.timeScale = 0f;
+            yield return Frames(2);
+            WoundHeroAndNearest();
+            int labelled = DropLootAround(Selected());
+            yield return Frames(2);
+            AssertOpenWindows(0);
+            Assert.That(LootNames(), Is.Zero, "no names without Alt");
+            Shoot("26-field-loot");
+
+            var details = _game.Container.Resolve<FieldDetails>();
+            InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState(Key.LeftAlt));
+            // Longer than a tap, so letting go leaves nothing switched on.
+            float released = Time.realtimeSinceStartup + _game.Container.Resolve<PresentationConfig>().DetailsTapSeconds * 2f;
+            while (Time.realtimeSinceStartup < released)
+            {
+                yield return null;
+            }
+
+            yield return Frames(2);
+            Assert.That(details.IsShown, Is.True, "Alt shows the details");
+            Assert.That(LootNames(), Is.GreaterThanOrEqualTo(labelled), "a name over every item dropped");
+            Shoot("27-field-details");
+
+            InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState());
+            yield return Frames(3);
+            Assert.That(details.IsShown, Is.False, "off again");
+            Assert.That(LootNames(), Is.Zero, "the names gone with it");
+        }
+
+        /// <summary>
+        /// The hero in the content's first drawn helmet, with the helmets shown and then hidden: on the field, then in the
+        /// open inventory, whose slot keeps the helmet. The game stands still, so only the setting changes the pictures; the
+        /// setting and the hero's gear are put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Helmets()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Time.timeScale = 0f;
+            WearHelmet(hero);
+            var settings = _game.Container.Resolve<GameSettings>();
+            bool showedHelmets = settings.ShowHelmets;
+            _restore += () => settings.ShowHelmets = showedHelmets;
+            settings.ShowHelmets = true;
+            yield return _game.NextTick();
+            yield return Frames(2);
+            AssertOpenWindows(0);
+            AssertHelmetDrawn(hero, true);
+            Shoot("28-helmets-on");
+
+            settings.ShowHelmets = false;
+            yield return null;
+            AssertHelmetDrawn(hero, false);
+            Shoot("29-helmets-off");
+
+            settings.ShowHelmets = true;
+            yield return OpenByKey(Key.I);
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
+            var window = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Inventory.InventoryView>();
+            var drawn = window.Portrait.Layers[(int)UnitLayer.Helmet];
+            Assert.That(drawn.enabled, Is.True, "the drawing wears the helmet");
+            Shoot("30-inventory-helmets-on");
+
+            settings.ShowHelmets = false;
+            yield return null;
+            Assert.That(drawn.enabled, Is.False, "the drawing without it");
+            Assert.That(window.Equipment[default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet)].Slot.Icon.enabled, Is.True, "still in its slot");
+            Shoot("31-inventory-helmets-off");
+        }
+
+        /// <summary>One of every enemy of the content in a row up from the hero, on open ground, standing on its shadow; taken away after.</summary>
+        [UnityTest]
+        public IEnumerator Enemies()
+        {
+            yield return StartInField();
+            Time.timeScale = 0f;
+            var enemies = LineUpEnemies(Selected());
+            yield return Frames(2);
+            AssertOpenWindows(0);
+            var views = _game.Container.Resolve<UnitViews>();
+            foreach (var enemy in enemies)
+            {
+                Assert.That(views.TryGetView(enemy, out var view), Is.True, "the enemy is drawn");
+                Assert.That(view!.Shadow.enabled, Is.True, "on its shadow");
+            }
+
+            Shoot("32-enemies");
+        }
+
+        /// <summary>A character with each weapon of the content that shoots (the bows) up from the hero, the camera as close as it goes; all is put back after.</summary>
+        [UnityTest]
+        public IEnumerator Bows()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Time.timeScale = 0f;
+            ZoomIn();
+            var archers = LineUpArchers(hero);
+            yield return Frames(3);
+            AssertOpenWindows(0);
+            foreach (var archer in archers)
+            {
+                Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(archer, out var view), Is.True, "the archer is drawn");
+                Assert.That(view!.Renderers[(int)UnitLayer.MainHand].enabled, Is.True, "with its bow");
+            }
+
+            Shoot("34-field-bows");
         }
 
         /// <summary>The game at the tour's size: Quick start's group in the field, watched, and no window open.</summary>
@@ -693,6 +853,364 @@ namespace Pit.Tests.PlayMode
                 entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
             };
             return (pieceSlot, mainHand);
+        }
+
+        /// <summary>
+        /// A scroll whose content fits hides its bar, and shows it once the content is a step taller than its place. Only
+        /// play can tell: outside it uGUI counts every content as too tall. The content's height is put back after.
+        /// </summary>
+        private IEnumerator AssertBarOnlyWhileTaller(PixelScroll scroll)
+        {
+            var bar = scroll.verticalScrollbar.gameObject;
+            var fitting = scroll.content.sizeDelta;
+            float place = scroll.viewport.rect.height;
+            Assert.That(scroll.content.rect.height, Is.LessThanOrEqualTo(place), "precondition: the content fits");
+            Assert.That(bar.activeInHierarchy, Is.False, "no bar while it fits");
+            _restore += () =>
+            {
+                if (scroll != null)
+                {
+                    scroll.content.sizeDelta = fitting;
+                }
+            };
+            scroll.content.sizeDelta = new Vector2(fitting.x, place + scroll.Step);
+            yield return Frames(2);
+            Assert.That(bar.activeInHierarchy, Is.True, "the bar while it is taller");
+        }
+
+        /// <summary>A setup shortcut, as <see cref="GameScenes.Dress"/>: the content's first helmet that has a look, on the hero; the tear-down puts its own back.</summary>
+        private void WearHelmet(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            ContentId helmet = default;
+            for (int i = 0; i < content.Items.Length && helmet.IsNone; i++)
+            {
+                ref var item = ref content.Items[i];
+                if (item.Equipment == EquipmentType.Helmet && assets.TryGetItem(item.Id, out var asset) && !asset!.Look.Worn.IsEmpty)
+                {
+                    helmet = item.Id;
+                }
+            }
+
+            Assert.That(helmet.IsNone, Is.False, "a helmet with a look");
+            int slot = default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet);
+            var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
+            var previous = equipment[slot];
+            equipment[slot] = new EquipmentSlot { Kind = EquipmentSlotKind.Helmet, ItemId = helmet };
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    var worn = entityManager.GetBuffer<EquipmentSlot>(hero);
+                    worn[slot] = previous;
+                    entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+                }
+            };
+        }
+
+        /// <summary>The content's weapons that shoot, by rank.</summary>
+        private List<ContentId> BowsOf(ref ContentBlob content)
+        {
+            var bows = new List<(int Rank, ContentId Id)>();
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var item = ref content.Items[i];
+                if (!item.BasicAttackSkillId.IsNone)
+                {
+                    bows.Add((item.Rank, item.Id));
+                }
+            }
+
+            Assert.That(bows, Is.Not.Empty, "a weapon that shoots");
+            bows.Sort((a, b) => a.Rank.CompareTo(b.Rank));
+            return bows.ConvertAll(bow => bow.Id);
+        }
+
+        /// <summary>A setup shortcut, as <see cref="GameScenes.Dress"/>: the content's highest-rank bow in the hero's two hands; the tear-down puts its own weapons back.</summary>
+        private void HoldBow(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            var bows = BowsOf(ref query.GetSingleton<ContentDatabase>().Blob.Value);
+            var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
+            var previous = equipment.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            Arm(equipment, bows[^1]);
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    entityManager.GetBuffer<EquipmentSlot>(hero).CopyFrom(previous);
+                    entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+                }
+            };
+        }
+
+        private void Arm(DynamicBuffer<EquipmentSlot> equipment, ContentId weapon)
+        {
+            var layout = default(EquipmentLayout);
+            equipment[layout.SlotOf(EquipmentSlotKind.MainHand)] = new EquipmentSlot { Kind = EquipmentSlotKind.MainHand, ItemId = weapon };
+            equipment[layout.SlotOf(EquipmentSlotKind.OffHand)] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand };
+        }
+
+        /// <summary>
+        /// A setup shortcut: for every bow of the content a figure with the hero's look and gear that holds it, side by
+        /// side up the screen from the hero, clear of the trees below it. A figure has only what a view draws, so no rule knows it; the tear-down takes them away.
+        /// </summary>
+        private List<Entity> LineUpArchers(Entity hero)
+        {
+            const float Spacing = 1.2f;
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            var bows = BowsOf(ref query.GetSingleton<ContentDatabase>().Blob.Value);
+            var archers = new List<Entity>();
+            _restore += () =>
+            {
+                foreach (var archer in archers)
+                {
+                    if (entityManager.Exists(archer))
+                    {
+                        entityManager.DestroyEntity(archer);
+                    }
+                }
+            };
+            var gear = entityManager.GetBuffer<EquipmentSlot>(hero, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            var place = entityManager.GetComponentData<LocalTransform>(hero);
+            var stats = entityManager.GetComponentData<FinalStats>(hero);
+            for (int i = 0; i < bows.Count; i++)
+            {
+                // Left, right, farther left, farther right.
+                float right = (i / 2 + 1) * Spacing * (i % 2 == 0 ? -1f : 1f);
+                var archer = entityManager.CreateEntity();
+                archers.Add(archer);
+                entityManager.AddComponentData(archer, place.Translate(new float3(OnScreen(right, 2.4f), 0f)));
+                entityManager.AddComponentData(archer, entityManager.GetComponentData<Team>(hero));
+                entityManager.AddComponentData(archer, new Health { Current = stats.Value.MaxHp });
+                entityManager.AddComponentData(archer, stats);
+                entityManager.AddComponentData(archer, entityManager.GetComponentData<Character>(hero));
+                entityManager.AddComponentData(archer, entityManager.GetComponentData<Appearance>(hero));
+                entityManager.AddSharedComponent(archer, entityManager.GetSharedComponent<LocationId>(hero));
+                var equipment = entityManager.AddBuffer<EquipmentSlot>(archer);
+                equipment.CopyFrom(gear);
+                Arm(equipment, bows[i]);
+            }
+
+            return archers;
+        }
+
+        /// <summary>The camera as close as the player can bring it; the tear-down puts its distance back.</summary>
+        private void ZoomIn()
+        {
+            var rig = _game.Container.Resolve<CameraRig>();
+            var config = _game.Container.Resolve<PresentationConfig>();
+            float previous = rig.CurrentZoom;
+            _restore += () => rig.Zoom((previous - rig.CurrentZoom) / config.ZoomStep);
+            rig.Zoom((config.MinZoom - previous) / config.ZoomStep);
+        }
+
+        private void AssertHelmetDrawn(Entity unit, bool isDrawn)
+        {
+            Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(unit, out var view), Is.True, "the hero is drawn");
+            Assert.That(view!.Renderers[(int)UnitLayer.Helmet].enabled, Is.EqualTo(isDrawn), "its helmet");
+            Assert.That(view.Renderers[(int)UnitLayer.Hair].enabled, Is.EqualTo(!isDrawn), "its hair");
+        }
+
+        /// <summary>
+        /// A setup shortcut, as the simulation's own spawns are made: one enemy of every kind, side by side up the screen from
+        /// the hero, clear of the trees below it. The tear-down takes them away.
+        /// </summary>
+        private List<Entity> LineUpEnemies(Entity hero)
+        {
+            const float Spacing = 1.6f;
+            var entityManager = _game.World.EntityManager;
+            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref contentQuery.GetSingleton<ContentDatabase>().Blob.Value;
+            using var allocator = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
+            using var library = entityManager.CreateEntityQuery(ComponentType.ReadWrite<ColliderLibraryEntry>());
+            var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(library.GetSingletonEntity()));
+            var middle = entityManager.GetComponentData<LocalTransform>(hero).Position.xy;
+            int location = entityManager.GetSharedComponent<LocationId>(hero).Index;
+            var before = new HashSet<Entity>(_game.Living(location));
+            using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
+            var factory = new UnitFactory(commands);
+            for (int i = 0; i < content.Enemies.Length; i++)
+            {
+                ref var enemy = ref content.Enemies[i];
+                var position = middle + OnScreen((i - (content.Enemies.Length - 1) / 2f) * Spacing, 4f);
+                ulong id = allocator.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
+                factory.CreateEnemy(ref enemy, location, -1, position, id, colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies));
+            }
+
+            commands.Playback(entityManager);
+            var spawned = new List<Entity>();
+            foreach (var unit in _game.Living(location))
+            {
+                if (!before.Contains(unit))
+                {
+                    spawned.Add(unit);
+                }
+            }
+
+            Assert.That(spawned, Has.Count.EqualTo(content.Enemies.Length), "one of every enemy");
+            _restore += () =>
+            {
+                foreach (var unit in spawned)
+                {
+                    if (entityManager.Exists(unit))
+                    {
+                        entityManager.DestroyEntity(unit);
+                    }
+                }
+            };
+            return spawned;
+        }
+
+        /// <summary>The living units drawn inside the camera's view, nearest to its middle first.</summary>
+        private List<VisibleUnit> UnitsOnScreen()
+        {
+            var scene = _game.Container.Resolve<PresentationScene>();
+            var units = new List<VisibleUnit>();
+            foreach (var unit in _game.Container.Resolve<UnitViews>().Visible)
+            {
+                var place = scene.Camera.WorldToViewportPoint(scene.ViewRoot.TransformPoint(unit.Feet));
+                if (place.x > 0.05f && place.x < 0.95f && place.y > 0.15f && place.y < 0.85f)
+                {
+                    units.Add(unit);
+                }
+            }
+
+            var middle = (Vector2)scene.ViewRoot.InverseTransformPoint(scene.Camera.transform.position);
+            units.Sort((a, b) => (a.Feet - middle).sqrMagnitude.CompareTo((b.Feet - middle).sqrMagnitude));
+            return units;
+        }
+
+        /// <summary>The units on the screen are whole but the two nearest to its middle: a bar half empty and one nearly.</summary>
+        private void WoundHeroAndNearest()
+        {
+            var entityManager = _game.World.EntityManager;
+            var units = UnitsOnScreen();
+            var previous = new Health[units.Count];
+            for (int i = 0; i < units.Count; i++)
+            {
+                previous[i] = entityManager.GetComponentData<Health>(units[i].Entity);
+                int max = entityManager.GetComponentData<FinalStats>(units[i].Entity).Value.MaxHp;
+                entityManager.SetComponentData(units[i].Entity, new Health { Current = i == 0 ? max * 6 / 10 : i == 1 ? Math.Max(max / 4, 1) : max });
+            }
+
+            _restore += () =>
+            {
+                for (int i = 0; i < units.Count; i++)
+                {
+                    if (entityManager.Exists(units[i].Entity))
+                    {
+                        entityManager.SetComponentData(units[i].Entity, previous[i]);
+                    }
+                }
+            };
+        }
+
+        /// <summary>
+        /// A setup shortcut: the content's first item of every rarity on the hero's right, a stack up on its left, and up on
+        /// its right five items in one spot, as a boss leaves them: clear of the hero and of the trees below it.
+        /// Returns how many lie there; the tear-down takes them away.
+        /// </summary>
+        private int DropLootAround(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            var ofRarity = new SortedDictionary<ItemRarity, ContentId>();
+            var single = new List<ContentId>();
+            ContentId stackable = default;
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var item = ref content.Items[i];
+                ofRarity.TryAdd(item.Rarity, item.Id);
+                if (item.MaxStack == 1)
+                {
+                    single.Add(item.Id);
+                }
+                else if (stackable.IsNone)
+                {
+                    stackable = item.Id;
+                }
+            }
+
+            Assert.That(stackable.IsNone || ofRarity.Count < 2 || single.Count < 4, Is.False, "items of two rarities, a stackable one and four that don't stack");
+            var dropped = new List<Entity>();
+            float right = 1.4f;
+            foreach (var id in ofRarity.Values)
+            {
+                dropped.Add(Drop(hero, id, 1, OnScreen(right, 1f)));
+                right += 2f;
+            }
+
+            dropped.Add(Drop(hero, stackable, 12, OnScreen(-2f, 3f)));
+            for (int i = 0; i < 4; i++)
+            {
+                dropped.Add(Drop(hero, single[i], 1, OnScreen(2.1f + i * 0.2f, 3.6f + i % 2 * 0.3f)));
+            }
+
+            dropped.Add(Drop(hero, stackable, 3, OnScreen(2.3f, 3.3f)));
+            _restore += () =>
+            {
+                foreach (var item in dropped)
+                {
+                    if (entityManager.Exists(item))
+                    {
+                        entityManager.DestroyEntity(item);
+                    }
+                }
+            };
+            return dropped.Count;
+        }
+
+        /// <summary>An offset over the ground, in tiles, that goes right and up on the screen: right is (1, -1) of the ground's axes, up (1, 1).</summary>
+        private float2 OnScreen(float right, float up)
+        {
+            return new float2(up + right, up - right);
+        }
+
+        /// <summary>An item on the ground beside a unit, as the simulation's own drops are made; the game stands still, so nobody takes it.</summary>
+        private Entity Drop(Entity beside, ContentId itemId, int count, float2 offset)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var allocator = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
+            ulong id = allocator.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
+            var position = entityManager.GetComponentData<LocalTransform>(beside).Position.xy + offset;
+            int location = entityManager.GetSharedComponent<LocationId>(beside).Index;
+            using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
+            new GroundItemFactory(commands).Create(itemId, count, location, position, id, uint.MaxValue);
+            commands.Playback(entityManager);
+            using var items = entityManager.CreateEntityQuery(ComponentType.ReadOnly<GroundItem>(), ComponentType.ReadOnly<PersistentId>());
+            using var entities = items.ToEntityArray(Unity.Collections.Allocator.Temp);
+            foreach (var item in entities)
+            {
+                if (entityManager.GetComponentData<PersistentId>(item).Value == id)
+                {
+                    return item;
+                }
+            }
+
+            Assert.Fail($"{itemId} was not dropped");
+            return Entity.Null;
+        }
+
+        /// <summary>The names of ground items drawn now.</summary>
+        private int LootNames()
+        {
+            int count = 0;
+            foreach (var text in _game.Container.Resolve<PresentationScene>().ViewRoot.GetComponentsInChildren<TextMeshPro>())
+            {
+                // A damage number stands under the view root itself, a name under its label.
+                count += text.transform.parent != _game.Container.Resolve<PresentationScene>().ViewRoot ? 1 : 0;
+            }
+
+            return count;
         }
 
         /// <summary>The slot an armor piece goes on.</summary>

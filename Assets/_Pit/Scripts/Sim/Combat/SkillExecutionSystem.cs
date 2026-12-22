@@ -9,21 +9,23 @@ using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Physics;
 using Unity.Transforms;
 
 namespace Pit.Sim.Combat
 {
     /// <summary>
     /// Executes each living unit's ActionIntent once by starting a swing: a unit still swinging gets Swinging; otherwise
-    /// SkillUsability says whether the user can use the skill now (its cooldown, its mana, the intent's item), then SkillHits whether
-    /// the skill reaches a target now (self, an enemy or ally in range, or the user's group in its location) and, for a
-    /// buff and nothing more, whether any of them would take it (StrongerEffectActive when none would: exclusive buffs),
-    /// before any cooldown, mana or item is spent. A usable intent starts the cooldown, takes the skill's mana cost (not
-    /// given back when the hit is wasted; a user without mana, an enemy, pays none), uses up one item and enables the user's
-    /// Swing, whose impact comes after the skill's ImpactTicks scaled by the user's AttackSpeed (basic attack, Physical) or
-    /// CastSpeed (Magic), or at once for an intent with an item; SkillImpactSystem lands it. The swing counts at the level
-    /// SkillLevels gives when it starts (the item's EffectPriority for an intent with an item, whose use skill has one
-    /// level): the cooldown and the cost are that level's, and Swing.Level keeps it for the impact.
+    /// SkillUsability says whether the user can use the skill now (its cooldown, its mana, the intent's item), then
+    /// SkillHits whether the skill reaches a target now (self, an enemy or ally in range, with a clear line there for a
+    /// shot, or the user's group in its location) and, for a buff and nothing more, whether any of them would take it
+    /// (StrongerEffectActive when none would: exclusive buffs), before any cooldown, mana or item is spent. A usable intent
+    /// starts the cooldown, takes the skill's mana cost (not given back when the hit is wasted; a user without mana, an
+    /// enemy, pays none), uses up one item and enables the user's Swing, whose impact comes after the skill's ImpactTicks
+    /// scaled by the user's AttackSpeed (basic attack, Physical) or CastSpeed (Magic), or at once for an intent with an
+    /// item; SkillImpactSystem lands it. The swing counts at the level SkillLevels gives when it starts (the item's
+    /// EffectPriority for an intent with an item, whose use skill has one level): the cooldown and the cost are that
+    /// level's, and Swing.Level keeps it for the impact.
     /// The outcome goes to LastSkillResult; the intent is always disabled.
     /// Units are processed by PersistentId, so the result is deterministic.
     /// Rules callers rely on: an unknown skill gives InvalidTarget; whether the user owns the skill is not checked
@@ -61,6 +63,7 @@ namespace Pit.Sim.Combat
             state.RequireForUpdate<RegenRules>();
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<PhysicsWorldSingleton>();
 
             _persistentIds = state.GetComponentLookup<PersistentId>(true);
             _finalStats = state.GetComponentLookup<FinalStats>(true);
@@ -78,6 +81,7 @@ namespace Pit.Sim.Combat
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            // Main-thread reads of bodies and of the previous tick's physics world.
             state.CompleteDependency();
             UpdateLookups(ref state);
 
@@ -85,6 +89,7 @@ namespace Pit.Sim.Combat
             var regen = SystemAPI.GetSingleton<RegenRules>();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            var line = new ShotLine(SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld);
             var targets = new NativeList<Entity>(8, Allocator.Temp);
 
             var users = _users.ToEntityArray(Allocator.Temp);
@@ -93,7 +98,7 @@ namespace Pit.Sim.Combat
             {
                 var user = users[i];
                 var intent = _actionIntents[user];
-                var result = Use(user, intent, content, rules, regen, tick, ref targets);
+                var result = Use(user, intent, content, rules, regen, line, tick, ref targets);
                 _lastResults[user] = new LastSkillResult { Value = result, SkillId = intent.SkillId };
                 _actionIntents.SetComponentEnabled(user, false);
             }
@@ -117,7 +122,7 @@ namespace Pit.Sim.Combat
             _hits.Update(ref state);
         }
 
-        private SkillUseResult Use(Entity user, in ActionIntent intent, BlobAssetReference<ContentBlob> content, in CombatRules rules, in RegenRules regen, uint tick, ref NativeList<Entity> targets)
+        private SkillUseResult Use(Entity user, in ActionIntent intent, BlobAssetReference<ContentBlob> content, in CombatRules rules, in RegenRules regen, in ShotLine line, uint tick, ref NativeList<Entity> targets)
         {
             if (_swings.IsComponentEnabled(user))
             {
@@ -138,7 +143,7 @@ namespace Pit.Sim.Combat
             }
 
             int level = _levels.LevelOfUse(user, ref skill, intent.ItemId, ref content.Value);
-            var result = _hits.CollectStartTargets(user, intent.Target, ref skill, level, content, ref targets);
+            var result = _hits.CollectStartTargets(user, intent.Target, ref skill, level, content, rules, line, ref targets);
             if (result != SkillUseResult.Used)
             {
                 return result;
@@ -146,8 +151,7 @@ namespace Pit.Sim.Combat
 
             bool usesItem = !intent.ItemId.IsNone;
             var userStats = _finalStats[user].Value;
-            bool isBasicAttack = _hits.IsBasicAttack(user, skill.Id, content);
-            int cooldownTicks = rules.CalculateCooldownTicks(skill.AtLevel(level).CooldownTicks, isBasicAttack, userStats.AttackSpeed);
+            int cooldownTicks = rules.CalculateCooldownTicks(skill.AtLevel(level).CooldownTicks, skill.IsBasicAttack, userStats.AttackSpeed);
             new SkillCooldownEditor(_cooldowns[user]).SetReadyTick(skill.Id, tick + (uint)cooldownTicks);
             SpendMana(user, skill.AtLevel(level).ManaCost, userStats.MaxMana, regen);
             if (usesItem)
@@ -156,7 +160,7 @@ namespace Pit.Sim.Combat
             }
 
             // A consumable stays instant; an attack's swing is timed by attack speed, a magic skill's cast by cast speed.
-            int speed = rules.SwingSpeedOf(userStats, isBasicAttack, skill.Kind);
+            int speed = rules.SwingSpeedOf(userStats, skill.IsBasicAttack, skill.Kind);
             int impactTicks = usesItem ? 0 : rules.CalculateImpactTicks(skill.ImpactTicks, speed);
             _swings[user] = new Swing { SkillId = skill.Id, Target = intent.Target, ItemId = intent.ItemId, StartTick = tick, ImpactTick = tick + (uint)impactTicks, Level = level };
             _swings.SetComponentEnabled(user, true);

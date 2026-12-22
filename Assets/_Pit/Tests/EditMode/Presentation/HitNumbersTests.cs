@@ -87,7 +87,7 @@ namespace Pit.Tests.Presentation
 
             var number = NumberWithText("3");
             Assert.That(number.color, Is.EqualTo(_rig.Config.EnemyHitColor));
-            Assert.That(number.font, Is.EqualTo(_rig.Config.NumberFont));
+            Assert.That(number.font, Is.EqualTo(_rig.Config.FieldFont));
             Assert.That(number.renderer.sortingLayerName, Is.EqualTo(_rig.Config.OverlayLayer));
             Assert.That(number.transform.localScale.x, Is.EqualTo(_rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x).Within(SizeStep()));
         }
@@ -219,7 +219,7 @@ namespace Pit.Tests.Presentation
             Assert.That(Texts(), Is.EquivalentTo(new[] { "4", "9", "+10" }));
             var material = NumberWithText("4").renderer.sharedMaterial;
             AssertOutline(material);
-            Assert.That(material.mainTexture, Is.SameAs(_rig.Config.NumberFont.atlasTexture));
+            Assert.That(material.mainTexture, Is.SameAs(_rig.Config.FieldFont.atlasTexture));
             Assert.That(NumberWithText("9").renderer.sharedMaterial, Is.SameAs(material));
             Assert.That(NumberWithText("+10").renderer.sharedMaterial, Is.SameAs(material));
         }
@@ -245,7 +245,7 @@ namespace Pit.Tests.Presentation
             _sim.Tick();
             Draw();
             var material = NumberWithText("4").renderer.sharedMaterial;
-            var fontMaterial = _rig.Config.NumberFont.material;
+            var fontMaterial = _rig.Config.FieldFont.material;
             Assert.That(material, Is.Not.SameAs(fontMaterial), "precondition: a material of its own");
 
             _numbers.Dispose();
@@ -286,7 +286,7 @@ namespace Pit.Tests.Presentation
         public void Atlas_TwoEmptyTexelsAroundEveryGlyphOfANumber()
         {
             const int reach = 2;
-            var font = _rig.Config.NumberFont;
+            var font = _rig.Config.FieldFont;
             var atlas = font.atlasTexture;
             foreach (char letter in "0123456789+")
             {
@@ -606,7 +606,7 @@ namespace Pit.Tests.Presentation
         /// <summary>How far a number's size may be from the config's: half a screen pixel per font pixel.</summary>
         private float SizeStep()
         {
-            return 0.501f * _rig.Config.NumberFont.faceInfo.pointSize / PixelsPerUnit();
+            return 0.501f * _rig.Config.FieldFont.faceInfo.pointSize / PixelsPerUnit();
         }
 
         /// <summary>How far from its place a number may be drawn: half a screen pixel along each axis.</summary>
