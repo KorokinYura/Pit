@@ -5,6 +5,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Quests;
 using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
 
@@ -658,8 +659,8 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The warrior's skill levels (Plan 06 M3 Task 4, placeholders): Whirlwind and Battle cry 5 levels, Second wind and
-        /// Toughness 3, its other skills one; each level's needs never go down from the previous level's (the character's level
+        /// The warrior's skill levels (Plan 06 M3 Task 4, placeholders): Whirlwind and Battle cry 5 levels, Second wind,
+        /// Toughness and the two stances 3, its other skills one; each level's needs never go down from the previous level's (the character's level
         /// and the gold), its values never weaken, and the cooldown stays level 1's (Yura: the same on every level for now).
         /// </summary>
         [Test]
@@ -668,7 +669,7 @@ namespace Pit.Tests.Content
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
-            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3) };
+            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3), ("berserker_stance", 3), ("guard_stance", 3) };
             foreach (var (key, levels) in expected)
             {
                 ref var skill = ref content.Skills[content.FindSkill(new ContentId(key))];
@@ -728,6 +729,43 @@ namespace Pit.Tests.Content
                 {
                     Assert.That(content.Skills[content.FindSkill(id)].MaxLevel, Is.EqualTo(1), $"learnable {i}");
                 }
+            }
+        }
+
+        /// <summary>
+        /// The warrior's two stances (Yura, 2026-12-22; placeholders): toggles of one group, learned for gold at levels 3 and 4,
+        /// three levels each, half a point of mana a second on every one; Berserker gives 25% attack for 20% defense, Guard 30%
+        /// defense for 15% attack, and a stronger stance also takes more away.
+        /// </summary>
+        [Test]
+        public void WarriorStances()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            var expected = new (string Key, int LearnLevel, (StatType Stat, int Percent) Gives, (StatType Stat, int Percent) Takes)[]
+            {
+                ("berserker_stance", 3, (StatType.Attack, 25), (StatType.Defense, -20)),
+                ("guard_stance", 4, (StatType.Defense, 30), (StatType.Attack, -15)),
+            };
+            foreach (var (key, learnLevel, gives, takes) in expected)
+            {
+                int index = content.FindSkill(new ContentId(key));
+                Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
+                ref var skill = ref content.Skills[index];
+                Assert.That((skill.IsToggle, skill.ToggleGroupId, skill.MaxLevel), Is.EqualTo((true, new ContentId("stance"), 3)), key);
+                Assert.That((skill.AtLevel(1).ManaDrain, skill.AtLevel(2).ManaDrain, skill.AtLevel(3).ManaDrain), Is.EqualTo((50, 50, 50)), key);
+                Assert.That((skill.AtLevel(1).EffectPowerPercent, skill.AtLevel(2).EffectPowerPercent, skill.AtLevel(3).EffectPowerPercent), Is.EqualTo((100, 120, 140)), key);
+                Assert.That((skill.AtLevel(2).Needs.Level, skill.AtLevel(2).Needs.GoldCost, skill.AtLevel(3).Needs.Level, skill.AtLevel(3).Needs.GoldCost), Is.EqualTo((6, 600, 9, 1500)), key);
+                int learnable = warrior.FindLearnable(skill.Id);
+                Assert.That(learnable, Is.GreaterThanOrEqualTo(0), $"the warrior learns {key}");
+                var needs = warrior.Learnable[learnable].Needs;
+                Assert.That((needs.Level, needs.GoldCost, needs.BookItemId.IsNone), Is.EqualTo((learnLevel, 500, true)), key);
+                Assert.That(skill.EffectId, Is.EqualTo(new ContentId(key + "_fx")));
+                ref var effect = ref content.Effects[content.FindEffect(skill.EffectId)];
+                Assert.That((effect.FullTicks, effect.Modifiers.Length), Is.EqualTo((ActiveEffect.Endless, 2)), key);
+                Assert.That((effect.Modifiers[0].Stat, effect.Modifiers[0].Percent), Is.EqualTo(gives), key);
+                Assert.That((effect.Modifiers[1].Stat, effect.Modifiers[1].Percent), Is.EqualTo(takes), key);
             }
         }
 

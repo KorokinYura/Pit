@@ -9,6 +9,15 @@ namespace Pit.Sim.Effects
         /// <summary>DebuffResist at which a debuff lands half as often as its base chance.</summary>
         public int HalfChanceResist;
 
+        /// <summary>
+        /// Whether what effects do by the second happens on this tick, for everyone at once: damage over time and the drains of
+        /// toggles. <paramref name="ticksPerSecond"/> is SimConfig.TicksPerSecond.
+        /// </summary>
+        public bool IsSecondTick(uint tick, int ticksPerSecond)
+        {
+            return tick % (uint)ticksPerSecond == 0;
+        }
+
         /// <summary>chancePermille * HalfChanceResist / (HalfChanceResist + debuffResist).</summary>
         public int CalculateLandChancePermille(int chancePermille, int debuffResist)
         {

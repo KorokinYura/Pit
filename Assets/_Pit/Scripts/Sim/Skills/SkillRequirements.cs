@@ -13,6 +13,12 @@ namespace Pit.Sim.Skills
     public struct SkillRequirements
     {
         /// <summary>
+        /// The words of a refusal for unmet requirements, written once: a slot used by hand (HandUseRefusal) and a toggle
+        /// switched on (SwitchToggleSystem) say the same.
+        /// </summary>
+        public const string NotMet = "Requirements not met.";
+
+        /// <summary>
         /// The weapon types of both hands or'ed and the body armor's type, by the equipment layout's slots; an item missing
         /// from content counts as nothing.
         /// </summary>

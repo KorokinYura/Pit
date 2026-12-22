@@ -69,6 +69,8 @@ namespace Pit.Tests.Core
         /// </summary>
         [TestCase(typeof(RaiseSkillLevelSystem), typeof(LearnSkillSystem))]
         [TestCase(typeof(Pit.Sim.Economy.BuybackItemSystem), typeof(RaiseSkillLevelSystem))]
+        // A switch sees the tick's learning and raises.
+        [TestCase(typeof(SwitchToggleSystem), typeof(RaiseSkillLevelSystem))]
         public void CommandGroup_RaiseHasAFixedSlot(Type later, Type earlier)
         {
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
@@ -167,6 +169,9 @@ namespace Pit.Tests.Core
         [TestCase(typeof(CharacterDecisionSystem), typeof(RejoinArrivalSystem))]
         [TestCase(typeof(SkillImpactSystem), typeof(SkillExecutionSystem))]
         [TestCase(typeof(EffectTickSystem), typeof(SkillImpactSystem))]
+        // Toggles after the tick's uses took their mana, before the effects tick and the mana regenerates.
+        [TestCase(typeof(ToggleUpkeepSystem), typeof(SkillImpactSystem))]
+        [TestCase(typeof(EffectTickSystem), typeof(ToggleUpkeepSystem))]
         // Regeneration after them.
         [TestCase(typeof(RegenerationSystem), typeof(EffectTickSystem))]
         public void InputAndActionGroups_DecisionsAndSwingsHaveFixedSlots(Type later, Type earlier)

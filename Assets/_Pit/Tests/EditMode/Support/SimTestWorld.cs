@@ -386,6 +386,12 @@ namespace Pit.Tests.Support
             Request(new RaiseSkillLevelRequest { Character = character, SkillId = new ContentId(skillKey) });
         }
 
+        /// <summary>Requests switching a toggle skill on or off for a character and runs one tick.</summary>
+        public void SwitchToggle(Entity character, string skillKey, bool isOn)
+        {
+            Request(new SwitchToggleRequest { Character = character, SkillId = new ContentId(skillKey), IsOn = isOn });
+        }
+
         /// <summary>Sets a unit's mana directly, past the rules.</summary>
         public void SetMana(Entity unit, int current, int fraction = 0)
         {

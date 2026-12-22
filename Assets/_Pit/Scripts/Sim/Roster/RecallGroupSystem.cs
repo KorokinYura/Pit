@@ -1,4 +1,5 @@
 using Pit.Sim.Core;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -9,7 +10,8 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Brings a group back to the hub instantly: living members stop being units, are no longer on their way back after a
-    /// Rejoin (Rejoining), lose modifiers from active effects (permanent ones stay) and get their stats recalculated; fallen members come back with them, fallen no more, and
+    /// Rejoin (Rejoining), lose modifiers from active effects (permanent ones stay), get their stats recalculated and
+    /// keep their toggles switched on, none asleep (ActiveToggle); fallen members come back with them, fallen no more, and
     /// their bodies are gone (FallenMembers.Raise).
     /// The group itself is kept. Requests are handled in group PersistentId order; a second request for a group recalled
     /// this tick is rejected.
@@ -35,6 +37,8 @@ namespace Pit.Sim.Roster
             var groups = SystemAPI.GetComponentLookup<Group>(true);
             var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
             var modifiers = SystemAPI.GetBufferLookup<StatModifier>();
+            var seenToggles = SystemAPI.GetBufferLookup<ActiveToggle>(true);
+            var toggles = SystemAPI.GetBufferLookup<ActiveToggle>();
             var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
@@ -81,6 +85,10 @@ namespace Pit.Sim.Roster
                     commands.SetComponentEnabled<Rejoining>(character, false);
                     new StatModifierEditor(modifiers[character]).RemoveEffectModifiers();
                     commands.SetComponentEnabled<StatsDirty>(character, true);
+                    if (new ActiveToggleEditor(seenToggles[character]).HasAsleep)
+                    {
+                        new ActiveToggleEditor(toggles[character]).WakeAll();
+                    }
                 }
 
                 commands.SetComponent(group, new Group { Location = Entity.Null });

@@ -19,6 +19,7 @@ using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -142,18 +143,14 @@ namespace Pit.Tests.Performance
             run.Run(WarmUpTicks);
             run.RememberExperience();
 
-            var tickMs = run.Measure(MeasuredTicks, out var searches, out var livingEnemies);
+            var ticks = run.Measure(MeasuredTicks);
 
-            double average = tickMs.Average();
-            var sorted = tickMs.OrderBy(ms => ms).ToArray();
-            double p99 = sorted[(int)(sorted.Length * 0.99)];
-            int worstTick = Array.IndexOf(tickMs, sorted[sorted.Length - 1]);
-            TestContext.WriteLine($"[Stress] big field ({run.Describe()}): {average:F3} ms per tick (average), p99 {p99:F3} ms, worst {sorted[sorted.Length - 1]:F3} ms (measured tick {worstTick}, {worstTick % BigFieldRun.OrderIntervalTicks} ticks after a walk order, {searches[worstTick].Searches} path requests closing {searches[worstTick].ClosedCells} cells in it), spawn tick {run.SpawnTickMs:F3} ms; living enemies in the field during the measured ticks: fewest {livingEnemies.Min()}, average {livingEnemies.Average():F1}");
-            Assert.That(average, Is.LessThan(TickCeilingMs));
-            Assert.That(sorted[sorted.Length - 1], Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
+            TestContext.WriteLine($"[Stress] big field ({run.Describe()}): {ticks.Describe()}, spawn tick {run.SpawnTickMs:F3} ms; living enemies in the field during the measured ticks: fewest {ticks.LivingEnemies.Min()}, average {ticks.LivingEnemies.Average():F1}");
+            Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
+            Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
             Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
             Assert.That(run.SpawnedEnemies, Is.EqualTo(run.ZoneEnemies), "every zone filled on the first tick");
-            Assert.That(searches.Sum(tick => tick.Searches), Is.GreaterThan(0), "units searched paths");
+            Assert.That(ticks.Searches.Sum(tick => tick.Searches), Is.GreaterThan(0), "units searched paths");
             run.AssertFightersFoughtThroughout();
         }
 
@@ -175,20 +172,44 @@ namespace Pit.Tests.Performance
             run.DrainHalfOfTheFighters();
             run.RememberExperience();
 
-            var tickMs = run.Measure(MeasuredTicks, out var searches, out _);
+            var ticks = run.Measure(MeasuredTicks);
 
-            double average = tickMs.Average();
-            var sorted = tickMs.OrderBy(ms => ms).ToArray();
-            double p99 = sorted[(int)(sorted.Length * 0.99)];
-            int worstTick = Array.IndexOf(tickMs, sorted[sorted.Length - 1]);
-            TestContext.WriteLine($"[Stress] big field, full looped bars ({run.Describe()}): {average:F3} ms per tick (average), p99 {p99:F3} ms, worst {sorted[sorted.Length - 1]:F3} ms (measured tick {worstTick}, {worstTick % BigFieldRun.OrderIntervalTicks} ticks after a walk order, {searches[worstTick].Searches} path requests closing {searches[worstTick].ClosedCells} cells in it); the fighters spent {run.ManaSpent:F2} mana and regained {run.ManaRegained:F2}, and were short of mana for a ready skill in {run.ShortOfManaTicks} fighter ticks");
-            Assert.That(average, Is.LessThan(TickCeilingMs));
-            Assert.That(sorted[sorted.Length - 1], Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
+            TestContext.WriteLine($"[Stress] big field, full looped bars ({run.Describe()}): {ticks.Describe()}; the fighters spent {run.ManaSpent:F2} mana and regained {run.ManaRegained:F2}, and were short of mana for a ready skill in {run.ShortOfManaTicks} fighter ticks");
+            Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
+            Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
             Assert.That(run.ManaSpent, Is.GreaterThan(0.0), "looped skills with a cost were used");
             Assert.That(run.ManaRegained, Is.GreaterThan(0.0), "mana came back");
             Assert.That(run.ShortOfManaTicks, Is.GreaterThan(0), "some fighter had a skill ready but too little mana for it");
             run.AssertFightersFoughtThroughout();
             run.AssertNoLoopedSlotRefused();
+        }
+
+        /// <summary>
+        /// The big field of <see cref="BigField_FourGroups_TickUnderCeiling"/> with every character in a stance (M4 Task 5):
+        /// Berserker and Guard in turn, switched on in the hub at their highest level, so ToggleUpkeepSystem works all 20 every
+        /// tick. Every second fighter starts the measured ticks almost out of mana, so its stance falls asleep, and the shipped
+        /// regeneration doesn't bring enough back in them to wake it: working and sleeping stances are both measured. Under
+        /// the same ceilings.
+        /// </summary>
+        [Test]
+        public void BigField_EveryoneInAStance_TickUnderCeiling()
+        {
+            Assert.That(WarmUpTicks % BigFieldRun.OrderIntervalTicks, Is.Zero, "the measured ticks start on a walk order tick");
+            using var run = new BigFieldRun(everyoneInAStance: true);
+            run.Run(WarmUpTicks);
+            run.DrainHalfOfTheFighters();
+            run.RememberExperience();
+
+            var ticks = run.Measure(MeasuredTicks);
+
+            TestContext.WriteLine($"[Stress] big field, everyone in a stance ({run.Describe()}): {ticks.Describe()}; the fighters' stances worked in {run.StanceAwakeTicks} fighter ticks and slept in {run.StanceAsleepTicks}, the fighters spent {run.ManaSpent:F2} mana and regained {run.ManaRegained:F2}");
+            Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
+            Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
+            Assert.That(run.StanceAwakeTicks + run.StanceAsleepTicks, Is.EqualTo(run.FighterCount * MeasuredTicks), "every fighter's stance stayed switched on");
+            Assert.That(run.StanceAwakeTicks, Is.GreaterThan(0), "stances worked");
+            Assert.That(run.StanceAsleepTicks, Is.GreaterThan(0), "a stance ran out of mana and slept");
+            Assert.That(run.ManaSpent, Is.GreaterThan(0.0), "stances drained mana");
+            run.AssertFightersFoughtThroughout();
         }
 
         /// <summary>
@@ -208,8 +229,9 @@ namespace Pit.Tests.Performance
 
             var bySystem = new Dictionary<string, double>();
             var worstSplit = new Dictionary<string, double>();
-            var tickMs = run.Measure(MeasuredTicks, out var searches, out _, bySystem, worstSplit);
+            var ticks = run.Measure(MeasuredTicks, bySystem, worstSplit);
 
+            var searches = ticks.Searches;
             int searchCount = searches.Sum(tick => tick.Searches);
             long closedCells = searches.Sum(tick => (long)tick.ClosedCells);
             TestContext.WriteLine($"[Stress] big field path requests per tick over {MeasuredTicks} ticks ({run.Describe()}; MaxSearchNodes {run.MaxSearchNodes}, RepathIntervalTicks {run.RepathIntervalTicks}): " +
@@ -217,7 +239,7 @@ namespace Pit.Tests.Performance
                 $"closed cells {searches.Average(tick => tick.ClosedCells):F0} (most {searches.Max(tick => tick.ClosedCells)}; most in one request {searches.Max(tick => tick.MostClosedCells)}; {(searchCount > 0 ? closedCells / (double)searchCount : 0.0):F0} per request), " +
                 $"partial paths {searches.Average(tick => tick.PartialPaths):F2} (most {searches.Max(tick => tick.PartialPaths)}, {searches.Sum(tick => tick.PartialPaths)} in all), " +
                 $"failed paths {searches.Sum(tick => tick.FailedPaths)} in all; ticks with a request closing more than half the budget: {searches.Count(tick => tick.MostClosedCells > run.MaxSearchNodes / 2)}");
-            TestContext.WriteLine($"[Stress] big field tick by system (jobs completed after each system, so slower than a plain tick): {tickMs.Average():F3} ms per tick (average), worst {tickMs.Max():F3} ms; average ms per tick: {Split(bySystem, MeasuredTicks)}; worst tick: {Split(worstSplit, 1)}");
+            TestContext.WriteLine($"[Stress] big field tick by system (jobs completed after each system, so slower than a plain tick): {ticks.AverageMs:F3} ms per tick (average), worst {ticks.WorstMs:F3} ms; average ms per tick: {Split(bySystem, MeasuredTicks)}; worst tick: {Split(worstSplit, 1)}");
 
             var orders = run.OrderCornerToCorner(BigFieldRun.LongOrderTicks).ToArray();
             foreach (var order in orders)
@@ -952,6 +974,41 @@ namespace Pit.Tests.Performance
             return entities.ToArray();
         }
 
+        /// <summary>What <see cref="BigFieldRun.Measure"/> measured, tick by tick, and its summary.</summary>
+        private sealed class BigFieldTicks
+        {
+            private readonly int _worstTick;
+
+            public BigFieldTicks(double[] ms, PathSearchCounts[] searches, int[] livingEnemies)
+            {
+                Searches = searches;
+                LivingEnemies = livingEnemies;
+                var sorted = ms.OrderBy(tickMs => tickMs).ToArray();
+                AverageMs = ms.Average();
+                P99Ms = sorted[(int)(sorted.Length * 0.99)];
+                WorstMs = sorted[sorted.Length - 1];
+                _worstTick = Array.IndexOf(ms, WorstMs);
+            }
+
+            /// <summary>Each tick's path requests.</summary>
+            public PathSearchCounts[] Searches { get; }
+
+            /// <summary>The living enemies in the field after each tick.</summary>
+            public int[] LivingEnemies { get; }
+
+            public double AverageMs { get; }
+
+            public double P99Ms { get; }
+
+            public double WorstMs { get; }
+
+            /// <summary>The average, the p99 and the worst tick, with where that one fell and its path requests.</summary>
+            public string Describe()
+            {
+                return $"{AverageMs:F3} ms per tick (average), p99 {P99Ms:F3} ms, worst {WorstMs:F3} ms (measured tick {_worstTick}, {_worstTick % BigFieldRun.OrderIntervalTicks} ticks after a walk order, {Searches[_worstTick].Searches} path requests closing {Searches[_worstTick].ClosedCells} cells in it)";
+            }
+        }
+
         /// <summary>
         /// The shipped field and the shipped config (both from the Simulation subscene), its zones filled on the first tick
         /// (the spawn tick, timed). The shipped warrior is made sturdy (only its MaxHp), so nobody dies during a measurement.
@@ -992,6 +1049,7 @@ namespace Pit.Tests.Performance
             {
                 (UnmetSkill, null), (CostlySkill, null), ("second_wind", null), (null, "rage_potion"), (null, "heal_potion"),
             };
+            private readonly string[] _stances = { "berserker_stance", "guard_stance" };
             private readonly int _costlySkillMana;
             private long[] _xpBefore = Array.Empty<long>();
             private int _tick;
@@ -1001,7 +1059,10 @@ namespace Pit.Tests.Performance
             /// <see cref="SpawnTickSplit"/>; <see cref="SpawnTickMs"/> is then the profiled time, not a plain tick's.
             /// </param>
             /// <param name="fullLoopedBars">Fills every character's skill bar with <see cref="_loopedBar"/>, all looped.</param>
-            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false)
+            /// <param name="everyoneInAStance">
+            /// Gives every character one of <see cref="_stances"/>, in turn, at its highest level, switched on in the hub.
+            /// </param>
+            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false)
             {
                 ContentDefinitions content;
                 using (var subscene = new SimulationSubscene())
@@ -1065,6 +1126,11 @@ namespace Pit.Tests.Performance
                         }
                     }
 
+                    if (everyoneInAStance)
+                    {
+                        PutEveryoneInAStance(content);
+                    }
+
                     var walkerGroup = _sim.CreateGroup(_walkers);
                     _sim.SendGroup(walkerGroup, FieldKey);
                     _sim.Observe(walkerGroup);
@@ -1120,6 +1186,14 @@ namespace Pit.Tests.Performance
             /// </summary>
             public int ShortOfManaTicks { get; private set; }
 
+            /// <summary>After how many measured ticks, summed over the fighters, one's switched-on stance worked.</summary>
+            public int StanceAwakeTicks { get; private set; }
+
+            /// <summary>After how many measured ticks, summed over the fighters, one's switched-on stance slept.</summary>
+            public int StanceAsleepTicks { get; private set; }
+
+            public int FighterCount => _fighters.Length;
+
             public string Describe()
             {
                 return $"200×200 shipped field, {SpawnedEnemies} enemies spawned in the field, {_fighters.Length} warriors fighting in zones of {string.Join("/", _zoneNames)}, {_walkers.Length} walkers ordered to the farthest corner every {OrderIntervalTicks} ticks, {UnitCount()} units in the field";
@@ -1155,17 +1229,18 @@ namespace Pit.Tests.Performance
 
             /// <summary>
             /// Runs and times ticks (walker orders on the cadence, written before a tick and counted in it); each tick's path
-            /// requests come back in <paramref name="searches"/> and the living enemies in the field after it in
-            /// <paramref name="livingEnemies"/> (counted outside the timing). With <paramref name="bySystem"/> the ticks run system by
-            /// system (<see cref="SimTestWorld.TickBySystem"/>), the times summed into it and the slowest tick's split kept in
-            /// <paramref name="worstSplit"/>. The fighters' mana is compared after every tick, outside the timing too
-            /// (<see cref="ManaSpent"/>, <see cref="ManaRegained"/>, <see cref="ShortOfManaTicks"/>).
+            /// requests and the living enemies in the field after it (counted outside the timing) come back with its time.
+            /// With <paramref name="bySystem"/> the ticks run system by system (<see cref="SimTestWorld.TickBySystem"/>), the
+            /// times summed into it and the slowest tick's split kept in <paramref name="worstSplit"/>. The fighters' mana is
+            /// compared after every tick, outside the timing too (<see cref="ManaSpent"/>, <see cref="ManaRegained"/>,
+            /// <see cref="ShortOfManaTicks"/>), and their stances counted (<see cref="StanceAwakeTicks"/>,
+            /// <see cref="StanceAsleepTicks"/>).
             /// </summary>
-            public double[] Measure(int ticks, out PathSearchCounts[] searches, out int[] livingEnemies, Dictionary<string, double>? bySystem = null, Dictionary<string, double>? worstSplit = null)
+            public BigFieldTicks Measure(int ticks, Dictionary<string, double>? bySystem = null, Dictionary<string, double>? worstSplit = null)
             {
                 var tickMs = new double[ticks];
-                searches = new PathSearchCounts[ticks];
-                livingEnemies = new int[ticks];
+                var searches = new PathSearchCounts[ticks];
+                var livingEnemies = new int[ticks];
                 var mana = _fighters.Select(ManaOf).ToArray();
                 var split = new Dictionary<string, double>();
                 var stopwatch = new Stopwatch();
@@ -1188,6 +1263,7 @@ namespace Pit.Tests.Performance
                     searches[i] = _sim.LastPathSearches();
                     livingEnemies[i] = LivingEnemies();
                     CountMana(mana);
+                    CountStances();
                     if (bySystem == null)
                     {
                         continue;
@@ -1208,7 +1284,7 @@ namespace Pit.Tests.Performance
                     }
                 }
 
-                return tickMs;
+                return new BigFieldTicks(tickMs, searches, livingEnemies);
             }
 
             /// <summary>
@@ -1281,6 +1357,31 @@ namespace Pit.Tests.Performance
                 {
                     Assert.That(_sim.EntityManager.GetComponentData<LastSkillResult>(_fighters[i]).Value, Is.Not.EqualTo(SkillUseResult.RequirementsNotMet).And.Not.EqualTo(SkillUseResult.NoMana), $"fighter {i}");
                     Assert.That(_sim.EntityManager.GetComponentData<Swing>(_fighters[i]).SkillId, Is.Not.EqualTo(new ContentId(UnmetSkill)), $"fighter {i} swung the bound skill");
+                }
+            }
+
+            /// <summary>Every character learned one of the stances in turn, to its highest level, and switched it on.</summary>
+            private void PutEveryoneInAStance(ContentDefinitions content)
+            {
+                var characters = _fighters.Concat(_walkers).ToArray();
+                for (int i = 0; i < characters.Length; i++)
+                {
+                    string stance = _stances[i % _stances.Length];
+                    _sim.SetKnownLevel(characters[i], stance, 1 + content.Skills.Find(skill => skill.Key == stance).Raises.Count);
+                    _sim.SwitchToggle(characters[i], stance, true);
+                    Assert.That(_sim.EntityManager.GetBuffer<ActiveToggle>(characters[i], true).Length, Is.EqualTo(1), $"precondition: character {i} is in its stance");
+                }
+            }
+
+            private void CountStances()
+            {
+                foreach (var fighter in _fighters)
+                {
+                    foreach (var toggle in _sim.EntityManager.GetBuffer<ActiveToggle>(fighter, true))
+                    {
+                        StanceAwakeTicks += toggle.IsAsleep ? 0 : 1;
+                        StanceAsleepTicks += toggle.IsAsleep ? 1 : 0;
+                    }
                 }
             }
 

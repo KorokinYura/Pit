@@ -85,7 +85,7 @@ namespace Pit.Sim.Effects
                 }
 
                 var activeEffects = effects[target];
-                var applied = new ActiveEffect { EffectId = effect.Id, Source = request.Source, RemainingTicks = effect.DurationTicks, Level = request.Level, PowerPercent = request.PowerPercent };
+                var applied = new ActiveEffect { EffectId = effect.Id, Source = request.Source, RemainingTicks = effect.FullTicks, Level = request.Level, PowerPercent = request.PowerPercent };
                 var replacedId = default(ContentId);
                 if (rival >= 0)
                 {

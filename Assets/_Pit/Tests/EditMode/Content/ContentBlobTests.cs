@@ -5,6 +5,7 @@ using Pit.Authoring;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
@@ -1477,6 +1478,81 @@ namespace Pit.Tests.Content
             AssertEachThrows<ArgumentOutOfRangeException>(cases);
         }
 
+        /// <summary>A toggle bakes its flag, its group, each level's drain, and its effect as endless (Plan 06 M4 Task 5).</summary>
+        [Test]
+        public void Build_Toggle_Baked()
+        {
+            var definitions = new ToggleContent().Create();
+            Skill(definitions, ToggleContent.Guard).Raises[0].ManaDrain = 0;
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var content = ref blob.Value;
+            ref var guard = ref content.Skills[content.FindSkill(new ContentId(ToggleContent.Guard))];
+            Assert.That((guard.IsToggle, guard.ToggleGroupId), Is.EqualTo((true, new ContentId(ToggleContent.Group))));
+            Assert.That((guard.AtLevel(1).ManaDrain, guard.AtLevel(2).ManaDrain, guard.AtLevel(3).ManaDrain), Is.EqualTo((50, 0, 50)));
+            Assert.That(content.Skills[content.FindSkill(new ContentId(ToggleContent.BladeFocus))].ToggleGroupId.IsNone, Is.True);
+            Assert.That(content.Effects[content.FindEffect(guard.EffectId)].FullTicks, Is.EqualTo(ActiveEffect.Endless));
+            ref var cry = ref content.Skills[content.FindSkill(new ContentId("battle_cry"))];
+            Assert.That((cry.IsToggle, cry.ToggleGroupId.IsNone, content.Effects[content.FindEffect(cry.EffectId)].FullTicks), Is.EqualTo((false, true, 100)));
+        }
+
+        /// <summary>
+        /// A toggle is an active skill on its user with an endless buff of its own, outside the exclusive groups, and nothing a
+        /// use would have; only a toggle has a group or a drain, and only its effect is endless; and it is no skill used where
+        /// nobody switches it.
+        /// </summary>
+        [Test]
+        public void Build_BadToggle_Throws()
+        {
+            const string toggle = "'" + ToggleContent.Guard + "'";
+            const string effect = "'" + ToggleContent.GuardEffect + "'";
+            const string focus = "'" + ToggleContent.BladeFocus + "'";
+            var cases = new (Action<SkillDefinition, ContentDefinitions> Break, string Key)[]
+            {
+                ((guard, d) => guard.IsPassive = true, toggle),
+                ((guard, d) => guard.Target = SkillTarget.Enemy, toggle),
+                ((guard, d) => (guard.Target, guard.Range) = (SkillTarget.Group, 5f), toggle),
+                ((guard, d) => (guard.HealPercent, guard.Raises[0].HealPercent, guard.Raises[1].HealPercent) = (10, 10, 10), toggle),
+                ((guard, d) => (guard.ManaPercent, guard.Raises[0].ManaPercent, guard.Raises[1].ManaPercent) = (10, 10, 10), toggle),
+                ((guard, d) => guard.ManaCost = 1, toggle),
+                ((guard, d) => guard.Raises[1].ManaCost = 1, toggle),
+                ((guard, d) => (guard.CooldownTicks, guard.Raises[0].CooldownTicks, guard.Raises[1].CooldownTicks) = (10, 10, 10), toggle),
+                ((guard, d) => guard.ImpactTicks = 1, toggle),
+                ((guard, d) => guard.ManaDrain = -1, toggle),
+                ((guard, d) => guard.Raises[0].ManaDrain = -1, toggle),
+                ((guard, d) =>
+                {
+                    guard.Effect = null;
+                    guard.Raises.Clear();
+                }, toggle),
+                ((guard, d) => Effect(d, ToggleContent.GuardEffect).DurationTicks = 10, toggle),
+                ((guard, d) => Effect(d, ToggleContent.GuardEffect).IsDebuff = true, toggle),
+                ((guard, d) => Effect(d, ToggleContent.GuardEffect).ExclusiveGroup = "defense", toggle),
+                ((guard, d) => Skill(d, "battle_cry").Effect = ToggleContent.GuardEffect, effect),
+                ((guard, d) => Skill(d, ToggleContent.BladeFocus).Effect = ToggleContent.GuardEffect, effect),
+                ((guard, d) => Skill(d, "whirlwind").ToggleGroup = ToggleContent.Group, "'whirlwind'"),
+                ((guard, d) => Skill(d, "whirlwind").ManaDrain = 50, "'whirlwind'"),
+                ((guard, d) => Skill(d, "battle_cry").Raises[0].ManaDrain = 50, "'battle_cry'"),
+                ((guard, d) => Effect(d, "battle_cry_fx").DurationTicks = 0, "'battle_cry_fx'"),
+                ((guard, d) => d.Effects.Add(new EffectDefinition { Key = "unused_fx", DurationTicks = 0 }), "'unused_fx'"),
+                ((guard, d) => Effect(d, "battle_cry_fx").DurationTicks = -1, "'battle_cry_fx'"),
+                ((guard, d) => d.Classes[0].BasicAttackSkill = ToggleContent.BladeFocus, focus),
+                ((guard, d) => d.Enemies.Find(enemy => enemy.Key == "rat_king").Skills.Add(ToggleContent.BladeFocus), focus),
+                ((guard, d) => Item(d, "rage_potion").UseSkill = ToggleContent.BladeFocus, focus),
+            };
+
+            for (int i = 0; i < cases.Length; i++)
+            {
+                var definitions = new ToggleContent().Create();
+                // Without its weapon need, so the fixed skills' cases reach the toggle's own refusal.
+                Skill(definitions, ToggleContent.BladeFocus).Weapons = WeaponType.None;
+                Assert.That(() => new ContentBlobBuilder().Build(definitions).Dispose(), Throws.Nothing, $"precondition of case {i}");
+                cases[i].Break(Skill(definitions, ToggleContent.Guard), definitions);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(cases[i].Key), $"case {i}");
+            }
+        }
+
         /// <summary>Each level bakes its own mana restore (Plan 06 M4), and a change of it alone is a change worth a raise.</summary>
         [Test]
         public void Build_ManaRestore_OfEachLevel()
@@ -1715,6 +1791,11 @@ namespace Pit.Tests.Content
         private void AssertSetThrows(ContentDefinitions definitions, string key)
         {
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
+        }
+
+        private EffectDefinition Effect(ContentDefinitions definitions, string key)
+        {
+            return definitions.Effects.Find(effect => effect.Key == key);
         }
 
         private void AssertSkillThrows(ContentDefinitions definitions, string key)

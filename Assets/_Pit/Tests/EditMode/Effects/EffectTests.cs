@@ -27,6 +27,16 @@ namespace Pit.Tests.Effects
             Assert.That(rules.CalculateLandChancePermille(500, 100), Is.EqualTo(250));
         }
 
+        [TestCase(0u, 10, true)]
+        [TestCase(9u, 10, false)]
+        [TestCase(10u, 10, true)]
+        [TestCase(10u, 20, false)]
+        [TestCase(40u, 20, true)]
+        public void IsSecondTick_DivisibleByTicksPerSecond(uint tick, int ticksPerSecond, bool expected)
+        {
+            Assert.That(new TestConfig().CreateEffectRules().IsSecondTick(tick, ticksPerSecond), Is.EqualTo(expected));
+        }
+
         [Test]
         public void Buff_AlwaysLands_EvenWithHugeResist()
         {
@@ -123,6 +133,26 @@ namespace Pit.Tests.Effects
             Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(0));
             Assert.That(sim.EntityManager.GetBuffer<StatModifier>(target).Length, Is.EqualTo(0));
             Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(10));
+        }
+
+        /// <summary>A toggle's effect lasts 0 ticks in its asset: endless, never counted down (Plan 06 M4), and refreshed as any other.</summary>
+        [Test]
+        public void Endless_NeverRunsOut()
+        {
+            using var sim = new SimTestWorld(new ToggleContent().Create());
+            var target = CreateTarget(sim);
+            RequestEffect(sim, target, ToggleContent.BerserkerEffect, 1000);
+
+            sim.Tick(300);
+            var held = sim.EntityManager.GetBuffer<ActiveEffect>(target).AsNativeArray().ToArray();
+            Assert.That(held.Select(effect => effect.RemainingTicks), Is.EqualTo(new[] { ActiveEffect.Endless }));
+            Assert.That(ModifiersOf(sim, target, ToggleContent.BerserkerEffect).Length, Is.EqualTo(2));
+
+            var source = sim.EntityManager.CreateEntity();
+            RequestEffect(sim, target, ToggleContent.BerserkerEffect, 1000, source);
+            sim.Tick();
+            var refreshed = sim.EntityManager.GetBuffer<ActiveEffect>(target).AsNativeArray().ToArray().Single();
+            Assert.That((refreshed.Source, refreshed.RemainingTicks), Is.EqualTo((source, ActiveEffect.Endless)), "an equal level lands: it lasts as long");
         }
 
         [Test]

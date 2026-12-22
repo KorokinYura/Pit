@@ -11,8 +11,8 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Fills or clears a skill-bar slot, anywhere, also in combat and for an item the character has none of right now.
-    /// A slot out of range, a skill and an item together, a skill the character doesn't know or that is passive, or an
-    /// item that is not a consumable is rejected. The same skill or item in another slot is moved: that slot is
+    /// A slot out of range, a skill and an item together, a skill the character doesn't know or that is passive, a looped
+    /// toggle, or an item that is not a consumable is rejected. The same skill or item in another slot is moved: that slot is
     /// cleared. Requests are applied in an order derived from their content.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -70,6 +70,12 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
+                if (request.IsLooped && !default(SkillBarFit).CanLoop(content, request.SkillId))
+                {
+                    rejections.Reject("A toggle can't be looped.");
+                    continue;
+                }
+
                 if (!request.ItemId.IsNone && !default(SkillBarFit).CanHoldItem(content, request.ItemId))
                 {
                     rejections.Reject("Only a consumable can go on the skill bar.");
@@ -103,21 +109,9 @@ namespace Pit.Sim.Roster
         /// </summary>
         private bool IsBarSkill(Entity character, ContentId skillId, BufferLookup<KnownSkill> knownSkills, BlobAssetReference<ContentBlob> content)
         {
-            if (!default(SkillBarFit).CanHoldSkill(content, skillId) || !knownSkills.HasBuffer(character))
-            {
-                return false;
-            }
-
-            var known = knownSkills[character];
-            for (int s = 0; s < known.Length; s++)
-            {
-                if (known[s].SkillId == skillId)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return default(SkillBarFit).CanHoldSkill(content, skillId)
+                && knownSkills.TryGetBuffer(character, out var known)
+                && default(KnownLevels).IndexOf(known, skillId) >= 0;
         }
 
         /// <summary>Requests in an order that depends only on their content, never on entity indices (guidelines 4.2).</summary>

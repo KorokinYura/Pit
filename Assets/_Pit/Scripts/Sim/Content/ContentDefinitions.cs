@@ -91,6 +91,15 @@ namespace Pit.Sim.Content
         /// consumable's use skill.
         /// </summary>
         public int ManaCost;
+        /// <summary>
+        /// Switched on and off instead of used (SwitchToggleSystem): an active Self skill whose endless buff works while it is
+        /// awake (ToggleUpkeepSystem). It has no cost, cooldown, impact ticks, damage, heal or mana restore.
+        /// </summary>
+        public bool IsToggle;
+        /// <summary>Only for toggles: of a group, a character has one switched on, the newest; empty for none.</summary>
+        public string ToggleGroup = string.Empty;
+        /// <summary>Only for toggles: hundredths of a point of mana taken every second while it is awake; ≥ 0.</summary>
+        public int ManaDrain;
         /// <summary>Percent of the user's physical attack (Attack) in a hit, lowered by the target's Defense; ≥ 0.</summary>
         public int DamagePercent;
         /// <summary>Percent of the user's MagicAttack in a hit, lowered by the target's MagicDefense; ≥ 0, only on an Enemy skill.</summary>
@@ -141,6 +150,7 @@ namespace Pit.Sim.Content
         {
             CooldownTicks = CooldownTicks,
             ManaCost = ManaCost,
+            ManaDrain = ManaDrain,
             DamagePercent = DamagePercent,
             MagicDamagePercent = MagicDamagePercent,
             HealPercent = HealPercent,
@@ -170,6 +180,8 @@ namespace Pit.Sim.Content
         public int CooldownTicks;
         /// <summary>Mana a use costs on this level; ≥ 0, in any relation to the other levels'.</summary>
         public int ManaCost;
+        /// <summary>A toggle's drain on this level, in hundredths of a point a second; ≥ 0, in any relation to the other levels'.</summary>
+        public int ManaDrain;
         public int DamagePercent;
         public int MagicDamagePercent;
         /// <summary>0…100.</summary>
@@ -196,6 +208,7 @@ namespace Pit.Sim.Content
     {
         public string Key = string.Empty;
         public bool IsDebuff;
+        /// <summary>0: endless, which a toggle's effect is and no other.</summary>
         public int DurationTicks;
         public List<StatModifier> Modifiers = new List<StatModifier>();
         public int DamagePerSecond;

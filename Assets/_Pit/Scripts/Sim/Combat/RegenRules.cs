@@ -3,7 +3,10 @@ using Unity.Entities;
 
 namespace Pit.Sim.Combat
 {
-    /// <summary>Singleton with when health and mana regenerate and how a change in hundredths of a point is applied.</summary>
+    /// <summary>
+    /// Singleton with when health and mana regenerate, how a change in hundredths of a point is applied, and when a toggle's
+    /// mana lasts.
+    /// </summary>
     public struct RegenRules : IComponentData
     {
         private const int Hundredths = 100;
@@ -36,6 +39,34 @@ namespace Pit.Sim.Combat
         public Mana Restore(Mana mana, int points, int maxMana)
         {
             return Change(mana, (long)points * Hundredths, maxMana);
+        }
+
+        /// <summary>
+        /// Whether the mana is back at the share a sleeping toggle waits for, ToggleWakePercent of the maximum. At a share or a
+        /// maximum of 0 it always is, so what wakes a toggle asks <see cref="CanPayDrain"/> too.
+        /// </summary>
+        public bool CanWakeToggle(Mana mana, int maxMana)
+        {
+            // In long: a huge maximum times a percent is above int.MaxValue.
+            return (long)mana.Current * 100 >= (long)maxMana * ToggleWakePercent;
+        }
+
+        /// <summary>Whether all of a toggle's drain, in hundredths of a point, is there.</summary>
+        public bool CanPayDrain(Mana mana, int hundredths)
+        {
+            return (long)mana.Current * Hundredths + mana.Fraction >= hundredths;
+        }
+
+        /// <summary>Takes a toggle's drain when all of it is there; else returns false and takes nothing.</summary>
+        public bool TryDrain(ref Mana mana, int hundredths, int maxMana)
+        {
+            if (!CanPayDrain(mana, hundredths))
+            {
+                return false;
+            }
+
+            mana = Change(mana, -(long)hundredths, maxMana);
+            return true;
         }
 
         /// <summary>

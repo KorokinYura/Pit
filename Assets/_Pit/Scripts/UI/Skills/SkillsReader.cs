@@ -77,7 +77,7 @@ namespace Pit.UI.Skills
                     continue;
                 }
 
-                var row = Knows(known, skill)
+                var row = default(KnownLevels).IndexOf(known, skill) >= 0
                     ? ReadKnown(skill, character, gear, known, content)
                     : new SkillRow(skill, IsPassive(skill, ref content.Value), false, false);
                 isChanged |= skills.SetRow(count++, row);
@@ -93,7 +93,7 @@ namespace Pit.UI.Skills
 
         private SkillRow ReadLearnable(in LearnableSkillBlob learnable, in RosterCharacter character, GearTypes gear, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
         {
-            if (Knows(known, learnable.SkillId))
+            if (default(KnownLevels).IndexOf(known, learnable.SkillId) >= 0)
             {
                 return ReadKnown(learnable.SkillId, character, gear, known, content);
             }
@@ -150,19 +150,6 @@ namespace Pit.UI.Skills
         {
             int index = content.FindSkill(skill);
             return index >= 0 && content.Skills[index].IsPassive;
-        }
-
-        private bool Knows(DynamicBuffer<KnownSkill> known, ContentId skill)
-        {
-            for (int i = 0; i < known.Length; i++)
-            {
-                if (known[i].SkillId == skill)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
     }
 }

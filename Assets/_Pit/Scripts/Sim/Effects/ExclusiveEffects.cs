@@ -7,7 +7,7 @@ namespace Pit.Sim.Effects
     /// <summary>
     /// The exclusive buffs rule, the one place of it (Plan 06 M3): an effect is exclusive with itself and with every effect
     /// of its group (EffectBlob.GroupId), so a unit holds at most one of them, its rival for a new application. A new
-    /// application replaces the rival when its level is higher, or equal and its full time (EffectBlob.DurationTicks, what
+    /// application replaces the rival when its level is higher, or equal and its full time (EffectBlob.FullTicks, what
     /// ApplyEffectSystem gives it) is at least the rival's time left; otherwise it is refused, so at an equal level the
     /// longer one stays (Yura, 2026-12-22).
     /// ApplyEffectSystem lands by it, the swing start and hand use refuse a buff nobody would take by it (SkillHits
@@ -97,7 +97,7 @@ namespace Pit.Sim.Effects
         private int DurationOf(ContentId effectId, ref ContentBlob content)
         {
             int index = content.FindEffect(effectId);
-            return index >= 0 ? content.Effects[index].DurationTicks : 0;
+            return index >= 0 ? content.Effects[index].FullTicks : 0;
         }
 
         private ContentId GroupOf(ContentId effectId, ref ContentBlob content)

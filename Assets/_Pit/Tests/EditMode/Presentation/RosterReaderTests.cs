@@ -584,6 +584,18 @@ namespace Pit.Tests.Presentation
             Assert.That(_reader.Snapshot.Version, Is.GreaterThan(version + 5), "the seconds kept changing");
         }
 
+        /// <summary>A toggle's effect has no end (Plan 06 M4): its huge remaining time reads as a huge one, never a negative.</summary>
+        [Test]
+        public void RosterReader_EndlessEffect_NoOverflow()
+        {
+            var hero = GroupInArena(out _);
+            _sim.EntityManager.GetBuffer<ActiveEffect>(hero).Add(new ActiveEffect { EffectId = new ContentId("rage_fx"), RemainingTicks = ActiveEffect.Endless, Level = 1, PowerPercent = 100 });
+
+            Read();
+
+            Assert.That(Snapshot.EffectOf(Snapshot.Members[0], 0), Is.EqualTo(new RosterEffect(new ContentId("rage_fx"), false, 214748365, 100)), "int.MaxValue ticks, 10 a second, rounded up");
+        }
+
         [Test]
         public void RosterReader_NoAllocationSteadyState()
         {

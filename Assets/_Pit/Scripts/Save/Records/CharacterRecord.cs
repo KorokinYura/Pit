@@ -40,6 +40,11 @@ namespace Pit.Save.Records
         /// save written before skill levels has no such field: every skill loads at level 1.
         /// </summary>
         public List<SkillLevelRecord> SkillLevels = new List<SkillLevelRecord>();
+        /// <summary>
+        /// The toggle skills the player switched on, in the order they were; whether one sleeps is not saved. A save written
+        /// before toggles has no such field: every one loads off.
+        /// </summary>
+        public List<int> Toggles = new List<int>();
         /// <summary>Only the slots that hold an item.</summary>
         public List<ItemSlotRecord> Inventory = new List<ItemSlotRecord>();
         /// <summary>Only the slots that hold an item.</summary>

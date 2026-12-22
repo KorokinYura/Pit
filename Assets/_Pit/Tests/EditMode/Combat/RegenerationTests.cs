@@ -283,6 +283,40 @@ namespace Pit.Tests.Combat
             Assert.That(restored, Is.EqualTo(new Mana { Current = expected, Fraction = expectedFraction }));
         }
 
+        /// <summary>A sleeping toggle wakes from 30% of the maximum on; the hundredths don't count.</summary>
+        [TestCase(29, 99, 100, false)]
+        [TestCase(30, 0, 100, true)]
+        [TestCase(31, 0, 105, false)]
+        [TestCase(32, 0, 105, true)]
+        [TestCase(0, 0, 100, false)]
+        [TestCase(644245094, 0, int.MaxValue, false)]
+        [TestCase(644245095, 0, int.MaxValue, true)]
+        public void CanWakeToggle_AtShareOfMax(int current, int fraction, int maxMana, bool expected)
+        {
+            Assert.That(new TestConfig().CreateRegenRules().CanWakeToggle(new Mana { Current = current, Fraction = fraction }, maxMana), Is.EqualTo(expected));
+        }
+
+        /// <summary>A drain is taken whole or not at all, and CanPayDrain tells which before.</summary>
+        [TestCase(10, 60, 100, 50, true, 10, 10)]
+        [TestCase(0, 50, 100, 50, true, 0, 0)]
+        [TestCase(0, 49, 100, 50, false, 0, 49)]
+        [TestCase(1, 24, 100, 125, false, 1, 24)]
+        [TestCase(1, 25, 100, 125, true, 0, 0)]
+        [TestCase(0, 0, 100, 0, true, 0, 0)]
+        [TestCase(40, 30, 100, 0, true, 40, 30)]
+        [TestCase(0, 0, 0, 0, true, 0, 0)]
+        [TestCase(int.MaxValue, 0, int.MaxValue, 50, true, int.MaxValue - 1, 50)]
+        [TestCase(int.MaxValue, 0, int.MaxValue, int.MaxValue, true, 2126008810, 53)]
+        public void TryDrain_WholeOrNothing(int current, int fraction, int maxMana, int drain, bool expected, int left, int leftFraction)
+        {
+            var mana = new Mana { Current = current, Fraction = fraction };
+            var rules = new TestConfig().CreateRegenRules();
+
+            Assert.That(rules.CanPayDrain(mana, drain), Is.EqualTo(expected));
+            Assert.That(rules.TryDrain(ref mana, drain, maxMana), Is.EqualTo(expected));
+            Assert.That(mana, Is.EqualTo(new Mana { Current = left, Fraction = leftFraction }));
+        }
+
         private SimTestWorld Started(ContentDefinitions? content = null, int permille = 10)
         {
             var sim = new SimTestWorld(content, decisions: false, ticks: 1);

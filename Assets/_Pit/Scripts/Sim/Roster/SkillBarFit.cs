@@ -3,7 +3,7 @@ using Unity.Entities;
 
 namespace Pit.Sim.Roster
 {
-    /// <summary>What a skill bar slot may hold, by content; whether the character knows the skill is checked apart.</summary>
+    /// <summary>What a skill bar slot may hold and loop, by content; whether the character knows the skill is checked apart.</summary>
     public struct SkillBarFit
     {
         /// <summary>An active skill: a passive one works on its own and is never used from the bar.</summary>
@@ -11,6 +11,16 @@ namespace Pit.Sim.Roster
         {
             int skillIndex = content.Value.FindSkill(skillId);
             return skillIndex >= 0 && !content.Value.Skills[skillIndex].IsPassive;
+        }
+
+        /// <summary>
+        /// Everything a slot may hold but a toggle, which only the player switches: autobattle never does. An item's slot asks
+        /// with no skill.
+        /// </summary>
+        public bool CanLoop(BlobAssetReference<ContentBlob> content, ContentId skillId)
+        {
+            int skillIndex = content.Value.FindSkill(skillId);
+            return skillIndex < 0 || !content.Value.Skills[skillIndex].IsToggle;
         }
 
         /// <summary>Only a consumable item.</summary>

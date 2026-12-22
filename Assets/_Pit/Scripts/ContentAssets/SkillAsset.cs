@@ -59,6 +59,14 @@ namespace Pit.ContentAssets
         public int InventorySlotBonus;
         [Tooltip("A passive only: while the character knows it, a one-handed weapon fits the off hand.")]
         public bool AllowsDualWield;
+        [Header("Toggle")]
+        [Tooltip("Switched on and off instead of used: its effect works while it is on and its mana lasts. Active, with Target Self and an effect of its own that lasts 0 ticks and has no exclusive group; no damage, heal, mana restore, mana cost, cooldown or impact ticks. Never looped, and never a basic attack, an enemy's skill or a consumable's use skill.")]
+        public bool IsToggle;
+        [Tooltip("A toggle only: of a group, a character has one switched on, the newest whatever the levels. Empty: none.")]
+        public string ToggleGroup = "";
+        [Min(0)]
+        [Tooltip("A toggle only: mana taken every second while it works, in hundredths of a point (50 is half a point). Without that much it falls asleep.")]
+        public int ManaDrain;
         [Header("Requirements")]
         [Tooltip("Usable (a passive: works) only while the character holds a weapon of one of these types, in either hand; none: no weapon needed. Never on a basic attack, a consumable's use skill, an enemy's skill, or a passive that allows dual wield or adds inventory slots.")]
         public WeaponType Weapons;

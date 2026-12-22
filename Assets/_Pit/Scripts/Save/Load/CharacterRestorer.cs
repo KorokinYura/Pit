@@ -19,8 +19,8 @@ namespace Pit.Save.Load
 {
     /// <summary>
     /// Restores the saved characters with all they carry: look, learned skills and skill levels, inventory, equipment,
-    /// skill bar and cooldowns. Their groups are restored by <see cref="GroupRestorer"/>, which also marks the fallen
-    /// ones fallen again.
+    /// skill bar, switched-on toggles and cooldowns. Their groups are restored by <see cref="GroupRestorer"/>,
+    /// which also marks the fallen ones fallen again.
     /// </summary>
     internal sealed class CharacterRestorer
     {
@@ -74,7 +74,7 @@ namespace Pit.Save.Load
             var name = new FixedString64Bytes();
             name.CopyFromTruncated(record.Name ?? string.Empty);
             var stats = _context.GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, level);
-            var character = new CharacterFactory(_commands).Create(record.Id, name, ref characterClass, stats, AppearanceOf(record), _config, _decisions);
+            var character = new CharacterFactory(_commands, _content).Create(record.Id, name, ref characterClass, stats, AppearanceOf(record), _config, _decisions);
             _commands.SetComponent(character, new Character { ClassId = characterClass.Id, Level = level, Xp = Math.Max(0, record.Xp) });
             _commands.SetComponent(character, new Control { Mode = ControlOf(record) });
             _commands.SetComponent(character, new HealThreshold { Percent = HealThresholdOf(record) });
@@ -88,6 +88,7 @@ namespace Pit.Save.Load
             RestoreInventory(character, record, _config.InventorySlotCount + slotBonus);
             RestoreEquipment(character, record, knownSkills);
             RestoreSkillBar(character, record, knownSkills);
+            RestoreToggles(character, record, knownSkills);
             RestoreCooldowns(character, record, characterClass.BasicAttackSkillId, levels);
             _commands.SetComponentEnabled<StatsDirty>(character, true);
             _commands.SetComponentEnabled<PermanentStatsChanged>(character, true);
@@ -441,8 +442,57 @@ namespace Pit.Save.Load
                     continue;
                 }
 
-                skillBar[slot.Slot] = new SkillBarSlot { SkillId = new ContentId(slot.SkillId), ItemId = new ContentId(slot.ItemId), IsLooped = slot.IsLooped };
+                bool isLooped = slot.IsLooped && fit.CanLoop(_content, new ContentId(slot.SkillId));
+                if (isLooped != slot.IsLooped)
+                {
+                    _context.Warn($"{place} loops a toggle; it is loaded unlooped.");
+                }
+
+                skillBar[slot.Slot] = new SkillBarSlot { SkillId = new ContentId(slot.SkillId), ItemId = new ContentId(slot.ItemId), IsLooped = isLooped };
             }
+        }
+
+        /// <summary>
+        /// Switches the saved toggles back on, none asleep. One that is gone from content, that the character doesn't know,
+        /// that is no toggle any more or that repeats is dropped, and so is one beside an earlier toggle of its group, each
+        /// with a warning. A save from before toggles has none.
+        /// </summary>
+        private void RestoreToggles(Entity character, CharacterRecord record, HashSet<int> knownSkills)
+        {
+            var toggles = _commands.SetBuffer<ActiveToggle>(character);
+            foreach (int skillId in record.Toggles ?? new List<int>())
+            {
+                var id = new ContentId(skillId);
+                int skillIndex = _content.Value.FindSkill(id);
+                bool isKnownToggle = skillIndex >= 0 && knownSkills.Contains(skillId) && _content.Value.Skills[skillIndex].IsToggle;
+                if (!isKnownToggle || new ActiveToggleEditor(toggles).IndexOf(id) >= 0)
+                {
+                    _context.Warn($"Character '{record.Name}' has skill {skillId} switched on, which it doesn't know, is no toggle or repeats; it is switched off.");
+                    continue;
+                }
+
+                if (HasToggleOfGroup(toggles, _content.Value.Skills[skillIndex].ToggleGroupId))
+                {
+                    _context.Warn($"Character '{record.Name}' has skill {skillId} switched on beside another toggle of its group; it is switched off.");
+                    continue;
+                }
+
+                toggles.Add(new ActiveToggle { SkillId = id });
+            }
+        }
+
+        /// <summary>False for no group, which excludes nothing.</summary>
+        private bool HasToggleOfGroup(DynamicBuffer<ActiveToggle> toggles, ContentId groupId)
+        {
+            for (int i = 0; i < toggles.Length && !groupId.IsNone; i++)
+            {
+                if (_content.Value.Skills[_content.Value.FindSkill(toggles[i].SkillId)].ToggleGroupId == groupId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

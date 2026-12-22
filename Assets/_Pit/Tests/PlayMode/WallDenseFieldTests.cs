@@ -499,7 +499,7 @@ namespace Pit.Tests.PlayMode
             int made = 0;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var factory = new UnitFactory(commands);
-            var characterFactory = new CharacterFactory(commands);
+            var characterFactory = new CharacterFactory(commands, content);
             for (int i = 0; i < missing; i++)
             {
                 ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();

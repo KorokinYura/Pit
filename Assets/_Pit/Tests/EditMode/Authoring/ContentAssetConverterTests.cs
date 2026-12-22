@@ -486,6 +486,25 @@ namespace Pit.Tests.Authoring
             Assert.That((raises[1].PassiveModifiers.Count, raises[1].PassiveModifiers[0].Stat, raises[1].PassiveModifiers[0].Percent), Is.EqualTo((1, StatType.MaxHp, 15)));
         }
 
+        /// <summary>A toggle's fields (Plan 06 M4): the flag, its group, each level's drain and its effect's endless duration.</summary>
+        [Test]
+        public void Convert_Toggle()
+        {
+            var effect = Create<EffectAsset>("guard_stance_fx");
+            effect.DurationTicks = 0;
+            var guard = Create<SkillAsset>("guard_stance");
+            guard.IsToggle = true;
+            guard.ToggleGroup = "stance";
+            guard.ManaDrain = 50;
+            guard.Raises.Add(new SkillLevelEntry { Level = 6, ManaDrain = 60 });
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { effect, guard });
+
+            var skill = content.Skills[0];
+            Assert.That((skill.IsToggle, skill.ToggleGroup, skill.ManaDrain, skill.FirstLevel.ManaDrain, skill.Raises[0].ManaDrain), Is.EqualTo((true, "stance", 50, 50, 60)));
+            Assert.That(content.Effects[0].DurationTicks, Is.Zero);
+        }
+
         [Test]
         public void Convert_QuestReferencesBecomeKeys()
         {
@@ -777,7 +796,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
                 Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(30));
-                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(5), "pack_mule, toughness, whirlwind, second_wind, dual_wield");
+                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(7), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance");
                 int chanceTableLength = configObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille.Length;
                 for (int i = 0; i < content.Items.Length; i++)
                 {

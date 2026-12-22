@@ -58,6 +58,11 @@ namespace Pit.Commands
             _writer.Write(new RaiseSkillLevelRequest { Character = character, SkillId = skillId });
         }
 
+        public void SwitchToggle(Entity character, ContentId skillId, bool isOn)
+        {
+            _writer.Write(new SwitchToggleRequest { Character = character, SkillId = skillId, IsOn = isOn });
+        }
+
         public void SetAppearance(Entity character, Appearance appearance)
         {
             _writer.Write(new SetAppearanceRequest { Character = character, Value = appearance });

@@ -250,7 +250,8 @@ namespace Pit.Presentation.Roster
             var effects = _entityManager.GetBuffer<ActiveEffect>(character, true);
             foreach (var effect in effects)
             {
-                int secondsLeft = (effect.RemainingTicks + ticksPerSecond - 1) / ticksPerSecond;
+                // In long: an endless effect (ActiveEffect.Endless) holds the largest int.
+                int secondsLeft = (int)(((long)effect.RemainingTicks + ticksPerSecond - 1) / ticksPerSecond);
                 _next.AddEffect(new RosterEffect(effect.EffectId, _assets.IsDebuff(effect.EffectId), secondsLeft, effect.PowerPercent));
             }
 

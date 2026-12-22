@@ -731,8 +731,8 @@ namespace Pit.Tests.Save
         }
 
         /// <summary>
-        /// A save from before mana (Plan 06 M4) has no mana threshold: it loads the config's without a warning, and the rest
-        /// of the character, its skill bar with a potion too, as it was.
+        /// A save from before mana (Plan 06 M4) has no mana threshold and no toggles: it loads the config's threshold and every
+        /// toggle off without a warning, and the rest of the character, its skill bar with a potion too, as it was.
         /// </summary>
         [Test]
         public void OldSave_NoManaFields_Defaults()
@@ -749,6 +749,7 @@ namespace Pit.Tests.Save
             foreach (var character in olderJson[nameof(SaveGame.Characters)]!.Children<JObject>())
             {
                 Assert.That(character.Remove(nameof(CharacterRecord.ManaThresholdPercent)), Is.True);
+                Assert.That(character.Remove(nameof(CharacterRecord.Toggles)), Is.True);
             }
 
             using var sim = LoadedWorld(olderJson.ToString(), out var report);
@@ -759,9 +760,81 @@ namespace Pit.Tests.Save
             Assert.That(expected, Is.EqualTo(30), "precondition");
             Assert.That(sim.EntityManager.GetComponentData<ManaThreshold>(loaded).Percent, Is.EqualTo(expected));
             Assert.That(sim.EntityManager.GetComponentData<HealThreshold>(loaded).Percent, Is.EqualTo(35));
+            Assert.That(sim.EntityManager.GetBuffer<ActiveToggle>(loaded).Length, Is.Zero, "no toggle on");
             Assert.That(sim.EntityManager.GetBuffer<SkillBarSlot>(loaded)[3], Is.EqualTo(new SkillBarSlot { ItemId = new ContentId("heal_potion"), IsLooped = true }));
             sim.Tick(2);
             Assert.That(sim.EntityManager.GetComponentData<Mana>(loaded).Current, Is.EqualTo(100), "back in its location with full mana");
+        }
+
+        /// <summary>The switches are saved, in their order, and nothing of the sleep: the loaded group arrives with full mana.</summary>
+        [Test]
+        public void Toggles_RoundTrip()
+        {
+            var content = new ToggleContent().Create();
+            var save = SaveOf(world =>
+            {
+                var hero = HireWithToggles(world);
+                world.Equip(hero, "rusty_sword", 0);
+                world.SendGroup(world.CreateGroup(hero), "arena");
+                world.DisableDecisions();
+                world.SwitchToggle(hero, ToggleContent.Guard, true);
+                world.SwitchToggle(hero, ToggleContent.BladeFocus, true);
+                world.SetMana(hero, 0);
+                world.Tick(10);
+                Assert.That(TogglesOf(world, hero), Is.EqualTo(new[] { (ToggleContent.Guard, true), (ToggleContent.BladeFocus, true) }), "precondition: asleep");
+            }, content);
+            Assert.That(save.Characters.Single().Toggles, Is.EqualTo(new[] { Id(ToggleContent.Guard), Id(ToggleContent.BladeFocus) }));
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var loaded = sim.FindCharacter("a");
+            Assert.That(TogglesOf(sim, loaded), Is.EqualTo(new[] { (ToggleContent.Guard, false), (ToggleContent.BladeFocus, false) }));
+            sim.DisableDecisions();
+            sim.Tick(2);
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(loaded).Length, Is.EqualTo(2), "back in its location, both work");
+        }
+
+        /// <summary>Dropped, each with a warning: one gone from content, one the character doesn't know, one that is no toggle, a repeat.</summary>
+        [Test]
+        public void Toggles_UnknownDropped()
+        {
+            var content = new ToggleContent().Create();
+            var save = SaveOf(world => world.SetKnownLevel(world.Hire("a", "warrior"), ToggleContent.Guard, 1), content);
+            save.Characters.Single().Toggles.AddRange(new[] { Id("no_such_skill"), Id(ToggleContent.BladeFocus), Id("battle_cry"), Id(ToggleContent.Guard), Id(ToggleContent.Guard) });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(TogglesOf(sim, sim.FindCharacter("a")), Is.EqualTo(new[] { (ToggleContent.Guard, false) }));
+            var dropped = new[] { "no_such_skill", ToggleContent.BladeFocus, "battle_cry", ToggleContent.Guard };
+            Assert.That(report.Warnings, Is.EqualTo(dropped.Select(key => $"Character 'a' has skill {Id(key)} switched on, which it doesn't know, is no toggle or repeats; it is switched off.")));
+        }
+
+        [Test]
+        public void Toggles_TwoOfGroup_FirstKept()
+        {
+            var content = new ToggleContent().Create();
+            var save = SaveOf(world => HireWithToggles(world), content);
+            save.Characters.Single().Toggles.AddRange(new[] { Id(ToggleContent.Guard), Id(ToggleContent.BladeFocus), Id(ToggleContent.Berserker) });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(TogglesOf(sim, sim.FindCharacter("a")), Is.EqualTo(new[] { (ToggleContent.Guard, false), (ToggleContent.BladeFocus, false) }));
+            Assert.That(report.Warnings, Is.EqualTo(new[] { $"Character 'a' has skill {Id(ToggleContent.Berserker)} switched on beside another toggle of its group; it is switched off." }));
+        }
+
+        /// <summary>A toggle is never looped: a slot saved looped (the skill became a toggle since) stays on the bar, unlooped.</summary>
+        [Test]
+        public void LoopedToggle_LoadsUnlooped()
+        {
+            var content = new ToggleContent().Create();
+            var save = SaveOf(world => world.SetSkillBarSlot(HireWithToggles(world), 4, ToggleContent.Guard, null, false), content);
+            save.Characters.Single().SkillBar.Single(slot => slot.Slot == 4).IsLooped = true;
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(sim.EntityManager.GetBuffer<SkillBarSlot>(sim.FindCharacter("a"))[4], Is.EqualTo(new SkillBarSlot { SkillId = new ContentId(ToggleContent.Guard) }));
+            Assert.That(report.Warnings, Is.EqualTo(new[] { "Character 'a' skill bar slot 4 loops a toggle; it is loaded unlooped." }));
         }
 
         [TestCase(-5, 0)]
@@ -1663,6 +1736,25 @@ namespace Pit.Tests.Save
             }
 
             return sim;
+        }
+
+        /// <summary>A warrior "a" in the hub that knows the toggle content's three toggles.</summary>
+        private Entity HireWithToggles(SimTestWorld sim)
+        {
+            var hero = sim.Hire("a", "warrior");
+            foreach (string key in new[] { ToggleContent.Berserker, ToggleContent.Guard, ToggleContent.BladeFocus })
+            {
+                sim.SetKnownLevel(hero, key, 1);
+            }
+
+            return hero;
+        }
+
+        /// <summary>The switched-on toggles in their order, by key, and whether each sleeps.</summary>
+        private (string Skill, bool IsAsleep)[] TogglesOf(SimTestWorld sim, Entity character)
+        {
+            var keys = new[] { ToggleContent.Berserker, ToggleContent.Guard, ToggleContent.BladeFocus };
+            return sim.EntityManager.GetBuffer<ActiveToggle>(character).AsNativeArray().ToArray().Select(toggle => (keys.Single(key => Id(key) == toggle.SkillId.Value), toggle.IsAsleep)).ToArray();
         }
 
         private uint ReadyTickOf(SimTestWorld sim, string characterName, string skillKey)

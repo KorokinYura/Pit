@@ -9,8 +9,9 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// Whether a unit can use a skill now, the one place of that rule: the swing start, autobattle, hand use and enemies
-    /// all ask it, so a new condition on using a skill goes here and never into a caller. It only reads; what it reads is
-    /// current, also when the asking system wrote it earlier in the same update through a lookup of its own.
+    /// all ask it, so a new condition on using a skill goes here and never into a caller. What switches and works a toggle
+    /// asks its requirements part alone (AreRequirementsMet). It only reads; what it reads is current, also when the asking
+    /// system wrote it earlier in the same update through a lookup of its own.
     /// Not asked here: whether the unit swings and whether the skill exists (the callers), and whether the skill reaches a
     /// target (SkillHits). A system creates it in OnCreate and updates it at the start of every OnUpdate; pass it by ref.
     /// </summary>
@@ -43,8 +44,9 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// None when nothing refuses the use, else the first refusal: RequirementsNotMet (SkillRequirements; waiting doesn't
-        /// cure it, so it comes before the cooldown), OnCooldown, NoMana (the cost of the level the user knows the skill at;
+        /// None when nothing refuses the use, else the first refusal: IsToggle (a toggle is switched, never used, so no order,
+        /// slot or autobattle starts one), RequirementsNotMet (SkillRequirements; waiting doesn't cure it, so it comes before the
+        /// cooldown), OnCooldown, NoMana (the cost of the level the user knows the skill at;
         /// waiting cures it too), then the item's (CheckItem). A user without equipment (an enemy) holds and wears nothing;
         /// one without mana (an enemy too) pays nothing, and nor does a consumable's use, whose skill has no cost (the bake
         /// refuses one). <paramref name="itemId"/> is the consumable the use takes one of; none for a plain
@@ -52,6 +54,11 @@ namespace Pit.Sim.Combat
         /// </summary>
         public SkillUseResult Check(Entity user, ref SkillBlob skill, ContentId itemId, BlobAssetReference<ContentBlob> content, uint tick)
         {
+            if (skill.IsToggle)
+            {
+                return SkillUseResult.IsToggle;
+            }
+
             if (!AreRequirementsMet(user, ref skill, content))
             {
                 return SkillUseResult.RequirementsNotMet;
@@ -91,8 +98,12 @@ namespace Pit.Sim.Combat
             return isHeld ? SkillUseResult.None : SkillUseResult.NoItem;
         }
 
-        /// <summary>The gear is read only for a skill that needs a type, so the skills of most checks cost nothing more.</summary>
-        private bool AreRequirementsMet(Entity user, ref SkillBlob skill, BlobAssetReference<ContentBlob> content)
+        /// <summary>
+        /// The weapon and armor part of Check (SkillRequirements), asked alone for a toggle (SwitchToggleSystem,
+        /// ToggleUpkeepSystem). The gear is read only for a skill that needs a type, so the skills of most checks cost nothing
+        /// more.
+        /// </summary>
+        public bool AreRequirementsMet(Entity user, ref SkillBlob skill, BlobAssetReference<ContentBlob> content)
         {
             var requirements = default(SkillRequirements);
             if (!requirements.IsBound(ref skill))

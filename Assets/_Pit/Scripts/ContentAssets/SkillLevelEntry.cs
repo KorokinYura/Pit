@@ -27,6 +27,9 @@ namespace Pit.ContentAssets
         [Tooltip("Mana a use costs on this level; may be above, equal to or below the other levels'. It does not count as the change a raise must bring.")]
         public int ManaCost;
         [Min(0)]
+        [Tooltip("A toggle's: mana taken every second on this level, in hundredths of a point. Like the cost, it does not count as the change a raise must bring.")]
+        public int ManaDrain;
+        [Min(0)]
         public int DamagePercent;
         [Min(0)]
         public int MagicDamagePercent;

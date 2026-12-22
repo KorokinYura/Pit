@@ -85,6 +85,7 @@ namespace Pit.Save
                 WriteItemSlots(entities, entities.GetBuffer<InventorySlot>(character, true), record.Inventory);
                 WriteEquipment(entities, entities.GetBuffer<EquipmentSlot>(character, true), record.Equipment);
                 WriteSkillBar(entities.GetBuffer<SkillBarSlot>(character, true), record.SkillBar);
+                WriteToggles(entities.GetBuffer<ActiveToggle>(character, true), record.Toggles);
                 WriteCooldowns(entities.GetBuffer<SkillCooldown>(character, true), tick, record.Cooldowns);
                 records.Add(record);
             }
@@ -173,6 +174,15 @@ namespace Pit.Save
                 {
                     records.Add(new SkillBarSlotRecord { Slot = slot, SkillId = entry.SkillId.Value, ItemId = entry.ItemId.Value, IsLooped = entry.IsLooped });
                 }
+            }
+        }
+
+        /// <summary>The switched-on toggles in their order, asleep or not: a loaded group arrives with full mana.</summary>
+        private void WriteToggles(DynamicBuffer<ActiveToggle> toggles, List<int> records)
+        {
+            foreach (var toggle in toggles)
+            {
+                records.Add(toggle.SkillId.Value);
             }
         }
 

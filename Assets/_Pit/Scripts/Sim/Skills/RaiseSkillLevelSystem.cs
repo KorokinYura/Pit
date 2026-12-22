@@ -79,7 +79,7 @@ namespace Pit.Sim.Skills
                 }
 
                 int skillIndex = content.Value.FindSkill(request.SkillId);
-                int entry = IndexOf(seenSkills[character], request.SkillId);
+                int entry = default(KnownLevels).IndexOf(seenSkills[character], request.SkillId);
                 if (skillIndex < 0 || entry < 0)
                 {
                     rejections.Reject("The skill is not known.");
@@ -117,20 +117,6 @@ namespace Pit.Sim.Skills
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
-        }
-
-        /// <summary>The skill's entry in the known skills; -1 when it isn't known.</summary>
-        private int IndexOf(DynamicBuffer<KnownSkill> known, ContentId skillId)
-        {
-            for (int i = 0; i < known.Length; i++)
-            {
-                if (known[i].SkillId == skillId)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
         }
 
         /// <summary>Requests in an order that depends only on their content, never on entity indices (guidelines 4.2).</summary>
