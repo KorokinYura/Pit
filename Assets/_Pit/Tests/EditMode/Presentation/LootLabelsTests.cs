@@ -29,6 +29,7 @@ namespace Pit.Tests.Presentation
         private PresentationRig _rig = null!;
         private PresentationFrame _frame = null!;
         private EditModeInput _input = null!;
+        private LootViews _loot = null!;
         private LootLabelFactory _factory = null!;
         private LootLabels _labels = null!;
         private Entity _group;
@@ -41,8 +42,9 @@ namespace Pit.Tests.Presentation
             _sim = new SimTestWorld(decisions: false);
             _rig = new PresentationRig();
             _frame = new PresentationFrame(_sim, _rig);
+            _loot = new LootViews(_sim.World, _frame.Watched, _frame.Projection, new LootViewFactory(_rig.Scene, _rig.Config), _rig.Assets, _rig.Destroyer);
             _factory = new LootLabelFactory(_rig.Scene, _rig.Config, new PixelTextFactory(_rig.Config), _rig.Destroyer);
-            _labels = new LootLabels(_sim.World, _frame.Watched, _frame.Details, _frame.Projection, _rig.Scene, _rig.Config, _rig.Assets, _rig.NameColors, _factory, _rig.Destroyer);
+            _labels = new LootLabels(_sim.World, _frame.Watched, _frame.Details, _loot, _frame.Projection, _rig.Scene, _rig.Config, _rig.Assets, _rig.NameColors, _factory, _rig.Destroyer);
             _input = new EditModeInput();
             _frame.Controls.Start();
             _group = _sim.CreateGroup(_sim.Hire("hero", "warrior"));
@@ -57,6 +59,7 @@ namespace Pit.Tests.Presentation
         {
             _labels.Dispose();
             _factory.Dispose();
+            _loot.Dispose();
             // The generated Dispose destroys its asset as in play mode.
             LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
             _frame.Controls.Dispose();
@@ -153,8 +156,157 @@ namespace Pit.Tests.Presentation
             var labels = Labels();
             Assert.That(labels, Has.Count.EqualTo(12));
             AssertApart(labels);
-            float lowest = _frame.Projection.ToView(new float2(12.5f, 12.5f)).y + _rig.Config.LootLabelOffset * _rig.Scene.Grid.cellSize.x;
-            Assert.That(labels.Min(label => PlateOf(label).bounds.min.y), Is.EqualTo(lowest).Within(Pixel()), "the lowest item keeps its name in place");
+            AssertClearOfIcons(labels);
+        }
+
+        /// <summary>The neighbour lies where the name would stand, and has no name itself: its icon counts all the same.</summary>
+        [Test]
+        public void Label_NeverCoversAnotherItemsIcon()
+        {
+            _rig.Config.LootLabelMax = 1;
+            var place = new float2(12.5f, 12.5f);
+            var above = new float2(13f, 13f);
+            Drop(Spellbook, 1, place);
+            DrawDetails();
+            AssertAboveItem(Labels().Single(), place);
+            float alone = PlateOf(Labels().Single()).bounds.min.y;
+
+            Drop(Tail, 1, above);
+            Draw();
+
+            var label = Labels().Single();
+            Assert.That(label.text, Is.EqualTo(NameOf(Spellbook)), "precondition: only the item in the middle is named");
+            AssertClearOfIcons(Labels());
+            var icon = Icons().Single(candidate => Mathf.Abs(candidate.transform.position.y - _rig.Scene.ViewRoot.TransformPoint(_frame.Projection.ToView(above)).y) < 1e-3f);
+            float gap = PlateOf(label).bounds.min.y - icon.bounds.max.y;
+            Assert.That(PlateOf(label).bounds.min.y, Is.GreaterThan(alone), "it stepped up");
+            Assert.That(gap, Is.LessThan(_rig.Config.LootLabelSpacing * label.transform.lossyScale.x / label.font.faceInfo.pointSize + Pixel()), "no higher than it must");
+        }
+
+        [Test]
+        public void NeighbourGone_NameComesBackDown()
+        {
+            _rig.Config.LootLabelMax = 1;
+            var place = new float2(12.5f, 12.5f);
+            Drop(Spellbook, 1, place);
+            var neighbour = Drop(Tail, 1, place + 0.5f);
+            DrawDetails();
+            float lifted = PlateOf(Labels().Single()).bounds.min.y;
+
+            _sim.EntityManager.DestroyEntity(neighbour);
+            Draw();
+
+            Assert.That(PlateOf(Labels().Single()).bounds.min.y, Is.LessThan(lifted), "precondition: the neighbour had lifted it");
+            AssertAboveItem(Labels().Single(), place);
+        }
+
+        /// <summary>While the hub is shown the icons' views are in the pool; back in the field they are drawn for other items, elsewhere.</summary>
+        [Test]
+        public void HubAndBack_ClearOfTheIconsThereNow()
+        {
+            _rig.Config.LootLabelMax = 1;
+            var place = new float2(12.5f, 12.5f);
+            Drop(Spellbook, 1, place);
+            var neighbour = Drop(Tail, 1, place + 0.5f);
+            DrawDetails();
+            float lifted = PlateOf(Labels().Single()).bounds.min.y;
+
+            VisitHub();
+            Assert.That(PlateOf(Labels().Single()).bounds.min.y, Is.EqualTo(lifted).Within(1e-4f), "the same loot, the same place");
+            AssertClearOfIcons(Labels());
+
+            _sim.Observe(Entity.Null);
+            Draw();
+            _sim.EntityManager.DestroyEntity(neighbour);
+            Drop(Tail, 1, new float2(15.5f, 9.5f));
+            _sim.Observe(_group);
+            Draw();
+            AssertAboveItem(Labels().Single(), place);
+            AssertClearOfIcons(Labels());
+
+            _sim.Observe(Entity.Null);
+            Draw();
+            Drop(Tail, 1, place + 0.5f);
+            _sim.Observe(_group);
+            Draw();
+            Assert.That(PlateOf(Labels().Single()).bounds.min.y, Is.EqualTo(lifted).Within(1e-4f), "lifted by the new neighbour");
+            AssertClearOfIcons(Labels());
+        }
+
+        /// <summary>The shipped sizes leave room between an item's own icon and its name at every zoom, so nothing lifts a lone one.</summary>
+        [Test]
+        public void ShippedSizes_LoneItemsNameAtItsOffset()
+        {
+            var shipped = new ShippedPresentation().LoadConfig();
+            _rig.Config.LootSize = shipped.LootSize;
+            _rig.Config.LootLabelSize = shipped.LootLabelSize;
+            _rig.Config.LootLabelOffset = shipped.LootLabelOffset;
+            _rig.Config.LootLabelPadding = shipped.LootLabelPadding;
+            _rig.Config.LootLabelSpacing = shipped.LootLabelSpacing;
+            var place = new float2(12.5f, 12.5f);
+            Drop(Spellbook, 1, place);
+            _input.Press(Key.LeftAlt);
+
+            for (float zoom = shipped.MinZoom; zoom <= shipped.MaxZoom; zoom += 0.5f)
+            {
+                _rig.Scene.Camera.orthographicSize = zoom;
+                Draw();
+
+                var label = Labels().Single();
+                AssertAboveItem(label, place);
+                float offset = shipped.LootLabelOffset * _rig.Scene.Grid.cellSize.x;
+                float gap = shipped.LootLabelSpacing * label.transform.lossyScale.x / label.font.faceInfo.pointSize;
+                Assert.That(Icons().Single().bounds.extents.y + gap, Is.LessThan(offset), $"room for the gap at zoom {zoom}");
+            }
+        }
+
+        /// <summary>As a boss leaves them, more items than names.</summary>
+        [Test]
+        public void DensePile_EveryIconClear()
+        {
+            _rig.Config.LootLabelMax = 12;
+            for (int i = 0; i < 20; i++)
+            {
+                Drop(i % 3 == 0 ? Spellbook : Tail, i + 1, new float2(12.2f + i % 5 * 0.22f, 12.2f + i / 5 * 0.27f));
+            }
+
+            DrawDetails();
+
+            var labels = Labels();
+            Assert.That(Icons(), Has.Count.EqualTo(20), "precondition");
+            Assert.That(labels, Has.Count.EqualTo(12), "precondition");
+            AssertApart(labels);
+            AssertClearOfIcons(labels);
+        }
+
+        /// <summary>The names of a pile stand from the lowest item's up, and stay so in a new layout.</summary>
+        [Test]
+        public void Pile_NamesInTheItemsOrder_AndStay()
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                // Dropped out of order; the count grows with the height on the screen.
+                int count = 2 + (i * 2) % 5;
+                Drop(Tail, count, new float2(12f + count * 0.1f, 12f + count * 0.1f));
+            }
+
+            DrawDetails();
+            var before = Labels().OrderBy(label => PlateOf(label).bounds.min.y).ToList();
+            var places = before.Select(label => PlateOf(label).bounds.min).ToList();
+            Assert.That(before.Select(label => label.text), Is.EqualTo(Enumerable.Range(2, 5).Select(count => $"{NameOf(Tail)} x{count}")));
+
+            for (int step = 0; step < 10; step++)
+            {
+                _rig.Scene.Camera.transform.position += new Vector3(0.013f, 0.007f, 0f);
+                Draw();
+
+                for (int i = 0; i < before.Count; i++)
+                {
+                    Assert.That(Vector3.Distance(PlateOf(before[i]).bounds.min, places[i]), Is.LessThan(2f * Pixel()), $"{before[i].text}, step {step}");
+                }
+
+                AssertClearOfIcons(Labels());
+            }
         }
 
         /// <summary>The names keep their stack while the camera pans: only the camera moved, not the items.</summary>
@@ -300,6 +452,7 @@ namespace Pit.Tests.Presentation
             float pixels = labels[0].transform.lossyScale.x / Pixel() / labels[0].font.faceInfo.pointSize;
             Assert.That(pixels, Is.GreaterThan(0.99f).And.EqualTo(Mathf.Round(pixels)).Within(1e-3f));
             AssertApart(labels);
+            AssertClearOfIcons(labels);
         }
 
         [Test]
@@ -347,6 +500,15 @@ namespace Pit.Tests.Presentation
             Draw();
             Draw();
             Assert.That(_labels.Layouts, Is.EqualTo(5), "the camera zoomed");
+
+            _input.Release();
+            Draw();
+            Draw();
+            Assert.That(_labels.Layouts, Is.EqualTo(5), "the details off");
+
+            DrawDetails();
+            Draw();
+            Assert.That(_labels.Layouts, Is.EqualTo(6), "and on again");
         }
 
         /// <summary>A drop in another location lays the names out again, each where it already stands.</summary>
@@ -410,6 +572,16 @@ namespace Pit.Tests.Presentation
             return _sim.DropItem(itemKey, count, "field", position);
         }
 
+        /// <summary>A frame of the hub view, then one of the group's location.</summary>
+        private void VisitHub()
+        {
+            _sim.Observe(Entity.Null);
+            Draw();
+            Assert.That(Labels(), Is.Empty, "precondition: the hub view");
+            _sim.Observe(_group);
+            Draw();
+        }
+
         private void SetCount(Entity item, int count)
         {
             var ground = _sim.EntityManager.GetComponentData<GroundItem>(item);
@@ -435,6 +607,7 @@ namespace Pit.Tests.Presentation
             _now += 1f;
             _frame.Watched.Refresh();
             _frame.Details.Sync(_now);
+            _loot.Sync();
             _labels.Sync();
         }
 
@@ -465,6 +638,11 @@ namespace Pit.Tests.Presentation
             return label.transform.parent.GetComponentInChildren<SpriteRenderer>();
         }
 
+        private List<SpriteRenderer> Icons()
+        {
+            return _rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>(false).Where(renderer => renderer.name == "Icon").ToList();
+        }
+
         private float Pixel()
         {
             var camera = _rig.Scene.Camera;
@@ -479,19 +657,33 @@ namespace Pit.Tests.Presentation
             Assert.That(plate.min.y, Is.EqualTo(item.y + _rig.Config.LootLabelOffset * _rig.Scene.Grid.cellSize.x).Within(Pixel()));
         }
 
+        private void AssertClearOfIcons(List<TextMeshPro> labels)
+        {
+            foreach (var label in labels)
+            {
+                foreach (var icon in Icons())
+                {
+                    Assert.That(IsApart(PlateOf(label).bounds, icon.bounds), Is.True, $"{label.text} covers the icon at {icon.transform.position}");
+                }
+            }
+        }
+
         private void AssertApart(List<TextMeshPro> labels)
         {
             var plates = labels.Select(label => PlateOf(label).bounds).ToList();
-            float noise = 0.1f * Pixel();
             for (int i = 0; i < plates.Count; i++)
             {
                 for (int k = i + 1; k < plates.Count; k++)
                 {
-                    bool isApart = plates[i].min.x >= plates[k].max.x - noise || plates[k].min.x >= plates[i].max.x - noise
-                        || plates[i].min.y >= plates[k].max.y - noise || plates[k].min.y >= plates[i].max.y - noise;
-                    Assert.That(isApart, Is.True, $"{labels[i].text} covers {labels[k].text}");
+                    Assert.That(IsApart(plates[i], plates[k]), Is.True, $"{labels[i].text} covers {labels[k].text}");
                 }
             }
+        }
+
+        private bool IsApart(Bounds a, Bounds b)
+        {
+            float noise = 0.1f * Pixel();
+            return a.min.x >= b.max.x - noise || b.min.x >= a.max.x - noise || a.min.y >= b.max.y - noise || b.min.y >= a.max.y - noise;
         }
     }
 }

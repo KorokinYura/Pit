@@ -86,12 +86,12 @@ namespace Pit.Presentation
         public int LootLabelMax;
         [Tooltip("Height of a name's letters (one em of NumberFont), in screen tiles; drawn at the nearest size where a font pixel is whole screen pixels.")]
         public float LootLabelSize;
-        [Tooltip("How far above its item's middle a name's plate stands, in screen tiles; a plate that would cover another stands above that one.")]
+        [Tooltip("How far above its item's middle a name's plate stands, in screen tiles; a plate that would cover another or an item's icon stands above it.")]
         public float LootLabelOffset;
         [Tooltip("Margin of the plate around the name, left and right (x), top and bottom (y), in font pixels.")]
         public Vector2Int LootLabelPadding;
-        [Tooltip("The least gap between two plates, in font pixels.")]
-        [Min(0)]
+        [Tooltip("The least gap between two plates, and between a plate and an item's icon, in font pixels; at least one, since a plate is settled on the screen's pixels and an icon is not.")]
+        [Min(1)]
         public int LootLabelSpacing;
         [Tooltip("The plate behind a name; dark, so every rarity's color reads on it.")]
         public Color LootLabelPlateColor;

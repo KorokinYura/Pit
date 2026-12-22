@@ -15,5 +15,8 @@ namespace Pit.Presentation.Loot
         public GameObject Root { get; }
 
         public SpriteRenderer Icon { get; }
+
+        /// <summary>What the icon's sprite covers, in the view root's space.</summary>
+        public Rect IconRect { get; set; }
     }
 }

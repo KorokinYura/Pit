@@ -17,8 +17,9 @@ namespace Pit.Presentation.Loot
     /// While the field shows its details (<see cref="FieldDetails"/>), names the ground items on screen: a pooled label over
     /// each, the item's name (and "x3" for a stack) in its rarity's color on a dark plate. At most
     /// <see cref="PresentationConfig.LootLabelMax"/> are shown, those nearest to the middle of the screen. Labels that would
-    /// cover each other stack upward: they are placed from the lowest item up, each at its item or on top of what is in its
-    /// way, so the stack depends on the items and the zoom, not on where the camera stands. As the damage numbers', their
+    /// cover each other or an item's icon, named or not, stack upward (<see cref="LabelStack"/>): they are placed from the
+    /// lowest item up, each at its item or on top of what is in its way, so the names of a pile stand over its icons, and the
+    /// stack depends on the named items and the zoom, not on where the camera stands. As the damage numbers', their
     /// font pixels are whole screen pixels at every zoom (<see cref="ScreenPixels"/>). The labels are laid out again only
     /// when the loot, a count, the camera or the switch changed; a text is written only for another item or count, a place
     /// only when it differs. A stack partly picked up changes its count in place, so the counts are compared every frame the
@@ -33,6 +34,7 @@ namespace Pit.Presentation.Loot
         private readonly EntityManager _entityManager;
         private readonly WatchedLocation _watched;
         private readonly FieldDetails _details;
+        private readonly LootViews _loot;
         private readonly IsoProjection _projection;
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
@@ -47,7 +49,7 @@ namespace Pit.Presentation.Loot
         private readonly List<NearItem> _nearest = new List<NearItem>();
         // Kept: a method group given to Sort would allocate a delegate each time.
         private readonly Comparison<NearItem> _fromLowest;
-        private readonly List<LootLabelView> _placed = new List<LootLabelView>();
+        private readonly LabelStack _stack = new LabelStack();
         private int _readIndex = NotRead;
         private int _readVersion;
         // What the labels were last laid out for.
@@ -56,11 +58,12 @@ namespace Pit.Presentation.Loot
         private float _zoom;
         private Vector2Int _screenSize;
 
-        public LootLabels(World world, WatchedLocation watched, FieldDetails details, IsoProjection projection, PresentationScene scene, PresentationConfig config, ContentAssetIndex assets, IItemNameColors colors, LootLabelFactory factory, ViewDestroyer destroyer)
+        public LootLabels(World world, WatchedLocation watched, FieldDetails details, LootViews loot, IsoProjection projection, PresentationScene scene, PresentationConfig config, ContentAssetIndex assets, IItemNameColors colors, LootLabelFactory factory, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
             _details = details;
+            _loot = loot;
             _projection = projection;
             _scene = scene;
             _config = config;
@@ -85,7 +88,7 @@ namespace Pit.Presentation.Loot
         /// <summary>How many times a name was moved, for tests; production code never reads it.</summary>
         public int PositionWrites { get; private set; }
 
-        /// <summary>Call after <see cref="WatchedLocation.Refresh"/> and <see cref="FieldDetails.Sync"/> of the same frame.</summary>
+        /// <summary>Call after <see cref="LootViews.Sync"/>, whose icons the names keep clear of, and <see cref="FieldDetails.Sync"/> of the same frame.</summary>
         public void Sync()
         {
             if (!_details.IsShown || !_watched.IsLocation)
@@ -135,13 +138,20 @@ namespace Pit.Presentation.Loot
 
             _views.SelectLocation(_watched.Index);
             _items.Clear();
+            _stack.ClearIcons();
             using var entities = _query.ToEntityArray(Allocator.Temp);
             using var items = _query.ToComponentDataArray<GroundItem>(Allocator.Temp);
             using var transforms = _query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
             for (int i = 0; i < entities.Length; i++)
             {
                 _items.Add(new LabelledItem(entities[i], items[i].ItemId, items[i].Count, _projection.ToView(transforms[i].Position.xy - _watched.Origin)));
+                if (_loot.TryGetIconRect(entities[i], out var icon))
+                {
+                    _stack.AddIcon(icon);
+                }
             }
+
+            _stack.SortIcons();
 
             _readIndex = _watched.Index;
             _readVersion = version;
@@ -192,14 +202,14 @@ namespace Pit.Presentation.Loot
             Layouts++;
             FindNearest();
             _nearest.Sort(_fromLowest);
-            _placed.Clear();
+            _stack.ClearLabels();
             _views.BeginFrame();
             float tile = _scene.Grid.cellSize.x;
             var screen = new ScreenPixels(_scene.Camera, _scene.ViewRoot);
             var face = _config.NumberFont.faceInfo;
             // A font pixel's size in the view root's space: whole screen pixels.
             float fontPixel = screen.Length(screen.PerFontPixel(_config.LootLabelSize * tile, face.pointSize));
-            float height = (_factory.PlateHeight + _config.LootLabelSpacing) * fontPixel;
+            float gap = _config.LootLabelSpacing * fontPixel;
             foreach (var near in _nearest)
             {
                 var item = _items[near.Index];
@@ -207,10 +217,8 @@ namespace Pit.Presentation.Loot
                 // Before the text is written, which builds its mesh.
                 view.Text.Resize(fontPixel * face.pointSize);
                 Write(view, item);
-                view.Place = FindFreePlace(new Vector2(item.Place.x, item.Place.y + _config.LootLabelOffset * tile), view.Width, height, fontPixel);
-                view.Top = view.Place.y + height;
-                Move(view, screen.Settle(view.Place));
-                _placed.Add(view);
+                var wanted = new Vector2(item.Place.x, item.Place.y + _config.LootLabelOffset * tile);
+                Move(view, screen.Settle(_stack.Place(wanted, new Vector2(view.Width, _factory.PlateHeight) * fontPixel, gap)));
             }
 
             _views.EndFrame();
@@ -250,29 +258,6 @@ namespace Pit.Presentation.Loot
 
                 _nearest.Insert(at, new NearItem(i, distance));
             }
-        }
-
-        /// <summary>The place wanted, or on top of the labels in its way; a step up never comes back under one, so it ends.</summary>
-        private Vector2 FindFreePlace(Vector2 place, float width, float height, float fontPixel)
-        {
-            bool isBlocked = true;
-            while (isBlocked)
-            {
-                isBlocked = false;
-                foreach (var other in _placed)
-                {
-                    float reach = ((width + other.Width) * 0.5f + _config.LootLabelSpacing) * fontPixel;
-                    // The stored top, not the sum again: a sum compared at a higher precision than it was stored at could
-                    // stay above the place taken from it, and the loop would never end.
-                    if (Mathf.Abs(place.x - other.Place.x) < reach && place.y < other.Top && other.Place.y < place.y + height)
-                    {
-                        place.y = other.Top;
-                        isBlocked = true;
-                    }
-                }
-            }
-
-            return place;
         }
 
         /// <summary>Only for another item or count: the text is a new string, laid out here once.</summary>

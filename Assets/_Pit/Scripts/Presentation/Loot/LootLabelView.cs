@@ -34,11 +34,5 @@ namespace Pit.Presentation.Loot
 
         /// <summary>The place last written to <see cref="Root"/>; zero, as a new object's, before the first.</summary>
         public Vector3 Position { get; set; }
-
-        /// <summary>Where the plate's lower edge stands (x its middle), before it is settled on the screen's pixels.</summary>
-        public Vector2 Place { get; set; }
-
-        /// <summary>The lowest a label above this one may stand, in the view root's space.</summary>
-        public float Top { get; set; }
     }
 }

@@ -5,6 +5,7 @@ using Pit.Sim.Loot;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Transforms;
+using UnityEngine;
 
 namespace Pit.Presentation.Loot
 {
@@ -70,6 +71,14 @@ namespace Pit.Presentation.Loot
             _drawnVersion = version;
         }
 
+        /// <summary>What an item's drawn icon covers, in the view root's space; none for an item not drawn as of the last <see cref="Sync"/>.</summary>
+        public bool TryGetIconRect(Entity item, out Rect rect)
+        {
+            bool isDrawn = _views.TryGet(item, out var view);
+            rect = isDrawn ? view.IconRect : default;
+            return isDrawn;
+        }
+
         /// <summary>Destroys every loot view; the container calls it when the scope goes.</summary>
         public void Dispose()
         {
@@ -89,9 +98,19 @@ namespace Pit.Presentation.Loot
                 if (isNew)
                 {
                     _factory.Apply(view, _assets.ItemIcon(items[i].ItemId));
-                    view.Root.transform.localPosition = _projection.ToView(transforms[i].Position.xy - _watched.Origin);
+                    var place = _projection.ToView(transforms[i].Position.xy - _watched.Origin);
+                    view.Root.transform.localPosition = place;
+                    view.IconRect = RectOf(view.Icon, place);
                 }
             }
+        }
+
+        private Rect RectOf(SpriteRenderer icon, Vector3 place)
+        {
+            var bounds = icon.sprite.bounds;
+            var scale = icon.transform.localScale;
+            var size = Vector2.Scale(bounds.size, scale);
+            return new Rect((Vector2)(place + Vector3.Scale(bounds.center, scale)) - size * 0.5f, size);
         }
     }
 }

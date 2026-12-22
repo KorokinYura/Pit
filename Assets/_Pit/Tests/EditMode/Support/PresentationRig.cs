@@ -111,7 +111,7 @@ namespace Pit.Tests.Support
             Config.LootOrder = 1;
             Config.LootLabelMax = 5;
             Config.LootLabelSize = 0.25f;
-            Config.LootLabelOffset = 0.2f;
+            Config.LootLabelOffset = 0.25f;
             Config.LootLabelPadding = new Vector2Int(2, 1);
             Config.LootLabelSpacing = 1;
             Config.LootLabelPlateColor = new Color(0f, 0f, 0f, 0.7f);

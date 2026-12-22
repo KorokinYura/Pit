@@ -598,8 +598,9 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// The names of the loot, Alt held over a field strewn with items, as many names shown as the shipped config allows:
-        /// the first sync that shows them (every label built and its text laid out), the frames where nothing changed, and
-        /// the frames of a moving camera, each of which lays the names out again (some of other items than before).
+        /// the first sync that shows them (every label built and its text laid out), the frames where nothing changed,
+        /// the frames of a moving camera, each of which lays the names out again (some of other items than before), the frames
+        /// after an item fell among the named ones, and the sync that shows the names again from their pool.
         /// </summary>
         [Test]
         public void LootLabels_500Items_SyncUnderCeiling()
@@ -608,6 +609,7 @@ namespace Pit.Tests.Performance
             const int labelCount = 24;
             const int frames = 200;
             const int legFrames = 50;
+            const int drops = 20;
             using var sim = new SimTestWorld();
             using var rig = new PresentationRig();
             using var frame = new PresentationFrame(sim, rig);
@@ -623,11 +625,13 @@ namespace Pit.Tests.Performance
                 sim.DropItem(i % 3 == 0 ? "rare_spellbook" : "rat_tail", 1 + i % 5, "field", new float2(2.5f + i % 25 * 0.6f, 2.5f + i / 25 * 0.7f));
             }
 
+            using var loot = new LootViews(sim.World, frame.Watched, frame.Projection, new LootViewFactory(rig.Scene, rig.Config), rig.Assets, rig.Destroyer);
             using var factory = new LootLabelFactory(rig.Scene, rig.Config, new PixelTextFactory(rig.Config), rig.Destroyer);
-            using var labels = new LootLabels(sim.World, frame.Watched, frame.Details, frame.Projection, rig.Scene, rig.Config, rig.Assets, rig.NameColors, factory, rig.Destroyer);
+            using var labels = new LootLabels(sim.World, frame.Watched, frame.Details, loot, frame.Projection, rig.Scene, rig.Config, rig.Assets, rig.NameColors, factory, rig.Destroyer);
             var camera = rig.Scene.Camera.transform;
             camera.position = rig.Scene.ViewRoot.TransformPoint(frame.Projection.ToView(new float2(9.5f, 9.5f))) + new UnityEngine.Vector3(0f, 0f, -10f);
             frame.Watched.Refresh();
+            loot.Sync();
             frame.Controls.Start();
             try
             {
@@ -642,6 +646,7 @@ namespace Pit.Tests.Performance
                 }
 
                 int layouts = labels.Layouts;
+                Assert.That(layouts, Is.EqualTo(1), "a steady frame lays nothing out");
                 var movingMs = new double[frames];
                 for (int i = 0; i < frames; i++)
                 {
@@ -650,10 +655,31 @@ namespace Pit.Tests.Performance
                     movingMs[i] = MeasureMs(labels.Sync);
                 }
 
-                TestContext.WriteLine($"[Stress] {labels.Count} names of {itemCount} ground items: first show {firstMs:F3} ms, steady {steadyMs.Average():F4} ms per sync (worst {steadyMs.Max():F4} ms), camera moving {movingMs.Average():F3} ms per sync (worst {movingMs.Max():F3} ms)");
+                int movingLayouts = labels.Layouts - layouts;
+
+                // Among the named items, so each takes a name, over a pile that grows.
+                var dropMs = new double[drops];
+                for (int i = 0; i < drops; i++)
+                {
+                    sim.DropItem("rat_tail", 1 + i % 5, "field", new float2(9.4f + i % 5 * 0.1f, 9.4f + i / 5 * 0.1f));
+                    loot.Sync();
+                    dropMs[i] = MeasureMs(labels.Sync);
+                }
+
+                int dropLayouts = labels.Layouts - layouts - movingLayouts;
+                // Longer than a tap, so letting go switches the details off; the labels wait in their pool.
+                input.Release();
+                frame.Details.Sync(2f);
+                labels.Sync();
+                Assert.That(labels.Count, Is.Zero, "the names gone with the key");
+                input.Press(Key.LeftAlt);
+                frame.Details.Sync(3f);
+                double warmMs = MeasureMs(labels.Sync);
+
+                TestContext.WriteLine($"[Stress] {labels.Count} names of {itemCount} ground items: first show {firstMs:F3} ms, shown again from the pool {warmMs:F3} ms, steady {steadyMs.Average():F4} ms per sync (worst {steadyMs.Max():F4} ms), camera moving {movingMs.Average():F3} ms per sync (worst {movingMs.Max():F3} ms), after a drop among them {dropMs.Average():F3} ms per sync (worst {dropMs.Max():F3} ms, {drops} drops)");
                 Assert.That(labels.Count, Is.EqualTo(labelCount), "every name allowed is shown");
-                Assert.That(layouts, Is.EqualTo(1), "a steady frame lays nothing out");
-                Assert.That(labels.Layouts, Is.EqualTo(1 + frames), "every step of the camera does");
+                Assert.That(movingLayouts, Is.EqualTo(frames), "every step of the camera does");
+                Assert.That(dropLayouts, Is.EqualTo(drops), "and every drop");
                 Assert.That(steadyMs.Average(), Is.LessThan(ViewSyncCeilingMs), "steady");
                 Assert.That(movingMs.Average(), Is.LessThan(ViewSyncCeilingMs), "camera moving");
             }

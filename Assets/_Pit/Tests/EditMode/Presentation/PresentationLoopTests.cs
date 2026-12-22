@@ -56,7 +56,10 @@ namespace Pit.Tests.Presentation
             Assert.That(sim.CountEntitiesWith<SetSearchRadiusRequest>(), Is.EqualTo(1));
         }
 
-        /// <summary>One frame with Alt held: the key is read before the names are drawn, and after the watched location.</summary>
+        /// <summary>
+        /// One frame with Alt held: the key is read before the names are drawn, and after the watched location; the icons are
+        /// drawn before the names, which keep clear of them.
+        /// </summary>
         [Test]
         public void Loop_AltHeld_NamesTheLootInTheSameFrame()
         {
@@ -80,12 +83,21 @@ namespace Pit.Tests.Presentation
             sim.Observe(group);
             sim.Tick();
             sim.DropItem("rat_tail", 1, "field", place);
+            // Up the screen, where the first one's name would stand.
+            sim.DropItem("rat_tail", 1, "field", place + 0.5f);
             rig.Scene.Camera.transform.position = rig.Scene.ViewRoot.TransformPoint(new IsoProjection(rig.Scene).ToView(place)) + new Vector3(0f, 0f, -10f);
 
             input.Press(Key.LeftAlt);
             loop.LateTick();
 
-            Assert.That(labels.Count, Is.EqualTo(1));
+            Assert.That(labels.Count, Is.EqualTo(2));
+            var sprites = rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>();
+            var icons = sprites.Where(sprite => sprite.name == "Icon").ToList();
+            Assert.That(icons, Has.Count.EqualTo(2), "precondition: both icons drawn");
+            foreach (var plate in sprites.Where(sprite => sprite.name == "Plate"))
+            {
+                Assert.That(icons.Any(icon => icon.bounds.Intersects(plate.bounds)), Is.False, "a name covers an icon");
+            }
         }
     }
 }
