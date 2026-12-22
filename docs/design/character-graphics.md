@@ -36,3 +36,8 @@ How characters and enemies are drawn (the layered sprites, appearance, animation
 - **Planned: shadows [Yura, 2026-12-21].** A soft shadow lies on the ground under every standing unit: characters, enemies and the village's walkers. **[builder]** It is as wide as the unit's look and lies over the ground, paths and loot, under every unit. A unit that has fallen has none.
 - **Planned: worn grass [Yura, 2026-12-21]** blends into the grass with a ragged edge like the other ground, instead of single brown cells. **[builder]** It is drawn over dry grass and under dark grass, dirt and roads.
 - **Planned: the helmet setting [Yura, 2026-12-21].** A setting stops drawing helmets on the player's characters. **[builder]** Hoods too; their hair shows instead, everywhere the character is drawn (locations, the village, a lying body, the windows' drawings). Only the look changes: the helmet stays worn, with its stats. Villagers and enemies keep their headwear.
+
+## Planned: arrows **[Yura, 2026-12-22, Plan 06 M5]**
+
+- An arrow is drawn in flight, turned along its way. Every shot flies the plain arrow; Arcane arrow flies its own glowing one, so the skill is told apart at once. **[Yura]** **[builder]** The sprite is the skill's (`ProjectileSprite`), drawn at `ProjectileHeight` above the ground (`PresentationConfig`); it reaches its target when the damage number appears.
+- The bandit archer has a real shooting animation. A player's character holds the bow and shoots with the attack motion it has; the stance needs new frames of the body and every garment, proposed for Plan 07. **[Yura]**
