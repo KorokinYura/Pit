@@ -176,7 +176,7 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>Road and dirt blend into the grass, dark grass around the groves and dry grass in the meadows too.</summary>
+        /// <summary>Road and dirt blend into the grass, dark grass around the groves, dry grass in the meadows and worn grass too.</summary>
         [Test]
         public void BlendingGroundTiles_HaveTheirBlends()
         {
@@ -184,6 +184,7 @@ namespace Pit.Tests.Content
             {
                 ("road_tile", "road", "grass_a_tile", 30), ("dirt_tile", "dirt", "grass_b_tile", 20),
                 ("grass_dark_tile", "grass_dark", "grass_a_tile", 10), ("grass_dry_tile", "grass_dry", "grass_c_tile", 0),
+                ("worn_grass_tile", "worn_grass", "grass_a_tile", 5),
             };
             foreach (var (name, art, under, order) in blending)
             {

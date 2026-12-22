@@ -14,12 +14,13 @@ namespace Pit.Presentation.Units
     public sealed class UnitView : IView
     {
         /// <param name="renderers">One per <see cref="UnitLayer"/>, by its value; the body first.</param>
-        public UnitView(GameObject root, Transform layers, SpriteRenderer[] renderers, Transform healthBar, Transform healthFill)
+        public UnitView(GameObject root, Transform layers, SpriteRenderer[] renderers, SpriteRenderer shadow, Transform healthBar, Transform healthFill)
         {
             Root = root;
             Layers = layers;
             Renderers = renderers;
             Body = renderers[(int)UnitLayer.Body];
+            Shadow = shadow;
             HealthBar = healthBar;
             HealthFill = healthFill;
             LayerClips = new GearClips?[renderers.Length];
@@ -48,7 +49,13 @@ namespace Pit.Presentation.Units
         /// <summary>Each gear layer's tint as last applied (by <see cref="UnitLayer"/> value).</summary>
         public Color[] LayerTints { get; }
 
-        /// <summary>Back and fill of the health bar, sized and placed above the body.</summary>
+        /// <summary>
+        /// The shadow at the feet, on the ground layer and outside <see cref="Layers"/>, so it never mirrors; disabled while
+        /// the view lies (a corpse, a body).
+        /// </summary>
+        public SpriteRenderer Shadow { get; }
+
+        /// <summary>Frame and fill of the health bar, sized and placed above the body; active while <see cref="IsHealthBarShown"/>.</summary>
         public Transform HealthBar { get; }
 
         /// <summary>Its x scale is the health fraction.</summary>
@@ -101,6 +108,9 @@ namespace Pit.Presentation.Units
 
         /// <summary>The root's local position as last written.</summary>
         public Vector3 Position { get; set; }
+
+        /// <summary>Whether the health bar's object is active, as last written.</summary>
+        public bool IsHealthBarShown { get; set; }
 
         /// <summary>The health fill's x scale as last written.</summary>
         public float HealthFraction { get; set; }

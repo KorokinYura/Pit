@@ -33,7 +33,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _watched = new WatchedLocation(_sim.World);
             _projection = new IsoProjection(_rig.Scene);
-            _loot = new LootViews(_sim.World, _watched, _projection, new LootViewFactory(_rig.Scene, _rig.Config), _rig.Config, _rig.Destroyer);
+            _loot = new LootViews(_sim.World, _watched, _projection, new LootViewFactory(_rig.Scene, _rig.Config), _rig.Assets, _rig.Destroyer);
             _hero = _sim.Hire("hero", "warrior");
             _group = _sim.CreateGroup(_hero);
             _sim.SendGroup(_group, "field");
@@ -49,23 +49,66 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void GroundItems_ShownTintedByRarity()
+        public void Item_ShowsItsOwnIcon()
         {
-            var rarePlace = new float2(8.5f, 6.5f);
-            var commonPlace = new float2(12.5f, 9.5f);
-            _sim.DropItem(Spellbook, 1, "field", rarePlace);
-            _sim.DropItem(Tail, 1, "field", commonPlace);
+            var bookPlace = new float2(8.5f, 6.5f);
+            var tailPlace = new float2(12.5f, 9.5f);
+            _sim.DropItem(Spellbook, 1, "field", bookPlace);
+            _sim.DropItem(Tail, 1, "field", tailPlace);
 
             Draw();
 
             Assert.That(ActiveViews(), Has.Count.EqualTo(2));
-            var rare = ViewAt(rarePlace);
-            var common = ViewAt(commonPlace);
-            Assert.That(rare.GetComponentInChildren<SpriteRenderer>().color, Is.EqualTo(_rig.Config.RarityColors[2]));
-            Assert.That(common.GetComponentInChildren<SpriteRenderer>().color, Is.EqualTo(_rig.Config.RarityColors[0]));
-            var icon = rare.GetComponentInChildren<SpriteRenderer>();
-            Assert.That(icon.sortingLayerName, Is.EqualTo(_rig.Config.GroundLayer));
-            Assert.That(icon.bounds.size.x, Is.EqualTo(_rig.Config.LootSize * _rig.Scene.Grid.cellSize.x).Within(1e-4f));
+            var book = IconAt(bookPlace);
+            Assert.That(book.sprite, Is.SameAs(IconOf(Spellbook)));
+            Assert.That(IconAt(tailPlace).sprite, Is.SameAs(IconOf(Tail)));
+            Assert.That(book.color, Is.EqualTo(Color.white), "in its own colors, whatever its rarity");
+            Assert.That(book.sortingLayerName, Is.EqualTo(_rig.Config.GroundLayer));
+            AssertLootSize(book);
+        }
+
+        [Test]
+        public void ItemWithoutIcon_ShowsPlaceholder()
+        {
+            var place = new float2(8.5f, 6.5f);
+            _sim.DropItem("no_such_item", 1, "field", place);
+
+            Draw();
+
+            var icon = IconAt(place);
+            Assert.That(icon.sprite, Is.SameAs(_rig.Config.LootSprite));
+            Assert.That(icon.color, Is.EqualTo(Color.white));
+            AssertLootSize(icon);
+        }
+
+        /// <summary>The placeholder is half as wide as an icon here, so a scale left from the item before would show.</summary>
+        [Test]
+        public void PooledView_TakesNewIcon()
+        {
+            var shared = _rig.Config.LootSprite;
+            var narrow = Sprite.Create(shared.texture, shared.rect, new Vector2(0.5f, 0.5f), shared.pixelsPerUnit * 2f);
+            try
+            {
+                _rig.Config.LootSprite = narrow;
+                var place = new float2(8.5f, 6.5f);
+                var first = _sim.DropItem("no_such_item", 1, "field", place);
+                Draw();
+                var pooled = ViewAt(place);
+
+                _sim.EntityManager.DestroyEntity(first);
+                Draw();
+                _sim.DropItem(Tail, 1, "field", place);
+                Draw();
+
+                Assert.That(ViewAt(place), Is.SameAs(pooled), "precondition: the pooled view");
+                Assert.That(IconAt(place).sprite, Is.SameAs(IconOf(Tail)));
+                AssertLootSize(IconAt(place));
+            }
+            finally
+            {
+                _rig.Config.LootSprite = shared;
+                Object.DestroyImmediate(narrow);
+            }
         }
 
         [Test]
@@ -76,22 +119,11 @@ namespace Pit.Tests.Presentation
 
             Draw();
 
-            var icon = ViewAt(place).GetComponentInChildren<SpriteRenderer>();
+            var icon = IconAt(place);
             Assert.That(_rig.Assets.TryGetLocation(new ContentId("field"), out var field), Is.True);
             var floor = field!.Map!.Ground.GetComponent<TilemapRenderer>();
             Assert.That(icon.sortingLayerID, Is.EqualTo(floor.sortingLayerID), "same layer: the order decides");
             Assert.That(icon.sortingOrder, Is.GreaterThan(floor.sortingOrder));
-        }
-
-        [Test]
-        public void ItemMissingFromContent_TakesFirstColor()
-        {
-            var place = new float2(8.5f, 6.5f);
-            _sim.DropItem("no_such_item", 1, "field", place);
-
-            Draw();
-
-            Assert.That(ViewAt(place).GetComponentInChildren<SpriteRenderer>().color, Is.EqualTo(_rig.Config.RarityColors[0]));
         }
 
         [Test]
@@ -172,7 +204,7 @@ namespace Pit.Tests.Presentation
             Draw();
 
             Assert.That(ActiveViews(), Has.Count.EqualTo(1), "precondition: one loot view");
-            Assert.That(ViewAt(new float2(5.5f, 5.5f)).GetComponentInChildren<SpriteRenderer>().color, Is.EqualTo(_rig.Config.RarityColors[2]));
+            Assert.That(IconAt(new float2(5.5f, 5.5f)).sprite, Is.SameAs(IconOf(Spellbook)));
         }
 
         [Test]
@@ -216,7 +248,7 @@ namespace Pit.Tests.Presentation
             Draw();
 
             Assert.That(ActiveViews(), Has.Count.EqualTo(2));
-            Assert.That(ViewAt(place).GetComponentInChildren<SpriteRenderer>().color, Is.EqualTo(_rig.Config.RarityColors[2]));
+            Assert.That(IconAt(place).sprite, Is.SameAs(IconOf(Spellbook)));
         }
 
         // Outside play mode (as here, and as when Unity has just left it) Object.Destroy logs an error.
@@ -249,7 +281,7 @@ namespace Pit.Tests.Presentation
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
             var watched = new WatchedLocation(sim.World);
-            var loot = new LootViews(sim.World, watched, new IsoProjection(rig.Scene), new LootViewFactory(rig.Scene, rig.Config), rig.Config, rig.Destroyer);
+            var loot = new LootViews(sim.World, watched, new IsoProjection(rig.Scene), new LootViewFactory(rig.Scene, rig.Config), rig.Assets, rig.Destroyer);
             var group = sim.CreateGroup(sim.Hire("hero", "warrior"));
             sim.SendGroup(group, "field");
             sim.Observe(group);
@@ -265,6 +297,23 @@ namespace Pit.Tests.Presentation
             }
 
             return new SimStateHasher().Hash(sim);
+        }
+
+        private SpriteRenderer IconAt(float2 localPosition)
+        {
+            return ViewAt(localPosition).GetComponentInChildren<SpriteRenderer>();
+        }
+
+        private Sprite IconOf(string itemKey)
+        {
+            var icon = _rig.Assets.ItemIcon(new ContentId(itemKey));
+            Assert.That(icon, Is.Not.Null, $"{itemKey} has an icon");
+            return icon!;
+        }
+
+        private void AssertLootSize(SpriteRenderer icon)
+        {
+            Assert.That(icon.bounds.size.x, Is.EqualTo(_rig.Config.LootSize * _rig.Scene.Grid.cellSize.x).Within(1e-4f));
         }
 
         private void Draw()

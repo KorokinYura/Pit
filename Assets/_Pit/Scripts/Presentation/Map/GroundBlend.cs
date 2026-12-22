@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 namespace Pit.Presentation.Map
 {
     /// <summary>
-    /// Blends a drawn map's blending ground tiles (road, dirt, dark and dry grass) into the grass on a dual grid, once per
+    /// Blends a drawn map's blending ground tiles (the ones with a blend set, see maps.md) into the grass on a dual grid, once per
     /// drawn map. Every distinct blending tile on the drawn Ground (a <see cref="MapTile"/> with 16
     /// <see cref="MapTile.Blend"/> sprites and an <see cref="MapTile.Under"/>), ordered by <see cref="MapTile.BlendOrder"/>
     /// then name, gets a child tilemap "Blend &lt;tile&gt;" under the map's grid, rendered as the Ground tilemap (its sorting

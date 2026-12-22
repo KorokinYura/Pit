@@ -234,11 +234,12 @@ namespace Pit.Tests.Presentation
             // The fallback look is checked clip by clip in LooksTests.
             Assert.That(config.FallbackLook, Is.Not.Null);
             Assert.That(config.MoveThreshold, Is.GreaterThan(0f));
-            Assert.That(config.BarSprite, Is.Not.Null);
-            Assert.That(config.HealthBarBack.a, Is.GreaterThan(0f));
-            Assert.That(config.HealthBarFill.a, Is.GreaterThan(0f));
-            Assert.That(config.HealthBarSize.x, Is.GreaterThan(0f));
-            Assert.That(config.HealthBarSize.y, Is.GreaterThan(0f));
+            AssertManifestSprite(config.HealthBarFrame);
+            AssertManifestSprite(config.HealthBarFill);
+            var frame = config.HealthBarFrame.rect.size;
+            Assert.That(frame - config.HealthBarFill.rect.size, Is.EqualTo(new Vector2(2f, 2f)), "the fill sits a pixel inside the frame");
+            Assert.That(config.HealthBarSize * config.HealthBarFrame.pixelsPerUnit, Is.EqualTo(frame), "drawn at the art's own size, its pixels whole");
+            Assert.That(config.DetailsTapSeconds, Is.GreaterThan(0f).And.LessThan(1f));
             Assert.That(config.HealthBarOffset, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.SnapDistance, Is.GreaterThan(0f));
             Assert.That(config.CorpseSeconds, Is.GreaterThanOrEqualTo(0f));
@@ -249,7 +250,7 @@ namespace Pit.Tests.Presentation
             AssertSortingLayerExists(config.OverlayLayer);
         }
 
-        /// <summary>The shipped loot look is set and sane: a color for every rarity, told apart, drawn above every map's floor and its blends.</summary>
+        /// <summary>The shipped loot look is set and sane: drawn above every map's floor and its blends, its names dark-plated between the health bars and the damage numbers.</summary>
         private void AssertLootLook(PresentationConfig config)
         {
             Assert.That(config.LootSprite, Is.Not.Null);
@@ -275,17 +276,28 @@ namespace Pit.Tests.Presentation
                 }
             }
 
-            Assert.That(config.RarityColors, Is.Not.Empty);
+            Assert.That(config.LootLabelMax, Is.GreaterThan(0));
+            Assert.That(config.LootLabelSize, Is.GreaterThan(0f));
+            Assert.That(config.LootLabelOffset, Is.GreaterThan(config.LootSize * 0.5f), "a name stands clear of its icon");
+            Assert.That(config.LootLabelPadding, Is.EqualTo(Vector2Int.Max(config.LootLabelPadding, Vector2Int.one)), "a margin on every side");
+            Assert.That(config.LootLabelSpacing, Is.GreaterThan(0), "stacked names stay apart");
+            Assert.That(config.LootLabelOrder, Is.GreaterThan(0), "above the health bars");
+            Assert.That(config.LootLabelOrder + 1, Is.LessThan(config.NumberOrder), "plates and names below the damage numbers");
+            var names = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
+            Assert.That(config.LootLabelPlateColor.a, Is.GreaterThan(0.5f));
             foreach (ItemRarity rarity in Enum.GetValues(typeof(ItemRarity)))
             {
-                Assert.That((int)rarity / 10, Is.LessThan(config.RarityColors.Length), $"a color for {rarity}");
+                Assert.That(config.LootLabelPlateColor.grayscale, Is.LessThan(names.NameColorOf(rarity).grayscale * 0.5f), $"{rarity} reads on the plate");
             }
+        }
 
-            Assert.That(config.RarityColors, Is.Unique);
-            foreach (var color in config.RarityColors)
-            {
-                Assert.That(color.a, Is.GreaterThan(0f));
-            }
+        /// <summary>The old key loads through FormerlySerializedAs, but the shipped asset is written with the field's own name.</summary>
+        [Test]
+        public void ShippedConfig_WrittenWithTheFieldFontKey()
+        {
+            var lines = File.ReadAllLines(ShippedPresentation.ConfigPath);
+            Assert.That(lines, Has.Some.StartsWith("  FieldFont: "));
+            Assert.That(lines, Has.None.StartsWith("  NumberFont: "));
         }
 
         /// <summary>
@@ -295,7 +307,7 @@ namespace Pit.Tests.Presentation
         /// </summary>
         private void AssertNumberLook(PresentationConfig config)
         {
-            var font = config.NumberFont;
+            var font = config.FieldFont;
             Assert.That(font, Is.Not.Null);
             Assert.That(font, Is.SameAs(AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).Font), "the interface's pixel font");
             Assert.That(font.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Static));
@@ -398,6 +410,39 @@ namespace Pit.Tests.Presentation
             Assert.That(importer.spritePivot, Is.EqualTo(new Vector2((float)pivot[0]!, (float)pivot[1]!)));
             var size = goal["size"]!;
             Assert.That(config.PathGoalSprite.rect.size, Is.EqualTo(new Vector2((float)size[0]!, (float)size[1]!)));
+        }
+
+        /// <summary>
+        /// The shipped shadow lies on the ground layer above the loot (so above the floor, its blends and the paths too); its
+        /// sprite is the art manifest's, imported as a map sprite: 64 pixels per unit, point filter, no compression, no
+        /// mipmaps, its pivot where the manifest has it.
+        /// </summary>
+        [Test]
+        public void ShadowLook_AboveLoot_SpriteImported()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            Assert.That(config.ShadowOrder, Is.GreaterThan(config.LootOrder), "above the loot");
+
+            AssertManifestSprite(config.ShadowSprite);
+            Assert.That(config.ShadowSprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Placeholders/unit_shadow.png")), "the manifest's shadow");
+        }
+
+        /// <summary>A sprite of the visual pass's art, imported at its manifest's size and pivot, its pixels whole.</summary>
+        private void AssertManifestSprite(Sprite sprite)
+        {
+            Assert.That(sprite, Is.Not.Null);
+            const string artFolder = "Assets/_Pit/Art/Placeholders/";
+            var entry = JObject.Parse(File.ReadAllText(artFolder + "visual_pass_m1.manifest.json"))[sprite.texture.name];
+            Assert.That(entry, Is.Not.Null, $"{sprite.texture.name} in the manifest");
+            Assert.That(sprite.rect.size, Is.EqualTo(new Vector2((float)entry!["w"]!, (float)entry["h"]!)));
+            Assert.That(sprite.pivot, Is.EqualTo(new Vector2((float)entry["pivot_x"]!, (float)entry["pivot_y"]!)));
+            var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(sprite));
+            Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Sprite));
+            Assert.That(importer.spriteImportMode, Is.EqualTo(SpriteImportMode.Single));
+            Assert.That(importer.spritePixelsPerUnit, Is.EqualTo(64f));
+            Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed));
+            Assert.That(importer.mipmapEnabled, Is.False);
         }
 
         private Color32 ManifestColor(JToken rgba)

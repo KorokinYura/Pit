@@ -62,6 +62,40 @@ namespace Pit.Presentation.Input
             return key.WasPerformedThisFrame() && !IsTyping && !IsModal;
         }
 
+        /// <summary>Whether a key other than <paramref name="key"/>'s, or a mouse button, is down now or went down this frame.</summary>
+        public bool IsAnotherDown(InputAction key)
+        {
+            if (Actions == null)
+            {
+                return false;
+            }
+
+            var mouse = Actions.Ui.Press;
+            if (mouse.IsPressed() || mouse.WasPressedThisFrame())
+            {
+                return true;
+            }
+
+            var keyboard = Keyboard.current;
+            if (keyboard == null)
+            {
+                return false;
+            }
+
+            // Reading wasPressedThisFrame registers a key for it once, the first time; each read after that is cheap.
+            foreach (var other in keyboard.allKeys)
+            {
+                // A synthetic one is no key: an input method that is on reads as one held down. Pressed and released between
+                // two frames counts too.
+                if (!other.synthetic && (other.isPressed || other.wasPressedThisFrame) && !IsKeyOf(key, other))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Whether Shift is held now (either key), which changes what a click does; never before the start.</summary>
         public bool IsShiftHeld => Actions != null && Actions.Ui.Shift.IsPressed();
 
@@ -96,6 +130,19 @@ namespace Pit.Presentation.Input
             Actions.Ui.Disable();
             Actions.Dispose();
             Actions = null;
+        }
+
+        private bool IsKeyOf(InputAction action, InputControl key)
+        {
+            foreach (var control in action.controls)
+            {
+                if (control == key)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool IsFieldFocused()

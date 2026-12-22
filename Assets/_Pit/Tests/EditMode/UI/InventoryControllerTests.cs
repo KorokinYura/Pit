@@ -560,6 +560,21 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void HelmetsOff_DrawingBareheaded_SlotKeepsTheHelmet()
+        {
+            Sim.Equip(_stage.Hero, "iron_helmet", Helmet);
+            var window = _stage.Open();
+            Assert.That(window.Portrait.Layers[(int)UnitLayer.Helmet].enabled, Is.True, "precondition: the helmet is drawn");
+
+            _stage.Panel.Settings.ShowHelmets = false;
+            _stage.Panel.Refresh();
+
+            Assert.That(window.Portrait.Layers[(int)UnitLayer.Helmet].enabled, Is.False);
+            Assert.That(window.Equipment[Helmet].Item.Id, Is.EqualTo(new ContentId("iron_helmet")), "still worn");
+            Assert.That(window.Equipment[Helmet].Slot.Icon.enabled, Is.True, "its icon in the slot");
+        }
+
+        [Test]
         public void Reopen_StatsRowsAndPortraitLayersNotDoubled()
         {
             var hers = _stage.Open();

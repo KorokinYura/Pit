@@ -111,12 +111,12 @@ def path_line():
 # ---- The manifest's blocks (v18) --------------------------------------------------------------------------------------
 
 def settings_block():
-    W, H = 440, 280
-    cw, ch = W - 14, H - 25 - 7                       # 426 x 248
+    W, H = 440, 302
+    cw, ch = W - 14, H - 25 - 7                       # 426 x 270
     cat_w, cat_h, pitch = 96, 22, 24
     px = cat_w + 4
     pw = cw - px                                      # 326
-    ph = ch - 26                                      # 222
+    ph = ch - 26                                      # 244
     return {
         "title": "Settings", "w": W, "h": H,
         "coords": "x and y in the content rect (window.content); w and h of the whole window",

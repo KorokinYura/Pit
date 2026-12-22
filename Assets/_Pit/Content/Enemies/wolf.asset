@@ -62,6 +62,7 @@ MonoBehaviour:
       FramesPerSecond: 8
     AttackHitFrame: 2
     Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.71875
   BasicAttack: {fileID: 11400000, guid: 8b9247b789c0cc743962eca099da1b6a, type: 2}
   Skills: []
   XpReward: 45

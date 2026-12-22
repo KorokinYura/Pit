@@ -10,7 +10,7 @@ namespace Pit.Presentation
 {
     /// <summary>
     /// Every look-and-feel value of the presentation but the maps (painted in each location's map prefab) and the looks of
-    /// classes, enemies and items (on their content assets): the fallback look, the layer order, the prop fade, sprites, the number font, colors, sizes, sorting
+    /// classes, enemies and items (on their content assets): the fallback look, the layer order, the prop fade, sprites, the font of the field's texts, colors, sizes, sorting
     /// layers, the zoom range and panning. Two kinds of tile: a ground tile is one unit of the
     /// simulation's local positions (snap distance), a screen tile is the width of a grid cell on screen (move
     /// threshold, health bar, loot and number sizes). Bodies are drawn at their sprites' own size.
@@ -40,6 +40,11 @@ namespace Pit.Presentation
         [Tooltip("How long a fallen unit takes to fade out after lying (seconds of scaled time); then it is gone.")]
         public float CorpseFadeSeconds;
 
+        [Tooltip("The soft shadow under a standing unit, pivot at its center; drawn in its own colors, scaled to the width its unit's look gives (BodyLook.ShadowWidth).")]
+        public Sprite ShadowSprite = null!;
+        [Tooltip("Order of the shadows on the ground layer (GroundLayer): above LootOrder, so above every map's floor, its blends and the paths too.")]
+        public int ShadowOrder;
+
         [Header("Map")]
         [Tooltip("The alpha a Walls prop (a tree crown, a wall) fades to while it is drawn over a unit behind it; 1 keeps it opaque.")]
         [Range(0f, 1f)]
@@ -53,28 +58,45 @@ namespace Pit.Presentation
         public VillageConfig Village = null!;
 
         [Header("Health bars")]
-        [Tooltip("White, pivot at its left middle; stretched to the bar size.")]
-        public Sprite BarSprite = null!;
-        public Color HealthBarBack;
-        public Color HealthBarFill;
-        [Tooltip("Width and height of the full bar, in screen tiles.")]
+        [Tooltip("The bar's frame with its dark inside, pivot at its left middle, drawn in its own colors.")]
+        public Sprite HealthBarFrame = null!;
+        [Tooltip("The full bar's fill, pivot at its left middle, drawn in its own colors in the middle of the frame, as far inside it as the two sprites' sizes differ; it shrinks to its left edge with the health.")]
+        public Sprite HealthBarFill = null!;
+        [Tooltip("Width and height of the bar with its frame, in screen tiles; the frame's own size (its art px / 64) keeps its pixels whole.")]
         public Vector2 HealthBarSize;
         [Tooltip("Gap between the top of the body and the bar, in screen tiles.")]
         public float HealthBarOffset;
+        [Tooltip("Left Alt released within this time, with nothing else pressed meanwhile, is a tap: it switches the field's details (every health bar, the names of the loot) on or off; held longer it only shows them until it is released (seconds of real time).")]
+        [Min(0f)]
+        public float DetailsTapSeconds;
         [Tooltip("Sorting layer of health bars, above the units.")]
         public string OverlayLayer = null!;
 
         [Header("Loot")]
-        [Tooltip("A ground item, pivot at its center; tinted by rarity and scaled to the loot size.")]
+        [Tooltip("Drawn for a ground item without an icon of its own, pivot at its center.")]
         public Sprite LootSprite = null!;
-        [Tooltip("Tint by rarity, indexed by the rarity value divided by 10 (common first); a rarity past the end takes the last color.")]
-        public Color[] RarityColors = null!;
-        [Tooltip("Width of a ground item on screen, in screen tiles.")]
+        [Tooltip("Width of a ground item's icon on screen, in screen tiles, whatever its sprite's own size.")]
         public float LootSize;
         [Tooltip("Sorting layer of ground items, above the floor and below the units.")]
         public string GroundLayer = null!;
         [Tooltip("Order of ground items within their layer; above the order of every map's Ground tilemap and of its blend tilemaps in play (one order above the Ground's per blending tile on the map), so no floor tile or blend covers an item.")]
         public int LootOrder;
+        [Tooltip("The most names of ground items shown at once: those nearest to the middle of the screen.")]
+        [Min(0)]
+        public int LootLabelMax;
+        [Tooltip("Height of a name's letters (one em of FieldFont), in screen tiles; drawn at the nearest size where a font pixel is whole screen pixels.")]
+        public float LootLabelSize;
+        [Tooltip("How far above its item's middle a name's plate stands, in screen tiles; a plate that would cover another or an item's icon stands above it.")]
+        public float LootLabelOffset;
+        [Tooltip("Margin of the plate around the name, left and right (x), top and bottom (y), in font pixels.")]
+        public Vector2Int LootLabelPadding;
+        [Tooltip("The least gap between two plates, and between a plate and an item's icon, in font pixels; at least one, since a plate is settled on the screen's pixels and an icon is not.")]
+        [Min(1)]
+        public int LootLabelSpacing;
+        [Tooltip("The plate behind a name; dark, so every rarity's color reads on it.")]
+        public Color LootLabelPlateColor;
+        [Tooltip("Order of the plates within the overlay layer, their names one above: over the health bars, which are at order 0, and below NumberOrder.")]
+        public int LootLabelOrder;
 
         [Header("Paths")]
         [Tooltip("Length of one dash of the path line (world units: art px / 64), counted from the goal backwards.")]
@@ -108,10 +130,13 @@ namespace Pit.Presentation
         [Tooltip("The goal ring, white (tinted by PathColor or PathSelectedColor), pivot on the ring's center, its shadow row under it; its pixels per unit are the art grid the dashes snap to.")]
         public Sprite PathGoalSprite = null!;
 
+        [Header("Texts on the field")]
+        [Tooltip("The font of every text on the field, the damage and heal numbers and the loot's names: the interface's pixel font (UiConfig.Font), without fallbacks; drawn on the overlay layer.")]
+        [FormerlySerializedAs("NumberFont")]
+        public TMP_FontAsset FieldFont = null!;
+
         [Header("Damage and heal numbers")]
-        [Tooltip("The numbers' font: the interface's pixel font (UiConfig.Font), without fallbacks; drawn on the overlay layer.")]
-        public TMP_FontAsset NumberFont = null!;
-        [Tooltip("Order of the numbers within the overlay layer: above the health bars, which are at order 0.")]
+        [Tooltip("Order of the numbers within the overlay layer: above the loot's names (LootLabelOrder and the one after it), which are above the health bars.")]
         public int NumberOrder;
         [Tooltip("Draws the numbers' glyphs with their outline (PixelTextOutline.shader).")]
         public Shader NumberShader = null!;

@@ -116,8 +116,8 @@ namespace Pit.UI.Settings
         }
 
         /// <summary>
-        /// Shows a category: its row chosen with the pointer, its title, only its rows, the panel back at its top, the scroll
-        /// bar while it is taller than the panel. The one shown already changes nothing.
+        /// Shows a category: its row chosen with the pointer, its title, only its rows, the panel back at its top (the scroll
+        /// rect shows its bar while the category is taller than the panel). The one shown already changes nothing.
         /// </summary>
         public void Show(int category)
         {
@@ -143,7 +143,6 @@ namespace Pit.UI.Settings
             Pointer.rectTransform.anchoredPosition = _pointerPlace + new Vector2(0f, -category * CategoryPitch);
             var content = Lines.content;
             content.sizeDelta = new Vector2(content.sizeDelta.x, _heights[category]);
-            Lines.verticalScrollbar.gameObject.SetActive(_heights[category] > Lines.viewport.rect.height);
             Lines.Rewind();
         }
 

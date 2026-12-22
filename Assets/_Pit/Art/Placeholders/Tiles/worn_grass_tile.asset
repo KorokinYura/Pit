@@ -35,3 +35,25 @@ MonoBehaviour:
   m_Flags: 1
   m_ColliderType: 0
   Layer: 0
+  Blend:
+  - {fileID: 21300000, guid: b8ddf551ab33457aac889eb1b1ad61d6, type: 3}
+  - {fileID: 21300000, guid: 92d42982fa3b4abba2286bac7dc06124, type: 3}
+  - {fileID: 21300000, guid: 943682a758334d27b71514af35cc85dc, type: 3}
+  - {fileID: 21300000, guid: 09b42acae04d432d90f274889a1518ff, type: 3}
+  - {fileID: 21300000, guid: d8b31b5d69794d58a1e15ee30b3754d0, type: 3}
+  - {fileID: 21300000, guid: 8d7412613ec2435ca1f6f2dc9ee1a469, type: 3}
+  - {fileID: 21300000, guid: cc993b91e1ce46a192cbbc97f26bec08, type: 3}
+  - {fileID: 21300000, guid: 5f1f26b2e0064834a2b4ea89c76c710a, type: 3}
+  - {fileID: 21300000, guid: 1d524831a2f244c3a147a86cdcbcbe58, type: 3}
+  - {fileID: 21300000, guid: 097c0ee95f7244dab5b1e8aef1cc44ea, type: 3}
+  - {fileID: 21300000, guid: 50a67e742ec5449b9cbcb7eb8e0c1d26, type: 3}
+  - {fileID: 21300000, guid: 7b69b73d0741425abfc3056a3f74816e, type: 3}
+  - {fileID: 21300000, guid: 5d10ee98ba4e43e18428f7f7c6a5c2b1, type: 3}
+  - {fileID: 21300000, guid: 49bf66e223074d5ca9194f23f9f1d0b0, type: 3}
+  - {fileID: 21300000, guid: 402c02da24c043f4ab30de1d8e73551f, type: 3}
+  - {fileID: 21300000, guid: 26851ca28b28461ca8cff57c0a24faf8, type: 3}
+  Under: {fileID: 11400000, guid: 00fc5389a778f00458ea7916dc497c61, type: 2}
+  BlendOrder: 5
+  Building: 0
+  HoverSprite: {fileID: 0}
+  IsWalkSpot: 0

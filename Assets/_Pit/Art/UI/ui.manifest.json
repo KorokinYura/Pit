@@ -6953,7 +6953,7 @@
   "settings": {
     "title": "Settings",
     "w": 440,
-    "h": 280,
+    "h": 302,
     "coords": "x and y in the content rect (window.content); w and h of the whole window",
     "firstPlace": {
       "anchor": "center",
@@ -6993,7 +6993,7 @@
       "x": 100,
       "y": 0,
       "w": 326,
-      "h": 222,
+      "h": 244,
       "sprite": "panel",
       "title": {
         "x": 8,
@@ -7006,14 +7006,14 @@
         "x": 0,
         "y": 24,
         "w": 326,
-        "h": 196,
+        "h": 218,
         "note": "the sections' area, scrolled by PixelScroll when taller (scroll bar at its right edge, window.scroll)"
       },
       "scrollBar": {
         "x": 312,
         "y": 24,
         "w": 12,
-        "h": 194
+        "h": 216
       }
     },
     "section": {
@@ -7122,7 +7122,7 @@
       }
     },
     "bottom": {
-      "y": 228,
+      "y": 250,
       "h": 20,
       "reset": {
         "x": 100,

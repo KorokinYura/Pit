@@ -31,6 +31,12 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
+        /// Whether a character styled now wears its helmet on screen (<see cref="UnitLayers.ShowsHelmets"/>): a drawer
+        /// restyles its characters when it changed.
+        /// </summary>
+        public bool ShowsHelmets => _layers.ShowsHelmets;
+
+        /// <summary>
         /// A character: its body, skin tone, gear, hair and beard (<paramref name="appearance"/> null for a character
         /// without one). Without an equipment buffer (<paramref name="equipment"/> not created, <c>default</c>) it draws no
         /// layer.

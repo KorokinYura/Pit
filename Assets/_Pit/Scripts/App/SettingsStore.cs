@@ -53,6 +53,7 @@ namespace Pit.App
             settings.ShowDamageNumbers = record.ShowDamageNumbers;
             settings.ShowHealNumbers = record.ShowHealNumbers;
             settings.ShowRegenNumbers = record.ShowRegenNumbers;
+            settings.ShowHelmets = record.ShowHelmets;
             string? kept = null;
             if (Enum.IsDefined(typeof(PathDisplay), record.Paths))
             {
@@ -61,6 +62,15 @@ namespace Pit.App
             else
             {
                 kept = Add(kept, $"Paths {record.Paths}");
+            }
+
+            if (Enum.IsDefined(typeof(HealthBarDisplay), record.HealthBars))
+            {
+                settings.HealthBars = (HealthBarDisplay)record.HealthBars;
+            }
+            else
+            {
+                kept = Add(kept, $"HealthBars {record.HealthBars}");
             }
 
             if (Enum.IsDefined(typeof(WindowMode), record.Window))
@@ -121,6 +131,8 @@ namespace Pit.App
             public bool ShowHealNumbers;
             public bool ShowRegenNumbers;
             public int Paths;
+            public int HealthBars;
+            public bool ShowHelmets;
             public int Window;
             public int AutosaveMinutes;
 
@@ -130,6 +142,8 @@ namespace Pit.App
                 ShowHealNumbers = settings.ShowHealNumbers;
                 ShowRegenNumbers = settings.ShowRegenNumbers;
                 Paths = (int)settings.Paths;
+                HealthBars = (int)settings.HealthBars;
+                ShowHelmets = settings.ShowHelmets;
                 Window = (int)settings.Window;
                 AutosaveMinutes = settings.AutosaveMinutes;
             }

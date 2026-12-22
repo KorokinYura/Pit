@@ -31,17 +31,26 @@ namespace Pit.Tests.Support
             _events.Begin();
         }
 
-        /// <summary>The frame in which a key goes down; <see cref="Release"/> it after.</summary>
-        public void Press(Key key)
+        /// <summary>Whether an input method (Japanese, Chinese) is on, which the keyboard's state then carries with the keys.</summary>
+        public bool IsImeSelected { get; set; }
+
+        /// <summary>A frame in which exactly these keys are down; <see cref="Release"/> them after.</summary>
+        public void Press(params Key[] keys)
         {
-            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(key));
+            Queue(keys);
             InputSystem.Update();
+        }
+
+        /// <summary>Exactly these keys go down before the next frame, whose own keys follow them in the same frame.</summary>
+        public void Queue(params Key[] keys)
+        {
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(IsImeSelected, keys));
         }
 
         /// <summary>The next frame, with no key down.</summary>
         public void Release()
         {
-            InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(IsImeSelected));
             InputSystem.Update();
         }
 

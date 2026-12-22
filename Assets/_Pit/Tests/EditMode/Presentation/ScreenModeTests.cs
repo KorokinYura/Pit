@@ -143,6 +143,8 @@ namespace Pit.Tests.Presentation
 
             public bool IsEditor => false;
 
+            public bool IsFocused => true;
+
             public int Asked { get; private set; }
 
             public void SetMode(FullScreenMode mode, int2 windowedSize)

@@ -2,11 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
+using Pit.Presentation.PixelFont;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
@@ -28,6 +30,8 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
+using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
 using UnityEngine.Tilemaps;
 using Vector3Int = UnityEngine.Vector3Int;
 
@@ -335,6 +339,10 @@ namespace Pit.Tests.Performance
             var watched = new WatchedLocation(sim.World);
             var clock = new TickClock(sim.World);
             var projection = new IsoProjection(rig.Scene);
+            // One object for the views (the bars) and the looks (the helmets).
+            var settings = rig.Settings;
+            // Nobody is wounded, so without this no frame would draw a bar.
+            settings.HealthBars = HealthBarDisplay.Always;
             using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
             using var ownedBodies = bodies;
 
@@ -399,6 +407,24 @@ namespace Pit.Tests.Performance
             int visibleCount = views.Visible.Count;
             var drawn = DrawnAsGearedWarriors(views, rig, characters);
             int bearded = CountShown(views, characters, UnitLayer.Beard);
+            int barsMeasured = CountHealthBars(views, characters);
+
+            // One frame hides every bar at once, the next shows them all again, as a tap of Alt does.
+            settings.HealthBars = HealthBarDisplay.Wounded;
+            double hideBarsMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
+            int barsLeft = CountHealthBars(views, characters);
+            settings.HealthBars = HealthBarDisplay.Always;
+            double showBarsMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
+            int barsShown = CountHealthBars(views, characters);
+
+            // The helmet setting restyles every character in one frame: off, then on again.
+            int helmetsWorn = CountShown(views, characters, UnitLayer.Helmet);
+            settings.ShowHelmets = false;
+            double hideHelmetsMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
+            var bareheaded = (CountShown(views, characters, UnitLayer.Helmet), CountShown(views, characters, UnitLayer.Hair));
+            settings.ShowHelmets = true;
+            double showHelmetsMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
+            int helmetsBack = CountShown(views, characters, UnitLayer.Helmet);
 
             // The watched location switches to crowd1: every view goes back to the pool and crowd1's units take them.
             sim.Observe(otherGroup);
@@ -418,7 +444,12 @@ namespace Pit.Tests.Performance
 
             // The shuttle turns everyone on a leg's first tick (tick % legTicks == 0): walking -x after +x mirrors every view at
             // once. Since units are drawn from the front only (New look Task 6) a turn only mirrors and writes no sprites.
-            TestContext.WriteLine($"[Stress] {visibleCount} visible geared warrior views (body + {LayersPerCharacter} layers each: weapon, armor, boots, and a helmet or (every other one) the hair, plus the beard on the {bearded} bearded; walking; {movedShare:P0} moved per tick, {FramesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms (tick {worstTick % legTicks} of a {legTicks}-tick shuttle leg, {(isWorstFirstOfTick ? "the tick's first frame" : "a later frame of the tick")}), first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms");
+            TestContext.WriteLine($"[Stress] {visibleCount} visible geared warrior views (body + {LayersPerCharacter} layers each: weapon, armor, boots, and a helmet or (every other one) the hair, plus the beard on the {bearded} bearded, and {barsMeasured} health bars; walking; {movedShare:P0} moved per tick, {FramesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms (tick {worstTick % legTicks} of a {legTicks}-tick shuttle leg, {(isWorstFirstOfTick ? "the tick's first frame" : "a later frame of the tick")}), first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms, a frame that hides every health bar {hideBarsMs:F3} ms, one that shows them again {showBarsMs:F3} ms, a frame that takes off the {helmetsWorn} helmets {hideHelmetsMs:F3} ms, one that puts them on again {showHelmetsMs:F3} ms");
+            Assert.That(barsMeasured, Is.EqualTo(characterCount), "the measured frames draw every health bar");
+            Assert.That((barsLeft, barsShown), Is.EqualTo((0, characterCount)), "every health bar hidden, then shown again");
+            Assert.That(helmetsWorn, Is.GreaterThan(0), "the crowd wears helmets");
+            Assert.That(bareheaded, Is.EqualTo((0, characterCount)), "no helmet drawn, everyone's hair");
+            Assert.That(helmetsBack, Is.EqualTo(helmetsWorn), "every helmet drawn again");
             Assert.That(visibleCount, Is.EqualTo(characterCount), "every character stayed visible");
             Assert.That(drawn, Is.EqualTo(characterCount), "every view draws the warrior's look with its four layers (the helmet or the hair)");
             Assert.That(bearded, Is.GreaterThan(0), "the crowd draws beards too");
@@ -426,6 +457,10 @@ namespace Pit.Tests.Performance
             Assert.That(movedShare, Is.GreaterThan(0.95), "the views moved during the measured ticks");
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
             Assert.That(worstMs, Is.LessThan(ViewSyncWorstCeilingMs), "the worst measured frame");
+            Assert.That(hideBarsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that hides every health bar");
+            Assert.That(showBarsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that shows them again");
+            Assert.That(hideHelmetsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that takes the helmets off");
+            Assert.That(showHelmetsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that puts them on again");
         }
 
         /// <summary>
@@ -613,7 +648,7 @@ namespace Pit.Tests.Performance
             }
 
             var watched = new WatchedLocation(sim.World);
-            using var loot = new LootViews(sim.World, watched, new IsoProjection(rig.Scene), new LootViewFactory(rig.Scene, rig.Config), rig.Config, rig.Destroyer);
+            using var loot = new LootViews(sim.World, watched, new IsoProjection(rig.Scene), new LootViewFactory(rig.Scene, rig.Config), rig.Assets, rig.Destroyer);
             watched.Refresh();
             loot.Sync();
 
@@ -635,6 +670,101 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress] {itemCount} loot views: {unchangedMs:F4} ms per sync with no loot change, {changedMs:F4} ms per sync after a ground item fell elsewhere");
             Assert.That(rig.Scene.ViewRoot.childCount, Is.EqualTo(itemCount), "every item is drawn and none was released");
             Assert.That(unchangedMs, Is.LessThan(changedMs * 0.25), "a sync with no loot change skips the walk");
+        }
+
+        /// <summary>
+        /// The names of the loot, Alt held over a field strewn with items, as many names shown as the shipped config allows:
+        /// the first sync that shows them (every label built and its text laid out), the frames where nothing changed,
+        /// the frames of a moving camera, each of which lays the names out again (some of other items than before), the frames
+        /// after an item fell among the named ones, and the sync that shows the names again from their pool.
+        /// </summary>
+        [Test]
+        public void LootLabels_500Items_SyncUnderCeiling()
+        {
+            const int itemCount = 500;
+            const int frames = 200;
+            const int legFrames = 50;
+            const int drops = 20;
+            using var sim = new SimTestWorld();
+            using var rig = new PresentationRig();
+            using var frame = new PresentationFrame(sim, rig);
+            using var input = new EditModeInput();
+            int labelCount = new ShippedPresentation().LoadConfig().LootLabelMax;
+            rig.Config.LootLabelMax = labelCount;
+            sim.DisableDecisions();
+            var group = sim.CreateGroup(sim.Hire("hero", "warrior"));
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            sim.Tick();
+            for (int i = 0; i < itemCount; i++)
+            {
+                sim.DropItem(i % 3 == 0 ? "rare_spellbook" : "rat_tail", 1 + i % 5, "field", new float2(2.5f + i % 25 * 0.6f, 2.5f + i / 25 * 0.7f));
+            }
+
+            using var loot = new LootViews(sim.World, frame.Watched, frame.Projection, new LootViewFactory(rig.Scene, rig.Config), rig.Assets, rig.Destroyer);
+            using var factory = new LootLabelFactory(rig.Scene, rig.Config, new PixelTextFactory(rig.Config), rig.Destroyer);
+            using var labels = new LootLabels(sim.World, frame.Watched, frame.Details, loot, frame.Projection, rig.Scene, rig.Config, rig.Assets, rig.NameColors, factory, rig.Destroyer);
+            var camera = rig.Scene.Camera.transform;
+            camera.position = rig.Scene.ViewRoot.TransformPoint(frame.Projection.ToView(new float2(9.5f, 9.5f))) + new UnityEngine.Vector3(0f, 0f, -10f);
+            frame.Watched.Refresh();
+            loot.Sync();
+            frame.Controls.Start();
+            try
+            {
+                input.Press(Key.LeftAlt);
+                frame.Details.Sync(1f);
+
+                double firstMs = MeasureMs(labels.Sync);
+                var steadyMs = new double[frames];
+                for (int i = 0; i < frames; i++)
+                {
+                    steadyMs[i] = MeasureMs(labels.Sync);
+                }
+
+                int layouts = labels.Layouts;
+                Assert.That(layouts, Is.EqualTo(1), "a steady frame lays nothing out");
+                var movingMs = new double[frames];
+                for (int i = 0; i < frames; i++)
+                {
+                    float step = i / legFrames % 2 == 0 ? 0.05f : -0.05f;
+                    camera.position += new UnityEngine.Vector3(step, step * 0.5f, 0f);
+                    movingMs[i] = MeasureMs(labels.Sync);
+                }
+
+                int movingLayouts = labels.Layouts - layouts;
+
+                // Among the named items, so each takes a name, over a pile that grows.
+                var dropMs = new double[drops];
+                for (int i = 0; i < drops; i++)
+                {
+                    sim.DropItem("rat_tail", 1 + i % 5, "field", new float2(9.4f + i % 5 * 0.1f, 9.4f + i / 5 * 0.1f));
+                    loot.Sync();
+                    dropMs[i] = MeasureMs(labels.Sync);
+                }
+
+                int dropLayouts = labels.Layouts - layouts - movingLayouts;
+                // Longer than a tap, so letting go switches the details off; the labels wait in their pool.
+                input.Release();
+                frame.Details.Sync(2f);
+                labels.Sync();
+                Assert.That(labels.Count, Is.Zero, "the names gone with the key");
+                input.Press(Key.LeftAlt);
+                frame.Details.Sync(3f);
+                double warmMs = MeasureMs(labels.Sync);
+
+                TestContext.WriteLine($"[Stress] {labels.Count} names of {itemCount} ground items: first show {firstMs:F3} ms, shown again from the pool {warmMs:F3} ms, steady {steadyMs.Average():F4} ms per sync (worst {steadyMs.Max():F4} ms), camera moving {movingMs.Average():F3} ms per sync (worst {movingMs.Max():F3} ms), after a drop among them {dropMs.Average():F3} ms per sync (worst {dropMs.Max():F3} ms, {drops} drops)");
+                Assert.That(labels.Count, Is.EqualTo(labelCount), "every name allowed is shown");
+                Assert.That(movingLayouts, Is.EqualTo(frames), "every step of the camera does");
+                Assert.That(dropLayouts, Is.EqualTo(drops), "and every drop");
+                Assert.That(steadyMs.Average(), Is.LessThan(ViewSyncCeilingMs), "steady");
+                Assert.That(movingMs.Average(), Is.LessThan(ViewSyncCeilingMs), "camera moving");
+            }
+            finally
+            {
+                // The generated Dispose destroys its asset as in play mode.
+                LogAssert.Expect(UnityEngine.LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
+                frame.Controls.Dispose();
+            }
         }
 
         [Test]
@@ -851,6 +981,11 @@ namespace Pit.Tests.Performance
         private UnitViews CreateViews(SimTestWorld sim, PresentationRig rig, WatchedLocation watched, TickClock clock, IsoProjection projection, out Bodies bodies)
         {
             return rig.CreateUnitViews(sim, watched, clock, projection, out bodies);
+        }
+
+        private int CountHealthBars(UnitViews views, Entity[] characters)
+        {
+            return characters.Count(character => views.TryGetView(character, out var view) && view.HealthBar.gameObject.activeSelf);
         }
 
         /// <summary>

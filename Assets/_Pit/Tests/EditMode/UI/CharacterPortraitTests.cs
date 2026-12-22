@@ -129,6 +129,26 @@ namespace Pit.Tests.UI
             Assert.That(Layer(UnitLayer.Helmet).enabled, Is.True);
         }
 
+        /// <summary>The helmet switch with nothing else changed, the idle's frame neither.</summary>
+        [Test]
+        public void HelmetsSwitched_RedrawnNextFrame()
+        {
+            Equip("iron_helmet", EquipmentSlotKind.Helmet);
+            Show();
+            Assert.That(Layer(UnitLayer.Helmet).enabled, Is.True, "precondition: the helmet is drawn");
+
+            _rig.Settings.ShowHelmets = false;
+            Show();
+            Assert.That(Layer(UnitLayer.Helmet).enabled, Is.False);
+            Assert.That(Layer(UnitLayer.Hair).enabled, Is.True);
+            AssertAsWorldView();
+
+            _rig.Settings.ShowHelmets = true;
+            Show();
+            Assert.That(Layer(UnitLayer.Helmet).enabled, Is.True);
+            Assert.That(Layer(UnitLayer.Hair).enabled, Is.False);
+        }
+
         [Test]
         public void Dead_DimmedWithMark()
         {

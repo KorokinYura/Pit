@@ -153,6 +153,16 @@ namespace Pit.Presentation.Input
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Details"",
+                    ""type"": ""Button"",
+                    ""id"": ""5e2b9c47-0d6a-4f13-8a7e-c41d93b06f28"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -232,6 +242,17 @@ namespace Pit.Presentation.Input
                     ""action"": ""Follow"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b81f6a3c-92e4-4d57-b0c9-3f7a5e1d8426"",
+                    ""path"": ""<Keyboard>/leftAlt"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Details"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         },
@@ -269,7 +290,7 @@ namespace Pit.Presentation.Input
                     ""initialStateCheck"": false,
                     ""priority"": 0
                 },
-{
+                {
                     ""name"": ""OpenQuests"",
                     ""type"": ""Button"",
                     ""id"": ""7c3f1b6e-2a4d-4f8e-9b51-6d0e3a9c2f14"",
@@ -518,7 +539,7 @@ namespace Pit.Presentation.Input
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
-{
+                {
                     ""name"": """",
                     ""id"": ""b2e5a8d1-4c7f-4e3a-8d26-1f9b0c5e7a83"",
                     ""path"": ""<Keyboard>/j"",
@@ -751,6 +772,7 @@ namespace Pit.Presentation.Input
             m_World_Zoom = m_World.FindAction("Zoom", throwIfNotFound: true);
             m_World_Pan = m_World.FindAction("Pan", throwIfNotFound: true);
             m_World_Follow = m_World.FindAction("Follow", throwIfNotFound: true);
+            m_World_Details = m_World.FindAction("Details", throwIfNotFound: true);
             // Ui
             m_Ui = asset.FindActionMap("Ui", throwIfNotFound: true);
             m_Ui_CloseWindow = m_Ui.FindAction("CloseWindow", throwIfNotFound: true);
@@ -860,6 +882,7 @@ namespace Pit.Presentation.Input
         private readonly InputAction m_World_Zoom;
         private readonly InputAction m_World_Pan;
         private readonly InputAction m_World_Follow;
+        private readonly InputAction m_World_Details;
         /// <summary>
         /// Provides access to input actions defined in input action map "World".
         /// </summary>
@@ -895,6 +918,10 @@ namespace Pit.Presentation.Input
             /// Provides access to the underlying input action "World/Follow".
             /// </summary>
             public InputAction @Follow => m_Wrapper.m_World_Follow;
+            /// <summary>
+            /// Provides access to the underlying input action "World/Details".
+            /// </summary>
+            public InputAction @Details => m_Wrapper.m_World_Details;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -939,6 +966,9 @@ namespace Pit.Presentation.Input
                 @Follow.started += instance.OnFollow;
                 @Follow.performed += instance.OnFollow;
                 @Follow.canceled += instance.OnFollow;
+                @Details.started += instance.OnDetails;
+                @Details.performed += instance.OnDetails;
+                @Details.canceled += instance.OnDetails;
             }
 
             /// <summary>
@@ -968,6 +998,9 @@ namespace Pit.Presentation.Input
                 @Follow.started -= instance.OnFollow;
                 @Follow.performed -= instance.OnFollow;
                 @Follow.canceled -= instance.OnFollow;
+                @Details.started -= instance.OnDetails;
+                @Details.performed -= instance.OnDetails;
+                @Details.canceled -= instance.OnDetails;
             }
 
             /// <summary>
@@ -1355,6 +1388,13 @@ namespace Pit.Presentation.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnFollow(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Details" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnDetails(InputAction.CallbackContext context);
         }
         /// <summary>
         /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Ui" which allows adding and removing callbacks.

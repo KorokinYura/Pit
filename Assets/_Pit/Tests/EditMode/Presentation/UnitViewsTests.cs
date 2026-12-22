@@ -4,9 +4,11 @@ using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Input;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
@@ -19,8 +21,12 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.TestTools;
+using UnityEngine.TestTools.Constraints;
+// Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Pit.Tests.Presentation
 {
@@ -229,13 +235,279 @@ namespace Pit.Tests.Presentation
             Assert.That(layers.localPosition, Is.EqualTo(Vector3.zero));
 
             var bar = ViewOf(rat).transform.Find("HealthBar");
-            var back = bar.Find("Back").GetComponent<SpriteRenderer>();
+            var frame = bar.Find("Frame").GetComponent<SpriteRenderer>();
+            var fill = bar.Find("Fill").GetComponent<SpriteRenderer>();
             var feet = ViewOf(rat).transform.position;
-            Assert.That(back.bounds.size.x, Is.EqualTo(_rig.Config.HealthBarSize.x).Within(1e-4f));
-            Assert.That(back.bounds.size.y, Is.EqualTo(_rig.Config.HealthBarSize.y).Within(1e-4f));
-            Assert.That(back.bounds.min.y - feet.y, Is.EqualTo(look.Idle.Frames[0].bounds.max.y + _rig.Config.HealthBarOffset).Within(1e-4f));
-            Assert.That(back.bounds.center.x, Is.EqualTo(feet.x).Within(1e-4f));
-            Assert.That(back.sortingLayerName, Is.EqualTo(_rig.Config.OverlayLayer));
+            Assert.That(frame.bounds.size.x, Is.EqualTo(_rig.Config.HealthBarSize.x).Within(1e-4f));
+            Assert.That(frame.bounds.size.y, Is.EqualTo(_rig.Config.HealthBarSize.y).Within(1e-4f));
+            Assert.That(frame.bounds.min.y - feet.y, Is.EqualTo(look.Idle.Frames[0].bounds.max.y + _rig.Config.HealthBarOffset).Within(1e-4f));
+            Assert.That(frame.bounds.center.x, Is.EqualTo(feet.x).Within(1e-4f));
+            Assert.That(frame.sortingLayerName, Is.EqualTo(_rig.Config.OverlayLayer));
+            // The art's own colors, the fill a pixel (at 64 per unit) inside the frame on every side.
+            const float pixel = 1f / 64f;
+            Assert.That((frame.sprite, frame.color), Is.EqualTo((_rig.Config.HealthBarFrame, Color.white)));
+            Assert.That((fill.sprite, fill.color), Is.EqualTo((_rig.Config.HealthBarFill, Color.white)));
+            Assert.That(fill.sortingOrder, Is.GreaterThan(frame.sortingOrder));
+            Assert.That(Vector2.Distance(fill.bounds.min - frame.bounds.min, new Vector2(pixel, pixel)), Is.LessThan(1e-4f));
+            Assert.That(Vector2.Distance(frame.bounds.max - fill.bounds.max, new Vector2(pixel, pixel)), Is.LessThan(1e-4f));
+        }
+
+        [Test]
+        public void FullHealth_NoBar_WoundedHasOne()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            Assert.That(HasBar(_hero), Is.False, "a character at full health");
+            Assert.That(HasBar(rat), Is.False, "an enemy at full health");
+
+            Wound(_hero);
+            Wound(rat);
+            DrawAtAlpha(1f);
+
+            Assert.That(HasBar(_hero), Is.True);
+            Assert.That(HasBar(rat), Is.True);
+        }
+
+        [Test]
+        public void HealedToFull_BarGoes()
+        {
+            Wound(_hero);
+            DrawAtAlpha(1f);
+            Assert.That(HasBar(_hero), Is.True, "precondition: wounded");
+
+            _sim.EntityManager.SetComponentData(_hero, new Health { Current = MaxHpOf(_hero) });
+            DrawAtAlpha(1f);
+
+            Assert.That(HasBar(_hero), Is.False);
+        }
+
+        [Test]
+        public void DetailsShown_EveryBar()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.Tick();
+            Wound(_hero);
+            _frame.Settings.HealthBars = HealthBarDisplay.KeyOnly;
+            using var input = new EditModeInput();
+            _frame.Controls.Start();
+            try
+            {
+                input.Press(Key.LeftAlt);
+                _frame.Details.Sync(1f);
+                DrawAtAlpha(1f);
+                Assert.That((HasBar(_hero), HasBar(rat)), Is.EqualTo((true, true)));
+
+                input.Release();
+                _frame.Details.Sync(2f);
+                DrawAtAlpha(1f);
+                Assert.That((HasBar(_hero), HasBar(rat)), Is.EqualTo((false, false)));
+            }
+            finally
+            {
+                // The generated Dispose destroys its asset as in play mode.
+                LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
+                _frame.Controls.Dispose();
+            }
+        }
+
+        [Test]
+        public void Always_FullHealthHasBar_SettingFollowedAtOnce()
+        {
+            _frame.Settings.HealthBars = HealthBarDisplay.Always;
+            DrawAtAlpha(1f);
+            Assert.That(HasBar(_hero), Is.True);
+
+            _frame.Settings.HealthBars = HealthBarDisplay.Wounded;
+            DrawAtAlpha(1f);
+            Assert.That(HasBar(_hero), Is.False);
+        }
+
+        /// <summary>The helmet switch in a frame without a new tick: only the characters are styled again, once, and nothing they play starts over.</summary>
+        [Test]
+        public void HelmetsSwitched_RedrawnNextFrame()
+        {
+            _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.EntityManager.SetComponentData(_hero, new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") });
+            _sim.Equip(_hero, "iron_helmet", default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            Assert.That(_frame.Units.TryGetView(_hero, out var view), Is.True);
+            Assert.That(IsLayerShown(view!, UnitLayer.Helmet), Is.True, "precondition: the helmet is drawn");
+            Assert.That(IsLayerShown(view!, UnitLayer.Hair), Is.False, "precondition: it hides the hair");
+            var (clip, clipStart) = (view!.Clip, view.ClipStart);
+            int applied = _rig.Layers.AppliedCount;
+
+            _frame.Settings.ShowHelmets = false;
+            DrawAtAlpha(1f);
+            Assert.That(_frame.Clock.IsNewTick, Is.False, "precondition: the game stands still");
+            Assert.That(IsLayerShown(view, UnitLayer.Helmet), Is.False);
+            Assert.That(IsLayerShown(view, UnitLayer.Hair), Is.True);
+            Assert.That(view.Renderers[(int)UnitLayer.Hair].sprite, Is.Not.Null, "drawn in the same frame");
+            Assert.That((view.Clip, view.ClipStart), Is.EqualTo((clip, clipStart)), "its clip goes on");
+            Assert.That(_rig.Layers.AppliedCount, Is.EqualTo(applied + 1), "the one character, not the enemies");
+
+            DrawAtAlpha(1f);
+            Assert.That(_rig.Layers.AppliedCount, Is.EqualTo(applied + 1), "a steady frame styles nothing");
+
+            _frame.Settings.ShowHelmets = true;
+            DrawAtAlpha(1f);
+            Assert.That(IsLayerShown(view, UnitLayer.Helmet), Is.True);
+            Assert.That(IsLayerShown(view, UnitLayer.Hair), Is.False);
+        }
+
+        [Test]
+        public void KeyOnly_WoundedHasNoBar()
+        {
+            _frame.Settings.HealthBars = HealthBarDisplay.KeyOnly;
+            Wound(_hero);
+
+            DrawAtAlpha(1f);
+
+            Assert.That(HasBar(_hero), Is.False);
+        }
+
+        /// <summary>
+        /// A wounded rat's view, back in the pool, taken by a unit at full health: after lying as a corpse (one tick, the
+        /// death is seen) and straight from the rat (two ticks, no frame saw it, its bar still shown).
+        /// </summary>
+        [TestCase(1)]
+        [TestCase(2)]
+        public void PooledView_NoBarLeftOver(int deathTicks)
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            _sim.Tick();
+            Wound(rat);
+            DrawAtAlpha(1f);
+            Assert.That(HasBar(rat), Is.True, "precondition: wounded");
+            var pooled = ViewFor(rat);
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick(deathTicks);
+            DrawAtAlpha(1f);
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(deathTicks == 1 ? 1 : 0), "precondition");
+            _now += 100f;
+            DrawAtAlpha(1f);
+            Assert.That(pooled.Root.activeSelf, Is.False, "precondition: back in the pool");
+
+            var other = _sim.Hire("other", "warrior");
+            _sim.SendGroup(_sim.CreateGroup(other), "field");
+            DrawAtAlpha(1f);
+
+            Assert.That(ViewFor(other), Is.SameAs(pooled), "precondition: the newcomer took the pooled view");
+            Assert.That(HasBar(other), Is.False);
+            Assert.That(pooled.HealthFill.localScale.x, Is.EqualTo(1f), "its own health, for when Alt shows it");
+        }
+
+        /// <summary>At a sliver of health the fill starts at the frame's left edge and is as long as the health says, on a mirrored unit.</summary>
+        [Test]
+        public void LowHealth_FillFromLeftEdge_NotMirrored()
+        {
+            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(0.5f);
+            StepHero(new float2(-0.25f, 0f), 2);
+            Assert.That(ViewFor(_hero).Layers.localScale.x, Is.EqualTo(-1f), "precondition: mirrored");
+            var stats = _sim.EntityManager.GetComponentData<FinalStats>(_hero);
+            stats.Value.MaxHp = 100;
+            _sim.EntityManager.SetComponentData(_hero, stats);
+            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 5 });
+
+            DrawAtAlpha(1f);
+
+            var frame = ViewFor(_hero).HealthBar.Find("Frame").GetComponent<SpriteRenderer>().bounds;
+            var fill = ViewFor(_hero).HealthFill.GetComponent<SpriteRenderer>().bounds;
+            Assert.That(fill.min.x - frame.min.x, Is.EqualTo(1f / 64f).Within(1e-4f));
+            Assert.That(fill.size.x, Is.EqualTo(0.05f * 27f / 64f).Within(1e-4f));
+        }
+
+        [Test]
+        public void SteadyFrame_NoAllocation()
+        {
+            Wound(_hero);
+            DrawAtAlpha(1f);
+            DrawAtAlpha(1f);
+
+            _now += 1f;
+            _frame.Observe(_now);
+            _frame.Sync(_now);
+            Assert.That(() => _frame.Sync(_now), Is.Not.AllocatingGCMemory());
+        }
+
+        [Test]
+        public void Unit_HasShadow_AtFeet_OnGroundLayer()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(0.5f);
+            // Walking left mirrors the layers.
+            StepUnit(rat, new float2(-0.25f, 0f), 2);
+            Assert.That(ViewFor(rat).Layers.localScale.x, Is.EqualTo(-1f), "precondition: mirrored");
+
+            var view = ViewFor(rat);
+            var shadow = view.Shadow;
+            Assert.That(shadow.enabled, Is.True);
+            Assert.That(shadow.sprite, Is.SameAs(_rig.Config.ShadowSprite));
+            Assert.That(shadow.transform.parent, Is.SameAs(view.Root.transform), "outside the mirrored layers");
+            Assert.That(shadow.transform.position, Is.EqualTo(view.Root.transform.position), "at the feet");
+            Assert.That(shadow.transform.lossyScale.x, Is.GreaterThan(0f), "never mirrored");
+            Assert.That(shadow.sortingLayerName, Is.EqualTo(_rig.Config.GroundLayer));
+            Assert.That(shadow.sortingOrder, Is.EqualTo(_rig.Config.ShadowOrder));
+        }
+
+        [Test]
+        public void Shadow_WidthFollowsLook()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            var ratKing = _sim.SpawnEnemy("rat_king", "field", new float2(10.5f, 4.5f));
+            _sim.Tick();
+
+            DrawAtAlpha(1f);
+
+            AssertShadowFits(ViewFor(rat), ShippedEnemy("rat").Look);
+            AssertShadowFits(ViewFor(ratKing), ShippedEnemy("rat_king").Look);
+            Assert.That(ViewFor(ratKing).Shadow.bounds.size.x, Is.GreaterThan(ViewFor(rat).Shadow.bounds.size.x));
+        }
+
+        /// <summary>A rat king's view, its shadow gone while it lay as a corpse, taken from the pool by a character.</summary>
+        [Test]
+        public void PooledView_ShadowSizedForNewLook()
+        {
+            var ratKing = _sim.SpawnEnemy("rat_king", "field", new float2(8.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            var pooled = ViewFor(ratKing);
+            _sim.RequestDamage(ratKing, 100000);
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "precondition: a corpse");
+            var die = ShippedEnemy("rat_king").Look.Die;
+            _now += die.Frames.Length / die.FramesPerSecond + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds;
+            DrawAtAlpha(1f);
+            Assert.That(pooled.Root.activeSelf, Is.False, "precondition: back in the pool");
+
+            var other = _sim.Hire("other", "warrior");
+            _sim.SendGroup(_sim.CreateGroup(other), "field");
+            DrawAtAlpha(1f);
+
+            Assert.That(ViewFor(other), Is.SameAs(pooled), "precondition: the newcomer took the pooled view");
+            Assert.That(pooled.Shadow.enabled, Is.True);
+            AssertShadowFits(pooled, _rig.ShippedBodyOf(_sim, other));
+        }
+
+        [Test]
+        public void Corpse_HasNoShadow()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            var view = ViewFor(rat);
+
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick();
+            DrawAtAlpha(0f);
+
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Die), "precondition: the die clip starts");
+            Assert.That(view.Shadow.enabled, Is.False, "gone when the die clip starts");
         }
 
         [Test]
@@ -409,6 +681,7 @@ namespace Pit.Tests.Presentation
             // No frames at all.
             broken.Look.Die = new SpriteClip();
             broken.Look.Tint = Color.cyan;
+            broken.Look.ShadowWidth = 0.7f;
             var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
             catalog.Assets.Add(broken);
             var warnings = new List<string>();
@@ -435,6 +708,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(look.AttackHitFrame, Is.EqualTo(fallback.AttackHitFrame));
                 Assert.That(look.Die, Is.SameAs(fallback.Die));
                 Assert.That(look.Tint, Is.EqualTo(Color.cyan));
+                Assert.That(look.ShadowWidth, Is.EqualTo(0.7f), "its own shadow");
                 Assert.That(warnings, Has.Count.EqualTo(1), "logged once per look");
                 Assert.That(warnings[0], Does.Contain("warrior").And.Contain("Walk").And.Contain("Attack").And.Contain("Die").And.Not.Contain("Idle"));
 
@@ -689,7 +963,8 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
             Assert.That(ViewOf(next), Is.SameAs(ratObject), "precondition: the corpse's view was reused");
             Assert.That(body.color, Is.EqualTo(look.Tint));
-            Assert.That(ratObject.transform.Find("HealthBar").gameObject.activeSelf, Is.True);
+            Assert.That(ViewFor(next).Shadow.enabled, Is.True);
+            Assert.That(ratObject.transform.Find("HealthBar").gameObject.activeSelf, Is.False, "the newcomer is at full health");
             Assert.That(ViewFor(next).Clip, Is.EqualTo(UnitClip.Idle));
         }
 
@@ -1043,6 +1318,26 @@ namespace Pit.Tests.Presentation
             _frame.Sync(_now + alpha * TickSeconds);
         }
 
+        private bool IsLayerShown(UnitView view, UnitLayer layer)
+        {
+            return view.Renderers[(int)layer].enabled;
+        }
+
+        private bool HasBar(Entity unit)
+        {
+            return ViewFor(unit).HealthBar.gameObject.activeSelf;
+        }
+
+        private int MaxHpOf(Entity unit)
+        {
+            return _sim.EntityManager.GetComponentData<FinalStats>(unit).Value.MaxHp;
+        }
+
+        private void Wound(Entity unit)
+        {
+            _sim.EntityManager.SetComponentData(unit, new Health { Current = MaxHpOf(unit) - 1 });
+        }
+
         private int LocationIndex(string locationKey)
         {
             return _sim.EntityManager.GetComponentData<Location>(_sim.GetLocation(locationKey)).Index;
@@ -1117,7 +1412,7 @@ namespace Pit.Tests.Presentation
         /// <summary>A second view set on the rig's scene with its own content index; the caller disposes it.</summary>
         private UnitViews CreateViews(ContentAssetIndex assets)
         {
-            var views = _rig.CreateUnitViews(_sim, _frame.Watched, _frame.Clock, _frame.Projection, out var bodies, new UnitLooks(assets, _rig.Config), new UnitLayers(assets, _rig.Config), assets: assets);
+            var views = _rig.CreateUnitViews(_sim, _frame.Watched, _frame.Clock, _frame.Projection, out var bodies, new UnitLooks(assets, _rig.Config), new UnitLayers(assets, _rig.Config, _rig.Settings), assets: assets);
             _bodies.Add(bodies);
             return views;
         }
@@ -1144,6 +1439,16 @@ namespace Pit.Tests.Presentation
         private SpriteRenderer BodyOf(Entity unit)
         {
             return ViewOf(unit).transform.Find("Layers/Body").GetComponent<SpriteRenderer>();
+        }
+
+        /// <summary>The shadow is drawn as wide as its unit's look says, in its sprite's proportions.</summary>
+        private void AssertShadowFits(UnitView view, BodyLook look)
+        {
+            var sprite = _rig.Config.ShadowSprite.bounds.size;
+            var size = view.Shadow.bounds.size;
+            Assert.That(look.ShadowWidth, Is.GreaterThan(0f), "precondition: the look has a shadow width");
+            Assert.That(size.x, Is.EqualTo(look.ShadowWidth).Within(1e-4f));
+            Assert.That(size.y / size.x, Is.EqualTo(sprite.y / sprite.x).Within(1e-4f), "not stretched");
         }
 
         /// <summary>The hero's view drawn and a dead rat's view back in the pool.</summary>

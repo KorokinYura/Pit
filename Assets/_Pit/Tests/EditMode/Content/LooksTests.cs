@@ -60,6 +60,36 @@ namespace Pit.Tests.Content
             Assert.That(config.FacingDeadZone, Is.InRange(0f, 0.5f));
         }
 
+        /// <summary>
+        /// Every shipped look has a shadow width, the fallback too (a forgotten one is 0, no shadow). The looks of the mock
+        /// Yura approved (2026-12-21) have its widths in map art pixels: a humanoid's 30, the rat's 34, the wolf's 46, and
+        /// the rat king's in proportion to the rat's (34 times their drawn widths' ratio, to the nearest pixel).
+        /// </summary>
+        [Test]
+        public void ShippedLooks_ShadowWidths_AsInTheMock()
+        {
+            const float mapPixelsPerUnit = 64f;
+            var mock = new Dictionary<string, float>
+            {
+                ["warrior"] = 30f, ["male body"] = 30f, ["female body"] = 30f, ["bandit"] = 30f, ["rat"] = 34f, ["wolf"] = 46f, ["rat_king"] = 65f,
+            };
+            var appearance = ShippedAppearance();
+            var looks = ShippedLooks();
+            looks.Add(("male body", appearance.MaleBody, -1f));
+            looks.Add(("female body", appearance.FemaleBody, -1f));
+            looks.Add(("fallback", new ShippedPresentation().LoadConfig().FallbackLook, -1f));
+
+            Assert.That(looks.Select(look => look.Name), Is.SupersetOf(mock.Keys));
+            foreach (var (name, look, _) in looks)
+            {
+                Assert.That(look.ShadowWidth, Is.GreaterThan(0f), $"{name}: a shadow width");
+                if (mock.TryGetValue(name, out float pixels))
+                {
+                    Assert.That(look.ShadowWidth * mapPixelsPerUnit, Is.EqualTo(pixels).Within(1e-3f), $"{name}: the mock's width");
+                }
+            }
+        }
+
         [Test]
         public void ShippedLayerOrder_HoldsEveryLayerOnce()
         {

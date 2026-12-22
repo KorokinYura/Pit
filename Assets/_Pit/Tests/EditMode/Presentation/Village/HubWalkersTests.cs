@@ -57,6 +57,7 @@ namespace Pit.Tests.Presentation.Village
 
             Assert.That(_stage.Walkers.Walkers.All(walker => walker.View.Root.activeSelf && walker.View.Look != null), Is.True, "every walker is drawn and styled");
             Assert.That(_stage.Walkers.Walkers.All(walker => !walker.View.HealthBar.gameObject.activeSelf), Is.True, "a walker shows no health bar");
+            Assert.That(_stage.Walkers.Walkers.All(walker => walker.View.Shadow.enabled && walker.View.Shadow.sprite == _stage.Rig.Config.ShadowSprite), Is.True, "a walker has a shadow");
         }
 
         [Test]
@@ -292,6 +293,47 @@ namespace Pit.Tests.Presentation.Village
             Assert.That(_stage.Walkers.Restyles, Is.EqualTo(restyles), "unchanged: not restyled again");
         }
 
+        /// <summary>The helmet switch redraws the characters' walkers once, at once or when the hub is shown again; villagers keep their headwear.</summary>
+        [Test]
+        public void HelmetsSwitched_RedrawnNextFrame()
+        {
+            var a = _stage.Sim.Hire("a", "warrior", new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") });
+            var hero = _stage.Sim.Hire("hero", "warrior");
+            var group = _stage.Sim.CreateGroup(hero);
+            _stage.Sim.Equip(a, "iron_helmet", HelmetSlot(a));
+            _stage.ShowHub();
+            _stage.Draw(0.1f);
+            var layers = _stage.WalkerOf(a).View.Renderers;
+            Assert.That(layers[(int)UnitLayer.Helmet].enabled, Is.True, "precondition: the helmet is drawn");
+            var villagers = VillagerHeads();
+            Assert.That(villagers, Has.Some.Not.Null, "precondition: a villager wears a headwear");
+            int restyles = _stage.Walkers.Restyles;
+
+            _stage.Rig.Settings.ShowHelmets = false;
+            _stage.Draw(0.1f);
+            Assert.That(layers[(int)UnitLayer.Helmet].enabled, Is.False);
+            Assert.That(layers[(int)UnitLayer.Hair].enabled, Is.True);
+            Assert.That(VillagerHeads(), Is.EqualTo(villagers), "the villagers keep theirs");
+            Assert.That(_stage.Walkers.Restyles, Is.EqualTo(restyles + 2), "each character once");
+
+            _stage.Draw(0.1f);
+            Assert.That(_stage.Walkers.Restyles, Is.EqualTo(restyles + 2), "a steady frame restyles nothing");
+
+            _stage.Sim.SendGroup(group, "field");
+            _stage.Sim.Observe(group);
+            _stage.Sim.Tick();
+            _stage.Draw(0.1f);
+            Assert.That(_stage.Watched.IsLocation, Is.True, "precondition: the hub is not shown");
+            _stage.Rig.Settings.ShowHelmets = true;
+            _stage.Draw(0.1f);
+            _stage.Sim.Observe(Entity.Null);
+            _stage.Sim.Tick();
+            _stage.Draw(0.1f);
+            Assert.That(_stage.Watched.IsHub, Is.True, "precondition: back in the hub view");
+            Assert.That(layers[(int)UnitLayer.Helmet].enabled, Is.True, "switched while away");
+            Assert.That(layers[(int)UnitLayer.Hair].enabled, Is.False);
+        }
+
         [Test]
         public void IdleWalker_WritesNothing()
         {
@@ -432,6 +474,12 @@ namespace Pit.Tests.Presentation.Village
             }
 
             return cells;
+        }
+
+        /// <summary>What each villager's helmet layer shows, null for nothing.</summary>
+        private List<GearClips?> VillagerHeads()
+        {
+            return _stage.Walkers.Walkers.Where(walker => walker.IsVillager).Select(walker => walker.View.LayerClips[(int)UnitLayer.Helmet]).ToList();
         }
 
         private int HelmetSlot(Entity character)

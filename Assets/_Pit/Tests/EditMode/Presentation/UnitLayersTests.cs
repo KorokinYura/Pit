@@ -79,7 +79,7 @@ namespace Pit.Tests.Presentation
             _watched = new WatchedLocation(_sim.World);
             _clock = new TickClock(_sim.World);
             _projection = new IsoProjection(_rig.Scene);
-            _layers = new UnitLayers(assets, _rig.Config);
+            _layers = new UnitLayers(assets, _rig.Config, _rig.Settings);
             var animator = new UnitAnimator(_rig.Config, _layers);
             var looks = new UnitLooks(assets, _rig.Config);
             _views = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies, looks, _layers, animator, assets);
@@ -308,7 +308,7 @@ namespace Pit.Tests.Presentation
             order[^1] = (UnitLayer)99;
             _rig.Config.LayerOrder = order;
             LogAssert.Expect(LogType.Error, new Regex("LayerOrder"));
-            var layers = new UnitLayers(_rig.Assets, _rig.Config);
+            var layers = new UnitLayers(_rig.Assets, _rig.Config, _rig.Settings);
             var factory = new UnitViewFactory(_rig.Scene, _rig.Config, _projection);
             // Under the rig's view root, destroyed with it.
             var view = factory.Create();
@@ -586,6 +586,50 @@ namespace Pit.Tests.Presentation
             AssertPlays(_hero, UnitLayer.Hair, Option("hair_short"));
             AssertPlays(_hero, UnitLayer.Beard, Option("beard_full"));
             Assert.That(Renderer(_hero, UnitLayer.Helmet).enabled, Is.False);
+        }
+
+        /// <summary>With the helmets off a character is drawn as it is without one: its hair shows, the helmet doesn't.</summary>
+        [Test]
+        public void HelmetsOff_HairShown_HelmetNot()
+        {
+            SetLook(_hero, BodyType.Male, "hair_short", "beard_full", "skin_light");
+            _sim.Equip(_hero, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
+            _sim.Equip(_hero, "cloth_armor", _layout.SlotOf(EquipmentSlotKind.Armor));
+            _sim.Equip(_hero, "cloth_cloak", _layout.SlotOf(EquipmentSlotKind.Cloak));
+            _rig.Settings.ShowHelmets = false;
+
+            DrawAtAlpha(1f);
+
+            Assert.That(Renderer(_hero, UnitLayer.Helmet).enabled, Is.False);
+            AssertShows(_hero, UnitLayer.Hair, Option("hair_short").Idle);
+            AssertShows(_hero, UnitLayer.Beard, Option("beard_full").Idle);
+
+            var worn = _sim.EntityManager.GetBuffer<EquipmentSlot>(_hero, true).AsNativeArray().ToArray();
+            var view = ViewFor(_hero);
+            var chosen = _layers.Choose(view.Look!, worn, view.Appearance).ToArray();
+            int helmet = _layout.SlotOf(EquipmentSlotKind.Helmet);
+            worn[helmet] = new EquipmentSlot { Kind = EquipmentSlotKind.Helmet };
+            _rig.Settings.ShowHelmets = true;
+            var bare = _layers.Choose(view.Look!, worn, view.Appearance);
+            foreach (var layer in _rig.Config.LayerOrder)
+            {
+                Assert.That(chosen[(int)layer].Clips, Is.SameAs(bare[(int)layer].Clips), $"{layer}: as without a helmet");
+                Assert.That(chosen[(int)layer].Tint, Is.EqualTo(bare[(int)layer].Tint), layer.ToString());
+            }
+        }
+
+        [Test]
+        public void HelmetsOff_VillagerKeepsHeadwear()
+        {
+            var headwear = Item("leather_cap").Look;
+            var villager = Track(ScriptableObject.CreateInstance<VillagerAsset>());
+            villager.Outfit.Add(new VillagerGear { Slot = EquipmentSlotKind.Helmet, Look = headwear });
+            _rig.Settings.ShowHelmets = false;
+
+            var chosen = _layers.Choose(_appearance.MaleBody, villager, Look(BodyType.Male, "hair_short", "beard_full", "skin_light"));
+
+            Assert.That(chosen[(int)UnitLayer.Helmet].Clips, Is.SameAs(headwear.Worn));
+            Assert.That(chosen[(int)UnitLayer.Hair].Clips, Is.Null, "it hides the hair");
         }
 
         /// <summary>The skin tone tints the bare body only (Yura, 2026-12-08); hair and beard keep their own colors, gear its tint.</summary>
