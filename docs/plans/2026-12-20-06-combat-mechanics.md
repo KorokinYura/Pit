@@ -635,7 +635,7 @@ Branch `plan06-m5-bows`. Yura's answers (2026-12-22, M5 thread, to the builder's
 7. A bow is two-handed, its range 6 tiles; the archer does not run from enemies. A shot hits harder than a melee blow and comes less often: **250% of attack every 3 seconds** (Yura's second answer, instead of the builder's 130% every 1.5 s). Attack speed speeds it up. Passives may raise the range.
 8. The shop sells the Short bow (rank 0, 300 gold) and the magic Rune bow (rank 1, 1500 gold, more magic attack). Any class may hold them.
 9. The class Archer is hired in the tavern, but not as the first character. It starts with the Short bow and the leather armor, knows Power shot (a physical bow only) and learns Arcane arrow (a magic bow only) for gold. Both cost 10 mana, cool down for 8 seconds and have 3 levels.
-10. The bandit archer: 100 health against the bandit's 140, a little less damage, its own loot table with a rare Short bow. Two stand in each of the three bandit zones in place of two bandits; the field's total stays.
+10. The bandit archer: 100 health against the bandit's 140, a little less damage (as built only against a target with little defense; the numbers stay and are balanced later, Yura, 2026-12-22), its own loot table with a rare Short bow. Two stand in each of the three bandit zones in place of two bandits; the field's total stays.
 11. Art: an arrow, a magic arrow (Arcane arrow's only; every other shot flies the plain one), icons, and a bandit archer with a real shooting animation. On the player's characters the bow is seen in the hands, with the attack motion they have. A real shooting stance is proposed for Plan 07.
 
 **[builder]** calls: with a basic shot of 250%, the proposed 200% Power shot and 150% Arcane arrow would be weaker than the shot they replace, so they are 400% and 300% (told to Yura, 2026-12-22). Every archer number is a placeholder. The target's line is asked for only when the swing starts: a target that steps behind a tree during the swing or the flight is still hit (answer 4). At the release the usual checks of hit timing hold (alive, there, in range). An enemy with a character in its aggro range attacks the nearest one as before; it goes for its attacker only when there is none, so a warrior in front still protects the archer. Damage over time counts as a hit while its source is alive there. The basic attacks of all weapons share one cooldown, so swapping weapons never gives an extra blow. The archer without a bow strikes with the warrior's `slash`. Arrows in flight are not saved. The shot range is a stat (`ShotRange`, 0 at first, in tenths of a tile) added to the range of every skill that flies. To try it: the archer's passive Eagle eye, +1 tile.
@@ -822,6 +822,12 @@ Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions be
 - To ask: the area shapes needed (circle around the user, around the target; a cone?), whether area hits can crit and show one number each, whether the ice spikes come here or with the mage in Plan 07.
 
 From M5: projectiles are handled in the order launch tick, shooter, target; two hits of one swing on one target need one more key (the hit's index), else their rolls depend on chunk order.
+
+Also from M5, for the first projectile that is not a bow's arrow:
+
+- The skill tooltip says "Shoots an arrow" for every shot (`ContentFacts`): a spell needs its own words.
+- The launch (`Launch` and its archetype) is private to `SkillImpactSystem`. A buff that launches spikes needs the same code: move it to one shared struct, and let the tests that build a projectile by hand (`GameScenes`, `StressTests`, `ProjectileViewsTests`) use it.
+- A projectile hits only its target and is dropped when that target falls. One that hits an area has to collect by point, team and location, with the team fixed at the launch: `SkillHits.CollectTargets` reads a living user, and the shooter may be gone.
 
 ### M7 — taunt and resurrection
 
