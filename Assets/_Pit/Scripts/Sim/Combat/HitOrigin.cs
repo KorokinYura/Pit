@@ -1,0 +1,23 @@
+using Pit.Sim.Stats;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.Sim.Combat
+{
+    /// <summary>
+    /// Who a landing use of a skill comes from and what it counts with (SkillHits.Request): the user as it is at a swing's
+    /// impact, or as it was when its projectile left.
+    /// </summary>
+    public struct HitOrigin
+    {
+        /// <summary>The user: the source of the effect and the heal.</summary>
+        public Entity User;
+        /// <summary>Who the damage, and so a kill, is credited to: the user, or Entity.Null when it gets no credit any more.</summary>
+        public Entity Credited;
+        /// <summary>The skill's level the use counts at (Swing.Level).</summary>
+        public int Level;
+        public StatBlock Stats;
+        /// <summary>The crit chance (x) and power (y) of the attack (CombatRules.CritOf).</summary>
+        public int2 Crit;
+    }
+}

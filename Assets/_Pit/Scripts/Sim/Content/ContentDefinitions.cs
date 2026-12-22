@@ -112,6 +112,11 @@ namespace Pit.Sim.Content
         /// consumable's use ignores it.
         /// </summary>
         public int ImpactTicks;
+        /// <summary>
+        /// Tiles a second its projectile flies at (ProjectileFlightSystem); 0: none, the hit lands at the impact. Finite and
+        /// ≥ 0; above 0 only on an active Enemy skill that is no toggle.
+        /// </summary>
+        public float ProjectileSpeed;
         public string? Effect;
         public int EffectChancePermille = 1000;
         /// <summary>Percent of each target's MaxHp restored at once (0…100); adds to <see cref="HealAmount"/>.</summary>

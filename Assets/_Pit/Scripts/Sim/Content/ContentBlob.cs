@@ -332,6 +332,8 @@ namespace Pit.Sim.Content
         public SkillKind Kind;
         /// <summary>Ticks from a swing's start to its impact at a speed of 100; see SkillDefinition.ImpactTicks.</summary>
         public int ImpactTicks;
+        /// <summary>Tiles a second its projectile flies at; 0: none, the hit lands at the impact.</summary>
+        public float ProjectileSpeed;
         public ContentId EffectId;
         public int EffectChancePermille;
         public bool IsPassive;
@@ -354,6 +356,9 @@ namespace Pit.Sim.Content
 
         /// <summary>The highest level: the length of its level list.</summary>
         public int MaxLevel => Levels.Length;
+
+        /// <summary>Its hit flies to the target as a projectile (Pit.Sim.Combat.Projectile) instead of landing at the impact.</summary>
+        public bool IsShot => ProjectileSpeed > 0f;
 
         /// <summary>Restores HP on every level: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => Levels[0].Heals;

@@ -162,6 +162,7 @@ namespace Pit.Authoring
                 MagicDamagePercent = asset.MagicDamagePercent,
                 Kind = asset.Kind,
                 ImpactTicks = asset.ImpactTicks,
+                ProjectileSpeed = asset.ProjectileSpeed,
                 Effect = asset.Effect != null ? asset.Effect.name : null,
                 EffectChancePermille = asset.EffectChancePermille,
                 HealPercent = asset.HealPercent,

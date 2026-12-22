@@ -154,35 +154,35 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Requests the skill's damage, heal, mana and effect for one target, with the user's stats as they are now and the
-        /// values of <paramref name="level"/>, the skill's level <paramref name="levelNumber"/> the use counts at (its effect
-        /// lands with that level and the level's power). A damaging hit sums its physical and magic parts
-        /// (CombatRules.CalculateDamage), then varies by the damage spread (drawn first), then may crit, rolled with
-        /// <paramref name="crit"/> (chance x, power y); heals, mana and effects never crit.
+        /// Requests the skill's damage, heal, mana and effect for one target, with the stats, crit and level of
+        /// <paramref name="origin"/> and the target's stats as they are now (the effect lands with that level and the level's
+        /// power). A damaging hit sums its physical and magic parts (CombatRules.CalculateDamage), then varies by the damage
+        /// spread (drawn first), then may crit; heals, mana and effects never crit.
         /// </summary>
-        public void Request(Entity user, Entity target, ref SkillBlob skill, ref SkillLevelBlob level, int levelNumber, in StatBlock userStats, int2 crit, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
+        public void Request(in HitOrigin origin, Entity target, ref SkillBlob skill, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
         {
+            ref var level = ref skill.AtLevel(origin.Level);
             if (level.Damages)
             {
                 // Read in place: the indexer would copy the whole StatBlock.
                 ref readonly var targetStats = ref _finalStats.GetRefRO(target).ValueRO.Value;
-                int amount = rules.CalculateDamage(userStats.Attack, level.DamagePercent, targetStats.Defense, userStats.MagicAttack, level.MagicDamagePercent, targetStats.MagicDefense);
+                int amount = rules.CalculateDamage(origin.Stats.Attack, level.DamagePercent, targetStats.Defense, origin.Stats.MagicAttack, level.MagicDamagePercent, targetStats.MagicDefense);
                 amount = rules.ApplySpread(ref random, amount);
-                bool isCritical = rules.RollCrit(ref random, crit.x);
+                bool isCritical = rules.RollCrit(ref random, origin.Crit.x);
                 if (isCritical)
                 {
-                    amount = rules.ApplyCrit(amount, crit.y);
+                    amount = rules.ApplyCrit(amount, origin.Crit.y);
                 }
 
                 var damage = commands.CreateEntity(_damageArchetype);
-                commands.SetComponent(damage, new DamageRequest { Target = target, Source = user, Amount = amount, IsCritical = isCritical });
+                commands.SetComponent(damage, new DamageRequest { Target = target, Source = origin.Credited, Amount = amount, IsCritical = isCritical });
             }
 
             if (level.Heals)
             {
                 int amount = rules.CalculateHeal(_finalStats[target].Value.MaxHp, level.HealPercent, level.HealAmount);
                 var heal = commands.CreateEntity(_healArchetype);
-                commands.SetComponent(heal, new HealRequest { Target = target, Source = user, Amount = amount });
+                commands.SetComponent(heal, new HealRequest { Target = target, Source = origin.User, Amount = amount });
             }
 
             if (level.RestoresMana)
@@ -198,10 +198,10 @@ namespace Pit.Sim.Combat
                 commands.SetComponent(effect, new ApplyEffectRequest
                 {
                     Target = target,
-                    Source = user,
+                    Source = origin.User,
                     EffectId = skill.EffectId,
                     ChancePermille = skill.EffectChancePermille,
-                    Level = levelNumber,
+                    Level = origin.Level,
                     PowerPercent = level.EffectPowerPercent,
                 });
             }
@@ -251,7 +251,8 @@ namespace Pit.Sim.Combat
             }
         }
 
-        private int LocationOf(Entity unit)
+        /// <summary>The index of the location a unit is in.</summary>
+        public int LocationOf(Entity unit)
         {
             return _entities.GetSharedComponent<LocationId>(unit).Index;
         }

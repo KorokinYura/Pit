@@ -83,6 +83,24 @@ namespace Pit.Tests.Units
             Assert.That(Living(sim).IsAliveInLocationOf(Entity.Null, noLocation), Is.False);
         }
 
+        /// <summary>The credit rule of damage over time, projectiles and the kill tool.</summary>
+        [Test]
+        public void CreditedSource_OnlyAliveInTheTargetsLocation()
+        {
+            using var sim = NewSim();
+            var target = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
+            var neighbour = sim.SpawnEnemy("rat", Arena, new float2(4.5f, 1.5f));
+            var stranger = sim.SpawnEnemy("rat", "field", new float2(2.5f, 1.5f));
+            var dead = sim.SpawnEnemy("rat", Arena, new float2(6.5f, 1.5f));
+            sim.EntityManager.SetComponentEnabled<Dead>(dead, true);
+            var living = Living(sim);
+
+            Assert.That(living.CreditedSource(neighbour, target), Is.EqualTo(neighbour));
+            Assert.That(living.CreditedSource(stranger, target), Is.EqualTo(Entity.Null));
+            Assert.That(living.CreditedSource(dead, target), Is.EqualTo(Entity.Null));
+            Assert.That(living.CreditedSource(Entity.Null, target), Is.EqualTo(Entity.Null));
+        }
+
         private SimTestWorld NewSim()
         {
             return new SimTestWorld(decisions: false, ticks: 1);

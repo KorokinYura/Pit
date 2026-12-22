@@ -57,7 +57,10 @@ namespace Pit.Sim.Roster
     /// </summary>
     public struct Fallen : IComponentData, IEnableableComponent
     {
-        /// <summary>The tick it died in, for SimConfig.RejoinDelayTicks.</summary>
+        /// <summary>
+        /// The tick it died in, for SimConfig.RejoinDelayTicks. Kept while disabled: ProjectileFlightSystem tells by it that
+        /// a target raised since the launch had died.
+        /// </summary>
         public uint Tick;
         /// <summary>Its <see cref="FallenBody"/>; Entity.Null while it has none (right after a load, until its group goes back in).</summary>
         public Entity Body;

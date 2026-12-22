@@ -33,6 +33,7 @@ namespace Pit.Sim.Content
                 entry.Range = definition.Range;
                 entry.Kind = definition.Kind;
                 entry.ImpactTicks = definition.ImpactTicks;
+                entry.ProjectileSpeed = definition.ProjectileSpeed;
                 entry.EffectId = _keys.ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key);
                 entry.EffectChancePermille = definition.EffectChancePermille;
                 entry.IsPassive = definition.IsPassive;
@@ -81,7 +82,22 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' has ImpactTicks {definition.ImpactTicks}; it must be 0…{ContentBlobBuilder.MaxImpactTicks}, and 0 for a passive skill.");
                 }
 
+                RejectBadProjectileSpeed(definition);
                 BuildLevels(ref builder, ref entry, definition, first, ids);
+            }
+        }
+
+        /// <summary>
+        /// A projectile speed is finite and ≥ 0, and above 0 only on a skill that is used on an enemy: a projectile flies after
+        /// the chosen target.
+        /// </summary>
+        private void RejectBadProjectileSpeed(SkillDefinition definition)
+        {
+            float speed = definition.ProjectileSpeed;
+            bool isUsedOnEnemy = definition.Target == SkillTarget.Enemy && !definition.IsPassive && !definition.IsToggle;
+            if (!float.IsFinite(speed) || speed < 0f || (speed > 0f && !isUsedOnEnemy))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has ProjectileSpeed {speed.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle and a skill whose Target is not Enemy.");
             }
         }
 

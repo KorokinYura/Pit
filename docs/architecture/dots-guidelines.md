@@ -93,8 +93,9 @@ FixedStepSimulationSystemGroup
                      every other hub command, so a rejoining character arrives on up-to-date stats.
   SimInputGroup      enemy spawn (first) → enemy decisions → rejoin arrivals → character decisions (intents from AI and
                      manual orders)
-  SimActionGroup     movement (velocities, first) → skill execution (starts swings) → skill impact (lands due swings) →
-                     toggle upkeep → effect ticks → regeneration; loot pickup last
+  SimActionGroup     movement (velocities, first) → skill execution (starts swings) → skill impact (lands due swings,
+                     launches shots) → projectile flight → effect ticks → regeneration, with toggle upkeep between skill
+                     impact and effect ticks; loot pickup last
   PhysicsSystemGroup Unity Physics step
   SimResolveGroup    apply effects (first) → permanent stats (equipment, passives) → stat recalculation → mana restores →
                      damage (heals first) → death

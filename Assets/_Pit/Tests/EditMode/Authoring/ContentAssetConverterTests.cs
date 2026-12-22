@@ -179,6 +179,17 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_SkillProjectileSpeed()
+        {
+            var shot = Create<SkillAsset>("shoot");
+            shot.ProjectileSpeed = 12f;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot });
+
+            Assert.That(content.Skills[0].ProjectileSpeed, Is.EqualTo(12f));
+        }
+
+        [Test]
         public void ShippedSkills_KeepTheirKind()
         {
             int count = 0;

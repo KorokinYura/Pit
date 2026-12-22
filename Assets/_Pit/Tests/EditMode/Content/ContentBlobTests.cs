@@ -586,6 +586,37 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("toughness"));
         }
 
+        /// <summary>A skill with a projectile speed is a shot (Plan 06 M5), any other is not.</summary>
+        [Test]
+        public void Build_ProjectileSpeed_Copied()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "slash").ProjectileSpeed = 12f;
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            ref var slash = ref content.Value.Skills[content.Value.FindSkill(new ContentId("slash"))];
+            ref var bite = ref content.Value.Skills[content.Value.FindSkill(new ContentId("bite"))];
+            Assert.That((slash.ProjectileSpeed, slash.IsShot, bite.ProjectileSpeed, bite.IsShot), Is.EqualTo((12f, true, 0f, false)));
+        }
+
+        /// <summary>A projectile speed is finite and never negative, and only an active Enemy skill that is no toggle flies.</summary>
+        [Test]
+        public void Build_BadProjectileSpeed_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Skill(definitions, "slash").ProjectileSpeed = -1f, "'slash' has ProjectileSpeed"),
+                (definitions => Skill(definitions, "slash").ProjectileSpeed = float.NaN, "'slash' has ProjectileSpeed"),
+                (definitions => Skill(definitions, "slash").ProjectileSpeed = float.PositiveInfinity, "'slash' has ProjectileSpeed"),
+                (definitions => (Skill(definitions, "toughness").Target, Skill(definitions, "toughness").ProjectileSpeed) = (SkillTarget.Enemy, 12f), "'toughness' has ProjectileSpeed"),
+                (definitions => (Skill(definitions, "slash").IsToggle, Skill(definitions, "slash").ProjectileSpeed) = (true, 12f), "'slash' has ProjectileSpeed"),
+                (definitions => Skill(definitions, "battle_cry").ProjectileSpeed = 12f, "'battle_cry' has ProjectileSpeed"),
+                (definitions => Skill(definitions, "second_wind").ProjectileSpeed = 12f, "'second_wind' has ProjectileSpeed"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
         [Test]
         public void Build_ClassCastSpeedZero_Throws()
         {
