@@ -68,7 +68,7 @@
 
 1. a tile with `_SwayMask` gets its own mask. If not, stop and report: the plan needs another way to carry the mask;
 2. a tile without one, drawn right after it, gets the material's default (black). If not, every other `Walls` and `Decor` sprite gets a black mask of its size, and Task 1's second test asks for that instead;
-3. both still hold for a tile whose color was changed as `PropFade` does.
+3. both still hold for a tile whose color was changed as `PropFade` does. If not, stop and report too: a fading tree would lose its sway.
 
 **Art (cloud, branch `living-world-m1-wind-art`, after the probe, before Task 1):** `art/field/wind.py`, a new set in `build.py`'s `SETS`, draws:
 
@@ -100,7 +100,7 @@ At strength 1 (`bend` = 2, room for the windy weather) the shift must fit the sp
 **Interfaces:**
 - `PresentationConfig.PlantMaterial` (`Material`).
 - `sealed class Wind : IDisposable`, `Material PlantMaterial { get; }`: a runtime copy of the config's material, so play never changes the asset, destroyed through `ViewDestroyer`.
-- `MapView.Sync` gives `Wind.PlantMaterial` to the drawn instance's `Walls` and `Decor` renderers after `HideZones`; the prefabs keep their painted material. The plants of the visual pass's edge scenery get it too, so a forest edge doesn't stand still behind moving trees.
+- `MapView.Sync` gives `Wind.PlantMaterial` to the drawn instance's `Walls` and `Decor` renderers after `HideZones`; the prefabs keep their painted material. The plants of the visual pass's edge scenery get it too, so a forest edge doesn't stand still behind moving trees. Indoors there is nothing to turn off yet: the cellar has no plants, and `IsIndoor` comes with the weather.
 
 `Plant.shader` starts from the locked URP's `Shaders/2D/Sprite-Lit-Default.shader` (the maps' material today, so 2D lights keep working for the night) and changes only where the sprite is sampled: first the position is moved to its texel's center (`texel = floor(uv * size) + 0.5; position += (texel - uv * size) / 64`), so every screen pixel of an art pixel computes the same shift and none tears; then from the mask, `foot = position - (A - 128, B) / 64`; the gust and the slow sway at `foot`, so a whole plant bends together; the flutter per clump of 6×5 art pixels; `shift = round(R * bend + G * flutter)` in texels, and `_MainTex` is read at `uv - shift`. `_SwayMask`'s default is `"black"`: no mask, no motion.
 
@@ -121,7 +121,7 @@ At strength 1 (`bend` = 2, room for the windy weather) the shift must fit the sp
 
 - [ ] **Step 1: failing tests:** `Sync_MovesTheGusts`, `NoStrength_WritesNoBend`, `LongFrame_MovesAtMostMaxWindStep`, `AfterADay_AFrameStillMovesTheClock` (the value the material gets, a `float`, still grows by one 60 fps frame's step within a tenth of it: wrap both values where the shader's pattern repeats), `SteadyFrame_NoAllocation`; `PlantShaderTests.AtTheWrap_ThePictureIsTheSame` (drawn just before and just after the wrap), `Paused_TheWindGoesOn` (PlayMode, `Time.timeScale` 0, as `HitNumberOutlineTests` does).
 - [ ] **Step 2:** Implement. The gust pattern repeats after a whole number of its cells and every sway and flutter speed is a whole multiple of the clock's base turn, so wrapping shows no jump.
-- [ ] **Step 3:** The screenshot tour also writes 60 numbered frames of the field, 1/15 s apart, at the default zoom and at `MaxZoom` (`TestResults/screenshots/wind/`); the cloud session joins them into the GIF with Pillow.
+- [ ] **Step 3:** The screenshot tour also writes 60 numbered frames of the field, 1/15 s apart, at the default zoom and at `MaxZoom` (`TestResults/screenshots/wind/`, which git ignores). `captureDeltaTime` doesn't change unscaled time, so the frames are spaced in real time and turned into PNGs only after the last one. The PC session pushes them to the branch `living-world-m1-wind-shots` (deleted after the merge); the cloud session joins them into the GIF with Pillow.
 - [ ] **Step 4:** Compare the GIF with the mock at the same zoom; tune the config, not the shader. Tests green; docs; commit `feat: gusts of wind travel across the map`.
 
 ### Task 4: short tufts on the flat grass
