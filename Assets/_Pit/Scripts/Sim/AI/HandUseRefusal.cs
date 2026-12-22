@@ -19,7 +19,7 @@ namespace Pit.Sim.AI
         public const string Unusable = "This slot can't be used.";
 
         /// <summary>A buff, and nothing more, that none of its targets would take (StrongerEffectActive, exclusive buffs).</summary>
-        public const string StrongerEffect = "A stronger effect of this kind is active.";
+        public const string StrongerEffect = "A stronger or longer effect of this kind is active.";
 
         /// <summary>
         /// The item is asked for before everything else, unlike at the swing start: with none left, waiting for the cooldown

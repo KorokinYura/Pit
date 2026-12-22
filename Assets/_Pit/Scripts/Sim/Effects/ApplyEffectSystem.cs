@@ -12,13 +12,13 @@ namespace Pit.Sim.Effects
     /// <summary>
     /// Lands requested effects on living targets: a debuff after a chance roll reduced by DebuffResist, a buff always
     /// (without touching the random). An effect lands at the request's level and power: its stat modifiers are its
-    /// asset's scaled by the power (EffectRules.ScaleModifier). Exclusive effects (ExclusiveEffects): a request the target
-    /// would not take (it holds the same effect, or one of its group, at a higher level) is dropped before any roll is
-    /// drawn for it; otherwise it replaces that rival with its modifiers, in its place on the unit (a refresh of the same
-    /// effect: its source, time, level and power become the request's; a refresh at the same power keeps its modifiers
-    /// untouched), and a request without a rival adds the effect and its modifiers. Either marks the stats dirty when
-    /// modifiers changed. Requests are handled in a stable order (see OrderRequests) so rolls are deterministic, and
-    /// destroyed.
+    /// asset's scaled by the power (EffectRules.ScaleModifier). Exclusive effects (ExclusiveEffects): a request the
+    /// target would not take (it holds the same effect, or one of its group, at a higher level, or at the same level
+    /// with more time left than the effect's full time) is dropped before any roll is drawn for it; otherwise it
+    /// replaces that rival with its modifiers, in its place on the unit (a refresh of the same effect: its source,
+    /// time, level and power become the request's; a refresh at the same power keeps its modifiers untouched), and a
+    /// request without a rival adds the effect and its modifiers. Either marks the stats dirty when modifiers changed.
+    /// Requests are handled in a stable order (see OrderRequests) so rolls are deterministic, and destroyed.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup), OrderFirst = true)]
     public partial struct ApplyEffectSystem : ISystem
@@ -42,8 +42,8 @@ namespace Pit.Sim.Effects
             var rules = SystemAPI.GetSingleton<EffectRules>();
             ref var random = ref SystemAPI.GetSingletonRW<SimRandom>().ValueRW;
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
-            // The checks read through the read-only lookup; the read-write one is indexed only for a request that lands, so a
-            // refused or failed request moves no change version of the effects.
+            // The checks read through the read-only lookup; the read-write one is indexed only for a request that lands, so
+            // a refused or failed request moves no change version of the effects.
             var heldEffects = SystemAPI.GetBufferLookup<ActiveEffect>(true);
             var effects = SystemAPI.GetBufferLookup<ActiveEffect>();
             var modifiers = SystemAPI.GetBufferLookup<StatModifier>();

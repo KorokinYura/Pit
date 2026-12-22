@@ -641,11 +641,37 @@ namespace Pit.Tests.AI
             Click(sim, hero, Slot);
             sim.Tick();
 
-            AssertRefused(sim, hero, "A stronger effect of this kind is active.");
+            AssertRefused(sim, hero, "A stronger or longer effect of this kind is active.");
             AssertNotUsed(sim, hero, isItem ? "drink_rage" : "battle_cry");
             Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(isItem ? 1 : 0));
             var skill = new ContentId(isItem ? "drink_rage" : "battle_cry");
             Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(hero)).IsReady(skill, sim.CurrentTick), Is.True, "no cooldown spent");
+        }
+
+        /// <summary>
+        /// A level 3 Battle cry by hand over a fresh rage potion's effect (level 3 too, the shipped and test durations 100
+        /// against 200 ticks): the longer one stays (Yura, 2026-12-22), so the cry is refused with the same words.
+        /// </summary>
+        [Test]
+        public void HandUse_EqualLevelShorter_SaysSo()
+        {
+            using var sim = HandUseWorld(new ExclusiveContent().Create());
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "rage_potion");
+            sim.Give(hero, "rage_potion", 1);
+            Click(sim, hero, Slot);
+            sim.Tick();
+            var rage = sim.EntityManager.GetBuffer<ActiveEffect>(hero).AsNativeArray().ToArray().Single(effect => effect.EffectId == new ContentId("rage_fx"));
+            Assert.That((rage.Level, rage.RemainingTicks > 100), Is.EqualTo((ExclusiveContent.PotionPriority, true)), "precondition: a fresh potion");
+            sim.SetKnownLevel(hero, "battle_cry", 3);
+            PutSkill(sim, hero, Slot, "battle_cry");
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "A stronger or longer effect of this kind is active.");
+            AssertNotUsed(sim, hero, "battle_cry");
+            Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(hero)).IsReady(new ContentId("battle_cry"), sim.CurrentTick), Is.True, "no cooldown spent");
         }
 
         /// <summary>A skill removed from content since the slot was filled.</summary>
