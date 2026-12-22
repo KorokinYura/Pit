@@ -184,10 +184,21 @@ namespace Pit.Tests.Authoring
         {
             var shot = Create<SkillAsset>("shoot");
             shot.ProjectileSpeed = 12f;
+            shot.ProjectileSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot });
 
             Assert.That(content.Skills[0].ProjectileSpeed, Is.EqualTo(12f));
+        }
+
+        /// <summary>It would fly unseen.</summary>
+        [Test]
+        public void Convert_ShotWithoutASprite_Throws()
+        {
+            var shot = Create<SkillAsset>("shoot");
+            shot.ProjectileSpeed = 12f;
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot }), Throws.ArgumentException.With.Message.Contains("'shoot'").And.Message.Contains("ProjectileSprite"));
         }
 
         [Test]

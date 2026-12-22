@@ -10,8 +10,10 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
+using Pit.Presentation.Projectiles;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -555,6 +557,30 @@ namespace Pit.Tests.PlayMode
             Shoot("34-field-bows");
         }
 
+        /// <summary>
+        /// The hero's own shot just loosed, and arrows on their way from the characters with bows to one of every enemy, the
+        /// camera as close as it goes: whether an arrow leaves the hands, points along its way and reads against the ground.
+        /// All is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Arrows()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            HoldBow(hero);
+            ZoomIn();
+            var arrows = _game.Container.Resolve<ProjectileViews>();
+            yield return WaitUntil(() => arrows.Count > 0, "an arrow is in the air");
+            Time.timeScale = 0f;
+            int own = arrows.Count;
+            var targets = LineUpEnemies(hero);
+            LooseArrows(LineUpArchers(hero), targets);
+            yield return Frames(3);
+            AssertOpenWindows(0);
+            Assert.That(arrows.Count, Is.GreaterThanOrEqualTo(own + targets.Count), "every arrow is drawn");
+            Shoot("35-field-arrows");
+        }
+
         /// <summary>The game at the tour's size: Quick start's group in the field, watched, and no window open.</summary>
         private IEnumerator StartInField()
         {
@@ -1000,6 +1026,33 @@ namespace Pit.Tests.PlayMode
             }
 
             return archers;
+        }
+
+        /// <summary>
+        /// A setup shortcut: an arrow on its way to every target from an archer (<see cref="GameScenes.LaunchArrow"/>), each a
+        /// little farther along than the one before. The game stands still, so none arrives; the tear-down takes them away.
+        /// </summary>
+        private void LooseArrows(List<Entity> archers, List<Entity> targets)
+        {
+            var entityManager = _game.World.EntityManager;
+            var arrows = new List<Entity>();
+            _restore += () =>
+            {
+                foreach (var arrow in arrows)
+                {
+                    if (entityManager.Exists(arrow))
+                    {
+                        entityManager.DestroyEntity(arrow);
+                    }
+                }
+            };
+            for (int i = 0; i < targets.Count; i++)
+            {
+                var archer = archers[i % archers.Count];
+                var from = entityManager.GetComponentData<LocalTransform>(archer).Position;
+                var way = entityManager.GetComponentData<LocalTransform>(targets[i]).Position - from;
+                arrows.Add(_game.LaunchArrow(archer, targets[i], from + way * ((i + 1f) / (targets.Count + 1f))));
+            }
         }
 
         /// <summary>The camera as close as the player can bring it; the tear-down puts its distance back.</summary>

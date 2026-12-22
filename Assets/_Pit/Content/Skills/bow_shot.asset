@@ -25,6 +25,7 @@ MonoBehaviour:
   Kind: 0
   ImpactTicks: 4
   ProjectileSpeed: 12
+  ProjectileSprite: {fileID: 21300000, guid: d1954c70acc6422488a484371e1c1a4e, type: 3}
   Effect: {fileID: 0}
   EffectChancePermille: 1000
   HealPercent: 0

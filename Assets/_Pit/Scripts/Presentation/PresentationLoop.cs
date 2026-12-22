@@ -3,6 +3,7 @@ using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
+using Pit.Presentation.Projectiles;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
@@ -27,6 +28,7 @@ namespace Pit.Presentation
         private readonly FieldDetails _details;
         private readonly UnitViews _units;
         private readonly PropFade _fade;
+        private readonly ProjectileViews _projectiles;
         private readonly HitNumbers _numbers;
         private readonly LootViews _loot;
         private readonly LootLabels _lootLabels;
@@ -39,7 +41,7 @@ namespace Pit.Presentation
         private readonly HubWalkers _walkers;
         private readonly CameraRig _camera;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, FieldDetails details, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, FieldDetails details, UnitViews units, PropFade fade, ProjectileViews projectiles, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
         {
             _screen = screen;
             _watched = watched;
@@ -50,6 +52,7 @@ namespace Pit.Presentation
             _details = details;
             _units = units;
             _fade = fade;
+            _projectiles = projectiles;
             _numbers = numbers;
             _loot = loot;
             _lootLabels = lootLabels;
@@ -80,6 +83,8 @@ namespace Pit.Presentation
             _units.Sync(now);
             // Unscaled: a fade is a view effect, so it finishes while the game is paused or sped up.
             _fade.Sync(Time.unscaledDeltaTime);
+            // Before the numbers: the frame that shows a shot's number no longer shows its arrow.
+            _projectiles.Sync(now);
             _numbers.Sync(now);
             _loot.Sync();
             _lootLabels.Sync();

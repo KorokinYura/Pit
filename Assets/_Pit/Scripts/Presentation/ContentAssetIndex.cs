@@ -159,6 +159,9 @@ namespace Pit.Presentation
         /// <summary>The skill's icon; null (the caller draws the empty slot) for a skill without one or an unknown id.</summary>
         public Sprite? SkillIcon(ContentId id) => TryGetSkill(id, out var skill) ? Assigned(skill.Icon) : null;
 
+        /// <summary>What the skill's projectile looks like; null for a skill without one (it doesn't shoot) or an unknown id.</summary>
+        public Sprite? ProjectileSprite(ContentId id) => TryGetSkill(id, out var skill) ? Assigned(skill.ProjectileSprite) : null;
+
         /// <summary>The class's icon; null (the caller draws none) for a class without one or an unknown id.</summary>
         public Sprite? ClassIcon(ContentId id) => TryGetClass(id, out var characterClass) ? Assigned(characterClass.Icon) : null;
 

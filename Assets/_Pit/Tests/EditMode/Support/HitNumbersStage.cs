@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Pit.Presentation.Hits;
 using Pit.Presentation.PixelFont;
 using Pit.Presentation.Settings;
+using Pit.Sim.Content;
 using TMPro;
 using Unity.Entities;
 using UnityEngine;
@@ -18,9 +19,9 @@ namespace Pit.Tests.Support
     {
         private float _now = 100f;
 
-        public HitNumbersStage()
+        public HitNumbersStage(ContentDefinitions? content = null)
         {
-            Sim = new SimTestWorld(decisions: false);
+            Sim = new SimTestWorld(content, decisions: false);
             try
             {
                 Rig = new PresentationRig();

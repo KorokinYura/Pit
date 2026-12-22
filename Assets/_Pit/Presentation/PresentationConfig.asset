@@ -51,6 +51,7 @@ MonoBehaviour:
   CorpseFadeSeconds: 1
   ShadowSprite: {fileID: 21300000, guid: a12f84d7551505d498ad48f47a182f0c, type: 3}
   ShadowOrder: 11
+  ProjectileHeight: 0.4
   PropFadeAlpha: 0.45
   PropFadeSeconds: 0.15
   Village: {fileID: 11400000, guid: 5b687ac9225a7844088584dbaaa59073, type: 2}

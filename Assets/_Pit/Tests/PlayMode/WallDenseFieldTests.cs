@@ -9,9 +9,11 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
+using Pit.Presentation.Projectiles;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -25,6 +27,7 @@ using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Physics;
 using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -54,6 +57,8 @@ namespace Pit.Tests.PlayMode
     /// The humanoid case (New look Task 13) fills the same screen with <see cref="MaxLayeredCharactersOnScreen"/> characters
     /// drawing every layer a character can show at once (body, six gear sheets with the cloak's two, hair and beard) and
     /// bandits (one sheet each) for the rest instead of rats.
+    /// While it is measured <see cref="ArrowCount"/> arrows fly among the units of either crowd, each on to another unit before
+    /// it would land, so nobody is hurt.
     /// After the measured frames each case strews the screen with items and holds left Alt through the input, and prints the
     /// frame that shows every health bar and the names of the loot, and a short set with them on; no ceiling holds those.
     /// </summary>
@@ -73,6 +78,11 @@ namespace Pit.Tests.PlayMode
         private const int WarmUpFrames = 120;
         // Units get a new walk target this often (frames), so they keep walking among the walls and props.
         private const int OrderFrames = 120;
+        // Arrows in the air in every measured frame: as many as the screen may hold characters to shoot them.
+        private const int ArrowCount = 50;
+        // An arrow this near its target (tiles) turns to another one: more than it and the target walk toward each other in
+        // the three ticks the longest frame may hold (Maximum Allowed Timestep), so none lands.
+        private const float ArrowTurnDistance = 5f;
         // The details' frames, printed only: frames without them first (the items get their views, the bars of the unhurt go), then this
         // many tick frames with them on.
         private const int DetailsWarmUpFrames = 30;
@@ -104,6 +114,7 @@ namespace Pit.Tests.PlayMode
 
         private readonly List<Entity> _spawned = new List<Entity>();
         private readonly List<Entity> _dropped = new List<Entity>();
+        private readonly List<Entity> _arrows = new List<Entity>();
         // The humanoid case's gear: a sheet on every drawn equipment slot but the helmet, which would hide the hair.
         private readonly (EquipmentSlotKind Slot, string Item)[] _gear =
         {
@@ -271,6 +282,9 @@ namespace Pit.Tests.PlayMode
             int walls = CountTiles(map.Walls, screen);
             int decor = CountTiles(map.Decor, screen);
 
+            var projectiles = container.Resolve<ProjectileViews>();
+            int fewestArrows = int.MaxValue;
+            LaunchArrows(entityManager, ref random);
             var renderMs = frames.RenderMs;
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
@@ -280,8 +294,16 @@ namespace Pit.Tests.PlayMode
                     OrderWalks(entityManager, cells, grid, ref random);
                 }
 
+                KeepArrowsFlying(entityManager, ref random);
                 yield return frames.Next(frame >= WarmUpFrames);
+                if (frame >= WarmUpFrames)
+                {
+                    fewestArrows = math.min(fewestArrows, projectiles.Count);
+                }
             }
+
+            // Left alone they would land in the details' frames below.
+            RemoveArrows(entityManager);
 
             var frameMs = frames.FrameMs;
             int living = _game.Living(watched.Index).Length;
@@ -298,7 +320,7 @@ namespace Pit.Tests.PlayMode
             // The measured frames start on an order frame (WarmUpFrames is a multiple of OrderFrames).
             Assert.That(WarmUpFrames % OrderFrames, Is.Zero, "the measured frames start on an order frame");
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
-            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {views} views, {bars} with a health bar; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {views} views, {bars} with a health bar; at least {fewestArrows} arrows in the air; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
             float drift = Vector3.Distance(cameraStart, scene.Camera.transform.position);
             // Before the asserts on the times, so a slow run still shows it.
             yield return PrintDetails(location, cells, characterCell, grid);
@@ -314,6 +336,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(fullyDrawn, Is.EqualTo(characters.Count), "every spawned character draws its body, gear, hair and beard");
             Assert.That(views, Is.GreaterThanOrEqualTo(onScreen), "every unit on screen has a view");
             Assert.That(bars, Is.EqualTo(views), "every view shows its health bar");
+            Assert.That(fewestArrows, Is.EqualTo(ArrowCount), "every arrow was in the air and drawn in every measured frame");
             _game.AssertBarShown();
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(tickFrameP99CeilingMs), "the p99 of the tick frames");
@@ -685,9 +708,56 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>Removes the units this test spawned, the items it dropped and the walk orders it gave the units that stay (their AI decides again).</summary>
+        /// <summary>
+        /// Lets every arrow leave one of the units this test spawned after another; each gets its target at once from
+        /// <see cref="KeepArrowsFlying"/>.
+        /// </summary>
+        private void LaunchArrows(EntityManager entityManager, ref Random random)
+        {
+            for (int i = 0; i < ArrowCount; i++)
+            {
+                var shooter = _spawned[i];
+                _arrows.Add(_game.LaunchArrow(shooter, shooter, entityManager.GetComponentData<LocalTransform>(shooter).Position));
+            }
+
+            KeepArrowsFlying(entityManager, ref random);
+        }
+
+        /// <summary>Turns every arrow that comes near its target to another unit, far enough to fly on.</summary>
+        private void KeepArrowsFlying(EntityManager entityManager, ref Random random)
+        {
+            foreach (var arrow in _arrows)
+            {
+                var projectile = entityManager.GetComponentData<Projectile>(arrow);
+                var place = entityManager.GetComponentData<LocalTransform>(arrow).Position;
+                while (math.distance(place, entityManager.GetComponentData<LocalTransform>(projectile.Target).Position) < ArrowTurnDistance)
+                {
+                    projectile.Target = _spawned[random.NextInt(_spawned.Count)];
+                    // A flight that ends on the old target would land the hit on the new one, however far.
+                    projectile.LastStep = false;
+                }
+
+                entityManager.SetComponentData(arrow, projectile);
+            }
+        }
+
+        private void RemoveArrows(EntityManager entityManager)
+        {
+            foreach (var arrow in _arrows)
+            {
+                if (entityManager.Exists(arrow))
+                {
+                    entityManager.DestroyEntity(arrow);
+                }
+            }
+
+            _arrows.Clear();
+        }
+
+        /// <summary>Removes the arrows and units this test spawned, the items it dropped and the walk orders it gave the units that stay (their AI decides again).</summary>
         private void RemoveSpawnedAndOrders(EntityManager entityManager)
         {
+            RemoveArrows(entityManager);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             foreach (var entity in _spawned.Concat(_dropped))
             {

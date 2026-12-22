@@ -6,6 +6,7 @@ using Pit.Presentation.Items;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.PixelFont;
+using Pit.Presentation.Projectiles;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
@@ -67,6 +68,7 @@ namespace Pit.Presentation
             builder.Register<Bodies>(Lifetime.Singleton);
             builder.Register<UnitViews>(Lifetime.Singleton);
             builder.Register<PropFade>(Lifetime.Singleton);
+            builder.Register<ProjectileViews>(Lifetime.Singleton);
             builder.Register<PixelTextFactory>(Lifetime.Singleton);
             builder.Register<HitNumbers>(Lifetime.Singleton);
             builder.Register<LootViewFactory>(Lifetime.Singleton);

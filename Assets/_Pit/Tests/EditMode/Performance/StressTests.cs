@@ -9,9 +9,11 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.PixelFont;
+using Pit.Presentation.Projectiles;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -65,10 +67,18 @@ namespace Pit.Tests.Performance
         private const int FramesPerSecond = 60;
         private const int LayersPerCharacter = 4;
 
-        private const int WarmUpTicks = 100;
-        private const int MeasuredTicks = 600;
+        private const int WarmUpTicks = CrowdRun.WarmUpTicks;
+        private const int MeasuredTicks = CrowdRun.MeasuredTicks;
+        // The slowest hundredth of the measured ticks: those from the p99 up.
+        private const int SlowestTicks = MeasuredTicks / 100;
         private const int EnemiesPerSpreadLocation = 40;
         private const int TanksPerSpreadLocation = 4;
+        // The same 44 units a location, so many of them characters that many bows shoot at once.
+        private const int EnemiesPerArcherLocation = 24;
+        private const int ArchersPerLocation = 20;
+        // What makes the provoked shooting crowd the case it is, about half of what was counted (100 and 266 on average, 2026-12-22).
+        private const double FewestCrowdArrows = 50.0;
+        private const double FewestFarChasers = 130.0;
 
         private readonly int2 _locationSize = new int2(30, 30);
         private readonly EquipmentLayout _layout = default;
@@ -106,6 +116,64 @@ namespace Pit.Tests.Performance
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
             run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The walled crowd shooting: a bow in every tank's hand and in every second rat's (its basic attack is the bow's
+        /// shot), rats that survive many arrows and see a player only <see cref="CrowdRun.ArcherAggroRange"/> away. Lines
+        /// open and close along the serpentine, and every rat is hurt from afar again and again, so nearly the whole location
+        /// chases its attackers from far beyond its aggro range (a worse crowd than the fights make by themselves).
+        /// Under the same ceilings, which hold the average and the spawn tick: its p99 is over a rendered frame and has no
+        /// ceiling. Prints the path requests with their closed cells and reasons, how often the rats' lines opened and
+        /// closed, the slowest ticks with their requests, the arrows in the air and the chasers.
+        /// </summary>
+        [Test]
+        public void WalledLocations_500Units_WithBows_TickUnderCeiling()
+        {
+            var run = new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, archers: true, provoked: true);
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("12 walled locations with bows", run, millisecondsPerTick);
+            PrintRequests(run);
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
+            Assert.That(run.Flying.Average(), Is.GreaterThan(FewestCrowdArrows), "arrows in the air");
+            Assert.That(run.FarChasers.Average(), Is.GreaterThan(FewestFarChasers), "enemies walking after an attacker beyond their aggro range");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// A walled crowd of many fighters in melee and with bows, then the crowd of
+        /// <see cref="WalledLocations_500Units_WithBows_TickUnderCeiling"/>, each run system by system: where the average tick's time
+        /// goes, that of the slowest ticks (<see cref="SlowestTicks"/>), and what the systems that shots add work to take. Only
+        /// the first two are the same crowd.
+        /// </summary>
+        [Test]
+        public void WalledLocations_ArchersAgainstMelee_BySystem_Printed()
+        {
+            var runs = new[]
+            {
+                (Name: "melee", Run: new CrowdRun(12, EnemiesPerArcherLocation, ArchersPerLocation, _locationSize, walled: true), Archers: false),
+                (Name: "with bows", Run: new CrowdRun(12, EnemiesPerArcherLocation, ArchersPerLocation, _locationSize, walled: true, archers: true), Archers: true),
+                (Name: "with bows, few archers and every rat provoked", Run: new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, archers: true, provoked: true), Archers: true),
+            };
+            foreach (var (name, run, archers) in runs)
+            {
+                var splits = new List<Dictionary<string, double>>();
+
+                double millisecondsPerTick = run.Measure(splits);
+                var average = Sum(splits);
+                int[] slowest = run.SlowestFirst.Take(SlowestTicks).ToArray();
+                var slow = Sum(slowest.Select(tick => splits[tick]));
+
+                Print($"12 walled locations by system, {name} (jobs completed after each system, so slower than a plain tick)", run, millisecondsPerTick);
+                PrintRequests(run);
+                TestContext.WriteLine($"[Stress]   average ms per tick: {Split(average, MeasuredTicks)}; of it {Shooting(average, MeasuredTicks)}");
+                TestContext.WriteLine($"[Stress]   average ms per slow tick (the {slowest.Length} slowest): {Split(slow, slowest.Length)}; of it {Shooting(slow, slowest.Length)}");
+                Assert.That(run.Flying.Max(), archers ? Is.GreaterThan(0) : Is.Zero, "arrows fly only with bows");
+                run.AssertTanksFoughtThroughout();
+            }
         }
 
         [Test]
@@ -185,6 +253,31 @@ namespace Pit.Tests.Performance
             Assert.That(run.ManaSpent, Is.GreaterThan(0.0), "looped skills with a cost were used");
             Assert.That(run.ManaRegained, Is.GreaterThan(0.0), "mana came back");
             Assert.That(run.ShortOfManaTicks, Is.GreaterThan(0), "some fighter had a skill ready but too little mana for it");
+            run.AssertFightersFoughtThroughout();
+            run.AssertNoLoopedSlotRefused();
+        }
+
+        /// <summary>
+        /// The field of <see cref="BigField_FullLoopedBars_TickUnderCeiling"/> with a bow in every hand (M5 Task 5), so the
+        /// fighters' basic attack is the bow's shot, asked for its line in every decision, and arrows are in the air. Under
+        /// the same ceilings.
+        /// </summary>
+        [Test]
+        public void BigField_Archers_TickUnderCeiling()
+        {
+            Assert.That(WarmUpTicks % BigFieldRun.OrderIntervalTicks, Is.Zero, "the measured ticks start on a walk order tick");
+            using var run = new BigFieldRun(fullLoopedBars: true, archers: true);
+            run.Run(WarmUpTicks);
+            run.DrainHalfOfTheFighters();
+            run.RememberExperience();
+
+            var ticks = run.Measure(MeasuredTicks);
+
+            TestContext.WriteLine($"[Stress] big field, a bow in every hand and full looped bars ({run.Describe()}): {ticks.Describe()}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all; arrows in the air after a tick {run.Flying.Average():F2} on average, most {run.Flying.Max()}, some after {run.Flying.Count(flying => flying > 0)} of {MeasuredTicks} ticks");
+            TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
+            Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
+            Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
+            Assert.That(run.Flying.Count(flying => flying > 0), Is.GreaterThan(MeasuredTicks / 10), "arrows were in the air");
             run.AssertFightersFoughtThroughout();
             run.AssertNoLoopedSlotRefused();
         }
@@ -281,7 +374,7 @@ namespace Pit.Tests.Performance
                 var splits = new List<Dictionary<string, double>>();
                 var ticks = run.Measure(MeasuredTicks, splits);
 
-                int[] slowest = ticks.SlowestFirst.Take(MeasuredTicks / 100).ToArray();
+                int[] slowest = ticks.SlowestFirst.Take(SlowestTicks).ToArray();
                 var average = Sum(splits);
                 var slow = Sum(slowest.Select(tick => splits[tick]));
                 TestContext.WriteLine($"[Stress] big field by system, {(everyoneInAStance ? "everyone in a stance" : "plain")} (jobs completed after each system, so slower than a plain tick): {ticks.Describe()}; " +
@@ -811,6 +904,96 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
+        /// 100 arrows in the air at the game's cadence (60 frames a second, several per tick). Each flies on its own way, which
+        /// turns every tick, so every frame moves every view and every tick turns it; every tick 10 of them land and 10 are
+        /// launched, as many as fly 1 second. <see cref="ProjectileViews.Sync"/> alone is timed.
+        /// </summary>
+        [Test]
+        public void ProjectileViews_100Flying_SyncUnderCeiling()
+        {
+            const int flyingCount = 100;
+            const int launchesPerTick = 10;
+            const int warmUpTicks = 20;
+            const int measuredTicks = 100;
+            const float speed = 12f;
+            const float turnPerTick = 0.4f;
+            using var sim = new SimTestWorld(new BowContent().Create(), decisions: false);
+            using var rig = new PresentationRig();
+            var watched = new WatchedLocation(sim.World);
+            var clock = new TickClock(sim.World);
+            using var arrows = new ProjectileViews(sim.World, watched, new IsoProjection(rig.Scene), clock, rig.Scene, rig.Config, rig.Assets, rig.Destroyer);
+            var hero = sim.Hire("hero", "warrior");
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            // The flight would lose the shots without a target; physics moves them on.
+            sim.DisableSystem<ProjectileFlightSystem>();
+            var archetype = sim.EntityManager.CreateArchetype(typeof(Projectile), typeof(LocalTransform), typeof(Unity.Physics.PhysicsVelocity), typeof(Unity.Physics.PhysicsWorldIndex), typeof(LocationId));
+            var location = sim.EntityManager.GetSharedComponent<LocationId>(hero);
+            var flying = new Queue<Entity>();
+            int launched = 0;
+            void Launch()
+            {
+                var arrow = sim.EntityManager.CreateEntity(archetype);
+                sim.EntityManager.SetComponentData(arrow, new Projectile { SkillId = new ContentId(BowContent.Shot), LaunchTick = sim.CurrentTick });
+                sim.EntityManager.SetComponentData(arrow, LocalTransform.FromPosition(new float3(sim.ToWorld("field", new float2(5f + launched % 10, 5f + launched / 10 % 10)), 0f)));
+                sim.EntityManager.SetSharedComponent(arrow, location);
+                flying.Enqueue(arrow);
+                launched++;
+            }
+
+            for (int i = 0; i < flyingCount; i++)
+            {
+                Launch();
+            }
+
+            var frameMs = new List<double>();
+            float tickSeconds = 1f / sim.GetSingleton<SimConfig>().TicksPerSecond;
+            int framesPerTick = FramesPerSecond / sim.GetSingleton<SimConfig>().TicksPerSecond;
+            int fewestDrawn = int.MaxValue;
+            int movedArrows = 0;
+            for (int tick = 0; tick < warmUpTicks + measuredTicks; tick++)
+            {
+                for (int i = 0; i < launchesPerTick; i++)
+                {
+                    sim.EntityManager.DestroyEntity(flying.Dequeue());
+                    Launch();
+                }
+
+                int number = 0;
+                foreach (var arrow in flying)
+                {
+                    math.sincos(turnPerTick * tick + number++, out float sin, out float cos);
+                    sim.EntityManager.SetComponentData(arrow, new Unity.Physics.PhysicsVelocity { Linear = new float3(cos, sin, 0f) * speed });
+                }
+
+                var inTheAir = flying.ToArray();
+                var places = inTheAir.Select(sim.LocalPosition).ToArray();
+                sim.Tick();
+                movedArrows += tick >= warmUpTicks ? CountMoved(sim, inTheAir, places) : 0;
+                for (int frame = 0; frame < framesPerTick; frame++)
+                {
+                    float now = 100f + (tick + (float)frame / framesPerTick) * tickSeconds;
+                    watched.Refresh();
+                    clock.Observe(now);
+                    double ms = MeasureMs(() => arrows.Sync(now));
+                    if (tick >= warmUpTicks)
+                    {
+                        frameMs.Add(ms);
+                        fewestDrawn = Math.Min(fewestDrawn, arrows.Count);
+                    }
+                }
+            }
+
+            double millisecondsPerSync = frameMs.Average();
+            TestContext.WriteLine($"[Stress] {fewestDrawn} arrows in the air ({launchesPerTick} landing and {launchesPerTick} launched per tick, {framesPerTick} frames per tick): {millisecondsPerSync:F3} ms per projectile view sync, worst {frameMs.Max():F3} ms; frames with a new tick {frameMs.Where((_, i) => i % framesPerTick == 0).Average():F3} ms, others {frameMs.Where((_, i) => i % framesPerTick != 0).Average():F3} ms");
+            Assert.That(fewestDrawn, Is.EqualTo(flyingCount), "every arrow was drawn in every measured frame");
+            Assert.That(movedArrows, Is.EqualTo(flyingCount * measuredTicks), "every arrow moved in every measured tick");
+            Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
+            Assert.That(frameMs.Max(), Is.LessThan(ViewSyncWorstCeilingMs), "the worst frame");
+        }
+
+        /// <summary>
         /// The path lines of 50 walkers on long paths (All): each has 20 waypoints, about 100 cells of path in four legs up and
         /// down a 30×30 location, and walks toward its first one every tick (the simulation's movement off, so the path stays
         /// as written), so its drawn feet move in every frame and only the segment from the feet is laid again. At the game's
@@ -1135,6 +1318,13 @@ namespace Pit.Tests.Performance
             return string.Join(", ", systems.Select(system => $"{system} {msBySystem.Single(entry => entry.Key.Split('.').Last() == system).Value / ticks:F4}"));
         }
 
+        /// <summary>The systems that decide, walk and shoot (Plan 06 M5), as <see cref="Split"/> prints them.</summary>
+        private string Shooting(Dictionary<string, double> msBySystem, int ticks)
+        {
+            var systems = new[] { nameof(CharacterDecisionSystem), nameof(EnemyDecisionSystem), nameof(UnitMovementSystem), nameof(SkillExecutionSystem), nameof(SkillImpactSystem), nameof(ProjectileFlightSystem) };
+            return string.Join(", ", systems.Select(system => $"{system} {msBySystem.Single(entry => entry.Key.Split('.').Last() == system).Value / ticks:F4}"));
+        }
+
         private Dictionary<string, double> Sum(IEnumerable<Dictionary<string, double>> splits)
         {
             return splits.SelectMany(split => split).GroupBy(entry => entry.Key).ToDictionary(system => system.Key, system => system.Sum(entry => entry.Value));
@@ -1143,6 +1333,15 @@ namespace Pit.Tests.Performance
         private void Print(string label, CrowdRun run, double millisecondsPerTick)
         {
             TestContext.WriteLine($"[Stress] {label}, {run.UnitCount} units: {millisecondsPerTick:F3} ms per tick (average), p99 {run.P99TickMs:F3} ms, worst {run.WorstTickMs:F3} ms, spawn tick {run.SpawnTickMs:F3} ms, {millisecondsPerTick * 1000.0 / run.UnitCount:F2} µs per unit");
+        }
+
+        /// <summary>What a shooting crowd asked of the path search, and why.</summary>
+        private void PrintRequests(CrowdRun run)
+        {
+            TestContext.WriteLine($"[Stress]   {run.DescribeShooting()}");
+            TestContext.WriteLine($"[Stress]   {run.DescribeRequests()}");
+            TestContext.WriteLine($"[Stress]   {run.DescribeSlowest(SlowestTicks)}");
+            TestContext.WriteLine($"[Stress]   {run.DescribeCourse(MeasuredTicks / 6)}");
         }
 
         private void TickUntilUnitCount(SimTestWorld sim, string locationKey, int unitCount)
@@ -1197,6 +1396,15 @@ namespace Pit.Tests.Performance
 
             public double WorstMs { get; }
 
+            /// <summary>What one path request cost, and the slowest ticks with theirs.</summary>
+            public string DescribeSearches(int slowest)
+            {
+                int requests = Searches.Sum(tick => tick.Searches);
+                double cells = Searches.Sum(tick => (long)tick.ClosedCells);
+                return $"closed cells per path request {cells / requests:F1} on average, most {Searches.Max(tick => tick.MostClosedCells)}; requests per tick {(double)requests / Ms.Length:F2}, most {Searches.Max(tick => tick.Searches)}; " +
+                    $"the {slowest} slowest ticks: {string.Join("; ", SlowestFirst.Take(slowest).Select(tick => $"{tick}: {Ms[tick]:F3} ms, {Searches[tick].Searches} requests closing {Searches[tick].ClosedCells} cells, most in one {Searches[tick].MostClosedCells}"))}";
+            }
+
             /// <summary>The average, the p99 and the worst tick, with where that one fell and its path requests.</summary>
             public string Describe()
             {
@@ -1229,6 +1437,7 @@ namespace Pit.Tests.Performance
             /// <summary>The looped skill the fighters spend their mana on; every warrior starts with it, at level 1.</summary>
             private const string CostlySkill = "battle_cry";
             private const int ManaHundredths = 100;
+            private const string Bow = "short_bow";
 
             private readonly SimTestWorld _sim;
             private readonly float2[] _corners;
@@ -1258,7 +1467,8 @@ namespace Pit.Tests.Performance
             /// <param name="everyoneInAStance">
             /// Gives every character one of <see cref="_stances"/>, in turn, at its highest level, switched on in the hub.
             /// </param>
-            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false)
+            /// <param name="archers">Puts the shipped <see cref="Bow"/> into every character's hands.</param>
+            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false, bool archers = false)
             {
                 ContentDefinitions content;
                 using (var subscene = new SimulationSubscene())
@@ -1319,6 +1529,14 @@ namespace Pit.Tests.Performance
                         foreach (var character in _fighters.Concat(_walkers))
                         {
                             FillLoopedBar(character);
+                        }
+                    }
+
+                    if (archers)
+                    {
+                        foreach (var character in _fighters.Concat(_walkers))
+                        {
+                            _sim.Equip(character, Bow, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
                         }
                     }
 
@@ -1388,6 +1606,9 @@ namespace Pit.Tests.Performance
             /// <summary>After how many measured ticks, summed over the fighters, one's switched-on stance slept.</summary>
             public int StanceAsleepTicks { get; private set; }
 
+            /// <summary>The projectiles in the air after each measured tick.</summary>
+            public List<int> Flying { get; } = new List<int>();
+
             public int FighterCount => _fighters.Length;
 
             public string Describe()
@@ -1427,8 +1648,8 @@ namespace Pit.Tests.Performance
             /// Runs and times ticks (walker orders on the cadence, written before a tick and counted in it); each tick's path
             /// requests and the living enemies in the field after it (counted outside the timing) come back with its time.
             /// With <paramref name="splits"/> the ticks run system by system (<see cref="SimTestWorld.TickBySystem"/>), each tick's
-            /// times by system added to it. The fighters' mana is
-            /// compared after every tick, outside the timing too (<see cref="ManaSpent"/>, <see cref="ManaRegained"/>,
+            /// times by system added to it. The projectiles in the air are counted after every tick (<see cref="Flying"/>). The
+            /// fighters' mana is compared after every tick, outside the timing too (<see cref="ManaSpent"/>, <see cref="ManaRegained"/>,
             /// <see cref="ShortOfManaTicks"/>), and their stances counted (<see cref="StanceAwakeTicks"/>,
             /// <see cref="StanceAsleepTicks"/>).
             /// </summary>
@@ -1457,6 +1678,7 @@ namespace Pit.Tests.Performance
                     tickMs[i] = stopwatch.Elapsed.TotalMilliseconds;
                     searches[i] = _sim.LastPathSearches();
                     livingEnemies[i] = LivingEnemies();
+                    Flying.Add(_sim.CountEntitiesWith<Projectile>());
                     CountMana(mana);
                     CountStances();
                     if (split != null)
@@ -1745,100 +1967,6 @@ namespace Pit.Tests.Performance
             public int FullRebuilds { get; set; }
 
             public int WholeBeforeMeasured { get; set; }
-        }
-
-        /// <summary>
-        /// Crowded locations with a group of sturdy tanks fighting in each; measures the average tick after a warm-up and
-        /// remembers each tank's experience before the measurement.
-        /// </summary>
-        private sealed class CrowdRun
-        {
-            private readonly int _locationCount;
-            private readonly int _enemiesPerLocation;
-            private readonly int _tanksPerLocation;
-            private readonly int2 _size;
-            private readonly bool _walled;
-            private Entity[] _tanks = Array.Empty<Entity>();
-            private long[] _xpBefore = Array.Empty<long>();
-            private long[] _xpAfter = Array.Empty<long>();
-            private bool[] _aliveAfter = Array.Empty<bool>();
-
-            public CrowdRun(int locationCount, int enemiesPerLocation, int tanksPerLocation, int2 size, bool walled = false)
-            {
-                _size = size;
-                _walled = walled;
-                _locationCount = locationCount;
-                _enemiesPerLocation = enemiesPerLocation;
-                _tanksPerLocation = tanksPerLocation;
-            }
-
-            public int UnitCount => _locationCount * (_enemiesPerLocation + _tanksPerLocation);
-
-            /// <summary>The first tick after the world is built (the mass spawn), in milliseconds; set by Measure.</summary>
-            public double SpawnTickMs { get; private set; }
-
-            /// <summary>The 99th percentile of the measured ticks, in milliseconds (a spike number steadier than the worst); set by Measure.</summary>
-            public double P99TickMs { get; private set; }
-
-            /// <summary>The slowest measured tick, in milliseconds; set by Measure.</summary>
-            public double WorstTickMs { get; private set; }
-
-            /// <summary>Builds the world, warms it up and returns the measured milliseconds per tick (the average).</summary>
-            public double Measure()
-            {
-                using var sim = new SimTestWorld(new CrowdedContent().Create(_locationCount, _enemiesPerLocation, _size, _walled));
-                var spawnStopwatch = Stopwatch.StartNew();
-                sim.Tick();
-                spawnStopwatch.Stop();
-                SpawnTickMs = spawnStopwatch.Elapsed.TotalMilliseconds;
-                sim.ActiveCharacterLimit = _locationCount * _tanksPerLocation;
-                _tanks = new Entity[_locationCount * _tanksPerLocation];
-                for (int l = 0; l < _locationCount; l++)
-                {
-                    var members = new Entity[_tanksPerLocation];
-                    for (int t = 0; t < _tanksPerLocation; t++)
-                    {
-                        members[t] = sim.Hire($"tank{l}_{t}", "tank");
-                        _tanks[l * _tanksPerLocation + t] = members[t];
-                    }
-
-                    sim.SendGroup(sim.CreateGroup(members), $"crowd{l}");
-                }
-
-                var xp = new XpTotals(sim.GetSingleton<LevelingRules>());
-                sim.Tick(WarmUpTicks);
-                _xpBefore = _tanks.Select(tank => xp.Of(sim.EntityManager.GetComponentData<Character>(tank))).ToArray();
-                var tickStopwatch = new Stopwatch();
-                var tickTimes = new double[MeasuredTicks];
-                double totalMs = 0.0;
-                WorstTickMs = 0.0;
-                for (int i = 0; i < MeasuredTicks; i++)
-                {
-                    tickStopwatch.Restart();
-                    sim.Tick();
-                    tickStopwatch.Stop();
-                    double tickMs = tickStopwatch.Elapsed.TotalMilliseconds;
-                    tickTimes[i] = tickMs;
-                    totalMs += tickMs;
-                    WorstTickMs = Math.Max(WorstTickMs, tickMs);
-                }
-
-                _aliveAfter = _tanks.Select(tank => sim.EntityManager.HasComponent<LocalTransform>(tank)).ToArray();
-                _xpAfter = _tanks.Select(tank => xp.Of(sim.EntityManager.GetComponentData<Character>(tank))).ToArray();
-                Array.Sort(tickTimes);
-                P99TickMs = tickTimes[(int)(MeasuredTicks * 0.99)];
-                return totalMs / MeasuredTicks;
-            }
-
-            /// <summary>The measured world was busy: every tank survived and kept earning experience the whole time.</summary>
-            public void AssertTanksFoughtThroughout()
-            {
-                for (int i = 0; i < _tanks.Length; i++)
-                {
-                    Assert.That(_aliveAfter[i], Is.True, $"tank {i} died");
-                    Assert.That(_xpAfter[i], Is.GreaterThan(_xpBefore[i]), $"tank {i} stopped fighting");
-                }
-            }
         }
     }
 }

@@ -8,6 +8,8 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Settings;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Tests.Support;
@@ -103,6 +105,35 @@ namespace Pit.Tests.Presentation
             {
                 Assert.That(icons.Any(icon => icon.bounds.Intersects(plate.bounds)), Is.False, "a name covers an icon");
             }
+        }
+
+        [Test]
+        public void Loop_DrawsAnArrowInFlight()
+        {
+            using var sim = new SimTestWorld(new BowContent().Create(), decisions: false);
+            using var rig = new PresentationRig();
+            var builder = new ContainerBuilder();
+            new SimInstaller(sim.World).Install(builder);
+            new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, TestSettings.Make()).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
+            builder.RegisterInstance(rig.NameColors);
+            using var container = builder.Build();
+            var loop = container.Resolve<IReadOnlyList<ILateTickable>>().OfType<PresentationLoop>().Single();
+            var hero = sim.Hire("hero", "warrior");
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            sim.OrderSkill(hero, BowContent.Shot, sim.SpawnEnemy("rat", "field", sim.LocalPosition(hero) + new float2(5f, 0f)));
+            for (int i = 0; i < 10 && sim.CountEntitiesWith<Projectile>() == 0; i++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.CountEntitiesWith<Projectile>(), Is.EqualTo(1), "precondition: an arrow in the air");
+            loop.LateTick();
+
+            var arrow = rig.Assets.ProjectileSprite(new ContentId(BowContent.Shot));
+            Assert.That(rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().Count(sprite => arrow != null && sprite.sprite == arrow), Is.EqualTo(1));
         }
 
         private (ThresholdKind Kind, int Percent)[] ThresholdsAsked(SimTestWorld sim)
