@@ -153,17 +153,8 @@ def flagstones(seed, base):
     return cv
 
 
-def shade():
-    """The ground's diamond in plain white; the game tints it with the darkness."""
-    cv = Canvas(TW, TH)
-    for y, x in zip(*np.nonzero(fa.DMASK)):
-        cv.put(x, y, np.array((255, 255, 255), np.float32))
-    return cv
-
-
 def sprites():
     out = {
-        "edge_shade": shade(),
         "young_tree": young_tree(45),
         "young_birch": young_tree(46, birch=True),
         "young_pine": fa.pine(47, size=(72, 132), tiers_count=6, reach=(5, 22), foot=14, trunk_width=6),

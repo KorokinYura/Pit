@@ -228,7 +228,7 @@ The samples, composed from the shipped maps and the new art: `/mnt/project-files
 - The cellar: stone walls 62 px high on the far sides, with a torch now and then (a picture, no light), walls cut 7 px low on the near ones, corner pieces, darkness right behind them. Its green placeholder floor becomes stone flags.
 - Past the map only scenery: no unit walks there. The one change to the maps is their border (Task 3).
 
-**Art (cloud, branch `visual-pass-m3-edges-art`, done):** `Art/Placeholders/` by `art/field/map_edges.py` with `map_edges.manifest.json`: `young_tree`, `young_birch`, `young_pine`, `edge_shade`, `hall_wall_top_left_*` and `hall_wall_top_right_*` (`a`, `b`, `torch`), `hall_wall_bottom_left`, `hall_wall_bottom_right`, `hall_wall_corner_*` (`top`, `right`, `bottom`, `left`), and `floor`, `floor_dark`, `floor_light` redrawn in place.
+**Art (cloud, branch `visual-pass-m3-edges-art`, done):** `Art/Placeholders/` by `art/field/map_edges.py` with `map_edges.manifest.json`: `young_tree`, `young_birch`, `young_pine`, `hall_wall_top_left_*` and `hall_wall_top_right_*` (`a`, `b`, `torch`), `hall_wall_bottom_left`, `hall_wall_bottom_right`, `hall_wall_corner_*` (`top`, `right`, `bottom`, `left`), and `floor`, `floor_dark`, `floor_light` redrawn in place.
 
 **Beside others:** Plan 06 M5 changes `PresentationInstaller.cs`; whoever merges second resolves it. Living world M1 gives its plant material to the drawn `Walls` and `Decor`; the strip's trees stand on `Walls`, so they sway with them.
 
