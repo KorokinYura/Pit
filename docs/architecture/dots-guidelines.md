@@ -4,7 +4,7 @@ A document for AI and people writing Pit code. Project foundation: Unity DOTS (E
 
 The main rule: **before writing infrastructure, check whether DOTS already has it.** Only what DOTS lacks may be hand-written (list in "What we write ourselves" below).
 
-Game design: `docs/design/` (the rules, kept up to date in the same PR as any rule change). This document covers only *how* to write code. Area docs (`presentation.md`, `maps.md`, `balance-report.md`) hold the how-it-works detail; a rule they repeat is changed in the guidelines first and there in the same diff.
+Game design: `docs/design/` (the rules, kept up to date in the same PR as any rule change). This document covers only *how* to write code. Area docs (`presentation.md`, `maps.md`, `art-pipeline.md`, `balance-report.md`) hold the how-it-works detail; a rule they repeat is changed in the guidelines first and there in the same diff.
 
 ## How to read
 
@@ -21,6 +21,7 @@ Every code task reads `CLAUDE.md` and this core. The rules of one topic live in 
 | Presentation: views, camera, looks | [presentation-rules](guidelines/presentation-rules.md), [views-and-maps](guidelines/views-and-maps.md), [testing](guidelines/testing.md), + the file for the part touched, from [presentation.md](presentation.md)'s index |
 | A UI window, the bars, the group panel | [presentation-rules](guidelines/presentation-rules.md), [requests](guidelines/requests.md), [items](guidelines/items.md) (windows that move or name items), [content](guidelines/content.md) (presentation's content reads), [structure](guidelines/structure.md), [testing](guidelines/testing.md), + [presentation-ui-framework.md](presentation-ui-framework.md) and the window's own file ([character windows](presentation-character-windows.md), [village windows](presentation-village-windows.md)) |
 | Maps, tiles, map art | [views-and-maps](guidelines/views-and-maps.md), [content](guidelines/content.md), [testing](guidelines/testing.md), + [maps.md](maps.md) |
+| Drawing, changing or importing a sprite | [art-pipeline.md](art-pipeline.md), [structure](guidelines/structure.md), + the row for where it appears: maps, presentation or a UI window |
 | The Debug window, Quick start | [presentation-rules](guidelines/presentation-rules.md), [requests](guidelines/requests.md) (the command hold), [structure](guidelines/structure.md), [testing](guidelines/testing.md) |
 | A stress or frame-time test | [performance-tests](guidelines/performance-tests.md), [testing](guidelines/testing.md), + [measurements.md](measurements.md) |
 | A new file, folder or assembly | [structure](guidelines/structure.md) |
