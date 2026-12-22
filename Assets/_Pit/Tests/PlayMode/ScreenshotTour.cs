@@ -181,6 +181,8 @@ namespace Pit.Tests.PlayMode
             yield return OpenByKey(Key.I);
             // The window reads the gear when it opens; a tick and frames let it draw.
             yield return _game.NextTick();
+            // The canvas is drawn through the camera here, so it moves with a walking hero, and a card whose slot moves closes.
+            Time.timeScale = 0f;
             yield return Frames(3);
             Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Inventory.InventoryView>();
