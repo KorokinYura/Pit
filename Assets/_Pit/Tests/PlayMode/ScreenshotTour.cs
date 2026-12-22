@@ -294,8 +294,8 @@ namespace Pit.Tests.PlayMode
             yield return Frames(3);
             string unmetCost = default(ColorTag).Of(_game.Container.Resolve<UiConfig>().WarningColor) + "Costs ";
             var tooltip = _game.Container.Resolve<Tooltip>();
-            bool isShown = false;
-            for (int i = 0; i < bar.Slots.Count && !isShown; i++)
+            SlotView? costly = null;
+            for (int i = 0; i < bar.Slots.Count && costly == null; i++)
             {
                 // An empty slot shows no tooltip.
                 if (!bar.Slots[i].Dim.enabled)
@@ -304,15 +304,19 @@ namespace Pit.Tests.PlayMode
                 }
 
                 yield return Hover(bar.Slots[i]);
-                isShown = tooltip.Description.text.Contains(unmetCost);
-                if (!isShown)
+                if (tooltip.Description.text.Contains(unmetCost))
+                {
+                    costly = bar.Slots[i];
+                }
+                else
                 {
                     Leave(bar.Slots[i]);
                 }
             }
 
-            Assert.That(isShown, Is.True, "a skill on the bar costs mana the hero doesn't have");
+            Assert.That(costly, Is.Not.Null, "a skill on the bar costs mana the hero doesn't have");
             Shoot("23-bar-cost-unmet");
+            Leave(costly!);
         }
 
         [UnityTest]
