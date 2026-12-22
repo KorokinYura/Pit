@@ -22,7 +22,7 @@ BLOOD = ((160, 34, 28), (122, 22, 20), (88, 14, 16))
 DUST = ((139, 121, 87), (122, 104, 75), (90, 75, 53))
 HEAL_LIGHT, HEAL_DARK = (190, 255, 180), (90, 190, 90)
 # A sour yellow green, unlike a heal's: lit top, body, underside.
-POISON = ((214, 224, 96), (160, 184, 56), (82, 108, 34))
+POISON = ((218, 222, 92), (170, 178, 48), (114, 122, 36))
 # Where the blade's arc stands at each frame (degrees, clockwise from the right; -90 is up) and how much of its width is left.
 SWEEP = ((-85, 45, 1.0), (-30, 62, 0.7), (18, 66, 0.4))
 WIDE_SWEEP = ((-130, 20, 1.0), (-70, 66, 0.82), (-5, 72, 0.6), (40, 76, 0.34))
@@ -128,24 +128,32 @@ def heal():
 
 
 def cloud():
-    """A poison tick: sour puffs that swell one after another around the body, rise and shrink away, with a few bubbles."""
+    """A poison tick: billows of sour gas that swell one after another around the body, rise and shrink away, with a few bubbles."""
     frames, width, height, ground = 16, 56, 64, 6
     sheet = Sheet(frames, width, height, (width // 2, ground))
-    # Where each puff starts (from the feet), its size, its first frame and its drift; far apart, so they never melt into one.
-    puffs = ((-11, 12, 7.0, 0, -0.35), (8, 8, 8.0, 1, 0.3), (0, 17, 6.0, 2, 0.1), (13, 19, 5.0, 4, 0.25), (-7, 24, 5.0, 5, -0.2))
+    # Where each billow starts (from the feet), its size, its first frame and its drift; far apart, so they never melt into one.
+    billows = ((-11, 12, 7.5, 0, -0.35), (9, 9, 8.0, 1, 0.3), (0, 18, 6.5, 2, 0.1), (13, 20, 5.0, 4, 0.25), (-7, 25, 5.0, 5, -0.2))
+    # A billow's round lobes: place and size, as shares of the billow's own. They keep it from being one hard ball.
+    lobes = ((0.0, 0.0, 0.68), (-0.6, -0.12, 0.44), (0.6, -0.16, 0.46), (-0.28, 0.46, 0.46), (0.36, 0.38, 0.42))
     rows, cols = np.mgrid[0:height, 0:width]
-    for x, y, size, start, drift in puffs:
+    for x, y, size, start, drift in billows:
         for age in range(start, min(start + 11, frames)):
             t = age - start
             radius = size * min(0.5 + t * 0.17, 1.0) * min(1.0, (11 - t) / 6)
-            dx, dy = cols - width // 2 - (x + drift * t), rows - ground - (y + 1.2 * t)
-            wobble = 1 + 0.12 * np.sin(np.arctan2(dy, dx) * 3 + t * 0.5 + x)
-            depth = 1 - np.hypot(dx, dy * 1.1) / (radius * wobble)
-            light = (dy - dx) / (radius * 1.5)
-            for row, col in zip(*np.nonzero(depth > 0)):
-                is_rim = depth[row, col] < 1.3 / radius
-                shade = 2 if light[row, col] < -0.3 or (is_rim and light[row, col] < 0.1) else 0 if light[row, col] > 0.35 else 1
-                sheet.put(age, col - width // 2, row - ground, POISON[shade], 0.8 if is_rim else 0.62)
+            nearest, light = np.zeros((height, width)), np.zeros((height, width))
+            for lobe_x, lobe_y, lobe_size in lobes:
+                turn = 0.12 * t
+                r = max(lobe_size * radius, 1.0)
+                dx = (cols - width // 2 - (x + drift * t + (lobe_x * np.cos(turn) - lobe_y * np.sin(turn)) * radius)) / r
+                dy = (rows - ground - (y + 1.2 * t + (lobe_y * np.cos(turn) + lobe_x * np.sin(turn)) * radius)) / r
+                bulge = np.sqrt(np.clip(1 - dx * dx - dy * dy, 0, 1))
+                # The lobe in front at this pixel is lit as a ball, from the top left.
+                front = bulge * r > nearest
+                nearest = np.where(front, bulge * r, nearest)
+                light = np.where(front, -0.5 * dx + 0.68 * dy + 0.3 * bulge, light)
+            for row, col in zip(*np.nonzero(nearest > 0)):
+                shade = 0 if light[row, col] > 0.5 else 2 if light[row, col] < -0.12 else 1
+                sheet.put(age, col - width // 2, row - ground, POISON[shade], 0.68 if nearest[row, col] > 0.3 * radius else 0.46)
     rng = np.random.default_rng(41)
     for _ in range(5):
         x, start, base = int(rng.integers(-14, 15)), int(rng.integers(2, 8)), int(rng.integers(8, 18))
