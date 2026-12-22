@@ -74,6 +74,10 @@ namespace Pit.UI.BottomBar
         public Sprite[] LoopFrames = new Sprite[0];
         public Sprite[] AutoFrames = new Sprite[0];
 
+        [Header("A switched-on toggle's ring over its slot, steady")]
+        public Sprite ToggleOn = null!;
+        public Sprite ToggleAsleep = null!;
+
         private readonly List<SlotView> _slots = new List<SlotView>();
         // What each slot view shows.
         private BottomBarSlot[] _drawn = new BottomBarSlot[0];
@@ -226,11 +230,11 @@ namespace Pit.UI.BottomBar
             }
 
             _frame = frame;
-            foreach (var slot in _slots)
+            for (int i = 0; i < _slots.Count; i++)
             {
-                if (slot.HasLight)
+                if (HasRunningLight(_drawn[i]))
                 {
-                    slot.ShowLight(LoopFrames[frame]);
+                    _slots[i].ShowLight(LoopFrames[frame]);
                 }
             }
 
@@ -402,16 +406,39 @@ namespace Pit.UI.BottomBar
                     continue;
                 }
 
-                // Another skill or item, or its skill raised: the tooltip says something else.
-                bool isOther = !slot.HoldsSameAs(_drawn[i]) || slot.SkillLevel != _drawn[i].SkillLevel;
+                // Another skill or item, its skill raised, or its toggle waiting for mana or no more: the tooltip says something else.
+                bool isOther = !slot.HoldsSameAs(_drawn[i]) || slot.SkillLevel != _drawn[i].SkillLevel || IsWaitingForMana(slot) != IsWaitingForMana(_drawn[i]);
                 _drawn[i] = slot;
                 _slots[i].Show(LookOf(slot));
-                _slots[i].ShowLight(slot.IsLooped && !slot.IsEmpty ? LoopFrames[_frame] : null);
+                _slots[i].ShowLight(LightOf(slot));
                 if (isOther && i == _hovered)
                 {
                     ShowTooltip(i);
                 }
             }
+        }
+
+        /// <summary>A toggle asleep with its requirements met; without them no mana wakes it, and their line says so.</summary>
+        private bool IsWaitingForMana(in BottomBarSlot slot)
+        {
+            return slot.Toggle == ToggleState.Asleep && slot.Availability != SkillAvailability.Blocked;
+        }
+
+        /// <summary>A toggle is never looped: its light is its own ring, which stands still.</summary>
+        private bool HasRunningLight(in BottomBarSlot slot)
+        {
+            return slot.IsLooped && !slot.IsEmpty && slot.Toggle == ToggleState.None;
+        }
+
+        /// <summary>Over the slot's frame: a switched-on toggle's ring, a looped slot's running light, or null for none.</summary>
+        private Sprite? LightOf(in BottomBarSlot slot)
+        {
+            return slot.Toggle switch
+            {
+                ToggleState.On => ToggleOn,
+                ToggleState.Asleep => ToggleAsleep,
+                _ => HasRunningLight(slot) ? LoopFrames[_frame] : null,
+            };
         }
 
         /// <summary>Another weapon or body armor turns a requirement line of the shown tooltip on or off.</summary>
@@ -554,7 +581,7 @@ namespace Pit.UI.BottomBar
             }
             else if (slot.ItemId.IsNone)
             {
-                _skillTooltip.ShowKnown(_slots[place].Rect, TooltipBase(), slot.SkillId, slot.SkillLevel, _gear);
+                _skillTooltip.ShowKnown(_slots[place].Rect, TooltipBase(), slot.SkillId, slot.SkillLevel, _gear, isWaitingForMana: IsWaitingForMana(slot));
             }
             else
             {

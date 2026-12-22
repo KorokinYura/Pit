@@ -21,7 +21,7 @@ namespace Pit.UI.Common
         public Image Cooldown = null!;
         [Tooltip("Over a slot that can't be used; its icon and background are drawn grey then.")]
         public Image Dim = null!;
-        [Tooltip("The light running round a looped slot.")]
+        [Tooltip("Over the frame: the light running round a looped slot, or a switched-on toggle's ring.")]
         public Image Light = null!;
         [Tooltip("The padlock of a locked slot.")]
         public Image Lock = null!;
@@ -140,13 +140,13 @@ namespace Pit.UI.Common
             ShowLit(false);
         }
 
-        /// <summary>One frame of the running light; null for none.</summary>
-        public void ShowLight(Sprite? frame)
+        /// <summary>One frame of the running light, or a toggle's ring; null for none.</summary>
+        public void ShowLight(Sprite? light)
         {
-            SetShown(Light, frame != null);
-            if (frame != null)
+            SetShown(Light, light != null);
+            if (light != null)
             {
-                Light.sprite = frame;
+                Light.sprite = light;
             }
         }
 

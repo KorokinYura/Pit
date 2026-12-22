@@ -198,6 +198,34 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("mana_strike"), 4), "Damage 140% of physical attack", "Range 0.5", "Cooldown 3 s");
         }
 
+        /// <summary>
+        /// A toggle (Plan 06 M4) says after its effect, which has no duration, how it works and what it drains; no level
+        /// changes how it works, so the next level names the drain only when it differs.
+        /// </summary>
+        [Test]
+        public void Toggle_Tooltip_Lines()
+        {
+            AssertLines(_facts.Skill(Id("war_stance"), 1), "Physical attack +25%", "Switched on and off; stays on", "Drains 0.5 mana per second");
+            AssertLines(_facts.NextLevel(Id("war_stance"), 1), "Next level:", "Physical attack +30%");
+            AssertLines(_facts.NextLevel(Id("war_stance"), 2), "Next level:", "Physical attack +35%", "Drains 1.25 mana per second");
+            AssertLines(_facts.NextLevel(Id("war_stance"), 3), "Next level:", "Physical attack +40%", "Drains 0 mana per second");
+            AssertLines(_facts.Skill(Id("war_stance"), 4), "Physical attack +40%", "Switched on and off; stays on");
+        }
+
+        /// <summary>The share is RegenRules', followed when it changes.</summary>
+        [Test]
+        public void AsleepToggle_ShareOfRegenRules()
+        {
+            Assert.That(_facts.AsleepToggle, Is.EqualTo("Asleep: wakes at 30% mana"));
+
+            var rules = _sim.GetSingleton<RegenRules>();
+            rules.ToggleWakePercent = 45;
+            _sim.SetSingleton(rules);
+            _facts.Read();
+
+            Assert.That(_facts.AsleepToggle, Is.EqualTo("Asleep: wakes at 45% mana"));
+        }
+
         /// <summary>A mana restore stands after a heal, and among the next level's lines when it differs.</summary>
         [Test]
         public void Skill_Tooltip_ManaRestore()
@@ -478,6 +506,21 @@ namespace Pit.Tests.UI
                 DamagePerSecond = 4,
                 Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Defense, Flat = -2 } },
             });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "war_stance",
+                Target = SkillTarget.Self,
+                IsToggle = true,
+                ManaDrain = 50,
+                Effect = "war_stance_fx",
+                Raises =
+                {
+                    new SkillLevelDefinition { ManaDrain = 50, EffectPowerPercent = 120 },
+                    new SkillLevelDefinition { ManaDrain = 125, EffectPowerPercent = 140 },
+                    new SkillLevelDefinition { EffectPowerPercent = 160 },
+                },
+            });
+            content.Effects.Add(new EffectDefinition { Key = "war_stance_fx", Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Attack, Percent = 25 } } });
             content.Items.Add(new ItemDefinition { Key = "fire_flask", Kind = ItemKind.Consumable, MaxStack = 20, Price = 30, UseSkill = "throw_flask", UseTrigger = ConsumableTrigger.EffectMissing });
             return content;
         }

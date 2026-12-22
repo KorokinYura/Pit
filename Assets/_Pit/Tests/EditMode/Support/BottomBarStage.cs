@@ -66,7 +66,7 @@ namespace Pit.Tests.Support
                 Reader = reads.CreateBar(Selection, Parts.Looks, Roster);
                 View = Object.Instantiate(Ui.Config.BottomBarPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.SkillTooltip, Parts.Drag);
-                Controller = new BottomBarController(View, Reader, orders, Bar, Assets, Parts.Looks, Ui.CreateStack(), Rejections, Controls, Keys, Ui.Config, Parts.Drag);
+                Controller = new BottomBarController(View, Reader, orders, Bar, Assets, Parts.Looks, Ui.CreateStack(), Rejections, Controls, Keys, Ui.Config, Parts.Drag, _clock);
             }
             catch
             {

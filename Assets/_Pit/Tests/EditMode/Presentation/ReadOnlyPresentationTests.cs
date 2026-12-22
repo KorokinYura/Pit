@@ -21,6 +21,7 @@ using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -360,12 +361,14 @@ namespace Pit.Tests.Presentation
             var health = entityManager.GetComponentTypeHandle<Health>(true);
             var mana = entityManager.GetComponentTypeHandle<Mana>(true);
             var control = entityManager.GetComponentTypeHandle<Control>(true);
+            var toggles = entityManager.GetBufferTypeHandle<ActiveToggle>(true);
             // Read for the requirements' dimming and tooltip lines.
             var equipment = entityManager.GetBufferTypeHandle<EquipmentSlot>(true);
             return new[]
             {
                 chunk.GetChangeVersion(ref skillBar), chunk.GetChangeVersion(ref inventory), chunk.GetChangeVersion(ref cooldowns),
                 chunk.GetChangeVersion(ref health), chunk.GetChangeVersion(ref mana), chunk.GetChangeVersion(ref control), chunk.GetChangeVersion(ref equipment),
+                chunk.GetChangeVersion(ref toggles),
             };
         }
 

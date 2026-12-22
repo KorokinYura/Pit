@@ -825,6 +825,22 @@ namespace Pit.Tests.UI
             Assert.That(default(DrawnText).Of(_stage.Tooltip.Description), Is.EqualTo($"{description}\n3 damage per second\n5 s left"));
         }
 
+        /// <summary>A toggle's effect has no end (Plan 06 M4): it lasts while its toggle works.</summary>
+        [Test]
+        public void EffectTip_Endless_NoSeconds()
+        {
+            var group = _stage.CreateGroup(1, "arena");
+            _stage.AddEffect(_stage.Member(group, 0), "battle_cry_fx", ActiveEffect.Endless);
+            _stage.Refresh();
+            LayOut();
+
+            _stage.Hover(IconsOf(_stage.Shown[0].EffectRows[0])[0]);
+
+            string text = default(DrawnText).Of(_stage.Tooltip.Description);
+            Assert.That(text, Does.EndWith("\nWhile switched on"));
+            Assert.That(text, Does.Not.Contain("s left"));
+        }
+
         /// <summary>
         /// A buff tells the strength it has on the unit (Plan 06 M3): Battle cry applied at level 3, power 150, gives +30%
         /// attack where its asset says +20%.

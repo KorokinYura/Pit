@@ -6,6 +6,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
+using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Unity.Entities;
 using UnityEditor;
@@ -586,6 +587,106 @@ namespace Pit.Tests.UI
 
             AssertChanged((2, "battle_cry", true), (3, "whirlwind", false));
             Assert.That(_stage.Orders.Sent, Is.Empty);
+        }
+
+        /// <summary>A toggle is switched, not used: on manual control and on autobattle, where no other slot takes a click.</summary>
+        [Test]
+        public void Click_ToggleOff_SwitchesOn([Values] ControlMode mode)
+        {
+            using var stage = new ToggleBar().Create();
+            stage.Sim.SetControlMode(stage.Hero, mode);
+            stage.Refresh();
+
+            stage.Click(stage.View.Slots[0]);
+
+            Assert.That(stage.Bar.Switched, Is.EqualTo(new[] { (stage.Hero, IdOf(ToggleContent.Berserker), true) }));
+            Assert.That(stage.Orders.Sent, Is.Empty, "no use of the slot");
+        }
+
+        /// <summary>A sleeping toggle is switched on, so a click switches it off, as one that works.</summary>
+        [Test]
+        public void Click_ToggleAsleep_SwitchesOff([Values] bool isAsleep)
+        {
+            using var stage = new ToggleBar().Create();
+            stage.Sim.SetMana(stage.Hero, isAsleep ? 0 : 50);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+            stage.Refresh();
+            Assert.That(stage.Snapshot.Slots[0].Toggle, Is.EqualTo(isAsleep ? ToggleState.Asleep : ToggleState.On), "precondition");
+
+            stage.Click(stage.View.Slots[0]);
+
+            Assert.That(stage.Bar.Switched, Is.EqualTo(new[] { (stage.Hero, IdOf(ToggleContent.Berserker), false) }));
+        }
+
+        [Test]
+        public void Key_Toggle_OnAutobattle_Switches()
+        {
+            using var stage = new ToggleBar().Create();
+            using var input = new EditModeInput();
+            stage.Controls.Start();
+            stage.Refresh();
+            Assert.That(stage.Snapshot.Mode, Is.EqualTo(ControlMode.Auto), "precondition");
+
+            input.Press(Key.Digit1);
+            stage.Refresh();
+            input.Release();
+
+            Assert.That(stage.Bar.Switched, Is.EqualTo(new[] { (stage.Hero, IdOf(ToggleContent.Berserker), true) }));
+        }
+
+        [Test]
+        public void Click_Toggle_InHub_Switches()
+        {
+            using var stage = new ToggleBar().Create();
+            stage.Sim.Recall(stage.Sim.EntityManager.GetComponentData<GroupMember>(stage.Hero).Group);
+            stage.Select();
+            Assert.That(stage.Selection.TrySelect(stage.Hero), Is.True, "precondition");
+            stage.Refresh();
+
+            stage.Click(stage.View.Slots[0]);
+
+            Assert.That(stage.Bar.Switched, Is.EqualTo(new[] { (stage.Hero, IdOf(ToggleContent.Berserker), true) }));
+        }
+
+        [Test]
+        public void RightClick_Toggle_SaysCantLoop()
+        {
+            using var stage = new ToggleBar().Create();
+            stage.Refresh(now: 10f);
+
+            stage.Click(stage.View.Slots[0], PointerEventData.InputButton.Right);
+
+            Assert.That(stage.Bar.Sent, Is.Empty);
+            Assert.That(stage.Bar.Switched, Is.Empty);
+            Assert.That(stage.View.Rejection.activeSelf, Is.True);
+            Assert.That(stage.View.RejectionText.text, Is.EqualTo("A toggle can't be looped."));
+            stage.Refresh(now: 10f + stage.Ui.Config.RejectionSeconds + 0.1f);
+            Assert.That(stage.View.Rejection.activeSelf, Is.False);
+        }
+
+        /// <summary>
+        /// Two clicks before a tick ran are one switch, not one on and one off; another toggle is not held with it. The next
+        /// tick frees the slot, also after a refusal, which changes nothing the slot shows.
+        /// </summary>
+        [Test]
+        public void DoubleClick_Toggle_SentOnce()
+        {
+            using var stage = new ToggleBar().Create();
+            stage.Refresh();
+
+            stage.Click(stage.View.Slots[0]);
+            stage.Click(stage.View.Slots[0]);
+            stage.Refresh();
+            stage.Click(stage.View.Slots[0]);
+            Assert.That(stage.Bar.Switched, Is.EqualTo(new[] { (stage.Hero, IdOf(ToggleContent.Berserker), true) }));
+            stage.Click(stage.View.Slots[1]);
+            Assert.That(stage.Bar.Switched, Has.Count.EqualTo(2), "the other stance");
+
+            stage.Sim.Tick();
+            stage.Refresh();
+            stage.Click(stage.View.Slots[0]);
+
+            Assert.That(stage.Bar.Switched, Has.Count.EqualTo(3), "still off: asked again");
         }
 
         [Test]

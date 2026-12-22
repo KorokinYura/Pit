@@ -314,8 +314,8 @@ namespace Pit.Tests.Skills
         }
 
         /// <summary>
-        /// One drain's mana starts a toggle, and switching on takes none of it: the next drain does, and the second it paid
-        /// for is worked to its end with nothing left.
+        /// One drain's mana starts a toggle, and between two drains switching on takes none of it: the next drain does, and
+        /// the second it paid for is worked to its end with nothing left.
         /// </summary>
         [Test]
         public void ManaForOneDrain_SwitchOn_WorksForItsSecond()
@@ -337,6 +337,33 @@ namespace Pit.Tests.Skills
 
             sim.Tick();
             Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, true) }));
+            AssertNothingWorks(sim, hero);
+        }
+
+        /// <summary>
+        /// Switched on in the very tick of a drain, a toggle with exactly one drain's mana pays it at once and works for the
+        /// second that follows, then sleeps: no second is free and none is lost.
+        /// </summary>
+        [Test]
+        public void ManaForOneDrain_SwitchOnAtTheDrain_PaysAtOnce()
+        {
+            using var sim = ToggleWorld();
+            var hero = HeroInArena(sim);
+            TickToSecond(sim);
+            sim.Tick(Second - 1);
+            sim.SetMana(hero, 0, ToggleContent.Drain);
+
+            sim.SwitchToggle(hero, Berserker, true);
+            Assert.That(sim.CurrentTick % Second, Is.Zero, "precondition: a drain's tick");
+            Assert.That(ManaOf(sim, hero), Is.EqualTo((0, 0)), "paid at the switch");
+            for (int i = 0; i < Second; i++)
+            {
+                Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, false) }), $"after {i} ticks");
+                Assert.That(Effects(sim, hero).Length, Is.EqualTo(1), $"after {i} ticks");
+                sim.Tick();
+            }
+
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, true) }), "the next drain finds nothing");
             AssertNothingWorks(sim, hero);
         }
 

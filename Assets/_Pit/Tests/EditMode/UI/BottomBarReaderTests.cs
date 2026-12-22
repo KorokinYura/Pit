@@ -12,6 +12,7 @@ using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Pit.UI;
+using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Unity.Entities;
 using UnityEngine;
@@ -183,6 +184,47 @@ namespace Pit.Tests.UI
             stage.Sim.SetMana(stage.Hero, 0);
             Read(stage);
             Assert.That(Looks(stage), Is.EqualTo(new[] { SkillAvailability.LacksMana, SkillAvailability.Usable, SkillAvailability.Blocked }), "no mana: whirlwind lacks more than mana");
+        }
+
+        /// <summary>Off, on and asleep as the character's ActiveToggle says; in the hub a switched-on one is on.</summary>
+        [Test]
+        public void Slot_ToggleStates()
+        {
+            using var stage = new ToggleBar().Create();
+            stage.SetSlot(stage.Hero, 2, skillKey: "battle_cry");
+            Read(stage);
+            Assert.That(Toggles(stage), Is.EqualTo(new[] { ToggleState.Off, ToggleState.Off, ToggleState.None, ToggleState.None }), "a skill that is no toggle and an empty slot have none");
+
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Guard, true);
+            Read(stage);
+            Assert.That(Toggles(stage), Is.EqualTo(new[] { ToggleState.Off, ToggleState.On, ToggleState.None, ToggleState.None }));
+
+            stage.Sim.SetMana(stage.Hero, 0);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+            Read(stage);
+            Assert.That(Toggles(stage), Is.EqualTo(new[] { ToggleState.Asleep, ToggleState.Off, ToggleState.None, ToggleState.None }), "without mana it goes on asleep, and the other of the group off");
+
+            stage.Sim.Recall(stage.Sim.EntityManager.GetComponentData<GroupMember>(stage.Hero).Group);
+            stage.Select();
+            Assert.That(stage.Selection.TrySelect(stage.Hero), Is.True, "precondition");
+            Read(stage);
+            Assert.That(Toggles(stage), Is.EqualTo(new[] { ToggleState.On, ToggleState.Off, ToggleState.None, ToggleState.None }), "nothing sleeps in the hub");
+        }
+
+        /// <summary>A toggle has no cost: without mana it can still be switched; without its weapon it is dimmed.</summary>
+        [Test]
+        public void Slot_Toggle_NoMana_NotDimmed()
+        {
+            using var stage = new ToggleBar().Create();
+            stage.Sim.SetKnownLevel(stage.Hero, ToggleContent.BladeFocus, 1);
+            stage.SetSlot(stage.Hero, 2, skillKey: ToggleContent.BladeFocus);
+            stage.Sim.SetMana(stage.Hero, 0);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+
+            Read(stage);
+
+            Assert.That(stage.Snapshot.Slots[0].Toggle, Is.EqualTo(ToggleState.Asleep), "precondition");
+            Assert.That(Looks(stage), Is.EqualTo(new[] { SkillAvailability.Usable, SkillAvailability.Usable, SkillAvailability.Blocked }), "blade focus needs a one-handed sword");
         }
 
         [Test]
@@ -533,30 +575,38 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// With levels (Plan 06 M3, LevelledContent): a raised looped skill's known level and its level's cooldown are read
-        /// each frame, without allocation once warm.
+        /// With levels and toggles (Plan 06 M3 and M4, ToggleContent): a raised looped skill's known level, its level's
+        /// cooldown and a switched-on stance are read each frame, without allocation once warm.
         /// </summary>
         [Test]
         public void BottomBarReader_Levelled_NoAllocationSteadyState()
         {
-            using var stage = new BottomBarStage(content: new LevelledContent().Create());
+            using var stage = new ToggleBar().Create();
             stage.Sim.SetControlMode(stage.Hero, ControlMode.Manual);
             stage.Sim.SetKnownLevel(stage.Hero, "battle_cry", 3);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
             stage.Sim.Give(stage.Hero, "rage_potion", 3);
-            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry", isLooped: true);
             stage.SetSlot(stage.Hero, 1, itemKey: "rage_potion");
+            stage.SetSlot(stage.Hero, 2, skillKey: "battle_cry", isLooped: true);
             uint now = stage.Sim.CurrentTick;
             SetReady(stage, "battle_cry", now + 100);
             stage.Select();
             using var clocks = stage.Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
             var clock = clocks.GetSingletonEntity();
             ReadFrames(stage, clock, now);
-            Assert.That(stage.Snapshot.Slots[0].SkillLevel, Is.EqualTo(3), "precondition: the known level");
+            Assert.That(stage.Snapshot.Slots[2].SkillLevel, Is.EqualTo(3), "precondition: the known level");
+            Assert.That(stage.Snapshot.Slots[0].Toggle, Is.EqualTo(ToggleState.On), "precondition: the stance works");
             uint version = stage.Reader.Snapshot.Version;
 
             Assert.That(() => ReadFrames(stage, clock, now), Is.Not.AllocatingGCMemory());
 
             Assert.That(stage.Reader.Snapshot.Version, Is.GreaterThan(version + 50), "the cooldown kept changing");
+        }
+
+        /// <summary>Of the first four slots.</summary>
+        private ToggleState[] Toggles(BottomBarStage stage)
+        {
+            return stage.Snapshot.Slots.Take(4).Select(slot => slot.Toggle).ToArray();
         }
 
         /// <summary>Of the first three slots.</summary>

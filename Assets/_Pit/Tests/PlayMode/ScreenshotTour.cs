@@ -13,6 +13,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
+using Pit.Sim.Stats;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
@@ -56,6 +57,9 @@ namespace Pit.Tests.PlayMode
         private CameraScreen? _screen;
         // Puts back what a stop wrote into the world for its picture; null when it wrote nothing.
         private Action? _restore;
+        // Switches off the toggle a stop switched on, a tick before _restore: the simulation takes the effect with its
+        // modifiers, and only while the hero still knows the skill. Null when no stop did.
+        private Action? _switchOff;
 
         [SetUp]
         public void SetUp()
@@ -73,6 +77,13 @@ namespace Pit.Tests.PlayMode
             _keyboard = null;
             _screen?.Dispose();
             _screen = null;
+            if (_switchOff != null)
+            {
+                _switchOff();
+                _switchOff = null;
+                yield return _game.NextTick();
+            }
+
             _restore?.Invoke();
             _restore = null;
 
@@ -229,6 +240,51 @@ namespace Pit.Tests.PlayMode
             card.Box.Description.ForceMeshUpdate();
             Assert.That(card.Box.Description.GetParsedText(), Does.StartWith("One-handed sword"), "the kind line names the weapon's type");
             Shoot("17-item-card-enhanced");
+        }
+
+        /// <summary>
+        /// A toggle on the bar (Plan 06 M4): the hero knows its class's first toggle skill and it is switched on, as a click
+        /// does, with part of the mana gone: its slot has the steady ring beside a loop's running light, and the pointer is on
+        /// its effect's icon at the group panel. Then the mana runs out and it sleeps: the fainter ring, without the pointer,
+        /// whose hover frame is gold too, and once more with it, for the tooltip that says when it wakes. The world is put
+        /// back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator BarToggle()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            var (skill, effect, place) = TeachToggle(hero);
+            var sender = _game.Container.Resolve<ICharacterCommandSender>();
+            _switchOff = () => sender.SwitchToggle(hero, skill, false);
+            sender.SwitchToggle(hero, skill, true);
+            yield return _game.NextTick();
+            SetMana(hero, 60);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            var bar = Object.FindAnyObjectByType<BottomBarView>();
+            var slot = bar.Slots[place];
+            Assert.That((slot.Light.enabled, slot.Light.sprite), Is.EqualTo((true, bar.ToggleOn)), "the ring of a toggle that works");
+            Assert.That(bar.Slots, Has.Some.Matches<SlotView>(other => other.HasLight && Array.IndexOf(bar.LoopFrames, other.Light.sprite) >= 0), "a looped slot beside it");
+            var picture = _game.Container.Resolve<ContentAssetIndex>().EffectIcon(effect);
+            var icon = Array.Find(_game.Container.Resolve<GroupPanelView>().GetComponentsInChildren<EffectIconView>(), shown => shown.Icon.sprite == picture);
+            Assert.That(icon, Is.Not.Null, "its effect's icon at the group panel");
+            yield return Hover(icon!);
+            Shoot("20-bar-toggle-on");
+            Leave(icon!);
+
+            SetMana(hero, 0);
+            yield return WaitUntil(() => IsAsleep(hero, skill), "the toggle without mana sleeps");
+            SetMana(hero, 15);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That((slot.Light.enabled, slot.Light.sprite), Is.EqualTo((true, bar.ToggleAsleep)), "the ring of a sleeping toggle");
+            Assert.That(slot.Dim.enabled, Is.False, "too little mana doesn't dim a toggle");
+            Shoot("21-bar-toggle-asleep");
+            yield return Hover(slot);
+            Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain("Asleep: wakes at "), "it says when it wakes");
+            Shoot("22-bar-toggle-asleep-tip");
+            Leave(slot);
         }
 
         [UnityTest]
@@ -405,6 +461,72 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// A setup shortcut: the hero learns its class's first toggle skill and has it on the bar's first free slot. Returns
+        /// it, its effect and its place on the bar; the tear-down puts the hero's skills, bar and mana back.
+        /// </summary>
+        private (ContentId Skill, ContentId Effect, int Place) TeachToggle(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            ref var learnable = ref content.Classes[content.FindClass(entityManager.GetComponentData<Character>(hero).ClassId)].Learnable;
+            ContentId toggle = default, effect = default;
+            for (int i = 0; i < learnable.Length && toggle.IsNone; i++)
+            {
+                ref var skill = ref content.Skills[content.FindSkill(learnable[i].SkillId)];
+                if (skill.IsToggle && skill.Weapons == WeaponType.None && skill.Armors == ArmorType.None)
+                {
+                    (toggle, effect) = (skill.Id, skill.EffectId);
+                }
+            }
+
+            Assert.That(toggle.IsNone, Is.False, "the hero's class can learn a toggle that needs no gear");
+            var known = entityManager.GetBuffer<KnownSkill>(hero);
+            int knownCount = known.Length;
+            known.Add(new KnownSkill { SkillId = toggle, Level = 1 });
+
+            var bar = entityManager.GetBuffer<SkillBarSlot>(hero);
+            var previousBar = bar.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            int free = Array.FindIndex(previousBar, slot => slot.SkillId.IsNone && slot.ItemId.IsNone);
+            Assert.That(free, Is.InRange(0, Object.FindAnyObjectByType<BottomBarView>().Slots.Count - 1), "a free slot on the bar's first page");
+            bar[free] = new SkillBarSlot { SkillId = toggle };
+
+            var previousMana = entityManager.GetComponentData<Mana>(hero);
+            _restore = () =>
+            {
+                if (!entityManager.Exists(hero))
+                {
+                    return;
+                }
+
+                entityManager.GetBuffer<KnownSkill>(hero).ResizeUninitialized(knownCount);
+                entityManager.GetBuffer<SkillBarSlot>(hero).CopyFrom(previousBar);
+                if (entityManager.HasComponent<Mana>(hero))
+                {
+                    entityManager.SetComponentData(hero, previousMana);
+                }
+
+                Assert.That(entityManager.GetBuffer<ActiveToggle>(hero, true).IsEmpty, Is.True, "the toggle is off for the next stops");
+            };
+            return (toggle, effect, free);
+        }
+
+        /// <summary>A share of the hero's maximum mana, written past the rules.</summary>
+        private void SetMana(Entity hero, int percent)
+        {
+            var entityManager = _game.World.EntityManager;
+            int max = entityManager.GetComponentData<FinalStats>(hero).Value.MaxMana;
+            entityManager.SetComponentData(hero, new Mana { Current = max * percent / 100 });
+        }
+
+        private bool IsAsleep(Entity hero, ContentId skill)
+        {
+            var toggles = _game.World.EntityManager.GetBuffer<ActiveToggle>(hero, true);
+            int entry = new ActiveToggleEditor(toggles).IndexOf(skill);
+            return entry >= 0 && toggles[entry].IsAsleep;
+        }
+
+        /// <summary>
         /// A setup shortcut: the hero's first known skill of more than one level is set to level 2, as a raise would. Returns
         /// it and whether it is passive; the tear-down puts its level back.
         /// </summary>
@@ -574,6 +696,12 @@ namespace Pit.Tests.PlayMode
             Assert.That(tooltip.gameObject.activeSelf, Is.True, "the tooltip shows");
             tooltip.Description.ForceMeshUpdate();
             Assert.That(tooltip.Description.GetParsedText(), Does.Not.Contain("<color"), "drawn without its markup");
+        }
+
+        /// <summary>The pointer goes off it: the bar and the panel stay for the next stops, which must not see it hovered.</summary>
+        private void Leave(Component target)
+        {
+            ExecuteEvents.Execute(target.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
         }
 
         private void Click(Component target)

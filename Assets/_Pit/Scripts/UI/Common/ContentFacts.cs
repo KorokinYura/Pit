@@ -56,6 +56,7 @@ namespace Pit.UI.Common
         private int? _contentVersion;
         private int _ticksPerSecond;
         private int _regenIntervalTicks;
+        private int _toggleWakePercent;
         // How an effect's strength scales its values, as the simulation scales them; read with the content.
         private EffectRules _rules;
 
@@ -70,8 +71,8 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// Rebuilds the texts when the content entity (or the tick rate, or the regeneration step) changed since the last build; while the content is
-        /// missing, as during a subscene's re-bake, it keeps what it has.
+        /// Rebuilds the texts when the content entity, the tick rate, the regeneration step or the toggles' waking share
+        /// changed since the last build; while the content is missing, as during a subscene's re-bake, it keeps what it has.
         /// </summary>
         public void Read()
         {
@@ -86,7 +87,10 @@ namespace Pit.UI.Common
                 return;
             }
 
-            if (version == _contentVersion && config.TicksPerSecond == _ticksPerSecond && regen.IntervalTicks == _regenIntervalTicks)
+            if (version == _contentVersion
+                && config.TicksPerSecond == _ticksPerSecond
+                && regen.IntervalTicks == _regenIntervalTicks
+                && regen.ToggleWakePercent == _toggleWakePercent)
             {
                 return;
             }
@@ -94,15 +98,20 @@ namespace Pit.UI.Common
             _contentVersion = version;
             _ticksPerSecond = config.TicksPerSecond;
             _regenIntervalTicks = regen.IntervalTicks;
+            _toggleWakePercent = regen.ToggleWakePercent;
             _rules = rules;
             _text.Clear().Append(" / ");
             AppendSeconds(_text, _regenIntervalTicks);
             PerInterval = _text.ToString();
+            AsleepToggle = $"Asleep: wakes at {_toggleWakePercent}% mana";
             Build(ref content.Blob.Value);
         }
 
         /// <summary>How a regeneration's number ends, by the regeneration step's length: " / 5 s".</summary>
         public string PerInterval { get; private set; } = "";
+
+        /// <summary>What a sleeping toggle waits for, by RegenRules: "Asleep: wakes at 30% mana".</summary>
+        public string AsleepToggle { get; private set; } = "";
 
         /// <summary>What a skill gives on level 1, as learning gives it; empty for an unknown one.</summary>
         public string Skill(ContentId skill) => Find(_skills, skill);
@@ -394,12 +403,13 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// What a level gives, a line each: damage, heal, mana restore, effect (at the level's strength), reach, then what a
-        /// use costs and its cooldown, then a passive's modifiers.
+        /// What a level gives, a line each: damage, heal, mana restore, effect (at the level's strength), reach, then for a
+        /// toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's modifiers.
         /// </summary>
         /// <param name="isUse">A consumable's use: no damage and no reach.</param>
         /// <param name="isWhole">
-        /// With what no level changes: the range or radius, and an effect's duration and chance. False for a next level's lines.
+        /// With what no level changes: the range or radius, that a toggle stays on, and an effect's duration and chance. False
+        /// for a next level's lines.
         /// </param>
         private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isUse, bool isWhole)
         {
@@ -430,7 +440,17 @@ namespace Pit.UI.Common
                 AppendReach(ref skill);
             }
 
-            // A next level's lines are compared by place, so they name a cost of 0 too when another level has one.
+            if (isWhole && skill.IsToggle)
+            {
+                NewLine().Append("Switched on and off; stays on");
+            }
+
+            // A next level's lines are compared by place, so they name a drain or a cost of 0 too when another level has one.
+            if (level.ManaDrain > 0 || (!isWhole && skill.IsToggle))
+            {
+                default(NumberText).AppendHundredths(NewLine().Append("Drains "), level.ManaDrain).Append(" mana per second");
+            }
+
             if (level.ManaCost > 0 || (!isWhole && CostsMana(ref skill)))
             {
                 default(NumberText).AppendWhole(NewLine().Append("Costs "), level.ManaCost).Append(" mana");

@@ -10,6 +10,7 @@ using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Pit.UI;
+using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using TMPro;
 using UnityEditor;
@@ -255,6 +256,100 @@ namespace Pit.Tests.UI
             _stage.Sim.SetControlMode(_stage.Hero, ControlMode.Manual);
             _stage.Refresh();
             Assert.That(view.Switch.Light.enabled, Is.False, "manual control");
+        }
+
+        /// <summary>
+        /// A switched-on toggle glows steadily while the loops' light runs on beside it; a sleeping one has its own, fainter
+        /// ring, one that is off none.
+        /// </summary>
+        [Test]
+        public void View_On_ShowsGlow_NoRunningLight()
+        {
+            using var stage = new ToggleBar().Create();
+            stage.SetSlot(stage.Hero, 2, skillKey: "battle_cry", isLooped: true);
+            var view = stage.View;
+            var glow = view.Slots[0].Light;
+            stage.Refresh();
+            Assert.That(glow.enabled, Is.False, "off");
+
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+            stage.Refresh();
+            AssertLights(stage, view.ToggleOn);
+
+            stage.Sim.SetMana(stage.Hero, 0);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, false);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+            stage.Refresh();
+            AssertLights(stage, view.ToggleAsleep);
+
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, false);
+            stage.Refresh();
+            Assert.That(glow.enabled, Is.False, "off again");
+        }
+
+        /// <summary>The prefab's two rings are the ones the art manifest names, as large as the light they are drawn in.</summary>
+        [Test]
+        public void ToggleRings_AreTheManifests()
+        {
+            var rings = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["toggle"]!;
+            var view = _stage.View;
+
+            Assert.That(view.ToggleOn.name, Is.EqualTo((string?)rings["on"]));
+            Assert.That(view.ToggleAsleep.name, Is.EqualTo((string?)rings["asleep"]));
+            Assert.That(new[] { view.ToggleOn.rect.size, view.ToggleAsleep.rect.size }, Has.All.EqualTo(view.Slots[0].Light.rectTransform.rect.size));
+        }
+
+        /// <summary>Only while it sleeps; the tooltip on show follows the state.</summary>
+        [Test]
+        public void Toggle_Asleep_TooltipSaysWhenItWakes()
+        {
+            const string Asleep = "Asleep: wakes at 30% mana";
+            using var stage = new ToggleBar().Create();
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+            stage.Refresh();
+            stage.Hover(stage.View.Slots[0]);
+            Assert.That(stage.Tooltip.Description.text, Does.Contain("Drains 0.5 mana per second").And.Not.Contain("Asleep"));
+
+            stage.Sim.SetMana(stage.Hero, 0);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, false);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+            stage.Refresh();
+            Assert.That(stage.Tooltip.Description.text, Does.Contain($"\nDrains 0.5 mana per second\n{Asleep}\n"));
+
+            stage.Sim.SetMana(stage.Hero, 100);
+            stage.Sim.Tick();
+            stage.Refresh();
+            Assert.That(stage.Tooltip.Description.text, Does.Not.Contain("Asleep"), "awake");
+        }
+
+        /// <summary>
+        /// Without its weapon no mana wakes it: the tooltip leaves that to the requirement's line. With the weapon back but
+        /// too little mana it says when it wakes, though it slept all the while.
+        /// </summary>
+        [Test]
+        public void Toggle_AsleepWithoutItsWeapon_TooltipSaysNoMana()
+        {
+            const string Sword = "rusty_sword";
+            const int MainHand = 0;
+            using var stage = new ToggleBar().Create();
+            stage.Sim.SetKnownLevel(stage.Hero, ToggleContent.BladeFocus, 1);
+            stage.SetSlot(stage.Hero, 2, skillKey: ToggleContent.BladeFocus);
+            stage.Sim.Equip(stage.Hero, Sword, MainHand);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.BladeFocus, true);
+            stage.Refresh();
+            stage.Hover(stage.View.Slots[2]);
+            Assert.That(stage.Snapshot.Slots[2].Toggle, Is.EqualTo(ToggleState.On), "precondition");
+
+            stage.Sim.MoveItem(stage.Sim.EquipmentOf(stage.Hero), MainHand, stage.Sim.InventoryOf(stage.Hero), 0);
+            stage.Refresh();
+            Assert.That(stage.Snapshot.Slots[2].Toggle, Is.EqualTo(ToggleState.Asleep), "precondition");
+            Assert.That(stage.Tooltip.Description.text, Does.Contain("Weapon: ").And.Not.Contain("Asleep"), "no sword, full mana");
+
+            stage.Sim.SetMana(stage.Hero, 0);
+            stage.Sim.MoveItem(stage.Sim.InventoryOf(stage.Hero), 0, stage.Sim.EquipmentOf(stage.Hero), MainHand);
+            stage.Refresh();
+            Assert.That(stage.Snapshot.Slots[2].Toggle, Is.EqualTo(ToggleState.Asleep), "precondition");
+            Assert.That(stage.Tooltip.Description.text, Does.Contain("Asleep: wakes at 30% mana"), "the sword is back, the mana isn't");
         }
 
         [Test]
@@ -738,6 +833,20 @@ namespace Pit.Tests.UI
             }
 
             return quads;
+        }
+
+        /// <summary>Over a whole lap slot 0 keeps its ring and slot 2 its running light.</summary>
+        private void AssertLights(BottomBarStage stage, Sprite ring)
+        {
+            var view = stage.View;
+            float lap = stage.Ui.Config.LoopLapSeconds;
+            for (int i = 0; i < view.LoopFrames.Length; i++)
+            {
+                view.Animate((i + 0.5f) * lap / view.LoopFrames.Length);
+                Assert.That(view.Slots[0].Light.enabled, Is.True);
+                Assert.That(view.Slots[0].Light.sprite, Is.SameAs(ring), $"frame {i}");
+                Assert.That(view.Slots[2].Light.sprite, Is.SameAs(view.LoopFrames[i]));
+            }
         }
 
         private void AnimateLap(float lap, int frames)

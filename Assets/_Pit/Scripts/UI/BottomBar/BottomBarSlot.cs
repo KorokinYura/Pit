@@ -25,8 +25,10 @@ namespace Pit.UI.BottomBar
         /// EffectPriority is not a skill level); 0 for an empty slot.
         /// </summary>
         public readonly int SkillLevel;
+        /// <summary>The toggle skill's state; None for anything else.</summary>
+        public readonly ToggleState Toggle;
 
-        public BottomBarSlot(ContentId skillId, ContentId itemId, bool isLooped, SkillRole role, float cooldownLeft, int secondsLeft, int count, SkillAvailability availability, int skillLevel)
+        public BottomBarSlot(ContentId skillId, ContentId itemId, bool isLooped, SkillRole role, float cooldownLeft, int secondsLeft, int count, SkillAvailability availability, int skillLevel, ToggleState toggle)
         {
             SkillId = skillId;
             ItemId = itemId;
@@ -37,6 +39,7 @@ namespace Pit.UI.BottomBar
             Count = count;
             Availability = availability;
             SkillLevel = skillLevel;
+            Toggle = toggle;
         }
 
         /// <summary>The slot as a command names it.</summary>
@@ -61,7 +64,8 @@ namespace Pit.UI.BottomBar
                 && SecondsLeft == other.SecondsLeft
                 && Count == other.Count
                 && Availability == other.Availability
-                && SkillLevel == other.SkillLevel;
+                && SkillLevel == other.SkillLevel
+                && Toggle == other.Toggle;
         }
 
         public override bool Equals(object? obj)
@@ -71,7 +75,7 @@ namespace Pit.UI.BottomBar
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(SkillId, ItemId, IsLooped, CooldownLeft, SecondsLeft, Count, CanBeUsed, SkillLevel);
+            return HashCode.Combine(HashCode.Combine(SkillId, ItemId, IsLooped, CooldownLeft, SecondsLeft, Count, CanBeUsed, SkillLevel), Toggle);
         }
     }
 }

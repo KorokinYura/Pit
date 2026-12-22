@@ -72,7 +72,7 @@ namespace Pit.Sim.Roster
 
                 if (request.IsLooped && !default(SkillBarFit).CanLoop(content, request.SkillId))
                 {
-                    rejections.Reject("A toggle can't be looped.");
+                    rejections.Reject(SkillBarFit.ToggleLooped);
                     continue;
                 }
 

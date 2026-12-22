@@ -12,19 +12,20 @@ using Unity.Entities;
 namespace Pit.Sim.Effects
 {
     /// <summary>
-    /// Keeps the switched-on toggles of living units working, each unit's in the order they were switched on. Every tick a
-    /// toggle falls asleep when its weapon requirements are not met, and wakes when they are and the mana is back at
-    /// RegenRules.ToggleWakePercent of the maximum. Once a second, on EffectTickSystem's tick, each awake one takes its
-    /// level's ManaDrain; one that can't be paid whole takes nothing and falls asleep. A toggle that starts to work (its
-    /// effect isn't held: just switched on, arrived or about to wake) needs the mana of one drain, which stays, else it is
-    /// asleep: so no switch or wake gives an effect for nothing until the next drain. One that works is asked only at the
-    /// drain, so it works out the second it paid for.
-    /// An awake toggle whose effect the unit lacks or holds at a lower level (the skill was raised) requests it at the known
-    /// level, and it lands in this tick; one that falls asleep loses it here with its modifiers. So no arrival or Rejoin has
-    /// code of its own.
-    /// It runs after the tick's skill uses took their mana, so a use is never refused for a drain of its own tick, and
-    /// before the regeneration. A mana potion's mana comes later in the tick (RestoreManaSystem), so it wakes a toggle on the
-    /// next one. It writes only what changes: a toggle that works on writes only its drain.
+    /// Keeps the switched-on toggles of living units working, each unit's in the order they were switched on. For each one,
+    /// every tick, in this order:
+    /// Awake or asleep: it is awake when its weapon requirements are met; if it slept, also only when the mana is back at
+    /// RegenRules.ToggleWakePercent of the maximum; and if it has no effect yet (just switched on, arrived or waking), only
+    /// when the mana covers one drain, so a unit without mana gets no effect from a switch. One that works is asked for mana
+    /// only at the drain: it works out the second it paid for.
+    /// The drain: on EffectTickSystem's once-a-second tick an awake one takes its level's ManaDrain, in the very tick it was
+    /// switched on or woke if that is one; without the whole drain it takes nothing and is asleep.
+    /// The effect: awake, it requests its effect when the unit lacks it or holds it at a lower level (the skill was raised),
+    /// and the effect lands in this tick; asleep, it loses the effect here with its modifiers. So an arrival and Rejoin need
+    /// no code of their own.
+    /// It runs after the tick's skill uses took their mana, so a use is never refused for a drain of its own tick, and before
+    /// the regeneration. A mana potion's mana comes later in the tick (RestoreManaSystem), so it wakes a toggle on the next
+    /// one. It writes only what changes: a toggle that works on writes only its drain.
     /// </summary>
     [UpdateInGroup(typeof(SimActionGroup))]
     [UpdateAfter(typeof(SkillImpactSystem))]
@@ -60,7 +61,9 @@ namespace Pit.Sim.Effects
             _usability.Update(ref state);
             _levels.Update(ref state);
             _effects.Update(ref state);
-            bool isSecondTick = SystemAPI.GetSingleton<EffectRules>().IsSecondTick(SystemAPI.GetSingleton<SimClock>().Tick, SystemAPI.GetSingleton<SimConfig>().TicksPerSecond);
+            uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
+            int ticksPerSecond = SystemAPI.GetSingleton<SimConfig>().TicksPerSecond;
+            bool isSecondTick = SystemAPI.GetSingleton<EffectRules>().IsSecondTick(tick, ticksPerSecond);
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var rules = SystemAPI.GetSingleton<RegenRules>();
             // Read through the read-only lookup; the read-write one is indexed only for a toggle that falls asleep or wakes.

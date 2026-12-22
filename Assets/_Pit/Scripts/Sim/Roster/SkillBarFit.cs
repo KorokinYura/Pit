@@ -6,6 +6,9 @@ namespace Pit.Sim.Roster
     /// <summary>What a skill bar slot may hold and loop, by content; whether the character knows the skill is checked apart.</summary>
     public struct SkillBarFit
     {
+        /// <summary>Why a toggle isn't looped, said by SetSkillBarSlotSystem's refusal and by the bottom bar, which sends no such request.</summary>
+        public const string ToggleLooped = "A toggle can't be looped.";
+
         /// <summary>An active skill: a passive one works on its own and is never used from the bar.</summary>
         public bool CanHoldSkill(BlobAssetReference<ContentBlob> content, ContentId skillId)
         {

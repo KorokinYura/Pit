@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Pit.Commands;
 using Pit.Presentation;
 using Pit.Presentation.Input;
+using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.UI.Common;
@@ -17,7 +18,7 @@ namespace Pit.UI.BottomBar
     /// The bottom bar: every frame it reads the selected character and redraws what changed, and it turns the player's
     /// clicks, keys and drags into commands for the character the bar shows. It keeps each character's visible page, for
     /// the session only. A "place" is a slot's place on the visible page. Its slots are dragged, and take each other and
-    /// what the shown character's windows drag: a consumable or a skill.
+    /// what the shown character's windows drag: a consumable or a skill. A toggle's slot is switched, never used or looped.
     /// </summary>
     public sealed class BottomBarController : IDragSource
     {
@@ -35,6 +36,8 @@ namespace Pit.UI.BottomBar
         private readonly KeyNames _keys;
         private readonly UiConfig _config;
         private readonly UiDrag _drag;
+        // The switches sent since the last tick: a double click is one switch, not one on and one off.
+        private readonly TickHold<(Entity Character, ContentId Skill)> _switched;
         // By PersistentId; a character not in it is on the first page.
         private readonly Dictionary<ulong, int> _pages = new Dictionary<ulong, int>();
         private InputAction[]? _slotKeys;
@@ -44,7 +47,7 @@ namespace Pit.UI.BottomBar
         // Whose cooldown message shows.
         private Entity _cooling;
 
-        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, Rejections rejections, Controls controls, KeyNames keys, UiConfig config, UiDrag drag)
+        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, Rejections rejections, Controls controls, KeyNames keys, UiConfig config, UiDrag drag, TickClock clock)
         {
             _view = view;
             _reader = reader;
@@ -58,6 +61,7 @@ namespace Pit.UI.BottomBar
             _keys = keys;
             _config = config;
             _drag = drag;
+            _switched = new TickHold<(Entity Character, ContentId Skill)>(clock);
             view.SlotUsed = UseSlot;
             view.SlotLooped = ToggleLoop;
             view.DragStarted = StartDrag;
@@ -122,7 +126,8 @@ namespace Pit.UI.BottomBar
         /// <summary>
         /// Uses a slot by hand: a left click or its key. An empty or missing slot sends nothing; nor does one that isn't
         /// ready, which says how long it still cools down, also when it lacks only mana, which comes back meanwhile. One that
-        /// can't be used anyway is sent, for the simulation to say why.
+        /// can't be used anyway is sent, for the simulation to say why. A toggle is switched instead, also on autobattle and in
+        /// the hub.
         /// </summary>
         public void UseSlot(int place)
         {
@@ -131,7 +136,11 @@ namespace Pit.UI.BottomBar
                 return;
             }
 
-            if (slot.SecondsLeft == 0 || slot.Availability == SkillAvailability.Blocked)
+            if (slot.Toggle != ToggleState.None)
+            {
+                SwitchToggle(slot);
+            }
+            else if (slot.SecondsLeft == 0 || slot.Availability == SkillAvailability.Blocked)
             {
                 _orders.UseSlot(Shown.Character, index, slot.Content);
             }
@@ -183,9 +192,29 @@ namespace Pit.UI.BottomBar
 
         private void ToggleLoop(int place)
         {
-            if (TryGetFilled(place, out int index, out var slot))
+            if (!TryGetFilled(place, out int index, out var slot))
+            {
+                return;
+            }
+
+            if (slot.Toggle != ToggleState.None)
+            {
+                SayLine(SkillBarFit.ToggleLooped);
+            }
+            else
             {
                 _commands.SetSkillBarSlot(Shown.Character, index, slot.SkillId, slot.ItemId, !slot.IsLooped);
+            }
+        }
+
+        /// <summary>Off goes on; on and asleep, which is switched on too, go off. The simulation refuses what can't be, and says why.</summary>
+        private void SwitchToggle(in BottomBarSlot slot)
+        {
+            var key = (Shown.Character, slot.SkillId);
+            if (!_switched.IsHeld(key))
+            {
+                _commands.SwitchToggle(Shown.Character, slot.SkillId, slot.Toggle == ToggleState.Off);
+                _switched.Hold(key);
             }
         }
 

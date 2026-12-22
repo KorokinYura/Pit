@@ -86,6 +86,23 @@ namespace Pit.Tests.UI
             Assert.That(grid.Headers[0].color, Is.EqualTo(config.TitleColor));
         }
 
+        /// <summary>The warrior's stances (Plan 06 M4) stand under a header of their own, last on the Active tab, without a bar's glow.</summary>
+        [Test]
+        public void SkillsWindow_StancesUnderToggles()
+        {
+            var content = new ToggleContent().Create();
+            // The window lists the class's own skills.
+            content.Classes.Find(characterClass => characterClass.Key == "warrior").Skills.AddRange(new[] { ToggleContent.Berserker, ToggleContent.Guard });
+            Restage(new ShippedContent().LoadCatalog(), content);
+            Sim.SetKnownLevel(_stage.Hero, ToggleContent.Berserker, 1);
+            Sim.SetKnownLevel(_stage.Hero, ToggleContent.Guard, 2);
+            var view = Open();
+
+            Assert.That(ShownHeaders(view.ActiveGrid), Is.EqualTo(new[] { "Buffs", "Toggles" }));
+            Assert.That(view.ActiveGrid.Skills, Is.EqualTo(new[] { Id("battle_cry"), Id(ToggleContent.Berserker), Id(ToggleContent.Guard) }));
+            Assert.That(view.ActiveGrid.Slots.Take(3).Select(slot => slot.Dim.enabled), Has.All.False);
+        }
+
         [Test]
         public void ActiveTab_CategoryWithoutKnownSkill_Hidden()
         {

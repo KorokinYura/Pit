@@ -14,10 +14,11 @@ namespace Pit.Sim.Skills
     /// <summary>
     /// Switches a character's toggle skills on and off, in the hub and in a location, whoever controls it; there is no swing,
     /// so nothing waits. Rejects, in order, a non-character, a dead one, a skill it doesn't know, one that is no toggle, and
-    /// only for switching on unmet weapon requirements; never for mana (ToggleUpkeepSystem puts one without a drain's worth to
-    /// sleep in the same tick, before its effect works) or a cooldown (it has none). Switching on switches the character's other toggles of the group off, whatever their levels; a toggle that
-    /// goes off, by its own request or its group's, loses its effect with its modifiers here. The effect of one that goes on
-    /// comes from ToggleUpkeepSystem, later in the same tick. A toggle already as asked for changes nothing.
+    /// only for switching on unmet weapon requirements; never for a cooldown (it has none) or for mana: ToggleUpkeepSystem,
+    /// later in the same tick, brings the effect of one that goes on or, without one drain's mana, puts it to sleep first.
+    /// It also takes the mana: none at the switch, unless the tick is a drain's, then the drain at once.
+    /// Switching on switches the character's other toggles of the group off, whatever their levels; a toggle that goes off,
+    /// by its own request or its group's, loses its effect with its modifiers here. One already as asked for changes nothing.
     /// Requests are applied by character PersistentId, skill id, then off before on: of two toggles of a group switched on in
     /// one tick the later in that order stays.
     /// </summary>
