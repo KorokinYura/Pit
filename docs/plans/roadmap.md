@@ -19,7 +19,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | Stash cap | done (`2026-12-18-stash-cap.md`; PR #54) |
 | Main review fixes (after Plan 05) | done (`2026-12-19-main-review-fixes.md`; PR #55) |
 | Agent tooling | done (`2026-12-19-agent-tooling.md`; PRs #58 and #57, the CI) |
-| **06 — combat mechanics** | **in progress**: plan approved (`2026-12-20-06-combat-mechanics.md`, PR #61; 8 milestones); M1 done (PR #62); M2 done (weapon and armor types, magic attack and defense, armor sets; PR #63); M3 done (skill levels, exclusive buffs; PR #66); M4 done (mana, regeneration, toggles; PR #68); M5 (projectiles and bows) detailed with Yura (2026-12-22), in progress |
+| **06 — combat mechanics** | **in progress**: plan approved (`2026-12-20-06-combat-mechanics.md`, PR #61; 8 milestones); M1 done (PR #62); M2 done (weapon and armor types, magic attack and defense, armor sets; PR #63); M3 done (skill levels, exclusive buffs; PR #66); M4 done (mana, regeneration, toggles; PR #68); M5 done (projectiles, bows, the archer, the bandit archer; PR #75); next M6 (area and multi-hit attacks), detailed with Yura first |
 | Visual pass | **in progress**: plan approved (`2026-12-21-visual-pass.md`; 3 milestones: a readable field, hits, map edges, PR #65); M1 done (unit shadows, worn ground, health bars and loot names on Alt, loot icons, the helmet setting; PR #69); M2 done (flashes and recoil, weapon trails, blood, dust, a heal's light, a cloud on a poison tick, the screen shake setting; PR #72); next M3 (map edges), detailed with Yura first; runs beside 06 in a second clone |
 | Living world | plan approved (PR #71, `2026-12-22-living-world.md`; 3 milestones: wind, meadow grass, water); starts right after the visual pass (Yura, 2026-12-22), in the same second clone |
 | 07 — classes | after 06; plan not written yet |
@@ -41,7 +41,7 @@ Every new mechanic of Plan 06 ships with at least one skill or item that uses it
 
 ### Plan 06 — combat mechanics
 
-Written on 2026-12-20: `2026-12-20-06-combat-mechanics.md` (Yura's answers in its Decisions). Milestones: M1 preparation (split `CharacterDecisionSystem` and `SaveLoader`, one skill usability check; done, PR #62); M2 weapon and armor types, magic attack and magic defense, armor sets (done, 2026-12-21, PR #63); M3 skill levels and exclusive buffs (done, 2026-12-22); M4 mana, regeneration and toggles (done, 2026-12-22); M5 projectiles and bows; M6 area and multi-hit attacks, skill upgrades; M7 taunt and resurrection; M8 stun, knockback and charge. M5 to M8 are outlines with their "To ask" lists, detailed with Yura before each starts. Block, parry and counter go to the tank in Plan 07 or later; damage types, accuracy and dodge, life steal stay later.
+Written on 2026-12-20: `2026-12-20-06-combat-mechanics.md` (Yura's answers in its Decisions). Milestones: M1 preparation (split `CharacterDecisionSystem` and `SaveLoader`, one skill usability check; done, PR #62); M2 weapon and armor types, magic attack and magic defense, armor sets (done, 2026-12-21, PR #63); M3 skill levels and exclusive buffs (done, 2026-12-22); M4 mana, regeneration and toggles (done, 2026-12-22); M5 projectiles and bows (done, 2026-12-23); M6 area and multi-hit attacks, skill upgrades; M7 taunt and resurrection; M8 stun, knockback and charge. M6 to M8 are outlines with their "To ask" lists, detailed with Yura before each starts. Block, parry and counter go to the tank in Plan 07 or later; damage types, accuracy and dodge, life steal stay later.
 
 ### Plan 07 — classes
 
@@ -171,7 +171,7 @@ Ideas for the final version of the game, recorded as planned rules in `docs/desi
 - Boss locations: boss keys (a new item kind from quests, crafting and drops), an instance per group per key, the run's end, auto re-entry (design: world, items).
 - Freezing a combat location that has no group in it (design: world). Also a performance gain, so it may come earlier, once locations grow.
 - A new game in the allied camp and the tutorial quest chain; a new craft objective (design: new-game-and-tutorial, quests).
-- Skills: the mage's ice spikes (needs projectiles and the elemental mage, Plans 06 and 07), the warrior's charge with a minimum and a maximum range, a new skill field `MinRange` (design: skills).
+- Skills: the mage's ice spikes (projectiles are built, Plan 06 M5; they need a launch from a buff and the elemental mage, Plans 06 and 07), the warrior's charge with a minimum and a maximum range, a new skill field `MinRange` (design: skills).
 - Hub building upgrades, the tavern raising the active character limit (design: world, economy). This fills "other ways to raise the active character limit" of the second layer.
 - Tracking: the group report, the bestiary, the loot filter and the full inventory icon (design: tracking, items).
 
