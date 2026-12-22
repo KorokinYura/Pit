@@ -8,13 +8,18 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// Whether SkillUsability refuses a skill-bar slot used by hand, and the words the player reads for it: the one place
-    /// that turns its refusals into messages, asked at the click (ManualCommandSystem) and again when the slot is used
-    /// (ManualOrders).
+    /// of the words for the swing start's refusals, asked at the click (ManualCommandSystem) and again when the slot is
+    /// used (ManualOrders). ManualOrders takes <see cref="Unusable"/> and <see cref="StrongerEffect"/> from here too: the
+    /// latter for a buff none of its targets would take (StrongerEffectActive, from SkillHits.CollectStartTargets once the
+    /// target is picked, which SkillUsability never returns).
     /// </summary>
     internal struct HandUseRefusal
     {
         /// <summary>The slot's skill or item is gone from content.</summary>
         public const string Unusable = "This slot can't be used.";
+
+        /// <summary>A buff, and nothing more, that none of its targets would take (StrongerEffectActive, exclusive buffs).</summary>
+        public const string StrongerEffect = "A stronger or longer effect of this kind is active.";
 
         /// <summary>
         /// The item is asked for before everything else, unlike at the swing start: with none left, waiting for the cooldown
@@ -30,7 +35,16 @@ namespace Pit.Sim.AI
                 refusal = usability.Check(character, ref content.Value.Skills[skillIndex], itemId, content, tick);
             }
 
-            switch (refusal)
+            return IsRefusal(refusal, out reason);
+        }
+
+        /// <summary>
+        /// The words for what SkillUsability's CheckItem and Check return; false, with no words, for None, which refuses
+        /// nothing.
+        /// </summary>
+        private bool IsRefusal(SkillUseResult result, out FixedString128Bytes reason)
+        {
+            switch (result)
             {
                 case SkillUseResult.None:
                     reason = default;

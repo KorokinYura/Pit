@@ -2,6 +2,7 @@ using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Unity.Collections;
+using Unity.Collections.LowLevel.Unsafe;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -318,10 +319,8 @@ namespace Pit.Sim.Content
     public struct LearnableSkillBlob
     {
         public ContentId SkillId;
-        public int Level;
-        public int GoldCost;
-        /// <summary>None when no book is needed.</summary>
-        public ContentId BookItemId;
+        /// <summary>What learning it takes, as a raise's level takes its own.</summary>
+        public SkillNeedsBlob Needs;
     }
 
     public struct SkillBlob : IContentEntry
@@ -329,21 +328,12 @@ namespace Pit.Sim.Content
         public ContentId Id;
         public SkillTarget Target;
         public float Range;
-        public int CooldownTicks;
-        /// <summary>The physical percent: of the user's Attack, lowered by the target's Defense (CombatRules.CalculateDamage).</summary>
-        public int DamagePercent;
-        /// <summary>The magic percent: of the user's MagicAttack, lowered by the target's MagicDefense.</summary>
-        public int MagicDamagePercent;
         public SkillKind Kind;
         /// <summary>Ticks from a swing's start to its impact at a speed of 100; see SkillDefinition.ImpactTicks.</summary>
         public int ImpactTicks;
         public ContentId EffectId;
         public int EffectChancePermille;
-        public int HealPercent;
-        public int HealAmount;
         public bool IsPassive;
-        /// <summary>Tagged with SourceSkillId = <see cref="Id"/>.</summary>
-        public BlobArray<StatModifier> PassiveModifiers;
         public int InventorySlotBonus;
         /// <summary>A passive: while it is known, a one-handed weapon fits the off hand.</summary>
         public bool AllowsDualWield;
@@ -351,14 +341,90 @@ namespace Pit.Sim.Content
         public WeaponType Weapons;
         /// <summary>A passive's: the body armor is one of these; None: any (SkillRequirements).</summary>
         public ArmorType Armors;
+        /// <summary>
+        /// Every level-dependent value, level 1 included (index 0 = level 1); at least one. Every level has level 1's shape:
+        /// it damages, heals or applies the effect on every level or on none, and a passive's modifiers name the same stats.
+        /// </summary>
+        public BlobArray<SkillLevelBlob> Levels;
+
+        /// <summary>The highest level: the length of its level list.</summary>
+        public int MaxLevel => Levels.Length;
+
+        /// <summary>Restores HP on every level: a percent of max HP, a flat amount, or both.</summary>
+        public bool Heals => Levels[0].Heals;
+
+        /// <summary>Deals damage on every level: a physical percent, a magic percent, or both.</summary>
+        public bool Damages => Levels[0].Damages;
+
+        /// <summary>
+        /// Gives stat modifiers while known (a passive's, on every level, naming the same stats): learning or raising it
+        /// rebuilds the character's permanent stats (LearnSkillSystem, RaiseSkillLevelSystem).
+        /// </summary>
+        public bool ChangesStats => Levels[0].PassiveModifiers.Length > 0;
+
+        ContentId IContentEntry.Id => Id;
+
+        /// <summary>
+        /// The values of a level, clamped to 1…<see cref="MaxLevel"/>, by reference (never copy a blob struct). A struct
+        /// member can't return a ref to its own blob array (CS8170), so it takes the element's address as BlobArray's own
+        /// indexer does.
+        /// </summary>
+        public unsafe ref SkillLevelBlob AtLevel(int level)
+        {
+            AssertHasLevels();
+            int index = ClampLevel(level) - 1;
+            return ref UnsafeUtility.ArrayElementAsRef<SkillLevelBlob>(Levels.GetUnsafePtr(), index);
+        }
+
+        /// <summary>The level cut into 1…<see cref="MaxLevel"/>, the one place of that range.</summary>
+        public int ClampLevel(int level)
+        {
+            return math.clamp(level, 1, Levels.Length);
+        }
+
+        /// <summary>The bake gives every skill a level; with the checks BlobArray's indexer runs under, an empty list throws.</summary>
+        [System.Diagnostics.Conditional("ENABLE_UNITY_COLLECTIONS_CHECKS"), System.Diagnostics.Conditional("UNITY_DOTS_DEBUG")]
+        private void AssertHasLevels()
+        {
+            if (Levels.Length == 0)
+            {
+                throw new System.IndexOutOfRangeException("A skill without levels: the content bake gives every skill level 1.");
+            }
+        }
+    }
+
+    /// <summary>A skill's values on one level.</summary>
+    public struct SkillLevelBlob
+    {
+        public int CooldownTicks;
+        /// <summary>The physical percent: of the user's Attack, lowered by the target's Defense (CombatRules.CalculateDamage).</summary>
+        public int DamagePercent;
+        /// <summary>The magic percent: of the user's MagicAttack, lowered by the target's MagicDefense.</summary>
+        public int MagicDamagePercent;
+        public int HealPercent;
+        public int HealAmount;
+        /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage per second; 100 on level 1.</summary>
+        public int EffectPowerPercent;
+        /// <summary>A passive's; tagged with SourceSkillId = the skill's id.</summary>
+        public BlobArray<StatModifier> PassiveModifiers;
+        /// <summary>What raising the skill to this level needs; empty on level 1 (learning's needs are on the class).</summary>
+        public SkillNeedsBlob Needs;
 
         /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => HealPercent > 0 || HealAmount > 0;
 
         /// <summary>Deals damage: a physical percent, a magic percent, or both.</summary>
         public bool Damages => DamagePercent > 0 || MagicDamagePercent > 0;
+    }
 
-        ContentId IContentEntry.Id => Id;
+    /// <summary>What learning a skill or raising it to a level needs.</summary>
+    public struct SkillNeedsBlob
+    {
+        /// <summary>The character's level.</summary>
+        public int Level;
+        public int GoldCost;
+        /// <summary>None when no book is needed.</summary>
+        public ContentId BookItemId;
     }
 
     public struct EffectBlob : IContentEntry
@@ -368,6 +434,8 @@ namespace Pit.Sim.Content
         public int DurationTicks;
         public BlobArray<StatModifier> Modifiers;
         public int DamagePerSecond;
+        /// <summary>The exclusive group (the id of its name); none for an effect exclusive only with itself.</summary>
+        public ContentId GroupId;
 
         ContentId IContentEntry.Id => Id;
     }
@@ -412,6 +480,8 @@ namespace Pit.Sim.Content
         public bool IsSellable;
         public ContentId UseSkillId;
         public ConsumableTrigger UseTrigger;
+        /// <summary>The level a use of the item counts at (Swing.Level), so its effect's priority among exclusive buffs; 1 by default.</summary>
+        public int EffectPriority;
         public ItemRarity Rarity;
         /// <summary>The armor set the item belongs to; none outside a set.</summary>
         public ContentId SetId;

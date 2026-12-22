@@ -22,6 +22,9 @@ namespace Pit.Commands
         /// <summary>Anywhere; pays the skill's gold and takes its book when the class entry asks for them: from the character's inventory first, from the stash only in the hub.</summary>
         void LearnSkill(Entity character, ContentId skillId);
 
+        /// <summary>Anywhere; raises a known skill by one level, paying its next level's gold and book as learning does.</summary>
+        void RaiseSkill(Entity character, ContentId skillId);
+
         /// <summary>Anywhere; the whole look at once, of the content's options (no beard on a female body).</summary>
         void SetAppearance(Entity character, Appearance appearance);
     }

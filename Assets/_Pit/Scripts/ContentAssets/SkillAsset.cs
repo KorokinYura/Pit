@@ -58,5 +58,8 @@ namespace Pit.ContentAssets
         public WeaponType Weapons;
         [Tooltip("A passive only: works only while the character's body armor is of one of these types; none: any armor or none.")]
         public ArmorType Armors;
+        [Header("Levels")]
+        [Tooltip("The fields above are level 1; these are levels 2 and up, in order, each with its needs. Empty: one level. Never on a basic attack, an enemy's skill, a consumable's use skill, or a passive that allows dual wield or adds inventory slots.")]
+        public List<SkillLevelEntry> Raises = new List<SkillLevelEntry>();
     }
 }

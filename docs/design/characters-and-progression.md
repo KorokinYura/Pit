@@ -35,7 +35,7 @@ Decided for the content plans (Plans 06 to 09, see `docs/plans/roadmap.md`). Bui
   - **Magic archer**: a magic bow; light armor. **[builder, Yura agreed 2026-12-20]** A hybrid.
   - **Shaman** (magic): a two-handed staff; a robe; slow casts, short buffs on the whole group, debuffs.
   - **Healer** (magic): mostly heals; a robe and a magic weapon. **[Yura]** **[builder, Yura agreed 2026-12-20]** A priest that also has the planned resurrection skill (see Death).
-  - **Buffer**: mostly buffs. **[builder, Yura agreed 2026-12-20]** Long buffs on one ally, through the planned exclusive buffs (see skills), so it does not overlap the shaman's short group buffs.
+  - **Buffer**: mostly buffs. **[builder, Yura agreed 2026-12-20]** Long buffs on one ally, through exclusive buffs (see skills), so it does not overlap the shaman's short group buffs.
   - **Elemental mage** (magic): a one- or two-handed staff; a robe. The planned ice spikes are its skill (see skills).
 - **Starter classes. [builder, Yura agreed 2026-12-20]** The warrior, the archer and the elemental mage, since they can play alone.
 - **First versions of classes for Plan 06. [Yura, 2026-12-20]** The mechanics of Plan 06 are tried on first versions of three planned classes (the archer, the elemental mage, the healer), hired in the tavern like the warrior, and on the existing content (the warrior, its skills, the current enemies and items). **[Yura, 2026-12-20: in the tavern at once, not only through the debug panel]** **[builder]** They use the planned classes' keys, so Plan 07 reworks them in place instead of replacing them and their hired characters stay valid; they are not starter classes until Plan 07 makes them self-sufficient. Their skills and numbers are placeholders.

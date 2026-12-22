@@ -1,3 +1,4 @@
+using Pit.Sim.Stats;
 using Unity.Entities;
 
 namespace Pit.Sim.Effects
@@ -12,6 +13,23 @@ namespace Pit.Sim.Effects
         public int CalculateLandChancePermille(int chancePermille, int debuffResist)
         {
             return chancePermille * HalfChanceResist / (HalfChanceResist + debuffResist);
+        }
+
+        /// <summary>
+        /// An effect value (a modifier's flat or percent part, damage per second) at a strength of
+        /// <paramref name="powerPercent"/>: value * powerPercent / 100, rounded toward zero.
+        /// </summary>
+        public int ScaleByPower(int value, int powerPercent)
+        {
+            return (int)((long)value * powerPercent / 100);
+        }
+
+        /// <summary>The effect asset's modifier at a strength of <paramref name="powerPercent"/>: its flat and percent parts each scaled (ScaleByPower).</summary>
+        public StatModifier ScaleModifier(StatModifier modifier, int powerPercent)
+        {
+            modifier.Flat = ScaleByPower(modifier.Flat, powerPercent);
+            modifier.Percent = ScaleByPower(modifier.Percent, powerPercent);
+            return modifier;
         }
     }
 }

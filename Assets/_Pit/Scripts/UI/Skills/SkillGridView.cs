@@ -12,8 +12,9 @@ namespace Pit.UI.Skills
 {
     /// <summary>
     /// One tab of known skills: per category with a known skill a header one unit tall, then its skills' slots in rows,
-    /// so the list scrolls by whole units. Headers and slots are made on demand and reused; each writes only what changed.
-    /// It tells the window what the player did; it decides nothing.
+    /// so the list scrolls by whole units; a skill of more than one level shows its level in the slot's corner. Headers and
+    /// slots are made on demand and reused; each writes only what changed. A slot's tooltip tells the skill at its level,
+    /// with its next level's values and needs. It tells the window what the player did; it decides nothing.
     /// </summary>
     public sealed class SkillGridView : MonoBehaviour
     {
@@ -31,11 +32,15 @@ namespace Pit.UI.Skills
         public int Columns;
 
         private readonly List<ContentId> _skills = new List<ContentId>();
+        // The shown skills' rows, in the order of _skills: their levels and next levels' needs, for the tooltips.
+        private readonly List<SkillRow> _shown = new List<SkillRow>();
         private readonly List<SlotView> _slots = new List<SlotView>();
         // What each slot shows; None: nothing drawn yet.
         private readonly List<ContentId> _drawnSkills = new List<ContentId>();
         // Whether each slot was drawn dimmed.
         private readonly List<bool> _drawnDims = new List<bool>();
+        // The level each slot shows in its corner; 0 for none.
+        private readonly List<int> _drawnLevels = new List<int>();
         // Where each slot stands, its column and unit; null: not placed yet.
         private readonly List<Vector2Int?> _slotPlaces = new List<Vector2Int?>();
         // Whether each slot was made draggable; null: not yet.
@@ -51,6 +56,7 @@ namespace Pit.UI.Skills
         private Tooltip _tooltip = null!;
         private SkillTooltip _skillTooltip = null!;
         private SkillCategories _categories = null!;
+        private SkillNeedsText _needsText = null!;
         private bool _isPassive;
         // What the skills' tooltips are told the character holds and wears.
         private GearTypes _gear;
@@ -74,9 +80,10 @@ namespace Pit.UI.Skills
         public Action<GameObject?>? DragEnded { get; set; }
 
         /// <summary>Once, when the view is made.</summary>
-        public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip, SkillCategories categories)
+        public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip, SkillCategories categories, SkillNeedsText needsText)
         {
             _config = config;
+            _needsText = needsText;
             _categories = categories;
             _assets = assets;
             _looks = looks;
@@ -92,12 +99,14 @@ namespace Pit.UI.Skills
         public void Forget()
         {
             _skills.Clear();
+            _shown.Clear();
             _gear = default;
             _hovered = -1;
             for (int i = 0; i < _slots.Count; i++)
             {
                 _drawnSkills[i] = default;
                 _drawnDims[i] = false;
+                _drawnLevels[i] = 0;
                 _slotPlaces[i] = null;
                 _slotDrags[i] = null;
                 _slots[i].Forget();
@@ -121,7 +130,10 @@ namespace Pit.UI.Skills
         {
             _isPassive = isPassive;
             var order = _categories.Of(isPassive);
+            // The hovered slot's row before: its tooltip is shown again when it changed.
+            var hovered = _hovered >= 0 && _hovered < _shown.Count ? _shown[_hovered] : default;
             _skills.Clear();
+            _shown.Clear();
             int unit = 0;
             int headers = 0;
             // The tab's categories, then Other.
@@ -145,6 +157,7 @@ namespace Pit.UI.Skills
 
                     ShowSlot(_skills.Count, row, column, unit);
                     _skills.Add(row.Skill);
+                    _shown.Add(row);
                     column++;
                     if (column == Columns)
                     {
@@ -161,7 +174,13 @@ namespace Pit.UI.Skills
 
             HideFrom(headers, _skills.Count);
             Scroll.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, unit * Pitch);
-            DrawGear(gear);
+            bool isGearChanged = !gear.Equals(_gear);
+            _gear = gear;
+            // Another weapon or body armor turns a requirement line on or off; another level or need changes the rest.
+            if (_hovered >= 0 && _hovered < _shown.Count && (isGearChanged || !hovered.Equals(_shown[_hovered])))
+            {
+                ShowTooltip(_hovered);
+            }
         }
 
         /// <summary>Its category's place in the order; past it (Other) for a skill of none of them.</summary>
@@ -225,28 +244,22 @@ namespace Pit.UI.Skills
             }
 
             bool isDimmed = !row.CanBeUsed;
-            if (_drawnSkills[index] != row.Skill || _drawnDims[index] != isDimmed)
+            int level = row.MaxLevel > 1 ? row.SkillLevel : 0;
+            if (_drawnSkills[index] != row.Skill || _drawnDims[index] != isDimmed || _drawnLevels[index] != level)
             {
                 _drawnSkills[index] = row.Skill;
                 _drawnDims[index] = isDimmed;
-                slot.Show(_looks.LookOf(row.Skill, default, isDimmed: isDimmed));
+                _drawnLevels[index] = level;
+                slot.Show(_looks.LookOf(row.Skill, default, isDimmed: isDimmed, skillLevel: level));
             }
         }
 
-        /// <summary>Another weapon or body armor turns a requirement line of the shown tooltip on or off.</summary>
-        private void DrawGear(GearTypes gear)
+        /// <summary>The skill at its level, its next level's values and what raising it takes.</summary>
+        private void ShowTooltip(int index)
         {
-            if (gear.Equals(_gear))
-            {
-                return;
-            }
-
-            _gear = gear;
-            if (_hovered >= 0 && _hovered < _skills.Count)
-            {
-                var slot = _slots[_hovered];
-                _skillTooltip.Show(slot.Rect, slot.Rect, _skills[_hovered], _gear);
-            }
+            var row = _shown[index];
+            var slot = _slots[index];
+            _skillTooltip.ShowKnown(slot.Rect, slot.Rect, row.Skill, row.SkillLevel, _gear, _needsText.Of(row));
         }
 
         private void HideFrom(int headers, int slots)
@@ -298,6 +311,7 @@ namespace Pit.UI.Skills
             _slots.Add(slot);
             _drawnSkills.Add(default);
             _drawnDims.Add(false);
+            _drawnLevels.Add(0);
             _slotPlaces.Add(null);
             _slotDrags.Add(null);
         }
@@ -315,7 +329,7 @@ namespace Pit.UI.Skills
 
             if (isOver && index < _skills.Count)
             {
-                _skillTooltip.Show(slot.Rect, slot.Rect, _skills[index], _gear);
+                ShowTooltip(index);
             }
             else if (_tooltip.Hovered == slot.Rect)
             {

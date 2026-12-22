@@ -32,3 +32,44 @@ MonoBehaviour:
   AllowsDualWield: 0
   Weapons: 15
   Armors: 0
+  Raises:
+  - Level: 7
+    GoldCost: 400
+    Book: {fileID: 0}
+    CooldownTicks: 100
+    DamagePercent: 175
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []
+  - Level: 9
+    GoldCost: 800
+    Book: {fileID: 0}
+    CooldownTicks: 100
+    DamagePercent: 200
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []
+  - Level: 11
+    GoldCost: 1500
+    Book: {fileID: 0}
+    CooldownTicks: 100
+    DamagePercent: 225
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []
+  - Level: 13
+    GoldCost: 3000
+    Book: {fileID: 11400000, guid: 8f49a41e9d59895449f8fb259e3da040, type: 2}
+    CooldownTicks: 100
+    DamagePercent: 250
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []

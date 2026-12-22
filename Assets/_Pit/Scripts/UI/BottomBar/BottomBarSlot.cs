@@ -19,8 +19,13 @@ namespace Pit.UI.BottomBar
         public readonly int Count;
         /// <summary>False dims the slot (<see cref="Pit.UI.Common.SkillUseCheck"/> decides); cooling down alone doesn't make it so.</summary>
         public readonly bool CanBeUsed;
+        /// <summary>
+        /// Its skill's level, for its tooltip: the known level; for a consumable its use skill's only level, 1 (the item's
+        /// EffectPriority is not a skill level); 0 for an empty slot.
+        /// </summary>
+        public readonly int SkillLevel;
 
-        public BottomBarSlot(ContentId skillId, ContentId itemId, bool isLooped, SkillRole role, float cooldownLeft, int secondsLeft, int count, bool canBeUsed)
+        public BottomBarSlot(ContentId skillId, ContentId itemId, bool isLooped, SkillRole role, float cooldownLeft, int secondsLeft, int count, bool canBeUsed, int skillLevel)
         {
             SkillId = skillId;
             ItemId = itemId;
@@ -30,6 +35,7 @@ namespace Pit.UI.BottomBar
             SecondsLeft = secondsLeft;
             Count = count;
             CanBeUsed = canBeUsed;
+            SkillLevel = skillLevel;
         }
 
         /// <summary>The slot as a command names it.</summary>
@@ -50,7 +56,8 @@ namespace Pit.UI.BottomBar
                 && CooldownLeft == other.CooldownLeft
                 && SecondsLeft == other.SecondsLeft
                 && Count == other.Count
-                && CanBeUsed == other.CanBeUsed;
+                && CanBeUsed == other.CanBeUsed
+                && SkillLevel == other.SkillLevel;
         }
 
         public override bool Equals(object? obj)
@@ -60,7 +67,7 @@ namespace Pit.UI.BottomBar
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(SkillId, ItemId, IsLooped, CooldownLeft, SecondsLeft, Count, CanBeUsed);
+            return HashCode.Combine(SkillId, ItemId, IsLooped, CooldownLeft, SecondsLeft, Count, CanBeUsed, SkillLevel);
         }
     }
 }

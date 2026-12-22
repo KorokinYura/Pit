@@ -1,0 +1,111 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using Unity.Entities;
+
+namespace Pit.Sim.Content
+{
+    /// <summary>
+    /// Bakes the enemies and the loot tables they drop from.
+    /// </summary>
+    internal sealed class EnemyContentBuilder
+    {
+        private readonly ContentKeys _keys;
+        private readonly UnitContentChecks _units;
+
+        public EnemyContentBuilder(ContentKeys keys, UnitContentChecks units)
+        {
+            _keys = keys;
+            _units = units;
+        }
+
+        public void BuildEnemies(ref BlobBuilder builder, ref ContentBlob root, List<EnemyDefinition> definitions, KnownIds ids)
+        {
+            var sorted = _keys.SortById(definitions, enemy => enemy.Key);
+            RejectSharedLootTables(sorted);
+            var array = builder.Allocate(ref root.Enemies, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.Key = _keys.ToFixedKey(definition.Key);
+                _units.RejectBadCritStats(definition.Stats, definition.Key);
+                _units.RejectBadBody(definition.Stats, definition.BodyRadius, ContentBlobBuilder.MaxWideBodyRadius, definition.Key);
+                RejectBadRewards(definition);
+                entry.Stats = definition.Stats;
+                entry.BodyRadius = definition.BodyRadius;
+                entry.BasicAttackSkillId = _keys.ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
+                entry.XpReward = definition.XpReward;
+                entry.GoldMin = definition.GoldMin;
+                entry.GoldMax = definition.GoldMax;
+                entry.LootTableId = _keys.ResolveOptional(definition.LootTable, ids.LootTables, "loot table", definition.Key);
+                entry.AggroRange = definition.AggroRange;
+                _keys.BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
+                _units.RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
+            }
+        }
+
+        /// <summary>
+        /// Every enemy type has its own loot table, so one enemy's drops are tuned without touching another's: an enemy
+        /// without one, or two enemies with the same one, throw ArgumentException naming the enemy keys.
+        /// </summary>
+        private void RejectSharedLootTables(List<EnemyDefinition> enemies)
+        {
+            var owners = new Dictionary<string, string>();
+            foreach (var enemy in enemies)
+            {
+                if (string.IsNullOrEmpty(enemy.LootTable))
+                {
+                    throw new ArgumentException($"Enemy '{enemy.Key}' has no loot table; every enemy type needs its own.", nameof(enemies));
+                }
+
+                if (owners.TryGetValue(enemy.LootTable!, out var owner))
+                {
+                    throw new ArgumentException($"Enemies '{owner}' and '{enemy.Key}' share the loot table '{enemy.LootTable}'; every enemy type needs its own.", nameof(enemies));
+                }
+
+                owners.Add(enemy.LootTable!, enemy.Key);
+            }
+        }
+
+        /// <summary>The gold roll needs 0 ≤ GoldMin ≤ GoldMax &lt; int.MaxValue (its upper bound is exclusive); experience is never negative.</summary>
+        private void RejectBadRewards(EnemyDefinition definition)
+        {
+            if (definition.GoldMin < 0 || definition.GoldMax < definition.GoldMin || definition.GoldMax == int.MaxValue || definition.XpReward < 0 || !(definition.AggroRange >= 0f))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' needs 0 ≤ GoldMin ≤ GoldMax < {int.MaxValue}, XpReward ≥ 0 and AggroRange ≥ 0.");
+            }
+        }
+
+        public void BuildLootTables(ref BlobBuilder builder, ref ContentBlob root, List<LootTableDefinition> definitions, KnownIds ids)
+        {
+            var sorted = _keys.SortById(definitions, table => table.Key);
+            var array = builder.Allocate(ref root.LootTables, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                var entries = builder.Allocate(ref entry.Entries, definition.Entries.Count);
+                for (int e = 0; e < definition.Entries.Count; e++)
+                {
+                    var loot = definition.Entries[e];
+                    // The count roll's upper bound is Max + 1 (exclusive), so Max can't be int.MaxValue (as GoldMax).
+                    if (loot.ChancePermille < 0 || loot.ChancePermille > 1000 || loot.Min < 1 || loot.Max < loot.Min || loot.Max == int.MaxValue)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Loot table '{definition.Key}' entry '{loot.Item}' needs a chance in 0..1000 and 1 <= Min <= Max < {int.MaxValue}.");
+                    }
+
+                    entries[e] = new LootEntryBlob
+                    {
+                        ItemId = _keys.ResolveRequired(loot.Item, ids.Items, "item", definition.Key),
+                        ChancePermille = loot.ChancePermille,
+                        Min = loot.Min,
+                        Max = loot.Max,
+                    };
+                }
+            }
+        }
+    }
+}

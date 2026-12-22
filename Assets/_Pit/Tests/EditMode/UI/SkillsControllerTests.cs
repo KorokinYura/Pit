@@ -33,7 +33,8 @@ namespace Pit.Tests.UI
         [TearDown]
         public void TearDown()
         {
-            _stage.Dispose();
+            // Null when UseLevelledContent's new stage threw: the old one is disposed already.
+            _stage?.Dispose();
         }
 
         [Test]
@@ -53,8 +54,8 @@ namespace Pit.Tests.UI
             var view = OpenOnLearn(_stage.Hero);
             var toughness = view.Rows[Toughness];
             var whirlwind = view.Rows[Whirlwind];
-            AssertMissing(toughness, "Missing: level 2, 300 gold");
-            AssertMissing(whirlwind, "Missing: level 5, Rare spellbook");
+            AssertMissing(toughness, "Missing: character level 2, 300 gold");
+            AssertMissing(whirlwind, "Missing: character level 5, Rare spellbook");
 
             _stage.Panel.Hover(toughness.LearnArea);
             Sim.SetLevel(_stage.Hero, 2);
@@ -74,9 +75,9 @@ namespace Pit.Tests.UI
             _stage.Panel.Hover(toughness);
             _stage.Panel.Hover(toughness.LearnArea);
             Assert.That(_stage.Parts.Tooltip.Name.text, Is.EqualTo("Toughness"));
-            Assert.That(_stage.Parts.Tooltip.Description.text, Does.EndWith("Level 2\n300 gold"));
+            Assert.That(_stage.Parts.Tooltip.Description.text, Does.EndWith("Needs: character level 2, 300 gold"));
             _stage.Panel.Hover(whirlwind);
-            Assert.That(default(DrawnText).Of(_stage.Parts.Tooltip.Description), Does.EndWith("Level 5\nRare spellbook (has 1, stash 0)"));
+            Assert.That(default(DrawnText).Of(_stage.Parts.Tooltip.Description), Does.EndWith("Needs: character level 5, Rare spellbook"));
 
             _stage.Click(whirlwind.Learn);
             Assert.That(_stage.Panel.CharacterOrders.Learned, Is.EqualTo(new[] { (_stage.Hero, new ContentId("whirlwind")) }));
@@ -144,6 +145,19 @@ namespace Pit.Tests.UI
 
             Assert.That(view.Rows[PackMule].Drawn.HasEverything, Is.True, "precondition");
             AssertMissing(view.Rows[PackMule], "A dead character can't learn skills");
+        }
+
+        /// <summary>A dead character's raise row says it can't raise (Plan 06 M3).</summary>
+        [Test]
+        public void DeadCharacter_RaiseDisabled()
+        {
+            UseLevelledContent();
+            Sim.Gold = 1000;
+            var dead = Sim.CreateDeadMember();
+            var view = OpenOnLearn(dead);
+            var raise = Shown(view).Single(row => row.Drawn.IsRaisable);
+
+            AssertMissing(raise, "A dead character can't raise skills");
         }
 
         [Test]
@@ -255,6 +269,178 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Panel.CharacterOrders.Learned, Is.EqualTo(new[] { (other, new ContentId("toughness")) }));
         }
 
+        /// <summary>
+        /// The pooled view opened for another character after a raise row, the divider and a corner level were shown: none
+        /// of them stays. Mira knows Battle cry at its maximum, so she has no raise row and no divider, and her icon says 3.
+        /// </summary>
+        [Test]
+        public void Reopen_AfterRaiseRow_ForAnotherCharacter_NothingCarriesOver()
+        {
+            UseLevelledContent();
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.SetKnownLevel(other, "battle_cry", 3);
+            var his = OpenOnLearn(_stage.Hero);
+            Assert.That(Shown(his).Select(row => row.Name.text), Has.Member("Battle cry \u2192 level 2"), "precondition: a raise row");
+            Assert.That(his.RaiseDivider.gameObject.activeSelf, Is.True, "precondition: the divider");
+            Assert.That(his.ActiveGrid.Slots[0].Level.text, Is.EqualTo("1"), "precondition: a corner level");
+            _stage.Panel.Windows.TryCloseFocused();
+
+            var hers = OpenOnLearn(other);
+
+            Assert.That(hers, Is.SameAs(his), "the pooled view");
+            Assert.That(Shown(hers).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Whirlwind", "Second wind" }));
+            Assert.That(Shown(hers).Any(row => row.Drawn.IsRaisable || row.Learn.Label.text == "Raise"), Is.False, "no raise row");
+            Assert.That(hers.RaiseDivider.gameObject.activeSelf, Is.False, "no divider");
+            Assert.That(hers.ActiveGrid.Slots[0].Level.text, Is.EqualTo("3"));
+        }
+
+        /// <summary>Only the newest opening's controller hears Raise: one order, for its character.</summary>
+        [Test]
+        public void Reopen_RaiseClickSendsOnce()
+        {
+            UseLevelledContent();
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.Gold = 100;
+            Sim.SetLevel(other, 2);
+            OpenOnLearn(_stage.Hero);
+            _stage.Panel.Windows.TryCloseFocused();
+            var view = OpenOnLearn(other);
+            var raise = Shown(view).Single(row => row.Drawn.IsRaisable);
+            Assert.That(raise.Learn.interactable, Is.True, "precondition");
+
+            _stage.Click(raise.Learn);
+
+            Assert.That(_stage.Panel.CharacterOrders.Raised, Is.EqualTo(new[] { (other, new ContentId("battle_cry")) }));
+            Assert.That(_stage.Panel.CharacterOrders.Learned, Is.Empty);
+        }
+
+        /// <summary>
+        /// The next level of each known skill comes after the learnable rows (Plan 06 M3 Task 4): "Battle cry → level 2", its
+        /// needs, and Raise, enabled once everything is met; an order is sent once and held until a tick has run.
+        /// </summary>
+        [Test]
+        public void Raise_RowAfterLearnable_SentOnceAndHeld()
+        {
+            UseLevelledContent();
+            Sim.Gold = 100;
+            var view = OpenOnLearn(_stage.Hero);
+            var config = _stage.Panel.Ui.Config;
+            var rows = Shown(view);
+            Assert.That(rows.Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Whirlwind", "Second wind", "Battle cry \u2192 level 2" }));
+            var raise = rows[4];
+            AssertDividerBetween(view, rows[3], raise);
+            Assert.That(raise.Learn.Label.text, Is.EqualTo("Raise"));
+            Assert.That(rows[0].Learn.Label.text, Is.EqualTo("Learn"));
+            Assert.That((raise.Level.text, raise.Level.color), Is.EqualTo(("Character level 2", config.WarningColor)));
+            Assert.That((raise.Gold.text, raise.Gold.color), Is.EqualTo(("100", config.DisabledTextColor)));
+            AssertMissing(raise, "Missing: character level 2");
+
+            Sim.SetLevel(_stage.Hero, 2);
+            _stage.Refresh();
+            Assert.That(raise.Learn.interactable, Is.True);
+            _stage.Click(raise.Learn);
+            _stage.Click(raise.Learn);
+            Assert.That(_stage.Panel.CharacterOrders.Raised, Is.EqualTo(new[] { (_stage.Hero, new ContentId("battle_cry")) }));
+            Assert.That(_stage.Panel.CharacterOrders.Learned, Is.Empty);
+            Assert.That(raise.Learn.interactable, Is.False, "held");
+
+            Sim.Raise(_stage.Hero, "battle_cry");
+            _stage.Refresh();
+            Assert.That(raise.Name.text, Is.EqualTo("Battle cry \u2192 level 3"));
+            Assert.That(raise.Level.text, Is.EqualTo("Character level 4"));
+            Assert.That(raise.Learn.interactable, Is.False, "level 4 is missing");
+
+            Sim.SetKnownLevel(_stage.Hero, "battle_cry", 3);
+            _stage.Refresh();
+            Assert.That(Shown(view).Select(row => row.Name.text), Has.None.StartsWith("Battle cry"), "at its maximum");
+            Assert.That(view.RaiseDivider.gameObject.activeSelf, Is.False, "nothing to raise");
+        }
+
+        /// <summary>Without skills to learn the raise rows stand first, with no line above them.</summary>
+        [Test]
+        public void Raise_NothingToLearn_NoDivider()
+        {
+            UseLevelledContent();
+            Sim.Gold = 10000;
+            Sim.SetLevel(_stage.Hero, 9);
+            Sim.Give(_stage.Hero, "rare_spellbook", 1);
+            foreach (string skill in new[] { "pack_mule", "toughness", "whirlwind", "second_wind" })
+            {
+                Sim.Learn(_stage.Hero, skill);
+            }
+
+            var view = OpenOnLearn(_stage.Hero);
+
+            Assert.That(Shown(view).All(row => row.Drawn.IsRaisable), Is.True, "precondition: only raises");
+            Assert.That(view.RaiseDivider.gameObject.activeSelf, Is.False);
+        }
+
+        /// <summary>A known skill's tooltip: its level, the description, this level's values, then the next level's values and needs, the unmet ones in the warning color.</summary>
+        [Test]
+        public void Raise_Tooltip_LevelValuesThenNextLevelAndNeeds()
+        {
+            UseLevelledContent();
+            Sim.Gold = 100;
+            var view = OpenOnLearn(_stage.Hero);
+            var raise = Shown(view)[4];
+            var tooltip = _stage.Parts.Tooltip;
+            string warning = $"<color=#{UnityEngine.ColorUtility.ToHtmlStringRGBA(_stage.Panel.Ui.Config.WarningColor)}>";
+            string description = _stage.Panel.Assets.SkillDescription(new ContentId("battle_cry"));
+
+            _stage.Panel.Hover(raise);
+
+            Assert.That(tooltip.Name.text, Is.EqualTo("Battle cry"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"Level 1/3\n{description}\nPhysical attack +20% for 10 s\nRadius 6\nCooldown 15 s"
+                + "\nNext level:\nPhysical attack +25%\nCooldown 12 s\nNeeds: character level 2, 100 gold"));
+            Assert.That(tooltip.Description.text, Does.EndWith($"Needs: {warning}character level 2</color>, 100 gold"));
+
+            // The Active tab's icon says the same.
+            _stage.Panel.Leave(raise);
+            _stage.Click(view.Tabs[(int)SkillTab.Active]);
+            _stage.Panel.Hover(view.ActiveGrid.Slots[0]);
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith("Level 1/3\n").And.EndWith("Next level:\nPhysical attack +25%\nCooldown 12 s\nNeeds: character level 2, 100 gold"));
+
+            Sim.SetKnownLevel(_stage.Hero, "battle_cry", 3);
+            _stage.Refresh();
+            Assert.That(default(DrawnText).Of(tooltip.Description), Does.StartWith("Level 3/3\n").And.EndWith("Physical attack +30% for 10 s\nRadius 6\nCooldown 10 s\nMaximum level"), "redrawn under the pointer");
+        }
+
+        /// <summary>An icon shows its skill's level in the corner, where an item shows its +N; a skill of one level shows none.</summary>
+        [Test]
+        public void GridIcon_LevelInCorner_OnlyWithLevels()
+        {
+            UseLevelledContent();
+            Sim.Gold = 500;
+            Sim.Learn(_stage.Hero, "pack_mule");
+            Sim.SetKnownLevel(_stage.Hero, "battle_cry", 2);
+            var view = Open(_stage.Hero);
+
+            var cry = view.ActiveGrid.Slots[0];
+            Assert.That((cry.Level.enabled, cry.Level.text), Is.EqualTo((true, "2")));
+            _stage.Click(view.Tabs[(int)SkillTab.Passive]);
+            Assert.That(view.PassiveGrid.Slots[0].Level.enabled, Is.False, "Pack mule has one level");
+
+            Sim.SetKnownLevel(_stage.Hero, "battle_cry", 1);
+            _stage.Refresh();
+            Assert.That((cry.Level.enabled, cry.Level.text), Is.EqualTo((true, "1")));
+        }
+
+        /// <summary>The line between the skills to learn and the skills to raise lies in the gap between their rows, taking no place.</summary>
+        private void AssertDividerBetween(SkillsView view, SkillRowView lastLearn, SkillRowView firstRaise)
+        {
+            var divider = view.RaiseDivider;
+            Assert.That(divider.gameObject.activeSelf, Is.True, "a line before the raises");
+            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(view.LearnScroll.content);
+            var above = (UnityEngine.RectTransform)lastLearn.transform;
+            var below = (UnityEngine.RectTransform)firstRaise.transform;
+            float top = divider.anchoredPosition.y;
+            Assert.That(top, Is.LessThanOrEqualTo(above.anchoredPosition.y - above.rect.height), "below the last skill to learn");
+            Assert.That(top - divider.rect.height, Is.GreaterThanOrEqualTo(below.anchoredPosition.y), "above the first skill to raise");
+            Assert.That(below.anchoredPosition.y - above.anchoredPosition.y, Is.EqualTo(-view.LearnScroll.Step), "the rows stay a step apart");
+            float gapMiddle = (above.anchoredPosition.y - above.rect.height + below.anchoredPosition.y) / 2f;
+            Assert.That(top - divider.rect.height / 2f, Is.EqualTo(gapMiddle).Within(0.5f), "in the middle of the gap, a separator rather than a row's border");
+        }
+
         private void AssertMissing(SkillRowView row, string missing)
         {
             Assert.That(row.Learn.interactable, Is.False);
@@ -263,6 +449,14 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.True);
             _stage.Panel.Leave(row.LearnArea);
             Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.False);
+        }
+
+        /// <summary>The stage again on the levelled test content (LevelledContent).</summary>
+        private void UseLevelledContent()
+        {
+            _stage.Dispose();
+            _stage = null!;
+            _stage = new InventoryStage(content: new LevelledContent().Create());
         }
 
         private SkillsView Open(Entity character)

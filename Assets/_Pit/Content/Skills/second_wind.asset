@@ -29,3 +29,24 @@ MonoBehaviour:
   IsPassive: 0
   PassiveModifiers: []
   InventorySlotBonus: 0
+  Raises:
+  - Level: 6
+    GoldCost: 500
+    Book: {fileID: 0}
+    CooldownTicks: 300
+    DamagePercent: 0
+    MagicDamagePercent: 0
+    HealPercent: 40
+    HealAmount: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []
+  - Level: 9
+    GoldCost: 1500
+    Book: {fileID: 0}
+    CooldownTicks: 300
+    DamagePercent: 0
+    MagicDamagePercent: 0
+    HealPercent: 50
+    HealAmount: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []

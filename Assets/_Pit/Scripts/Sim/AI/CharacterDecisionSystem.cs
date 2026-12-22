@@ -46,6 +46,8 @@ namespace Pit.Sim.AI
         private EntityQuery _groundItems;
         private EntityQuery _groups;
         private SkillUsability _usability;
+        private SkillLevels _levels;
+        private SkillHits _hits;
         private AutobattleTargets _targets;
         private LoopedSkills _loopedSkills;
         private ManualOrders _manualOrders;
@@ -68,6 +70,8 @@ namespace Pit.Sim.AI
             _groundItems = SystemAPI.QueryBuilder().WithAll<GroundItem, PersistentId, LocalTransform, LocationId>().Build();
             _groups = SystemAPI.QueryBuilder().WithAll<Group, GroupMemberEntry>().Build();
             _usability = new SkillUsability(ref state);
+            _levels = new SkillLevels(ref state);
+            _hits = new SkillHits(ref state);
             _targets = new AutobattleTargets();
             _loopedSkills = new LoopedSkills();
             _manualOrders = new ManualOrders();
@@ -88,6 +92,8 @@ namespace Pit.Sim.AI
             // Main-thread reads of bodies and of the previous tick's physics world.
             state.CompleteDependency();
             _usability.Update(ref state);
+            _levels.Update(ref state);
+            _hits.Update(ref state);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
@@ -112,6 +118,8 @@ namespace Pit.Sim.AI
                 Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
                 Sensor = sensor,
                 Usability = _usability,
+                Levels = _levels,
+                Hits = _hits,
                 PersistentIds = persistentIds,
                 Transforms = transforms,
                 Radii = radii,
@@ -141,6 +149,7 @@ namespace Pit.Sim.AI
                 Picks = new TargetPick(SystemAPI.GetComponentLookup<EnemyTarget>(true), groupMembers),
                 HandTargets = new HandUseTarget(sensor, living, persistentIds, transforms, radii, healths, stats, groupMembers, groupEntries),
                 Candidates = new NativeList<SensedUnit>(16, Allocator.Temp),
+                HitTargets = new NativeList<Entity>(8, Allocator.Temp),
             };
             var groups = _groups.ToEntityArray(Allocator.Temp);
             var groupData = SystemAPI.GetComponentLookup<Group>(true);
@@ -200,6 +209,7 @@ namespace Pit.Sim.AI
             _enemies.ResetFilter();
             _groundItems.ResetFilter();
             context.Candidates.Dispose();
+            context.HitTargets.Dispose();
             context.Leaders.Dispose();
             groups.Dispose();
             if (context.Refusals.IsCreated)

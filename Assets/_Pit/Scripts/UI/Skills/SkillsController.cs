@@ -10,8 +10,9 @@ using UnityEngine;
 namespace Pit.UI.Skills
 {
     /// <summary>
-    /// A character's skills window: it learns skills, and a known active one is dragged from it onto the skill bar. An
-    /// order to learn holds that skill's button until a tick has handled it, so a double click sends one.
+    /// A character's skills window: it learns skills and raises known ones' levels, and a known active one is dragged from
+    /// it onto the skill bar. An order to learn or raise holds that skill's button until a tick has handled it, so a double
+    /// click sends one.
     /// </summary>
     public sealed class SkillsController : IWindow, IDragSource
     {
@@ -34,6 +35,7 @@ namespace Pit.UI.Skills
             _assets = assets;
             _drag = drag;
             view.LearnClicked = Learn;
+            view.RaiseClicked = Raise;
             view.DragStarted = StartDrag;
             view.DragMoved = drag.MoveTo;
             view.DragEnded = drag.Release;
@@ -77,6 +79,13 @@ namespace Pit.UI.Skills
         {
             _sent.Hold(skill);
             _commands.LearnSkill(Character, skill);
+            _view.Draw(_skills.Snapshot, _sent);
+        }
+
+        private void Raise(ContentId skill)
+        {
+            _sent.Hold(skill);
+            _commands.RaiseSkill(Character, skill);
             _view.Draw(_skills.Snapshot, _sent);
         }
 

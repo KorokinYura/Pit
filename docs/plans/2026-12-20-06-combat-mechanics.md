@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and done (2026-12-21, its PR). M3 to M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
+**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and done (2026-12-21, PR #63). M3 detailed with Yura (2026-12-21) and done (2026-12-22, PR #66). M4 to M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
 
 **Goal:** The combat mechanics the classes of Plan 07 need, each tried in play on first versions of classes or the existing content: weapon and armor types with the skills tied to them, magic attack and magic defense, armor sets, skill levels, exclusive buffs, mana with regeneration and toggles, projectiles and bows, area and multi-hit attacks with skill upgrades, taunt, resurrection, and stun, knockback and charge.
 
@@ -303,16 +303,144 @@ The whole-PR review (architecture, design, performance, ui) on the milestone dif
 
 ---
 
-## M3 to M8 — outlines
+## M3 — skill levels and exclusive buffs (detailed)
+
+Branch `plan06-m3-skill-levels`. Yura's answers (2026-12-21, M3 thread: "по всем ок", to the builder's nine proposals), recorded in `docs/design/skills.md` with this plan and refined by the task that builds each:
+
+1. The maximum level is per skill: the length of its level list. The warrior: Whirlwind and Battle cry 5 levels, Second wind and Toughness 3; the basic attack (Slash), Dual wield and Pack mule keep one level.
+2. A level changes an attack's damage percents, a heal's percent and amount, a buff's effect strength (a percent of its effect asset's modifiers and damage per second, so one effect asset per buff; Battle cry 20/25/30/35/40% attack), a passive's modifiers (Toughness 10/15/20% max HP) and the cooldown (the same on every level for now). The duration does not change by level.
+3. Learning's needs stay on the class's `Learnable` list (level 1); the needs of level 2 and up are in the skill asset. Any known skill with a next level can be raised, the starting Battle cry too; it need not be on `Learnable`.
+4. The skills window: the Learn tab also lists the next level of each known skill ("Whirlwind → level 3", its needs, a Raise button); the icons of the Active and Passive tabs show the level in a corner; the tooltip says "Level 2/5", this level's values, and the next level's values and needs. A raised passive works at once; a buff already on a unit keeps its strength until it is applied again.
+5. Exclusive groups hold buffs only (no debuffs). The first group: Battle cry and the rage potion; the potion counts as level 3 (its +30% attack equals Battle cry's level 3).
+6. A refused weaker buff: the slot is not dimmed (dimming means requirements); used by hand, the message "A stronger effect of this kind is active.", no cooldown spent, no potion used; a group buff is used when at least one member it reaches would take it, the others keep their stronger one; autobattle skips a buff nobody would take.
+7. Enemies' skills count as level 1 (enemy and character buffs never land on one unit).
+8. The needs of the warrior's levels are placeholders, for example Whirlwind's levels 2–5: character level 7/9/11/13, 400/800/1500/3000 gold, a Rare spellbook for level 5.
+9. M3 starts by splitting `ContentBlobBuilder` (1504 lines), a refactor.
+
+The builder's balance note (Yura saw it, kept answer 5): Battle cry from level 4 up is stronger than the rage potion, which is then refused while the cry is on; raising the potion's level (5) or its strength keeps it useful.
+
+**[builder]** calls: the asset keeps its fields as level 1 and adds `Raises`, the levels from 2 up, so shipped content stays valid; in the blob every level-dependent value lives only in `SkillBlob.Levels` (one place), level 1 included. Every level of a skill has the same shape as level 1 (it damages, heals or applies its effect on every level or on none; a passive's modifiers name the same stats), checked when content is baked. A passive that adds slots or allows dual wield has one level (bake). The level a use counts at is fixed when the swing starts (`Swing.Level`), so a raise mid-swing changes nothing until the next swing. A consumable's buff counts at its item's `EffectPriority` (default 1); its use skill's values are its level 1. An effect is always exclusive with itself, grouped or not: the refresh rule becomes "a new application replaces the one on the unit if its level is equal or higher" (a weaker one is refused), so a level 1 Battle cry never weakens a level 5 one. A replaced effect's modifiers go with it. Levels are saved per known skill (only those above 1); an old save loads every skill at level 1; a saved level above the skill's maximum is cut to it with a warning. Active effects are not saved (as today), so their level and strength need no save.
+
+### Task 1: split `ContentBlobBuilder` by content area
+
+**Reviewers:** architecture
+**Read:** guidelines content, structure, testing
+
+A pure refactor: no check, message or blob changes; every existing test passes unchanged.
+
+**Files:**
+- Modify: `Assets/_Pit/Scripts/Sim/Content/ContentBlobBuilder.cs` (keeps `Build`, its signature and the order of its steps, and the cross-area checks).
+- Create, in `Sim/Content/`: one builder class per area, each a `sealed class` created by `ContentBlobBuilder` (no `static`): the classes and the look options; skills and effects (with the requirement, chance and reach checks); items, sets, shops and recipes (with the crystal checks); enemies and loot tables; locations, maps and spawn zones (the region and tight-space checks); quests. The shared key and id helpers (`KnownIds`, `CollectIds`, `SortById`, `Resolve*`, `ToFixedKey`, `RejectLongKey`, `BuildSkillIds`) move to one class of their own. Names by what they build (for example `SkillContentBuilder`, `LocationContentBuilder`, `ContentKeys`), no `Helper`/`Util`. No file over about 400 lines.
+- Test: none new; `Tests/EditMode/Content/` unchanged.
+
+- [ ] **Step 1:** Move the code area by area; `ContentBlobBuilder.Build` calls the area builders in today's order.
+- [ ] **Step 2:** Run the `Content` EditMode tests and the shipped-content tests (`ItemContentTests`, the location tests): green, none edited. Format, `console get` clean (no new PIT warnings).
+- [ ] **Step 3:** `guidelines/content.md` names the area builders where it names `ContentBlobBuilder`. Commit `refactor: split ContentBlobBuilder by content area`.
+
+### Task 2: per-level values in skill content
+
+**Reviewers:** architecture, design
+**Read:** design skills.md (Kinds, Planned: skill levels), combat.md (Hits and damage); guidelines content, systems, testing
+
+Nothing changes in play: every reader takes level 1, whose values are today's fields.
+
+**Files:**
+- Create: `ContentAssets/SkillLevelEntry.cs`.
+- Modify: `ContentAssets/SkillAsset.cs` (`List<SkillLevelEntry> Raises`), `Sim/Content/ContentDefinitions.cs`, `ContentBlob.cs`, the skill builder of Task 1, `Authoring/ContentAssetConverter.cs`, and every reader of the moved fields: `SkillExecutionSystem`, `SkillHits`, `ApplyPermanentStatsSystem`, `LearnSkillSystem`, `Save/Load/CharacterRestorer.cs`, `UI/BottomBar/BottomBarReader.cs`, `UI/Common/ContentFacts.cs`.
+- Test: `Tests/EditMode/Content/ContentBlobTests.cs`, `ItemContentTests.cs`.
+
+**Interfaces:**
+- Produces: `SkillLevelEntry` (`[Serializable]`): `int Level` (the character's level it needs, min 1), `int GoldCost`, `ItemAsset? Book`, `int CooldownTicks`, `int DamagePercent`, `int MagicDamagePercent`, `int HealPercent`, `int HealAmount`, `int EffectPowerPercent = 100`, `List<StatModifierEntry> PassiveModifiers`.
+- Produces: `struct SkillLevelBlob { int CooldownTicks; int DamagePercent; int MagicDamagePercent; int HealPercent; int HealAmount; int EffectPowerPercent; BlobArray<StatModifier> PassiveModifiers; SkillNeedsBlob Needs; bool Heals; bool Damages; }` and `struct SkillNeedsBlob { int Level; int GoldCost; ContentId BookItemId; }` (level 1's needs are empty: learning's are on the class). `SkillBlob` loses `CooldownTicks`, `DamagePercent`, `MagicDamagePercent`, `HealPercent`, `HealAmount`, `PassiveModifiers` and gains `BlobArray<SkillLevelBlob> Levels` (index 0 = level 1, built from the asset's own fields with `EffectPowerPercent` 100), `int MaxLevel => Levels.Length`, `ref SkillLevelBlob AtLevel(int level)` (clamped to 1…MaxLevel); `Heals` and `Damages` stay on `SkillBlob`, read from level 1. `LearnableSkillBlob` keeps its fields (no need to share the type).
+
+- [ ] **Step 1: Write the failing tests:** `ContentBlobTests.Build_SkillWithoutRaises_OneLevelFromItsFields`, `Build_SkillRaises_LevelsInOrder` (values and needs of levels 2 and 3), `Build_RaiseChangesShape_Throws` (damage on level 1 and none on level 2; a heal added; an effect power of 0 on a skill with an effect; a passive modifier on another stat), `Build_RaiseNegativeValue_Throws`, `Build_RaiseNeedsLevelBelowPrevious_Throws` (needs never go down: level 3 needs a character level ≥ level 2's), `Build_RaiseBookNotABook_Throws`, `Build_RaisesOnSlotOrDualWieldPassive_Throws`, `Build_RaisesOnBasicAttackOrEnemyOrConsumableSkill_Throws`.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement the asset, definition, converter and bake; move every reader to `AtLevel(1)` (no behavior change).
+- [ ] **Step 4:** Run the `Content`, `Combat`, `Skills`, `Items`, `Save`, `AI` and `UI` EditMode tests: green. Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/skills.md`: the skill asset's levels (`Raises`) and their bake rules. Commit `feat: per-level values in skill content`.
+
+### Task 3: a known skill's level in play
+
+**Reviewers:** architecture, design, performance
+**Read:** design skills.md (Planned: skill levels, The skill bar), combat.md (Hits and damage, Hit timing, Buffs and debuffs), README.md (Saving); guidelines systems, tick, requests, save, testing
+
+**Files:**
+- Create: `Sim/Skills/SkillLevels.cs`, `Save/Records/SkillLevelRecord.cs`.
+- Modify: `Sim/Skills/KnownSkill.cs` (`int Level`), every place that adds a `KnownSkill` (hire, learning, load, the test world builders), `Sim/Combat/CombatComponents.cs` (`Swing.Level`), `SkillExecutionSystem.cs`, `SkillImpactSystem.cs`, `SkillHits.cs`, `Sim/Effects/EffectComponents.cs` (`ApplyEffectRequest.Level`, `PowerPercent`), `Sim/Units/UnitComponents.cs` (`ActiveEffect.Level`, `PowerPercent`), `ApplyEffectSystem.cs`, `EffectTickSystem.cs` (damage per second scaled), `ApplyPermanentStatsSystem.cs`, `Save/SaveWriter.cs`, `Save/Records/CharacterRecord.cs` (`SkillLevels`), `Save/Load/CharacterRestorer.cs` (levels; the saved cooldown cut by the known level's cooldown), `UI/BottomBar/BottomBarReader.cs` (the cooldown length at the known level).
+- Test: `Tests/EditMode/Skills/SkillLevelsTests.cs` (new), `Combat/` (damage, heal, cooldown by level), `Effects/` (power), `Items/EquipmentTests.cs` (passive by level), `Save/` (round trip, old save), `AI/` (autobattle at a level).
+
+**Interfaces:**
+- Consumes: Task 2's `SkillBlob.Levels`, `AtLevel`.
+- Produces: `KnownSkill { ContentId SkillId; int Level; }` (1 on learning and hire; 0 never written, read as 1). `struct SkillLevels` (created in `OnCreate`, updated each `OnUpdate`, like `SkillUsability`) with `int LevelOf(Entity unit, ContentId skillId)` → the known skill's level, 1 for a unit without `KnownSkill` (an enemy), for the basic attack and for a skill it does not know. `Swing.Level` is the level the swing counts at: `LevelOf` for a skill, the item's `EffectPriority` is Task 5's (here: 1 for a consumable). `SkillHits.Request(…, ref SkillLevelBlob level, int levelNumber, …)` reads damage and heal from the level and sends `ApplyEffectRequest { …, Level, PowerPercent = level.EffectPowerPercent }`. `ActiveEffect { ContentId EffectId; Entity Source; int RemainingTicks; int Level; int PowerPercent; }`; an effect's modifiers on the unit are its asset's scaled by `PowerPercent` (flat and percent each × power / 100, rounded toward zero), its damage per second likewise. Refresh in this task: as today (Task 5 adds the level rule), but a refresh at another power replaces the effect's modifiers. `CharacterRecord.SkillLevels`: `List<SkillLevelRecord { int Skill; int Level; }>` for known skills above level 1.
+
+- [ ] **Step 1: Write the failing tests:** `SkillLevelsTests.LevelOf_KnownSkill_ItsLevel`, `LevelOf_Enemy_One`, `LevelOf_Unknown_One`; `Skill_Level3_DamageFromLevel3` (a test skill 100/150/200%), `Skill_Level2_HealFromLevel2`, `Skill_Level2_CooldownFromLevel2`, `Swing_RaisedMidSwing_LandsAtStartLevel`; `Buff_Level3_ModifiersScaledByPower` (20% × 150 → 30%), `Debuff_PowerScalesDamagePerSecond`, `Refresh_OtherPower_ReplacesModifiers` (no doubled modifiers); `EquipmentTests.Passive_Level2_GivesLevel2Modifiers`; `SaveTests.SkillLevels_RoundTrip` (a starting skill and a learned one), `OldSave_NoSkillLevels_AllAtLevelOne` (no warning), `Save_LevelAboveMax_CutWithWarning`, `Save_CooldownCutByKnownLevel`.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above. `SkillLevels` reads the `KnownSkill` buffer read-only; the swing start asks it once per swing.
+- [ ] **Step 4:** Run the `Combat`, `Effects`, `Skills`, `Items`, `Save`, `AI`, `Integration`, `UI` EditMode tests: green; `StressTests` through `tools/run-editmode-tests.ps1` (pending if the editor is open): the tick within its noise. Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/skills.md` (levels in play: the swing's level, effect strength, passives at once, a buff on a unit keeps its strength) and `README.md` (Saving: skill levels, old saves, the cut); `guidelines/systems.md` (`SkillLevels` is the one reader of a use's level). Commit `feat: a known skill's level in play`.
+
+### Task 4: raising a skill's level, and the warrior's levels
+
+**Reviewers:** architecture, design, ui
+**Read:** design skills.md (Learning, Planned: skill levels), interface-character-windows.md (Skills), interface-bars-and-panels.md (What a skill, an effect or a consumable gives); guidelines systems, requests, content, testing; architecture presentation-ui-framework.md, presentation-character-windows.md
+
+**Files:**
+- Create: `Sim/Skills/RaiseSkillLevelRequest.cs`, `RaiseSkillLevelSystem.cs`, `SkillPurchase.cs` (the needs check and the payment learning and raising share: level, gold, book from the character's inventory first, else the stash in the hub, a locked stack too).
+- Modify: `LearnSkillSystem.cs` (uses `SkillPurchase`; its refusals' words unchanged), `Commands/ICharacterCommandSender.cs`, `CharacterCommandSender.cs` (`RaiseSkill`), `UI/Skills/SkillRow.cs`, `SkillsReader.cs`, `SkillsSnapshot.cs`, `SkillRowView.cs`, `SkillGridView.cs` (the level in the icon's corner), `SkillsController.cs`, `UI/Common/ContentFacts.cs`, `SkillTooltip.cs` (level-aware text).
+- Content: `whirlwind` (5 levels: 150/175/200/225/250%; needs level 7/9/11/13, 400/800/1500/3000 gold, a Rare spellbook on level 5), `battle_cry` (5 levels: effect power 100/125/150/175/200; needs level 4/6/8/10, 300/600/1200/2400 gold), `second_wind` (3 levels: 30/40/50%; needs level 6/9, 500/1500 gold), `toughness` (3 levels: 10/15/20% max HP; needs level 5/8, 400/1200 gold), their descriptions without numbers as now. All placeholders.
+- Test: `Tests/EditMode/Skills/RaiseSkillLevelTests.cs` (new), `LearnSkillTests` (unchanged, green), `UI/SkillsControllerTests.cs` / `SkillsReaderTests.cs`, `ContentFactsTests.cs`, `ItemContentTests.cs`.
+
+**Interfaces:**
+- Consumes: Task 2's `SkillLevelBlob.Needs`, Task 3's `KnownSkill.Level`.
+- Produces: `RaiseSkillLevelRequest { Entity Character; ContentId SkillId; }`; the system refuses, in order, with these words: not a character ("Only a character can learn skills."), dead ("A dead character can't learn skills."), not known ("The skill is not known."), at its maximum ("The skill is at its maximum level."), then `SkillPurchase`'s ("The character's level is too low.", "Not enough gold.", "The skill book is missing."); otherwise pays and adds 1 to `KnownSkill.Level`, and a passive flags `PermanentStatsChanged`. Requests in the order learning uses (character id, then skill id; two raises of one skill in a tick raise it twice if both are paid). `SkillRow` gains the raise row: `bool IsRaisable` (known, below its maximum) with the next level's needs in the existing `Level`/`Gold`/`Book`/`Has*` fields, and `int SkillLevel`, `int MaxLevel` on every known row. `ContentFacts.Skill(ContentId skill, int level)`.
+
+The Learn tab, after the learnable rows (sketch; the existing row layout):
+
+```
+[icon] Whirlwind → level 3               [Raise]
+       Strikes one nearby enemy with a powerful blow.
+       Level 9, 800 gold
+```
+
+The tooltip of a known skill: its name, "Level 2/5", the description, what this level gives, then "Next level:" with what it gives and its needs (unmet in `UiConfig.WarningColor`); at the maximum, "Maximum level". The icon's corner shows the level ("2") on skills with more than one level (art: the corner and the font as the item's `+N`).
+
+- [ ] **Step 1: Write the failing tests:** `RaiseSkillLevelTests.Raise_PaysAndRaises`, `Raise_StartingSkill_NotOnLearnable_Raises` (Battle cry), `Raise_AtMax_Refused`, `Raise_Unknown_Refused`, `Raise_Dead_Refused`, `Raise_LevelTooLow_Refused`, `Raise_NoGold_Refused`, `Raise_BookFromStashInHubOnly`, `Raise_Refused_MovesNoChangeVersion`, `Raise_Passive_StatsAtOnce`; the reader: `Learn_ListsNextLevelOfKnownSkills`, `KnownRow_HasLevelAndMax`; `ContentFactsTests.Skill_Tooltip_LevelAndNextLevel`, `Skill_Tooltip_AtMax`; `ItemContentTests.WarriorSkillLevels` (the counts above, needs never go down).
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above; the content through a throwaway batchmode `-executeMethod` script with the editor closed (deleted afterwards), or by editing the assets' YAML where that is plain.
+- [ ] **Step 4:** Run the `Skills`, `UI`, `Content`, `Save` EditMode tests: green. Format, `console get` clean. The screenshot tour (pending if the editor is open) shows the Learn tab with a raise row and a levelled icon.
+- [ ] **Step 5:** `docs/design/skills.md` (raising built, the warrior's levels), `interface-character-windows.md` (the raise rows, the level on icons, the tooltip). Commit `feat: raise a skill's level in the skills window`.
+
+### Task 5: exclusive buffs
+
+**Reviewers:** architecture, design, performance
+**Read:** design skills.md (Planned: exclusive buffs, The skill bar), combat.md (Buffs and debuffs, Autobattle); guidelines systems, requests, content, testing
+
+**Files:**
+- Modify: `ContentAssets/EffectAsset.cs` (`string ExclusiveGroup`: empty for none), `ItemAsset.cs` (`int EffectPriority = 1`, min 1: the level its use skill's buff counts at), `ContentDefinitions.cs`, `ContentBlob.cs` (`EffectBlob.GroupId`, `ItemBlob.EffectPriority`), the effect and item builders, `ContentAssetConverter.cs`, `Sim/Effects/ApplyEffectSystem.cs`, a new `Sim/Effects/ExclusiveEffects.cs`, `SkillExecutionSystem.cs` (the refusal), `Sim/Units/UnitComponents.cs` (`SkillUseResult.StrongerEffectActive = 80`), `Sim/AI/LoopedSkills.cs`, `DecisionContext.cs`, the hand-use message (where the swing start's refusals are worded for the player).
+- Content: `battle_cry_fx` and `rage_fx` in the group `attack`; `rage_potion` `EffectPriority` 3.
+- Test: `Tests/EditMode/Effects/ExclusiveEffectsTests.cs` (new), `Combat/` (the swing refusal), `AI/` (autobattle), `Content/ContentBlobTests.cs`, `ItemContentTests.cs`.
+
+**Interfaces:**
+- Consumes: Task 3's `ActiveEffect.Level`, `ApplyEffectRequest.Level`, `Swing.Level`.
+- Produces: `struct ExclusiveEffects` with `bool WouldTake(DynamicBuffer<ActiveEffect> effects, ContentId effectId, int level, ref ContentBlob content)`: false when the unit has the same effect, or an effect of the same group, at a higher level. `ApplyEffectSystem`: a request the target would not take is dropped (no roll is drawn for it); otherwise it removes the same effect or the group's effect from the unit with its modifiers, then adds the new one. The swing start, after `CollectTargets`: a use that is just a buff (its effect not a debuff, its level neither damaging nor healing) none of whose targets would take it returns `StrongerEffectActive` before the cooldown or the item is spent; an attack or a heal with an effect is used anyway, and its effect is dropped on a unit that would not take it (built: `SkillHits.CollectStartTargets`, `ExclusiveEffects.IsBuffOnly`). `Swing.Level` for a consumable = its item's `EffectPriority`. Autobattle wants a looped buff on a unit only when it `WouldTake` it and the unit has no effect of the same group (or the same effect) at an equal level: so it never loops a buff that would be refused, and never re-casts an equal one before it ends.
+- Bake: a group on a debuff is refused; `EffectPriority` above 1 on an item without a use skill with an effect is refused.
+
+- [ ] **Step 1: Write the failing tests:** `ExclusiveEffectsTests.Stronger_ReplacesWeaker_SameGroup` (modifiers of the old one gone), `Equal_Replaces`, `Weaker_Refused_KeepsStronger`, `SameEffect_LowerLevel_Refused` (a level 1 Battle cry on a level 5), `OtherGroup_Stacks`, `Ungrouped_SameRuleWithItself`; `Swing_NoTargetWouldTake_RefusedNoCooldownNoItem` (the rage potion on a unit with a level 5 Battle cry: refused, the potion kept, no cooldown), `GroupBuff_OneMemberTakes_Used_OthersKeepStronger`; `HandUse_StrongerEffect_SaysSo` ("A stronger effect of this kind is active."); `Autobattle_SkipsUnusableLoopedSkill_UsesNext` for a buff nobody would take (the next looped skill is used); `Autobattle_WeakerOnUnit_CastsStronger`; bake: `Build_GroupOnDebuff_Throws`, `Build_PriorityWithoutBuff_Throws`, `Build_EffectGroups_Baked`; `ItemContentTests`: Battle cry and Rage in group `attack`, the potion at 3.
+- [ ] **Step 2:** Run them: they fail.
+- [ ] **Step 3:** Implement as above; `WouldTake` walks the unit's few active effects, no allocation.
+- [ ] **Step 4:** Run the `Effects`, `Combat`, `AI`, `Content`, `Items`, `Integration`, `UI` EditMode tests and `StressTests` (pending if the editor is open): green. Format, `console get` clean.
+- [ ] **Step 5:** `docs/design/skills.md` (exclusive buffs built: the groups, the refusal, autobattle, the potion's priority; no longer planned) and `combat.md` (the refresh rule with levels). Commit `feat: exclusive buff groups`.
+
+### M3 end
+
+The whole-PR review (architecture, design, performance, ui) on the milestone diff, its fixes as `fix: milestone review findings`; the screenshot tour attached to the PR; the Status line, `roadmap.md` and the design README's state paragraph updated last; Yura's go before merge.
+
+---
+
+## M4 to M8 — outlines
 
 
 Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions below are asked then, the answers recorded in `docs/design/`, and the milestone's tasks written into this file. The task lists are a first cut.
-
-### M3 — skill levels and exclusive buffs
-
-- Tasks (first cut): (1) per-level values and needs in skill content, `SkillLevel` on known skills, saved; level 1 on learning and for old saves; damage, cooldown, effect and heal read the level's values. (2) A raise-level request and its rules (the same places and refusals as learning: dead, gold, book, level); the skills window's raise button and the next level's needs in the tooltip. (3) Exclusive buff groups: `ExclusiveGroup` on effect content, priority from the skill's level (a consumable's from its item), replace or refuse; autobattle doesn't loop a buff that would be refused.
-- Real content: the warrior's skills with 3–5 levels each (placeholder numbers); Battle cry and the rage potion in one exclusive group.
-- To ask: the maximum level and whether it differs per skill; whether passives raise their modifiers per level; whether a raised skill needs the class's `Learnable` list again; what a weaker buff's refusal shows (a message, a dimmed slot); the priority of an enemy's buff.
 
 ### M4 — mana, regeneration and toggles
 

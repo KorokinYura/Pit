@@ -6,6 +6,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.UI.Common;
@@ -99,7 +100,8 @@ namespace Pit.UI.BottomBar
                 && _entityManager.HasComponent<Control>(character)
                 && _entityManager.HasBuffer<SkillBarSlot>(character)
                 && _entityManager.HasBuffer<SkillCooldown>(character)
-                && _entityManager.HasBuffer<InventorySlot>(character);
+                && _entityManager.HasBuffer<InventorySlot>(character)
+                && _entityManager.HasBuffer<KnownSkill>(character);
         }
 
         private void Fill(Entity character, uint tick, int ticksPerSecond, BlobAssetReference<ContentBlob> content, in CombatRules rules)
@@ -122,15 +124,18 @@ namespace Pit.UI.BottomBar
             var bar = _entityManager.GetBuffer<SkillBarSlot>(character, true);
             var cooldowns = new SkillCooldownEditor(_entityManager.GetBuffer<SkillCooldown>(character, true));
             var inventory = new InventoryEditor(_entityManager.GetBuffer<InventorySlot>(character, true), content);
+            var known = _entityManager.GetBuffer<KnownSkill>(character, true);
             for (int i = 0; i < bar.Length; i++)
             {
                 var slot = bar[i];
                 bool isItem = !slot.ItemId.IsNone;
                 int count = isItem ? inventory.CountOf(slot.ItemId) : 0;
                 var usedSkill = content.Value.UsedSkill(slot.SkillId, slot.ItemId);
-                float cooldownLeft = CooldownLeft(usedSkill, cooldowns, tick, content, rules, stats);
+                int skill = usedSkill.IsNone ? -1 : content.Value.FindSkill(usedSkill);
+                int level = LevelOf(skill, isItem, known, content);
+                float cooldownLeft = CooldownLeft(usedSkill, skill, level, cooldowns, tick, content, rules, stats);
                 bool canBeUsed = default(SkillUseCheck).CanUse(ref content.Value, usedSkill, slot.ItemId, count, _next.Gear);
-                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, canBeUsed));
+                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, canBeUsed, level));
             }
         }
 
@@ -140,17 +145,34 @@ namespace Pit.UI.BottomBar
             return readyTick > tick ? (int)math.ceil((float)(readyTick - tick) / ticksPerSecond) : 0;
         }
 
-        private float CooldownLeft(ContentId skillId, SkillCooldownEditor cooldowns, uint tick, BlobAssetReference<ContentBlob> content, in CombatRules rules, in StatBlock stats)
+        /// <summary>
+        /// The level of the slot's skill, for its tooltip and cooldown: a skill's at the level the character knows it at; a
+        /// consumable's use skill's only level (1: its EffectPriority is a priority among exclusive effects, not a skill
+        /// level); 0 for none.
+        /// </summary>
+        private int LevelOf(int skill, bool isItem, DynamicBuffer<KnownSkill> known, BlobAssetReference<ContentBlob> content)
+        {
+            if (skill < 0)
+            {
+                return 0;
+            }
+
+            // Never the basic attack: it can't be put on the bar.
+            return isItem ? 1 : default(KnownLevels).LevelIn(known, ref content.Value.Skills[skill]);
+        }
+
+        /// <summary>The share of the cooldown left, of the cooldown at the level the use counts at.</summary>
+        /// <param name="skill">The used skill's index in the content; -1 for none.</param>
+        private float CooldownLeft(ContentId skillId, int skill, int level, SkillCooldownEditor cooldowns, uint tick, BlobAssetReference<ContentBlob> content, in CombatRules rules, in StatBlock stats)
         {
             uint readyTick = cooldowns.GetReadyTick(skillId);
-            int skill = readyTick > tick ? content.Value.FindSkill(skillId) : -1;
-            if (skill < 0)
+            if (skill < 0 || readyTick <= tick)
             {
                 return 0f;
             }
 
-            // Never the basic attack: it can't be put on the bar.
-            int length = rules.CalculateCooldownTicks(content.Value.Skills[skill].CooldownTicks, false, stats.AttackSpeed);
+            ref var used = ref content.Value.Skills[skill];
+            int length = rules.CalculateCooldownTicks(used.AtLevel(level).CooldownTicks, false, stats.AttackSpeed);
             return length > 0 ? math.saturate((float)(readyTick - tick) / length) : 0f;
         }
     }

@@ -13,11 +13,11 @@ namespace Pit.Sim.Skills
 {
     /// <summary>
     /// Teaches skills, in the hub and in a location. Rejects a non-character, a dead character, a skill its class can't
-    /// learn, a known skill, a level below the requirement, gold below the cost, or a missing book. Otherwise pays the
-    /// gold, takes one book (the character's own first, else the stash's while the character is in the hub; a locked
-    /// stack too) and appends the skill to KnownSkill; a passive skill also adds its empty
-    /// inventory slots and flags the permanent stats for its modifiers. A learned active skill is not put on the bar.
-    /// Requests are applied by character PersistentId, then skill id.
+    /// learn, a known skill, then what SkillPurchase refuses (a level below the requirement, gold below the cost, a missing
+    /// book). Otherwise pays through SkillPurchase (the gold, one book: the character's own first, else the stash's while
+    /// the character is in the hub; a locked stack too) and appends the skill to KnownSkill at level 1; a passive skill
+    /// also adds its empty inventory slots and flags the permanent stats for its modifiers. A learned active skill is not
+    /// put on the bar. Requests are applied by character PersistentId, then skill id.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(RenameGroupSystem))]
@@ -55,6 +55,7 @@ namespace Pit.Sim.Skills
             var knownSkills = SystemAPI.GetBufferLookup<KnownSkill>();
             var statsChanged = SystemAPI.GetComponentLookup<PermanentStatsChanged>();
             var stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
+            var purchase = new SkillPurchase(seen, containers, stash, content);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
@@ -92,40 +93,17 @@ namespace Pit.Sim.Skills
                 }
 
                 var learnable = content.Value.Classes[classIndex].Learnable[learnableIndex];
-                if (characters[character].Level < learnable.Level)
+                var needs = learnable.Needs;
+                if (!purchase.CanPay(character, characters[character].Level, SystemAPI.GetSingleton<PlayerWallet>().Gold, needs, out var refusal))
                 {
-                    rejections.Reject("The character's level is too low.");
+                    rejections.Reject(refusal);
                     continue;
                 }
 
-                if (SystemAPI.GetSingleton<PlayerWallet>().Gold < learnable.GoldCost)
-                {
-                    rejections.Reject("Not enough gold.");
-                    continue;
-                }
-
-                var bookSource = inventory;
-                if (!learnable.BookItemId.IsNone && seen.GetInventory(bookSource, content).CountOf(learnable.BookItemId) < 1)
-                {
-                    if (seen.IsReachable(stash, character))
-                    {
-                        bookSource = stash;
-                    }
-
-                    if (seen.GetInventory(bookSource, content).CountOf(learnable.BookItemId) < 1)
-                    {
-                        rejections.Reject("The skill book is missing.");
-                        continue;
-                    }
-                }
-
-                SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW.Gold -= learnable.GoldCost;
-                if (!learnable.BookItemId.IsNone)
-                {
-                    containers.GetInventory(bookSource, content).TryRemove(learnable.BookItemId, 1);
-                }
-
-                knownSkills[character].Add(new KnownSkill { SkillId = request.SkillId });
+                // Taken read-write only to pay.
+                var wallet = SystemAPI.GetSingletonRW<PlayerWallet>();
+                purchase.Pay(character, needs, ref wallet.ValueRW);
+                knownSkills[character].Add(new KnownSkill { SkillId = request.SkillId, Level = 1 });
 
                 ref var skill = ref content.Value.Skills[skillIndex];
                 if (skill.InventorySlotBonus > 0)
@@ -133,7 +111,7 @@ namespace Pit.Sim.Skills
                     containers.GetInventory(inventory, content).AddSlots(skill.InventorySlotBonus);
                 }
 
-                if (skill.PassiveModifiers.Length > 0 && statsChanged.HasComponent(character))
+                if (skill.ChangesStats && statsChanged.HasComponent(character))
                 {
                     statsChanged.SetComponentEnabled(character, true);
                 }

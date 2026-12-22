@@ -148,6 +148,54 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Effect(Id("burn")), "Physical defense -2", "4 damage per second");
         }
 
+        /// <summary>
+        /// A known skill's tooltip by its level (Plan 06 M3 Task 4): "Level 2/3", what that level gives (its effect at the
+        /// level's strength), and under "Next level:" only the next level's lines that differ from this level's (no reach, no
+        /// effect duration or chance, and a cooldown only when it changes).
+        /// A skill of one level has no level lines; a level past the maximum reads as the maximum.
+        /// </summary>
+        [Test]
+        public void Skill_Tooltip_LevelAndNextLevel()
+        {
+            Assert.That(_facts.SkillLevel(Id("whirlwind"), 2), Is.EqualTo("Level 2/3"));
+            AssertLines(_facts.Skill(Id("whirlwind"), 2), "Damage 175% of physical attack", "Range 0.5", "Cooldown 10 s");
+            AssertLines(_facts.NextLevel(Id("whirlwind"), 2), "Next level:", "Damage 200% of physical attack");
+            AssertLines(_facts.Skill(Id("whirlwind"), 1), "Damage 150% of physical attack", "Range 0.5", "Cooldown 10 s");
+            Assert.That(_facts.Skill(Id("whirlwind"), 1), Is.EqualTo(_facts.Skill(Id("whirlwind"))), "a skill not known: its level 1");
+
+            AssertLines(_facts.Skill(Id("battle_cry"), 2), "Physical attack +30% for 10 s", "Radius 6", "Cooldown 15 s");
+            AssertLines(_facts.NextLevel(Id("battle_cry"), 1), "Next level:", "Physical attack +30%");
+
+            Assert.That(_facts.SkillLevel(Id("pack_mule"), 1), Is.Empty, "one level");
+            Assert.That(_facts.NextLevel(Id("pack_mule"), 1), Is.Empty);
+            Assert.That(_facts.Skill(Id("whirlwind"), 9), Is.EqualTo(_facts.Skill(Id("whirlwind"), 3)), "cut to the maximum");
+            Assert.That(_facts.SkillLevel(Id("nothing"), 1), Is.Empty);
+            Assert.That(_facts.Skill(Id("nothing"), 2), Is.Empty);
+            Assert.That(_facts.NextLevel(Id("nothing"), 1), Is.Empty);
+        }
+
+        [Test]
+        public void Skill_Tooltip_AtMax()
+        {
+            Assert.That(_facts.SkillLevel(Id("whirlwind"), 3), Is.EqualTo("Level 3/3"));
+            AssertLines(_facts.Skill(Id("whirlwind"), 3), "Damage 200% of physical attack", "Range 0.5", "Cooldown 10 s");
+            Assert.That(_facts.NextLevel(Id("whirlwind"), 3), Is.EqualTo("Maximum level"));
+        }
+
+        /// <summary>
+        /// An effect on a unit at its strength (Plan 06 M3, the group panel's buff tooltip): each modifier part and the damage
+        /// per second scaled as the unit has them (EffectRules.ScaleModifier, rounded toward zero).
+        /// </summary>
+        [Test]
+        public void Effect_AtPower_ScaledAsOnTheUnit()
+        {
+            AssertLines(_facts.Effect(Id("battle_cry_fx"), 150), "Physical attack +30%");
+            AssertLines(_facts.Effect(Id("burn"), 150), "Physical defense -3", "6 damage per second");
+            AssertLines(_facts.Effect(Id("burn"), 125), "Physical defense -2", "5 damage per second");
+            Assert.That(_facts.Effect(Id("poison"), 100), Is.SameAs(_facts.Effect(Id("poison"))));
+            Assert.That(_facts.Effect(Id("nothing"), 150), Is.Empty);
+        }
+
         [Test]
         public void MissingContent_WritesNothing_NoException()
         {
@@ -219,11 +267,16 @@ namespace Pit.Tests.UI
             var item = Id("heal_potion");
             var effect = Id("poison");
             var whirlwind = Id("whirlwind");
+            var skillEffect = Id("battle_cry_fx");
             var gloves = Id("cloth_gloves");
             _facts.Read();
             _facts.Skill(skill);
+            _facts.Skill(whirlwind, 2);
+            _facts.SkillLevel(whirlwind, 2);
+            _facts.NextLevel(whirlwind, 2);
             _facts.Use(item);
             _facts.Effect(effect);
+            _facts.Effect(skillEffect, 150);
             _facts.Requirements(whirlwind, default);
             _facts.TryGetSetOf(gloves, out var warmSet);
             _ = _facts.SetPieces(warmSet).Count;
@@ -232,8 +285,12 @@ namespace Pit.Tests.UI
             {
                 _facts.Read();
                 _facts.Skill(skill);
+                _facts.Skill(whirlwind, 2);
+                _facts.SkillLevel(whirlwind, 2);
+                _facts.NextLevel(whirlwind, 2);
                 _facts.Use(item);
                 _facts.Effect(effect);
+                _facts.Effect(skillEffect, 150);
                 _facts.Requirements(whirlwind, default);
                 _facts.Requirements(whirlwind, Holding(WeaponType.OneHandedAxe));
                 _facts.TryGetSetOf(gloves, out var set);
@@ -311,6 +368,12 @@ namespace Pit.Tests.UI
             var content = new ClothSetContent().Add(new TestContent().CreateWithBoundWhirlwind());
             content.Skills.Find(skill => skill.Key == "toughness").Armors = ArmorType.Heavy;
             content.Skills.Find(skill => skill.Key == "spark").Weapons = WeaponType.OneHandedStaff;
+            content.Skills.Find(skill => skill.Key == "whirlwind").Raises.AddRange(new[]
+            {
+                new SkillLevelDefinition { Level = 7, GoldCost = 400, CooldownTicks = 100, DamagePercent = 175 },
+                new SkillLevelDefinition { Level = 9, GoldCost = 800, Book = "rare_spellbook", CooldownTicks = 100, DamagePercent = 200 },
+            });
+            content.Skills.Find(skill => skill.Key == "battle_cry").Raises.Add(new SkillLevelDefinition { Level = 4, GoldCost = 300, CooldownTicks = 150, EffectPowerPercent = 150 });
             content.Skills.Add(new SkillDefinition { Key = "bolt", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, MagicDamagePercent = 100, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "hybrid_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5 });

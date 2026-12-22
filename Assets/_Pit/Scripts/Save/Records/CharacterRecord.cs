@@ -33,6 +33,11 @@ namespace Pit.Save.Records
         /// from the class's skills is therefore saved as learned and stays known.
         /// </summary>
         public List<int> LearnedSkills = new List<int>();
+        /// <summary>
+        /// The levels of known skills above level 1, class skills and learned ones, in the order the character knows them. A
+        /// save written before skill levels has no such field: every skill loads at level 1.
+        /// </summary>
+        public List<SkillLevelRecord> SkillLevels = new List<SkillLevelRecord>();
         /// <summary>Only the slots that hold an item.</summary>
         public List<ItemSlotRecord> Inventory = new List<ItemSlotRecord>();
         /// <summary>Only the slots that hold an item.</summary>

@@ -57,7 +57,7 @@ namespace Pit.Tests.Combat
             sim.EntityManager.AddComponentData(target, new LastDamagedBy { Source = Entity.Null });
             sim.EntityManager.AddComponent<Dead>(target);
             sim.EntityManager.SetComponentEnabled<Dead>(target, false);
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId("poison"), RemainingTicks = 500 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, RemainingTicks = 500 });
             var randomState = sim.GetSingleton<SimRandom>().Value.state;
 
             int before = sim.EntityManager.GetComponentData<Health>(target).Current;

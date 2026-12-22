@@ -121,6 +121,48 @@ namespace Pit.Sim.Content
         /// Only for passive skills: the armor types of which the body armor must be one (SkillRequirements); None: any.
         /// </summary>
         public ArmorType Armors;
+        /// <summary>
+        /// Levels 2 and up, in order (the fields above are level 1, with effect power 100 and no needs of its own: learning's
+        /// are on the class); empty for a skill of one level. Each has level 1's shape.
+        /// </summary>
+        public List<SkillLevelDefinition> Raises = new List<SkillLevelDefinition>();
+
+        /// <summary>Level 1: this skill's own values, with effect power 100 and no needs (a new object on every read).</summary>
+        public SkillLevelDefinition FirstLevel => new SkillLevelDefinition
+        {
+            CooldownTicks = CooldownTicks,
+            DamagePercent = DamagePercent,
+            MagicDamagePercent = MagicDamagePercent,
+            HealPercent = HealPercent,
+            HealAmount = HealAmount,
+            PassiveModifiers = PassiveModifiers,
+        };
+
+        /// <summary>Restores HP on every level: see <see cref="SkillLevelDefinition.Heals"/>.</summary>
+        public bool Heals => FirstLevel.Heals;
+
+        /// <summary>Deals damage on every level: see <see cref="SkillLevelDefinition.Damages"/>.</summary>
+        public bool Damages => FirstLevel.Damages;
+    }
+
+    /// <summary>A skill's level from 2 up: what raising the skill to it needs, and the values the skill has on it.</summary>
+    public sealed class SkillLevelDefinition
+    {
+        /// <summary>The character's level it needs (≥ 1, at least the previous raise's).</summary>
+        public int Level = 1;
+        public int GoldCost;
+        /// <summary>A SkillBook item taken from the character's inventory, or from the stash in the hub; null for none.</summary>
+        public string? Book;
+        public int CooldownTicks;
+        public int DamagePercent;
+        public int MagicDamagePercent;
+        /// <summary>0…100.</summary>
+        public int HealPercent;
+        public int HealAmount;
+        /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage per second; above 0 with an effect, 100 without.</summary>
+        public int EffectPowerPercent = 100;
+        /// <summary>A passive's stat changes on this level: level 1's stats, in the same order.</summary>
+        public List<StatModifier> PassiveModifiers = new List<StatModifier>();
 
         /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => HealPercent > 0 || HealAmount > 0;
@@ -136,6 +178,11 @@ namespace Pit.Sim.Content
         public int DurationTicks;
         public List<StatModifier> Modifiers = new List<StatModifier>();
         public int DamagePerSecond;
+        /// <summary>
+        /// The exclusive group's name, empty for none: a unit holds one effect of a group at a time (ExclusiveEffects).
+        /// Buffs only.
+        /// </summary>
+        public string ExclusiveGroup = string.Empty;
     }
 
     public sealed class EnemyDefinition
@@ -185,6 +232,11 @@ namespace Pit.Sim.Content
         public string? UseSkill;
         /// <summary>Only for <see cref="ItemKind.Consumable"/>: when autobattle uses it from a looped slot.</summary>
         public ConsumableTrigger UseTrigger;
+        /// <summary>
+        /// The level the use skill's effect counts at (ExclusiveEffects), at least 1; above 1 only on a consumable whose use
+        /// skill applies an effect.
+        /// </summary>
+        public int EffectPriority = 1;
         public ItemRarity Rarity;
     }
 

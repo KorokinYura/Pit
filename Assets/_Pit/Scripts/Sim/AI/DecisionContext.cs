@@ -1,6 +1,7 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Loot;
 using Pit.Sim.Movement;
@@ -36,6 +37,10 @@ namespace Pit.Sim.AI
         public BlobAssetReference<ContentBlob> Content;
         public UnitSensor Sensor;
         public SkillUsability Usability;
+        /// <summary>The level a use counts at, so the level its buff would land at.</summary>
+        public SkillLevels Levels;
+        /// <summary>The targets a hand use would start on (SkillHits.CollectStartTargets), as the swing start finds them.</summary>
+        public SkillHits Hits;
         public ComponentLookup<PersistentId> PersistentIds;
         public ComponentLookup<LocalTransform> Transforms;
         public ComponentLookup<BodyRadius> Radii;
@@ -70,6 +75,8 @@ namespace Pit.Sim.AI
         /// <summary>The leaders of the location being decided, and what their groups share this tick.</summary>
         public GroupLeaders Leaders;
         public NativeList<SensedUnit> Candidates;
+        /// <summary>Scratch for Hits' target lists.</summary>
+        public NativeList<Entity> HitTargets;
         /// <summary>Edge distance to the nearest living enemy of the location, beyond the search radius too; float.MaxValue with none.</summary>
         public float NearestEnemyDistance;
 
@@ -92,24 +99,15 @@ namespace Pit.Sim.AI
             return new UnitBody(Transforms[unit].Position.xy, Radii[unit].Value);
         }
 
-        /// <summary>An effect id of none counts as missing, so a skill without an effect is always worth using.</summary>
-        public bool HasEffect(Entity unit, ContentId effectId)
+        /// <summary>
+        /// Whether an application of the effect at <paramref name="level"/> is worth casting on the unit
+        /// (ExclusiveEffects.WouldGain): it holds neither the effect nor one of its group at that level or higher, so the
+        /// unit would take it and it is no equal recast before the held one ends. An effect id of none counts as missing,
+        /// so a skill without an effect is always worth using.
+        /// </summary>
+        public bool WantsEffect(Entity unit, ContentId effectId, int level)
         {
-            if (effectId.IsNone)
-            {
-                return false;
-            }
-
-            var effects = Effects[unit];
-            for (int i = 0; i < effects.Length; i++)
-            {
-                if (effects[i].EffectId == effectId)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return effectId.IsNone || default(ExclusiveEffects).WouldGain(Effects[unit], effectId, level, ref Content.Value);
         }
 
         /// <summary>Health * 100 below MaxHp * HealThreshold.Percent; false for a unit without them.</summary>

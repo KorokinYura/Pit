@@ -1,0 +1,40 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Pit.ContentAssets
+{
+    /// <summary>
+    /// A skill's level from 2 up: what raising the skill to it needs and the values the skill has on it. It has level 1's
+    /// shape: it damages, heals or applies the skill's effect only if level 1 does, and a passive's modifiers name level 1's
+    /// stats in the same order.
+    /// </summary>
+    [Serializable]
+    public sealed class SkillLevelEntry
+    {
+        [Header("Needs")]
+        [Min(1)]
+        [Tooltip("The character's level the raise needs; at least the previous raise's.")]
+        public int Level = 1;
+        [Min(0)]
+        public int GoldCost;
+        [Tooltip("A skill book taken from the character's inventory, or from the stash in the hub; empty for none.")]
+        public ItemAsset? Book;
+        [Header("Values")]
+        [Min(0)]
+        public int CooldownTicks;
+        [Min(0)]
+        public int DamagePercent;
+        [Min(0)]
+        public int MagicDamagePercent;
+        [Range(0, 100)]
+        public int HealPercent;
+        [Min(0)]
+        public int HealAmount;
+        [Min(0)]
+        [Tooltip("The strength of the skill's effect on this level: a percent of its effect asset's modifiers and damage per second; above 0 on a skill with an effect, 100 on one without.")]
+        public int EffectPowerPercent = 100;
+        [Tooltip("A passive's: its stat changes on this level, naming level 1's stats in the same order.")]
+        public List<StatModifierEntry> PassiveModifiers = new List<StatModifierEntry>();
+    }
+}

@@ -432,7 +432,7 @@ namespace Pit.Tests.Progression
         {
             var rat = Rats(sim).Single();
             sim.EntityManager.SetComponentData(rat, new Health { Current = 1 });
-            sim.EntityManager.GetBuffer<ActiveEffect>(rat).Add(new ActiveEffect { EffectId = new ContentId("poison"), Source = source, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(rat).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, Source = source, RemainingTicks = 50 });
             return rat;
         }
 

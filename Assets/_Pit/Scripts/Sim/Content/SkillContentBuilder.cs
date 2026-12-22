@@ -1,0 +1,378 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Pit.Sim.AI;
+using Unity.Entities;
+
+namespace Pit.Sim.Content
+{
+    /// <summary>
+    /// Bakes the skills and the effects, and checks how other content uses them: a skill's weapon and armor
+    /// requirements, a buff's chance and an enemy skill's reach.
+    /// </summary>
+    internal sealed class SkillContentBuilder
+    {
+        private readonly ContentKeys _keys;
+
+        public SkillContentBuilder(ContentKeys keys)
+        {
+            _keys = keys;
+        }
+
+        public void BuildSkills(ref BlobBuilder builder, ref ContentBlob root, List<SkillDefinition> definitions, KnownIds ids)
+        {
+            var sorted = _keys.SortById(definitions, skill => skill.Key);
+            var array = builder.Allocate(ref root.Skills, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.Target = definition.Target;
+                entry.Range = definition.Range;
+                entry.Kind = definition.Kind;
+                entry.ImpactTicks = definition.ImpactTicks;
+                entry.EffectId = _keys.ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key);
+                entry.EffectChancePermille = definition.EffectChancePermille;
+                entry.IsPassive = definition.IsPassive;
+                entry.InventorySlotBonus = definition.InventorySlotBonus;
+                entry.AllowsDualWield = definition.AllowsDualWield;
+                entry.Weapons = definition.Weapons;
+                entry.Armors = definition.Armors;
+                RejectBadRequirements(definition);
+                bool hasPassiveData = definition.PassiveModifiers.Count > 0 || definition.InventorySlotBonus != 0 || definition.AllowsDualWield;
+                if (definition.InventorySlotBonus < 0 || (hasPassiveData && !definition.IsPassive))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}': only a passive skill has passive modifiers, allows dual wield or has a non-negative inventory slot bonus.");
+                }
+
+                var first = definition.FirstLevel;
+                RejectBadLevelNumbers(definition.Key, first, 1, 1);
+                if (first.Heals && definition.Target == SkillTarget.Enemy)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' heals {definition.HealPercent}% + {definition.HealAmount}, but an Enemy skill heals nobody.");
+                }
+
+                // Damage is requested for every target, so a Self, Ally or Group skill with damage would hurt friends.
+                bool damagesFriends = first.Damages && definition.Target != SkillTarget.Enemy;
+                if (!(definition.Range >= 0f) || damagesFriends)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' needs Range ≥ 0, and only an Enemy skill deals damage.");
+                }
+
+                // A Group skill reaches the members within its Range, so without one it would reach only its user.
+                if (definition.Target == SkillTarget.Group && !(definition.Range > 0f))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}': a Group skill needs Range > 0, the radius it reaches.");
+                }
+
+                bool passiveImpact = definition.IsPassive && definition.ImpactTicks != 0;
+                if (definition.ImpactTicks < 0 || definition.ImpactTicks > ContentBlobBuilder.MaxImpactTicks || passiveImpact)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' has ImpactTicks {definition.ImpactTicks}; it must be 0…{ContentBlobBuilder.MaxImpactTicks}, and 0 for a passive skill.");
+                }
+
+                BuildLevels(ref builder, ref entry, definition, first, ids);
+            }
+        }
+
+        /// <summary>
+        /// Bakes level 1 from the skill's own fields (effect power 100, no needs: learning's are on the class), then each
+        /// raise as the next level, checked against level 1's shape and the previous level's needs.
+        /// </summary>
+        private void BuildLevels(ref BlobBuilder builder, ref SkillBlob entry, SkillDefinition definition, SkillLevelDefinition first, KnownIds ids)
+        {
+            bool changesSlots = definition.AllowsDualWield || definition.InventorySlotBonus != 0;
+            if (changesSlots && definition.Raises.Count > 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' allows dual wield or adds inventory slots, so it has one level and no raises.");
+            }
+
+            var levels = builder.Allocate(ref entry.Levels, 1 + definition.Raises.Count);
+            BuildLevel(ref builder, ref levels[0], first, default, entry.Id);
+            var previous = first;
+            int previousLevel = 1;
+            for (int r = 0; r < definition.Raises.Count; r++)
+            {
+                var raise = definition.Raises[r];
+                int level = r + 2;
+                RejectBadLevelNumbers(definition.Key, raise, level, previousLevel);
+                RejectChangedShape(definition, first, raise, level);
+                RejectUnchanged(definition, previous, raise, level);
+                var bookId = _keys.ResolveOptional(raise.Book, ids.Items, "item", definition.Key);
+                if (!bookId.IsNone && !ids.SkillBooks.Contains(bookId))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} needs '{raise.Book}', which is not a SkillBook.");
+                }
+
+                var needs = new SkillNeedsBlob { Level = raise.Level, GoldCost = raise.GoldCost, BookItemId = bookId };
+                BuildLevel(ref builder, ref levels[r + 1], raise, needs, entry.Id);
+                previous = raise;
+                previousLevel = raise.Level;
+            }
+        }
+
+        /// <summary>
+        /// One check for every level, level 1 included: its needs and values are never negative, its heal percent is at most
+        /// 100, and the character level it needs is at least the previous level's (level 1 needs none of its own: 1).
+        /// </summary>
+        private void RejectBadLevelNumbers(string skillKey, SkillLevelDefinition values, int level, int previousLevel)
+        {
+            bool badNeeds = values.Level < previousLevel || values.GoldCost < 0;
+            bool badValues = values.CooldownTicks < 0 || values.DamagePercent < 0 || values.MagicDamagePercent < 0 || values.HealAmount < 0 || values.EffectPowerPercent < 0;
+            if (badNeeds || badValues || values.HealPercent < 0 || values.HealPercent > 100)
+            {
+                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{skillKey}' level {level} needs character level {values.Level} (at least the previous level's {previousLevel}) and gold {values.GoldCost}; its gold, cooldown, damage percents, heal and effect power must be ≥ 0, its heal percent at most 100.");
+            }
+        }
+
+        /// <summary>
+        /// Every level has level 1's shape (M3 [builder]): it damages, heals, applies the effect and has a cooldown on every
+        /// level or on none (a skill without an effect keeps effect power 100), and a passive's modifiers name level 1's stats
+        /// in its order.
+        /// </summary>
+        private void RejectChangedShape(SkillDefinition definition, SkillLevelDefinition first, SkillLevelDefinition raise, int level)
+        {
+            bool hasEffect = !string.IsNullOrEmpty(definition.Effect);
+            bool effectChanged = hasEffect ? raise.EffectPowerPercent <= 0 : raise.EffectPowerPercent != 100;
+            bool modifiersChanged = raise.PassiveModifiers.Count != first.PassiveModifiers.Count;
+            for (int m = 0; !modifiersChanged && m < raise.PassiveModifiers.Count; m++)
+            {
+                modifiersChanged = raise.PassiveModifiers[m].Stat != first.PassiveModifiers[m].Stat;
+            }
+
+            bool cooldownChanged = (raise.CooldownTicks > 0) != (first.CooldownTicks > 0);
+            if (raise.Damages != first.Damages || raise.Heals != first.Heals || effectChanged || cooldownChanged || modifiersChanged)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes the skill's shape: it must damage, heal, apply its effect (power above 0; 100 without an effect) and have a cooldown exactly as level 1 does, and its passive modifiers name level 1's stats in the same order.");
+            }
+        }
+
+        /// <summary>
+        /// A raise changes at least one value its tooltip shows against the level before it (M3 [builder]): a damage percent,
+        /// the heal, the effect's strength, the cooldown or a passive modifier's flat or percent part, so the tooltip's
+        /// "Next level:" always lists something.
+        /// </summary>
+        private void RejectUnchanged(SkillDefinition definition, SkillLevelDefinition previous, SkillLevelDefinition raise, int level)
+        {
+            bool isChanged = raise.CooldownTicks != previous.CooldownTicks
+                || raise.DamagePercent != previous.DamagePercent
+                || raise.MagicDamagePercent != previous.MagicDamagePercent
+                || raise.HealPercent != previous.HealPercent
+                || raise.HealAmount != previous.HealAmount
+                || raise.EffectPowerPercent != previous.EffectPowerPercent;
+            // RejectChangedShape ran first: both lists name the same stats in the same order.
+            for (int m = 0; !isChanged && m < raise.PassiveModifiers.Count; m++)
+            {
+                isChanged = raise.PassiveModifiers[m].Flat != previous.PassiveModifiers[m].Flat || raise.PassiveModifiers[m].Percent != previous.PassiveModifiers[m].Percent;
+            }
+
+            if (!isChanged)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes nothing against level {level - 1}: it must change a damage percent, the heal, the effect power, the cooldown or a passive modifier.");
+            }
+        }
+
+        private void BuildLevel(ref BlobBuilder builder, ref SkillLevelBlob level, SkillLevelDefinition definition, SkillNeedsBlob needs, ContentId skillId)
+        {
+            level.CooldownTicks = definition.CooldownTicks;
+            level.DamagePercent = definition.DamagePercent;
+            level.MagicDamagePercent = definition.MagicDamagePercent;
+            level.HealPercent = definition.HealPercent;
+            level.HealAmount = definition.HealAmount;
+            level.EffectPowerPercent = definition.EffectPowerPercent;
+            level.Needs = needs;
+            var modifiers = builder.Allocate(ref level.PassiveModifiers, definition.PassiveModifiers.Count);
+            for (int m = 0; m < definition.PassiveModifiers.Count; m++)
+            {
+                // Tagged only with the skill, so they are rebuilt with the other permanent modifiers.
+                var modifier = definition.PassiveModifiers[m];
+                modifier.SourceSkillId = skillId;
+                modifier.SourceItemId = default;
+                modifier.SourceEffectId = default;
+                modifier.SourceSetId = default;
+                modifiers[m] = modifier;
+            }
+        }
+
+        /// <summary>
+        /// Effects with their exclusive group baked as the id of its name (none for an empty one); only a buff may have a
+        /// group (Yura, 2026-12-21, Plan 06 M3).
+        /// </summary>
+        public void BuildEffects(ref BlobBuilder builder, ref ContentBlob root, List<EffectDefinition> definitions)
+        {
+            var sorted = _keys.SortById(definitions, effect => effect.Key);
+            var array = builder.Allocate(ref root.Effects, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                if (definition.DurationTicks <= 0)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' must last at least one tick.");
+                }
+
+                bool hasGroup = !string.IsNullOrEmpty(definition.ExclusiveGroup);
+                if (hasGroup && definition.IsDebuff)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' is a debuff in the exclusive group '{definition.ExclusiveGroup}'; only buffs have groups.");
+                }
+
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.IsDebuff = definition.IsDebuff;
+                entry.DurationTicks = definition.DurationTicks;
+                entry.DamagePerSecond = definition.DamagePerSecond;
+                entry.GroupId = hasGroup ? new ContentId(definition.ExclusiveGroup) : default;
+                var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
+                for (int m = 0; m < definition.Modifiers.Count; m++)
+                {
+                    // Modifiers applied by an effect are tagged only with it, so they can be removed when it expires.
+                    var modifier = definition.Modifiers[m];
+                    modifier.SourceEffectId = entry.Id;
+                    modifier.SourceItemId = default;
+                    modifier.SourceSkillId = default;
+                    modifier.SourceSetId = default;
+                    modifiers[m] = modifier;
+                }
+            }
+        }
+
+        /// <summary>
+        /// A skill's requirements hold only known type bits (several mean "any of these"), and an armor type only on a
+        /// passive: active skills are bound only to weapon types (Yura, 2026-12-21). A passive that changes slots
+        /// (AllowsDualWield, InventorySlotBonus) takes none, so taking a weapon off never drops the off hand's weapon or
+        /// shrinks a filled inventory.
+        /// </summary>
+        private void RejectBadRequirements(SkillDefinition definition)
+        {
+            bool hasUnknownBits = (definition.Weapons & ~ContentBlobBuilder.KnownWeaponTypes) != WeaponType.None || (definition.Armors & ~ContentBlobBuilder.KnownArmorTypes) != ArmorType.None;
+            bool changesSlots = definition.AllowsDualWield || definition.InventorySlotBonus != 0;
+            if (hasUnknownBits || (definition.Armors != ArmorType.None && !definition.IsPassive) || (IsBound(definition) && changesSlots))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' needs weapon types {definition.Weapons} and armor types {definition.Armors}; only known types, an armor type only on a passive skill, and none on a passive that allows dual wield or adds inventory slots.");
+            }
+        }
+
+        /// <summary>Whether the skill needs any weapon or armor type.</summary>
+        private bool IsBound(SkillDefinition skill)
+        {
+            return skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
+        }
+
+        /// <summary>
+        /// Skills used where no equipment is asked for and no level is kept take no requirement (M2 [builder]) and no raises
+        /// (M3 [builder]): a class's basic attack (a character can always swing, and it keeps one level), a consumable's use
+        /// skill (a potion works in any hands; its values are its level 1) and an enemy's basic attack and skills (enemies
+        /// hold nothing and count as level 1). An unknown key is left to the reference checks.
+        /// </summary>
+        public void RejectBoundOrRaisedFixedSkills(ContentDefinitions definitions)
+        {
+            foreach (var characterClass in definitions.Classes)
+            {
+                RejectBoundOrRaised(definitions.Skills, characterClass.BasicAttackSkill, $"the basic attack of class '{characterClass.Key}'");
+            }
+
+            foreach (var item in definitions.Items)
+            {
+                RejectBoundOrRaised(definitions.Skills, item.UseSkill, $"the use skill of item '{item.Key}'");
+            }
+
+            foreach (var enemy in definitions.Enemies)
+            {
+                RejectBoundOrRaised(definitions.Skills, enemy.BasicAttackSkill, $"the basic attack of enemy '{enemy.Key}'");
+                foreach (var skillKey in enemy.Skills)
+                {
+                    RejectBoundOrRaised(definitions.Skills, skillKey, $"a skill of enemy '{enemy.Key}'");
+                }
+            }
+        }
+
+        /// <summary>
+        /// A skill's level 2 needs a character level at least the one each class's Learnable entry for the skill needs (M3
+        /// [builder]), so raising a skill never asks less than learning it did. Runs after the classes and the skills are
+        /// resolved, so every key is known.
+        /// </summary>
+        public void RejectRaiseBelowLearning(ContentDefinitions definitions)
+        {
+            foreach (var characterClass in definitions.Classes)
+            {
+                foreach (var learnable in characterClass.Learnable)
+                {
+                    var skill = definitions.Skills.Find(definition => definition.Key == learnable.Skill);
+                    if (skill.Raises.Count > 0 && skill.Raises[0].Level < learnable.Level)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' level 2 needs character level {skill.Raises[0].Level}, below the level {learnable.Level} class '{characterClass.Key}' learns it at (its Learnable entry).");
+                    }
+                }
+            }
+        }
+
+        private void RejectBoundOrRaised(List<SkillDefinition> skills, string? skillKey, string use)
+        {
+            var skill = string.IsNullOrEmpty(skillKey) ? null : skills.Find(definition => definition.Key == skillKey);
+            if (skill != null && IsBound(skill))
+            {
+                throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it takes no weapon or armor type; it has {skill.Weapons} and {skill.Armors}.");
+            }
+
+            if (skill != null && skill.Raises.Count > 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it has one level; it has {skill.Raises.Count} raises.");
+            }
+        }
+
+        /// <summary>
+        /// A buff always lands (only a debuff rolls its chance against debuff resist), so a skill whose effect is not a
+        /// debuff (its EffectDefinition.IsDebuff, the flag the simulation reads) must carry EffectChancePermille 1000.
+        /// Runs after the effects are resolved, so every effect key is known.
+        /// </summary>
+        public void RejectChancyBuffs(ContentDefinitions definitions)
+        {
+            foreach (var skill in definitions.Skills)
+            {
+                if (string.IsNullOrEmpty(skill.Effect) || skill.EffectChancePermille >= 1000)
+                {
+                    continue;
+                }
+
+                var effect = definitions.Effects.Find(definition => definition.Key == skill.Effect);
+                if (!effect.IsDebuff)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}': a buff's effect always applies; EffectChancePermille must be 1000.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// No enemy's basic attack or enemy-targeted skill may reach beyond <see cref="DecisionRules.MinSearchRadius"/>, so
+        /// nothing hits a character from outside its search distance. Skipped without a search range (the default rules).
+        /// Runs after the skills are resolved, so every key is known.
+        /// </summary>
+        public void RejectLongEnemyReach(ContentDefinitions definitions, DecisionRules decisions)
+        {
+            if (decisions.MinSearchRadius <= 0f)
+            {
+                return;
+            }
+
+            foreach (var enemy in definitions.Enemies)
+            {
+                RejectLongReach(enemy.Key, enemy.BasicAttackSkill, definitions.Skills, decisions.MinSearchRadius);
+                foreach (var skillKey in enemy.Skills)
+                {
+                    RejectLongReach(enemy.Key, skillKey, definitions.Skills, decisions.MinSearchRadius);
+                }
+            }
+        }
+
+        private void RejectLongReach(string enemyKey, string skillKey, List<SkillDefinition> skills, float minSearchRadius)
+        {
+            var skill = skills.Find(definition => definition.Key == skillKey);
+            if (skill.Target == SkillTarget.Enemy && skill.Range > minSearchRadius)
+            {
+                throw new ArgumentOutOfRangeException(nameof(skills), $"Enemy '{enemyKey}' uses '{skillKey}' with Range {skill.Range.ToString(CultureInfo.InvariantCulture)}, beyond MinSearchRadius {minSearchRadius.ToString(CultureInfo.InvariantCulture)}: it would hit characters from outside their search distance.");
+            }
+        }
+    }
+}

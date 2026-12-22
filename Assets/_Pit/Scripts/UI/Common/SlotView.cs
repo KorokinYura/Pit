@@ -36,9 +36,10 @@ namespace Pit.UI.Common
         public PixelText LevelPixels = null!;
         public PixelText HotkeyPixels = null!;
 
-        // What the count's and the level's texts say.
+        // What the count's and the level's texts say: an item's +N, else a skill's N (0: none).
         private int _count = SlotLook.NoCount;
         private int _level;
+        private int _skillLevel;
         // The look of a dimmed slot's icon and background, and whether they have it.
         private DimmedLook _dimmed;
         private bool _isIconGrey;
@@ -112,11 +113,21 @@ namespace Pit.UI.Common
                 Count.SetText("{0}", _count);
             }
 
-            SetShown(Level, look.Level > 0);
-            if (look.Level != _level)
+            // An item's +N, else a skill's N, in the same corner.
+            int skillLevel = look.Level > 0 ? 0 : look.SkillLevel;
+            SetShown(Level, look.Level > 0 || skillLevel > 0);
+            if (look.Level != _level || skillLevel != _skillLevel)
             {
                 _level = look.Level;
-                Level.SetText("+{0}", _level);
+                _skillLevel = skillLevel;
+                if (_level > 0)
+                {
+                    Level.SetText("+{0}", _level);
+                }
+                else if (_skillLevel > 0)
+                {
+                    Level.SetText("{0}", _skillLevel);
+                }
             }
         }
 
@@ -125,6 +136,7 @@ namespace Pit.UI.Common
         {
             _count = SlotLook.NoCount;
             _level = 0;
+            _skillLevel = 0;
             ShowLit(false);
         }
 

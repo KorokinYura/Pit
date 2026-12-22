@@ -56,11 +56,22 @@ namespace Pit.Sim.Units
         public ContentId ItemId;
     }
 
+    /// <summary>
+    /// An effect on the unit. Its modifiers on the unit are its asset's scaled by <see cref="PowerPercent"/>, and so is its
+    /// damage per second; it keeps that strength until it is applied again (a raise of the skill doesn't change it).
+    /// </summary>
     public struct ActiveEffect : IBufferElementData
     {
         public ContentId EffectId;
         public Entity Source;
         public int RemainingTicks;
+        /// <summary>The level of the use that applied it.</summary>
+        public int Level;
+        /// <summary>
+        /// A percent of the effect asset's modifiers and damage per second: 100 is the asset's own strength, 0 no strength
+        /// at all (zero modifiers and no damage), so an effect made by hand (a test, a tool) sets 100.
+        /// </summary>
+        public int PowerPercent;
     }
 
     public struct EnemyUnit : IComponentData
@@ -83,6 +94,11 @@ namespace Pit.Sim.Units
         Swinging = 60,
         /// <summary>The user holds or wears none of the skill's types (SkillRequirements).</summary>
         RequirementsNotMet = 70,
+        /// <summary>
+        /// A buff, and nothing more, that none of its targets would take: each holds a higher level of it or of its group,
+        /// or an equal one with more time left than it would last (ExclusiveEffects).
+        /// </summary>
+        StrongerEffectActive = 80,
     }
 
     /// <summary>Outcome of the unit's last skill attempt; read by AI and UI.</summary>

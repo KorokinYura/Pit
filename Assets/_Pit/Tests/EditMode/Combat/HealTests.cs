@@ -147,7 +147,7 @@ namespace Pit.Tests.Combat
             using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
 
             ref var bandage = ref blob.Value.Skills[blob.Value.FindSkill(new ContentId("drink_bandage"))];
-            Assert.That((bandage.HealAmount, bandage.HealPercent, bandage.Heals), Is.EqualTo((30, 0, true)));
+            Assert.That((bandage.AtLevel(1).HealAmount, bandage.AtLevel(1).HealPercent, bandage.Heals), Is.EqualTo((30, 0, true)));
             Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("bandage"))].UseTrigger, Is.EqualTo(ConsumableTrigger.LowHealth));
         }
 

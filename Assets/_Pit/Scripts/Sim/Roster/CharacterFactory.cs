@@ -79,7 +79,7 @@ namespace Pit.Sim.Roster
             {
                 if (characterClass.SkillIds[s] != characterClass.BasicAttackSkillId)
                 {
-                    known.Add(new KnownSkill { SkillId = characterClass.SkillIds[s] });
+                    known.Add(new KnownSkill { SkillId = characterClass.SkillIds[s], Level = 1 });
                 }
             }
         }

@@ -23,11 +23,12 @@ namespace Pit.UI.Skills
         private readonly SlotLooks _looks;
         private readonly Tooltip _tooltip;
         private readonly SkillTooltip _skillTooltip;
+        private readonly SkillNeedsText _needsText;
         private readonly UiDrag _drag;
         // One for every window, owned by the world and disposed with it.
         private readonly EntityQuery _content;
 
-        public SkillsWindowFactory(World world, RosterReader roster, StashCounts stash, TickClock clock, ICharacterCommandSender commands, UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip, UiDrag drag)
+        public SkillsWindowFactory(World world, RosterReader roster, StashCounts stash, TickClock clock, ICharacterCommandSender commands, UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip, SkillNeedsText needsText, UiDrag drag)
         {
             _world = world;
             _roster = roster;
@@ -39,6 +40,7 @@ namespace Pit.UI.Skills
             _looks = looks;
             _tooltip = tooltip;
             _skillTooltip = skillTooltip;
+            _needsText = needsText;
             _drag = drag;
             _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
         }
@@ -47,7 +49,7 @@ namespace Pit.UI.Skills
 
         public void Prepare(WindowView view)
         {
-            view.GetComponent<SkillsView>().Attach(_config, _assets, _looks, _tooltip, _skillTooltip);
+            view.GetComponent<SkillsView>().Attach(_config, _assets, _looks, _tooltip, _skillTooltip, _needsText);
         }
 
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
