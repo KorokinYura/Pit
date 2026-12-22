@@ -16,6 +16,8 @@ namespace Pit.Sim.Combat
     /// in a stable order (see OrderDamage): per target, requests with a source first, then those without one, so a living
     /// attacker's blow takes a kill that sourceless damage over time would also make in the same tick. Once a target's
     /// health reaches 0, later requests are ignored, so the killing blow keeps the credit. Amounts below 1 are ignored.
+    /// An enemy also remembers the last unit of the other side that damaged it (LastAttacker): of several in one tick the
+    /// one with the highest PersistentId, the last in that order.
     /// Each applied damage request emits a HitEvent and each heal that restored at least 1 HP a HealEvent (with SimEvent,
     /// in the same order), so presentation can show the numbers. Requests are destroyed.
     /// </summary>
@@ -34,6 +36,7 @@ namespace Pit.Sim.Combat
             _requests = SystemAPI.QueryBuilder().WithAll<DamageRequest>().Build();
             _heals = SystemAPI.QueryBuilder().WithAll<HealRequest>().Build();
             state.RequireForUpdate(SystemAPI.QueryBuilder().WithAny<DamageRequest, HealRequest>().Build());
+            state.RequireForUpdate<SimClock>();
             // An event entity is created with its whole archetype: one structural change instead of three.
             // The event in the first slot, the SimEvent tag in the second.
             Span<ComponentType> eventTypes = stackalloc ComponentType[2];
@@ -52,6 +55,8 @@ namespace Pit.Sim.Combat
             var healths = SystemAPI.GetComponentLookup<Health>();
             var finalStats = SystemAPI.GetComponentLookup<FinalStats>(true);
             var lastDamagedBy = SystemAPI.GetComponentLookup<LastDamagedBy>();
+            var lastAttackers = SystemAPI.GetComponentLookup<LastAttacker>();
+            uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var teams = SystemAPI.GetComponentLookup<Team>(true);
@@ -100,6 +105,12 @@ namespace Pit.Sim.Combat
 
                 healths[damage.Target] = new Health { Current = math.max(0, healths[damage.Target].Current - damage.Amount) };
                 lastDamagedBy[damage.Target] = new LastDamagedBy { Source = damage.Source };
+                teams.TryGetComponent(damage.Target, out var targetTeam);
+                if (lastAttackers.HasComponent(damage.Target) && teams.TryGetComponent(damage.Source, out var sourceTeam) && sourceTeam.Value != targetTeam.Value)
+                {
+                    lastAttackers[damage.Target] = new LastAttacker { Unit = damage.Source, Tick = tick };
+                }
+
                 var place = new EventPlace(damage.Target, state.EntityManager, transforms);
                 var hitEvent = commands.CreateEntity(_hitEventArchetype);
                 commands.SetComponent(hitEvent, new HitEvent
@@ -108,7 +119,7 @@ namespace Pit.Sim.Combat
                     Source = damage.Source,
                     Amount = damage.Amount,
                     IsCritical = damage.IsCritical,
-                    TargetTeam = teams.TryGetComponent(damage.Target, out var team) ? team.Value : default,
+                    TargetTeam = targetTeam.Value,
                     LocationIndex = place.LocationIndex,
                     Position = place.Position,
                 });

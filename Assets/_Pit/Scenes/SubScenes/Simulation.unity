@@ -197,8 +197,9 @@ MonoBehaviour:
   MaxSearchNodes: 8000
   StuckDistance: 0.05
   ReturnHomeDistance: 0.2
+  RetaliationTicks: 50
   DefaultSearchRadius: 8
-  MinSearchRadius: 3
+  MinSearchRadius: 5
   MaxSearchRadius: 20
   RegroupDistance: 4
   RegroupStopDistance: 2

@@ -5,6 +5,7 @@ using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
+using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -19,11 +20,13 @@ namespace Pit.Sim.AI
     /// <summary>
     /// Writes intents for living enemies. Target: the nearest living player unit within AggroRange that the enemy can either
     /// walk to (connected on the nav grid) or hit from where it stands (one of its enemy-targeted skills covers it,
-    /// SkillReach: in range, and for a shot with a clear line). With a target the enemy uses the first enemy-targeted skill
-    /// that covers it and that it can use now (SkillUsability; its skills, then the basic attack); when the basic attack
-    /// covers it but none is usable now, or the target can't be walked to, it waits in place; otherwise it walks until the
-    /// basic attack covers the target, for a shot in range with its line blocked on toward the target; a swinging enemy
-    /// (Swing enabled) gets no ActionIntent until its swing has landed. Without a target it walks back home.
+    /// SkillReach: in range, and for a shot with a clear line); with none there, the unit that damaged it last (LastAttacker),
+    /// at any distance, for DecisionRules.RetaliationTicks after its last hit, while it is alive in the location, has not
+    /// fallen since and can be got at in the same way. With a target the enemy uses the first enemy-targeted skill that
+    /// covers it and that it can use now (SkillUsability; its skills, then the basic attack); when the basic attack covers it
+    /// but none is usable now, or the target can't be walked to, it waits in place; otherwise it walks until the basic attack
+    /// covers the target, for a shot in range with its line blocked on toward the target; a swinging enemy (Swing enabled)
+    /// gets no ActionIntent until its swing has landed. Without a target it walks back home.
     /// Every enemy's EnemyTarget is set to its target, or Entity.Null without one, every tick. Enemies are processed
     /// per location in registry order, then by PersistentId, so the result is deterministic.
     /// </summary>
@@ -39,6 +42,7 @@ namespace Pit.Sim.AI
         {
             _enemies = SystemAPI.QueryBuilder()
                 .WithAll<EnemyUnit, PersistentId, LocalTransform, BodyRadius, HomePosition, SkillCooldown, LocationId>()
+                .WithAll<LastAttacker>()
                 .WithAllRW<EnemyTarget>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
                 .WithPresent<Swing>()
@@ -64,13 +68,17 @@ namespace Pit.Sim.AI
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
+            var dead = SystemAPI.GetComponentLookup<Dead>(true);
             var collisionWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
             var context = new EnemyDecisionContext
             {
                 Rules = SystemAPI.GetSingleton<DecisionRules>(),
                 Tick = SystemAPI.GetSingleton<SimClock>().Tick,
                 Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
-                Sensor = new UnitSensor(collisionWorld, SystemAPI.GetSingleton<MovementRules>().SensorMargin, persistentIds, SystemAPI.GetComponentLookup<Dead>(true), radii, transforms),
+                Sensor = new UnitSensor(collisionWorld, SystemAPI.GetSingleton<MovementRules>().SensorMargin, persistentIds, dead, radii, transforms),
+                Living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), dead, state.EntityManager),
+                LastAttackers = SystemAPI.GetComponentLookup<LastAttacker>(true),
+                Fallen = SystemAPI.GetComponentLookup<Fallen>(true),
                 Combat = SystemAPI.GetSingleton<CombatRules>(),
                 Line = new ShotLine(collisionWorld),
                 Stats = SystemAPI.GetComponentLookup<FinalStats>(true),
@@ -159,9 +167,8 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The nearest player unit within AggroRange that the enemy can walk to or hit from here (CanHitFromHere, asked second:
-        /// a shot's line costs a ray). A target it can't walk to would make movement search the whole grid on every replan
-        /// and freeze the enemy, so one it can't hit from here either is ignored. <paramref name="canWalkTo"/> tells which case it is.
+        /// The nearest player unit within AggroRange that the enemy can get at (CanGetAt), else its attacker (TryGetAttacker)
+        /// when it can get at that one. <paramref name="canWalkTo"/> tells whether it can walk to the target.
         /// </summary>
         private bool TryFindTarget(Entity enemy, ref EnemyBlob definition, in NavGridView map, ref EnemyDecisionContext context, out Entity target, out bool canWalkTo)
         {
@@ -170,19 +177,48 @@ namespace Pit.Sim.AI
             context.Sensor.CollectNearestFirst(body, definition.AggroRange, CollisionLayers.Player, enemy, ref context.Sensed);
             for (int i = 0; i < context.Sensed.Length; i++)
             {
-                var candidate = context.Sensed[i];
-                var candidateBody = context.Body(candidate.Unit);
-                canWalkTo = map.AreConnected(startCell, map.ToCell(candidateBody.Position));
-                if (canWalkTo || CanHitFromHere(enemy, ref definition, body, candidateBody, ref context))
+                target = context.Sensed[i].Unit;
+                if (CanGetAt(enemy, ref definition, body, startCell, target, map, ref context, out canWalkTo))
                 {
-                    target = candidate.Unit;
                     return true;
                 }
+            }
+
+            if (TryGetAttacker(enemy, ref context, out target)
+                && CanGetAt(enemy, ref definition, body, startCell, target, map, ref context, out canWalkTo))
+            {
+                return true;
             }
 
             target = Entity.Null;
             canWalkTo = false;
             return false;
+        }
+
+        /// <summary>
+        /// The unit that damaged the enemy less than RetaliationTicks ago, while it is alive in the enemy's location and has
+        /// not fallen since that hit (one a Rejoin raised is forgotten). Most enemies without a target were not hit lately,
+        /// so the tick is asked first.
+        /// </summary>
+        private bool TryGetAttacker(Entity enemy, ref EnemyDecisionContext context, out Entity attacker)
+        {
+            var last = context.LastAttackers[enemy];
+            attacker = last.Unit;
+            return context.Tick - last.Tick < (uint)context.Rules.RetaliationTicks
+                && context.Living.IsAliveInLocationOf(attacker, enemy)
+                && !(context.Fallen.TryGetComponent(attacker, out var fall) && fall.HasFallenSince(last.Tick));
+        }
+
+        /// <summary>
+        /// The enemy can walk to the target or hit it from here (CanHitFromHere, asked second: a shot's line costs a ray). A
+        /// target it can't walk to would make movement search the whole grid on every replan and freeze the enemy, so one it
+        /// can't hit from here either is no target. <paramref name="canWalkTo"/> tells which case it is.
+        /// </summary>
+        private bool CanGetAt(Entity enemy, ref EnemyBlob definition, in UnitBody body, int2 startCell, Entity target, in NavGridView map, ref EnemyDecisionContext context, out bool canWalkTo)
+        {
+            var targetBody = context.Body(target);
+            canWalkTo = map.AreConnected(startCell, map.ToCell(targetBody.Position));
+            return canWalkTo || CanHitFromHere(enemy, ref definition, body, targetBody, ref context);
         }
 
         /// <summary>One of the enemy's enemy-targeted skills, the basic attack included, covers the target, usable now or not.</summary>
@@ -231,6 +267,9 @@ namespace Pit.Sim.AI
             public uint Tick;
             public BlobAssetReference<ContentBlob> Content;
             public UnitSensor Sensor;
+            public LivingUnits Living;
+            public ComponentLookup<LastAttacker> LastAttackers;
+            public ComponentLookup<Fallen> Fallen;
             public CombatRules Combat;
             /// <summary>Asked only through SkillReach.Covers: every question is a ray.</summary>
             public ShotLine Line;

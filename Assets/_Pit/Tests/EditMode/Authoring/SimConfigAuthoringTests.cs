@@ -50,10 +50,10 @@ namespace Pit.Tests.Authoring
             Assert.That(_authoring.CreateEffectRules(), Is.EqualTo(_expected.CreateEffectRules()));
             Assert.That(_authoring.CreateLevelingRules(), Is.EqualTo(_expected.CreateLevelingRules()));
             Assert.That(_authoring.CreateMovementRules(), Is.EqualTo(_expected.CreateMovementRules()));
-            // TestConfig searches beyond any test map so tests keep their targets; the game searches 8 within 3…20.
+            // TestConfig searches beyond any test map so tests keep their targets; the game searches 8 within 5…20.
             var expectedDecisions = _expected.CreateDecisionRules();
             expectedDecisions.DefaultSearchRadius = 8f;
-            expectedDecisions.MinSearchRadius = 3f;
+            expectedDecisions.MinSearchRadius = 5f;
             expectedDecisions.MaxSearchRadius = 20f;
             Assert.That(_authoring.CreateDecisionRules(), Is.EqualTo(expectedDecisions));
             Assert.That(ChancesOf(_authoring.CreateEnhancementRules()), Is.EqualTo(ChancesOf(_expected.CreateEnhancementRules())));
@@ -173,6 +173,39 @@ namespace Pit.Tests.Authoring
             _authoring.UnreachableRetryTicks = 0;
 
             Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("UnreachableRetryTicks"));
+        }
+
+        [Test]
+        public void CreateDecisionRules_CopiesRetaliationTicks()
+        {
+            _authoring.RetaliationTicks = 37;
+
+            Assert.That(_authoring.CreateDecisionRules().RetaliationTicks, Is.EqualTo(37));
+        }
+
+        [Test]
+        public void CreateDecisionRules_RetaliationTicksBelowOne_Throws()
+        {
+            _authoring.RetaliationTicks = 0;
+            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("RetaliationTicks"));
+
+            _authoring.RetaliationTicks = 1;
+            Assert.That(_authoring.CreateDecisionRules().RetaliationTicks, Is.EqualTo(1), "1 is valid");
+        }
+
+        /// <summary>
+        /// The shipped config, as the game bakes it: the search distance goes down to 5, the bandit archer's range (Yura), and
+        /// an enemy that nobody hits for 5 seconds goes home (Yura).
+        /// </summary>
+        [Test]
+        public void ShippedConfig_SearchRangeAndRetaliation()
+        {
+            using var subscene = new SimulationSubscene();
+            var shipped = subscene.Find<SimConfigAuthoring>();
+
+            var rules = shipped.CreateDecisionRules();
+            Assert.That((rules.MinSearchRadius, rules.DefaultSearchRadius, rules.MaxSearchRadius), Is.EqualTo((5f, 8f, 20f)));
+            Assert.That(rules.RetaliationTicks, Is.EqualTo(5 * shipped.TicksPerSecond), "5 seconds");
         }
 
         [Test]

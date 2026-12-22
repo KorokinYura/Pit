@@ -80,6 +80,17 @@ namespace Pit.Tests.Integration
             Assert.That(new SimStateHasher().Hash(sim), Is.Not.EqualTo(before));
         }
 
+        [Test]
+        public void LastAttacker_ChangesHash()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            var rat = sim.TickUntilEnemyIn("field");
+
+            AssertChangesHash(sim, "unit", () => sim.EntityManager.SetComponentData(rat, new LastAttacker { Unit = hero }));
+            AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(rat, new LastAttacker { Unit = hero, Tick = 7 }));
+        }
+
         /// <summary>What the interface's commands touch: a group's order and location, control, the skill bar and the manual order.</summary>
         [Test]
         public void Hash_ChangesWith_GroupOrder_Control_SkillBar_ManualOrder()

@@ -7,6 +7,11 @@ namespace Pit.Sim.AI
     {
         /// <summary>An idle enemy farther than this from its home walks back.</summary>
         public float ReturnHomeDistance;
+        /// <summary>
+        /// An enemy goes for its attacker beyond its aggro range (LastAttacker) until this many ticks have passed since
+        /// the last hit, then it walks home; at least 1.
+        /// </summary>
+        public int RetaliationTicks;
         /// <summary>A new character's SearchRadius (edge distance).</summary>
         public float DefaultSearchRadius;
         /// <summary>

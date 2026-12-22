@@ -25,7 +25,7 @@ namespace Pit.Tests.Support
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
     /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, appearance, fallen and the tick of its last fall, its body's location and position, on its way back after a Rejoin, health, mana, the fractions of both, position, swing, manual order),
     /// every group (target mode, location, members in order), every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
-    /// every enemy (location, health, position, effects, cooldowns, swing), every projectile in flight, spawn slot timers, every ground item, the random
+    /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit), every projectile in flight, spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
     /// compared bit for bit; a unit's effects count with their level and strength, its swing with its level.
     /// Two runs with equal hashes played out the same.
@@ -135,6 +135,9 @@ namespace Pit.Tests.Support
             {
                 Add(sim.EntityManager.GetSharedComponent<LocationId>(enemy).Index);
                 AddUnitState(sim, enemy);
+                var attacker = sim.EntityManager.GetComponentData<LastAttacker>(enemy);
+                Add(IdOf(sim, attacker.Unit));
+                Add((ulong)attacker.Tick);
             }
 
             AddProjectiles(sim);

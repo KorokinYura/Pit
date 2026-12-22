@@ -174,8 +174,9 @@ namespace Pit.Save.Load
         }
 
         /// <summary>
-        /// 0 (a save written before the distance was kept) or not a number loads as the default, silently; any other
-        /// value outside MinSearchRadius…MaxSearchRadius is clamped into it, with a warning.
+        /// 0 (a save written before the distance was kept) or not a number loads as the default, silently. One above 0 and
+        /// below MinSearchRadius loads as that minimum, silently too: it was valid before the minimum was raised. A negative
+        /// one or one above MaxSearchRadius is clamped into the range, with a warning.
         /// </summary>
         private float SearchRadiusOf(CharacterRecord record)
         {
@@ -185,7 +186,7 @@ namespace Pit.Save.Load
             }
 
             float radius = Math.Clamp(record.SearchRadius, _decisions.MinSearchRadius, _decisions.MaxSearchRadius);
-            if (radius != record.SearchRadius)
+            if (record.SearchRadius < 0f || record.SearchRadius > radius)
             {
                 _context.Warn($"Character '{record.Name}' has a search distance of {record.SearchRadius.ToString(CultureInfo.InvariantCulture)}; it is loaded as {radius.ToString(CultureInfo.InvariantCulture)}.");
             }

@@ -1188,11 +1188,29 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<Control>(sim.FindCharacter("a")).Mode, Is.EqualTo(ControlMode.Auto));
         }
 
+        /// <summary>A distance of 3, set while that was the minimum, in the game whose minimum is 5 now: no repair, so no warning.</summary>
         [Test]
-        public void Load_SearchRadiusBelowMin_ClampedWithWarning()
+        public void SearchRadius_BelowRaisedMinimum_SilentlyRaised()
+        {
+            var save = SaveOf(world => world.SetSearchRadius(world.Hire("a", "warrior"), 3f));
+            Assert.That(save.Characters.Single().SearchRadius, Is.EqualTo(3f), "precondition");
+            using var sim = new SimTestWorld(ticks: 1);
+            var rules = sim.GetSingleton<DecisionRules>();
+            rules.MinSearchRadius = 5f;
+            sim.SetSingleton(rules);
+
+            var report = _loader.Load(sim.World, _serializer.Deserialize(_serializer.Serialize(save)));
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<SearchRadius>(sim.FindCharacter("a")).Value, Is.EqualTo(5f));
+            Assert.That(_writer.Write(sim.World).Characters.Single().SearchRadius, Is.EqualTo(5f), "the next save");
+        }
+
+        [Test]
+        public void SearchRadius_Negative_ClampedWithWarning()
         {
             var save = SaveOf(world => world.Hire("a", "warrior"));
-            save.Characters.Single().SearchRadius = 1f;
+            save.Characters.Single().SearchRadius = -1f;
 
             using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
 
@@ -1202,7 +1220,7 @@ namespace Pit.Tests.Save
         }
 
         [Test]
-        public void Load_SearchRadiusAboveMax_ClampedWithWarning()
+        public void SearchRadius_AboveMaximum_ClampedWithWarning()
         {
             var save = SaveOf(world => world.Hire("a", "warrior"));
             save.Characters.Single().SearchRadius = 5000f;

@@ -73,7 +73,7 @@ namespace Pit.Sim.Combat
                 var projectile = projectiles[i];
                 int locationIndex = state.EntityManager.GetSharedComponent<LocationId>(entities[i]).Index;
                 int skillIndex = content.Value.FindSkill(projectile.SkillId);
-                if (skillIndex < 0 || !living.IsAliveIn(projectile.Target, locationIndex) || HasFallenSince(projectile, fallen))
+                if (skillIndex < 0 || !living.IsAliveIn(projectile.Target, locationIndex) || HasTargetFallen(projectile, fallen))
                 {
                     commands.DestroyEntity(entities[i]);
                     continue;
@@ -131,11 +131,11 @@ namespace Pit.Sim.Combat
 
         /// <summary>
         /// Whether the target, alive now, fell after the launch: a Rejoin may raise it before the next step of the flight, so
-        /// it is never seen dead. Fallen keeps the tick of the last fall once the character is raised (FallenMembers.Raise).
+        /// it is never seen dead. An enemy never falls.
         /// </summary>
-        private bool HasFallenSince(in Projectile projectile, ComponentLookup<Fallen> fallen)
+        private bool HasTargetFallen(in Projectile projectile, ComponentLookup<Fallen> fallen)
         {
-            return fallen.TryGetComponent(projectile.Target, out var fall) && fall.Tick >= projectile.LaunchTick;
+            return fallen.TryGetComponent(projectile.Target, out var fall) && fall.HasFallenSince(projectile.LaunchTick);
         }
 
         /// <summary>
