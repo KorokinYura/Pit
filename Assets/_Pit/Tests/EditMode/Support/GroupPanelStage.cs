@@ -84,6 +84,7 @@ namespace Pit.Tests.Support
                 TopBar.Attach(Ui.Config, Tooltip);
                 Focus = new RosterFocus(Sim.World, Roster, Watched, Selection, Camera, Orders);
                 HealEdits = new HealThresholdEdits(CharacterOrders);
+                ManaEdits = new ManaThresholdEdits(CharacterOrders);
                 SearchEdits = new SearchRadiusEdits(CharacterOrders);
                 Reorders = new GroupReorders(GroupOrders, Roster, Clock);
                 Stash = new StashReader(Sim.World);
@@ -176,6 +177,8 @@ namespace Pit.Tests.Support
         public RecordingCharacterSender CharacterOrders { get; } = new RecordingCharacterSender();
 
         public HealThresholdEdits HealEdits { get; } = null!;
+
+        public ManaThresholdEdits ManaEdits { get; } = null!;
 
         public SearchRadiusEdits SearchEdits { get; } = null!;
 
@@ -275,6 +278,7 @@ namespace Pit.Tests.Support
             Watched.Refresh();
             Clock.Observe(_now);
             HealEdits.Send(Clock.Tick);
+            ManaEdits.Send(Clock.Tick);
             SearchEdits.Send(Clock.Tick);
             Selection.Sync();
             Camera.Sync();
@@ -365,7 +369,7 @@ namespace Pit.Tests.Support
 
         private StatsWindowFactory CreateStatsFactory()
         {
-            return new StatsWindowFactory(Sim.World, Roster, Clock, HealEdits, SearchEdits, Ui.Config, Parts.Facts, Tooltip);
+            return new StatsWindowFactory(Sim.World, Roster, Clock, HealEdits, ManaEdits, SearchEdits, Ui.Config, Parts.Facts, Tooltip);
         }
 
         /// <summary>A character's window, opened or brought to the front, and the frame that fills it: its view.</summary>

@@ -25,6 +25,8 @@ namespace Pit.Sim.Core
         public float LocationSpacing;
         /// <summary>A new character's HealThreshold: below this percent of MaxHp autobattle drinks a healing potion.</summary>
         public int DefaultHealThresholdPercent;
+        /// <summary>A new character's ManaThreshold: below this percent of MaxMana autobattle drinks a mana potion.</summary>
+        public int DefaultManaThresholdPercent;
         /// <summary>How many quests the quest log holds at once.</summary>
         public int MaxActiveQuests;
         /// <summary>How many ticks a character stays fallen before Rejoin can bring it back into its group's location.</summary>

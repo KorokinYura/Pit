@@ -359,7 +359,13 @@ namespace Pit.Tests.Support
         /// <summary>Requests a character's heal threshold and runs one tick.</summary>
         public void SetHealThreshold(Entity character, int percent)
         {
-            Request(new SetHealThresholdRequest { Character = character, Percent = percent });
+            Request(new SetThresholdRequest { Character = character, Kind = ThresholdKind.Heal, Percent = percent });
+        }
+
+        /// <summary>Requests a character's mana threshold and runs one tick.</summary>
+        public void SetManaThreshold(Entity character, int percent)
+        {
+            Request(new SetThresholdRequest { Character = character, Kind = ThresholdKind.Mana, Percent = percent });
         }
 
         /// <summary>Requests a character's autobattle search distance and runs one tick.</summary>
@@ -384,6 +390,22 @@ namespace Pit.Tests.Support
         public void SetMana(Entity unit, int current, int fraction = 0)
         {
             EntityManager.SetComponentData(unit, new Mana { Current = current, Fraction = fraction });
+        }
+
+        /// <summary>How many of an item an inventory (a character's or the stash's) holds, over all its slots.</summary>
+        public int CountOf(Entity owner, string itemKey)
+        {
+            var id = new ContentId(itemKey);
+            int count = 0;
+            foreach (var slot in EntityManager.GetBuffer<InventorySlot>(owner, true))
+            {
+                if (slot.ItemId == id)
+                {
+                    count += slot.Count;
+                }
+            }
+
+            return count;
         }
 
         /// <summary>
@@ -657,6 +679,13 @@ namespace Pit.Tests.Support
         {
             var request = EntityManager.CreateEntity();
             EntityManager.AddComponentData(request, new HealRequest { Target = target, Amount = amount });
+        }
+
+        /// <summary>Requests mana for the next tick, as a skill that restores mana would.</summary>
+        public void RequestMana(Entity target, int amount)
+        {
+            var request = EntityManager.CreateEntity();
+            EntityManager.AddComponentData(request, new RestoreManaRequest { Target = target, Amount = amount });
         }
 
         /// <summary>Sets and enables the unit's ActionIntent to use a skill on a target.</summary>

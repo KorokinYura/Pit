@@ -170,6 +170,7 @@ MonoBehaviour:
   SkillBarSlotCount: 30
   StartingActiveCharacterLimit: 3
   DefaultHealThresholdPercent: 50
+  DefaultManaThresholdPercent: 30
   MaxActiveQuests: 5
   RejoinDelayTicks: 0
   HandOverDistance: 2

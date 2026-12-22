@@ -1477,6 +1477,49 @@ namespace Pit.Tests.Content
             AssertEachThrows<ArgumentOutOfRangeException>(cases);
         }
 
+        /// <summary>Each level bakes its own mana restore (Plan 06 M4), and a change of it alone is a change worth a raise.</summary>
+        [Test]
+        public void Build_ManaRestore_OfEachLevel()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "second_wind").ManaPercent = 10;
+            Skill(definitions, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 3, CooldownTicks = 300, HealPercent = 30, ManaPercent = 25 });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var baked = ref blob.Value.Skills[blob.Value.FindSkill(new ContentId("second_wind"))];
+            Assert.That((baked.AtLevel(1).ManaPercent, baked.AtLevel(2).ManaPercent, baked.RestoresMana), Is.EqualTo((10, 25, true)));
+            Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("battle_cry"))].RestoresMana, Is.False);
+        }
+
+        /// <summary>
+        /// A mana restore is 0…100 percent, on every level or on none, and only on an active skill for the user's own side.
+        /// </summary>
+        [Test]
+        public void Build_BadManaRestore_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, "second_wind").ManaPercent = -1, "'second_wind'"),
+                (d => Skill(d, "second_wind").ManaPercent = 101, "'second_wind'"),
+                (d => Skill(d, "whirlwind").ManaPercent = 10, "'whirlwind'"),
+                (d => Skill(d, "toughness").ManaPercent = 10, "'toughness'"),
+                (d =>
+                {
+                    Skill(d, "second_wind").ManaPercent = 10;
+                    Skill(d, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 3, CooldownTicks = 300, HealPercent = 40 });
+                }, "'second_wind'"),
+                (d => Skill(d, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 3, CooldownTicks = 300, HealPercent = 40, ManaPercent = 10 }), "'second_wind'"),
+                (d =>
+                {
+                    Skill(d, "second_wind").ManaPercent = 10;
+                    Skill(d, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 3, CooldownTicks = 300, HealPercent = 40, ManaPercent = 101 });
+                }, "'second_wind'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
         /// <summary>
         /// A skill's level 2 needs a character level at least the one every class's Learnable entry for it needs, so a skill
         /// is never raised below the level it is learned at; the error names the skill and the class. The warrior learns

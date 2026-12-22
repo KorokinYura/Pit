@@ -129,6 +129,7 @@ namespace Pit.Tests.UI
         public void Use_HealPotion_RestoresAndCooldown_NoRange()
         {
             AssertLines(_facts.Use(Id("heal_potion")), "Restores 40% of maximum health", "Cooldown 3 s");
+            AssertLines(_facts.Use(Id("mana_potion")), "Restores 40% of maximum mana", "Cooldown 3 s");
             AssertLines(_facts.Use(Id("rage_potion")), "Physical attack +30% for 20 s", "Cooldown 3 s");
             // A use skill's reach is no part of a use.
             AssertLines(_facts.Use(Id("fire_flask")), "Physical defense -2, 4 damage per second for 3 s", "Cooldown 1 s");
@@ -195,6 +196,14 @@ namespace Pit.Tests.UI
             AssertLines(_facts.NextLevel(Id("mana_strike"), 2), "Next level:", "Damage 140% of physical attack", "Cooldown 4 s");
             AssertLines(_facts.NextLevel(Id("mana_strike"), 3), "Next level:", "Costs 0 mana", "Cooldown 3 s");
             AssertLines(_facts.Skill(Id("mana_strike"), 4), "Damage 140% of physical attack", "Range 0.5", "Cooldown 3 s");
+        }
+
+        /// <summary>A mana restore stands after a heal, and among the next level's lines when it differs.</summary>
+        [Test]
+        public void Skill_Tooltip_ManaRestore()
+        {
+            AssertLines(_facts.Skill(Id("deep_breath"), 1), "Restores 10% of maximum health", "Restores 20% of maximum mana", "Cooldown 30 s");
+            AssertLines(_facts.NextLevel(Id("deep_breath"), 1), "Next level:", "Restores 25% of maximum mana");
         }
 
         /// <summary>
@@ -428,6 +437,15 @@ namespace Pit.Tests.UI
             });
             content.Skills.Add(new SkillDefinition { Key = "bolt", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, MagicDamagePercent = 100, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "hybrid_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "deep_breath",
+                Target = SkillTarget.Self,
+                CooldownTicks = 300,
+                HealPercent = 10,
+                ManaPercent = 20,
+                Raises = { new SkillLevelDefinition { CooldownTicks = 300, HealPercent = 10, ManaPercent = 25 } },
+            });
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5 });
             content.Skills.Add(new SkillDefinition
             {

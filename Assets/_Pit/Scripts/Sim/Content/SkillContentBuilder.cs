@@ -55,6 +55,11 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' heals {definition.HealPercent}% + {definition.HealAmount}, but an Enemy skill heals nobody.");
                 }
 
+                if (first.RestoresMana && (definition.IsPassive || definition.Target == SkillTarget.Enemy))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' restores {definition.ManaPercent}% of max mana, but only an active Self, Ally or Group skill restores mana.");
+                }
+
                 // Damage is requested for every target, so a Self, Ally or Group skill with damage would hurt friends.
                 bool damagesFriends = first.Damages && definition.Target != SkillTarget.Enemy;
                 if (!(definition.Range >= 0f) || damagesFriends)
@@ -116,16 +121,17 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// One check for every level, level 1 included: its needs and values are never negative, its heal percent is at most
-        /// 100, and the character level it needs is at least the previous level's (level 1 needs none of its own: 1).
+        /// One check for every level, level 1 included: its needs and values are never negative, its heal and mana percents
+        /// are at most 100, and the character level it needs is at least the previous level's (level 1 needs none of its own: 1).
         /// </summary>
         private void RejectBadLevelNumbers(string skillKey, SkillLevelDefinition values, int level, int previousLevel)
         {
             bool badNeeds = values.Level < previousLevel || values.GoldCost < 0;
             bool badValues = values.CooldownTicks < 0 || values.DamagePercent < 0 || values.MagicDamagePercent < 0 || values.HealAmount < 0 || values.EffectPowerPercent < 0;
-            if (badNeeds || badValues || values.HealPercent < 0 || values.HealPercent > 100)
+            bool badShares = values.HealPercent < 0 || values.HealPercent > 100 || values.ManaPercent < 0 || values.ManaPercent > 100;
+            if (badNeeds || badValues || badShares)
             {
-                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{skillKey}' level {level} needs character level {values.Level} (at least the previous level's {previousLevel}) and gold {values.GoldCost}; its gold, cooldown, damage percents, heal and effect power must be ≥ 0, its heal percent at most 100.");
+                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{skillKey}' level {level} needs character level {values.Level} (at least the previous level's {previousLevel}) and gold {values.GoldCost}; its gold, cooldown, damage percents, heal and effect power must be ≥ 0, its heal and mana percents 0…100.");
             }
         }
 
@@ -142,9 +148,9 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// Every level has level 1's shape (M3 [builder]): it damages, heals, applies the effect and has a cooldown on every
-        /// level or on none (a skill without an effect keeps effect power 100), and a passive's modifiers name level 1's stats
-        /// in its order.
+        /// Every level has level 1's shape (M3 [builder]): it damages, heals, restores mana, applies the effect and has a
+        /// cooldown on every level or on none (a skill without an effect keeps effect power 100), and a passive's modifiers
+        /// name level 1's stats in its order.
         /// </summary>
         private void RejectChangedShape(SkillDefinition definition, SkillLevelDefinition first, SkillLevelDefinition raise, int level)
         {
@@ -157,17 +163,18 @@ namespace Pit.Sim.Content
             }
 
             bool cooldownChanged = (raise.CooldownTicks > 0) != (first.CooldownTicks > 0);
-            if (raise.Damages != first.Damages || raise.Heals != first.Heals || effectChanged || cooldownChanged || modifiersChanged)
+            bool resultChanged = raise.Damages != first.Damages || raise.Heals != first.Heals || raise.RestoresMana != first.RestoresMana;
+            if (resultChanged || effectChanged || cooldownChanged || modifiersChanged)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes the skill's shape: it must damage, heal, apply its effect (power above 0; 100 without an effect) and have a cooldown exactly as level 1 does, and its passive modifiers name level 1's stats in the same order.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes the skill's shape: it must damage, heal, restore mana, apply its effect (power above 0; 100 without an effect) and have a cooldown exactly as level 1 does, and its passive modifiers name level 1's stats in the same order.");
             }
         }
 
         /// <summary>
         /// A raise changes at least one value its tooltip shows against the level before it (M3 [builder]): a damage percent,
-        /// the heal, the effect's strength, the cooldown or a passive modifier's flat or percent part, so the tooltip's
-        /// "Next level:" always lists something. The mana cost doesn't count (M4): a raise that only costs more or less gives
-        /// nothing.
+        /// the heal, the mana restore, the effect's strength, the cooldown or a passive modifier's flat or percent part, so the
+        /// tooltip's "Next level:" always lists something. The mana cost doesn't count (M4): a raise that only costs more or
+        /// less gives nothing.
         /// </summary>
         private void RejectUnchanged(SkillDefinition definition, SkillLevelDefinition previous, SkillLevelDefinition raise, int level)
         {
@@ -176,6 +183,7 @@ namespace Pit.Sim.Content
                 || raise.MagicDamagePercent != previous.MagicDamagePercent
                 || raise.HealPercent != previous.HealPercent
                 || raise.HealAmount != previous.HealAmount
+                || raise.ManaPercent != previous.ManaPercent
                 || raise.EffectPowerPercent != previous.EffectPowerPercent;
             // RejectChangedShape ran first: both lists name the same stats in the same order.
             for (int m = 0; !isChanged && m < raise.PassiveModifiers.Count; m++)
@@ -185,7 +193,7 @@ namespace Pit.Sim.Content
 
             if (!isChanged)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes nothing against level {level - 1}: it must change a damage percent, the heal, the effect power, the cooldown or a passive modifier.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes nothing against level {level - 1}: it must change a damage percent, the heal, the mana restore, the effect power, the cooldown or a passive modifier.");
             }
         }
 
@@ -197,6 +205,7 @@ namespace Pit.Sim.Content
             level.MagicDamagePercent = definition.MagicDamagePercent;
             level.HealPercent = definition.HealPercent;
             level.HealAmount = definition.HealAmount;
+            level.ManaPercent = definition.ManaPercent;
             level.EffectPowerPercent = definition.EffectPowerPercent;
             level.Needs = needs;
             var modifiers = builder.Allocate(ref level.PassiveModifiers, definition.PassiveModifiers.Count);

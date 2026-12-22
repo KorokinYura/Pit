@@ -130,8 +130,11 @@ namespace Pit.Tests.Support
             Config.EnemyCritColor = new Color(1f, 0.6f, 0f);
             Config.CharacterHitColor = Color.red;
             Config.HealColor = Color.green;
-            Config.NumberSize = 0.4f;
-            Config.NumberStartHeight = 0.5f;
+            Config.ManaColor = Color.blue;
+            // The size and the start heights as the game ships them: whether two numbers of one tick overlap depends on all three.
+            Config.NumberSize = 0.35f;
+            Config.NumberStartHeight = 0.7f;
+            Config.ManaNumberStartHeight = 1.1f;
             Config.CritNumberScale = 1.5f;
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;

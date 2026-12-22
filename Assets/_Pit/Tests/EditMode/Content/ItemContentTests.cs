@@ -580,6 +580,48 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
+        /// The mana potion (Yura, 2026-12-22): 40% of the maximum at once, a 3-second cooldown of its own, stacked and priced
+        /// as the healing potion, looped by the mana threshold, sold by the general store.
+        /// </summary>
+        [Test]
+        public void ShippedManaPotion_AsTheHealingPotion_ForMana()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindItem(new ContentId("mana_potion"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "mana_potion ships");
+            ref var potion = ref content.Items[index];
+            ref var healing = ref content.Items[content.FindItem(new ContentId("heal_potion"))];
+            Assert.That((potion.Kind, potion.MaxStack, potion.Price, potion.IsSellable), Is.EqualTo((ItemKind.Consumable, healing.MaxStack, healing.Price, healing.IsSellable)));
+            Assert.That((potion.UseSkillId, potion.UseTrigger), Is.EqualTo((new ContentId("drink_mana"), ConsumableTrigger.LowMana)));
+            ref var drink = ref content.Skills[content.FindSkill(potion.UseSkillId)];
+            Assert.That((drink.Target, drink.AtLevel(1).ManaPercent, drink.AtLevel(1).CooldownTicks), Is.EqualTo((SkillTarget.Self, 40, 30)));
+            Assert.That((drink.Heals, drink.Damages, drink.EffectId.IsNone), Is.EqualTo((false, false, true)), "mana only");
+            Assert.That(potion.UseSkillId, Is.Not.EqualTo(healing.UseSkillId), "a cooldown of its own");
+            Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(potion.Id), Is.True, "the general store sells it");
+        }
+
+        /// <summary>The sapphire ring worn: 20 more max mana and 2 more mana a regeneration step (and the 1% share of those 20).</summary>
+        [Test]
+        public void Ring_RaisesMaxManaAndRegen()
+        {
+            var (before, worn) = WearShipped("sapphire_ring", EquipmentType.Ring, 6);
+
+            Assert.That(worn.MaxMana - before.MaxMana, Is.EqualTo(20));
+            Assert.That(worn.ManaRegen - before.ManaRegen, Is.EqualTo(200), "in hundredths of a point");
+            Assert.That((worn.MaxHp, worn.HpRegen), Is.EqualTo((before.MaxHp, before.HpRegen)));
+        }
+
+        [Test]
+        public void Necklace_RaisesHealthRegen()
+        {
+            var (before, worn) = WearShipped("jade_necklace", EquipmentType.Necklace, 10);
+
+            Assert.That(worn.HpRegen - before.HpRegen, Is.EqualTo(300), "in hundredths of a point");
+            Assert.That((worn.MaxHp, worn.MaxMana, worn.ManaRegen), Is.EqualTo((before.MaxHp, before.MaxMana, before.ManaRegen)));
+        }
+
+        /// <summary>
         /// The first armor set (Plan 06 M2 Task 5, Yura's answer 9): cloth_set of the four cloth pieces, a 2-piece and a
         /// 4-piece step, each giving something and the 4-piece one more (the numbers are placeholders Yura tunes, so only
         /// their relations are pinned). No other item ships in a set.
@@ -740,6 +782,28 @@ namespace Pit.Tests.Content
             }
 
             return total;
+        }
+
+        /// <summary>
+        /// A shipped ring or necklace, priced as copper_ring and sold by the general store: a warrior's stats without it and
+        /// with it on, under the tests' stat rules (no regeneration of its own).
+        /// </summary>
+        private (StatBlock Before, StatBlock Worn) WearShipped(string key, EquipmentType type, int slot)
+        {
+            var definitions = new ContentAssetConverter(new MapReader()).Convert(new ShippedContent().LoadCatalog().Assets);
+            var item = definitions.Items.Find(definition => definition.Key == key);
+            Assert.That(item, Is.Not.Null, $"{key} ships");
+            Assert.That((item.Kind, item.Equipment, item.Price, item.Rank), Is.EqualTo((ItemKind.Equipment, type, 800, 0)));
+            Assert.That(definitions.Shops.Find(shop => shop.Key == "general_store").Items, Does.Contain(key), "the general store sells it");
+            using var sim = new SimTestWorld(definitions, decisions: false);
+            var hero = sim.Hire("a", "warrior");
+            sim.Tick();
+            var before = sim.EntityManager.GetComponentData<FinalStats>(hero).Value;
+
+            sim.Equip(hero, key, slot);
+            sim.Tick();
+
+            return (before, sim.EntityManager.GetComponentData<FinalStats>(hero).Value);
         }
 
         private BlobAssetReference<ContentBlob> BuildShipped()

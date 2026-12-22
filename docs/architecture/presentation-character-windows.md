@@ -23,9 +23,9 @@ The index of the presentation files and the PlayMode tests are in [presentation.
 
 ## The stats window
 
-`UI/Stats/`, prefab `StatsWindow.prefab`, laid out by the art manifest's `stats` block; a character window made by `StatsWindowFactory`. `StatsReader` (`Presentation/Stats/`) reads the character's `FinalStats` and its two settings; the level, experience and health come from the roster's snapshot. A row of the list is made per `UiConfig.StatLines` entry.
+`UI/Stats/`, prefab `StatsWindow.prefab`, laid out by the art manifest's `stats` block; a character window made by `StatsWindowFactory`. `StatsReader` (`Presentation/Stats/`) reads the character's `FinalStats` and its three settings; the level, experience and health come from the roster's snapshot. A row of the list is made per `UiConfig.StatLines` entry.
 
-- **Sliders:** what a slider asks for goes to a `SliderEdits<T>` (`Presentation/Input/`: `HealThresholdEdits`, `SearchRadiusEdits`, container singletons), which keeps each character's newest value. `PresentationLoop` sends them once a frame, and each sends a character's value at most once per tick, as the simulation keeps the larger of two in one tick, not the last. While `IsEditing` the slider isn't written, so its thumb stays where the player put it. A window that closes loses no order.
+- **Sliders:** what a slider asks for goes to a `SliderEdits<T>` (`Presentation/Input/`: `HealThresholdEdits`, `ManaThresholdEdits`, `SearchRadiusEdits`, container singletons), which keeps each character's newest value. `PresentationLoop` sends them once a frame, and each sends a character's value at most once per tick, as the simulation keeps the larger of two in one tick, not the last. While `IsEditing` the slider isn't written, so its thumb stays where the player put it. A window that closes loses no order.
 - **`PixelSlider`** is a `Slider` whose value goes by `Step` and whose thumb stands on whole units. It takes no move keys and lets go of the EventSystem's selection on release, so the keyboard stays the game's.
 
 ## The enhancement window

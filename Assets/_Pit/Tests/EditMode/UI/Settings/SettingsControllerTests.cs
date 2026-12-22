@@ -288,7 +288,9 @@ namespace Pit.Tests.UI.Settings
             var line = Line(view, "Regeneration numbers");
             Assert.That((_stage.Settings.ShowRegenNumbers, line.Switch!.IsOn), Is.EqualTo((false, false)));
             _stage.Hover(line.Tip);
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Show the health a character regenerates."));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Show the health and mana a character regenerates."));
+            _stage.Hover(Line(view, "Heal numbers").Tip);
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Numbers over a unit for the health and mana it gets back."), "restored mana follows its switch");
 
             line.Switch.onClick.Invoke();
             _stage.Refresh();

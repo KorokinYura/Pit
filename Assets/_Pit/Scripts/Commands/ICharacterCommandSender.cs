@@ -4,7 +4,7 @@ using Unity.Entities;
 
 namespace Pit.Commands
 {
-    /// <summary>Character setup commands (skill bar, heal threshold, search distance, skills, look); invalid ones come back as CommandRejectedEvents.</summary>
+    /// <summary>Character setup commands (skill bar, heal and mana thresholds, search distance, skills, look); invalid ones come back as CommandRejectedEvents.</summary>
     public interface ICharacterCommandSender
     {
         /// <summary>Puts a skill or an item into a skill-bar slot; both none clear it.</summary>
@@ -15,6 +15,9 @@ namespace Pit.Commands
 
         /// <summary>The HP percent (0…100) below which this character is healed: its potions, its heal skills and allies' group heals.</summary>
         void SetHealThreshold(Entity character, int percent);
+
+        /// <summary>The mana percent (0…100) below which autobattle restores this character's mana: its potions, its own skills that restore mana and allies' ones.</summary>
+        void SetManaThreshold(Entity character, int percent);
 
         /// <summary>How far from its body (edge distance) the character's autobattle looks for enemies and loot; clamped to the config's range.</summary>
         void SetSearchRadius(Entity character, float radius);

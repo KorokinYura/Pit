@@ -716,6 +716,67 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<SearchRadius>(sim.FindCharacter("a")).Value, Is.EqualTo(expected));
         }
 
+        /// <summary>0 is a value of its own ("never"), so it comes back as 0, not as the default.</summary>
+        [TestCase(45)]
+        [TestCase(0)]
+        public void ManaThreshold_RoundTrip(int percent)
+        {
+            var save = SaveOf(world => world.SetManaThreshold(world.Hire("a", "warrior"), percent));
+            Assert.That(save.Characters.Single().ManaThresholdPercent, Is.EqualTo(percent));
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<ManaThreshold>(sim.FindCharacter("a")).Percent, Is.EqualTo(percent));
+        }
+
+        /// <summary>
+        /// A save from before mana (Plan 06 M4) has no mana threshold: it loads the config's without a warning, and the rest
+        /// of the character, its skill bar with a potion too, as it was.
+        /// </summary>
+        [Test]
+        public void OldSave_NoManaFields_Defaults()
+        {
+            var save = SaveOf(world =>
+            {
+                var hero = world.Hire("a", "warrior");
+                world.SetHealThreshold(hero, 35);
+                world.SetManaThreshold(hero, 45);
+                world.SetSkillBarSlot(hero, 3, null, "heal_potion", true);
+                world.SendGroup(world.CreateGroup(hero), "arena");
+            });
+            var olderJson = JObject.Parse(_serializer.Serialize(save));
+            foreach (var character in olderJson[nameof(SaveGame.Characters)]!.Children<JObject>())
+            {
+                Assert.That(character.Remove(nameof(CharacterRecord.ManaThresholdPercent)), Is.True);
+            }
+
+            using var sim = LoadedWorld(olderJson.ToString(), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var loaded = sim.FindCharacter("a");
+            int expected = sim.GetSingleton<SimConfig>().DefaultManaThresholdPercent;
+            Assert.That(expected, Is.EqualTo(30), "precondition");
+            Assert.That(sim.EntityManager.GetComponentData<ManaThreshold>(loaded).Percent, Is.EqualTo(expected));
+            Assert.That(sim.EntityManager.GetComponentData<HealThreshold>(loaded).Percent, Is.EqualTo(35));
+            Assert.That(sim.EntityManager.GetBuffer<SkillBarSlot>(loaded)[3], Is.EqualTo(new SkillBarSlot { ItemId = new ContentId("heal_potion"), IsLooped = true }));
+            sim.Tick(2);
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(loaded).Current, Is.EqualTo(100), "back in its location with full mana");
+        }
+
+        [TestCase(-5, 0)]
+        [TestCase(150, 100)]
+        public void Load_ManaThresholdOutOfRange_ClampedWithWarning(int saved, int loaded)
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters.Single().ManaThresholdPercent = saved;
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.EqualTo(new[] { $"Character 'a' has a mana threshold of {saved}%; it is loaded as {loaded}%." }));
+            Assert.That(sim.EntityManager.GetComponentData<ManaThreshold>(sim.FindCharacter("a")).Percent, Is.EqualTo(loaded));
+        }
+
         [Test]
         public void Appearance_SavedAndLoaded()
         {

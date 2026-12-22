@@ -35,7 +35,12 @@ namespace Pit.Commands
 
         public void SetHealThreshold(Entity character, int percent)
         {
-            _writer.Write(new SetHealThresholdRequest { Character = character, Percent = percent });
+            _writer.Write(new SetThresholdRequest { Character = character, Kind = ThresholdKind.Heal, Percent = percent });
+        }
+
+        public void SetManaThreshold(Entity character, int percent)
+        {
+            _writer.Write(new SetThresholdRequest { Character = character, Kind = ThresholdKind.Mana, Percent = percent });
         }
 
         public void SetSearchRadius(Entity character, float radius)

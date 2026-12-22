@@ -12,7 +12,7 @@ using UnityEngine.UI;
 namespace Pit.UI.Stats
 {
     /// <summary>
-    /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config and the two
+    /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config and the three
     /// sliders. It tells <see cref="StatsController"/> what the player did; it decides nothing.
     /// </summary>
     public sealed class StatsView : MonoBehaviour, IViewReset
@@ -32,6 +32,8 @@ namespace Pit.UI.Stats
         public StatRowView Template = null!;
         public TMP_Text HealName = null!;
         public PixelSlider Heal = null!;
+        public TMP_Text ManaName = null!;
+        public PixelSlider Mana = null!;
         public TMP_Text SearchName = null!;
         public PixelSlider Search = null!;
 
@@ -55,11 +57,14 @@ namespace Pit.UI.Stats
             Xp.color = config.DigitColor;
             Health.color = config.DigitColor;
             HealName.color = config.TextColor;
+            ManaName.color = config.TextColor;
             SearchName.color = config.TextColor;
             TitleTip.Attach(tooltip);
-            Heal.Step = config.HealThresholdStep;
+            Heal.Step = config.ThresholdStep;
+            Mana.Step = config.ThresholdStep;
             Search.Step = config.SearchRadiusStep;
             Heal.Attach(config);
+            Mana.Attach(config);
             Search.Attach(config);
             foreach (var line in config.StatLines)
             {
@@ -83,6 +88,7 @@ namespace Pit.UI.Stats
             }
 
             Heal.Forget();
+            Mana.Forget();
             Search.Forget();
         }
 

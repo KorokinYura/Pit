@@ -32,6 +32,12 @@ namespace Pit.Sim.Combat
             return Change(mana, -(long)points * Hundredths, maxMana);
         }
 
+        /// <summary>The mana after whole points of it came back at once (a skill's ManaPercent); its hundredths stay.</summary>
+        public Mana Restore(Mana mana, int points, int maxMana)
+        {
+            return Change(mana, (long)points * Hundredths, maxMana);
+        }
+
         /// <summary>
         /// Whole points and the hundredths on top of them after a change in hundredths, kept within 0…max; empty or full, the
         /// fraction is 0.

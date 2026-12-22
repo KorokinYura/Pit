@@ -138,6 +138,8 @@ namespace Pit.Sim.AI
                 Healths = healths,
                 Stats = stats,
                 HealThresholds = SystemAPI.GetComponentLookup<HealThreshold>(true),
+                Manas = SystemAPI.GetComponentLookup<Mana>(true),
+                ManaThresholds = SystemAPI.GetComponentLookup<ManaThreshold>(true),
                 SearchRadii = SystemAPI.GetComponentLookup<SearchRadius>(true),
                 Rejoining = SystemAPI.GetComponentLookup<Rejoining>(true),
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),

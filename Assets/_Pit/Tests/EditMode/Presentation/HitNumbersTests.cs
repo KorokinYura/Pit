@@ -152,6 +152,58 @@ namespace Pit.Tests.Presentation
             Assert.That(number.transform.localScale.x, Is.EqualTo(_rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x).Within(SizeStep()));
         }
 
+        [Test]
+        public void ManaRestore_BlueNumber()
+        {
+            _sim.SetMana(_hero, 10);
+            _sim.RequestMana(_hero, 40);
+            _sim.Tick();
+
+            Draw();
+
+            var number = NumberWithText("+40");
+            Assert.That(number.color, Is.EqualTo(_rig.Config.ManaColor));
+            Assert.That(number.transform.localScale.x, Is.EqualTo(_rig.Config.NumberSize * _rig.Scene.Grid.cellSize.x).Within(SizeStep()));
+        }
+
+        /// <summary>Health and mana that come back in one tick (each regeneration step) start at heights of their own and rise together.</summary>
+        [Test]
+        public void HealAndManaInOneTick_NumbersNeverOverlap()
+        {
+            _sim.EntityManager.SetComponentData(_hero, new Health { Current = 50 });
+            _sim.SetMana(_hero, 10);
+            _sim.RequestHeal(_hero, 30);
+            _sim.RequestMana(_hero, 40);
+            _sim.Tick();
+
+            Draw();
+
+            var heal = NumberWithText("+30");
+            var mana = NumberWithText("+40");
+            Assert.That(_frame.Units.TryGetViewPosition(_hero, out var feet), Is.True);
+            Assert.That(mana.transform.localPosition.y - feet.y, Is.EqualTo(_rig.Config.ManaNumberStartHeight * _rig.Scene.Grid.cellSize.x).Within(SettleStep()));
+            for (int step = 0; step < 5; step++)
+            {
+                Assert.That(DrawnHeights(mana).Bottom, Is.GreaterThan(DrawnHeights(heal).Top), $"step {step}");
+                DrawShare(0.15f);
+            }
+        }
+
+        [Test]
+        public void ManaRestoredInOtherLocation_NoNumber()
+        {
+            var other = _sim.Hire("other", "warrior");
+            _sim.SendGroup(_sim.CreateGroup(other), "cellar");
+            _sim.SetMana(other, 10);
+            _sim.RequestMana(other, 40);
+            _sim.Tick();
+            Assert.That(_sim.CountEntitiesWith<ManaEvent>(), Is.EqualTo(1), "precondition: it came back");
+
+            Draw();
+
+            Assert.That(_numbers.ActiveCount, Is.Zero);
+        }
+
         /// <summary>One material for every kind, so they share an SRP batch (still a draw per number); what it draws is checked in PlayMode (HitNumberOutlineTests).</summary>
         [Test]
         public void EveryKind_DrawnWithTheConfigsOutline()
@@ -531,6 +583,18 @@ namespace Pit.Tests.Presentation
             Assert.That(crit.transform.localScale.x, Is.GreaterThan(normal.transform.localScale.x));
             Assert.That(crit.transform.localScale.x, Is.EqualTo(size).Within(SizeStep()));
             Assert.That(crit.transform.localScale.y, Is.EqualTo(crit.transform.localScale.x));
+        }
+
+        /// <summary>
+        /// The lowest and the highest point of the number's drawn characters, outline included. Not its renderer's bounds:
+        /// they reach down to the number's origin, below anything drawn.
+        /// </summary>
+        private (float Bottom, float Top) DrawnHeights(TextMeshPro number)
+        {
+            var drawn = number.textInfo.characterInfo.Take(number.textInfo.characterCount).Where(character => character.isVisible).ToArray();
+            float bottom = drawn.Min(character => character.bottomLeft.y);
+            float top = drawn.Max(character => character.topLeft.y);
+            return (number.transform.TransformPoint(0f, bottom, 0f).y, number.transform.TransformPoint(0f, top, 0f).y);
         }
 
         private float PixelsPerUnit()

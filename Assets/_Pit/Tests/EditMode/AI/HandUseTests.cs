@@ -320,7 +320,7 @@ namespace Pit.Tests.AI
             sim.Tick();
 
             AssertUsedNow(sim, hero, "drink_rage");
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(2));
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(2));
             Assert.That(HasEffect(sim, hero, "rage_fx"), Is.True);
         }
 
@@ -350,7 +350,7 @@ namespace Pit.Tests.AI
             sim.Tick();
             Assert.That(IsWaiting(sim, hero), Is.True, "precondition: the use waits");
             sim.Unload(hero);
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(0), "precondition: unloaded");
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(0), "precondition: unloaded");
             TickUntil(sim, landed);
 
             AssertRefused(sim, hero, "None left.");
@@ -463,7 +463,7 @@ namespace Pit.Tests.AI
 
             AssertRefused(sim, hero, "Not ready yet.");
             sim.Tick(40);
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(2), "one potion, also once the cooldown is over");
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(2), "one potion, also once the cooldown is over");
         }
 
         [Test]
@@ -693,7 +693,7 @@ namespace Pit.Tests.AI
 
             AssertRefused(sim, hero, "A stronger or longer effect of this kind is active.");
             AssertNotUsed(sim, hero, isItem ? "drink_rage" : "battle_cry");
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(isItem ? 1 : 0));
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(isItem ? 1 : 0));
             var skill = new ContentId(isItem ? "drink_rage" : "battle_cry");
             Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(hero)).IsReady(skill, sim.CurrentTick), Is.True, "no cooldown spent");
         }
@@ -771,7 +771,7 @@ namespace Pit.Tests.AI
             AssertUsedNow(sim, hero, "drink_rage");
             Assert.That(Rejections(sim), Is.Empty);
             sim.Tick(40);
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(2), "one potion, also once the cooldown is over");
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(2), "one potion, also once the cooldown is over");
         }
 
         [Test]
@@ -1161,12 +1161,6 @@ namespace Pit.Tests.AI
             using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
             using var events = query.ToComponentDataArray<CommandRejectedEvent>(Allocator.Temp);
             return events.ToArray().Select(rejection => rejection.Reason.ToString()).ToArray();
-        }
-
-        private int CountOf(SimTestWorld sim, Entity character, string itemKey)
-        {
-            var id = new ContentId(itemKey);
-            return sim.EntityManager.GetBuffer<InventorySlot>(character).AsNativeArray().ToArray().Where(slot => slot.ItemId == id).Sum(slot => slot.Count);
         }
 
         private bool HasEffect(SimTestWorld sim, Entity unit, string effectKey)

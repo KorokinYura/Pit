@@ -45,6 +45,9 @@ namespace Pit.Authoring
         [Range(0, 100)]
         [Tooltip("A new character's heal threshold: below this percent of MaxHp autobattle drinks a healing potion or uses a heal skill.")]
         public int DefaultHealThresholdPercent = 50;
+        [Range(0, 100)]
+        [Tooltip("A new character's mana threshold: below this percent of MaxMana autobattle drinks a mana potion or uses a skill that restores mana.")]
+        public int DefaultManaThresholdPercent = 30;
         [Min(1)]
         [Tooltip("How many quests the quest log holds at once.")]
         public int MaxActiveQuests = 5;
@@ -172,12 +175,17 @@ namespace Pit.Authoring
             }
         }
 
-        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0.</summary>
+        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0 and 0 ≤ DefaultManaThresholdPercent ≤ 100.</summary>
         public SimConfig CreateSimConfig()
         {
             if (!(HandOverDistance > 0f))
             {
                 throw new ArgumentException($"SimConfigAuthoring needs HandOverDistance ({HandOverDistance}) > 0.");
+            }
+
+            if (DefaultManaThresholdPercent < 0 || DefaultManaThresholdPercent > 100)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs 0 <= DefaultManaThresholdPercent ({DefaultManaThresholdPercent}) <= 100.");
             }
 
             return new SimConfig
@@ -194,6 +202,7 @@ namespace Pit.Authoring
                 LootScatter = LootScatter,
                 LocationSpacing = LocationSpacing,
                 DefaultHealThresholdPercent = DefaultHealThresholdPercent,
+                DefaultManaThresholdPercent = DefaultManaThresholdPercent,
                 MaxActiveQuests = MaxActiveQuests,
                 RejoinDelayTicks = RejoinDelayTicks,
                 HandOverDistance = HandOverDistance,

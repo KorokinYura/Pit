@@ -35,8 +35,8 @@ namespace Pit.UI.Settings
                     new SettingsSection("Combat text", new[]
                     {
                         Switch("Damage numbers", "Numbers over a unit for the damage it takes.", () => settings.ShowDamageNumbers, isOn => settings.ShowDamageNumbers = isOn, initial.ShowDamageNumbers),
-                        Switch("Heal numbers", "Numbers over a unit for the health it gets back.", () => settings.ShowHealNumbers, isOn => settings.ShowHealNumbers = isOn, initial.ShowHealNumbers),
-                        Switch("Regeneration numbers", "Show the health a character regenerates.", () => settings.ShowRegenNumbers, isOn => settings.ShowRegenNumbers = isOn, initial.ShowRegenNumbers),
+                        Switch("Heal numbers", "Numbers over a unit for the health and mana it gets back.", () => settings.ShowHealNumbers, isOn => settings.ShowHealNumbers = isOn, initial.ShowHealNumbers),
+                        Switch("Regeneration numbers", "Show the health and mana a character regenerates.", () => settings.ShowRegenNumbers, isOn => settings.ShowRegenNumbers = isOn, initial.ShowRegenNumbers),
                     }),
                     new SettingsSection("Paths", new[]
                     {

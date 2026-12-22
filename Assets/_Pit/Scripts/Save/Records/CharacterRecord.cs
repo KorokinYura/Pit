@@ -22,6 +22,8 @@ namespace Pit.Save.Records
         public int Beard;
         public int Skin;
         public int HealThresholdPercent;
+        /// <summary>Null in a save written before it was kept (0 is a value of its own): it loads as the default.</summary>
+        public int? ManaThresholdPercent;
         /// <summary>Autobattle search distance; a save written before it was kept reads as 0 and loads as the default.</summary>
         public float SearchRadius;
         /// <summary>Fallen in its group's location (Fallen); a save written before this was kept reads as false.</summary>

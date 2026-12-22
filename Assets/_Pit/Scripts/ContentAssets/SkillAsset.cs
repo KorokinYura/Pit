@@ -48,6 +48,9 @@ namespace Pit.ContentAssets
         [Min(0)]
         [Tooltip("HP restored to each target at once; adds to Heal Percent.")]
         public int HealAmount;
+        [Range(0, 100)]
+        [Tooltip("Percent of each target's MaxMana restored at once; only on an active Self, Ally or Group skill.")]
+        public int ManaPercent;
         [Header("Passive")]
         [Tooltip("Never used; it works through its passive data while the character knows it.")]
         public bool IsPassive;

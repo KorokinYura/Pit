@@ -32,6 +32,7 @@ namespace Pit.Tests.Support
                 LootScatter = 0.3f,
                 LocationSpacing = 1000f,
                 DefaultHealThresholdPercent = 50,
+                DefaultManaThresholdPercent = 30,
                 MaxActiveQuests = 5,
                 RejoinDelayTicks = 0,
                 HandOverDistance = 2f,

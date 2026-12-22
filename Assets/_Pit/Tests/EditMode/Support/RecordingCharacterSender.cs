@@ -15,6 +15,8 @@ namespace Pit.Tests.Support
 
         public List<(Entity Character, int Percent)> HealThresholds { get; } = new List<(Entity Character, int Percent)>();
 
+        public List<(Entity Character, int Percent)> ManaThresholds { get; } = new List<(Entity Character, int Percent)>();
+
         public List<(Entity Character, float Radius)> SearchRadii { get; } = new List<(Entity Character, float Radius)>();
 
         public List<(Entity Character, ContentId Skill)> Learned { get; } = new List<(Entity Character, ContentId Skill)>();
@@ -36,6 +38,11 @@ namespace Pit.Tests.Support
         public void SetHealThreshold(Entity character, int percent)
         {
             HealThresholds.Add((character, percent));
+        }
+
+        public void SetManaThreshold(Entity character, int percent)
+        {
+            ManaThresholds.Add((character, percent));
         }
 
         public void SetSearchRadius(Entity character, float radius)

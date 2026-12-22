@@ -63,6 +63,12 @@ namespace Pit.Sim.Combat
             return heals ? (int)math.clamp(amount, 1L, int.MaxValue) : 0;
         }
 
+        /// <summary>maxMana * manaPercent / 100, at least 1 for a skill that restores mana; 0 for one that doesn't.</summary>
+        public int CalculateManaRestore(int maxMana, int manaPercent)
+        {
+            return manaPercent > 0 ? (int)math.clamp((long)maxMana * manaPercent / 100, 1L, int.MaxValue) : 0;
+        }
+
         /// <summary>
         /// Whether a hit crits, for a chance in permille. 0 never crits and 1000 always does without drawing from
         /// <paramref name="random"/>, so content without crit chances leaves every other random sequence unchanged.

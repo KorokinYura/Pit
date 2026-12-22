@@ -78,6 +78,7 @@ namespace Pit.Save.Load
             _commands.SetComponent(character, new Character { ClassId = characterClass.Id, Level = level, Xp = Math.Max(0, record.Xp) });
             _commands.SetComponent(character, new Control { Mode = ControlOf(record) });
             _commands.SetComponent(character, new HealThreshold { Percent = HealThresholdOf(record) });
+            _commands.SetComponent(character, new ManaThreshold { Percent = ManaThresholdOf(record) });
             _commands.SetComponent(character, new SearchRadius { Value = SearchRadiusOf(record) });
 
             var knownOrder = KnownSkillsOf(ref characterClass, record, out int slotBonus);
@@ -197,6 +198,19 @@ namespace Pit.Save.Load
             if (percent != record.HealThresholdPercent)
             {
                 _context.Warn($"Character '{record.Name}' has a heal threshold of {record.HealThresholdPercent}%; it is loaded as {percent}%.");
+            }
+
+            return percent;
+        }
+
+        /// <summary>The config's for a save from before Plan 06 M4, which has none.</summary>
+        private int ManaThresholdOf(CharacterRecord record)
+        {
+            int saved = record.ManaThresholdPercent ?? _config.DefaultManaThresholdPercent;
+            int percent = Math.Clamp(saved, 0, 100);
+            if (percent != saved)
+            {
+                _context.Warn($"Character '{record.Name}' has a mana threshold of {saved}%; it is loaded as {percent}%.");
             }
 
             return percent;

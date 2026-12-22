@@ -15,21 +15,27 @@ namespace Pit.Sim.Combat
     /// <summary>
     /// Gives every living character in a location its health and mana regeneration (FinalStats), once every
     /// RegenRules.IntervalTicks, in combat too; an enemy has no Mana and doesn't regenerate. The part of a point that is left is
-    /// kept for the next step, and dropped at the maximum. Regained whole points of health emit a HealEvent marked
-    /// IsRegeneration. It writes only what changes and does no work on the other ticks.
+    /// kept for the next step, and dropped at the maximum. Regained whole points of health emit a HealEvent, and of mana a
+    /// ManaEvent, marked IsRegeneration. It writes only what changes and does no work on the other ticks.
     /// </summary>
     [UpdateInGroup(typeof(SimActionGroup))]
     [UpdateAfter(typeof(EffectTickSystem))]
     public partial struct RegenerationSystem : ISystem
     {
         private EntityArchetype _healEventArchetype;
+        private EntityArchetype _manaEventArchetype;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             // An event entity is created with its whole archetype: one structural change instead of three.
-            Span<ComponentType> healEvent = stackalloc ComponentType[] { ComponentType.ReadWrite<HealEvent>(), ComponentType.ReadWrite<SimEvent>() };
-            _healEventArchetype = state.EntityManager.CreateArchetype(healEvent);
+            // The event in the first slot, the SimEvent tag in the second.
+            Span<ComponentType> eventTypes = stackalloc ComponentType[2];
+            eventTypes[1] = ComponentType.ReadWrite<SimEvent>();
+            eventTypes[0] = ComponentType.ReadWrite<HealEvent>();
+            _healEventArchetype = state.EntityManager.CreateArchetype(eventTypes);
+            eventTypes[0] = ComponentType.ReadWrite<ManaEvent>();
+            _manaEventArchetype = state.EntityManager.CreateArchetype(eventTypes);
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<RegenRules>();
         }
@@ -53,10 +59,25 @@ namespace Pit.Sim.Combat
                          .WithEntityAccess())
             {
                 var stats = finalStats.ValueRO.Value;
-                var newMana = rules.Change(mana.ValueRO, stats.ManaRegen, stats.MaxMana);
-                if (newMana.Current != mana.ValueRO.Current || newMana.Fraction != mana.ValueRO.Fraction)
+                // A copy: the RefRO reads the component in place, so the write below would change it too.
+                var oldMana = mana.ValueRO;
+                var newMana = rules.Change(oldMana, stats.ManaRegen, stats.MaxMana);
+                if (newMana.Current != oldMana.Current || newMana.Fraction != oldMana.Fraction)
                 {
                     SystemAPI.SetComponent(character, newMana);
+                }
+
+                if (newMana.Current > oldMana.Current)
+                {
+                    var manaEvent = commands.CreateEntity(_manaEventArchetype);
+                    commands.SetComponent(manaEvent, new ManaEvent
+                    {
+                        Target = character,
+                        Amount = newMana.Current - oldMana.Current,
+                        IsRegeneration = true,
+                        LocationIndex = state.EntityManager.GetSharedComponent<LocationId>(character).Index,
+                        Position = transform.ValueRO.Position.xy,
+                    });
                 }
 
                 int current = health.ValueRO.Current;

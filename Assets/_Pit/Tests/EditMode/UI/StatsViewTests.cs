@@ -69,12 +69,12 @@ namespace Pit.Tests.UI
         [Test]
         public void Sliders_StepsFromConfig()
         {
-            _stage.Ui.Config.HealThresholdStep = 10;
+            _stage.Ui.Config.ThresholdStep = 10;
             _stage.Ui.Config.SearchRadiusStep = 0.5f;
 
             var view = Open();
 
-            Assert.That((view.Heal.Step, view.Search.Step), Is.EqualTo((10f, 0.5f)));
+            Assert.That((view.Heal.Step, view.Mana.Step, view.Search.Step), Is.EqualTo((10f, 10f, 0.5f)));
         }
 
         [Test]
@@ -177,20 +177,24 @@ namespace Pit.Tests.UI
             _layout.LayOut();
 
             Assert.That(_layout.IsInside(_stage.Ui.Canvas, view), Is.True, "on the screen");
+            float barTop = _layout.BoundsOf(_stage.Ui.Canvas).yMin + ((RectTransform)_stage.Ui.Config.BottomBarPrefab.transform).rect.height;
+            Assert.That(_layout.BoundsOf(view).yMin, Is.GreaterThanOrEqualTo(barTop - 0.01f), "above the bottom bar");
             Assert.That(_layout.BoundsOf(view.Frame.Title).xMax, Is.LessThan(_layout.BoundsOf(view.Frame.CloseButton).xMin));
-            var parts = view.Rows.Cast<Component>().Concat(new Component[] { view.Level, view.Xp, view.Health, view.Heal, view.Search, view.HealName, view.SearchName }).ToArray();
+            var parts = view.Rows.Cast<Component>().Concat(new Component[] { view.Level, view.Xp, view.Health, view.Heal, view.Mana, view.Search, view.HealName, view.ManaName, view.SearchName }).ToArray();
             Assert.That(view.Rows, Has.Count.EqualTo(18), "precondition");
             foreach (var part in parts)
             {
                 Assert.That(_layout.IsInside(view, part), Is.True, part.name);
             }
 
-            foreach (var slider in new[] { view.Heal, view.Search })
+            var sliders = new[] { view.Heal, view.Mana, view.Search };
+            foreach (var slider in sliders)
             {
                 Assert.That(view.Rows.Any(row => _layout.BoundsOf(row).Overlaps(_layout.BoundsOf(slider))), Is.False);
+                Assert.That(sliders.Count(other => _layout.BoundsOf(other).Overlaps(_layout.BoundsOf(slider))), Is.EqualTo(1), "no two overlap");
             }
 
-            Assert.That(_layout.BoundsOf(view.Heal).Overlaps(_layout.BoundsOf(view.Search)), Is.False);
+            Assert.That(sliders.Select(slider => _layout.BoundsOf(slider).y), Is.Ordered.Descending, "heal, mana, search distance from the top");
             foreach (var row in view.Rows)
             {
                 // Its tooltip is of its own line, and of all of it.
@@ -213,7 +217,7 @@ namespace Pit.Tests.UI
             var manifest = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"));
             var stats = manifest["stats"]!;
             var slider = stats["sliders"]!["slider"]!;
-            float sliderTop = (float)stats["sliders"]!["y"]![1]! + (float)slider["dy"]!;
+            float sliderTop = (float)stats["sliders"]!["y"]!.Last! + (float)slider["dy"]!;
             var view = Open();
             _layout.LayOut();
 
@@ -233,11 +237,12 @@ namespace Pit.Tests.UI
             RefreshFrames(window, 10);
             Assert.That(() => RefreshFrames(window, 60), Is.Not.AllocatingGCMemory());
 
-            // A slider the player moved, held until a tick.
+            // Sliders the player moved, held until a tick.
             view.Heal.value = 80f;
+            view.Mana.value = 60f;
             RefreshFrames(window, 1);
             Assert.That(() => RefreshFrames(window, 60), Is.Not.AllocatingGCMemory());
-            Assert.That(view.Heal.value, Is.EqualTo(80f), "precondition");
+            Assert.That((view.Heal.value, view.Mana.value), Is.EqualTo((80f, 60f)), "precondition");
 
             Sim.SetHealThreshold(_hero, 20);
             _stage.Refresh();
@@ -251,6 +256,7 @@ namespace Pit.Tests.UI
             for (int i = 0; i < frames; i++)
             {
                 _stage.HealEdits.Send(_stage.Clock.Tick);
+                _stage.ManaEdits.Send(_stage.Clock.Tick);
                 window.Refresh(i);
             }
         }

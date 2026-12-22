@@ -55,8 +55,8 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// A consumable needs a use skill on its user (Self or Group) that fits its trigger: EffectMissing one with an
-        /// effect, LowHealth one that heals. Other items have none. <paramref name="useSkill"/> is its definition, null
-        /// without one.
+        /// effect, LowHealth one that heals, LowMana one that restores mana. Other items have none.
+        /// <paramref name="useSkill"/> is its definition, null without one.
         /// </summary>
         private ContentId BuildUseSkill(ItemDefinition definition, List<SkillDefinition> skills, KnownIds ids, out SkillDefinition? useSkill)
         {
@@ -78,11 +78,12 @@ namespace Pit.Sim.Content
             {
                 ConsumableTrigger.EffectMissing => !string.IsNullOrEmpty(skill.Effect),
                 ConsumableTrigger.LowHealth => skill.Heals,
+                ConsumableTrigger.LowMana => skill.RestoresMana,
                 _ => false,
             };
             if (!isOnUser || !fitsTrigger)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Consumable '{definition.Key}' needs a Self or Group use skill with an effect for EffectMissing or a heal for LowHealth.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Consumable '{definition.Key}' needs a Self or Group use skill with an effect for EffectMissing, a heal for LowHealth or a mana restore (ManaPercent above 0) for LowMana.");
             }
 
             useSkill = skill;

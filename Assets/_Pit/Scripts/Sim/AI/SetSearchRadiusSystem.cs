@@ -15,7 +15,7 @@ namespace Pit.Sim.AI
     /// value, so the largest of several for one character wins.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
-    [UpdateAfter(typeof(SetHealThresholdSystem))]
+    [UpdateAfter(typeof(SetThresholdSystem))]
     public partial struct SetSearchRadiusSystem : ISystem
     {
         private EntityQuery _requests;

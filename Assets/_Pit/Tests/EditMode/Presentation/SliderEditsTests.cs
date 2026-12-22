@@ -62,9 +62,11 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void TwoSettings_IndependentPerCharacter()
+        public void Settings_IndependentPerCharacter()
         {
             var heal = new HealThresholdEdits(_sent);
+            var mana = new ManaThresholdEdits(_sent);
+            mana.Want(_hero, 25);
             heal.Want(_hero, 40);
             heal.Want(_mate, 60);
             _search.Want(_hero, 7f);
@@ -72,7 +74,11 @@ namespace Pit.Tests.Presentation
 
             heal.Send(10);
             Assert.That(_sent.HealThresholds, Is.EqualTo(new[] { (_hero, 40), (_mate, 60) }));
-            Assert.That(_sent.SearchRadii, Is.Empty, "the other setting is sent on its own");
+            Assert.That(_sent.SearchRadii, Is.Empty, "each setting is sent on its own");
+            Assert.That(_sent.ManaThresholds, Is.Empty);
+            mana.Send(10);
+            Assert.That(_sent.ManaThresholds, Is.EqualTo(new[] { (_hero, 25) }));
+            Assert.That(_sent.HealThresholds, Has.Count.EqualTo(2));
 
             heal.Want(_hero, 45);
             Assert.That(heal.IsEditing(_mate, 11), Is.False, "applied");

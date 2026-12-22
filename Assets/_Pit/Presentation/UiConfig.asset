@@ -144,7 +144,7 @@ MonoBehaviour:
     Name: Magic crit power
     Description: The damage of a critical magic skill, against a normal one.
     Format: 20
-  HealThresholdStep: 5
+  ThresholdStep: 5
   SearchRadiusStep: 0.1
   GroupPanelWidth: 128
   GroupPanelMargin: 4

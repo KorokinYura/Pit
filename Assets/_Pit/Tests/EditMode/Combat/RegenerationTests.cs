@@ -159,7 +159,7 @@ namespace Pit.Tests.Combat
             TickToRegen(sim);
 
             var events = Heals(sim);
-            Assert.That(events, Has.Length.EqualTo(1), "health only: mana has no event");
+            Assert.That(events, Has.Length.EqualTo(1), "health only: mana has an event of its own");
             Assert.That((events[0].Target, events[0].Amount, events[0].IsRegeneration), Is.EqualTo((hero, 1, true)));
             Assert.That(events[0].LocationIndex, Is.EqualTo(sim.EntityManager.GetSharedComponent<LocationId>(hero).Index));
             Assert.That(events[0].Position, Is.EqualTo(sim.EntityManager.GetComponentData<LocalTransform>(hero).Position.xy));
@@ -170,6 +170,29 @@ namespace Pit.Tests.Combat
             events = Heals(sim);
             Assert.That(events, Has.Length.EqualTo(1));
             Assert.That((events[0].Amount, events[0].IsRegeneration), Is.EqualTo((5, false)), "a heal is no regeneration");
+        }
+
+        /// <summary>Mana's own event, also with nothing to heal; none for a part of a point.</summary>
+        [Test]
+        public void ManaEvent_IsRegeneration()
+        {
+            using var sim = Started();
+            var hero = sim.HireInArena();
+            Set(sim, hero, health: 100, mana: 30);
+
+            TickToRegen(sim);
+
+            var gained = Manas(sim).Single();
+            Assert.That((gained.Target, gained.Amount, gained.IsRegeneration), Is.EqualTo((hero, 1, true)));
+            Assert.That(gained.LocationIndex, Is.EqualTo(sim.EntityManager.GetSharedComponent<LocationId>(hero).Index));
+            Assert.That(gained.Position, Is.EqualTo(sim.EntityManager.GetComponentData<LocalTransform>(hero).Position.xy));
+            Assert.That(Heals(sim), Is.Empty);
+
+            SetShares(sim, 5);
+            sim.EntityManager.SetComponentEnabled<StatsDirty>(hero, true);
+            sim.Tick(Interval);
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(hero), Is.EqualTo(new Mana { Current = 31, Fraction = 50 }), "precondition: half a point");
+            Assert.That(Manas(sim), Is.Empty);
         }
 
         /// <summary>Half a point a step: the event comes when a whole one is regained.</summary>
@@ -247,6 +270,19 @@ namespace Pit.Tests.Combat
             Assert.That(left, Is.EqualTo(new Mana { Current = expected, Fraction = expectedFraction }));
         }
 
+        /// <summary>Mana that comes back in whole points (a potion) goes through the same rule: the hundredths stay, dropped at the maximum.</summary>
+        [TestCase(40, 30, 12, 52, 30)]
+        [TestCase(88, 30, 12, 100, 0)]
+        [TestCase(88, 0, 11, 99, 0)]
+        [TestCase(100, 0, 12, 100, 0)]
+        [TestCase(5, 50, int.MaxValue, 100, 0)]
+        public void Restore_WholePoints_FractionKept(int current, int fraction, int points, int expected, int expectedFraction)
+        {
+            var restored = new TestConfig().CreateRegenRules().Restore(new Mana { Current = current, Fraction = fraction }, points, 100);
+
+            Assert.That(restored, Is.EqualTo(new Mana { Current = expected, Fraction = expectedFraction }));
+        }
+
         private SimTestWorld Started(ContentDefinitions? content = null, int permille = 10)
         {
             var sim = new SimTestWorld(content, decisions: false, ticks: 1);
@@ -298,6 +334,13 @@ namespace Pit.Tests.Combat
         {
             using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HealEvent>());
             using var events = query.ToComponentDataArray<HealEvent>(Allocator.Temp);
+            return events.ToArray();
+        }
+
+        private ManaEvent[] Manas(SimTestWorld sim)
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ManaEvent>());
+            using var events = query.ToComponentDataArray<ManaEvent>(Allocator.Temp);
             return events.ToArray();
         }
 

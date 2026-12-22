@@ -78,6 +78,7 @@ namespace Pit.Tests.Support
                 }
 
                 Add(sim.EntityManager.GetComponentData<HealThreshold>(character).Percent);
+                Add(sim.EntityManager.GetComponentData<ManaThreshold>(character).Percent);
                 Add((ulong)math.asuint(sim.EntityManager.GetComponentData<SearchRadius>(character).Value));
                 var look = sim.EntityManager.GetComponentData<Appearance>(character);
                 Add((int)look.Body);

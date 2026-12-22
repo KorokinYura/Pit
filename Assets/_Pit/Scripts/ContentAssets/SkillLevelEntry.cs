@@ -34,6 +34,9 @@ namespace Pit.ContentAssets
         public int HealPercent;
         [Min(0)]
         public int HealAmount;
+        [Range(0, 100)]
+        [Tooltip("Percent of each target's MaxMana restored at once; above 0 on every level or on none.")]
+        public int ManaPercent;
         [Min(0)]
         [Tooltip("The strength of the skill's effect on this level: a percent of its effect asset's modifiers and damage per second; above 0 on a skill with an effect, 100 on one without.")]
         public int EffectPowerPercent = 100;

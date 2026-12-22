@@ -58,8 +58,10 @@ namespace Pit.Sim.AI
         public ComponentLookup<GroundItem> GroundItems;
         public BufferLookup<InventorySlot> Inventories;
         public ComponentLookup<Health> Healths;
+        public ComponentLookup<Mana> Manas;
         public ComponentLookup<FinalStats> Stats;
         public ComponentLookup<HealThreshold> HealThresholds;
+        public ComponentLookup<ManaThreshold> ManaThresholds;
         public ComponentLookup<SearchRadius> SearchRadii;
         public ComponentLookup<Rejoining> Rejoining;
         public ComponentLookup<ManualOrder> ManualOrders;
@@ -119,6 +121,17 @@ namespace Pit.Sim.AI
             }
 
             return (long)Healths[unit].Current * 100 < (long)Stats[unit].Value.MaxHp * HealThresholds[unit].Percent;
+        }
+
+        /// <summary>Mana * 100 below MaxMana * ManaThreshold.Percent; false for a unit without them.</summary>
+        public bool IsBelowManaThreshold(Entity unit)
+        {
+            if (!Manas.HasComponent(unit) || !Stats.HasComponent(unit) || !ManaThresholds.HasComponent(unit))
+            {
+                return false;
+            }
+
+            return (long)Manas[unit].Current * 100 < (long)Stats[unit].Value.MaxMana * ManaThresholds[unit].Percent;
         }
 
         /// <summary>

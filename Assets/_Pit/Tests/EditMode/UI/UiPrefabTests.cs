@@ -1708,7 +1708,7 @@ namespace Pit.Tests.UI
             if (prefab.GetComponent<StatsView>() != null)
             {
                 // The frame and its title, a stat's number, as wide as its row, which has a tooltip, and the sliders' tracks.
-                return new[] { "StatsWindow", "TitleBand", "Value", "Track", "Track" };
+                return new[] { "StatsWindow", "TitleBand", "Value", "Track", "Track", "Track" };
             }
 
             if (prefab.GetComponent<TopBarView>() != null)

@@ -1,4 +1,5 @@
 using Pit.Sim.Content;
+using Pit.Sim.Skills;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -147,10 +148,11 @@ namespace Pit.Sim.Roster
         public ContentId ToItemId;
     }
 
-    /// <summary>Sets a character's HealThreshold (0…100), anywhere.</summary>
-    public struct SetHealThresholdRequest : IComponentData
+    /// <summary>Sets one of a character's thresholds (0…100), anywhere: its HealThreshold or its ManaThreshold, by <see cref="Kind"/>.</summary>
+    public struct SetThresholdRequest : IComponentData
     {
         public Entity Character;
+        public ThresholdKind Kind;
         public int Percent;
     }
 

@@ -12,11 +12,12 @@ namespace Pit.Sim.AI
     {
         /// <summary>
         /// The first looped skill-bar slot that is worth using now: a usable skill (a Self buff the character lacks, a Self
-        /// heal when the character is below its heal threshold, a Group buff or heal when any living member of the group
-        /// lacks the effect or is below its threshold, an Ally effect for a group member in range that lacks it, or an
-        /// Enemy skill on the target in range) or a consumable whose trigger holds (see TryUseConsumable). A unit "lacks" a
-        /// buff when it holds neither the effect nor one of its exclusive group at the level the use counts at or higher
-        /// (DecisionContext.WantsEffect), so a buff the swing start would refuse is skipped for the next slot.
+        /// heal or mana restore when the character is below its heal or mana threshold, a Group skill of these when any
+        /// living member of the group lacks the effect or is below its threshold, an Ally one for a group member in range
+        /// that needs it, or an Enemy skill on the target in range) or a consumable whose trigger holds (see
+        /// TryUseConsumable). A unit "lacks" a buff when it holds neither the effect nor one of its exclusive group at the
+        /// level the use counts at or higher (DecisionContext.WantsEffect), so a buff the swing start would refuse is skipped
+        /// for the next slot.
         /// </summary>
         public bool TryUseLoopedSkill(Entity character, Entity target, ref DecisionContext context)
         {
@@ -63,8 +64,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Uses a consumable when its use skill can be used with it now (SkillUsability: ready, and the inventory holds one)
-        /// and its trigger holds: a buff the character lacks at the item's EffectPriority (DecisionContext.WantsEffect), or a
-        /// heal while health is below the character's HealThreshold. With none left the slot is skipped, and used again as soon as the item is back.
+        /// and its trigger holds (IsTriggered). With none left the slot is skipped, and used again as soon as the item is back.
         /// </summary>
         private bool TryUseConsumable(Entity character, ContentId itemId, ref DecisionContext context)
         {
@@ -75,21 +75,32 @@ namespace Pit.Sim.AI
             }
 
             ref var skill = ref context.Content.Value.Skills[skillIndex];
-            if (!context.CanUse(character, ref skill, itemId))
-            {
-                return false;
-            }
-
-            bool isWanted = context.Content.Value.Items[context.Content.Value.FindItem(itemId)].UseTrigger == ConsumableTrigger.LowHealth
-                ? context.IsBelowHealThreshold(character)
-                : context.WantsEffect(character, skill.EffectId, context.Levels.LevelOfUse(character, ref skill, itemId, ref context.Content.Value));
-            if (!isWanted)
+            if (!context.CanUse(character, ref skill, itemId) || !IsTriggered(character, itemId, ref skill, ref context))
             {
                 return false;
             }
 
             context.Act(character, skill.Id, character, itemId);
             return true;
+        }
+
+        /// <summary>
+        /// The consumable's trigger: health below the character's HealThreshold, mana below its ManaThreshold, or a buff the
+        /// character lacks at the item's EffectPriority (DecisionContext.WantsEffect).
+        /// </summary>
+        private bool IsTriggered(Entity character, ContentId itemId, ref SkillBlob skill, ref DecisionContext context)
+        {
+            switch (context.Content.Value.Items[context.Content.Value.FindItem(itemId)].UseTrigger)
+            {
+                case ConsumableTrigger.LowHealth:
+                    return context.IsBelowHealThreshold(character);
+
+                case ConsumableTrigger.LowMana:
+                    return context.IsBelowManaThreshold(character);
+
+                default:
+                    return context.WantsEffect(character, skill.EffectId, context.Levels.LevelOfUse(character, ref skill, itemId, ref context.Content.Value));
+            }
         }
 
         /// <summary>
@@ -122,22 +133,24 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Worth using on this unit: it lacks the effect at <paramref name="level"/> (DecisionContext.WantsEffect), or it
-        /// heals and the unit is below its heal threshold. A skill with neither an effect nor a heal is always worth using.
+        /// Worth using on this unit: it lacks the effect at <paramref name="level"/> (DecisionContext.WantsEffect), or the
+        /// skill heals and the unit is below its heal threshold, or it restores mana and the unit is below its mana
+        /// threshold. A skill with none of the three is always worth using.
         /// </summary>
         private bool IsWanted(Entity unit, ref SkillBlob skill, int level, ref DecisionContext context)
         {
             bool hasEffect = !skill.EffectId.IsNone;
             bool heals = skill.Heals;
-            return (!hasEffect && !heals)
+            bool restoresMana = skill.RestoresMana;
+            return (!hasEffect && !heals && !restoresMana)
                 || (hasEffect && context.WantsEffect(unit, skill.EffectId, level))
-                || (heals && context.IsBelowHealThreshold(unit));
+                || (heals && context.IsBelowHealThreshold(unit))
+                || (restoresMana && context.IsBelowManaThreshold(unit));
         }
 
         /// <summary>
         /// A Group skill is worth using when it is worth using on the character itself or on any other member of its group
-        /// that it would reach (GroupReach, as SkillHits collects them): one lacks the effect, or it heals and one is below
-        /// its heal threshold.
+        /// that it would reach (GroupReach, as SkillHits collects them); see IsWanted.
         /// </summary>
         private bool IsWantedByGroup(Entity character, ref SkillBlob skill, int level, ref DecisionContext context)
         {
@@ -169,7 +182,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The first member of the character's group (itself included) in range and alive here (GroupReach) that the skill
-        /// is worth using on: its effect is missing, or it heals and the member is below its heal threshold.
+        /// is worth using on (IsWanted).
         /// </summary>
         private bool TryFindAllyInNeed(Entity character, ref SkillBlob skill, int level, ref DecisionContext context, out Entity ally)
         {

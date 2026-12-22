@@ -394,8 +394,8 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// What a level gives, a line each: damage, heal, effect (at the level's strength), reach, then what a use costs and
-        /// its cooldown, then a passive's modifiers.
+        /// What a level gives, a line each: damage, heal, mana restore, effect (at the level's strength), reach, then what a
+        /// use costs and its cooldown, then a passive's modifiers.
         /// </summary>
         /// <param name="isUse">A consumable's use: no damage and no reach.</param>
         /// <param name="isWhole">
@@ -412,6 +412,11 @@ namespace Pit.UI.Common
             if (level.Heals)
             {
                 AppendHeal(ref level);
+            }
+
+            if (level.RestoresMana)
+            {
+                default(NumberText).AppendWhole(NewLine().Append("Restores "), level.ManaPercent).Append("% of maximum mana");
             }
 
             int effect = skill.EffectId.IsNone ? -1 : blob.FindEffect(skill.EffectId);

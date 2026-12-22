@@ -24,9 +24,9 @@ namespace Pit.Tests.Economy
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
             Assert.That(sim.Gold, Is.EqualTo(1000 - 300 - 150 - 250));
-            Assert.That(CountOf(sim, sim.Stash, "rusty_sword"), Is.EqualTo(1));
-            Assert.That(CountOf(sim, sim.Stash, "rage_potion"), Is.EqualTo(3));
-            Assert.That(CountOf(sim, sim.Stash, "leather_cap"), Is.EqualTo(1));
+            Assert.That(sim.CountOf(sim.Stash, "rusty_sword"), Is.EqualTo(1));
+            Assert.That(sim.CountOf(sim.Stash, "rage_potion"), Is.EqualTo(3));
+            Assert.That(sim.CountOf(sim.Stash, "leather_cap"), Is.EqualTo(1));
         }
 
         [Test]
@@ -119,7 +119,7 @@ namespace Pit.Tests.Economy
             sim.Tick();
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
-            Assert.That(CountOf(sim, sim.Stash, "rage_potion"), Is.EqualTo(25));
+            Assert.That(sim.CountOf(sim.Stash, "rage_potion"), Is.EqualTo(25));
             Assert.That(sim.Gold, Is.EqualTo(10000 - 25 * 50));
         }
 
@@ -161,8 +161,8 @@ namespace Pit.Tests.Economy
 
             Assert.That(RejectionReason(sim), Is.EqualTo("Not enough gold."));
             Assert.That(sim.Gold, Is.EqualTo(100));
-            Assert.That(CountOf(sim, sim.Stash, "rusty_sword"), Is.EqualTo(1));
-            Assert.That(CountOf(sim, sim.Stash, "rage_potion"), Is.EqualTo(0));
+            Assert.That(sim.CountOf(sim.Stash, "rusty_sword"), Is.EqualTo(1));
+            Assert.That(sim.CountOf(sim.Stash, "rage_potion"), Is.EqualTo(0));
             Assert.That(sim.Answers.Buy.DealId, Is.EqualTo(longer), "the answer is the last deal's");
             Assert.That(sim.Answers.Buy.IsDone, Is.False);
         }
@@ -182,9 +182,9 @@ namespace Pit.Tests.Economy
             sim.Tick();
 
             Assert.That(RejectionReason(sim), Is.EqualTo("Not enough gold."));
-            Assert.That(CountOf(sim, sim.Stash, "rusty_sword"), Is.EqualTo(1), "the stash first");
-            Assert.That(CountOf(sim, first, "rusty_sword"), Is.EqualTo(1), "then the lower id");
-            Assert.That(CountOf(sim, second, "rusty_sword"), Is.EqualTo(0));
+            Assert.That(sim.CountOf(sim.Stash, "rusty_sword"), Is.EqualTo(1), "the stash first");
+            Assert.That(sim.CountOf(first, "rusty_sword"), Is.EqualTo(1), "then the lower id");
+            Assert.That(sim.CountOf(second, "rusty_sword"), Is.EqualTo(0));
             Assert.That((sim.Answers.Buy.DealId, sim.Answers.Buy.IsDone), Is.EqualTo((refused, false)), "the refused deal is the last");
             Assert.That(sim.Gold, Is.EqualTo(0));
         }
@@ -393,8 +393,8 @@ namespace Pit.Tests.Economy
             Assert.That(Rejections(sim), Is.EqualTo(0));
             Assert.That(sim.BuybackList.Select(entry => entry.Instance), Is.EqualTo(new[] { instance, Entity.Null }));
             Assert.That(sim.EntityManager.Exists(instance), Is.True);
-            Assert.That(CountOf(sim, sim.Stash, "rat_tail"), Is.EqualTo(6));
-            Assert.That(CountOf(sim, sim.Stash, "iron_sword"), Is.EqualTo(0));
+            Assert.That(sim.CountOf(sim.Stash, "rat_tail"), Is.EqualTo(6));
+            Assert.That(sim.CountOf(sim.Stash, "iron_sword"), Is.EqualTo(0));
         }
 
         [Test]
@@ -427,7 +427,7 @@ namespace Pit.Tests.Economy
             Assert.That((sim.Answers.Sell.DealId, sim.Answers.Sell.IsDone), Is.EqualTo((longer, false)), "the answer is the refused, later deal's");
             Assert.That(sim.Gold, Is.EqualTo(7));
             Assert.That(sim.BuybackList.Length, Is.EqualTo(1));
-            Assert.That(CountOf(sim, sim.Stash, "leather_cap"), Is.EqualTo(1));
+            Assert.That(sim.CountOf(sim.Stash, "leather_cap"), Is.EqualTo(1));
         }
 
         [Test]
@@ -441,7 +441,7 @@ namespace Pit.Tests.Economy
             sim.Tick();
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
-            Assert.That(CountOf(sim, sim.Stash, "rat_tail"), Is.EqualTo(2));
+            Assert.That(sim.CountOf(sim.Stash, "rat_tail"), Is.EqualTo(2));
             Assert.That(sim.BuybackList.Select(entry => entry.Count), Is.EqualTo(new[] { 2, 3 }), "content order: the smaller count first");
             Assert.That(sim.Gold, Is.EqualTo(5));
         }
@@ -476,7 +476,7 @@ namespace Pit.Tests.Economy
             Assert.That(Rejections(sim), Is.EqualTo(0));
             Assert.That(sim.Answers.Buy.IsDone, Is.True);
             Assert.That(sim.Gold, Is.EqualTo(40000 - 100 * 300));
-            Assert.That(CountOf(sim, sim.Stash, "rusty_sword"), Is.EqualTo(100));
+            Assert.That(sim.CountOf(sim.Stash, "rusty_sword"), Is.EqualTo(100));
         }
 
         /// <summary>M4e Review Focus 4: 100 lines into a bag short of room are refused whole.</summary>
@@ -515,7 +515,7 @@ namespace Pit.Tests.Economy
             Assert.That(Rejections(sim), Is.EqualTo(0));
             Assert.That(sim.Answers.Sell.IsDone, Is.True);
             Assert.That(sim.Gold, Is.EqualTo(Enumerable.Range(1, 100).Sum()), "a rat tail sells for 1");
-            Assert.That(CountOf(sim, sim.Stash, "rat_tail"), Is.EqualTo(0));
+            Assert.That(sim.CountOf(sim.Stash, "rat_tail"), Is.EqualTo(0));
             Assert.That(sim.BuybackList.Select(entry => entry.Count), Is.EqualTo(Enumerable.Range(101 - capacity, capacity)), "the newest lines, in the list's order");
         }
 
@@ -535,8 +535,8 @@ namespace Pit.Tests.Economy
             Assert.That(Rejections(sim), Is.EqualTo(0));
             Assert.That(sim.Gold, Is.EqualTo(0));
             Assert.That(sim.BuybackList, Is.Empty);
-            Assert.That(CountOf(sim, sim.Stash, "iron_sword"), Is.EqualTo(1));
-            Assert.That(CountOf(sim, sim.Stash, "rat_tail"), Is.EqualTo(8));
+            Assert.That(sim.CountOf(sim.Stash, "iron_sword"), Is.EqualTo(1));
+            Assert.That(sim.CountOf(sim.Stash, "rat_tail"), Is.EqualTo(8));
         }
 
         [Test]
@@ -600,7 +600,7 @@ namespace Pit.Tests.Economy
 
             Assert.That(RejectionReason(sim), Is.EqualTo("This sale is no longer in the buyback list."));
             Assert.That((sim.Answers.Buyback.DealId, sim.Answers.Buyback.IsDone), Is.EqualTo((second, false)), "same lines: the deal id decides");
-            Assert.That(CountOf(sim, sim.Stash, "iron_sword"), Is.EqualTo(1));
+            Assert.That(sim.CountOf(sim.Stash, "iron_sword"), Is.EqualTo(1));
             Assert.That(sim.BuybackList.Single().ItemId, Is.EqualTo(new ContentId("rat_tail")));
             Assert.That(sim.Gold, Is.EqualTo(8));
         }
@@ -649,7 +649,7 @@ namespace Pit.Tests.Economy
             sim.Tick();
 
             Assert.That(Rejections(sim), Is.Zero);
-            Assert.That(CountOf(sim, sim.Stash, "rage_potion"), Is.EqualTo(8));
+            Assert.That(sim.CountOf(sim.Stash, "rage_potion"), Is.EqualTo(8));
         }
 
         /// <summary>Two sales, room for one: the first was already placed, so the restore gives the stash back as it was.</summary>
@@ -710,7 +710,7 @@ namespace Pit.Tests.Economy
             sim.Tick();
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
-            Assert.That(CountOf(sim, sim.Stash, "rusty_sword"), Is.EqualTo(1));
+            Assert.That(sim.CountOf(sim.Stash, "rusty_sword"), Is.EqualTo(1));
             Assert.That(sim.Gold, Is.EqualTo(75));
         }
 
@@ -857,11 +857,6 @@ namespace Pit.Tests.Economy
         private InventorySlot[] Slots(SimTestWorld sim, Entity owner)
         {
             return sim.EntityManager.GetBuffer<InventorySlot>(owner).AsNativeArray().ToArray();
-        }
-
-        private int CountOf(SimTestWorld sim, Entity owner, string itemKey)
-        {
-            return Slots(sim, owner).Where(slot => slot.ItemId == new ContentId(itemKey)).Sum(slot => slot.Count);
         }
 
         private int SlotOf(SimTestWorld sim, string itemKey)

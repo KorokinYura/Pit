@@ -68,6 +68,28 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void CreateSimConfig_ManaThresholdOutsideZeroToHundred_Throws()
+        {
+            _authoring.DefaultManaThresholdPercent = -1;
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("DefaultManaThresholdPercent"), "below 0");
+
+            _authoring.DefaultManaThresholdPercent = 101;
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("DefaultManaThresholdPercent"), "above 100");
+
+            _authoring.DefaultManaThresholdPercent = 100;
+            Assert.That(_authoring.CreateSimConfig().DefaultManaThresholdPercent, Is.EqualTo(100), "100 is valid");
+        }
+
+        /// <summary>The shipped config, as the game bakes it: mana potions are drunk below 30% (Yura's answer).</summary>
+        [Test]
+        public void ShippedConfig_ManaThreshold()
+        {
+            using var subscene = new SimulationSubscene();
+
+            Assert.That(subscene.Find<SimConfigAuthoring>().CreateSimConfig().DefaultManaThresholdPercent, Is.EqualTo(30));
+        }
+
+        [Test]
         public void CreateCombatRules_CopiesDamageSpread()
         {
             _authoring.DamageSpreadPercent = 25;

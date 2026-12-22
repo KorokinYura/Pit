@@ -69,6 +69,7 @@ namespace Pit.Save
                     Beard = look.Beard.Value,
                     Skin = look.Skin.Value,
                     HealThresholdPercent = entities.GetComponentData<HealThreshold>(character).Percent,
+                    ManaThresholdPercent = entities.GetComponentData<ManaThreshold>(character).Percent,
                     SearchRadius = entities.GetComponentData<SearchRadius>(character).Value,
                     IsFallen = entities.IsComponentEnabled<Fallen>(character),
                 };

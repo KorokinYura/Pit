@@ -52,12 +52,12 @@ namespace Pit.Sim.Effects
 
         /// <summary>
         /// Whether a use of the skill at <paramref name="level"/> is a buff and nothing more: its effect is not a debuff, and
-        /// the level neither damages nor heals. Only such a use is refused when none of its targets would take its effect;
-        /// an attack or a heal is used anyway, and only its effect is dropped where it isn't taken.
+        /// the level neither damages, heals nor restores mana. Only such a use is refused when none of its targets would take
+        /// its effect; an attack, a heal or a mana restore is used anyway, and only its effect is dropped where it isn't taken.
         /// </summary>
         public bool IsBuffOnly(ref SkillBlob skill, ref SkillLevelBlob level, ref ContentBlob content)
         {
-            if (skill.EffectId.IsNone || level.Damages || level.Heals)
+            if (skill.EffectId.IsNone || level.Damages || level.Heals || level.RestoresMana)
             {
                 return false;
             }

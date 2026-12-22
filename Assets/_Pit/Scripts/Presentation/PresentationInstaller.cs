@@ -91,6 +91,7 @@ namespace Pit.Presentation
             builder.Register<PlayerOrders>(Lifetime.Singleton);
             builder.Register<BuildingHover>(Lifetime.Singleton);
             builder.Register<HealThresholdEdits>(Lifetime.Singleton);
+            builder.Register<ManaThresholdEdits>(Lifetime.Singleton);
             builder.Register<SearchRadiusEdits>(Lifetime.Singleton);
             // The input actions, shared with the UI.
             builder.RegisterEntryPoint<Controls>().AsSelf();

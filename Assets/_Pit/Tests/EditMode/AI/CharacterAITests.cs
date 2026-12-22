@@ -63,6 +63,81 @@ namespace Pit.Tests.AI
             Assert.That((cry.Level, cry.PowerPercent), Is.EqualTo((3, 150)));
         }
 
+        /// <summary>A looped mana potion is drunk below the character's own threshold (30% at the hire).</summary>
+        [Test]
+        public void Autobattle_BelowManaThreshold_DrinksLoopedPotion()
+        {
+            using var sim = PotionDrinker(out var hero, "mana_potion");
+
+            sim.SetMana(hero, 29);
+            sim.Tick(3);
+
+            Assert.That(ManaOf(sim, hero), Is.EqualTo(69));
+            Assert.That(sim.CountOf(hero, "mana_potion"), Is.EqualTo(2));
+
+            sim.SetManaThreshold(hero, 70);
+            sim.Tick(40);
+            Assert.That(sim.CountOf(hero, "mana_potion"), Is.EqualTo(1), "its own threshold, raised");
+        }
+
+        [Test]
+        public void Autobattle_AtThreshold_KeepsPotion()
+        {
+            using var sim = PotionDrinker(out var hero, "mana_potion");
+
+            sim.SetMana(hero, 30);
+            sim.Tick(5);
+            Assert.That(sim.CountOf(hero, "mana_potion"), Is.EqualTo(3));
+
+            sim.SetManaThreshold(hero, 0);
+            sim.SetMana(hero, 0);
+            sim.Tick(5);
+            Assert.That(sim.CountOf(hero, "mana_potion"), Is.EqualTo(3), "0: never");
+        }
+
+        /// <summary>Both low: the earlier slot's potion first, the other in a later decision.</summary>
+        [Test]
+        public void Autobattle_ManaAndHealthLow_SlotOrder([Values] bool isManaFirst)
+        {
+            string first = isManaFirst ? "mana_potion" : "heal_potion";
+            string second = isManaFirst ? "heal_potion" : "mana_potion";
+            using var sim = PotionDrinker(out var hero, first, second);
+            sim.SetMana(hero, 10);
+            sim.EntityManager.SetComponentData(hero, new Health { Current = 20 });
+
+            for (int tick = 0; tick < 5 && sim.CountOf(hero, first) == 3; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That((sim.CountOf(hero, first), sim.CountOf(hero, second)), Is.EqualTo((2, 3)), "the earlier slot");
+            sim.Tick(3);
+            Assert.That((sim.CountOf(hero, first), sim.CountOf(hero, second)), Is.EqualTo((2, 2)), "then the later one");
+        }
+
+        /// <summary>A looped group or ally skill that restores mana waits until someone it reaches is below its own threshold.</summary>
+        [TestCase(SkillTarget.Group)]
+        [TestCase(SkillTarget.Ally)]
+        public void Autobattle_ManaRestoreForOthers_WhenOneIsBelowItsThreshold(SkillTarget target)
+        {
+            var content = new TestContent().Create();
+            content.Skills.Add(new SkillDefinition { Key = "clear_mind", Target = target, Range = 6f, CooldownTicks = 300, ManaPercent = 25 });
+            using var sim = new SimTestWorld(content);
+            var caster = sim.Hire("caster", "warrior");
+            var other = sim.Hire("other", "warrior");
+            sim.SetKnownLevel(caster, "clear_mind", 1);
+            sim.SetSkillBarSlot(caster, 0, "clear_mind", null, true);
+            sim.SendGroup(sim.CreateGroup(caster, other), "arena");
+            sim.SetMana(other, 30);
+
+            sim.Tick(5);
+            Assert.That(ManaOf(sim, other), Is.EqualTo(30), "nobody is below: it waits");
+
+            sim.SetMana(other, 29);
+            sim.Tick(3);
+            Assert.That(ManaOf(sim, other), Is.EqualTo(54));
+        }
+
         /// <summary>Autobattle walks the whole skill bar, whichever page the player sees, in slot order.</summary>
         [Test]
         public void LoopedSlotOnHiddenPage_StillUsedByAutobattle()
@@ -681,6 +756,35 @@ namespace Pit.Tests.AI
             // The hash includes the control mode; what is compared is the outcome.
             sim.EntityManager.SetComponentData(hero, new Control { Mode = ControlMode.Auto });
             return new SimStateHasher().Hash(sim);
+        }
+
+        /// <summary>A hero alone in the arena, nobody to fight, with three of each potion looped from the bar's first slot on.</summary>
+        private SimTestWorld PotionDrinker(out Entity hero, params string[] potions)
+        {
+            var sim = new SimTestWorld();
+            try
+            {
+                hero = sim.Hire("hero", "warrior");
+                for (int slot = 0; slot < potions.Length; slot++)
+                {
+                    sim.Give(hero, potions[slot], 3);
+                    sim.SetSkillBarSlot(hero, slot, null, potions[slot], true);
+                }
+
+                sim.SendGroup(sim.CreateGroup(hero), "arena");
+                return sim;
+            }
+            catch
+            {
+                // The test's using never runs for a helper that did not return.
+                sim.Dispose();
+                throw;
+            }
+        }
+
+        private int ManaOf(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<Mana>(unit).Current;
         }
 
         /// <summary>A warrior sent alone to the location on autobattle; it stands at the entry (1.5, 1.5).</summary>
