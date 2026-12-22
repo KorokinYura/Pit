@@ -70,7 +70,7 @@ namespace Pit.Tests.UI.Settings
                 string path = Path.Combine(directory, "settings.json");
                 var defaults = new SettingsDefaults(TestSettings.Make());
                 var lines = Catalog.Categories.SelectMany(category => category.Sections).SelectMany(section => section.Lines).ToList();
-                Assert.That(lines.Count(line => line.Kind != SettingsLineKind.Note), Is.EqualTo(8), "four switches, three choices, the stepper");
+                Assert.That(lines.Count(line => line.Kind != SettingsLineKind.Note), Is.EqualTo(9), "five switches, three choices, the stepper");
                 for (int index = 0; index < lines.Count; index++)
                 {
                     var kind = lines[index].Kind;
@@ -133,6 +133,7 @@ namespace Pit.Tests.UI.Settings
             built.ShowDamageNumbers = false;
             built.ShowHealNumbers = false;
             built.ShowRegenNumbers = true;
+            built.ShakeOnCrit = true;
             built.Paths = PathDisplay.All;
             built.HealthBars = HealthBarDisplay.Always;
             built.ShowHelmets = false;
@@ -143,7 +144,7 @@ namespace Pit.Tests.UI.Settings
 
             Assert.That(lines.Select(line => (line.Label, line.Default)), Is.EqualTo(new[]
             {
-                ("Damage numbers", 0), ("Heal numbers", 0), ("Regeneration numbers", 1), ("Path display", 2), ("Health bars", 1), ("Helmets", 0), ("Window mode", 1), ("Autosave", 3),
+                ("Damage numbers", 0), ("Heal numbers", 0), ("Regeneration numbers", 1), ("Screen shake", 1), ("Path display", 2), ("Health bars", 1), ("Helmets", 0), ("Window mode", 1), ("Autosave", 3),
             }));
             Assert.That(catalog.Categories.Select(category => category.IsDefault), Has.All.False, "the live settings are the shipped ones");
         }
@@ -362,6 +363,44 @@ namespace Pit.Tests.UI.Settings
 
             Assert.That(_stage.Settings.ShowRegenNumbers, Is.False);
             Assert.That(Line(view, "Regeneration numbers").Switch!.IsOn, Is.False);
+            Assert.That(view.Reset.interactable, Is.False);
+        }
+
+        /// <summary>The crit's shake under the numbers, in the section they share; off until the player asks for it.</summary>
+        [Test]
+        public void ScreenShake_InCombat_OffByDefault_SwitchSaved()
+        {
+            var combat = Catalog.Categories[0].Sections[0];
+            Assert.That(combat.Title, Is.EqualTo("Combat"));
+            Assert.That(combat.Lines.Select(line => line.Label), Is.EqualTo(new[] { "Damage numbers", "Heal numbers", "Regeneration numbers", "Screen shake" }));
+            var view = Open();
+            var shake = Line(view, "Screen shake");
+            AssertLook(shake.Switch!, false);
+            _stage.Hover(shake.Tip);
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("The view shakes a little when one of your characters lands a critical hit."));
+
+            shake.Switch!.onClick.Invoke();
+            _stage.Refresh();
+
+            Assert.That(_stage.Settings.ShakeOnCrit, Is.True);
+            AssertLook(shake.Switch, true);
+            Assert.That(_stage.SettingsStore.Saved.Select(saved => saved.ShakeOnCrit), Is.EqualTo(new[] { true }));
+        }
+
+        [Test]
+        public void Reset_ScreenShakeOff()
+        {
+            var view = Open();
+            Line(view, "Screen shake").Switch!.onClick.Invoke();
+            _stage.Refresh();
+            Assert.That(view.Reset.interactable, Is.True);
+
+            view.Reset.onClick.Invoke();
+            _stage.Refresh();
+
+            Assert.That(_stage.Settings.ShakeOnCrit, Is.False);
+            Assert.That(_stage.SettingsStore.Saved.Select(saved => saved.ShakeOnCrit), Is.EqualTo(new[] { true, false }), "the change and the reset");
+            Assert.That(Line(view, "Screen shake").Switch!.IsOn, Is.False);
             Assert.That(view.Reset.interactable, Is.False);
         }
 

@@ -230,6 +230,15 @@ namespace Pit.Presentation
         public float ZoomStep;
         [Tooltip("How far the camera moves per pixel of a middle-button drag: 1 keeps the ground under the cursor.")]
         public float PanSpeed;
+        [Tooltip("How long the view shakes after a crit of one of the player's characters, with that setting on (seconds of real time).")]
+        [Min(0f)]
+        public float ShakeSeconds;
+        [Tooltip("The farthest the shake moves the view, at its start, in art pixels (64 per unit, PathGoalSprite's); it dies away from there and is drawn in whole screen pixels, rounded down.")]
+        [Min(0f)]
+        public float ShakePixels;
+        [Tooltip("How many times the shake goes round (right, up, left, down) in that time.")]
+        [Min(0f)]
+        public float ShakeTurns;
 
         [Header("Window")]
         [Tooltip("Size of the built game's window in Windowed mode (screen pixels), clamped to the display; the player can resize it by its edges.")]

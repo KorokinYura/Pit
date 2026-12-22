@@ -514,6 +514,16 @@ namespace Pit.Tests.Presentation
             Assert.That(config.DefaultZoom, Is.LessThanOrEqualTo(config.MaxZoom));
             Assert.That(config.ZoomStep, Is.GreaterThan(0f));
             Assert.That(config.PanSpeed, Is.GreaterThan(0f));
+            var offset = presentation.CameraOffset;
+            Assert.That(offset, Is.Not.Null, "what the crit's shake writes");
+            Assert.That(offset.gameObject, Is.EqualTo(follow.gameObject), "on the follow camera");
+            Assert.That(offset.enabled, Is.True);
+            Assert.That(offset.ApplyAfter, Is.EqualTo(CinemachineCore.Stage.Noise), "after the composer");
+            Assert.That(offset.PreserveComposition, Is.False, "it would turn the camera");
+            Assert.That(offset.Offset, Is.EqualTo(Vector3.zero), "at rest");
+            Assert.That(config.ShakeSeconds, Is.GreaterThan(0f).And.LessThan(0.5f), "a fraction of a second");
+            Assert.That(config.ShakePixels, Is.InRange(1f, 2f), "a pixel or two");
+            Assert.That(config.ShakeTurns, Is.GreaterThan(0f));
         }
 
         private void AssertSortingLayerExists(string name)

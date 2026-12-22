@@ -176,6 +176,37 @@ namespace Pit.Tests.Presentation
             Assert.That(dust.transform.position, Is.EqualTo(view!.Root.transform.position));
         }
 
+        /// <summary>The shake comes after the tick's events: the frame that first sees a crit already shakes, killing blow or not.</summary>
+        [Test]
+        public void Loop_Crit_ViewShakesInTheSameFrame()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            var settings = TestSettings.Make();
+            settings.ShakeOnCrit = true;
+            var builder = new ContainerBuilder();
+            new SimInstaller(sim.World).Install(builder);
+            new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, settings).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
+            builder.RegisterInstance(rig.NameColors);
+            using var container = builder.Build();
+            var loop = container.Resolve<IReadOnlyList<ILateTickable>>().OfType<PresentationLoop>().Single();
+            var hero = sim.Hire("hero", "warrior");
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            var rat = sim.SpawnEnemy("rat", "field", new float2(12.5f, 12.5f));
+            sim.Tick();
+            loop.LateTick();
+            Assert.That(rig.Scene.CameraOffset.Offset, Is.EqualTo(Vector3.zero), "precondition: at rest");
+
+            sim.RequestDamage(rat, 100000, isCritical: true, source: hero);
+            sim.Tick();
+            loop.LateTick();
+
+            Assert.That(rig.Scene.CameraOffset.Offset, Is.Not.EqualTo(Vector3.zero));
+        }
+
         private (ThresholdKind Kind, int Percent)[] ThresholdsAsked(SimTestWorld sim)
         {
             using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SetThresholdRequest>());

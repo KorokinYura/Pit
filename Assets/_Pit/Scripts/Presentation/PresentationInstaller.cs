@@ -88,6 +88,7 @@ namespace Pit.Presentation
             builder.Register<StashReader>(Lifetime.Singleton);
             builder.Register<SendableLocations>(Lifetime.Singleton);
             builder.Register<CameraRig>(Lifetime.Singleton);
+            builder.Register<CameraShake>(Lifetime.Singleton);
             builder.Register<EventSystemPointer>(Lifetime.Singleton);
             // What the world's input asks before taking the pointer; a later UI adds its own check to it.
             builder.Register<PointerBlockers>(Lifetime.Singleton).AsSelf().As<IPointerOverUi>();

@@ -43,7 +43,7 @@ Assets/_Pit/
   Presentation/     PresentationConfig.asset (every look-and-feel value but the maps, the class and enemy looks and the UI); PathLine.mat (the path lines' unlit sprite material); PixelTextOutline.shader (the numbers' shader; Pit's own shaders live here, referenced from the config asset that uses them, so a build includes them); UiConfig.asset (every look-and-feel value of the UI, its font and its prefabs); SaveSettings.asset (the autosave interval's choices and default, read by `PitLifetimeScope`); DevTools/ (DevToolsConfig.asset and DebugWindow.prefab, which only it names; a release build has neither)
   Scenes/
     Main.unity      isometric Grid with an empty MapRoot under it, view root, camera target, main camera with a CinemachineBrain,
-                    follow camera (CinemachineCamera), EventSystem (InputSystemUIInputModule), UiCanvas, PresentationScene, PitLifetimeScope
+                    follow camera (CinemachineCamera, CinemachineCameraOffset), EventSystem (InputSystemUIInputModule), UiCanvas, PresentationScene, PitLifetimeScope
                     (with the content catalog) + SubScenes/Simulation.unity (content catalog authoring and simulation config);
                     no map is painted into the scene: each location brings its own map prefab
     DevTools.unity  DevToolsLifetimeScope (child of PitLifetimeScope); loaded additively by DevToolsBootstrap

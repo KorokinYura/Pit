@@ -238,6 +238,9 @@ MonoBehaviour:
   MaxZoom: 12
   ZoomStep: 1
   PanSpeed: 1
+  ShakeSeconds: 0.2
+  ShakePixels: 2
+  ShakeTurns: 3
   WindowedSize:
     x: 1600
     y: 900

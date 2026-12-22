@@ -24,7 +24,7 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// The presentation scene built in code (an isometric grid with cell size (1, 0.5, 1) and the map root under it, a
-    /// view root, a camera target, an orthographic camera (1280×720 pixels) with a CinemachineBrain and a Cinemachine camera following the target) and a config with
+    /// view root, a camera target, an orthographic camera (1280×720 pixels) with a CinemachineBrain and a Cinemachine camera with its offset following the target) and a config with
     /// generated 4×4 sprites, the number font, colors, sizes, the project's sorting layers, a zoom range and the input values,
     /// a complete fallback look of generated frames, and the shipped content catalog with its looks.
     /// </summary>
@@ -83,6 +83,8 @@ namespace Pit.Tests.Support
             Scene.FollowCamera = CreateObject("FollowCamera").AddComponent<CinemachineCamera>();
             Scene.FollowCamera.Follow = Scene.CameraTarget;
             Scene.FollowCamera.Lens.ModeOverride = LensSettings.OverrideModes.Orthographic;
+            Scene.CameraOffset = Scene.FollowCamera.gameObject.AddComponent<CinemachineCameraOffset>();
+            Scene.CameraOffset.ApplyAfter = CinemachineCore.Stage.Noise;
 
             Config = Track(ScriptableObject.CreateInstance<PresentationConfig>());
             Config.FallbackLook = new BodyLook
@@ -144,6 +146,9 @@ namespace Pit.Tests.Support
             Config.MaxZoom = 12f;
             Config.ZoomStep = 1f;
             Config.PanSpeed = 1f;
+            Config.ShakeSeconds = 0.2f;
+            Config.ShakePixels = 2f;
+            Config.ShakeTurns = 3f;
             // An asset, so not destroyed with the rig.
             Config.FieldFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FieldFontPath);
             Config.NumberOrder = 3;
