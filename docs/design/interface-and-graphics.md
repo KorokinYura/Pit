@@ -86,8 +86,9 @@ Decided with Yura in the Plan 05 discussion (2026-12-09) and built by `docs/plan
 
 ## Planned: hit feedback **[Yura, 2026-12-21]**
 
-- An attack and the one who is hit both show it: the weapon leaves a white trail; the one who is hit flashes white and recoils a little, with a burst of blood and dust; a crit's flash and burst are gold and bigger. Yura chose this look from four drawn styles. **[Yura]** **[builder]** A hero being hit and a heal each have their own look, so they are seen at a glance. The damage and heal numbers keep their colors (below).
-- The screen shake on a crit is a setting, off by default. **[builder; Yura is not sure he wants it]**
+- An attack and the one who is hit both show it: the weapon leaves a white trail; the one who is hit flashes, with a burst of blood and dust; an enemy also recoils a little; a crit's trail and burst are gold and bigger. Yura chose this look from four drawn styles. **[Yura]** A hero never recoils, a killing blow has no look of its own, the blood has no switch, and a beast's bite leaves only the burst, no trail. **[Yura, 2026-12-22]**
+- **[builder]** An enemy flashes white, a character red, so a hero being hit is seen at a glance; a heal has a green ring, rising crosses and a short green flash. Regeneration, restored mana and damage over time show only their numbers. The damage and heal numbers keep their colors (below).
+- The screen shake on a crit of one of the player's characters is a setting, off by default. **[builder; Yura is not sure he wants it]**
 - **[builder]** Drawing only: the recoil and the shake never move a body, change a range or slow the game. Arrows and spells get their own effects together with their skills.
 
 ## Health bars on the field **[Yura, 2026-12-21]**
