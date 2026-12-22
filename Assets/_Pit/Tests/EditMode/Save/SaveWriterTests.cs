@@ -40,6 +40,7 @@ namespace Pit.Tests.Save
             Assert.That(hero.Xp, Is.EqualTo(30));
             Assert.That(hero.Control, Is.EqualTo(ControlMode.Auto));
             Assert.That(hero.HealThresholdPercent, Is.EqualTo(35));
+            Assert.That(hero.ManaThresholdPercent, Is.EqualTo(45));
             Assert.That(hero.LearnedSkills, Is.EqualTo(new[] { Id("pack_mule") }));
             Assert.That(hero.Inventory.Select(Describe), Is.EqualTo(new[] { (25, Id("rat_tail"), 5, 0UL, true) }));
             Assert.That(

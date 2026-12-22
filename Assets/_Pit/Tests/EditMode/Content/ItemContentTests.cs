@@ -5,6 +5,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Quests;
 using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
 
@@ -541,6 +542,86 @@ namespace Pit.Tests.Content
             Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(necklace.Id), Is.True, "the general store sells it");
         }
 
+        /// <summary>The warrior's mana: 100 and 5 more a level; every class has some.</summary>
+        [Test]
+        public void ShippedClasses_HaveMana_WarriorHundredAndFiveALevel()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+
+            for (int i = 0; i < content.Classes.Length; i++)
+            {
+                Assert.That(content.Classes[i].BaseStats.MaxMana, Is.GreaterThan(0), content.Classes[i].Id.ToString());
+            }
+
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            Assert.That((warrior.BaseStats.MaxMana, warrior.GrowthPerLevel.MaxMana), Is.EqualTo((100, 5)));
+        }
+
+        /// <summary>
+        /// The warrior's mana costs (Plan 06 M4 Task 3; the numbers are placeholders Yura tunes, and a cost may
+        /// differ by level in any way): each of its active skills but the basic attack costs mana on every level, and the
+        /// first level no more than a new warrior has. The bake refuses a cost on its passives.
+        /// </summary>
+        [Test]
+        public void WarriorManaCosts()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            foreach (string key in new[] { "whirlwind", "battle_cry", "second_wind" })
+            {
+                ref var skill = ref content.Skills[content.FindSkill(new ContentId(key))];
+                Assert.That(skill.AtLevel(1).ManaCost, Is.LessThanOrEqualTo(warrior.BaseStats.MaxMana), key);
+                for (int level = 1; level <= skill.MaxLevel; level++)
+                {
+                    Assert.That(skill.AtLevel(level).ManaCost, Is.GreaterThan(0), $"{key} level {level}");
+                }
+            }
+        }
+
+        /// <summary>
+        /// The mana potion (Yura, 2026-12-22): 40% of the maximum at once, a 3-second cooldown of its own, stacked and priced
+        /// as the healing potion, looped by the mana threshold, sold by the general store.
+        /// </summary>
+        [Test]
+        public void ShippedManaPotion_AsTheHealingPotion_ForMana()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindItem(new ContentId("mana_potion"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "mana_potion ships");
+            ref var potion = ref content.Items[index];
+            ref var healing = ref content.Items[content.FindItem(new ContentId("heal_potion"))];
+            Assert.That((potion.Kind, potion.MaxStack, potion.Price, potion.IsSellable), Is.EqualTo((ItemKind.Consumable, healing.MaxStack, healing.Price, healing.IsSellable)));
+            Assert.That((potion.UseSkillId, potion.UseTrigger), Is.EqualTo((new ContentId("drink_mana"), ConsumableTrigger.LowMana)));
+            ref var drink = ref content.Skills[content.FindSkill(potion.UseSkillId)];
+            Assert.That((drink.Target, drink.AtLevel(1).ManaPercent, drink.AtLevel(1).CooldownTicks), Is.EqualTo((SkillTarget.Self, 40, 30)));
+            Assert.That((drink.Heals, drink.Damages, drink.EffectId.IsNone), Is.EqualTo((false, false, true)), "mana only");
+            Assert.That(potion.UseSkillId, Is.Not.EqualTo(healing.UseSkillId), "a cooldown of its own");
+            Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(potion.Id), Is.True, "the general store sells it");
+        }
+
+        /// <summary>The sapphire ring worn: 20 more max mana and 2 more mana a regeneration step (and the 1% share of those 20).</summary>
+        [Test]
+        public void Ring_RaisesMaxManaAndRegen()
+        {
+            var (before, worn) = WearShipped("sapphire_ring", EquipmentType.Ring, 6);
+
+            Assert.That(worn.MaxMana - before.MaxMana, Is.EqualTo(20));
+            Assert.That(worn.ManaRegen - before.ManaRegen, Is.EqualTo(200), "in hundredths of a point");
+            Assert.That((worn.MaxHp, worn.HpRegen), Is.EqualTo((before.MaxHp, before.HpRegen)));
+        }
+
+        [Test]
+        public void Necklace_RaisesHealthRegen()
+        {
+            var (before, worn) = WearShipped("jade_necklace", EquipmentType.Necklace, 10);
+
+            Assert.That(worn.HpRegen - before.HpRegen, Is.EqualTo(300), "in hundredths of a point");
+            Assert.That((worn.MaxHp, worn.MaxMana, worn.ManaRegen), Is.EqualTo((before.MaxHp, before.MaxMana, before.ManaRegen)));
+        }
+
         /// <summary>
         /// The first armor set (Plan 06 M2 Task 5, Yura's answer 9): cloth_set of the four cloth pieces, a 2-piece and a
         /// 4-piece step, each giving something and the 4-piece one more (the numbers are placeholders Yura tunes, so only
@@ -578,8 +659,8 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The warrior's skill levels (Plan 06 M3 Task 4, placeholders): Whirlwind and Battle cry 5 levels, Second wind and
-        /// Toughness 3, its other skills one; each level's needs never go down from the previous level's (the character's level
+        /// The warrior's skill levels (Plan 06 M3 Task 4, placeholders): Whirlwind and Battle cry 5 levels, Second wind,
+        /// Toughness and the two stances 3, its other skills one; each level's needs never go down from the previous level's (the character's level
         /// and the gold), its values never weaken, and the cooldown stays level 1's (Yura: the same on every level for now).
         /// </summary>
         [Test]
@@ -588,7 +669,7 @@ namespace Pit.Tests.Content
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
-            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3) };
+            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3), ("berserker_stance", 3), ("guard_stance", 3) };
             foreach (var (key, levels) in expected)
             {
                 ref var skill = ref content.Skills[content.FindSkill(new ContentId(key))];
@@ -651,6 +732,43 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// The warrior's two stances (Yura, 2026-12-22; placeholders): toggles of one group, learned for gold at levels 3 and 4,
+        /// three levels each, half a point of mana a second on every one; Berserker gives 25% attack for 20% defense, Guard 30%
+        /// defense for 15% attack, and a stronger stance also takes more away.
+        /// </summary>
+        [Test]
+        public void WarriorStances()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            var expected = new (string Key, int LearnLevel, (StatType Stat, int Percent) Gives, (StatType Stat, int Percent) Takes)[]
+            {
+                ("berserker_stance", 3, (StatType.Attack, 25), (StatType.Defense, -20)),
+                ("guard_stance", 4, (StatType.Defense, 30), (StatType.Attack, -15)),
+            };
+            foreach (var (key, learnLevel, gives, takes) in expected)
+            {
+                int index = content.FindSkill(new ContentId(key));
+                Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
+                ref var skill = ref content.Skills[index];
+                Assert.That((skill.IsToggle, skill.ToggleGroupId, skill.MaxLevel), Is.EqualTo((true, new ContentId("stance"), 3)), key);
+                Assert.That((skill.AtLevel(1).ManaDrain, skill.AtLevel(2).ManaDrain, skill.AtLevel(3).ManaDrain), Is.EqualTo((50, 50, 50)), key);
+                Assert.That((skill.AtLevel(1).EffectPowerPercent, skill.AtLevel(2).EffectPowerPercent, skill.AtLevel(3).EffectPowerPercent), Is.EqualTo((100, 120, 140)), key);
+                Assert.That((skill.AtLevel(2).Needs.Level, skill.AtLevel(2).Needs.GoldCost, skill.AtLevel(3).Needs.Level, skill.AtLevel(3).Needs.GoldCost), Is.EqualTo((6, 600, 9, 1500)), key);
+                int learnable = warrior.FindLearnable(skill.Id);
+                Assert.That(learnable, Is.GreaterThanOrEqualTo(0), $"the warrior learns {key}");
+                var needs = warrior.Learnable[learnable].Needs;
+                Assert.That((needs.Level, needs.GoldCost, needs.BookItemId.IsNone), Is.EqualTo((learnLevel, 500, true)), key);
+                Assert.That(skill.EffectId, Is.EqualTo(new ContentId(key + "_fx")));
+                ref var effect = ref content.Effects[content.FindEffect(skill.EffectId)];
+                Assert.That((effect.FullTicks, effect.Modifiers.Length), Is.EqualTo((ActiveEffect.Endless, 2)), key);
+                Assert.That((effect.Modifiers[0].Stat, effect.Modifiers[0].Percent), Is.EqualTo(gives), key);
+                Assert.That((effect.Modifiers[1].Stat, effect.Modifiers[1].Percent), Is.EqualTo(takes), key);
+            }
+        }
+
         [Test]
         public void EquipmentFit_IsMain()
         {
@@ -702,6 +820,28 @@ namespace Pit.Tests.Content
             }
 
             return total;
+        }
+
+        /// <summary>
+        /// A shipped ring or necklace, priced as copper_ring and sold by the general store: a warrior's stats without it and
+        /// with it on, under the tests' stat rules (no regeneration of its own).
+        /// </summary>
+        private (StatBlock Before, StatBlock Worn) WearShipped(string key, EquipmentType type, int slot)
+        {
+            var definitions = new ContentAssetConverter(new MapReader()).Convert(new ShippedContent().LoadCatalog().Assets);
+            var item = definitions.Items.Find(definition => definition.Key == key);
+            Assert.That(item, Is.Not.Null, $"{key} ships");
+            Assert.That((item.Kind, item.Equipment, item.Price, item.Rank), Is.EqualTo((ItemKind.Equipment, type, 800, 0)));
+            Assert.That(definitions.Shops.Find(shop => shop.Key == "general_store").Items, Does.Contain(key), "the general store sells it");
+            using var sim = new SimTestWorld(definitions, decisions: false);
+            var hero = sim.Hire("a", "warrior");
+            sim.Tick();
+            var before = sim.EntityManager.GetComponentData<FinalStats>(hero).Value;
+
+            sim.Equip(hero, key, slot);
+            sim.Tick();
+
+            return (before, sim.EntityManager.GetComponentData<FinalStats>(hero).Value);
         }
 
         private BlobAssetReference<ContentBlob> BuildShipped()

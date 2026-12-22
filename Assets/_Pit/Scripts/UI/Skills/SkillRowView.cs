@@ -221,7 +221,7 @@ namespace Pit.UI.Skills
             }
             else if (_isHovered && _drawn.IsKnown)
             {
-                _skillTooltip.ShowKnown(Rect, Rect, _drawn.Skill, _drawn.SkillLevel, _gear, _needs);
+                _skillTooltip.ShowKnown(Rect, Rect, _drawn.Skill, _drawn.SkillLevel, _gear, _drawn.Availability, _needs);
             }
             else if (_isHovered)
             {

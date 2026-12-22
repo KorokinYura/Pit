@@ -1,6 +1,7 @@
 using System;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
+using Pit.UI.Common;
 
 namespace Pit.UI.BottomBar
 {
@@ -17,15 +18,17 @@ namespace Pit.UI.BottomBar
         public readonly int SecondsLeft;
         /// <summary>How many of its item the inventory holds; 0 for a skill.</summary>
         public readonly int Count;
-        /// <summary>False dims the slot (<see cref="Pit.UI.Common.SkillUseCheck"/> decides); cooling down alone doesn't make it so.</summary>
-        public readonly bool CanBeUsed;
+        /// <summary>What <see cref="SkillUseCheck"/> says of it; cooling down is not in it.</summary>
+        public readonly SkillAvailability Availability;
         /// <summary>
         /// Its skill's level, for its tooltip: the known level; for a consumable its use skill's only level, 1 (the item's
         /// EffectPriority is not a skill level); 0 for an empty slot.
         /// </summary>
         public readonly int SkillLevel;
+        /// <summary>The toggle skill's state; None for anything else.</summary>
+        public readonly ToggleState Toggle;
 
-        public BottomBarSlot(ContentId skillId, ContentId itemId, bool isLooped, SkillRole role, float cooldownLeft, int secondsLeft, int count, bool canBeUsed, int skillLevel)
+        public BottomBarSlot(ContentId skillId, ContentId itemId, bool isLooped, SkillRole role, float cooldownLeft, int secondsLeft, int count, SkillAvailability availability, int skillLevel, ToggleState toggle)
         {
             SkillId = skillId;
             ItemId = itemId;
@@ -34,12 +37,16 @@ namespace Pit.UI.BottomBar
             CooldownLeft = cooldownLeft;
             SecondsLeft = secondsLeft;
             Count = count;
-            CanBeUsed = canBeUsed;
+            Availability = availability;
             SkillLevel = skillLevel;
+            Toggle = toggle;
         }
 
         /// <summary>The slot as a command names it.</summary>
         public SkillBarSlot Content => new SkillBarSlot { SkillId = SkillId, ItemId = ItemId, IsLooped = IsLooped };
+
+        /// <summary>False dims the slot.</summary>
+        public bool CanBeUsed => Availability == SkillAvailability.Usable;
 
         public bool IsEmpty => SkillId.IsNone && ItemId.IsNone;
 
@@ -56,8 +63,9 @@ namespace Pit.UI.BottomBar
                 && CooldownLeft == other.CooldownLeft
                 && SecondsLeft == other.SecondsLeft
                 && Count == other.Count
-                && CanBeUsed == other.CanBeUsed
-                && SkillLevel == other.SkillLevel;
+                && Availability == other.Availability
+                && SkillLevel == other.SkillLevel
+                && Toggle == other.Toggle;
         }
 
         public override bool Equals(object? obj)
@@ -67,7 +75,7 @@ namespace Pit.UI.BottomBar
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(SkillId, ItemId, IsLooped, CooldownLeft, SecondsLeft, Count, CanBeUsed, SkillLevel);
+            return HashCode.Combine(HashCode.Combine(SkillId, ItemId, IsLooped, CooldownLeft, SecondsLeft, Count, CanBeUsed, SkillLevel), Toggle);
         }
     }
 }

@@ -78,6 +78,7 @@ namespace Pit.Tests.Support
                 CreateSingleton(settings.CreateLevelingRules());
                 CreateSingleton(settings.CreateMovementRules());
                 CreateSingleton(settings.CreateCombatRules());
+                CreateSingleton(settings.CreateRegenRules());
                 CreateSingleton(settings.CreateEffectRules());
                 CreateSingleton(settings.CreateDecisionRules());
                 CreateSingleton(settings.CreateEconomyRules());
@@ -347,6 +348,17 @@ namespace Pit.Tests.Support
             });
         }
 
+        /// <summary>Puts a skill or an item into a skill-bar slot directly, past the rules: a setup shortcut.</summary>
+        public void PutOnBar(Entity character, int slot, string? skillKey = null, string? itemKey = null, bool isLooped = false)
+        {
+            EntityManager.GetBuffer<SkillBarSlot>(character).ElementAt(slot) = new SkillBarSlot
+            {
+                SkillId = skillKey != null ? new ContentId(skillKey) : default,
+                ItemId = itemKey != null ? new ContentId(itemKey) : default,
+                IsLooped = isLooped,
+            };
+        }
+
         /// <summary>Requests the swap of two skill-bar slots as they are now and runs one tick.</summary>
         public void SwapSkillBarSlots(Entity character, int from, int to)
         {
@@ -358,7 +370,13 @@ namespace Pit.Tests.Support
         /// <summary>Requests a character's heal threshold and runs one tick.</summary>
         public void SetHealThreshold(Entity character, int percent)
         {
-            Request(new SetHealThresholdRequest { Character = character, Percent = percent });
+            Request(new SetThresholdRequest { Character = character, Kind = ThresholdKind.Heal, Percent = percent });
+        }
+
+        /// <summary>Requests a character's mana threshold and runs one tick.</summary>
+        public void SetManaThreshold(Entity character, int percent)
+        {
+            Request(new SetThresholdRequest { Character = character, Kind = ThresholdKind.Mana, Percent = percent });
         }
 
         /// <summary>Requests a character's autobattle search distance and runs one tick.</summary>
@@ -377,6 +395,34 @@ namespace Pit.Tests.Support
         public void Raise(Entity character, string skillKey)
         {
             Request(new RaiseSkillLevelRequest { Character = character, SkillId = new ContentId(skillKey) });
+        }
+
+        /// <summary>Requests switching a toggle skill on or off for a character and runs one tick.</summary>
+        public void SwitchToggle(Entity character, string skillKey, bool isOn)
+        {
+            Request(new SwitchToggleRequest { Character = character, SkillId = new ContentId(skillKey), IsOn = isOn });
+        }
+
+        /// <summary>Sets a unit's mana directly, past the rules.</summary>
+        public void SetMana(Entity unit, int current, int fraction = 0)
+        {
+            EntityManager.SetComponentData(unit, new Mana { Current = current, Fraction = fraction });
+        }
+
+        /// <summary>How many of an item an inventory (a character's or the stash's) holds, over all its slots.</summary>
+        public int CountOf(Entity owner, string itemKey)
+        {
+            var id = new ContentId(itemKey);
+            int count = 0;
+            foreach (var slot in EntityManager.GetBuffer<InventorySlot>(owner, true))
+            {
+                if (slot.ItemId == id)
+                {
+                    count += slot.Count;
+                }
+            }
+
+            return count;
         }
 
         /// <summary>
@@ -650,6 +696,13 @@ namespace Pit.Tests.Support
         {
             var request = EntityManager.CreateEntity();
             EntityManager.AddComponentData(request, new HealRequest { Target = target, Amount = amount });
+        }
+
+        /// <summary>Requests mana for the next tick, as a skill that restores mana would.</summary>
+        public void RequestMana(Entity target, int amount)
+        {
+            var request = EntityManager.CreateEntity();
+            EntityManager.AddComponentData(request, new RestoreManaRequest { Target = target, Amount = amount });
         }
 
         /// <summary>Sets and enables the unit's ActionIntent to use a skill on a target.</summary>

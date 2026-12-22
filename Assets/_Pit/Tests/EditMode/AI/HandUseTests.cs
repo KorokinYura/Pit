@@ -320,7 +320,7 @@ namespace Pit.Tests.AI
             sim.Tick();
 
             AssertUsedNow(sim, hero, "drink_rage");
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(2));
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(2));
             Assert.That(HasEffect(sim, hero, "rage_fx"), Is.True);
         }
 
@@ -350,7 +350,7 @@ namespace Pit.Tests.AI
             sim.Tick();
             Assert.That(IsWaiting(sim, hero), Is.True, "precondition: the use waits");
             sim.Unload(hero);
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(0), "precondition: unloaded");
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(0), "precondition: unloaded");
             TickUntil(sim, landed);
 
             AssertRefused(sim, hero, "None left.");
@@ -463,7 +463,7 @@ namespace Pit.Tests.AI
 
             AssertRefused(sim, hero, "Not ready yet.");
             sim.Tick(40);
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(2), "one potion, also once the cooldown is over");
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(2), "one potion, also once the cooldown is over");
         }
 
         [Test]
@@ -616,6 +616,71 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
+        /// A ready skill the hero has too little mana for is refused with its reason; while it cools down too, the cooldown is
+        /// the reason (mana comes back by itself, so waiting helps against both).
+        /// </summary>
+        [Test]
+        public void HandUse_NoMana_SaysSo([Values] bool isCooling)
+        {
+            using var sim = HandUseWorld(CostlyWhirlwind(Content()));
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "whirlwind");
+            sim.SetMana(hero, 7);
+            if (isCooling)
+            {
+                SetCooling(sim, hero, "whirlwind", 100);
+            }
+
+            TwoRatsInRange(sim);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, isCooling ? "Not ready yet." : "Not enough mana.");
+            AssertNotUsed(sim, hero, "whirlwind");
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(hero).Current, Is.EqualTo(7));
+        }
+
+        /// <summary>
+        /// A use waits for the swing in progress; a stance's drain takes of the mana it had when it was clicked before its
+        /// turn: refused with the same words.
+        /// </summary>
+        [Test]
+        public void WaitingUse_ManaSpentMeanwhile_RefusedWithWords()
+        {
+            var content = new ToggleContent().Create();
+            content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = SwingTicks;
+            using var sim = HandUseWorld(CostlyWhirlwind(content));
+            var hero = Hero(sim);
+            TwoRatsInRange(sim);
+            PutSkill(sim, hero, Slot, "whirlwind");
+            sim.SetKnownLevel(hero, ToggleContent.Berserker, 1);
+            PutSkill(sim, hero, OtherSlot, ToggleContent.Berserker);
+            sim.SwitchToggle(hero, ToggleContent.Berserker, true);
+            // The drain comes once a second, on the ticks divisible by 10: here four ticks after the click's.
+            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
+            while (sim.CurrentTick % ticksPerSecond != 4)
+            {
+                sim.Tick();
+            }
+
+            sim.SetMana(hero, 8);
+            uint landed = StartSwing(sim, hero);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: enough mana, so the use waits");
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(hero), Is.EqualTo(new Mana { Current = 8 }), "precondition: nothing taken yet");
+            TickUntil(sim, landed - 1);
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(hero), Is.EqualTo(new Mana { Current = 7, Fraction = 50 }), "precondition: the stance's drain");
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: still waiting");
+            TickUntil(sim, landed);
+
+            AssertRefused(sim, hero, "Not enough mana.");
+            AssertNotUsed(sim, hero, "whirlwind");
+        }
+
+        /// <summary>
         /// A rage potion (level 3) used by hand on a hero with a level 5 Battle cry of its group (ExclusiveContent): the
         /// player reads why, and neither the potion nor its cooldown is spent. A Battle cry used by hand on a group whose
         /// only member holds the rage potion's is refused with the same words.
@@ -643,7 +708,7 @@ namespace Pit.Tests.AI
 
             AssertRefused(sim, hero, "A stronger or longer effect of this kind is active.");
             AssertNotUsed(sim, hero, isItem ? "drink_rage" : "battle_cry");
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(isItem ? 1 : 0));
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(isItem ? 1 : 0));
             var skill = new ContentId(isItem ? "drink_rage" : "battle_cry");
             Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(hero)).IsReady(skill, sim.CurrentTick), Is.True, "no cooldown spent");
         }
@@ -721,7 +786,7 @@ namespace Pit.Tests.AI
             AssertUsedNow(sim, hero, "drink_rage");
             Assert.That(Rejections(sim), Is.Empty);
             sim.Tick(40);
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(2), "one potion, also once the cooldown is over");
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(2), "one potion, also once the cooldown is over");
         }
 
         [Test]
@@ -932,6 +997,13 @@ namespace Pit.Tests.AI
             return content;
         }
 
+        /// <summary>The content with a whirlwind that costs 8 mana.</summary>
+        private ContentDefinitions CostlyWhirlwind(ContentDefinitions content)
+        {
+            content.Skills.Find(skill => skill.Key == "whirlwind").ManaCost = 8;
+            return content;
+        }
+
         /// <summary>A test world in which enemies don't decide.</summary>
         private SimTestWorld HandUseWorld(ContentDefinitions? content = null)
         {
@@ -1104,12 +1176,6 @@ namespace Pit.Tests.AI
             using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
             using var events = query.ToComponentDataArray<CommandRejectedEvent>(Allocator.Temp);
             return events.ToArray().Select(rejection => rejection.Reason.ToString()).ToArray();
-        }
-
-        private int CountOf(SimTestWorld sim, Entity character, string itemKey)
-        {
-            var id = new ContentId(itemKey);
-            return sim.EntityManager.GetBuffer<InventorySlot>(character).AsNativeArray().ToArray().Where(slot => slot.ItemId == id).Sum(slot => slot.Count);
         }
 
         private bool HasEffect(SimTestWorld sim, Entity unit, string effectKey)

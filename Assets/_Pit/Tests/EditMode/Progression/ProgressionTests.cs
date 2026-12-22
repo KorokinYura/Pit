@@ -83,6 +83,14 @@ namespace Pit.Tests.Progression
         }
 
         [Test]
+        public void BaseStats_MaxManaGrowsPerLevel()
+        {
+            var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(new StatBlock { MaxMana = 100 }, new StatBlock { MaxMana = 5 }, 3);
+
+            Assert.That(stats.MaxMana, Is.EqualTo(110), "100 + 5 * 2 levels");
+        }
+
+        [Test]
         public void BaseStats_MagicStatsGrowPerLevel()
         {
             var baseStats = new StatBlock { MaxHp = 100, MagicAttack = 10, MagicDefense = 1 };

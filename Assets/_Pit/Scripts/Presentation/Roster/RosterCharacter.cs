@@ -23,6 +23,9 @@ namespace Pit.Presentation.Roster
         /// <summary>Full for a living character in the hub; 0 for a dead one.</summary>
         public readonly int Health;
         public readonly int MaxHealth;
+        /// <summary>Full for a living character in the hub; 0 for a dead one.</summary>
+        public readonly int Mana;
+        public readonly int MaxMana;
         /// <summary>Fallen: it lies in its group's location, or, right after a load, waits in the hub with its group.</summary>
         public readonly bool IsDead;
         /// <summary>It leads its group: as the simulation picks the leader in a location, the first member that is not fallen in the hub.</summary>
@@ -31,7 +34,7 @@ namespace Pit.Presentation.Roster
         /// <summary>Index of its first effect in <see cref="RosterSnapshot.Effects"/>.</summary>
         public readonly int FirstEffect;
 
-        public RosterCharacter(Entity character, ulong id, in FixedString64Bytes name, ContentId classId, string className, int level, long xp, long xpToNext, int health, int maxHealth, bool isDead, bool isLeader, int firstEffect, int effectCount)
+        public RosterCharacter(Entity character, ulong id, in FixedString64Bytes name, ContentId classId, string className, int level, long xp, long xpToNext, int health, int maxHealth, int mana, int maxMana, bool isDead, bool isLeader, int firstEffect, int effectCount)
         {
             Character = character;
             Id = id;
@@ -43,6 +46,8 @@ namespace Pit.Presentation.Roster
             XpToNext = xpToNext;
             Health = health;
             MaxHealth = maxHealth;
+            Mana = mana;
+            MaxMana = maxMana;
             IsDead = isDead;
             IsLeader = isLeader;
             FirstEffect = firstEffect;
@@ -51,6 +56,9 @@ namespace Pit.Presentation.Roster
 
         /// <summary>From 0 to 1; 0 for a dead one.</summary>
         public float HealthShare => MaxHealth > 0 && !IsDead ? (float)Health / MaxHealth : 0f;
+
+        /// <summary>From 0 to 1; 0 for a dead one.</summary>
+        public float ManaShare => MaxMana > 0 && !IsDead ? (float)Mana / MaxMana : 0f;
 
         public string DescribeClass()
         {
@@ -69,6 +77,8 @@ namespace Pit.Presentation.Roster
                 && XpToNext == other.XpToNext
                 && Health == other.Health
                 && MaxHealth == other.MaxHealth
+                && Mana == other.Mana
+                && MaxMana == other.MaxMana
                 && IsDead == other.IsDead
                 && IsLeader == other.IsLeader
                 && FirstEffect == other.FirstEffect
@@ -82,7 +92,7 @@ namespace Pit.Presentation.Roster
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Character, Id, Level, Xp, Health, IsDead, IsLeader, EffectCount);
+            return HashCode.Combine(Character, Id, Level, Xp, HashCode.Combine(Health, Mana), IsDead, IsLeader, EffectCount);
         }
     }
 }

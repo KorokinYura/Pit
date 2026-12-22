@@ -35,6 +35,36 @@ namespace Pit.Sim.Content
             }
         }
 
+        /// <summary>
+        /// A regeneration is a share of the maximum (the config's) plus modifiers, so one on a class, its growth or an enemy
+        /// would be read by nothing.
+        /// </summary>
+        public void RejectBaseRegeneration(in StatBlock stats, string key)
+        {
+            if (stats.HpRegen != 0 || stats.ManaRegen != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' has a base regeneration (HpRegen or ManaRegen); it comes from the config's share of the maximum and from modifiers only.");
+            }
+        }
+
+        /// <summary>For a class's stats and for its growth per level, which could take the maximum below 0 on some level.</summary>
+        public void RejectNegativeMana(in StatBlock stats, string key)
+        {
+            if (stats.MaxMana < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' needs MaxMana ≥ 0, at the start and per level, not {stats.MaxMana}.");
+            }
+        }
+
+        /// <summary>An enemy has no mana (UnitFactory), so its MaxMana would be read by nothing.</summary>
+        public void RejectEnemyMana(in StatBlock stats, string key)
+        {
+            if (stats.MaxMana != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' has MaxMana {stats.MaxMana}, but enemies have no mana.");
+            }
+        }
+
         private bool IsCritPair(int chance, int power)
         {
             bool isChance = chance >= 0 && chance <= StatRules.MaxCritChance;

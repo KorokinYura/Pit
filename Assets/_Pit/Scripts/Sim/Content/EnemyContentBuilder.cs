@@ -31,6 +31,8 @@ namespace Pit.Sim.Content
                 entry.Id = new ContentId(definition.Key);
                 entry.Key = _keys.ToFixedKey(definition.Key);
                 _units.RejectBadCritStats(definition.Stats, definition.Key);
+                _units.RejectEnemyMana(definition.Stats, definition.Key);
+                _units.RejectBaseRegeneration(definition.Stats, definition.Key);
                 _units.RejectBadBody(definition.Stats, definition.BodyRadius, ContentBlobBuilder.MaxWideBodyRadius, definition.Key);
                 RejectBadRewards(definition);
                 entry.Stats = definition.Stats;

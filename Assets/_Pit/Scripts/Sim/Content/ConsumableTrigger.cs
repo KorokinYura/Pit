@@ -7,5 +7,7 @@ namespace Pit.Sim.Content
         EffectMissing = 0,
         /// <summary>A healing potion: the character's health is below its HealThreshold.</summary>
         LowHealth = 10,
+        /// <summary>A mana potion: the character's mana is below its ManaThreshold.</summary>
+        LowMana = 20,
     }
 }

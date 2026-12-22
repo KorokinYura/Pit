@@ -62,8 +62,15 @@ namespace Pit.Sim.Units
     /// </summary>
     public struct ActiveEffect : IBufferElementData
     {
+        /// <summary>
+        /// The RemainingTicks of an effect without an end (a toggle's, whose asset lasts 0 ticks): never counted down; it goes
+        /// only with its toggle, its unit's death or leaving the location.
+        /// </summary>
+        public const int Endless = int.MaxValue;
+
         public ContentId EffectId;
         public Entity Source;
+        /// <summary>Counted down every tick (EffectTickSystem), but for <see cref="Endless"/>.</summary>
         public int RemainingTicks;
         /// <summary>The level of the use that applied it.</summary>
         public int Level;
@@ -99,6 +106,10 @@ namespace Pit.Sim.Units
         /// or an equal one with more time left than it would last (ExclusiveEffects).
         /// </summary>
         StrongerEffectActive = 80,
+        /// <summary>The user has mana, but less than the skill costs at the level it knows it at.</summary>
+        NoMana = 90,
+        /// <summary>The skill is a toggle: it is switched on and off (SwitchToggleRequest), never used.</summary>
+        IsToggle = 100,
     }
 
     /// <summary>Outcome of the unit's last skill attempt; read by AI and UI.</summary>

@@ -88,8 +88,10 @@ MonoBehaviour:
   EnemyCritColor: {r: 1, g: 0.55, b: 0.1, a: 1}
   CharacterHitColor: {r: 1, g: 0.2, b: 0.2, a: 1}
   HealColor: {r: 0.35, g: 0.95, b: 0.35, a: 1}
+  ManaColor: {r: 0.4, g: 0.65, b: 1, a: 1}
   NumberSize: 0.35
   NumberStartHeight: 0.7
+  ManaNumberStartHeight: 1.1
   CritNumberScale: 1.5
   NumberRise: 0.6
   NumberSeconds: 0.9

@@ -26,6 +26,15 @@ namespace Pit.Sim.Stats
         public int MagicAttack;
         /// <summary>See <see cref="StatType.MagicDefense"/>.</summary>
         public int MagicDefense;
+        /// <summary>See <see cref="StatType.MaxMana"/>.</summary>
+        public int MaxMana;
+        /// <summary>
+        /// See <see cref="StatType.HpRegen"/>. Only final stats have it, never a class's or an enemy's own; an enemy's final
+        /// stats have one too, which nothing applies.
+        /// </summary>
+        public int HpRegen;
+        /// <summary>See <see cref="StatType.ManaRegen"/>; only final stats have it, as <see cref="HpRegen"/>.</summary>
+        public int ManaRegen;
 
         public int Get(StatType stat)
         {
@@ -46,6 +55,9 @@ namespace Pit.Sim.Stats
                 case StatType.CastSpeed: return CastSpeed;
                 case StatType.MagicAttack: return MagicAttack;
                 case StatType.MagicDefense: return MagicDefense;
+                case StatType.MaxMana: return MaxMana;
+                case StatType.HpRegen: return HpRegen;
+                case StatType.ManaRegen: return ManaRegen;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }
@@ -69,6 +81,9 @@ namespace Pit.Sim.Stats
                 case StatType.CastSpeed: CastSpeed = value; break;
                 case StatType.MagicAttack: MagicAttack = value; break;
                 case StatType.MagicDefense: MagicDefense = value; break;
+                case StatType.MaxMana: MaxMana = value; break;
+                case StatType.HpRegen: HpRegen = value; break;
+                case StatType.ManaRegen: ManaRegen = value; break;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }
@@ -89,7 +104,10 @@ namespace Pit.Sim.Stats
                 && MagicCritPower == other.MagicCritPower
                 && CastSpeed == other.CastSpeed
                 && MagicAttack == other.MagicAttack
-                && MagicDefense == other.MagicDefense;
+                && MagicDefense == other.MagicDefense
+                && MaxMana == other.MaxMana
+                && HpRegen == other.HpRegen
+                && ManaRegen == other.ManaRegen;
         }
 
         public override bool Equals(object obj)
@@ -99,7 +117,7 @@ namespace Pit.Sim.Stats
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(HashCode.Combine(MaxHp, Attack, Defense, DebuffResist, AttackSpeed, MoveSpeed, CastSpeed), MagicAttack, MagicDefense);
+            return HashCode.Combine(HashCode.Combine(MaxHp, Attack, Defense, DebuffResist, AttackSpeed, MoveSpeed, CastSpeed), MagicAttack, MagicDefense, MaxMana, HpRegen, ManaRegen);
         }
     }
 }

@@ -29,6 +29,7 @@ MonoBehaviour:
     MagicCritChance: 50
     MagicCritPower: 200
     CastSpeed: 100
+    MaxMana: 100
   GrowthPerLevel:
     MaxHp: 10
     Attack: 2
@@ -43,6 +44,7 @@ MonoBehaviour:
     MagicCritChance: 0
     MagicCritPower: 0
     CastSpeed: 0
+    MaxMana: 5
   BodyRadius: 0.3
   Look:
     Idle:
@@ -102,6 +104,14 @@ MonoBehaviour:
   - Skill: {fileID: 11400000, guid: 676f7bf6ded75c640809c9007ae44aa0, type: 2}
     Level: 5
     GoldCost: 1000
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: e58b23521be24d77804248fe2d3c1d00, type: 2}
+    Level: 3
+    GoldCost: 500
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 6d12b033bf3749b1a9b4b9ec9c330eaf, type: 2}
+    Level: 4
+    GoldCost: 500
     Book: {fileID: 0}
   StartingGear:
   - {fileID: 11400000, guid: 11fd53e655da435d83ef7d2d3d54aac7, type: 2}

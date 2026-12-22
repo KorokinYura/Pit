@@ -13,6 +13,7 @@ using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Pit.UI.BottomBar;
@@ -274,6 +275,29 @@ namespace Pit.Tests.DevTools
             Assert.That(view.Heal.interactable, Is.True, "a fallen one too");
         }
 
+        /// <summary>The heal fills mana too, so a group whose health is full but whose mana isn't is not whole.</summary>
+        [Test]
+        public void HealGroup_OnlyManaMissing_On()
+        {
+            _stage.Start();
+            var view = _stage.Open();
+            var hero = Sim.Hire("hero", "warrior");
+            var group = Sim.CreateGroup(hero);
+            Sim.SendGroup(group, "arena");
+            Sim.Observe(group);
+            _stage.Frame(ticks: 1);
+            Assert.That(Tip(view.Heal), Is.EqualTo("Everyone is whole."), "precondition");
+
+            Sim.EntityManager.SetComponentData(hero, new Mana { Current = 40 });
+            _stage.Frame(ticks: 1);
+            Assert.That(view.Heal.interactable, Is.True);
+            _stage.Click(view.Heal);
+            _stage.Frame(ticks: 1);
+
+            Assert.That(Sim.EntityManager.GetComponentData<Mana>(hero).Current, Is.EqualTo(100));
+            Assert.That(view.Heal.interactable, Is.False, "filled");
+        }
+
         /// <summary>A wiped group lies in its location, still watched, and nobody can be selected there: the group is the one to raise.</summary>
         [Test]
         public void HealGroup_WatchedGroupAllFallen_NobodySelected_SendsWatchedGroup()
@@ -517,7 +541,7 @@ namespace Pit.Tests.DevTools
         }
 
         [Test]
-        public void Selected_ShowsNameClassLevelXpHealth_FromRoster_DeadAndHubCases()
+        public void Selected_ShowsNameClassLevelXpHealthMana_FromRoster_DeadAndHubCases()
         {
             _stage.Start();
             var view = _stage.Open();
@@ -529,16 +553,19 @@ namespace Pit.Tests.DevTools
             int full = row.MaxHealth;
             Assert.That(view.NoCharacter.gameObject.activeSelf, Is.False);
             Assert.That(CharacterLines(view).Select(line => line.gameObject.activeSelf), Has.All.True);
-            Assert.That(Texts(view), Is.EqualTo(new[] { "Aldric", $"{row.ClassName}, level 12", $"XP 1,234 / {Grouped(row.XpToNext)}", $"HP {Grouped(full)} / {Grouped(full)}" }), "in the hub: its whole health");
+            Assert.That(Texts(view), Is.EqualTo(new[] { "Aldric", $"{row.ClassName}, level 12", $"XP 1,234 / {Grouped(row.XpToNext)}", $"HP {Grouped(full)} / {Grouped(full)}", $"MP {Grouped(row.MaxMana)} / {Grouped(row.MaxMana)}" }), "in the hub: its whole health and mana");
 
             Sim.SendGroup(group, "arena");
             Sim.Observe(group);
             Sim.RequestDamage(hero, 7);
             _stage.Frame(ticks: 1);
             Assert.That(view.Health.text, Is.EqualTo($"HP {Grouped(full - 7)} / {Grouped(full)}"));
+            Sim.EntityManager.SetComponentData(hero, new Mana { Current = row.MaxMana - 9 });
+            _stage.Frame(ticks: 1);
+            Assert.That(view.Mana.text, Is.EqualTo($"MP {Grouped(row.MaxMana - 9)} / {Grouped(row.MaxMana)}"));
 
-            view.DrawCharacter(new RosterCharacter(hero, 1, "Aldric", row.ClassId, row.ClassName, 13, 0, row.XpToNext, 0, full, isDead: true, isLeader: false, 0, 0));
-            Assert.That((view.Health.text, view.ClassLevel.text), Is.EqualTo(("HP: dead", $"{row.ClassName}, level 13")));
+            view.DrawCharacter(new RosterCharacter(hero, 1, "Aldric", row.ClassId, row.ClassName, 13, 0, row.XpToNext, 0, full, 0, row.MaxMana, isDead: true, isLeader: false, 0, 0));
+            Assert.That((view.Health.text, view.Mana.text, view.ClassLevel.text), Is.EqualTo(("HP: dead", "", $"{row.ClassName}, level 13")));
         }
 
         /// <summary>Decision 77: Add XP gives the field's number, within its cap; To next level what the level still takes, past the cap too.</summary>
@@ -821,7 +848,7 @@ namespace Pit.Tests.DevTools
             _stage.Frame();
             string name = new string('W', 60);
             string className = "Stormcaller of the Northern Wastes";
-            view.DrawCharacter(new RosterCharacter(hero, 1, name, default, className, 100, 99_999_999, 99_999_999, 99_999, 99_999, isDead: false, isLeader: false, 0, 0));
+            view.DrawCharacter(new RosterCharacter(hero, 1, name, default, className, 100, 99_999_999, 99_999_999, 99_999, 99_999, 99_999, 99_999, isDead: false, isLeader: false, 0, 0));
             string line = new string('m', 60);
             view.Bag.Rows[0].Show(line);
             var layout = new UiLayout(_stage.Ui.Canvas);
@@ -836,8 +863,8 @@ namespace Pit.Tests.DevTools
                 _stage.Leave(text);
             }
 
-            Assert.That((view.Xp.text, view.Health.text), Is.EqualTo(("XP 99,999,999 / 99,999,999", "HP 99,999 / 99,999")));
-            foreach (var text in new[] { view.Xp, view.Health, view.AddXp.Label, view.NextLevel.Label, view.FilterLabel })
+            Assert.That((view.Xp.text, view.Health.text, view.Mana.text), Is.EqualTo(("XP 99,999,999 / 99,999,999", "HP 99,999 / 99,999", "MP 99,999 / 99,999")));
+            foreach (var text in new[] { view.Xp, view.Health, view.Mana, view.AddXp.Label, view.NextLevel.Label, view.FilterLabel })
             {
                 Assert.That(text.preferredWidth, Is.LessThanOrEqualTo(text.rectTransform.rect.width), text.name);
             }
@@ -963,7 +990,7 @@ namespace Pit.Tests.DevTools
 
         private TMP_Text[] CharacterLines(DebugView view)
         {
-            return new[] { view.CharacterName, view.ClassLevel, view.Xp, view.Health };
+            return new[] { view.CharacterName, view.ClassLevel, view.Xp, view.Health, view.Mana };
         }
 
         private string[] Texts(DebugView view)

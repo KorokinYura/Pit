@@ -86,6 +86,20 @@ namespace Pit.Sim.Content
         /// <summary>Edge distance in world units.</summary>
         public float Range;
         public int CooldownTicks;
+        /// <summary>
+        /// Mana a use costs, taken at its swing's start; ≥ 0. 0 on a passive, a basic attack, an enemy's skill and a
+        /// consumable's use skill.
+        /// </summary>
+        public int ManaCost;
+        /// <summary>
+        /// Switched on and off instead of used (SwitchToggleSystem): an active Self skill whose endless buff works while it is
+        /// awake (ToggleUpkeepSystem). It has no cost, cooldown, impact ticks, damage, heal or mana restore.
+        /// </summary>
+        public bool IsToggle;
+        /// <summary>Only for toggles: of a group, a character has one switched on, the newest; empty for none.</summary>
+        public string ToggleGroup = string.Empty;
+        /// <summary>Only for toggles: hundredths of a point of mana taken every second while it is awake; ≥ 0.</summary>
+        public int ManaDrain;
         /// <summary>Percent of the user's physical attack (Attack) in a hit, lowered by the target's Defense; ≥ 0.</summary>
         public int DamagePercent;
         /// <summary>Percent of the user's MagicAttack in a hit, lowered by the target's MagicDefense; ≥ 0, only on an Enemy skill.</summary>
@@ -104,6 +118,10 @@ namespace Pit.Sim.Content
         public int HealPercent;
         /// <summary>HP restored to each target at once (≥ 0); adds to <see cref="HealPercent"/>.</summary>
         public int HealAmount;
+        /// <summary>
+        /// Percent of each target's MaxMana restored at once (0…100); above 0 only on an active Self, Ally or Group skill.
+        /// </summary>
+        public int ManaPercent;
         /// <summary>Never used; it works through its passive data while the character knows it.</summary>
         public bool IsPassive;
         /// <summary>Only for passive skills: stat changes for as long as the skill is known.</summary>
@@ -131,10 +149,13 @@ namespace Pit.Sim.Content
         public SkillLevelDefinition FirstLevel => new SkillLevelDefinition
         {
             CooldownTicks = CooldownTicks,
+            ManaCost = ManaCost,
+            ManaDrain = ManaDrain,
             DamagePercent = DamagePercent,
             MagicDamagePercent = MagicDamagePercent,
             HealPercent = HealPercent,
             HealAmount = HealAmount,
+            ManaPercent = ManaPercent,
             PassiveModifiers = PassiveModifiers,
         };
 
@@ -143,6 +164,9 @@ namespace Pit.Sim.Content
 
         /// <summary>Deals damage on every level: see <see cref="SkillLevelDefinition.Damages"/>.</summary>
         public bool Damages => FirstLevel.Damages;
+
+        /// <summary>Restores mana on every level: see <see cref="SkillLevelDefinition.RestoresMana"/>.</summary>
+        public bool RestoresMana => FirstLevel.RestoresMana;
     }
 
     /// <summary>A skill's level from 2 up: what raising the skill to it needs, and the values the skill has on it.</summary>
@@ -154,11 +178,17 @@ namespace Pit.Sim.Content
         /// <summary>A SkillBook item taken from the character's inventory, or from the stash in the hub; null for none.</summary>
         public string? Book;
         public int CooldownTicks;
+        /// <summary>Mana a use costs on this level; ≥ 0, in any relation to the other levels'.</summary>
+        public int ManaCost;
+        /// <summary>A toggle's drain on this level, in hundredths of a point a second; ≥ 0, in any relation to the other levels'.</summary>
+        public int ManaDrain;
         public int DamagePercent;
         public int MagicDamagePercent;
         /// <summary>0…100.</summary>
         public int HealPercent;
         public int HealAmount;
+        /// <summary>0…100; above 0 on every level or on none.</summary>
+        public int ManaPercent;
         /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage per second; above 0 with an effect, 100 without.</summary>
         public int EffectPowerPercent = 100;
         /// <summary>A passive's stat changes on this level: level 1's stats, in the same order.</summary>
@@ -169,12 +199,16 @@ namespace Pit.Sim.Content
 
         /// <summary>Deals damage: a physical percent, a magic percent, or both.</summary>
         public bool Damages => DamagePercent > 0 || MagicDamagePercent > 0;
+
+        /// <summary>Restores mana: a percent of max mana.</summary>
+        public bool RestoresMana => ManaPercent > 0;
     }
 
     public sealed class EffectDefinition
     {
         public string Key = string.Empty;
         public bool IsDebuff;
+        /// <summary>0: endless, which a toggle's effect is and no other.</summary>
         public int DurationTicks;
         public List<StatModifier> Modifiers = new List<StatModifier>();
         public int DamagePerSecond;

@@ -17,6 +17,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
@@ -43,7 +44,8 @@ namespace Pit.Tests.PlayMode
     /// <summary>
     /// The frame time with a full group panel (Plan 05 Task 9), in a rendered play mode run: eight groups of four hired
     /// warriors, each with three effects, fight in the field next to Quick start's hero, so the panel scrolls and its
-    /// health bars change all the time: whatever the fight does, every one of them loses some health in one tick and gets it back in the next. The
+    /// health and mana bars change all the time: whatever the fight does, every one of them loses some of both in one tick
+    /// and gets it back in the next. The
     /// limit of active characters is raised for it in the game's world only. Measured as BigFieldTests does, at the
     /// smallest screen the interface is made for and at 1920×1080, with the canvas of that size, drawn by the camera (an
     /// overlay would have the batchmode screen's size), and again, only printed, with the groups window open on a
@@ -93,6 +95,9 @@ namespace Pit.Tests.PlayMode
         private const int HealthChange = 5;
         // The poison's damage between two heals is less than this.
         private const int PoisonHeal = 3;
+        private const int ManaChange = 5;
+        // The fight's skills cost less than this between two restores.
+        private const int SkillMana = 3;
         // A battle cry cast on them leaves one of its own.
         private const int CrowdedEffects = 12;
         // Longer than the test.
@@ -126,6 +131,8 @@ namespace Pit.Tests.PlayMode
         private bool _showedDamage;
         private bool _showedHeal;
         private int _changedTicks;
+        // The ticks in which the mana the panel shows changed.
+        private int _changedManaTicks;
         private CameraScreen? _screen;
         // The steady window sets' tick frames, checked at the test's end: label, average, p99, the p99's ceiling.
         private readonly List<(string Label, double Average, double P99, double P99Ceiling)> _checks = new List<(string Label, double Average, double P99, double P99Ceiling)>();
@@ -214,9 +221,10 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(watched.IsLocation, Is.True, "still in the field");
             Assert.That(_changedTicks, Is.GreaterThan(frames.TickFrameCount * 9 / 10), "the panel redrew in the tick frames");
+            Assert.That(_changedManaTicks, Is.GreaterThan(frames.TickFrameCount * 9 / 10), "its mana bars changed in the tick frames");
             var tickMs = frames.TickFrameMs();
             double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] group panel with {GroupCount} groups of {GroupSize} in the field at {frames.Width}x{frames.Height} pixels, {_game.Living(watched.Index).Length} living units, every warrior's health changing every tick, {EffectKeys.Length} effects on each, {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render, the canvas in it, {frames.RenderMs.Average():F2} ms (average); the roster changed in {_changedTicks} of the tick frames; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] group panel with {GroupCount} groups of {GroupSize} in the field at {frames.Width}x{frames.Height} pixels, {_game.Living(watched.Index).Length} living units, every warrior's health and mana changing every tick, {EffectKeys.Length} effects on each, {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render, the canvas in it, {frames.RenderMs.Average():F2} ms (average); the roster changed in {_changedTicks} of the tick frames; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
             yield return MeasureSettings(container);
             yield return MeasureCharacterWindows(container);
             yield return MeasurePaths(container);
@@ -248,12 +256,14 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>Measures until there are enough tick frames, every warrior's health changing in every tick.</summary>
+        /// <summary>Measures until there are enough tick frames, every warrior's health and mana changing in every tick.</summary>
         private IEnumerator MeasureFight(RenderedFrames frames, int warmUpFrames, Action? everyFrame = null)
         {
             var clock = _game.Container.Resolve<TickClock>();
             var roster = _game.Container.Resolve<RosterReader>().Snapshot;
             _changedTicks = 0;
+            _changedManaTicks = 0;
+            int mana = ManaOf(roster.Value);
             bool isHurt = false;
             for (int frame = 0; frame < warmUpFrames || frames.NeedsTickFrames(); frame++)
             {
@@ -263,6 +273,9 @@ namespace Pit.Tests.PlayMode
                 if (frames.TickFrameCount > ticks && roster.Version != version)
                 {
                     _changedTicks++;
+                    int shown = ManaOf(roster.Value);
+                    _changedManaTicks += shown != mana ? 1 : 0;
+                    mana = shown;
                 }
 
                 everyFrame?.Invoke();
@@ -270,9 +283,21 @@ namespace Pit.Tests.PlayMode
                 if (clock.IsNewTick)
                 {
                     isHurt = !isHurt;
-                    ChangeHealth(isHurt);
+                    ChangeVitals(isHurt);
                 }
             }
+        }
+
+        /// <summary>The mana of every member on the panel together.</summary>
+        private int ManaOf(RosterSnapshot roster)
+        {
+            int mana = 0;
+            for (int i = 0; i < roster.Members.Count; i++)
+            {
+                mana += roster.Members[i].Mana;
+            }
+
+            return mana;
         }
 
         /// <summary>
@@ -941,8 +966,11 @@ namespace Pit.Tests.PlayMode
             return Find<Group>().Except(_groupsBefore).ToArray();
         }
 
-        /// <summary>Every warrior loses some health in the next tick, or gets it back.</summary>
-        private void ChangeHealth(bool isLost)
+        /// <summary>
+        /// Every warrior loses some health and mana, or gets them back, in the next tick; but nothing takes mana by a
+        /// request, so that loss is written at once.
+        /// </summary>
+        private void ChangeVitals(bool isLost)
         {
             var entityManager = _game.World.EntityManager;
             foreach (var warrior in _warriors)
@@ -950,12 +978,27 @@ namespace Pit.Tests.PlayMode
                 if (isLost)
                 {
                     Damage(warrior, HealthChange);
+                    TakeMana(warrior);
                 }
                 else
                 {
                     var request = entityManager.CreateEntity();
                     entityManager.AddComponentData(request, new HealRequest { Target = warrior, Amount = HealthChange + PoisonHeal });
+                    var restore = entityManager.CreateEntity();
+                    entityManager.AddComponentData(restore, new RestoreManaRequest { Target = warrior, Amount = ManaChange + SkillMana });
                 }
+            }
+        }
+
+        private void TakeMana(Entity warrior)
+        {
+            var entityManager = _game.World.EntityManager;
+            // A fallen one has none.
+            if (entityManager.HasComponent<Mana>(warrior))
+            {
+                var mana = entityManager.GetComponentData<Mana>(warrior);
+                mana.Current = math.max(0, mana.Current - ManaChange);
+                entityManager.SetComponentData(warrior, mana);
             }
         }
 

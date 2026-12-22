@@ -14,12 +14,15 @@ using UnityEngine;
 namespace Pit.Presentation.Hits
 {
     /// <summary>
-    /// Shows a number for every hit and heal in the watched location: the damage of each <see cref="HitEvent"/> (a crit
-    /// bigger) and the HP each <see cref="HealEvent"/> restored, colored by who was hit (<see cref="PresentationConfig"/>).
+    /// Shows a number for every hit, heal and mana restore in the watched location: the damage of each
+    /// <see cref="HitEvent"/> (a crit bigger), the HP each <see cref="HealEvent"/> and the mana each
+    /// <see cref="ManaEvent"/> restored (what regenerated too, by a switch of its own), colored by who was hit, heals and
+    /// mana each in their own color (<see cref="PresentationConfig"/>).
     /// Events are read once, on the frame that first sees a new tick; when several ticks ran in one frame only the newest
     /// tick's events still exist, so the numbers of the skipped ones are lost. A number starts
     /// <see cref="PresentationConfig.NumberStartHeight"/> above its target's drawn position (where the hit was, when the
-    /// target has no view: a killed enemy), rises over <see cref="PresentationConfig.NumberSeconds"/>, then goes back to
+    /// target has no view: a killed enemy), a mana one <see cref="PresentationConfig.ManaNumberStartHeight"/>, so it never
+    /// covers the health that came back in the same tick; it rises over <see cref="PresentationConfig.NumberSeconds"/>, then goes back to
     /// the pool. It keeps its color's alpha for <see cref="PresentationConfig.NumberHoldShare"/> of that time and fades
     /// evenly to nothing over the rest; a number's text is laid out once, when it appears, and the fade rewrites only
     /// the alphas of its mesh. The font is a pixel one: at every zoom a font pixel is drawn as whole screen pixels, the
@@ -47,12 +50,14 @@ namespace Pit.Presentation.Hits
         private readonly GameSettings _settings;
         private readonly EntityQuery _hitQuery;
         private readonly EntityQuery _healQuery;
+        private readonly EntityQuery _manaQuery;
         private readonly ViewDestroyer _destroyer;
         private readonly Material _material;
         private readonly ViewPool<HitNumberView> _pool;
         private readonly List<HitNumberView> _active = new List<HitNumberView>();
         private bool _showDamage;
         private bool _showHeal;
+        private bool _showRegen;
         // The outline last written to the material.
         private Color _outlineColor;
         private float _outlineWidth;
@@ -68,9 +73,11 @@ namespace Pit.Presentation.Hits
             _settings = settings;
             _showDamage = settings.ShowDamageNumbers;
             _showHeal = settings.ShowHealNumbers;
+            _showRegen = settings.ShowRegenNumbers;
             // Owned by the world and disposed with it.
             _hitQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HitEvent>());
             _healQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HealEvent>());
+            _manaQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ManaEvent>());
             _destroyer = destroyer;
             // One for every number, whatever its size and color: the shader finds the size of a font pixel itself.
             _material = new Material(config.NumberShader) { name = "HitNumbers", mainTexture = config.NumberFont.atlasTexture };
@@ -92,15 +99,20 @@ namespace Pit.Presentation.Hits
             FollowSettings();
             if (_watched.IsLocation && _clock.IsNewTick)
             {
-                // Most ticks have no hit or heal: then nothing is copied.
+                // Most ticks have no hit, heal or mana restore: then nothing is copied.
                 if (_showDamage && !_hitQuery.IsEmptyIgnoreFilter)
                 {
                     ShowHits(now);
                 }
 
-                if (_showHeal && !_healQuery.IsEmptyIgnoreFilter)
+                if ((_showHeal || _showRegen) && !_healQuery.IsEmptyIgnoreFilter)
                 {
                     ShowHeals(now);
+                }
+
+                if ((_showHeal || _showRegen) && !_manaQuery.IsEmptyIgnoreFilter)
+                {
+                    ShowMana(now);
                 }
             }
 
@@ -137,9 +149,24 @@ namespace Pit.Presentation.Hits
             using var heals = _healQuery.ToComponentDataArray<HealEvent>(Allocator.Temp);
             foreach (var heal in heals)
             {
-                if (heal.LocationIndex == _watched.Index)
+                var kind = heal.IsRegeneration ? NumberKind.Regeneration : NumberKind.Heal;
+                // Asked before Show: a number switched off costs no text layout.
+                if (heal.LocationIndex == _watched.Index && IsShown(kind))
                 {
-                    Show(heal.Target, heal.Position, _config.HealColor, NumberKind.Heal, heal.Amount, now);
+                    Show(heal.Target, heal.Position, _config.HealColor, kind, heal.Amount, now);
+                }
+            }
+        }
+
+        private void ShowMana(float now)
+        {
+            using var restores = _manaQuery.ToComponentDataArray<ManaEvent>(Allocator.Temp);
+            foreach (var restore in restores)
+            {
+                var kind = restore.IsRegeneration ? NumberKind.ManaRegeneration : NumberKind.Mana;
+                if (restore.LocationIndex == _watched.Index && IsShown(kind))
+                {
+                    Show(restore.Target, restore.Position, _config.ManaColor, kind, restore.Amount, now);
                 }
             }
         }
@@ -150,12 +177,13 @@ namespace Pit.Presentation.Hits
             var view = _pool.Get();
             float tile = _scene.Grid.cellSize.x;
             var feet = _units.TryGetViewPosition(target, out var drawn) ? drawn : _projection.ToView(position - _watched.Origin);
-            var start = feet + new Vector3(0f, _config.NumberStartHeight * tile, 0f);
+            float height = kind is NumberKind.Mana or NumberKind.ManaRegeneration ? _config.ManaNumberStartHeight : _config.NumberStartHeight;
+            var start = feet + new Vector3(0f, height * tile, 0f);
             view.Text.color = color;
             // Before the mesh is built: TextMeshPro uploads a built one again when its scale changes.
             Resize(view, ScaleOf(kind, new ScreenPixels(_scene.Camera, _scene.ViewRoot)));
             // No string allocated per number. The mesh is built now, once: the fade then only rewrites its vertex alphas.
-            view.Text.SetText(kind == NumberKind.Heal ? HealFormat : HitFormat, amount);
+            view.Text.SetText(kind is NumberKind.Damage or NumberKind.CritDamage ? HitFormat : HealFormat, amount);
             view.Text.ForceMeshUpdate();
             view.Start = start;
             view.StartTime = now;
@@ -264,25 +292,34 @@ namespace Pit.Presentation.Hits
         /// <summary>Takes the switches as they are this frame; a kind just switched off loses its numbers on screen.</summary>
         private void FollowSettings()
         {
-            bool showDamage = _settings.ShowDamageNumbers;
-            bool showHeal = _settings.ShowHealNumbers;
-            bool damageOff = _showDamage && !showDamage;
-            bool healOff = _showHeal && !showHeal;
-            _showDamage = showDamage;
-            _showHeal = showHeal;
-            if (!damageOff && !healOff)
+            bool isAnyOff = (_showDamage && !_settings.ShowDamageNumbers)
+                || (_showHeal && !_settings.ShowHealNumbers)
+                || (_showRegen && !_settings.ShowRegenNumbers);
+            _showDamage = _settings.ShowDamageNumbers;
+            _showHeal = _settings.ShowHealNumbers;
+            _showRegen = _settings.ShowRegenNumbers;
+            if (!isAnyOff)
             {
                 return;
             }
 
             for (int i = _active.Count - 1; i >= 0; i--)
             {
-                var view = _active[i];
-                if (view.Kind == NumberKind.Heal ? healOff : damageOff)
+                if (!IsShown(_active[i].Kind))
                 {
                     ReleaseAt(i);
                 }
             }
+        }
+
+        private bool IsShown(NumberKind kind)
+        {
+            return kind switch
+            {
+                NumberKind.Heal or NumberKind.Mana => _showHeal,
+                NumberKind.Regeneration or NumberKind.ManaRegeneration => _showRegen,
+                _ => _showDamage,
+            };
         }
 
         /// <summary>Releases the active number at <paramref name="index"/>; the last one takes its place (order doesn't matter).</summary>

@@ -1,6 +1,7 @@
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Collections.LowLevel.Unsafe;
 using Unity.Entities;
@@ -334,6 +335,10 @@ namespace Pit.Sim.Content
         public ContentId EffectId;
         public int EffectChancePermille;
         public bool IsPassive;
+        /// <summary>Switched on and off, never used or looped; see SkillDefinition.IsToggle.</summary>
+        public bool IsToggle;
+        /// <summary>A toggle's group (the id of its name), of which a character has one switched on; none for no group.</summary>
+        public ContentId ToggleGroupId;
         public int InventorySlotBonus;
         /// <summary>A passive: while it is known, a one-handed weapon fits the off hand.</summary>
         public bool AllowsDualWield;
@@ -355,6 +360,9 @@ namespace Pit.Sim.Content
 
         /// <summary>Deals damage on every level: a physical percent, a magic percent, or both.</summary>
         public bool Damages => Levels[0].Damages;
+
+        /// <summary>Restores mana on every level: a percent of max mana.</summary>
+        public bool RestoresMana => Levels[0].RestoresMana;
 
         /// <summary>
         /// Gives stat modifiers while known (a passive's, on every level, naming the same stats): learning or raising it
@@ -397,12 +405,18 @@ namespace Pit.Sim.Content
     public struct SkillLevelBlob
     {
         public int CooldownTicks;
+        /// <summary>Mana a use costs, taken at its swing's start (SkillExecutionSystem); 0: free.</summary>
+        public int ManaCost;
+        /// <summary>A toggle's: hundredths of a point of mana taken every second while it is awake (ToggleUpkeepSystem); 0: free.</summary>
+        public int ManaDrain;
         /// <summary>The physical percent: of the user's Attack, lowered by the target's Defense (CombatRules.CalculateDamage).</summary>
         public int DamagePercent;
         /// <summary>The magic percent: of the user's MagicAttack, lowered by the target's MagicDefense.</summary>
         public int MagicDamagePercent;
         public int HealPercent;
         public int HealAmount;
+        /// <summary>Percent of each target's max mana restored at the impact (CombatRules.CalculateManaRestore).</summary>
+        public int ManaPercent;
         /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage per second; 100 on level 1.</summary>
         public int EffectPowerPercent;
         /// <summary>A passive's; tagged with SourceSkillId = the skill's id.</summary>
@@ -415,6 +429,15 @@ namespace Pit.Sim.Content
 
         /// <summary>Deals damage: a physical percent, a magic percent, or both.</summary>
         public bool Damages => DamagePercent > 0 || MagicDamagePercent > 0;
+
+        /// <summary>Restores mana: a percent of max mana.</summary>
+        public bool RestoresMana => ManaPercent > 0;
+
+        /// <summary>Whether this much mana (whole points) pays a use: the one comparison of the cost, for the simulation and the interface.</summary>
+        public bool IsAffordable(int mana)
+        {
+            return mana >= ManaCost;
+        }
     }
 
     /// <summary>What learning a skill or raising it to a level needs.</summary>
@@ -431,11 +454,15 @@ namespace Pit.Sim.Content
     {
         public ContentId Id;
         public bool IsDebuff;
+        /// <summary>As in the asset, for showing it; 0: endless. What a new application gets is <see cref="FullTicks"/>.</summary>
         public int DurationTicks;
         public BlobArray<StatModifier> Modifiers;
         public int DamagePerSecond;
         /// <summary>The exclusive group (the id of its name); none for an effect exclusive only with itself.</summary>
         public ContentId GroupId;
+
+        /// <summary>The time a new application has (ActiveEffect.RemainingTicks): its duration, or ActiveEffect.Endless.</summary>
+        public int FullTicks => DurationTicks == 0 ? ActiveEffect.Endless : DurationTicks;
 
         ContentId IContentEntry.Id => Id;
     }

@@ -11,19 +11,24 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Records, into a command buffer, a level 1 character in the pool, not fallen and not on its way back (Rejoining), with the given look (the caller
-    /// rolls or loads it; the factory only adds it): stats from the given base stats, auto
-    /// control, empty inventory and equipment, the default heal threshold and search distance, no skill cooldowns, the class skills except the
-    /// basic attack as known skills, and a skill bar with them, looped, from slot 0. <see cref="CreateNew"/> also dresses
-    /// it in its class's starting gear; <see cref="Create"/> leaves it bare for a caller that fills the equipment itself.
+    /// Records, into a command buffer, a level 1 character in the pool, not fallen and not on its way back (Rejoining),
+    /// with the given look (the caller rolls or loads it; the factory only adds it): stats from the given base stats, auto
+    /// control, empty inventory and equipment, the default heal and mana thresholds and search distance, no skill cooldowns,
+    /// the class skills except the basic attack as known skills, none of its toggles switched on, and a skill bar with them,
+    /// looped but for a toggle, from slot 0. <see cref="CreateNew"/> also dresses it in its class's starting gear;
+    /// <see cref="Create"/> leaves it bare for a caller that fills the equipment itself.
     /// </summary>
     public struct CharacterFactory
     {
         private EntityCommandBuffer _commands;
+        private readonly BlobAssetReference<ContentBlob> _content;
 
-        public CharacterFactory(EntityCommandBuffer commands)
+        /// <param name="commands">Records the characters.</param>
+        /// <param name="content">The content the classes given to the methods come from.</param>
+        public CharacterFactory(EntityCommandBuffer commands, BlobAssetReference<ContentBlob> content)
         {
             _commands = commands;
+            _content = content;
         }
 
         /// <summary>
@@ -59,6 +64,7 @@ namespace Pit.Sim.Roster
             _commands.AddComponent<Rejoining>(character);
             _commands.SetComponentEnabled<Rejoining>(character, false);
             _commands.AddComponent(character, new HealThreshold { Percent = config.DefaultHealThresholdPercent });
+            _commands.AddComponent(character, new ManaThreshold { Percent = config.DefaultManaThresholdPercent });
             _commands.AddComponent(character, new SearchRadius { Value = decisions.DefaultSearchRadius });
             // Ready ticks of used skills; kept across trips into and out of locations (Yura, 2026-12-06).
             _commands.AddBuffer<SkillCooldown>(character);
@@ -68,6 +74,8 @@ namespace Pit.Sim.Roster
 
             AddEquipment(character, ref characterClass, wearsStartingGear);
             AddKnownSkills(character, ref characterClass);
+            // Every toggle is off; a loaded save switches its own back on (CharacterRestorer).
+            _commands.AddBuffer<ActiveToggle>(character);
             AddSkillBar(character, ref characterClass, config.SkillBarSlotCount);
             return character;
         }
@@ -119,7 +127,7 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
-                skillBar[slot++] = new SkillBarSlot { SkillId = skillId, IsLooped = true };
+                skillBar[slot++] = new SkillBarSlot { SkillId = skillId, IsLooped = default(SkillBarFit).CanLoop(_content, skillId) };
             }
         }
     }

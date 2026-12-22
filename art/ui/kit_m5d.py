@@ -88,18 +88,19 @@ def group_panel_update(group_panel):
 
 
 def debug_block():
-    W, H = 512, 338
-    cw, ch = W - 14, H - 25 - 7                       # 498 x 306
+    W, H = 512, 352
+    cw, ch = W - 14, H - 25 - 7                       # 498 x 320
     lw, gap = 196, 10
     rx = lw + gap                                     # 206
     rw = cw - rx                                      # 292
     cols, rows, pitch = 7, 3, 38
     grid_w = rw                                       # 292: the column's width, as the bag
     grid_h = 4 + rows * pitch + 2                     # 120
-    bag_y = 96 + grid_h + 4                           # 220
+    bag_y = 110 + grid_h + 4                          # 234
     button = ["button", "button_hover", "button_pressed", "button_disabled"]
     return {
         "title": "Debug", "w": W, "h": H,
+        "note": "352 tall since Plan 06 M4 Task 2 (the character's mana line, 14 px; was 338)",
         "coords": "x and y in the content rect (window.content); a column's parts in that column's rect (left at x 0, "
                   "right at its x); w and h of the whole window",
         "firstPlace": {"anchor": "right", "y": 22,
@@ -145,28 +146,30 @@ def debug_block():
                    "widest": "XP 99,999,999 / 99,999,999"},
             "hp": {"x": 160, "y": 14, "w": rw - 160, "h": 12, "color": "digits", "format": "HP c / d",
                    "dead": "HP: dead", "widest": "HP 99,999 / 99,999"},
+            "mp": {"x": 160, "y": 28, "w": rw - 160, "h": 12, "color": "digits", "format": "MP e / f",
+                   "widest": "MP 99,999 / 99,999", "note": "empty for a dead character"},
             "empty": {"x": 0, "y": 0, "w": rw, "h": 12, "color": "disabled", "text": "No character selected.",
-                      "note": "with nobody selected: this line in place of the four above; off (button_disabled, the "
+                      "note": "with nobody selected: this line in place of the five above; off (button_disabled, the "
                               "field's text dim, the tip 'Select a character.'): the XP field, Add XP, To next level; "
                               "the slots dimmed (slot_disabled), a click gives nothing; the filter tabs, the search "
                               "and the count stay live; the bag panel says the same line"},
-            "giveXp": {"label": {"x": 0, "y": 30, "h": 16, "text": "XP", "color": "text"},
-                       "field": {"x": 22, "y": 30, "w": 70, "h": 16, "sprites": ["text_field", "text_field_focus"],
+            "giveXp": {"label": {"x": 0, "y": 44, "h": 16, "text": "XP", "color": "text"},
+                       "field": {"x": 22, "y": 44, "w": 70, "h": 16, "sprites": ["text_field", "text_field_focus"],
                                  "text": {"x": 4, "color": "digits"},
                                  "note": "a CountField capped at DevToolsConfig.MaxGiveXp"},
-                       "add": {"x": 96, "y": 30, "w": 64, "h": 16, "label": "Add XP", "sprites": button},
-                       "next": {"x": 164, "y": 30, "w": 92, "h": 16, "label": "To next level", "sprites": button}},
-            "filter": {"x": 0, "y": 52, "label": {"x": 194, "y": 5, "w": 96, "h": 12},
+                       "add": {"x": 96, "y": 44, "w": 64, "h": 16, "label": "Add XP", "sprites": button},
+                       "next": {"x": 164, "y": 44, "w": 92, "h": 16, "label": "To next level", "sprites": button}},
+            "filter": {"x": 0, "y": 66, "label": {"x": 194, "y": 5, "w": 96, "h": 12},
                        "note": "the shop's filter row (shop.filter: its tabs 22x22 every 24, glyphs, tints, the chosen "
                                "category's label in the game font) with its first tab at (x, y) and the label at "
                                "label's place relative to the row"},
-            "search": {"x": 0, "y": 78, "w": 180, "h": 14,
+            "search": {"x": 0, "y": 92, "w": 180, "h": 14,
                        "note": "the shop's search field (shop.search: sprites, icon, text, placeholder 'Search')"},
-            "count": {"label": {"x": 190, "y": 77, "h": 16, "text": "Count", "color": "text"},
-                      "field": {"x": 226, "y": 77, "w": 40, "h": 16, "sprites": ["text_field", "text_field_focus"],
+            "count": {"label": {"x": 190, "y": 91, "h": 16, "text": "Count", "color": "text"},
+                      "field": {"x": 226, "y": 91, "w": 40, "h": 16, "sprites": ["text_field", "text_field_focus"],
                                 "text": {"x": 4, "color": "digits"},
                                 "note": "a CountField 1..DevToolsConfig.MaxGiveCount"}},
-            "grid": {"x": 0, "y": 96, "w": grid_w, "h": grid_h, "sprite": "panel", "slotInset": 4, "pitch": pitch,
+            "grid": {"x": 0, "y": 110, "w": grid_w, "h": grid_h, "sprite": "panel", "slotInset": 4, "pitch": pitch,
                      "slot": 36, "columns": cols, "rows": rows,
                      "scrollBar": {"x": grid_w - 14, "y": 4, "w": 12, "h": grid_h - 8},
                      "empty": {"x": 6, "y": 6, "w": grid_w - 26, "h": 12, "color": "disabled",

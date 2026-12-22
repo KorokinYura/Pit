@@ -48,7 +48,7 @@ namespace Pit.Tests.Presentation
             _config.InCombatSeconds = 2f;
             _clock = new TickClock(_sim.World);
             _load = new LoadStatus();
-            _reader = new RosterReader(_sim.World, new ContentAssetIndex(_catalog), _clock, _config, new CharacterHealth(_sim.World), _load);
+            _reader = new CharacterReads(_sim.World).CreateRoster(new ContentAssetIndex(_catalog), _clock, _config, _load);
         }
 
         [TearDown]
@@ -551,7 +551,7 @@ namespace Pit.Tests.Presentation
         {
             var hero = GroupInArena(out _);
             Add<EffectAsset>("poison").IsDebuff = true;
-            _reader = new RosterReader(_sim.World, new ContentAssetIndex(_catalog), _clock, _config, new CharacterHealth(_sim.World), _load);
+            _reader = new CharacterReads(_sim.World).CreateRoster(new ContentAssetIndex(_catalog), _clock, _config, _load);
             var character = _sim.EntityManager.GetComponentData<Character>(hero);
             character.Xp = 7;
             _sim.EntityManager.SetComponentData(hero, character);
@@ -565,8 +565,8 @@ namespace Pit.Tests.Presentation
             Assert.That(member.XpToNext, Is.EqualTo(_sim.GetSingleton<LevelingRules>().CalculateXpToNextLevel(1)));
             Assert.That(member.ClassId, Is.EqualTo(new ContentId("warrior")));
             Assert.That(member.EffectCount, Is.EqualTo(2));
-            Assert.That(Snapshot.EffectOf(member, 0), Is.EqualTo(new RosterEffect(new ContentId("rage_fx"), false, 2, 150)), "20 ticks, 10 a second, its strength");
-            Assert.That(Snapshot.EffectOf(member, 1), Is.EqualTo(new RosterEffect(new ContentId("poison"), true, 3, 100)), "rounded up");
+            Assert.That(Snapshot.EffectOf(member, 0), Is.EqualTo(new RosterEffect(new ContentId("rage_fx"), false, 2, 150, isEndless: false)), "20 ticks, 10 a second, its strength");
+            Assert.That(Snapshot.EffectOf(member, 1), Is.EqualTo(new RosterEffect(new ContentId("poison"), true, 3, 100, isEndless: false)), "rounded up");
 
             uint version = _reader.Snapshot.Version;
             Count(hero, 19);
@@ -582,6 +582,18 @@ namespace Pit.Tests.Presentation
             version = _reader.Snapshot.Version;
             Assert.That(() => Frames(hero, clock), Is.Not.AllocatingGCMemory());
             Assert.That(_reader.Snapshot.Version, Is.GreaterThan(version + 5), "the seconds kept changing");
+        }
+
+        /// <summary>A toggle's effect has no end (Plan 06 M4): it reads as endless, without seconds.</summary>
+        [Test]
+        public void RosterReader_EndlessEffect_NoSeconds()
+        {
+            var hero = GroupInArena(out _);
+            _sim.EntityManager.GetBuffer<ActiveEffect>(hero).Add(new ActiveEffect { EffectId = new ContentId("rage_fx"), RemainingTicks = ActiveEffect.Endless, Level = 1, PowerPercent = 100 });
+
+            Read();
+
+            Assert.That(Snapshot.EffectOf(Snapshot.Members[0], 0), Is.EqualTo(new RosterEffect(new ContentId("rage_fx"), false, 0, 100, isEndless: true)));
         }
 
         [Test]

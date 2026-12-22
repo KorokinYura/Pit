@@ -37,6 +37,7 @@ namespace Pit.Presentation.Roster
         private readonly EntityQuery _leveling;
         private readonly EntityQuery _wallet;
         private readonly CharacterHealth _health;
+        private readonly CharacterMana _mana;
         private readonly LoadStatus _load;
         // The newest tick's targets, so a character many enemies target is looked at once.
         private readonly HashSet<Entity> _targets = new HashSet<Entity>();
@@ -48,13 +49,14 @@ namespace Pit.Presentation.Roster
         // Filled at every walk; changes places with the shown one when it differs.
         private RosterSnapshot _next = new RosterSnapshot();
 
-        public RosterReader(World world, ContentAssetIndex assets, TickClock clock, PresentationConfig look, CharacterHealth health, LoadStatus load)
+        public RosterReader(World world, ContentAssetIndex assets, TickClock clock, PresentationConfig look, CharacterHealth health, CharacterMana mana, LoadStatus load)
         {
             _entityManager = world.EntityManager;
             _assets = assets;
             _clock = clock;
             _look = look;
             _health = health;
+            _mana = mana;
             _load = load;
             // Owned by the world and disposed with it.
             _groups = _entityManager.CreateEntityQuery(
@@ -215,6 +217,7 @@ namespace Pit.Presentation.Roster
         {
             var character = _entityManager.GetComponentData<Character>(entity);
             var (health, maxHealth, isFallen) = _health.Read(entity);
+            var (mana, maxMana) = _mana.Read(entity);
             int firstEffect = _next.Effects.Count;
             int effectCount = ReadEffects(entity, config.TicksPerSecond);
             return new RosterCharacter(
@@ -228,6 +231,8 @@ namespace Pit.Presentation.Roster
                 leveling.CalculateXpToNextLevel(character.Level),
                 health,
                 maxHealth,
+                mana,
+                maxMana,
                 isFallen,
                 isLeader,
                 firstEffect,
@@ -245,8 +250,9 @@ namespace Pit.Presentation.Roster
             var effects = _entityManager.GetBuffer<ActiveEffect>(character, true);
             foreach (var effect in effects)
             {
-                int secondsLeft = (effect.RemainingTicks + ticksPerSecond - 1) / ticksPerSecond;
-                _next.AddEffect(new RosterEffect(effect.EffectId, _assets.IsDebuff(effect.EffectId), secondsLeft, effect.PowerPercent));
+                bool isEndless = effect.RemainingTicks == ActiveEffect.Endless;
+                int secondsLeft = isEndless ? 0 : (effect.RemainingTicks + ticksPerSecond - 1) / ticksPerSecond;
+                _next.AddEffect(new RosterEffect(effect.EffectId, _assets.IsDebuff(effect.EffectId), secondsLeft, effect.PowerPercent, isEndless));
             }
 
             return effects.Length;

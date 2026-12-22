@@ -10,8 +10,8 @@ using UnityEngine.UI;
 namespace Pit.UI.GroupPanel
 {
     /// <summary>
-    /// One member on the group panel: its class icon, its name, with a crown for the leader, and its health bar. It writes
-    /// only what changed, decides nothing and is reused for any member.
+    /// One member on the group panel: its class icon, its name, with a crown for the leader, and its health and mana
+    /// bars. It writes only what changed, decides nothing and is reused for any member.
     /// </summary>
     public sealed class MemberEntryView : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
     {
@@ -19,9 +19,9 @@ namespace Pit.UI.GroupPanel
         public Button Control = null!;
         public Image ClassIcon = null!;
         public LeaderName Leader = null!;
-        [Tooltip("Under the health bar; empty until mana exists.")]
-        public RectTransform ManaPlace = null!;
         public Image HealthFill = null!;
+        [Tooltip("Under the health bar.")]
+        public Image ManaFill = null!;
         public TMP_Text Name = null!;
         [Tooltip("The dead mark.")]
         public Image Dead = null!;
@@ -49,6 +49,7 @@ namespace Pit.UI.GroupPanel
             ClassIcon.enabled = false;
             Name.color = config.TextColor;
             HealthFill.fillAmount = 0f;
+            ManaFill.fillAmount = 0f;
             Dead.enabled = false;
             Control.onClick.AddListener(() => Clicked?.Invoke(this));
         }
@@ -77,6 +78,11 @@ namespace Pit.UI.GroupPanel
             if (member.HealthShare != _drawn.HealthShare)
             {
                 HealthFill.fillAmount = member.HealthShare;
+            }
+
+            if (member.ManaShare != _drawn.ManaShare)
+            {
+                ManaFill.fillAmount = member.ManaShare;
             }
 
             if (member.IsDead != _drawn.IsDead)
@@ -129,6 +135,8 @@ namespace Pit.UI.GroupPanel
                 && a.XpToNext == b.XpToNext
                 && a.Health == b.Health
                 && a.MaxHealth == b.MaxHealth
+                && a.Mana == b.Mana
+                && a.MaxMana == b.MaxMana
                 && a.IsDead == b.IsDead
                 && a.EffectCount == b.EffectCount;
         }

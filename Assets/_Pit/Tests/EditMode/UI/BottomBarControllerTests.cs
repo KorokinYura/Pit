@@ -6,6 +6,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
+using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Unity.Entities;
 using UnityEditor;
@@ -24,8 +25,11 @@ namespace Pit.Tests.UI
         [SetUp]
         public void CreateStage()
         {
-            // Whirlwind tied to swords and axes, as shipped; the heroes hold none.
-            _stage = new BottomBarStage(heroes: 2, content: new TestContent().CreateWithBoundWhirlwind());
+            // Whirlwind tied to swords and axes, as shipped; the heroes hold none. It and Second wind cost mana.
+            var content = new TestContent().CreateWithBoundWhirlwind();
+            content.Skills.Find(skill => skill.Key == "whirlwind").ManaCost = 8;
+            content.Skills.Find(skill => skill.Key == "second_wind").ManaCost = 20;
+            _stage = new BottomBarStage(heroes: 2, content: content);
         }
 
         [TearDown]
@@ -179,6 +183,55 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             Assert.That(_stage.Snapshot.Slots[0].CanBeUsed, Is.False, "precondition: no sword or axe");
             Assert.That(_stage.Snapshot.Slots[0].SecondsLeft, Is.GreaterThan(0), "precondition: cooling");
+
+            _stage.Click(_stage.View.Slots[0]);
+
+            AssertUsed((0, "whirlwind", null));
+            Assert.That(_stage.View.CooldownLine.activeSelf, Is.False);
+        }
+
+        /// <summary>Ready but without the mana: the simulation refuses it with "Not enough mana.".</summary>
+        [Test]
+        public void Slot_NoMana_ClickSendsUse()
+        {
+            TakeControl();
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "second_wind");
+            _stage.Sim.SetMana(_stage.Hero, 19);
+            _stage.Refresh();
+            Assert.That(_stage.Snapshot.Slots[0].CanBeUsed, Is.False, "precondition: dimmed");
+
+            _stage.Click(_stage.View.Slots[0]);
+
+            AssertUsed((0, "second_wind", null));
+            Assert.That(_stage.View.CooldownLine.activeSelf, Is.False);
+        }
+
+        /// <summary>Mana comes back while it cools down, so the seconds are the answer, not the simulation's "Not ready yet.".</summary>
+        [Test]
+        public void Slot_NoManaCoolingDown_ClickSaysSeconds()
+        {
+            TakeControl();
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "second_wind");
+            _stage.Sim.SetMana(_stage.Hero, 19);
+            SetReady("second_wind", 25);
+            _stage.Refresh();
+            Assert.That(_stage.Snapshot.Slots[0].CanBeUsed, Is.False, "precondition: dimmed");
+
+            _stage.Click(_stage.View.Slots[0]);
+
+            AssertCooldown($"{_stage.Assets.SkillName(new ContentId("second_wind"))}: 3 s");
+            Assert.That(_stage.Orders.Sent, Is.Empty);
+        }
+
+        /// <summary>Mana missing too changes nothing: waiting doesn't bring the weapon, so the simulation is asked.</summary>
+        [Test]
+        public void Slot_RequirementUnmetCoolingDown_ClickSendsUse()
+        {
+            TakeControl();
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "whirlwind");
+            _stage.Sim.SetMana(_stage.Hero, 0);
+            SetReady("whirlwind", 100);
+            _stage.Refresh();
 
             _stage.Click(_stage.View.Slots[0]);
 
@@ -534,6 +587,106 @@ namespace Pit.Tests.UI
 
             AssertChanged((2, "battle_cry", true), (3, "whirlwind", false));
             Assert.That(_stage.Orders.Sent, Is.Empty);
+        }
+
+        /// <summary>A toggle is switched, not used: on manual control and on autobattle, where no other slot takes a click.</summary>
+        [Test]
+        public void Click_ToggleOff_SwitchesOn([Values] ControlMode mode)
+        {
+            using var stage = new ToggleBar().Create();
+            stage.Sim.SetControlMode(stage.Hero, mode);
+            stage.Refresh();
+
+            stage.Click(stage.View.Slots[0]);
+
+            Assert.That(stage.Bar.Switched, Is.EqualTo(new[] { (stage.Hero, IdOf(ToggleContent.Berserker), true) }));
+            Assert.That(stage.Orders.Sent, Is.Empty, "no use of the slot");
+        }
+
+        /// <summary>A sleeping toggle is switched on, so a click switches it off, as one that works.</summary>
+        [Test]
+        public void Click_ToggleAsleep_SwitchesOff([Values] bool isAsleep)
+        {
+            using var stage = new ToggleBar().Create();
+            stage.Sim.SetMana(stage.Hero, isAsleep ? 0 : 50);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+            stage.Refresh();
+            Assert.That(stage.Snapshot.Slots[0].Toggle, Is.EqualTo(isAsleep ? ToggleState.Asleep : ToggleState.On), "precondition");
+
+            stage.Click(stage.View.Slots[0]);
+
+            Assert.That(stage.Bar.Switched, Is.EqualTo(new[] { (stage.Hero, IdOf(ToggleContent.Berserker), false) }));
+        }
+
+        [Test]
+        public void Key_Toggle_OnAutobattle_Switches()
+        {
+            using var stage = new ToggleBar().Create();
+            using var input = new EditModeInput();
+            stage.Controls.Start();
+            stage.Refresh();
+            Assert.That(stage.Snapshot.Mode, Is.EqualTo(ControlMode.Auto), "precondition");
+
+            input.Press(Key.Digit1);
+            stage.Refresh();
+            input.Release();
+
+            Assert.That(stage.Bar.Switched, Is.EqualTo(new[] { (stage.Hero, IdOf(ToggleContent.Berserker), true) }));
+        }
+
+        [Test]
+        public void Click_Toggle_InHub_Switches()
+        {
+            using var stage = new ToggleBar().Create();
+            stage.Sim.Recall(stage.Sim.EntityManager.GetComponentData<GroupMember>(stage.Hero).Group);
+            stage.Select();
+            Assert.That(stage.Selection.TrySelect(stage.Hero), Is.True, "precondition");
+            stage.Refresh();
+
+            stage.Click(stage.View.Slots[0]);
+
+            Assert.That(stage.Bar.Switched, Is.EqualTo(new[] { (stage.Hero, IdOf(ToggleContent.Berserker), true) }));
+        }
+
+        [Test]
+        public void RightClick_Toggle_SaysCantLoop()
+        {
+            using var stage = new ToggleBar().Create();
+            stage.Refresh(now: 10f);
+
+            stage.Click(stage.View.Slots[0], PointerEventData.InputButton.Right);
+
+            Assert.That(stage.Bar.Sent, Is.Empty);
+            Assert.That(stage.Bar.Switched, Is.Empty);
+            Assert.That(stage.View.Rejection.activeSelf, Is.True);
+            Assert.That(stage.View.RejectionText.text, Is.EqualTo("A toggle can't be looped."));
+            stage.Refresh(now: 10f + stage.Ui.Config.RejectionSeconds + 0.1f);
+            Assert.That(stage.View.Rejection.activeSelf, Is.False);
+        }
+
+        /// <summary>
+        /// Two clicks before a tick ran are one switch, not one on and one off; another toggle is not held with it. The next
+        /// tick frees the slot, also after a refusal, which changes nothing the slot shows.
+        /// </summary>
+        [Test]
+        public void DoubleClick_Toggle_SentOnce()
+        {
+            using var stage = new ToggleBar().Create();
+            stage.Refresh();
+
+            stage.Click(stage.View.Slots[0]);
+            stage.Click(stage.View.Slots[0]);
+            stage.Refresh();
+            stage.Click(stage.View.Slots[0]);
+            Assert.That(stage.Bar.Switched, Is.EqualTo(new[] { (stage.Hero, IdOf(ToggleContent.Berserker), true) }));
+            stage.Click(stage.View.Slots[1]);
+            Assert.That(stage.Bar.Switched, Has.Count.EqualTo(2), "the other stance");
+
+            stage.Sim.Tick();
+            stage.Refresh();
+            stage.Click(stage.View.Slots[0]);
+
+            Assert.That(stage.Bar.Switched, Has.Count.EqualTo(3), "still off: asked again");
         }
 
         [Test]

@@ -9,6 +9,12 @@ namespace Pit.Sim.Stats
         /// <summary>Lowest AttackSpeed, CastSpeed and MoveSpeed any amount of slowing can reach.</summary>
         public int MinSpeedPercent;
 
+        /// <summary>The share of the final MaxHp a unit regains at every regeneration step, in permille.</summary>
+        public int HpRegenPermille;
+
+        /// <summary>The share of the final MaxMana a unit regains at every regeneration step, in permille.</summary>
+        public int ManaRegenPermille;
+
         /// <summary>Crit chances are permille, so they never go above this.</summary>
         public const int MaxCritChance = 1000;
 
@@ -23,7 +29,8 @@ namespace Pit.Sim.Stats
 
         /// <summary>
         /// Per stat: (base + sum of flat) * (100 + sum of percent) / 100, never below 0 (MaxHp: 1, so modifiers alone
-        /// never kill; speeds: MinSpeedPercent; crit powers: MinCritPower); crit chances never above MaxCritChance.
+        /// never kill; speeds: MinSpeedPercent; crit powers: MinCritPower); crit chances never above MaxCritChance. The
+        /// regenerations have no base: they start from their share of the final maximum (<see cref="ApplyRegen"/>).
         /// </summary>
         public StatBlock CalculateFinalStats(in StatBlock baseStats, DynamicBuffer<StatModifier> modifiers)
         {
@@ -36,9 +43,11 @@ namespace Pit.Sim.Stats
                 percent.Set(modifier.Stat, percent.Get(modifier.Stat) + modifier.Percent);
             }
 
+            int maxHp = Apply(baseStats.MaxHp, flat.MaxHp, percent.MaxHp, MinMaxHp);
+            int maxMana = Apply(baseStats.MaxMana, flat.MaxMana, percent.MaxMana, 0);
             return new StatBlock
             {
-                MaxHp = Apply(baseStats.MaxHp, flat.MaxHp, percent.MaxHp, MinMaxHp),
+                MaxHp = maxHp,
                 Attack = Apply(baseStats.Attack, flat.Attack, percent.Attack, 0),
                 Defense = Apply(baseStats.Defense, flat.Defense, percent.Defense, 0),
                 DebuffResist = Apply(baseStats.DebuffResist, flat.DebuffResist, percent.DebuffResist, 0),
@@ -53,12 +62,26 @@ namespace Pit.Sim.Stats
                 MagicCritPower = Apply(baseStats.MagicCritPower, flat.MagicCritPower, percent.MagicCritPower, MinCritPower),
                 MagicAttack = Apply(baseStats.MagicAttack, flat.MagicAttack, percent.MagicAttack, 0),
                 MagicDefense = Apply(baseStats.MagicDefense, flat.MagicDefense, percent.MagicDefense, 0),
+                MaxMana = maxMana,
+                HpRegen = ApplyRegen(maxHp, HpRegenPermille, flat.HpRegen, percent.HpRegen),
+                ManaRegen = ApplyRegen(maxMana, ManaRegenPermille, flat.ManaRegen, percent.ManaRegen),
             };
         }
 
         private int ApplyChance(int baseValue, int flat, int percent)
         {
             return math.min(MaxCritChance, Apply(baseValue, flat, percent, 0));
+        }
+
+        /// <summary>
+        /// A regeneration in hundredths of a point per step, so 1% of 105 is not lost: (the share of the maximum + the sum of
+        /// flat, in whole points) * (100 + sum of percent) / 100, never below 0.
+        /// </summary>
+        private int ApplyRegen(int max, int permille, int flat, int percent)
+        {
+            // In long: the share of a huge maximum is above int.MaxValue hundredths.
+            long hundredths = (long)max * permille / 10 + flat * 100L;
+            return (int)math.clamp(hundredths * (100 + percent) / 100, 0L, int.MaxValue);
         }
 
         private int Apply(int baseValue, int flat, int percent, int floor)

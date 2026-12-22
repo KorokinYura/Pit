@@ -10,8 +10,8 @@ namespace Pit.UI.GroupPanel
 {
     /// <summary>
     /// One buff or debuff beside a member, with its name, what it does at the strength it has on the member and the time
-    /// left in the tooltip. It takes the
-    /// clicks on it and does nothing, or they would reach the group's frame, its parent.
+    /// left, or that it lasts while its toggle is on, in the tooltip. It takes the clicks on it and does nothing, or they
+    /// would reach the group's frame, its parent.
     /// </summary>
     public sealed class EffectIconView : PointerTip, IPointerClickHandler
     {
@@ -84,7 +84,15 @@ namespace Pit.UI.GroupPanel
             }
 
             AddLine(body, _facts.Effect(_drawn.Id, _drawn.PowerPercent));
-            default(NumberText).AppendWhole(body, _drawn.SecondsLeft).Append(" s left");
+            if (_drawn.IsEndless)
+            {
+                body.Append("While switched on");
+            }
+            else
+            {
+                default(NumberText).AppendWhole(body, _drawn.SecondsLeft).Append(" s left");
+            }
+
             return true;
         }
 

@@ -281,7 +281,7 @@ namespace Pit.DevTools
             for (int i = 0; i < group.MemberCount; i++)
             {
                 var member = roster.MemberOf(group, i);
-                if (member.IsDead || member.Health < member.MaxHealth)
+                if (member.IsDead || member.Health < member.MaxHealth || member.Mana < member.MaxMana)
                 {
                     return false;
                 }

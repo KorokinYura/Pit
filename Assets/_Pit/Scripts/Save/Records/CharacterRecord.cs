@@ -22,6 +22,8 @@ namespace Pit.Save.Records
         public int Beard;
         public int Skin;
         public int HealThresholdPercent;
+        /// <summary>Null in a save written before it was kept (0 is a value of its own): it loads as the default.</summary>
+        public int? ManaThresholdPercent;
         /// <summary>Autobattle search distance; a save written before it was kept reads as 0 and loads as the default.</summary>
         public float SearchRadius;
         /// <summary>Fallen in its group's location (Fallen); a save written before this was kept reads as false.</summary>
@@ -38,6 +40,11 @@ namespace Pit.Save.Records
         /// save written before skill levels has no such field: every skill loads at level 1.
         /// </summary>
         public List<SkillLevelRecord> SkillLevels = new List<SkillLevelRecord>();
+        /// <summary>
+        /// The toggle skills the player switched on, in the order they were; whether one sleeps is not saved. A save written
+        /// before toggles has no such field: every one loads off.
+        /// </summary>
+        public List<int> Toggles = new List<int>();
         /// <summary>Only the slots that hold an item.</summary>
         public List<ItemSlotRecord> Inventory = new List<ItemSlotRecord>();
         /// <summary>Only the slots that hold an item.</summary>

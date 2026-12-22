@@ -176,7 +176,7 @@ namespace Pit.UI.Skills
             Scroll.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, unit * Pitch);
             bool isGearChanged = !gear.Equals(_gear);
             _gear = gear;
-            // Another weapon or body armor turns a requirement line on or off; another level or need changes the rest.
+            // Another weapon or body armor turns a requirement line on or off; another level, need or too little mana changes the rest.
             if (_hovered >= 0 && _hovered < _shown.Count && (isGearChanged || !hovered.Equals(_shown[_hovered])))
             {
                 ShowTooltip(_hovered);
@@ -259,7 +259,7 @@ namespace Pit.UI.Skills
         {
             var row = _shown[index];
             var slot = _slots[index];
-            _skillTooltip.ShowKnown(slot.Rect, slot.Rect, row.Skill, row.SkillLevel, _gear, _needsText.Of(row));
+            _skillTooltip.ShowKnown(slot.Rect, slot.Rect, row.Skill, row.SkillLevel, _gear, row.Availability, _needsText.Of(row));
         }
 
         private void HideFrom(int headers, int slots)

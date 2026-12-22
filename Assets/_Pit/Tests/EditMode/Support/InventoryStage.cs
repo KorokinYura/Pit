@@ -3,7 +3,6 @@ using System.Linq;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Input;
-using Pit.Presentation.Roster;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.UI;
@@ -38,8 +37,8 @@ namespace Pit.Tests.Support
                 BarView = Object.Instantiate(Panel.Ui.Config.BottomBarPrefab, Panel.Ui.Canvas.transform, false);
                 var parts = Panel.Parts;
                 BarView.Attach(Panel.Ui.Config, parts.Looks, parts.Tooltip, parts.ItemTooltip, parts.SkillTooltip, parts.Drag);
-                var reader = new BottomBarReader(Sim.World, Panel.Selection, parts.Looks, Panel.Roster, new CharacterHealth(Sim.World));
-                Bar = new BottomBarController(BarView, reader, new CharacterOrders(Sim.World, Panel.Orders, Panel.Watched), BarOrders, Panel.Assets, parts.Looks, Panel.Windows, Rejections, Panel.Controls, Panel.Keys, Panel.Ui.Config, parts.Drag);
+                var reader = new CharacterReads(Sim.World).CreateBar(Panel.Selection, parts.Looks, Panel.Roster);
+                Bar = new BottomBarController(BarView, reader, new CharacterOrders(Sim.World, Panel.Orders, Panel.Watched), BarOrders, Panel.Assets, parts.Looks, Panel.Windows, Rejections, Panel.Controls, Panel.Keys, Panel.Ui.Config, parts.Drag, Panel.Clock);
                 Loop = Panel.CreateLoop(Bar);
             }
             catch

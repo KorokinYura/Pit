@@ -138,6 +138,8 @@ namespace Pit.Sim.AI
                 Healths = healths,
                 Stats = stats,
                 HealThresholds = SystemAPI.GetComponentLookup<HealThreshold>(true),
+                Manas = SystemAPI.GetComponentLookup<Mana>(true),
+                ManaThresholds = SystemAPI.GetComponentLookup<ManaThreshold>(true),
                 SearchRadii = SystemAPI.GetComponentLookup<SearchRadius>(true),
                 Rejoining = SystemAPI.GetComponentLookup<Rejoining>(true),
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
@@ -331,16 +333,14 @@ namespace Pit.Sim.AI
         /// <summary>
         /// The nearest reachable ground item (ties by PersistentId) within the character's search radius (edge distance
         /// from its body to the item) that its inventory can take, but only while no living enemy of the location, within
-        /// the search radius or not, is within LootSafeRadius. Reads the nearest enemy distance AutobattleTargets just
-        /// measured, so the check uses current positions rather than the previous tick's physics world.
+        /// the search radius or not, is within LootSafeRadius (DecisionContext.IsEnemyNear).
         /// </summary>
         private bool TryFindLoot(Entity character, in NavGridView map, NativeArray<Entity> items, ref DecisionContext context, out Entity loot)
         {
             loot = Entity.Null;
             var body = context.Body(character);
             float searchRadius = context.SearchRadii[character].Value;
-            bool isEnemyNear = context.NearestEnemyDistance <= context.LootSafeRadius;
-            if (items.Length == 0 || isEnemyNear)
+            if (items.Length == 0 || context.IsEnemyNear)
             {
                 return false;
             }

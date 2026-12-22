@@ -4,8 +4,9 @@ using Unity.Entities;
 namespace Pit.Sim.Skills
 {
     /// <summary>
-    /// The level a skill is known at in a KnownSkill buffer, the one place of that rule: SkillLevels asks it for a use, the
-    /// UI for what it shows (the bar's cooldown length). Stateless; call it through default.
+    /// Whether and at what level a skill is known in a KnownSkill buffer, the one place of that rule: SkillLevels asks it for a
+    /// use, the systems that change a character's skills and bar whether it knows one, the UI for what it shows (the bar's
+    /// cooldown length). Stateless; call it through default.
     /// </summary>
     public readonly struct KnownLevels
     {
@@ -15,15 +16,22 @@ namespace Pit.Sim.Skills
         /// </summary>
         public int LevelIn(DynamicBuffer<KnownSkill> known, ref SkillBlob skill)
         {
+            int index = IndexOf(known, skill.Id);
+            return index >= 0 ? skill.ClampLevel(known[index].Level) : 1;
+        }
+
+        /// <summary>The skill's place in <paramref name="known"/>; -1 when it isn't known.</summary>
+        public int IndexOf(DynamicBuffer<KnownSkill> known, ContentId skillId)
+        {
             for (int i = 0; i < known.Length; i++)
             {
-                if (known[i].SkillId == skill.Id)
+                if (known[i].SkillId == skillId)
                 {
-                    return skill.ClampLevel(known[i].Level);
+                    return i;
                 }
             }
 
-            return 1;
+            return -1;
         }
     }
 }

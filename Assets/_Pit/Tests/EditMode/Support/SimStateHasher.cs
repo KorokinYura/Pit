@@ -21,7 +21,7 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
-    /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, heal threshold, search distance, appearance, fallen and its tick, its body's location and position, on its way back after a Rejoin, health, position, swing, manual order),
+    /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, appearance, fallen and its tick, its body's location and position, on its way back after a Rejoin, health, mana, the fractions of both, position, swing, manual order),
     /// every group (target mode, location, members in order), every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
     /// every enemy (location, health, position, effects, cooldowns, swing), spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
@@ -67,6 +67,14 @@ namespace Pit.Tests.Support
                     Add(skill.Level);
                 }
 
+                var toggles = sim.EntityManager.GetBuffer<ActiveToggle>(character);
+                Add(toggles.Length);
+                foreach (var toggle in toggles)
+                {
+                    Add(toggle.SkillId.Value);
+                    Add(toggle.IsAsleep ? 1 : 0);
+                }
+
                 Add((int)sim.EntityManager.GetComponentData<Control>(character).Mode);
                 var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(character);
                 Add(bar.Length);
@@ -78,6 +86,7 @@ namespace Pit.Tests.Support
                 }
 
                 Add(sim.EntityManager.GetComponentData<HealThreshold>(character).Percent);
+                Add(sim.EntityManager.GetComponentData<ManaThreshold>(character).Percent);
                 Add((ulong)math.asuint(sim.EntityManager.GetComponentData<SearchRadius>(character).Value));
                 var look = sim.EntityManager.GetComponentData<Appearance>(character);
                 Add((int)look.Body);
@@ -271,7 +280,8 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>
-        /// Skill cooldowns of any unit or character (a character keeps them in the hub), then health, death, exact
+        /// Skill cooldowns of any unit or character (a character keeps them in the hub), then health, death, a character's mana
+        /// and the fractions its regeneration keeps, exact
         /// position, effects (with their level and strength), swing (enabled, skill, target's PersistentId, start and impact
         /// ticks, level) and manual order of
         /// a unit in a location.
@@ -297,6 +307,15 @@ namespace Pit.Tests.Support
 
             Add(entities.GetComponentData<Health>(unit).Current);
             Add(entities.IsComponentEnabled<Dead>(unit) ? 1 : 0);
+            // Only a character has them.
+            if (entities.HasComponent<Mana>(unit))
+            {
+                var mana = entities.GetComponentData<Mana>(unit);
+                Add(mana.Current);
+                Add(mana.Fraction);
+                Add(entities.GetComponentData<HealthRegen>(unit).Fraction);
+            }
+
             AddPosition(entities.GetComponentData<LocalTransform>(unit).Position.xy);
             foreach (var effect in entities.GetBuffer<ActiveEffect>(unit))
             {

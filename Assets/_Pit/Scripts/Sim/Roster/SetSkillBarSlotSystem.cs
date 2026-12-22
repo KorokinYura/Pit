@@ -11,20 +11,24 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Fills or clears a skill-bar slot, anywhere, also in combat and for an item the character has none of right now.
-    /// A slot out of range, a skill and an item together, a skill the character doesn't know or that is passive, or an
-    /// item that is not a consumable is rejected. The same skill or item in another slot is moved: that slot is
-    /// cleared. Requests are applied in an order derived from their content.
+    /// A slot out of range, a skill and an item together, a skill the character doesn't know or that is passive, a looped
+    /// toggle, or an item that is not a consumable is rejected. The same skill or item in another slot is moved: that slot is
+    /// cleared. Requests are applied in an order derived from their content. A switched-on toggle that is on no slot after all
+    /// of a character's requests of the tick is switched off, since the player would have no slot left to do it; one that only
+    /// moved works on.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(UnloadInventorySystem))]
     public partial struct SetSkillBarSlotSystem : ISystem
     {
         private EntityQuery _requests;
+        private SwitchedToggles _toggles;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             _requests = SystemAPI.QueryBuilder().WithAll<SetSkillBarSlotRequest>().Build();
+            _toggles = new SwitchedToggles(ref state);
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
         }
@@ -32,8 +36,9 @@ namespace Pit.Sim.Roster
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            // Main-thread buffer writes; AI reads skill bars.
+            // Main-thread buffer writes; AI reads skill bars, the stat recalculation job a toggle's modifiers.
             state.CompleteDependency();
+            _toggles.Update(ref state);
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var characters = SystemAPI.GetComponentLookup<Character>(true);
             var skillBars = SystemAPI.GetBufferLookup<SkillBarSlot>();
@@ -70,6 +75,12 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
+                if (request.IsLooped && !default(SkillBarFit).CanLoop(content, request.SkillId))
+                {
+                    rejections.Reject(SkillBarFit.ToggleLooped);
+                    continue;
+                }
+
                 if (!request.ItemId.IsNone && !default(SkillBarFit).CanHoldItem(content, request.ItemId))
                 {
                     rejections.Reject("Only a consumable can go on the skill bar.");
@@ -91,10 +102,27 @@ namespace Pit.Sim.Roster
                     : new SkillBarSlot { SkillId = request.SkillId, ItemId = request.ItemId, IsLooped = request.IsLooped };
             }
 
+            SwitchOffTogglesOffTheBar(requests, SystemAPI.GetBufferLookup<SkillBarSlot>(true), content);
             requests.Dispose();
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
+        }
+
+        /// <summary>
+        /// Once per character, after its last request: between two requests of one tick a toggle that moves may be on no slot.
+        /// </summary>
+        private void SwitchOffTogglesOffTheBar(NativeArray<OrderedRequest> requests, BufferLookup<SkillBarSlot> skillBars, BlobAssetReference<ContentBlob> content)
+        {
+            for (int i = 0; i < requests.Length; i++)
+            {
+                var character = requests[i].Request.Character;
+                bool isLast = i == requests.Length - 1 || requests[i + 1].Request.Character != character;
+                if (isLast && _toggles.CanSwitch(character) && skillBars.TryGetBuffer(character, out var bar))
+                {
+                    _toggles.SwitchOffMissingFrom(bar, character, ref content.Value);
+                }
+            }
         }
 
         /// <summary>
@@ -103,21 +131,9 @@ namespace Pit.Sim.Roster
         /// </summary>
         private bool IsBarSkill(Entity character, ContentId skillId, BufferLookup<KnownSkill> knownSkills, BlobAssetReference<ContentBlob> content)
         {
-            if (!default(SkillBarFit).CanHoldSkill(content, skillId) || !knownSkills.HasBuffer(character))
-            {
-                return false;
-            }
-
-            var known = knownSkills[character];
-            for (int s = 0; s < known.Length; s++)
-            {
-                if (known[s].SkillId == skillId)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return default(SkillBarFit).CanHoldSkill(content, skillId)
+                && knownSkills.TryGetBuffer(character, out var known)
+                && default(KnownLevels).IndexOf(known, skillId) >= 0;
         }
 
         /// <summary>Requests in an order that depends only on their content, never on entity indices (guidelines 4.2).</summary>

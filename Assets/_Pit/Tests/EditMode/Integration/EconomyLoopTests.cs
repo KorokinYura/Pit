@@ -35,11 +35,11 @@ namespace Pit.Tests.Integration
             Assert.That(helmet.ItemId, Is.EqualTo(new ContentId("iron_helmet")));
             Assert.That(sim.EntityManager.GetComponentData<Enhancement>(helmet.Instance).Level, Is.EqualTo(1));
             Assert.That(sim.EntityManager.GetBuffer<EquipmentSlot>(hero)[EquipmentIndex(EquipmentSlotKind.MainHand)].ItemId, Is.EqualTo(new ContentId("iron_sword")));
-            Assert.That(CountOf(sim, sim.Stash, "armor_scroll"), Is.EqualTo(0), "the scroll was used up");
-            Assert.That(CountOf(sim, sim.Stash, "long_sword"), Is.EqualTo(1));
+            Assert.That(sim.CountOf(sim.Stash, "armor_scroll"), Is.EqualTo(0), "the scroll was used up");
+            Assert.That(sim.CountOf(sim.Stash, "long_sword"), Is.EqualTo(1));
             foreach (var ingredient in new[] { "long_sword_blade", "iron_ore", "coal", "crystal" })
             {
-                Assert.That(CountOf(sim, sim.Stash, ingredient), Is.EqualTo(0), ingredient + " was used up");
+                Assert.That(sim.CountOf(sim.Stash, ingredient), Is.EqualTo(0), ingredient + " was used up");
             }
 
             var potions = Slot(sim, hero, "rage_potion");
@@ -165,7 +165,7 @@ namespace Pit.Tests.Integration
             sim.SendGroup(group, "field");
             sim.Tick(3000);
             sim.Unload(hero);
-            loop.TailsUnloaded = CountOf(sim, sim.Stash, "rat_tail");
+            loop.TailsUnloaded = sim.CountOf(sim.Stash, "rat_tail");
             sim.Recall(group);
             loop.FarmGold = sim.Gold;
 
@@ -179,7 +179,7 @@ namespace Pit.Tests.Integration
             int singleTail = buyback.Length - 2;
             loop.BuybackPrice = buyback[singleTail].Price;
             sim.Buyback(singleTail);
-            loop.BoughtBackTails = CountOf(sim, sim.Stash, "rat_tail");
+            loop.BoughtBackTails = sim.CountOf(sim.Stash, "rat_tail");
 
             sim.Gold += TopUp;
             sim.Learn(hero, "pack_mule");
@@ -256,20 +256,6 @@ namespace Pit.Tests.Integration
         private InventorySlot Slot(SimTestWorld sim, Entity owner, string itemKey)
         {
             return sim.EntityManager.GetBuffer<InventorySlot>(owner)[SlotIndex(sim, owner, itemKey)];
-        }
-
-        private int CountOf(SimTestWorld sim, Entity owner, string itemKey)
-        {
-            int count = 0;
-            foreach (var slot in sim.EntityManager.GetBuffer<InventorySlot>(owner))
-            {
-                if (slot.ItemId == new ContentId(itemKey))
-                {
-                    count += slot.Count;
-                }
-            }
-
-            return count;
         }
 
         private void Count(Dictionary<Entity, int> references, Entity instance)

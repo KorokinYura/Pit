@@ -1383,6 +1383,7 @@ namespace Pit.Tests.UI
                 ["ClassLevel"] = new Rect((float)right["w"]! - (float)classLevel["right"]! - classWidth, (float)classLevel["y"]! - 2f, classWidth, (float)classLevel["h"]! + 4f),
                 ["Xp"] = TextLine(right["xp"]!),
                 ["Health"] = TextLine(right["hp"]!),
+                ["Mana"] = TextLine(right["mp"]!),
                 ["Nobody"] = TextLine(right["empty"]!),
                 ["XpLabel"] = LabelOf(xp["label"]!, xp["field"]!),
                 ["XpAmount"] = Block(xp["field"]!),
@@ -1397,7 +1398,7 @@ namespace Pit.Tests.UI
                 ["Bag"] = Block(bag["panel"]!),
             });
             Assert.That(new[] { view.AddXp.Label.text, view.NextLevel.Label.text, view.NoCharacter.text, view.Search.Hint.text }, Is.EqualTo(new[] { (string)xp["add"]!["label"]!, (string)xp["next"]!["label"]!, (string)right["empty"]!["text"]!, "Search" }));
-            Assert.That(new[] { view.CharacterName.color, view.ClassLevel.color, view.Xp.color, view.Health.color, view.NoCharacter.color, view.NoItems.color, view.NoBag.color }, Is.EqualTo(new[] { config.TitleColor, config.HotkeyColor, config.DigitColor, config.DigitColor, config.DisabledTextColor, config.DisabledTextColor, config.DisabledTextColor }));
+            Assert.That(new[] { view.CharacterName.color, view.ClassLevel.color, view.Xp.color, view.Health.color, view.Mana.color, view.NoCharacter.color, view.NoItems.color, view.NoBag.color }, Is.EqualTo(new[] { config.TitleColor, config.HotkeyColor, config.DigitColor, config.DigitColor, config.DigitColor, config.DisabledTextColor, config.DisabledTextColor, config.DisabledTextColor }));
             Assert.That(view.ClassLevel.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Right));
             Assert.That(new[] { view.CharacterName.overflowMode, view.ClassLevel.overflowMode, view.BagTemplate.Text.overflowMode }, Has.All.EqualTo(TextOverflowModes.Ellipsis));
 
@@ -1707,7 +1708,7 @@ namespace Pit.Tests.UI
             if (prefab.GetComponent<StatsView>() != null)
             {
                 // The frame and its title, a stat's number, as wide as its row, which has a tooltip, and the sliders' tracks.
-                return new[] { "StatsWindow", "TitleBand", "Value", "Track", "Track" };
+                return new[] { "StatsWindow", "TitleBand", "Value", "Track", "Track", "Track" };
             }
 
             if (prefab.GetComponent<TopBarView>() != null)

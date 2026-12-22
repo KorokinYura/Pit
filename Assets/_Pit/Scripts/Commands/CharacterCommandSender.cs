@@ -5,9 +5,14 @@ using Unity.Entities;
 
 namespace Pit.Commands
 {
+    /// <summary>
+    /// Writes one request entity per call; the toggle switches are numbered from its own counter, in the order they were
+    /// pressed.
+    /// </summary>
     public sealed class CharacterCommandSender : ICharacterCommandSender
     {
         private readonly SimRequestWriter _writer;
+        private ulong _lastPressNumber;
 
         public CharacterCommandSender(SimRequestWriter writer)
         {
@@ -35,7 +40,12 @@ namespace Pit.Commands
 
         public void SetHealThreshold(Entity character, int percent)
         {
-            _writer.Write(new SetHealThresholdRequest { Character = character, Percent = percent });
+            _writer.Write(new SetThresholdRequest { Character = character, Kind = ThresholdKind.Heal, Percent = percent });
+        }
+
+        public void SetManaThreshold(Entity character, int percent)
+        {
+            _writer.Write(new SetThresholdRequest { Character = character, Kind = ThresholdKind.Mana, Percent = percent });
         }
 
         public void SetSearchRadius(Entity character, float radius)
@@ -51,6 +61,11 @@ namespace Pit.Commands
         public void RaiseSkill(Entity character, ContentId skillId)
         {
             _writer.Write(new RaiseSkillLevelRequest { Character = character, SkillId = skillId });
+        }
+
+        public void SwitchToggle(Entity character, ContentId skillId, bool isOn)
+        {
+            _writer.Write(new SwitchToggleRequest { Character = character, SkillId = skillId, IsOn = isOn, PressNumber = ++_lastPressNumber });
         }
 
         public void SetAppearance(Entity character, Appearance appearance)

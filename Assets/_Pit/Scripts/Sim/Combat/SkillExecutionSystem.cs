@@ -15,14 +15,15 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// Executes each living unit's ActionIntent once by starting a swing: a unit still swinging gets Swinging; otherwise
-    /// SkillUsability says whether the user can use the skill now (its cooldown, the intent's item), then SkillHits whether
+    /// SkillUsability says whether the user can use the skill now (its cooldown, its mana, the intent's item), then SkillHits whether
     /// the skill reaches a target now (self, an enemy or ally in range, or the user's group in its location) and, for a
     /// buff and nothing more, whether any of them would take it (StrongerEffectActive when none would: exclusive buffs),
-    /// before any cooldown or item is spent. A usable intent starts the cooldown, uses up one item and enables the user's
+    /// before any cooldown, mana or item is spent. A usable intent starts the cooldown, takes the skill's mana cost (not
+    /// given back when the hit is wasted; a user without mana, an enemy, pays none), uses up one item and enables the user's
     /// Swing, whose impact comes after the skill's ImpactTicks scaled by the user's AttackSpeed (basic attack, Physical) or
     /// CastSpeed (Magic), or at once for an intent with an item; SkillImpactSystem lands it. The swing counts at the level
     /// SkillLevels gives when it starts (the item's EffectPriority for an intent with an item, whose use skill has one
-    /// level): the cooldown is that level's, and Swing.Level keeps it for the impact.
+    /// level): the cooldown and the cost are that level's, and Swing.Level keeps it for the impact.
     /// The outcome goes to LastSkillResult; the intent is always disabled.
     /// Units are processed by PersistentId, so the result is deterministic.
     /// Rules callers rely on: an unknown skill gives InvalidTarget; whether the user owns the skill is not checked
@@ -38,6 +39,7 @@ namespace Pit.Sim.Combat
         private ComponentLookup<ActionIntent> _actionIntents;
         private ComponentLookup<LastSkillResult> _lastResults;
         private ComponentLookup<Swing> _swings;
+        private ComponentLookup<Mana> _mana;
         private BufferLookup<SkillCooldown> _cooldowns;
         private BufferLookup<InventorySlot> _inventories;
         private SkillUsability _usability;
@@ -56,6 +58,7 @@ namespace Pit.Sim.Combat
                 .Build();
             state.RequireForUpdate(_users);
             state.RequireForUpdate<CombatRules>();
+            state.RequireForUpdate<RegenRules>();
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<ContentDatabase>();
 
@@ -64,6 +67,7 @@ namespace Pit.Sim.Combat
             _actionIntents = state.GetComponentLookup<ActionIntent>();
             _lastResults = state.GetComponentLookup<LastSkillResult>();
             _swings = state.GetComponentLookup<Swing>();
+            _mana = state.GetComponentLookup<Mana>();
             _cooldowns = state.GetBufferLookup<SkillCooldown>();
             _inventories = state.GetBufferLookup<InventorySlot>();
             _usability = new SkillUsability(ref state);
@@ -78,6 +82,7 @@ namespace Pit.Sim.Combat
             UpdateLookups(ref state);
 
             var rules = SystemAPI.GetSingleton<CombatRules>();
+            var regen = SystemAPI.GetSingleton<RegenRules>();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var targets = new NativeList<Entity>(8, Allocator.Temp);
@@ -88,7 +93,7 @@ namespace Pit.Sim.Combat
             {
                 var user = users[i];
                 var intent = _actionIntents[user];
-                var result = Use(user, intent, content, rules, tick, ref targets);
+                var result = Use(user, intent, content, rules, regen, tick, ref targets);
                 _lastResults[user] = new LastSkillResult { Value = result, SkillId = intent.SkillId };
                 _actionIntents.SetComponentEnabled(user, false);
             }
@@ -104,6 +109,7 @@ namespace Pit.Sim.Combat
             _actionIntents.Update(ref state);
             _lastResults.Update(ref state);
             _swings.Update(ref state);
+            _mana.Update(ref state);
             _cooldowns.Update(ref state);
             _inventories.Update(ref state);
             _usability.Update(ref state);
@@ -111,7 +117,7 @@ namespace Pit.Sim.Combat
             _hits.Update(ref state);
         }
 
-        private SkillUseResult Use(Entity user, in ActionIntent intent, BlobAssetReference<ContentBlob> content, in CombatRules rules, uint tick, ref NativeList<Entity> targets)
+        private SkillUseResult Use(Entity user, in ActionIntent intent, BlobAssetReference<ContentBlob> content, in CombatRules rules, in RegenRules regen, uint tick, ref NativeList<Entity> targets)
         {
             if (_swings.IsComponentEnabled(user))
             {
@@ -143,6 +149,7 @@ namespace Pit.Sim.Combat
             bool isBasicAttack = _hits.IsBasicAttack(user, skill.Id, content);
             int cooldownTicks = rules.CalculateCooldownTicks(skill.AtLevel(level).CooldownTicks, isBasicAttack, userStats.AttackSpeed);
             new SkillCooldownEditor(_cooldowns[user]).SetReadyTick(skill.Id, tick + (uint)cooldownTicks);
+            SpendMana(user, skill.AtLevel(level).ManaCost, userStats.MaxMana, regen);
             if (usesItem)
             {
                 new InventoryEditor(_inventories[user], content).TryRemove(intent.ItemId, 1);
@@ -154,6 +161,15 @@ namespace Pit.Sim.Combat
             _swings[user] = new Swing { SkillId = skill.Id, Target = intent.Target, ItemId = intent.ItemId, StartTick = tick, ImpactTick = tick + (uint)impactTicks, Level = level };
             _swings.SetComponentEnabled(user, true);
             return SkillUseResult.Used;
+        }
+
+        /// <summary>Written only for a cost, so a free skill doesn't mark the mana as changed; a unit without mana pays nothing.</summary>
+        private void SpendMana(Entity user, int cost, int maxMana, in RegenRules regen)
+        {
+            if (cost > 0 && _mana.TryGetComponent(user, out var mana))
+            {
+                _mana[user] = regen.Spend(mana, cost, maxMana);
+            }
         }
     }
 }

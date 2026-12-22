@@ -34,7 +34,8 @@ namespace Pit.UI.Stats
         }
 
         /// <param name="text">To write with.</param>
-        public void Show(int value, StringBuilder text)
+        /// <param name="perInterval">How a regeneration ends: <see cref="ContentFacts.PerInterval"/>.</param>
+        public void Show(int value, StringBuilder text, string perInterval)
         {
             if (_isDrawn && value == _value)
             {
@@ -43,7 +44,7 @@ namespace Pit.UI.Stats
 
             _isDrawn = true;
             _value = value;
-            _line.Append(text.Clear(), value);
+            _line.Append(text.Clear(), value, perInterval);
             Value.SetText(text);
         }
     }

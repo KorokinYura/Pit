@@ -86,7 +86,7 @@ namespace Pit.Sim.Skills
                     continue;
                 }
 
-                if (Knows(seenSkills[character], request.SkillId))
+                if (default(KnownLevels).IndexOf(seenSkills[character], request.SkillId) >= 0)
                 {
                     rejections.Reject("The skill is already known.");
                     continue;
@@ -121,19 +121,6 @@ namespace Pit.Sim.Skills
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
-        }
-
-        private bool Knows(DynamicBuffer<KnownSkill> known, ContentId skillId)
-        {
-            for (int i = 0; i < known.Length; i++)
-            {
-                if (known[i].SkillId == skillId)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         /// <summary>Requests in an order that depends only on their content, never on entity indices (guidelines 4.2).</summary>

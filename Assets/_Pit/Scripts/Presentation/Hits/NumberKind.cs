@@ -6,5 +6,11 @@ namespace Pit.Presentation.Hits
         Damage = 0,
         CritDamage = 10,
         Heal = 20,
+        /// <summary>Drawn as a heal, with a display switch of its own.</summary>
+        Regeneration = 30,
+        /// <summary>Mana restored; follows the heal numbers' switch.</summary>
+        Mana = 40,
+        /// <summary>Drawn as restored mana; follows the regeneration numbers' switch.</summary>
+        ManaRegeneration = 50,
     }
 }

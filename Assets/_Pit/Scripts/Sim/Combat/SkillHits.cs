@@ -17,7 +17,7 @@ namespace Pit.Sim.Combat
     /// <summary>
     /// The skill rules that starting a swing and landing it share: which units a skill reaches (self, an enemy or ally
     /// alive in the user's location and in range, or the user's group in its location and in range), which attack is the
-    /// user's basic attack, and the damage, heal and effect requests of one target. A system creates it in OnCreate and
+    /// user's basic attack, and the damage, heal, mana and effect requests of one target. A system creates it in OnCreate and
     /// updates it at the start of every OnUpdate.
     /// Rules callers rely on: a Group skill always reaches its user, and of the user's group only the members alive in its
     /// location whose bodies' edges are within the skill's Range of the user's (only the user for a unit without a group);
@@ -38,6 +38,7 @@ namespace Pit.Sim.Combat
         private EntityManager _entities;
         private EntityArchetype _damageArchetype;
         private EntityArchetype _healArchetype;
+        private EntityArchetype _manaArchetype;
         private EntityArchetype _effectArchetype;
 
         /// <summary>Takes the read-only lookups and the request archetypes it needs; call in the system's OnCreate.</summary>
@@ -60,6 +61,8 @@ namespace Pit.Sim.Combat
             _damageArchetype = state.EntityManager.CreateArchetype(request);
             request[0] = ComponentType.ReadWrite<HealRequest>();
             _healArchetype = state.EntityManager.CreateArchetype(request);
+            request[0] = ComponentType.ReadWrite<RestoreManaRequest>();
+            _manaArchetype = state.EntityManager.CreateArchetype(request);
             request[0] = ComponentType.ReadWrite<ApplyEffectRequest>();
             _effectArchetype = state.EntityManager.CreateArchetype(request);
         }
@@ -151,11 +154,11 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Requests the skill's damage, heal and effect for one target, with the user's stats as they are now and the values
-        /// of <paramref name="level"/>, the skill's level <paramref name="levelNumber"/> the use counts at (its effect lands
-        /// with that level and the level's power). A damaging hit sums its physical and magic parts
+        /// Requests the skill's damage, heal, mana and effect for one target, with the user's stats as they are now and the
+        /// values of <paramref name="level"/>, the skill's level <paramref name="levelNumber"/> the use counts at (its effect
+        /// lands with that level and the level's power). A damaging hit sums its physical and magic parts
         /// (CombatRules.CalculateDamage), then varies by the damage spread (drawn first), then may crit, rolled with
-        /// <paramref name="crit"/> (chance x, power y); heals and effects never crit.
+        /// <paramref name="crit"/> (chance x, power y); heals, mana and effects never crit.
         /// </summary>
         public void Request(Entity user, Entity target, ref SkillBlob skill, ref SkillLevelBlob level, int levelNumber, in StatBlock userStats, int2 crit, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
         {
@@ -180,6 +183,13 @@ namespace Pit.Sim.Combat
                 int amount = rules.CalculateHeal(_finalStats[target].Value.MaxHp, level.HealPercent, level.HealAmount);
                 var heal = commands.CreateEntity(_healArchetype);
                 commands.SetComponent(heal, new HealRequest { Target = target, Source = user, Amount = amount });
+            }
+
+            if (level.RestoresMana)
+            {
+                int amount = rules.CalculateManaRestore(_finalStats[target].Value.MaxMana, level.ManaPercent);
+                var restore = commands.CreateEntity(_manaArchetype);
+                commands.SetComponent(restore, new RestoreManaRequest { Target = target, Amount = amount });
             }
 
             if (!skill.EffectId.IsNone)

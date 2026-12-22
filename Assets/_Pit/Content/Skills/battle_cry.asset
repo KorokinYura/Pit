@@ -19,6 +19,7 @@ MonoBehaviour:
   Target: 30
   Range: 20
   CooldownTicks: 150
+  ManaCost: 12
   DamagePercent: 0
   Kind: 0
   ImpactTicks: 5
@@ -34,6 +35,7 @@ MonoBehaviour:
     GoldCost: 300
     Book: {fileID: 0}
     CooldownTicks: 150
+    ManaCost: 13
     DamagePercent: 0
     MagicDamagePercent: 0
     HealPercent: 0
@@ -44,6 +46,7 @@ MonoBehaviour:
     GoldCost: 600
     Book: {fileID: 0}
     CooldownTicks: 150
+    ManaCost: 14
     DamagePercent: 0
     MagicDamagePercent: 0
     HealPercent: 0
@@ -54,6 +57,7 @@ MonoBehaviour:
     GoldCost: 1200
     Book: {fileID: 0}
     CooldownTicks: 150
+    ManaCost: 15
     DamagePercent: 0
     MagicDamagePercent: 0
     HealPercent: 0
@@ -64,6 +68,7 @@ MonoBehaviour:
     GoldCost: 2400
     Book: {fileID: 0}
     CooldownTicks: 150
+    ManaCost: 16
     DamagePercent: 0
     MagicDamagePercent: 0
     HealPercent: 0

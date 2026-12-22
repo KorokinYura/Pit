@@ -13,11 +13,11 @@ namespace Pit.Tests.Save
     public sealed class SaveStates
     {
         /// <summary>
-        /// Gold 120 and an active character limit of 5; hero "a" at level 2 with 30 XP, a heal threshold of 35 and the
-        /// learned pack_mule, 5 locked rat tails in inventory slot 25, a +2 iron sword in the main hand and a copper ring
-        /// in the second ring slot; hero "b" in a hub group with "a"; heal potions ×2 in stash slot 0 and crystals ×4 in
-        /// slot 2; rat_hunt (progress 1) and tail_collector (progress 2 and 1) taken, rat_hunt completed before; a +1
-        /// iron sword and 4 rat tails sold.
+        /// Gold 120 and an active character limit of 5; hero "a" at level 2 with 30 XP, a heal threshold of 35, a mana
+        /// threshold of 45 and the learned pack_mule, 5 locked rat tails in inventory slot 25, a +2 iron sword in the main
+        /// hand and a copper ring in the second ring slot; hero "b" in a hub group with "a"; heal potions ×2 in stash slot 0
+        /// and crystals ×4 in slot 2; rat_hunt (progress 1) and tail_collector (progress 2 and 1) taken, rat_hunt completed
+        /// before; a +1 iron sword and 4 rat tails sold.
         /// </summary>
         public SimTestWorld CreateFullState(out Entity a, out Entity b, out Entity equippedSword, out Entity soldSword)
         {
@@ -43,6 +43,7 @@ namespace Pit.Tests.Save
             sim.Learn(a, "pack_mule");
             sim.SetLevel(a, 2);
             sim.SetHealThreshold(a, 35);
+            sim.SetManaThreshold(a, 45);
             sim.Put(sim.InventoryOf(a), 25, "rat_tail", 5, isLocked: true);
             equippedSword = CreateInstance(sim, "iron_sword", 2);
             sim.Put(sim.EquipmentOf(a), 0, "iron_sword", 1, instance: equippedSword);

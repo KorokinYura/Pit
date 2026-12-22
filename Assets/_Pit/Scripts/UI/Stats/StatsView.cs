@@ -12,7 +12,7 @@ using UnityEngine.UI;
 namespace Pit.UI.Stats
 {
     /// <summary>
-    /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config and the two
+    /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config and the three
     /// sliders. It tells <see cref="StatsController"/> what the player did; it decides nothing.
     /// </summary>
     public sealed class StatsView : MonoBehaviour, IViewReset
@@ -32,12 +32,15 @@ namespace Pit.UI.Stats
         public StatRowView Template = null!;
         public TMP_Text HealName = null!;
         public PixelSlider Heal = null!;
+        public TMP_Text ManaName = null!;
+        public PixelSlider Mana = null!;
         public TMP_Text SearchName = null!;
         public PixelSlider Search = null!;
 
         private readonly List<StatRowView> _rows = new List<StatRowView>();
         private readonly StringBuilder _text = new StringBuilder();
         private UiConfig _config = null!;
+        private ContentFacts _facts = null!;
         private RosterCharacter _drawn;
         private uint _version;
 
@@ -45,19 +48,23 @@ namespace Pit.UI.Stats
         public IReadOnlyList<StatRowView> Rows => _rows;
 
         /// <summary>Once, when the view is made: it makes the rows.</summary>
-        public void Attach(UiConfig config, Tooltip tooltip)
+        public void Attach(UiConfig config, ContentFacts facts, Tooltip tooltip)
         {
             _config = config;
+            _facts = facts;
             Level.color = config.TitleColor;
             Class.color = config.TextColor;
             Xp.color = config.DigitColor;
             Health.color = config.DigitColor;
             HealName.color = config.TextColor;
+            ManaName.color = config.TextColor;
             SearchName.color = config.TextColor;
             TitleTip.Attach(tooltip);
-            Heal.Step = config.HealThresholdStep;
+            Heal.Step = config.ThresholdStep;
+            Mana.Step = config.ThresholdStep;
             Search.Step = config.SearchRadiusStep;
             Heal.Attach(config);
+            Mana.Attach(config);
             Search.Attach(config);
             foreach (var line in config.StatLines)
             {
@@ -81,6 +88,7 @@ namespace Pit.UI.Stats
             }
 
             Heal.Forget();
+            Mana.Forget();
             Search.Forget();
         }
 
@@ -98,7 +106,7 @@ namespace Pit.UI.Stats
             DrawCharacter(stats.Character, isFirst);
             for (int i = 0; i < _rows.Count; i++)
             {
-                _rows[i].Show(stats.Stats.Get(_config.StatLines[i].Stat), _text);
+                _rows[i].Show(stats.Stats.Get(_config.StatLines[i].Stat), _text, _facts.PerInterval);
             }
         }
 

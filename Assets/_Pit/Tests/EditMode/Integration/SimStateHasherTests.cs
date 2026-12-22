@@ -4,6 +4,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -96,9 +97,12 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "waiting item", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseItemId = new ContentId("rage_potion")));
         }
 
-        /// <summary>What skill levels add (Plan 06 M3): a known skill's level, an effect's level and strength, a swing's level.</summary>
+        /// <summary>
+        /// What skill levels and toggles add (Plan 06 M3, M4): a known skill's level, a toggle's switch and sleep, an effect's
+        /// level and strength, a swing's level.
+        /// </summary>
         [Test]
-        public void Hash_ChangesWith_KnownLevel_EffectLevelAndPower_SwingLevel()
+        public void Hash_ChangesWith_KnownLevel_Toggle_EffectLevelAndPower_SwingLevel()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
@@ -108,6 +112,8 @@ namespace Pit.Tests.Integration
             entities.GetBuffer<ActiveEffect>(hero).Add(new ActiveEffect { EffectId = new ContentId("rage_fx"), RemainingTicks = 10, Level = 1, PowerPercent = 100 });
 
             AssertChangesHash(sim, "known level", () => sim.SetKnownLevel(hero, "battle_cry", 2));
+            AssertChangesHash(sim, "toggle on", () => entities.GetBuffer<ActiveToggle>(hero).Add(new ActiveToggle { SkillId = new ContentId("battle_cry") }));
+            AssertChangesHash(sim, "toggle asleep", () => entities.GetBuffer<ActiveToggle>(hero).ElementAt(0).IsAsleep = true);
             AssertChangesHash(sim, "effect level", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.Level = 2));
             AssertChangesHash(sim, "effect power", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.PowerPercent = 150));
             AssertChangesHash(sim, "swing level", () =>

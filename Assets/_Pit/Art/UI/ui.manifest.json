@@ -1,6 +1,6 @@
 {
-  "version": 19,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a)",
+  "version": 20,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -1672,7 +1672,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "fill, 8 px tall; Image Filled Horizontal (or Simple stretched); hidden until mana exists"
+      "note": "fill, 8 px tall; Image Filled Horizontal (or Simple stretched)"
     },
     {
       "name": "bar_tuck_shadow_left",
@@ -4513,6 +4513,46 @@
       },
       "imageType": "Simple",
       "note": "32x32, Simple: the Debug button (pressed), a wrench; first in the group panel's header in the editor and development builds only (groupPanel.header.tool); never disabled"
+    },
+    {
+      "name": "slot_toggle_on",
+      "file": "UI/slot_toggle_on.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "36x36, over a toggle's slot frame while it works: a steady gold ring (Yura, 2026-12-22)"
+    },
+    {
+      "name": "slot_toggle_asleep",
+      "file": "UI/slot_toggle_asleep.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "36x36, the same while the toggle sleeps: a thin blue ring, told from the hovered frame too"
     }
   ],
   "slot": {
@@ -4572,6 +4612,11 @@
       "button_auto_anim_11"
     ],
     "note": "a looped slot cycles slot_loop_anim frames over its frame (clockwise, looping, frame time = lapSeconds / frameCount); no badge (Yura, 2026-12-10: the light alone); the autobattle switch cycles button_auto_anim frames while autobattle is on; all run in phase; lapSeconds goes to UiConfig"
+  },
+  "toggle": {
+    "on": "slot_toggle_on",
+    "asleep": "slot_toggle_asleep",
+    "note": "over a toggle's slot frame, steady, never with the loop's running light (a toggle can't be looped); none while it is off"
   },
   "bar": {
     "center": {
@@ -4775,7 +4820,7 @@
           "h": 5,
           "track": "bar_back_small",
           "fill": "bar_mana_small",
-          "note": "the place is kept; drawn once mana exists"
+          "fillInset": 1
         },
         "effects": {
           "x": "the panel's right edge + 2",
@@ -5205,9 +5250,9 @@
   },
   "stats": {
     "w": 260,
-    "h": 332,
+    "h": 398,
     "coords": "x and y in the content rect (window.content), w and h of the whole window",
-    "note": "332 tall since Plan 06 M2 Task 4 (two more stat lines, 24 px; 308 since Yura's note of 2026-12-12, was 300): 8 px of room under the last slider",
+    "note": "398 tall since Plan 06 M4 Task 4 (the third slider, 30 px); 368 since Task 1 (three more stat lines, 36 px; 332 since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, was 300): 8 px of room under the last slider",
     "level": {
       "x": 0,
       "y": 0,
@@ -5232,20 +5277,21 @@
       "x": 0,
       "y": 44,
       "w": 246,
-      "h": 188,
+      "h": 224,
       "sprite": "panel",
       "inset": 6,
       "lineH": 12,
-      "note": "one line per UiConfig.StatLines entry: the name left (colors.text.text), the value right (colors.text.digits); 15 stats fill it; the stat's description is its tooltip"
+      "note": "one line per UiConfig.StatLines entry: the name left (colors.text.text), the value right (colors.text.digits); 18 stats fill it; the stat's description is its tooltip"
     },
     "sliders": {
       "y": [
-        236,
-        266
+        272,
+        302,
+        332
       ],
       "label": {
         "h": 12,
-        "note": "the name left, the value right (colors.text.digits): 'Heal at' 40%, 'Search distance' 6.0"
+        "note": "the name left, the value right (colors.text.digits): 'Heal at' 40%, 'Drink mana at' 30%, 'Search distance' 6.0"
       },
       "slider": {
         "dy": 14,
@@ -5273,7 +5319,7 @@
           ]
         }
       },
-      "note": "the heal threshold, then the search distance; each a label row and, 14 below it, the slider"
+      "note": "the heal threshold, the mana threshold, then the search distance; each a label row and, 14 below it, the slider"
     }
   },
   "enhancement": {
@@ -7183,7 +7229,8 @@
   "debug": {
     "title": "Debug",
     "w": 512,
-    "h": 338,
+    "h": 352,
+    "note": "352 tall since Plan 06 M4 Task 2 (the character's mana line, 14 px; was 338)",
     "coords": "x and y in the content rect (window.content); a column's parts in that column's rect (left at x 0, right at its x); w and h of the whole window",
     "firstPlace": {
       "anchor": "right",
@@ -7194,7 +7241,7 @@
       "x": 0,
       "y": 0,
       "w": 196,
-      "h": 306,
+      "h": 320,
       "status": {
         "x": 0,
         "y": 0,
@@ -7340,7 +7387,7 @@
           "x": 0,
           "y": 122,
           "w": 196,
-          "h": 184,
+          "h": 198,
           "sprite": "panel"
         },
         "row": {
@@ -7368,7 +7415,7 @@
       "x": 206,
       "y": 0,
       "w": 292,
-      "h": 306,
+      "h": 320,
       "name": {
         "x": 0,
         "y": 0,
@@ -7406,6 +7453,16 @@
         "dead": "HP: dead",
         "widest": "HP 99,999 / 99,999"
       },
+      "mp": {
+        "x": 160,
+        "y": 28,
+        "w": 132,
+        "h": 12,
+        "color": "digits",
+        "format": "MP e / f",
+        "widest": "MP 99,999 / 99,999",
+        "note": "empty for a dead character"
+      },
       "empty": {
         "x": 0,
         "y": 0,
@@ -7413,19 +7470,19 @@
         "h": 12,
         "color": "disabled",
         "text": "No character selected.",
-        "note": "with nobody selected: this line in place of the four above; off (button_disabled, the field's text dim, the tip 'Select a character.'): the XP field, Add XP, To next level; the slots dimmed (slot_disabled), a click gives nothing; the filter tabs, the search and the count stay live; the bag panel says the same line"
+        "note": "with nobody selected: this line in place of the five above; off (button_disabled, the field's text dim, the tip 'Select a character.'): the XP field, Add XP, To next level; the slots dimmed (slot_disabled), a click gives nothing; the filter tabs, the search and the count stay live; the bag panel says the same line"
       },
       "giveXp": {
         "label": {
           "x": 0,
-          "y": 30,
+          "y": 44,
           "h": 16,
           "text": "XP",
           "color": "text"
         },
         "field": {
           "x": 22,
-          "y": 30,
+          "y": 44,
           "w": 70,
           "h": 16,
           "sprites": [
@@ -7440,7 +7497,7 @@
         },
         "add": {
           "x": 96,
-          "y": 30,
+          "y": 44,
           "w": 64,
           "h": 16,
           "label": "Add XP",
@@ -7453,7 +7510,7 @@
         },
         "next": {
           "x": 164,
-          "y": 30,
+          "y": 44,
           "w": 92,
           "h": 16,
           "label": "To next level",
@@ -7467,7 +7524,7 @@
       },
       "filter": {
         "x": 0,
-        "y": 52,
+        "y": 66,
         "label": {
           "x": 194,
           "y": 5,
@@ -7478,7 +7535,7 @@
       },
       "search": {
         "x": 0,
-        "y": 78,
+        "y": 92,
         "w": 180,
         "h": 14,
         "note": "the shop's search field (shop.search: sprites, icon, text, placeholder 'Search')"
@@ -7486,14 +7543,14 @@
       "count": {
         "label": {
           "x": 190,
-          "y": 77,
+          "y": 91,
           "h": 16,
           "text": "Count",
           "color": "text"
         },
         "field": {
           "x": 226,
-          "y": 77,
+          "y": 91,
           "w": 40,
           "h": 16,
           "sprites": [
@@ -7509,7 +7566,7 @@
       },
       "grid": {
         "x": 0,
-        "y": 96,
+        "y": 110,
         "w": 292,
         "h": 120,
         "sprite": "panel",
@@ -7540,7 +7597,7 @@
       "bag": {
         "header": {
           "x": 0,
-          "y": 220,
+          "y": 234,
           "w": 292,
           "h": 16,
           "sprite": "row",
@@ -7554,7 +7611,7 @@
         },
         "panel": {
           "x": 0,
-          "y": 238,
+          "y": 252,
           "w": 292,
           "h": 68,
           "sprite": "panel"
@@ -7983,6 +8040,39 @@
           0.5,
           0.5
         ]
+      },
+      "mana_potion": {
+        "file": "Icons/Items/mana_potion.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "sapphire_ring": {
+        "file": "Icons/Items/sapphire_ring.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "jade_necklace": {
+        "file": "Icons/Items/jade_necklace.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
       }
     },
     "skills": {
@@ -8069,6 +8159,30 @@
           0.5
         ],
         "role": "passive"
+      },
+      "berserker_stance": {
+        "file": "Icons/Skills/berserker_stance.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "buff"
+      },
+      "guard_stance": {
+        "file": "Icons/Skills/guard_stance.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "buff"
       }
     },
     "effects": {
@@ -8096,6 +8210,28 @@
       },
       "poison": {
         "file": "Icons/Effects/poison.png",
+        "size": [
+          10,
+          10
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "berserker_stance_fx": {
+        "file": "Icons/Effects/berserker_stance_fx.png",
+        "size": [
+          10,
+          10
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "guard_stance_fx": {
+        "file": "Icons/Effects/guard_stance_fx.png",
         "size": [
           10,
           10

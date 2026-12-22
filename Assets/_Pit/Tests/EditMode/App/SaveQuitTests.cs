@@ -10,6 +10,7 @@ using Pit.Sim.Core;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using Unity.Entities;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -45,6 +46,7 @@ namespace Pit.Tests.App
         public IEnumerator LeavingPlay_WritesSave_PrintsSaveTime()
         {
             string save = ScratchSave();
+            UnloadAssets();
             yield return new EnterPlayMode();
             yield return LoadGame();
             var container = Scope().Container;
@@ -76,6 +78,7 @@ namespace Pit.Tests.App
         {
             string save = ScratchSave();
             File.WriteAllText(save, "not a save");
+            UnloadAssets();
             yield return new EnterPlayMode();
             LogAssert.ignoreFailingMessages = true;
             try
@@ -116,6 +119,16 @@ namespace Pit.Tests.App
             yield return new ExitPlayMode();
             Assert.That(File.ReadAllText(save + ".broken"), Is.EqualTo("not a save"), "the broken save kept aside");
             Assert.That(new SaveSerializer().Deserialize(File.ReadAllText(save)), Is.Not.Null, "the new game saved at the quit");
+        }
+
+        /// <summary>
+        /// Before entering play: play starts without a domain reload and makes the loaded sprites anew, while a content asset
+        /// an earlier test loaded lives on with its references to the old ones: equal to the new by ==, not the same objects.
+        /// The tests after this one that compare sprites with SameAs failed on that. Unloaded, the content is loaded whole again.
+        /// </summary>
+        private void UnloadAssets()
+        {
+            EditorUtility.UnloadUnusedAssetsImmediate();
         }
 
         /// <summary>The run's scratch save, with no save files left from an earlier test; ignores the test without a scratch directory.</summary>

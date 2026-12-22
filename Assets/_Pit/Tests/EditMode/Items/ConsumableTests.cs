@@ -64,6 +64,28 @@ namespace Pit.Tests.Items
             Assert.That(() => new ContentBlobBuilder().Build(healingAttack), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("slash"));
         }
 
+        /// <summary>LowMana asks for a use skill that restores mana, and says so.</summary>
+        [Test]
+        public void Build_LowManaTriggerWithoutManaRestore_Throws()
+        {
+            foreach (string potion in new[] { "rage_potion", "heal_potion" })
+            {
+                var definitions = new TestContent().Create();
+                Item(definitions, potion).UseTrigger = ConsumableTrigger.LowMana;
+
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(potion).And.Message.Contains("LowMana"));
+            }
+
+            var healing = new TestContent().Create();
+            Item(healing, "mana_potion").UseTrigger = ConsumableTrigger.LowHealth;
+            Assert.That(() => new ContentBlobBuilder().Build(healing), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("mana_potion"), "mana is no heal");
+
+            // Self or Group, as every use skill.
+            var onAlly = new TestContent().Create();
+            onAlly.Skills.Find(skill => skill.Key == "drink_mana").Target = SkillTarget.Ally;
+            Assert.That(() => new ContentBlobBuilder().Build(onAlly), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("mana_potion"));
+        }
+
         [Test]
         public void Build_ConsumableData()
         {
@@ -74,6 +96,9 @@ namespace Pit.Tests.Items
             Assert.That(potion.UseTrigger, Is.EqualTo(ConsumableTrigger.LowHealth));
             Assert.That(blob.Value.Skills[blob.Value.FindSkill(new ContentId("drink_heal"))].AtLevel(1).HealPercent, Is.EqualTo(40));
             Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("rat_tail"))].UseSkillId.IsNone, Is.True);
+            Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("mana_potion"))].UseTrigger, Is.EqualTo(ConsumableTrigger.LowMana));
+            ref var drink = ref blob.Value.Skills[blob.Value.FindSkill(new ContentId("drink_mana"))];
+            Assert.That((drink.AtLevel(1).ManaPercent, drink.RestoresMana, drink.Heals), Is.EqualTo((40, true, false)));
         }
 
         [Test]
@@ -176,10 +201,10 @@ namespace Pit.Tests.Items
 
             sim.Tick(3);
             Assert.That(HasEffect(sim, hero, "rage_fx"), Is.True);
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(2));
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(2));
 
             sim.Tick(150);
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(2), "the effect is still active");
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(2), "the effect is still active");
 
             int ticks = 0;
             while (HasEffect(sim, hero, "rage_fx") && ticks++ < 100)
@@ -189,7 +214,7 @@ namespace Pit.Tests.Items
 
             Assert.That(HasEffect(sim, hero, "rage_fx"), Is.False, "the effect ended");
             sim.Tick(60);
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(1));
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(1));
             Assert.That(HasEffect(sim, hero, "rage_fx"), Is.True);
         }
 
@@ -204,11 +229,11 @@ namespace Pit.Tests.Items
 
             SetHealth(sim, hero, 60);
             sim.Tick(5);
-            Assert.That(CountOf(sim, hero, "heal_potion"), Is.EqualTo(3));
+            Assert.That(sim.CountOf(hero, "heal_potion"), Is.EqualTo(3));
 
             SetHealth(sim, hero, 40);
             sim.Tick(3);
-            Assert.That(CountOf(sim, hero, "heal_potion"), Is.EqualTo(2));
+            Assert.That(sim.CountOf(hero, "heal_potion"), Is.EqualTo(2));
             Assert.That(Health(sim, hero), Is.EqualTo(80));
         }
 
@@ -224,11 +249,11 @@ namespace Pit.Tests.Items
             Assert.That(Rejections(sim), Is.EqualTo(0));
             SetHealth(sim, hero, 40);
             sim.Tick(5);
-            Assert.That(CountOf(sim, hero, "heal_potion"), Is.EqualTo(3));
+            Assert.That(sim.CountOf(hero, "heal_potion"), Is.EqualTo(3));
 
             SetHealth(sim, hero, 25);
             sim.Tick(3);
-            Assert.That(CountOf(sim, hero, "heal_potion"), Is.EqualTo(2));
+            Assert.That(sim.CountOf(hero, "heal_potion"), Is.EqualTo(2));
             Assert.That(Health(sim, hero), Is.EqualTo(65));
         }
 
@@ -262,7 +287,7 @@ namespace Pit.Tests.Items
 
             Assert.That(LastResult(sim, hero), Is.EqualTo(SkillUseResult.Used));
             Assert.That(Health(sim, hero), Is.EqualTo(100));
-            Assert.That(CountOf(sim, hero, "heal_potion"), Is.EqualTo(0));
+            Assert.That(sim.CountOf(hero, "heal_potion"), Is.EqualTo(0));
         }
 
         [Test]
@@ -296,7 +321,7 @@ namespace Pit.Tests.Items
             sim.Tick(3);
 
             Assert.That(HasEffect(sim, hero, "rage_fx"), Is.True);
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(0));
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(0));
             Assert.That(Bar(sim, hero)[PotionSlot].ItemId, Is.EqualTo(new ContentId("rage_potion")));
         }
 
@@ -311,7 +336,7 @@ namespace Pit.Tests.Items
             sim.Tick(3);
 
             Assert.That(HasEffect(sim, hero, "rage_fx"), Is.True);
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(1));
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(1));
         }
 
         [Test]
@@ -340,7 +365,7 @@ namespace Pit.Tests.Items
             sim.Tick();
 
             Assert.That(LastResult(sim, hero), Is.EqualTo(SkillUseResult.InvalidTarget));
-            Assert.That(CountOf(sim, hero, "heal_potion"), Is.EqualTo(1));
+            Assert.That(sim.CountOf(hero, "heal_potion"), Is.EqualTo(1));
             Assert.That(HasEffect(sim, hero, "rage_fx"), Is.False);
         }
 
@@ -358,7 +383,7 @@ namespace Pit.Tests.Items
             sim.Tick();
 
             Assert.That(LastResult(sim, hero), Is.EqualTo(SkillUseResult.OnCooldown), "the cooldown is checked before the item");
-            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(0));
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(0));
         }
 
         [Test]
@@ -419,12 +444,6 @@ namespace Pit.Tests.Items
         private DynamicBuffer<SkillBarSlot> Bar(SimTestWorld sim, Entity character)
         {
             return sim.EntityManager.GetBuffer<SkillBarSlot>(character);
-        }
-
-        private int CountOf(SimTestWorld sim, Entity owner, string itemKey)
-        {
-            var id = new ContentId(itemKey);
-            return sim.EntityManager.GetBuffer<InventorySlot>(owner).AsNativeArray().ToArray().Where(slot => slot.ItemId == id).Sum(slot => slot.Count);
         }
 
         private bool HasEffect(SimTestWorld sim, Entity unit, string effectKey)

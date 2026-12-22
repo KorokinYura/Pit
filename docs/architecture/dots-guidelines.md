@@ -87,16 +87,17 @@ FixedStepSimulationSystemGroup
                      give gold → give experience → kill enemies (the heal, the gives and the kill are the debug panel's
                      test tools; editor and development builds only) → manual commands (modes, then slot uses by hand,
                      then orders) → item moves → locks → unload → skill bar → skill bar swap → sell →
-                     buy → enhance → instance attach → dismantle → craft → heal threshold → search distance → group
-                     tactics → group name → skill learning → skill raise → buyback →
+                     buy → enhance → instance attach → dismantle → craft → heal and mana thresholds → search distance → group
+                     tactics → group name → skill learning → skill raise → toggle switch → buyback →
                      take quest → abandon → turn in → set appearance (last: a look changes no rule). Rejoin runs before
                      every other hub command, so a rejoining character arrives on up-to-date stats.
   SimInputGroup      enemy spawn (first) → enemy decisions → rejoin arrivals → character decisions (intents from AI and
                      manual orders)
   SimActionGroup     movement (velocities, first) → skill execution (starts swings) → skill impact (lands due swings) →
-                     effect ticks; loot pickup last
+                     toggle upkeep → effect ticks → regeneration; loot pickup last
   PhysicsSystemGroup Unity Physics step
-  SimResolveGroup    apply effects (first) → permanent stats (equipment, passives) → stat recalculation → damage → death
+  SimResolveGroup    apply effects (first) → permanent stats (equipment, passives) → stat recalculation → mana restores →
+                     damage (heals first) → death
   SimRewardGroup     kill rewards (first) → loot drops → enemy death → character death → level-ups → reentering a location;
                      quest progress after rewards, before enemy death; despawn last
 PresentationSystemGroup
@@ -118,7 +119,7 @@ PresentationSystemGroup
 | Need | How |
 |---|---|
 | "Do X" (command, damage, apply effect) | A request entity with an `XxxRequest` component. A handler system reads all requests, applies them and destroys them via ECB in the same group. |
-| "A fact happened that UI or later rules need" (a unit died, a hit or heal landed, an item crafted, enhanced, dismantled) | An event entity with an `XxxEvent` component (`UnitDiedEvent`, `HitEvent`, `HealEvent`) and the `SimEvent` tag, created through the system's command buffer. Systems ordered after the creator read it; `SimClockSystem` destroys it at the start of the next tick, so presentation can read it between ticks. |
+| "A fact happened that UI or later rules need" (a unit died, a hit or heal landed, an item crafted, enhanced, dismantled) | An event entity with an `XxxEvent` component (`UnitDiedEvent`, `HitEvent`, `HealEvent`, `ManaEvent`) and the `SimEvent` tag, created through the system's command buffer. Systems ordered after the creator read it; `SimClockSystem` destroys it at the start of the next tick, so presentation can read it between ticks. |
 | "A value changed" | `WithChangeFilter<T>()` or an enableable `XxxDirty`. |
 | ECS → presentation, debug tools | They read the world directly on the main thread after the simulation step, with queries built from `ComponentType.ReadOnly` only (reading never bumps the change versions simulation change filters look at); that read is the snapshot. They never write components or create entities themselves; their actions go through the command senders ([presentation-rules.md](guidelines/presentation-rules.md)). |
 | ECS → UI | A reader collects a snapshot from the world (read-only queries) and puts it into `ObservableData`; the views draw it and never reach into ECS ([presentation-rules.md](guidelines/presentation-rules.md)). |

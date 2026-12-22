@@ -7,8 +7,10 @@ using Pit.Authoring;
 using Pit.Sim.Content;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Pit.UI;
+using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using TMPro;
 using UnityEditor;
@@ -67,11 +69,32 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void ManaBar_HiddenWithoutMana()
+        public void Draw_ManaBar_ShareAndText()
         {
             _stage.Refresh();
+            var view = _stage.View;
+            Assert.That(view.ManaFill.isActiveAndEnabled, Is.True);
+            Assert.That((view.ManaText.text, view.ManaFill.fillAmount), Is.EqualTo(("100 / 100", 1f)));
 
-            Assert.That(_stage.View.ManaBar.activeSelf, Is.False);
+            _stage.Sim.EntityManager.SetComponentData(_stage.Hero, new Mana { Current = 40 });
+            _stage.Refresh();
+
+            Assert.That((view.ManaText.text, view.ManaFill.fillAmount), Is.EqualTo(("40 / 100", 0.4f)));
+            Assert.That(view.ManaText.color, Is.EqualTo(view.HealthText.color), "as the health's");
+        }
+
+        [Test]
+        public void NoCharacter_ManaBarEmpty()
+        {
+            _stage.Refresh();
+            Assert.That(_stage.View.ManaText.text, Is.Not.Empty, "precondition: drawn");
+            _stage.Sim.Recall(_stage.Sim.EntityManager.GetComponentData<GroupMember>(_stage.Hero).Group);
+            _stage.Refresh();
+
+            Assert.That(_stage.Snapshot.IsEmpty, Is.True, "precondition");
+            Assert.That(_stage.View.ManaText.text, Is.Empty);
+            Assert.That(_stage.View.ManaFill.fillAmount, Is.Zero);
+            Assert.That(_stage.View.ManaFill.isActiveAndEnabled, Is.True, "the empty track stays, as the health bar's");
         }
 
         [Test]
@@ -127,6 +150,8 @@ namespace Pit.Tests.UI
             view.Name.text = "mark";
             view.HealthText.text = "mark";
             view.HealthFill.fillAmount = 0.123f;
+            view.ManaText.text = "mark";
+            view.ManaFill.fillAmount = 0.123f;
             view.LevelText.text = "mark";
             view.ExperienceText.text = "mark";
             view.ExperienceFill.fillAmount = 0.123f;
@@ -143,6 +168,8 @@ namespace Pit.Tests.UI
             Assert.That(view.Name.text, Is.EqualTo("mark"));
             Assert.That(view.HealthText.text, Is.EqualTo("mark"));
             Assert.That(view.HealthFill.fillAmount, Is.EqualTo(0.123f));
+            Assert.That(view.ManaText.text, Is.EqualTo("mark"));
+            Assert.That(view.ManaFill.fillAmount, Is.EqualTo(0.123f));
             Assert.That(view.LevelText.text, Is.EqualTo("mark"));
             Assert.That(view.ExperienceText.text, Is.EqualTo("mark"));
             Assert.That(view.ExperienceFill.fillAmount, Is.EqualTo(0.123f));
@@ -229,6 +256,133 @@ namespace Pit.Tests.UI
             _stage.Sim.SetControlMode(_stage.Hero, ControlMode.Manual);
             _stage.Refresh();
             Assert.That(view.Switch.Light.enabled, Is.False, "manual control");
+        }
+
+        /// <summary>
+        /// A switched-on toggle glows steadily while the loops' light runs on beside it; a sleeping one has its own, fainter
+        /// ring, one that is off none.
+        /// </summary>
+        [Test]
+        public void View_On_ShowsGlow_NoRunningLight()
+        {
+            using var stage = new ToggleBar().Create();
+            stage.SetSlot(stage.Hero, 2, skillKey: "battle_cry", isLooped: true);
+            var view = stage.View;
+            var glow = view.Slots[0].Light;
+            stage.Refresh();
+            Assert.That(glow.enabled, Is.False, "off");
+
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+            stage.Refresh();
+            AssertLights(stage, view.ToggleOn);
+
+            stage.Sim.SetMana(stage.Hero, 0);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, false);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+            stage.Refresh();
+            AssertLights(stage, view.ToggleAsleep);
+
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, false);
+            stage.Refresh();
+            Assert.That(glow.enabled, Is.False, "off again");
+        }
+
+        /// <summary>The prefab's two rings are the ones the art manifest names, as large as the light they are drawn in.</summary>
+        [Test]
+        public void ToggleRings_AreTheManifests()
+        {
+            var rings = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["toggle"]!;
+            var view = _stage.View;
+
+            Assert.That(view.ToggleOn.name, Is.EqualTo((string?)rings["on"]));
+            Assert.That(view.ToggleAsleep.name, Is.EqualTo((string?)rings["asleep"]));
+            Assert.That(new[] { view.ToggleOn.rect.size, view.ToggleAsleep.rect.size }, Has.All.EqualTo(view.Slots[0].Light.rectTransform.rect.size));
+        }
+
+        /// <summary>Only while it sleeps; the tooltip on show follows the state.</summary>
+        [Test]
+        public void Toggle_Asleep_TooltipSaysWhenItWakes()
+        {
+            const string Asleep = "Asleep: wakes at 30% mana";
+            using var stage = new ToggleBar().Create();
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+            stage.Refresh();
+            stage.Hover(stage.View.Slots[0]);
+            Assert.That(stage.Tooltip.Description.text, Does.Contain("Drains 0.5 mana per second").And.Not.Contain("Asleep"));
+
+            stage.Sim.SetMana(stage.Hero, 0);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, false);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+            stage.Refresh();
+            Assert.That(stage.Tooltip.Description.text, Does.Contain($"\nDrains 0.5 mana per second\n{Asleep}\n"));
+
+            stage.Sim.SetMana(stage.Hero, 100);
+            stage.Sim.Tick();
+            stage.Refresh();
+            Assert.That(stage.Tooltip.Description.text, Does.Not.Contain("Asleep"), "awake");
+        }
+
+        /// <summary>
+        /// Without its weapon no mana wakes it: the tooltip leaves that to the requirement's line. With the weapon back but
+        /// too little mana it says when it wakes, though it slept all the while.
+        /// </summary>
+        [Test]
+        public void Toggle_AsleepWithoutItsWeapon_TooltipSaysNoMana()
+        {
+            const string Sword = "rusty_sword";
+            const int MainHand = 0;
+            using var stage = new ToggleBar().Create();
+            stage.Sim.SetKnownLevel(stage.Hero, ToggleContent.BladeFocus, 1);
+            stage.SetSlot(stage.Hero, 2, skillKey: ToggleContent.BladeFocus);
+            stage.Sim.Equip(stage.Hero, Sword, MainHand);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.BladeFocus, true);
+            stage.Refresh();
+            stage.Hover(stage.View.Slots[2]);
+            Assert.That(stage.Snapshot.Slots[2].Toggle, Is.EqualTo(ToggleState.On), "precondition");
+
+            stage.Sim.MoveItem(stage.Sim.EquipmentOf(stage.Hero), MainHand, stage.Sim.InventoryOf(stage.Hero), 0);
+            stage.Refresh();
+            Assert.That(stage.Snapshot.Slots[2].Toggle, Is.EqualTo(ToggleState.Asleep), "precondition");
+            Assert.That(stage.Tooltip.Description.text, Does.Contain("Weapon: ").And.Not.Contain("Asleep"), "no sword, full mana");
+
+            stage.Sim.SetMana(stage.Hero, 0);
+            stage.Sim.MoveItem(stage.Sim.InventoryOf(stage.Hero), 0, stage.Sim.EquipmentOf(stage.Hero), MainHand);
+            stage.Refresh();
+            Assert.That(stage.Snapshot.Slots[2].Toggle, Is.EqualTo(ToggleState.Asleep), "precondition");
+            Assert.That(stage.Tooltip.Description.text, Does.Contain("Asleep: wakes at 30% mana"), "the sword is back, the mana isn't");
+        }
+
+        /// <summary>
+        /// The cost's line is in the warning color while mana is all the slot lacks, and the tooltip on show follows the mana;
+        /// with a requirement unmet too only that one's line is, as no mana would help.
+        /// </summary>
+        [Test]
+        public void Skill_LacksMana_TooltipCostInWarningColor_FollowsTheMana()
+        {
+            var content = new TestContent().CreateWithBoundWhirlwind();
+            content.Skills.Find(skill => skill.Key == "whirlwind").ManaCost = 8;
+            content.Skills.Find(skill => skill.Key == "battle_cry").ManaCost = 12;
+            using var stage = new BottomBarStage(content: content);
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            stage.SetSlot(stage.Hero, 1, skillKey: "whirlwind");
+            string warning = default(ColorTag).Of(stage.Ui.Config.WarningColor);
+            stage.Sim.SetMana(stage.Hero, 12);
+            stage.Refresh();
+            stage.Hover(stage.View.Slots[0]);
+            Assert.That(stage.Tooltip.Description.text, Does.Contain("\nCosts 12 mana\n").And.Not.Contain(warning), "exactly the cost");
+
+            stage.Sim.SetMana(stage.Hero, 11);
+            stage.Refresh();
+            Assert.That(stage.Tooltip.Description.text, Does.Contain($"\n{warning}Costs 12 mana</color>\n"), "the mana went");
+
+            stage.Sim.SetMana(stage.Hero, 12);
+            stage.Refresh();
+            Assert.That(stage.Tooltip.Description.text, Does.Contain("\nCosts 12 mana\n").And.Not.Contain(warning), "the mana came back");
+
+            stage.Sim.SetMana(stage.Hero, 0);
+            stage.Refresh();
+            stage.Hover(stage.View.Slots[1]);
+            Assert.That(stage.Tooltip.Description.text, Does.Contain("\nCosts 8 mana\n").And.Contain($"{warning}Weapon: "), "it lacks more than mana");
         }
 
         [Test]
@@ -649,7 +803,8 @@ namespace Pit.Tests.UI
             var health = (RectTransform)_stage.View.HealthFill.transform.parent;
 
             AssertPlace(health, vitals["hp"]!["x"]!, vitals["y"]!, vitals["hp"]!["w"]!, vitals["h"]!);
-            AssertPlace((RectTransform)_stage.View.ManaBar.transform, vitals["mana"]!["x"]!, vitals["y"]!, vitals["mana"]!["w"]!, vitals["h"]!);
+            var mana = (RectTransform)_stage.View.ManaFill.transform.parent;
+            AssertPlace(mana, vitals["mana"]!["x"]!, vitals["y"]!, vitals["mana"]!["w"]!, vitals["h"]!);
             var place = bar["layoutLock"]!;
             var experience = (RectTransform)_stage.View.ExperienceFill.transform.parent;
             AssertPlace(experience, bar["xp"]!["x"]!, bar["xp"]!["y"]!, bar["xp"]!["w"]!, bar["xp"]!["h"]!);
@@ -660,6 +815,7 @@ namespace Pit.Tests.UI
             float inset = (float)vitals["fillInset"]!;
             Assert.That(_stage.View.ExperienceFill.rectTransform.rect.size, Is.EqualTo(experience.rect.size - new Vector2(2f * inset, 2f * inset)));
             Assert.That(_stage.View.HealthFill.rectTransform.rect.size, Is.EqualTo(health.rect.size - new Vector2(2f * inset, 2f * inset)));
+            Assert.That(_stage.View.ManaFill.rectTransform.rect.size, Is.EqualTo(mana.rect.size - new Vector2(2f * inset, 2f * inset)));
         }
 
         private long XpToNext(int level)
@@ -710,6 +866,20 @@ namespace Pit.Tests.UI
             }
 
             return quads;
+        }
+
+        /// <summary>Over a whole lap slot 0 keeps its ring and slot 2 its running light.</summary>
+        private void AssertLights(BottomBarStage stage, Sprite ring)
+        {
+            var view = stage.View;
+            float lap = stage.Ui.Config.LoopLapSeconds;
+            for (int i = 0; i < view.LoopFrames.Length; i++)
+            {
+                view.Animate((i + 0.5f) * lap / view.LoopFrames.Length);
+                Assert.That(view.Slots[0].Light.enabled, Is.True);
+                Assert.That(view.Slots[0].Light.sprite, Is.SameAs(ring), $"frame {i}");
+                Assert.That(view.Slots[2].Light.sprite, Is.SameAs(view.LoopFrames[i]));
+            }
         }
 
         private void AnimateLap(float lap, int frames)

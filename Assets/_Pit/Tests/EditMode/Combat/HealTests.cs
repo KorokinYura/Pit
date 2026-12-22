@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
-using Pit.Sim.Items;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -70,11 +69,11 @@ namespace Pit.Tests.Combat
 
             SetHealth(sim, hero, 60);
             sim.Tick(5);
-            Assert.That(CountOf(sim, hero, "bandage"), Is.EqualTo(3), "above the 50% threshold");
+            Assert.That(sim.CountOf(hero, "bandage"), Is.EqualTo(3), "above the 50% threshold");
 
             SetHealth(sim, hero, 40);
             sim.Tick(3);
-            Assert.That(CountOf(sim, hero, "bandage"), Is.EqualTo(2));
+            Assert.That(sim.CountOf(hero, "bandage"), Is.EqualTo(2));
             Assert.That(Health(sim, hero), Is.EqualTo(70));
         }
 
@@ -161,12 +160,6 @@ namespace Pit.Tests.Combat
             var hero = sim.Hire("hero", "warrior");
             sim.SendGroup(sim.CreateGroup(hero), "arena");
             return hero;
-        }
-
-        private int CountOf(SimTestWorld sim, Entity owner, string itemKey)
-        {
-            var id = new ContentId(itemKey);
-            return sim.EntityManager.GetBuffer<InventorySlot>(owner).AsNativeArray().ToArray().Where(slot => slot.ItemId == id).Sum(slot => slot.Count);
         }
 
         private void SetHealth(SimTestWorld sim, Entity unit, int health)

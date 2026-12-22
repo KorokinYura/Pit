@@ -33,9 +33,10 @@ namespace Pit.Sim.Units
 
         /// <summary>
         /// Makes the entity a unit. The entity must not be a unit yet; a type it already has keeps its value (the set
-        /// overload only adds missing types with defaults).
+        /// overload only adds missing types with defaults). Its health is full, and so is a player's unit's mana; an enemy has
+        /// neither mana nor a regeneration.
         /// </summary>
-        public void AddUnitComponents(Entity unit, int locationIndex, float2 position, float2 homePosition, TeamKind team, float bodyRadius, BlobAssetReference<Collider> collider, int maxHp)
+        public void AddUnitComponents(Entity unit, int locationIndex, float2 position, float2 homePosition, TeamKind team, float bodyRadius, BlobAssetReference<Collider> collider, int maxHp, int maxMana)
         {
             // Three structural changes instead of one per component: the shared LocationId with its value, then the
             // body and state sets with default values; the values that are not default are set after.
@@ -44,8 +45,7 @@ namespace Pit.Sim.Units
             var state = StateTypes();
             if (team == TeamKind.Players)
             {
-                state.Add(ComponentType.ReadWrite<ManualOrder>());
-                state.Add(ComponentType.ReadWrite<DroppedTarget>());
+                AddPlayerTypes(ref state);
             }
 
             _commands.AddComponent(unit, new ComponentTypeSet(state));
@@ -66,6 +66,10 @@ namespace Pit.Sim.Units
             _commands.SetComponentEnabled<MoveIntent>(unit, false);
             _commands.SetComponentEnabled<ActionIntent>(unit, false);
             _commands.SetComponentEnabled<Swing>(unit, false);
+            if (team == TeamKind.Players)
+            {
+                _commands.SetComponent(unit, new Mana { Current = maxMana });
+            }
         }
 
         public void RemoveUnitComponents(Entity unit)
@@ -73,8 +77,7 @@ namespace Pit.Sim.Units
             var body = BodyTypes();
             body.Add(ComponentType.ReadWrite<LocationId>());
             var state = StateTypes();
-            state.Add(ComponentType.ReadWrite<ManualOrder>());
-            state.Add(ComponentType.ReadWrite<DroppedTarget>());
+            AddPlayerTypes(ref state);
             _commands.RemoveComponent(unit, new ComponentTypeSet(body));
             _commands.RemoveComponent(unit, new ComponentTypeSet(state));
         }
@@ -100,7 +103,7 @@ namespace Pit.Sim.Units
             _commands.SetComponent(unit, new EnemyUnit { DefinitionId = enemy.Id, SpawnSlotIndex = spawnSlotIndex });
             _commands.SetComponent(unit, new BaseStats { Value = enemy.Stats });
             _commands.SetComponent(unit, new FinalStats { Value = enemy.Stats });
-            AddUnitComponents(unit, locationIndex, position, position, TeamKind.Enemies, enemy.BodyRadius, collider, enemy.Stats.MaxHp);
+            AddUnitComponents(unit, locationIndex, position, position, TeamKind.Enemies, enemy.BodyRadius, collider, enemy.Stats.MaxHp, maxMana: 0);
             return unit;
         }
 
@@ -123,7 +126,16 @@ namespace Pit.Sim.Units
             };
         }
 
-        /// <summary>The combat and intent state of a unit in a location, without the players' ManualOrder and DroppedTarget.</summary>
+        /// <summary>What a player's unit has on top of <see cref="StateTypes"/>.</summary>
+        private void AddPlayerTypes(ref FixedList128Bytes<ComponentType> state)
+        {
+            state.Add(ComponentType.ReadWrite<ManualOrder>());
+            state.Add(ComponentType.ReadWrite<DroppedTarget>());
+            state.Add(ComponentType.ReadWrite<Mana>());
+            state.Add(ComponentType.ReadWrite<HealthRegen>());
+        }
+
+        /// <summary>The combat and intent state of a unit in a location, without the players' own types.</summary>
         private FixedList128Bytes<ComponentType> StateTypes()
         {
             return new FixedList128Bytes<ComponentType>
