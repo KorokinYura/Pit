@@ -2,11 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
+using Pit.Presentation.PixelFont;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
@@ -26,6 +28,8 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
+using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
 using UnityEngine.Tilemaps;
 using Vector3Int = UnityEngine.Vector3Int;
 
@@ -553,7 +557,7 @@ namespace Pit.Tests.Performance
             }
 
             var watched = new WatchedLocation(sim.World);
-            using var loot = new LootViews(sim.World, watched, new IsoProjection(rig.Scene), new LootViewFactory(rig.Scene, rig.Config), rig.Config, rig.Destroyer);
+            using var loot = new LootViews(sim.World, watched, new IsoProjection(rig.Scene), new LootViewFactory(rig.Scene, rig.Config), rig.Assets, rig.Destroyer);
             watched.Refresh();
             loot.Sync();
 
@@ -575,6 +579,75 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress] {itemCount} loot views: {unchangedMs:F4} ms per sync with no loot change, {changedMs:F4} ms per sync after a ground item fell elsewhere");
             Assert.That(rig.Scene.ViewRoot.childCount, Is.EqualTo(itemCount), "every item is drawn and none was released");
             Assert.That(unchangedMs, Is.LessThan(changedMs * 0.25), "a sync with no loot change skips the walk");
+        }
+
+        /// <summary>
+        /// The names of the loot, Alt held over a field strewn with items, as many names shown as the shipped config allows:
+        /// the first sync that shows them (every label built and its text laid out), the frames where nothing changed, and
+        /// the frames of a moving camera, each of which lays the names out again (some of other items than before).
+        /// </summary>
+        [Test]
+        public void LootLabels_500Items_SyncUnderCeiling()
+        {
+            const int itemCount = 500;
+            const int labelCount = 24;
+            const int frames = 200;
+            const int legFrames = 50;
+            using var sim = new SimTestWorld();
+            using var rig = new PresentationRig();
+            using var frame = new PresentationFrame(sim, rig);
+            using var input = new EditModeInput();
+            rig.Config.LootLabelMax = labelCount;
+            sim.DisableDecisions();
+            var group = sim.CreateGroup(sim.Hire("hero", "warrior"));
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            sim.Tick();
+            for (int i = 0; i < itemCount; i++)
+            {
+                sim.DropItem(i % 3 == 0 ? "rare_spellbook" : "rat_tail", 1 + i % 5, "field", new float2(2.5f + i % 25 * 0.6f, 2.5f + i / 25 * 0.7f));
+            }
+
+            using var factory = new LootLabelFactory(rig.Scene, rig.Config, new PixelTextFactory(rig.Config), rig.Destroyer);
+            using var labels = new LootLabels(sim.World, frame.Watched, frame.Details, frame.Projection, rig.Scene, rig.Config, rig.Assets, rig.NameColors, factory, rig.Destroyer);
+            var camera = rig.Scene.Camera.transform;
+            camera.position = rig.Scene.ViewRoot.TransformPoint(frame.Projection.ToView(new float2(9.5f, 9.5f))) + new UnityEngine.Vector3(0f, 0f, -10f);
+            frame.Watched.Refresh();
+            frame.Controls.Start();
+            try
+            {
+                input.Press(Key.LeftAlt);
+                frame.Details.Sync(1f);
+
+                double firstMs = MeasureMs(labels.Sync);
+                var steadyMs = new double[frames];
+                for (int i = 0; i < frames; i++)
+                {
+                    steadyMs[i] = MeasureMs(labels.Sync);
+                }
+
+                int layouts = labels.Layouts;
+                var movingMs = new double[frames];
+                for (int i = 0; i < frames; i++)
+                {
+                    float step = i / legFrames % 2 == 0 ? 0.05f : -0.05f;
+                    camera.position += new UnityEngine.Vector3(step, step * 0.5f, 0f);
+                    movingMs[i] = MeasureMs(labels.Sync);
+                }
+
+                TestContext.WriteLine($"[Stress] {labels.Count} names of {itemCount} ground items: first show {firstMs:F3} ms, steady {steadyMs.Average():F4} ms per sync (worst {steadyMs.Max():F4} ms), camera moving {movingMs.Average():F3} ms per sync (worst {movingMs.Max():F3} ms)");
+                Assert.That(labels.Count, Is.EqualTo(labelCount), "every name allowed is shown");
+                Assert.That(layouts, Is.EqualTo(1), "a steady frame lays nothing out");
+                Assert.That(labels.Layouts, Is.EqualTo(1 + frames), "every step of the camera does");
+                Assert.That(steadyMs.Average(), Is.LessThan(ViewSyncCeilingMs), "steady");
+                Assert.That(movingMs.Average(), Is.LessThan(ViewSyncCeilingMs), "camera moving");
+            }
+            finally
+            {
+                // The generated Dispose destroys its asset as in play mode.
+                LogAssert.Expect(UnityEngine.LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
+                frame.Controls.Dispose();
+            }
         }
 
         [Test]

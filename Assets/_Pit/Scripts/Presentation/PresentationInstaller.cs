@@ -5,6 +5,7 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Items;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
+using Pit.Presentation.PixelFont;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
@@ -20,7 +21,8 @@ namespace Pit.Presentation
     /// World and the command senders registered (SimInstaller). The content catalog is the one the simulation subscene bakes;
     /// <see cref="ContentAssetIndex"/> reads looks, maps and interface texts and icons from it. The game settings come in
     /// loaded (the composition root loads them before the first frame); saving them is the root's <see cref="ISettingsStore"/>,
-    /// which every container registers beside this installer (tests a recording one).
+    /// which every container registers beside this installer (tests a recording one). The colors of the items' names are the
+    /// UI's (<see cref="IItemNameColors"/>), registered by its installer; a container without the UI registers them itself.
     /// </summary>
     public sealed class PresentationInstaller : IInstaller
     {
@@ -65,9 +67,12 @@ namespace Pit.Presentation
             builder.Register<Bodies>(Lifetime.Singleton);
             builder.Register<UnitViews>(Lifetime.Singleton);
             builder.Register<PropFade>(Lifetime.Singleton);
+            builder.Register<PixelTextFactory>(Lifetime.Singleton);
             builder.Register<HitNumbers>(Lifetime.Singleton);
             builder.Register<LootViewFactory>(Lifetime.Singleton);
             builder.Register<LootViews>(Lifetime.Singleton);
+            builder.Register<LootLabelFactory>(Lifetime.Singleton);
+            builder.Register<LootLabels>(Lifetime.Singleton);
             builder.Register<Selection>(Lifetime.Singleton);
             builder.Register<PathLines>(Lifetime.Singleton);
             builder.Register<CharacterHealth>(Lifetime.Singleton);

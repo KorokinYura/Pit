@@ -11,6 +11,7 @@ using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.Roster;
+using Pit.UI;
 using TMPro;
 using Unity.Cinemachine;
 using Unity.Entities;
@@ -103,10 +104,16 @@ namespace Pit.Tests.Support
             Config.DetailsTapSeconds = 0.25f;
             Config.OverlayLayer = "Overlay";
             Config.LootSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
-            Config.RarityColors = new[] { Color.gray, Color.green, Color.blue, Color.magenta, new Color(1f, 0.5f, 0f) };
             Config.LootSize = 0.4f;
             Config.GroundLayer = "Ground";
             Config.LootOrder = 1;
+            Config.LootLabelMax = 5;
+            Config.LootLabelSize = 0.25f;
+            Config.LootLabelOffset = 0.2f;
+            Config.LootLabelPadding = new Vector2Int(2, 1);
+            Config.LootLabelSpacing = 1;
+            Config.LootLabelPlateColor = new Color(0f, 0f, 0f, 0.7f);
+            Config.LootLabelOrder = 1;
             Config.ShadowSprite = CreateSprite(Color.black, new Vector2(0.5f, 0.5f));
             Config.ShadowOrder = 2;
             // The shipped path look: art pixels at 64 per unit.
@@ -131,7 +138,7 @@ namespace Pit.Tests.Support
             Config.PanSpeed = 1f;
             // An asset, so not destroyed with the rig.
             Config.NumberFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(NumberFontPath);
-            Config.NumberOrder = 1;
+            Config.NumberOrder = 3;
             // An asset, so not destroyed with the rig.
             Config.NumberShader = AssetDatabase.LoadAssetAtPath<Shader>(NumberShaderPath);
             Config.NumberOutlineColor = new Color(0.1f, 0.1f, 0.1f, 1f);
@@ -152,6 +159,8 @@ namespace Pit.Tests.Support
             Config.Village.IdleSecondsMin = 1f;
             Config.Village.IdleSecondsMax = 2f;
             Config.Village.LinkCells = 8f;
+            // An asset, so not destroyed with the rig.
+            NameColors = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
             Looks = new UnitLooks(Assets, Config);
             Layers = new UnitLayers(Assets, Config);
             Animator = new UnitAnimator(Config, Layers);
@@ -173,6 +182,9 @@ namespace Pit.Tests.Support
         public UnitLayers Layers { get; }
 
         public UnitAnimator Animator { get; }
+
+        /// <summary>The shipped colors of the items' names, the UI config's.</summary>
+        public IItemNameColors NameColors { get; }
 
         /// <summary>Destroys presentation objects, as the presentation container's one does.</summary>
         public ViewDestroyer Destroyer { get; } = new ViewDestroyer();

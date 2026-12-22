@@ -66,23 +66,37 @@ namespace Pit.Presentation
         public Vector2 HealthBarSize;
         [Tooltip("Gap between the top of the body and the bar, in screen tiles.")]
         public float HealthBarOffset;
-        [Tooltip("Left Alt released within this time, with nothing else pressed meanwhile, is a tap: it switches the field's details (every health bar) on or off; held longer it only shows them until it is released (seconds of real time).")]
+        [Tooltip("Left Alt released within this time, with nothing else pressed meanwhile, is a tap: it switches the field's details (every health bar, the names of the loot) on or off; held longer it only shows them until it is released (seconds of real time).")]
         [Min(0f)]
         public float DetailsTapSeconds;
         [Tooltip("Sorting layer of health bars, above the units.")]
         public string OverlayLayer = null!;
 
         [Header("Loot")]
-        [Tooltip("A ground item, pivot at its center; tinted by rarity and scaled to the loot size.")]
+        [Tooltip("Drawn for a ground item without an icon of its own, pivot at its center.")]
         public Sprite LootSprite = null!;
-        [Tooltip("Tint by rarity, indexed by the rarity value divided by 10 (common first); a rarity past the end takes the last color.")]
-        public Color[] RarityColors = null!;
-        [Tooltip("Width of a ground item on screen, in screen tiles.")]
+        [Tooltip("Width of a ground item's icon on screen, in screen tiles, whatever its sprite's own size.")]
         public float LootSize;
         [Tooltip("Sorting layer of ground items, above the floor and below the units.")]
         public string GroundLayer = null!;
         [Tooltip("Order of ground items within their layer; above the order of every map's Ground tilemap and of its blend tilemaps in play (one order above the Ground's per blending tile on the map), so no floor tile or blend covers an item.")]
         public int LootOrder;
+        [Tooltip("The most names of ground items shown at once: those nearest to the middle of the screen.")]
+        [Min(0)]
+        public int LootLabelMax;
+        [Tooltip("Height of a name's letters (one em of NumberFont), in screen tiles; drawn at the nearest size where a font pixel is whole screen pixels.")]
+        public float LootLabelSize;
+        [Tooltip("How far above its item's middle a name's plate stands, in screen tiles; a plate that would cover another stands above that one.")]
+        public float LootLabelOffset;
+        [Tooltip("Margin of the plate around the name, left and right (x), top and bottom (y), in font pixels.")]
+        public Vector2Int LootLabelPadding;
+        [Tooltip("The least gap between two plates, in font pixels.")]
+        [Min(0)]
+        public int LootLabelSpacing;
+        [Tooltip("The plate behind a name; dark, so every rarity's color reads on it.")]
+        public Color LootLabelPlateColor;
+        [Tooltip("Order of the plates within the overlay layer, their names one above: over the health bars, which are at order 0, and below NumberOrder.")]
+        public int LootLabelOrder;
 
         [Header("Paths")]
         [Tooltip("Length of one dash of the path line (world units: art px / 64), counted from the goal backwards.")]
@@ -117,9 +131,9 @@ namespace Pit.Presentation
         public Sprite PathGoalSprite = null!;
 
         [Header("Damage and heal numbers")]
-        [Tooltip("The numbers' font: the interface's pixel font (UiConfig.Font), without fallbacks; drawn on the overlay layer.")]
+        [Tooltip("The font of the damage and heal numbers and of the loot's names: the interface's pixel font (UiConfig.Font), without fallbacks; drawn on the overlay layer.")]
         public TMP_FontAsset NumberFont = null!;
-        [Tooltip("Order of the numbers within the overlay layer: above the health bars, which are at order 0.")]
+        [Tooltip("Order of the numbers within the overlay layer: above the loot's names (LootLabelOrder and the one after it), which are above the health bars.")]
         public int NumberOrder;
         [Tooltip("Draws the numbers' glyphs with their outline (PixelTextOutline.shader).")]
         public Shader NumberShader = null!;

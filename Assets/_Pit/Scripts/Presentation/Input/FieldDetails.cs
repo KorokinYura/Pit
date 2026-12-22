@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 namespace Pit.Presentation.Input
 {
     /// <summary>
-    /// Whether the field shows its details (a health bar over every unit): while left Alt is held, and after a tap of it
-    /// until the next tap. A tap is a release within <see cref="PresentationConfig.DetailsTapSeconds"/> with no other key
+    /// Whether the field shows its details (a health bar over every unit, the names of the loot): while left Alt is held,
+    /// and after a tap of it until the next tap. A tap is a release within <see cref="PresentationConfig.DetailsTapSeconds"/> with no other key
     /// or mouse button down meanwhile, so Alt+Enter or Alt+Shift switches nothing. Alt pressed while the player types or a
     /// modal popup is open is not the field's (<see cref="Controls.IsPressed"/>), and a hold ends without a tap when one of
     /// them, or another window, takes the keyboard. Off at each start and not saved.

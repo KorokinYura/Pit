@@ -1,6 +1,6 @@
 # Interface and graphics
 
-**Interface files (split on 2026-12-19, text moved verbatim):** this file keeps the camera, the controls, the look, the two kinds of windows, the global windows, the hub's windows, the planned interface, the health bars on the field, the damage and heal numbers and the settings. The rest:
+**Interface files (split on 2026-12-19, text moved verbatim):** this file keeps the camera, the controls, the look, the two kinds of windows, the global windows, the hub's windows, the planned interface, the health bars and the loot on the field, the damage and heal numbers and the settings. The rest:
 
 - [interface-bars-and-panels.md](interface-bars-and-panels.md): the bottom bar, the top bar, the group panel, the groups window.
 - [interface-character-windows.md](interface-character-windows.md): the inventory, skills, stats and enhancement windows.
@@ -84,11 +84,6 @@ Decided with Yura in the Plan 05 discussion (2026-12-09) and built by `docs/plan
 - Weather and night are only the look: they change no rule, so combat never depends on them or on which group is watched. **[Yura, 2026-12-08]**
 - **[builder]** Night is a time of day, not a weather: a day and night cycle on the presentation's own clock (real time while the game runs; its length in `PresentationConfig`) darkens the watched outdoor location at night, and any weather can come at night too (rain at night). Each outdoor location has its own weather, which changes now and then (each weather lasts a random time within a range in `PresentationConfig`) with a smooth transition; indoor locations (the cellar, dungeons) have neither weather nor night, which the location asset marks (`IsIndoor`). Weather rolls use the presentation's own random, never the simulation's, so they shift no game roll. Since only the watched location is drawn, the weather lives entirely in the presentation; it and the time of day are not saved. Night stays dark enough to feel but never hides units, damage numbers or clicks. Swaying grass and trees are drawn by animating their tiles' sprites, so the map stays the same painted Tilemap. A setting turns weather and night off (saved with the settings, apart from the game save).
 
-## Planned: loot on the field **[Yura, 2026-12-21]**
-
-- Alt (see Health bars on the field) also shows the **names of the loot** on the ground. **[Yura]**
-- An item on the ground is drawn as **its own icon**. **[Yura]** **[builder]** In its own colors; its rarity colors its name. A stack's name has its count. Names that would cover each other stack upward, and at most `LootLabelMax` (`PresentationConfig`) are shown at once, those nearest to the middle of the screen first.
-
 ## Planned: hit feedback **[Yura, 2026-12-21]**
 
 - An attack and the one who is hit both show it: the weapon leaves a white trail; the one who is hit flashes white and recoils a little, with a burst of blood and dust; a crit's flash and burst are gold and bigger. Yura chose this look from four drawn styles. **[Yura]** **[builder]** A hero being hit and a heal each have their own look, so they are seen at a glance. The damage and heal numbers keep their colors (below).
@@ -100,6 +95,11 @@ Decided with Yura in the Plan 05 discussion (2026-12-09) and built by `docs/plan
 - A health bar stands only over a **wounded** unit (below full health). **[Yura]** **[builder]** The bar is thin, framed and red, the same for enemies and characters (`HealthBarFrame`, `HealthBarFill`, `HealthBarSize` in `PresentationConfig`); it empties toward its left end, whichever way the unit faces. The village's walkers, corpses and bodies have none.
 - **Alt** shows the bar over every unit. It works held, and as a toggle. **[Yura]** **[builder]** Left Alt only (right Alt types letters on many keyboards): held, it shows them until it is released; a short tap (`DetailsTapSeconds`, `PresentationConfig`) switches them on, the next tap off. Alt used with another key or a mouse button (Alt+Enter, Alt+Shift, Alt+Tab) switches nothing, whichever went down first; nor does Alt while typing or while a dialog has the keyboard. When the game's window loses the keyboard, held Alt ends at once; an Alt pressed right after it gets the keyboard back (within `DetailsTapSeconds`) only shows them while held and is never a tap. The toggle is off when the game starts and is not saved.
 - A setting shows the bars always. **[Yura]** **[builder]** It has three choices: Wounded (the default), Always, and On Alt (no bar without the key). A change shows at once.
+
+## Loot on the field **[Yura, 2026-12-21]**
+
+- An item on the ground is drawn as **its own icon**. **[Yura]** **[builder]** In its own colors, so its rarity is seen only in its name's color; as wide as `LootSize` (`PresentationConfig`), so its art is as fine as the units'. An item without an icon is drawn as a plain placeholder (`LootSprite`).
+- Alt (see Health bars on the field) also shows the **names of the loot** on the ground. **[Yura]** **[builder]** Each name stands over its item on a dark plate, in the color the interface gives an item's name by its rarity (`RarityNameColors`, `UiConfig`), over the health bars and under the damage numbers. A stack's name has its count ("Rat tail x3"), and follows it when only a part is picked up. Names that would cover each other stack upward, the lowest item's staying in place, and at most `LootLabelMax` (`PresentationConfig`) are shown at once, those nearest to the middle of the screen first. **[builder]** In a pile a stacked name may stand far from its item, a plate may cover other items' icons, and a very tall stack may leave the screen. They are in the interface's pixel font, near `LootLabelSize` at every zoom. A name takes no clicks: loot is picked up only by walking near it.
 
 ## Damage and heal numbers
 

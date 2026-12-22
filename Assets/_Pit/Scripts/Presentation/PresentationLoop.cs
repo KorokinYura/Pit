@@ -29,6 +29,7 @@ namespace Pit.Presentation
         private readonly PropFade _fade;
         private readonly HitNumbers _numbers;
         private readonly LootViews _loot;
+        private readonly LootLabels _lootLabels;
         private readonly HealThresholdEdits _healEdits;
         private readonly SearchRadiusEdits _radiusEdits;
         private readonly Selection _selection;
@@ -37,7 +38,7 @@ namespace Pit.Presentation
         private readonly HubWalkers _walkers;
         private readonly CameraRig _camera;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, FieldDetails details, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, HealThresholdEdits healEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, FieldDetails details, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera)
         {
             _screen = screen;
             _watched = watched;
@@ -50,6 +51,7 @@ namespace Pit.Presentation
             _fade = fade;
             _numbers = numbers;
             _loot = loot;
+            _lootLabels = lootLabels;
             _healEdits = healEdits;
             _radiusEdits = radiusEdits;
             _selection = selection;
@@ -78,6 +80,7 @@ namespace Pit.Presentation
             _fade.Sync(Time.unscaledDeltaTime);
             _numbers.Sync(now);
             _loot.Sync();
+            _lootLabels.Sync();
             // What the sliders asked for this frame.
             _healEdits.Send(_clock.Tick);
             _radiusEdits.Send(_clock.Tick);

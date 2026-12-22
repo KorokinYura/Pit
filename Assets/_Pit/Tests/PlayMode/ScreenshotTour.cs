@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 using Pit.Commands;
@@ -9,16 +10,24 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
+using Pit.Presentation.Units;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
+using Pit.Sim.Loot;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
+using Pit.Sim.Stats;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Skills;
 using Pit.UI.Windowing;
+using TMPro;
 using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -252,6 +261,44 @@ namespace Pit.Tests.PlayMode
             yield return ShootOpenedByKey(Key.Backquote, WindowId.Debug, Entity.Null, "13-debug");
         }
 
+        /// <summary>
+        /// The loot on the ground, then the same moment with Alt held: every unit's health bar and the names of the loot.
+        /// The game stands still for both; the items and the units' health are written into the world and put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FieldDetails()
+        {
+            yield return StartInField();
+            yield return WaitUntil(() => UnitsOnScreen().Count >= 3, "three units on the screen");
+            Time.timeScale = 0f;
+            yield return Frames(2);
+            WoundHeroAndNearest();
+            int labelled = DropLootAround(Selected());
+            yield return Frames(2);
+            AssertOpenWindows(0);
+            Assert.That(LootNames(), Is.Zero, "no names without Alt");
+            Shoot("18-field-loot");
+
+            var details = _game.Container.Resolve<FieldDetails>();
+            InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState(Key.LeftAlt));
+            // Longer than a tap, so letting go leaves nothing switched on.
+            float released = Time.realtimeSinceStartup + _game.Container.Resolve<PresentationConfig>().DetailsTapSeconds * 2f;
+            while (Time.realtimeSinceStartup < released)
+            {
+                yield return null;
+            }
+
+            yield return Frames(2);
+            Assert.That(details.IsShown, Is.True, "Alt shows the details");
+            Assert.That(LootNames(), Is.GreaterThanOrEqualTo(labelled), "a name over every item dropped");
+            Shoot("19-field-details");
+
+            InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState());
+            yield return Frames(3);
+            Assert.That(details.IsShown, Is.False, "off again");
+            Assert.That(LootNames(), Is.Zero, "the names gone with it");
+        }
+
         /// <summary>The game at the tour's size: Quick start's group in the field, watched, and no window open.</summary>
         private IEnumerator StartInField()
         {
@@ -441,6 +488,150 @@ namespace Pit.Tests.PlayMode
                 entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
             };
             return (pieceSlot, mainHand);
+        }
+
+        /// <summary>The living units drawn inside the camera's view, nearest to its middle first.</summary>
+        private List<VisibleUnit> UnitsOnScreen()
+        {
+            var scene = _game.Container.Resolve<PresentationScene>();
+            var units = new List<VisibleUnit>();
+            foreach (var unit in _game.Container.Resolve<UnitViews>().Visible)
+            {
+                var place = scene.Camera.WorldToViewportPoint(scene.ViewRoot.TransformPoint(unit.Feet));
+                if (place.x > 0.05f && place.x < 0.95f && place.y > 0.15f && place.y < 0.85f)
+                {
+                    units.Add(unit);
+                }
+            }
+
+            var middle = (Vector2)scene.ViewRoot.InverseTransformPoint(scene.Camera.transform.position);
+            units.Sort((a, b) => (a.Feet - middle).sqrMagnitude.CompareTo((b.Feet - middle).sqrMagnitude));
+            return units;
+        }
+
+        /// <summary>The units on the screen are whole but the two nearest to its middle: a bar half empty and one nearly.</summary>
+        private void WoundHeroAndNearest()
+        {
+            var entityManager = _game.World.EntityManager;
+            var units = UnitsOnScreen();
+            var previous = new Health[units.Count];
+            for (int i = 0; i < units.Count; i++)
+            {
+                previous[i] = entityManager.GetComponentData<Health>(units[i].Entity);
+                int max = entityManager.GetComponentData<FinalStats>(units[i].Entity).Value.MaxHp;
+                entityManager.SetComponentData(units[i].Entity, new Health { Current = i == 0 ? max * 6 / 10 : i == 1 ? Math.Max(max / 4, 1) : max });
+            }
+
+            _restore += () =>
+            {
+                for (int i = 0; i < units.Count; i++)
+                {
+                    if (entityManager.Exists(units[i].Entity))
+                    {
+                        entityManager.SetComponentData(units[i].Entity, previous[i]);
+                    }
+                }
+            };
+        }
+
+        /// <summary>
+        /// A setup shortcut: the content's first item of every rarity on the hero's right, a stack up on its left, and up on
+        /// its right five items in one spot, as a boss leaves them: clear of the hero and of the trees below it.
+        /// Returns how many lie there; the tear-down takes them away.
+        /// </summary>
+        private int DropLootAround(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            var ofRarity = new SortedDictionary<ItemRarity, ContentId>();
+            var single = new List<ContentId>();
+            ContentId stackable = default;
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var item = ref content.Items[i];
+                ofRarity.TryAdd(item.Rarity, item.Id);
+                if (item.MaxStack == 1)
+                {
+                    single.Add(item.Id);
+                }
+                else if (stackable.IsNone)
+                {
+                    stackable = item.Id;
+                }
+            }
+
+            Assert.That(stackable.IsNone || ofRarity.Count < 2 || single.Count < 4, Is.False, "items of two rarities, a stackable one and four that don't stack");
+            var dropped = new List<Entity>();
+            float right = 1.4f;
+            foreach (var id in ofRarity.Values)
+            {
+                dropped.Add(Drop(hero, id, 1, OnScreen(right, 1f)));
+                right += 2f;
+            }
+
+            dropped.Add(Drop(hero, stackable, 12, OnScreen(-2f, 3f)));
+            for (int i = 0; i < 4; i++)
+            {
+                dropped.Add(Drop(hero, single[i], 1, OnScreen(2.1f + i * 0.2f, 3.6f + i % 2 * 0.3f)));
+            }
+
+            dropped.Add(Drop(hero, stackable, 3, OnScreen(2.3f, 3.3f)));
+            _restore += () =>
+            {
+                foreach (var item in dropped)
+                {
+                    if (entityManager.Exists(item))
+                    {
+                        entityManager.DestroyEntity(item);
+                    }
+                }
+            };
+            return dropped.Count;
+        }
+
+        /// <summary>An offset over the ground, in tiles, that goes right and up on the screen: right is (1, -1) of the ground's axes, up (1, 1).</summary>
+        private float2 OnScreen(float right, float up)
+        {
+            return new float2(up + right, up - right);
+        }
+
+        /// <summary>An item on the ground beside a unit, as the simulation's own drops are made; the game stands still, so nobody takes it.</summary>
+        private Entity Drop(Entity beside, ContentId itemId, int count, float2 offset)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var allocator = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
+            ulong id = allocator.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
+            var position = entityManager.GetComponentData<LocalTransform>(beside).Position.xy + offset;
+            int location = entityManager.GetSharedComponent<LocationId>(beside).Index;
+            using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
+            new GroundItemFactory(commands).Create(itemId, count, location, position, id, uint.MaxValue);
+            commands.Playback(entityManager);
+            using var items = entityManager.CreateEntityQuery(ComponentType.ReadOnly<GroundItem>(), ComponentType.ReadOnly<PersistentId>());
+            using var entities = items.ToEntityArray(Unity.Collections.Allocator.Temp);
+            foreach (var item in entities)
+            {
+                if (entityManager.GetComponentData<PersistentId>(item).Value == id)
+                {
+                    return item;
+                }
+            }
+
+            Assert.Fail($"{itemId} was not dropped");
+            return Entity.Null;
+        }
+
+        /// <summary>The names of ground items drawn now.</summary>
+        private int LootNames()
+        {
+            int count = 0;
+            foreach (var text in _game.Container.Resolve<PresentationScene>().ViewRoot.GetComponentsInChildren<TextMeshPro>())
+            {
+                // A damage number stands under the view root itself, a name under its label.
+                count += text.transform.parent != _game.Container.Resolve<PresentationScene>().ViewRoot ? 1 : 0;
+            }
+
+            return count;
         }
 
         /// <summary>The slot an armor piece goes on.</summary>

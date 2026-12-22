@@ -250,7 +250,7 @@ namespace Pit.Tests.Presentation
             AssertSortingLayerExists(config.OverlayLayer);
         }
 
-        /// <summary>The shipped loot look is set and sane: a color for every rarity, told apart, drawn above every map's floor and its blends.</summary>
+        /// <summary>The shipped loot look is set and sane: drawn above every map's floor and its blends, its names dark-plated between the health bars and the damage numbers.</summary>
         private void AssertLootLook(PresentationConfig config)
         {
             Assert.That(config.LootSprite, Is.Not.Null);
@@ -276,16 +276,18 @@ namespace Pit.Tests.Presentation
                 }
             }
 
-            Assert.That(config.RarityColors, Is.Not.Empty);
+            Assert.That(config.LootLabelMax, Is.GreaterThan(0));
+            Assert.That(config.LootLabelSize, Is.GreaterThan(0f));
+            Assert.That(config.LootLabelOffset, Is.GreaterThan(config.LootSize * 0.5f), "a name stands clear of its icon");
+            Assert.That(config.LootLabelPadding, Is.EqualTo(Vector2Int.Max(config.LootLabelPadding, Vector2Int.one)), "a margin on every side");
+            Assert.That(config.LootLabelSpacing, Is.GreaterThan(0), "stacked names stay apart");
+            Assert.That(config.LootLabelOrder, Is.GreaterThan(0), "above the health bars");
+            Assert.That(config.LootLabelOrder + 1, Is.LessThan(config.NumberOrder), "plates and names below the damage numbers");
+            var names = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
+            Assert.That(config.LootLabelPlateColor.a, Is.GreaterThan(0.5f));
             foreach (ItemRarity rarity in Enum.GetValues(typeof(ItemRarity)))
             {
-                Assert.That((int)rarity / 10, Is.LessThan(config.RarityColors.Length), $"a color for {rarity}");
-            }
-
-            Assert.That(config.RarityColors, Is.Unique);
-            foreach (var color in config.RarityColors)
-            {
-                Assert.That(color.a, Is.GreaterThan(0f));
+                Assert.That(config.LootLabelPlateColor.grayscale, Is.LessThan(names.NameColorOf(rarity).grayscale * 0.5f), $"{rarity} reads on the plate");
             }
         }
 

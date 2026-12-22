@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Pit.Presentation.Loot
 {
-    /// <summary>The drawn object of one ground item. Plain data: <see cref="LootViews"/> places and styles it.</summary>
+    /// <summary>The drawn object of one ground item. Plain data: <see cref="LootViews"/> places it, <see cref="LootViewFactory"/> gives it its icon.</summary>
     public sealed class LootView : IView
     {
         public LootView(GameObject root, SpriteRenderer icon)

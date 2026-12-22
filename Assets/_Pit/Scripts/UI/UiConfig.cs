@@ -1,4 +1,5 @@
 using Pit.ContentAssets;
+using Pit.Presentation;
 using Pit.Sim.Content;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
@@ -17,7 +18,7 @@ namespace Pit.UI
     /// as a whole number of screen pixels (<see cref="Common.UiScale"/>).
     /// </summary>
     [CreateAssetMenu(menuName = "Pit/UI Config")]
-    public sealed class UiConfig : ScriptableObject
+    public sealed class UiConfig : ScriptableObject, IItemNameColors
     {
         [Header("Scale and text")]
         [Tooltip("The UI is drawn at the largest whole scale at which the screen is at least this many pixels times it tall, at least 1.")]
