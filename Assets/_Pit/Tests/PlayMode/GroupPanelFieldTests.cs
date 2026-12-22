@@ -47,16 +47,16 @@ namespace Pit.Tests.PlayMode
     /// health and mana bars change all the time: whatever the fight does, every one of them loses some of both in one tick
     /// and gets it back in the next, so
     /// since visual pass M2 all 32 also flash, with up to PresentationConfig.HitEffectMax effects: not comparable with
-    /// earlier measurements. The limit of active characters is raised for it in the game's world only. Measured as BigFieldTests does, at the
-    /// smallest screen the interface is made for and at 1920×1080, with the canvas of that size, drawn by the camera (an
-    /// overlay would have the batchmode screen's size), and again, only printed, with the groups window open on a
+    /// earlier measurements. The limit of active characters is raised for it in the game's world only. Measured as BigFieldTests does, but only
+    /// at 1920×1080 (Yura, 2026-12-22: at 1366×768 too it took 15 of the PlayMode suite's 26 minutes; that the interface
+    /// fits the smaller screen is EditMode's to check), with the canvas of that size, drawn by the camera (an overlay
+    /// would have the batchmode screen's size), and again, only printed, with the groups window open on a
     /// group's settings. At the end it saves a picture of the interface (TestResults/group-panel-*.png) and of the
     /// groups window's four views (groups-window-*.png), and with every character's path drawn while four warriors walk
     /// (Plan 05 Task 23c, path-lines-*.png). The hired characters are gone afterwards. Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode.
     /// </summary>
     [Category("Performance")]
-    [TestFixture(1366, 768)]
     [TestFixture(1920, 1080)]
     public sealed class GroupPanelFieldTests
     {
@@ -68,10 +68,11 @@ namespace Pit.Tests.PlayMode
         private const int MainCapacity = 14000;
         /// <summary>How many times every window is closed and opened again to measure a reopening.</summary>
         private const int Reopenings = 10;
-        // The window sets' steady tick frames: more than the fight's 300, so the p99 is not one rare frame.
-        private const int WindowTickFrames = 1000;
-        // 1000 tick frames at up to 200 frames a second.
-        private const int WindowCapacity = 20000;
+        // The window sets' steady tick frames: more than the fight's 300, so the p99 is not one rare frame. Yura's
+        // number (2026-12-22), 1000 before; the sets' ceilings below come from runs of 1000 at two screen sizes.
+        private const int WindowTickFrames = 500;
+        // 500 tick frames at up to 200 frames a second.
+        private const int WindowCapacity = 10000;
         // A tick frame slower than this misses two frames at 60 frames a second.
         private const double SlowTickFrameMs = 33.0;
         // Past Unity's default of 180 s for a test.
@@ -192,7 +193,7 @@ namespace Pit.Tests.PlayMode
         }
 
         [UnityTest]
-        // The window sets' 1000 tick frames take about 100 s each at 10 ticks a second.
+        // The window sets' 500 tick frames take about 50 s each at 10 ticks a second.
         [Timeout(TimeoutMs)]
         public IEnumerator EightGroupsOfFour_InTheField_FrameUnderCeiling()
         {
