@@ -35,6 +35,9 @@ namespace Pit.Tests.Support
         /// <summary>The shader that draws the numbers with their outline.</summary>
         public const string NumberShaderPath = "Assets/_Pit/Presentation/PixelTextOutline.shader";
 
+        /// <summary>The shader that draws a flashing unit.</summary>
+        public const string FlashShaderPath = "Assets/_Pit/Presentation/SpriteFlash.shader";
+
         /// <summary>The shader of the shipped path material, an unlit sprite one.</summary>
         public const string PathShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
 
@@ -158,6 +161,16 @@ namespace Pit.Tests.Support
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;
             Config.NumberHoldShare = 0.4f;
+            // An asset, so not destroyed with the rig.
+            Config.FlashShader = AssetDatabase.LoadAssetAtPath<Shader>(FlashShaderPath);
+            Config.FlashSteps = new[] { 0.9f, 0.6f, 0.2f };
+            Config.FlashStepSeconds = 0.05f;
+            Config.EnemyFlashColor = Color.white;
+            Config.CharacterFlashColor = Color.red;
+            Config.HealFlashColor = Color.green;
+            Config.RecoilSeconds = 0.3f;
+            Config.RecoilDistance = 0.11f;
+            Config.CritRecoilScale = 1.35f;
             Config.Village = Track(ScriptableObject.CreateInstance<VillageConfig>());
             Config.Village.Seed = 1;
             Config.Village.WalkSpeed = 2f;

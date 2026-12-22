@@ -8,6 +8,7 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Settings;
+using Pit.Presentation.Units;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Tests.Support;
@@ -103,6 +104,41 @@ namespace Pit.Tests.Presentation
             {
                 Assert.That(icons.Any(icon => icon.bounds.Intersects(plate.bounds)), Is.False, "a name covers an icon");
             }
+        }
+
+        /// <summary>
+        /// The reactions come after the unit views: an enemy killed this tick flashes as the corpse it has just become, which
+        /// starts clean.
+        /// </summary>
+        [Test]
+        public void Loop_EnemyKilled_ItsCorpseFlashesInTheSameFrame()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            var builder = new ContainerBuilder();
+            new SimInstaller(sim.World).Install(builder);
+            new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, TestSettings.Make()).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
+            builder.RegisterInstance(rig.NameColors);
+            using var container = builder.Build();
+            var loop = container.Resolve<IReadOnlyList<ILateTickable>>().OfType<PresentationLoop>().Single();
+            var units = container.Resolve<UnitViews>();
+            var hero = sim.Hire("hero", "warrior");
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            var rat = sim.SpawnEnemy("rat", "field", new float2(12.5f, 12.5f));
+            sim.Tick();
+            loop.LateTick();
+            Assert.That(units.TryGetView(rat, out var view), Is.True, "precondition: drawn alive");
+
+            sim.RequestDamage(rat, 100000, source: hero);
+            sim.Tick();
+            loop.LateTick();
+
+            Assert.That(units.CorpseCount, Is.EqualTo(1), "precondition: it fell");
+            Assert.That(view!.Flash, Is.EqualTo(FlashKind.Enemy));
+            Assert.That(view.Body.sharedMaterial, Is.Not.SameAs(view.OwnMaterial));
         }
 
         private (ThresholdKind Kind, int Percent)[] ThresholdsAsked(SimTestWorld sim)

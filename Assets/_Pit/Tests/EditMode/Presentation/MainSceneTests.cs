@@ -59,6 +59,7 @@ namespace Pit.Tests.Presentation
                 AssertUnitLook(config!);
                 AssertLootLook(config);
                 AssertNumberLook(config);
+                AssertReactionLook(config);
                 AssertFollowCamera(presentation, config);
                 var eventSystem = FindInScene<EventSystem>(scene);
                 Assert.That(eventSystem.GetComponent<InputSystemUIInputModule>(), Is.Not.Null, "the EventSystem reads the Input System");
@@ -341,6 +342,23 @@ namespace Pit.Tests.Presentation
             Assert.That(config.NumberRise, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.NumberSeconds, Is.GreaterThan(0f));
             Assert.That(config.NumberHoldShare, Is.GreaterThan(0f).And.LessThan(1f), "a number is undimmed for a while, then fades");
+        }
+
+        /// <summary>The shipped flash and recoil of one who is hit: short, dying away, each kind in a color of its own.</summary>
+        private void AssertReactionLook(PresentationConfig config)
+        {
+            Assert.That(config.FlashShader, Is.SameAs(AssetDatabase.LoadAssetAtPath<Shader>(PresentationRig.FlashShaderPath)));
+            Assert.That(ShaderUtil.ShaderHasError(config.FlashShader), Is.False);
+            Assert.That(config.FlashSteps, Is.Not.Empty);
+            Assert.That(config.FlashSteps, Is.Ordered.Descending);
+            Assert.That(config.FlashSteps, Has.All.GreaterThan(0f).And.All.LessThanOrEqualTo(1f));
+            Assert.That(config.FlashStepSeconds, Is.GreaterThan(0f));
+            Assert.That(config.EnemyFlashColor, Is.EqualTo(Color.white));
+            Assert.That(config.CharacterFlashColor.r, Is.GreaterThan(config.CharacterFlashColor.g).And.GreaterThan(config.CharacterFlashColor.b), "red");
+            Assert.That(config.HealFlashColor.g, Is.GreaterThan(config.HealFlashColor.r).And.GreaterThan(config.HealFlashColor.b), "green");
+            Assert.That(config.RecoilSeconds, Is.GreaterThan(0f));
+            Assert.That(config.RecoilDistance, Is.GreaterThan(0f).And.LessThan(0.5f), "a few pixels");
+            Assert.That(config.CritRecoilScale, Is.GreaterThan(1f), "a crit's is longer");
         }
 
         /// <summary>

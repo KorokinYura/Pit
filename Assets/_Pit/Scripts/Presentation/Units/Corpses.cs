@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Sim.Combat;
@@ -16,7 +17,7 @@ namespace Pit.Presentation.Units
     /// the unit views' set: no longer a unit's view (not in <see cref="UnitViews.Visible"/>, so it can't be picked), it
     /// plays die where the unit fell, its health bar and shadow hidden, lies
     /// <see cref="PresentationConfig.CorpseSeconds"/>, fades over <see cref="PresentationConfig.CorpseFadeSeconds"/> and
-    /// goes back to the pool whole (its tint and shadow back).
+    /// goes back to the pool whole (its tint, material and shadow back). A recoil ends as the unit falls.
     /// An enemy draws no gear, so nothing here touches <see cref="UnitLayers"/>.
     /// A corpse reads nothing from the world; a death in a tick no frame saw leaves none, and a change of the watched
     /// location releases every corpse. Reads the world only: the death events, through a read-only query, and each
@@ -33,6 +34,8 @@ namespace Pit.Presentation.Units
         private readonly PresentationConfig _config;
         private readonly EntityQuery _deathQuery;
         private readonly List<UnitView> _views = new List<UnitView>();
+        // The views of the units that fell in the tick this frame first sees.
+        private readonly Dictionary<Entity, UnitView> _fallen = new Dictionary<Entity, UnitView>();
 
         public Corpses(World world, WatchedLocation watched, UnitViewFactory factory, TickClock clock, UnitAnimator animator, CharacterHealth health, PresentationConfig config)
         {
@@ -50,6 +53,12 @@ namespace Pit.Presentation.Units
         /// <summary>The corpses drawn now.</summary>
         public int Count => _views.Count;
 
+        /// <summary>The corpse of a unit that died in the tick this frame first sees.</summary>
+        public bool TryGetFallen(Entity victim, [MaybeNullWhen(false)] out UnitView view)
+        {
+            return _fallen.TryGetValue(victim, out view);
+        }
+
         /// <summary>
         /// Call from <see cref="UnitViews.Sync"/> after the living units are drawn and before
         /// <see cref="EntityViewSet{TView}.EndFrame"/>, while the views of units gone this tick are still in
@@ -58,6 +67,7 @@ namespace Pit.Presentation.Units
         /// </summary>
         public void Sync(EntityViewSet<UnitView> unitViews, float now)
         {
+            _fallen.Clear();
             if (_watched.Changed)
             {
                 ReleaseAll(unitViews);
@@ -75,6 +85,7 @@ namespace Pit.Presentation.Units
         /// <summary>Forgets every corpse without releasing it: the unit views' set destroys their views when it is disposed.</summary>
         public void Forget()
         {
+            _fallen.Clear();
             _views.Clear();
         }
 
@@ -94,10 +105,12 @@ namespace Pit.Presentation.Units
                     continue;
                 }
 
+                _factory.ResetReaction(view);
                 _factory.PlaceStill(view, death.Position - _watched.Origin);
                 _factory.ShowStanding(view, false);
                 _animator.Fall(view, now);
                 _views.Add(view);
+                _fallen[death.Victim] = view;
             }
         }
 
@@ -137,13 +150,14 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// Gives a corpse's view back whole (its tint and shadow back), so the unit that takes it next
+        /// Gives a corpse's view back whole (its tint, material and shadow back), so the unit that takes it next
         /// is drawn as any; the last corpse takes its place (order doesn't matter).
         /// </summary>
         private void ReleaseAt(EntityViewSet<UnitView> unitViews, int index)
         {
             var view = _views[index];
             view.Body.color = view.BodyTint;
+            _factory.ResetReaction(view);
             _factory.ShowStanding(view, true);
             unitViews.Release(view);
             int last = _views.Count - 1;

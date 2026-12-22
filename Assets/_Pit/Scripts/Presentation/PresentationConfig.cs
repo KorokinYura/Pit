@@ -171,6 +171,28 @@ namespace Pit.Presentation
         [Range(0f, 1f)]
         public float NumberHoldShare;
 
+        [Header("Hit reactions")]
+        [Tooltip("Draws a flashing unit's layers (SpriteFlash.shader): as the default sprite material, mixed toward the flash's color.")]
+        public Shader FlashShader = null!;
+        [Tooltip("How much of the flash's color each step of a flash shows, first to last (1 is that color alone); then the unit is drawn as before.")]
+        public float[] FlashSteps = null!;
+        [Tooltip("How long each step of a flash lasts (seconds of scaled time).")]
+        [Min(0f)]
+        public float FlashStepSeconds;
+        [Tooltip("The flash of an enemy that is hit.")]
+        public Color EnemyFlashColor;
+        [Tooltip("The flash of a character that is hit.")]
+        public Color CharacterFlashColor;
+        [Tooltip("The flash of a unit that is healed (not of one that regenerates).")]
+        public Color HealFlashColor;
+        [Tooltip("How long an enemy that is hit takes to slide away from its attacker and back (seconds of scaled time).")]
+        [Min(0f)]
+        public float RecoilSeconds;
+        [Tooltip("How far it slides, in screen tiles; settled on whole pixels of its sheet.")]
+        public float RecoilDistance;
+        [Tooltip("A crit slides it this many times farther.")]
+        public float CritRecoilScale;
+
         [Header("Groups")]
         [Tooltip("How long a group still shows as in combat after the last tick a living enemy targeted one of its living members (seconds of simulation time), so the icon doesn't flicker between swings.")]
         [Min(0f)]

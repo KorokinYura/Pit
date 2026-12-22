@@ -221,7 +221,7 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
 
             var look = ShippedEnemy("rat").Look;
-            var layers = ViewOf(rat).transform.Find("Layers");
+            var layers = ViewOf(rat).transform.Find("Sorted/Layers");
             var body = BodyOf(rat);
             Assert.That(look.Idle.Frames, Has.Member(body.sprite));
             Assert.That(body.transform.localScale, Is.EqualTo(Vector3.one));
@@ -229,7 +229,7 @@ namespace Pit.Tests.Presentation
             Assert.That(body.bounds.size.x, Is.EqualTo(body.sprite.bounds.size.x).Within(1e-4f), "drawn at the sprite's own size");
             Assert.That(body.sortingLayerName, Is.EqualTo(_rig.Config.UnitLayer));
             // The group sorts the unit's layers as one, at the feet, so a prop in front covers all of them.
-            var group = layers.GetComponent<SortingGroup>();
+            var group = layers.parent.GetComponent<SortingGroup>();
             Assert.That(group, Is.Not.Null);
             Assert.That(group.sortingLayerName, Is.EqualTo(_rig.Config.UnitLayer));
             Assert.That(layers.localPosition, Is.EqualTo(Vector3.zero));
@@ -580,7 +580,7 @@ namespace Pit.Tests.Presentation
             _sim.Tick();
             DrawAtAlpha(0.5f);
             var look = _rig.ShippedBodyOf(_sim, _hero);
-            var layers = ViewOf(_hero).transform.Find("Layers");
+            var layers = ViewOf(_hero).transform.Find("Sorted/Layers");
 
             // Local -x goes left and down the screen.
             StepHero(new float2(-0.25f, 0f), 2);
@@ -749,7 +749,7 @@ namespace Pit.Tests.Presentation
             StepUnit(rat, new float2(-0.25f, 0f), 2);
             _frame.Sync(ViewFor(rat).ClipStart + 1.5f / ShippedEnemy("rat").Look.Walk.FramesPerSecond);
             Assert.That(ViewFor(rat).Clip, Is.EqualTo(UnitClip.Walk), "precondition: the rat walks");
-            Assert.That(ViewOf(rat).transform.Find("Layers").localScale.x, Is.EqualTo(-1f), "precondition: mirrored");
+            Assert.That(ViewOf(rat).transform.Find("Sorted/Layers").localScale.x, Is.EqualTo(-1f), "precondition: mirrored");
             Assert.That(BodyOf(rat).sprite, Is.Not.SameAs(ShippedEnemy("rat").Look.Walk.Frames[0]), "precondition: not the first frame");
             float ratWalkStart = ViewFor(rat).ClipStart;
             // Died in a tick no frame saw: no corpse, the view goes straight back to the pool.
@@ -773,7 +773,7 @@ namespace Pit.Tests.Presentation
             Assert.That(view.ClipStart, Is.LessThanOrEqualTo(_now + TickSeconds));
             Assert.That(warrior.Idle.Frames, Has.Member(BodyOf(other).sprite));
             Assert.That(BodyOf(other).color, Is.EqualTo(_rig.SkinTintOf(_sim, other)));
-            Assert.That(ViewOf(other).transform.Find("Layers").localScale.x, Is.EqualTo(1f));
+            Assert.That(ViewOf(other).transform.Find("Sorted/Layers").localScale.x, Is.EqualTo(1f));
         }
 
         [Test]
@@ -814,7 +814,7 @@ namespace Pit.Tests.Presentation
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
             // Local +y goes left and up the screen.
             Assert.That(view.Facing, Is.EqualTo(Facing.Left), "faces the target");
-            Assert.That(ViewOf(_hero).transform.Find("Layers").localScale.x, Is.EqualTo(-1f));
+            Assert.That(ViewOf(_hero).transform.Find("Sorted/Layers").localScale.x, Is.EqualTo(-1f));
             Assert.That(view.ClipStart, Is.EqualTo(start).Within(1e-5f), "starts from its first frame");
             Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Frames[0]));
 
@@ -934,7 +934,7 @@ namespace Pit.Tests.Presentation
             DrawAt(diedAt);
 
             var look = ShippedEnemy("rat").Look;
-            var body = ratObject.transform.Find("Layers/Body").GetComponent<SpriteRenderer>();
+            var body = ratObject.transform.Find("Sorted/Layers/Body").GetComponent<SpriteRenderer>();
             Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1));
             Assert.That(ratObject.activeSelf, Is.True, "the corpse stays drawn");
             Assert.That(_frame.Units.TryGetView(rat, out _), Is.False, "no longer a unit's view");
@@ -1438,7 +1438,7 @@ namespace Pit.Tests.Presentation
 
         private SpriteRenderer BodyOf(Entity unit)
         {
-            return ViewOf(unit).transform.Find("Layers/Body").GetComponent<SpriteRenderer>();
+            return ViewOf(unit).transform.Find("Sorted/Layers/Body").GetComponent<SpriteRenderer>();
         }
 
         /// <summary>The shadow is drawn as wide as its unit's look says, in its sprite's proportions.</summary>

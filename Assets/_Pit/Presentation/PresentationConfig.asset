@@ -100,6 +100,18 @@ MonoBehaviour:
   NumberRise: 0.6
   NumberSeconds: 0.9
   NumberHoldShare: 0.5
+  FlashShader: {fileID: 4800000, guid: 0d12ed779b21e5c4c9798ba2750fe573, type: 3}
+  FlashSteps:
+  - 0.9
+  - 0.6
+  - 0.2
+  FlashStepSeconds: 0.05
+  EnemyFlashColor: {r: 1, g: 1, b: 1, a: 1}
+  CharacterFlashColor: {r: 1, g: 0.2, b: 0.2, a: 1}
+  HealFlashColor: {r: 0.35, g: 0.95, b: 0.35, a: 1}
+  RecoilSeconds: 0.3
+  RecoilDistance: 0.11
+  CritRecoilScale: 1.35
   InCombatSeconds: 3
   DefaultZoom: 6
   MinZoom: 3

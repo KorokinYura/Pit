@@ -9,8 +9,9 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// Builds unit views under the view root, styles them for a look, places a view that stands still (a corpse, a
-    /// fallen character's body) and shows or hides what only a standing one has. A body is drawn at its sprites' own size (pivot at
-    /// the feet); health bar sizes are in screen tiles, one screen tile being the width of a grid cell.
+    /// fallen character's body), shows or hides what only a standing one has and writes a hit's flash and recoil. A body
+    /// is drawn at its sprites' own size (pivot at the feet); health bar sizes are in screen tiles, one screen tile being
+    /// the width of a grid cell.
     /// </summary>
     public sealed class UnitViewFactory
     {
@@ -40,10 +41,13 @@ namespace Pit.Presentation.Units
             var root = new GameObject("Unit");
             root.transform.SetParent(_scene.ViewRoot, false);
 
+            // The layers sort as one at the feet, like walls and props, so a prop in front of the unit covers all of them. The
+            // group stands still while a recoil moves the layers in it.
+            var sorted = new GameObject("Sorted");
+            sorted.transform.SetParent(root.transform, false);
             var layers = new GameObject("Layers");
-            layers.transform.SetParent(root.transform, false);
-            // The layers sort as one at the feet, like walls and props, so a prop in front of the unit covers all of them.
-            var layersGroup = layers.AddComponent<SortingGroup>();
+            layers.transform.SetParent(sorted.transform, false);
+            var layersGroup = sorted.AddComponent<SortingGroup>();
             layersGroup.sortingLayerName = _config.UnitLayer;
             var renderers = new SpriteRenderer[_kinds.Length];
             for (int i = 0; i < _kinds.Length; i++)
@@ -150,6 +154,49 @@ namespace Pit.Presentation.Units
 
             view.HealthBar.gameObject.SetActive(isShown);
             view.IsHealthBarShown = isShown;
+        }
+
+        /// <summary>Draws every layer with a material, the hidden ones too (gear may come during a flash); written only when it changes.</summary>
+        public void ShowMaterial(UnitView view, Material material)
+        {
+            if (ReferenceEquals(view.Material, material))
+            {
+                return;
+            }
+
+            foreach (var renderer in view.Renderers)
+            {
+                renderer.sharedMaterial = material;
+            }
+
+            view.Material = material;
+        }
+
+        /// <summary>
+        /// Draws the layers <paramref name="offset"/> from the feet (the view's space); what is not a layer stays: the bar,
+        /// the shadow, the sort point and the pick area. Written only when it changes.
+        /// </summary>
+        public void ShowOffset(UnitView view, Vector2 offset)
+        {
+            if (view.Offset == offset)
+            {
+                return;
+            }
+
+            view.Layers.localPosition = offset;
+            view.Offset = offset;
+        }
+
+        /// <summary>
+        /// Ends a view's flash and recoil at once: its own material and place back. The one place that does it, for every view
+        /// that goes to its pool or becomes a corpse, so whoever takes it next starts clean.
+        /// </summary>
+        public void ResetReaction(UnitView view)
+        {
+            view.Flash = null;
+            view.Recoil = Vector2.zero;
+            ShowMaterial(view, view.OwnMaterial);
+            ShowOffset(view, Vector2.zero);
         }
 
         private SpriteRenderer CreateRenderer(string name, Transform parent, Sprite? sprite, Color color)

@@ -1,6 +1,6 @@
 # Interface and graphics
 
-**Interface files (split on 2026-12-19, text moved verbatim):** this file keeps the camera, the controls, the look, the two kinds of windows, the global windows, the hub's windows, the planned interface, the health bars and the loot on the field, the damage and heal numbers and the settings. The rest:
+**Interface files (split on 2026-12-19, text moved verbatim):** this file keeps the camera, the controls, the look, the two kinds of windows, the global windows, the hub's windows, the planned interface, the planned hit feedback, the hit reactions, the health bars and the loot on the field, the damage and heal numbers and the settings. The rest:
 
 - [interface-bars-and-panels.md](interface-bars-and-panels.md): the bottom bar, the top bar, the group panel, the groups window.
 - [interface-character-windows.md](interface-character-windows.md): the inventory, skills, stats and enhancement windows.
@@ -86,11 +86,20 @@ Decided with Yura in the Plan 05 discussion (2026-12-09) and built by `docs/plan
 
 ## Planned: hit feedback **[Yura, 2026-12-21]**
 
-- An attack and the one who is hit both show it: the weapon leaves a white trail; the one who is hit flashes, with a burst of blood and dust; an enemy also recoils a little; a crit's trail and burst are gold and bigger. Yura chose this look from four drawn styles. **[Yura]** A hero never recoils, a killing blow has no look of its own, the blood has no switch, and a beast's bite leaves only the burst, no trail. **[Yura, 2026-12-22]** **[builder]** An enemy that dies of the hit flashes and bleeds but doesn't recoil, since it is already falling.
-- **[builder]** An enemy flashes white, a character red, so a hero being hit is seen at a glance; a heal (a skill's or a potion's, on each unit healed) has a green ring, rising crosses and a short green flash. Regeneration and restored mana show only their numbers. A tick of poison comes with a small cloud of sour gas around the one it hurts, without a flash, blood or recoil. **[Yura, 2026-12-22]** **[builder]** The cloud is named by the effect, so bleeding and burning get their own later. The damage and heal numbers keep their colors (below).
+- An attack and the one who is hit both show it: the weapon leaves a white trail; the one who is hit flashes (built, see Hit reactions below), with a burst of blood and dust; an enemy also recoils a little (built, there too); a crit's trail and burst are gold and bigger. Yura chose this look from four drawn styles. **[Yura]** A killing blow has no look of its own, the blood has no switch, and a beast's bite leaves only the burst, no trail. **[Yura, 2026-12-22]** **[builder]** An enemy that dies of the hit bleeds like any other.
+- **[builder]** A heal (a skill's or a potion's, on each unit healed) has a green ring and rising crosses beside its flash. Regeneration and restored mana show only their numbers. A tick of poison comes with a small cloud of sour gas around the one it hurts, without a flash, blood or recoil. **[Yura, 2026-12-22]** **[builder]** The cloud is named by the effect, so bleeding and burning get their own later. The damage and heal numbers keep their colors (below).
 - **[builder]** Only a hit that lands shows effects, at its impact. The trail is the main hand weapon's, else the off hand's (one trail with two weapons, wider for a two-handed one); bare hands and bows leave none. Only so many effects play at once (`HitEffectMax`, and `HitDebrisMax` for blood, dust and clouds). Buffs, debuffs and stances get no new look.
 - The screen shake when one of the player's characters lands a crit is a setting, off by default. **[builder; Yura is not sure he wants it]**
-- **[builder]** Drawing only: the recoil and the shake never move a body, change a range or slow the game. Arrows and spells get their own effects together with their skills.
+- **[builder]** Drawing only: the shake never moves a body, changes a range or slows the game. Arrows and spells get their own effects together with their skills.
+
+## Hit reactions **[Yura, 2026-12-21]**
+
+- The one who is hit **flashes**, and an **enemy also recoils** a little. **[Yura]** A character never recoils. **[Yura, 2026-12-22]** Both start with the hit's number. **[builder]**
+- **[builder]** An enemy flashes white, a character red, so a hero in trouble is seen at a glance; a unit that is healed (by a skill or a potion) flashes green. The flash covers the whole drawn unit with its gear and dies away in steps (`EnemyFlashColor`, `CharacterFlashColor`, `HealFlashColor`, `FlashSteps`, `FlashStepSeconds` in `PresentationConfig`).
+- **[builder]** The recoil slides the drawn enemy away from its attacker and back (`RecoilSeconds`, `RecoilDistance`), farther for a crit (`CritRecoilScale`). Only the drawing moves: where the unit stands, its bar, its shadow and where it can be clicked stay. A hit without a drawn attacker (gone, or damage with no source) only flashes.
+- **[builder]** The one who dies of the hit flashes as it falls, without a recoil.
+- Damage over time makes no flash and no recoil. **[Yura, 2026-12-22]** **[builder]** Nor does regeneration or restored mana.
+- **[builder]** A new hit starts both again; one that can start no recoil (no drawn attacker) restarts only the flash and lets a running recoil finish. Of several at the same moment on one unit, a hit is shown over a heal and a crit over a plain hit; a heal never cuts a recoil short.
 
 ## Health bars on the field **[Yura, 2026-12-21]**
 

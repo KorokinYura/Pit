@@ -8,8 +8,9 @@ namespace Pit.Presentation.Units
     /// <summary>
     /// The drawn objects of one unit, the two tick positions it is drawn between, what it shows (look, facing, clip) and
     /// the values last written to its objects (a pooled view keeps them, so a write that would change nothing is
-    /// skipped). Plain data: <see cref="UnitViews"/> moves and animates it, <see cref="UnitViewFactory"/> builds and
-    /// styles it.
+    /// skipped), and the flash and recoil it plays. Plain data: <see cref="UnitViews"/> moves and animates it,
+    /// <c>HitReactions</c> starts and plays its flash and recoil, <see cref="UnitViewFactory"/> builds and styles it and
+    /// ends both.
     /// </summary>
     public sealed class UnitView : IView
     {
@@ -25,13 +26,17 @@ namespace Pit.Presentation.Units
             HealthFill = healthFill;
             LayerClips = new GearClips?[renderers.Length];
             LayerTints = new Color[renderers.Length];
+            OwnMaterial = Body.sharedMaterial;
+            Material = OwnMaterial;
         }
 
         /// <summary>Stands at the unit's feet in the view root's space; everything else is its child.</summary>
         public GameObject Root { get; }
 
         /// <summary>
-        /// The body's sprite layers, sorted as one at the feet (a sorting group); its x scale is -1 for a mirrored facing.
+        /// The body's sprite layers, under a still parent at the feet that sorts them as one (a sorting group), so moving
+        /// them (<see cref="Offset"/>) never changes what the unit is drawn in front of; its x scale is -1 for a mirrored
+        /// facing.
         /// </summary>
         public Transform Layers { get; }
 
@@ -114,5 +119,32 @@ namespace Pit.Presentation.Units
 
         /// <summary>The health fill's x scale as last written.</summary>
         public float HealthFraction { get; set; }
+
+        /// <summary>The material its layers were built with, which draws them while it doesn't flash.</summary>
+        public Material OwnMaterial { get; }
+
+        /// <summary>The material every layer has, a hidden one too, as last written.</summary>
+        public Material Material { get; set; }
+
+        /// <summary>Where <see cref="Layers"/> stands from the feet, in the view's space, as last written.</summary>
+        public Vector2 Offset { get; set; }
+
+        /// <summary>The flash it shows; null for none.</summary>
+        public FlashKind? Flash { get; set; }
+
+        /// <summary>When <see cref="Flash"/> started, in the presentation's (scaled) seconds.</summary>
+        public float FlashStart { get; set; }
+
+        /// <summary>The farthest point of the recoil it plays, from its feet in the view's space; zero for none.</summary>
+        public Vector2 Recoil { get; set; }
+
+        /// <summary>When <see cref="Recoil"/> started, in the presentation's (scaled) seconds.</summary>
+        public float RecoilStart { get; set; }
+
+        /// <summary>
+        /// Whether <c>HitReactions</c> has it on its list; its own mark, which giving the view back leaves alone, so a view
+        /// taken again and hit before the next sync is not listed twice.
+        /// </summary>
+        public bool IsReacting { get; set; }
     }
 }
