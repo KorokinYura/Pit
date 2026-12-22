@@ -1,8 +1,8 @@
-"""What ends a map: the low growth of its near sides, a hall's stone walls and its floor (the visual pass, M3).
+"""What ends a map: the young trees of its forest, a hall's stone walls and its floor (the visual pass, M3).
 
 Usage: python3 -I map_edges.py <art root>   (writes into <art root>/Placeholders/ with map_edges.manifest.json;
 art/build.py runs every set)
-A thicket stands on its cell as the field's props do: pivot x = width / 2, pivot y = 16 px above the sprite's bottom; a
+A tree stands on its cell as the field's props do: pivot x = width / 2, pivot y = 16 px above the sprite's bottom; a
 wall's pivot is 18 px up, since it reaches to its cell's nearest corner. A wall strip is one
 cell long and stands on the first cells outside the floor; strips side by side make one wall.
 """
@@ -15,30 +15,14 @@ sys.path[:0] = [HERE, os.path.join(HERE, "../village")]
 import numpy as np  # noqa: E402
 import field_art as fa  # noqa: E402
 import village_art as va  # noqa: E402
-from gen import Canvas, crown, hexc, outline_soft, pick, ramp, shadow, trunk, LEAF, TW, TH  # noqa: E402
+from gen import Canvas, crown, hexc, outline_soft, pick, ramp, shadow, trunk, TW, TH  # noqa: E402
 
-BRAMBLE = ramp("#141d10", "#1c2814", "#27341a", "#344422", "#43552b", "#546734", "#677a40", "#7d904d")
 STONE = ramp("#17140f", "#221e18", "#2f2a22", "#3d362c", "#4b4337", "#5a5143", "#6a5f50", "#7b6f5e", "#8c7f6c")
 WALL_FOOT = 18  # a wall's pivot above its sprite's bottom
 HALF = 16          # half a cell, in the props' pixel units (32 to a cell)
 THICK = 11         # how deep a wall is
 TALL, LOW = 62, 7  # a far wall, a near wall cut low
 COURSE = 8.0       # a course of stones
-
-
-def thicket(seed, clumps, pal, twigs=0):
-    """A low, dense bush that fills its cell; clumps are (dx, up, rx, ry), the farther first."""
-    rng = np.random.default_rng(seed)
-    cv, cx, by = fa.prop_canvas(92, 64)
-    shadow(cv, cx + 3, by, 37, 9)
-    for _ in range(twigs):
-        x, lean = cx + rng.uniform(-26, 26), rng.uniform(-0.5, 0.5)
-        for step in range(int(rng.integers(16, 26))):
-            cv.put(x + lean * step, by - 8 - step, pick(fa.DEAD, 0.35 + 0.3 * rng.random()))
-    for dx, up, rx, ry in clumps:
-        crown(cv, rng, cx + dx, by - up, rx, ry, lobes=6, lift=-0.05, pal=pal)
-    outline_soft(cv)
-    return cv
 
 
 def young_tree(seed, birch=False):
@@ -51,17 +35,6 @@ def young_tree(seed, birch=False):
         crown(cv, rng, cx, by - 54, 22, 36, lobes=16, pal=fa.BIRCH_LEAF, density=0.85)
     else:
         crown(cv, rng, cx, by - 56, 29, 30, lobes=11)
-    outline_soft(cv)
-    return cv
-
-
-def tall_bush(seed):
-    """A bush as high as a man, many thin stems from one root."""
-    rng = np.random.default_rng(seed)
-    cv, cx, by = fa.prop_canvas(88, 92)
-    shadow(cv, cx + 4, by, 33, 9)
-    for dx, up, rx, ry in ((1, 42, 21, 20), (-15, 27, 20, 18), (16, 25, 20, 17), (0, 13, 30, 14)):
-        crown(cv, rng, cx + dx, by - up, rx, ry, lobes=8, lift=-0.03)
     outline_soft(cv)
     return cv
 
@@ -191,10 +164,6 @@ def shade():
 def sprites():
     out = {
         "edge_shade": shade(),
-        "thicket_a": thicket(41, ((-17, 11, 21, 15), (17, 10, 22, 14), (0, 6, 24, 13)), LEAF),
-        "thicket_b": thicket(42, ((-14, 12, 23, 14), (15, 11, 22, 15), (-2, 5, 26, 11)), BRAMBLE, twigs=4),
-        "thicket_c": thicket(43, ((-10, 10, 26, 15), (20, 7, 19, 11), (2, 4, 18, 9)), LEAF, twigs=2),
-        "tall_bush": tall_bush(44),
         "young_tree": young_tree(45),
         "young_birch": young_tree(46, birch=True),
         "young_pine": fa.pine(47, size=(72, 132), tiers_count=6, reach=(5, 22), foot=14, trunk_width=6),

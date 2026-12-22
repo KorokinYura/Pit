@@ -5,30 +5,6 @@
   "pivot_x": 32.0,
   "pivot_y": 16
  },
- "thicket_a": {
-  "w": 92,
-  "h": 64,
-  "pivot_x": 46.0,
-  "pivot_y": 16
- },
- "thicket_b": {
-  "w": 92,
-  "h": 64,
-  "pivot_x": 46.0,
-  "pivot_y": 16
- },
- "thicket_c": {
-  "w": 92,
-  "h": 64,
-  "pivot_x": 46.0,
-  "pivot_y": 16
- },
- "tall_bush": {
-  "w": 88,
-  "h": 92,
-  "pivot_x": 44.0,
-  "pivot_y": 16
- },
  "young_tree": {
   "w": 80,
   "h": 124,
