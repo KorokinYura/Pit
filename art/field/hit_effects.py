@@ -1,10 +1,10 @@
-"""The hit effects (the visual pass, M2): weapon trails, the impact's star, blood, dust and the heal, in frames.
+"""The hit effects (the visual pass, M2): weapon trails, the impact's star, blood, dust, the heal and a poison tick, in frames.
 
 Usage: python3 -I hit_effects.py <art root>   (writes into <art root>/Hits/ with hits.manifest.json; art/build.py runs
 every set)
 
 Each effect is one sheet, its frames left to right, drawn for a blow to the right (the game mirrors it). The pivot is the
-attacker's feet for a trail, the point that is hit for the star and the blood, the feet of the unit for dust and a heal.
+attacker's feet for a trail, the point that is hit for the star and the blood, the feet of the unit for dust, a heal and poison.
 """
 import json
 import os
@@ -21,6 +21,8 @@ GOLD = ((255, 214, 120), (196, 112, 40))
 BLOOD = ((160, 34, 28), (122, 22, 20), (88, 14, 16))
 DUST = ((139, 121, 87), (122, 104, 75), (90, 75, 53))
 HEAL_LIGHT, HEAL_DARK = (190, 255, 180), (90, 190, 90)
+# A sour yellow green, unlike a heal's: lit top, body, underside.
+POISON = ((214, 224, 96), (160, 184, 56), (82, 108, 34))
 # Where the blade's arc stands at each frame (degrees, clockwise from the right; -90 is up) and how much of its width is left.
 SWEEP = ((-85, 45, 1.0), (-30, 62, 0.7), (18, 66, 0.4))
 WIDE_SWEEP = ((-130, 20, 1.0), (-70, 66, 0.82), (-5, 72, 0.6), (40, 76, 0.34))
@@ -125,6 +127,35 @@ def heal():
     return sheet
 
 
+def cloud():
+    """A poison tick: sour puffs that swell one after another around the body, rise and shrink away, with a few bubbles."""
+    frames, width, height, ground = 16, 56, 64, 6
+    sheet = Sheet(frames, width, height, (width // 2, ground))
+    # Where each puff starts (from the feet), its size, its first frame and its drift; far apart, so they never melt into one.
+    puffs = ((-11, 12, 7.0, 0, -0.35), (8, 8, 8.0, 1, 0.3), (0, 17, 6.0, 2, 0.1), (13, 19, 5.0, 4, 0.25), (-7, 24, 5.0, 5, -0.2))
+    rows, cols = np.mgrid[0:height, 0:width]
+    for x, y, size, start, drift in puffs:
+        for age in range(start, min(start + 11, frames)):
+            t = age - start
+            radius = size * min(0.5 + t * 0.17, 1.0) * min(1.0, (11 - t) / 6)
+            dx, dy = cols - width // 2 - (x + drift * t), rows - ground - (y + 1.2 * t)
+            wobble = 1 + 0.12 * np.sin(np.arctan2(dy, dx) * 3 + t * 0.5 + x)
+            depth = 1 - np.hypot(dx, dy * 1.1) / (radius * wobble)
+            light = (dy - dx) / (radius * 1.5)
+            for row, col in zip(*np.nonzero(depth > 0)):
+                is_rim = depth[row, col] < 1.3 / radius
+                shade = 2 if light[row, col] < -0.3 or (is_rim and light[row, col] < 0.1) else 0 if light[row, col] > 0.35 else 1
+                sheet.put(age, col - width // 2, row - ground, POISON[shade], 0.8 if is_rim else 0.62)
+    rng = np.random.default_rng(41)
+    for _ in range(5):
+        x, start, base = int(rng.integers(-14, 15)), int(rng.integers(2, 8)), int(rng.integers(8, 18))
+        for age in range(start, min(start + 7, frames)):
+            y = base + (age - start) * 3
+            for ox, oy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                sheet.put(age, x + ox, y + oy, POISON[0 if oy else 1])
+    return sheet
+
+
 def sheets():
     return {
         "trail": trail(38, 8, SWEEP, STEEL),
@@ -138,6 +169,7 @@ def sheets():
         "blood_crit": burst(33, 38, BLOOD, 3.7, 10, (88, 64), (36, 26), back=0.15),
         "dust": burst(7, 14, DUST, 2.0, 8, (48, 24), (24, 6), back=0.5, fall=0.12),
         "heal": heal(),
+        "poison": cloud(),
     }
 
 
