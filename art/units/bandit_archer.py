@@ -39,9 +39,9 @@ BOW_ANGLE = {
     "attack": [24, 0, 0, 10, 10],
     "die": [16],   # fallen, the bow lies as a character's does (bows.draw_held)
 }
-# While the string is held: where the near hand holds it is the pose's hand; how much deeper the limbs curve.
+# The frames in which the near hand holds the string, and how much deeper the limbs curve in them.
 BEND = {("attack", 0): 0.6, ("attack", 1): 1.8}
-ARROW = 20.5   # the arrow's length on the string, as the arrow in flight (projectiles.py)
+ARROW = 20.5   # the arrow's length on the string: a little shorter than in flight, so its head stays in the frame
 
 
 def _carry(p, dx=0.0, dy=0.0):
@@ -75,6 +75,22 @@ def die(i):
 
 
 POSES = {"idle": idle, "walk": walk, "attack": attack, "die": die}
+
+
+def layer(out, paint):
+    """Paints one outlined layer over the frame."""
+    c = Canvas()
+    paint(c)
+    c.finish()
+    out[c.mask] = c.rgba[c.mask]
+
+
+def draw_fist(out, hand, seed):
+    """A bare fist closed over what it holds."""
+    def paint(c):
+        c.part(ellipse(hand[0], hand[1] + 0.4, 2.1, 2.2), body.SKIN, seed)
+        c.rgba[..., :3] *= np.array(APPEARANCE["skinTones"][SKIN_TONE]) / 255
+    layer(out, paint)
 
 
 def draw_quiver(canvas, pose, seed):
@@ -125,80 +141,66 @@ def draw_bracers(canvas, pose, seed, cut):
 
 def draw_head(out, pose, seed, cut):
     """The kerchief over the nose and mouth, the hood round the face, its cape on the shoulders."""
-    h, a, b = gear._head_axes(pose)
-
-    def layer(paint):
-        c = Canvas()
-        paint(c)
-        c.finish()
-        out[c.mask] = c.rgba[c.mask]
+    h, _, b = gear._head_axes(pose)
     cape = gear.mantle(pose) & ~cut(gear.Z_MANTLE)
-    layer(lambda c: c.part(cape, HOOD, seed))
+    layer(out, lambda c: c.part(cape, HOOD, seed))
     mask = ellipse(*h.at(0.0, -2.0), 6.8, 7.6) & (b < -3.2)
 
     def kerchief(c):
         c.part(mask & ~cut(Z_MASK), bandit.KERCHIEF, seed + 1)
         for da, db in ((-3, -5), (-2, -6), (3, -5), (2, -6), (0, -4)):   # its folds
             c.pixels(ellipse(*h.at(da + 0.5, db), 0.6, 0.6), bandit.KERCHIEF.shades[2])
-    layer(kerchief)
+    layer(out, kerchief)
     bandit.draw_hood(out, pose, seed + 2, cut, HOOD)
 
 
 def draw_bow(out, pose, clip, i, seed):
     """The bow in the far hand; while the near hand holds the string, the arrow lies on it."""
-    c = Canvas()
     if pose.lying > 0.0:
+        c = Canvas()
         bows.draw_held(c, pose, clip, i, seed, "short_bow")
         out[c.mask] = c.rgba[c.mask]
         return
     held = (clip, i) in BEND
-    grip = (pose.hand_f[0], pose.hand_f[1] + 0.4)
     deg = BOW_ANGLE[clip][i]
-    bows.draw_bow(c, grip, deg, seed, pull=pose.hand_n if held else None, bend=BEND.get((clip, i), 0.0))
+    c = Canvas()
+    bows.draw_bow(c, (pose.hand_f[0], pose.hand_f[1] + 0.4), deg, seed, pull=pose.hand_n if held else None,
+                  bend=BEND.get((clip, i), 0.0))
     out[c.mask] = c.rgba[c.mask]
-    if not held:
-        return
+    draw_fist(out, (pose.hand_f[0] - 0.6, pose.hand_f[1]), seed + 4)
+    if held:
+        layer(out, lambda c: draw_arrow(c, pose.hand_n, deg))
+    if clip == "attack":
+        draw_fist(out, pose.hand_n, seed + 5)
+
+
+def draw_arrow(canvas, nock, deg):
+    """The arrow on the string, its end at the drawing hand."""
     _, (fx, fy) = bows.axes(deg)
-    nock = pose.hand_n
     at = lambda t, s=0.0: (nock[0] + fx * t - fy * s, nock[1] + fy * t + fx * s)
-    c = Canvas()
-    shaft = bows.line([at(0.0), at(ARROW - 2)], c)
-    c.rgba[shaft] = (*SHAFT, 255)
-    tip = polygon([at(ARROW), at(ARROW - 3.2, -1.5), at(ARROW - 3.2, 1.5)])
-    c.rgba[tip] = (*STEEL, 255)
-    c.finish()
-    out[c.mask] = c.rgba[c.mask]
-    # The fist closes over the string and the arrow's end.
-    c = Canvas()
-    c.part(ellipse(nock[0] - 0.4, nock[1] + 0.4, 2.2, 2.3), body.SKIN, seed + 5)
-    c.rgba[..., :3] *= np.array(APPEARANCE["skinTones"][SKIN_TONE]) / 255
-    c.finish()
-    out[c.mask] = c.rgba[c.mask]
+    canvas.rgba[bows.line([at(0.0), at(ARROW - 2)], canvas)] = (*SHAFT, 255)
+    canvas.rgba[polygon([at(ARROW), at(ARROW - 3.2, -1.5), at(ARROW - 3.2, 1.5)])] = (*STEEL, 255)
 
 
 def draw(pose, clip, i, seed=131):
-    """The flattened frame on the art grid, back to front: quiver, body, clothes, head, bow."""
+    """The flattened frame on the art grid, back to front: quiver, body, clothes, head, bow and fists."""
     cut = cutter(pose)
     out = np.zeros((H, W, 4), float)
-
-    def layer(paint):
-        c = Canvas()
-        paint(c)
-        c.finish()
-        out[c.mask] = c.rgba[c.mask]
-
     if pose.lying < 1.0:   # lying flat, it is under the body
-        layer(lambda c: draw_quiver(c, pose, seed + 60))
+        layer(out, lambda c: draw_quiver(c, pose, seed + 60))
     skin = frame("body_male", clip, i, pose)
     m = skin.mask
     out[m] = skin.rgba[m]
     out[m, :3] *= np.array(APPEARANCE["skinTones"][SKIN_TONE]) / 255
-    layer(lambda c: draw_trousers(c, pose, seed, cut))
-    layer(lambda c: draw_boots(c, pose, seed + 10, cut))
-    layer(lambda c: draw_tunic(c, pose, seed + 20, cut))
-    layer(lambda c: draw_bracers(c, pose, seed + 30, cut))
+    layer(out, lambda c: draw_trousers(c, pose, seed, cut))
+    layer(out, lambda c: draw_boots(c, pose, seed + 10, cut))
+    layer(out, lambda c: draw_tunic(c, pose, seed + 20, cut))
+    layer(out, lambda c: draw_bracers(c, pose, seed + 30, cut))
+    if pose.lying > 0.0:   # fallen, the bow lies across the body but not over the face
+        draw_bow(out, pose, clip, i, seed + 70)
     draw_head(out, pose, seed + 40, cut)
-    draw_bow(out, pose, clip, i, seed + 70)
+    if pose.lying == 0.0:
+        draw_bow(out, pose, clip, i, seed + 70)
     return out
 
 

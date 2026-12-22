@@ -112,7 +112,7 @@ def power_shot():
     head(c, 30.6, 1.4, 9.0, [STEEL[0], STEEL[1], STEEL[3]])
     for s in (0, 3.2):
         for side in (-1, 1):
-            p = tilted(5.2 + s, 26.8 - s, 0, 0)
+            p = tilted(6.4 + s, 25.6 - s, 0, 0)
             q = tilted(p[0], p[1], -3.6, side * 4.4)
             vane = polygon(N, N, [p, tilted(p[0], p[1], 3.0, 0), tilted(q[0], q[1], 2.6, 0), q])
             c.fill(vane, FLETCH[0] if side < 0 else FLETCH[2])
@@ -123,8 +123,6 @@ def power_shot():
 def arcane_arrow():
     """An arrow of light: a white-hot head and shaft in a blue-violet flame that streams back, sparks beside it."""
     c = Canvas(N, N)
-    yy, xx = grid(N, N)
-    along, across = (xx - yy) * R2, np.abs((xx + yy - 32) * R2)
     # The flame: a teardrop round the head whose tail breaks into three tongues.
     for k, col in ((1.0, ARCANE[4]), (0.74, ARCANE[3]), (0.46, ARCANE[2])):
         drop = ellipse(N, N, *tilted(16, 16, 7.5, 0), 8.4 * k, 8.4 * k)
