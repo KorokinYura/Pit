@@ -29,8 +29,8 @@ namespace Pit.Tests.Support
     /// </summary>
     public sealed class PresentationRig : IDisposable
     {
-        /// <summary>The project's number font, the UI's pixel font, as PresentationConfig.asset uses it.</summary>
-        public const string NumberFontPath = "Assets/_Pit/Art/UI/Fonts/ArkPixel10.asset";
+        /// <summary>The font of the field's texts, the UI's pixel font, as PresentationConfig.asset uses it.</summary>
+        public const string FieldFontPath = "Assets/_Pit/Art/UI/Fonts/ArkPixel10.asset";
 
         /// <summary>The shader that draws the numbers with their outline.</summary>
         public const string NumberShaderPath = "Assets/_Pit/Presentation/PixelTextOutline.shader";
@@ -139,7 +139,7 @@ namespace Pit.Tests.Support
             Config.ZoomStep = 1f;
             Config.PanSpeed = 1f;
             // An asset, so not destroyed with the rig.
-            Config.NumberFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(NumberFontPath);
+            Config.FieldFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FieldFontPath);
             Config.NumberOrder = 3;
             // An asset, so not destroyed with the rig.
             Config.NumberShader = AssetDatabase.LoadAssetAtPath<Shader>(NumberShaderPath);

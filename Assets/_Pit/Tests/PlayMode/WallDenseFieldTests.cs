@@ -6,6 +6,8 @@ using Pit.ContentAssets;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Input;
+using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
@@ -14,6 +16,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
+using Pit.Sim.Loot;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
@@ -24,6 +27,8 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.Tilemaps;
 using VContainer;
@@ -49,6 +54,8 @@ namespace Pit.Tests.PlayMode
     /// The humanoid case (New look Task 13) fills the same screen with <see cref="MaxLayeredCharactersOnScreen"/> characters
     /// drawing every layer a character can show at once (body, six gear sheets with the cloak's two, hair and beard) and
     /// bandits (one sheet each) for the rest instead of rats.
+    /// After the measured frames each case strews the screen with items and holds left Alt through the input, and prints the
+    /// frame that shows every health bar and the names of the loot, and a short set with them on; no ceiling holds those.
     /// </summary>
     [Category("Performance")]
     [TestFixture(640, 480)]
@@ -66,6 +73,15 @@ namespace Pit.Tests.PlayMode
         private const int WarmUpFrames = 120;
         // Units get a new walk target this often (frames), so they keep walking among the walls and props.
         private const int OrderFrames = 120;
+        // The details' frames, printed only: frames without them first (the items get their views, the bars of the unhurt go), then this
+        // many tick frames with them on.
+        private const int DetailsWarmUpFrames = 30;
+        private const int DetailsTickFrames = 30;
+        private const int DetailsReleaseFrames = 5;
+        // Items dropped per name shown: the walking characters pick some up while the names are measured.
+        private const int DropsPerName = 4;
+        // No item lies this close (cells) to the hero, so its bag stays as it was.
+        private const float DropsClearOfHero = 5f;
         // 60 frames a second, on average over the frames the simulation ticked in.
         private const double FrameCeilingMs = 1000.0 / 60.0;
         // A loose bound on the p99 of the tick frames, at both screen sizes: about 1.5 times the larger size's measured p99
@@ -87,6 +103,7 @@ namespace Pit.Tests.PlayMode
         private const float ScreenMargin = 0.1f;
 
         private readonly List<Entity> _spawned = new List<Entity>();
+        private readonly List<Entity> _dropped = new List<Entity>();
         // The humanoid case's gear: a sheet on every drawn equipment slot but the helmet, which would hide the hair.
         private readonly (EquipmentSlotKind Slot, string Item)[] _gear =
         {
@@ -114,6 +131,7 @@ namespace Pit.Tests.PlayMode
         // The game's settings while the test changes them, and the health bars they had.
         private GameSettings? _settings;
         private HealthBarDisplay _healthBarsBefore;
+        private SimulatedKeyboard? _keyboard;
 
         public WallDenseFieldTests(int width, int height)
         {
@@ -131,6 +149,8 @@ namespace Pit.Tests.PlayMode
         public void TearDown()
         {
             Time.timeScale = _timeScale;
+            _keyboard?.Dispose();
+            _keyboard = null;
             if (_decisionsOff)
             {
                 _game.SetDecisions(true);
@@ -268,6 +288,7 @@ namespace Pit.Tests.PlayMode
             int onScreen = CountOnScreen(entityManager, location, scene, projection, 0f);
             var units = container.Resolve<UnitViews>();
             int fullyDrawn = CountFullyDrawn(units, characters);
+            int views = units.Visible.Count;
             int bars = CountHealthBars(units);
             var size = map.Ground.cellBounds.size;
             var tickMs = frames.TickFrameMs();
@@ -277,9 +298,13 @@ namespace Pit.Tests.PlayMode
             // The measured frames start on an order frame (WarmUpFrames is a multiple of OrderFrames).
             Assert.That(WarmUpFrames % OrderFrames, Is.Zero, "the measured frames start on an order frame");
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
-            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {units.Visible.Count} views, {bars} with a health bar; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {views} views, {bars} with a health bar; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
+            float drift = Vector3.Distance(cameraStart, scene.Camera.transform.position);
+            // Before the asserts on the times, so a slow run still shows it.
+            yield return PrintDetails(location, cells, characterCell, grid);
+
             float margin = ScreenMargin * 2f * scene.Camera.orthographicSize * Mathf.Min(1f, scene.Camera.aspect);
-            Assert.That(Vector3.Distance(cameraStart, scene.Camera.transform.position), Is.LessThan(margin), "the camera drifted less than the screen's margin since the spawn");
+            Assert.That(drift, Is.LessThan(margin), "the camera drifted less than the screen's margin since the spawn");
             Assert.That(onScreen, Is.GreaterThanOrEqualTo(UnitCount), "the units stayed on screen");
             if (crowd == Crowd.Humanoids)
             {
@@ -287,11 +312,83 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(fullyDrawn, Is.EqualTo(characters.Count), "every spawned character draws its body, gear, hair and beard");
-            Assert.That(units.Visible.Count, Is.GreaterThanOrEqualTo(onScreen), "every unit on screen has a view");
-            Assert.That(bars, Is.EqualTo(units.Visible.Count), "every view shows its health bar");
+            Assert.That(views, Is.GreaterThanOrEqualTo(onScreen), "every unit on screen has a view");
+            Assert.That(bars, Is.EqualTo(views), "every view shows its health bar");
             _game.AssertBarShown();
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(tickFrameP99CeilingMs), "the p99 of the tick frames");
+        }
+
+        /// <summary>
+        /// The field with its details on, after the measured frames: items strewn over the screen, the health bars back to the
+        /// player's default, then left Alt held through the input, which in one frame shows the bars of the unhurt too and as
+        /// many names as the config allows. The humanoid case's characters are wounded: their gear raised their maximum health
+        /// after they were made. Prints that frame, the next one (the first to render them) and
+        /// a short set of frames with them on, the units walking on; asserts what is shown, no time.
+        /// </summary>
+        private IEnumerator PrintDetails(Location location, List<int2> cells, int2 heroCell, NavGridView grid)
+        {
+            var entityManager = _game.World.EntityManager;
+            var container = _game.Container;
+            var labels = container.Resolve<LootLabels>();
+            var details = container.Resolve<FieldDetails>();
+            var units = container.Resolve<UnitViews>();
+            int mostNames = container.Resolve<PresentationConfig>().LootLabelMax;
+            var random = new Random(2);
+            _settings!.HealthBars = HealthBarDisplay.Wounded;
+            DropOnScreen(entityManager, location, cells.Where(cell => math.distance(cell, heroCell) > DropsClearOfHero).ToList(), grid, mostNames * DropsPerName, ref random);
+            int dropped = _dropped.Count;
+            _keyboard = new SimulatedKeyboard();
+            // Made before the frames they measure, since making one takes long.
+            using var first = new RenderedFrames(_game, _camera!, _width, _height, 2);
+            using var held = new RenderedFrames(_game, _camera!, _width, _height, tickFrames: DetailsTickFrames);
+            OrderWalks(entityManager, cells, grid, ref random);
+            for (int frame = 0; frame < DetailsWarmUpFrames; frame++)
+            {
+                yield return first.Next(false);
+            }
+
+            int barsBefore = CountHealthBars(units);
+            Assert.That((details.IsShown, labels.Count), Is.EqualTo((false, 0)), "no name without Alt");
+            Assert.That(barsBefore, Is.LessThanOrEqualTo(units.Visible.Count / 2), "nor a bar over most units, which are unhurt");
+            InputSystem.QueueStateEvent(_keyboard.Device, new KeyboardState(Key.LeftAlt));
+            // The game reads the key at the start of the next frame, whose presentation builds the names: the frame to measure.
+            yield return first.Next(false);
+            Assert.That(labels.Count, Is.Zero, "the names come in the frame measured next");
+            yield return first.Next(true);
+            Assert.That(details.IsShown, Is.True, "Alt shows the details");
+            Assert.That(labels.Count, Is.EqualTo(mostNames), "every name allowed is shown in that frame");
+            int bars = CountHealthBars(units);
+            int views = units.Visible.Count;
+            yield return first.Next(true);
+
+            yield return held.Next(false);
+            int layouts = labels.Layouts;
+            for (int frame = 0; held.NeedsTickFrames(); frame++)
+            {
+                if (frame % OrderFrames == 0)
+                {
+                    OrderWalks(entityManager, cells, grid, ref random);
+                }
+
+                yield return held.Next(true);
+            }
+
+            layouts = labels.Layouts - layouts;
+            int names = labels.Count;
+            int left = _dropped.Count(entityManager.Exists);
+            TestContext.WriteLine($"[Perf] the same screen at {_width}x{_height} pixels with the details on (left Alt held), {dropped} items dropped on it: {names} names and {bars} health bars of {views} views ({barsBefore} without Alt); the frame that shows them {first.FrameMs[0]:F2} ms, the next one, the first to render them, {first.FrameMs[1]:F2} ms (camera render {first.RenderMs[1]:F2} ms); {first.FrameSplit("the frame that shows them", 0)}; then held, {held.FrameMs.Count} frames with {layouts} layouts of the names ({left} of the items still on the ground): {held.TickSplit()}; of it the camera render {held.RenderMs.Average():F2} ms (average), worst {held.RenderMs.Max():F2} ms; {held.Counters()}");
+            Assert.That(bars, Is.EqualTo(views), "every view shows its health bar");
+            Assert.That(names, Is.EqualTo(mostNames), "every name allowed is still shown");
+
+            // Held longer than a tap, so letting go leaves nothing switched on for a later fixture.
+            InputSystem.QueueStateEvent(_keyboard.Device, new KeyboardState());
+            for (int frame = 0; frame < DetailsReleaseFrames; frame++)
+            {
+                yield return null;
+            }
+
+            Assert.That((details.IsShown, labels.Count), Is.EqualTo((false, 0)), "off again");
         }
 
         /// <summary>Lets frames pass until the camera stops, before the screen's cells are read.</summary>
@@ -551,6 +648,32 @@ namespace Pit.Tests.PlayMode
             Assert.That(CountOnScreen(entityManager, location, scene, projection, ScreenMargin), Is.GreaterThanOrEqualTo(UnitCount), "precondition: 250 units on screen");
         }
 
+        /// <summary>
+        /// Lays items on random cells of the screen, one each, cycling through the content's items, as the simulation's own
+        /// drops are made but never to despawn, and remembers them for the tear-down.
+        /// </summary>
+        private void DropOnScreen(EntityManager entityManager, Location location, List<int2> cells, NavGridView grid, int count, ref Random random)
+        {
+            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var items = ref contentQuery.GetSingleton<ContentDatabase>().Blob.Value.Items;
+            using var allocatorQuery = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
+            using var groundQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<GroundItem>());
+            using var before = groundQuery.ToEntityArray(Allocator.Temp);
+            var lying = new HashSet<Entity>(before);
+            using var commands = new EntityCommandBuffer(Allocator.Temp);
+            var factory = new GroundItemFactory(commands);
+            for (int i = 0; i < count; i++)
+            {
+                ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
+                factory.Create(items[i % items.Length].Id, 1, location.Index, grid.ToWorld(cells[random.NextInt(cells.Count)]), persistentId, uint.MaxValue);
+            }
+
+            commands.Playback(entityManager);
+            using var after = groundQuery.ToEntityArray(Allocator.Temp);
+            _dropped.AddRange(after.Where(item => !lying.Contains(item)));
+            Assert.That(_dropped.Count, Is.EqualTo(count), "precondition: every item was dropped");
+        }
+
         /// <summary>Sends every unit this test spawned toward a random screen cell.</summary>
         private void OrderWalks(EntityManager entityManager, List<int2> cells, NavGridView grid, ref Random random)
         {
@@ -562,21 +685,22 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>Removes the units this test spawned and the walk orders it gave the units that stay (their AI decides again).</summary>
+        /// <summary>Removes the units this test spawned, the items it dropped and the walk orders it gave the units that stay (their AI decides again).</summary>
         private void RemoveSpawnedAndOrders(EntityManager entityManager)
         {
             var commands = new EntityCommandBuffer(Allocator.Temp);
-            foreach (var unit in _spawned)
+            foreach (var entity in _spawned.Concat(_dropped))
             {
-                if (entityManager.Exists(unit))
+                if (entityManager.Exists(entity))
                 {
-                    commands.DestroyEntity(unit);
+                    commands.DestroyEntity(entity);
                 }
             }
 
             commands.Playback(entityManager);
             commands.Dispose();
             _spawned.Clear();
+            _dropped.Clear();
             StopAll(entityManager);
         }
 

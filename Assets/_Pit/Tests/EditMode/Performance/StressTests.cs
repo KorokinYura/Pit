@@ -269,6 +269,8 @@ namespace Pit.Tests.Performance
             var projection = new IsoProjection(rig.Scene);
             // One object for the views (the bars) and the looks (the helmets).
             var settings = rig.Settings;
+            // Nobody is wounded, so without this no frame would draw a bar.
+            settings.HealthBars = HealthBarDisplay.Always;
             using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
             using var ownedBodies = bodies;
 
@@ -333,14 +335,15 @@ namespace Pit.Tests.Performance
             int visibleCount = views.Visible.Count;
             var drawn = DrawnAsGearedWarriors(views, rig, characters);
             int bearded = CountShown(views, characters, UnitLayer.Beard);
+            int barsMeasured = CountHealthBars(views, characters);
 
-            // Nobody is wounded, so no bar was drawn: one frame shows every bar at once (a tap of Alt), a later one hides them.
-            settings.HealthBars = HealthBarDisplay.Always;
-            double showBarsMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
-            int barsShown = CountHealthBars(views, characters);
+            // One frame hides every bar at once, the next shows them all again, as a tap of Alt does.
             settings.HealthBars = HealthBarDisplay.Wounded;
             double hideBarsMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
             int barsLeft = CountHealthBars(views, characters);
+            settings.HealthBars = HealthBarDisplay.Always;
+            double showBarsMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
+            int barsShown = CountHealthBars(views, characters);
 
             // The helmet setting restyles every character in one frame: off, then on again.
             int helmetsWorn = CountShown(views, characters, UnitLayer.Helmet);
@@ -369,8 +372,9 @@ namespace Pit.Tests.Performance
 
             // The shuttle turns everyone on a leg's first tick (tick % legTicks == 0): walking -x after +x mirrors every view at
             // once. Since units are drawn from the front only (New look Task 6) a turn only mirrors and writes no sprites.
-            TestContext.WriteLine($"[Stress] {visibleCount} visible geared warrior views (body + {LayersPerCharacter} layers each: weapon, armor, boots, and a helmet or (every other one) the hair, plus the beard on the {bearded} bearded; walking; {movedShare:P0} moved per tick, {FramesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms (tick {worstTick % legTicks} of a {legTicks}-tick shuttle leg, {(isWorstFirstOfTick ? "the tick's first frame" : "a later frame of the tick")}), first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms, a frame that shows every health bar {showBarsMs:F3} ms, one that hides them {hideBarsMs:F3} ms, a frame that takes off the {helmetsWorn} helmets {hideHelmetsMs:F3} ms, one that puts them on again {showHelmetsMs:F3} ms");
-            Assert.That((barsShown, barsLeft), Is.EqualTo((characterCount, 0)), "every health bar shown, then hidden");
+            TestContext.WriteLine($"[Stress] {visibleCount} visible geared warrior views (body + {LayersPerCharacter} layers each: weapon, armor, boots, and a helmet or (every other one) the hair, plus the beard on the {bearded} bearded, and {barsMeasured} health bars; walking; {movedShare:P0} moved per tick, {FramesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms (tick {worstTick % legTicks} of a {legTicks}-tick shuttle leg, {(isWorstFirstOfTick ? "the tick's first frame" : "a later frame of the tick")}), first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms, a frame that hides every health bar {hideBarsMs:F3} ms, one that shows them again {showBarsMs:F3} ms, a frame that takes off the {helmetsWorn} helmets {hideHelmetsMs:F3} ms, one that puts them on again {showHelmetsMs:F3} ms");
+            Assert.That(barsMeasured, Is.EqualTo(characterCount), "the measured frames draw every health bar");
+            Assert.That((barsLeft, barsShown), Is.EqualTo((0, characterCount)), "every health bar hidden, then shown again");
             Assert.That(helmetsWorn, Is.GreaterThan(0), "the crowd wears helmets");
             Assert.That(bareheaded, Is.EqualTo((0, characterCount)), "no helmet drawn, everyone's hair");
             Assert.That(helmetsBack, Is.EqualTo(helmetsWorn), "every helmet drawn again");
@@ -381,8 +385,8 @@ namespace Pit.Tests.Performance
             Assert.That(movedShare, Is.GreaterThan(0.95), "the views moved during the measured ticks");
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
             Assert.That(worstMs, Is.LessThan(ViewSyncWorstCeilingMs), "the worst measured frame");
-            Assert.That(showBarsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that shows every health bar");
-            Assert.That(hideBarsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that hides them");
+            Assert.That(hideBarsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that hides every health bar");
+            Assert.That(showBarsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that shows them again");
             Assert.That(hideHelmetsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that takes the helmets off");
             Assert.That(showHelmetsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that puts them on again");
         }
@@ -606,7 +610,6 @@ namespace Pit.Tests.Performance
         public void LootLabels_500Items_SyncUnderCeiling()
         {
             const int itemCount = 500;
-            const int labelCount = 24;
             const int frames = 200;
             const int legFrames = 50;
             const int drops = 20;
@@ -614,6 +617,7 @@ namespace Pit.Tests.Performance
             using var rig = new PresentationRig();
             using var frame = new PresentationFrame(sim, rig);
             using var input = new EditModeInput();
+            int labelCount = new ShippedPresentation().LoadConfig().LootLabelMax;
             rig.Config.LootLabelMax = labelCount;
             sim.DisableDecisions();
             var group = sim.CreateGroup(sim.Hire("hero", "warrior"));

@@ -22,7 +22,7 @@ namespace Pit.Presentation.PixelFont
         public PixelText Create(GameObject holder, GameObject sized, int order)
         {
             var mesh = holder.AddComponent<TextMeshPro>();
-            mesh.font = _config.NumberFont;
+            mesh.font = _config.FieldFont;
             mesh.fontSize = UnitFontSize;
             mesh.alignment = TextAlignmentOptions.Bottom;
             mesh.textWrappingMode = TextWrappingModes.NoWrap;

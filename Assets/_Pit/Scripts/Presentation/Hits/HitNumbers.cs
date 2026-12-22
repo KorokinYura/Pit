@@ -73,7 +73,7 @@ namespace Pit.Presentation.Hits
             _healQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HealEvent>());
             _destroyer = destroyer;
             // One for every number, whatever its size and color: the shader finds the size of a font pixel itself.
-            _material = new Material(config.NumberShader) { name = "HitNumbers", mainTexture = config.NumberFont.atlasTexture };
+            _material = new Material(config.NumberShader) { name = "HitNumbers", mainTexture = config.FieldFont.atlasTexture };
             WriteOutline();
             _pool = new ViewPool<HitNumberView>(Create, destroyer);
         }
@@ -217,7 +217,7 @@ namespace Pit.Presentation.Hits
         /// <summary>The scale nearest to the config's size at which a font pixel is whole screen pixels.</summary>
         private float ScaleOf(NumberKind kind, ScreenPixels screen)
         {
-            float fontPixels = _config.NumberFont.faceInfo.pointSize;
+            float fontPixels = _config.FieldFont.faceInfo.pointSize;
             float size = _config.NumberSize * _scene.Grid.cellSize.x;
             int pixels = screen.PerFontPixel(size, fontPixels);
             if (kind == NumberKind.CritDamage)

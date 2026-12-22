@@ -97,7 +97,7 @@ namespace Pit.Tests.Presentation
             var tails = LabelWithText($"{NameOf(Tail)} x3");
             Assert.That(book.color, Is.EqualTo(_rig.NameColors.NameColorOf(ItemRarity.Rare)));
             Assert.That(tails.color, Is.EqualTo(_rig.NameColors.NameColorOf(ItemRarity.Common)));
-            Assert.That(book.font, Is.SameAs(_rig.Config.NumberFont));
+            Assert.That(book.font, Is.SameAs(_rig.Config.FieldFont));
             AssertAboveItem(book, new float2(10.5f, 12.5f));
         }
 

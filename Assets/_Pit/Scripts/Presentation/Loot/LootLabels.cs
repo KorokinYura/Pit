@@ -206,7 +206,7 @@ namespace Pit.Presentation.Loot
             _views.BeginFrame();
             float tile = _scene.Grid.cellSize.x;
             var screen = new ScreenPixels(_scene.Camera, _scene.ViewRoot);
-            var face = _config.NumberFont.faceInfo;
+            var face = _config.FieldFont.faceInfo;
             // A font pixel's size in the view root's space: whole screen pixels.
             float fontPixel = screen.Length(screen.PerFontPixel(_config.LootLabelSize * tile, face.pointSize));
             float gap = _config.LootLabelSpacing * fontPixel;

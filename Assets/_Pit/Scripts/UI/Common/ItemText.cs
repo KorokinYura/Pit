@@ -120,8 +120,9 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// The name's color where a window names an item (the enhancement window, the forge, the quests): the rarity's name
-        /// color, apart from the slot's background. A card and a tooltip name it in <see cref="UiConfig.ItemNameColor"/>.
+        /// An item's name in its rarity's name color, for the enhancement window (the forge, the quests and the loot's names on
+        /// the field take the same color from the config), apart from the slot's background. Every item's card and tooltip
+        /// name it in <see cref="UiConfig.ItemNameColor"/>, whatever its rarity.
         /// </summary>
         public Color ColorOf(in ShownItem item)
         {

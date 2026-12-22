@@ -131,7 +131,7 @@
 The style is number 2 of `v3/hit-styles.gif` (Yura, 2026-12-21); the kinds of hits are in `v3/hit-kinds.gif`.
 
 - What is built: a weapon trail on the attacker's hit frame; a white flash of the one who is hit, a small drawn recoil away from the hit, blood and dust at the impact; a crit's flash and burst in gold and bigger (the numbers keep their colors); a hero being hit that is seen at a glance; a heal. Each reads the `HitEvent` and `HealEvent` that `HitNumbers` reads today; the events are read once and shared.
-- The screen shake on a crit is a switch in the settings, off by default (**[builder]**, since Yura is not sure about it): he tries it in play and decides whether it stays.
+- The screen shake on a crit is a switch in the settings, off by default (**[builder]**, since Yura is not sure about it): he tries it in play and decides whether it stays. Where the switch stands is decided when M2 is detailed: Display has about one line of room left, so a section of its own there would make it scroll, and `docs/design/interface-settings-and-debug.md` says that none of the first categories does.
 - Effects are pooled sprites with frames, not one particle system per hit, so 50 units fighting at once stay under the ceilings; a cap on how many play.
 - Every strength is a config field, so it can be tuned after Yura has played with it.
 - Arrows and spells: only the place where a skill names its hit effect; their art comes with Plan 06 M5 and later.

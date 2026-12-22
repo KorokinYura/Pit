@@ -32,7 +32,7 @@ namespace Pit.Presentation.Loot
         {
             get
             {
-                var face = _config.NumberFont.faceInfo;
+                var face = _config.FieldFont.faceInfo;
                 return face.capLine - face.descentLine + 2 * _config.LootLabelPadding.y;
             }
         }
@@ -54,7 +54,7 @@ namespace Pit.Presentation.Loot
             var text = _texts.Create(name, root, _config.LootLabelOrder + 1);
             // An item's name is shown as written.
             text.Mesh.richText = false;
-            text.Mesh.rectTransform.localPosition = new Vector3(0f, _config.LootLabelPadding.y / (float)_config.NumberFont.faceInfo.pointSize, 0f);
+            text.Mesh.rectTransform.localPosition = new Vector3(0f, _config.LootLabelPadding.y / (float)_config.FieldFont.faceInfo.pointSize, 0f);
             return new LootLabelView(root, text, plate);
         }
 
@@ -65,7 +65,7 @@ namespace Pit.Presentation.Loot
             mesh.text = name;
             mesh.color = color;
             mesh.ForceMeshUpdate();
-            float pointSize = _config.NumberFont.faceInfo.pointSize;
+            float pointSize = _config.FieldFont.faceInfo.pointSize;
             view.Width = Mathf.Round(mesh.preferredWidth * pointSize) + 2 * _config.LootLabelPadding.x;
             view.Plate.transform.localScale = new Vector3(view.Width / pointSize, PlateHeight / pointSize, 1f);
         }

@@ -10,7 +10,7 @@ namespace Pit.Presentation
 {
     /// <summary>
     /// Every look-and-feel value of the presentation but the maps (painted in each location's map prefab) and the looks of
-    /// classes, enemies and items (on their content assets): the fallback look, the layer order, the prop fade, sprites, the number font, colors, sizes, sorting
+    /// classes, enemies and items (on their content assets): the fallback look, the layer order, the prop fade, sprites, the font of the field's texts, colors, sizes, sorting
     /// layers, the zoom range and panning. Two kinds of tile: a ground tile is one unit of the
     /// simulation's local positions (snap distance), a screen tile is the width of a grid cell on screen (move
     /// threshold, health bar, loot and number sizes). Bodies are drawn at their sprites' own size.
@@ -84,7 +84,7 @@ namespace Pit.Presentation
         [Tooltip("The most names of ground items shown at once: those nearest to the middle of the screen.")]
         [Min(0)]
         public int LootLabelMax;
-        [Tooltip("Height of a name's letters (one em of NumberFont), in screen tiles; drawn at the nearest size where a font pixel is whole screen pixels.")]
+        [Tooltip("Height of a name's letters (one em of FieldFont), in screen tiles; drawn at the nearest size where a font pixel is whole screen pixels.")]
         public float LootLabelSize;
         [Tooltip("How far above its item's middle a name's plate stands, in screen tiles; a plate that would cover another or an item's icon stands above it.")]
         public float LootLabelOffset;
@@ -130,9 +130,12 @@ namespace Pit.Presentation
         [Tooltip("The goal ring, white (tinted by PathColor or PathSelectedColor), pivot on the ring's center, its shadow row under it; its pixels per unit are the art grid the dashes snap to.")]
         public Sprite PathGoalSprite = null!;
 
+        [Header("Texts on the field")]
+        [Tooltip("The font of every text on the field, the damage and heal numbers and the loot's names: the interface's pixel font (UiConfig.Font), without fallbacks; drawn on the overlay layer.")]
+        [FormerlySerializedAs("NumberFont")]
+        public TMP_FontAsset FieldFont = null!;
+
         [Header("Damage and heal numbers")]
-        [Tooltip("The font of the damage and heal numbers and of the loot's names: the interface's pixel font (UiConfig.Font), without fallbacks; drawn on the overlay layer.")]
-        public TMP_FontAsset NumberFont = null!;
         [Tooltip("Order of the numbers within the overlay layer: above the loot's names (LootLabelOrder and the one after it), which are above the health bars.")]
         public int NumberOrder;
         [Tooltip("Draws the numbers' glyphs with their outline (PixelTextOutline.shader).")]

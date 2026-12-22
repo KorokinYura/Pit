@@ -291,6 +291,15 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>The old key loads through FormerlySerializedAs, but the shipped asset is written with the field's own name.</summary>
+        [Test]
+        public void ShippedConfig_WrittenWithTheFieldFontKey()
+        {
+            var lines = File.ReadAllLines(ShippedPresentation.ConfigPath);
+            Assert.That(lines, Has.Some.StartsWith("  FieldFont: "));
+            Assert.That(lines, Has.None.StartsWith("  NumberFont: "));
+        }
+
         /// <summary>
         /// The shipped damage and heal number look: the UI's static pixel font holding the digits and the plus sign, without
         /// fallbacks (none of its own, none in the TextMeshPro settings) and at scale 1; four colors told apart; a crit
@@ -298,7 +307,7 @@ namespace Pit.Tests.Presentation
         /// </summary>
         private void AssertNumberLook(PresentationConfig config)
         {
-            var font = config.NumberFont;
+            var font = config.FieldFont;
             Assert.That(font, Is.Not.Null);
             Assert.That(font, Is.SameAs(AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).Font), "the interface's pixel font");
             Assert.That(font.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Static));

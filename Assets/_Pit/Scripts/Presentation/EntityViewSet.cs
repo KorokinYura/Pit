@@ -27,7 +27,7 @@ namespace Pit.Presentation
 
         /// <param name="query">Filtered by <see cref="LocationId"/> through <see cref="SelectLocation"/>.</param>
         /// <param name="restore">
-        /// Undoes what the owner changed on a view (a body's hidden health bar), called before the set releases a view of
+        /// Undoes what the owner changed on a view (a body's hidden shadow, its gear), called before the set releases a view of
         /// an entity gone or of the old location; a view handed to <see cref="Release"/> is restored by its caller.
         /// </param>
         public EntityViewSet(EntityQuery query, Func<TView> create, ViewDestroyer destroyer, Action<TView>? restore = null)
