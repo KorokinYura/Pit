@@ -464,7 +464,16 @@ namespace Pit.Tests.Combat
             warrior.BasicAttackSkill = Shoot;
             warrior.Skills = new List<string> { Shoot };
             var sim = new SimTestWorld(content);
-            sim.DisableSystem<EnemyDecisionSystem>();
+            try
+            {
+                sim.DisableSystem<EnemyDecisionSystem>();
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
             return sim;
         }
 

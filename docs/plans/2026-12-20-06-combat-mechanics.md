@@ -726,7 +726,7 @@ What the balance looks like, for the report and not to be tuned: against no defe
 **Files:**
 - Create: `Sim/Combat/WeaponAttack.cs`.
 - Modify: `ContentAssets/ItemAsset.cs` (`SkillAsset? BasicAttack`), definitions, converter, `ContentBlob.cs` (`ItemBlob.BasicAttackSkillId`, `SkillBlob.IsBasicAttack`), `ItemContentBuilder.cs`, `SkillContentBuilder.cs`, `SkillHits.cs`, `SkillExecutionSystem.cs`, `SkillImpactSystem.cs`, `SkillUsability.cs`, `CharacterDecisionSystem.cs`, `CharacterRestorer.cs` (cooldowns), `UI/Common/ItemText.cs`.
-- Content: skill `bow_shot` (enemy, range 6, 250% physical, cooldown 30 ticks, impact 4, physical, projectile speed 12); items `short_bow` (physical bow, rank 0, 300 gold, +3 attack) and `rune_bow` (magic bow, rank 1, 1500 gold, +4 attack, +8 magic attack, enhanced to 10 by +1 attack and +1 magic attack a level), both two-handed with `bow_shot`; both in `general_store`. Looks and icons from the art branch.
+- Content: skill `bow_shot` (enemy, range 6, 250% physical, cooldown 30 ticks, impact 4, physical, projectile speed 12); items `short_bow` (physical bow, rank 0, 300 gold, +3 attack) and `rune_bow` (magic bow, rank 1, 1500 gold, +4 attack, +8 magic attack, enhanced to 10 by +1 attack and +1 magic attack a level), both two-handed with `bow_shot`; both in `general_store`. Looks and icons from the art branch, whose PNGs (all of them, Tasks 5 to 7's too) are imported here with their right settings.
 - Test: `Tests/EditMode/Combat/WeaponAttackTests.cs` (new), `Content/ContentBlobTests.cs`, `Content/ItemContentTests.cs`, `Save/SaveLoaderTests.cs`, `UI/` (the item card).
 
 **Interfaces:**
@@ -734,7 +734,7 @@ What the balance looks like, for the report and not to be tuned: against no defe
 - Produces: `WeaponAttack.Of(ContentId classId, DynamicBuffer<EquipmentSlot> equipment, ref ContentBlob content) → ContentId`: the main hand's item's `BasicAttackSkillId`, else the class's; the one answer for the AI and any reader. `SkillBlob.IsBasicAttack`, baked true for every skill a class, an enemy or an item names as its basic attack, replaces `SkillHits.IsBasicAttack` (deleted).
 - `SkillUsability.Check`: a basic attack is on cooldown while **any** basic attack of the unit is. `CharacterRestorer` cuts a saved cooldown of any basic attack at its own longest, as the class's today.
 - Bake: a physical or magic bow without `BasicAttack` is refused, and one on any other item; a basic attack of an item obeys the basic attack's rules (`RejectBadFixedSkills`) and is a shot at an enemy; a skill that is a basic attack somewhere may not be an ordinary skill of a class or an enemy.
-- The item card of a bow: "Shoots arrows: 250% attack, range 6, every 3 s", from the content.
+- The item card of a bow: "Shoots arrows: 250% of physical attack, range 6, every 3 s", from the content.
 
 - [ ] **Step 1: Write the failing tests:** `WeaponAttackTests.Bow_AnyClass_Shoots`, `NoBow_ClassAttack`, `Shot_UsesBasicCrit`, `AttackSpeed_ShortensShot`, `MagicBow_BasicShotPhysical`, `SwapWeapon_CooldownKept`, `BowTakenOffMidSwing_ShotStillLeaves`, `SwapWeapon_ArrowKeepsItsDamage`, `Autobattle_WithBow_StaysAtRange`, `WarriorWithBow_WhirlwindSkipped`; the bake refusals; `ItemContentTests.ShippedBows`, `Store_SellsBows`; `SaveLoaderTests.BowCooldown_RoundTrip`; the card's line.
 - [ ] **Step 2:** Run them: they fail.

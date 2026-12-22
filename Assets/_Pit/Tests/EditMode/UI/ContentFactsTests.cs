@@ -135,6 +135,15 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Use(Id("fire_flask")), "Physical defense -2, 4 damage per second for 3 s", "Cooldown 1 s");
         }
 
+        /// <summary>A bow's shot on one line, its numbers from the skill, rounded as everywhere; nothing for another item.</summary>
+        [Test]
+        public void BasicAttack_Bow_PercentRangeCooldown()
+        {
+            Assert.That(_facts.BasicAttack(Id(BowContent.ShortBow)), Is.EqualTo("Shoots arrows: 180% of physical attack, range 5.5, every 2.5 s"));
+            Assert.That(_facts.BasicAttack(Id("iron_sword")), Is.Empty);
+            Assert.That(_facts.BasicAttack(Id("no_such_item")), Is.Empty);
+        }
+
         [Test]
         public void Use_ItemWithoutUseSkill_WritesNothing()
         {
@@ -476,7 +485,9 @@ namespace Pit.Tests.UI
         /// <summary>The test content and a few skills, effects and items of their own.</summary>
         private ContentDefinitions Content()
         {
-            var content = new ClothSetContent().Add(new TestContent().CreateWithBoundWhirlwind());
+            var content = new BowContent().Add(new ClothSetContent().Add(new TestContent().CreateWithBoundWhirlwind()));
+            var shot = content.Skills.Find(skill => skill.Key == BowContent.Shot);
+            (shot.DamagePercent, shot.Range, shot.CooldownTicks) = (180, 5.5f, 25);
             content.Skills.Find(skill => skill.Key == "toughness").Armors = ArmorType.Heavy;
             content.Skills.Find(skill => skill.Key == "spark").Weapons = WeaponType.OneHandedStaff;
             content.Skills.Find(skill => skill.Key == "whirlwind").Raises.AddRange(new[]

@@ -16,9 +16,8 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// The skill rules that starting a swing and landing it share: which units a skill reaches (self, an enemy or ally
-    /// alive in the user's location and in reach, or the user's group in its location and in range), which attack is the
-    /// user's basic attack, and the damage, heal, mana and effect requests of one target. A system creates it in OnCreate and
-    /// updates it at the start of every OnUpdate.
+    /// alive in the user's location and in reach, or the user's group in its location and in range), and the damage, heal,
+    /// mana and effect requests of one target. A system creates it in OnCreate and updates it at the start of every OnUpdate.
     /// Rules callers rely on: a Group skill always reaches its user, and of the user's group only the members alive in its
     /// location whose bodies' edges are within the skill's Range of the user's (only the user for a unit without a group);
     /// an Ally skill may target the user itself.
@@ -30,8 +29,6 @@ namespace Pit.Sim.Combat
         private ComponentLookup<LocalTransform> _transforms;
         private ComponentLookup<BodyRadius> _radii;
         private ComponentLookup<FinalStats> _finalStats;
-        private ComponentLookup<Character> _characters;
-        private ComponentLookup<EnemyUnit> _enemies;
         private ComponentLookup<GroupMember> _groupMembers;
         private BufferLookup<GroupMemberEntry> _groupEntries;
         private BufferLookup<ActiveEffect> _effects;
@@ -49,8 +46,6 @@ namespace Pit.Sim.Combat
             _transforms = state.GetComponentLookup<LocalTransform>(true);
             _radii = state.GetComponentLookup<BodyRadius>(true);
             _finalStats = state.GetComponentLookup<FinalStats>(true);
-            _characters = state.GetComponentLookup<Character>(true);
-            _enemies = state.GetComponentLookup<EnemyUnit>(true);
             _groupMembers = state.GetComponentLookup<GroupMember>(true);
             _groupEntries = state.GetBufferLookup<GroupMemberEntry>(true);
             _effects = state.GetBufferLookup<ActiveEffect>(true);
@@ -75,8 +70,6 @@ namespace Pit.Sim.Combat
             _transforms.Update(ref state);
             _radii.Update(ref state);
             _finalStats.Update(ref state);
-            _characters.Update(ref state);
-            _enemies.Update(ref state);
             _groupMembers.Update(ref state);
             _groupEntries.Update(ref state);
             _effects.Update(ref state);
@@ -143,24 +136,6 @@ namespace Pit.Sim.Combat
             }
 
             return SkillUseResult.StrongerEffectActive;
-        }
-
-        /// <summary>Whether the skill is the class basic attack of a character or the definition basic attack of an enemy.</summary>
-        public bool IsBasicAttack(Entity unit, ContentId skillId, BlobAssetReference<ContentBlob> content)
-        {
-            if (_characters.HasComponent(unit))
-            {
-                int classIndex = content.Value.FindClass(_characters[unit].ClassId);
-                return classIndex >= 0 && content.Value.Classes[classIndex].BasicAttackSkillId == skillId;
-            }
-
-            if (_enemies.HasComponent(unit))
-            {
-                int enemyIndex = content.Value.FindEnemy(_enemies[unit].DefinitionId);
-                return enemyIndex >= 0 && content.Value.Enemies[enemyIndex].BasicAttackSkillId == skillId;
-            }
-
-            return false;
         }
 
         /// <summary>

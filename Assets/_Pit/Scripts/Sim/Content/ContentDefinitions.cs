@@ -250,6 +250,11 @@ namespace Pit.Sim.Content
         /// equal EquipmentFit.EquipmentTypeOf(Weapon).
         /// </summary>
         public WeaponType Weapon;
+        /// <summary>
+        /// The shot that is the basic attack of whoever holds it, in place of its class's; required on a physical or magic
+        /// bow and only there.
+        /// </summary>
+        public string? BasicAttackSkill;
         /// <summary>One type, required on a helmet, an armor, gloves or boots and only there.</summary>
         public ArmorType Armor;
         /// <summary>0 is the starting rank; higher ranks exist only for main-slot equipment and scrolls.</summary>

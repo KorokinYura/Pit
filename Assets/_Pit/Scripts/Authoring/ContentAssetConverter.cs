@@ -215,6 +215,7 @@ namespace Pit.Authoring
                 MaxStack = asset.MaxStack,
                 Equipment = asset.Equipment,
                 Weapon = asset.Weapon,
+                BasicAttackSkill = asset.BasicAttack != null ? asset.BasicAttack.name : null,
                 Armor = asset.Armor,
                 Rank = asset.Rank,
                 Modifiers = ToModifiers(asset.Modifiers),

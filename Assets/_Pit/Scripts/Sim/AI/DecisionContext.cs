@@ -60,6 +60,8 @@ namespace Pit.Sim.AI
         public ComponentLookup<PhysicsVelocity> Velocities;
         public ComponentLookup<GroundItem> GroundItems;
         public BufferLookup<InventorySlot> Inventories;
+        /// <summary>What decides a character's basic attack (WeaponAttack).</summary>
+        public BufferLookup<EquipmentSlot> Equipment;
         public ComponentLookup<Health> Healths;
         public ComponentLookup<Mana> Manas;
         public ComponentLookup<FinalStats> Stats;

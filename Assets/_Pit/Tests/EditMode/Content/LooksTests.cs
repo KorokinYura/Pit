@@ -29,6 +29,8 @@ namespace Pit.Tests.Content
         private const string PlaceholderFolder = "Assets/_Pit/Art/Placeholders/Units/";
         private const string UnitsFolder = "Assets/_Pit/Art/Units/";
         private const string AtlasPath = "Assets/_Pit/Art/Placeholders/UnitsAtlas.spriteatlasv2";
+        private const string ArtFolder = "Assets/_Pit/Art/";
+        private const string ProjectilesFolder = ArtFolder + "Projectiles";
         private const float UnitPixelsPerUnit = 128f;
         private readonly string[] _beasts = { "rat", "rat_king", "wolf" };
         // Each redrawn enemy's sheet and the art manifest that names its clips, frame rates and hit frame.
@@ -526,6 +528,57 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>The M5 sheets are sliced into the frames their manifests name, in their places, with the pivot at the feet.</summary>
+        [TestCase("short_bow", "units.manifest.json")]
+        [TestCase("rune_bow", "units.manifest.json")]
+        [TestCase("bandit_archer", "bandit_archer.manifest.json")]
+        public void Sheets_CutAsTheirManifestsSay(string name, string manifestFile)
+        {
+            var manifest = JObject.Parse(File.ReadAllText(UnitsFolder + manifestFile));
+            var expected = manifest["sheets"]![name]!["frames"]!.Select(frame => ((string?)frame["name"], new Rect((float)frame["x"]!, (float)frame["y"]!, (float)frame["width"]!, (float)frame["height"]!))).ToArray();
+            string path = UnitsFolder + name + ".png";
+            var sprites = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToArray();
+
+            Assert.That(expected, Is.Not.Empty);
+            Assert.That(sprites.Select(sprite => (sprite.name, sprite.rect)), Is.EquivalentTo(expected));
+            foreach (var sprite in sprites)
+            {
+                Assert.That(sprite.pixelsPerUnit, Is.EqualTo(UnitPixelsPerUnit), sprite.name);
+                Assert.That(sprite.pivot, Is.EqualTo(new Vector2(sprite.rect.width / 2f, 0f)), sprite.name);
+            }
+
+            AssertUnfiltered((TextureImporter)AssetImporter.GetAtPath(path), path);
+        }
+
+        /// <summary>
+        /// The projectiles (Plan 06 M5): every sprite of the folder is in their manifest and imported as it says, pivot in the
+        /// middle, a point the flight turns them around; packed by the units atlas, whose sprites they are drawn among.
+        /// </summary>
+        [Test]
+        public void Projectiles_ImportedAsTheirManifestSays_InTheAtlas()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(ProjectilesFolder + "/projectiles.manifest.json"));
+            var entries = ((JObject)manifest["sprites"]!).Properties().Select(property => property.Value).ToArray();
+            var paths = Directory.GetFiles(ProjectilesFolder, "*.png").Select(path => path.Replace('\\', '/'));
+            Assert.That(entries, Is.Not.Empty);
+            Assert.That(entries.Select(entry => ArtFolder + (string?)entry["file"]), Is.EquivalentTo(paths), "the manifest lists every sprite");
+
+            var atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(AtlasPath);
+            Assert.That(atlas.GetPackables().Select(AssetDatabase.GetAssetPath), Does.Contain(ProjectilesFolder));
+            foreach (var entry in entries)
+            {
+                string path = ArtFolder + (string?)entry["file"];
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                Assert.That(importer.spriteImportMode, Is.EqualTo(SpriteImportMode.Single), path);
+                AssertUnfiltered(importer, path);
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                var size = new Vector2((float)entry["size"]![0]!, (float)entry["size"]![1]!);
+                Assert.That(sprite.pixelsPerUnit, Is.EqualTo((float)manifest["pixelsPerUnit"]!), path);
+                Assert.That(sprite.rect.size, Is.EqualTo(size), path);
+                Assert.That(sprite.pivot, Is.EqualTo(new Vector2((float)entry["pivot"]![0]!, (float)entry["pivot"]![1]!) * size), path);
+            }
+        }
+
         /// <summary>Point filtered, the unit sheets' pixels per unit, pivot at the feet (bottom center).</summary>
         [Test]
         public void ShippedLooks_PointFilteredPivotAtFeet()
@@ -836,6 +889,15 @@ namespace Pit.Tests.Content
 
                 AssertFitsRig(item.Look.Over, warrior!, $"{item.name}: over");
             }
+        }
+
+        /// <summary>The import of pixel art: its pixels as drawn.</summary>
+        private void AssertUnfiltered(TextureImporter importer, string path)
+        {
+            Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Sprite), path);
+            Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point), path);
+            Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed), path);
+            Assert.That(importer.mipmapEnabled, Is.False, path);
         }
 
         private void AssertFitsRig(GearClips clips, BodyLook rig, string name)

@@ -142,7 +142,7 @@ namespace Pit.UI.Common
             if (_assets.TryGetItem(item.Id, out var asset))
             {
                 AddStats(text, asset, item.Level);
-                AddUse(text, item.Id);
+                AddFact(text, _facts.Use(item.Id));
                 _sets.AppendLine(text, item.Id, SetsOf(item));
             }
         }
@@ -164,7 +164,8 @@ namespace Pit.UI.Common
             var number = default(NumberText);
             AddLine(text, KindLineOf(item.Id, asset));
             AddStats(text, asset, item.Level);
-            AddUse(text, item.Id);
+            AddFact(text, _facts.BasicAttack(item.Id));
+            AddFact(text, _facts.Use(item.Id));
             _sets.AppendBlock(text, item.Id, SetsOf(item));
             if (asset.Description.Length > 0)
             {
@@ -233,13 +234,12 @@ namespace Pit.UI.Common
             }
         }
 
-        /// <summary>What using it gives, a line each; nothing for an item without a use.</summary>
-        private void AddUse(StringBuilder text, ContentId item)
+        /// <summary>What the content says an item gives besides its stats, in their color; nothing for an empty text.</summary>
+        private void AddFact(StringBuilder text, string fact)
         {
-            string use = _facts.Use(item);
-            if (use.Length > 0)
+            if (fact.Length > 0)
             {
-                AddLine(text, Markup.Stat).Append(use).Append(EndColor);
+                AddLine(text, Markup.Stat).Append(fact).Append(EndColor);
             }
         }
 

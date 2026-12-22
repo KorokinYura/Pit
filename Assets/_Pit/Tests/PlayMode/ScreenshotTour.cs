@@ -257,6 +257,31 @@ namespace Pit.Tests.PlayMode
             Shoot("17-item-card-enhanced");
         }
 
+        /// <summary>The card of the content's highest-rank weapon that shoots (a bow, Plan 06 M5), held by the hero: its shot stands after its stats. The hero's hands are put back after.</summary>
+        [UnityTest]
+        public IEnumerator BowCard()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            HoldBow(hero);
+            yield return OpenByKey(Key.I);
+            // The window reads the gear when it opens; a tick and frames let it draw.
+            yield return _game.NextTick();
+            // As in ItemCards: a card whose slot moves closes.
+            Time.timeScale = 0f;
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Inventory.InventoryView>();
+            var card = _game.Container.Resolve<ItemCard>();
+
+            Click(view.Equipment[default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand)].Slot);
+            yield return Frames(2);
+            Assert.That(card.IsOpen, Is.True, "the bow's card is open");
+            card.Box.Description.ForceMeshUpdate();
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("Shoots arrows: "), "the shot it gives");
+            Shoot("33-item-card-bow");
+        }
+
         /// <summary>
         /// A toggle on the bar (Plan 06 M4): the hero knows its class's first toggle skill and it is switched on, as a click
         /// does, with part of the mana gone: its slot has the steady ring beside a loop's running light, and the pointer is on
@@ -508,6 +533,26 @@ namespace Pit.Tests.PlayMode
             }
 
             Shoot("32-enemies");
+        }
+
+        /// <summary>A character with each weapon of the content that shoots (the bows) up from the hero, the camera as close as it goes; all is put back after.</summary>
+        [UnityTest]
+        public IEnumerator Bows()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Time.timeScale = 0f;
+            ZoomIn();
+            var archers = LineUpArchers(hero);
+            yield return Frames(3);
+            AssertOpenWindows(0);
+            foreach (var archer in archers)
+            {
+                Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(archer, out var view), Is.True, "the archer is drawn");
+                Assert.That(view!.Renderers[(int)UnitLayer.MainHand].enabled, Is.True, "with its bow");
+            }
+
+            Shoot("34-field-bows");
         }
 
         /// <summary>The game at the tour's size: Quick start's group in the field, watched, and no window open.</summary>
@@ -865,6 +910,106 @@ namespace Pit.Tests.PlayMode
                     entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
                 }
             };
+        }
+
+        /// <summary>The content's weapons that shoot, by rank.</summary>
+        private List<ContentId> BowsOf(ref ContentBlob content)
+        {
+            var bows = new List<(int Rank, ContentId Id)>();
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                ref var item = ref content.Items[i];
+                if (!item.BasicAttackSkillId.IsNone)
+                {
+                    bows.Add((item.Rank, item.Id));
+                }
+            }
+
+            Assert.That(bows, Is.Not.Empty, "a weapon that shoots");
+            bows.Sort((a, b) => a.Rank.CompareTo(b.Rank));
+            return bows.ConvertAll(bow => bow.Id);
+        }
+
+        /// <summary>A setup shortcut, as <see cref="GameScenes.Dress"/>: the content's highest-rank bow in the hero's two hands; the tear-down puts its own weapons back.</summary>
+        private void HoldBow(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            var bows = BowsOf(ref query.GetSingleton<ContentDatabase>().Blob.Value);
+            var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
+            var previous = equipment.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            Arm(equipment, bows[^1]);
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    entityManager.GetBuffer<EquipmentSlot>(hero).CopyFrom(previous);
+                    entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+                }
+            };
+        }
+
+        private void Arm(DynamicBuffer<EquipmentSlot> equipment, ContentId weapon)
+        {
+            var layout = default(EquipmentLayout);
+            equipment[layout.SlotOf(EquipmentSlotKind.MainHand)] = new EquipmentSlot { Kind = EquipmentSlotKind.MainHand, ItemId = weapon };
+            equipment[layout.SlotOf(EquipmentSlotKind.OffHand)] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand };
+        }
+
+        /// <summary>
+        /// A setup shortcut: for every bow of the content a figure with the hero's look and gear that holds it, side by
+        /// side up the screen from the hero, clear of the trees below it. A figure has only what a view draws, so no rule knows it; the tear-down takes them away.
+        /// </summary>
+        private List<Entity> LineUpArchers(Entity hero)
+        {
+            const float Spacing = 1.2f;
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            var bows = BowsOf(ref query.GetSingleton<ContentDatabase>().Blob.Value);
+            var archers = new List<Entity>();
+            _restore += () =>
+            {
+                foreach (var archer in archers)
+                {
+                    if (entityManager.Exists(archer))
+                    {
+                        entityManager.DestroyEntity(archer);
+                    }
+                }
+            };
+            var gear = entityManager.GetBuffer<EquipmentSlot>(hero, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            var place = entityManager.GetComponentData<LocalTransform>(hero);
+            var stats = entityManager.GetComponentData<FinalStats>(hero);
+            for (int i = 0; i < bows.Count; i++)
+            {
+                // Left, right, farther left, farther right.
+                float right = (i / 2 + 1) * Spacing * (i % 2 == 0 ? -1f : 1f);
+                var archer = entityManager.CreateEntity();
+                archers.Add(archer);
+                entityManager.AddComponentData(archer, place.Translate(new float3(OnScreen(right, 2.4f), 0f)));
+                entityManager.AddComponentData(archer, entityManager.GetComponentData<Team>(hero));
+                entityManager.AddComponentData(archer, new Health { Current = stats.Value.MaxHp });
+                entityManager.AddComponentData(archer, stats);
+                entityManager.AddComponentData(archer, entityManager.GetComponentData<Character>(hero));
+                entityManager.AddComponentData(archer, entityManager.GetComponentData<Appearance>(hero));
+                entityManager.AddSharedComponent(archer, entityManager.GetSharedComponent<LocationId>(hero));
+                var equipment = entityManager.AddBuffer<EquipmentSlot>(archer);
+                equipment.CopyFrom(gear);
+                Arm(equipment, bows[i]);
+            }
+
+            return archers;
+        }
+
+        /// <summary>The camera as close as the player can bring it; the tear-down puts its distance back.</summary>
+        private void ZoomIn()
+        {
+            var rig = _game.Container.Resolve<CameraRig>();
+            var config = _game.Container.Resolve<PresentationConfig>();
+            float previous = rig.CurrentZoom;
+            _restore += () => rig.Zoom((previous - rig.CurrentZoom) / config.ZoomStep);
+            rig.Zoom((config.MinZoom - previous) / config.ZoomStep);
         }
 
         private void AssertHelmetDrawn(Entity unit, bool isDrawn)

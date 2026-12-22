@@ -636,6 +636,84 @@ namespace Pit.Tests.Save
             }));
         }
 
+        /// <summary>
+        /// The basic attacks' shared cooldown survives a save under its weapon's skill (Plan 06 M5): a bow just shot from
+        /// still holds back the class's slash after the load, whatever the character holds by then.
+        /// </summary>
+        [Test]
+        public void BowCooldown_RoundTrip()
+        {
+            var save = SaveOf(
+                world =>
+                {
+                    var hero = world.Hire("a", "warrior");
+                    world.Equip(hero, BowContent.ShortBow, 0);
+                    world.EntityManager.GetBuffer<SkillCooldown>(hero).Add(new SkillCooldown { SkillId = new ContentId(BowContent.Shot), ReadyTick = world.CurrentTick + 40 });
+                },
+                new BowContent().Create());
+            string json = _serializer.Serialize(save);
+
+            using var sim = LoadedWorld(json, new BowContent().Create(), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var loaded = sim.FindCharacter("a");
+            Assert.That(sim.SeenItem(sim.EquipmentOf(loaded), 0), Is.EqualTo(new ContentId(BowContent.ShortBow)));
+            Assert.That(ReadyTickOf(sim, "a", BowContent.Shot), Is.EqualTo(save.Tick + 40));
+            Assert.That(CheckAt(sim, loaded, "slash", save.Tick + 39), Is.EqualTo(SkillUseResult.OnCooldown));
+            Assert.That(CheckAt(sim, loaded, "slash", save.Tick + 40), Is.EqualTo(SkillUseResult.None));
+        }
+
+        /// <summary>
+        /// A saved cooldown of any basic attack is cut at its own longest, at the slowest attack speed (MinSpeedPercent 10):
+        /// the shot's base 30 at 300 ticks, slash's 10 at 100; a save from before the bows, with slash's cooldown on a
+        /// character that now holds a bow, holds the shot back.
+        /// </summary>
+        [Test]
+        public void Load_BasicAttackCooldowns_EachCutAtItsLongest()
+        {
+            var save = SaveOf(world => world.Equip(world.Hire("a", "warrior"), BowContent.ShortBow, 0), new BowContent().Create());
+            var record = save.Characters.Single();
+            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("slash"), RemainingTicks = 100 });
+            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id(BowContent.Shot), RemainingTicks = 300 });
+            using (var kept = LoadedWorld(_serializer.Serialize(save), new BowContent().Create(), out var untouched))
+            {
+                Assert.That(untouched.Warnings, Is.Empty);
+                Assert.That(ReadyTickOf(kept, "a", BowContent.Shot), Is.EqualTo(save.Tick + 300));
+            }
+
+            record.Cooldowns[1].RemainingTicks = 400_000;
+            using (var cut = LoadedWorld(_serializer.Serialize(save), new BowContent().Create(), out var report))
+            {
+                Assert.That(ReadyTickOf(cut, "a", BowContent.Shot), Is.EqualTo(save.Tick + 300));
+                Assert.That(report.Warnings, Is.EqualTo(new[] { $"Character 'a' has a cooldown of 400000 ticks for skill {Id(BowContent.Shot)}, longer than the skill's longest of 300; it is loaded as 300." }));
+            }
+
+            record.Cooldowns.RemoveAt(1);
+            using var old = LoadedWorld(_serializer.Serialize(save), new BowContent().Create(), out _);
+            Assert.That(CheckAt(old, old.FindCharacter("a"), BowContent.Shot, save.Tick + 99), Is.EqualTo(SkillUseResult.OnCooldown));
+            Assert.That(CheckAt(old, old.FindCharacter("a"), BowContent.Shot, save.Tick + 100), Is.EqualTo(SkillUseResult.None));
+        }
+
+        /// <summary>
+        /// A learned skill that is a basic attack in today's content, anyone's, is not known after the load, so no slot holds
+        /// it: a basic attack is nobody's skill.
+        /// </summary>
+        [Test]
+        public void Load_LearnedSkillNowBasicAttack_ForgottenWithOneWarning()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var record = save.Characters.Single();
+            record.LearnedSkills.Add(Id(BowContent.Shot));
+            record.LearnedSkills.Add(Id("slash"));
+            record.SkillLevels.Add(new SkillLevelRecord { Skill = Id(BowContent.Shot), Level = 2 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), new BowContent().Create(), out var report);
+
+            Assert.That(sim.KnownLevel(sim.FindCharacter("a"), BowContent.Shot), Is.Zero);
+            Assert.That(report.Warnings, Has.Count.EqualTo(1), "not again for its level, and none for the class's own basic attack");
+            Assert.That(report.Warnings[0], Does.Contain("'a'").And.Contain($"{Id(BowContent.Shot)}").And.Contain("basic attack"));
+        }
+
         [Test]
         public void Load_CooldownAtSkillsLongest_KeptExactly()
         {
@@ -1803,6 +1881,16 @@ namespace Pit.Tests.Save
         {
             var keys = new[] { ToggleContent.Berserker, ToggleContent.Guard, ToggleContent.BladeFocus };
             return sim.EntityManager.GetBuffer<ActiveToggle>(character).AsNativeArray().ToArray().Select(toggle => (keys.Single(key => Id(key) == toggle.SkillId.Value), toggle.IsAsleep)).ToArray();
+        }
+
+        /// <summary>What SkillUsability answers a use of the skill in that tick.</summary>
+        private SkillUseResult CheckAt(SimTestWorld sim, Entity user, string skillKey, uint tick)
+        {
+            ref var state = ref sim.World.Unmanaged.ResolveSystemStateRef(sim.World.GetExistingSystem<LookupSourceSystem>());
+            var usability = new SkillUsability(ref state);
+            usability.Update(ref state);
+            var content = sim.GetSingleton<ContentDatabase>().Blob;
+            return usability.Check(user, ref content.Value.Skills[content.Value.FindSkill(new ContentId(skillKey))], default, content, tick);
         }
 
         private uint ReadyTickOf(SimTestWorld sim, string characterName, string skillKey)

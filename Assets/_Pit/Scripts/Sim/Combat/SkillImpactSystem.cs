@@ -20,7 +20,7 @@ namespace Pit.Sim.Combat
     /// members alive in the location) and requests damage, heals, mana restores and effects for each, then disables the
     /// Swing. A target that died, left or walked out of range meanwhile takes nothing; the cooldown stays spent. Damage,
     /// crits and heals use the user's stats now, at the impact, a mana restore its target's maximum; a crit is rolled per
-    /// damaged target with the user's crit stats for the attack (the basic attack pair for its basic attack, else the pair
+    /// damaged target with the user's crit stats for the attack (the basic attack pair for a basic attack, else the pair
     /// of the skill's Kind). The level's values are the swing's (Swing.Level, fixed at its start), so a raise mid-swing
     /// changes nothing until the next swing. A swing of a dead or removed unit never lands: Dead units are skipped and Swing
     /// leaves with the unit.
@@ -130,7 +130,7 @@ namespace Pit.Sim.Combat
             }
 
             var origin = new HitOrigin { User = user, Credited = user, Level = swing.Level, Stats = _finalStats[user].Value };
-            origin.Crit = rules.CritOf(origin.Stats, _hits.IsBasicAttack(user, skill.Id, content), skill.Kind);
+            origin.Crit = rules.CritOf(origin.Stats, skill.IsBasicAttack, skill.Kind);
             for (int i = 0; i < targets.Length; i++)
             {
                 if (skill.IsShot)

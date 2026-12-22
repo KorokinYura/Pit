@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.ContentAssets;
@@ -419,6 +420,19 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Skills[0].ManaPercent, Is.EqualTo(35));
             Assert.That(content.Items[0].UseSkill, Is.EqualTo("drink_heal"));
             Assert.That(content.Items[0].UseTrigger, Is.EqualTo(ConsumableTrigger.LowHealth));
+        }
+
+        [Test]
+        public void Convert_ItemBasicAttack_Key()
+        {
+            var shot = Create<SkillAsset>("bow_shot");
+            var bow = Create<ItemAsset>("short_bow");
+            bow.BasicAttack = shot;
+            var sword = Create<ItemAsset>("sword");
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot, bow, sword });
+
+            Assert.That(content.Items.Select(item => item.BasicAttackSkill), Is.EqualTo(new[] { "bow_shot", null }));
         }
 
         [Test]

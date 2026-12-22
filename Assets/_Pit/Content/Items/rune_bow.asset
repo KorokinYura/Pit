@@ -1,0 +1,107 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
+  m_Name: rune_bow
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Rune bow
+  Description: A two-handed magic bow that adds attack and magic attack.
+  Icon: {fileID: 21300000, guid: 2f8158320089b014280d836f11c4512b, type: 3}
+  Kind: 10
+  MaxStack: 1
+  Price: 1500
+  IsSellable: 1
+  Rarity: 0
+  Equipment: 20
+  Weapon: 128
+  BasicAttack: {fileID: 11400000, guid: c4955d4717f6b32429da1d69bed0f734, type: 2}
+  Armor: 0
+  Rank: 1
+  Modifiers:
+  - Stat: 10
+    Flat: 4
+    Percent: 0
+  - Stat: 130
+    Flat: 8
+    Percent: 0
+  MaxEnhancementLevel: 10
+  EnhancementModifiers:
+  - Stat: 10
+    Flat: 1
+    Percent: 0
+  - Stat: 130
+    Flat: 1
+    Percent: 0
+  Look:
+    Worn:
+      Idle:
+        Frames:
+        - {fileID: -1228244607, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: -1595417541, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: 1325079354, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: -1214250209, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        FramesPerSecond: 4
+      Walk:
+        Frames:
+        - {fileID: 1551059388, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: 1766404423, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: -1887595474, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: -546506904, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: -215859158, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: 1483835080, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        FramesPerSecond: 10
+      Attack:
+        Frames:
+        - {fileID: 919479471, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: -954040074, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: -1858512134, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: -1190515352, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: 965384363, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        FramesPerSecond: 10
+      Die:
+        Frames:
+        - {fileID: 1126520424, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: -1297225103, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: 1428144334, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        - {fileID: 693104102, guid: 267bb7d46ac97eb4e8968b0867918a92, type: 3}
+        FramesPerSecond: 8
+    OffHand:
+      Idle:
+        Frames: []
+        FramesPerSecond: 8
+      Walk:
+        Frames: []
+        FramesPerSecond: 8
+      Attack:
+        Frames: []
+        FramesPerSecond: 8
+      Die:
+        Frames: []
+        FramesPerSecond: 8
+    Over:
+      Idle:
+        Frames: []
+        FramesPerSecond: 8
+      Walk:
+        Frames: []
+        FramesPerSecond: 8
+      Attack:
+        Frames: []
+        FramesPerSecond: 8
+      Die:
+        Frames: []
+        FramesPerSecond: 8
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+  ScrollCategory: 0
+  ScrollType: 0
+  UseSkill: {fileID: 0}
+  UseTrigger: 0
+  EffectPriority: 1

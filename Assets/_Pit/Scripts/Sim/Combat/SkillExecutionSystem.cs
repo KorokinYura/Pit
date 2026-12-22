@@ -151,8 +151,7 @@ namespace Pit.Sim.Combat
 
             bool usesItem = !intent.ItemId.IsNone;
             var userStats = _finalStats[user].Value;
-            bool isBasicAttack = _hits.IsBasicAttack(user, skill.Id, content);
-            int cooldownTicks = rules.CalculateCooldownTicks(skill.AtLevel(level).CooldownTicks, isBasicAttack, userStats.AttackSpeed);
+            int cooldownTicks = rules.CalculateCooldownTicks(skill.AtLevel(level).CooldownTicks, skill.IsBasicAttack, userStats.AttackSpeed);
             new SkillCooldownEditor(_cooldowns[user]).SetReadyTick(skill.Id, tick + (uint)cooldownTicks);
             SpendMana(user, skill.AtLevel(level).ManaCost, userStats.MaxMana, regen);
             if (usesItem)
@@ -161,7 +160,7 @@ namespace Pit.Sim.Combat
             }
 
             // A consumable stays instant; an attack's swing is timed by attack speed, a magic skill's cast by cast speed.
-            int speed = rules.SwingSpeedOf(userStats, isBasicAttack, skill.Kind);
+            int speed = rules.SwingSpeedOf(userStats, skill.IsBasicAttack, skill.Kind);
             int impactTicks = usesItem ? 0 : rules.CalculateImpactTicks(skill.ImpactTicks, speed);
             _swings[user] = new Swing { SkillId = skill.Id, Target = intent.Target, ItemId = intent.ItemId, StartTick = tick, ImpactTick = tick + (uint)impactTicks, Level = level };
             _swings.SetComponentEnabled(user, true);

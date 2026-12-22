@@ -36,6 +36,7 @@ namespace Pit.Sim.Content
                 entry.ProjectileSpeed = definition.ProjectileSpeed;
                 entry.EffectId = _keys.ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key);
                 entry.EffectChancePermille = definition.EffectChancePermille;
+                entry.IsBasicAttack = ids.BasicAttacks.Contains(entry.Id);
                 entry.IsPassive = definition.IsPassive;
                 entry.IsToggle = definition.IsToggle;
                 entry.ToggleGroupId = string.IsNullOrEmpty(definition.ToggleGroup) ? default : new ContentId(definition.ToggleGroup);
@@ -364,9 +365,9 @@ namespace Pit.Sim.Content
         /// <summary>
         /// Skills used where no equipment is asked for, no level is kept and no mana is paid take no requirement (M2 [builder]),
         /// no raises (M3 [builder]) and no mana cost, and are no toggle, which nobody would switch there (M4): a class's basic
-        /// attack (a character can always swing, and it keeps one level), a consumable's use skill (a
-        /// potion works in any hands; its values are its level 1) and an enemy's basic attack and skills (enemies hold nothing,
-        /// count as level 1 and have no mana). An unknown key is left to the reference checks.
+        /// attack (a character can always swing, and it keeps one level), an item's (M5: the bow that names it is in hand), a
+        /// consumable's use skill (a potion works in any hands; its values are its level 1) and an enemy's basic attack and
+        /// skills (enemies hold nothing, count as level 1 and have no mana). An unknown key is left to the reference checks.
         /// </summary>
         public void RejectBadFixedSkills(ContentDefinitions definitions)
         {
@@ -378,6 +379,7 @@ namespace Pit.Sim.Content
             foreach (var item in definitions.Items)
             {
                 RejectBadFixedSkill(definitions.Skills, item.UseSkill, $"the use skill of item '{item.Key}'");
+                RejectBadFixedSkill(definitions.Skills, item.BasicAttackSkill, $"the basic attack of item '{item.Key}'");
             }
 
             foreach (var enemy in definitions.Enemies)
@@ -387,6 +389,47 @@ namespace Pit.Sim.Content
                 {
                     RejectBadFixedSkill(definitions.Skills, skillKey, $"a skill of enemy '{enemy.Key}'");
                 }
+            }
+        }
+
+        /// <summary>
+        /// A skill that is a basic attack of any class, enemy or item is nobody's ordinary skill (Plan 06 M5): no class starts
+        /// with it or learns it and no enemy uses it as a skill, since the cooldown it shares and its crits are a basic
+        /// attack's (SkillBlob.IsBasicAttack) in everyone's hands. A class may list its own among its skills, where it is
+        /// skipped.
+        /// </summary>
+        public void RejectOrdinaryBasicAttacks(ContentDefinitions definitions, KnownIds ids)
+        {
+            foreach (var characterClass in definitions.Classes)
+            {
+                foreach (var skillKey in characterClass.Skills)
+                {
+                    if (skillKey != characterClass.BasicAttackSkill)
+                    {
+                        RejectBasicAttack(skillKey, $"a skill of class '{characterClass.Key}'", ids);
+                    }
+                }
+
+                foreach (var learnable in characterClass.Learnable)
+                {
+                    RejectBasicAttack(learnable.Skill, $"a learnable skill of class '{characterClass.Key}'", ids);
+                }
+            }
+
+            foreach (var enemy in definitions.Enemies)
+            {
+                foreach (var skillKey in enemy.Skills)
+                {
+                    RejectBasicAttack(skillKey, $"a skill of enemy '{enemy.Key}'", ids);
+                }
+            }
+        }
+
+        private void RejectBasicAttack(string skillKey, string use, KnownIds ids)
+        {
+            if (ids.BasicAttacks.Contains(new ContentId(skillKey)))
+            {
+                throw new ArgumentOutOfRangeException(nameof(skillKey), $"Skill '{skillKey}' is {use} and a class's, an enemy's or an item's basic attack; a basic attack is no ordinary skill.");
             }
         }
 

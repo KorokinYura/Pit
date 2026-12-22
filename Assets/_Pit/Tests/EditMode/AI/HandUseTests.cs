@@ -151,7 +151,9 @@ namespace Pit.Tests.AI
         public void ManualIdle_ShootsInReach()
         {
             var content = ShotContent();
-            content.Classes.Find(c => c.Key == "warrior").BasicAttackSkill = "shoot";
+            var warrior = content.Classes.Find(c => c.Key == "warrior");
+            warrior.BasicAttackSkill = "shoot";
+            warrior.Skills.Remove("slash");
             using var sim = HandUseWorld(content);
             var hero = Hero(sim);
             sim.SpawnEnemy("rat", "arena", _behindTree);

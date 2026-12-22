@@ -58,7 +58,7 @@ namespace Pit.Sim.AI
         {
             _characters = SystemAPI.QueryBuilder()
                 .WithAll<Character, PersistentId, LocalTransform, BodyRadius, LocationId, Control, SearchRadius>()
-                .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot>()
+                .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot, EquipmentSlot>()
                 .WithAllRW<ManualOrder, DroppedTarget>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
                 .WithPresent<Swing>()
@@ -142,6 +142,7 @@ namespace Pit.Sim.AI
                 Velocities = SystemAPI.GetComponentLookup<PhysicsVelocity>(true),
                 GroundItems = SystemAPI.GetComponentLookup<GroundItem>(true),
                 Inventories = SystemAPI.GetBufferLookup<InventorySlot>(true),
+                Equipment = SystemAPI.GetBufferLookup<EquipmentSlot>(true),
                 Healths = healths,
                 Stats = stats,
                 HealThresholds = SystemAPI.GetComponentLookup<HealThreshold>(true),
@@ -230,16 +231,15 @@ namespace Pit.Sim.AI
 
         private void Decide(Entity character, in NavGridView map, NativeArray<Entity> enemies, NativeArray<Entity> items, ref DecisionContext context)
         {
-            int classIndex = context.Content.Value.FindClass(context.Characters[character].ClassId);
-            if (classIndex < 0)
+            if (context.Content.Value.FindClass(context.Characters[character].ClassId) < 0)
             {
                 // A class removed from content since the character was saved: nothing sensible to do.
                 context.MoveIntents.SetComponentEnabled(character, false);
                 return;
             }
 
-            ref var characterClass = ref context.Content.Value.Classes[classIndex];
-            ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(characterClass.BasicAttackSkillId)];
+            var basicAttackId = default(WeaponAttack).Of(context.Characters[character].ClassId, context.Equipment[character], ref context.Content.Value);
+            ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(basicAttackId)];
             if (context.IsFollowingOrders(character))
             {
                 _manualOrders.FollowManualOrder(character, ref basicAttack, ref context);
