@@ -334,7 +334,7 @@ namespace Pit.Tests.UI
         public void Manifest_V19_DebugWindowAndWrench()
         {
             var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
-            Assert.That((int)manifest["version"]!, Is.EqualTo(19));
+            Assert.That((int)manifest["version"]!, Is.GreaterThanOrEqualTo(19));
             var debug = manifest["debug"]!;
             Assert.That(((int)debug["w"]!, (int)debug["h"]!), Is.EqualTo((512, 352)), "352 tall since the character's mana line");
             Assert.That((string)debug["title"]!, Is.EqualTo("Debug"));

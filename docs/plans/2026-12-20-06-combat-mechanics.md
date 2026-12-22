@@ -614,7 +614,7 @@ Note from Task 1: `HealGroupSystem` fills mana too and refuses only a group that
 
 **Reviewers:** none of its own; the imports are reviewed with Tasks 4 and 6.
 
-Drawn in the cloud (`/mnt/project-files/art/ui/`, `icons.py` and a `kit_p06m4.py`), pushed as PNGs with their manifest entries on `plan06-m4-mana-art`, merged by the PC session before Task 4. Icons 32×32: `mana_potion` (the healing potion's bottle, blue), `sapphire_ring`, `jade_necklace`, `berserker_stance`, `guard_stance`; effect icons 10×10: `berserker_stance_fx`, `guard_stance_fx`; `slot_toggle_on`, `slot_toggle_asleep`.
+Drawn in the cloud (`/mnt/project-files/art/ui/`, `icons.py` and a `kit_p06m4.py`), pushed as PNGs with their manifest entries on `plan06-m4-mana-art`, merged by the PC session before Task 4. Icons 32×32: `mana_potion` (the healing potion's bottle, blue), `sapphire_ring`, `jade_necklace`, `berserker_stance`, `guard_stance`; effect icons 10×10: `berserker_stance_fx`, `guard_stance_fx`; `slot_toggle_on`, `slot_toggle_asleep` (a steady gold ring, so it is not taken for the loop's running green light).
 
 ### M4 end
 
