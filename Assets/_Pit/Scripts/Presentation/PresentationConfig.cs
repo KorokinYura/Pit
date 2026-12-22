@@ -126,7 +126,7 @@ namespace Pit.Presentation
         public Color EnemyCritColor;
         [Tooltip("Damage to a character, crit or not.")]
         public Color CharacterHitColor;
-        [Tooltip("Health restored, to anyone.")]
+        [Tooltip("Health restored, to anyone, and health regenerated.")]
         public Color HealColor;
         [Tooltip("Height of a number's letters (one em), in screen tiles; drawn at the nearest size where a font pixel is whole screen pixels.")]
         public float NumberSize;

@@ -7,6 +7,7 @@ using Pit.Authoring;
 using Pit.Sim.Content;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.Common;
@@ -67,11 +68,32 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void ManaBar_HiddenWithoutMana()
+        public void Draw_ManaBar_ShareAndText()
         {
             _stage.Refresh();
+            var view = _stage.View;
+            Assert.That(view.ManaFill.isActiveAndEnabled, Is.True);
+            Assert.That((view.ManaText.text, view.ManaFill.fillAmount), Is.EqualTo(("100 / 100", 1f)));
 
-            Assert.That(_stage.View.ManaBar.activeSelf, Is.False);
+            _stage.Sim.EntityManager.SetComponentData(_stage.Hero, new Mana { Current = 40 });
+            _stage.Refresh();
+
+            Assert.That((view.ManaText.text, view.ManaFill.fillAmount), Is.EqualTo(("40 / 100", 0.4f)));
+            Assert.That(view.ManaText.color, Is.EqualTo(view.HealthText.color), "as the health's");
+        }
+
+        [Test]
+        public void NoCharacter_ManaBarEmpty()
+        {
+            _stage.Refresh();
+            Assert.That(_stage.View.ManaText.text, Is.Not.Empty, "precondition: drawn");
+            _stage.Sim.Recall(_stage.Sim.EntityManager.GetComponentData<GroupMember>(_stage.Hero).Group);
+            _stage.Refresh();
+
+            Assert.That(_stage.Snapshot.IsEmpty, Is.True, "precondition");
+            Assert.That(_stage.View.ManaText.text, Is.Empty);
+            Assert.That(_stage.View.ManaFill.fillAmount, Is.Zero);
+            Assert.That(_stage.View.ManaFill.isActiveAndEnabled, Is.True, "the empty track stays, as the health bar's");
         }
 
         [Test]
@@ -127,6 +149,8 @@ namespace Pit.Tests.UI
             view.Name.text = "mark";
             view.HealthText.text = "mark";
             view.HealthFill.fillAmount = 0.123f;
+            view.ManaText.text = "mark";
+            view.ManaFill.fillAmount = 0.123f;
             view.LevelText.text = "mark";
             view.ExperienceText.text = "mark";
             view.ExperienceFill.fillAmount = 0.123f;
@@ -143,6 +167,8 @@ namespace Pit.Tests.UI
             Assert.That(view.Name.text, Is.EqualTo("mark"));
             Assert.That(view.HealthText.text, Is.EqualTo("mark"));
             Assert.That(view.HealthFill.fillAmount, Is.EqualTo(0.123f));
+            Assert.That(view.ManaText.text, Is.EqualTo("mark"));
+            Assert.That(view.ManaFill.fillAmount, Is.EqualTo(0.123f));
             Assert.That(view.LevelText.text, Is.EqualTo("mark"));
             Assert.That(view.ExperienceText.text, Is.EqualTo("mark"));
             Assert.That(view.ExperienceFill.fillAmount, Is.EqualTo(0.123f));
@@ -649,7 +675,8 @@ namespace Pit.Tests.UI
             var health = (RectTransform)_stage.View.HealthFill.transform.parent;
 
             AssertPlace(health, vitals["hp"]!["x"]!, vitals["y"]!, vitals["hp"]!["w"]!, vitals["h"]!);
-            AssertPlace((RectTransform)_stage.View.ManaBar.transform, vitals["mana"]!["x"]!, vitals["y"]!, vitals["mana"]!["w"]!, vitals["h"]!);
+            var mana = (RectTransform)_stage.View.ManaFill.transform.parent;
+            AssertPlace(mana, vitals["mana"]!["x"]!, vitals["y"]!, vitals["mana"]!["w"]!, vitals["h"]!);
             var place = bar["layoutLock"]!;
             var experience = (RectTransform)_stage.View.ExperienceFill.transform.parent;
             AssertPlace(experience, bar["xp"]!["x"]!, bar["xp"]!["y"]!, bar["xp"]!["w"]!, bar["xp"]!["h"]!);
@@ -660,6 +687,7 @@ namespace Pit.Tests.UI
             float inset = (float)vitals["fillInset"]!;
             Assert.That(_stage.View.ExperienceFill.rectTransform.rect.size, Is.EqualTo(experience.rect.size - new Vector2(2f * inset, 2f * inset)));
             Assert.That(_stage.View.HealthFill.rectTransform.rect.size, Is.EqualTo(health.rect.size - new Vector2(2f * inset, 2f * inset)));
+            Assert.That(_stage.View.ManaFill.rectTransform.rect.size, Is.EqualTo(mana.rect.size - new Vector2(2f * inset, 2f * inset)));
         }
 
         private long XpToNext(int level)

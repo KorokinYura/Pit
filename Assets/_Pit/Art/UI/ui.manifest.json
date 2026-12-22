@@ -1672,7 +1672,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "fill, 8 px tall; Image Filled Horizontal (or Simple stretched); hidden until mana exists"
+      "note": "fill, 8 px tall; Image Filled Horizontal (or Simple stretched)"
     },
     {
       "name": "bar_tuck_shadow_left",
@@ -4775,7 +4775,7 @@
           "h": 5,
           "track": "bar_back_small",
           "fill": "bar_mana_small",
-          "note": "the place is kept; drawn once mana exists"
+          "fillInset": 1
         },
         "effects": {
           "x": "the panel's right edge + 2",
@@ -7183,7 +7183,8 @@
   "debug": {
     "title": "Debug",
     "w": 512,
-    "h": 338,
+    "h": 352,
+    "note": "352 tall since Plan 06 M4 Task 2 (the character's mana line, 14 px; was 338)",
     "coords": "x and y in the content rect (window.content); a column's parts in that column's rect (left at x 0, right at its x); w and h of the whole window",
     "firstPlace": {
       "anchor": "right",
@@ -7194,7 +7195,7 @@
       "x": 0,
       "y": 0,
       "w": 196,
-      "h": 306,
+      "h": 320,
       "status": {
         "x": 0,
         "y": 0,
@@ -7340,7 +7341,7 @@
           "x": 0,
           "y": 122,
           "w": 196,
-          "h": 184,
+          "h": 198,
           "sprite": "panel"
         },
         "row": {
@@ -7368,7 +7369,7 @@
       "x": 206,
       "y": 0,
       "w": 292,
-      "h": 306,
+      "h": 320,
       "name": {
         "x": 0,
         "y": 0,
@@ -7406,6 +7407,16 @@
         "dead": "HP: dead",
         "widest": "HP 99,999 / 99,999"
       },
+      "mp": {
+        "x": 160,
+        "y": 28,
+        "w": 132,
+        "h": 12,
+        "color": "digits",
+        "format": "MP e / f",
+        "widest": "MP 99,999 / 99,999",
+        "note": "empty for a dead character"
+      },
       "empty": {
         "x": 0,
         "y": 0,
@@ -7413,19 +7424,19 @@
         "h": 12,
         "color": "disabled",
         "text": "No character selected.",
-        "note": "with nobody selected: this line in place of the four above; off (button_disabled, the field's text dim, the tip 'Select a character.'): the XP field, Add XP, To next level; the slots dimmed (slot_disabled), a click gives nothing; the filter tabs, the search and the count stay live; the bag panel says the same line"
+        "note": "with nobody selected: this line in place of the five above; off (button_disabled, the field's text dim, the tip 'Select a character.'): the XP field, Add XP, To next level; the slots dimmed (slot_disabled), a click gives nothing; the filter tabs, the search and the count stay live; the bag panel says the same line"
       },
       "giveXp": {
         "label": {
           "x": 0,
-          "y": 30,
+          "y": 44,
           "h": 16,
           "text": "XP",
           "color": "text"
         },
         "field": {
           "x": 22,
-          "y": 30,
+          "y": 44,
           "w": 70,
           "h": 16,
           "sprites": [
@@ -7440,7 +7451,7 @@
         },
         "add": {
           "x": 96,
-          "y": 30,
+          "y": 44,
           "w": 64,
           "h": 16,
           "label": "Add XP",
@@ -7453,7 +7464,7 @@
         },
         "next": {
           "x": 164,
-          "y": 30,
+          "y": 44,
           "w": 92,
           "h": 16,
           "label": "To next level",
@@ -7467,7 +7478,7 @@
       },
       "filter": {
         "x": 0,
-        "y": 52,
+        "y": 66,
         "label": {
           "x": 194,
           "y": 5,
@@ -7478,7 +7489,7 @@
       },
       "search": {
         "x": 0,
-        "y": 78,
+        "y": 92,
         "w": 180,
         "h": 14,
         "note": "the shop's search field (shop.search: sprites, icon, text, placeholder 'Search')"
@@ -7486,14 +7497,14 @@
       "count": {
         "label": {
           "x": 190,
-          "y": 77,
+          "y": 91,
           "h": 16,
           "text": "Count",
           "color": "text"
         },
         "field": {
           "x": 226,
-          "y": 77,
+          "y": 91,
           "w": 40,
           "h": 16,
           "sprites": [
@@ -7509,7 +7520,7 @@
       },
       "grid": {
         "x": 0,
-        "y": 96,
+        "y": 110,
         "w": 292,
         "h": 120,
         "sprite": "panel",
@@ -7540,7 +7551,7 @@
       "bag": {
         "header": {
           "x": 0,
-          "y": 220,
+          "y": 234,
           "w": 292,
           "h": 16,
           "sprite": "row",
@@ -7554,7 +7565,7 @@
         },
         "panel": {
           "x": 0,
-          "y": 238,
+          "y": 252,
           "w": 292,
           "h": 68,
           "sprite": "panel"

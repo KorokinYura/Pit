@@ -71,7 +71,7 @@ namespace Pit.Tests.Support
                 Locations = new SendableLocations(Sim.World, Assets);
                 Clock = new TickClock(Sim.World);
                 _rosterClock = new WrittenWorldClock(Sim);
-                Roster = new RosterReader(Sim.World, Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(Sim.World), Load);
+                Roster = new CharacterReads(Sim.World).CreateRoster(Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), Load);
                 Quests = new QuestsReader(Sim.World, Assets);
                 _rig = new PresentationRig();
                 var projection = new IsoProjection(_rig.Scene);

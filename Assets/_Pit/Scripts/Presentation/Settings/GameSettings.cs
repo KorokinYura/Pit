@@ -30,6 +30,9 @@ namespace Pit.Presentation.Settings
 
         public bool ShowHealNumbers { get; set; } = true;
 
+        /// <summary>The numbers of regenerated health, which <see cref="ShowHealNumbers"/> doesn't switch.</summary>
+        public bool ShowRegenNumbers { get; set; }
+
         public PathDisplay Paths { get; set; } = PathDisplay.Selected;
 
         public WindowMode Window { get; set; } = WindowMode.Fullscreen;

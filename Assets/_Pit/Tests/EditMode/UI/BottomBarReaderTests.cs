@@ -307,6 +307,51 @@ namespace Pit.Tests.UI
             Assert.That((stage.Snapshot.Health, stage.Snapshot.MaxHealth), Is.EqualTo((0, entityManager.GetComponentData<FinalStats>(stage.Hero).Value.MaxHp)));
         }
 
+        [Test]
+        public void Read_Mana_FromUnit()
+        {
+            using var stage = new BottomBarStage();
+            Read(stage);
+            uint version = stage.Reader.Snapshot.Version;
+            stage.Sim.EntityManager.SetComponentData(stage.Hero, new Mana { Current = 40, Fraction = 50 });
+
+            Read(stage);
+
+            Assert.That((stage.Snapshot.Mana, stage.Snapshot.MaxMana), Is.EqualTo((40, 100)));
+            Assert.That(stage.Reader.Snapshot.Version, Is.EqualTo(version + 1), "nothing else changed");
+        }
+
+        [Test]
+        public void Read_Hub_FullMana()
+        {
+            using var stage = new BottomBarStage();
+            var entityManager = stage.Sim.EntityManager;
+            stage.Sim.Recall(entityManager.GetComponentData<GroupMember>(stage.Hero).Group);
+            stage.Select();
+            Assert.That(stage.Selection.TrySelect(stage.Hero), Is.True, "precondition");
+            Assert.That(entityManager.HasComponent<Mana>(stage.Hero), Is.False, "precondition: no unit");
+
+            Read(stage);
+
+            Assert.That((stage.Snapshot.Mana, stage.Snapshot.MaxMana), Is.EqualTo((100, 100)));
+        }
+
+        /// <summary>As read in the frame it fell, before the selection lets it go.</summary>
+        [Test]
+        public void Read_Fallen_NoMana()
+        {
+            using var stage = new BottomBarStage();
+            stage.Sim.Recall(stage.Sim.EntityManager.GetComponentData<GroupMember>(stage.Hero).Group);
+            stage.Select();
+            Assert.That(stage.Selection.TrySelect(stage.Hero), Is.True, "precondition");
+            stage.Sim.EntityManager.SetComponentEnabled<Fallen>(stage.Hero, true);
+
+            stage.Reader.Read();
+
+            Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Hero), "precondition");
+            Assert.That((stage.Snapshot.Mana, stage.Snapshot.MaxMana), Is.EqualTo((0, 100)));
+        }
+
         /// <summary>Out in a location, and in the hub.</summary>
         [Test]
         public void Experience_OfTheSelected([Values] bool isInHub)

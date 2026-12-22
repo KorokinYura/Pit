@@ -60,9 +60,10 @@ namespace Pit.Tests.Support
                 Rejections = new Rejections(Sim.World, _clock);
                 var orders = new CharacterOrders(Sim.World, Orders, _watched);
                 _rosterClock = new WrittenWorldClock(Sim);
-                Roster = new RosterReader(Sim.World, Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(Sim.World), Load);
+                var reads = new CharacterReads(Sim.World);
+                Roster = reads.CreateRoster(Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), Load);
                 Parts = new UiParts(Ui, Assets, Controls, Selection);
-                Reader = new BottomBarReader(Sim.World, Selection, Parts.Looks, Roster, new CharacterHealth(Sim.World));
+                Reader = reads.CreateBar(Selection, Parts.Looks, Roster);
                 View = Object.Instantiate(Ui.Config.BottomBarPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.SkillTooltip, Parts.Drag);
                 Controller = new BottomBarController(View, Reader, orders, Bar, Assets, Parts.Looks, Ui.CreateStack(), Rejections, Controls, Keys, Ui.Config, Parts.Drag);

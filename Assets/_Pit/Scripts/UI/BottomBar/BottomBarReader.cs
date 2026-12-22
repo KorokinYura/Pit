@@ -28,6 +28,7 @@ namespace Pit.UI.BottomBar
         private readonly SlotLooks _looks;
         private readonly RosterReader _roster;
         private readonly CharacterHealth _health;
+        private readonly CharacterMana _mana;
         private readonly EntityQuery _clock;
         private readonly EntityQuery _content;
         private readonly EntityQuery _rules;
@@ -38,13 +39,14 @@ namespace Pit.UI.BottomBar
         // Filled at every walk; changes places with the shown one when it differs.
         private BottomBarSnapshot _next = new BottomBarSnapshot();
 
-        public BottomBarReader(World world, Selection selection, SlotLooks looks, RosterReader roster, CharacterHealth health)
+        public BottomBarReader(World world, Selection selection, SlotLooks looks, RosterReader roster, CharacterHealth health, CharacterMana mana)
         {
             _entityManager = world.EntityManager;
             _selection = selection;
             _looks = looks;
             _roster = roster;
             _health = health;
+            _mana = mana;
             // Owned by the world and disposed with it.
             _clock = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
             _content = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
@@ -111,6 +113,7 @@ namespace Pit.UI.BottomBar
             _next.Id = _entityManager.GetComponentData<PersistentId>(character).Value;
             _next.Name = _entityManager.GetComponentData<CharacterName>(character).Value;
             (_next.Health, _next.MaxHealth, _) = _health.Read(character);
+            (_next.Mana, _next.MaxMana) = _mana.Read(character);
             if (_roster.Snapshot.Value.TryFindCharacter(character, out var listed))
             {
                 _next.Level = listed.Level;

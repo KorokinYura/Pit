@@ -70,7 +70,7 @@ namespace Pit.Tests.UI.Settings
                 string path = Path.Combine(directory, "settings.json");
                 var defaults = new SettingsDefaults(TestSettings.Make());
                 var lines = Catalog.Categories.SelectMany(category => category.Sections).SelectMany(section => section.Lines).ToList();
-                Assert.That(lines.Count(line => line.Kind != SettingsLineKind.Note), Is.EqualTo(5), "two switches, two choices, the stepper");
+                Assert.That(lines.Count(line => line.Kind != SettingsLineKind.Note), Is.EqualTo(6), "three switches, two choices, the stepper");
                 for (int index = 0; index < lines.Count; index++)
                 {
                     var kind = lines[index].Kind;
@@ -132,6 +132,7 @@ namespace Pit.Tests.UI.Settings
             var built = TestSettings.Make();
             built.ShowDamageNumbers = false;
             built.ShowHealNumbers = false;
+            built.ShowRegenNumbers = true;
             built.Paths = PathDisplay.All;
             built.Window = WindowMode.Windowed;
             built.AutosaveMinutes = 0;
@@ -140,7 +141,7 @@ namespace Pit.Tests.UI.Settings
 
             Assert.That(lines.Select(line => (line.Label, line.Default)), Is.EqualTo(new[]
             {
-                ("Damage numbers", 0), ("Heal numbers", 0), ("Path display", 2), ("Window mode", 1), ("Autosave", 3),
+                ("Damage numbers", 0), ("Heal numbers", 0), ("Regeneration numbers", 1), ("Path display", 2), ("Window mode", 1), ("Autosave", 3),
             }));
             Assert.That(catalog.Categories.Select(category => category.IsDefault), Has.All.False, "the live settings are the shipped ones");
         }
@@ -276,6 +277,41 @@ namespace Pit.Tests.UI.Settings
             _stage.Refresh();
             Assert.That(view.Reset.interactable, Is.False);
             Assert.That(Line(view, "Damage numbers").Switch!.IsOn, Is.True, "drawn");
+        }
+
+        /// <summary>Under the heal numbers' switch; off until the player asks for it.</summary>
+        [Test]
+        public void RegenNumbers_OffByDefault()
+        {
+            var view = Open();
+            Assert.That(view.LinesOf(0).Select(line => line.Line.Label).Take(3), Is.EqualTo(new[] { "Damage numbers", "Heal numbers", "Regeneration numbers" }));
+            var line = Line(view, "Regeneration numbers");
+            Assert.That((_stage.Settings.ShowRegenNumbers, line.Switch!.IsOn), Is.EqualTo((false, false)));
+            _stage.Hover(line.Tip);
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Show the health a character regenerates."));
+
+            line.Switch.onClick.Invoke();
+            _stage.Refresh();
+
+            Assert.That((_stage.Settings.ShowRegenNumbers, line.Switch.IsOn), Is.EqualTo((true, true)));
+            Assert.That(_stage.Settings.ShowHealNumbers, Is.True, "a switch of its own");
+            Assert.That(_stage.SettingsStore.Saved.Select(saved => saved.ShowRegenNumbers), Is.EqualTo(new[] { true }));
+        }
+
+        [Test]
+        public void Reset_RegenNumbersOff()
+        {
+            var view = Open();
+            Line(view, "Regeneration numbers").Switch!.onClick.Invoke();
+            _stage.Refresh();
+            Assert.That(view.Reset.interactable, Is.True);
+
+            view.Reset.onClick.Invoke();
+            _stage.Refresh();
+
+            Assert.That(_stage.Settings.ShowRegenNumbers, Is.False);
+            Assert.That(Line(view, "Regeneration numbers").Switch!.IsOn, Is.False);
+            Assert.That(view.Reset.interactable, Is.False);
         }
 
         /// <summary>

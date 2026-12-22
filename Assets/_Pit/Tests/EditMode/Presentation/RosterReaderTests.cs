@@ -48,7 +48,7 @@ namespace Pit.Tests.Presentation
             _config.InCombatSeconds = 2f;
             _clock = new TickClock(_sim.World);
             _load = new LoadStatus();
-            _reader = new RosterReader(_sim.World, new ContentAssetIndex(_catalog), _clock, _config, new CharacterHealth(_sim.World), _load);
+            _reader = new CharacterReads(_sim.World).CreateRoster(new ContentAssetIndex(_catalog), _clock, _config, _load);
         }
 
         [TearDown]
@@ -551,7 +551,7 @@ namespace Pit.Tests.Presentation
         {
             var hero = GroupInArena(out _);
             Add<EffectAsset>("poison").IsDebuff = true;
-            _reader = new RosterReader(_sim.World, new ContentAssetIndex(_catalog), _clock, _config, new CharacterHealth(_sim.World), _load);
+            _reader = new CharacterReads(_sim.World).CreateRoster(new ContentAssetIndex(_catalog), _clock, _config, _load);
             var character = _sim.EntityManager.GetComponentData<Character>(hero);
             character.Xp = 7;
             _sim.EntityManager.SetComponentData(hero, character);

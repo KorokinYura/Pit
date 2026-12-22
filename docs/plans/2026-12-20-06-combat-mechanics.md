@@ -504,7 +504,7 @@ What the balance looks like, for the report and not to be tuned: 100 mana, 0.2 b
 - Consumes: Task 1's `Mana`, `FinalStats.MaxMana`, `HealEvent.IsRegeneration`.
 - Produces: `CharacterMana.Read(Entity character) → (int Current, int Max)`: the unit's, full in the hub, 0 for a fallen one; `BottomBarSnapshot.Mana`, `MaxMana`; `RosterCharacter.Mana`, `MaxMana`, `ManaShare`; `GameSettings.ShowRegenNumbers`, false at first and in a settings file without it.
 
-The bottom bar's mana bar shows `40/100` as the health bar does; the member's thin bar (`bar_mana_small`) has no text, its tooltip gains "Mana 40/100". The setting's line, under the heal numbers': "Regeneration numbers", tooltip "Show the health a character regenerates." A regeneration number is a heal number (green, `HealColor`) and follows only its own switch.
+The bottom bar's mana bar shows `40 / 100` as the health bar does; the member's thin bar (`bar_mana_small`) has no text, its tooltip gains the line "Mana: 40/100" under the health's (a dead one's still says only "Dead"). The member's health bar takes the thin art too (`bar_health_small` in `bar_back_small`, as the manifest says). The setting's line, under the heal numbers': "Regeneration numbers", tooltip "Show the health a character regenerates." A regeneration number is a heal number (green, `HealColor`) and follows only its own switch.
 
 Note from Task 1: `HealGroupSystem` fills mana too and refuses only a group that lacks neither health nor mana, while the debug panel's Heal group button (`DebugController.IsWhole`) still asks health alone, since the roster has no mana yet: once `RosterCharacter` has it, `IsWhole` asks both.
 

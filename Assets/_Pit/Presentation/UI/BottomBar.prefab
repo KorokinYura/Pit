@@ -2426,7 +2426,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &4185835974451755291
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3020,7 +3020,8 @@ MonoBehaviour:
   Name: {fileID: 7920204791124201131}
   HealthFill: {fileID: 4199580106437647237}
   HealthText: {fileID: 6973415528996497248}
-  ManaBar: {fileID: 5120839195874777935}
+  ManaFill: {fileID: 7193270870009002589}
+  ManaText: {fileID: 4397618821451581458}
   ExperienceFill: {fileID: 7780921132451459197}
   ExperienceText: {fileID: 2255419982735149595}
   ExperiencePixels: {fileID: 3533837873160499594}

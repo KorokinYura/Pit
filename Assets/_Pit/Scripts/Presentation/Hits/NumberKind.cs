@@ -6,5 +6,7 @@ namespace Pit.Presentation.Hits
         Damage = 0,
         CritDamage = 10,
         Heal = 20,
+        /// <summary>Drawn as a heal, with a display switch of its own.</summary>
+        Regeneration = 30,
     }
 }

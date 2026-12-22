@@ -114,6 +114,56 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void Member_ManaBar_Share()
+        {
+            var group = _stage.CreateGroup(1, "arena");
+            _stage.Refresh();
+            var member = _stage.MembersOf(_stage.Shown[0])[0];
+            Assert.That(member.ManaFill.fillAmount, Is.EqualTo(1f), "full on arrival");
+
+            _stage.Sim.EntityManager.SetComponentData(_stage.Member(group, 0), new Mana { Current = 40 });
+            _stage.Refresh();
+
+            Assert.That((member.Drawn.Mana, member.Drawn.MaxMana), Is.EqualTo((40, 100)));
+            Assert.That(member.ManaFill.fillAmount, Is.EqualTo(0.4f));
+            Assert.That(member.HealthFill.fillAmount, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void Member_Dead_ManaEmpty()
+        {
+            var group = _stage.CreateGroup(2, "arena");
+            _stage.Refresh();
+            var members = _stage.MembersOf(_stage.Shown[0]);
+            Assert.That(members[1].ManaFill.fillAmount, Is.EqualTo(1f), "precondition");
+
+            _stage.Sim.RequestDamage(_stage.Member(group, 1), 100000);
+            _stage.Sim.Tick();
+            _stage.Refresh();
+
+            Assert.That(members[1].Drawn.IsDead, Is.True, "precondition");
+            Assert.That(members[1].ManaFill.fillAmount, Is.Zero);
+            Assert.That(members[0].ManaFill.fillAmount, Is.EqualTo(1f));
+        }
+
+        /// <summary>Under the health; a change of the mana alone reaches the shown tooltip.</summary>
+        [Test]
+        public void Member_Tooltip_HasMana()
+        {
+            var group = _stage.CreateGroup(1, "arena");
+            _stage.Refresh();
+            var member = _stage.MembersOf(_stage.Shown[0])[0];
+            _stage.Hover(member);
+            int health = member.Drawn.MaxHealth;
+            Assert.That(_stage.Tooltip.Description.text, Does.EndWith($"\nHealth: {health}/{health}\nMana: 100/100\nRight click: inventory"));
+
+            _stage.Sim.EntityManager.SetComponentData(_stage.Member(group, 0), new Mana { Current = 40 });
+            _stage.Refresh();
+
+            Assert.That(_stage.Tooltip.Description.text, Does.EndWith($"\nHealth: {health}/{health}\nMana: 40/100\nRight click: inventory"));
+        }
+
+        [Test]
         public void Place_InTheTextColor()
         {
             _stage.CreateGroup(1);
@@ -458,14 +508,14 @@ namespace Pit.Tests.UI
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
             Assert.That(tooltip.Name.text, Is.EqualTo("hero1"));
             int max = member.Drawn.MaxHealth;
-            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"{member.Drawn.ClassName}, level 1\nExperience: 0/{member.Drawn.XpToNext}\nHealth: {max}/{max}\nRight click: inventory"));
+            Assert.That(default(DrawnText).Of(tooltip.Description), Is.EqualTo($"{member.Drawn.ClassName}, level 1\nExperience: 0/{member.Drawn.XpToNext}\nHealth: {max}/{max}\nMana: 100/100\nRight click: inventory"));
             Assert.That(Bounds(tooltip).xMin, Is.GreaterThanOrEqualTo(Bounds(_stage.View).xMax));
 
             _stage.Sim.RequestDamage(_stage.Member(group, 1), 7);
             _stage.Sim.Tick();
             _stage.Refresh();
             Assert.That(member.Drawn.Health, Is.LessThan(max));
-            Assert.That(tooltip.Description.text, Does.EndWith($"Health: {member.Drawn.Health}/{max}\nRight click: inventory"));
+            Assert.That(tooltip.Description.text, Does.EndWith($"Health: {member.Drawn.Health}/{max}\nMana: 100/100\nRight click: inventory"));
             _stage.Sim.RequestDamage(_stage.Member(group, 1), 100000);
             _stage.Sim.Tick();
             _stage.Refresh();
@@ -486,7 +536,7 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void MemberEntry_ClassIconNameHealth_ManaPlaceKept()
+        public void MemberEntry_ClassIconNameHealth_ManaUnderIt()
         {
             _stage.CreateGroup(2);
             _stage.Refresh();
@@ -495,7 +545,7 @@ namespace Pit.Tests.UI
             var icon = Bounds(member.ClassIcon);
             var name = Bounds(member.Name);
             var health = Bounds(member.HealthFill.transform.parent);
-            var mana = Bounds(member.ManaPlace);
+            var mana = Bounds(member.ManaFill.transform.parent);
 
             Assert.That(member.ClassIcon.enabled, Is.True);
             Assert.That(member.ClassIcon.sprite, Is.Not.Null);
@@ -503,10 +553,18 @@ namespace Pit.Tests.UI
             Assert.That(icon.xMax, Is.LessThan(name.xMin), "the icon on the left");
             Assert.That(icon.xMax, Is.LessThan(health.xMin));
             Assert.That(name.center.y, Is.GreaterThan(health.yMax), "the name over the bar");
-            Assert.That(mana.yMax, Is.LessThan(health.yMin), "the mana's place under it");
+            Assert.That(mana.yMax, Is.LessThan(health.yMin), "the mana bar under it");
             Assert.That(mana.size, Is.EqualTo(health.size));
             Assert.That(Holds(Bounds(member), mana), Is.True);
-            Assert.That(member.ManaPlace.GetComponentsInChildren<Graphic>(true), Is.Empty, "nothing there until mana exists");
+            Assert.That(Bounds(member.ManaFill).size, Is.EqualTo(Bounds(member.HealthFill).size));
+            // The thin art, whose rows are whole pixels at this height.
+            Assert.That((member.HealthFill.sprite.name, member.ManaFill.sprite.name), Is.EqualTo(("bar_health_small", "bar_mana_small")));
+            foreach (var fill in new[] { member.HealthFill, member.ManaFill })
+            {
+                Assert.That(fill.transform.parent.GetComponent<Image>().sprite.name, Is.EqualTo("bar_back_small"));
+            }
+
+            Assert.That(member.ManaFill.transform.parent.GetComponentsInChildren<Graphic>(true).Select(graphic => graphic.raycastTarget), Has.All.False, "the entry's button takes the pointer");
 
             // The dead mark's picture is empty in its first and last rows.
             float jaw = Bounds(member.Dead).yMin + 1f;
@@ -996,7 +1054,7 @@ namespace Pit.Tests.UI
             Assert.That(Place(members[0], members[0].ClassIcon), Is.EqualTo(PlaceOf(member["classIcon"]!)));
             Assert.That(Place(members[0], members[0].Leader.Crown), Is.EqualTo(PlaceOf(member["crown"]!)));
             Assert.That(Place(members[0], members[0].HealthFill.transform.parent), Is.EqualTo(PlaceOf(member["health"]!)));
-            Assert.That(Place(members[0], members[0].ManaPlace), Is.EqualTo(PlaceOf(member["mana"]!)));
+            Assert.That(Place(members[0], members[0].ManaFill.transform.parent), Is.EqualTo(PlaceOf(member["mana"]!)));
             Assert.That(Bounds(members[1].Name).xMin - Bounds(members[1]).xMin, Is.EqualTo((float)member["name"]!["x"]!).Within(0.01f));
             Assert.That(Bounds(members[0].Name).xMin - Bounds(members[1].Name).xMin, Is.EqualTo(13f).Within(0.01f), "the crown's room");
         }

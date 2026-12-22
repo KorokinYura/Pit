@@ -293,7 +293,7 @@ namespace Pit.Tests.Presentation
             var rat = sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
             entityManager.SetComponentData(rat, new EnemyTarget { Value = hero });
             var clock = new TickClock(sim.World);
-            var reader = new RosterReader(sim.World, rig.Assets, clock, rig.Config, new CharacterHealth(sim.World), new LoadStatus());
+            var reader = rig.CreateRoster(sim, clock);
             // A tick moves the global change version on, so a write after it would show.
             sim.Tick();
             var before = RosterVersions(entityManager, hero, pooled, group, rat);
@@ -312,6 +312,7 @@ namespace Pit.Tests.Presentation
         private List<uint> RosterVersions(EntityManager entityManager, Entity hero, Entity pooled, Entity group, Entity enemy)
         {
             var health = entityManager.GetComponentTypeHandle<Health>(true);
+            var mana = entityManager.GetComponentTypeHandle<Mana>(true);
             var dead = entityManager.GetComponentTypeHandle<Dead>(true);
             var groups = entityManager.GetComponentTypeHandle<Group>(true);
             var members = entityManager.GetBufferTypeHandle<GroupMemberEntry>(true);
@@ -326,7 +327,7 @@ namespace Pit.Tests.Presentation
             var groupChunk = entityManager.GetChunk(group);
             var versions = new List<uint>
             {
-                unit.GetChangeVersion(ref health), unit.GetChangeVersion(ref effects), unit.GetChangeVersion(ref dead),
+                unit.GetChangeVersion(ref health), unit.GetChangeVersion(ref mana), unit.GetChangeVersion(ref effects), unit.GetChangeVersion(ref dead),
                 groupChunk.GetChangeVersion(ref groups), groupChunk.GetChangeVersion(ref members), groupChunk.GetChangeVersion(ref groupName), groupChunk.GetChangeVersion(ref tactics), groupChunk.GetChangeVersion(ref ids),
                 locationChunk.GetChangeVersion(ref location),
                 entityManager.GetChunk(enemy).GetChangeVersion(ref target),
@@ -357,13 +358,14 @@ namespace Pit.Tests.Presentation
             var inventory = entityManager.GetBufferTypeHandle<InventorySlot>(true);
             var cooldowns = entityManager.GetBufferTypeHandle<SkillCooldown>(true);
             var health = entityManager.GetComponentTypeHandle<Health>(true);
+            var mana = entityManager.GetComponentTypeHandle<Mana>(true);
             var control = entityManager.GetComponentTypeHandle<Control>(true);
             // Read for the requirements' dimming and tooltip lines.
             var equipment = entityManager.GetBufferTypeHandle<EquipmentSlot>(true);
             return new[]
             {
                 chunk.GetChangeVersion(ref skillBar), chunk.GetChangeVersion(ref inventory), chunk.GetChangeVersion(ref cooldowns),
-                chunk.GetChangeVersion(ref health), chunk.GetChangeVersion(ref control), chunk.GetChangeVersion(ref equipment),
+                chunk.GetChangeVersion(ref health), chunk.GetChangeVersion(ref mana), chunk.GetChangeVersion(ref control), chunk.GetChangeVersion(ref equipment),
             };
         }
 

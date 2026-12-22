@@ -32,8 +32,8 @@ namespace Pit.UI.BottomBar
         public TMP_Text Name = null!;
         public Image HealthFill = null!;
         public TMP_Text HealthText = null!;
-        [Tooltip("Hidden until the game has mana.")]
-        public GameObject ManaBar = null!;
+        public Image ManaFill = null!;
+        public TMP_Text ManaText = null!;
         [Tooltip("The experience gained on the level.")]
         public Image ExperienceFill = null!;
         public TMP_Text ExperienceText = null!;
@@ -89,6 +89,8 @@ namespace Pit.UI.BottomBar
         private FixedString64Bytes _name;
         private int _health = -1;
         private int _maxHealth = -1;
+        private int _mana = -1;
+        private int _maxMana = -1;
         private int _level = -1;
         private long _xp = -1;
         private long _xpToNext = -1;
@@ -138,6 +140,7 @@ namespace Pit.UI.BottomBar
             _drag = drag;
             Name.color = config.TextColor;
             HealthText.color = config.DigitColor;
+            ManaText.color = config.DigitColor;
             ExperienceText.color = config.DigitColor;
             LevelText.color = config.DigitColor;
             // They lie on the bright gold.
@@ -196,6 +199,7 @@ namespace Pit.UI.BottomBar
             var snapshot = data.Value;
             DrawName(snapshot.Name);
             DrawHealth(snapshot);
+            DrawMana(snapshot);
             DrawExperience(snapshot);
             DrawPage(page, pageCount);
             // First: a slot redrawn below shows its tooltip with it.
@@ -325,14 +329,34 @@ namespace Pit.UI.BottomBar
 
             _health = health;
             _maxHealth = maxHealth;
-            HealthFill.fillAmount = maxHealth > 0 ? (float)health / maxHealth : 0f;
-            if (snapshot.IsEmpty)
+            DrawVital(HealthFill, HealthText, health, maxHealth, snapshot.IsEmpty);
+        }
+
+        private void DrawMana(BottomBarSnapshot snapshot)
+        {
+            int mana = snapshot.Mana;
+            int maxMana = snapshot.MaxMana;
+            if (mana == _mana && maxMana == _maxMana)
             {
-                HealthText.SetText("");
+                return;
+            }
+
+            _mana = mana;
+            _maxMana = maxMana;
+            DrawVital(ManaFill, ManaText, mana, maxMana, snapshot.IsEmpty);
+        }
+
+        /// <summary>A vital's bar and its numbers; with no character an empty bar without them.</summary>
+        private void DrawVital(Image fill, TMP_Text text, int current, int max, bool isEmpty)
+        {
+            fill.fillAmount = max > 0 ? (float)current / max : 0f;
+            if (isEmpty)
+            {
+                text.SetText("");
             }
             else
             {
-                HealthText.SetText("{0} / {1}", (float)health, (float)maxHealth);
+                text.SetText("{0} / {1}", (float)current, (float)max);
             }
         }
 
