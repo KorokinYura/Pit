@@ -13,12 +13,14 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Projectiles;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
+using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
@@ -63,6 +65,13 @@ namespace Pit.Tests.PlayMode
         // The follow camera's damping.
         private const float SettleSeconds = 1f;
         private const float WaitSeconds = 30f;
+        // A staged fight's frames, all as long, so a moment of it is the same in every run.
+        private const float StagedFrameSeconds = 0.01f;
+        // Where a blow's flash, trail, star and blood are all drawn.
+        private const float BlowSeconds = 0.04f;
+        // Longer than any effect or number lives.
+        private const float ClearSeconds = 1.2f;
+        private const int SwingTicks = 6;
 
         private readonly GameScenes _game = new GameScenes();
         private SimulatedKeyboard? _keyboard;
@@ -89,6 +98,7 @@ namespace Pit.Tests.PlayMode
         public IEnumerator TearDown()
         {
             Time.timeScale = _timeScale;
+            Time.captureDeltaTime = 0f;
             _keyboard?.Dispose();
             _keyboard = null;
             _screen?.Dispose();
@@ -282,7 +292,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(card.IsOpen, Is.True, "the bow's card is open");
             card.Box.Description.ForceMeshUpdate();
             Assert.That(card.Box.Description.GetParsedText(), Does.Contain("Shoots arrows: "), "the shot it gives");
-            Shoot("33-item-card-bow");
+            Shoot("37-item-card-bow");
         }
 
         /// <summary>
@@ -415,7 +425,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(last, Is.Not.Null, "a class in the list");
             Click(last!.Button);
             yield return Frames(3);
-            Shoot("40-tavern-last-class");
+            Shoot("44-tavern-last-class");
         }
 
         /// <summary>Esc with no window to close opens the settings. The first category's lines fit the panel, so its scroll bar is hidden. Then the tooltips of the two switches that share the healing between them.</summary>
@@ -499,7 +509,7 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             var hero = Selected();
             Time.timeScale = 0f;
-            WearHelmet(hero);
+            Wear(hero, EquipmentType.Helmet);
             var settings = _game.Container.Resolve<GameSettings>();
             bool showedHelmets = settings.ShowHelmets;
             _restore += () => settings.ShowHelmets = showedHelmets;
@@ -550,6 +560,60 @@ namespace Pit.Tests.PlayMode
             Shoot("32-enemies");
         }
 
+        /// <summary>
+        /// What a hit looks like, staged on the field's widest open ground, so every run gives the same pictures: the hero, on
+        /// the left, and an enemy whose swing has a trail hit each other in one tick; the hero lands a crit; it is healed; and a
+        /// crowd of every kind of enemy hits it from all sides. The blows are requests of set damage at the end of a swing
+        /// that uses no skill.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Hits()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Wear(hero, EquipmentType.OneHandedWeapon);
+            yield return StageFight(hero);
+            var views = _game.Container.Resolve<UnitViews>();
+            var effects = _game.Container.Resolve<HitEffects>();
+
+            var enemy = SpawnEnemies(hero, new[] { (KindWithTrail(), OnScreen(0.8f, 0f)) })[0];
+            yield return ShowLastBlood(hero, enemy);
+            yield return Strike(new[] { (hero, enemy, 9, false), (enemy, hero, 6, false) });
+            Assert.That((FlashOf(views, enemy), FlashOf(views, hero)), Is.EqualTo(((FlashKind?)FlashKind.Enemy, (FlashKind?)FlashKind.Character)), "both flash");
+            Assert.That(effects.ActiveCount, Is.EqualTo(8), "each its trail, star, blood and dust");
+            Shoot("33-hit");
+
+            yield return Step(ClearSeconds);
+            Assert.That(effects.ActiveCount, Is.Zero, "nothing of the last blow");
+            yield return Strike(new[] { (hero, enemy, 18, true) });
+            Assert.That(FlashOf(views, enemy), Is.EqualTo((FlashKind?)FlashKind.Enemy), "the enemy flashes");
+            Shoot("34-crit");
+
+            yield return Step(ClearSeconds);
+            var entityManager = _game.World.EntityManager;
+            entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) / 2 });
+            entityManager.AddComponentData(entityManager.CreateEntity(), new HealRequest { Target = hero, Amount = 20 });
+            yield return _game.NextTick();
+            yield return Step(BlowSeconds);
+            Assert.That((FlashOf(views, hero), effects.ActiveCount), Is.EqualTo(((FlashKind?)FlashKind.Heal, 1)), "the heal's flash and light");
+            Shoot("35-heal");
+
+            yield return Step(ClearSeconds);
+            entityManager.DestroyEntity(enemy);
+            entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) });
+            var crowd = SpawnEnemies(hero, RingOfEnemies());
+            var blows = new List<(Entity, Entity, int, bool)> { (hero, crowd[0], 9, false) };
+            foreach (var one in crowd)
+            {
+                blows.Add((one, hero, 3, false));
+            }
+
+            yield return Strike(blows);
+            Assert.That(FlashOf(views, hero), Is.EqualTo((FlashKind?)FlashKind.Character), "the hero flashes");
+            Assert.That(effects.ActiveCount, Is.GreaterThan(crowd.Count), "a star for each blow and more");
+            Shoot("36-crowd");
+        }
+
         /// <summary>A character with each weapon of the content that shoots (the bows) up from the hero, the camera as close as it goes; all is put back after.</summary>
         [UnityTest]
         public IEnumerator Bows()
@@ -567,7 +631,7 @@ namespace Pit.Tests.PlayMode
                 Assert.That(view!.Renderers[(int)UnitLayer.MainHand].enabled, Is.True, "with its bow");
             }
 
-            Shoot("34-field-bows");
+            Shoot("38-field-bows");
         }
 
         /// <summary>
@@ -591,7 +655,7 @@ namespace Pit.Tests.PlayMode
             yield return Frames(3);
             AssertOpenWindows(0);
             Assert.That(arrows.Count, Is.GreaterThanOrEqualTo(own + targets.Count), "every arrow is drawn");
-            Shoot("35-field-arrows");
+            Shoot("39-field-arrows");
         }
 
         /// <summary>
@@ -619,13 +683,13 @@ namespace Pit.Tests.PlayMode
 
             yield return Hover(lit);
             Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain("Shoots an arrow"));
-            Shoot("36-archer-shot");
+            Shoot("40-archer-shot");
             Leave(lit);
 
             yield return Hover(dimmed);
             string unmetNeed = default(ColorTag).Of(_game.Container.Resolve<UiConfig>().WarningColor) + "Weapon: ";
             Assert.That(_game.Container.Resolve<Tooltip>().Description.text, Does.Contain(unmetNeed));
-            Shoot("37-archer-shot-unusable");
+            Shoot("41-archer-shot-unusable");
         }
 
         /// <summary>
@@ -653,11 +717,11 @@ namespace Pit.Tests.PlayMode
             };
             yield return _game.NextTick();
             sender.OrderAttack(hero, target);
-            yield return ShootOnItsWay(hero, usable, "38-field-archer");
+            yield return ShootOnItsWay(hero, usable, "42-field-archer");
 
             ArmFor(hero, unusable);
             yield return _game.NextTick();
-            yield return ShootOnItsWay(hero, unusable, "39-field-archer-other-bow");
+            yield return ShootOnItsWay(hero, unusable, "43-field-archer-other-bow");
         }
 
         /// <summary>The game at the tour's size: Quick start's group in the field, watched, and no window open.</summary>
@@ -983,28 +1047,29 @@ namespace Pit.Tests.PlayMode
             Assert.That(bar.activeInHierarchy, Is.True, "the bar while it is taller");
         }
 
-        /// <summary>A setup shortcut, as <see cref="GameScenes.Dress"/>: the content's first helmet that has a look, on the hero; the tear-down puts its own back.</summary>
-        private void WearHelmet(Entity hero)
+        /// <summary>A setup shortcut, as <see cref="GameScenes.Dress"/>: the content's first item of the type that has a look, on the hero; the tear-down puts its own back.</summary>
+        private void Wear(Entity hero, EquipmentType type)
         {
             var entityManager = _game.World.EntityManager;
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
             var assets = _game.Container.Resolve<ContentAssetIndex>();
-            ContentId helmet = default;
-            for (int i = 0; i < content.Items.Length && helmet.IsNone; i++)
+            ContentId drawn = default;
+            for (int i = 0; i < content.Items.Length && drawn.IsNone; i++)
             {
                 ref var item = ref content.Items[i];
-                if (item.Equipment == EquipmentType.Helmet && assets.TryGetItem(item.Id, out var asset) && !asset!.Look.Worn.IsEmpty)
+                if (item.Equipment == type && assets.TryGetItem(item.Id, out var asset) && !asset!.Look.Worn.IsEmpty)
                 {
-                    helmet = item.Id;
+                    drawn = item.Id;
                 }
             }
 
-            Assert.That(helmet.IsNone, Is.False, "a helmet with a look");
-            int slot = default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet);
+            Assert.That(drawn.IsNone, Is.False, $"an item of type {type} with a look");
+            var kind = KindOf(type);
+            int slot = default(EquipmentLayout).SlotOf(kind);
             var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
             var previous = equipment[slot];
-            equipment[slot] = new EquipmentSlot { Kind = EquipmentSlotKind.Helmet, ItemId = helmet };
+            equipment[slot] = new EquipmentSlot { Kind = kind, ItemId = drawn };
             entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
             _restore += () =>
             {
@@ -1344,43 +1409,57 @@ namespace Pit.Tests.PlayMode
             Assert.That(view.Renderers[(int)UnitLayer.Hair].enabled, Is.EqualTo(!isDrawn), "its hair");
         }
 
-        /// <summary>
-        /// A setup shortcut, as the simulation's own spawns are made: one enemy of every kind, side by side up the screen from
-        /// the hero, clear of the trees below it. The tear-down takes them away.
-        /// </summary>
+        /// <summary>One enemy of every kind, side by side up the screen from the hero, clear of the trees below it.</summary>
         private List<Entity> LineUpEnemies(Entity hero)
         {
             const float Spacing = 1.6f;
+            int count = EnemyKinds();
+            var row = new (int Kind, float2 Offset)[count];
+            for (int i = 0; i < count; i++)
+            {
+                row[i] = (i, OnScreen((i - (count - 1) / 2f) * Spacing, 4f));
+            }
+
+            return SpawnEnemies(hero, row);
+        }
+
+        /// <summary>
+        /// A setup shortcut, as the simulation's own spawns are made: one enemy for each entry, of the kind at that index of the
+        /// content, at that offset from the unit, in the same order. The tear-down takes them away.
+        /// </summary>
+        private List<Entity> SpawnEnemies(Entity beside, IReadOnlyList<(int Kind, float2 Offset)> places)
+        {
             var entityManager = _game.World.EntityManager;
             using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             ref var content = ref contentQuery.GetSingleton<ContentDatabase>().Blob.Value;
             using var allocator = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
             using var library = entityManager.CreateEntityQuery(ComponentType.ReadWrite<ColliderLibraryEntry>());
             var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(library.GetSingletonEntity()));
-            var middle = entityManager.GetComponentData<LocalTransform>(hero).Position.xy;
-            int location = entityManager.GetSharedComponent<LocationId>(hero).Index;
-            var before = new HashSet<Entity>(_game.Living(location));
+            var middle = entityManager.GetComponentData<LocalTransform>(beside).Position.xy;
+            int location = entityManager.GetSharedComponent<LocationId>(beside).Index;
+            var ids = new List<ulong>();
             using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
             var factory = new UnitFactory(commands);
-            for (int i = 0; i < content.Enemies.Length; i++)
+            foreach (var (kind, offset) in places)
             {
-                ref var enemy = ref content.Enemies[i];
-                var position = middle + OnScreen((i - (content.Enemies.Length - 1) / 2f) * Spacing, 4f);
+                ref var enemy = ref content.Enemies[kind];
                 ulong id = allocator.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
-                factory.CreateEnemy(ref enemy, location, -1, position, id, colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies));
+                factory.CreateEnemy(ref enemy, location, -1, middle + offset, id, colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies));
+                ids.Add(id);
             }
 
             commands.Playback(entityManager);
-            var spawned = new List<Entity>();
+            var spawned = new List<Entity>(new Entity[ids.Count]);
             foreach (var unit in _game.Living(location))
             {
-                if (!before.Contains(unit))
+                int index = ids.IndexOf(entityManager.GetComponentData<PersistentId>(unit).Value);
+                if (index >= 0)
                 {
-                    spawned.Add(unit);
+                    spawned[index] = unit;
                 }
             }
 
-            Assert.That(spawned, Has.Count.EqualTo(content.Enemies.Length), "one of every enemy");
+            Assert.That(spawned, Has.None.EqualTo(Entity.Null), "every enemy asked for");
             _restore += () =>
             {
                 foreach (var unit in spawned)
@@ -1392,6 +1471,261 @@ namespace Pit.Tests.PlayMode
                 }
             };
             return spawned;
+        }
+
+        /// <summary>How many kinds of enemies the content has.</summary>
+        private int EnemyKinds()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            return query.GetSingleton<ContentDatabase>().Blob.Value.Enemies.Length;
+        }
+
+        /// <summary>The content's first enemy whose swing leaves a trail.</summary>
+        private int KindWithTrail()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var enemies = ref query.GetSingleton<ContentDatabase>().Blob.Value.Enemies;
+            var looks = _game.Container.Resolve<UnitLooks>();
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                if (looks.ForEnemy(enemies[i].Id).Trail != SwingTrail.None)
+                {
+                    return i;
+                }
+            }
+
+            Assert.Fail("an enemy whose swing leaves a trail");
+            return -1;
+        }
+
+        /// <summary>Enemies of every kind in turn, evenly around the unit, the first at its right.</summary>
+        private (int Kind, float2 Offset)[] RingOfEnemies()
+        {
+            const int Count = 8;
+            const float Radius = 1.7f;
+            int kinds = EnemyKinds();
+            var ring = new (int Kind, float2 Offset)[Count];
+            for (int i = 0; i < Count; i++)
+            {
+                math.sincos(math.PI * 2f * i / Count - math.PI / 4f, out float y, out float x);
+                ring[i] = (i % kinds, new float2(x, y) * Radius);
+            }
+
+            return ring;
+        }
+
+        /// <summary>
+        /// The hero alone on the widest open ground of the location, whole, standing, and the game still between the test's
+        /// steps, each frame as long as the others. The enemies and the loot are out of the world, nobody decides or spawns,
+        /// and the canvas and the regeneration's numbers, which go by when the game started, aren't drawn. All of it is put back after.
+        /// </summary>
+        private IEnumerator StageFight(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            int location = entityManager.GetSharedComponent<LocationId>(hero).Index;
+            SetSpawns(false);
+            _game.SetDecisions(false);
+            _restore += () =>
+            {
+                _game.SetDecisions(true);
+                SetSpawns(true);
+            };
+            TakeAwayOthers(location);
+
+            var canvas = _game.Container.Resolve<Canvas>();
+            var settings = _game.Container.Resolve<GameSettings>();
+            bool showedRegen = settings.ShowRegenNumbers;
+            canvas.enabled = false;
+            settings.ShowRegenNumbers = false;
+            _restore += () =>
+            {
+                canvas.enabled = true;
+                settings.ShowRegenNumbers = showedRegen;
+            };
+
+            var transform = entityManager.GetComponentData<LocalTransform>(hero);
+            var health = entityManager.GetComponentData<Health>(hero);
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    entityManager.SetComponentData(hero, transform);
+                    entityManager.SetComponentData(hero, health);
+                }
+            };
+            var place = transform;
+            place.Position.xy = WidestOpenGround(_game.NavGrid(_game.FindLocation(location)));
+            entityManager.SetComponentData(hero, place);
+            entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) });
+            entityManager.SetComponentEnabled<MoveIntent>(hero, false);
+            entityManager.SetComponentEnabled<Swing>(hero, false);
+
+            Time.captureDeltaTime = StagedFrameSeconds;
+            // The camera comes to rest and what the fight before left is gone.
+            yield return Step(ClearSeconds + SettleSeconds * 3f);
+            yield return WaitUntil(() => _game.Container.Resolve<UnitViews>().CorpseCount == 0, "the corpses are gone");
+            Time.timeScale = 0f;
+        }
+
+        /// <summary>The location's enemies and ground items are disabled, so nothing sees them; the tear-down enables them.</summary>
+        private void TakeAwayOthers(int location)
+        {
+            var entityManager = _game.World.EntityManager;
+            var taken = new List<Entity>();
+            foreach (var unit in _game.Living(location))
+            {
+                if (entityManager.GetComponentData<Team>(unit).Value == TeamKind.Enemies)
+                {
+                    taken.Add(unit);
+                }
+            }
+
+            using var items = entityManager.CreateEntityQuery(ComponentType.ReadOnly<GroundItem>(), ComponentType.ReadOnly<LocationId>());
+            items.SetSharedComponentFilter(new LocationId { Index = location });
+            using var loot = items.ToEntityArray(Unity.Collections.Allocator.Temp);
+            taken.AddRange(loot.ToArray());
+            foreach (var one in taken)
+            {
+                entityManager.SetEnabled(one, false);
+            }
+
+            _restore += () =>
+            {
+                foreach (var one in taken)
+                {
+                    if (entityManager.Exists(one))
+                    {
+                        entityManager.SetEnabled(one, true);
+                    }
+                }
+            };
+        }
+
+        private void SetSpawns(bool isOn)
+        {
+            var world = _game.World;
+            world.Unmanaged.ResolveSystemStateRef(world.GetExistingSystem<EnemySpawnSystem>()).Enabled = isOn;
+        }
+
+        /// <summary>The cell farthest from anything a unit can't walk on, the first of them by row; in world positions.</summary>
+        private float2 WidestOpenGround(NavGridView grid)
+        {
+            int widest = -1;
+            var middle = int2.zero;
+            for (int y = 0; y < grid.Size.y; y++)
+            {
+                for (int x = 0; x < grid.Size.x; x++)
+                {
+                    var cell = new int2(x, y);
+                    while (IsOpenAround(grid, cell, widest + 1))
+                    {
+                        widest++;
+                        middle = cell;
+                    }
+                }
+            }
+
+            Assert.That(widest, Is.GreaterThan(2), "open ground for a fight");
+            return grid.ToWorld(middle);
+        }
+
+        private bool IsOpenAround(NavGridView grid, int2 cell, int radius)
+        {
+            for (int y = -radius; y <= radius; y++)
+            {
+                for (int x = -radius; x <= radius; x++)
+                {
+                    if (!grid.IsWalkable(cell + new int2(x, y)))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// The attackers swing together and every blow lands in the tick their swings end; then to where a blow shows best.
+        /// The swing names no skill, so it only draws, and the damage is the request's: the same number every run.
+        /// </summary>
+        private IEnumerator Strike(IReadOnlyList<(Entity Attacker, Entity Target, int Damage, bool IsCritical)> blows)
+        {
+            var entityManager = _game.World.EntityManager;
+            // The new ones are drawn, and stand where they were put.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            uint start = clock.GetSingleton<SimClock>().Tick + 1;
+            foreach (var blow in blows)
+            {
+                entityManager.SetComponentData(blow.Attacker, new Swing { Target = blow.Target, StartTick = start, ImpactTick = start + SwingTicks });
+                entityManager.SetComponentEnabled<Swing>(blow.Attacker, true);
+            }
+
+            for (int i = 0; i < SwingTicks; i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            foreach (var blow in blows)
+            {
+                entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = blow.Target, Source = blow.Attacker, Amount = blow.Damage, IsCritical = blow.IsCritical });
+            }
+
+            yield return _game.NextTick();
+            yield return Step(BlowSeconds);
+        }
+
+        /// <summary>
+        /// The blood clips take turns over the whole session, so plain blows go on until the last clip's turn: the next one
+        /// shows the first, in every run. The one who took them is whole again.
+        /// </summary>
+        private IEnumerator ShowLastBlood(Entity attacker, Entity target)
+        {
+            var clips = _game.Container.Resolve<PresentationConfig>().HitEffects.Blood;
+            var last = clips[clips.Length - 1].Frames;
+            bool isShown = false;
+            for (int i = 0; i < clips.Length && !isShown; i++)
+            {
+                yield return Strike(new[] { (attacker, target, 1, false) });
+                foreach (var renderer in _game.Container.Resolve<PresentationScene>().ViewRoot.GetComponentsInChildren<SpriteRenderer>())
+                {
+                    isShown |= Array.IndexOf(last, renderer.sprite) >= 0;
+                }
+
+                yield return Step(ClearSeconds);
+            }
+
+            Assert.That(isShown, Is.True, "the last blood clip had its turn");
+            _game.World.EntityManager.SetComponentData(target, new Health { Current = MaxHpOf(target) });
+        }
+
+        private int MaxHpOf(Entity unit)
+        {
+            return _game.World.EntityManager.GetComponentData<FinalStats>(unit).Value.MaxHp;
+        }
+
+        /// <summary>Runs a staged fight on by whole frames, then the game stands still again. A unit's idle clip starts with the step, whatever its phase.</summary>
+        private IEnumerator Step(float seconds)
+        {
+            foreach (var unit in _game.Container.Resolve<UnitViews>().Visible)
+            {
+                if (_game.Container.Resolve<UnitViews>().TryGetView(unit.Entity, out var view) && view.Clip == UnitClip.Idle)
+                {
+                    view.ClipStart = Time.time;
+                }
+            }
+
+            Time.timeScale = 1f;
+            yield return Frames(Mathf.RoundToInt(seconds / StagedFrameSeconds));
+            Time.timeScale = 0f;
+        }
+
+        private FlashKind? FlashOf(UnitViews views, Entity unit)
+        {
+            Assert.That(views.TryGetView(unit, out var view), Is.True, "the unit is drawn");
+            return view!.Flash;
         }
 
         /// <summary>The living units drawn inside the camera's view, nearest to its middle first.</summary>
@@ -1538,7 +1872,7 @@ namespace Pit.Tests.PlayMode
             return count;
         }
 
-        /// <summary>The slot an armor piece goes on.</summary>
+        /// <summary>The first slot an item of the type goes on.</summary>
         private EquipmentSlotKind KindOf(EquipmentType type)
         {
             var layout = default(EquipmentLayout);

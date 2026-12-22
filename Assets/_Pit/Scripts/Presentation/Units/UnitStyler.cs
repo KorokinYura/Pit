@@ -11,7 +11,8 @@ namespace Pit.Presentation.Units
     /// Styles a unit view for what it draws, the one place living units' views (<see cref="UnitViews"/>) and fallen
     /// characters' bodies (<see cref="Bodies"/>) are styled, and the hub's walkers: a character's body (its appearance's, or
     /// its class look without an appearance) tinted with its skin tone, its gear, hair and beard; a villager's put together
-    /// the same way from its own keys and outfit; an enemy's look with no layers. Writes
+    /// the same way from its own keys and outfit; an enemy's look with no layers. With them comes the trail the unit's swing
+    /// leaves (<see cref="UnitView.Trail"/>). Writes
     /// only what changed (<see cref="UnitViewFactory.Apply"/>, <see cref="UnitLayers.Apply"/>), so it is called again
     /// whenever the equipment or the appearance may have changed.
     /// </summary>
@@ -50,10 +51,12 @@ namespace Pit.Presentation.Units
             if (equipment.IsCreated)
             {
                 _layers.Apply(view, look.Gear);
+                view.Trail = _layers.TrailOf(look.Gear);
             }
             else
             {
                 _layers.Clear(view);
+                view.Trail = SwingTrail.None;
             }
         }
 
@@ -92,6 +95,7 @@ namespace Pit.Presentation.Units
             var body = _looks.ForCharacter(default, appearance);
             _factory.Apply(view, body, _looks.TintOf(body, appearance));
             _layers.Apply(view, _layers.Choose(body, villager, appearance));
+            view.Trail = SwingTrail.None;
         }
 
         /// <summary>An enemy: its look and tint, no layers (a pooled view may have shown a character's).</summary>
@@ -116,6 +120,7 @@ namespace Pit.Presentation.Units
         {
             _factory.Apply(view, look, look.Tint);
             view.Appearance = null;
+            view.Trail = look.Trail;
             _layers.Clear(view);
         }
     }

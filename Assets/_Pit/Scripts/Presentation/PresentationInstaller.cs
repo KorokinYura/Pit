@@ -55,6 +55,7 @@ namespace Pit.Presentation
             builder.Register<PropIndex>(Lifetime.Singleton);
             builder.Register<MapView>(Lifetime.Singleton);
             builder.Register<TickClock>(Lifetime.Singleton);
+            builder.Register<CombatEvents>(Lifetime.Singleton);
             builder.Register<IScreen, UnityScreen>(Lifetime.Singleton);
             builder.Register<ScreenMode>(Lifetime.Singleton);
             builder.Register<Rejections>(Lifetime.Singleton);
@@ -67,8 +68,11 @@ namespace Pit.Presentation
             builder.Register<Corpses>(Lifetime.Singleton);
             builder.Register<Bodies>(Lifetime.Singleton);
             builder.Register<UnitViews>(Lifetime.Singleton);
-            builder.Register<PropFade>(Lifetime.Singleton);
             builder.Register<ProjectileViews>(Lifetime.Singleton);
+            builder.Register<FlashMaterials>(Lifetime.Singleton);
+            builder.Register<HitReactions>(Lifetime.Singleton);
+            builder.Register<HitEffects>(Lifetime.Singleton);
+            builder.Register<PropFade>(Lifetime.Singleton);
             builder.Register<PixelTextFactory>(Lifetime.Singleton);
             builder.Register<HitNumbers>(Lifetime.Singleton);
             builder.Register<LootViewFactory>(Lifetime.Singleton);
@@ -86,6 +90,7 @@ namespace Pit.Presentation
             builder.Register<StashReader>(Lifetime.Singleton);
             builder.Register<SendableLocations>(Lifetime.Singleton);
             builder.Register<CameraRig>(Lifetime.Singleton);
+            builder.Register<CameraShake>(Lifetime.Singleton);
             builder.Register<EventSystemPointer>(Lifetime.Singleton);
             // What the world's input asks before taking the pointer; a later UI adds its own check to it.
             builder.Register<PointerBlockers>(Lifetime.Singleton).AsSelf().As<IPointerOverUi>();

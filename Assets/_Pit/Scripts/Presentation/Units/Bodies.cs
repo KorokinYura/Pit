@@ -44,6 +44,8 @@ namespace Pit.Presentation.Units
         private readonly List<UnitView> _falling = new List<UnitView>();
         // The characters that died in the newest tick, filled for a walk of a tick with deaths.
         private readonly HashSet<Entity> _victims = new HashSet<Entity>();
+        // The views of the characters that fell in the tick this frame first sees.
+        private readonly Dictionary<Entity, UnitView> _fallen = new Dictionary<Entity, UnitView>();
         // The helmet setting the bodies were styled under.
         private bool _showsHelmets;
 
@@ -80,6 +82,12 @@ namespace Pit.Presentation.Units
             return _views.TryGet(body, out view);
         }
 
+        /// <summary>The view of the body of a character (not of a <see cref="FallenBody"/> entity) that died in the tick this frame first sees.</summary>
+        public bool TryGetFallen(Entity character, [MaybeNullWhen(false)] out UnitView view)
+        {
+            return _fallen.TryGetValue(character, out view);
+        }
+
         /// <summary>
         /// Call from <see cref="UnitViews.Sync"/> after the living units are drawn and before <see cref="Corpses"/> and
         /// <see cref="EntityViewSet{TView}.EndFrame"/>, while the views of units gone this tick are still in
@@ -87,6 +95,7 @@ namespace Pit.Presentation.Units
         /// </summary>
         public void Sync(EntityViewSet<UnitView> unitViews, float now)
         {
+            _fallen.Clear();
             bool isHelmetSwitched = _showsHelmets != _styler.ShowsHelmets;
             _showsHelmets = _styler.ShowsHelmets;
             if (_clock.IsNewTick || _watched.Changed || isHelmetSwitched)
@@ -101,6 +110,7 @@ namespace Pit.Presentation.Units
         public void Dispose()
         {
             _falling.Clear();
+            _fallen.Clear();
             _views.Dispose();
         }
 
@@ -191,10 +201,14 @@ namespace Pit.Presentation.Units
             _factory.ShowStanding(view, false);
             var facing = Facing.Right;
             bool isFalling = false;
-            if (_victims.Contains(character) && unitViews.TryGet(character, out var unitView))
+            if (_victims.Contains(character))
             {
-                facing = unitView.Facing;
-                isFalling = true;
+                _fallen[character] = view;
+                if (unitViews.TryGet(character, out var unitView))
+                {
+                    facing = unitView.Facing;
+                    isFalling = true;
+                }
             }
 
             _animator.Lie(view, facing, isFalling, now);
@@ -255,10 +269,11 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// A body's view going back to the pool (the body gone, or the watched location changed): whole again, its
-        /// shadow back and no gear shown. Its tint is never changed (a body doesn't fade).
+        /// shadow and material back and no gear shown. Its tint is never changed (a body doesn't fade).
         /// </summary>
         private void Restore(UnitView view)
         {
+            _factory.ResetReaction(view);
             _factory.ShowStanding(view, true);
             _layers.Clear(view);
             int falling = _falling.IndexOf(view);

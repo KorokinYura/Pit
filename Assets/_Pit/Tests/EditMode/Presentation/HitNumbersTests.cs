@@ -497,7 +497,30 @@ namespace Pit.Tests.Presentation
             Assert.That(_frame.Units.TryGetViewPosition(_hero, out var heroView), Is.True);
             Assert.That(Vector3.Distance(NumberWithText("4").transform.localPosition, heroView + above), Is.LessThan(SettleStep()), "above the hero's drawn position");
             var ratView = _frame.Projection.ToView(ratPosition);
-            Assert.That(Vector3.Distance(NumberWithText("1000").transform.localPosition, ratView + above), Is.LessThan(SettleStep()), "no view: above the hit's position");
+            Assert.That(Vector3.Distance(NumberWithText("1000").transform.localPosition, ratView + above), Is.LessThan(SettleStep()), "above where the rat fell");
+        }
+
+        /// <summary>The number, the star and the corpse agree: the killed enemy's number is over its corpse, not over the event's place.</summary>
+        [Test]
+        public void KilledTarget_NumberOverItsCorpse()
+        {
+            var rat = _sim.TickUntilEnemyIn("field");
+            Draw();
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick();
+            using (var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<HitEvent>()))
+            {
+                var hit = query.GetSingleton<HitEvent>();
+                hit.Position += new float2(3f, 0f);
+                query.SetSingleton(hit);
+            }
+
+            Draw(0.05f);
+
+            Assert.That(_frame.Units.TryGetView(rat, out _), Is.False, "precondition: it fell");
+            Assert.That(_frame.Units.TryGetDrawn(rat, out var corpse), Is.True, "precondition: its corpse is drawn");
+            var above = new Vector3(0f, _rig.Config.NumberStartHeight * _rig.Scene.Grid.cellSize.x, 0f);
+            Assert.That(Vector3.Distance(NumberWithText("1000").transform.localPosition, corpse!.Position + above), Is.LessThan(SettleStep()));
         }
 
         /// <summary>A font pixel of uneven width is what looks broken in a pixel font, so it is whole screen pixels at every zoom.</summary>

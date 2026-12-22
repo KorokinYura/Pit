@@ -1,4 +1,5 @@
 using System;
+using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -119,6 +120,7 @@ namespace Pit.Sim.Combat
                     Source = damage.Source,
                     Amount = damage.Amount,
                     IsCritical = damage.IsCritical,
+                    EffectId = damage.EffectId,
                     TargetTeam = targetTeam.Value,
                     LocationIndex = place.LocationIndex,
                     Position = place.Position,
@@ -141,12 +143,13 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Damage in an order that depends only on its content (target, source, amount), never on entity indices,
-        /// which are reused and would let unrelated entity churn change who gets the kill: by target id, then source id,
-        /// then amount. Sources without a PersistentId (none, or already destroyed) sort after every source with one
-        /// (SourcelessId), so sourceless damage comes last per target; targets are independent, so that is the same as
-        /// after all damage with a source in the tick. Sourceless requests of equal amount on one target (Entity.Null or a
-        /// destroyed source) may come in either order; none of them is credited, so the result is the same.
+        /// Damage in an order that depends only on its content (target, source, amount, crit, effect), never on entity
+        /// indices, which are reused and would let unrelated entity churn change who gets the kill: by target id, then source
+        /// id, then amount, then what is no crit before a crit, then a blow before damage over time, that by its effect's id.
+        /// Sources without a PersistentId (none, or already destroyed) sort after every source with one (SourcelessId), so
+        /// sourceless damage comes last per target; targets are independent, so that is the same as after all damage with a
+        /// source in the tick. Sourceless requests alike in all of that on one target (Entity.Null or a destroyed source) may
+        /// come in either order; none of them is credited, so the result is the same.
         /// </summary>
         private NativeArray<HealthChange> OrderDamage(ComponentLookup<PersistentId> persistentIds)
         {
@@ -154,7 +157,7 @@ namespace Pit.Sim.Combat
             var ordered = new NativeArray<HealthChange>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, requests[i].IsCritical, persistentIds);
+                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, requests[i].IsCritical, requests[i].EffectId, persistentIds);
             }
 
             requests.Dispose();
@@ -169,7 +172,7 @@ namespace Pit.Sim.Combat
             var ordered = new NativeArray<HealthChange>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, false, persistentIds);
+                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, isCritical: false, effectId: default, persistentIds);
             }
 
             requests.Dispose();
@@ -179,8 +182,9 @@ namespace Pit.Sim.Combat
 
         /// <summary>
         /// A damage or heal request with the PersistentIds it is ordered by. Heals share the damage order, so sourceless
-        /// heals sort last too; heals commute under the MaxHp clamp, so their order never changes the result. A crit sorts
-        /// after an equal plain hit, so even the events of such a pair come in a content-derived order.
+        /// heals sort last too; heals commute under the MaxHp clamp, so their order never changes the result. Of requests
+        /// equal in all that, a crit sorts after what is no crit (a plain hit or damage over time), and damage over time after
+        /// a plain hit and by its effect's id, so even their events come in a content-derived order.
         /// </summary>
         private struct HealthChange : IComparable<HealthChange>
         {
@@ -193,8 +197,9 @@ namespace Pit.Sim.Combat
             public Entity Source;
             public int Amount;
             public bool IsCritical;
+            public ContentId EffectId;
 
-            public HealthChange(Entity target, Entity source, int amount, bool isCritical, ComponentLookup<PersistentId> persistentIds)
+            public HealthChange(Entity target, Entity source, int amount, bool isCritical, ContentId effectId, ComponentLookup<PersistentId> persistentIds)
             {
                 TargetId = persistentIds.HasComponent(target) ? persistentIds[target].Value : 0;
                 SourceId = persistentIds.HasComponent(source) ? persistentIds[source].Value : SourcelessId;
@@ -202,6 +207,7 @@ namespace Pit.Sim.Combat
                 Source = source;
                 Amount = amount;
                 IsCritical = isCritical;
+                EffectId = effectId;
             }
 
             public int CompareTo(HealthChange other)
@@ -217,7 +223,13 @@ namespace Pit.Sim.Combat
                     order = Amount.CompareTo(other.Amount);
                 }
 
-                return order != 0 ? order : IsCritical.CompareTo(other.IsCritical);
+                if (order == 0)
+                {
+                    order = IsCritical.CompareTo(other.IsCritical);
+                }
+
+                // Unsigned: an id is a hash and may be negative, and a blow's none (0) comes before every effect.
+                return order != 0 ? order : ((uint)EffectId.Value).CompareTo((uint)other.EffectId.Value);
             }
         }
     }

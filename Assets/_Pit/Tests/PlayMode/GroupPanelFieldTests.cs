@@ -45,8 +45,9 @@ namespace Pit.Tests.PlayMode
     /// The frame time with a full group panel (Plan 05 Task 9), in a rendered play mode run: eight groups of four hired
     /// warriors, each with three effects, fight in the field next to Quick start's hero, so the panel scrolls and its
     /// health and mana bars change all the time: whatever the fight does, every one of them loses some of both in one tick
-    /// and gets it back in the next. The
-    /// limit of active characters is raised for it in the game's world only. Measured as BigFieldTests does, at the
+    /// and gets it back in the next, so
+    /// since visual pass M2 all 32 also flash, with up to PresentationConfig.HitEffectMax effects: not comparable with
+    /// earlier measurements. The limit of active characters is raised for it in the game's world only. Measured as BigFieldTests does, at the
     /// smallest screen the interface is made for and at 1920×1080, with the canvas of that size, drawn by the camera (an
     /// overlay would have the batchmode screen's size), and again, only printed, with the groups window open on a
     /// group's settings. At the end it saves a picture of the interface (TestResults/group-panel-*.png) and of the

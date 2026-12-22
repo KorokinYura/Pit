@@ -36,6 +36,18 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void PassingFrame_EndsAfterTheLast()
+        {
+            // 3 frames at 8 fps last 0.375 s.
+            Assert.That(_player.PassingFrame(3, 8f, 0f), Is.EqualTo(0));
+            Assert.That(_player.PassingFrame(3, 8f, 0.2f), Is.EqualTo(1));
+            Assert.That(_player.PassingFrame(3, 8f, 0.37f), Is.EqualTo(2));
+            Assert.That(_player.PassingFrame(3, 8f, 0.375f), Is.EqualTo(-1));
+            Assert.That(_player.PassingFrame(3, 8f, 100f), Is.EqualTo(-1));
+            Assert.That(_player.PassingFrame(3, 8f, -1f), Is.EqualTo(0), "before the start");
+        }
+
+        [Test]
         public void AttackFrame_HitFrameAtImpact()
         {
             // 4 frames, the hit on frame 2, 0.4 s to the impact: frames 0 and 1 share the time before it.

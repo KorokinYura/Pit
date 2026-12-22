@@ -1,0 +1,35 @@
+using System;
+using Pit.ContentAssets;
+using UnityEngine;
+
+namespace Pit.Presentation.Hits
+{
+    /// <summary>
+    /// The clips <see cref="HitEffects"/> plays, each complete and drawn for a blow to the right. A damage over time's own
+    /// clip is on its effect (<see cref="EffectAsset.TickClip"/>).
+    /// </summary>
+    [Serializable]
+    public sealed class HitEffectClips
+    {
+        [Tooltip("The trail of a one-handed blade (SwingTrail Blade), pivot at the attacker's feet.")]
+        public SpriteClip Trail = new SpriteClip();
+        [Tooltip("The same when a hit of the swing is a crit.")]
+        public SpriteClip TrailCrit = new SpriteClip();
+        [Tooltip("The trail of a two-handed weapon (SwingTrail Wide), pivot at the attacker's feet.")]
+        public SpriteClip TrailWide = new SpriteClip();
+        [Tooltip("The same when a hit of the swing is a crit.")]
+        public SpriteClip TrailWideCrit = new SpriteClip();
+        [Tooltip("The star where a hit lands, pivot at that point.")]
+        public SpriteClip Impact = new SpriteClip();
+        [Tooltip("A crit's star.")]
+        public SpriteClip ImpactCrit = new SpriteClip();
+        [Tooltip("The blood of a hit, pivot at the point it lands on: one clip after another, so two hits in a row don't bleed alike.")]
+        public SpriteClip[] Blood = Array.Empty<SpriteClip>();
+        [Tooltip("A crit's blood.")]
+        public SpriteClip BloodCrit = new SpriteClip();
+        [Tooltip("The dust a hit raises, pivot at the feet of the one who is hit.")]
+        public SpriteClip Dust = new SpriteClip();
+        [Tooltip("The light of a heal that isn't regeneration, pivot at the feet of the one who is healed.")]
+        public SpriteClip Heal = new SpriteClip();
+    }
+}

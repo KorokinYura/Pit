@@ -372,6 +372,7 @@ namespace Pit.Tests.Content
                 effect.DisplayName = "";
                 effect.Description = "";
                 effect.Icon = null;
+                effect.TickClip = new SpriteClip();
             }
 
             foreach (var quest in bare.OfType<QuestAsset>())

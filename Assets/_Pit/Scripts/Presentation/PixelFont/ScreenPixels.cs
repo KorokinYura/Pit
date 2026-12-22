@@ -4,9 +4,10 @@ namespace Pit.Presentation.PixelFont
 {
     /// <summary>
     /// The screen's pixel grid as the camera shows it, in the view root's space: what keeps a pixel font whole in the
-    /// world (the damage numbers, the loot's names). The camera moves and zooms after them, so the grid is a frame old then:
-    /// while it moves, where between two pixels a text stands is off; on the frame of a zoom step, the size is too. The
-    /// camera and the view root are neither turned nor scaled.
+    /// world (the damage numbers, the loot's names) and the crit's shake (<see cref="Follow.CameraShake"/>) on whole pixels.
+    /// The camera moves and zooms after them, so the grid is a frame old then: while it moves, where between two pixels a
+    /// text stands is off; on the frame of a zoom step, the size is too. The camera and the view root are neither turned nor
+    /// scaled.
     /// </summary>
     public readonly struct ScreenPixels
     {

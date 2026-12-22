@@ -92,6 +92,39 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// Every shipped weapon names the trail its swing leaves: a one-handed one the blade's, every two-handed one the wide
+        /// one, but a bow none: it is shot, not swung. Nothing else that is worn has one.
+        /// </summary>
+        [Test]
+        public void ShippedGear_WeaponsNameTheirTrail()
+        {
+            var items = ShippedMainSlotItems();
+            Assert.That(items.Select(item => item.Equipment), Is.SupersetOf(new[] { EquipmentType.OneHandedWeapon, EquipmentType.TwoHandedWeapon }), "precondition");
+            Assert.That(items.Select(item => item.Weapon), Is.SupersetOf(new[] { WeaponType.PhysicalBow, WeaponType.MagicBow }), "precondition: both bows ship");
+            foreach (var item in items)
+            {
+                var trail = item.Equipment switch
+                {
+                    _ when item.Weapon is WeaponType.PhysicalBow or WeaponType.MagicBow => SwingTrail.None,
+                    EquipmentType.OneHandedWeapon => SwingTrail.Blade,
+                    EquipmentType.TwoHandedWeapon => SwingTrail.Wide,
+                    _ => SwingTrail.None,
+                };
+                Assert.That(item.Look.Trail, Is.EqualTo(trail), item.name);
+            }
+        }
+
+        /// <summary>The bandit swings a blade, a beast bites; a class's look has none, since a character's is its weapon's.</summary>
+        [Test]
+        public void ShippedLooks_OnlyTheBanditHasATrail()
+        {
+            foreach (var (name, look, _) in ShippedLooks())
+            {
+                Assert.That(look.Trail, Is.EqualTo(name == "bandit" ? SwingTrail.Blade : SwingTrail.None), name);
+            }
+        }
+
         [Test]
         public void ShippedLayerOrder_HoldsEveryLayerOnce()
         {

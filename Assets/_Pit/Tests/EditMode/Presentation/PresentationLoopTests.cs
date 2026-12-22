@@ -4,10 +4,12 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Presentation;
+using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Settings;
+using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
@@ -31,13 +33,8 @@ namespace Pit.Tests.Presentation
         {
             using var sim = new SimTestWorld(decisions: false);
             using var rig = new PresentationRig();
-            var builder = new ContainerBuilder();
-            new SimInstaller(sim.World).Install(builder);
-            new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, TestSettings.Make()).Install(builder);
-            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
-            builder.RegisterInstance(rig.NameColors);
-            using var container = builder.Build();
-            var loop = container.Resolve<IReadOnlyList<ILateTickable>>().OfType<PresentationLoop>().Single();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
             var heal = container.Resolve<HealThresholdEdits>();
             var mana = container.Resolve<ManaThresholdEdits>();
             var search = container.Resolve<SearchRadiusEdits>();
@@ -73,15 +70,10 @@ namespace Pit.Tests.Presentation
             using var sim = new SimTestWorld(decisions: false);
             using var rig = new PresentationRig();
             using var input = new EditModeInput();
-            var builder = new ContainerBuilder();
-            new SimInstaller(sim.World).Install(builder);
-            new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, TestSettings.Make()).Install(builder);
-            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
-            builder.RegisterInstance(rig.NameColors);
             // The generated Dispose, which the container calls, destroys its asset as in play mode.
             LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
-            using var container = builder.Build();
-            var loop = container.Resolve<IReadOnlyList<ILateTickable>>().OfType<PresentationLoop>().Single();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
             var labels = container.Resolve<LootLabels>();
             container.Resolve<Controls>().Start();
             var place = new float2(12.5f, 12.5f);
@@ -112,13 +104,8 @@ namespace Pit.Tests.Presentation
         {
             using var sim = new SimTestWorld(new BowContent().Create(), decisions: false);
             using var rig = new PresentationRig();
-            var builder = new ContainerBuilder();
-            new SimInstaller(sim.World).Install(builder);
-            new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, TestSettings.Make()).Install(builder);
-            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
-            builder.RegisterInstance(rig.NameColors);
-            using var container = builder.Build();
-            var loop = container.Resolve<IReadOnlyList<ILateTickable>>().OfType<PresentationLoop>().Single();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
             var hero = sim.Hire("hero", "warrior");
             var group = sim.CreateGroup(hero);
             sim.SendGroup(group, "field");
@@ -134,6 +121,162 @@ namespace Pit.Tests.Presentation
 
             var arrow = rig.Assets.ProjectileSprite(new ContentId(BowContent.Shot));
             Assert.That(rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().Count(sprite => arrow != null && sprite.sprite == arrow), Is.EqualTo(1));
+        }
+
+        /// <summary>
+        /// The reactions come after the unit views: an enemy killed this tick flashes as the corpse it has just become, which
+        /// starts clean.
+        /// </summary>
+        [Test]
+        public void Loop_EnemyKilled_ItsCorpseFlashesInTheSameFrame()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
+            var units = container.Resolve<UnitViews>();
+            var (hero, rat) = SendHeroToRat(sim);
+            loop.LateTick();
+            Assert.That(units.TryGetView(rat, out var view), Is.True, "precondition: drawn alive");
+
+            sim.RequestDamage(rat, 100000, source: hero);
+            sim.Tick();
+            loop.LateTick();
+
+            Assert.That(units.CorpseCount, Is.EqualTo(1), "precondition: it fell");
+            Assert.That(view!.Flash, Is.EqualTo(FlashKind.Enemy));
+            Assert.That(view.Body.sharedMaterial, Is.Not.SameAs(view.OwnMaterial));
+        }
+
+        /// <summary>
+        /// The effects come after the unit views and the tick's events: in the frame that first sees a killing blow its
+        /// effects are drawn, at the feet of the corpse drawn in that frame.
+        /// </summary>
+        [Test]
+        public void Loop_EnemyKilled_EffectsInTheSameFrame()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
+            var (hero, rat) = SendHeroToRat(sim);
+            loop.LateTick();
+            Assert.That(container.Resolve<UnitViews>().TryGetView(rat, out var view), Is.True, "precondition: drawn alive");
+
+            sim.RequestDamage(rat, 100000, source: hero);
+            sim.Tick();
+            loop.LateTick();
+
+            Assert.That(container.Resolve<HitEffects>().ActiveCount, Is.GreaterThan(0));
+            var dust = rig.Scene.ViewRoot.GetComponentsInChildren<SpriteRenderer>().Single(renderer => rig.Config.HitEffects.Dust.Frames.Contains(renderer.sprite));
+            Assert.That(dust.transform.position, Is.EqualTo(view!.Root.transform.position));
+        }
+
+        /// <summary>The shake comes after the tick's events: the frame that first sees a crit already shakes, killing blow or not.</summary>
+        [Test]
+        public void Loop_Crit_ViewShakesInTheSameFrame()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            var settings = TestSettings.Make();
+            settings.ShakeOnCrit = true;
+            using var container = BuildContainer(sim, rig, settings);
+            var loop = LoopOf(container);
+            var (hero, rat) = SendHeroToRat(sim);
+            loop.LateTick();
+            Assert.That(rig.Scene.CameraOffset.Offset, Is.EqualTo(Vector3.zero), "precondition: at rest");
+
+            sim.RequestDamage(rat, 100000, isCritical: true, source: hero);
+            sim.Tick();
+            loop.LateTick();
+
+            Assert.That(rig.Scene.CameraOffset.Offset, Is.Not.EqualTo(Vector3.zero));
+        }
+
+        /// <summary>
+        /// The parts together: a crit that kills leaves its numbers, effects, flash and shake, the hero's own flash and
+        /// another enemy's recoil playing; the watch moving on in the middle of them ends all in that one frame, and the
+        /// views go back to the pool whole.
+        /// </summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Loop_WatchChangesAmidAKillingCrit_NothingOfItLeft(bool toHub)
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            var settings = TestSettings.Make();
+            settings.ShakeOnCrit = true;
+            using var container = BuildContainer(sim, rig, settings);
+            var loop = LoopOf(container);
+            var units = container.Resolve<UnitViews>();
+            var (hero, rat) = SendHeroToRat(sim);
+            var other = sim.SpawnEnemy("rat", "field", new float2(14.5f, 12.5f));
+            var otherGroup = sim.CreateGroup(sim.Hire("other", "warrior"));
+            sim.SendGroup(otherGroup, "cellar");
+            sim.Tick();
+            loop.LateTick();
+            Assert.That(units.TryGetView(rat, out var killed), Is.True, "precondition: drawn alive");
+            Assert.That(units.TryGetView(hero, out var hurt), Is.True, "precondition: the hero is drawn");
+            Assert.That(units.TryGetView(other, out var struck), Is.True, "precondition: the other rat is drawn");
+
+            sim.RequestDamage(rat, 100000, isCritical: true, source: hero);
+            sim.RequestDamage(other, 1, source: hero);
+            sim.RequestDamage(hero, 1, source: rat);
+            sim.Tick();
+            loop.LateTick();
+            // Between two ticks, in the middle of all of it.
+            loop.LateTick();
+            var reactions = container.Resolve<HitReactions>();
+            var effects = container.Resolve<HitEffects>();
+            var numbers = container.Resolve<HitNumbers>();
+            Assert.That((units.CorpseCount, numbers.ActiveCount, reactions.ActiveCount), Is.EqualTo((1, 3, 3)), "precondition: it fell, all three are numbered and flash");
+            Assert.That(effects.ActiveCount, Is.GreaterThan(0), "precondition: effects");
+            Assert.That(killed!.Flash, Is.EqualTo(FlashKind.Enemy), "precondition: the corpse flashes");
+            Assert.That(struck!.IsRecoiling, Is.True, "precondition: the other rat recoils");
+            Assert.That(rig.Scene.CameraOffset.Offset, Is.Not.EqualTo(Vector3.zero), "precondition: it shakes");
+
+            sim.Observe(toHub ? Entity.Null : otherGroup);
+            sim.Tick();
+            loop.LateTick();
+
+            Assert.That(
+                (Numbers: numbers.ActiveCount, Effects: effects.ActiveCount, Reactions: reactions.ActiveCount, Corpses: units.CorpseCount, Shake: rig.Scene.CameraOffset.Offset),
+                Is.EqualTo((0, 0, 0, 0, Vector3.zero)));
+            foreach (var view in new[] { killed, struck, hurt! })
+            {
+                Assert.That(view.Flash, Is.Null);
+                Assert.That(view.IsRecoiling, Is.False);
+                Assert.That(view.Body.sharedMaterial, Is.SameAs(view.OwnMaterial));
+            }
+        }
+
+        /// <summary>The game's presentation over a test world and rig, as the root scope builds it.</summary>
+        /// <param name="settings">A new player's when null.</param>
+        private IObjectResolver BuildContainer(SimTestWorld sim, PresentationRig rig, GameSettings? settings = null)
+        {
+            var builder = new ContainerBuilder();
+            new SimInstaller(sim.World).Install(builder);
+            new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, settings ?? TestSettings.Make()).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
+            builder.RegisterInstance(rig.NameColors);
+            return builder.Build();
+        }
+
+        private PresentationLoop LoopOf(IObjectResolver container)
+        {
+            return container.Resolve<IReadOnlyList<ILateTickable>>().OfType<PresentationLoop>().Single();
+        }
+
+        /// <summary>A hero alone in the watched field and a rat, a tick after they came.</summary>
+        private (Entity Hero, Entity Rat) SendHeroToRat(SimTestWorld sim)
+        {
+            var hero = sim.Hire("hero", "warrior");
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            var rat = sim.SpawnEnemy("rat", "field", new float2(12.5f, 12.5f));
+            sim.Tick();
+            return (hero, rat);
         }
 
         private (ThresholdKind Kind, int Percent)[] ThresholdsAsked(SimTestWorld sim)

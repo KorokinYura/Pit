@@ -15,6 +15,8 @@ namespace Pit.ContentAssets
         public string Description = "";
         [Tooltip("Small, in a buff's or a debuff's frame. Empty: the frame alone.")]
         public Sprite? Icon;
+        [Tooltip("Plays once around the unit's feet at each hit of its damage over time, seen from the front (never mirrored). Empty: the damage number alone. Presentation only.")]
+        public SpriteClip TickClip = new SpriteClip();
         [Header("Rules")]
         public bool IsDebuff;
         [Min(0)]

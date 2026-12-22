@@ -15,6 +15,25 @@ MonoBehaviour:
   DisplayName: Poison
   Description: Takes health every second.
   Icon: {fileID: 21300000, guid: 068df8979c0a40b42a17f6b7e687a088, type: 3}
+  TickClip:
+    Frames:
+    - {fileID: -5005990984189769374, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: -887327768880906463, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: 3296144372841241373, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: 16603674079127399, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: -3208200363666331675, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: 4963051859535109326, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: 1857658034762302972, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: -5585360812121815564, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: 7711235960852598200, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: 1898930808520803737, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: 3523528926636673674, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: 6677814888139664212, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: -7244532632857069251, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: -7557216322988057329, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: 2972838720485653175, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    - {fileID: -773878140454722295, guid: fd90b97d876fd284592c7d21e52e8995, type: 3}
+    FramesPerSecond: 20
   IsDebuff: 1
   DurationTicks: 50
   Modifiers: []

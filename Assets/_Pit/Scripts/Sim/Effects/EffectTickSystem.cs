@@ -76,7 +76,7 @@ namespace Pit.Sim.Effects
                 {
                     var request = commands.CreateEntity(_damageArchetype);
                     var source = living.CreditedSource(effect.Source, unit);
-                    commands.SetComponent(request, new DamageRequest { Target = unit, Source = source, Amount = damagePerSecond });
+                    commands.SetComponent(request, new DamageRequest { Target = unit, Source = source, Amount = damagePerSecond, EffectId = effect.EffectId });
                 }
 
                 if (effect.RemainingTicks == ActiveEffect.Endless)
