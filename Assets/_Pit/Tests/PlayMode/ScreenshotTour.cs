@@ -218,11 +218,13 @@ namespace Pit.Tests.PlayMode
             yield return ShootOpenedByKey(Key.G, WindowId.Groups, Entity.Null, "06-groups");
         }
 
+        /// <summary>The first quest's text fits its place, so its scroll bar is hidden.</summary>
         [UnityTest]
         public IEnumerator Quests()
         {
             yield return StartInField();
             yield return ShootOpenedByKey(Key.J, WindowId.Quests, Entity.Null, "07-quests");
+            yield return AssertBarOnlyWhileTaller(_game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Quests.QuestsView>().DetailsScroll);
         }
 
         [UnityTest]
@@ -249,12 +251,13 @@ namespace Pit.Tests.PlayMode
             yield return ShootBuildingWindow(BuildingKind.Tavern, WindowId.Tavern, "11-tavern");
         }
 
-        /// <summary>Esc with no window to close opens the settings.</summary>
+        /// <summary>Esc with no window to close opens the settings. The first category's lines fit the panel, so its scroll bar is hidden.</summary>
         [UnityTest]
         public IEnumerator Settings()
         {
             yield return StartInField();
             yield return ShootOpenedByKey(Key.Escape, WindowId.Settings, Entity.Null, "12-settings");
+            yield return AssertBarOnlyWhileTaller(_game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Settings.SettingsView>().Lines);
         }
 
         [UnityTest]
@@ -553,6 +556,29 @@ namespace Pit.Tests.PlayMode
                 entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
             };
             return (pieceSlot, mainHand);
+        }
+
+        /// <summary>
+        /// A scroll whose content fits hides its bar, and shows it once the content is a step taller than its place. Only
+        /// play can tell: outside it uGUI counts every content as too tall. The content's height is put back after.
+        /// </summary>
+        private IEnumerator AssertBarOnlyWhileTaller(PixelScroll scroll)
+        {
+            var bar = scroll.verticalScrollbar.gameObject;
+            var fitting = scroll.content.sizeDelta;
+            float place = scroll.viewport.rect.height;
+            Assert.That(scroll.content.rect.height, Is.LessThanOrEqualTo(place), "precondition: the content fits");
+            Assert.That(bar.activeInHierarchy, Is.False, "no bar while it fits");
+            _restore += () =>
+            {
+                if (scroll != null)
+                {
+                    scroll.content.sizeDelta = fitting;
+                }
+            };
+            scroll.content.sizeDelta = new Vector2(fitting.x, place + scroll.Step);
+            yield return Frames(2);
+            Assert.That(bar.activeInHierarchy, Is.True, "the bar while it is taller");
         }
 
         /// <summary>A setup shortcut, as <see cref="GameScenes.Dress"/>: the content's first helmet that has a look, on the hero; the tear-down puts its own back.</summary>
