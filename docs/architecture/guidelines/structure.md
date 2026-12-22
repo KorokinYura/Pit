@@ -47,6 +47,8 @@ Assets/_Pit/
     DevTools.unity  DevToolsLifetimeScope (child of PitLifetimeScope); loaded additively by DevToolsBootstrap
 ```
 
+Outside `Assets/`: `art/`, the Python scripts that draw the sprites of `Art/` (`field/`, `village/`, `units/`, `ui/`, all run by `art/build.py`; [art-pipeline.md](../art-pipeline.md)), and `tools/`, the PowerShell scripts and Pit's analyzers.
+
 The C# format and naming rules live in `.editorconfig` at the repository root; `tools/format.ps1` applies them and `tools/format.ps1 -Check` checks them (it reports naming, never renames).
 
 Roslyn analyzers run in Unity's script compile, over every `Pit.*` assembly: Microsoft.Unity.Analyzers (`UNT`) and Pit's own (`PIT`), both in `Assets/_Pit/Analyzers/`, Unity's own (`UAC`, `UAL`) and Entities' (`EA`). Severities are changed in `Assets/Default.ruleset`, and only there: a rule it doesn't list keeps its analyzer's default (the `PIT` rules: Warning; most `UNT` rules: Info, which the compile doesn't print), a default-Info rule Pit wants is `Warning` there (an empty Unity message; `??`, `?.`, `??=` and `is null` on a Unity object, which miss a destroyed one), and a rule that doesn't fit Pit is `None` there with the reason, never suppressed line by line. Pit's code has no analyzer warnings; a compile shows only those of the assemblies it rebuilt. `IDE` and `CA` rules don't run in this compile.

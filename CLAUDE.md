@@ -4,7 +4,7 @@ Pit is an isometric 2D party RPG in Unity. Code foundation: **Unity DOTS (Entiti
 
 Game rules: `docs/design/` (start with its `README.md`; a plan task names the files to read, as a minimum). Order of plans: `docs/plans/roadmap.md`.
 
-Before any code work, read `docs/architecture/dots-guidelines.md` (the core) and the topic files under `docs/architecture/guidelines/` that its "How to read" index names for the work (and, when touching their area, `presentation.md`, `maps.md` or `balance-report.md` next to it). Short version:
+Before any code work, read `docs/architecture/dots-guidelines.md` (the core) and the topic files under `docs/architecture/guidelines/` that its "How to read" index names for the work (and, when touching their area, `presentation.md`, `maps.md`, `art-pipeline.md` or `balance-report.md` next to it). Short version:
 
 1. **Don't write what DOTS already provides.** Entities, systems, update order, queries, fixed tick, transforms, physics (collisions, spatial queries), random, math, containers and multithreading come from DOTS. We write only: the navigation grid, A* and path smoothing, steering (setting velocities), AI, game rules, saving, 2D presentation, UI.
 2. **Components are data** (unmanaged `struct`), **systems are logic** (`partial struct : ISystem` + `[BurstCompile]`). No "module" classes with logic.

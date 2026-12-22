@@ -23,7 +23,7 @@ For the main (coordinating) session. Implementers and reviewers need only `CLAUD
 - **Screenshots (coordinator, 2026-12-19):** a milestone that changes what the screen shows attaches a run of the screenshot tour (`tools/run-editmode-tests.ps1 -Screenshots`, editor closed; `guidelines/testing.md`), and its UI reviewer gets the pictures.
 - **Branches (Yura, 2026-12-19):** a branch is deleted once its PR merges into `main` (GitHub deletes a PR's branch on merge); a milestone's `-art` branch, which has no PR, is deleted by the main session after the milestone's PR merges.
 - **Plan status:** it lives in the plan's `**Status:**` line, in `docs/plans/roadmap.md` and in the design README's "State on" paragraph; the main session updates all three in the milestone's PR, as its last change before merge.
-- **Art flow (Yura, 2026-12-09):** a cloud session may draw art with a generator in the project files' `art/units/` folder (outside the repo) and push the PNGs and manifests on its own `<milestone branch>-art` branch; the PC Remote Control session merges that branch into the milestone branch and imports the art as the task's commit. The art commit and the merge are the exception to "one task = one commit".
+- **Art flow (Yura, 2026-12-09):** a cloud session may draw art with the scripts in `art/` ([art-pipeline.md](architecture/art-pipeline.md)) and push them with the PNGs and manifests on its own `<milestone branch>-art` branch; the PC Remote Control session merges that branch into the milestone branch and imports the art as the task's commit. The art commit and the merge are the exception to "one task = one commit".
 
 ## Models (Yura, 2026-12-19)
 
