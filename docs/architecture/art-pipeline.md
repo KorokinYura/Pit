@@ -39,6 +39,7 @@ Once: `python3 -m pip install -r art/requirements.txt` (Python 3.12 or newer; on
 
 - **Change the script, not its output.** A PNG or a manifest edited by hand is lost at the next run. A layout number that changes while a window is built goes into `ui_art.py` or its `kit*` file in the same commit; a session on a machine without Python makes the same edit in the script and in the manifest, and the next `--check` proves they agree.
 - **Replacing a sprite:** keep its name, canvas size and pivot, so its `.meta`, tiles and maps stay valid.
+- **The health bar's sprites** are named one by one in `Placeholders/HealthBarAtlas.spriteatlasv2`; one left out of it would undo the bars' merged drawing (`MainSceneTests.HealthBarSprites_InOneAtlas`).
 - **A new sprite set:** extend the script of its area; a new script gets a `write(art_root)` and a line in `build.py`'s `SETS`.
 - **Random numbers come from a fixed seed per sprite.** An extra draw from a generator moves every later one, so give a new detail its own seed.
 - **Window mocks** (`preview*.py` in the project files' `art/ui/`) stay there: each shows one old draft and nothing in the game is drawn by them. A new mock imports the kit from the repository.

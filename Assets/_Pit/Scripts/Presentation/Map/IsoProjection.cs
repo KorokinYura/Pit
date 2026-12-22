@@ -24,11 +24,11 @@ namespace Pit.Presentation.Map
             return _scene.ViewRoot.InverseTransformPoint(grid.transform.TransformPoint(gridPosition));
         }
 
-        /// <summary>The view steps of the two local axes, for mapping local moves and the screen tile.</summary>
+        /// <summary>The local origin and the steps of the two local axes in the view, for mapping positions, moves and the screen tile.</summary>
         public ViewAxes Axes()
         {
             var origin = ToView(float2.zero);
-            return new ViewAxes(ToView(new float2(1f, 0f)) - origin, ToView(new float2(0f, 1f)) - origin);
+            return new ViewAxes(origin, ToView(new float2(1f, 0f)) - origin, ToView(new float2(0f, 1f)) - origin);
         }
 
         /// <summary>The local position under a point of the view root's space.</summary>

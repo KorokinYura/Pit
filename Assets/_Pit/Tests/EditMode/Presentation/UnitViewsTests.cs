@@ -433,6 +433,59 @@ namespace Pit.Tests.Presentation
             Assert.That(() => _frame.Sync(_now), Is.Not.AllocatingGCMemory());
         }
 
+        /// <summary>A frame in which nothing changed moves and scales nothing: what a unit shows is written on a change only.</summary>
+        [Test]
+        public void SteadyFrame_WritesNoTransform()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.37f, 4.73f));
+            Wound(_hero);
+            DrawAtAlpha(1f);
+            DrawAtAlpha(1f);
+            var written = new List<Transform>();
+            foreach (var unit in new[] { _hero, rat })
+            {
+                written.AddRange(ViewFor(unit).Root.GetComponentsInChildren<Transform>(true));
+            }
+
+            foreach (var transform in written)
+            {
+                transform.hasChanged = false;
+            }
+
+            DrawAtAlpha(1f);
+
+            Assert.That(written.FindAll(transform => transform.hasChanged), Is.Empty);
+        }
+
+        /// <summary>
+        /// The shadow and the bar carry a property block, which takes them out of the SRP Batcher, so the renderer merges the
+        /// shadows into one draw and the bars into another; both of a bar's sprites, and every view, share one material. The
+        /// layers stay in the batcher. The merged draws themselves show only in a rendered frame's count (measurements.md).
+        /// </summary>
+        [Test]
+        public void ShadowAndBar_DrawnMerged_LayersBatched()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            DrawAtAlpha(1f);
+            var material = ViewFor(_hero).Shadow.sharedMaterial;
+            foreach (var unit in new[] { _hero, rat })
+            {
+                var view = ViewFor(unit);
+                var bar = view.HealthBar.GetComponentsInChildren<SpriteRenderer>(true);
+                Assert.That(bar, Has.Length.EqualTo(2), "the frame and the fill");
+                foreach (var renderer in new[] { view.Shadow, bar[0], bar[1] })
+                {
+                    Assert.That(renderer.HasPropertyBlock(), Is.True, renderer.name);
+                    Assert.That(renderer.sharedMaterial, Is.SameAs(material), renderer.name);
+                }
+
+                foreach (var layer in view.Renderers)
+                {
+                    Assert.That(layer.HasPropertyBlock(), Is.False, layer.name);
+                }
+            }
+        }
+
         [Test]
         public void Unit_HasShadow_AtFeet_OnGroundLayer()
         {

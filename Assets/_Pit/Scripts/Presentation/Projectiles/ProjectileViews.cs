@@ -106,7 +106,7 @@ namespace Pit.Presentation.Projectiles
                         Follow(view, PlaceOf(transforms[i]), axes);
                     }
 
-                    var viewPosition = _projection.ToView(math.lerp(view.Previous, view.Current, alpha));
+                    var viewPosition = axes.PlaceOf(math.lerp(view.Previous, view.Current, alpha));
                     if (isNew || !viewPosition.Equals(view.Position))
                     {
                         view.Root.transform.localPosition = viewPosition;

@@ -187,7 +187,7 @@ namespace Pit.Presentation.Units
             _lastSyncVersion = _entityManager.GlobalSystemVersion;
             bool isHelmetSwitched = _showsHelmets != _styler.ShowsHelmets;
             _showsHelmets = _styler.ShowsHelmets;
-            // Read once per frame: a view's move per tick is mapped through them instead of projecting two positions.
+            // Read once per frame: every view's place and move per tick are mapped through them instead of asking the grid.
             var axes = _projection.Axes();
             bool isEveryBarShown = _details.IsShown || _settings.HealthBars == HealthBarDisplay.Always;
             bool isWoundedBarShown = _settings.HealthBars == HealthBarDisplay.Wounded;
@@ -269,7 +269,7 @@ namespace Pit.Presentation.Units
                     }
 
                     _animator.Animate(view, now);
-                    var viewPosition = _projection.ToView(math.lerp(view.Previous, view.Current, alpha));
+                    var viewPosition = axes.PlaceOf(math.lerp(view.Previous, view.Current, alpha));
                     if (isNew || !viewPosition.Equals(view.Position))
                     {
                         view.Root.transform.localPosition = viewPosition;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.App;
@@ -14,11 +15,13 @@ using TMPro;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEditor.U2D;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
+using UnityEngine.U2D;
 using UnityEngine.UI;
 
 namespace Pit.Tests.Presentation
@@ -463,13 +466,35 @@ namespace Pit.Tests.Presentation
             Assert.That(config.ShadowSprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Placeholders/unit_shadow.png")), "the manifest's shadow");
         }
 
+        /// <summary>
+        /// The health bar's two sprites share one atlas of their own, or no bar would be drawn together with the next one; it
+        /// is imported as they are (point filter, no mipmaps, not turned, not tight) and ships.
+        /// </summary>
+        [Test]
+        public void HealthBarSprites_InOneAtlas()
+        {
+            const string atlasPath = "Assets/_Pit/Art/Placeholders/HealthBarAtlas.spriteatlasv2";
+            var importer = AssetImporter.GetAtPath(atlasPath) as SpriteAtlasImporter;
+            Assert.That(importer, Is.Not.Null, "a Sprite Atlas V2 ships");
+            Assert.That(importer!.includeInBuild, Is.True, "packed into players");
+            Assert.That(importer.textureSettings.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(importer.textureSettings.generateMipMaps, Is.False);
+            Assert.That(importer.packingSettings.enableRotation, Is.False);
+            Assert.That(importer.packingSettings.enableTightPacking, Is.False);
+            var config = new ShippedPresentation().LoadConfig();
+            var packables = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(atlasPath).GetPackables();
+            Assert.That(packables.Select(AssetDatabase.GetAssetPath), Is.EquivalentTo(new[] { AssetDatabase.GetAssetPath(config.HealthBarFrame), AssetDatabase.GetAssetPath(config.HealthBarFill) }));
+        }
+
         /// <summary>A sprite of the visual pass's art, imported at its manifest's size and pivot, its pixels whole.</summary>
         private void AssertManifestSprite(Sprite sprite)
         {
             Assert.That(sprite, Is.Not.Null);
             const string artFolder = "Assets/_Pit/Art/Placeholders/";
-            var entry = JObject.Parse(File.ReadAllText(artFolder + "visual_pass_m1.manifest.json"))[sprite.texture.name];
-            Assert.That(entry, Is.Not.Null, $"{sprite.texture.name} in the manifest");
+            // By its file: a packed sprite's texture is its atlas's page.
+            string name = Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(sprite));
+            var entry = JObject.Parse(File.ReadAllText(artFolder + "visual_pass_m1.manifest.json"))[name];
+            Assert.That(entry, Is.Not.Null, $"{name} in the manifest");
             Assert.That(sprite.rect.size, Is.EqualTo(new Vector2((float)entry!["w"]!, (float)entry["h"]!)));
             Assert.That(sprite.pivot, Is.EqualTo(new Vector2((float)entry["pivot_x"]!, (float)entry["pivot_y"]!)));
             var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(sprite));
