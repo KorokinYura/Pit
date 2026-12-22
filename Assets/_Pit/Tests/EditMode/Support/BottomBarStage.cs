@@ -151,12 +151,7 @@ namespace Pit.Tests.Support
         /// <summary>Puts a skill or an item into a slot, past the rules.</summary>
         public void SetSlot(Entity hero, int slot, string? skillKey = null, string? itemKey = null, bool isLooped = false)
         {
-            Sim.EntityManager.GetBuffer<SkillBarSlot>(hero).ElementAt(slot) = new SkillBarSlot
-            {
-                SkillId = skillKey != null ? new ContentId(skillKey) : default,
-                ItemId = itemKey != null ? new ContentId(itemKey) : default,
-                IsLooped = isLooped,
-            };
+            Sim.PutOnBar(hero, slot, skillKey, itemKey, isLooped);
         }
 
         /// <summary>A hero's experience on its level, as if just gained.</summary>

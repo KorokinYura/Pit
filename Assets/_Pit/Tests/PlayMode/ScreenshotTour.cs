@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 using Pit.Commands;
@@ -14,9 +15,11 @@ using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
+using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
+using Pit.UI.Settings;
 using Pit.UI.Skills;
 using Pit.UI.Windowing;
 using Unity.Entities;
@@ -246,8 +249,8 @@ namespace Pit.Tests.PlayMode
         /// A toggle on the bar (Plan 06 M4): the hero knows its class's first toggle skill and it is switched on, as a click
         /// does, with part of the mana gone: its slot has the steady ring beside a loop's running light, and the pointer is on
         /// its effect's icon at the group panel. Then the mana runs out and it sleeps: the fainter ring, without the pointer,
-        /// whose hover frame is gold too, and once more with it, for the tooltip that says when it wakes. The world is put
-        /// back after.
+        /// whose hover frame is gold too, and once more with it, for the tooltip that says when it wakes. Last, with no mana, the
+        /// pointer on a skill that costs some: its cost is in the warning color. The world is put back after.
         /// </summary>
         [UnityTest]
         public IEnumerator BarToggle()
@@ -285,6 +288,31 @@ namespace Pit.Tests.PlayMode
             Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain("Asleep: wakes at "), "it says when it wakes");
             Shoot("22-bar-toggle-asleep-tip");
             Leave(slot);
+
+            SetMana(hero, 0);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            string unmetCost = default(ColorTag).Of(_game.Container.Resolve<UiConfig>().WarningColor) + "Costs ";
+            var tooltip = _game.Container.Resolve<Tooltip>();
+            bool isShown = false;
+            for (int i = 0; i < bar.Slots.Count && !isShown; i++)
+            {
+                // An empty slot shows no tooltip.
+                if (!bar.Slots[i].Dim.enabled)
+                {
+                    continue;
+                }
+
+                yield return Hover(bar.Slots[i]);
+                isShown = tooltip.Description.text.Contains(unmetCost);
+                if (!isShown)
+                {
+                    Leave(bar.Slots[i]);
+                }
+            }
+
+            Assert.That(isShown, Is.True, "a skill on the bar costs mana the hero doesn't have");
+            Shoot("23-bar-cost-unmet");
         }
 
         [UnityTest]
@@ -332,12 +360,28 @@ namespace Pit.Tests.PlayMode
             yield return ShootBuildingWindow(BuildingKind.Tavern, WindowId.Tavern, "11-tavern");
         }
 
-        /// <summary>Esc with no window to close opens the settings.</summary>
+        /// <summary>Esc with no window to close opens the settings; then the tooltips of the two switches that share the healing between them.</summary>
         [UnityTest]
         public IEnumerator Settings()
         {
             yield return StartInField();
             yield return ShootOpenedByKey(Key.Escape, WindowId.Settings, Entity.Null, "12-settings");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SettingsView>();
+            var numbers = new List<SettingsLineView>();
+            foreach (var line in view.LinesOf(0))
+            {
+                if (line.Line.Label is "Heal numbers" or "Regeneration numbers")
+                {
+                    numbers.Add(line);
+                }
+            }
+
+            Assert.That(numbers, Has.Count.EqualTo(2), "the switches of the heal and the regeneration numbers");
+            yield return Hover(numbers[0].Tip);
+            Shoot("24-settings-heal-tip");
+            Leave(numbers[0].Tip);
+            yield return Hover(numbers[1].Tip);
+            Shoot("25-settings-regeneration-tip");
         }
 
         [UnityTest]

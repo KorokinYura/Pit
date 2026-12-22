@@ -348,6 +348,17 @@ namespace Pit.Tests.Support
             });
         }
 
+        /// <summary>Puts a skill or an item into a skill-bar slot directly, past the rules: a setup shortcut.</summary>
+        public void PutOnBar(Entity character, int slot, string? skillKey = null, string? itemKey = null, bool isLooped = false)
+        {
+            EntityManager.GetBuffer<SkillBarSlot>(character).ElementAt(slot) = new SkillBarSlot
+            {
+                SkillId = skillKey != null ? new ContentId(skillKey) : default,
+                ItemId = itemKey != null ? new ContentId(itemKey) : default,
+                IsLooped = isLooped,
+            };
+        }
+
         /// <summary>Requests the swap of two skill-bar slots as they are now and runs one tick.</summary>
         public void SwapSkillBarSlots(Entity character, int from, int to)
         {

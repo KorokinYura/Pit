@@ -47,11 +47,12 @@ namespace Pit.Sim.Content
             }
         }
 
+        /// <summary>For a class's stats and for its growth per level, which could take the maximum below 0 on some level.</summary>
         public void RejectNegativeMana(in StatBlock stats, string key)
         {
             if (stats.MaxMana < 0)
             {
-                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' needs MaxMana ≥ 0, not {stats.MaxMana}.");
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' needs MaxMana ≥ 0, at the start and per level, not {stats.MaxMana}.");
             }
         }
 

@@ -79,7 +79,7 @@ namespace Pit.UI.Skills
 
                 var row = default(KnownLevels).IndexOf(known, skill) >= 0
                     ? ReadKnown(skill, character, gear, known, content)
-                    : new SkillRow(skill, IsPassive(skill, ref content.Value), false, false);
+                    : new SkillRow(skill, IsPassive(skill, ref content.Value));
                 isChanged |= skills.SetRow(count++, row);
             }
 
@@ -108,12 +108,12 @@ namespace Pit.UI.Skills
             int index = content.Value.FindSkill(skillId);
             if (index < 0)
             {
-                return new SkillRow(skillId, false, CanUse(skillId, 1, character, gear, ref content.Value), 1, 1, default, character.Level, 0, 0, SkillRow.NoStash);
+                return new SkillRow(skillId, false, AvailabilityOf(skillId, 1, character, gear, ref content.Value), 1, 1, default, character.Level, 0, 0, SkillRow.NoStash);
             }
 
             ref var skill = ref content.Value.Skills[index];
             int level = default(KnownLevels).LevelIn(known, ref skill);
-            bool canBeUsed = CanUse(skillId, level, character, gear, ref content.Value);
+            var availability = AvailabilityOf(skillId, level, character, gear, ref content.Value);
             // A copy of plain values; at the maximum the maximum's own, which the row doesn't read.
             var next = skill.AtLevel(level + 1).Needs;
             int books = 0;
@@ -123,7 +123,7 @@ namespace Pit.UI.Skills
                 CountBooks(next.BookItemId, content, out books, out stashed);
             }
 
-            return new SkillRow(skillId, skill.IsPassive, canBeUsed, level, skill.MaxLevel, next, character.Level, _roster.Snapshot.Value.Gold, books, stashed);
+            return new SkillRow(skillId, skill.IsPassive, availability, level, skill.MaxLevel, next, character.Level, _roster.Snapshot.Value.Gold, books, stashed);
         }
 
         /// <summary>How many of a needed book the character has and, in the hub, the stash; none for no book.</summary>
@@ -141,9 +141,9 @@ namespace Pit.UI.Skills
         }
 
         /// <summary>For the bar's reasons that apply to a known skill: the window lists no consumable, so its requirements and its mana.</summary>
-        private bool CanUse(ContentId skill, int level, in RosterCharacter character, GearTypes gear, ref ContentBlob content)
+        private SkillAvailability AvailabilityOf(ContentId skill, int level, in RosterCharacter character, GearTypes gear, ref ContentBlob content)
         {
-            return default(SkillUseCheck).Check(ref content, skill, level, default, 0, gear, character.Mana) == SkillAvailability.Usable;
+            return default(SkillUseCheck).Check(ref content, skill, level, default, 0, gear, character.Mana);
         }
 
         private bool IsPassive(ContentId skill, ref ContentBlob content)

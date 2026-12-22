@@ -642,23 +642,38 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// A use waits for the swing in progress; the mana it had when it was clicked is spent before its turn: refused with
-        /// the same words.
+        /// A use waits for the swing in progress; a stance's drain takes of the mana it had when it was clicked before its
+        /// turn: refused with the same words.
         /// </summary>
         [Test]
         public void WaitingUse_ManaSpentMeanwhile_RefusedWithWords()
         {
-            using var sim = HandUseWorld(CostlyWhirlwind(SlowContent()));
+            var content = new ToggleContent().Create();
+            content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = SwingTicks;
+            using var sim = HandUseWorld(CostlyWhirlwind(content));
             var hero = Hero(sim);
             TwoRatsInRange(sim);
             PutSkill(sim, hero, Slot, "whirlwind");
+            sim.SetKnownLevel(hero, ToggleContent.Berserker, 1);
+            PutSkill(sim, hero, OtherSlot, ToggleContent.Berserker);
+            sim.SwitchToggle(hero, ToggleContent.Berserker, true);
+            // The drain comes once a second, on the ticks divisible by 10: here four ticks after the click's.
+            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
+            while (sim.CurrentTick % ticksPerSecond != 4)
+            {
+                sim.Tick();
+            }
+
             sim.SetMana(hero, 8);
             uint landed = StartSwing(sim, hero);
 
             Click(sim, hero, Slot);
             sim.Tick();
             Assert.That(IsWaiting(sim, hero), Is.True, "precondition: enough mana, so the use waits");
-            sim.SetMana(hero, 7);
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(hero), Is.EqualTo(new Mana { Current = 8 }), "precondition: nothing taken yet");
+            TickUntil(sim, landed - 1);
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(hero), Is.EqualTo(new Mana { Current = 7, Fraction = 50 }), "precondition: the stance's drain");
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: still waiting");
             TickUntil(sim, landed);
 
             AssertRefused(sim, hero, "Not enough mana.");

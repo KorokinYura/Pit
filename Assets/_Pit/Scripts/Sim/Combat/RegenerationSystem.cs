@@ -1,7 +1,6 @@
 using System;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
-using Pit.Sim.Locations;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -51,10 +50,12 @@ namespace Pit.Sim.Combat
 
             // Main-thread writes of Health and Mana, which the stat recalculation job writes too.
             state.CompleteDependency();
+            var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
 
             // Read-only here and set below: a RefRW would mark every chunk as changed, also when nothing is regained.
-            foreach (var (health, healthRegen, mana, finalStats, transform, character) in SystemAPI.Query<RefRO<Health>, RefRO<HealthRegen>, RefRO<Mana>, RefRO<FinalStats>, RefRO<LocalTransform>>()
+            foreach (var (health, healthRegen, mana, finalStats, character) in SystemAPI.Query<RefRO<Health>, RefRO<HealthRegen>, RefRO<Mana>, RefRO<FinalStats>>()
+                         .WithAll<LocalTransform>()
                          .WithDisabled<Dead>()
                          .WithEntityAccess())
             {
@@ -67,19 +68,6 @@ namespace Pit.Sim.Combat
                     SystemAPI.SetComponent(character, newMana);
                 }
 
-                if (newMana.Current > oldMana.Current)
-                {
-                    var manaEvent = commands.CreateEntity(_manaEventArchetype);
-                    commands.SetComponent(manaEvent, new ManaEvent
-                    {
-                        Target = character,
-                        Amount = newMana.Current - oldMana.Current,
-                        IsRegeneration = true,
-                        LocationIndex = state.EntityManager.GetSharedComponent<LocationId>(character).Index,
-                        Position = transform.ValueRO.Position.xy,
-                    });
-                }
-
                 int current = health.ValueRO.Current;
                 // Health above its maximum is left as it is.
                 var (newHealth, fraction) = rules.Change(current, healthRegen.ValueRO.Fraction, stats.HpRegen, math.max(current, stats.MaxHp));
@@ -88,21 +76,44 @@ namespace Pit.Sim.Combat
                     SystemAPI.SetComponent(character, new HealthRegen { Fraction = fraction });
                 }
 
-                if (newHealth == current)
+                if (newHealth != current)
+                {
+                    SystemAPI.SetComponent(character, new Health { Current = newHealth });
+                }
+
+                int regainedMana = newMana.Current - oldMana.Current;
+                int regainedHealth = newHealth - current;
+                if (regainedMana <= 0 && regainedHealth <= 0)
                 {
                     continue;
                 }
 
-                SystemAPI.SetComponent(character, new Health { Current = newHealth });
-                var healEvent = commands.CreateEntity(_healEventArchetype);
-                commands.SetComponent(healEvent, new HealEvent
+                var place = new EventPlace(character, state.EntityManager, transforms);
+                if (regainedMana > 0)
                 {
-                    Target = character,
-                    Amount = newHealth - current,
-                    IsRegeneration = true,
-                    LocationIndex = state.EntityManager.GetSharedComponent<LocationId>(character).Index,
-                    Position = transform.ValueRO.Position.xy,
-                });
+                    var manaEvent = commands.CreateEntity(_manaEventArchetype);
+                    commands.SetComponent(manaEvent, new ManaEvent
+                    {
+                        Target = character,
+                        Amount = regainedMana,
+                        IsRegeneration = true,
+                        LocationIndex = place.LocationIndex,
+                        Position = place.Position,
+                    });
+                }
+
+                if (regainedHealth > 0)
+                {
+                    var healEvent = commands.CreateEntity(_healEventArchetype);
+                    commands.SetComponent(healEvent, new HealEvent
+                    {
+                        Target = character,
+                        Amount = regainedHealth,
+                        IsRegeneration = true,
+                        LocationIndex = place.LocationIndex,
+                        Position = place.Position,
+                    });
+                }
             }
 
             commands.Playback(state.EntityManager);

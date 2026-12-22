@@ -28,7 +28,7 @@ namespace Pit.Commands
         /// <summary>Anywhere; raises a known skill by one level, paying its next level's gold and book as learning does.</summary>
         void RaiseSkill(Entity character, ContentId skillId);
 
-        /// <summary>Anywhere, whoever controls the character; switches a toggle skill it knows on or off, never refused for mana.</summary>
+        /// <summary>Anywhere, whoever controls the character; switches a toggle skill on its bar on or off, never refused for mana; the last one sent wins.</summary>
         void SwitchToggle(Entity character, ContentId skillId, bool isOn);
 
         /// <summary>Anywhere; the whole look at once, of the content's options (no beard on a female body).</summary>

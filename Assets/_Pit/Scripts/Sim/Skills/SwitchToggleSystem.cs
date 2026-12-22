@@ -2,7 +2,6 @@ using System;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
-using Pit.Sim.Effects;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Unity.Burst;
@@ -14,13 +13,14 @@ namespace Pit.Sim.Skills
     /// <summary>
     /// Switches a character's toggle skills on and off, in the hub and in a location, whoever controls it; there is no swing,
     /// so nothing waits. Rejects, in order, a non-character, a dead one, a skill it doesn't know, one that is no toggle, and
-    /// only for switching on unmet weapon requirements; never for a cooldown (it has none) or for mana: ToggleUpkeepSystem,
-    /// later in the same tick, brings the effect of one that goes on or, without one drain's mana, puts it to sleep first.
+    /// only for switching on one that is on no slot of its skill bar and unmet weapon requirements; never for a cooldown (it
+    /// has none) or for mana: ToggleUpkeepSystem, later in the same tick, brings the effect of one that goes on or, without
+    /// mana for its drain, puts it to sleep first.
     /// It also takes the mana: none at the switch, unless the tick is a drain's, then the drain at once.
     /// Switching on switches the character's other toggles of the group off, whatever their levels; a toggle that goes off,
     /// by its own request or its group's, loses its effect with its modifiers here. One already as asked for changes nothing.
-    /// Requests are applied by character PersistentId, skill id, then off before on: of two toggles of a group switched on in
-    /// one tick the later in that order stays.
+    /// Requests are applied by character PersistentId, then in the order the player pressed (PressNumber): of two toggles of a
+    /// group switched on in one tick the one pressed last stays.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(RaiseSkillLevelSystem))]
@@ -28,14 +28,14 @@ namespace Pit.Sim.Skills
     {
         private EntityQuery _requests;
         private SkillUsability _usability;
-        private HeldEffects _effects;
+        private SwitchedToggles _toggles;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             _requests = SystemAPI.QueryBuilder().WithAll<SwitchToggleRequest>().Build();
             _usability = new SkillUsability(ref state);
-            _effects = new HeldEffects(ref state);
+            _toggles = new SwitchedToggles(ref state);
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
         }
@@ -46,14 +46,12 @@ namespace Pit.Sim.Skills
             // Main-thread buffer and enable-bit writes; the stat recalculation job uses the modifiers.
             state.CompleteDependency();
             _usability.Update(ref state);
-            _effects.Update(ref state);
+            _toggles.Update(ref state);
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var characters = SystemAPI.GetComponentLookup<Character>(true);
             var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var knownSkills = SystemAPI.GetBufferLookup<KnownSkill>(true);
-            // Checked through the read-only lookup; the read-write one is indexed only for a switch that changes something.
-            var seenToggles = SystemAPI.GetBufferLookup<ActiveToggle>(true);
-            var toggles = SystemAPI.GetBufferLookup<ActiveToggle>();
+            var skillBars = SystemAPI.GetBufferLookup<SkillBarSlot>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
@@ -62,7 +60,7 @@ namespace Pit.Sim.Skills
             {
                 var request = requests[i].Request;
                 var character = request.Character;
-                if (!characters.HasComponent(character) || !seenToggles.HasBuffer(character))
+                if (!characters.HasComponent(character) || !_toggles.CanSwitch(character) || !skillBars.HasBuffer(character))
                 {
                     rejections.Reject("Only a character can switch skills.");
                     continue;
@@ -88,15 +86,20 @@ namespace Pit.Sim.Skills
                     continue;
                 }
 
-                int entry = new ActiveToggleEditor(seenToggles[character]).IndexOf(request.SkillId);
-                if (request.IsOn == entry >= 0)
+                if (request.IsOn == _toggles.IsOn(character, request.SkillId))
                 {
                     continue;
                 }
 
                 if (!request.IsOn)
                 {
-                    SwitchOff(character, entry, toggles[character], ref content.Value);
+                    _toggles.SwitchOff(character, request.SkillId, ref content.Value);
+                    continue;
+                }
+
+                if (!default(SkillBarFit).Holds(skillBars[character], request.SkillId))
+                {
+                    rejections.Reject("The skill is not on the skill bar.");
                     continue;
                 }
 
@@ -106,9 +109,7 @@ namespace Pit.Sim.Skills
                     continue;
                 }
 
-                var switchedOn = toggles[character];
-                SwitchGroupOff(character, skill.ToggleGroupId, switchedOn, ref content.Value);
-                switchedOn.Add(new ActiveToggle { SkillId = request.SkillId });
+                _toggles.SwitchOn(character, ref skill, ref content.Value);
             }
 
             requests.Dispose();
@@ -117,31 +118,10 @@ namespace Pit.Sim.Skills
             commands.Dispose();
         }
 
-        /// <summary>Switches every toggle of the group off; none for a toggle without a group.</summary>
-        private void SwitchGroupOff(Entity character, ContentId groupId, DynamicBuffer<ActiveToggle> toggles, ref ContentBlob content)
-        {
-            if (groupId.IsNone)
-            {
-                return;
-            }
-
-            for (int i = toggles.Length - 1; i >= 0; i--)
-            {
-                int skillIndex = content.FindSkill(toggles[i].SkillId);
-                if (skillIndex >= 0 && content.Skills[skillIndex].ToggleGroupId == groupId)
-                {
-                    SwitchOff(character, i, toggles, ref content);
-                }
-            }
-        }
-
-        private void SwitchOff(Entity character, int entry, DynamicBuffer<ActiveToggle> toggles, ref ContentBlob content)
-        {
-            _effects.Remove(character, content.Skills[content.FindSkill(toggles[entry].SkillId)].EffectId);
-            toggles.RemoveAt(entry);
-        }
-
-        /// <summary>Requests in an order that depends only on their content, never on entity indices (guidelines 4.2).</summary>
+        /// <summary>
+        /// Requests in an order that depends only on their content, never on entity indices (guidelines/requests.md); skill id,
+        /// then off before on, only part requests with one number.
+        /// </summary>
         private NativeArray<OrderedRequest> OrderRequests(ComponentLookup<PersistentId> persistentIds)
         {
             var requests = _requests.ToComponentDataArray<SwitchToggleRequest>(Allocator.Temp);
@@ -169,6 +149,11 @@ namespace Pit.Sim.Skills
             public int CompareTo(OrderedRequest other)
             {
                 int order = CharacterId.CompareTo(other.CharacterId);
+                if (order == 0)
+                {
+                    order = Request.PressNumber.CompareTo(other.Request.PressNumber);
+                }
+
                 if (order == 0)
                 {
                     order = Request.SkillId.Value.CompareTo(other.Request.SkillId.Value);

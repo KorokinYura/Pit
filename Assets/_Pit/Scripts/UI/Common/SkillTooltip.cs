@@ -8,9 +8,10 @@ namespace Pit.UI.Common
 {
     /// <summary>
     /// The tooltip of a skill, wherever it is. A known one: its level ("Level 2/5"), its description, what its level gives
-    /// (from the content), when it wakes (a toggle asleep for mana, on the bar), what it needs (the lines the shown
-    /// character's gear doesn't meet in the warning color; Yura, 2026-12-21), then what the next level gives and what the
-    /// caller adds, its needs. One not known: its description, what level 1 gives, what it needs, then what the caller adds.
+    /// (from the content; what a use costs in the warning color while the character's mana is short), when it wakes (a
+    /// toggle asleep for mana, on the bar), what it needs (the lines the shown character's gear doesn't meet in the warning
+    /// color; Yura, 2026-12-21), then what the next level gives and what the caller adds, its needs. One not known: its
+    /// description, what level 1 gives, what it needs, then what the caller adds.
     /// </summary>
     public sealed class SkillTooltip
     {
@@ -42,14 +43,15 @@ namespace Pit.UI.Common
 
         /// <summary>A known skill at its level, with what the next level gives.</summary>
         /// <param name="level">The level the character knows it at.</param>
+        /// <param name="availability">Whether the character can use it now: <see cref="SkillAvailability.LacksMana"/> colors its cost.</param>
         /// <param name="nextNeeds">After the next level's values, as markup: what raising the skill to it takes; empty for none.</param>
         /// <param name="isWaitingForMana">A switched-on toggle that waits for mana: it says at how much it wakes.</param>
-        public void ShowKnown(RectTransform hovered, RectTransform over, ContentId skill, int level, GearTypes gear, string nextNeeds = "", bool isWaitingForMana = false)
+        public void ShowKnown(RectTransform hovered, RectTransform over, ContentId skill, int level, GearTypes gear, SkillAvailability availability, string nextNeeds = "", bool isWaitingForMana = false)
         {
             _body.Clear();
             AddLine(_facts.SkillLevel(skill, level));
             AddDescription(skill);
-            AddLine(_facts.Skill(skill, level));
+            AddLine(_facts.Skill(skill, level, availability == SkillAvailability.LacksMana));
             AddLine(isWaitingForMana ? _facts.AsleepToggle : string.Empty);
             AddLine(_facts.Requirements(skill, gear));
             AddLine(_facts.NextLevel(skill, level));

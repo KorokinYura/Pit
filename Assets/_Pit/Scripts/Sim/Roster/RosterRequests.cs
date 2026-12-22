@@ -122,7 +122,7 @@ namespace Pit.Sim.Roster
 
     /// <summary>
     /// Puts a non-basic class skill or a consumable item (never both) into a skill-bar slot, anywhere; both none clear
-    /// it. The same skill or item in another slot moves here.
+    /// it. The same skill or item in another slot moves here. A switched-on toggle left on no slot is switched off.
     /// </summary>
     public struct SetSkillBarSlotRequest : IComponentData
     {

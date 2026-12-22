@@ -474,6 +474,16 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'warrior'").And.Message.Contains("MaxMana"));
         }
 
+        /// <summary>A growth below 0 would take the maximum below 0 on some level.</summary>
+        [Test]
+        public void Build_NegativeClassManaGrowth_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Classes.Find(c => c.Key == "warrior").GrowthPerLevel.MaxMana = -1;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'warrior'").And.Message.Contains("MaxMana"));
+        }
+
         /// <summary>Enemies have no mana (Yura): one on an enemy would be read by nothing.</summary>
         [Test]
         public void Build_EnemyWithMana_Throws()

@@ -16,8 +16,9 @@ namespace Pit.Sim.Effects
     /// every tick, in this order:
     /// Awake or asleep: it is awake when its weapon requirements are met; if it slept, also only when the mana is back at
     /// RegenRules.ToggleWakePercent of the maximum; and if it has no effect yet (just switched on, arrived or waking), only
-    /// when the mana covers one drain, so a unit without mana gets no effect from a switch. One that works is asked for mana
-    /// only at the drain: it works out the second it paid for.
+    /// when the mana covers its drain on top of the next one of every earlier toggle that works, which pays first: a unit
+    /// without mana gets no effect from a switch, and two toggles don't both start on one drain's mana. One that works is asked
+    /// for mana only at the drain: it works out the second it paid for.
     /// The drain: on EffectTickSystem's once-a-second tick an awake one takes its level's ManaDrain, in the very tick it was
     /// switched on or woke if that is one; without the whole drain it takes nothing and is asleep.
     /// The effect: awake, it requests its effect when the unit lacks it or holds it at a lower level (the skill was raised),
@@ -87,6 +88,8 @@ namespace Pit.Sim.Effects
                 var oldMana = mana.ValueRO;
                 var newMana = oldMana;
                 int maxMana = finalStats.ValueRO.Value.MaxMana;
+                // The next drains of the earlier toggles that work; 0 in a drain's tick, when they have just paid.
+                long owed = 0;
                 for (int i = 0; i < switchedOn.Length; i++)
                 {
                     var toggle = switchedOn[i];
@@ -102,12 +105,13 @@ namespace Pit.Sim.Effects
                     int drain = skill.AtLevel(level).ManaDrain;
                     bool isAwake = _usability.AreRequirementsMet(character, ref skill, content)
                         && (!toggle.IsAsleep || rules.CanWakeToggle(newMana, maxMana))
-                        && (heldLevel > 0 || rules.CanPayDrain(newMana, drain));
+                        && (heldLevel > 0 || rules.CanPayDrain(newMana, owed + drain));
                     if (isAwake && isSecondTick)
                     {
                         isAwake = rules.TryDrain(ref newMana, drain, maxMana);
                     }
 
+                    owed += isAwake && !isSecondTick ? drain : 0;
                     if (isAwake == toggle.IsAsleep)
                     {
                         var written = toggles[character];

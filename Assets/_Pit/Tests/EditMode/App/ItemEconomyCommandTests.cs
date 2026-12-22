@@ -14,6 +14,7 @@ using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Tests.Support;
+using Unity.Collections;
 using Unity.Entities;
 using VContainer;
 
@@ -169,6 +170,28 @@ namespace Pit.Tests.App
             Assert.That((toggle.Character, toggle.SkillId, toggle.IsOn), Is.EqualTo((character, new ContentId("guard_stance"), true)));
             var appearance = Request<SetAppearanceRequest>(entityManager);
             Assert.That((appearance.Character, appearance.Value), Is.EqualTo((character, look)));
+        }
+
+        /// <summary>
+        /// Each switch is numbered after the one sent before it, whoever it is for: requests of one tick are applied in the
+        /// order the player pressed (SwitchToggleSystem).
+        /// </summary>
+        [Test]
+        public void CharacterSender_SwitchToggle_NumbersThePresses()
+        {
+            using var world = new World("Character");
+            var sender = new CharacterCommandSender(new SimRequestWriter(world));
+            var first = world.EntityManager.CreateEntity();
+            var second = world.EntityManager.CreateEntity();
+
+            sender.SwitchToggle(first, new ContentId("guard_stance"), true);
+            sender.SwitchToggle(second, new ContentId("guard_stance"), true);
+            sender.SwitchToggle(first, new ContentId("berserker_stance"), true);
+
+            using var query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SwitchToggleRequest>());
+            var sent = query.ToComponentDataArray<SwitchToggleRequest>(Allocator.Temp).ToArray().OrderBy(request => request.PressNumber).ToArray();
+            Assert.That(sent.Select(request => (request.Character, request.SkillId)), Is.EqualTo(new[] { (first, new ContentId("guard_stance")), (second, new ContentId("guard_stance")), (first, new ContentId("berserker_stance")) }));
+            Assert.That(sent.Select(request => request.PressNumber), Is.Unique);
         }
 
         /// <summary>Its request is the heal threshold's too, so it has a world of its own here.</summary>

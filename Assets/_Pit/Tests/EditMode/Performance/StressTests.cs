@@ -1368,6 +1368,8 @@ namespace Pit.Tests.Performance
                 {
                     string stance = _stances[i % _stances.Length];
                     _sim.SetKnownLevel(characters[i], stance, 1 + content.Skills.Find(skill => skill.Key == stance).Raises.Count);
+                    // The last slot: only a toggle on the bar can be switched on.
+                    _sim.PutOnBar(characters[i], _sim.EntityManager.GetBuffer<SkillBarSlot>(characters[i], true).Length - 1, stance);
                     _sim.SwitchToggle(characters[i], stance, true);
                     Assert.That(_sim.EntityManager.GetBuffer<ActiveToggle>(characters[i], true).Length, Is.EqualTo(1), $"precondition: character {i} is in its stance");
                 }

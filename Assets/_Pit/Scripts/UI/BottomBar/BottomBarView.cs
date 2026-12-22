@@ -406,8 +406,12 @@ namespace Pit.UI.BottomBar
                     continue;
                 }
 
-                // Another skill or item, its skill raised, or its toggle waiting for mana or no more: the tooltip says something else.
-                bool isOther = !slot.HoldsSameAs(_drawn[i]) || slot.SkillLevel != _drawn[i].SkillLevel || IsWaitingForMana(slot) != IsWaitingForMana(_drawn[i]);
+                // Another skill or item, its skill raised, its mana short or enough again, or its toggle waiting for mana or no
+                // more: the tooltip says something else.
+                bool isOther = !slot.HoldsSameAs(_drawn[i])
+                    || slot.SkillLevel != _drawn[i].SkillLevel
+                    || slot.Availability != _drawn[i].Availability
+                    || IsWaitingForMana(slot) != IsWaitingForMana(_drawn[i]);
                 _drawn[i] = slot;
                 _slots[i].Show(LookOf(slot));
                 _slots[i].ShowLight(LightOf(slot));
@@ -581,7 +585,7 @@ namespace Pit.UI.BottomBar
             }
             else if (slot.ItemId.IsNone)
             {
-                _skillTooltip.ShowKnown(_slots[place].Rect, TooltipBase(), slot.SkillId, slot.SkillLevel, _gear, isWaitingForMana: IsWaitingForMana(slot));
+                _skillTooltip.ShowKnown(_slots[place].Rect, TooltipBase(), slot.SkillId, slot.SkillLevel, _gear, slot.Availability, isWaitingForMana: IsWaitingForMana(slot));
             }
             else
             {

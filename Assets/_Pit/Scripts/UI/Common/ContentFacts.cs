@@ -117,7 +117,11 @@ namespace Pit.UI.Common
         public string Skill(ContentId skill) => Find(_skills, skill);
 
         /// <summary>What a skill gives on a level, cut into 1…its maximum; empty for an unknown one.</summary>
-        public string Skill(ContentId skill, int level) => _levels.TryGetValue(skill, out var texts) ? texts.Values[texts.IndexOf(level)] : string.Empty;
+        /// <param name="lacksMana">The character's mana is short of the cost: its line is in <see cref="UiConfig.WarningColor"/>.</param>
+        public string Skill(ContentId skill, int level, bool lacksMana = false)
+        {
+            return _levels.TryGetValue(skill, out var texts) ? (lacksMana ? texts.LackingMana : texts.Values)[texts.IndexOf(level)] : string.Empty;
+        }
 
         /// <summary>"Level 2/5", the level cut into 1…the maximum; empty for a skill of one level and an unknown one.</summary>
         public string SkillLevel(ContentId skill, int level) => _levels.TryGetValue(skill, out var texts) ? texts.Titles[texts.IndexOf(level)] : string.Empty;
@@ -238,7 +242,7 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Skills.Length; i++)
             {
                 ref var skill = ref blob.Skills[i];
-                var texts = LevelTextsOf(ref blob, ref skill);
+                var texts = LevelTextsOf(ref blob, ref skill, warning);
                 _levels[skill.Id] = texts;
                 _skills[skill.Id] = texts.Values[0];
                 if (default(SkillRequirements).IsBound(ref skill))
@@ -338,13 +342,14 @@ namespace Pit.UI.Common
         }
 
         /// <summary>Every level's texts of a skill: what it gives, its "Level 2/5" line and what the next level gives.</summary>
-        private LevelTexts LevelTextsOf(ref ContentBlob blob, ref SkillBlob skill)
+        private LevelTexts LevelTextsOf(ref ContentBlob blob, ref SkillBlob skill, string warning)
         {
             int count = skill.MaxLevel;
-            var texts = new LevelTexts(new string[count], new string[count], new string[count]);
+            var texts = new LevelTexts(values: new string[count], lackingMana: new string[count], titles: new string[count], next: new string[count]);
             for (int level = 1; level <= count; level++)
             {
                 texts.Values[level - 1] = TextOf(ref blob, ref skill, level, isUse: false);
+                texts.LackingMana[level - 1] = skill.AtLevel(level).ManaCost > 0 ? TextOf(ref blob, ref skill, level, isUse: false, warning) : texts.Values[level - 1];
                 texts.Titles[level - 1] = count > 1 ? $"Level {level}/{count}" : string.Empty;
                 texts.Next[level - 1] = count == 1 ? string.Empty : level == count ? "Maximum level" : NextLevelOf(ref blob, ref skill, level + 1);
             }
@@ -384,11 +389,12 @@ namespace Pit.UI.Common
         }
 
         /// <param name="isUse">A consumable's use: no damage and no reach.</param>
-        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, bool isUse)
+        /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
+        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, int level, bool isUse, string costColor = "")
         {
             var number = default(NumberText);
             _text.Clear();
-            AppendLevel(ref blob, ref skill, level, isUse, isWhole: true);
+            AppendLevel(ref blob, ref skill, level, isUse, isWhole: true, costColor);
             if (skill.InventorySlotBonus > 0)
             {
                 number.AppendWhole(NewLine().Append("Inventory +"), skill.InventorySlotBonus).Append(" slots");
@@ -411,7 +417,8 @@ namespace Pit.UI.Common
         /// With what no level changes: the range or radius, that a toggle stays on, and an effect's duration and chance. False
         /// for a next level's lines.
         /// </param>
-        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isUse, bool isWhole)
+        /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
+        private void AppendLevel(ref ContentBlob blob, ref SkillBlob skill, int levelNumber, bool isUse, bool isWhole, string costColor = "")
         {
             ref var level = ref skill.AtLevel(levelNumber);
             if (!isUse && level.Damages)
@@ -442,7 +449,7 @@ namespace Pit.UI.Common
 
             if (isWhole && skill.IsToggle)
             {
-                NewLine().Append("Switched on and off; stays on");
+                NewLine().Append("Stays on until switched off");
             }
 
             // A next level's lines are compared by place, so they name a drain or a cost of 0 too when another level has one.
@@ -453,7 +460,7 @@ namespace Pit.UI.Common
 
             if (level.ManaCost > 0 || (!isWhole && CostsMana(ref skill)))
             {
-                default(NumberText).AppendWhole(NewLine().Append("Costs "), level.ManaCost).Append(" mana");
+                default(NumberText).AppendWhole(NewLine().Append(costColor).Append("Costs "), level.ManaCost).Append(" mana").Append(costColor.Length > 0 ? ColorTag.End : "");
             }
 
             if (level.CooldownTicks > 0)
@@ -631,16 +638,21 @@ namespace Pit.UI.Common
             return _text.Length > 0 ? _text.Append('\n') : _text;
         }
 
-        /// <summary>A skill's texts by level, index 0 = level 1: what it gives, its level line and what the next level gives.</summary>
+        /// <summary>
+        /// A skill's texts by level, index 0 = level 1: what it gives, the same with its cost in the warning color, its level
+        /// line and what the next level gives.
+        /// </summary>
         private readonly struct LevelTexts
         {
             public readonly string[] Values;
+            public readonly string[] LackingMana;
             public readonly string[] Titles;
             public readonly string[] Next;
 
-            public LevelTexts(string[] values, string[] titles, string[] next)
+            public LevelTexts(string[] values, string[] lackingMana, string[] titles, string[] next)
             {
                 Values = values;
+                LackingMana = lackingMana;
                 Titles = titles;
                 Next = next;
             }

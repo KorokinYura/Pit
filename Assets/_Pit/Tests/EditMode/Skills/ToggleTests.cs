@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.Commands;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -29,6 +30,10 @@ namespace Pit.Tests.Skills
         private const string BladeFocus = ToggleContent.BladeFocus;
         private const int Second = 10;
         private const int MainHand = 0;
+        // Berserker's, guard's and blade focus's slots on a KnowingHero's bar.
+        private const int BerserkerSlot = 10;
+        private const int GuardSlot = 11;
+        private const int BladeFocusSlot = 12;
 
         [Test]
         public void SwitchOn_EffectSameTick()
@@ -122,13 +127,17 @@ namespace Pit.Tests.Skills
             Assert.That(Toggles(sim, hero), Is.Empty);
         }
 
-        /// <summary>Requests of a tick go by skill id, then off before on, never by the order they were made in.</summary>
+        /// <summary>
+        /// Two stances pressed within one tick: the one pressed last stays, whatever their ids and whichever request entity
+        /// comes first.
+        /// </summary>
         [Test]
-        public void SameTick_OrderedByContent([Values] bool isReversed)
+        public void SameTick_LastPressWins([Values(Berserker, Guard)] string last, [Values] bool isReversed)
         {
             using var sim = ToggleWorld();
             var hero = HeroInArena(sim);
-            var requests = new[] { Request(hero, Berserker, true), Request(hero, Guard, true), Request(hero, Berserker, false) };
+            string first = last == Berserker ? Guard : Berserker;
+            var requests = new[] { Request(hero, first, true, 7), Request(hero, last, true, 8) };
             foreach (var request in isReversed ? requests.Reverse() : requests)
             {
                 sim.Queue(request);
@@ -136,9 +145,177 @@ namespace Pit.Tests.Skills
 
             sim.Tick();
 
-            string last = new[] { Berserker, Guard }.OrderBy(key => new ContentId(key).Value).Last();
             Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (last, false) }));
             Assert.That(Effects(sim, hero).Length, Is.EqualTo(1));
+        }
+
+        /// <summary>The same through the sender the bar uses, which numbers the presses.</summary>
+        [Test]
+        public void SameTick_Sent_LastPressWins([Values(Berserker, Guard)] string last)
+        {
+            using var sim = ToggleWorld();
+            var hero = HeroInArena(sim);
+            var sender = new CharacterCommandSender(new SimRequestWriter(sim.World));
+
+            sender.SwitchToggle(hero, new ContentId(last == Berserker ? Guard : Berserker), true);
+            sender.SwitchToggle(hero, new ContentId(last), true);
+            sim.Tick();
+
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (last, false) }));
+        }
+
+        /// <summary>
+        /// A toggle on no slot could not be switched off by the player, so it goes off with its slot, awake or asleep, and
+        /// its effect in the same tick.
+        /// </summary>
+        [Test]
+        public void SlotCleared_SwitchedOff([Values] bool isAsleep)
+        {
+            using var sim = ToggleWorld();
+            var hero = isAsleep ? HeroAsleep(sim) : HeroInArena(sim);
+            sim.SwitchToggle(hero, Berserker, true);
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, isAsleep) }), "precondition");
+
+            sim.SetSkillBarSlot(hero, BerserkerSlot, null, null, false);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(Toggles(sim, hero), Is.Empty);
+            AssertNothingWorks(sim, hero);
+        }
+
+        /// <summary>Something else put into its slot takes it off the bar too; the character's other toggle, still on it, works on.</summary>
+        [Test]
+        public void SlotOverwritten_SwitchedOff_OtherToggleKept([Values] bool isItem)
+        {
+            using var sim = ToggleWorld();
+            var hero = HeroInArena(sim);
+            sim.Equip(hero, "rusty_sword", MainHand);
+            sim.SwitchToggle(hero, Berserker, true);
+            sim.SwitchToggle(hero, BladeFocus, true);
+
+            sim.SetSkillBarSlot(hero, BerserkerSlot, isItem ? null : "battle_cry", isItem ? "rage_potion" : null, true);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (BladeFocus, false) }));
+            Assert.That(Effects(sim, hero).Select(effect => effect.EffectId), Is.EqualTo(new[] { new ContentId(ToggleContent.BladeFocusEffect) }));
+        }
+
+        /// <summary>Each character's bar is checked, not only that of the tick's last request.</summary>
+        [Test]
+        public void SlotsClearedInOneTick_TwoCharacters_BothSwitchedOff()
+        {
+            using var sim = ToggleWorld();
+            var heroes = new[] { KnowingHero(sim, "a"), KnowingHero(sim, "b") };
+            foreach (var hero in heroes)
+            {
+                sim.SwitchToggle(hero, Berserker, true);
+                Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, false) }), "precondition");
+            }
+
+            foreach (var hero in heroes)
+            {
+                sim.Queue(new SetSkillBarSlotRequest { Character = hero, Slot = BerserkerSlot });
+            }
+
+            sim.Tick();
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(Toggles(sim, heroes[0]), Is.Empty);
+            Assert.That(Toggles(sim, heroes[1]), Is.Empty);
+        }
+
+        /// <summary>
+        /// In the hub, where a toggle has no effect, and while dead, when the switch itself is refused, its slot can be cleared
+        /// too.
+        /// </summary>
+        [Test]
+        public void SlotCleared_NotAUnit_SwitchedOff([Values] bool isDead)
+        {
+            using var sim = ToggleWorld();
+            var hero = KnowingHero(sim, "a");
+            sim.SwitchToggle(hero, Berserker, true);
+            if (isDead)
+            {
+                sim.SendGroup(sim.CreateGroup(hero, sim.Hire("b", "warrior")), "arena");
+                sim.RequestDamage(hero, 100000);
+                sim.Tick();
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.True, "precondition: dead");
+            }
+
+            AssertOnWithoutEffect(sim, hero);
+
+            sim.SetSkillBarSlot(hero, BerserkerSlot, null, null, false);
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(Toggles(sim, hero), Is.Empty);
+        }
+
+        /// <summary>A move to an empty slot, one request, and a swap with a filled one, also onto another page: it works on.</summary>
+        [Test]
+        public void SlotMovedOrSwapped_StaysOn([Values(0, 25)] int to, [Values] bool isSwap)
+        {
+            using var sim = ToggleWorld();
+            var hero = HeroInArena(sim);
+            sim.SwitchToggle(hero, Berserker, true);
+            var effect = Effects(sim, hero).Single();
+            sim.SetSkillBarSlot(hero, to, null, isSwap ? "rage_potion" : null, false);
+
+            if (isSwap)
+            {
+                sim.SwapSkillBarSlots(hero, BerserkerSlot, to);
+            }
+            else
+            {
+                sim.SetSkillBarSlot(hero, to, Berserker, null, false);
+            }
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(hero);
+            Assert.That((bar[to].SkillId, bar[BerserkerSlot].SkillId.IsNone), Is.EqualTo((new ContentId(Berserker), true)), "precondition: moved");
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, false) }));
+            Assert.That(Effects(sim, hero).Single(), Is.EqualTo(effect), "the same effect, not a new one");
+        }
+
+        /// <summary>
+        /// Taken off its slot and put on another one in one tick, by two requests: it is on the bar at the tick's end, so it
+        /// stays on, also when it was on no slot between the two (the lower slot is handled first).
+        /// </summary>
+        [Test]
+        public void SlotClearedAndSetInOneTick_StaysOn([Values(0, 25)] int to)
+        {
+            using var sim = ToggleWorld();
+            var hero = HeroInArena(sim);
+            sim.SwitchToggle(hero, Berserker, true);
+
+            sim.Queue(new SetSkillBarSlotRequest { Character = hero, Slot = BerserkerSlot });
+            sim.Queue(new SetSkillBarSlotRequest { Character = hero, Slot = to, SkillId = new ContentId(Berserker) });
+            sim.Tick();
+
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, false) }));
+            Assert.That(Effects(sim, hero).Length, Is.EqualTo(1));
+        }
+
+        /// <summary>
+        /// Only one on the bar can be switched on. A click can still come for one that has just left it, in the same tick:
+        /// the bar's requests are handled first.
+        /// </summary>
+        [Test]
+        public void SwitchOn_OffTheBar_Refused([Values] bool isSameTick)
+        {
+            using var sim = ToggleWorld();
+            var hero = HeroInArena(sim);
+            sim.Queue(new SetSkillBarSlotRequest { Character = hero, Slot = BerserkerSlot });
+            if (!isSameTick)
+            {
+                sim.Tick();
+            }
+
+            sim.SwitchToggle(hero, Berserker, true);
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "The skill is not on the skill bar." }));
+            Assert.That(Toggles(sim, hero), Is.Empty);
+            AssertNothingWorks(sim, hero);
         }
 
         [Test]
@@ -296,6 +473,74 @@ namespace Pit.Tests.Skills
             Assert.That(sim.RejectionReasons(), Is.Empty);
             AssertAsleepForASecond(sim, hero, Berserker);
             Assert.That(ManaOf(sim, hero), Is.EqualTo((0, fraction)));
+        }
+
+        /// <summary>
+        /// A toggle starts only with mana for its drain on top of the drains of those switched on before it, which pay first:
+        /// two of different groups don't both start on one drain's mana, switched on in one tick or a tick apart.
+        /// </summary>
+        [Test]
+        public void ManaForOneDrain_TwoSwitchedOn_SecondOnAsleep([Values] bool isSameTick)
+        {
+            using var sim = ToggleWorld();
+            var hero = ReadyForTwo(sim, 2 * ToggleContent.Drain - 1);
+
+            SwitchTwoOn(sim, hero, isSameTick);
+
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, false), (BladeFocus, true) }));
+            Assert.That(Effects(sim, hero).Select(effect => effect.EffectId), Is.EqualTo(new[] { new ContentId(BerserkerEffect) }));
+            Assert.That(ManaOf(sim, hero), Is.EqualTo((0, 2 * ToggleContent.Drain - 1)), "nothing taken yet");
+        }
+
+        [Test]
+        public void ManaForTwoDrains_TwoSwitchedOn_BothWork([Values] bool isSameTick)
+        {
+            using var sim = ToggleWorld();
+            var hero = ReadyForTwo(sim, 2 * ToggleContent.Drain);
+
+            SwitchTwoOn(sim, hero, isSameTick);
+            Assert.That(Effects(sim, hero).Length, Is.EqualTo(2));
+
+            TickToSecond(sim);
+            Assert.That(ManaOf(sim, hero), Is.EqualTo((0, 0)), "both paid");
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, false), (BladeFocus, false) }));
+        }
+
+        /// <summary>An earlier toggle that sleeps pays nothing at the next drain, so a later one needs only its own drain's mana.</summary>
+        [Test]
+        public void ManaForOneDrain_EarlierAsleep_LaterWorks()
+        {
+            using var sim = ToggleWorld();
+            var hero = HeroInArena(sim);
+            sim.Equip(hero, "rusty_sword", MainHand);
+            sim.SwitchToggle(hero, BladeFocus, true);
+            sim.MoveItem(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+            TickToSecond(sim);
+            sim.SetMana(hero, 0, ToggleContent.Drain);
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (BladeFocus, true) }), "precondition: asleep without its sword");
+
+            sim.SwitchToggle(hero, Berserker, true);
+
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (BladeFocus, true), (Berserker, false) }));
+            Assert.That(Effects(sim, hero).Select(effect => effect.EffectId), Is.EqualTo(new[] { new ContentId(BerserkerEffect) }));
+            Assert.That(ManaOf(sim, hero), Is.EqualTo((0, ToggleContent.Drain)), "nothing taken yet");
+        }
+
+        /// <summary>In a drain's own tick the first one's drain is taken before the second is asked, and is not counted twice.</summary>
+        [TestCase(2 * ToggleContent.Drain - 1, true)]
+        [TestCase(2 * ToggleContent.Drain, false)]
+        public void TwoSwitchedOnAtTheDrain_EachPaysOnce(int fraction, bool isSecondAsleep)
+        {
+            using var sim = ToggleWorld();
+            var hero = ReadyForTwo(sim, 0);
+            sim.Tick(Second - 1);
+            sim.SetMana(hero, fraction / 100, fraction % 100);
+
+            SwitchTwoOn(sim, hero, isSameTick: true);
+
+            Assert.That(sim.CurrentTick % Second, Is.Zero, "precondition: a drain's tick");
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, false), (BladeFocus, isSecondAsleep) }));
+            Assert.That(ManaOf(sim, hero), Is.EqualTo((0, isSecondAsleep ? ToggleContent.Drain - 1 : 0)));
         }
 
         /// <summary>Clicking the two stances in turn without mana, each switching the other off, never brings an effect.</summary>
@@ -591,8 +836,25 @@ namespace Pit.Tests.Skills
             Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "This skill can't be switched on." }));
             sim.SetKnownLevel(hero, BladeFocus, 1);
             sim.SwitchToggle(hero, BladeFocus, true);
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "The skill is not on the skill bar." }), "before its requirements");
+            sim.PutOnBar(hero, BladeFocusSlot, BladeFocus);
+            sim.SwitchToggle(hero, BladeFocus, true);
             Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Requirements not met." }));
 
+            Assert.That(Toggles(sim, hero), Is.Empty);
+        }
+
+        /// <summary>Every character has a bar; one without is refused as any other entity that is no character, not an exception.</summary>
+        [Test]
+        public void NoSkillBar_Refused()
+        {
+            using var sim = ToggleWorld();
+            var hero = KnowingHero(sim, "a");
+            sim.EntityManager.RemoveComponent<SkillBarSlot>(hero);
+
+            sim.SwitchToggle(hero, Berserker, true);
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Only a character can switch skills." }));
             Assert.That(Toggles(sim, hero), Is.Empty);
         }
 
@@ -626,7 +888,10 @@ namespace Pit.Tests.Skills
             Assert.That(Toggles(sim, hero), Is.Empty);
         }
 
-        /// <summary>A refused or repeated switch and the upkeep of a toggle that works on only read the toggles.</summary>
+        /// <summary>
+        /// A refused or repeated switch, a bar change that leaves the toggle on the bar and the upkeep of a toggle that works on
+        /// only read the toggles.
+        /// </summary>
         [Test]
         public void Refused_AndSteady_MoveNoChangeVersion()
         {
@@ -640,6 +905,8 @@ namespace Pit.Tests.Skills
 
             sim.SwitchToggle(hero, "battle_cry", true);
             sim.SwitchToggle(hero, Berserker, true);
+            sim.SetSkillBarSlot(hero, 1, null, "rage_potion", true);
+            sim.SetSkillBarSlot(hero, 2, Berserker, null, false);
             sim.Tick(2 * Second);
 
             Assert.That(sim.ChangeVersionOf<ActiveToggle>(hero), Is.EqualTo(toggles));
@@ -740,13 +1007,14 @@ namespace Pit.Tests.Skills
             return new SimTestWorld(new ToggleContent().Create(), decisions: false);
         }
 
-        /// <summary>A warrior in the hub that knows the three toggles.</summary>
+        /// <summary>A warrior in the hub that knows the three toggles and has them on its bar, all off.</summary>
         private Entity KnowingHero(SimTestWorld sim, string name)
         {
             var hero = sim.Hire(name, "warrior");
-            foreach (string key in new[] { Berserker, Guard, BladeFocus })
+            foreach (var (key, slot) in new[] { (Berserker, BerserkerSlot), (Guard, GuardSlot), (BladeFocus, BladeFocusSlot) })
             {
                 sim.SetKnownLevel(hero, key, 1);
+                sim.PutOnBar(hero, slot, key);
             }
 
             return hero;
@@ -776,6 +1044,32 @@ namespace Pit.Tests.Skills
             Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, true) }), "precondition: asleep");
         }
 
+        /// <summary>
+        /// A hero in the arena, with the sword blade focus needs, right after a drain's tick and with the given hundredths of
+        /// mana.
+        /// </summary>
+        private Entity ReadyForTwo(SimTestWorld sim, int hundredths)
+        {
+            var hero = HeroInArena(sim);
+            sim.Equip(hero, "rusty_sword", MainHand);
+            TickToSecond(sim);
+            sim.SetMana(hero, hundredths / 100, hundredths % 100);
+            return hero;
+        }
+
+        /// <summary>Switches the berserker stance on, then blade focus, which has no group.</summary>
+        private void SwitchTwoOn(SimTestWorld sim, Entity hero, bool isSameTick)
+        {
+            sim.Queue(Request(hero, Berserker, true, 1));
+            if (!isSameTick)
+            {
+                sim.Tick();
+            }
+
+            sim.Queue(Request(hero, BladeFocus, true, 2));
+            sim.Tick();
+        }
+
         /// <summary>Ticks up to and through the next drain.</summary>
         private void TickToSecond(SimTestWorld sim)
         {
@@ -801,9 +1095,9 @@ namespace Pit.Tests.Skills
             return (sim.ChangeVersionOf<ActiveToggle>(hero), sim.EntityManager.GetChunk(hero).GetChangeVersion(ref mana));
         }
 
-        private SwitchToggleRequest Request(Entity hero, string skillKey, bool isOn)
+        private SwitchToggleRequest Request(Entity hero, string skillKey, bool isOn, ulong pressNumber)
         {
-            return new SwitchToggleRequest { Character = hero, SkillId = new ContentId(skillKey), IsOn = isOn };
+            return new SwitchToggleRequest { Character = hero, SkillId = new ContentId(skillKey), IsOn = isOn, PressNumber = pressNumber };
         }
 
         /// <summary>The switched-on toggles in their order, by key, and whether each sleeps.</summary>

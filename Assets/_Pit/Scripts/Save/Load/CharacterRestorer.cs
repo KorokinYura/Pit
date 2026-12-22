@@ -87,8 +87,8 @@ namespace Pit.Save.Load
             RestoreKnownSkills(character, knownOrder, levels);
             RestoreInventory(character, record, _config.InventorySlotCount + slotBonus);
             RestoreEquipment(character, record, knownSkills);
-            RestoreSkillBar(character, record, knownSkills);
-            RestoreToggles(character, record, knownSkills);
+            var skillBar = RestoreSkillBar(character, record, knownSkills);
+            RestoreToggles(character, record, knownSkills, skillBar);
             RestoreCooldowns(character, record, characterClass.BasicAttackSkillId, levels);
             _commands.SetComponentEnabled<StatsDirty>(character, true);
             _commands.SetComponentEnabled<PermanentStatsChanged>(character, true);
@@ -419,7 +419,8 @@ namespace Pit.Save.Load
             return slot >= 0 ? slot : throw new InvalidOperationException($"The equipment layout has no {kind} slot.");
         }
 
-        private void RestoreSkillBar(Entity character, CharacterRecord record, HashSet<int> knownSkills)
+        /// <summary>The bar as restored: each saved slot it can't hold is cleared, with a warning.</summary>
+        private DynamicBuffer<SkillBarSlot> RestoreSkillBar(Entity character, CharacterRecord record, HashSet<int> knownSkills)
         {
             var skillBar = _commands.SetBuffer<SkillBarSlot>(character);
             skillBar.Resize(_config.SkillBarSlotCount, NativeArrayOptions.ClearMemory);
@@ -450,14 +451,17 @@ namespace Pit.Save.Load
 
                 skillBar[slot.Slot] = new SkillBarSlot { SkillId = new ContentId(slot.SkillId), ItemId = new ContentId(slot.ItemId), IsLooped = isLooped };
             }
+
+            return skillBar;
         }
 
         /// <summary>
         /// Switches the saved toggles back on, none asleep. One that is gone from content, that the character doesn't know,
-        /// that is no toggle any more or that repeats is dropped, and so is one beside an earlier toggle of its group, each
-        /// with a warning. A save from before toggles has none.
+        /// that is no toggle any more or that repeats is dropped, and so is one on no slot of the restored bar (the player
+        /// couldn't switch it off) and one beside an earlier toggle of its group, each with a warning. A save from before
+        /// toggles has none.
         /// </summary>
-        private void RestoreToggles(Entity character, CharacterRecord record, HashSet<int> knownSkills)
+        private void RestoreToggles(Entity character, CharacterRecord record, HashSet<int> knownSkills, DynamicBuffer<SkillBarSlot> skillBar)
         {
             var toggles = _commands.SetBuffer<ActiveToggle>(character);
             foreach (int skillId in record.Toggles ?? new List<int>())
@@ -471,7 +475,13 @@ namespace Pit.Save.Load
                     continue;
                 }
 
-                if (HasToggleOfGroup(toggles, _content.Value.Skills[skillIndex].ToggleGroupId))
+                if (!default(SkillBarFit).Holds(skillBar, id))
+                {
+                    _context.Warn($"Character '{record.Name}' has skill {skillId} switched on, which is on no slot of its skill bar; it is switched off.");
+                    continue;
+                }
+
+                if (new ActiveToggleEditor(toggles).IndexOfGroup(_content.Value.Skills[skillIndex].ToggleGroupId, ref _content.Value) >= 0)
                 {
                     _context.Warn($"Character '{record.Name}' has skill {skillId} switched on beside another toggle of its group; it is switched off.");
                     continue;
@@ -479,20 +489,6 @@ namespace Pit.Save.Load
 
                 toggles.Add(new ActiveToggle { SkillId = id });
             }
-        }
-
-        /// <summary>False for no group, which excludes nothing.</summary>
-        private bool HasToggleOfGroup(DynamicBuffer<ActiveToggle> toggles, ContentId groupId)
-        {
-            for (int i = 0; i < toggles.Length && !groupId.IsNone; i++)
-            {
-                if (_content.Value.Skills[_content.Value.FindSkill(toggles[i].SkillId)].ToggleGroupId == groupId)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         /// <summary>
@@ -543,11 +539,17 @@ namespace Pit.Save.Load
             return (uint)longest;
         }
 
+        /// <summary>For a slot with a skill or an item: whether an earlier slot has the same one.</summary>
         private bool HoldsAlready(DynamicBuffer<SkillBarSlot> skillBar, SkillBarSlotRecord slot)
         {
+            if (slot.SkillId != 0)
+            {
+                return default(SkillBarFit).Holds(skillBar, new ContentId(slot.SkillId));
+            }
+
             for (int i = 0; i < skillBar.Length; i++)
             {
-                if ((slot.SkillId != 0 && skillBar[i].SkillId.Value == slot.SkillId) || (slot.ItemId != 0 && skillBar[i].ItemId.Value == slot.ItemId))
+                if (skillBar[i].ItemId.Value == slot.ItemId)
                 {
                     return true;
                 }

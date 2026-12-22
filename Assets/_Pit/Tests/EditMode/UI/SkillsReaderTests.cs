@@ -4,6 +4,7 @@ using Pit.Presentation.Items;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
+using Pit.UI.Common;
 using Pit.UI.Skills;
 using Unity.Entities;
 
@@ -121,6 +122,22 @@ namespace Pit.Tests.UI
             Sim.Tick();
             Assert.That(Sim.EntityManager.IsComponentEnabled<Fallen>(_stage.Hero), Is.True, "precondition: fallen");
             Assert.That(Read(Id("battle_cry")).CanBeUsed, Is.False, "fallen");
+        }
+
+        /// <summary>The row tells mana, which comes back, from a requirement, as the bar's slot does: the tooltip's cost line reads it.</summary>
+        [Test]
+        public void KnownRow_Availability_LacksManaOnlyWhenNothingElseIsMissing()
+        {
+            Sim.Gold = 500;
+            Sim.Learn(_stage.Hero, "pack_mule");
+            Sim.SendGroup(Sim.CreateGroup(_stage.Hero), "arena");
+            Sim.SetMana(_stage.Hero, 11);
+            Assert.That(Read(Id("battle_cry")).Availability, Is.EqualTo(SkillAvailability.LacksMana));
+            Assert.That(Read(Id("pack_mule")).Availability, Is.EqualTo(SkillAvailability.Usable), "it costs nothing");
+
+            Sim.SetMana(_stage.Hero, 12);
+            Assert.That(Read(Id("battle_cry")).Availability, Is.EqualTo(SkillAvailability.Usable));
+            Assert.That(Read(Id("whirlwind")).Availability, Is.EqualTo(SkillAvailability.Blocked), "not known");
         }
 
         private SkillRow Read(ContentId skill)

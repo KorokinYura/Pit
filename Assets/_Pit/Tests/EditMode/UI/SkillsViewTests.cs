@@ -208,6 +208,40 @@ namespace Pit.Tests.UI
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
         }
 
+        /// <summary>
+        /// A known skill's own cost is in the warning color while the character's mana is short, on its tab and on the row that
+        /// raises it, and follows the mana under the pointer; the next level's cost never is.
+        /// </summary>
+        [Test]
+        public void SkillTooltip_LacksMana_CostInWarningColor_FollowsTheMana()
+        {
+            var content = new LevelledContent().Create();
+            var cry = content.Skills.Find(skill => skill.Key == "battle_cry");
+            (cry.ManaCost, cry.Raises[0].ManaCost, cry.Raises[1].ManaCost) = (12, 13, 14);
+            _stage.Dispose();
+            // A stage that fails to be made leaves nothing for the tear down to dispose again.
+            _stage = null!;
+            _stage = new InventoryStage(content: content);
+            string warning = default(ColorTag).Of(_stage.Panel.Ui.Config.WarningColor);
+            Sim.SendGroup(Sim.CreateGroup(_stage.Hero), "arena");
+            Sim.SetMana(_stage.Hero, 11);
+            var view = Open();
+            var tooltip = _stage.Parts.Tooltip;
+
+            _stage.Panel.Hover(view.ActiveGrid.Slots[0]);
+            Assert.That(tooltip.Description.text, Does.Contain($"\n{warning}Costs 12 mana</color>\n").And.Contain("\nCosts 13 mana\n"));
+            Sim.SetMana(_stage.Hero, 12);
+            _stage.Refresh();
+            Assert.That(tooltip.Description.text, Does.Contain("\nCosts 12 mana\n"), "the mana came back");
+
+            ShowTab(view, SkillTab.Learn);
+            _stage.Panel.Hover(view.Rows.Single(row => row.gameObject.activeSelf && row.Drawn.Skill == Id("battle_cry")));
+            Assert.That(tooltip.Description.text, Does.Contain("\nCosts 12 mana\n"));
+            Sim.SetMana(_stage.Hero, 11);
+            _stage.Refresh();
+            Assert.That(tooltip.Description.text, Does.Contain($"\n{warning}Costs 12 mana</color>\n").And.Contain("\nCosts 13 mana\n"), "the mana went");
+        }
+
         [Test]
         public void TabSwitch_KeptWhileOpen_ReopenStartsOnActive()
         {

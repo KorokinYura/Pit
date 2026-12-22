@@ -800,7 +800,14 @@ namespace Pit.Tests.Save
         public void Toggles_UnknownDropped()
         {
             var content = new ToggleContent().Create();
-            var save = SaveOf(world => world.SetKnownLevel(world.Hire("a", "warrior"), ToggleContent.Guard, 1), content);
+            var save = SaveOf(
+                world =>
+                {
+                    var hero = world.Hire("a", "warrior");
+                    world.SetKnownLevel(hero, ToggleContent.Guard, 1);
+                    world.PutOnBar(hero, 10, ToggleContent.Guard);
+                },
+                content);
             save.Characters.Single().Toggles.AddRange(new[] { Id("no_such_skill"), Id(ToggleContent.BladeFocus), Id("battle_cry"), Id(ToggleContent.Guard), Id(ToggleContent.Guard) });
 
             using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
@@ -821,6 +828,27 @@ namespace Pit.Tests.Save
 
             Assert.That(TogglesOf(sim, sim.FindCharacter("a")), Is.EqualTo(new[] { (ToggleContent.Guard, false), (ToggleContent.BladeFocus, false) }));
             Assert.That(report.Warnings, Is.EqualTo(new[] { $"Character 'a' has skill {Id(ToggleContent.Berserker)} switched on beside another toggle of its group; it is switched off." }));
+        }
+
+        /// <summary>
+        /// Dropped with a warning: one on no slot, which the player couldn't switch off, and one whose slot is cleared by this
+        /// very load. A dropped one excludes nothing: the other of its group stays.
+        /// </summary>
+        [Test]
+        public void Toggles_OffTheBar_Dropped()
+        {
+            var content = new ToggleContent().Create();
+            var save = SaveOf(world => HireWithToggles(world), content);
+            var record = save.Characters.Single();
+            record.SkillBar.RemoveAll(slot => slot.SkillId == Id(ToggleContent.Berserker));
+            record.SkillBar.Single(slot => slot.SkillId == Id(ToggleContent.BladeFocus)).Slot = 99;
+            record.Toggles.AddRange(new[] { Id(ToggleContent.Berserker), Id(ToggleContent.BladeFocus), Id(ToggleContent.Guard) });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), content, out var report);
+
+            Assert.That(TogglesOf(sim, sim.FindCharacter("a")), Is.EqualTo(new[] { (ToggleContent.Guard, false) }));
+            var dropped = new[] { ToggleContent.Berserker, ToggleContent.BladeFocus };
+            Assert.That(report.Warnings.Skip(1), Is.EqualTo(dropped.Select(key => $"Character 'a' has skill {Id(key)} switched on, which is on no slot of its skill bar; it is switched off.")), "after the bar's own warning");
         }
 
         /// <summary>A toggle is never looped: a slot saved looped (the skill became a toggle since) stays on the bar, unlooped.</summary>
@@ -1738,13 +1766,15 @@ namespace Pit.Tests.Save
             return sim;
         }
 
-        /// <summary>A warrior "a" in the hub that knows the toggle content's three toggles.</summary>
+        /// <summary>A warrior "a" in the hub that knows the toggle content's three toggles and has them on its bar, from slot 10.</summary>
         private Entity HireWithToggles(SimTestWorld sim)
         {
             var hero = sim.Hire("a", "warrior");
-            foreach (string key in new[] { ToggleContent.Berserker, ToggleContent.Guard, ToggleContent.BladeFocus })
+            string[] keys = { ToggleContent.Berserker, ToggleContent.Guard, ToggleContent.BladeFocus };
+            for (int i = 0; i < keys.Length; i++)
             {
-                sim.SetKnownLevel(hero, key, 1);
+                sim.SetKnownLevel(hero, keys[i], 1);
+                sim.PutOnBar(hero, 10 + i, keys[i]);
             }
 
             return hero;

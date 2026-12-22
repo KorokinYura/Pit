@@ -51,8 +51,10 @@ namespace Pit.Sim.Combat
             return (long)mana.Current * 100 >= (long)maxMana * ToggleWakePercent;
         }
 
-        /// <summary>Whether all of a toggle's drain, in hundredths of a point, is there.</summary>
-        public bool CanPayDrain(Mana mana, int hundredths)
+        /// <summary>
+        /// Whether all of a toggle's drain, or the sum of several (so in long), in hundredths of a point, is there.
+        /// </summary>
+        public bool CanPayDrain(Mana mana, long hundredths)
         {
             return (long)mana.Current * Hundredths + mana.Fraction >= hundredths;
         }

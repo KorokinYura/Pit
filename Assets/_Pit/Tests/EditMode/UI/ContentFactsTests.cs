@@ -199,17 +199,32 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
+        /// While the character's mana is short, the level's own cost line is in UiConfig.WarningColor, as an unmet
+        /// requirement's; the rest of the text, the next level's cost and a skill that costs nothing stay as they are.
+        /// </summary>
+        [Test]
+        public void Skill_LacksMana_CostInWarningColor()
+        {
+            string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_config.WarningColor)}>";
+            AssertLines(_facts.Skill(Id("mana_strike"), 1, lacksMana: true), "Damage 100% of physical attack", "Range 0.5", $"{warning}Costs 8 mana</color>", "Cooldown 5 s");
+            AssertLines(_facts.Skill(Id("mana_strike"), 2, lacksMana: true), "Damage 120% of physical attack", "Range 0.5", $"{warning}Costs 9 mana</color>", "Cooldown 5 s");
+            AssertLines(_facts.NextLevel(Id("mana_strike"), 1), "Next level:", "Damage 120% of physical attack", "Costs 9 mana");
+            Assert.That(_facts.Skill(Id("mana_strike"), 4, lacksMana: true), Is.SameAs(_facts.Skill(Id("mana_strike"), 4)), "free");
+            Assert.That(_facts.Skill(Id("nothing"), 1, lacksMana: true), Is.Empty);
+        }
+
+        /// <summary>
         /// A toggle (Plan 06 M4) says after its effect, which has no duration, how it works and what it drains; no level
         /// changes how it works, so the next level names the drain only when it differs.
         /// </summary>
         [Test]
         public void Toggle_Tooltip_Lines()
         {
-            AssertLines(_facts.Skill(Id("war_stance"), 1), "Physical attack +25%", "Switched on and off; stays on", "Drains 0.5 mana per second");
+            AssertLines(_facts.Skill(Id("war_stance"), 1), "Physical attack +25%", "Stays on until switched off", "Drains 0.5 mana per second");
             AssertLines(_facts.NextLevel(Id("war_stance"), 1), "Next level:", "Physical attack +30%");
             AssertLines(_facts.NextLevel(Id("war_stance"), 2), "Next level:", "Physical attack +35%", "Drains 1.25 mana per second");
             AssertLines(_facts.NextLevel(Id("war_stance"), 3), "Next level:", "Physical attack +40%", "Drains 0 mana per second");
-            AssertLines(_facts.Skill(Id("war_stance"), 4), "Physical attack +40%", "Switched on and off; stays on");
+            AssertLines(_facts.Skill(Id("war_stance"), 4), "Physical attack +40%", "Stays on until switched off");
         }
 
         /// <summary>The share is RegenRules', followed when it changes.</summary>
@@ -338,6 +353,7 @@ namespace Pit.Tests.UI
                 _facts.Read();
                 _facts.Skill(skill);
                 _facts.Skill(whirlwind, 2);
+                _facts.Skill(whirlwind, 2, lacksMana: true);
                 _facts.SkillLevel(whirlwind, 2);
                 _facts.NextLevel(whirlwind, 2);
                 _facts.Use(item);

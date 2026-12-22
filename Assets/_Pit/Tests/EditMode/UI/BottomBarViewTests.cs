@@ -352,6 +352,39 @@ namespace Pit.Tests.UI
             Assert.That(stage.Tooltip.Description.text, Does.Contain("Asleep: wakes at 30% mana"), "the sword is back, the mana isn't");
         }
 
+        /// <summary>
+        /// The cost's line is in the warning color while mana is all the slot lacks, and the tooltip on show follows the mana;
+        /// with a requirement unmet too only that one's line is, as no mana would help.
+        /// </summary>
+        [Test]
+        public void Skill_LacksMana_TooltipCostInWarningColor_FollowsTheMana()
+        {
+            var content = new TestContent().CreateWithBoundWhirlwind();
+            content.Skills.Find(skill => skill.Key == "whirlwind").ManaCost = 8;
+            content.Skills.Find(skill => skill.Key == "battle_cry").ManaCost = 12;
+            using var stage = new BottomBarStage(content: content);
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            stage.SetSlot(stage.Hero, 1, skillKey: "whirlwind");
+            string warning = default(ColorTag).Of(stage.Ui.Config.WarningColor);
+            stage.Sim.SetMana(stage.Hero, 12);
+            stage.Refresh();
+            stage.Hover(stage.View.Slots[0]);
+            Assert.That(stage.Tooltip.Description.text, Does.Contain("\nCosts 12 mana\n").And.Not.Contain(warning), "exactly the cost");
+
+            stage.Sim.SetMana(stage.Hero, 11);
+            stage.Refresh();
+            Assert.That(stage.Tooltip.Description.text, Does.Contain($"\n{warning}Costs 12 mana</color>\n"), "the mana went");
+
+            stage.Sim.SetMana(stage.Hero, 12);
+            stage.Refresh();
+            Assert.That(stage.Tooltip.Description.text, Does.Contain("\nCosts 12 mana\n").And.Not.Contain(warning), "the mana came back");
+
+            stage.Sim.SetMana(stage.Hero, 0);
+            stage.Refresh();
+            stage.Hover(stage.View.Slots[1]);
+            Assert.That(stage.Tooltip.Description.text, Does.Contain("\nCosts 8 mana\n").And.Contain($"{warning}Weapon: "), "it lacks more than mana");
+        }
+
         [Test]
         public void HotkeyDigit_UsesHotkeyColor_CountUsesDigitColor()
         {
