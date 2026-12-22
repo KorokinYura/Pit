@@ -19,7 +19,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | Stash cap | done (`2026-12-18-stash-cap.md`; PR #54) |
 | Main review fixes (after Plan 05) | done (`2026-12-19-main-review-fixes.md`; PR #55) |
 | Agent tooling | done (`2026-12-19-agent-tooling.md`; PRs #58 and #57, the CI) |
-| **06 — combat mechanics** | **in progress**: plan approved (`2026-12-20-06-combat-mechanics.md`, PR #61; 8 milestones); M1 done (PR #62); M2 done (weapon and armor types, magic attack and defense, armor sets; PR #63); M3 done (skill levels, exclusive buffs; PR #66); next: M4 (mana, regeneration and toggles), detailed with Yura first |
+| **06 — combat mechanics** | **in progress**: plan approved (`2026-12-20-06-combat-mechanics.md`, PR #61; 8 milestones); M1 done (PR #62); M2 done (weapon and armor types, magic attack and defense, armor sets; PR #63); M3 done (skill levels, exclusive buffs; PR #66); M4 (mana, regeneration and toggles) detailed with Yura (2026-12-22), in work |
 | Visual pass | **in progress**: plan approved (`2026-12-21-visual-pass.md`; 3 milestones: a readable field, hits, map edges, PR #65); next: M1; runs beside 06 in a second clone |
 | 07 — classes | after 06; plan not written yet |
 | 08 — items and crafting | after 07; plan not written yet |
@@ -40,7 +40,7 @@ Every new mechanic of Plan 06 ships with at least one skill or item that uses it
 
 ### Plan 06 — combat mechanics
 
-Written on 2026-12-20: `2026-12-20-06-combat-mechanics.md` (Yura's answers in its Decisions). Milestones: M1 preparation (split `CharacterDecisionSystem` and `SaveLoader`, one skill usability check; done, PR #62); M2 weapon and armor types, magic attack and magic defense, armor sets (done, 2026-12-21, PR #63); M3 skill levels and exclusive buffs (done, 2026-12-22); M4 mana, regeneration and toggles; M5 projectiles and bows; M6 area and multi-hit attacks, skill upgrades; M7 taunt and resurrection; M8 stun, knockback and charge. M4 to M8 are outlines with their "To ask" lists, detailed with Yura before each starts. Block, parry and counter go to the tank in Plan 07 or later; damage types, accuracy and dodge, life steal stay later.
+Written on 2026-12-20: `2026-12-20-06-combat-mechanics.md` (Yura's answers in its Decisions). Milestones: M1 preparation (split `CharacterDecisionSystem` and `SaveLoader`, one skill usability check; done, PR #62); M2 weapon and armor types, magic attack and magic defense, armor sets (done, 2026-12-21, PR #63); M3 skill levels and exclusive buffs (done, 2026-12-22); M4 mana, regeneration and toggles (in work); M5 projectiles and bows; M6 area and multi-hit attacks, skill upgrades; M7 taunt and resurrection; M8 stun, knockback and charge. M5 to M8 are outlines with their "To ask" lists, detailed with Yura before each starts. Block, parry and counter go to the tank in Plan 07 or later; damage types, accuracy and dodge, life steal stay later.
 
 ### Plan 07 — classes
 

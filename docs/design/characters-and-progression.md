@@ -27,7 +27,7 @@ Decided for the content plans (Plans 06 to 09, see `docs/plans/roadmap.md`). Bui
 - **Weapon binding.** Every class is bound to one or more weapon types. Its active skills work only while it holds a weapon of one of them, and its passives strengthen those types. With another weapon a character can still fight, but only with its basic attack. **[Yura]** **[builder]** Any character may hold any weapon; the binding decides only what its skills do (see skills, Weapon skills).
 - **Armor binding.** Every class is bound to one or more armor types: **robe**, **light** and **heavy**. Any armor can be worn, and the passive skills tied to an armor type simply don't work without it (the body armor's type counts); active skills are bound only to weapon types. **[Yura; Yura, 2026-12-21]**
 - **Archetypes.** A class is **physical** (its damage grows with physical attack), **magic** (with magic attack) or **hybrid** (with both). **[Yura]** **[builder, Yura agreed 2026-12-20]** Magic attack is a new stat; a damaging skill takes one percent of physical attack and one of magic attack (see skills), and the archetype says which of them a class's skills normally set: a physical class's the first, a magic class's the second, a hybrid's both.
-- **Mana** for every class (see skills, planned mana and toggles). **[Yura, 2026-12-03]**
+- **Mana** for every class (see skills, Mana). **[Yura, 2026-12-03]**
 - **The classes** (not a closed list) **[Yura]**:
   - **Warrior** (physical): one- and two-handed swords, axes, two swords at once; light and heavy armor. The shipped warrior is reworked to this.
   - **Tank** (physical): a spear and a shield; heavy armor.
