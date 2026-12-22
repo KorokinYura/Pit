@@ -1,5 +1,5 @@
 {
-  "version": 19,
+  "version": 20,
   "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
@@ -653,6 +653,46 @@
       },
       "imageType": "Simple",
       "note": "looped slot light, frame 11 of 12 (one clockwise lap); over the slot's frame"
+    },
+    {
+      "name": "slot_toggle_on",
+      "file": "UI/slot_toggle_on.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "36x36, over a toggle's slot frame while it works: a steady gold ring (Yura, 2026-12-22)"
+    },
+    {
+      "name": "slot_toggle_asleep",
+      "file": "UI/slot_toggle_asleep.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "36x36, the same while the toggle sleeps without mana: a faint gold ring"
     },
     {
       "name": "button_auto_anim_11",
@@ -4573,6 +4613,11 @@
     ],
     "note": "a looped slot cycles slot_loop_anim frames over its frame (clockwise, looping, frame time = lapSeconds / frameCount); no badge (Yura, 2026-12-10: the light alone); the autobattle switch cycles button_auto_anim frames while autobattle is on; all run in phase; lapSeconds goes to UiConfig"
   },
+  "toggle": {
+    "on": "slot_toggle_on",
+    "asleep": "slot_toggle_asleep",
+    "note": "over a toggle's slot frame, steady, never with the loop's running light (a toggle can't be looped); none while it is off"
+  },
   "bar": {
     "center": {
       "w": 406,
@@ -7983,6 +8028,39 @@
           0.5,
           0.5
         ]
+      },
+      "mana_potion": {
+        "file": "Icons/Items/mana_potion.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "sapphire_ring": {
+        "file": "Icons/Items/sapphire_ring.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "jade_necklace": {
+        "file": "Icons/Items/jade_necklace.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
       }
     },
     "skills": {
@@ -8069,6 +8147,28 @@
           0.5
         ],
         "role": "passive"
+      },
+      "berserker_stance": {
+        "file": "Icons/Skills/berserker_stance.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "guard_stance": {
+        "file": "Icons/Skills/guard_stance.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
       }
     },
     "effects": {
@@ -8096,6 +8196,28 @@
       },
       "poison": {
         "file": "Icons/Effects/poison.png",
+        "size": [
+          10,
+          10
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "berserker_stance_fx": {
+        "file": "Icons/Effects/berserker_stance_fx.png",
+        "size": [
+          10,
+          10
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "guard_stance_fx": {
+        "file": "Icons/Effects/guard_stance_fx.png",
         "size": [
           10,
           10
