@@ -55,13 +55,15 @@ jobs:
           restore-keys: |
             Library-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}-
 
+      # A failure here is judged by the next step, so the job goes on.
       - uses: game-ci/unity-test-runner@32e57712352b500e17974b245a6dce9e11a73213 # v4.4.0
         id: tests
-        env:
+        continue-on-error: true
+        env: &unity-account
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
+        with: &edit-mode
           testMode: editmode
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: EditMode results
@@ -71,11 +73,25 @@ jobs:
           # Coverage stays at the action's default: game-ci CLI v0.1.83 rejects coverageEnabled: false
           # ("Unknown argument: noCoverageEnabled") and exits before Unity starts.
 
-      # On main after every run, red or not; elsewhere only when nothing was restored (new packages, or no Library on
+      # Unity's licence server sometimes times out (2026-12-20 and 2026-12-22); GameCI goes on without a licence and the
+      # editor refuses to start. Only then the tests get a second try; any other failure fails the job here.
+      - name: Was it only the licence server?
+        id: licence
+        if: steps.tests.outcome == 'failure'
+        run: |
+          grep -q "No valid Unity Editor license found" artifacts/editmode.log
+          sleep 60
+
+      - uses: game-ci/unity-test-runner@32e57712352b500e17974b245a6dce9e11a73213 # v4.4.0
+        if: steps.licence.outcome == 'success'
+        env: *unity-account
+        with: *edit-mode
+
+      # On main after every run whose tests ran, red or not; elsewhere only when nothing was restored (new packages, or no Library on
       # main yet), since the repository keeps 10 GB of caches and a Library takes over 1 GB. The key is the restore
       # step's: the run changes the hashed files, so a key made here again would never be found.
       - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        if: ${{ !cancelled() && (github.ref == 'refs/heads/main' || steps.library.outputs.cache-matched-key == '') }}
+        if: ${{ !cancelled() && hashFiles('artifacts/editmode-results.xml') != '' && (github.ref == 'refs/heads/main' || steps.library.outputs.cache-matched-key == '') }}
         with:
           path: Library
           key: ${{ steps.library.outputs.cache-primary-key }}
@@ -84,5 +100,5 @@ jobs:
         if: always()
         with:
           name: editmode-results
-          path: ${{ steps.tests.outputs.artifactsPath }}
+          path: artifacts
           retention-days: 7
