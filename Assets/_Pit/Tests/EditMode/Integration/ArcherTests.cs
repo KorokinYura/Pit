@@ -18,8 +18,9 @@ namespace Pit.Tests.Integration
         // Ten minutes, asked about in thirds.
         private const int FarmThirds = 3;
         private const int FarmThirdTicks = 2000;
-        // Set by the player in the stats window: with the default a lone character soon has no enemy in reach and stands still.
-        private const float FarmSearchRadius = 12f;
+        // Set by the player with the slider: the rat zone nearest the entry is two arcs either side of the road, and from the end
+        // of one the default doesn't reach the other, so with an unlucky spawn the character would stand there for good.
+        private const float FarmSearchRadius = 15f;
 
         [Test]
         public void Archer_NotAStarter_RefusedFirst()

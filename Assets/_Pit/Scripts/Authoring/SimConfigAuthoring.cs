@@ -125,7 +125,7 @@ namespace Pit.Authoring
         public int RetaliationTicks = 50;
         [Min(0f)]
         [Tooltip("A new character's autobattle search distance: how far from its body (edge distance) it looks for enemies and loot.")]
-        public float DefaultSearchRadius = 8f;
+        public float DefaultSearchRadius = 12f;
         [Min(0f)]
         [Tooltip("The smallest search distance a character can set; no enemy attack or enemy-targeted skill may reach farther (checked at bake). Above 0.")]
         public float MinSearchRadius = 5f;

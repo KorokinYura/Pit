@@ -50,9 +50,9 @@ namespace Pit.Tests.Authoring
             Assert.That(_authoring.CreateEffectRules(), Is.EqualTo(_expected.CreateEffectRules()));
             Assert.That(_authoring.CreateLevelingRules(), Is.EqualTo(_expected.CreateLevelingRules()));
             Assert.That(_authoring.CreateMovementRules(), Is.EqualTo(_expected.CreateMovementRules()));
-            // TestConfig searches beyond any test map so tests keep their targets; the game searches 8 within 5…20.
+            // TestConfig searches beyond any test map so tests keep their targets; the game searches 12 within 5…20.
             var expectedDecisions = _expected.CreateDecisionRules();
-            expectedDecisions.DefaultSearchRadius = 8f;
+            expectedDecisions.DefaultSearchRadius = 12f;
             expectedDecisions.MinSearchRadius = 5f;
             expectedDecisions.MaxSearchRadius = 20f;
             Assert.That(_authoring.CreateDecisionRules(), Is.EqualTo(expectedDecisions));
@@ -194,8 +194,8 @@ namespace Pit.Tests.Authoring
         }
 
         /// <summary>
-        /// The shipped config, as the game bakes it: the search distance goes down to 5, the bandit archer's range (Yura), and
-        /// an enemy that nobody hits for 5 seconds goes home (Yura).
+        /// The shipped config, as the game bakes it: the search distance starts at 12 (Yura) and goes down to 5, the bandit
+        /// archer's range (Yura), and an enemy that nobody hits for 5 seconds goes home (Yura).
         /// </summary>
         [Test]
         public void ShippedConfig_SearchRangeAndRetaliation()
@@ -204,7 +204,7 @@ namespace Pit.Tests.Authoring
             var shipped = subscene.Find<SimConfigAuthoring>();
 
             var rules = shipped.CreateDecisionRules();
-            Assert.That((rules.MinSearchRadius, rules.DefaultSearchRadius, rules.MaxSearchRadius), Is.EqualTo((5f, 8f, 20f)));
+            Assert.That((rules.MinSearchRadius, rules.DefaultSearchRadius, rules.MaxSearchRadius), Is.EqualTo((5f, 12f, 20f)));
             Assert.That(rules.RetaliationTicks, Is.EqualTo(5 * shipped.TicksPerSecond), "5 seconds");
         }
 
