@@ -48,6 +48,10 @@ namespace Pit.UI.Settings
                     {
                         new SettingsLine(SettingsLineKind.Choice, "Health bars", "The health bars over units: only the wounded ones', every unit's, or none until left Alt shows them all. Hold it, or tap it to keep them shown.", new[] { "Wounded", "Always", "On Alt" }, () => IndexOf(_healthBars, settings.HealthBars), index => settings.HealthBars = _healthBars[index], IndexOf(_healthBars, initial.HealthBars)),
                     }),
+                    new SettingsSection("Characters", new[]
+                    {
+                        Switch("Helmets", "Helmets and hoods drawn on your characters. Off shows their hair; the helmet still protects.", () => settings.ShowHelmets, isOn => settings.ShowHelmets = isOn, initial.ShowHelmets),
+                    }),
                 }),
                 new SettingsCategory("Screen", new[]
                 {

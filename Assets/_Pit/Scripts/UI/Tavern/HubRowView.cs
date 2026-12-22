@@ -10,7 +10,8 @@ namespace Pit.UI.Tavern
     /// One row of the tavern's Looks list, on its prefab (manifest tavern.hub.list.row, decision 53): the character's head
     /// (a <see cref="CharacterPortrait"/> in a 40x40 mask, wearing what it wears, at the idle's first frame and never
     /// animated), its name (cut with an ellipsis, whole in its tooltip) and "&lt;class&gt;, level N", the chosen row's look
-    /// and name color when chosen. It draws only what changed, so a steady frame draws nothing.
+    /// and name color when chosen. Its head follows the helmet setting too (<see cref="FollowHelmets"/>).
+    /// It draws only what changed, so a steady frame draws nothing.
     /// </summary>
     public sealed class HubRowView : MonoBehaviour, IViewReset
     {
@@ -64,8 +65,7 @@ namespace Pit.UI.Tavern
 
                 _shown = character;
                 _version = character.Version;
-                // The idle's first frame: time 0, never animated.
-                _head.Show(character.ClassId, character.Look, character.Worn, false, 0f);
+                DrawHead(character);
             }
 
             if (isChosen != _isChosen)
@@ -73,6 +73,15 @@ namespace Pit.UI.Tavern
                 _isChosen = isChosen;
                 Button.Choose(isChosen);
                 Name.color = isChosen ? _config.TitleColor : _config.TextColor;
+            }
+        }
+
+        /// <summary>Every frame while the row is shown: its head drawn again when the helmet setting changed.</summary>
+        public void FollowHelmets()
+        {
+            if (_shown != null && _head.IsHelmetSwitched)
+            {
+                DrawHead(_shown);
             }
         }
 
@@ -88,6 +97,12 @@ namespace Pit.UI.Tavern
             Class.SetText("");
             _head?.Forget();
             Button.Choose(false);
+        }
+
+        /// <summary>The idle's first frame: time 0, never animated.</summary>
+        private void DrawHead(HubCharacter character)
+        {
+            _head.Show(character.ClassId, character.Look, character.Worn, false, 0f);
         }
     }
 }

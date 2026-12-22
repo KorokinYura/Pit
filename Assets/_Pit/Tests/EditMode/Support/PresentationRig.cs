@@ -49,8 +49,10 @@ namespace Pit.Tests.Support
 
         private readonly List<Object> _created = new List<Object>();
 
-        public PresentationRig()
+        /// <param name="settings">What the looks and the unit views read; a new player's when null.</param>
+        public PresentationRig(GameSettings? settings = null)
         {
+            Settings = settings ?? TestSettings.Make();
             // First, before any object is created: the index throws on a bad catalog, and a throwing constructor
             // never reaches Dispose. The shipped catalog is an asset, so not destroyed with the rig.
             Catalog = new ShippedContent().LoadCatalog();
@@ -162,7 +164,7 @@ namespace Pit.Tests.Support
             // An asset, so not destroyed with the rig.
             NameColors = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
             Looks = new UnitLooks(Assets, Config);
-            Layers = new UnitLayers(Assets, Config);
+            Layers = new UnitLayers(Assets, Config, Settings);
             Animator = new UnitAnimator(Config, Layers);
         }
 
@@ -171,6 +173,9 @@ namespace Pit.Tests.Support
         public PresentationConfig Config { get; }
 
         public ContentCatalog Catalog { get; }
+
+        /// <summary>The settings the gear layers and the unit views read, until a test changes one.</summary>
+        public GameSettings Settings { get; }
 
         /// <summary>The shipped catalog's assets by id, as the presentation container builds them.</summary>
         public ContentAssetIndex Assets { get; }
@@ -192,12 +197,12 @@ namespace Pit.Tests.Support
         /// <summary>
         /// Unit views with their corpses and bodies on this rig's scene, the one place the unit views' constructor is
         /// called from in tests. Looks, layers, animator and the content index default to the rig's (looks and layers
-        /// built on another index pass that index too), the settings to a new player's, the field's details to ones no key
+        /// built on another index pass that index too), the settings to the rig's, the field's details to ones no key
         /// shows; the caller disposes the bodies (an out parameter, as UnitViews does not own them).
         /// </summary>
         public UnitViews CreateUnitViews(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection, out Bodies bodies, UnitLooks? looks = null, UnitLayers? layers = null, UnitAnimator? animator = null, ContentAssetIndex? assets = null, GameSettings? settings = null, FieldDetails? details = null)
         {
-            settings ??= TestSettings.Make();
+            settings ??= Settings;
             details ??= new FieldDetails(new Controls(), new FakeScreen(FullScreenMode.FullScreenWindow), Config);
             looks ??= Looks;
             layers ??= Layers;

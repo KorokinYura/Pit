@@ -17,6 +17,7 @@ namespace Pit.Tests.Support
     {
         public PresentationFrame(SimTestWorld sim, PresentationRig rig)
         {
+            Settings = rig.Settings;
             Watched = new WatchedLocation(sim.World);
             Map = new MapView(sim.World, Watched, rig.Scene, rig.Assets, rig.Destroyer, new GroundBlend(rig.Destroyer), Props);
             Clock = new TickClock(sim.World);
@@ -37,8 +38,8 @@ namespace Pit.Tests.Support
 
         public IsoProjection Projection { get; }
 
-        /// <summary>The settings the unit views read: a new player's, until a test changes one.</summary>
-        public GameSettings Settings { get; } = TestSettings.Make();
+        /// <summary>The settings the unit views read, the rig's.</summary>
+        public GameSettings Settings { get; }
 
         /// <summary>What <see cref="Details"/> reads the keyboard through; a test that presses Alt starts and disposes it.</summary>
         public Controls Controls { get; } = new Controls();

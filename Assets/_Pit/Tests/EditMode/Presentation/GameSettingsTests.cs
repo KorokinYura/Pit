@@ -14,6 +14,7 @@ namespace Pit.Tests.Presentation
             Assert.That(settings.ShowHealNumbers, Is.True);
             Assert.That(settings.Paths, Is.EqualTo(PathDisplay.Selected));
             Assert.That(settings.HealthBars, Is.EqualTo(HealthBarDisplay.Wounded));
+            Assert.That(settings.ShowHelmets, Is.True);
             Assert.That(settings.Window, Is.EqualTo(WindowMode.Fullscreen));
             Assert.That(settings.AutosaveMinutes, Is.EqualTo(2), "the default the constructor was given");
             Assert.That(settings.AutosaveChoices, Is.EqualTo(new[] { 1, 2, 5 }));

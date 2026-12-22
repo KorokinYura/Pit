@@ -59,6 +59,7 @@ namespace Pit.Tests.App
             {
                 s.Paths = PathDisplay.Off;
                 s.HealthBars = HealthBarDisplay.KeyOnly;
+                s.ShowHelmets = false;
                 s.Window = WindowMode.Windowed;
                 s.AutosaveMinutes = 2;
             }));
@@ -68,6 +69,7 @@ namespace Pit.Tests.App
 
             Assert.That(loaded.Paths, Is.EqualTo(PathDisplay.Off));
             Assert.That(loaded.HealthBars, Is.EqualTo(HealthBarDisplay.KeyOnly));
+            Assert.That(loaded.ShowHelmets, Is.False);
             Assert.That(loaded.Window, Is.EqualTo(WindowMode.Windowed));
             Assert.That(loaded.AutosaveMinutes, Is.EqualTo(2));
 
@@ -85,7 +87,7 @@ namespace Pit.Tests.App
 
         /// <summary>A settings.json from before the visual pass.</summary>
         [Test]
-        public void OldFile_HealthBarsWounded()
+        public void OldFile_HealthBarsWounded_HelmetsShown()
         {
             File.WriteAllText(_path, "{\"ShowDamageNumbers\":false,\"ShowHealNumbers\":true,\"Paths\":1,\"Window\":1,\"AutosaveMinutes\":2}");
             var settings = TestSettings.Make();
@@ -94,6 +96,7 @@ namespace Pit.Tests.App
 
             Assert.That(settings.Paths, Is.EqualTo(PathDisplay.All), "precondition: the file was read");
             Assert.That(settings.HealthBars, Is.EqualTo(HealthBarDisplay.Wounded));
+            Assert.That(settings.ShowHelmets, Is.True);
             LogAssert.NoUnexpectedReceived();
         }
 
@@ -107,6 +110,7 @@ namespace Pit.Tests.App
             {
                 s.Paths = PathDisplay.All;
                 s.HealthBars = HealthBarDisplay.Always;
+                s.ShowHelmets = false;
                 s.Window = WindowMode.Windowed;
                 s.AutosaveMinutes = 2;
             });
@@ -116,6 +120,7 @@ namespace Pit.Tests.App
             Assert.That(settings.ShowDamageNumbers, Is.False, "the saved switch");
             Assert.That(settings.Paths, Is.EqualTo(PathDisplay.All), "a missing field keeps its value");
             Assert.That(settings.HealthBars, Is.EqualTo(HealthBarDisplay.Always));
+            Assert.That(settings.ShowHelmets, Is.False);
             Assert.That(settings.Window, Is.EqualTo(WindowMode.Windowed));
             Assert.That(settings.AutosaveMinutes, Is.EqualTo(2));
             LogAssert.NoUnexpectedReceived();

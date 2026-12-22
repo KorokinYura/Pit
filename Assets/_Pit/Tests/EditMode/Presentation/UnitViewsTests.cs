@@ -8,6 +8,7 @@ using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
@@ -320,6 +321,39 @@ namespace Pit.Tests.Presentation
             _frame.Settings.HealthBars = HealthBarDisplay.Wounded;
             DrawAtAlpha(1f);
             Assert.That(HasBar(_hero), Is.False);
+        }
+
+        /// <summary>The helmet switch in a frame without a new tick: only the characters are styled again, once, and nothing they play starts over.</summary>
+        [Test]
+        public void HelmetsSwitched_RedrawnNextFrame()
+        {
+            _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.EntityManager.SetComponentData(_hero, new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") });
+            _sim.Equip(_hero, "iron_helmet", default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            Assert.That(_frame.Units.TryGetView(_hero, out var view), Is.True);
+            Assert.That(IsLayerShown(view!, UnitLayer.Helmet), Is.True, "precondition: the helmet is drawn");
+            Assert.That(IsLayerShown(view!, UnitLayer.Hair), Is.False, "precondition: it hides the hair");
+            var (clip, clipStart) = (view!.Clip, view.ClipStart);
+            int applied = _rig.Layers.AppliedCount;
+
+            _frame.Settings.ShowHelmets = false;
+            DrawAtAlpha(1f);
+            Assert.That(_frame.Clock.IsNewTick, Is.False, "precondition: the game stands still");
+            Assert.That(IsLayerShown(view, UnitLayer.Helmet), Is.False);
+            Assert.That(IsLayerShown(view, UnitLayer.Hair), Is.True);
+            Assert.That(view.Renderers[(int)UnitLayer.Hair].sprite, Is.Not.Null, "drawn in the same frame");
+            Assert.That((view.Clip, view.ClipStart), Is.EqualTo((clip, clipStart)), "its clip goes on");
+            Assert.That(_rig.Layers.AppliedCount, Is.EqualTo(applied + 1), "the one character, not the enemies");
+
+            DrawAtAlpha(1f);
+            Assert.That(_rig.Layers.AppliedCount, Is.EqualTo(applied + 1), "a steady frame styles nothing");
+
+            _frame.Settings.ShowHelmets = true;
+            DrawAtAlpha(1f);
+            Assert.That(IsLayerShown(view, UnitLayer.Helmet), Is.True);
+            Assert.That(IsLayerShown(view, UnitLayer.Hair), Is.False);
         }
 
         [Test]
@@ -1284,6 +1318,11 @@ namespace Pit.Tests.Presentation
             _frame.Sync(_now + alpha * TickSeconds);
         }
 
+        private bool IsLayerShown(UnitView view, UnitLayer layer)
+        {
+            return view.Renderers[(int)layer].enabled;
+        }
+
         private bool HasBar(Entity unit)
         {
             return ViewFor(unit).HealthBar.gameObject.activeSelf;
@@ -1373,7 +1412,7 @@ namespace Pit.Tests.Presentation
         /// <summary>A second view set on the rig's scene with its own content index; the caller disposes it.</summary>
         private UnitViews CreateViews(ContentAssetIndex assets)
         {
-            var views = _rig.CreateUnitViews(_sim, _frame.Watched, _frame.Clock, _frame.Projection, out var bodies, new UnitLooks(assets, _rig.Config), new UnitLayers(assets, _rig.Config), assets: assets);
+            var views = _rig.CreateUnitViews(_sim, _frame.Watched, _frame.Clock, _frame.Projection, out var bodies, new UnitLooks(assets, _rig.Config), new UnitLayers(assets, _rig.Config, _rig.Settings), assets: assets);
             _bodies.Add(bodies);
             return views;
         }

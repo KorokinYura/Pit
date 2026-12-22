@@ -530,6 +530,25 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(head.Layers[(int)UnitLayer.OffHand].enabled, Is.False, "on the row too");
         }
 
+        /// <summary>The rows' heads are drawn only when their character changes, and still follow the helmet switch at once.</summary>
+        [Test]
+        public void HelmetsSwitched_RowHeadsRedrawnNextFrame()
+        {
+            var ada = Sim.Hire("Ada", "warrior");
+            var view = OpenLooks();
+            var head = Row(view, ada).Head;
+            Assert.That(head.Layers[(int)UnitLayer.Helmet].enabled, Is.True, "precondition: its leather cap");
+
+            _stage.Settings.ShowHelmets = false;
+            Frame();
+            Assert.That(head.Layers[(int)UnitLayer.Helmet].enabled, Is.False);
+            Assert.That(head.Layers[(int)UnitLayer.Hair].enabled, Is.True);
+
+            _stage.Settings.ShowHelmets = true;
+            Frame();
+            Assert.That(head.Layers[(int)UnitLayer.Helmet].enabled, Is.True);
+        }
+
         [Test]
         public void LongList_ScrollsByWholeRows_OnlyShownRowsHaveViews()
         {

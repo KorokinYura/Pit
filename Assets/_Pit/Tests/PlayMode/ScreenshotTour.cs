@@ -10,15 +10,18 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
+using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
@@ -299,6 +302,68 @@ namespace Pit.Tests.PlayMode
             Assert.That(LootNames(), Is.Zero, "the names gone with it");
         }
 
+        /// <summary>
+        /// The hero in the content's first drawn helmet, with the helmets shown and then hidden: on the field, then in the
+        /// open inventory, whose slot keeps the helmet. The game stands still, so only the setting changes the pictures; the
+        /// setting and the hero's gear are put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Helmets()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Time.timeScale = 0f;
+            WearHelmet(hero);
+            var settings = _game.Container.Resolve<GameSettings>();
+            bool showedHelmets = settings.ShowHelmets;
+            _restore += () => settings.ShowHelmets = showedHelmets;
+            settings.ShowHelmets = true;
+            yield return _game.NextTick();
+            yield return Frames(2);
+            AssertOpenWindows(0);
+            AssertHelmetDrawn(hero, true);
+            Shoot("20-helmets-on");
+
+            settings.ShowHelmets = false;
+            yield return null;
+            AssertHelmetDrawn(hero, false);
+            Shoot("21-helmets-off");
+
+            settings.ShowHelmets = true;
+            yield return OpenByKey(Key.I);
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
+            var window = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Inventory.InventoryView>();
+            var drawn = window.Portrait.Layers[(int)UnitLayer.Helmet];
+            Assert.That(drawn.enabled, Is.True, "the drawing wears the helmet");
+            Shoot("22-inventory-helmets-on");
+
+            settings.ShowHelmets = false;
+            yield return null;
+            Assert.That(drawn.enabled, Is.False, "the drawing without it");
+            Assert.That(window.Equipment[default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet)].Slot.Icon.enabled, Is.True, "still in its slot");
+            Shoot("23-inventory-helmets-off");
+        }
+
+        /// <summary>One of every enemy of the content in a row up from the hero, on open ground, standing on its shadow; taken away after.</summary>
+        [UnityTest]
+        public IEnumerator Enemies()
+        {
+            yield return StartInField();
+            Time.timeScale = 0f;
+            var enemies = LineUpEnemies(Selected());
+            yield return Frames(2);
+            AssertOpenWindows(0);
+            var views = _game.Container.Resolve<UnitViews>();
+            foreach (var enemy in enemies)
+            {
+                Assert.That(views.TryGetView(enemy, out var view), Is.True, "the enemy is drawn");
+                Assert.That(view!.Shadow.enabled, Is.True, "on its shadow");
+            }
+
+            Shoot("24-enemies");
+        }
+
         /// <summary>The game at the tour's size: Quick start's group in the field, watched, and no window open.</summary>
         private IEnumerator StartInField()
         {
@@ -488,6 +553,97 @@ namespace Pit.Tests.PlayMode
                 entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
             };
             return (pieceSlot, mainHand);
+        }
+
+        /// <summary>A setup shortcut, as <see cref="GameScenes.Dress"/>: the content's first helmet that has a look, on the hero; the tear-down puts its own back.</summary>
+        private void WearHelmet(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            ContentId helmet = default;
+            for (int i = 0; i < content.Items.Length && helmet.IsNone; i++)
+            {
+                ref var item = ref content.Items[i];
+                if (item.Equipment == EquipmentType.Helmet && assets.TryGetItem(item.Id, out var asset) && !asset!.Look.Worn.IsEmpty)
+                {
+                    helmet = item.Id;
+                }
+            }
+
+            Assert.That(helmet.IsNone, Is.False, "a helmet with a look");
+            int slot = default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet);
+            var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
+            var previous = equipment[slot];
+            equipment[slot] = new EquipmentSlot { Kind = EquipmentSlotKind.Helmet, ItemId = helmet };
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    var worn = entityManager.GetBuffer<EquipmentSlot>(hero);
+                    worn[slot] = previous;
+                    entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+                }
+            };
+        }
+
+        private void AssertHelmetDrawn(Entity unit, bool isDrawn)
+        {
+            Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(unit, out var view), Is.True, "the hero is drawn");
+            Assert.That(view!.Renderers[(int)UnitLayer.Helmet].enabled, Is.EqualTo(isDrawn), "its helmet");
+            Assert.That(view.Renderers[(int)UnitLayer.Hair].enabled, Is.EqualTo(!isDrawn), "its hair");
+        }
+
+        /// <summary>
+        /// A setup shortcut, as the simulation's own spawns are made: one enemy of every kind, side by side up the screen from
+        /// the hero, clear of the trees below it. The tear-down takes them away.
+        /// </summary>
+        private List<Entity> LineUpEnemies(Entity hero)
+        {
+            const float Spacing = 1.6f;
+            var entityManager = _game.World.EntityManager;
+            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref contentQuery.GetSingleton<ContentDatabase>().Blob.Value;
+            using var allocator = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
+            using var library = entityManager.CreateEntityQuery(ComponentType.ReadWrite<ColliderLibraryEntry>());
+            var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(library.GetSingletonEntity()));
+            var middle = entityManager.GetComponentData<LocalTransform>(hero).Position.xy;
+            int location = entityManager.GetSharedComponent<LocationId>(hero).Index;
+            var before = new HashSet<Entity>(_game.Living(location));
+            using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
+            var factory = new UnitFactory(commands);
+            for (int i = 0; i < content.Enemies.Length; i++)
+            {
+                ref var enemy = ref content.Enemies[i];
+                var position = middle + OnScreen((i - (content.Enemies.Length - 1) / 2f) * Spacing, 4f);
+                ulong id = allocator.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
+                factory.CreateEnemy(ref enemy, location, -1, position, id, colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies));
+            }
+
+            commands.Playback(entityManager);
+            var spawned = new List<Entity>();
+            foreach (var unit in _game.Living(location))
+            {
+                if (!before.Contains(unit))
+                {
+                    spawned.Add(unit);
+                }
+            }
+
+            Assert.That(spawned, Has.Count.EqualTo(content.Enemies.Length), "one of every enemy");
+            _restore += () =>
+            {
+                foreach (var unit in spawned)
+                {
+                    if (entityManager.Exists(unit))
+                    {
+                        entityManager.DestroyEntity(unit);
+                    }
+                }
+            };
+            return spawned;
         }
 
         /// <summary>The living units drawn inside the camera's view, nearest to its middle first.</summary>

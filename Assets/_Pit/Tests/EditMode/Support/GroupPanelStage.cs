@@ -73,7 +73,7 @@ namespace Pit.Tests.Support
                 _rosterClock = new WrittenWorldClock(Sim);
                 Roster = new RosterReader(Sim.World, Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(Sim.World), Load);
                 Quests = new QuestsReader(Sim.World, Assets);
-                _rig = new PresentationRig();
+                _rig = new PresentationRig(Settings);
                 var projection = new IsoProjection(_rig.Scene);
                 var units = _rig.CreateUnitViews(Sim, Watched, Clock, projection, out _bodies);
                 Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units, Watched, projection);
@@ -195,7 +195,7 @@ namespace Pit.Tests.Support
         /// <summary>The load's end, as SaveSession tells it; a test finishes it (no save session here).</summary>
         public LoadStatus Load { get; } = new LoadStatus();
 
-        /// <summary>The game settings the settings window shows and changes, as the tests build them.</summary>
+        /// <summary>The game settings the settings window shows and changes and the drawings follow, as the tests build them.</summary>
         public GameSettings Settings { get; } = TestSettings.Make();
 
         /// <summary>Where the settings window saves them: no file.</summary>

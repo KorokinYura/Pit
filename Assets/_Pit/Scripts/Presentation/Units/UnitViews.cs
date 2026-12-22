@@ -30,7 +30,7 @@ namespace Pit.Presentation.Units
     /// own.
     /// A character is drawn with its appearance (body, skin tone, hair, beard) and its equipment over its body
     /// (<see cref="UnitStyler"/>), re-read only for a view just taken or when its chunk's equipment or appearance may have
-    /// changed since the last sync.
+    /// changed since the last sync, or when the helmet setting changed (<see cref="UnitStyler.ShowsHelmets"/>).
     /// Reads the world only: one read-only query (each character's group, GroupMember, for picking, its class,
     /// Character, or enemy definition, EnemyUnit, for its look, its Appearance, its EquipmentSlot buffer and its Swing
     /// read from the same chunks) and the target's position at a swing's start.
@@ -55,6 +55,8 @@ namespace Pit.Presentation.Units
         private readonly List<VisibleUnit> _visible = new List<VisibleUnit>();
         // The world's system version at the last walk: a chunk whose equipment or appearance changed after it has a newer one.
         private uint _lastSyncVersion;
+        // The helmet setting the characters were styled under.
+        private bool _showsHelmets;
 
         public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLooks looks, UnitAnimator animator, Corpses corpses, Bodies bodies, PresentationConfig config, GameSettings settings, FieldDetails details, ViewDestroyer destroyer)
         {
@@ -171,6 +173,8 @@ namespace Pit.Presentation.Units
             var appearanceHandle = _entityManager.GetComponentTypeHandle<Appearance>(true);
             uint lastSyncVersion = _lastSyncVersion;
             _lastSyncVersion = _entityManager.GlobalSystemVersion;
+            bool isHelmetSwitched = _showsHelmets != _styler.ShowsHelmets;
+            _showsHelmets = _styler.ShowsHelmets;
             // Read once per frame: a view's move per tick is mapped through them instead of projecting two positions.
             var axes = _projection.Axes();
             bool isEveryBarShown = _details.IsShown || _settings.HealthBars == HealthBarDisplay.Always;
@@ -199,6 +203,7 @@ namespace Pit.Presentation.Units
                 // Whole-chunk granularity too: a look changed anywhere in the chunk restyles its views (only what changed is written).
                 bool isAppearanceChanged = hasAppearance && chunk.DidChange(ref appearanceHandle, lastSyncVersion);
                 var appearances = hasAppearance ? chunk.GetNativeArray(ref appearanceHandle) : default;
+                bool isLookChanged = isEquipmentChanged || isAppearanceChanged || (isCharacter && isHelmetSwitched);
                 for (int i = 0; i < chunk.Count; i++)
                 {
                     // False also in a chunk without Dead.
@@ -214,7 +219,7 @@ namespace Pit.Presentation.Units
                     bool isTick = isNew || view.Tick != _clock.Tick;
                     bool isSwinging = isTick && hasSwing && chunk.IsComponentEnabled(ref swingHandle, i);
                     // A view just taken may have shown another unit's look and layers. Before the clip plays, which reads the look.
-                    if (isNew || isEquipmentChanged || isAppearanceChanged)
+                    if (isNew || isLookChanged)
                     {
                         if (isCharacter)
                         {
