@@ -157,3 +157,6 @@ docs/.trash/
 !/tools/analyzers/**/*.csproj
 /tools/analyzers/**/bin/
 /tools/analyzers/**/obj/
+
+# Python bytecode of the art scripts (art/)
+__pycache__/

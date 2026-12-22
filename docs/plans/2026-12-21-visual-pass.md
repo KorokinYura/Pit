@@ -8,7 +8,7 @@
 
 **Architecture:** Presentation only: nothing in `Pit.Sim` changes, no rule, no saved game field. Every piece extends the class that draws its neighbor today (`UnitViewFactory`, `UnitViews`, `LootViews`, `GroundBlend`, `HitNumbers`' reading of the hit events) and polls `GameSettings` each frame as `HitNumbers` does. Sizes, colors, times and strengths are `PresentationConfig` fields.
 
-**Tech Stack:** Unity 6.6, URP 2D, the Input System, TextMeshPro, VContainer 1.19, uGUI (the settings window), Unity Test Framework; art: Python 3 + Pillow in the cloud (`/mnt/project-files/art/`, skill `pit-pixel-art`).
+**Tech Stack:** Unity 6.6, URP 2D, the Input System, TextMeshPro, VContainer 1.19, uGUI (the settings window), Unity Test Framework; art: Python 3 + Pillow in the cloud (`art/`, `docs/architecture/art-pipeline.md`, skill `pit-pixel-art`).
 
 **Spec:** `docs/design/`: character-graphics.md (Planned: shadows, the helmet setting), interface-and-graphics.md (Planned: health bars and loot on the field; hit feedback), interface-settings-and-debug.md (Planned lines), world-and-locations.md (Planned: map edges). Mocks (project files, outside the repo): `/mnt/project-files/visual-discussion/` (`v1/field-bars-labels.png` M1, `v3/hit-styles.gif` and `v3/hit-kinds.gif` M2, `v2/map-sides.png` M3).
 
