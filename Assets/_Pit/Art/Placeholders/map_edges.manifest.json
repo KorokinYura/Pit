@@ -1,10 +1,4 @@
 {
- "edge_shade": {
-  "w": 64,
-  "h": 32,
-  "pivot_x": 32.0,
-  "pivot_y": 16
- },
  "young_tree": {
   "w": 80,
   "h": 124,
