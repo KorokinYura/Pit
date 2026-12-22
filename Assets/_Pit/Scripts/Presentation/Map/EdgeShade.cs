@@ -11,11 +11,13 @@ namespace Pit.Presentation.Map
     /// The darkness over the ground past a drawn map's outline: one mesh with a quad per covered cell, its corners shared with
     /// the cells beside it and each as dark as its own distance past the outline makes it, so the shade runs on smoothly over
     /// open ground. <see cref="MapSurroundings"/> says which cells: <see cref="Begin"/>, <see cref="Cover"/> for each, then
-    /// <see cref="Build"/>. Built once per drawn map; <see cref="Clear"/> destroys the mesh with it. The buffers only grow.
+    /// <see cref="Build"/>. Built once per drawn map; the next <see cref="Begin"/> or <see cref="Clear"/> destroys the mesh. The buffers only grow.
     /// </summary>
     public sealed class EdgeShade
     {
         private const string LayerName = "EdgeShade";
+        // Two triangles.
+        private const int IndicesPerCell = 6;
 
         private readonly PresentationConfig _config;
         private readonly ViewDestroyer _destroyer;
@@ -41,9 +43,13 @@ namespace Pit.Presentation.Map
             _destroyer = destroyer;
         }
 
-        /// <summary>Starts the shade of a map of this size; its cells lie at most <paramref name="reach"/> cells off the map.</summary>
+        /// <summary>
+        /// Starts the shade of a map of this size, in place of the one before; its cells lie at most <paramref name="reach"/>
+        /// cells off the map.
+        /// </summary>
         public void Begin(LocationMap map, LocationEdges edges, MapOutline outline, int2 size, int reach)
         {
+            Clear();
             _vertices.Clear();
             _colors.Clear();
             _triangles.Clear();
@@ -62,6 +68,7 @@ namespace Pit.Presentation.Map
                 Array.Clear(_corners, 0, count);
             }
 
+            Reserve(size, reach);
             _origin = map.Ground.CellToLocal(Vector3Int.zero);
             _stepX = map.Ground.CellToLocal(Vector3Int.right) - _origin;
             _stepY = map.Ground.CellToLocal(Vector3Int.up) - _origin;
@@ -147,6 +154,30 @@ namespace Pit.Presentation.Map
         {
             _destroyer.Destroy(_mesh);
             _mesh = null;
+        }
+
+        /// <summary>
+        /// Room for every cell that can be covered, so that the first map doesn't grow the lists by doubling: those off the map
+        /// and, in each of its corners, the square the outline's arc lies in.
+        /// </summary>
+        private void Reserve(int2 size, int reach)
+        {
+            int cut = Mathf.CeilToInt(_outline.LargestRadius);
+            var outer = size + 2 * reach;
+            int cells = outer.x * outer.y - size.x * size.y + 4 * cut * cut;
+            // A ring of cells has as many corners as cells and one more for each cell's length of its two borders.
+            int corners = cells + math.csum(outer) + math.csum(size);
+            Grow(_vertices, corners);
+            Grow(_colors, corners);
+            Grow(_triangles, IndicesPerCell * cells);
+        }
+
+        private void Grow<T>(List<T> list, int count)
+        {
+            if (list.Capacity < count)
+            {
+                list.Capacity = count;
+            }
         }
 
         private int VertexAt(int2 corner)

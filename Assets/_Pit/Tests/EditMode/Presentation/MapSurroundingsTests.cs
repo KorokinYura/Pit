@@ -6,7 +6,9 @@ using Pit.Presentation.Map;
 using Pit.Tests.Support;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.TestTools.Constraints;
 using UnityEngine.Tilemaps;
+using Is = UnityEngine.TestTools.Constraints.Is;
 using Object = UnityEngine.Object;
 
 namespace Pit.Tests.Presentation
@@ -394,6 +396,46 @@ namespace Pit.Tests.Presentation
             Assert.That(inside, Is.GreaterThan(0), "the arc's cells reach into the map");
             Assert.That(between, Is.GreaterThan(0), "precondition: distances that are no half cells");
             Assert.That(dark, Is.GreaterThan(0));
+        }
+
+        /// <summary>
+        /// Sides of different depths and one without an edge, on a map that isn't square: every corner of the shade is as dark as
+        /// the side it is farthest past makes it, not as another side or the cell it was first covered for.
+        /// </summary>
+        [Test]
+        public void Shade_EachCornerByItsOwnSide()
+        {
+            var map = _maps.Create(_size);
+            var deep = Edge();
+            var shallow = Edge();
+            shallow.Depth = 2;
+            var location = Location(deep);
+            location.Edges.TopRight = shallow;
+            location.Edges.BottomRight = null;
+
+            _surroundings.Draw(map, location);
+
+            var sharp = new MapOutline(_size, 0f, 0f);
+            var sides = new HashSet<string>();
+            foreach (var (corner, alpha) in new DrawnShade(map).Alphas)
+            {
+                float distance = sharp.Distance(corner);
+                if (distance <= 0f)
+                {
+                    Assert.That(alpha, Is.EqualTo(0f), $"{corner} is on the map");
+                    continue;
+                }
+
+                var edge = location.Edges.EdgeAt(corner, _size);
+                float expected = edge != null ? math.saturate(distance / edge.Depth) : 1f;
+                Assert.That(alpha, Is.EqualTo(expected).Within(1e-5f), $"{corner}, {distance} past the map");
+                if (distance < 2f)
+                {
+                    sides.Add(edge == null ? "none" : edge == shallow ? "shallow" : "deep");
+                }
+            }
+
+            Assert.That(sides, Is.EquivalentTo(new[] { "none", "shallow", "deep" }), "precondition: corners where the three differ");
         }
 
         /// <summary>
@@ -882,6 +924,53 @@ namespace Pit.Tests.Presentation
             _surroundings.Clear();
 
             Assert.That(mesh == null, Is.True);
+        }
+
+        /// <summary>A map drawn over another without a <see cref="MapSurroundings.Clear"/> between them leaves no mesh behind.</summary>
+        [Test]
+        public void DrawnAgainWithoutClear_EarlierMeshDestroyed()
+        {
+            var first = _maps.Create(_size);
+            var second = _maps.Create(_size);
+            _surroundings.Draw(first, Location(Edge()));
+            var mesh = new DrawnShade(first).Mesh;
+            Assert.That(mesh != null, Is.True, "precondition: shaded");
+
+            _surroundings.Draw(second, Location(Edge()));
+
+            Assert.That(mesh == null, Is.True, "the first map's");
+            Assert.That(new DrawnShade(second).Mesh != null, Is.True, "the second has its own");
+        }
+
+        /// <summary>The first map of a session, too: the shade makes room for all its cells at the start and not cell by cell.</summary>
+        [Test]
+        public void Shade_CoveringCells_AllocatesNothing()
+        {
+            var map = _maps.Create(_size);
+            var edges = Location(Edge(), sideRadius: 8f, endRadius: 3f).Edges;
+            CoverAll(new EdgeShade(_config, new ViewDestroyer()));
+            var shade = new EdgeShade(_config, new ViewDestroyer());
+            shade.Begin(map, edges, edges.OutlineOf(_size), _size, Margin);
+
+            Assert.That(() => CoverCells(shade), Is.Not.AllocatingGCMemory());
+
+            // Once before, so that nothing is measured on its first call.
+            void CoverAll(EdgeShade warm)
+            {
+                warm.Begin(map, edges, edges.OutlineOf(_size), _size, Margin);
+                CoverCells(warm);
+            }
+
+            void CoverCells(EdgeShade covering)
+            {
+                for (int y = -Margin; y < _size.y + Margin; y++)
+                {
+                    for (int x = -Margin; x < _size.x + Margin; x++)
+                    {
+                        covering.Cover(new int2(x, y));
+                    }
+                }
+            }
         }
 
         /// <summary>A prop's crown, some 7 cells tall and a cell to each side on the screen, is over the road's cell.</summary>
