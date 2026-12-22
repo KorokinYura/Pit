@@ -36,6 +36,7 @@ Assets/_Pit/
   Art/UI/           the UI kit (frames, slots, buttons, bars, loop animations), listed in `ui.manifest.json`; `Fonts/`: the pixel font, its static bitmap font asset and `LICENSE.md`; `UiAtlas.spriteatlasv2` packs `Art/UI/` and `Art/Icons/` (included in builds)
   Art/Icons/        item and skill icons, 32×32, listed in the same manifest
   Art/Paths/        the path line's map sprites (64 pixels per unit, point, no compression, pivots from `ui.manifest.json`'s `mapSprites`): `path_goal`, the goal ring
+  Art/Hits/         the hit effects' sheets (64 pixels per unit, point, no compression), sliced by `hits.manifest.json`
   Art/Village/      the hub's art, listed in `village.manifest.json`: Buildings/ (one sheet each, cut into strips), Objects/ (props), Ground/ (the cobbles and their blends), Tiles/ (their `MapTile`s)
   Art/Palettes/     Placeholders.prefab: the tile palette (isometric) the location maps are painted with; Zones.prefab: the zone tiles' palette;
                     GrassMix.asset: a 2D Tilemap Extras `RandomBrush` over grass a/b/c
