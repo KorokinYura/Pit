@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
@@ -33,6 +34,7 @@ namespace Pit.UI.Common
         private readonly EntityQuery _content;
         private readonly EntityQuery _simConfig;
         private readonly EntityQuery _effectRules;
+        private readonly EntityQuery _regenRules;
         private readonly Dictionary<ContentId, string> _skills = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _uses = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _effects = new Dictionary<ContentId, string>();
@@ -53,6 +55,7 @@ namespace Pit.UI.Common
         // The content query's order version at the last build: a re-bake replaces the content entity.
         private int? _contentVersion;
         private int _ticksPerSecond;
+        private int _regenIntervalTicks;
         // How an effect's strength scales its values, as the simulation scales them; read with the content.
         private EffectRules _rules;
 
@@ -63,10 +66,11 @@ namespace Pit.UI.Common
             _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             _simConfig = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
             _effectRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EffectRules>());
+            _regenRules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<RegenRules>());
         }
 
         /// <summary>
-        /// Rebuilds the texts when the content entity (or the tick rate) changed since the last build; while the content is
+        /// Rebuilds the texts when the content entity (or the tick rate, or the regeneration step) changed since the last build; while the content is
         /// missing, as during a subscene's re-bake, it keeps what it has.
         /// </summary>
         public void Read()
@@ -76,21 +80,29 @@ namespace Pit.UI.Common
             if (!_content.TryGetSingleton<ContentDatabase>(out var content)
                 || !_simConfig.TryGetSingleton<SimConfig>(out var config)
                 || !_effectRules.TryGetSingleton<EffectRules>(out var rules)
+                || !_regenRules.TryGetSingleton<RegenRules>(out var regen)
                 || !content.Blob.IsCreated)
             {
                 return;
             }
 
-            if (version == _contentVersion && config.TicksPerSecond == _ticksPerSecond)
+            if (version == _contentVersion && config.TicksPerSecond == _ticksPerSecond && regen.IntervalTicks == _regenIntervalTicks)
             {
                 return;
             }
 
             _contentVersion = version;
             _ticksPerSecond = config.TicksPerSecond;
+            _regenIntervalTicks = regen.IntervalTicks;
             _rules = rules;
+            _text.Clear().Append(" / ");
+            AppendSeconds(_text, _regenIntervalTicks);
+            PerInterval = _text.ToString();
             Build(ref content.Blob.Value);
         }
+
+        /// <summary>How a regeneration's number ends, by the regeneration step's length: " / 5 s".</summary>
+        public string PerInterval { get; private set; } = "";
 
         /// <summary>What a skill gives on level 1, as learning gives it; empty for an unknown one.</summary>
         public string Skill(ContentId skill) => Find(_skills, skill);
@@ -529,14 +541,14 @@ namespace Pit.UI.Common
             if (modifier.Flat != 0)
             {
                 Separate(separator, start);
-                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Flat, isPercent: false);
+                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Flat, isPercent: false, PerInterval);
                 _text.Append(isWhole ? NoBreakEnd : "");
             }
 
             if (modifier.Percent != 0)
             {
                 Separate(separator, start);
-                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Percent, isPercent: true);
+                stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Percent, isPercent: true, PerInterval);
                 _text.Append(isWhole ? NoBreakEnd : "");
             }
         }

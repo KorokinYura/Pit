@@ -29,6 +29,7 @@ MonoBehaviour:
     MagicCritChance: 50
     MagicCritPower: 200
     CastSpeed: 100
+    MaxMana: 100
   GrowthPerLevel:
     MaxHp: 10
     Attack: 2
@@ -43,6 +44,7 @@ MonoBehaviour:
     MagicCritChance: 0
     MagicCritPower: 0
     CastSpeed: 0
+    MaxMana: 5
   BodyRadius: 0.3
   Look:
     Idle:

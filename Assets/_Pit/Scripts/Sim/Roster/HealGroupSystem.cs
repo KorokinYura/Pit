@@ -14,9 +14,9 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// A test tool, only in the editor and development builds: makes a group that is in a location whole. Every living
-    /// member gets its full health (its effects stay) and every fallen one is raised as RejoinGroupSystem raises it
+    /// member gets its full health and mana (its effects stay) and every fallen one is raised as RejoinGroupSystem raises it
     /// (RejoinRaise), without waiting for SimConfig.RejoinDelayTicks. Rejected: a missing group, one in the hub, a group
-    /// whose members are all alive at full health, and a second request for a group this tick. It has Rejoin's slot: right
+    /// whose members are all alive at full health and mana, and a second request for a group this tick. It has Rejoin's slot: right
     /// after it, so a member Rejoin raised this tick is found up, and before every later command of the tick. Requests are
     /// handled in group PersistentId order.
     /// </summary>
@@ -40,7 +40,7 @@ namespace Pit.Sim.Roster
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            // Main-thread health writes; the stat recalculation job writes Health too.
+            // Main-thread health and mana writes; the stat recalculation job writes them too.
             state.CompleteDependency();
             var groups = SystemAPI.GetComponentLookup<Group>(true);
             var locations = SystemAPI.GetComponentLookup<Location>(true);
@@ -48,6 +48,7 @@ namespace Pit.Sim.Roster
             var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var finalStats = SystemAPI.GetComponentLookup<FinalStats>(true);
             var healths = SystemAPI.GetComponentLookup<Health>();
+            var manas = SystemAPI.GetComponentLookup<Mana>();
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
             var commands = new EntityCommandBuffer(Allocator.Temp);
@@ -95,7 +96,7 @@ namespace Pit.Sim.Roster
                 }
 
                 raised.Clear();
-                bool anyHurt = false;
+                bool anyLacks = false;
                 var members = entries[group];
                 for (int i = 0; i < members.Length; i++)
                 {
@@ -106,15 +107,26 @@ namespace Pit.Sim.Roster
                         continue;
                     }
 
-                    int maxHp = finalStats[character].Value.MaxHp;
-                    if (living.IsAlive(character) && healths[character].Current < maxHp)
+                    if (!living.IsAlive(character))
                     {
-                        healths[character] = new Health { Current = maxHp };
-                        anyHurt = true;
+                        continue;
+                    }
+
+                    var stats = finalStats[character].Value;
+                    if (healths[character].Current < stats.MaxHp)
+                    {
+                        healths[character] = new Health { Current = stats.MaxHp };
+                        anyLacks = true;
+                    }
+
+                    if (manas[character].Current < stats.MaxMana)
+                    {
+                        manas[character] = new Mana { Current = stats.MaxMana };
+                        anyLacks = true;
                     }
                 }
 
-                if (!anyHurt && raised.Length == 0)
+                if (!anyLacks && raised.Length == 0)
                 {
                     rejections.Reject(TestToolRefusals.EveryoneWhole);
                     continue;

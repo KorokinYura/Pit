@@ -167,6 +167,8 @@ namespace Pit.Tests.Core
         [TestCase(typeof(CharacterDecisionSystem), typeof(RejoinArrivalSystem))]
         [TestCase(typeof(SkillImpactSystem), typeof(SkillExecutionSystem))]
         [TestCase(typeof(EffectTickSystem), typeof(SkillImpactSystem))]
+        // Regeneration after them.
+        [TestCase(typeof(RegenerationSystem), typeof(EffectTickSystem))]
         public void InputAndActionGroups_DecisionsAndSwingsHaveFixedSlots(Type later, Type earlier)
         {
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");

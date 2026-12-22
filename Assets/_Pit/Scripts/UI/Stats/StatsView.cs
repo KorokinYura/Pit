@@ -38,6 +38,7 @@ namespace Pit.UI.Stats
         private readonly List<StatRowView> _rows = new List<StatRowView>();
         private readonly StringBuilder _text = new StringBuilder();
         private UiConfig _config = null!;
+        private ContentFacts _facts = null!;
         private RosterCharacter _drawn;
         private uint _version;
 
@@ -45,9 +46,10 @@ namespace Pit.UI.Stats
         public IReadOnlyList<StatRowView> Rows => _rows;
 
         /// <summary>Once, when the view is made: it makes the rows.</summary>
-        public void Attach(UiConfig config, Tooltip tooltip)
+        public void Attach(UiConfig config, ContentFacts facts, Tooltip tooltip)
         {
             _config = config;
+            _facts = facts;
             Level.color = config.TitleColor;
             Class.color = config.TextColor;
             Xp.color = config.DigitColor;
@@ -98,7 +100,7 @@ namespace Pit.UI.Stats
             DrawCharacter(stats.Character, isFirst);
             for (int i = 0; i < _rows.Count; i++)
             {
-                _rows[i].Show(stats.Stats.Get(_config.StatLines[i].Stat), _text);
+                _rows[i].Show(stats.Stats.Get(_config.StatLines[i].Stat), _text, _facts.PerInterval);
             }
         }
 

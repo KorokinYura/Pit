@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using NUnit.Framework;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
@@ -312,8 +313,30 @@ namespace Pit.Tests.UI
             Assert.That(Written(text, StatFormat.Whole, -7), Is.EqualTo("-7"));
 
             var line = new StatLine { Format = StatFormat.PermilleAsPercent };
-            line.Append(text.Clear(), 1234);
-            Assert.That(() => line.Append(text.Clear(), 1234), Is.Not.AllocatingGCMemory());
+            line.Append(text.Clear(), 1234, _facts.PerInterval);
+            Assert.That(() => line.Append(text.Clear(), 1234, _facts.PerInterval), Is.Not.AllocatingGCMemory());
+        }
+
+        /// <summary>
+        /// A regeneration (Plan 06 M4 Task 1): a final stat's hundredths as points with one decimal, an amount something gives as
+        /// whole points, both per regeneration step in seconds; a share of it is a plain percent.
+        /// </summary>
+        [Test]
+        public void StatLine_Regeneration_PerIntervalOfConfig()
+        {
+            var text = new StringBuilder(64);
+            Assert.That(Written(text, StatFormat.PerInterval, 100), Is.EqualTo("1.0 / 5 s"));
+            Assert.That(Written(text, StatFormat.PerInterval, 1059), Is.EqualTo("10.5 / 5 s"), "cut to a tenth, never more than it gives");
+            Assert.That(Amount(text, StatFormat.PerInterval, 2, false), Is.EqualTo("+2 / 5 s"));
+            Assert.That(Amount(text, StatFormat.PerInterval, -2, false), Is.EqualTo("-2 / 5 s"));
+            Assert.That(Amount(text, StatFormat.PerInterval, 50, true), Is.EqualTo("+50%"));
+
+            var line = new StatLine { Format = StatFormat.PerInterval };
+            Assert.That(() => line.Append(text.Clear(), 1059, _facts.PerInterval), Is.Not.AllocatingGCMemory());
+
+            _sim.SetSingleton(new RegenRules { IntervalTicks = 25 });
+            _facts.Read();
+            Assert.That(Written(text, StatFormat.PerInterval, 100), Is.EqualTo("1.0 / 2.5 s"), "a new interval is followed");
         }
 
         /// <summary>
@@ -412,9 +435,15 @@ namespace Pit.Tests.UI
             return content;
         }
 
+        private string Amount(StringBuilder text, StatFormat format, int amount, bool isPercent)
+        {
+            new StatLine { Format = format }.AppendAmount(text.Clear(), amount, isPercent, _facts.PerInterval);
+            return text.ToString();
+        }
+
         private string Written(StringBuilder text, StatFormat format, int value)
         {
-            new StatLine { Format = format }.Append(text.Clear(), value);
+            new StatLine { Format = format }.Append(text.Clear(), value, _facts.PerInterval);
             return text.ToString();
         }
 

@@ -178,6 +178,10 @@ MonoBehaviour:
   PickupRadius: 0.3
   LootScatter: 0.3
   MinSpeedPercent: 10
+  HpRegenPermille: 10
+  ManaRegenPermille: 10
+  RegenIntervalTicks: 50
+  ToggleWakePercent: 30
   MinDamage: 1
   DamageSpreadPercent: 10
   HalfChanceResist: 100

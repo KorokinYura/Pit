@@ -93,7 +93,7 @@ FixedStepSimulationSystemGroup
   SimInputGroup      enemy spawn (first) → enemy decisions → rejoin arrivals → character decisions (intents from AI and
                      manual orders)
   SimActionGroup     movement (velocities, first) → skill execution (starts swings) → skill impact (lands due swings) →
-                     effect ticks; loot pickup last
+                     effect ticks → regeneration; loot pickup last
   PhysicsSystemGroup Unity Physics step
   SimResolveGroup    apply effects (first) → permanent stats (equipment, passives) → stat recalculation → damage → death
   SimRewardGroup     kill rewards (first) → loot drops → enemy death → character death → level-ups → reentering a location;

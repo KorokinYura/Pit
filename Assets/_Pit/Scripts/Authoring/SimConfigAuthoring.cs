@@ -69,6 +69,18 @@ namespace Pit.Authoring
         [Min(1)]
         public int MinSpeedPercent = 10;
         [Min(0)]
+        [Tooltip("The share of its maximum health a character regains every RegenIntervalTicks, in permille (10 = 1%). Enemies don't regenerate.")]
+        public int HpRegenPermille = 10;
+        [Min(0)]
+        [Tooltip("The share of its maximum mana a character regains every RegenIntervalTicks, in permille (10 = 1%).")]
+        public int ManaRegenPermille = 10;
+        [Min(1)]
+        [Tooltip("Health and mana regenerate once every this many ticks, for everyone at once.")]
+        public int RegenIntervalTicks = 50;
+        [Range(0, 100)]
+        [Tooltip("A toggle skill that fell asleep without mana wakes when mana is back at this percent of the maximum.")]
+        public int ToggleWakePercent = 30;
+        [Min(0)]
         public int MinDamage = 1;
         [Range(0, 100)]
         public int DamageSpreadPercent = 10;
@@ -188,9 +200,15 @@ namespace Pit.Authoring
             };
         }
 
+        /// <summary>Throws ArgumentException unless HpRegenPermille ≥ 0 and ManaRegenPermille ≥ 0.</summary>
         public StatRules CreateStatRules()
         {
-            return new StatRules { MinSpeedPercent = MinSpeedPercent };
+            if (HpRegenPermille < 0 || ManaRegenPermille < 0)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs HpRegenPermille ({HpRegenPermille}) >= 0 and ManaRegenPermille ({ManaRegenPermille}) >= 0.");
+            }
+
+            return new StatRules { MinSpeedPercent = MinSpeedPercent, HpRegenPermille = HpRegenPermille, ManaRegenPermille = ManaRegenPermille };
         }
 
         /// <summary>Throws ArgumentException unless 0 ≤ DamageSpreadPercent ≤ 100.</summary>
@@ -202,6 +220,22 @@ namespace Pit.Authoring
             }
 
             return new CombatRules { MinDamage = MinDamage, DamageSpreadPercent = DamageSpreadPercent };
+        }
+
+        /// <summary>Throws ArgumentException unless RegenIntervalTicks ≥ 1 and 0 ≤ ToggleWakePercent ≤ 100.</summary>
+        public RegenRules CreateRegenRules()
+        {
+            if (RegenIntervalTicks < 1)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs RegenIntervalTicks ({RegenIntervalTicks}) >= 1.");
+            }
+
+            if (ToggleWakePercent < 0 || ToggleWakePercent > 100)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs 0 <= ToggleWakePercent ({ToggleWakePercent}) <= 100.");
+            }
+
+            return new RegenRules { IntervalTicks = RegenIntervalTicks, ToggleWakePercent = ToggleWakePercent };
         }
 
         public EffectRules CreateEffectRules()
@@ -331,6 +365,7 @@ namespace Pit.Authoring
                 AddComponent(entity, authoring.CreateSimConfig());
                 AddComponent(entity, authoring.CreateStatRules());
                 AddComponent(entity, authoring.CreateCombatRules());
+                AddComponent(entity, authoring.CreateRegenRules());
                 AddComponent(entity, authoring.CreateEffectRules());
                 AddComponent(entity, authoring.CreateLevelingRules());
                 AddComponent(entity, authoring.CreateMovementRules());

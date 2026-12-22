@@ -15,25 +15,22 @@ namespace Pit.UI.Common
         public string Description;
         public StatFormat Format;
 
-        /// <summary>Writes a number of this stat, allocating nothing once the builder is big enough.</summary>
-        public readonly void Append(StringBuilder text, int value)
+        /// <summary>Writes a number of this stat as a character has it, allocating nothing once the builder is big enough.</summary>
+        /// <param name="perInterval">How a regeneration ends: <see cref="ContentFacts.PerInterval"/>.</param>
+        public readonly void Append(StringBuilder text, int value, string perInterval)
         {
             var number = default(NumberText);
             switch (Format)
             {
                 case StatFormat.PermilleAsPercent:
-                    // Always one decimal: 50 is 5.0%.
-                    if (value < 0)
-                    {
-                        text.Append('-');
-                    }
-
-                    int permille = Math.Abs(value);
-                    number.AppendWhole(text, permille / 10).Append('.');
-                    number.AppendWhole(text, permille % 10).Append('%');
+                    AppendOneDecimal(text, value).Append('%');
                     break;
                 case StatFormat.Percent:
                     number.AppendWhole(text, value).Append('%');
+                    break;
+                case StatFormat.PerInterval:
+                    // Hundredths of a point, cut to a tenth.
+                    AppendOneDecimal(text, value / 10).Append(perInterval);
                     break;
                 default:
                     number.AppendWhole(text, value);
@@ -43,14 +40,15 @@ namespace Pit.UI.Common
 
         /// <summary>Writes how much something gives of this stat, with its sign.</summary>
         /// <param name="isPercent">The amount is a share of the stat, not a number of it.</param>
-        public readonly void AppendAmount(StringBuilder text, int amount, bool isPercent)
+        /// <param name="perInterval">How a regeneration ends: <see cref="ContentFacts.PerInterval"/>.</param>
+        public readonly void AppendAmount(StringBuilder text, int amount, bool isPercent, string perInterval)
         {
             if (amount >= 0)
             {
                 text.Append('+');
             }
 
-            AppendTotal(text, amount, isPercent);
+            AppendTotal(text, amount, isPercent, perInterval);
         }
 
         /// <summary>
@@ -58,16 +56,40 @@ namespace Pit.UI.Common
         /// only when it is negative.
         /// </summary>
         /// <param name="isPercent">The amount is a share of the stat, not a number of it.</param>
-        public readonly void AppendTotal(StringBuilder text, int amount, bool isPercent)
+        /// <param name="perInterval">How a regeneration ends: <see cref="ContentFacts.PerInterval"/>.</param>
+        public readonly void AppendTotal(StringBuilder text, int amount, bool isPercent, string perInterval)
         {
-            if (!isPercent)
+            var number = default(NumberText);
+            if (isPercent)
             {
-                Append(text, amount);
+                // On a stat written as a percent, "+10%" is ten more of it.
+                bool isWrittenAsPercent = Format == StatFormat.PermilleAsPercent || Format == StatFormat.Percent;
+                number.AppendWhole(text, amount).Append(isWrittenAsPercent ? "% of total" : "%");
                 return;
             }
 
-            // On a stat written as a percent, "+10%" is ten more of it.
-            default(NumberText).AppendWhole(text, amount).Append(Format == StatFormat.Whole ? "%" : "% of total");
+            if (Format == StatFormat.PerInterval)
+            {
+                // What something gives is in whole points, not in the stat's hundredths.
+                number.AppendWhole(text, amount).Append(perInterval);
+                return;
+            }
+
+            Append(text, amount, perInterval);
+        }
+
+        /// <summary>A number of tenths, always with its decimal: 50 is 5.0.</summary>
+        private readonly StringBuilder AppendOneDecimal(StringBuilder text, int tenths)
+        {
+            if (tenths < 0)
+            {
+                text.Append('-');
+            }
+
+            var number = default(NumberText);
+            int size = Math.Abs(tenths);
+            number.AppendWhole(text, size / 10).Append('.');
+            return number.AppendWhole(text, size % 10);
         }
     }
 }

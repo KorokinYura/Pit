@@ -6,7 +6,7 @@ using Unity.Entities;
 
 namespace Pit.Sim.Stats
 {
-    /// <summary>Rebuilds FinalStats for entities with enabled StatsDirty and keeps Health within the new MaxHp.</summary>
+    /// <summary>Rebuilds FinalStats for entities with enabled StatsDirty and keeps Health and Mana within the new maximums.</summary>
     [UpdateInGroup(typeof(SimResolveGroup))]
     [UpdateAfter(typeof(ApplyEffectSystem))]
     public partial struct RecalculateStatsSystem : ISystem
@@ -24,6 +24,7 @@ namespace Pit.Sim.Stats
             {
                 Rules = SystemAPI.GetSingleton<StatRules>(),
                 Healths = SystemAPI.GetComponentLookup<Health>(),
+                Manas = SystemAPI.GetComponentLookup<Mana>(),
             }.ScheduleParallel(state.Dependency);
         }
 
@@ -32,9 +33,12 @@ namespace Pit.Sim.Stats
         {
             public StatRules Rules;
 
-            // Each entity writes only its own Health.
+            // Each entity writes only its own Health and Mana.
             [NativeDisableParallelForRestriction]
             public ComponentLookup<Health> Healths;
+
+            [NativeDisableParallelForRestriction]
+            public ComponentLookup<Mana> Manas;
 
             private void Execute(Entity entity, in BaseStats baseStats, ref FinalStats finalStats, in DynamicBuffer<StatModifier> modifiers, EnabledRefRW<StatsDirty> dirty)
             {
@@ -43,6 +47,13 @@ namespace Pit.Sim.Stats
                 if (Healths.HasComponent(entity) && Healths[entity].Current > finalStats.Value.MaxHp)
                 {
                     Healths[entity] = new Health { Current = finalStats.Value.MaxHp };
+                }
+
+                int maxMana = finalStats.Value.MaxMana;
+                // Full mana has no fraction, also when the maximum drops to exactly what is left.
+                if (Manas.TryGetComponent(entity, out var mana) && (mana.Current > maxMana || (mana.Current == maxMana && mana.Fraction > 0)))
+                {
+                    Manas[entity] = new Mana { Current = maxMana };
                 }
 
                 dirty.ValueRW = false;

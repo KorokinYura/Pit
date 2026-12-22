@@ -32,6 +32,9 @@ namespace Pit.Sim.Content
                 entry.Key = _keys.ToFixedKey(definition.Key);
                 entry.IsStarter = definition.IsStarter;
                 _units.RejectBadCritStats(definition.BaseStats, definition.Key);
+                _units.RejectNegativeMana(definition.BaseStats, definition.Key);
+                _units.RejectBaseRegeneration(definition.BaseStats, definition.Key);
+                _units.RejectBaseRegeneration(definition.GrowthPerLevel, definition.Key);
                 _units.RejectBadBody(definition.BaseStats, definition.BodyRadius, ContentBlobBuilder.MaxNarrowBodyRadius, definition.Key);
                 entry.BaseStats = definition.BaseStats;
                 entry.GrowthPerLevel = definition.GrowthPerLevel;

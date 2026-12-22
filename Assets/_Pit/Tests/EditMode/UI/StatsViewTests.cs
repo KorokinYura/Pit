@@ -138,12 +138,28 @@ namespace Pit.Tests.UI
             Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
             _stage.Refresh();
 
-            Assert.That(view.Rows[1].Value.text, Is.EqualTo("99"));
+            Assert.That(ValueOf(view, "Physical attack"), Is.EqualTo("99"));
             Assert.That(view.Frame.Title.text, Is.EqualTo("?"));
             Assert.That(view.Level.text, Is.EqualTo("?"));
             Assert.That(view.Xp.text, Is.EqualTo("?"));
             Assert.That(view.Rows[0].Value.text, Is.EqualTo("?"));
             Assert.That(view.Heal.Readout.text, Is.EqualTo("?"));
+        }
+
+        /// <summary>A character without a unit shows its stats too; a regeneration in points per regeneration step, in seconds.</summary>
+        [Test]
+        public void Mana_AndRegeneration_InPointsPerFiveSeconds()
+        {
+            var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
+            stats.HpRegen = 1450;
+            stats.ManaRegen = 100;
+            Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
+
+            var view = Open();
+
+            Assert.That(ValueOf(view, "Max mana"), Is.EqualTo("100"));
+            Assert.That(ValueOf(view, "Mana regeneration"), Is.EqualTo("1.0 / 5 s"));
+            Assert.That(ValueOf(view, "Health regeneration"), Is.EqualTo("14.5 / 5 s"));
         }
 
         [Test]
@@ -153,12 +169,17 @@ namespace Pit.Tests.UI
             ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = _smallestCanvas;
             var view = Open();
             view.Search.Show(1000f, 3f, 1000f);
+            var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
+            stats.HpRegen = 99_990;
+            stats.ManaRegen = 99_990;
+            Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
+            _stage.Refresh();
             _layout.LayOut();
 
             Assert.That(_layout.IsInside(_stage.Ui.Canvas, view), Is.True, "on the screen");
             Assert.That(_layout.BoundsOf(view.Frame.Title).xMax, Is.LessThan(_layout.BoundsOf(view.Frame.CloseButton).xMin));
             var parts = view.Rows.Cast<Component>().Concat(new Component[] { view.Level, view.Xp, view.Health, view.Heal, view.Search, view.HealName, view.SearchName }).ToArray();
-            Assert.That(view.Rows, Has.Count.EqualTo(15), "precondition");
+            Assert.That(view.Rows, Has.Count.EqualTo(18), "precondition");
             foreach (var part in parts)
             {
                 Assert.That(_layout.IsInside(view, part), Is.True, part.name);
@@ -232,6 +253,11 @@ namespace Pit.Tests.UI
                 _stage.HealEdits.Send(_stage.Clock.Tick);
                 window.Refresh(i);
             }
+        }
+
+        private string ValueOf(StatsView view, string stat)
+        {
+            return view.Rows.Single(row => row.Name.text == stat).Value.text;
         }
 
         private StatsView Open()

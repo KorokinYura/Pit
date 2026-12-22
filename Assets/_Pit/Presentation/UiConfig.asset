@@ -76,6 +76,18 @@ MonoBehaviour:
     Name: Max health
     Description: The most health it can have.
     Format: 0
+  - Stat: 160
+    Name: Health regeneration
+    Description: The health it regains all the time, in combat too.
+    Format: 30
+  - Stat: 150
+    Name: Max mana
+    Description: The most mana it can have.
+    Format: 0
+  - Stat: 170
+    Name: Mana regeneration
+    Description: The mana it regains all the time, in combat too.
+    Format: 30
   - Stat: 10
     Name: Physical attack
     Description: The strength of its basic attack and of its skills' physical damage.

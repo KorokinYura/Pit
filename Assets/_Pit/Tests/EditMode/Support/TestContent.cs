@@ -86,7 +86,7 @@ namespace Pit.Tests.Support
                 IsStarter = true,
                 BodyRadius = UnitRadius,
                 BaseStats = WarriorStats(),
-                GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1 },
+                GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1, MaxMana = 5 },
                 BasicAttackSkill = "slash",
                 Skills = new List<string> { "slash", "battle_cry" },
                 Learnable = new List<LearnableSkillDefinition>
@@ -103,8 +103,8 @@ namespace Pit.Tests.Support
             {
                 Key = "cleric",
                 BodyRadius = UnitRadius,
-                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
-                GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1 },
+                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, MaxMana = 100 },
+                GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1, MaxMana = 5 },
                 BasicAttackSkill = "slash",
                 Skills = new List<string> { "slash", "battle_cry" },
                 Learnable = new List<LearnableSkillDefinition>
@@ -116,7 +116,7 @@ namespace Pit.Tests.Support
 
         private StatBlock WarriorStats()
         {
-            return new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
+            return new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100, MaxMana = 100 };
         }
 
         private SkillDefinition Slash()

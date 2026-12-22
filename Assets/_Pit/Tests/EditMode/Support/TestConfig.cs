@@ -90,6 +90,12 @@ namespace Pit.Tests.Support
             return new CombatRules { MinDamage = 1, DamageSpreadPercent = 0 };
         }
 
+        /// <summary>The game's step; the shares are 0 (CreateStatRules), so nothing regenerates unless a test sets them.</summary>
+        public RegenRules CreateRegenRules()
+        {
+            return new RegenRules { IntervalTicks = 50, ToggleWakePercent = 30 };
+        }
+
         /// <summary>The plan's chance table: +0…+4 safe, then 60%, 40%, 10% per two levels.</summary>
         public EnhancementRules CreateEnhancementRules()
         {

@@ -78,6 +78,7 @@ namespace Pit.Tests.Support
                 CreateSingleton(settings.CreateLevelingRules());
                 CreateSingleton(settings.CreateMovementRules());
                 CreateSingleton(settings.CreateCombatRules());
+                CreateSingleton(settings.CreateRegenRules());
                 CreateSingleton(settings.CreateEffectRules());
                 CreateSingleton(settings.CreateDecisionRules());
                 CreateSingleton(settings.CreateEconomyRules());

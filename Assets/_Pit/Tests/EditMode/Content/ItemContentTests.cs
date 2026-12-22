@@ -541,6 +541,22 @@ namespace Pit.Tests.Content
             Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(necklace.Id), Is.True, "the general store sells it");
         }
 
+        /// <summary>The warrior's mana: 100 and 5 more a level; every class has some.</summary>
+        [Test]
+        public void ShippedClasses_HaveMana_WarriorHundredAndFiveALevel()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+
+            for (int i = 0; i < content.Classes.Length; i++)
+            {
+                Assert.That(content.Classes[i].BaseStats.MaxMana, Is.GreaterThan(0), content.Classes[i].Id.ToString());
+            }
+
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            Assert.That((warrior.BaseStats.MaxMana, warrior.GrowthPerLevel.MaxMana), Is.EqualTo((100, 5)));
+        }
+
         /// <summary>
         /// The first armor set (Plan 06 M2 Task 5, Yura's answer 9): cloth_set of the four cloth pieces, a 2-piece and a
         /// 4-piece step, each giving something and the 4-piece one more (the numbers are placeholders Yura tunes, so only

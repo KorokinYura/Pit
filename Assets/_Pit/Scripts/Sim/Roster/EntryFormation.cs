@@ -67,7 +67,8 @@ namespace Pit.Sim.Roster
                 ref var characterClass = ref _content.Value.Classes[_content.Value.FindClass(_characters[character].ClassId)];
                 var position = NextFormationSpot(map, entry, spacing, ref spot, lastSpot);
                 var collider = _colliders.GetUnitSphere(characterClass.BodyRadius, TeamKind.Players);
-                _units.AddUnitComponents(character, location.Index, position, entry, TeamKind.Players, characterClass.BodyRadius, collider, _finalStats[character].Value.MaxHp);
+                var stats = _finalStats[character].Value;
+                _units.AddUnitComponents(character, location.Index, position, entry, TeamKind.Players, characterClass.BodyRadius, collider, stats.MaxHp, stats.MaxMana);
             }
 
             for (int i = 0; i < lying.Length; i++)

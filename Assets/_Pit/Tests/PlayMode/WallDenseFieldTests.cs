@@ -515,7 +515,7 @@ namespace Pit.Tests.PlayMode
                     };
                     made++;
                     var character = characterFactory.Create(persistentId, new FixedString64Bytes($"crowd{i}"), ref characterClass, stats, look, config, decisions);
-                    factory.AddUnitComponents(character, location.Index, position, position, TeamKind.Players, characterClass.BodyRadius, characterCollider, stats.MaxHp);
+                    factory.AddUnitComponents(character, location.Index, position, position, TeamKind.Players, characterClass.BodyRadius, characterCollider, stats.MaxHp, stats.MaxMana);
                 }
                 else
                 {

@@ -9,5 +9,10 @@ namespace Pit.UI.Common
         PermilleAsPercent = 10,
         /// <summary>200%</summary>
         Percent = 20,
+        /// <summary>
+        /// A regeneration: the stat, in hundredths of a point per regeneration step, as points with one decimal, "1.0 / 5 s"; an
+        /// amount something gives of it, in whole points, "+2 / 5 s".
+        /// </summary>
+        PerInterval = 30,
     }
 }

@@ -446,6 +446,43 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>A regeneration is a share of the maximum (StatRules) plus modifiers: a base one would be read by nothing.</summary>
+        [TestCase(StatType.HpRegen)]
+        [TestCase(StatType.ManaRegen)]
+        public void Build_BaseRegeneration_Throws(StatType regeneration)
+        {
+            var onClass = new TestContent().Create();
+            onClass.Classes.Find(c => c.Key == "warrior").BaseStats.Set(regeneration, 1);
+            var onGrowth = new TestContent().Create();
+            onGrowth.Classes.Find(c => c.Key == "warrior").GrowthPerLevel.Set(regeneration, 1);
+            var onEnemy = new TestContent().Create();
+            onEnemy.Enemies.Find(e => e.Key == "rat").Stats.Set(regeneration, 1);
+
+            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onGrowth, "warrior"), (onEnemy, "rat") })
+            {
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("regeneration"), key);
+            }
+        }
+
+        [Test]
+        public void Build_NegativeClassMana_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Classes.Find(c => c.Key == "warrior").BaseStats.MaxMana = -1;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'warrior'").And.Message.Contains("MaxMana"));
+        }
+
+        /// <summary>Enemies have no mana (Yura): one on an enemy would be read by nothing.</summary>
+        [Test]
+        public void Build_EnemyWithMana_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Enemies.Find(e => e.Key == "rat").Stats.MaxMana = 50;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'rat'").And.Message.Contains("MaxMana"));
+        }
+
         [Test]
         public void Build_CritStats_Copied()
         {

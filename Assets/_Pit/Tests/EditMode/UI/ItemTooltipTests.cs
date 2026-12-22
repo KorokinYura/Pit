@@ -1,8 +1,10 @@
 using System.Text;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.Presentation.Items;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Pit.UI.Common;
 using Pit.UI.Shop;
@@ -129,12 +131,26 @@ namespace Pit.Tests.UI
             AssertBody("Attack speed 10%", "Attack speed 15% of total (10% +5%)");
         }
 
+        /// <summary>A regeneration's step is said once, by the total (Plan 06 M4 Task 1).</summary>
+        [Test]
+        public void Regeneration_Enhanced_StepSaidOnce()
+        {
+            Assert.That(_stage.Assets.TryGetItem(_stage.LeatherCap, out var cap), Is.True, "precondition");
+            cap!.MaxEnhancementLevel = 10;
+            cap.Modifiers.Add(new StatModifierEntry { Stat = StatType.ManaRegen, Flat = 2 });
+            cap.EnhancementModifiers.Add(new StatModifierEntry { Stat = StatType.ManaRegen, Flat = 1 });
+
+            Show(new ShownItem(_stage.LeatherCap, level: 3));
+
+            AssertBody("Mana regeneration 5 / 5 s (2 +3)");
+        }
+
         [Test]
         public void NegativeModifier_HasItsSign()
         {
             var text = new StringBuilder();
             var line = new StatLine { Format = StatFormat.PermilleAsPercent };
-            line.Append(text, -5);
+            line.Append(text, -5, perInterval: "");
             Assert.That(text.ToString(), Is.EqualTo("-0.5%"));
         }
 

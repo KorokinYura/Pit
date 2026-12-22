@@ -78,14 +78,40 @@ namespace Pit.Tests.Units
                 var position = new float2(2.5f, 1.5f);
                 var home = new float2(2f, 2f);
                 var commands = new EntityCommandBuffer(Allocator.Temp);
-                new UnitFactory(commands).AddUnitComponents(character, LocationIndex, position, home, TeamKind.Players, 0.4f, collider, 55);
+                new UnitFactory(commands).AddUnitComponents(character, LocationIndex, position, home, TeamKind.Players, 0.4f, collider, 55, 30);
                 commands.Playback(entities);
                 commands.Dispose();
 
-                AssertTypes(entities, character, UnitTypes().Append(typeof(ManualOrder)).Append(typeof(DroppedTarget)));
+                AssertTypes(entities, character, UnitTypes().Concat(new[] { typeof(ManualOrder), typeof(DroppedTarget), typeof(Mana), typeof(HealthRegen) }));
+                Assert.That(entities.GetComponentData<Mana>(character), Is.EqualTo(new Mana { Current = 30 }), "full");
+                Assert.That(entities.GetComponentData<HealthRegen>(character).Fraction, Is.EqualTo(0));
                 Assert.That(entities.GetComponentData<ManualOrder>(character), Is.EqualTo(new ManualOrder()));
                 Assert.That(entities.GetComponentData<DroppedTarget>(character).Enemies.Length, Is.EqualTo(0));
                 AssertUnitValues(entities, character, position, home, TeamKind.Players, 0.4f, collider, 55);
+            }
+            finally
+            {
+                collider.Dispose();
+            }
+        }
+
+        /// <summary>The team decides who has mana and regenerates, not the maximum it is given.</summary>
+        [Test]
+        public void Enemy_HasNoMana()
+        {
+            using var world = new World("UnitFactory");
+            var entities = world.EntityManager;
+            var collider = SphereCollider.Create(new SphereGeometry { Radius = 0.4f });
+            try
+            {
+                var enemy = entities.CreateEntity();
+                var commands = new EntityCommandBuffer(Allocator.Temp);
+                new UnitFactory(commands).AddUnitComponents(enemy, LocationIndex, float2.zero, float2.zero, TeamKind.Enemies, 0.4f, collider, 55, 30);
+                commands.Playback(entities);
+                commands.Dispose();
+
+                Assert.That(entities.HasComponent<Mana>(enemy), Is.False);
+                Assert.That(entities.HasComponent<HealthRegen>(enemy), Is.False);
             }
             finally
             {
@@ -104,7 +130,7 @@ namespace Pit.Tests.Units
                 var character = entities.CreateEntity(typeof(PersistentId));
                 var commands = new EntityCommandBuffer(Allocator.Temp);
                 var units = new UnitFactory(commands);
-                units.AddUnitComponents(character, LocationIndex, float2.zero, float2.zero, TeamKind.Players, 0.4f, collider, 55);
+                units.AddUnitComponents(character, LocationIndex, float2.zero, float2.zero, TeamKind.Players, 0.4f, collider, 55, 30);
                 units.RemoveUnitComponents(character);
                 commands.Playback(entities);
                 commands.Dispose();
