@@ -42,7 +42,7 @@ namespace Pit.Commands
 
         /// <summary>
         /// Uses a skill-bar slot once by hand; the ids are what the player saw in the slot, <paramref name="aim"/> what the player
-        /// pointed at (none: the skill picks its usual target).
+        /// pointed at: none is right only for a skill that goes at once, one that needs pointing is refused.
         /// </summary>
         void UseSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId, in SkillAim aim);
 

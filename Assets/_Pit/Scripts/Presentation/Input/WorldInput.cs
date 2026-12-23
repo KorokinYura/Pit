@@ -13,16 +13,19 @@ namespace Pit.Presentation.Input
     {
         private readonly PlayerOrders _orders;
         private readonly Controls _controls;
+        private readonly Aiming _aiming;
         private Vector2 _lastPoint;
 
-        public WorldInput(PlayerOrders orders, Controls controls)
+        public WorldInput(PlayerOrders orders, Controls controls, Aiming aiming)
         {
             _orders = orders;
             _controls = controls;
+            _aiming = aiming;
         }
 
         public void Tick()
         {
+            _aiming.Observe(Time.unscaledTime);
             if (_controls.Actions == null)
             {
                 return;

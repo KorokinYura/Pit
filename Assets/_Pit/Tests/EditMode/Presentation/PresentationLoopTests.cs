@@ -199,6 +199,31 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>The input tells the aiming the time, or a click it holds back would stay held for good.</summary>
+        [Test]
+        public void WorldInput_Tick_ClicksNoLongerHeld()
+        {
+            using var sim = new SimTestWorld(new AreaContent().Add(new TestContent().Create()), decisions: false);
+            using var rig = new PresentationRig();
+            using var input = new EditModeInput();
+            LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
+            using var container = BuildContainer(sim, rig);
+            var (hero, _) = SendHeroToRat(sim);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            var slot = PutSweep(sim, hero);
+            LoopOf(container).LateTick();
+            container.Resolve<Controls>().Start();
+            var aiming = container.Resolve<Aiming>();
+            aiming.Observe(Time.unscaledTime - 10f);
+            aiming.Begin(hero, 0, slot);
+            container.Resolve<AimedStrike>().TryStrike(new Vector2(300f, 200f));
+            Assert.That(aiming.HoldsClicks, Is.True, "precondition: just struck");
+
+            container.Resolve<IReadOnlyList<ITickable>>().OfType<WorldInput>().Single().Tick();
+
+            Assert.That(aiming.HoldsClicks, Is.False);
+        }
+
         [Test]
         public void Loop_DrawsAnArrowInFlight()
         {

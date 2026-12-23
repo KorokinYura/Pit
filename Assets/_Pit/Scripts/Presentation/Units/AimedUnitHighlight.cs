@@ -11,14 +11,15 @@ using UnityEngine;
 namespace Pit.Presentation.Units
 {
     /// <summary>
-    /// While a skill is aimed at a unit, shows whom a click would use it on: the dead member's body under the cursor that the
-    /// aimed slot reaches is outlined (<see cref="UnitOutline"/>) and its name stands over it. The same answer as the click's
-    /// (<see cref="AimedUnitReader"/>). Reads the world only.
+    /// While a skill is aimed at a unit, shows whom a click would use it on: the enemy, the ally or the dead member's body under the
+    /// cursor is outlined (<see cref="UnitOutline"/>), and over a body stands its name; who stands is known. The same answer as
+    /// the click's (<see cref="AimedUnitReader"/>). Reads the world only.
     /// </summary>
     public sealed class AimedUnitHighlight : IDisposable
     {
         private readonly EntityManager _entityManager;
         private readonly AimedUnitReader _reader;
+        private readonly UnitViews _units;
         private readonly Bodies _bodies;
         private readonly SpriteFigures _figures;
         private readonly UnitOutline _outline;
@@ -32,10 +33,11 @@ namespace Pit.Presentation.Units
         // The name the label's text was written for.
         private FixedString64Bytes _written;
 
-        public AimedUnitHighlight(World world, AimedUnitReader reader, Bodies bodies, SpriteFigures figures, UnitOutline outline, FieldLabelFactory labels, PresentationScene scene, PresentationConfig config, IItemNameColors colors, ViewDestroyer destroyer)
+        public AimedUnitHighlight(World world, AimedUnitReader reader, UnitViews units, Bodies bodies, SpriteFigures figures, UnitOutline outline, FieldLabelFactory labels, PresentationScene scene, PresentationConfig config, IItemNameColors colors, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _reader = reader;
+            _units = units;
             _bodies = bodies;
             _figures = figures;
             _outline = outline;
@@ -46,15 +48,25 @@ namespace Pit.Presentation.Units
             _destroyer = destroyer;
         }
 
-        /// <summary>The dead member whose body is outlined and named; <see cref="Entity.Null"/> for none.</summary>
+        /// <summary>Who is outlined, a unit or a dead member; <see cref="Entity.Null"/> for nobody.</summary>
         public Entity Shown { get; private set; }
 
         /// <summary>Call after <see cref="UnitViews.Sync"/> and <see cref="Aiming.Sync"/> of the same frame.</summary>
         public void Sync()
         {
-            if (_reader.TryRead(out var member) && _bodies.TryGetViewOf(member, out var view))
+            if (!_reader.TryRead(out var unit))
             {
-                Show(member, view);
+                Hide();
+            }
+            else if (_bodies.TryGetViewOf(unit, out var lying))
+            {
+                Show(unit, lying);
+                ShowName(unit, lying);
+            }
+            else if (_units.TryGetView(unit, out var standing))
+            {
+                Show(unit, standing);
+                HideName();
             }
             else
             {
@@ -71,11 +83,10 @@ namespace Pit.Presentation.Units
             }
         }
 
-        private void Show(Entity member, UnitView view)
+        private void Show(Entity unit, UnitView view)
         {
-            Shown = member;
+            Shown = unit;
             _outline.Show(view);
-            ShowName(member, view);
         }
 
         private void Hide()
@@ -87,7 +98,15 @@ namespace Pit.Presentation.Units
 
             _outline.Hide();
             Shown = Entity.Null;
-            _label!.Root.SetActive(false);
+            HideName();
+        }
+
+        private void HideName()
+        {
+            if (_label != null && _label.Root.activeSelf)
+            {
+                _label.Root.SetActive(false);
+            }
         }
 
         private void ShowName(Entity member, UnitView view)

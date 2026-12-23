@@ -189,6 +189,7 @@ MonoBehaviour:
   AimRangeColor: {r: 0.9254902, g: 0.8862745, b: 0.74509805, a: 0.5}
   AimEdgeWidth: 0.1
   AimRangeWidth: 0.07
+  AimClickGuard: 0.25
   AimSegments: 64
   AimOrder: 13
   TargetOutlineColor: {r: 1, g: 0.8392157, b: 0.2509804, a: 1}

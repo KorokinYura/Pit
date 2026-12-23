@@ -119,7 +119,7 @@ namespace Pit.Sim.Roster
         public int Slot;
         public ContentId SkillId;
         public ContentId ItemId;
-        /// <summary>What the player pointed at; none lets the skill pick its usual target.</summary>
+        /// <summary>What the player pointed at; none is right only for a skill that goes at once, one that needs pointing is refused.</summary>
         public SkillAim Aim;
     }
 

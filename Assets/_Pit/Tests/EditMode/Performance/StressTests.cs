@@ -1829,7 +1829,7 @@ namespace Pit.Tests.Performance
             using var ownedBodies = bodies;
             var selection = new Selection(sim.World, watched, new CharacterPlace(sim.World), new CharacterHealth(sim.World));
             var pointer = new WorldPointer(rig.Scene, projection, watched, views);
-            var aiming = new Aiming(sim.World, watched, selection, new CharacterOrders(sim.World, new RecordingCommandSender(), watched), new Controls(), pointer);
+            var aiming = new Aiming(sim.World, watched, selection, new CharacterOrders(sim.World, new RecordingCommandSender(), watched), new Controls(), pointer, rig.Config);
             var reader = new AimedPlaceReader(sim.World, watched, views, projection, pointer, aiming);
             using var shape = new AimShape(reader, projection, rig.Scene, rig.Config, rig.Destroyer);
             float frameSeconds = 1f / FramesPerSecond;
@@ -1864,7 +1864,7 @@ namespace Pit.Tests.Performance
 
                     aiming.Sync();
                     PointAt(place, isWall: frame % 2 == 0);
-                    double ms = MeasureMs(shape.Sync);
+                    double ms = MeasureMs(() => shape.Sync());
                     Assert.That(reader.TryRead(out var aimed), Is.True, "the shot is aimed in every frame");
                     if (tick >= warmUpTicks)
                     {
@@ -1890,6 +1890,130 @@ namespace Pit.Tests.Performance
             {
                 var target = from + new float2(isWall ? cursorDistance : -cursorDistance, 0f);
                 aiming.Point(rig.ToScreen(projection.ToView(target)), isOverUi: false);
+            }
+        }
+
+        /// <summary>
+        /// Aiming at a unit at its dearest: the shipped field (<see cref="BigFieldRun"/>) with at least 500 drawn units, all of which
+        /// the pick looks at, a shot aimed and the cursor on another enemy in every frame, by turns behind a wall and on the open
+        /// side, so every frame casts a ray, and the outline moves to another view or goes. <see cref="AimedUnitHighlight.Sync"/>
+        /// alone is timed, its average and its worst frame held under <see cref="ViewSyncCeilingMs"/>.
+        /// </summary>
+        [Test]
+        public void AimedUnitHighlight_ShotInACrowd_SyncUnderCeiling()
+        {
+            const string shot = "holy_bolt";
+            const int unitCount = 500;
+            const int warmUpTicks = 5;
+            const int measuredTicks = 40;
+            using var run = new BigFieldRun();
+            var sim = run.Sim;
+            var user = run.Walkers[0];
+            sim.SetKnownLevel(user, shot, 1);
+            sim.PutOnBar(user, 0, shot);
+            sim.DisableDecisions();
+            sim.Teleport(user, run.BesideWall);
+            var open = new Entity[4];
+            var walled = new Entity[4];
+            for (int i = 0; i < open.Length; i++)
+            {
+                // Two by two beside the line to the wall's cell, within the shot's reach.
+                var offset = new float2(3f + (i / 2), (i % 2) * 0.8f - 0.4f);
+                open[i] = sim.SpawnEnemy("rat", "field", run.BesideWall + new float2(-offset.x, offset.y));
+                walled[i] = sim.SpawnEnemy("rat", "field", run.BesideWall + offset);
+            }
+
+            using var rig = new PresentationRig();
+            var watched = new WatchedLocation(sim.World);
+            var clock = new TickClock(sim.World);
+            var projection = new IsoProjection(rig.Scene);
+            using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
+            using var ownedBodies = bodies;
+            var selection = new Selection(sim.World, watched, new CharacterPlace(sim.World), new CharacterHealth(sim.World));
+            var pointer = new WorldPointer(rig.Scene, projection, watched, views);
+            var aiming = new Aiming(sim.World, watched, selection, new CharacterOrders(sim.World, new RecordingCommandSender(), watched), new Controls(), pointer, rig.Config);
+            var reader = new AimedUnitReader(sim.World, watched, pointer, aiming);
+            using var outline = new UnitOutline(rig.Scene, rig.Config, rig.Destroyer);
+            var labels = new FieldLabelFactory(rig.Scene, rig.Config, new PixelTextFactory(rig.Config), rig.Destroyer);
+            using var ownedLabels = labels;
+            using var highlight = new AimedUnitHighlight(sim.World, reader, views, bodies, new SpriteFigures(), outline, labels, rig.Scene, rig.Config, rig.NameColors, rig.Destroyer);
+            float frameSeconds = 1f / FramesPerSecond;
+            int framesPerTick = FramesPerSecond / sim.GetSingleton<SimConfig>().TicksPerSecond;
+            var frameMs = new List<double>();
+            float now = 100f;
+            sim.Tick();
+            watched.Refresh();
+            clock.Observe(now);
+            views.Sync(now);
+            // The rest of the crowd stands off to the open side, out of the shot's reach but drawn.
+            for (int missing = unitCount - views.Visible.Count; missing > 0; missing--)
+            {
+                sim.SpawnEnemy("rat", "field", run.BesideWall + new float2(-7f - (missing % 20) * 0.7f, (missing / 20) * 0.7f));
+            }
+
+            int outlined = 0;
+            int mostRays = 0;
+            int rays = 0;
+            int fewestDrawn = int.MaxValue;
+            int shownFrames = 0;
+            for (int tick = 0; tick < warmUpTicks + measuredTicks; tick++)
+            {
+                sim.Tick();
+                for (int frame = 0; frame < framesPerTick; frame++, now += frameSeconds)
+                {
+                    watched.Refresh();
+                    clock.Observe(now);
+                    views.Sync(now);
+                    selection.Sync();
+                    if (!aiming.IsOn)
+                    {
+                        Assert.That(selection.TrySelect(user), Is.True, "precondition: the walker can be selected");
+                        aiming.Begin(user, 0, sim.EntityManager.GetBuffer<SkillBarSlot>(user, true)[0]);
+                    }
+
+                    aiming.Sync();
+                    PointAt(shownFrames++);
+                    int raysBefore = reader.Rays;
+                    double ms = MeasureMs(() => highlight.Sync());
+                    if (tick >= warmUpTicks)
+                    {
+                        frameMs.Add(ms);
+                        outlined += highlight.Shown != Entity.Null ? 1 : 0;
+                        rays += reader.Rays - raysBefore;
+                        mostRays = Math.Max(mostRays, reader.Rays - raysBefore);
+                        fewestDrawn = Math.Min(fewestDrawn, views.Visible.Count);
+                    }
+                }
+            }
+
+            double average = frameMs.Average();
+            TestContext.WriteLine($"[Stress] {shot} aimed at another of {fewestDrawn} drawn units in every frame on the shipped field: {frameMs.Count} frames at {FramesPerSecond} a second, {outlined} with an outline: {average:F3} ms per AimedUnitHighlight.Sync, worst {frameMs.Max():F3} ms, {(double)rays / frameMs.Count:F2} rays a frame, at most {mostRays}");
+            Assert.That(fewestDrawn, Is.GreaterThanOrEqualTo(unitCount), "the crowd is drawn");
+            Assert.That(outlined, Is.EqualTo(frameMs.Count / 2), "nobody behind the wall, somebody on the open side");
+            Assert.That(rays, Is.EqualTo(frameMs.Count), "a ray in every frame");
+            Assert.That(mostRays, Is.EqualTo(1));
+            Assert.That(average, Is.LessThan(ViewSyncCeilingMs));
+            Assert.That(frameMs.Max(), Is.LessThan(ViewSyncCeilingMs), "the worst frame");
+            for (int i = 0; i < 4; i++)
+            {
+                PointAt(shownFrames++);
+                Assert.That(() => highlight.Sync(), Is.Not.AllocatingGCMemory(), i % 2 == 0 ? "one side" : "the other");
+            }
+
+            void PointAt(int number)
+            {
+                var side = number % 2 == 0 ? walled : open;
+                var target = side[number / 2 % side.Length];
+                foreach (var visible in views.Visible)
+                {
+                    if (visible.Entity == target)
+                    {
+                        aiming.Point(rig.ToScreen(visible.PickBounds.center), isOverUi: false);
+                        return;
+                    }
+                }
+
+                Assert.Fail("precondition: the target is drawn");
             }
         }
 

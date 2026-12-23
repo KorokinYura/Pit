@@ -121,11 +121,15 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void Steady_NoRebuild_NoAllocation([Values(AimingStage.Cone, AimingStage.Circle, AimingStage.Shot)] int slot)
+        public void Steady_NoRebuild_NoAllocation([Values(AimingStage.Cone, AimingStage.Circle, AimingStage.Shot, AimingStage.Arrow)] int slot)
         {
+            // At a unit the ring stays where it is wherever the cursor goes.
+            int followed = slot == AimingStage.Arrow ? 0 : 1;
             var near = Stage.OnScreen(Stage.Center + new float2(1f, 1f));
             var far = Stage.OnScreen(Stage.Center + new float2(2f, 1f));
             Stage.Aim(slot, Stage.Center);
+            Stage.Draw();
+            Assert.That(Stage.Shape.IsShown, Is.True, "precondition");
             // Warm up: the mesh, and each lookup twice.
             Stage.Orders.Hover(far);
             Stage.Shape.Sync();
@@ -139,7 +143,7 @@ namespace Pit.Tests.Presentation
 
             Stage.Aiming.Point(far, isOverUi: false);
             Assert.That(() => Stage.Shape.Sync(), Is.Not.AllocatingGCMemory(), "a frame that lays it again");
-            Assert.That(Stage.Shape.Rebuilds, Is.EqualTo(rebuilds + 1));
+            Assert.That(Stage.Shape.Rebuilds, Is.EqualTo(rebuilds + followed));
         }
 
         [Test]
@@ -157,22 +161,57 @@ namespace Pit.Tests.Presentation
 
         /// <summary>A skill aimed at a unit hits no ground: only how far it reaches is drawn, from its user's edge.</summary>
         [Test]
-        public void AimedAtAUnit_OnlyTheRing([Values(AimingStage.RaiseSlot, AimingStage.ScrollSlot)] int slot)
+        public void AimedAtAUnit_OnlyTheRing([Values(AimingStage.RaiseSlot, AimingStage.ScrollSlot, AimingStage.Plain, AimingStage.Arrow, AimingStage.Mend)] int slot)
         {
             _made = new AimingStage(content => new ReviveContent().Add(content), heroes: 3);
             Stage.ArmToRaise();
             Stage.Fall((Stage.Bar.Heroes[1], new float2(4.3f, 5.5f)));
 
             Stage.Aim(slot, Stage.Center + new float2(1f, 1f));
+            Stage.Draw();
 
             Assert.That(Stage.Shape.IsShown, Is.True);
             float radius = Stage.Sim.EntityManager.GetComponentData<BodyRadius>(Stage.Hero).Value;
-            AssertCircle(Ring(), Stage.Center, radius + (slot == AimingStage.RaiseSlot ? ReviveContent.Range : ReviveContent.ScrollRange));
+            AssertCircle(Ring(), Stage.Center, radius + RangeOf(slot));
             Assert.That(Outline().Select(point => math.distance(point, Stage.Center)), Is.All.LessThan(Tolerance), "no area");
             int rebuilds = Stage.Shape.Rebuilds;
             Stage.PointAt(Stage.Center + new float2(-1f, 1f));
             Stage.Shape.Sync();
             Assert.That(Stage.Shape.Rebuilds, Is.EqualTo(rebuilds), "it doesn't follow the cursor");
+        }
+
+        /// <summary>
+        /// The ring, or a place's shape, is there the first time the shape is drawn after the press, also in place of another
+        /// aiming's. For a click on the slot (in Update) that is the same frame, for its key (UiLoop, after PresentationLoop) the next.
+        /// </summary>
+        [Test]
+        public void ShownAtOnce([Values(AimingStage.Circle, AimingStage.RaiseSlot, AimingStage.ScrollSlot, AimingStage.Plain, AimingStage.Arrow, AimingStage.Mend)] int slot, [Values] bool isAfterAnother)
+        {
+            _made = new AimingStage(content => new ReviveContent().Add(content), heroes: 3);
+            Stage.ArmToRaise();
+            Stage.Fall((Stage.Bar.Heroes[1], new float2(4.3f, 5.5f)));
+            if (isAfterAnother)
+            {
+                Stage.Press(AimingStage.Cone);
+                Stage.Draw(0f);
+            }
+
+            Stage.Press(slot);
+            Stage.Draw(0f);
+
+            Assert.That(Stage.Shape.IsShown, Is.True);
+        }
+
+        private float RangeOf(int slot)
+        {
+            return slot switch
+            {
+                AimingStage.RaiseSlot => ReviveContent.Range,
+                AimingStage.ScrollSlot => ReviveContent.ScrollRange,
+                AimingStage.Plain => AimingStage.PlainRange,
+                AimingStage.Arrow => AimingStage.ShotRange,
+                _ => AimingStage.MendRange,
+            };
         }
 
         private int EdgeStart => (3 * Segments) + 1;

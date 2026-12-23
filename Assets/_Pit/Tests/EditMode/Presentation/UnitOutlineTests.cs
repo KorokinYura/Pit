@@ -182,6 +182,24 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>
+        /// What lets the copies be drawn together (MergedDrawTests): a layer's four follow each other, with no other sheet between
+        /// them, and a property block keeps them out of the SRP Batcher, in which the view's own layers stay.
+        /// </summary>
+        [Test]
+        public void Show_CopiesOfALayer_TogetherAndMerged()
+        {
+            var view = CreateView();
+            Wear(view, UnitLayer.Armor, UnitLayer.MainHand);
+
+            _outline.Show(view);
+
+            var copies = Copies(view);
+            Assert.That(copies.GroupBy(copy => copy.sortingOrder).Select(copiesOfLayer => copiesOfLayer.Count()), Is.EqualTo(new[] { 4, 4, 4 }));
+            Assert.That(copies.GroupBy(copy => copy.sortingOrder).Select(copiesOfLayer => copiesOfLayer.Select(copy => copy.sprite).Distinct().Count()), Is.All.EqualTo(1), "one sprite after another");
+            Assert.That(copies.Select(copy => copy.HasPropertyBlock()), Is.All.True);
+        }
+
         [Test]
         public void NextFrame_CopiesFollow()
         {

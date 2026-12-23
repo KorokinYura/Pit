@@ -416,6 +416,15 @@ namespace Pit.Sim.Content
         /// </summary>
         public bool TakesNamedEnemy => Target == SkillTarget.Enemy && !IsAimed;
 
+        /// <summary>Used by hand it takes the living member of the user's group the player points at, the user too: it is used on one ally.</summary>
+        public bool TakesNamedAlly => Target == SkillTarget.Ally;
+
+        /// <summary>
+        /// Used by hand on one living unit, which the player names (SkillAim); without one it is refused. A dead member to raise
+        /// (SkillTarget.FallenAlly) is no unit.
+        /// </summary>
+        public bool TakesNamedUnit => TakesNamedEnemy || TakesNamedAlly;
+
         /// <summary>Restores HP on every level: see <see cref="SkillLevelBlob.Heals"/>.</summary>
         public bool Heals => Levels[0].Heals;
 

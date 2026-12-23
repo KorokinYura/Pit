@@ -774,6 +774,21 @@ namespace Pit.Tests.Content
             Assert.That((slash.AreaRadius, slash.IsUsedOnEnemies, cry.IsUsedOnEnemies), Is.EqualTo((0f, true, false)));
         }
 
+        /// <summary>Whom a use by hand may name: an enemy for a skill on one enemy, an ally for one on one ally, else nobody.</summary>
+        [Test]
+        public void Build_TakesNamedUnit_OneEnemyOrOneAlly()
+        {
+            var definitions = Areas();
+            definitions.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Ally, Range = 3f, CooldownTicks = 30, HealPercent = 10 });
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            foreach (var (key, takesEnemy, takesAlly) in new[] { ("slash", true, false), ("mend", false, true), ("battle_cry", false, false), (AreaContent.Blast, false, false), (AreaContent.Spin, false, false) })
+            {
+                ref var skill = ref content.Value.Skills[content.Value.FindSkill(new ContentId(key))];
+                Assert.That((skill.TakesNamedEnemy, skill.TakesNamedAlly, skill.TakesNamedUnit), Is.EqualTo((takesEnemy, takesAlly, takesEnemy || takesAlly)), key);
+            }
+        }
+
         /// <summary>
         /// An area radius is finite and never negative, and only an active Enemy skill that is no toggle and nobody's basic
         /// attack has one; a cap needs an area to cap.

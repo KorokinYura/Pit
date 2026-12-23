@@ -48,16 +48,15 @@ namespace Pit.Tests.Presentation
             AssertRefused();
         }
 
-        /// <summary>The key is read after the frame's reasons, so the line comes with the next frame.</summary>
         [Test]
-        public void Key_SaysWhy_AimingGoesOn()
+        public void SlotPressedAgain_SaysNothing_AimingGoesOn()
         {
-            _stage.Aim(AimingStage.Shot, Red);
+            _stage.PressAgainAndAgain(AimingStage.Shot, AimingStage.Again.KeyOnTarget, _stage.OnScreen(Red), isOneFrame: false);
 
-            _stage.Press(AimingStage.Shot);
-            _stage.Draw();
-
-            AssertRefused();
+            Assert.That(Reason, Is.Null);
+            Assert.That(_stage.Aiming.IsAt(_stage.Hero, AimingStage.Shot), Is.True);
+            Assert.That(_stage.Shape.IsShown, Is.True);
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
         }
 
         [Test]

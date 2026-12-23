@@ -62,9 +62,9 @@ namespace Pit.Tests.Support
                 Units = Rig.CreateUnitViews(Sim, Watched, Clock, Projection, out var bodies);
                 Bodies = bodies;
                 Pointer = new WorldPointer(Rig.Scene, Projection, Watched, Units);
-                Aiming = new Aiming(Sim.World, Watched, Selection, CharacterOrders, Controls, Pointer);
+                Aiming = new Aiming(Sim.World, Watched, Selection, CharacterOrders, Controls, Pointer, Rig.Config);
                 AimedPlaces = new AimedPlaceReader(Sim.World, Watched, Units, Projection, Pointer, Aiming);
-                AimedUnits = new AimedUnitReader(Sim.World, Pointer, Aiming);
+                AimedUnits = new AimedUnitReader(Sim.World, Watched, Pointer, Aiming);
                 Strike = new AimedStrike(Aiming, AimedPlaces, AimedUnits, CharacterOrders, Rejections);
                 _rosterClock = new WrittenWorldClock(Sim);
                 var reads = new CharacterReads(Sim.World);
@@ -73,7 +73,7 @@ namespace Pit.Tests.Support
                 Reader = reads.CreateBar(Selection, Parts.Looks, Assets, Roster);
                 View = Object.Instantiate(Ui.Config.BottomBarPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.SkillTooltip, Parts.Drag);
-                Controller = new BottomBarController(View, Reader, CharacterOrders, Aiming, Strike, Bar, Assets, Parts.Looks, Ui.CreateStack(), Rejections, Controls, Keys, Ui.Config, Parts.Drag, Clock);
+                Controller = new BottomBarController(View, Reader, CharacterOrders, Aiming, Bar, Assets, Parts.Looks, Ui.CreateStack(), Rejections, Controls, Keys, Ui.Config, Parts.Drag, Clock);
             }
             catch
             {
