@@ -15,8 +15,9 @@ namespace Pit.Presentation.Follow
     /// is never held back by it, and a pan that starts past it may stay as far out, but goes no farther). Entering the
     /// hub view moves the target to the hub's entry
     /// (the village gate) and frees it: in the hub it never follows (a selection change or Follow does nothing) and only
-    /// pans. Entering a location follows again, from the location's entry while nobody can be followed there. Either way
-    /// the picture is on the new target at once: the last map's coordinates mean nothing on this one.
+    /// pans. Entering a location follows again; while nobody can be followed there (a wiped-out group), the target is at
+    /// the group's first drawn body, or at the location's entry without one. Either way the picture is on the new target
+    /// at once: the last map's coordinates mean nothing on this one.
     /// </summary>
     public sealed class CameraRig
     {
@@ -177,13 +178,15 @@ namespace Pit.Presentation.Follow
         }
 
         /// <summary>
-        /// Another map is drawn: the target starts at its entry (a character to follow takes it on in the same frame), and
-        /// the follow camera's next update centers on the target. Not a warp, which would keep the way the camera still
-        /// had to go on the last map.
+        /// Another map is drawn: the target starts at a body of the watched group, else at the map's entry (always in the
+        /// hub view, where no body is drawn); a character to follow takes it on in the same frame. The follow camera's next
+        /// update centers on the target. Not a warp, which would keep the way the camera still had to go on the last map.
         /// </summary>
         private void EnterMap()
         {
-            _scene.CameraTarget.position = ToWorld(_watched.Entry);
+            _scene.CameraTarget.position = _units.TryGetBodyPosition(_watched.Group, out var bodyPosition)
+                ? _scene.ViewRoot.TransformPoint(bodyPosition)
+                : ToWorld(_watched.Entry);
             _scene.FollowCamera.CancelDamping();
             IsFollowing = !_watched.IsHub;
         }

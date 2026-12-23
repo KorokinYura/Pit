@@ -383,9 +383,10 @@ namespace Pit.Tests.Presentation
 
         /// <summary>The hero's group is followed in the field; the group watched next lies wiped out in the cellar.</summary>
         [Test]
-        public void LocationChange_NobodySelected_CameraAtEntry()
+        public void LocationChange_NobodyAlive_CameraAtTheBody()
         {
-            var wiped = WipedInCellar();
+            var body = new float2(8.5f, 3.5f);
+            var wiped = WipedInCellar(body);
             DrawHeroInTheMiddle();
 
             _sim.Observe(wiped);
@@ -393,13 +394,51 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_watched.Index, Is.EqualTo(CellarIndex), "precondition: the cellar is watched");
             Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "precondition: nobody is alive there");
-            AssertTargetAt(_watched.Entry);
+            AssertTargetAt(body);
             Assert.That(PictureOffTarget(), Is.LessThan(1e-3f), "the picture is there at once");
 
-            PanBy(new float2(4f, 2f));
+            PanBy(new float2(-4f, 2f));
             Draw(alpha: 1f);
 
-            AssertTargetAt(_watched.Entry + new float2(4f, 2f));
+            AssertTargetAt(body + new float2(-4f, 2f));
+        }
+
+        /// <summary>The members died far apart: the camera is over a body, not over the empty ground between them.</summary>
+        [Test]
+        public void LocationChange_BodiesApart_CameraAtTheFirstMembers()
+        {
+            var first = new float2(9.5f, 8.5f);
+            var wiped = WipedInCellar(first, new float2(2.5f, 9.5f));
+            DrawHeroInTheMiddle();
+
+            _sim.Observe(wiped);
+            Draw(alpha: 1f);
+
+            Assert.That(_bodies.Count, Is.EqualTo(2), "precondition: both bodies are drawn");
+            AssertTargetAt(first);
+        }
+
+        /// <summary>The group's first member lies dead in the cellar, the second is alive there: the living one is followed.</summary>
+        [Test]
+        public void LocationChange_FirstMemberDead_CameraOnTheLivingOne()
+        {
+            var fallen = _sim.Hire("fallen", "warrior");
+            var living = _sim.Hire("living", "warrior");
+            var group = _sim.CreateGroup(fallen, living);
+            _sim.SendGroup(group, "cellar");
+            _sim.Teleport(fallen, new float2(8.5f, 3.5f));
+            _sim.Teleport(living, new float2(2.5f, 9.5f));
+            _sim.RequestDamage(fallen, 100000);
+            _sim.Tick();
+            DrawHeroInTheMiddle();
+
+            _sim.Observe(group);
+            Draw(alpha: 1f);
+
+            Assert.That(_bodies.Count, Is.EqualTo(1), "precondition: the dead member's body is drawn");
+            Assert.That(_selection.Selected, Is.EqualTo(living), "precondition: the living member is selected");
+            AssertTargetOnView(living);
+            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f), "the picture is there at once");
         }
 
         /// <summary>
@@ -425,9 +464,10 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void HubViewToLocation_NobodyAlive_CameraAtEntry()
+        public void HubViewToLocation_NobodyAlive_CameraAtTheBody()
         {
-            var wiped = WipedInCellar();
+            var body = new float2(8.5f, 3.5f);
+            var wiped = WipedInCellar(body);
             _sim.Observe(Entity.Null);
             Draw(alpha: 1f);
             PanBy(new float2(4f, 5f));
@@ -438,7 +478,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_watched.Index, Is.EqualTo(CellarIndex), "precondition: the cellar is watched");
             Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "precondition: nobody is alive there");
-            AssertTargetAt(_watched.Entry);
+            AssertTargetAt(body);
             Assert.That(PictureOffTarget(), Is.LessThan(1e-3f), "the picture is there at once");
         }
 
@@ -543,13 +583,26 @@ namespace Pit.Tests.Presentation
             return new ContentAssetIndex(catalog);
         }
 
-        /// <summary>A group whose only member lies dead in the cellar.</summary>
-        private Entity WipedInCellar()
+        /// <summary>
+        /// A group whose members, in its order, lie dead at these places in the cellar; hired last to first, so the
+        /// group's order is not the world's.
+        /// </summary>
+        private Entity WipedInCellar(params float2[] places)
         {
-            var fallen = _sim.Hire("fallen", "warrior");
-            var group = _sim.CreateGroup(fallen);
+            var members = new Entity[places.Length];
+            for (int i = places.Length - 1; i >= 0; i--)
+            {
+                members[i] = _sim.Hire($"fallen {i}", "warrior");
+            }
+
+            var group = _sim.CreateGroup(members);
             _sim.SendGroup(group, "cellar");
-            _sim.RequestDamage(fallen, 100000);
+            for (int i = 0; i < places.Length; i++)
+            {
+                _sim.Teleport(members[i], places[i]);
+                _sim.RequestDamage(members[i], 100000);
+            }
+
             _sim.Tick();
             return group;
         }
