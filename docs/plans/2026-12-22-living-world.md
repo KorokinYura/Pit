@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura 2026-12-22 (PR #71). M1 (wind) merged 2026-12-23 (PR #77). M2 (meadow grass) is in work (draft PR #84): the look agreed by Yura, Task 1 (the speed probe) done 2026-12-23, its cost put to Yura; Tasks 2 and 3 next. M3 (water) is an outline, detailed with Yura before it starts.
+**Status:** approved by Yura 2026-12-22 (PR #71). M1 (wind) merged 2026-12-23 (PR #77). M2 (meadow grass) is in work (draft PR #84): the look agreed by Yura, Task 1 (the speed probe) done 2026-12-23, its cost accepted by Yura; Tasks 2 and 3 next. M3 (water) is an outline, detailed with Yura before it starts.
 
 **Goal:** Grass, trees and water move: a light wind sways every plant, meadow grass parts under whoever walks through it, and ponds ripple.
 
@@ -183,7 +183,7 @@ The plan's first idea, three strips to a line of cells and a 512×512 press text
 | Bands of 16, list of stamps | +0.48 ±0.13 and +0.31 ±0.12 ms | +0.23 ±0.08 ms |
 | Bands of 32, list of stamps | +0.22 ±0.11 ms | |
 
-- The gate was 0.2 ms. The best way, bands of 16 near and 32 at the wide zoom, stands at that limit and isn't proven under it. **Asked Yura (2026-12-23, 17:50):** go on with the meadows as on the map (recommended; `FrameCeilingMs` stays, measured again at Task 4), smaller meadows, or first savings elsewhere.
+- The gate was 0.2 ms. The best way, bands of 16 near and 32 at the wide zoom, stands at that limit and isn't proven under it. **Yura (2026-12-23, 17:47):** the meadows stay as on the map, at about 0.2 ms in the biggest brawl. `FrameCeilingMs` stays; measured again at Task 4.
 - Nearly all of it is the render call, about 4 µs for every strip on the screen (67 of 16 at `MaxZoom`, 34 of 32; 32 at the default zoom); SetPass calls don't grow. The graphics card: a full screen of waist-high grass 0.59 ms.
 - A mesh is sorted by the middle of its bounds; 0.000004 units decide. On an exact tie units, arrows, fences, boulders and trees were drawn over the strip.
 - For the real code: mix the bits of `math.hash`, or the choice of clumps shows diagonal stripes; the brawl reached 875 stamps, those left behind included. The probe's code is kept as a patch in the project files (`/mnt/project-files/living-world/m2/probe/`): a source of ideas, not to be copied unread.
