@@ -51,5 +51,5 @@ MonoBehaviour:
   - {fileID: 2022183740, guid: 7ef50c1f327f0c7469184de24dcc51fd, type: 3}
   - {fileID: -2114383464, guid: 7ef50c1f327f0c7469184de24dcc51fd, type: 3}
   - {fileID: -1315950876, guid: 7ef50c1f327f0c7469184de24dcc51fd, type: 3}
-  Soil: {fileID: 11400000, guid: 5679ad1bff409404987fc453d2362871, type: 2}
+  Soil: {fileID: 0}
   IsSown: 0

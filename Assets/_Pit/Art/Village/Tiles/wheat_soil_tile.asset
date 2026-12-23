@@ -54,6 +54,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 805f415e94cfc594584d0ed9a672d3e0, type: 3}
   Under: {fileID: 11400000, guid: 00fc5389a778f00458ea7916dc497c61, type: 2}
   BlendOrder: 15
+  IsBare: 1
   Building: 0
   HoverSprite: {fileID: 0}
   IsWalkSpot: 0

@@ -26,11 +26,12 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>How many of the shown strips a camera sees, by their bounds.</summary>
+        /// <summary>How many of the shown strips a camera sees, by their bounds; none while they are hidden.</summary>
         public int CountStripsSeen(Camera camera)
         {
             var planes = GeometryUtility.CalculateFrustumPlanes(camera);
-            return Roots.Sum(root => root.GetComponentsInChildren<MeshRenderer>().Count(strip => GeometryUtility.TestPlanesAABB(planes, strip.bounds)));
+            // Below a root that is switched off itself, GetComponentsInChildren still finds the strips.
+            return Roots.Where(root => root.activeInHierarchy).Sum(root => root.GetComponentsInChildren<MeshRenderer>().Count(strip => GeometryUtility.TestPlanesAABB(planes, strip.bounds)));
         }
     }
 }

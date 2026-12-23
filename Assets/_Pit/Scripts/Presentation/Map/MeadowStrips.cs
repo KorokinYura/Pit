@@ -17,7 +17,7 @@ namespace Pit.Presentation.Map
     /// across the screen, sorted among the units by the band's place, so a unit is behind the grass before it and before the
     /// grass behind it. The bands are cut by the height on the screen, not by lines of cells: neighboring lines overlap in
     /// height, and a farther row would cover a nearer one.
-    /// Once per drawn map <see cref="Draw"/> takes the cells off Decor and puts their soil on Ground; the prefab stays as painted.
+    /// Once per drawn map <see cref="Draw"/> takes the cells off Decor and puts the soil of what is sown on Ground; the prefab stays as painted.
     /// Meshes are made when a meadow first comes near the screen (<see cref="Sync"/>), for each of the two band heights
     /// (<see cref="PresentationConfig.GrassWideZoom"/>) by itself, and stay until the map goes. All share one material
     /// (<see cref="Wind.CreateGrassMaterial"/>). Which cells are a meadow: <see cref="MeadowFinder"/>; where clumps stand and how
@@ -76,15 +76,16 @@ namespace Pit.Presentation.Map
             using var scope = _drawMarker.Auto();
             Clear();
             var cells = new List<Vector3Int>();
+            var soilCells = new List<Vector3Int>();
             var soils = new List<TileBase>();
-            _finder.Find(map, _meadows, cells, soils);
+            _finder.Find(map, _meadows, cells, soilCells, soils);
             if (_meadows.Count == 0)
             {
                 return;
             }
 
             map.Decor.SetTiles(cells.ToArray(), new TileBase[cells.Count]);
-            map.Ground.SetTiles(cells.ToArray(), soils.ToArray());
+            map.Ground.SetTiles(soilCells.ToArray(), soils.ToArray());
             _material = _wind.CreateGrassMaterial(_meadows[0].Low.Clumps[0].texture);
             _root = CreateObject("Meadows", map.transform).transform;
             _isNew = true;

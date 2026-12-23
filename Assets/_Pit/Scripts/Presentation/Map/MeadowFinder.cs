@@ -38,10 +38,11 @@ namespace Pit.Presentation.Map
         }
 
         /// <summary>
-        /// Adds the meadows of a map as it is painted, their cells still on its Decor, to <paramref name="meadows"/>, and all their
-        /// cells with the ground tile each stands on to <paramref name="cells"/> and <paramref name="soils"/>. Changes nothing on the map.
+        /// Adds the meadows of a map as it is painted, their cells still on its Decor, to <paramref name="meadows"/>, all their
+        /// cells to <paramref name="cells"/>, and those that get a soil with it to <paramref name="soilCells"/> and
+        /// <paramref name="soils"/>. Changes nothing on the map.
         /// </summary>
-        internal void Find(LocationMap map, List<Meadow> meadows, List<Vector3Int> cells, List<TileBase> soils)
+        internal void Find(LocationMap map, List<Meadow> meadows, List<Vector3Int> cells, List<Vector3Int> soilCells, List<TileBase> soils)
         {
             var bounds = map.Decor.cellBounds;
             var block = new BoundsInt(new Vector3Int(bounds.xMin, bounds.yMin, 0), new Vector3Int(bounds.size.x, bounds.size.y, 1));
@@ -65,8 +66,14 @@ namespace Pit.Presentation.Map
 
             foreach (int index in _found)
             {
-                cells.Add(CellAt(block, index));
-                soils.Add(((MapTile)_decor[index]!).Soil!);
+                var cell = CellAt(block, index);
+                cells.Add(cell);
+                var soil = ((MapTile)_decor[index]!).Soil;
+                if (soil != null)
+                {
+                    soilCells.Add(cell);
+                    soils.Add(soil);
+                }
             }
 
             // The tiles are assets; no reason to keep them referenced.
@@ -169,15 +176,15 @@ namespace Pit.Presentation.Map
                 else
                 {
                     // Barred too where another meadow stands: all clumps are on one grid, so the two would draw the same places twice.
-                    meadow.Cells[i].Kind = NumberAt(block, cell) == 0 && MayFrayOnto(_ground[i], meadow.Low.Soil) ? MeadowCellKind.Open : MeadowCellKind.Barred;
+                    meadow.Cells[i].Kind = NumberAt(block, cell) == 0 && MayFrayOnto(_ground[i]) ? MeadowCellKind.Open : MeadowCellKind.Barred;
                 }
             }
         }
 
-        /// <summary>A ground that blends over the soil (a road, dirt) lies over the meadow's edge, and nothing grows on it.</summary>
-        private bool MayFrayOnto(TileBase? ground, MapTile? soil)
+        /// <summary>Onto every grass; not onto a road or dirt, where nothing grows, nor off the map.</summary>
+        private bool MayFrayOnto(TileBase? ground)
         {
-            return ground is MapTile tile && (tile.Blend.Length == 0 || (soil != null && tile.BlendOrder <= soil.BlendOrder));
+            return ground is MapTile { IsBare: false };
         }
 
         /// <summary>The number of the meadow a cell is in; 0 for none.</summary>

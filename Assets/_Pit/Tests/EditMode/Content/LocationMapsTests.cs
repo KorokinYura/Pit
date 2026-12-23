@@ -804,15 +804,16 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The tall grass and the wheat: decor drawn in play from clumps, all of them cut from one texture that is in no atlas, since
-        /// a strip has one material, their feet in the middle of their lowest row, on a ground tile that blends. Each is on its palette.
+        /// a strip has one material, their feet in the middle of their lowest row. Only what is sown has a soil, a ground tile that
+        /// blends; under the tall grass the ground stays as painted. Each is on its palette.
         /// </summary>
         [Test]
-        public void MeadowTiles_ClumpsFromOneTexture_OnTheirSoil()
+        public void MeadowTiles_ClumpsFromOneTexture_OnlyTheSownOnASoil()
         {
             var expected = new[]
             {
-                (TilesFolder + "meadow_grass_tile", PalettePath, TilesFolder + "grass_dark_tile", 22, false),
-                (TilesFolder + "meadow_grass_high_tile", PalettePath, TilesFolder + "grass_dark_tile", 38, false),
+                (TilesFolder + "meadow_grass_tile", PalettePath, "", 22, false),
+                (TilesFolder + "meadow_grass_high_tile", PalettePath, "", 38, false),
                 (VillageTilesFolder + WheatTile, VillagePalettePath, VillageTilesFolder + "wheat_soil_tile", 31, true),
             };
             var tiles = new List<MapTile>();
@@ -824,9 +825,14 @@ namespace Pit.Tests.Content
                 Assert.That(tile.Layer, Is.EqualTo(MapLayer.Decor), path);
                 Assert.That(tile.colliderType, Is.EqualTo(Tile.ColliderType.None), path);
                 Assert.That(tile.sprite, Is.Not.Null, $"{path}: what painting shows");
-                Assert.That(tile.Soil, Is.Not.Null.And.SameAs(AssetDatabase.LoadAssetAtPath<MapTile>(soil + ".asset")), path);
-                Assert.That(tile.Soil!.Blend, Has.Length.EqualTo(16), path);
                 Assert.That(tile.IsSown, Is.EqualTo(isSown), path);
+                Assert.That(tile.Soil != null, Is.EqualTo(isSown), $"{path}: only what is sown has a soil");
+                if (isSown)
+                {
+                    Assert.That(tile.Soil, Is.SameAs(AssetDatabase.LoadAssetAtPath<MapTile>(soil + ".asset")), path);
+                    Assert.That(tile.Soil!.Blend, Has.Length.EqualTo(16), path);
+                }
+
                 Assert.That(tile.Clumps, Has.Length.EqualTo(8).And.Unique, path);
                 Assert.That(tile.Clumps.Select(clump => clump.rect.size), Has.All.EqualTo(new Vector2(24f, height)), path);
                 var painted = AssetDatabase.LoadAssetAtPath<GameObject>(palette).GetComponentsInChildren<Tilemap>().SelectMany(tilemap => PaintedTiles(tilemap).Values);
@@ -853,6 +859,19 @@ namespace Pit.Tests.Content
                 .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))
                 .Where(tile => tile.Clumps.Length > 0 || tile.Soil != null || tile.IsSown);
             Assert.That(others, Is.EquivalentTo(tiles), "no other tile is a meadow");
+        }
+
+        /// <summary>A meadow frays onto every grass and onto nothing bare: a new blending ground has to choose.</summary>
+        [Test]
+        public void BlendingGroundTiles_BareButTheGrasses()
+        {
+            var blending = AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(tile => tile.Layer == MapLayer.Ground && tile.Blend.Length > 0)
+                .ToList();
+
+            Assert.That(blending.Where(tile => tile.IsBare).Select(tile => tile.name), Is.EquivalentTo(new[] { "road_tile", "dirt_tile", "cobble_tile", "wheat_soil_tile" }));
+            Assert.That(blending.Where(tile => !tile.IsBare).Select(tile => tile.name), Is.EquivalentTo(new[] { "worn_grass_tile", "grass_dark_tile", "grass_dry_tile" }));
         }
 
         /// <summary>

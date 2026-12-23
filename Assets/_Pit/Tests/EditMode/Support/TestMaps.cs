@@ -77,9 +77,9 @@ namespace Pit.Tests.Support
 
         /// <summary>
         /// A decor tile drawn in play as clumps like the shipped ones: four, 24 pixels wide and 26 apart on the one sheet, from
-        /// <paramref name="row"/> of it up, 64 pixels per unit, pivoted in the middle of their lowest row.
+        /// <paramref name="row"/> of it up, 64 pixels per unit, pivoted in the middle of their lowest row. Only what is sown has a soil.
         /// </summary>
-        public MapTile CreateMeadowTile(string name, int row, int height, MapTile soil)
+        public MapTile CreateMeadowTile(string name, int row, int height, MapTile? soil = null)
         {
             if (_clumpSheet == null)
             {

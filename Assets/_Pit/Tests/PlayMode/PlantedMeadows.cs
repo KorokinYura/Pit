@@ -26,7 +26,7 @@ namespace Pit.Tests.PlayMode
         private readonly MeadowStrips _strips;
         // Null only while they are made.
         private readonly DrawnMeadows? _planted;
-        private readonly List<(Vector3Int Cell, TileBase Ground, TileChangeData Decor)> _before = new List<(Vector3Int, TileBase, TileChangeData)>();
+        private readonly List<TileChangeData> _before = new List<TileChangeData>();
 
         public PlantedMeadows(LocationMap map, LocationMap painted, int2 middle, PresentationConfig config, PresentationScene scene, Wind wind)
         {
@@ -102,9 +102,8 @@ namespace Pit.Tests.PlayMode
             }
 
             _own.Show(true);
-            foreach (var (cell, ground, decor) in _before)
+            foreach (var decor in _before)
             {
-                _map.Ground.SetTile(cell, ground);
                 _map.Decor.SetTile(decor, true);
             }
         }
@@ -117,8 +116,7 @@ namespace Pit.Tests.PlayMode
                 for (int x = -_half.x; x <= _half.x; x++)
                 {
                     var cell = new Vector3Int(middle.x + x, middle.y + y, 0);
-                    var decor = new TileChangeData(cell, _map.Decor.GetTile(cell), _map.Decor.GetColor(cell), _map.Decor.GetTransformMatrix(cell));
-                    _before.Add((cell, _map.Ground.GetTile(cell), decor));
+                    _before.Add(new TileChangeData(cell, _map.Decor.GetTile(cell), _map.Decor.GetColor(cell), _map.Decor.GetTransformMatrix(cell)));
                 }
             }
         }

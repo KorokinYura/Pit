@@ -124,7 +124,7 @@ namespace Pit.Tests.Presentation
             using var maps = new TestMaps();
             using var container = BuildContainer(sim, rig);
             var map = maps.Create(new int2(6, 6));
-            maps.Paint(map.Decor, new int2(2, 2), maps.CreateMeadowTile("grass_tile", 70, 22, maps.GroundTile));
+            maps.Paint(map.Decor, new int2(2, 2), maps.CreateMeadowTile("grass_tile", 70, 22));
             var meadows = container.Resolve<MeadowStrips>();
             meadows.Draw(map);
 

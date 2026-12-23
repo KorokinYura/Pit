@@ -325,7 +325,7 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The tall grass leaves the drawn Decor for strips, built by the first frame that is near them, with its soil blending into the
+        /// What grows in clumps leaves the drawn Decor for strips, built by the first frame near them, the soil of what is sown blending into the
         /// ground around; the prefab stays as painted. It gets Decor's tint past the outline, since nothing shades it there.
         /// </summary>
         [Test]
@@ -337,9 +337,10 @@ namespace Pit.Tests.Presentation
             using var maps = new TestMaps();
             var painted = maps.Create(size);
             var soil = maps.CreateBlendTile("soil_tile", maps.GroundTile, 10);
-            var grass = maps.CreateMeadowTile("grass_tile", 70, 22, soil);
-            painted.Decor.SetTile(cell, grass);
-            painted.Decor.SetTile(pastOutline, grass);
+            var wheat = maps.CreateMeadowTile("wheat_tile", 0, 31, soil);
+            wheat.IsSown = true;
+            painted.Decor.SetTile(cell, wheat);
+            painted.Decor.SetTile(pastOutline, wheat);
             var location = ScriptableObject.CreateInstance<LocationAsset>();
             ContentCatalog? catalog = null;
             MapView? view = null;
@@ -363,7 +364,7 @@ namespace Pit.Tests.Presentation
                 var drawn = view.Instance!;
                 Assert.That(drawn.Decor.HasTile(cell), Is.False);
                 Assert.That(drawn.transform.Find("Blend soil_tile").GetComponent<Tilemap>().HasTile(cell), Is.True, "the soil blends");
-                Assert.That(painted.Decor.GetTile(cell), Is.SameAs(grass));
+                Assert.That(painted.Decor.GetTile(cell), Is.SameAs(wheat));
                 Assert.That(painted.Ground.GetTile(cell), Is.SameAs(maps.GroundTile));
                 var meadows = new DrawnMeadows(drawn);
                 Assert.That(meadows.Count, Is.EqualTo(2));

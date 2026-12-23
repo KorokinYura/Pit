@@ -35,7 +35,6 @@ namespace Pit.Tests.Presentation
         private TestMaps _maps = null!;
         private PresentationRig _rig = null!;
         private MeadowStrips _meadows = null!;
-        private MapTile _soil = null!;
         private MapTile _furrows = null!;
         private MapTile _grass = null!;
         private MapTile _highGrass = null!;
@@ -47,10 +46,9 @@ namespace Pit.Tests.Presentation
             _maps = new TestMaps();
             _rig = new PresentationRig();
             _meadows = _rig.Meadows;
-            _soil = _maps.CreateBlendTile("dark_tile", _maps.GroundTile, 10);
             _furrows = _maps.CreateBlendTile("furrows_tile", _maps.GroundTile, 15);
-            _grass = _maps.CreateMeadowTile("grass_tile", 70, KneeHeight, _soil);
-            _highGrass = _maps.CreateMeadowTile("grass_high_tile", 32, WaistHeight, _soil);
+            _grass = _maps.CreateMeadowTile("grass_tile", 70, KneeHeight);
+            _highGrass = _maps.CreateMeadowTile("grass_high_tile", 32, WaistHeight);
             _wheat = _maps.CreateMeadowTile("wheat_tile", 0, WheatHeight, _furrows);
             _wheat.IsSown = true;
         }
@@ -77,7 +75,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void Draw_CellsLeaveDecor_TheirSoilLiesUnderThem()
+        public void Draw_CellsLeaveDecor_TheRestStays()
         {
             var map = _maps.Create(_size);
             var bush = new int2(3, 3);
@@ -92,9 +90,37 @@ namespace Pit.Tests.Presentation
             _meadows.Draw(map);
 
             Assert.That(CellsOf(map.Decor), Is.EquivalentTo(new[] { ToTilemap(bush), ToTilemap(other) }), "only the bushes stay");
-            Assert.That(CellsOf(map.Ground, _soil), Is.EquivalentTo(grass.Select(ToTilemap)));
+        }
+
+        /// <summary>Tall grass hides the ground, and more tiles that blend cost time in every frame.</summary>
+        [Test]
+        public void Draw_Grass_GroundStaysAsPainted()
+        {
+            var map = _maps.Create(_size);
+            var dry = _maps.CreateBlendTile("dry_tile", _maps.GroundTile, 0);
+            var onDry = new int2(5, 5);
+            _maps.Paint(map.Ground, onDry, dry);
+            Paint(map, _grass, Block(new int2(4, 4), new int2(3, 3)));
+            Paint(map, _highGrass, Block(new int2(7, 4), new int2(3, 3)));
+
+            _meadows.Draw(map);
+
+            Assert.That(CellsOf(map.Ground, dry), Is.EqualTo(new[] { ToTilemap(onDry) }));
+            Assert.That(CellsOf(map.Ground, _maps.GroundTile), Has.Count.EqualTo(_size.x * _size.y - 1), "every other cell");
+        }
+
+        [Test]
+        public void Draw_Wheat_ItsSoilLiesUnderIt_NotUnderTheGrassBesideIt()
+        {
+            var map = _maps.Create(_size);
+            var wheat = Block(new int2(8, 8), new int2(3, 2));
+            Paint(map, _wheat, wheat);
+            Paint(map, _grass, Block(new int2(8, 10), new int2(3, 2)));
+
+            _meadows.Draw(map);
+
             Assert.That(CellsOf(map.Ground, _furrows), Is.EquivalentTo(wheat.Select(ToTilemap)));
-            Assert.That(map.Ground.GetTile(ToTilemap(bush)), Is.SameAs(_maps.GroundTile));
+            Assert.That(CellsOf(map.Ground, _maps.GroundTile), Has.Count.EqualTo(_size.x * _size.y - wheat.Count));
         }
 
         /// <summary>All meadows at once would take too long on the frame a map is entered.</summary>
@@ -487,13 +513,13 @@ namespace Pit.Tests.Presentation
             Assert.That(map.Walls.HasTile(ToTilemap(boulder)), Is.True);
         }
 
-        /// <summary>The frayed edge goes onto the grass around, not onto a road, which blends over the soil, nor off the map.</summary>
+        /// <summary>The frayed edge goes onto the grass around, not onto a road, nor off the map; in what order the grounds blend doesn't matter.</summary>
         [Test]
         public void EdgePastTheCells_NotOnARoad_NorOffTheMap()
         {
             var map = _maps.Create(_size);
-            var road = _maps.CreateBlendTile("road_tile", _maps.GroundTile, 30);
-            var dry = _maps.CreateBlendTile("dry_tile", _maps.GroundTile, 0);
+            var road = CreateRoad();
+            var dry = _maps.CreateBlendTile("dry_tile", _maps.GroundTile, road.BlendOrder + 10);
             for (int x = 0; x < _size.x; x++)
             {
                 _maps.Paint(map.Ground, new int2(x, 9), road);
@@ -517,7 +543,7 @@ namespace Pit.Tests.Presentation
         public void CellThatPointsIntoARoad_HasNoGrassInItsCorners()
         {
             var map = _maps.Create(_size);
-            var road = _maps.CreateBlendTile("road_tile", _maps.GroundTile, 30);
+            var road = CreateRoad();
             var points = Enumerable.Range(0, 8).Select(i => new int2(4 + 5 * i, 14)).ToList();
             var cells = Block(new int2(2, 10), new int2(42, 4)).Concat(points).ToList();
             foreach (var cell in Block(new int2(0, 6), new int2(48, 14)).Except(cells))
@@ -670,6 +696,13 @@ namespace Pit.Tests.Presentation
                 Assert.That(strips, Is.Not.Empty);
                 Assert.That(strips.SelectMany(strip => strip.Clumps).Select(clump => clump.Foot), Is.Unique);
             }
+        }
+
+        private MapTile CreateRoad()
+        {
+            var road = _maps.CreateBlendTile("road_tile", _maps.GroundTile, 30);
+            road.IsBare = true;
+            return road;
         }
 
         private LocationMap DrawMeadow(MapTile tile, IEnumerable<int2> cells)

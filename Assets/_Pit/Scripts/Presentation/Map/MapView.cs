@@ -78,7 +78,7 @@ namespace Pit.Presentation.Map
                 _tufts.Draw(Instance);
                 // Before the blend, so the ground past the map blends into the map's.
                 _surroundings.Draw(Instance, asset);
-                // After the surroundings, whose tint on Decor the clumps take over; before the blend, which blends their soil.
+                // After the surroundings, whose tint on Decor the clumps take over; before the blend, which blends the soil of what is sown.
                 _meadows.Draw(Instance);
                 _blend.Draw(Instance);
                 var walls = Instance.Walls;

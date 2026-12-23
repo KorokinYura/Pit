@@ -403,7 +403,7 @@ namespace Pit.Tests.Content
         {
             using var rig = new PresentationRig();
             var meadows = new List<Meadow>();
-            new MeadowFinder(rig.Config, rig.Scene).Find(_fieldAsset.Map!, meadows, new List<Vector3Int>(), new List<TileBase>());
+            new MeadowFinder(rig.Config, rig.Scene).Find(_fieldAsset.Map!, meadows, new List<Vector3Int>(), new List<Vector3Int>(), new List<TileBase>());
             return meadows;
         }
 

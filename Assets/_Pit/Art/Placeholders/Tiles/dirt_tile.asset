@@ -54,3 +54,4 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 63a00ea088b4431684f25b918bad0a20, type: 3}
   Under: {fileID: 11400000, guid: 7d2e9c04bebf6b4478ae68cdde041c5b, type: 2}
   BlendOrder: 20
+  IsBare: 1
