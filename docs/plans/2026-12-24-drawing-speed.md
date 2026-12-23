@@ -1,0 +1,145 @@
+# Drawing speed: implementation plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
+
+**Status:** Yura agreed to the order and to start (2026-12-24). M1 is detailed and next. M2 and M3 are outlines and wait for Plan 06 M8 and Living world M2 to merge: those were under way when this plan was made and change the same files.
+
+**Goal:** know how fast the built game is, and make the biggest brawl cheaper to draw before more content is laid on top: new classes, gear and locations, and later glowing gear, trails, particles and weather.
+
+**Architecture:** first a way to run the rendered speed tests in a player build, since every number so far comes from the editor's batchmode. Then changes to how the unit layers and the ground reach the renderer, each compared with the code before it and kept only if it is faster. Presentation and tests only, except M3 (movement).
+
+**Tech Stack:** Unity 6.6, URP 2D, Unity Test Framework (its locked version), VContainer.
+
+**Spec:** the roadmap's tech debt (Map tile atlas, Rendered frames with areas on the screen, Repeated path searches, Humanoid crowd draw cost, the prewarming of `HitNumbers` and `HitEffects`), which this plan takes over, and Fewer ground tiles drawn twice, which comes to `main` with Living world M2 (Task 5); `docs/architecture/measurements.md`; `docs/design/character-graphics.md`, Planned: glowing gear; `docs/design/interface-and-graphics.md`, Planned: weather and night.
+
+## Why the player comes first
+
+The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreaded` in its log, `measurements.md`), so there the main thread also hands every draw to the driver. A Windows player has a render thread by the project's settings (`m_MTRendering: 1`). So a draw call may cost the player's main thread much less than the tests say, and the simulation and the presentation's own work may matter more. M2's order is decided by Task 2's numbers, not by this plan.
+
+## Decisions
+
+- **[Yura, 2026-12-24]** Existing slowness is not left to pile up under new features. The order: measure the built game, cheaper drawing, the hitch of the first hits, fewer repeated path searches.
+- **[Yura, 2026-12-24]** Later effects to keep in mind: visual effects on the map; at high enhancement levels of some items glowing gear and weapons, glowing trails behind the character, particles around it; weather with effects of its own (rain, snow, fog, cloud shadows, night with fireflies: `docs/design/interface-and-graphics.md`, Planned: weather and night). **[builder]** Weather lies over the whole screen and comes on top of a brawl, so the brawl's spare time has to hold both.
+- **[builder; agreed by Yura]** So a character's gear is **not** baked into one sprite: each item must be able to glow alone. The roadmap's last step of "Humanoid crowd draw cost" falls away.
+- **[builder; agreed by Yura]** The aim for the biggest brawl (`WallDenseMap_50Hitting`, tick frames on average, 1920×1080) is about **12 ms** (16.0 to 16.4 in `measurements.md` on 2026-12-23; about 15 in the living world thread's comparison that night, whose entry comes with its branch), to leave room for those effects. An aim, not a ceiling: no test holds it, and `FrameCeilingMs` stays.
+- **[builder]** A change that is not shown to be faster is reverted, and its numbers are written down.
+
+## Global constraints
+
+- `CLAUDE.md` and the guidelines hold; presentation never writes components.
+- **The same picture:** no task may change what is drawn. M2's tasks compare pictures pixel by pixel, paused.
+- No ceiling is raised. A steady frame allocates nothing.
+- **Comparing:** where a switch can choose between the old and the new way while the game runs, the task adds a throwaway one, the variants take turns inside one process, and the switch goes before the commit (two runs of one commit differ by up to 1.7 ms in the harness). Each difference comes with its standard error, plus the same variant against itself. What can't be switched, or happens once in a process (the first hits), is compared by separate processes in turn, old, new, new, old, at least four of each. "Faster" is a difference of more than two standard errors and at least 0.3 ms on tick frames, in the player; in the harness it must not be slower.
+- Counts and sizes to tune are `PresentationConfig` fields.
+- Numbers go to `measurements.md`, never here.
+
+## Where it runs
+
+- Code tasks in a third clone, `E:\MyProjects\Pit-speed` (Yura, 2026-12-24), with no editor open there, under the rules of the second clone (`CLAUDE.md`, Skills). Never in `E:\MyProjects\Pit` or `E:\MyProjects\Pit-visual`. It is deleted after the last milestone.
+- **Before a timed run** the main session asks the threads that work on the PC for a quiet window and tells them when it ends. Compiling and untimed tests need no window.
+
+| Milestone | Branch | What Yura sees |
+|---|---|---|
+| M1: the built game measured | `drawing-speed-m1-player` | The frame times of the built game (a development build, so a little slower than a release) beside the editor's, and no hitch at the first hits |
+| M2: cheaper drawing | `drawing-speed-m2-draws` | The same picture, the biggest brawl nearer to 12 ms; what glow, particles and weather would cost |
+| M3: fewer path searches | `drawing-speed-m3-paths` | Large fights with archers without spikes. One task, a PR of its own because it changes movement and nothing that is drawn |
+
+## Review focus
+
+1. A speed player that reads or overwrites the player's real save. → Task 1.
+2. A normal test run or a normal build that turns into a speed player by itself. → Task 1.
+3. The window hidden or unfocused, or vertical sync on, during a timed run: the numbers would be the monitor's. → Task 1.
+4. Prewarmed numbers or effects seen for a frame, or left on the screen. → Task 3.
+5. A view that is reused after a flash, left Alt or a trip to the hub is drawn one by one again, as the health bars once were. → Task 4.
+
+---
+
+## M1: the built game measured
+
+### Task 1: The rendered speed tests in a player build
+
+**Reviewers:** architecture, performance
+**Read:** guidelines performance-tests, testing, structure; architecture measurements.md (the header and the brawl's newest entries)
+
+**Files:**
+- Create: `tools/run-player-speed.ps1`; an editor-only build modifier in `Assets/_Pit/Scripts/Build/` or in an editor test assembly, wherever its references allow; a run callback in `Assets/_Pit/Tests/PlayMode/`.
+- Modify: `Tests/PlayMode/RenderedFrames.cs`, `GameScenes.cs`; `.gitignore` if the build's folder isn't covered; guidelines performance-tests.md; `CLAUDE.md` (the third clone, the script).
+
+**Produces:** `tools/run-player-speed.ps1 -Filter <regex> [-Width 1920] [-Height 1080] [-SkipBuild]`. It builds a Windows test player into `Builds/Speed/`, runs it, and prints the tests' `[Perf]` lines and the passed and failed counts from `TestResults/player.xml`.
+
+- [ ] **Step 1: the build.** An `ITestPlayerBuildModifier` (Test Framework manual, "Split build and run") that acts only when the editor was started with `-pitSpeedPlayer <folder>`: no `AutoRunPlayer`, the location set, still a development build (`Pit.Tests.PlayMode` needs `DEVELOPMENT_BUILD`). Without the argument it changes nothing: a test on the options it returns in both cases. The filter is fixed when the player is built, so `-SkipBuild` refuses another filter than the last build's.
+- [ ] **Step 2: the run.** The script starts the player with `-pitSaveDir` (an emptied scratch folder; `GameScenes.UsesScratchSave` already reads it), the window's size, windowed, a log file and `-pitResults <file>`. A run callback writes the results' XML there and quits; without `-pitResults` it does nothing. The script fails when no test ran, when the player ends without results, and after a time limit.
+- [ ] **Step 3: honest frames.** In a player the game's camera draws to the window by itself, so `RenderedFrames` must not render it a second time: there it only waits for the frame, and asserts that the window has the set's size. During a set `vSyncCount` is 0, `targetFrameRate` -1 and `runInBackground` on, all restored after. The window has one size, so a player run takes only the fixture of that size: the fixtures' names hold it (`WallDenseFieldTests(1920,1080)`), the script adds it to the filter, and a fixture of another size ignores itself in a player. A second size is a second run. In the editor nothing changes.
+- [ ] **Step 4: what the time goes to.** The player's printout adds, from `FrameTimingManager`, the main thread, the render thread and the graphics card per frame (check on its manual page that development builds have it on), and names the graphics API, the threading mode and the scripting backend.
+- [ ] **Step 5:** `WallDenseMap_50Hitting` runs in the player at 1920×1080 and prints all of this; the same test through `tools/run-editmode-tests.ps1` still passes. Revert the shader prefiltering fields a build rewrites in the URP and project settings; the script warns when they changed.
+- [ ] **Step 6: commit** `test: the rendered speed tests run in a player build`.
+
+### Task 2: The built game's numbers
+
+**Reviewers:** design, performance
+**Read:** guidelines performance-tests
+
+**Files:** Modify: `docs/architecture/measurements.md`; this plan (M2's order).
+
+- [ ] **Step 1:** in a quiet window, one commit, player and harness in turn, two runs each: the brawl, 250 humanoids, the rats, the big field as played, the village with 40 walkers; 1920×1080.
+- [ ] **Step 2:** write down for each: tick and other frames on average and p99, the main thread, the render thread, the graphics card, draw calls, the first hits' frame, the entry into the field.
+- [ ] **Step 3:** say beside them that a development build carries the profiler's cost; from the markers, name the five largest costs of a brawl frame in the player.
+- [ ] **Step 4: decide with them.** What limits the frame (main thread, render thread or graphics card) sets M2's order. If the brawl is at 12 ms or less in the player already, say so to Yura and ask which of M2's tasks are still worth doing.
+- [ ] **Step 5: commit** `docs: the frame times of a player build`.
+
+### Task 3: No hitch at the first hits
+
+**Reviewers:** architecture, performance
+**Read:** guidelines presentation-rules, views-and-maps; architecture presentation-units-and-world.md (hit effects and numbers)
+
+**Files:**
+- Modify: `Presentation/ViewPool.cs`, `Presentation/Hits/HitNumbers.cs`, `HitEffects.cs`, `PresentationConfig.cs` and its asset, and what starts the presentation.
+- Test: `Tests/EditMode/Presentation/HitNumbersTests.cs`, `HitEffectsTests.cs`, a new `ViewPoolTests.cs` if there is none.
+
+**Produces:** `ViewPool<TView>.Prewarm(int count)`: makes views until the pool holds `count` hidden ones, never fewer than before. `PresentationConfig.HitNumberPrewarm` and `HitEffectPrewarm` (at least 0, the second at most `HitEffectMax`), checked where the config's other fields are.
+
+- [ ] **Step 1: failing tests.** `Prewarm_MakesHiddenViews_GetTakesThem` (no view is created by the next `count` calls of `Get`); `Prewarm_Twice_KeepsCount`; `Dispose_AfterPrewarm_DestroysAll`; for both classes: after the start, as many numbers or effects at once as the config prewarms create no object, and none is active or drawn before the first hit.
+- [ ] **Step 2:** implement. The pools are filled once, at the game's start and **not** at the entry into a location, which is near `EntryCeilingMs` already. A number's text is laid out once while hidden, so the font's code and mesh are ready. The flash's and the numbers' shaders are warmed at the same moment.
+- [ ] **Step 3: measure** the first hits' frame of `WallDenseMap_50Hitting` before and after, in the player and in the harness (about 62 ms in the harness, `measurements.md`). Aim: under two frames at 60 a second. What is left is named by marker.
+- [ ] **Step 4: commit** `feat: the first hits of a session cause no hitch`.
+
+---
+
+## M2: cheaper drawing (outline)
+
+Starts after Plan 06 M8 (it changes `UnitView`, `UnitViews`, `UnitViewFactory`) and Living world M2 (it changes the ground and the grass) are merged. Detailed then, with Task 2's numbers, after asking Yura.
+
+### Task 4: The unit layers drawn merged
+
+- The layers get the property block that already merges the shadows and the bars (`UnitViewFactory`, `_merged`). Offscreen, 1542 layers went from 1542 draws to 7 with the same picture; in the field walls, props, flashing units and the meadow strips between units cut the runs, so only a measurement tells.
+- `MergedDrawTests` gains the layers: draws counted for a crowd in gear, also after a flash, after left Alt and on pooled views; the picture compared.
+- **For the later glow:** a value of its own in one renderer's block stops it from merging with its neighbours. So an item's glow must travel with the sprite's vertices or be a material shared by all glowing layers. Task 6 finds out which; this task must not close either way.
+
+### Task 5: The ground
+
+- First which of the two is faster, against today's: (a) a tile of its own for the inside of a patch, so nothing lies under it (about 5,000 of the field's 22,600 blend tiles go; it needs one new sprite for each of the five kinds, by the art flow); (b) the ground and its blends as static meshes. Why it matters: about 1,700 more blend tiles cost the brawl 0.9 to 1.2 ms. Counts, ways and numbers: the roadmap's "Fewer ground tiles drawn twice" on `living-world-m2-meadows`, marked as planned here once that branch is merged. If (b): in blocks of cells, so that what is off the screen is left out and a larger map costs no more to draw.
+- The atlas: the ground and blend sprites on one texture. **Not the plants:** `Plant.shader` doesn't know a sprite's edges (`SortedSpriteMaterial`), so a swaying plant from an atlas would show its neighbours. Plants join only if the shader learns the sprite's rectangle, a step of its own with its own measurement. Boulders, fences and other props that never sway share the plants' shader and are looked at in the same step.
+- The entry into the field stays under `EntryCeilingMs`.
+- With it comes a printed variant of the brawl whose hits also show area skills' clips, which no rendered test draws today.
+
+### Task 6: What glow, particles and weather would cost (a probe, thrown away)
+
+- 50 characters in full gear in the brawl, each with glowing layers, a trail and particles, drawn in the ways worth comparing; particles for all of them from one system with one common cap, as `HitEffectMax` caps the effects.
+- Bloom over the whole screen beside a glow drawn into the sprites: the cost, and a picture of both for Yura, since bloom may blur the pixel art.
+- Weather, in the same brawl: heavy rain and a blizzard (the most particles), fog and cloud shadows (layers over the whole screen, so the graphics card's time is measured too), each alone, and the worst pair at night together with the glowing gear. Weather particles live around the camera, so their number depends on the screen and not on the map, and they have a cap of their own: a storm must not take the particles away from the gear, nor the other way round.
+- Night decides how glow is drawn: glowing gear and fireflies must shine through the darkness, while units, numbers and the health bars stay readable. So the probe compares a dark layer with the glow drawn above it with URP's 2D lights, and Yura sees a picture of both.
+- The result: numbers, one recommended way, and the design document updated with what Yura picks. The effects themselves are not built here.
+
+## M3: fewer path searches (outline)
+
+Starts after Plan 06 M8, which changes `UnitMovementSystem` in three tasks.
+
+### Task 7: Search again only when needed
+
+- Today a unit searches its whole path again at every `RepathTick`, although its target stands. Proposed in the roadmap: only when the target moved or the unit makes no progress, the check partial paths already use.
+- It changes movement, so: tests for a target that moves a little and far, a unit pushed off its path, a unit stuck in a crowd, a path another unit blocks, and the two things the timer does today besides: a failed search is tried again (`PathFailed`; `DroppedTarget.HoldTick` counts on it), and the last waypoint follows a target that moved less than `RetargetDistance`, which must not lead it through a wall. `design` reviews it; `docs/design/world-and-locations.md` and `guidelines/movement.md` name the rule.
+- Measured by `WalledLocations_500Units_WithBows` (its p99 is about 19 ms) and `BigField_Archers`, with the requests by reason.
+
+## Out of this plan
+
+The cheaper steps of "Humanoid crowd draw cost" (pooled effects hidden by `enabled`, no effects started outside the view), views for units off the screen, freezing locations without a group, larger maps, a release build profile: they stay in the roadmap.
