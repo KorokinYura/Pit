@@ -68,6 +68,7 @@ namespace Pit.Sim.AI
         public ComponentLookup<HealThreshold> HealThresholds;
         public ComponentLookup<ManaThreshold> ManaThresholds;
         public ComponentLookup<SearchRadius> SearchRadii;
+        public ComponentLookup<BasicAttackUse> BasicAttackUses;
         public ComponentLookup<Rejoining> Rejoining;
         public ComponentLookup<ManualOrder> ManualOrders;
         public ComponentLookup<DroppedTarget> DroppedTargets;
@@ -215,32 +216,34 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Basic attack when its reach covers the target and it is usable, hold when it covers it and is not usable, otherwise
-        /// walk into range, and for a shot in range with its line blocked on toward the target until the line opens; or
-        /// stand when <paramref name="mayWalk"/> is false (CharacterDecisionSystem.IsWalkHeld).
+        /// Approach.
         /// </summary>
         public void Engage(Entity character, Entity target, ref SkillBlob basicAttack, bool mayWalk)
         {
+            if (Approach(character, target, ReachOf(character, ref basicAttack), mayWalk) && CanUse(character, ref basicAttack, default))
+            {
+                Act(character, basicAttack.Id, target);
+            }
+        }
+
+        /// <summary>
+        /// Stands when the reach covers the target, and then answers true; otherwise walks into range, and for a shot in range
+        /// with its line blocked on toward the target until the line opens; or stands when <paramref name="mayWalk"/> is false
+        /// (CharacterDecisionSystem.IsWalkHeld).
+        /// </summary>
+        public bool Approach(Entity character, Entity target, in SkillReach reach, bool mayWalk)
+        {
             var body = Body(character);
             var targetBody = Body(target);
-            var reach = ReachOf(character, ref basicAttack);
-            if (reach.Covers(body, targetBody, Line))
+            bool isCovered = reach.Covers(body, targetBody, Line);
+            if (isCovered || !mayWalk)
             {
                 MoveIntents.SetComponentEnabled(character, false);
-                if (CanUse(character, ref basicAttack, default))
-                {
-                    Act(character, basicAttack.Id, target);
-                }
-
-                return;
-            }
-
-            if (!mayWalk)
-            {
-                MoveIntents.SetComponentEnabled(character, false);
-                return;
+                return isCovered;
             }
 
             Move(character, targetBody.Position, reach.StopDistanceTo(body, targetBody));
+            return false;
         }
     }
 }

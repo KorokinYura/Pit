@@ -1,13 +1,15 @@
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Effects;
 using Pit.Sim.Units;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Sim.AI
 {
     /// <summary>
     /// The looped skill-bar slots of a character on autobattle: the first one worth using now, in slot order, and the target
-    /// its skill is used on.
+    /// its skill is used on; and, for a character that holds back its basic attack, the reach it waits for them at.
     /// </summary>
     internal struct LoopedSkills
     {
@@ -64,6 +66,46 @@ namespace Pit.Sim.AI
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// The reach all looped skills used on enemies that nothing refuses but their cooldown
+        /// (SkillUsability.CheckBesidesCooldown) can strike from: the shortest of their ranges, with a clear line when any of
+        /// them needs one. False when there is none, so waiting would bring no strike.
+        /// </summary>
+        public bool TryFindAttackReach(Entity character, ref DecisionContext context, out SkillReach reach)
+        {
+            float range = float.MaxValue;
+            bool needsLine = false;
+            bool isFound = false;
+            var bar = context.SkillBars[character];
+            for (int slot = 0; slot < bar.Length; slot++)
+            {
+                if (!bar[slot].IsLooped || bar[slot].SkillId.IsNone)
+                {
+                    continue;
+                }
+
+                int skillIndex = context.Content.Value.FindSkill(bar[slot].SkillId);
+                if (skillIndex < 0)
+                {
+                    continue;
+                }
+
+                ref var skill = ref context.Content.Value.Skills[skillIndex];
+                if (!skill.IsUsedOnEnemies || context.Usability.CheckBesidesCooldown(character, ref skill, context.Content) != SkillUseResult.None)
+                {
+                    continue;
+                }
+
+                var skillReach = context.ReachOf(character, ref skill);
+                range = math.min(range, skillReach.Range);
+                needsLine |= skillReach.NeedsLine;
+                isFound = true;
+            }
+
+            reach = new SkillReach(range, needsLine);
+            return isFound;
         }
 
         /// <summary>

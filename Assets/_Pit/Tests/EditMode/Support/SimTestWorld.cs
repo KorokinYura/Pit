@@ -389,6 +389,12 @@ namespace Pit.Tests.Support
             Request(new SetSearchRadiusRequest { Character = character, Value = radius });
         }
 
+        /// <summary>Requests whether a character's autobattle holds back its basic attack and runs one tick.</summary>
+        public void SetBasicAttackUse(Entity character, bool isHeldBack)
+        {
+            Request(new SetBasicAttackUseRequest { Character = character, IsHeldBack = isHeldBack });
+        }
+
         /// <summary>Requests learning a skill for a character and runs one tick.</summary>
         public void Learn(Entity character, string skillKey)
         {

@@ -109,6 +109,8 @@ namespace Pit.Sim.Content
         public StatBlock GrowthPerLevel;
         public float BodyRadius;
         public ContentId BasicAttackSkillId;
+        /// <summary>What a new character's BasicAttackUse starts with.</summary>
+        public bool HoldsBackBasicAttack;
         public BlobArray<ContentId> SkillIds;
         public BlobArray<LearnableSkillBlob> Learnable;
         /// <summary>What a new character of the class starts wearing, in definition order.</summary>

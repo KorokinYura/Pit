@@ -193,7 +193,7 @@ namespace Pit.Tests.UI
             float barTop = _layout.BoundsOf(_stage.Ui.Canvas).yMin + ((RectTransform)_stage.Ui.Config.BottomBarPrefab.transform).rect.height;
             Assert.That(_layout.BoundsOf(view).yMin, Is.GreaterThanOrEqualTo(barTop - 0.01f), "above the bottom bar");
             Assert.That(_layout.BoundsOf(view.Frame.Title).xMax, Is.LessThan(_layout.BoundsOf(view.Frame.CloseButton).xMin));
-            var parts = view.Rows.Cast<Component>().Concat(new Component[] { view.Level, view.Xp, view.Health, view.Heal, view.Mana, view.Search, view.HealName, view.ManaName, view.SearchName }).ToArray();
+            var parts = view.Rows.Cast<Component>().Concat(new Component[] { view.Level, view.Xp, view.Health, view.Heal, view.Mana, view.Search, view.HealName, view.ManaName, view.SearchName, view.BasicAttack, view.BasicAttackName }).ToArray();
             Assert.That(view.Rows, Has.Count.EqualTo(19), "precondition");
             foreach (var part in parts)
             {
@@ -207,6 +207,8 @@ namespace Pit.Tests.UI
                 Assert.That(sliders.Count(other => _layout.BoundsOf(other).Overlaps(_layout.BoundsOf(slider))), Is.EqualTo(1), "no two overlap");
             }
 
+            Assert.That(sliders.Any(slider => _layout.BoundsOf(slider).Overlaps(_layout.BoundsOf(view.BasicAttack))), Is.False, "the check box under them");
+            Assert.That(view.BasicAttackName.preferredWidth, Is.LessThan(view.BasicAttackName.rectTransform.rect.width));
             Assert.That(sliders.Select(slider => _layout.BoundsOf(slider).y), Is.Ordered.Descending, "heal, mana, search distance from the top");
             foreach (var row in view.Rows)
             {
@@ -225,9 +227,9 @@ namespace Pit.Tests.UI
             Assert.That(view.SearchName.preferredWidth + view.Search.Readout.preferredWidth, Is.LessThan(view.Search.Readout.rectTransform.rect.width));
         }
 
-        /// <summary>The window is taller than its content by the room under the last slider; the content stays where it was.</summary>
+        /// <summary>The window is taller than its content by the room under the check box; the content stays where it was.</summary>
         [Test]
-        public void Stats_LastSliderHasRoomAboveFrame()
+        public void Stats_CheckBoxHasRoomAboveFrame()
         {
             var manifest = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"));
             var stats = manifest["stats"]!;
@@ -241,7 +243,9 @@ namespace Pit.Tests.UI
             Assert.That(window.height, Is.EqualTo((float)stats["h"]!).Within(0.01f));
             Assert.That(window.yMax - content.yMax, Is.EqualTo((float)manifest["window"]!["content"]!["top"]!).Within(0.01f), "the content's top unmoved");
             Assert.That(content.yMax - _layout.BoundsOf(view.Search).yMax, Is.EqualTo(sliderTop).Within(0.01f), "the slider where it was");
-            Assert.That(_layout.BoundsOf(view.Search).yMin - content.yMin, Is.EqualTo(8f).Within(0.01f), "its bottom 8 px above the window's inner edge");
+            var box = _layout.BoundsOf(view.BasicAttack.image);
+            Assert.That(content.yMax - box.yMax, Is.EqualTo((float)stats["basicAttack"]!["y"]!).Within(0.01f), "the check box under it");
+            Assert.That(box.yMin - content.yMin, Is.EqualTo(8f).Within(0.01f), "its bottom 8 px above the window's inner edge");
         }
 
         [Test]

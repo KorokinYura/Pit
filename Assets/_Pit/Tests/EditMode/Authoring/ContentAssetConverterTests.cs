@@ -44,6 +44,7 @@ namespace Pit.Tests.Authoring
             var warrior = Create<ClassAsset>("warrior");
             warrior.IsStarter = true;
             warrior.BasicAttack = slash;
+            warrior.HoldsBackBasicAttack = true;
             warrior.Skills.Add(slash);
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { slash, warrior });
@@ -52,6 +53,7 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Classes[0].Key, Is.EqualTo("warrior"));
             Assert.That(content.Classes[0].IsStarter, Is.True);
             Assert.That(content.Classes[0].BasicAttackSkill, Is.EqualTo("slash"));
+            Assert.That(content.Classes[0].HoldsBackBasicAttack, Is.True);
             Assert.That(content.Classes[0].Skills, Is.EqualTo(new[] { "slash" }));
         }
 

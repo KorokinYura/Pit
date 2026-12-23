@@ -81,6 +81,8 @@ namespace Pit.Tests.Performance
         private const int SlowestTicks = MeasuredTicks / 100;
         private const int EnemiesPerSpreadLocation = 40;
         private const int TanksPerSpreadLocation = 4;
+        /// <summary>Tanks a location where the characters' decisions are to weigh in the tick.</summary>
+        private const int ManyTanks = 20;
         // The same 44 units a location, so many of them characters that many bows shoot at once.
         private const int EnemiesPerArcherLocation = 24;
         private const int ArchersPerLocation = 20;
@@ -217,6 +219,50 @@ namespace Pit.Tests.Performance
             Assert.That(run.SecondSpins, Is.GreaterThan(FewestSecondSpins), "second spins hit somebody");
             Assert.That(run.SecondStrikes, Is.GreaterThan(FewestSecondStrikes), "second blows of Double strike landed");
             run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The area crowd whose tanks all hold their basic attack back, so each decision also looks for the reach they wait at
+        /// (Plan 06 M6 Task 7).
+        /// </summary>
+        [Test]
+        public void WalledLocations_500Units_AreaSkillsHeldBack_TickUnderCeiling()
+        {
+            var run = AreaCrowd(holdsBack: true);
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("12 walled locations with area skills, basic attacks held back", run, millisecondsPerTick);
+            PrintAreaHits(run);
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
+            Assert.That(run.BasicAttacks, Is.Zero, "no tank swung its basic attack");
+            Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestAreas), "areas landed");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// What holding the basic attack back costs, system by system, with <see cref="ManyTanks"/> tanks a location: the swords
+        /// and the bursting bows, whose reach needs a line to check, each with the setting on and off.
+        /// </summary>
+        [Test]
+        public void HeldBackCrowds_BySystem_Printed()
+        {
+            foreach (bool holdsBack in new[] { false, true })
+            {
+                foreach (var (name, run) in new[] { ("area skills", AreaCrowd(ManyTanks, holdsBack)), ("bursting shots", BurstingCrowd(ManyTanks, holdsBack)) })
+                {
+                    var splits = new List<Dictionary<string, double>>();
+
+                    double millisecondsPerTick = run.Measure(splits);
+                    var average = Sum(splits);
+
+                    Print($"by system: 12 walled locations, {ManyTanks} tanks each, {name}, basic attacks {(holdsBack ? "held back" : "used")} (jobs completed after each system, so slower than a plain tick)", run, millisecondsPerTick);
+                    TestContext.WriteLine($"[Stress]   {run.BasicAttacks} basic attacks; average ms per tick: {Split(average, MeasuredTicks)}; of it {Striking(average, MeasuredTicks)}");
+                    Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(0), "areas landed");
+                    Assert.That(run.BasicAttacks > 0, Is.EqualTo(!holdsBack), name);
+                }
+            }
         }
 
         /// <summary>
@@ -2037,15 +2083,15 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>The walled crowd whose tanks loop the area skills in melee.</summary>
-        private CrowdRun AreaCrowd()
+        private CrowdRun AreaCrowd(int tanks = TanksPerSpreadLocation, bool holdsBack = false)
         {
-            return new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, arms: Swords());
+            return new CrowdRun(12, EnemiesPerSpreadLocation, tanks, _locationSize, walled: true, arms: Swords(holdsBack));
         }
 
         /// <summary>The provoked shooting crowd whose tanks loop Power shot that bursts.</summary>
-        private CrowdRun BurstingCrowd()
+        private CrowdRun BurstingCrowd(int tanks = TanksPerSpreadLocation, bool holdsBack = false)
         {
-            return new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, provoked: true, arms: BurstingBows());
+            return new CrowdRun(12, EnemiesPerSpreadLocation, tanks, _locationSize, walled: true, provoked: true, arms: BurstingBows(holdsBack));
         }
 
         /// <summary>The one crowded location whose tanks loop the area skills in melee.</summary>
@@ -2055,7 +2101,7 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>The shipped area skills in melee; the rats survive several blows, so one hit by a first spin is there for the second.</summary>
-        private CrowdArms Swords()
+        private CrowdArms Swords(bool holdsBack = false)
         {
             return new CrowdArms
             {
@@ -2063,6 +2109,7 @@ namespace Pit.Tests.Performance
                 Looped = new[] { "blade_storm", "cleave" },
                 LoopedByEverySecond = new[] { "double_strike" },
                 Upgrades = new[] { "second_spin" },
+                HoldsBackBasicAttack = holdsBack,
                 RatMaxHp = 300,
             };
         }
@@ -2074,13 +2121,14 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>The bow with a Power shot that bursts; the rats survive as much longer as the tanks hit harder (an estimate).</summary>
-        private CrowdArms BurstingBows()
+        private CrowdArms BurstingBows(bool holdsBack)
         {
             return new CrowdArms
             {
                 Weapon = BowContent.ShortBow,
                 Looped = new[] { ArcherContent.PowerShot },
                 Upgrades = new[] { ArcherContent.BurstingShot },
+                HoldsBackBasicAttack = holdsBack,
                 RatMaxHp = 2500,
             };
         }

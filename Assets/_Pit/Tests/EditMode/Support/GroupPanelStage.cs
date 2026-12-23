@@ -369,7 +369,7 @@ namespace Pit.Tests.Support
 
         private StatsWindowFactory CreateStatsFactory()
         {
-            return new StatsWindowFactory(Sim.World, Roster, Clock, HealEdits, ManaEdits, SearchEdits, Ui.Config, Parts.Facts, Tooltip);
+            return new StatsWindowFactory(Sim.World, Roster, Clock, HealEdits, ManaEdits, SearchEdits, CharacterOrders, Ui.Config, Parts.Facts, Tooltip);
         }
 
         /// <summary>A character's window, opened or brought to the front, and the frame that fills it: its view.</summary>

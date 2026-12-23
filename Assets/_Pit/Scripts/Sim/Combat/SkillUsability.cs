@@ -54,14 +54,10 @@ namespace Pit.Sim.Combat
         /// </summary>
         public SkillUseResult Check(Entity user, ref SkillBlob skill, ContentId itemId, BlobAssetReference<ContentBlob> content, uint tick)
         {
-            if (skill.IsToggle)
+            var lasting = CheckLasting(user, ref skill, content);
+            if (lasting != SkillUseResult.None)
             {
-                return SkillUseResult.IsToggle;
-            }
-
-            if (!AreRequirementsMet(user, ref skill, content))
-            {
-                return SkillUseResult.RequirementsNotMet;
+                return lasting;
             }
 
             var cooldowns = new SkillCooldownEditor(_cooldowns[user]);
@@ -71,12 +67,18 @@ namespace Pit.Sim.Combat
                 return SkillUseResult.OnCooldown;
             }
 
-            if (_mana.TryGetComponent(user, out var mana) && !skill.AtLevel(_levels.LevelOf(user, ref skill)).IsAffordable(mana.Current))
-            {
-                return SkillUseResult.NoMana;
-            }
+            var passing = CheckPassing(user, ref skill);
+            return passing != SkillUseResult.None ? passing : CheckItem(user, skill.Id, itemId, content);
+        }
 
-            return CheckItem(user, skill.Id, itemId, content);
+        /// <summary>
+        /// Check of a plain skill as if it were ready: None when nothing but its cooldown can refuse it now, so a user that waits
+        /// will get to use it.
+        /// </summary>
+        public SkillUseResult CheckBesidesCooldown(Entity user, ref SkillBlob skill, BlobAssetReference<ContentBlob> content)
+        {
+            var lasting = CheckLasting(user, ref skill, content);
+            return lasting != SkillUseResult.None ? lasting : CheckPassing(user, ref skill);
         }
 
         /// <summary>
@@ -115,6 +117,27 @@ namespace Pit.Sim.Combat
 
             var gear = _equipment.TryGetBuffer(user, out var equipment) ? requirements.GearOf(equipment, ref content.Value) : default;
             return requirements.AreMet(ref skill, gear);
+        }
+
+        /// <summary>The refusals waiting doesn't cure: IsToggle, then RequirementsNotMet.</summary>
+        private SkillUseResult CheckLasting(Entity user, ref SkillBlob skill, BlobAssetReference<ContentBlob> content)
+        {
+            if (skill.IsToggle)
+            {
+                return SkillUseResult.IsToggle;
+            }
+
+            return AreRequirementsMet(user, ref skill, content) ? SkillUseResult.None : SkillUseResult.RequirementsNotMet;
+        }
+
+        /// <summary>
+        /// The refusals waiting may cure, asked after the cooldown: NoMana, without the mana of the level the user knows the skill
+        /// at (a user without mana pays nothing).
+        /// </summary>
+        private SkillUseResult CheckPassing(Entity user, ref SkillBlob skill)
+        {
+            bool isShort = _mana.TryGetComponent(user, out var mana) && !skill.AtLevel(_levels.LevelOf(user, ref skill)).IsAffordable(mana.Current);
+            return isShort ? SkillUseResult.NoMana : SkillUseResult.None;
         }
     }
 }

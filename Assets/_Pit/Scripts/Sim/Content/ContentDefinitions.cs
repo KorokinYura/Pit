@@ -61,6 +61,8 @@ namespace Pit.Sim.Content
         public StatBlock GrowthPerLevel;
         public float BodyRadius;
         public string BasicAttackSkill = string.Empty;
+        /// <summary>A new character's autobattle holds back its basic attack while its looped attack skills cool down.</summary>
+        public bool HoldsBackBasicAttack;
         /// <summary>Known from the hire; never passive.</summary>
         public List<string> Skills = new List<string>();
         /// <summary>Learned later; none of them is also in <see cref="Skills"/>.</summary>

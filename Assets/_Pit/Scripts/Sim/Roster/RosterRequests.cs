@@ -163,6 +163,13 @@ namespace Pit.Sim.Roster
         public float Value;
     }
 
+    /// <summary>Sets a character's BasicAttackUse, anywhere.</summary>
+    public struct SetBasicAttackUseRequest : IComponentData
+    {
+        public Entity Character;
+        public bool IsHeldBack;
+    }
+
     /// <summary>Sets a character's whole look, anywhere; an unknown option or a beard on a female body is rejected.</summary>
     public struct SetAppearanceRequest : IComponentData
     {

@@ -19,6 +19,8 @@ namespace Pit.Tests.Support
 
         public List<(Entity Character, float Radius)> SearchRadii { get; } = new List<(Entity Character, float Radius)>();
 
+        public List<(Entity Character, bool IsHeldBack)> BasicAttackUses { get; } = new List<(Entity Character, bool IsHeldBack)>();
+
         public List<(Entity Character, ContentId Skill)> Learned { get; } = new List<(Entity Character, ContentId Skill)>();
 
         public List<(Entity Character, ContentId Skill)> Raised { get; } = new List<(Entity Character, ContentId Skill)>();
@@ -50,6 +52,11 @@ namespace Pit.Tests.Support
         public void SetSearchRadius(Entity character, float radius)
         {
             SearchRadii.Add((character, radius));
+        }
+
+        public void SetBasicAttackUse(Entity character, bool isHeldBack)
+        {
+            BasicAttackUses.Add((character, isHeldBack));
         }
 
         public void LearnSkill(Entity character, ContentId skillId)

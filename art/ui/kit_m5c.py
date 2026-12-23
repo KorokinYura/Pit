@@ -81,7 +81,7 @@ def sprites():
     for on, name in ((False, "checkbox"), (True, "checkbox_on")):
         for state, suffix in STATES:
             out.append((f"{name}{suffix}", checkbox(on, state), None,
-                        f"12x12, Simple: a settings switch, {'on' if on else 'off'} ({state}); the pressed bevel, "
+                        f"12x12, Simple: a check box, {'on' if on else 'off'} ({state}); the pressed bevel, "
                         "a light tick when on"))
     out.append(("category_pointer", category_pointer(), None,
                 "4x7, Simple: the chosen category's pointer toward the panel (settings.categories.pointer)"))

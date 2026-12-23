@@ -134,6 +134,7 @@ namespace Pit.Authoring
                 GrowthPerLevel = asset.GrowthPerLevel,
                 BodyRadius = asset.BodyRadius,
                 BasicAttackSkill = KeyOf(asset.BasicAttack),
+                HoldsBackBasicAttack = asset.HoldsBackBasicAttack,
                 Skills = KeysOf(asset.Skills),
                 Learnable = asset.Learnable.ConvertAll(entry => new LearnableSkillDefinition
                 {

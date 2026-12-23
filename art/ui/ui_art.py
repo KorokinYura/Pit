@@ -323,11 +323,11 @@ SKILLS = {'w': 380,
                    'note': 'a learnable skill: the Learn text button (button*) at the bottom right, on the needs line, '
                            'disabled until all is met'}}}
 STATS = {'w': 260,
- 'h': 410,
+ 'h': 426,
  'coords': 'x and y in the content rect (window.content), w and h of the whole window',
- 'note': "410 tall since Plan 06 M5 Task 2 (one more stat line, 12 px); 398 since M4 Task 4 (the third slider, 30 px); 368 "
+ 'note': "426 tall since Plan 06 M6 Task 7 (the basic attack's check box, 16 px); 410 since M5 Task 2 (one more stat line, 12 px); 398 since M4 Task 4 (the third slider, 30 px); 368 "
          "since M4 Task 1 (three more stat lines, 36 px; 332 since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, "
-         "was 300): 8 px of room under the last slider",
+         "was 300): 8 px of room under the check box",
  'level': {'x': 0, 'y': 0, 'h': 12, 'note': "'Level N' left (colors.text.title), the class's name right"},
  'xp': {'x': 0, 'y': 14, 'w': 246, 'h': 12, 'note': "bar_back with bar_xp inside (2 px inset), the value centered ('45/600')"},
  'health': {'x': 0, 'y': 28, 'w': 246, 'h': 12, 'note': 'bar_back with bar_health inside, the value centered'},
@@ -345,7 +345,12 @@ STATS = {'w': 260,
                                   'sprites': ['slider_thumb', 'slider_thumb_hover', 'slider_thumb_pressed',
                                               'slider_thumb_disabled']}},
              'note': 'the heal threshold, the mana threshold, then the search distance; each a label row and, 14 below it, the '
-                     'slider'}}
+                     'slider'},
+ 'basicAttack': {'y': 374, 'h': 12, 'box': 12, 'label': {'x': 18},
+                 'sprites': ['checkbox', 'checkbox_hover', 'checkbox_disabled',
+                             'checkbox_on', 'checkbox_on_hover', 'checkbox_on_disabled'],
+                 'note': "a check box under the sliders, a row of the content's width: the box and, 18 right of it, its "
+                         'label; checked while autobattle uses the basic attack between the looped skills'}}
 ENHANCEMENT = {'w': 260,
  'h': 282,
  'coords': 'x and y in the content rect (window.content), w and h of the whole window',

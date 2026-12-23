@@ -320,6 +320,32 @@ namespace Pit.Tests.UI
             Assert.That(prefab.GetComponent<StatsView>(), Is.Not.Null);
         }
 
+        /// <summary>
+        /// The two windows' check boxes: six looks swapped by the button, and the label, which takes the pointer from the box's
+        /// edge on, so nothing between the two is dead.
+        /// </summary>
+        [Test]
+        public void CheckBoxes_LooksAndLabel_AsManifest()
+        {
+            var place = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["stats"]!["basicAttack"]!;
+            var sprites = place["sprites"]!.Select(name => (string)name!).ToArray();
+            var windows = new[] { WindowId.Stats, WindowId.Settings };
+            var prefabs = Config().WindowPrefabs.Where(window => windows.Contains(window.Id)).ToArray();
+            Assert.That(prefabs, Has.Length.EqualTo(windows.Length), "precondition");
+            foreach (var window in prefabs)
+            {
+                var box = window.Prefab.GetComponentsInChildren<CheckBox>(true).Single();
+                Assert.That(new[] { box.Off, box.OffHover, box.OffDisabled, box.On, box.OnHover, box.OnDisabled }.Select(sprite => sprite.name), Is.EqualTo(sprites), window.Id.ToString());
+                Assert.That(box.transition, Is.EqualTo(Selectable.Transition.SpriteSwap), window.Id.ToString());
+
+                var label = box.GetComponentInChildren<TMP_Text>(true);
+                Assert.That(label.raycastTarget, Is.True, window.Id.ToString());
+                Assert.That(label.rectTransform.anchoredPosition.x, Is.EqualTo((float)place["label"]!["x"]!), window.Id.ToString());
+                float boxRight = box.image.rectTransform.anchoredPosition.x + box.image.rectTransform.rect.width;
+                Assert.That(label.rectTransform.anchoredPosition.x + label.raycastPadding.x, Is.EqualTo(boxRight), window.Id.ToString());
+            }
+        }
+
         [Test]
         public void EnhancementWindow_IsShipped()
         {
@@ -1708,8 +1734,9 @@ namespace Pit.Tests.UI
 
             if (prefab.GetComponent<StatsView>() != null)
             {
-                // The frame and its title, a stat's number, as wide as its row, which has a tooltip, and the sliders' tracks.
-                return new[] { "StatsWindow", "TitleBand", "Value", "Track", "Track", "Track" };
+                // The frame and its title, a stat's number, as wide as its row, which has a tooltip, the sliders' tracks
+                // and the check box's label, which is part of the check box.
+                return new[] { "StatsWindow", "TitleBand", "Value", "Track", "Track", "Track", "BasicAttackName" };
             }
 
             if (prefab.GetComponent<TopBarView>() != null)

@@ -92,7 +92,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(rat, new LastAttacker { Unit = hero, Tick = 7 }));
         }
 
-        /// <summary>What the interface's commands touch: a group's order and location, control, the skill bar and the manual order.</summary>
+        /// <summary>What the interface's commands touch: a group's order and location, control, the basic attack setting, the skill bar and the manual order.</summary>
         [Test]
         public void Hash_ChangesWith_GroupOrder_Control_SkillBar_ManualOrder()
         {
@@ -110,6 +110,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "group name", () => entities.SetComponentData(group, new GroupName { Value = "Wolves" }));
             AssertChangesHash(sim, "group location", () => entities.SetComponentData(group, new Group { Location = sim.GetLocation("field") }));
             AssertChangesHash(sim, "control", () => entities.SetComponentData(hero, new Control { Mode = ControlMode.Manual }));
+            AssertChangesHash(sim, "basic attack use", () => entities.SetComponentData(hero, new BasicAttackUse { IsHeldBack = true }));
             AssertChangesHash(sim, "bar skill", () => SetSlot(sim, hero, new SkillBarSlot { SkillId = new ContentId("drink_rage") }));
             AssertChangesHash(sim, "bar item", () => SetSlot(sim, hero, new SkillBarSlot { ItemId = new ContentId("rage_potion") }));
             AssertChangesHash(sim, "bar loop", () => SetSlot(sim, hero, new SkillBarSlot { ItemId = new ContentId("rage_potion"), IsLooped = true }));

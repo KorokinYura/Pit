@@ -53,6 +53,11 @@ namespace Pit.Commands
             _writer.Write(new SetSearchRadiusRequest { Character = character, Value = radius });
         }
 
+        public void SetBasicAttackUse(Entity character, bool isHeldBack)
+        {
+            _writer.Write(new SetBasicAttackUseRequest { Character = character, IsHeldBack = isHeldBack });
+        }
+
         public void LearnSkill(Entity character, ContentId skillId)
         {
             _writer.Write(new LearnSkillRequest { Character = character, SkillId = skillId });

@@ -19,6 +19,8 @@ namespace Pit.Tests.Performance
         public string[] LoopedByEverySecond = Array.Empty<string>();
         /// <summary>Shipped passives every tank knows that upgrade those skills.</summary>
         public string[] Upgrades = Array.Empty<string>();
+        /// <summary>Every tank holds its basic attack back between those skills.</summary>
+        public bool HoldsBackBasicAttack;
         /// <summary>0: the crowd content's.</summary>
         public int RatMaxHp;
 

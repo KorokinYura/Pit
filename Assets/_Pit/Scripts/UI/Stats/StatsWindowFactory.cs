@@ -1,3 +1,4 @@
+using Pit.Commands;
 using Pit.Presentation.Input;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Stats;
@@ -18,13 +19,14 @@ namespace Pit.UI.Stats
         private readonly HealThresholdEdits _heal;
         private readonly ManaThresholdEdits _mana;
         private readonly SearchRadiusEdits _search;
+        private readonly ICharacterCommandSender _commands;
         private readonly UiConfig _config;
         private readonly ContentFacts _facts;
         private readonly Tooltip _tooltip;
         // One for every window, owned by the world and disposed with it.
         private readonly EntityQuery _rules;
 
-        public StatsWindowFactory(World world, RosterReader roster, TickClock clock, HealThresholdEdits heal, ManaThresholdEdits mana, SearchRadiusEdits search, UiConfig config, ContentFacts facts, Tooltip tooltip)
+        public StatsWindowFactory(World world, RosterReader roster, TickClock clock, HealThresholdEdits heal, ManaThresholdEdits mana, SearchRadiusEdits search, ICharacterCommandSender commands, UiConfig config, ContentFacts facts, Tooltip tooltip)
         {
             _world = world;
             _roster = roster;
@@ -32,6 +34,7 @@ namespace Pit.UI.Stats
             _heal = heal;
             _mana = mana;
             _search = search;
+            _commands = commands;
             _config = config;
             _facts = facts;
             _tooltip = tooltip;
@@ -48,7 +51,7 @@ namespace Pit.UI.Stats
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             var content = view.GetComponent<StatsView>();
-            return new StatsController(content, character, new StatsReader(_world, _roster, _rules, character), _clock, _heal, _mana, _search);
+            return new StatsController(content, character, new StatsReader(_world, _roster, _rules, character), _clock, _heal, _mana, _search, _commands);
         }
     }
 }

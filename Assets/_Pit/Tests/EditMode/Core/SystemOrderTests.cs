@@ -184,12 +184,14 @@ namespace Pit.Tests.Core
 
         /// <summary>
         /// Mana comes back with the tick's heals: capped at the maximum the tick's stats give, before the damage and the
-        /// deaths. The settings of a character's sliders keep their slot after the crafts.
+        /// deaths. The settings of the stats window keep their slot after the crafts.
         /// </summary>
         [TestCase(typeof(RestoreManaSystem), typeof(Pit.Sim.Stats.RecalculateStatsSystem))]
         [TestCase(typeof(ApplyDamageSystem), typeof(RestoreManaSystem))]
         [TestCase(typeof(SetThresholdSystem), typeof(Pit.Sim.Crafting.CraftItemSystem))]
         [TestCase(typeof(SetSearchRadiusSystem), typeof(SetThresholdSystem))]
+        [TestCase(typeof(SetBasicAttackUseSystem), typeof(SetSearchRadiusSystem))]
+        [TestCase(typeof(SetGroupTacticsSystem), typeof(SetBasicAttackUseSystem))]
         public void ManaRestoreAndThresholds_HaveFixedSlots(Type later, Type earlier)
         {
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");

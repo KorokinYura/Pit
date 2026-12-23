@@ -33,6 +33,8 @@ namespace Pit.Sim.AI
     /// it the leader only when every living member is on its way, and RejoinArrivalSystem, earlier in the tick, has already
     /// ended the way of that one. With more unreachable enemies than DroppedTarget.Capacity, a walk toward a new target
     /// waits for the failed search's RepathTick (IsWalkHeld).
+    /// A character that holds back its basic attack (BasicAttackUse) fights at the reach of its looped attack skills instead
+    /// and only waits there between them, as long as one of them could strike once ready (LoopedSkills.TryFindAttackReach).
     /// Autobattle looks for enemies and loot only within the character's own SearchRadius (edge distance from its body).
     /// Every range is a SkillReach (CombatRules.ReachOf): melee range is checked through walls (as for enemies), a shot needs
     /// a clear line.
@@ -57,7 +59,8 @@ namespace Pit.Sim.AI
         public void OnCreate(ref SystemState state)
         {
             _characters = SystemAPI.QueryBuilder()
-                .WithAll<Character, PersistentId, LocalTransform, BodyRadius, LocationId, Control, SearchRadius>()
+                .WithAll<Character, PersistentId, LocalTransform, BodyRadius, LocationId, Control>()
+                .WithAll<SearchRadius, BasicAttackUse>()
                 .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot, EquipmentSlot>()
                 .WithAllRW<ManualOrder, DroppedTarget>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
@@ -149,6 +152,7 @@ namespace Pit.Sim.AI
                 Manas = SystemAPI.GetComponentLookup<Mana>(true),
                 ManaThresholds = SystemAPI.GetComponentLookup<ManaThreshold>(true),
                 SearchRadii = SystemAPI.GetComponentLookup<SearchRadius>(true),
+                BasicAttackUses = SystemAPI.GetComponentLookup<BasicAttackUse>(true),
                 Rejoining = SystemAPI.GetComponentLookup<Rejoining>(true),
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
                 DroppedTargets = SystemAPI.GetComponentLookup<DroppedTarget>(),
@@ -260,7 +264,17 @@ namespace Pit.Sim.AI
                 : GroupTargetMode.Defend;
             // Spread searches only from the character itself and, idle, stands: it keeps to no leader.
             var leader = mode == GroupTargetMode.Spread ? Entity.Null : ReachableLeader(character, group, map, ref context);
-            var target = _targets.FindReachableTarget(character, group, mode, leader, map, enemies, context.ReachOf(character, ref basicAttack), ref context);
+            var attackReach = default(SkillReach);
+            // Without an enemy there is nobody to wait for, so the bar is not read for it.
+            bool isHoldingBack = enemies.Length > 0
+                && context.BasicAttackUses[character].IsHeldBack
+                && _loopedSkills.TryFindAttackReach(character, ref context, out attackReach);
+            if (!isHoldingBack)
+            {
+                attackReach = context.ReachOf(character, ref basicAttack);
+            }
+
+            var target = _targets.FindReachableTarget(character, group, mode, leader, map, enemies, attackReach, ref context);
             if (context.Leaders.IsLeader(character, group))
             {
                 context.Leaders.SetLeaderTarget(group, target);
@@ -283,7 +297,14 @@ namespace Pit.Sim.AI
                 return;
             }
 
-            context.Engage(character, target, ref basicAttack, !IsWalkHeld(character, ref context));
+            bool mayWalk = !IsWalkHeld(character, ref context);
+            if (isHoldingBack)
+            {
+                context.Approach(character, target, attackReach, mayWalk);
+                return;
+            }
+
+            context.Engage(character, target, ref basicAttack, mayWalk);
         }
 
         /// <summary>

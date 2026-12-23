@@ -13,6 +13,7 @@ using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Collections;
@@ -113,6 +114,9 @@ namespace Pit.Tests.Performance
 
         /// <summary>How often the second blow of Double strike landed in the measured ticks.</summary>
         public int SecondStrikes => AreaHits.SecondHitsOf(DoubleStrike);
+
+        /// <summary>How many swings of a basic attack the tanks started in the measured ticks.</summary>
+        public int BasicAttacks { get; private set; }
 
         /// <summary>The enemies walking toward a target farther than their aggro range, after each measured tick.</summary>
         public List<int> FarChasers { get; } = new List<int>();
@@ -218,6 +222,7 @@ namespace Pit.Tests.Performance
                     }
 
                     LoopSkills(sim, members[t], t);
+                    sim.EntityManager.SetComponentData(members[t], new BasicAttackUse { IsHeldBack = _arms.HoldsBackBasicAttack });
                 }
 
                 for (int first = 0; first < members.Length; first += GroupSize)
@@ -264,6 +269,7 @@ namespace Pit.Tests.Performance
                 Reasons.Add(reasons.Count(sim));
                 Flying.Add(sim.CountEntitiesWith<Projectile>());
                 FarChasers.Add(CountFarChasers(sim, content));
+                BasicAttacks += CountBasicAttacks(sim);
                 if (_arms.IsShooting)
                 {
                     Lines.Look(sim);
@@ -386,6 +392,30 @@ namespace Pit.Tests.Performance
                     sim.RequestDamage(enemy, 1, source: tanks.ElementAt(turn % _tanksPerLocation));
                 }
             }
+        }
+
+        /// <summary>The tanks whose basic attack began in the last tick, one that already hit too.</summary>
+        private int CountBasicAttacks(SimTestWorld sim)
+        {
+            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+            int count = 0;
+            foreach (var tank in _tanks)
+            {
+                // A disabled Swing keeps its last values.
+                if (!sim.EntityManager.HasComponent<Swing>(tank))
+                {
+                    continue;
+                }
+
+                var swing = sim.EntityManager.GetComponentData<Swing>(tank);
+                int skill = content.FindSkill(swing.SkillId);
+                if (swing.StartTick == sim.CurrentTick && skill >= 0 && content.Skills[skill].IsBasicAttack)
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         /// <summary>See <see cref="FarChasers"/>; raises <see cref="FarthestChase"/>.</summary>
