@@ -36,6 +36,7 @@ namespace Pit.Sim.Content
                 entry.ImpactTicks = definition.ImpactTicks;
                 entry.ProjectileSpeed = definition.ProjectileSpeed;
                 entry.AreaRadius = definition.AreaRadius;
+                entry.ConeAngle = definition.ConeAngle;
                 entry.MaxTargets = definition.MaxTargets;
                 entry.EffectId = _keys.ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key);
                 entry.EffectChancePermille = definition.EffectChancePermille;
@@ -108,8 +109,8 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// An area radius is finite and ≥ 0, and above 0 only on a skill used on one enemy, around which it reaches; a cap
-        /// needs an area to cap. A skill on every enemy around reaches them within its Range, so it needs one. A basic attack
-        /// has one hit and no area, and a passive is never used.
+        /// needs an area to cap. A skill on every enemy around or in a cone reaches them within its Range, so it needs one, and a
+        /// cone alone has an angle, a half circle at most. A basic attack has one hit and no area, and a passive is never used.
         /// </summary>
         private void RejectBadArea(SkillDefinition definition, bool isBasicAttack)
         {
@@ -120,13 +121,19 @@ namespace Pit.Sim.Content
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has AreaRadius {radius.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle, a basic attack and a skill whose Target is not Enemy.");
             }
 
-            bool isAround = definition.Target == SkillTarget.EnemiesAround;
-            if (isAround && !(isUsed && definition.Range > 0f))
+            if (definition.IsAreaFromUser && !(isUsed && definition.Range > 0f))
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}': an EnemiesAround skill needs Range > 0, the radius it hits in, and is no passive skill, toggle or basic attack.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}': an {definition.Target} skill needs Range > 0, the distance it hits within, and is no passive skill, toggle or basic attack.");
             }
 
-            if (definition.MaxTargets < 0 || (definition.MaxTargets > 0 && !isAround && radius <= 0f))
+            int angle = definition.ConeAngle;
+            bool isConeAngle = angle >= ContentBlobBuilder.MinConeAngle && angle <= ContentBlobBuilder.MaxConeAngle;
+            if (definition.Target == SkillTarget.EnemiesInCone ? !isConeAngle : angle != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has ConeAngle {angle}; it must be {ContentBlobBuilder.MinConeAngle}…{ContentBlobBuilder.MaxConeAngle} on an EnemiesInCone skill, and 0 on any other.");
+            }
+
+            if (definition.MaxTargets < 0 || (definition.MaxTargets > 0 && !definition.IsAreaFromUser && radius <= 0f))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has MaxTargets {definition.MaxTargets}; it must be ≥ 0, and 0 on a skill without an area.");
             }
@@ -578,7 +585,8 @@ namespace Pit.Sim.Content
         private void RejectLongReach(string enemyKey, string skillKey, List<SkillDefinition> skills, float minSearchRadius)
         {
             var skill = skills.Find(definition => definition.Key == skillKey);
-            // Range ends at the target's edge and the area starts at its center, so the target's body lies between the two.
+            // Range ends at the target's edge and the area starts at its center, so the target's body lies between the two. An
+            // area from the user, a cone too, hits nobody whose edge is beyond its Range of the user's.
             float reach = skill.AreaRadius > 0f ? skill.Range + ContentBlobBuilder.MaxNarrowBodyRadius + skill.AreaRadius : skill.Range;
             if (skill.IsUsedOnEnemies && reach > minSearchRadius)
             {

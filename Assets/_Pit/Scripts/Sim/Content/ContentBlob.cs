@@ -336,6 +336,8 @@ namespace Pit.Sim.Content
         public float ProjectileSpeed;
         /// <summary>On an Enemy skill: tiles from the point of the hit to a body's edge within which every enemy is hit; 0: no area.</summary>
         public float AreaRadius;
+        /// <summary>On an EnemiesInCone skill: the whole opening of its cone, in degrees; else 0.</summary>
+        public int ConeAngle;
         /// <summary>The most enemies one area hits, the nearest first; 0: no cap.</summary>
         public int MaxTargets;
         public ContentId EffectId;
@@ -372,8 +374,11 @@ namespace Pit.Sim.Content
         /// <summary>Its hit, landing at the impact, also lands on the enemies around its target; a shot's doesn't.</summary>
         public bool HitsAroundTarget => AreaRadius > 0f && !IsShot;
 
-        /// <summary>An attack: its hit lands on enemies of the user, on one it names or on every one around it.</summary>
-        public bool IsUsedOnEnemies => Target == SkillTarget.Enemy || Target == SkillTarget.EnemiesAround;
+        /// <summary>An attack: its hit lands on enemies of the user, on one it names, on every one around it or in front of it.</summary>
+        public bool IsUsedOnEnemies => Target == SkillTarget.Enemy || IsAreaFromUser;
+
+        /// <summary>Its hit is an area that starts at the user, around it or a cone in front of it; it lands on whoever is there.</summary>
+        public bool IsAreaFromUser => Target == SkillTarget.EnemiesAround || Target == SkillTarget.EnemiesInCone;
 
         /// <summary>Restores HP on every level: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => Levels[0].Heals;

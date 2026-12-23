@@ -286,13 +286,14 @@ namespace Pit.Tests.AI
             Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(nearest));
         }
 
-        /// <summary>An area skill around the user (Plan 06 M6) is refused as a blow is, and used as soon as anybody is around.</summary>
-        [Test]
-        public void HandUse_AreaSkill_NobodyNear_SaysSo()
+        /// <summary>An area skill that starts at its user (Plan 06 M6) is refused as a blow is, and used as soon as anybody is near.</summary>
+        [TestCase(AreaContent.Spin)]
+        [TestCase(AreaContent.Sweep)]
+        public void HandUse_AreaSkill_NobodyNear_SaysSo(string skill)
         {
             using var sim = HandUseWorld(new AreaContent().Add(Content()));
             var hero = Hero(sim);
-            PutSkill(sim, hero, Slot, AreaContent.Spin);
+            PutSkill(sim, hero, Slot, skill);
             var rat = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
             sim.Tick();
 
@@ -300,14 +301,14 @@ namespace Pit.Tests.AI
             sim.Tick();
 
             AssertRefused(sim, hero, "No target in range.");
-            AssertNotUsed(sim, hero, AreaContent.Spin);
+            AssertNotUsed(sim, hero, skill);
 
             sim.Teleport(rat, new float2(3f, 1.5f));
             sim.Tick();
             Click(sim, hero, Slot);
             sim.Tick();
 
-            AssertUsedNow(sim, hero, AreaContent.Spin);
+            AssertUsedNow(sim, hero, skill);
             Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(rat), "the view turns to it");
         }
 

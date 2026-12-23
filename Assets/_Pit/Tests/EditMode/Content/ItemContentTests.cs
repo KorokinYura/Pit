@@ -448,8 +448,8 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The shipped bound skills (M2 Task 2): whirlwind and blade_storm need a sword or an axe, one- or two-handed;
-        /// toughness heavy armor. Nothing else ships bound yet but the bow skills.
+        /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm and cleave need a sword or an axe, one- or
+        /// two-handed; toughness heavy armor. Nothing else ships bound yet but the bow skills.
         /// </summary>
         [Test]
         public void ShippedSkills_WhirlwindNeedsSwordOrAxe_ToughnessHeavyArmor()
@@ -457,7 +457,7 @@ namespace Pit.Tests.Content
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             ref var toughness = ref content.Skills[content.FindSkill(new ContentId("toughness"))];
-            var blades = new[] { new ContentId("whirlwind"), new ContentId("blade_storm") };
+            var blades = new[] { new ContentId("whirlwind"), new ContentId("blade_storm"), new ContentId("cleave") };
             var swordsAndAxes = WeaponType.OneHandedSword | WeaponType.TwoHandedSword | WeaponType.OneHandedAxe | WeaponType.TwoHandedAxe;
 
             foreach (var id in blades)
@@ -711,8 +711,9 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The warrior's skill levels (Plan 06 M3 Task 4, placeholders): Whirlwind and Battle cry 5 levels, Second wind,
-        /// Toughness, the two stances and Blade storm 3, its other skills one; each level's needs never go down from the previous level's (the character's level
-        /// and the gold), its values never weaken, and the cooldown stays level 1's (Yura: the same on every level for now).
+        /// Toughness, the two stances, Blade storm and Cleave 3, its other skills one; each level's needs never go down from the
+        /// previous level's (the character's level and the gold), its values never weaken, and the cooldown stays level 1's
+        /// (Yura: the same on every level for now).
         /// </summary>
         [Test]
         public void WarriorSkillLevels()
@@ -720,7 +721,7 @@ namespace Pit.Tests.Content
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
-            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3), ("berserker_stance", 3), ("guard_stance", 3), ("blade_storm", 3) };
+            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3), ("berserker_stance", 3), ("guard_stance", 3), ("blade_storm", 3), ("cleave", 3) };
             foreach (var (key, levels) in expected)
             {
                 ref var skill = ref content.Skills[content.FindSkill(new ContentId(key))];
@@ -847,6 +848,35 @@ namespace Pit.Tests.Content
             Assert.That(NeedsOf(warrior.Learnable[learnable].Needs), Is.EqualTo((5, 800, true)));
             Assert.That(NeedsOf(storm.AtLevel(2).Needs), Is.EqualTo((8, 1000, true)));
             Assert.That(NeedsOf(storm.AtLevel(3).Needs), Is.EqualTo((11, 2000, true)));
+        }
+
+        /// <summary>
+        /// Cleave (Yura, 2026-12-23: the cone, 90 degrees, 2 tiles, 100%; the rest placeholders): an area skill in front of the
+        /// warrior, with Whirlwind's weapons, learned for gold.
+        /// </summary>
+        [Test]
+        public void Warrior_LearnsCleave()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            int index = content.FindSkill(new ContentId("cleave"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "cleave ships");
+            ref var cleave = ref content.Skills[index];
+            Assert.That((cleave.Target, cleave.Range, cleave.ConeAngle, cleave.MaxTargets, cleave.Kind, cleave.ImpactTicks), Is.EqualTo((SkillTarget.EnemiesInCone, 2f, 90, 0, SkillKind.Physical, 5)));
+            Assert.That(cleave.Weapons, Is.EqualTo(content.Skills[content.FindSkill(new ContentId("whirlwind"))].Weapons));
+            Assert.That(cleave.MaxLevel, Is.EqualTo(3));
+            Assert.That((cleave.AtLevel(1).DamagePercent, cleave.AtLevel(2).DamagePercent, cleave.AtLevel(3).DamagePercent), Is.EqualTo((100, 115, 130)));
+            for (int level = 1; level <= 3; level++)
+            {
+                Assert.That((cleave.AtLevel(level).ManaCost, cleave.AtLevel(level).CooldownTicks), Is.EqualTo((10, 60)), $"level {level}");
+            }
+
+            int learnable = warrior.FindLearnable(cleave.Id);
+            Assert.That(learnable, Is.GreaterThanOrEqualTo(0), "the warrior learns it");
+            Assert.That(NeedsOf(warrior.Learnable[learnable].Needs), Is.EqualTo((3, 400, true)));
+            Assert.That(NeedsOf(cleave.AtLevel(2).Needs), Is.EqualTo((6, 700, true)));
+            Assert.That(NeedsOf(cleave.AtLevel(3).Needs), Is.EqualTo((9, 1400, true)));
         }
 
         /// <summary>

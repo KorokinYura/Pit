@@ -56,7 +56,7 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Self and Group: the character itself. Enemy and EnemiesAround: <paramref name="attackTarget"/> (the living enemy
+        /// Self and Group: the character itself. A skill used on enemies: <paramref name="attackTarget"/> (the living enemy
         /// here its attack order names, Entity.Null without one) while the skill's reach covers it, else the nearest enemy it
         /// covers, else, for a shot whose line to all of them is blocked, the nearest in range, which the swing start then
         /// refuses (NoClearLine). Ally: the living member of its group in this location and in range, itself included, with
@@ -73,6 +73,7 @@ namespace Pit.Sim.AI
 
                 case SkillTarget.Enemy:
                 case SkillTarget.EnemiesAround:
+                case SkillTarget.EnemiesInCone:
                     return PickEnemy(character, attackTarget, reach);
 
                 case SkillTarget.Ally:

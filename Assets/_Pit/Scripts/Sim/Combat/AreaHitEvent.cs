@@ -14,7 +14,7 @@ namespace Pit.Sim.Combat
         public Entity Source;
         public ContentId SkillId;
         public int LocationIndex;
-        /// <summary>World position of the area's middle: the user's for EnemiesAround, else the target's.</summary>
+        /// <summary>World position of the area's middle: the user's for EnemiesAround and EnemiesInCone (the cone's tip), else the target's.</summary>
         public float2 Position;
         /// <summary>The way a cone points, a unit vector along the ground; zero for a round area.</summary>
         public float2 Direction;

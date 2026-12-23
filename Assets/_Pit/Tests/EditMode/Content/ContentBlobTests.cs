@@ -423,14 +423,15 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// An enemy's area counts with its range (Plan 06 M6), and so does the body between them, up to 0.5 of a character: the
-        /// range ends at the target's edge, the area starts at its center.
+        /// An enemy's area counts with its range (Plan 06 M6), and so does the target's body, up to the cap of a character's
+        /// (`MaxNarrowBodyRadius`): the range ends at the target's edge, the area starts at its center. An area that starts at
+        /// the enemy itself, a cone too, ends its range from the enemy's edge, so the range is all it reaches.
         /// </summary>
         [Test]
         public void Build_EnemyAreaAboveMinSearchRadius_Throws()
         {
             var rules = new DecisionRules { DefaultSearchRadius = 8f, MinSearchRadius = 3f, MaxSearchRadius = 20f };
-            foreach (var (key, range, radius, isRefused) in new[] { (AreaContent.Blast, 2f, 0.5f, false), (AreaContent.Blast, 2f, 1f, true), (AreaContent.Spin, 3f, 0f, false), (AreaContent.Spin, 3.5f, 0f, true) })
+            foreach (var (key, range, radius, isRefused) in new[] { (AreaContent.Blast, 2f, 0.5f, false), (AreaContent.Blast, 2f, 1f, true), (AreaContent.Spin, 3f, 0f, false), (AreaContent.Spin, 3.5f, 0f, true), (AreaContent.Sweep, 3f, 0f, false), (AreaContent.Sweep, 3.5f, 0f, true) })
             {
                 var definitions = Areas();
                 (Skill(definitions, key).Range, Skill(definitions, key).AreaRadius) = (range, radius);
@@ -676,10 +677,13 @@ namespace Pit.Tests.Content
 
             ref var spin = ref content.Value.Skills[content.Value.FindSkill(new ContentId(AreaContent.Spin))];
             ref var blast = ref content.Value.Skills[content.Value.FindSkill(new ContentId(AreaContent.Blast))];
+            ref var sweep = ref content.Value.Skills[content.Value.FindSkill(new ContentId(AreaContent.Sweep))];
             ref var slash = ref content.Value.Skills[content.Value.FindSkill(new ContentId("slash"))];
             ref var cry = ref content.Value.Skills[content.Value.FindSkill(new ContentId("battle_cry"))];
             Assert.That((spin.AreaRadius, spin.MaxTargets, spin.IsUsedOnEnemies), Is.EqualTo((0f, 5, true)));
             Assert.That((blast.AreaRadius, blast.MaxTargets, blast.IsUsedOnEnemies), Is.EqualTo((AreaContent.BlastRadius, 0, true)));
+            Assert.That((sweep.AreaRadius, sweep.ConeAngle, sweep.IsUsedOnEnemies), Is.EqualTo((0f, AreaContent.SweepAngle, true)));
+            Assert.That((spin.IsAreaFromUser, sweep.IsAreaFromUser, blast.IsAreaFromUser, slash.IsAreaFromUser), Is.EqualTo((true, true, false, false)));
             Assert.That((slash.AreaRadius, slash.IsUsedOnEnemies, cry.IsUsedOnEnemies), Is.EqualTo((0f, true, false)));
         }
 
@@ -729,6 +733,38 @@ namespace Pit.Tests.Content
             Around(harmless, "whirlwind").DamagePercent = 0;
             Skill(harmless, "whirlwind").Effect = "poison";
             Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(harmless).Dispose(), "it may deal damage, it needn't");
+        }
+
+        /// <summary>A cone's opening is 10 to 180 degrees and nothing else has one; the rest is asked as of a skill around its user.</summary>
+        [Test]
+        public void Build_BadCone_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Cone(definitions, "whirlwind").ConeAngle = 0, "'whirlwind' has ConeAngle"),
+                (definitions => Cone(definitions, "whirlwind").ConeAngle = 9, "'whirlwind' has ConeAngle"),
+                (definitions => Cone(definitions, "whirlwind").ConeAngle = 181, "'whirlwind' has ConeAngle"),
+                (definitions => Cone(definitions, "whirlwind").ConeAngle = -90, "'whirlwind' has ConeAngle"),
+                (definitions => Skill(definitions, "whirlwind").ConeAngle = 90, "'whirlwind' has ConeAngle"),
+                (definitions => Around(definitions, "whirlwind").ConeAngle = 90, "'whirlwind' has ConeAngle"),
+                (definitions => Skill(definitions, "battle_cry").ConeAngle = 90, "'battle_cry' has ConeAngle"),
+                (definitions => Cone(definitions, "whirlwind").AreaRadius = 1f, "'whirlwind' has AreaRadius"),
+                (definitions => Cone(definitions, "whirlwind").Range = 0f, "'whirlwind'"),
+                (definitions => Cone(definitions, "whirlwind").ProjectileSpeed = 12f, "'whirlwind' has ProjectileSpeed"),
+                (definitions => (Cone(definitions, "whirlwind").DamagePercent, Skill(definitions, "whirlwind").HealPercent) = (0, 10), "'whirlwind' heals"),
+                (definitions => (Cone(definitions, "whirlwind").DamagePercent, Skill(definitions, "whirlwind").ManaPercent) = (0, 10), "'whirlwind' restores"),
+                (definitions => Cone(definitions, "slash"), "'slash'"),
+                (definitions => Cone(definitions, "toughness").Range = 1f, "'toughness'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+
+            foreach (int angle in new[] { 10, 180 })
+            {
+                var cone = new TestContent().Create();
+                (Cone(cone, "whirlwind").ConeAngle, Skill(cone, "whirlwind").MaxTargets) = (angle, 3);
+                Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(cone).Dispose(), $"{angle} degrees");
+            }
         }
 
         /// <summary>A projectile speed is finite and never negative, and only an active Enemy skill that is no toggle flies.</summary>
@@ -2123,6 +2159,14 @@ namespace Pit.Tests.Content
         {
             var skill = Skill(definitions, key);
             skill.Target = SkillTarget.EnemiesAround;
+            return skill;
+        }
+
+        /// <summary>The skill, made one that hits every enemy in a cone of 90 degrees.</summary>
+        private SkillDefinition Cone(ContentDefinitions definitions, string key)
+        {
+            var skill = Skill(definitions, key);
+            (skill.Target, skill.ConeAngle) = (SkillTarget.EnemiesInCone, 90);
             return skill;
         }
 

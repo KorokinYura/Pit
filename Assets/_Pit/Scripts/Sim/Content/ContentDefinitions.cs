@@ -124,8 +124,13 @@ namespace Pit.Sim.Content
         /// </summary>
         public float AreaRadius;
         /// <summary>
+        /// The whole opening, in degrees, of the cone an EnemiesInCone skill hits; ContentBlobBuilder.MinConeAngle…MaxConeAngle
+        /// on such a skill, 0 on any other.
+        /// </summary>
+        public int ConeAngle;
+        /// <summary>
         /// The most enemies one area hits, the nearest first (the target before all); 0: no cap. ≥ 0; above 0 only on a skill
-        /// with an area (AreaRadius or EnemiesAround).
+        /// with an area (AreaRadius, EnemiesAround or EnemiesInCone).
         /// </summary>
         public int MaxTargets;
         public string? Effect;
@@ -176,7 +181,10 @@ namespace Pit.Sim.Content
         };
 
         /// <summary>An attack: its hit lands on enemies of the user; see SkillBlob.IsUsedOnEnemies.</summary>
-        public bool IsUsedOnEnemies => Target == SkillTarget.Enemy || Target == SkillTarget.EnemiesAround;
+        public bool IsUsedOnEnemies => Target == SkillTarget.Enemy || IsAreaFromUser;
+
+        /// <summary>Its hit is an area that starts at the user; see SkillBlob.IsAreaFromUser.</summary>
+        public bool IsAreaFromUser => Target == SkillTarget.EnemiesAround || Target == SkillTarget.EnemiesInCone;
 
         /// <summary>Restores HP on every level: see <see cref="SkillLevelDefinition.Heals"/>.</summary>
         public bool Heals => FirstLevel.Heals;

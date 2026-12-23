@@ -1,10 +1,8 @@
-using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
-using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
@@ -21,17 +19,13 @@ namespace Pit.Tests.Combat
 {
     /// <summary>
     /// Area hits (Plan 06 M6): spin hits every enemy within 1 tile of its user's edge, blast every enemy within 1 tile of its
-    /// target's center (AreaContent). The hero stands in the middle of the arena, bodies are 0.3 in radius, so spin reaches
-    /// centers 1.6 away and blast's area centers 1.3 away.
+    /// target's center (AreaContent). From the middle of the arena spin reaches centers 1.6 away, and blast's area reaches
+    /// centers 1.3 away from its target's.
     /// </summary>
-    public sealed class AreaHitTests
+    public sealed class AreaHitTests : AreaHitFixture
     {
-        private const string Arena = "arena";
         private const string Spin = AreaContent.Spin;
         private const string Blast = AreaContent.Blast;
-        /// <summary>12 attack against no defense.</summary>
-        private const int Damage = 12;
-        private static readonly float2 Center = new float2(5.5f, 5.5f);
 
         [Test]
         public void Around_HitsEveryEnemyInRadius()
@@ -125,7 +119,7 @@ namespace Pit.Tests.Combat
 
             Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.OutOfRange));
             Assert.That(sim.EntityManager.GetComponentData<Mana>(hero).Current, Is.EqualTo(mana));
-            Assert.That(sim.EntityManager.GetBuffer<SkillCooldown>(hero).AsNativeArray().ToArray().Any(cooldown => cooldown.SkillId == new ContentId(Spin)), Is.False, "no cooldown");
+            Assert.That(IsCoolingDown(sim, hero, Spin), Is.False, "no cooldown");
             Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False);
             Assert.That(Areas(sim), Is.Empty);
         }
@@ -148,7 +142,7 @@ namespace Pit.Tests.Combat
 
             Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "landed");
             Assert.That(Lost(sim, rat), Is.Zero);
-            Assert.That(sim.EntityManager.GetBuffer<SkillCooldown>(hero).AsNativeArray().ToArray().Any(cooldown => cooldown.SkillId == new ContentId(Spin)), Is.True, "the cooldown stays spent");
+            Assert.That(IsCoolingDown(sim, hero, Spin), Is.True, "the cooldown stays spent");
             Assert.That(Areas(sim), Has.Length.EqualTo(1), "it is still seen");
         }
 
@@ -184,13 +178,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void EachTarget_RollsOwnDamageAndCrit()
         {
-            var content = AreaSkills();
-            var warrior = content.Classes.Find(definition => definition.Key == "warrior");
-            (warrior.BaseStats.PhysicalCritChance, warrior.BaseStats.PhysicalCritPower) = (500, 200);
-            using var sim = NewSim(content);
-            var rules = sim.GetSingleton<CombatRules>();
-            rules.DamageSpreadPercent = 50;
-            sim.SetSingleton(rules);
+            using var sim = NewRollingSim();
             var hero = Hero(sim);
             Ring(sim, 8);
 
@@ -346,7 +334,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void SameSeed_SameResult()
         {
-            Assert.That(Fight(), Is.EqualTo(Fight()));
+            Assert.That(Fight(Spin, hits: 24), Is.EqualTo(Fight(Spin, hits: 24)));
         }
 
         /// <summary>CollectArea around the middle of the arena, into a list that holds something already.</summary>
@@ -368,117 +356,6 @@ namespace Pit.Tests.Combat
             var found = targets.AsArray().ToArray();
             targets.Dispose();
             return found;
-        }
-
-        /// <summary>The damage of three spins among eight rats, in the order it landed.</summary>
-        private (int Amount, bool IsCritical, float2 Position)[] Fight()
-        {
-            var content = AreaSkills();
-            var warrior = content.Classes.Find(definition => definition.Key == "warrior");
-            (warrior.BaseStats.PhysicalCritChance, warrior.BaseStats.PhysicalCritPower) = (500, 200);
-            using var sim = NewSim(content);
-            var rules = sim.GetSingleton<CombatRules>();
-            rules.DamageSpreadPercent = 50;
-            sim.SetSingleton(rules);
-            var hero = Hero(sim);
-            Ring(sim, 8);
-            var landed = new List<(int, bool, float2)>();
-            for (int use = 0; use < 3; use++)
-            {
-                Use(sim, hero, Spin, Entity.Null);
-                landed.AddRange(Hits(sim).Select(hit => (hit.Amount, hit.IsCritical, hit.Position)));
-                sim.Tick(10);
-            }
-
-            Assert.That(landed, Has.Count.EqualTo(24), "precondition: every spin hit all of them");
-            return landed.ToArray();
-        }
-
-        /// <summary>The test content with the area skills and rats no test kills but the one that says so.</summary>
-        private ContentDefinitions AreaSkills(int ratHealth = 100_000)
-        {
-            var content = new AreaContent().Add(new TestContent().Create());
-            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = ratHealth;
-            return content;
-        }
-
-        private SkillDefinition Skill(ContentDefinitions content, string key)
-        {
-            return content.Skills.Find(skill => skill.Key == key);
-        }
-
-        /// <summary>A world where nobody decides: only the tests' orders are carried out.</summary>
-        private SimTestWorld NewSim(ContentDefinitions? content = null)
-        {
-            return new SimTestWorld(content ?? AreaSkills(), decisions: false);
-        }
-
-        /// <summary>A warrior alone in the middle of the arena.</summary>
-        private Entity Hero(SimTestWorld sim)
-        {
-            var hero = sim.Hire("hero", "warrior");
-            sim.SendGroup(sim.CreateGroup(hero), Arena);
-            sim.Teleport(hero, Center);
-            return hero;
-        }
-
-        private Entity[] Rats(SimTestWorld sim, params float2[] positions)
-        {
-            return positions.Select(position => sim.SpawnEnemy("rat", Arena, position)).ToArray();
-        }
-
-        /// <summary>Rats in a circle around the middle, all in spin's reach and none touching another.</summary>
-        private Entity[] Ring(SimTestWorld sim, int count)
-        {
-            return Rats(sim, Enumerable.Range(0, count).Select(i => Center + 1.3f * new float2(math.cos(i * 2f * math.PI / count), math.sin(i * 2f * math.PI / count))).ToArray());
-        }
-
-        /// <summary>
-        /// Orders the skill and runs the tick that starts it, in which one without ImpactTicks lands. A tick goes first: the
-        /// sensor reads the last physics step, which knows no body made or moved since.
-        /// </summary>
-        private void Use(SimTestWorld sim, Entity user, string skill, Entity target)
-        {
-            sim.Tick();
-            sim.OrderSkill(user, skill, target);
-            sim.Tick();
-        }
-
-        private SkillUseResult Result(SimTestWorld sim, Entity unit)
-        {
-            return sim.EntityManager.GetComponentData<LastSkillResult>(unit).Value;
-        }
-
-        private int Lost(SimTestWorld sim, Entity unit)
-        {
-            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value.MaxHp - sim.EntityManager.GetComponentData<Health>(unit).Current;
-        }
-
-        private T[] Events<T>(SimTestWorld sim) where T : unmanaged, IComponentData
-        {
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<T>());
-            using var events = query.ToComponentDataArray<T>(Allocator.Temp);
-            return events.ToArray();
-        }
-
-        private HitEvent[] Hits(SimTestWorld sim)
-        {
-            return Events<HitEvent>(sim);
-        }
-
-        private AreaHitEvent[] Areas(SimTestWorld sim)
-        {
-            return Events<AreaHitEvent>(sim);
-        }
-
-        private void AssertArea(SimTestWorld sim, Entity source, string skill, Entity middle)
-        {
-            var areas = Areas(sim);
-            Assert.That(areas, Has.Length.EqualTo(1), skill);
-            int arena = sim.EntityManager.GetComponentData<Location>(sim.GetLocation(Arena)).Index;
-            Assert.That((areas[0].Source, areas[0].SkillId, areas[0].LocationIndex), Is.EqualTo((source, new ContentId(skill), arena)));
-            Assert.That(math.distance(areas[0].Position, sim.ToWorld(Arena, sim.LocalPosition(middle))), Is.LessThan(0.01f), "its middle");
-            Assert.That(areas[0].Direction, Is.EqualTo(float2.zero), "round");
         }
     }
 }

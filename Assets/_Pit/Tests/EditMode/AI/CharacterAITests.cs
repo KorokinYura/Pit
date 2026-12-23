@@ -236,17 +236,14 @@ namespace Pit.Tests.AI
         [Test]
         public void Autobattle_BladeStorm_OneEnemy_Used()
         {
-            var content = new ArcherContent().CreateShipped();
-            content.Locations = new TestContent().Create().Locations;
-            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = TargetHealth;
-            using var sim = new SimTestWorld(content, enemyDecisions: false);
-            var hero = Solo(sim, "arena");
-            sim.Equip(hero, "rusty_sword", 0);
-            sim.SetKnownLevel(hero, "blade_storm", 1);
-            sim.PutOnBar(hero, 0, "blade_storm", isLooped: true);
-            sim.SpawnEnemy("rat", "arena", new float2(3.5f, 1.5f));
+            AssertUsedOnOneRat("blade_storm");
+        }
 
-            Assert.That(sim.SkillsSwung(hero, 50), Does.Contain(Id("blade_storm")));
+        /// <summary>The shipped Cleave too, on the target its reach covers.</summary>
+        [Test]
+        public void Autobattle_Cleave_Used()
+        {
+            AssertUsedOnOneRat("cleave");
         }
 
         /// <summary>
@@ -946,6 +943,22 @@ namespace Pit.Tests.AI
                 sim.Dispose();
                 throw;
             }
+        }
+
+        /// <summary>A warrior with a sword that knows the shipped skill and loops it swings it at the one rat near it.</summary>
+        private void AssertUsedOnOneRat(string skill)
+        {
+            var content = new ArcherContent().CreateShipped();
+            content.Locations = new TestContent().Create().Locations;
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = TargetHealth;
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            var hero = Solo(sim, "arena");
+            sim.Equip(hero, "rusty_sword", 0);
+            sim.SetKnownLevel(hero, skill, 1);
+            sim.PutOnBar(hero, 0, skill, isLooped: true);
+            sim.SpawnEnemy("rat", "arena", new float2(3.5f, 1.5f));
+
+            Assert.That(sim.SkillsSwung(hero, 50), Does.Contain(Id(skill)));
         }
 
         private ContentId Id(string key)

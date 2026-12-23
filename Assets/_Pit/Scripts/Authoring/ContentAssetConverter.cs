@@ -170,6 +170,7 @@ namespace Pit.Authoring
                 ImpactTicks = asset.ImpactTicks,
                 ProjectileSpeed = asset.ProjectileSpeed,
                 AreaRadius = asset.AreaRadius,
+                ConeAngle = asset.ConeAngle,
                 MaxTargets = asset.MaxTargets,
                 Effect = asset.Effect != null ? asset.Effect.name : null,
                 EffectChancePermille = asset.EffectChancePermille,

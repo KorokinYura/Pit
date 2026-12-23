@@ -19,14 +19,15 @@ namespace Pit.Sim.Combat
     /// Executes each living unit's ActionIntent once by starting a swing: a unit still swinging gets Swinging; otherwise
     /// SkillUsability says whether the user can use the skill now (its cooldown, its mana, the intent's item), then
     /// SkillHits whether the skill reaches a target now (self, an enemy or ally in range, with a clear line there for a
-    /// shot, any enemy around, or the user's group in its location) and, for a buff and nothing more, whether any of them
-    /// would take it (StrongerEffectActive when none would: exclusive buffs), before any cooldown, mana or item is spent.
-    /// A usable intent starts the cooldown, takes the skill's mana cost (not given back when the hit is wasted; a user
-    /// without mana, an enemy, pays none), uses up one item and enables the user's Swing, whose impact comes after the
-    /// skill's ImpactTicks scaled by the user's AttackSpeed (basic attack, Physical) or CastSpeed (Magic), or at
-    /// once for an intent with an item; SkillImpactSystem lands it. The swing counts at the level SkillLevels gives when it
-    /// starts (the item's EffectPriority for an intent with an item, whose use skill has one level): the cooldown and the
-    /// cost are that level's, and Swing.Level keeps it for the impact.
+    /// shot, any enemy around or in the cone toward the intent's target, whose direction the swing keeps, or the user's
+    /// group in its location) and, for a buff and nothing more, whether any of them would take it (StrongerEffectActive
+    /// when none would: exclusive buffs), before any cooldown, mana or item is spent. A usable intent starts the
+    /// cooldown, takes the skill's mana cost (not given back when the hit is wasted; a user without mana, an enemy, pays
+    /// none), uses up one item and enables the user's Swing, whose impact comes after the skill's ImpactTicks scaled by
+    /// the user's AttackSpeed (basic attack, Physical) or CastSpeed (Magic), or at once for an intent with an item;
+    /// SkillImpactSystem lands it. The swing counts at the level SkillLevels gives when it starts (the item's
+    /// EffectPriority for an intent with an item, whose use skill has one level): the cooldown and the cost are that
+    /// level's, and Swing.Level keeps it for the impact.
     /// The outcome goes to LastSkillResult; the intent is always disabled.
     /// Units are processed by PersistentId, so the result is deterministic.
     /// Rules callers rely on: an unknown skill gives InvalidTarget; whether the user owns the skill is not checked
@@ -172,7 +173,16 @@ namespace Pit.Sim.Combat
             // A consumable stays instant; an attack's swing is timed by attack speed, a magic skill's cast by cast speed.
             int speed = rules.SwingSpeedOf(userStats, skill.IsBasicAttack, skill.Kind);
             int impactTicks = usesItem ? 0 : rules.CalculateImpactTicks(skill.ImpactTicks, speed);
-            _swings[user] = new Swing { SkillId = skill.Id, Target = intent.Target, ItemId = intent.ItemId, StartTick = tick, ImpactTick = tick + (uint)impactTicks, Level = level };
+            _swings[user] = new Swing
+            {
+                SkillId = skill.Id,
+                Target = intent.Target,
+                ItemId = intent.ItemId,
+                StartTick = tick,
+                ImpactTick = tick + (uint)impactTicks,
+                Level = level,
+                Direction = _hits.DirectionOf(user, intent.Target, ref skill),
+            };
             _swings.SetComponentEnabled(user, true);
             return SkillUseResult.Used;
         }

@@ -27,8 +27,9 @@ namespace Pit.Sim.Combat
     /// of the skill's Kind). The level's values are the swing's (Swing.Level, fixed at its start), so a raise mid-swing
     /// changes nothing until the next swing. A swing of a dead or removed unit never lands: Dead units are skipped and Swing
     /// leaves with the unit.
-    /// An area hit (EnemiesAround, or an AreaRadius around the target) lands on each of its enemies with rolls of its own, in
-    /// the order SkillHits gives them, and raises one AreaHitEvent, around the user also when nobody is left there.
+    /// An area hit (EnemiesAround, EnemiesInCone along Swing.Direction, or an AreaRadius around the target) lands on each of
+    /// its enemies with rolls of its own, in the order SkillHits gives them, and raises one AreaHitEvent; one that starts at
+    /// the user also when nobody is left there.
     /// A shot (a skill with a ProjectileSpeed) requests nothing here: for each target a Projectile leaves from the user's
     /// position with its stats and crit of now, and ProjectileFlightSystem lands the hit when it arrives.
     /// </summary>
@@ -142,10 +143,10 @@ namespace Pit.Sim.Combat
             }
 
             ref var skill = ref content.Value.Skills[skillIndex];
-            var result = _hits.CollectTargets(user, swing.Target, ref skill, rules, sensor, ref targets);
-            if (skill.Target == SkillTarget.EnemiesAround)
+            var result = _hits.CollectTargets(user, swing.Target, swing.Direction, ref skill, rules, sensor, ref targets);
+            if (skill.IsAreaFromUser)
             {
-                RaiseArea(user, user, skill.Id, ref commands);
+                RaiseArea(user, user, swing.Direction, skill.Id, ref commands);
             }
 
             if (result != SkillUseResult.Used)
@@ -155,7 +156,7 @@ namespace Pit.Sim.Combat
 
             if (skill.HitsAroundTarget)
             {
-                RaiseArea(user, swing.Target, skill.Id, ref commands);
+                RaiseArea(user, swing.Target, float2.zero, skill.Id, ref commands);
             }
 
             var origin = new HitOrigin { User = user, Credited = user, Level = swing.Level, Stats = _finalStats[user].Value };
@@ -173,8 +174,8 @@ namespace Pit.Sim.Combat
             }
         }
 
-        /// <summary>The event of one round area with this unit in its middle.</summary>
-        private void RaiseArea(Entity user, Entity middle, ContentId skillId, ref EntityCommandBuffer commands)
+        /// <summary>The event of one area with this unit in its middle; the direction is a cone's, zero for a round one.</summary>
+        private void RaiseArea(Entity user, Entity middle, float2 direction, ContentId skillId, ref EntityCommandBuffer commands)
         {
             var area = commands.CreateEntity(_areaArchetype);
             commands.SetComponent(area, new AreaHitEvent
@@ -183,7 +184,7 @@ namespace Pit.Sim.Combat
                 SkillId = skillId,
                 LocationIndex = _hits.LocationOf(user),
                 Position = _transforms[middle].Position.xy,
-                Direction = float2.zero,
+                Direction = direction,
             });
         }
 

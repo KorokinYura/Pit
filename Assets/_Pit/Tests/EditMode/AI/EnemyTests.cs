@@ -90,23 +90,24 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>An enemy uses an area skill as any skill used on enemies: on the target its reach covers (Plan 06 M6).</summary>
-        [Test]
-        public void Enemy_AreaSkill_UsedInReach()
+        [TestCase(AreaContent.Spin)]
+        [TestCase(AreaContent.Sweep)]
+        public void Enemy_AreaSkill_UsedInReach(string skill)
         {
             var content = new AreaContent().Add(new TestContent().Create());
-            content.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add(AreaContent.Spin);
+            content.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add(skill);
             using var sim = new SimTestWorld(content);
             var hero = Solo(sim, "arena");
             var rat = sim.SpawnEnemy("rat", "arena", new float2(5.5f, 1.5f));
-            var spin = new ContentId(AreaContent.Spin);
+            var id = new ContentId(skill);
 
             bool isUsed = false;
             for (int tick = 0; tick < 100 && !isUsed; tick++)
             {
                 sim.Tick();
                 var result = sim.EntityManager.GetComponentData<LastSkillResult>(rat);
-                Assert.That(result.SkillId == spin && result.Value != SkillUseResult.Used, Is.False, $"tried in vain in tick {tick}");
-                isUsed = result.SkillId == spin;
+                Assert.That(result.SkillId == id && result.Value != SkillUseResult.Used, Is.False, $"tried in vain in tick {tick}");
+                isUsed = result.SkillId == id;
             }
 
             Assert.That(isUsed, Is.True);

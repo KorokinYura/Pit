@@ -33,7 +33,10 @@ namespace Pit.Sim.Combat
     public struct Swing : IComponentData, IEnableableComponent
     {
         public ContentId SkillId;
-        /// <summary>The chosen target of the intent; Self and Group skills ignore it, and EnemiesAround only turns the user to it.</summary>
+        /// <summary>
+        /// The chosen target of the intent; Self and Group skills ignore it, EnemiesAround only turns the user to it, and
+        /// EnemiesInCone takes its <see cref="Direction"/> from it.
+        /// </summary>
         public Entity Target;
         /// <summary>The consumable used up at the start; none for a plain skill.</summary>
         public ContentId ItemId;
@@ -45,6 +48,11 @@ namespace Pit.Sim.Combat
         /// item's EffectPriority, its priority among exclusive effects), so a raise mid-swing changes nothing until the next swing.
         /// </summary>
         public int Level;
+        /// <summary>
+        /// The way an EnemiesInCone skill's cone points, a unit vector along the ground, fixed at the start
+        /// (SkillHits.DirectionOf) wherever the target goes; zero for every other skill.
+        /// </summary>
+        public float2 Direction;
     }
 
     /// <summary>Event (with SimEvent) created when a unit's health reaches 0; the kill is credited to <see cref="Killer"/>.</summary>

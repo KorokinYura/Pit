@@ -27,7 +27,7 @@ namespace Pit.Tests.Support
     /// every group (target mode, location, members in order), every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
     /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit), every projectile in flight, spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
-    /// compared bit for bit; a unit's effects count with their level and strength, its swing with its level.
+    /// compared bit for bit; a unit's effects count with their level and strength, its swing with its level and direction.
     /// Two runs with equal hashes played out the same.
     /// </summary>
     public sealed class SimStateHasher
@@ -321,8 +321,7 @@ namespace Pit.Tests.Support
         /// Skill cooldowns of any unit or character (a character keeps them in the hub), then health, death, a character's mana
         /// and the fractions its regeneration keeps, exact
         /// position, effects (with their level and strength), swing (enabled, skill, target's PersistentId, start and impact
-        /// ticks, level) and manual order of
-        /// a unit in a location.
+        /// ticks, level, direction) and manual order of a unit in a location.
         /// </summary>
         private void AddUnitState(SimTestWorld sim, Entity unit)
         {
@@ -370,6 +369,7 @@ namespace Pit.Tests.Support
             Add((ulong)swing.StartTick);
             Add((ulong)swing.ImpactTick);
             Add(swing.Level);
+            AddPosition(swing.Direction);
 
             if (entities.HasComponent<ManualOrder>(unit))
             {

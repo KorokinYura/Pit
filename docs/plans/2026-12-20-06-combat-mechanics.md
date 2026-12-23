@@ -877,15 +877,15 @@ Every code task's Step 3 is the same: the affected EditMode tests green in the o
 **Read:** design combat.md (Area hits); guidelines systems, content, testing
 
 **Files:**
-- Create: `Sim/Combat/ConeArea.cs`; `Tests/EditMode/Combat/ConeTests.cs`.
-- Modify: `SkillTarget.cs` (`EnemiesInCone = 50`), the content chain of Task 1 (`ConeAngle`), `SkillHits.cs`, `CombatComponents.cs` (`Swing.Direction`), `SkillExecutionSystem.cs`, `SkillImpactSystem.cs`, `LoopedSkills.cs`, `EnemyDecisionSystem.cs`, `HandUseTarget.cs`, `ContentFacts.cs`, `SimStateHasher.cs`.
+- Create: `Sim/Combat/ConeArea.cs`; `Tests/EditMode/Combat/ConeTests.cs`, `AreaHitFixture.cs` (what it shares with `AreaHitTests`).
+- Modify: `SkillTarget.cs` (`EnemiesInCone = 50`), the content chain of Task 1 (`ConeAngle`), `SkillHits.cs`, `CombatComponents.cs` (`Swing.Direction`), `SkillExecutionSystem.cs`, `SkillImpactSystem.cs`, `LoopedSkills.cs`, `HandUseTarget.cs`, `ContentFacts.cs`, `SlotLooks.cs`, `SimStateHasher.cs` (`EnemyDecisionSystem.cs` asks `IsUsedOnEnemies`, so it needs no change).
 - Content: skill `cleave`: physical, `EnemiesInCone`, `ConeAngle` 90, `Range` 2, 100% (levels 2 and 3: 115%, 130%), impact 5, cooldown 60, 10 mana, the weapons of `whirlwind`; learned at level 3 for 400 gold, levels 2 and 3 at character level 6 and 9 for 700 and 1400 gold; the warrior's `Learnable`; the catalog.
 
 **Interfaces:**
 - Consumes: Task 1's `CollectArea`, `MaxTargets`, `AreaHitEvent.Direction`, `IsUsedOnEnemies`.
-- Produces: `SkillAsset.ConeAngle` (whole degrees, the full opening). `struct ConeArea { float2 Apex; float2 Direction; float Reach; float HalfAngle; bool Overlaps(UnitBody body); }`: the apex is the user's center, `Reach` = the user's radius + `Range`; a body counts when its circle touches the sector (its center inside, or its edge over one of the two sides or the arc). `SkillHits.CollectCone(in ConeArea cone, …)` = the sensor's circle filtered by `Overlaps`, same order and cap.
-- `Swing.Direction` (unit `float2`): from the user's center to the intent's target at the swing's start; the two on one spot give (1, 0). The cone keeps it, wherever the target goes. A cone that covers nobody at the impact is wasted.
-- AI and hand use: covered as `Enemy` is.
+- Produces: `SkillAsset.ConeAngle` (whole degrees, the full opening). `struct ConeArea { float2 Apex; float2 Direction; float Reach; bool Overlaps(UnitBody body); }`, made with its half angle, of which it keeps the side vector: the apex is the user's center, `Reach` = the user's radius + `Range`; a body counts when its circle touches the sector (its center inside, or its edge over one of the two sides or the arc). `SkillHits.CollectCone(in ConeArea cone, …)` = the sensor's circle filtered by `Overlaps`, same order and cap.
+- `Swing.Direction` (unit `float2`): from the user's center to the intent's target at the swing's start; the two on one spot give (1, 0); zero for a skill that is no cone. The cone keeps it, wherever the target goes. A cone that covers nobody at the impact is wasted.
+- AI and hand use: covered as `Enemy` is. As built, the swing start needs a living enemy to point at (else `InvalidTarget`) and is `OutOfRange` when the cone toward it covers nobody.
 - Bake: `ConeAngle` 10…180 on `EnemiesInCone`, 0 on anything else; the rest as for `EnemiesAround`.
 - Tooltip: "Hits every enemy in front", "Range 2, 90 degrees wide".
 

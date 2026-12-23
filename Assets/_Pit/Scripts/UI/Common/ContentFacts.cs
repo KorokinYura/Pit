@@ -697,17 +697,25 @@ namespace Pit.UI.Common
             NewLine().Append(skill.Target == SkillTarget.Group || skill.Target == SkillTarget.EnemiesAround ? "Radius " : "Range ");
             float range = _combat.ReachOf(ref skill, new StatBlock { ShotRange = shotRange }).Range;
             default(NumberText).AppendTenths(_text, (long)math.round(range * 10f));
+            if (skill.Target == SkillTarget.EnemiesInCone)
+            {
+                default(NumberText).AppendWhole(_text.Append(", "), skill.ConeAngle).Append(" degrees wide");
+            }
         }
 
         /// <summary>
-        /// "Hits every enemy around" or "Hits every enemy within 1.5 of the target", and "Up to 5 targets" with a cap; nothing
-        /// for a skill without an area.
+        /// "Hits every enemy around", "Hits every enemy in front" or "Hits every enemy within 1.5 of the target", and "Up to 5
+        /// targets" with a cap; nothing for a skill without an area.
         /// </summary>
         private void AppendArea(ref SkillBlob skill)
         {
             if (skill.Target == SkillTarget.EnemiesAround)
             {
                 NewLine().Append("Hits every enemy around");
+            }
+            else if (skill.Target == SkillTarget.EnemiesInCone)
+            {
+                NewLine().Append("Hits every enemy in front");
             }
             else if (skill.AreaRadius > 0f)
             {

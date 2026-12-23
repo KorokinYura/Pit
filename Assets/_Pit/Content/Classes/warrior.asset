@@ -118,5 +118,9 @@ MonoBehaviour:
     Level: 5
     GoldCost: 800
     Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 5e59b9a103644f50aaea054d740fc4bb, type: 2}
+    Level: 3
+    GoldCost: 400
+    Book: {fileID: 0}
   StartingGear:
   - {fileID: 11400000, guid: 11fd53e655da435d83ef7d2d3d54aac7, type: 2}
