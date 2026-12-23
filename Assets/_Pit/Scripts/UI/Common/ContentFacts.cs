@@ -474,14 +474,14 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// What a level gives, a line each: that it is a shot, whom an area hits, damage, heal, mana restore, effect (at the
-        /// level's strength), reach, then for a toggle how it works and what it drains, else what a use costs and its cooldown,
-        /// then a passive's modifiers.
+        /// What a level gives, a line each: that it is a shot, whom an area hits, damage (with how many hits deal it), heal, mana
+        /// restore, effect (at the level's strength), reach, then for a toggle how it works and what it drains, else what a use
+        /// costs and its cooldown, then a passive's modifiers.
         /// </summary>
         /// <param name="isUse">A consumable's use: no damage and no reach.</param>
         /// <param name="isWhole">
-        /// With what no level changes: that it is a shot, an area, the range or radius, that a toggle stays on, and an effect's
-        /// duration and chance. False for a next level's lines.
+        /// With what no level changes: that it is a shot, an area, several hits without damage, the range or radius, that a
+        /// toggle stays on, and an effect's duration and chance. False for a next level's lines.
         /// </param>
         /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
@@ -500,7 +500,11 @@ namespace Pit.UI.Common
 
             if (!isUse && level.Damages)
             {
-                AppendDamage(skill.Kind, ref level);
+                AppendDamage(ref skill, ref level);
+            }
+            else if (isWhole && !isUse && skill.HitCount > 1)
+            {
+                AppendHits(ref skill);
             }
 
             if (level.Heals)
@@ -568,15 +572,25 @@ namespace Pit.UI.Common
         /// <summary>
         /// "Damage 150% of physical attack": each part the skill scales with, both on one line; its kind (which crit stats and
         /// speed it uses) in brackets only where it says more: a hybrid ("Damage 100% of physical attack + 50% of magic attack
-        /// (magic)") or a single part of the other type ("Damage 100% of physical attack (magic)").
+        /// (magic)") or a single part of the other type ("Damage 100% of physical attack (magic)"). Of several hits "2 hits, each
+        /// 100% of physical attack".
         /// </summary>
-        private void AppendDamage(SkillKind kind, ref SkillLevelBlob level)
+        private void AppendDamage(ref SkillBlob skill, ref SkillLevelBlob level)
         {
             var number = default(NumberText);
-            bool isMagicKind = kind == SkillKind.Magic;
+            bool isMagicKind = skill.Kind == SkillKind.Magic;
             bool hasMagic = level.MagicDamagePercent > 0;
             bool showsKind = (level.DamagePercent > 0 && hasMagic) || hasMagic != isMagicKind;
-            NewLine().Append("Damage ");
+            if (skill.HitCount > 1)
+            {
+                AppendHits(ref skill);
+                _text.Append(", each ");
+            }
+            else
+            {
+                NewLine().Append("Damage ");
+            }
+
             if (level.DamagePercent > 0)
             {
                 number.AppendWhole(_text, level.DamagePercent).Append("% of physical attack");
@@ -596,6 +610,11 @@ namespace Pit.UI.Common
             {
                 _text.Append(" (").Append(isMagicKind ? "magic" : "physical").Append(')');
             }
+        }
+
+        private void AppendHits(ref SkillBlob skill)
+        {
+            default(NumberText).AppendWhole(NewLine(), skill.HitCount).Append(" hits");
         }
 
         private void AppendHeal(ref SkillLevelBlob level)

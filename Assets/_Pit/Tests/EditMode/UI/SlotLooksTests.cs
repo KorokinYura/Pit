@@ -39,6 +39,7 @@ namespace Pit.Tests.UI
         [TestCase("whirlwind", SkillRole.Attack)]
         [TestCase("blade_storm", SkillRole.Attack)]
         [TestCase("cleave", SkillRole.Attack)]
+        [TestCase("double_strike", SkillRole.Attack)]
         [TestCase("no_such_skill", SkillRole.None)]
         public void RoleOf_BySkillsTarget(string skill, SkillRole role)
         {

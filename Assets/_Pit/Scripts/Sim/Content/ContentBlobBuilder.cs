@@ -31,6 +31,9 @@ namespace Pit.Sim.Content
         /// <summary>The longest skill swing in ticks: a guard against overflowing tick math, not a balance value.</summary>
         public const int MaxImpactTicks = 10000;
 
+        /// <summary>The most hits of one use of a skill: a guard against content typos, not a balance value.</summary>
+        public const int MaxHitCount = 10;
+
         /// <summary>The narrowest cone of an EnemiesInCone skill, in degrees: a guard against content typos, not a balance value.</summary>
         public const int MinConeAngle = 10;
 

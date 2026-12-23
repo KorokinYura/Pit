@@ -113,6 +113,16 @@ namespace Pit.Sim.Content
         /// </summary>
         public int ImpactTicks;
         /// <summary>
+        /// How many hits one use lands, each with rolls of its own; mana and cooldown are spent once.
+        /// 1…ContentBlobBuilder.MaxHitCount; above 1 only on an active skill used on enemies that is nobody's basic attack.
+        /// </summary>
+        public int HitCount = 1;
+        /// <summary>
+        /// Ticks between two hits at a speed of 100, scaled as <see cref="ImpactTicks"/> is, never below one tick.
+        /// 0…ContentBlobBuilder.MaxImpactTicks; at least 1 with a <see cref="HitCount"/> above 1.
+        /// </summary>
+        public int HitIntervalTicks;
+        /// <summary>
         /// Tiles a second its projectile flies at (ProjectileFlightSystem); 0: none, the hit lands at the impact. Finite and
         /// ≥ 0; above 0 only on an active Enemy skill that is no toggle.
         /// </summary>

@@ -24,6 +24,8 @@ MonoBehaviour:
   MagicDamagePercent: 0
   Kind: 0
   ImpactTicks: 4
+  HitCount: 1
+  HitIntervalTicks: 3
   ProjectileSpeed: 0
   ProjectileSprite: {fileID: 0}
   AreaRadius: 0

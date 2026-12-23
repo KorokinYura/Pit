@@ -332,6 +332,10 @@ namespace Pit.Sim.Content
         public SkillKind Kind;
         /// <summary>Ticks from a swing's start to its impact at a speed of 100; see SkillDefinition.ImpactTicks.</summary>
         public int ImpactTicks;
+        /// <summary>How many hits one use lands, at least 1; see SkillDefinition.HitCount.</summary>
+        public int HitCount;
+        /// <summary>Ticks between two hits at a speed of 100; see SkillDefinition.HitIntervalTicks.</summary>
+        public int HitIntervalTicks;
         /// <summary>Tiles a second its projectile flies at; 0: none, the hit lands at the impact.</summary>
         public float ProjectileSpeed;
         /// <summary>On an Enemy skill: tiles from the point of the hit to a body's edge within which every enemy is hit; 0: no area.</summary>

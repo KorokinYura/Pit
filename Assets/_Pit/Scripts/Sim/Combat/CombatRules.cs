@@ -139,5 +139,14 @@ namespace Pit.Sim.Combat
         {
             return baseImpactTicks == 0 ? 0 : math.max(1, baseImpactTicks * 100 / speedPercent);
         }
+
+        /// <summary>
+        /// Ticks from one hit of a use to its next: baseIntervalTicks scaled as an impact's ticks are, never below 1, so two
+        /// hits never land in one tick.
+        /// </summary>
+        public int CalculateHitInterval(int baseIntervalTicks, int speedPercent)
+        {
+            return math.max(1, CalculateImpactTicks(baseIntervalTicks, speedPercent));
+        }
     }
 }

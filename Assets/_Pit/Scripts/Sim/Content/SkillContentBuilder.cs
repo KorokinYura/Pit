@@ -34,6 +34,8 @@ namespace Pit.Sim.Content
                 entry.Range = definition.Range;
                 entry.Kind = definition.Kind;
                 entry.ImpactTicks = definition.ImpactTicks;
+                entry.HitCount = definition.HitCount;
+                entry.HitIntervalTicks = definition.HitIntervalTicks;
                 entry.ProjectileSpeed = definition.ProjectileSpeed;
                 entry.AreaRadius = definition.AreaRadius;
                 entry.ConeAngle = definition.ConeAngle;
@@ -89,6 +91,7 @@ namespace Pit.Sim.Content
 
                 RejectBadProjectileSpeed(definition);
                 RejectBadArea(definition, entry.IsBasicAttack);
+                RejectBadHits(definition, entry.IsBasicAttack);
                 BuildLevels(ref builder, ref entry, definition, first, ids);
             }
         }
@@ -109,8 +112,8 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// An area radius is finite and ≥ 0, and above 0 only on a skill used on one enemy, around which it reaches; a cap
-        /// needs an area to cap. A skill on every enemy around or in a cone reaches them within its Range, so it needs one, and a
-        /// cone alone has an angle, a half circle at most. A basic attack has one hit and no area, and a passive is never used.
+        /// needs an area to cap. A skill on every enemy around or in a cone reaches them within its Range, so it needs one, and
+        /// a cone alone has an angle, a half circle at most. A basic attack has no area, and a passive is never used.
         /// </summary>
         private void RejectBadArea(SkillDefinition definition, bool isBasicAttack)
         {
@@ -136,6 +139,26 @@ namespace Pit.Sim.Content
             if (definition.MaxTargets < 0 || (definition.MaxTargets > 0 && !definition.IsAreaFromUser && radius <= 0f))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has MaxTargets {definition.MaxTargets}; it must be ≥ 0, and 0 on a skill without an area.");
+            }
+        }
+
+        /// <summary>
+        /// A use has 1…MaxHitCount hits, and more than one only on an active skill used on enemies that is nobody's basic
+        /// attack; then there is time between them. A skill of one hit may have an interval too, for an upgrade's extra hits.
+        /// </summary>
+        private void RejectBadHits(SkillDefinition definition, bool isBasicAttack)
+        {
+            int count = definition.HitCount;
+            bool canRepeat = definition.IsUsedOnEnemies && !definition.IsPassive && !definition.IsToggle && !isBasicAttack;
+            if (count < 1 || count > ContentBlobBuilder.MaxHitCount || (count > 1 && !canRepeat))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has HitCount {count}; it must be 1…{ContentBlobBuilder.MaxHitCount}, and 1 on a passive skill, a toggle, a basic attack and a skill not used on enemies.");
+            }
+
+            int interval = definition.HitIntervalTicks;
+            if (interval < 0 || interval > ContentBlobBuilder.MaxImpactTicks || (count > 1 && interval == 0))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has HitIntervalTicks {interval}; it must be 0…{ContentBlobBuilder.MaxImpactTicks}, and at least 1 with a HitCount above 1.");
             }
         }
 

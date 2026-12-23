@@ -21,12 +21,12 @@ namespace Pit.Sim.Combat
     /// collects the skill's targets again with the same rules SkillExecutionSystem checked at the start (alive in the user's
     /// location, on the side the skill wants, in range, a shot's clear line not asked for again; a Group skill reaches the
     /// members alive in the location) and requests damage, heals, mana restores and effects for each, then disables the
-    /// Swing. A target that died, left or walked out of range meanwhile takes nothing; the cooldown stays spent. Damage,
-    /// crits and heals use the user's stats now, at the impact, a mana restore its target's maximum; a crit is rolled per
-    /// damaged target with the user's crit stats for the attack (the basic attack pair for a basic attack, else the pair
-    /// of the skill's Kind). The level's values are the swing's (Swing.Level, fixed at its start), so a raise mid-swing
-    /// changes nothing until the next swing. A swing of a dead or removed unit never lands: Dead units are skipped and Swing
-    /// leaves with the unit.
+    /// Swing, or, with hits left and this one having reached somebody, restarts it for the next (NextHit). A target that
+    /// died, left or walked out of range meanwhile takes nothing; the cooldown stays spent. Damage, crits and heals use the
+    /// user's stats now, at the impact, a mana restore its target's maximum; a crit is rolled per damaged target with the
+    /// user's crit stats for the attack (the basic attack pair for a basic attack, else the pair of the skill's Kind). The
+    /// level's values are the swing's (Swing.Level, fixed at its start), so a raise mid-swing changes nothing until the next
+    /// swing. A swing of a dead or removed unit never lands: Dead units are skipped and Swing leaves with the unit.
     /// An area hit (EnemiesAround, EnemiesInCone along Swing.Direction, or an AreaRadius around the target) lands on each of
     /// its enemies with rolls of its own, in the order SkillHits gives them, and raises one AreaHitEvent; one that starts at
     /// the user also when nobody is left there.
@@ -97,7 +97,7 @@ namespace Pit.Sim.Combat
 
             var rules = SystemAPI.GetSingleton<CombatRules>();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
-            var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            ref var content = ref SystemAPI.GetSingleton<ContentDatabase>().Blob.Value;
             ref var random = ref SystemAPI.GetSingletonRW<SimRandom>().ValueRW;
             var sensor = new UnitSensor(
                 SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld,
@@ -124,8 +124,24 @@ namespace Pit.Sim.Combat
             for (int i = 0; i < due.Length; i++)
             {
                 var user = due[i];
-                Land(user, _swings[user], tick, content, rules, sensor, ref random, ref targets, ref commands);
-                _swings.SetComponentEnabled(user, false);
+                var swing = _swings[user];
+                int skillIndex = content.FindSkill(swing.SkillId);
+                if (skillIndex < 0)
+                {
+                    _swings.SetComponentEnabled(user, false);
+                    continue;
+                }
+
+                ref var skill = ref content.Skills[skillIndex];
+                bool hasReached = Land(user, swing, ref skill, tick, rules, sensor, ref random, ref targets, ref commands);
+                if (hasReached && swing.HitsLeft > 0)
+                {
+                    _swings[user] = NextHit(user, swing, ref skill, tick, rules);
+                }
+                else
+                {
+                    _swings.SetComponentEnabled(user, false);
+                }
             }
 
             swingers.Dispose();
@@ -135,15 +151,22 @@ namespace Pit.Sim.Combat
             commands.Dispose();
         }
 
-        private void Land(Entity user, in Swing swing, uint tick, BlobAssetReference<ContentBlob> content, in CombatRules rules, UnitSensor sensor, ref SimRandom random, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
+        /// <summary>
+        /// The swing of the hit after the one that landed in this tick: it starts now, at the speed the user has now, and keeps
+        /// everything the use started with (the target, the level, a cone's direction).
+        /// </summary>
+        private Swing NextHit(Entity user, Swing swing, ref SkillBlob skill, uint tick, in CombatRules rules)
         {
-            int skillIndex = content.Value.FindSkill(swing.SkillId);
-            if (skillIndex < 0)
-            {
-                return;
-            }
+            int speed = rules.SwingSpeedOf(_finalStats[user].Value, skill.IsBasicAttack, skill.Kind);
+            swing.StartTick = tick;
+            swing.ImpactTick = tick + (uint)rules.CalculateHitInterval(skill.HitIntervalTicks, speed);
+            swing.HitsLeft--;
+            return swing;
+        }
 
-            ref var skill = ref content.Value.Skills[skillIndex];
+        /// <summary>Lands one hit of the swing; whether it reached anybody (a shot: whether one was launched).</summary>
+        private bool Land(Entity user, in Swing swing, ref SkillBlob skill, uint tick, in CombatRules rules, UnitSensor sensor, ref SimRandom random, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
+        {
             var result = _hits.CollectTargets(user, swing.Target, swing.Direction, ref skill, rules, sensor, ref targets);
             if (skill.IsAreaFromUser)
             {
@@ -152,7 +175,7 @@ namespace Pit.Sim.Combat
 
             if (result != SkillUseResult.Used)
             {
-                return;
+                return false;
             }
 
             if (skill.HitsAroundTarget)
@@ -173,6 +196,8 @@ namespace Pit.Sim.Combat
                     _hits.Request(origin, targets[i], ref skill, rules, ref random, ref commands);
                 }
             }
+
+            return true;
         }
 
         /// <summary>The event of one area with this unit in its middle; the direction is a cone's, zero for a round one.</summary>

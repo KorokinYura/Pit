@@ -182,6 +182,7 @@ namespace Pit.Sim.Combat
                 ImpactTick = tick + (uint)impactTicks,
                 Level = level,
                 Direction = _hits.DirectionOf(user, intent.Target, ref skill),
+                HitsLeft = skill.HitCount - 1,
             };
             _swings.SetComponentEnabled(user, true);
             return SkillUseResult.Used;

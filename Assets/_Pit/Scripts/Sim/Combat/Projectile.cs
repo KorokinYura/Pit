@@ -42,8 +42,8 @@ namespace Pit.Sim.Combat
         public uint LaunchTick;
         /// <summary>
         /// The shooter's PersistentId, kept because the shooter may be destroyed: after <see cref="LaunchTick"/> and before
-        /// <see cref="TargetId"/> the order projectiles are handled in. No two in flight share all three: a unit lands
-        /// one swing a tick, and one swing never launches two projectiles at one target.
+        /// <see cref="TargetId"/> the order projectiles are handled in. No two in flight share all three: one hit
+        /// of a swing launches at most one projectile at a target, and two hits of a unit never land in one tick.
         /// </summary>
         public ulong SourceId;
         /// <summary>

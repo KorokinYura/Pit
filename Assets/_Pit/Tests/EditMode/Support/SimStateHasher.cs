@@ -374,6 +374,7 @@ namespace Pit.Tests.Support
             Add((ulong)swing.ImpactTick);
             Add(swing.Level);
             AddPosition(swing.Direction);
+            Add(swing.HitsLeft);
 
             if (entities.HasComponent<ManualOrder>(unit))
             {

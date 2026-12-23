@@ -248,6 +248,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.DetailsTapSeconds, Is.GreaterThan(0f).And.LessThan(1f));
             Assert.That(config.HealthBarOffset, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.SnapDistance, Is.GreaterThan(0f));
+            Assert.That(config.HitHoldSeconds, Is.GreaterThan(0f), "a blow with another to come shows its hit frame");
             Assert.That(config.CorpseSeconds, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.CorpseFadeSeconds, Is.GreaterThan(0f), "a corpse fades out, it doesn't pop");
             Assert.That(config.ProjectileHeight, Is.GreaterThan(0f), "an arrow flies above the ground");

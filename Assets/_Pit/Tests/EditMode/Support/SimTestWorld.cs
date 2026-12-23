@@ -486,8 +486,8 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>
-        /// The skills the unit swings over so many ticks, in their order. A test failure when it tries one whose requirements
-        /// it doesn't meet.
+        /// The skills the unit swings over so many ticks, in their order; one of several hits once for each hit. A test failure
+        /// when it tries one whose requirements it doesn't meet.
         /// </summary>
         public List<ContentId> SkillsSwung(Entity unit, int ticks)
         {

@@ -246,6 +246,13 @@ namespace Pit.Tests.AI
             AssertUsedOnOneRat("cleave");
         }
 
+        /// <summary>The shipped Double strike too.</summary>
+        [Test]
+        public void Autobattle_DoubleStrike_Used()
+        {
+            AssertUsedOnOneRat("double_strike");
+        }
+
         /// <summary>
         /// The same for a skill tied to a kind of bow (M5): with the Short bow the archer passes over Arcane arrow, looped before
         /// Power shot, and shoots on; with the Rune bow in its hands it is the other way round.

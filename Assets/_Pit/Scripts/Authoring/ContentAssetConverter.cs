@@ -168,6 +168,8 @@ namespace Pit.Authoring
                 MagicDamagePercent = asset.MagicDamagePercent,
                 Kind = asset.Kind,
                 ImpactTicks = asset.ImpactTicks,
+                HitCount = asset.HitCount,
+                HitIntervalTicks = asset.HitIntervalTicks,
                 ProjectileSpeed = asset.ProjectileSpeed,
                 AreaRadius = asset.AreaRadius,
                 ConeAngle = asset.ConeAngle,

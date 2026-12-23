@@ -102,6 +102,7 @@ namespace Pit.Tests.Support
             Config.StopThreshold = 0.02f;
             Config.FacingDeadZone = 0.1f;
             Config.SnapDistance = 2f;
+            Config.HitHoldSeconds = 0.1f;
             Config.CorpseSeconds = 1f;
             Config.CorpseFadeSeconds = 0.5f;
             Config.ProjectileHeight = 0.4f;

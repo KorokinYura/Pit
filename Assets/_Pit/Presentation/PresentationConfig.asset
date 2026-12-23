@@ -48,6 +48,7 @@ MonoBehaviour:
   StopThreshold: 0.02
   FacingDeadZone: 0.1
   SnapDistance: 2
+  HitHoldSeconds: 0.1
   CorpseSeconds: 3
   CorpseFadeSeconds: 1
   ShadowSprite: {fileID: 21300000, guid: a12f84d7551505d498ad48f47a182f0c, type: 3}

@@ -116,6 +116,16 @@ namespace Pit.Tests.UI
             AssertLines(_facts.NextLevel(Id("great_spin"), 1), "Next level:", "Damage 95% of physical attack");
         }
 
+        /// <summary>Several hits stand before what each deals, on every level's line (Plan 06 M6).</summary>
+        [Test]
+        public void Hits_Tooltip()
+        {
+            AssertLines(_facts.Skill(Id("twin_strike")), "2 hits, each 100% of physical attack", "Range 0.5", "Cooldown 6 s");
+            AssertLines(_facts.NextLevel(Id("twin_strike"), 1), "Next level:", "2 hits, each 120% of physical attack");
+            AssertLines(_facts.Skill(Id("triple_spin")), "Hits every enemy around", "3 hits, each 100% of physical attack + 50% of magic attack (magic)", "Radius 1", "Cooldown 6 s");
+            AssertLines(_facts.Skill(Id("twin_poison")), "2 hits", "3 damage per second for 5 s", "Range 0.5", "Cooldown 6 s");
+        }
+
         /// <summary>A range with a bonus is written from the content of the last read, and once; without the content the skill's own range is said.</summary>
         [Test]
         public void Shot_RangeWithBonus_FollowsTheContent()
@@ -609,6 +619,19 @@ namespace Pit.Tests.UI
                 Raises = { new SkillLevelDefinition { CooldownTicks = 80, DamagePercent = 95 } },
             });
             content.Skills.Add(new SkillDefinition { Key = "great_blast", Target = SkillTarget.Enemy, Range = 3f, AreaRadius = 1.5f, MaxTargets = 5, CooldownTicks = 80, DamagePercent = 80 });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "twin_strike",
+                Target = SkillTarget.Enemy,
+                Range = 0.5f,
+                HitCount = 2,
+                HitIntervalTicks = 3,
+                CooldownTicks = 60,
+                DamagePercent = 100,
+                Raises = { new SkillLevelDefinition { CooldownTicks = 60, DamagePercent = 120 } },
+            });
+            content.Skills.Add(new SkillDefinition { Key = "triple_spin", Target = SkillTarget.EnemiesAround, Range = 1f, HitCount = 3, HitIntervalTicks = 3, CooldownTicks = 60, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });
+            content.Skills.Add(new SkillDefinition { Key = "twin_poison", Target = SkillTarget.Enemy, Range = 0.5f, HitCount = 2, HitIntervalTicks = 3, CooldownTicks = 60, Effect = "poison" });
             content.Skills.Add(new SkillDefinition { Key = "far_sight", IsPassive = true, PassiveModifiers = new List<StatModifier> { new StatModifier { Stat = StatType.ShotRange, Flat = 10 } } });
             content.Skills.Add(new SkillDefinition { Key = "bolt", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, MagicDamagePercent = 100, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "hybrid_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });

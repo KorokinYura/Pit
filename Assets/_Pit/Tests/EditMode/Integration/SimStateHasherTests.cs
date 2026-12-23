@@ -122,10 +122,10 @@ namespace Pit.Tests.Integration
 
         /// <summary>
         /// What skill levels and toggles add (Plan 06 M3, M4): a known skill's level, a toggle's switch and sleep, an effect's
-        /// level and strength, a swing's level, and its direction (M6).
+        /// level and strength, a swing's level, and its direction and hits left (M6).
         /// </summary>
         [Test]
-        public void Hash_ChangesWith_KnownLevel_Toggle_EffectLevelAndPower_SwingLevelAndDirection()
+        public void Hash_ChangesWith_KnownLevel_Toggle_EffectLevelAndPower_SwingLevelDirectionAndHits()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
@@ -149,6 +149,12 @@ namespace Pit.Tests.Integration
             {
                 var swing = entities.GetComponentData<Swing>(hero);
                 swing.Direction = new float2(1f, 0f);
+                entities.SetComponentData(hero, swing);
+            });
+            AssertChangesHash(sim, "swing hits left", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.HitsLeft = 1;
                 entities.SetComponentData(hero, swing);
             });
         }

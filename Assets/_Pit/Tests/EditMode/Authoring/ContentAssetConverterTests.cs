@@ -180,6 +180,18 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_SkillHits()
+        {
+            var twin = Create<SkillAsset>("twin");
+            (twin.HitCount, twin.HitIntervalTicks) = (2, 3);
+            var single = Create<SkillAsset>("single");
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { twin, single });
+
+            Assert.That(content.Skills.ConvertAll(skill => (skill.Key, skill.HitCount, skill.HitIntervalTicks)), Is.EquivalentTo(new[] { ("twin", 2, 3), ("single", 1, 0) }));
+        }
+
+        [Test]
         public void Convert_SkillProjectileSpeed()
         {
             var shot = Create<SkillAsset>("shoot");
@@ -843,7 +855,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
                 Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(30));
-                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(9), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance, blade_storm, cleave");
+                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(10), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance, blade_storm, cleave, double_strike");
                 int chanceTableLength = configObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille.Length;
                 for (int i = 0; i < content.Items.Length; i++)
                 {

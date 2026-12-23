@@ -110,6 +110,17 @@ namespace Pit.Tests.Combat
             Assert.That(Combat().CalculateImpactTicks(baseImpactTicks, speedPercent), Is.EqualTo(expected));
         }
 
+        /// <summary>As an impact's, but two hits never land in one tick.</summary>
+        [TestCase(3, 100, 3)]
+        [TestCase(3, 150, 2)]
+        [TestCase(3, 50, 6)]
+        [TestCase(3, 500, 1)]
+        [TestCase(0, 100, 1)]
+        public void HitInterval_ScaledBySpeed_AtLeastOne(int baseIntervalTicks, int speedPercent, int expected)
+        {
+            Assert.That(Combat().CalculateHitInterval(baseIntervalTicks, speedPercent), Is.EqualTo(expected));
+        }
+
         [TestCase(true, SkillKind.Physical, 150)]
         [TestCase(true, SkillKind.Magic, 150)]
         [TestCase(false, SkillKind.Physical, 150)]

@@ -767,6 +767,52 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>One hit unless the skill says more (Plan 06 M6); an interval may stand on a skill of one hit, for an upgrade.</summary>
+        [Test]
+        public void Build_Hits_Copied()
+        {
+            var definitions = new TestContent().Create();
+            (Skill(definitions, "whirlwind").HitCount, Skill(definitions, "whirlwind").HitIntervalTicks) = (ContentBlobBuilder.MaxHitCount, ContentBlobBuilder.MaxImpactTicks);
+            Skill(definitions, "spark").HitIntervalTicks = 3;
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(HitsOf(ref content.Value, "whirlwind"), Is.EqualTo((10, 10000)));
+            Assert.That(HitsOf(ref content.Value, "spark"), Is.EqualTo((1, 3)));
+            Assert.That(HitsOf(ref content.Value, "slash"), Is.EqualTo((1, 0)));
+        }
+
+        /// <summary>
+        /// A use has 1 to 10 hits, more than one only on an active skill used on enemies that is nobody's basic attack, and then
+        /// with time between them.
+        /// </summary>
+        [Test]
+        public void Build_BadHits_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Twice(definitions, "whirlwind").HitCount = 0, "'whirlwind' has HitCount"),
+                (definitions => Twice(definitions, "whirlwind").HitCount = ContentBlobBuilder.MaxHitCount + 1, "'whirlwind' has HitCount"),
+                (definitions => Twice(definitions, "slash"), "'slash' has HitCount"),
+                (definitions => Twice(definitions, "bite"), "'bite' has HitCount"),
+                (definitions => Twice(definitions, "battle_cry"), "'battle_cry' has HitCount"),
+                (definitions => Twice(definitions, "second_wind"), "'second_wind' has HitCount"),
+                (definitions => Twice(definitions, "toughness").Target = SkillTarget.Enemy, "'toughness' has HitCount"),
+                (definitions => Twice(definitions, "whirlwind").IsToggle = true, "'whirlwind' has HitCount"),
+                (definitions => Twice(definitions, "whirlwind").HitIntervalTicks = 0, "'whirlwind' has HitIntervalTicks"),
+                (definitions => Skill(definitions, "whirlwind").HitIntervalTicks = -1, "'whirlwind' has HitIntervalTicks"),
+                (definitions => Skill(definitions, "whirlwind").HitIntervalTicks = ContentBlobBuilder.MaxImpactTicks + 1, "'whirlwind' has HitIntervalTicks"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+
+            foreach (string area in new[] { AreaContent.Spin, AreaContent.Blast, AreaContent.Sweep })
+            {
+                var areas = Areas();
+                Twice(areas, area);
+                Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(areas).Dispose(), area);
+            }
+        }
+
         /// <summary>A projectile speed is finite and never negative, and only an active Enemy skill that is no toggle flies.</summary>
         [Test]
         public void Build_BadProjectileSpeed_Throws()
@@ -2204,6 +2250,20 @@ namespace Pit.Tests.Content
         private ClassDefinition Warrior(ContentDefinitions definitions)
         {
             return definitions.Classes.Find(characterClass => characterClass.Key == "warrior");
+        }
+
+        /// <summary>The skill, made to land two hits.</summary>
+        private SkillDefinition Twice(ContentDefinitions definitions, string key)
+        {
+            var skill = Skill(definitions, key);
+            (skill.HitCount, skill.HitIntervalTicks) = (2, 3);
+            return skill;
+        }
+
+        private (int Count, int IntervalTicks) HitsOf(ref ContentBlob content, string key)
+        {
+            ref var skill = ref content.Skills[content.FindSkill(new ContentId(key))];
+            return (skill.HitCount, skill.HitIntervalTicks);
         }
 
         private SkillDefinition Skill(ContentDefinitions definitions, string key)

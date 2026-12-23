@@ -39,6 +39,12 @@ namespace Pit.ContentAssets
         [Min(0)]
         [Tooltip("Ticks from the swing's start to its impact, where the hit lands, at a speed of 100; 0 lands at once. Shortened by AttackSpeed (basic attack, Physical) or CastSpeed (Magic). Using a consumable ignores it; a passive skill keeps 0.")]
         public int ImpactTicks;
+        [Range(1, ContentBlobBuilder.MaxHitCount)]
+        [Tooltip("How many hits one use lands, one after another, each with its own damage roll, crit and effect chance; mana and cooldown are spent once. A hit that reaches nobody ends the use. Above 1 only on an active skill used on enemies, never a basic attack.")]
+        public int HitCount = 1;
+        [Min(0)]
+        [Tooltip("Ticks between two hits at a speed of 100, shortened as Impact Ticks is, never below one. At least 1 with a Hit Count above 1.")]
+        public int HitIntervalTicks;
         [Min(0f)]
         [Tooltip("Tiles a second its projectile flies at: the hit leaves at the impact, flies after the target and lands when it reaches it. Keep it well above walking speed, or a target that walks away is never hit. 0: no projectile, the hit lands at the impact. Only on an active skill whose Target is Enemy, never a toggle.")]
         public float ProjectileSpeed;
