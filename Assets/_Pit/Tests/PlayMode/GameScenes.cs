@@ -370,6 +370,18 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// Zooms the camera, as a player's wheel does, and returns the zoom there was: play mode keeps it for the whole run, so
+        /// the tear-down sets it back.
+        /// </summary>
+        public float SetZoom(float zoom)
+        {
+            var rig = Container.Resolve<CameraRig>();
+            float previous = rig.CurrentZoom;
+            rig.Zoom((zoom - previous) / Container.Resolve<PresentationConfig>().ZoomStep);
+            return previous;
+        }
+
+        /// <summary>
         /// Renders the camera into a texture of its pixel size and returns the picture (the caller destroys it): a
         /// batchmode editor has no Game view for ScreenCapture to read.
         /// </summary>

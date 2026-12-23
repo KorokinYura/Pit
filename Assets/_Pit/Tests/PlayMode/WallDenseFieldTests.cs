@@ -51,9 +51,9 @@ namespace Pit.Tests.PlayMode
     /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Play mode, and so
     /// the world and the loaded scenes, last the whole run, and the order of the fixtures is not guaranteed (Unity's NUnit
     /// takes [Order] on methods only): it starts the game itself whatever ran before (Quick start), and its tear-down gives
-    /// the world back as it found it (decisions on, the units it spawned gone, no walk orders left, the camera following again, its
-    /// aspect the screen's), so <see cref="SliceSmokeTests"/> may run before or after it. It runs at two screen sizes, the
-    /// batchmode screen's 640×480 and 1920×1080 (16:9): the camera's aspect is set to the size's before the screen is
+    /// the world back as it found it (decisions on, the units it spawned gone, no walk orders left, the camera following
+    /// again at the zoom it had, its aspect the screen's), so <see cref="SliceSmokeTests"/> may run before or after it. It
+    /// runs at two screen sizes, the batchmode screen's 640×480 and 1920×1080 (16:9): the camera's aspect is set to the size's before the screen is
     /// chosen, so the wider screen shows, picks and fills more cells. After the warm-up it measures frames until
     /// <see cref="RenderedFrames.TickFrames"/> of them hold a simulation tick and asserts on those (their average and p99).
     /// The humanoid case (New look Task 13) fills the same screen with <see cref="MaxLayeredCharactersOnScreen"/> characters
@@ -158,6 +158,8 @@ namespace Pit.Tests.PlayMode
         private int _locationIndex = -1;
         private CameraRig? _rig;
         private Camera? _camera;
+        // The zoom a test found, put back in the tear-down; null when it set none.
+        private float? _zoomBefore;
         // The game's settings while the test changes them, and the health bars they had.
         private GameSettings? _settings;
         private HealthBarDisplay _healthBarsBefore;
@@ -179,6 +181,12 @@ namespace Pit.Tests.PlayMode
         public void TearDown()
         {
             Time.timeScale = _timeScale;
+            if (_zoomBefore is { } zoomBefore)
+            {
+                _game.SetZoom(zoomBefore);
+                _zoomBefore = null;
+            }
+
             _keyboard?.Dispose();
             _keyboard = null;
             if (_decisionsOff)
@@ -307,7 +315,7 @@ namespace Pit.Tests.PlayMode
             _camera = scene.Camera;
             _camera.aspect = (float)_width / _height;
             using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
-            _rig.Zoom((config.MaxZoom - _rig.CurrentZoom) / config.ZoomStep);
+            _zoomBefore = _game.SetZoom(config.MaxZoom);
             yield return view.Settle(() => frames.Next(false));
 
             var reachable = WalkableCells(grid, characterCell);

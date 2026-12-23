@@ -33,7 +33,7 @@ namespace Pit.Tests.PlayMode
     /// batchmode screen's 640×480 and 1920×1080 (16:9, whose orthographic camera shows more of the field's width): the
     /// camera's aspect is set to the size's for the test and reset in the tear-down. Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Like the other
-    /// PlayMode tests it starts the game itself whatever ran before, and leaves the hero's group in the field.
+    /// PlayMode tests it starts the game itself whatever ran before, leaves the hero's group in the field and puts the zoom back.
     /// A second case has the camera and the group where the screen is fullest, the forest past the field's border on it.
     /// </summary>
     [Category("Performance")]
@@ -71,6 +71,8 @@ namespace Pit.Tests.PlayMode
         private readonly int _height;
         private float _timeScale;
         private Camera? _camera;
+        // The zoom a test found, put back in the tear-down; null when it set none.
+        private float? _zoomBefore;
         // Puts the group back where a case took it from; null when none did.
         private Action? _restore;
 
@@ -90,6 +92,12 @@ namespace Pit.Tests.PlayMode
         public void TearDown()
         {
             Time.timeScale = _timeScale;
+            if (_zoomBefore is { } zoomBefore)
+            {
+                _game.SetZoom(zoomBefore);
+                _zoomBefore = null;
+            }
+
             _restore?.Invoke();
             _restore = null;
             if (_camera != null)
@@ -221,9 +229,7 @@ namespace Pit.Tests.PlayMode
             var location = _game.FindLocation(container.Resolve<WatchedLocation>().Index);
             Assert.That(location.DefinitionId, Is.EqualTo(new ContentId(FieldKey)), "the watched location is the field");
 
-            var rig = container.Resolve<CameraRig>();
-            var config = container.Resolve<PresentationConfig>();
-            rig.Zoom((config.MaxZoom - rig.CurrentZoom) / config.ZoomStep);
+            _zoomBefore = _game.SetZoom(container.Resolve<PresentationConfig>().MaxZoom);
             _camera = container.Resolve<PresentationScene>().Camera;
             _camera.aspect = (float)_width / _height;
         }
