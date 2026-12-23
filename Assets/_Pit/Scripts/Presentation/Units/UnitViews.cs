@@ -114,6 +114,22 @@ namespace Pit.Presentation.Units
             return false;
         }
 
+        /// <summary>
+        /// Where a group's first member, in the group's order, whose body is drawn lies, in the view root's space (as
+        /// <see cref="TryGetViewPosition"/>); false when no body of the group is drawn.
+        /// </summary>
+        public bool TryGetBodyPosition(Entity group, out Vector3 viewPosition)
+        {
+            if (_bodies.TryGetFirstOf(group, out var view))
+            {
+                viewPosition = view.Root.transform.localPosition;
+                return true;
+            }
+
+            viewPosition = default;
+            return false;
+        }
+
         /// <summary>The view drawn for a unit this frame, if it has one.</summary>
         public bool TryGetView(Entity unit, [MaybeNullWhen(false)] out UnitView view)
         {
