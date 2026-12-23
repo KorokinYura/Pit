@@ -68,6 +68,14 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void CreateSimConfig_RiseTicksBelowOne_Throws()
+        {
+            _authoring.RiseTicks = 0;
+
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("RiseTicks"));
+        }
+
+        [Test]
         public void CreateSimConfig_ManaThresholdOutsideZeroToHundred_Throws()
         {
             _authoring.DefaultManaThresholdPercent = -1;

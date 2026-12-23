@@ -60,6 +60,15 @@ namespace Pit.Sim.Content
             }
         }
 
+        /// <summary>DamageDealt comes from modifiers only: how hard a class or an enemy hits by itself is its attack.</summary>
+        public void RejectBaseDamageDealt(in StatBlock stats, string key)
+        {
+            if (stats.DamageDealt != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' has a base DamageDealt of {stats.DamageDealt}; it comes from modifiers only, on top of a hit's damage.");
+            }
+        }
+
         /// <summary>For a class's stats and for its growth per level, which could take the maximum below 0 on some level.</summary>
         public void RejectNegativeMana(in StatBlock stats, string key)
         {

@@ -119,7 +119,10 @@ namespace Pit.Tests.Content
                 Assert.That(line.Format == StatFormat.PermilleAsPercent, Is.EqualTo(isPermille), line.Stat.ToString());
                 bool isRegeneration = line.Stat == StatType.HpRegen || line.Stat == StatType.ManaRegen;
                 Assert.That(line.Format == StatFormat.PerInterval, Is.EqualTo(isRegeneration), line.Stat.ToString());
+                bool isPercent = line.Stat.ToString().EndsWith("Speed") || line.Stat.ToString().EndsWith("Power") || line.Stat == StatType.DamageDealt;
+                Assert.That(line.Format == StatFormat.Percent, Is.EqualTo(isPercent), line.Stat.ToString());
                 Assert.That(line.Format == StatFormat.Tiles, Is.EqualTo(line.Stat == StatType.ShotRange), line.Stat.ToString());
+                Assert.That(line.IsInTooltipsOnly, Is.EqualTo(line.Stat == StatType.DamageDealt), line.Stat.ToString());
             }
         }
 
@@ -149,7 +152,7 @@ namespace Pit.Tests.Content
             Assert.That(words, Is.EquivalentTo(new[]
             {
                 ("bow_shot", "Shoots an arrow"), ("power_shot", "Shoots an arrow"), ("arcane_arrow", "Shoots an arrow"), ("bandit_shot", "Shoots an arrow"),
-                ("fireball", "Throws a ball of fire"), ("spark", "Shoots a spark"),
+                ("fireball", "Throws a ball of fire"), ("spark", "Shoots a spark"), ("holy_bolt", "Shoots a bolt of light"),
             }));
         }
 
@@ -208,7 +211,7 @@ namespace Pit.Tests.Content
             var classes = assets.OfType<ClassAsset>().Select(characterClass => (characterClass.name, characterClass.DisplayName)).ToList();
 
             Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Hub"), ("field", "Field"), ("cellar", "Cellar") }));
-            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer"), ("elemental_mage", "Elemental mage") }));
+            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer"), ("elemental_mage", "Elemental mage"), ("healer", "Healer") }));
         }
 
         /// <summary>The item card names an armor piece's set (Plan 06 M2 Task 6).</summary>
@@ -390,6 +393,7 @@ namespace Pit.Tests.Content
                 skill.UpgradedName = "";
                 skill.AreaClip = new SpriteClip();
                 skill.ConeClips = Array.Empty<SpriteClip>();
+                skill.IsAreaOnGround = false;
             }
 
             foreach (var location in bare.OfType<LocationAsset>())
@@ -409,6 +413,7 @@ namespace Pit.Tests.Content
                 effect.Description = "";
                 effect.Icon = null;
                 effect.TickClip = new SpriteClip();
+                effect.Mark = null;
             }
 
             foreach (var quest in bare.OfType<QuestAsset>())

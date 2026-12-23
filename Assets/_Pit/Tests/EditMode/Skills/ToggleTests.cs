@@ -692,6 +692,10 @@ namespace Pit.Tests.Skills
             Assert.That((Stats(sim, hero).Attack, Stats(sim, hero).Defense), Is.EqualTo((15, 3)));
         }
 
+        /// <summary>
+        /// A dead character's toggle stays as it was, asleep too: one a skill raises sleeps on (ReviveTests). A Rejoin brings
+        /// full mana and wakes it.
+        /// </summary>
         [Test]
         public void Death_EffectGone_Rejoin_Back([Values] bool isAsleep)
         {
@@ -708,12 +712,29 @@ namespace Pit.Tests.Skills
             sim.RequestDamage(hero, 100000);
             sim.Tick();
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.True, "precondition: dead");
-            AssertOnWithoutEffect(sim, hero);
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, isAsleep) }));
+            Assert.That(EffectPercents(sim, hero), Is.Empty, "no modifier left behind");
+            Assert.That((Stats(sim, hero).Attack, Stats(sim, hero).Defense), Is.EqualTo((12, 4)));
 
             sim.Rejoin(group);
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.False, "precondition: back");
             Assert.That(Effects(sim, hero).Single().EffectId, Is.EqualTo(new ContentId(BerserkerEffect)), "its first tick back");
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(15));
+        }
+
+        /// <summary>In the hub no toggle sleeps, a dead member's neither.</summary>
+        [Test]
+        public void Recall_DeadWhileAsleep_ReadsAsOnInHub()
+        {
+            using var sim = ToggleWorld();
+            var hero = HeroAsleep(sim);
+            sim.RequestDamage(hero, 100000);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.True, "precondition: dead");
+
+            sim.Recall(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
+
+            AssertOnWithoutEffect(sim, hero);
         }
 
         [Test]

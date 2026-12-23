@@ -35,6 +35,7 @@ namespace Pit.Tests.Support
                 DefaultManaThresholdPercent = 30,
                 MaxActiveQuests = 5,
                 RejoinDelayTicks = 0,
+                RiseTicks = 10,
                 HandOverDistance = 2f,
             };
         }

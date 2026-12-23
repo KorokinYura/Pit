@@ -20,6 +20,7 @@ namespace Pit.Tests.AI
     public sealed class CharacterAITests
     {
         private const int TargetHealth = 100_000;
+        private const string AllyHeal = "ally_heal";
 
         [Test]
         public void AutoWarrior_KillsRat()
@@ -139,6 +140,75 @@ namespace Pit.Tests.AI
             sim.SetMana(other, 29);
             sim.Tick(3);
             Assert.That(ManaOf(sim, other), Is.EqualTo(54));
+        }
+
+        /// <summary>
+        /// A looped ally heal goes to the member with the lowest share of its health (Yura, 2026-12-23), neither the first in the
+        /// group's order nor the one with the least health.
+        /// </summary>
+        [Test]
+        public void Autobattle_HealsMostWounded_NotFirst()
+        {
+            using var sim = new SimTestWorld(AllyHealContent());
+            var (caster, first, second) = HealerAndTwo(sim);
+            sim.AddModifier(second, StatType.MaxHp, 100);
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(second).Value.MaxHp, Is.EqualTo(200), "precondition");
+
+            SetHealth(sim, first, 40);
+            SetHealth(sim, second, 60);
+            sim.Tick();
+
+            AssertHealed(sim, caster, second);
+        }
+
+        /// <summary>The order the group lists them in doesn't break a tie, the lower id does, as for a use by hand.</summary>
+        [Test]
+        public void Autobattle_HealTie_LowerIdWins()
+        {
+            using var sim = new SimTestWorld(AllyHealContent());
+            var (caster, first, second) = HealerAndTwo(sim, isLowerIdLast: true);
+            Assert.That(sim.EntityManager.GetComponentData<PersistentId>(second).Value, Is.LessThan(sim.EntityManager.GetComponentData<PersistentId>(first).Value), "precondition");
+
+            SetHealth(sim, first, 40);
+            SetHealth(sim, second, 40);
+            sim.Tick();
+
+            AssertHealed(sim, caster, second);
+        }
+
+        /// <summary>One above its own threshold is no patient, however wounded: the heal goes to one below its own.</summary>
+        [Test]
+        public void Autobattle_EachMembersOwnThreshold()
+        {
+            using var sim = new SimTestWorld(AllyHealContent());
+            var (caster, first, second) = HealerAndTwo(sim);
+            sim.SetHealThreshold(first, 20);
+            sim.SetHealThreshold(second, 80);
+
+            SetHealth(sim, first, 30);
+            SetHealth(sim, second, 70);
+            sim.Tick();
+
+            AssertHealed(sim, caster, second);
+        }
+
+        /// <summary>A looped ally skill that heals nobody still goes to the first member in the group's order that lacks its effect.</summary>
+        [Test]
+        public void Autobattle_AllyBuff_FirstInGroupOrder()
+        {
+            var content = AllyHealContent();
+            var skill = content.Skills.Find(definition => definition.Key == AllyHeal);
+            (skill.HealAmount, skill.Effect) = (0, "rage_fx");
+            using var sim = new SimTestWorld(content, decisions: false);
+            var (caster, first, second) = HealerAndTwo(sim);
+            sim.EntityManager.GetBuffer<ActiveEffect>(caster).Add(new ActiveEffect { EffectId = new ContentId("rage_fx"), Source = caster, RemainingTicks = 100, Level = 1, PowerPercent = 100 });
+            SetHealth(sim, second, 10);
+
+            sim.EnableSystem<CharacterDecisionSystem>();
+            sim.Tick();
+
+            AssertHealed(sim, caster, first);
         }
 
         /// <summary>Autobattle walks the whole skill bar, whichever page the player sees, in slot order.</summary>
@@ -728,7 +798,7 @@ namespace Pit.Tests.AI
 
             sim.Tick();
 
-            Assert.That(sim.EntityManager.GetComponentData<DroppedTarget>(hero).Enemies.Length, Is.EqualTo(DroppedTarget.Capacity), "precondition: four dropped");
+            Assert.That(sim.EntityManager.GetComponentData<DroppedTarget>(hero).Entries.Length, Is.EqualTo(DroppedTarget.Capacity), "precondition: four dropped");
             Assert.That(MoveTarget(sim, hero), Is.EqualTo(Position(sim, reachable)));
         }
 
@@ -755,9 +825,9 @@ namespace Pit.Tests.AI
 
             sim.Tick();
 
-            var dropped = sim.EntityManager.GetComponentData<DroppedTarget>(hero).Enemies;
+            var dropped = sim.EntityManager.GetComponentData<DroppedTarget>(hero).Entries;
             Assert.That(dropped.Length, Is.EqualTo(1));
-            Assert.That(dropped[0].Enemy, Is.EqualTo(rat));
+            Assert.That(dropped[0].Target, Is.EqualTo(rat));
         }
 
         /// <summary>A dropped rat that comes within basic attack range is still fought (it hits back in melee).</summary>
@@ -970,6 +1040,47 @@ namespace Pit.Tests.AI
         private ContentId Id(string key)
         {
             return new ContentId(key);
+        }
+
+        /// <summary>The test content and a skill that heals an ally within 6; the enemies are far from the arena.</summary>
+        private ContentDefinitions AllyHealContent()
+        {
+            var content = new TestContent().Create();
+            content.Skills.Add(new SkillDefinition { Key = AllyHeal, Target = SkillTarget.Ally, Range = 6f, CooldownTicks = 300, HealAmount = 5 });
+            return content;
+        }
+
+        /// <summary>In the group's order: one with nothing but the looped ally heal on its bar, and two with empty bars.</summary>
+        private (Entity Caster, Entity First, Entity Second) HealerAndTwo(SimTestWorld sim, bool isLowerIdLast = false)
+        {
+            var caster = sim.Hire("caster", "warrior");
+            var hired = new[] { sim.Hire("a", "warrior"), sim.Hire("b", "warrior") };
+            var (first, second) = isLowerIdLast ? (hired[1], hired[0]) : (hired[0], hired[1]);
+            foreach (var character in new[] { caster, first, second })
+            {
+                var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(character);
+                for (int slot = 0; slot < bar.Length; slot++)
+                {
+                    bar[slot] = default;
+                }
+            }
+
+            sim.SetKnownLevel(caster, AllyHeal, 1);
+            sim.PutOnBar(caster, 0, AllyHeal, isLooped: true);
+            sim.SendGroup(sim.CreateGroup(caster, first, second), "arena");
+            return (caster, first, second);
+        }
+
+        private void SetHealth(SimTestWorld sim, Entity unit, int health)
+        {
+            sim.EntityManager.SetComponentData(unit, new Health { Current = health });
+        }
+
+        /// <summary>The caster started its ally skill in this tick, on this member.</summary>
+        private void AssertHealed(SimTestWorld sim, Entity caster, Entity member)
+        {
+            var swing = sim.EntityManager.GetComponentData<Swing>(caster);
+            Assert.That((swing.SkillId, swing.Target, swing.StartTick), Is.EqualTo((new ContentId(AllyHeal), member, sim.CurrentTick)));
         }
 
         private int ManaOf(SimTestWorld sim, Entity unit)

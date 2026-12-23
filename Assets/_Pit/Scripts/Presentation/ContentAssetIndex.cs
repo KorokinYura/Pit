@@ -176,6 +176,9 @@ namespace Pit.Presentation
         /// <summary>The effect's icon; null (the caller draws its frame alone) for an effect without one or an unknown id.</summary>
         public Sprite? EffectIcon(ContentId id) => _effects.TryGetValue(id, out var effect) ? Assigned(effect.Icon) : null;
 
+        /// <summary>The sign over the head of a unit that holds the effect; null for an effect without one or an unknown id.</summary>
+        public Sprite? EffectMark(ContentId id) => _effects.TryGetValue(id, out var effect) ? Assigned(effect.Mark) : null;
+
         /// <summary>
         /// The clip a hit of the effect's damage over time plays; null for an effect without one, an unknown id and, with one
         /// warning per effect, a clip that is only half filled in.
@@ -223,6 +226,9 @@ namespace Pit.Presentation
 
             return null;
         }
+
+        /// <summary>Whether the clip of the skill's area lies on the ground, under the units (<see cref="SkillAsset.IsAreaOnGround"/>); false for an unknown id.</summary>
+        public bool IsAreaOnGround(ContentId id) => _skills.TryGetValue(id, out var skill) && skill.IsAreaOnGround;
 
         /// <summary>
         /// The clip a cone of the skill plays that points this way; null as for <see cref="AreaClip"/>, and for a skill with

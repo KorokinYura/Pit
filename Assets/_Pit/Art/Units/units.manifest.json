@@ -61,6 +61,10 @@
    "Worn": "wooden_staff",
    "OffHand": "wooden_staff_offhand"
   },
+  "wooden_wand": {
+   "Worn": "wooden_wand",
+   "OffHand": "wooden_wand_offhand"
+  },
   "wooden_shield": {
    "Worn": "wooden_shield"
   },
@@ -6803,6 +6807,358 @@
     },
     {
      "name": "wooden_staff_offhand_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "wooden_wand": {
+   "layer": "MainHand",
+   "frames": [
+    {
+     "name": "wooden_wand_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "wooden_wand_offhand": {
+   "layer": "OffHand",
+   "frames": [
+    {
+     "name": "wooden_wand_offhand_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_wand_offhand_die_3",
      "clip": "die",
      "index": 3,
      "x": 252,

@@ -33,10 +33,11 @@ namespace Pit.Sim.Units
 
         /// <summary>
         /// Makes the entity a unit. The entity must not be a unit yet; a type it already has keeps its value (the set
-        /// overload only adds missing types with defaults). Its health is full, and so is a player's unit's mana; an enemy has
-        /// neither mana nor a regeneration.
+        /// overload only adds missing types with defaults). It starts with <paramref name="health"/>, and a player's unit with
+        /// <paramref name="mana"/> (the maxima, but for a character raised where it lay); an enemy has neither mana nor a
+        /// regeneration.
         /// </summary>
-        public void AddUnitComponents(Entity unit, int locationIndex, float2 position, float2 homePosition, TeamKind team, float bodyRadius, BlobAssetReference<Collider> collider, int maxHp, int maxMana)
+        public void AddUnitComponents(Entity unit, int locationIndex, float2 position, float2 homePosition, TeamKind team, float bodyRadius, BlobAssetReference<Collider> collider, int health, int mana)
         {
             // Three structural changes instead of one per component: the shared LocationId with its value, then the
             // body and state sets with default values; the values that are not default are set after.
@@ -61,14 +62,14 @@ namespace Pit.Sim.Units
             _commands.SetComponent(unit, new Team { Value = team });
             _commands.SetComponent(unit, new BodyRadius { Value = bodyRadius });
             _commands.SetComponent(unit, new HomePosition { Value = homePosition });
-            _commands.SetComponent(unit, new Health { Current = maxHp });
+            _commands.SetComponent(unit, new Health { Current = health });
             _commands.SetComponentEnabled<Dead>(unit, false);
             _commands.SetComponentEnabled<MoveIntent>(unit, false);
             _commands.SetComponentEnabled<ActionIntent>(unit, false);
             _commands.SetComponentEnabled<Swing>(unit, false);
             if (team == TeamKind.Players)
             {
-                _commands.SetComponent(unit, new Mana { Current = maxMana });
+                _commands.SetComponent(unit, new Mana { Current = mana });
             }
         }
 
@@ -104,7 +105,7 @@ namespace Pit.Sim.Units
             _commands.SetComponent(unit, new EnemyUnit { DefinitionId = enemy.Id, SpawnSlotIndex = spawnSlotIndex });
             _commands.SetComponent(unit, new BaseStats { Value = enemy.Stats });
             _commands.SetComponent(unit, new FinalStats { Value = enemy.Stats });
-            AddUnitComponents(unit, locationIndex, position, position, TeamKind.Enemies, enemy.BodyRadius, collider, enemy.Stats.MaxHp, maxMana: 0);
+            AddUnitComponents(unit, locationIndex, position, position, TeamKind.Enemies, enemy.BodyRadius, collider, enemy.Stats.MaxHp, mana: 0);
             return unit;
         }
 

@@ -281,6 +281,15 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Use(Id("bandage")), "Restores 30 health", "Cooldown 3 s");
         }
 
+        /// <summary>A heal that grows with its user's magic attack says so (Plan 06 M7), with the other parts before it, and in the next level's line.</summary>
+        [Test]
+        public void Skill_Heal_PercentOfMagicAttack()
+        {
+            AssertLines(_facts.Skill(Id("magic_heal"), 1), "Restores 150% of magic attack as health", "Range 5", "Costs 15 mana", "Cooldown 3 s");
+            AssertLines(_facts.NextLevel(Id("magic_heal"), 1), "Next level:", "Restores 180% of magic attack as health");
+            AssertLines(_facts.Skill(Id("full_heal")), "Restores 10% of maximum health and 5 health and 150% of magic attack as health", "Cooldown 30 s");
+        }
+
         [Test]
         public void Skill_DebuffWithChance_DamagePerSecondAndChance()
         {
@@ -319,6 +328,13 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Use(Id("fire_flask")), "Physical defense -2, 4 damage per second for 3 s", "Cooldown 1 s");
         }
 
+        /// <summary>Whoever reads the scroll goes to the body, so its range is said, unlike another use skill's.</summary>
+        [Test]
+        public void Use_ResurrectionScroll_NamesItsRange()
+        {
+            AssertLines(_facts.Use(Id(ReviveContent.Scroll)), "Raises a dead member of the group with 30% of health and mana", "Range 2", "Cooldown 60 s");
+        }
+
         /// <summary>A bow's shot on one line, its numbers from the skill, rounded as everywhere; nothing for another item.</summary>
         [Test]
         public void BasicAttack_Bow_PercentRangeCooldown()
@@ -341,6 +357,26 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Effect(Id("battle_cry_fx")), "Physical attack +20%");
             AssertLines(_facts.Effect(Id("poison")), "3 damage per second");
             AssertLines(_facts.Effect(Id("burn")), "Physical defense -2", "4 damage per second");
+        }
+
+        /// <summary>A taunt (Plan 06 M7): first whom the enemy attacks, then what it loses; the skill's lines are an area skill's.</summary>
+        [Test]
+        public void Taunt_Tooltip()
+        {
+            var taunt = Id(TauntContent.Taunt);
+            AssertLines(_facts.Effect(Id(TauntContent.Taunted)), "Attacks only the taunter", "Damage dealt -50%");
+            AssertLines(_facts.Effect(Id(TauntContent.Taunted), 120), "Attacks only the taunter", "Damage dealt -60%");
+            AssertLines(_facts.Skill(taunt), "Hits every enemy around", "Attacks only the taunter, Damage dealt -50% for 6 s", "Radius 4", "Cooldown 15 s");
+            AssertLines(_facts.NextLevel(taunt, 1), "Next level:", "Cooldown 13 s");
+        }
+
+        /// <summary>A skill that raises a dead member (Plan 06 M7); a level's raise names its own percent alone.</summary>
+        [Test]
+        public void Resurrection_Tooltip()
+        {
+            var resurrection = Id(ReviveContent.Resurrection);
+            AssertLines(_facts.Skill(resurrection), "Raises a dead member of the group with 30% of health and mana", "Range 5", "Costs 40 mana", "Cooldown 60 s");
+            AssertLines(_facts.NextLevel(resurrection, 1), "Next level:", "Raises a dead member of the group with 45% of health and mana");
         }
 
         /// <summary>
@@ -729,6 +765,8 @@ namespace Pit.Tests.UI
                 Raises = { new SkillLevelDefinition { CooldownTicks = 80, ManaCost = 10, DamagePercent = 440 } },
             });
             new AreaContent().Add(content);
+            new TauntContent().Add(content);
+            new ReviveContent().Add(content);
             content.Skills.Add(new SkillDefinition
             {
                 Key = "great_spin",
@@ -783,6 +821,17 @@ namespace Pit.Tests.UI
                 Raises = { new SkillLevelDefinition { CooldownTicks = 300, HealPercent = 10, ManaPercent = 25 } },
             });
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5 });
+            content.Skills.Add(new SkillDefinition { Key = "full_heal", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5, HealMagicPercent = 150 });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "magic_heal",
+                Target = SkillTarget.Ally,
+                Range = 5f,
+                CooldownTicks = 30,
+                ManaCost = 15,
+                HealMagicPercent = 150,
+                Raises = { new SkillLevelDefinition { CooldownTicks = 30, ManaCost = 15, HealMagicPercent = 180 } },
+            });
             content.Skills.Add(new SkillDefinition
             {
                 Key = "jab",

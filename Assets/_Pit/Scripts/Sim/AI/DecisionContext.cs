@@ -20,8 +20,8 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// Per-update values, lookups and scratch memory shared by every character CharacterDecisionSystem decides this tick
-    /// and by the parts it decides with (AutobattleTargets, LoopedSkills, ManualOrders), and the intents they write. It is
-    /// large: pass it by ref. Enemies have their own, EnemyDecisionContext.
+    /// and by the parts it decides with (AutobattleTargets, LoopedSkills, RaiseTargets, ManualOrders), and the intents they
+    /// write. It is large: pass it by ref. Enemies have their own, EnemyDecisionContext.
     /// </summary>
     internal struct DecisionContext
     {
@@ -30,7 +30,7 @@ namespace Pit.Sim.AI
         public int LocationIndex;
         public uint Tick;
         public float ReachDistance;
-        /// <summary>MovementRules.RetargetDistance: how near the goal of a failed search an enemy is dropped (AutobattleTargets).</summary>
+        /// <summary>MovementRules.RetargetDistance: how near the goal of a failed search a target is dropped (AutobattleTargets, RaiseTargets).</summary>
         public float RetargetDistance;
         public float LootSafeRadius;
         public Entity ObservedGroup;
@@ -48,6 +48,10 @@ namespace Pit.Sim.AI
         public ComponentLookup<LocalTransform> Transforms;
         public ComponentLookup<BodyRadius> Radii;
         public ComponentLookup<Dead> Dead;
+        /// <summary>Whether a dead member's body can be raised, and where it lies.</summary>
+        public FallenReach FallenReach;
+        /// <summary>Whether any dead member's body lies in the location: without one nobody looks for whom to raise.</summary>
+        public bool HasBodies;
         public ComponentLookup<Team> Teams;
         public ComponentLookup<Character> Characters;
         public ComponentLookup<Control> Controls;
@@ -108,6 +112,9 @@ namespace Pit.Sim.AI
         /// <summary>The members a Group or Ally skill reaches, from this context's lookups.</summary>
         public GroupReach Reach => new GroupReach(new LivingUnits(Teams, Dead, Entities), Transforms, Radii, Entities);
 
+        /// <summary>Which of two members a heal goes to first, from this context's lookups.</summary>
+        public HealthShares HealthShares => new HealthShares(Healths, Stats, PersistentIds);
+
         public UnitBody Body(Entity unit)
         {
             return new UnitBody(Transforms[unit].Position.xy, Radii[unit].Value);
@@ -159,6 +166,55 @@ namespace Pit.Sim.AI
         public bool CanUse(Entity unit, ref SkillBlob skill, ContentId itemId)
         {
             return Usability.Check(unit, ref skill, itemId, Content, Tick) == SkillUseResult.None;
+        }
+
+        /// <summary>
+        /// The character's path search of the previous tick failed (PathState.SearchTick, so a failure counts once);
+        /// <paramref name="searchedFor"/> is the point it searched a way to.
+        /// </summary>
+        public bool HasWalkJustFailed(Entity character, out float2 searchedFor)
+        {
+            var path = Paths[character];
+            searchedFor = path.PlannedTarget;
+            return path.PathFailed && path.SearchTick + 1 == Tick;
+        }
+
+        /// <summary>
+        /// More unreachable targets than DroppedTarget.Capacity: the last search failed and its drop pushed out one still waiting
+        /// (DroppedTarget.HoldTick), so no walk toward a new target starts before that search's RepathTick.
+        /// </summary>
+        public bool IsWalkHeld(Entity character)
+        {
+            return Paths[character].PathFailed && Tick < DroppedTargets[character].HoldTick;
+        }
+
+        /// <summary>Whether the target is among a character's dropped ones (DroppedTarget.Entries) and its RetryTick has not come yet.</summary>
+        public bool IsDropped(in FixedList64Bytes<DroppedEntry> dropped, Entity target)
+        {
+            for (int i = 0; i < dropped.Length; i++)
+            {
+                if (dropped[i].Target == target && Tick < dropped[i].RetryTick)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// The character doesn't walk to the target again until UnreachableRetryTicks have passed (DroppedTarget); a drop that
+        /// pushes out an entry still waiting sets DroppedTarget.HoldTick to the failed search's RepathTick.
+        /// </summary>
+        public void Drop(Entity character, Entity target)
+        {
+            var dropped = DroppedTargets[character];
+            if (Remember(ref dropped.Entries, new DroppedEntry { Target = target, RetryTick = Tick + (uint)Rules.UnreachableRetryTicks }))
+            {
+                dropped.HoldTick = Paths[character].RepathTick;
+            }
+
+            DroppedTargets[character] = dropped;
         }
 
         public void Act(Entity unit, ContentId skillId, Entity target)
@@ -239,7 +295,7 @@ namespace Pit.Sim.AI
         /// <summary>
         /// Stands when the reach covers the target, and then answers true; otherwise walks into range, and for a shot in range
         /// with its line blocked on toward the target until the line opens; or stands when <paramref name="mayWalk"/> is false
-        /// (CharacterDecisionSystem.IsWalkHeld).
+        /// (IsWalkHeld).
         /// </summary>
         public bool Approach(Entity character, Entity target, in SkillReach reach, bool mayWalk)
         {
@@ -254,6 +310,39 @@ namespace Pit.Sim.AI
 
             Move(character, targetBody.Position, reach.StopDistanceTo(body, targetBody));
             return false;
+        }
+
+        /// <summary>
+        /// Adds the drop, or renews the target's entry if it has one; when all DroppedTarget.Capacity entries are taken, it
+        /// replaces the one with the smallest RetryTick (the oldest drop, or one whose wait is over; ties: the first).
+        /// True when the replaced entry was still waiting for its RetryTick.
+        /// </summary>
+        private bool Remember(ref FixedList64Bytes<DroppedEntry> dropped, DroppedEntry drop)
+        {
+            int slot = -1;
+            for (int i = 0; i < dropped.Length; i++)
+            {
+                if (dropped[i].Target == drop.Target)
+                {
+                    dropped[i] = drop;
+                    return false;
+                }
+
+                if (slot < 0 || dropped[i].RetryTick < dropped[slot].RetryTick)
+                {
+                    slot = i;
+                }
+            }
+
+            if (dropped.Length < DroppedTarget.Capacity)
+            {
+                dropped.Add(drop);
+                return false;
+            }
+
+            bool isWaiting = Tick < dropped[slot].RetryTick;
+            dropped[slot] = drop;
+            return isWaiting;
         }
     }
 }

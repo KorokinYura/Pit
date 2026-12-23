@@ -11,7 +11,7 @@ namespace Pit.Presentation
 {
     /// <summary>
     /// Every look-and-feel value of the presentation but the maps (painted in each location's map prefab) and the looks of
-    /// classes, enemies and items (on their content assets): the fallback look, the layer order, the prop fade, sprites, the font of the field's texts, colors, sizes, sorting
+    /// classes, enemies and items (on their content assets): the fallback look, the layer order, the prop fade, the wind, sprites, the font of the field's texts, colors, sizes, sorting
     /// layers, the zoom range and panning. Two kinds of tile: a ground tile is one unit of the
     /// simulation's local positions (snap distance), a screen tile is the width of a grid cell on screen (move
     /// threshold, health bar, loot and number sizes). Bodies are drawn at their sprites' own size.
@@ -19,6 +19,11 @@ namespace Pit.Presentation
     [CreateAssetMenu(menuName = "Pit/Presentation Config")]
     public sealed class PresentationConfig : ScriptableObject
     {
+        // Tiles: far below any gust that can be seen.
+        private const float MinGustSize = 0.01f;
+        // Strength per second: at 0 the wind would never arrive.
+        private const float MinWindEase = 0.01f;
+
         [Header("Units")]
         [Tooltip("The look of a class or enemy without one, and the clip used in place of an incomplete one (no frames, a missing frame, the hit frame outside the attack clip). Must itself be complete.")]
         public BodyLook FallbackLook = new BodyLook();
@@ -46,7 +51,7 @@ namespace Pit.Presentation
 
         [Tooltip("The soft shadow under a standing unit, pivot at its center; drawn in its own colors, scaled to the width its unit's look gives (BodyLook.ShadowWidth).")]
         public Sprite ShadowSprite = null!;
-        [Tooltip("Order of the shadows on the ground layer (GroundLayer): above LootOrder, so above every map's floor, its blends and the paths too.")]
+        [Tooltip("Order of the shadows on the ground layer (GroundLayer): above LootOrder, so above every map's floor, its blends, the paths and the aimed skill's shape too.")]
         public int ShadowOrder;
 
         [Header("Projectiles")]
@@ -69,15 +74,57 @@ namespace Pit.Presentation
         [Tooltip("Props fade only over units on the screen or this close to it (screen tiles), so they are faded when the unit comes into view.")]
         [Min(0f)]
         public float PropFadeScreenMargin;
+        [Tooltip("Draws every map's Walls and Decor in play, so the wind bends the plants on them (Plant.shader), and the short tufts of grass on the ground layer (TuftOrder); a prop without a sway mask stands still. The units and projectiles among them are drawn with it too, without wind. GPU instancing stays off. Play uses copies (Wind, with the values below; SortedSpriteMaterial).")]
+        public Material PlantMaterial = null!;
+
+        [Tooltip("Order of the short tufts of grass (MapTile.IsTuft), one mesh, on the ground layer: above every map's Ground and blend orders, below EdgeShadeOrder.")]
+        public int TuftOrder;
+
+        [Header("Wind")]
+        [Tooltip("How far the light wind bends the plants: 0 none, 1 the strongest their sway masks have room for. The calm's strength is always 0.")]
+        [Range(0f, 1f)]
+        public float LightWindStrength;
+        [Tooltip("How fast the light wind's gusts travel over the map, to the right (tiles, a cell's width on the screen, per second of unscaled time). In the calm they stand.")]
+        [Min(0f)]
+        public float LightGustSpeed;
+        [Tooltip("How far the strong wind bends the plants, as LightWindStrength.")]
+        [Range(0f, 1f)]
+        public float StrongWindStrength;
+        [Tooltip("How fast the strong wind's gusts travel, as LightGustSpeed.")]
+        [Min(0f)]
+        public float StrongGustSpeed;
+        [Tooltip("How fast the wind goes over to what the player chose in the settings: strength per second of unscaled time. The gusts' speed changes along with it and arrives with it.")]
+        [Min(MinWindEase)]
+        public float ChosenWindEase;
+        [Tooltip("The same when the wind changes by itself (the setting Changing).")]
+        [Min(MinWindEase)]
+        public float ChangingWindEase;
+        [Tooltip("The shortest light spell of a wind that changes by itself (seconds of unscaled time, the change to it included).")]
+        [Min(0f)]
+        public float LightSpellSecondsMin;
+        [Tooltip("The longest light spell; at least LightSpellSecondsMin.")]
+        [Min(0f)]
+        public float LightSpellSecondsMax;
+        [Tooltip("The shortest strong spell (seconds of unscaled time, the change to it included).")]
+        [Min(0f)]
+        public float StrongSpellSecondsMin;
+        [Tooltip("The longest strong spell; at least StrongSpellSecondsMin.")]
+        [Min(0f)]
+        public float StrongSpellSecondsMax;
+        [Tooltip("A gust's length along the screen (x) and up it (y), in tiles; lifted to 0.01 at least, since the wind divides by it. A change while playing moves the gusts at once.")]
+        public Vector2 GustSize;
+        [Tooltip("The most one frame moves the wind (seconds): a longer frame, or the window back after hours, moves it by this much, so the plants don't jump.")]
+        [Min(0f)]
+        public float MaxWindStep;
 
         [Header("Past the map")]
-        [Tooltip("The darkness every location's surroundings fade into, black; the main camera's background is the same color. A color near black but not black would come out coarse on the props (tile colors are a byte per channel in linear color).")]
+        [Tooltip("The darkness every location's surroundings fade into, black; the main camera's background is the same color. A color near black but not black would come out coarse on the props (a tile's color may reach the screen as a byte per channel in linear color).")]
         public Color EdgeDarkness;
         [Tooltip("The share of EdgeDarkness (in linear color) over the distance past the map's outline: 0 at the outline (time 0), 1 at the edge's depth (time 1) or before it. Ground and props darken alike; where it is 1 no prop is drawn.")]
         public AnimationCurve EdgeFade = null!;
         [Tooltip("The shade over the ground past the outline: an unlit sprite material drawing vertex colors, white itself.")]
         public Material EdgeShadeMaterial = null!;
-        [Tooltip("Order of that shade on the ground layer: above every map's Ground and blend orders, below EdgeWallsOrder.")]
+        [Tooltip("Order of that shade on the ground layer: above every map's Ground and blend orders and TuftOrder, below EdgeWallsOrder.")]
         public int EdgeShadeOrder;
         [Tooltip("Order of a hall's walls past the map on the ground layer: above EdgeShadeOrder, below PathOrder, so paths, loot, shadows and units are drawn whole over them.")]
         public int EdgeWallsOrder;
@@ -104,6 +151,11 @@ namespace Pit.Presentation
         public Vector2 HealthBarSize;
         [Tooltip("Gap between the top of the body and the bar, in screen tiles.")]
         public float HealthBarOffset;
+        [Tooltip("Gap under the sign of an effect (EffectAsset.Mark) over a unit's head, in screen tiles: from the top of the health bar while it is shown, else from the top of the body.")]
+        [Min(0f)]
+        public float MarkOffset;
+        [Tooltip("Order of those signs within the overlay layer: over the health bars, which are at order 0, and below LootLabelOrder.")]
+        public int MarkOrder;
         [Tooltip("Left Alt released within this time, with nothing else pressed meanwhile, is a tap: it switches the field's details (every health bar, the names of the loot) on or off; held longer it only shows them until it is released (seconds of real time).")]
         [Min(0f)]
         public float DetailsTapSeconds;
@@ -133,7 +185,7 @@ namespace Pit.Presentation
         public int LootLabelSpacing;
         [Tooltip("The plate behind a name; dark, so every rarity's color reads on it.")]
         public Color LootLabelPlateColor;
-        [Tooltip("Order of the plates within the overlay layer, their names one above: over the health bars, which are at order 0, and below NumberOrder.")]
+        [Tooltip("Order of the plates within the overlay layer, their names one above: over the effects' signs (MarkOrder) and below NumberOrder.")]
         public int LootLabelOrder;
 
         [Header("Paths")]
@@ -186,7 +238,7 @@ namespace Pit.Presentation
         [Tooltip("The points of a circle, and of a cone with its tip: more are rounder.")]
         [Min(8)]
         public int AimSegments = 8;
-        [Tooltip("Order of the aimed skill's shape on the ground layer: above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over it. It is drawn with PathMaterial.")]
+        [Tooltip("Order on the ground layer of the aimed skill's shape and of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave): above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape is drawn with PathMaterial.")]
         public int AimOrder;
 
         [Header("Texts on the field")]
@@ -258,9 +310,9 @@ namespace Pit.Presentation
         public float CritRecoilScale;
 
         [Header("Hit effects")]
-        [Tooltip("The trails, stars, blood, dust and the heal's light.")]
+        [Tooltip("The trails, stars, blood, dust and the lights of a heal and a rise.")]
         public HitEffectClips HitEffects = new HitEffectClips();
-        [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails and the heal's light one above, the stars two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it, orders 1 and 2) and the numbers (NumberOrder).")]
+        [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails, areas and the lights of a heal and a rise one above, the stars two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it) and the numbers (NumberOrder).")]
         public int HitEffectOrder;
         [Tooltip("Where on the one who is hit the star and the blood are: this share of the height of its look's first idle frame, from its feet.")]
         [Range(0f, 1f)]
@@ -304,5 +356,12 @@ namespace Pit.Presentation
 
         /// <summary>The field art's pixel grid, in pixels per unit: the goal ring's, drawn on it.</summary>
         public float ArtPixelsPerUnit => PathGoalSprite.pixelsPerUnit;
+
+        private void OnValidate()
+        {
+            // Here, so the period the gusts wrap at and the size the shader divides by are the same value. A size typed over in play
+            // passes through 0, and the gusts' way would stay no number for good.
+            GustSize = Vector2.Max(GustSize, new Vector2(MinGustSize, MinGustSize));
+        }
     }
 }

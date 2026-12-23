@@ -17,6 +17,15 @@ namespace Pit.Presentation.Units
             return frameCount > 0 ? Mathf.Min(FramesSince(framesPerSecond, elapsed), frameCount - 1) : 0;
         }
 
+        /// <summary>
+        /// The frame of a clip played once backward, from its last frame to its first: it holds the last one before the start
+        /// and the first one after the end.
+        /// </summary>
+        public int BackwardFrame(int frameCount, float framesPerSecond, float elapsed)
+        {
+            return Mathf.Max(frameCount - 1 - FramesSince(framesPerSecond, elapsed), 0);
+        }
+
         /// <summary>The frame of a clip played once that then ends: -1 once it is over.</summary>
         public int PassingFrame(int frameCount, float framesPerSecond, float elapsed)
         {

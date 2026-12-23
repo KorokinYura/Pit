@@ -102,6 +102,20 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>That it moves, with the game paused too: PlantShaderTests (PlayMode), where frames have a length.</summary>
+        [Test]
+        public void Loop_SyncsTheWind()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            rig.Config.LightWindStrength = 0.3f;
+
+            LoopOf(container).LateTick();
+
+            Assert.That(container.Resolve<Wind>().PlantMaterial.GetFloat("_WindStrength"), Is.EqualTo(0.3f));
+        }
+
         /// <summary>
         /// The aiming is checked before its shape is drawn: one that ends in this loop (autobattle, death, another selected, a
         /// modal popup) isn't drawn once more. The UI runs after it, so one that Esc or the bar ends (gear, mana, cooldown) is

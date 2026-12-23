@@ -134,6 +134,8 @@ namespace Pit.Tests.PlayMode
         private Camera? _camera;
         // The zoom a test found, put back in the tear-down; null when it set none.
         private float? _zoomBefore;
+        // The wind a test found, as the zoom.
+        private WindChoice? _windBefore;
         private int _previousLimit;
         private long _previousGold;
         private bool _showedDamage;
@@ -166,6 +168,12 @@ namespace Pit.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            if (_windBefore is { } windBefore)
+            {
+                _game.SetWind(windBefore);
+                _windBefore = null;
+            }
+
             if (_zoomBefore is { } zoomBefore)
             {
                 _game.SetZoom(zoomBefore);
@@ -216,6 +224,7 @@ namespace Pit.Tests.PlayMode
 
             yield return _game.Load();
             yield return _game.StartFresh();
+            _windBefore = _game.SetWind(WindChoice.Light);
             Time.timeScale = 1f;
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();

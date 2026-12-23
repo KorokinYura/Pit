@@ -39,6 +39,9 @@ namespace Pit.Tests.Support
         /// <summary>The shader that draws a flashing unit.</summary>
         public const string FlashShaderPath = "Assets/_Pit/Presentation/SpriteFlash.shader";
 
+        /// <summary>The material the maps' plants are drawn with.</summary>
+        public const string PlantMaterialPath = "Assets/_Pit/Presentation/Plant.mat";
+
         /// <summary>The shader of the shipped path material, an unlit sprite one.</summary>
         public const string PathShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
 
@@ -111,6 +114,21 @@ namespace Pit.Tests.Support
             Config.PropFadeVisibleShare = 0.1f;
             Config.PropFadeMinAlpha = 0.1f;
             Config.PropFadeScreenMargin = 1f;
+            // An asset, so not destroyed with the rig.
+            Config.PlantMaterial = AssetDatabase.LoadAssetAtPath<Material>(PlantMaterialPath);
+            Config.TuftOrder = -5;
+            Config.LightWindStrength = 0.4f;
+            Config.LightGustSpeed = 0.6f;
+            Config.StrongWindStrength = 0.9f;
+            Config.StrongGustSpeed = 1.2f;
+            Config.ChosenWindEase = 1f;
+            Config.ChangingWindEase = 0.1f;
+            Config.LightSpellSecondsMin = 20f;
+            Config.LightSpellSecondsMax = 30f;
+            Config.StrongSpellSecondsMin = 10f;
+            Config.StrongSpellSecondsMax = 15f;
+            Config.GustSize = new Vector2(1.5f, 1f);
+            Config.MaxWindStep = 0.1f;
             // Not the shipped values: any fade from nothing to darkness.
             Config.EdgeDarkness = new Color(0.02f, 0.03f, 0.02f);
             Config.EdgeFade = AnimationCurve.Linear(0f, 0f, 1f, 1f);
@@ -125,6 +143,8 @@ namespace Pit.Tests.Support
             Config.HealthBarFill = AssetDatabase.LoadAssetAtPath<Sprite>(HealthBarFillPath);
             Config.HealthBarSize = new Vector2(29f / 64f, 5f / 64f);
             Config.HealthBarOffset = 0.15f;
+            Config.MarkOffset = 0.05f;
+            Config.MarkOrder = 1;
             Config.DetailsTapSeconds = 0.25f;
             Config.OverlayLayer = "Overlay";
             Config.LootSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
@@ -137,7 +157,7 @@ namespace Pit.Tests.Support
             Config.LootLabelPadding = new Vector2Int(2, 1);
             Config.LootLabelSpacing = 1;
             Config.LootLabelPlateColor = new Color(0f, 0f, 0f, 0.7f);
-            Config.LootLabelOrder = 1;
+            Config.LootLabelOrder = 2;
             Config.ShadowSprite = CreateSprite(Color.black, new Vector2(0.5f, 0.5f));
             Config.ShadowOrder = 3;
             // The shipped path look: art pixels at 64 per unit.
@@ -173,7 +193,7 @@ namespace Pit.Tests.Support
             Config.ShakeTurns = 3f;
             // An asset, so not destroyed with the rig.
             Config.FieldFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FieldFontPath);
-            Config.NumberOrder = 3;
+            Config.NumberOrder = 4;
             // An asset, so not destroyed with the rig.
             Config.NumberShader = AssetDatabase.LoadAssetAtPath<Shader>(NumberShaderPath);
             Config.NumberOutlineColor = new Color(0.1f, 0.1f, 0.1f, 1f);
@@ -216,6 +236,7 @@ namespace Pit.Tests.Support
                 BloodCrit = CreateClip(10, HitFramesPerSecond),
                 Dust = CreateClip(8, HitFramesPerSecond),
                 Heal = CreateClip(18, HitFramesPerSecond),
+                Rise = CreateClip(20, HitFramesPerSecond),
             };
             Config.HitEffectOrder = -3;
             Config.HitHeightShare = 0.45f;
@@ -232,6 +253,8 @@ namespace Pit.Tests.Support
             Looks = new UnitLooks(Assets, Config);
             Layers = new UnitLayers(Assets, Config, Settings);
             Animator = new UnitAnimator(Config, Layers);
+            Wind = new Wind(Config, new WindLevel(Config, Settings, 1), Destroyer);
+            SortedSpriteMaterial = new SortedSpriteMaterial(Config, Destroyer);
         }
 
         public PresentationScene Scene { get; }
@@ -254,6 +277,12 @@ namespace Pit.Tests.Support
 
         public UnitAnimator Animator { get; }
 
+        /// <summary>The wind the rig's maps are drawn with, one for all of them.</summary>
+        public Wind Wind { get; }
+
+        /// <summary>What the rig's units and projectiles are drawn with.</summary>
+        public SortedSpriteMaterial SortedSpriteMaterial { get; }
+
         /// <summary>The shipped colors of the items' names, the UI config's.</summary>
         public IItemNameColors NameColors { get; }
 
@@ -274,11 +303,11 @@ namespace Pit.Tests.Support
             layers ??= Layers;
             animator ??= Animator;
             assets ??= Assets;
-            var factory = new UnitViewFactory(Scene, Config, projection);
+            var factory = new UnitViewFactory(Scene, Config, projection, SortedSpriteMaterial);
             var styler = new UnitStyler(assets, factory, looks, layers);
             var corpses = new Corpses(sim.World, watched, factory, clock, animator, new CharacterHealth(sim.World), Config);
             bodies = new Bodies(sim.World, watched, clock, factory, styler, layers, animator, Destroyer);
-            return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, corpses, bodies, Config, settings, details, Destroyer);
+            return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, new UnitMarks(assets, factory), corpses, bodies, Config, settings, details, Destroyer);
         }
 
         /// <summary>
@@ -287,7 +316,7 @@ namespace Pit.Tests.Support
         /// </summary>
         public HubWalkers CreateHubWalkers(SimTestWorld sim, WatchedLocation watched, MapView map, RosterReader roster, IsoProjection projection)
         {
-            var factory = new UnitViewFactory(Scene, Config, projection);
+            var factory = new UnitViewFactory(Scene, Config, projection, SortedSpriteMaterial);
             var styler = new UnitStyler(Assets, factory, Looks, Layers);
             return new HubWalkers(sim.World, watched, map, roster, projection, factory, styler, Animator, Assets, Config, Destroyer);
         }
@@ -305,7 +334,7 @@ namespace Pit.Tests.Support
         public HubPointer CreateHubPointer(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection)
         {
             var props = new PropIndex();
-            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls(Config)), new GroundBlend(Destroyer), props);
+            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls(Config)), new GroundBlend(Destroyer), new TuftMesh(Config, Wind, Destroyer), props, Wind);
             return new HubPointer(Scene, watched, props, Looks, CreateHubWalkers(sim, watched, map, CreateRoster(sim, clock), projection));
         }
 
@@ -357,6 +386,8 @@ namespace Pit.Tests.Support
 
         public void Dispose()
         {
+            SortedSpriteMaterial.Dispose();
+            Wind.Dispose();
             // A camera still rendering into its texture logs an error when the texture goes first.
             if (Scene.Camera != null)
             {

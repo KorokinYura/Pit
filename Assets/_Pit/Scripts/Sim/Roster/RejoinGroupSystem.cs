@@ -3,6 +3,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Physics;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -60,7 +61,7 @@ namespace Pit.Sim.Roster
                 SystemAPI.GetComponentLookup<Character>(true),
                 SystemAPI.GetComponentLookup<FinalStats>(true),
                 SystemAPI.GetSingleton<MovementRules>().FormationGap);
-            var raise = new RejoinRaise(commands, formation, new FallenMembers(commands, fallen));
+            var raise = new RejoinRaise(commands, formation, new FallenMembers(commands, fallen), SystemAPI.GetBufferLookup<ActiveToggle>(true), SystemAPI.GetBufferLookup<ActiveToggle>());
 
             var requests = _requests.ToComponentDataArray<RejoinGroupRequest>(Allocator.Temp);
             var keys = new NativeArray<GroupRequestKey>(requests.Length, Allocator.Temp);

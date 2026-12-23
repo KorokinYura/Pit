@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
@@ -9,11 +10,13 @@ using Pit.UI.Common;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using Unity.Mathematics;
+using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools.Constraints;
 // Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
 using Is = UnityEngine.TestTools.Constraints.Is;
+using Object = UnityEngine.Object;
 
 namespace Pit.Tests.Presentation
 {
@@ -21,6 +24,9 @@ namespace Pit.Tests.Presentation
     public sealed class AimingTests
     {
         private const int EmptySlot = 7;
+        // A stage of its own fills these (RaisingStage).
+        private const int RaiseSlot = 8;
+        private const int ScrollSlot = 9;
 
         private AimingStage _stage = null!;
 
@@ -445,6 +451,139 @@ namespace Pit.Tests.Presentation
                 }));
         }
 
+        /// <summary>The front one of two whose drawn bodies hold the cursor, only while the cursor is on it and off the UI.</summary>
+        [Test]
+        public void CursorOnBody_NamesMember()
+        {
+            using var stage = RaisingStage();
+            var (back, front) = (stage.Bar.Heroes[1], stage.Bar.Heroes[2]);
+            // Local -x and -y both go down the screen.
+            Fall(stage, (back, new float2(4.3f, 5.5f)), (front, new float2(4.2f, 5.4f)));
+            var shared = stage.FallenOnScreen(front);
+            Assert.That(stage.FallenBounds(back).Contains(stage.FallenBounds(front).center), Is.True, "precondition: the cursor is on both");
+
+            stage.Orders.Hover(shared);
+            stage.Press(RaiseSlot);
+            stage.PointAt(stage.Center + new float2(3f, -3f));
+            stage.Press(RaiseSlot);
+            stage.Bar.OverUi.IsOver = true;
+            stage.Orders.Hover(shared);
+            stage.Press(RaiseSlot);
+
+            AssertNamed(stage, (RaiseSlot, AimKind.Unit, front), (RaiseSlot, AimKind.None, Entity.Null), (RaiseSlot, AimKind.None, Entity.Null));
+        }
+
+        /// <summary>A body that fell facing left is drawn mirrored, and the cursor finds it there, not where it would lie facing right.</summary>
+        [Test]
+        public void CursorOnMirroredBody_NamesMember()
+        {
+            using var stage = RaisingStage();
+            var member = stage.Bar.Heroes[1];
+            stage.Sim.Teleport(member, new float2(4.8f, 5.5f));
+            stage.Sim.Tick();
+            stage.Draw();
+            // Local -x goes left on the screen: a step turns it.
+            stage.Sim.Teleport(member, new float2(4.3f, 5.5f));
+            stage.Sim.Tick();
+            stage.Draw();
+            Fall(stage, (member, new float2(4.3f, 5.5f)));
+            var body = stage.Sim.EntityManager.GetComponentData<Fallen>(member).Body;
+            Assert.That(stage.Bar.Bodies.TryGetView(body, out var view), Is.True, "precondition: drawn");
+            Assert.That(view!.Facing, Is.EqualTo(Facing.Left), "precondition: it fell facing left");
+            // The shipped frames reach as far to both sides of the feet; this one lies wholly to one side of them. A lying body
+            // is not animated, so it keeps it.
+            var shipped = view.Body.sprite;
+            var lopsided = Sprite.Create(shipped.texture, new Rect(0f, 0f, 64f, 64f), Vector2.zero, shipped.pixelsPerUnit);
+            try
+            {
+                view.Body.sprite = lopsided;
+                var drawn = stage.FallenBounds(member);
+                float feet = view.Position.x;
+                Assert.That(drawn.center.x, Is.LessThan(feet), "precondition: drawn to the left of its feet");
+
+                stage.Orders.Hover(stage.Rig.ToScreen(drawn.center));
+                stage.Press(RaiseSlot);
+                stage.Orders.Hover(stage.Rig.ToScreen(new Vector2((2f * feet) - drawn.center.x, drawn.center.y)));
+                stage.Press(RaiseSlot);
+            }
+            finally
+            {
+                view.Body.sprite = shipped;
+                Object.DestroyImmediate(lopsided);
+            }
+
+            AssertNamed(stage, (RaiseSlot, AimKind.Unit, member), (RaiseSlot, AimKind.None, Entity.Null));
+        }
+
+        /// <summary>Whoever stands on a body is in front of it, but a skill that raises looks for bodies only.</summary>
+        [Test]
+        public void CursorOnUnitOverBody_NamesTheBody()
+        {
+            using var stage = RaisingStage();
+            var (member, standing) = (stage.Bar.Heroes[1], stage.Bar.Heroes[2]);
+            var place = new float2(4.3f, 5.5f);
+            Fall(stage, (member, place));
+            stage.Sim.Teleport(standing, place);
+            stage.Sim.Tick();
+            stage.Draw();
+            var cursor = stage.FallenOnScreen(member);
+            Assert.That(stage.Bar.Pointer.Pick(cursor).Unit, Is.EqualTo(standing), "precondition: the cursor is on the one who stands");
+
+            stage.Orders.Hover(cursor);
+            stage.Press(RaiseSlot);
+
+            AssertNamed(stage, (RaiseSlot, AimKind.Unit, member));
+        }
+
+        /// <summary>A slot whose skill raises nobody names no body, and a click on one selects nobody.</summary>
+        [Test]
+        public void CursorOnBody_ScrollSlot_NamesMember()
+        {
+            using var stage = RaisingStage();
+            var member = stage.Bar.Heroes[1];
+            Fall(stage, (member, new float2(4.3f, 5.5f)));
+
+            stage.Orders.Hover(stage.FallenOnScreen(member));
+            stage.Press(ScrollSlot);
+            stage.Press(AimingStage.Plain);
+
+            AssertNamed(stage, (ScrollSlot, AimKind.Unit, member), (AimingStage.Plain, AimKind.None, Entity.Null));
+            stage.Orders.Click(stage.FallenOnScreen(member));
+            Assert.That(stage.Bar.Selection.Selected, Is.EqualTo(stage.Hero));
+        }
+
+        /// <summary>One already getting up can't be raised, so it doesn't hide the one behind it.</summary>
+        [Test]
+        public void CursorOnRisingBody_NamesTheOneBehind()
+        {
+            using var stage = RaisingStage();
+            var (back, front) = (stage.Bar.Heroes[1], stage.Bar.Heroes[2]);
+            Fall(stage, (back, new float2(4.3f, 5.5f)), (front, new float2(4.2f, 5.4f)));
+            var shared = stage.FallenOnScreen(front);
+            stage.Sim.Queue(new ReviveRequest { Character = front, Percent = 30 });
+            stage.Sim.Tick();
+            stage.Draw();
+
+            stage.Orders.Hover(shared);
+            stage.Press(RaiseSlot);
+
+            AssertNamed(stage, (RaiseSlot, AimKind.Unit, back));
+        }
+
+        [Test]
+        public void CursorOnOtherGroupsBody_None()
+        {
+            using var stage = RaisingStage();
+            var stranger = stage.Sim.Hire("stranger", "warrior");
+            stage.Sim.SendGroup(stage.Sim.CreateGroup(stranger), "arena");
+            Fall(stage, (stranger, new float2(4.3f, 5.5f)));
+
+            stage.Orders.Hover(stage.FallenOnScreen(stranger));
+            stage.Press(RaiseSlot);
+
+            AssertNamed(stage, (RaiseSlot, AimKind.None, Entity.Null));
+        }
+
         [Test]
         public void CharacterDies_Ends()
         {
@@ -573,6 +712,47 @@ namespace Pit.Tests.Presentation
             _stage.Draw();
 
             AssertEnded();
+        }
+
+        /// <summary>The stage with a third warrior, and the resurrection and its scroll on the selected one's bar.</summary>
+        private AimingStage RaisingStage()
+        {
+            var stage = new AimingStage(content => new ReviveContent().Add(content), heroes: 3);
+            try
+            {
+                Assert.That(stage.Bar.Ui.Config.SlotsPerPage, Is.GreaterThan(ScrollSlot), "precondition: both are on the page");
+                stage.Sim.Equip(stage.Hero, ReviveContent.Wand, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+                stage.Sim.Give(stage.Hero, ReviveContent.Scroll, 1);
+                stage.Sim.SetKnownLevel(stage.Hero, ReviveContent.Resurrection, 1);
+                stage.Bar.SetSlot(stage.Hero, RaiseSlot, skillKey: ReviveContent.Resurrection);
+                stage.Bar.SetSlot(stage.Hero, ScrollSlot, itemKey: ReviveContent.Scroll);
+                stage.Draw();
+                return stage;
+            }
+            catch
+            {
+                stage.Dispose();
+                throw;
+            }
+        }
+
+        /// <summary>The characters die at these places and lie still.</summary>
+        private void Fall(AimingStage stage, params (Entity Character, float2 Place)[] dead)
+        {
+            foreach (var (character, place) in dead)
+            {
+                stage.Sim.Teleport(character, place);
+                stage.Sim.RequestDamage(character, 100000);
+            }
+
+            stage.Sim.Tick();
+            stage.Draw();
+            stage.Draw();
+        }
+
+        private void AssertNamed(AimingStage stage, params (int, AimKind, Entity)[] uses)
+        {
+            Assert.That(stage.Bar.Orders.Sent.Select(sent => (sent.Slot, sent.Aim.Kind, sent.Aim.Unit)), Is.EqualTo(uses));
         }
 
         /// <summary>The places of the visible page whose slots have the frame.</summary>

@@ -31,6 +31,8 @@ namespace Pit.Tests.Performance
     {
         public const int WarmUpTicks = 100;
         public const int MeasuredTicks = 600;
+        /// <summary>The last measured ticks, in which even a provoked walled crowd has arrived at its tanks: the approach's long searches are over.</summary>
+        public const int SettledTicks = 300;
         /// <summary>How near a rat of a shooting crowd sees a player by itself, in tiles.</summary>
         public const float ArcherAggroRange = 2f;
         /// <summary>Half speed: most rats are still on their way when they die.</summary>
@@ -45,6 +47,12 @@ namespace Pit.Tests.Performance
         private const int LoopingTankMaxMana = 100_000;
         /// <summary>Four times as often as the shipped Power shot, so that many shots burst.</summary>
         private const int LoopedShotCooldownTicks = 20;
+        /// <summary>Magic attack for the shipped heal, whose amount is a share of it.</summary>
+        private const int RaisingTankMagicAttack = 40;
+        /// <summary>Of the first location's group of a taunting crowd, how many walk and taunt by hand.</summary>
+        private const int WalkingTaunterCount = 2;
+        /// <summary>Slot 0 has battle_cry, which every tank knows from the start.</summary>
+        private const int FirstLoopedSlot = 1;
         private const int GroupSize = 8;
         /// <summary>Below RetaliationTicks (TestConfig), so a provoked rat never forgets its attacker.</summary>
         private const int ProvokeIntervalTicks = 40;
@@ -55,7 +63,9 @@ namespace Pit.Tests.Performance
         private readonly int2 _size;
         private readonly bool _walled;
         private readonly bool _provoked;
+        private readonly int _groupSize;
         private readonly CrowdArms _arms;
+        private WalkingTaunters? _walkingTaunters;
         private Entity[] _tanks = Array.Empty<Entity>();
         private long[] _xpBefore = Array.Empty<long>();
         private long[] _xpAfter = Array.Empty<long>();
@@ -66,9 +76,17 @@ namespace Pit.Tests.Performance
         /// after its attackers through the serpentine.
         /// </param>
         /// <param name="arms">What the tanks fight with; a crowd of basic attacks when null.</param>
-        public CrowdRun(int locationCount, int enemiesPerLocation, int tanksPerLocation, int2 size, bool walled = false, bool provoked = false, CrowdArms? arms = null)
+        /// <param name="groupSize">The most tanks in one group; a location's last group takes what is left.</param>
+        public CrowdRun(int locationCount, int enemiesPerLocation, int tanksPerLocation, int2 size, bool walled = false, bool provoked = false, CrowdArms? arms = null, int groupSize = GroupSize)
         {
             _arms = arms ?? new CrowdArms();
+            if (_arms.IsFalling && _arms.IsTaunting)
+            {
+                throw new ArgumentException("A crowd either dies by schedule or taunts: the tanks that walk and taunt by hand must live.", nameof(arms));
+            }
+
+            _groupSize = groupSize;
+            Falls = new CrowdFalls(_arms.BodiesPerGroup, _arms.LoopsRaising);
             _provoked = provoked;
             _size = size;
             _walled = walled;
@@ -103,6 +121,9 @@ namespace Pit.Tests.Performance
         /// <summary>The measured ticks' indexes, the slowest tick's first; set by Measure.</summary>
         public int[] SlowestFirst { get; private set; } = Array.Empty<int>();
 
+        /// <summary>The last <see cref="SettledTicks"/> ticks' indexes, the slowest tick's first; set by Measure.</summary>
+        public int[] SettledSlowestFirst => SlowestFirst.Where(tick => tick >= MeasuredTicks - SettledTicks).ToArray();
+
         /// <summary>The projectiles in the air after each measured tick.</summary>
         public List<int> Flying { get; } = new List<int>();
 
@@ -114,6 +135,12 @@ namespace Pit.Tests.Performance
 
         /// <summary>How often the second blow of Double strike landed in the measured ticks.</summary>
         public int SecondStrikes => AreaHits.SecondHitsOf(DoubleStrike);
+
+        /// <summary>The deaths of a crowd that dies by schedule and what came of them (all empty without them).</summary>
+        public CrowdFalls Falls { get; }
+
+        /// <summary>What the tanks' taunts did in the measured ticks (all empty without them).</summary>
+        public TauntCounts Taunts { get; } = new TauntCounts();
 
         /// <summary>How many swings of a basic attack the tanks started in the measured ticks.</summary>
         public int BasicAttacks { get; private set; }
@@ -140,6 +167,33 @@ namespace Pit.Tests.Performance
                 $"the {count} slowest ticks: {string.Join("; ", SlowestFirst.Take(count).Select(tick => $"{tick}: {TickMs[tick]:F3} ms, {AreaHits.DescribeTick(tick)}"))}";
         }
 
+        /// <summary>What came of the deaths, and the <paramref name="count"/> slowest ticks with their bodies and path requests, the slowest first.</summary>
+        public string DescribeFalls(int count)
+        {
+            return $"{Falls.Describe()}; path requests per tick {Searches.Average(tick => tick.Searches):F2} (most {Searches.Max(tick => tick.Searches)}) closing {Searches.Average(tick => tick.ClosedCells):F0} cells (most {Searches.Max(tick => tick.ClosedCells)}); " +
+                $"the {count} slowest ticks: {string.Join("; ", SlowestFirst.Take(count).Select(tick => $"{tick}: {TickMs[tick]:F3} ms, {Falls.DescribeTick(tick)}, {Searches[tick].Searches} requests closing {Searches[tick].ClosedCells} cells"))}";
+        }
+
+        /// <summary>
+        /// What the taunts did, the tick in which the most enemies turned at once, and the ticks after the most taunts landed at
+        /// once. The tanks taunt again before a taunt ends, so those ticks hold the searches of several overlapping waves.
+        /// </summary>
+        public string DescribeTaunts()
+        {
+            int turned = Taunts.MostTurnedTick;
+            return $"{Taunts.Describe()}; the tick in which the most turned, {turned}: {TickMs[turned]:F3} ms, {Taunts.Turned[turned]} enemies turned, {Searches[turned].Searches} path requests closing {Searches[turned].ClosedCells} cells; " +
+                $"overlapping waves, {Taunts.DescribeWave(TickMs, Searches)}";
+        }
+
+        /// <summary>The time of the last <see cref="SettledTicks"/> ticks alone, and the <paramref name="count"/> slowest of them with what the taunts did in each.</summary>
+        public string DescribeSettled(int count)
+        {
+            int[] settled = SettledSlowestFirst;
+            return $"the settled last {settled.Length} ticks, the approach over: {settled.Average(tick => TickMs[tick]):F3} ms per tick (average), p99 {TickMs[settled[settled.Length - 1 - (int)(settled.Length * 0.99)]]:F3} ms, worst {TickMs[settled[0]]:F3} ms, " +
+                $"{settled.Average(tick => Searches[tick].Searches):F1} path requests closing {settled.Average(tick => Searches[tick].ClosedCells):F0} cells per tick; the {count} slowest: " +
+                string.Join("; ", settled.Take(count).Select(tick => $"{tick}: {TickMs[tick]:F3} ms, {Searches[tick].Searches} requests closing {Searches[tick].ClosedCells} cells{TauntsIn(tick)}"));
+        }
+
         /// <summary>Why the paths were asked for, over all measured ticks, and what the watched lines of sight did.</summary>
         public string DescribeRequests()
         {
@@ -162,7 +216,7 @@ namespace Pit.Tests.Performance
         {
             int tenth = TickMs.Length / 10;
             int[] mostCellsFirst = Enumerable.Range(0, TickMs.Length).OrderByDescending(tick => Searches[tick].ClosedCells).ToArray();
-            return $"the {count} slowest ticks: {string.Join("; ", SlowestFirst.Take(count).Select(tick => $"{tick}: {TickMs[tick]:F3} ms, {Searches[tick].Searches} requests closing {Searches[tick].ClosedCells} cells, {FarChasers[tick]} far chasers, most requests toward one point {Reasons[tick].MostForOneTarget} ({Reasons[tick].Describe()})"))}; " +
+            return $"the {count} slowest ticks: {string.Join("; ", SlowestFirst.Take(count).Select(tick => $"{tick}: {TickMs[tick]:F3} ms, {Searches[tick].Searches} requests closing {Searches[tick].ClosedCells} cells, {FarChasers[tick]} far chasers, most requests toward one point {Reasons[tick].MostForOneTarget} ({Reasons[tick].Describe()}){TauntsIn(tick)}"))}; " +
                 $"the {tenth} ticks that closed the most cells: {Cells(mostCellsFirst.Take(tenth))}; the {tenth} that closed the fewest: {Cells(mostCellsFirst.Skip(TickMs.Length - tenth))}";
         }
 
@@ -172,6 +226,12 @@ namespace Pit.Tests.Performance
             var runs = Enumerable.Range(0, TickMs.Length / length).Select(run => Enumerable.Range(run * length, length).ToArray());
             return $"every {length} ticks (ms, requests, closed cells, far chasers per tick): " +
                 string.Join("; ", runs.Select(ticks => $"{ticks.Average(tick => TickMs[tick]):F3}, {ticks.Average(tick => Searches[tick].Searches):F1}, {ticks.Average(tick => Searches[tick].ClosedCells):F0}, {ticks.Average(tick => FarChasers[tick]):F0}"));
+        }
+
+        /// <summary>What the taunts did in a tick; nothing in a crowd without the taunt.</summary>
+        private string TauntsIn(int tick)
+        {
+            return _arms.IsTaunting ? $", {Taunts.DescribeTick(tick)}" : string.Empty;
         }
 
         private string Cells(IEnumerable<int> ticks)
@@ -202,6 +262,15 @@ namespace Pit.Tests.Performance
                 GiveSkills(content);
             }
 
+            if (_arms.IsFalling)
+            {
+                Falls.AddContent(content, _locationCount);
+                var stats = content.Classes.Find(definition => definition.Key == "tank").BaseStats;
+                stats.MaxMana = LoopingTankMaxMana;
+                stats.MagicAttack = RaisingTankMagicAttack;
+                content.Classes.Find(definition => definition.Key == "tank").BaseStats = stats;
+            }
+
             using var sim = new SimTestWorld(content);
             var spawnStopwatch = Stopwatch.StartNew();
             sim.Tick();
@@ -225,10 +294,21 @@ namespace Pit.Tests.Performance
                     sim.EntityManager.SetComponentData(members[t], new BasicAttackUse { IsHeldBack = _arms.HoldsBackBasicAttack });
                 }
 
-                for (int first = 0; first < members.Length; first += GroupSize)
+                for (int first = 0; first < members.Length; first += _groupSize)
                 {
-                    var group = sim.CreateGroup(members.Skip(first).Take(GroupSize).ToArray());
+                    var grouped = members.Skip(first).Take(_groupSize).ToArray();
+                    var group = sim.CreateGroup(grouped);
                     sim.SendGroup(group, $"crowd{l}");
+                    if (_arms.IsFalling)
+                    {
+                        Falls.Follow(sim, grouped, l);
+                    }
+
+                    if (_arms.IsTaunting && l == 0 && first == 0)
+                    {
+                        _walkingTaunters = new WalkingTaunters(sim, group, grouped.Skip(grouped.Length - WalkingTaunterCount).ToArray(), "crowd0", FirstLoopedSlot + Array.IndexOf(_arms.Looped, TauntContent.Taunt), _arms.LoopsTaunt);
+                    }
+
                     if (_arms.IsShooting)
                     {
                         sim.SetGroupTargetMode(group, GroupTargetMode.Spread);
@@ -239,11 +319,15 @@ namespace Pit.Tests.Performance
             var xp = new XpTotals(sim.GetSingleton<LevelingRules>());
             for (int i = 0; i < WarmUpTicks; i++)
             {
-                Provoke(sim, i);
+                Prepare(sim, i);
                 sim.Tick();
             }
 
             AreaHits.Look(sim, _tanks, isCounted: false);
+            if (_arms.IsTaunting)
+            {
+                Taunts.Look(sim, isCounted: false);
+            }
 
             _xpBefore = _tanks.Select(tank => xp.Of(sim.EntityManager.GetComponentData<Character>(tank))).ToArray();
             var tickStopwatch = new Stopwatch();
@@ -251,7 +335,7 @@ namespace Pit.Tests.Performance
             var reasons = new PathRequestReasons(sim);
             for (int i = 0; i < MeasuredTicks; i++)
             {
-                Provoke(sim, WarmUpTicks + i);
+                Prepare(sim, WarmUpTicks + i);
                 var split = splits != null ? new Dictionary<string, double>() : null;
                 tickStopwatch.Restart();
                 if (split != null)
@@ -278,6 +362,16 @@ namespace Pit.Tests.Performance
                 if (_arms.Looped.Length > 0)
                 {
                     AreaHits.Look(sim, _tanks, isCounted: true);
+                }
+
+                if (_arms.IsFalling)
+                {
+                    Falls.Look(sim);
+                }
+
+                if (_arms.IsTaunting)
+                {
+                    Taunts.Look(sim, isCounted: true);
                 }
 
                 if (split != null)
@@ -330,10 +424,20 @@ namespace Pit.Tests.Performance
         /// <summary>The shipped skills the tanks use join the content, a shooting crowd's made longer and faster, and the tanks get mana for them.</summary>
         private void GiveSkills(ContentDefinitions content)
         {
-            var shipped = new ShippedContent().Create().Skills;
+            var shipped = new ShippedContent().Create();
             foreach (string key in _arms.Skills)
             {
-                content.Skills.Add(shipped.Find(skill => skill.Key == key));
+                var skill = shipped.Skills.Find(candidate => candidate.Key == key);
+                content.Skills.Add(skill);
+                if (!string.IsNullOrEmpty(skill.Effect) && !content.Effects.Exists(effect => effect.Key == skill.Effect))
+                {
+                    content.Effects.Add(shipped.Effects.Find(effect => effect.Key == skill.Effect));
+                }
+
+                if (_arms.LoopedCooldownTicks > 0 && !skill.IsPassive)
+                {
+                    skill.CooldownTicks = _arms.LoopedCooldownTicks;
+                }
             }
 
             content.Classes.Find(definition => definition.Key == "tank").BaseStats.MaxMana = LoopingTankMaxMana;
@@ -357,13 +461,26 @@ namespace Pit.Tests.Performance
                 sim.SetKnownLevel(tank, upgrade, 1);
             }
 
-            // Past slot 0, where every tank has battle_cry from the start.
-            int slot = 1;
+            int slot = FirstLoopedSlot;
+            if (_arms.IsFalling)
+            {
+                Falls.PutOnBar(sim, tank, slot);
+                slot += 2;
+            }
+
             foreach (string skill in index % 2 == 0 ? _arms.Looped.Concat(_arms.LoopedByEverySecond) : _arms.Looped)
             {
                 sim.SetKnownLevel(tank, skill, 1);
-                sim.PutOnBar(tank, slot++, skill, isLooped: true);
+                sim.PutOnBar(tank, slot++, skill, isLooped: skill != TauntContent.Taunt || _arms.LoopsTaunt);
             }
+        }
+
+        /// <summary>What the crowd's staging asks for in the next tick: scratches, deaths, walks and taunts by hand.</summary>
+        private void Prepare(SimTestWorld sim, int tick)
+        {
+            Provoke(sim, tick);
+            Falls.Kill(sim);
+            _walkingTaunters?.Order(sim, tick);
         }
 
         /// <summary>
@@ -450,6 +567,15 @@ namespace Pit.Tests.Performance
             }
 
             return far;
+        }
+
+        /// <summary>
+        /// The experience a location's tanks gained in the measured ticks: tells whether they fought, also where some of them
+        /// lie dead at the end.
+        /// </summary>
+        public long ExperienceGainedIn(int location)
+        {
+            return Enumerable.Range(location * _tanksPerLocation, _tanksPerLocation).Sum(tank => _xpAfter[tank] - _xpBefore[tank]);
         }
 
         /// <summary>The measured world was busy: every tank survived and kept earning experience the whole time.</summary>

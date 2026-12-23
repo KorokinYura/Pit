@@ -23,7 +23,7 @@ namespace Pit.Tests.Presentation
         public void CreateRig()
         {
             _rig = new PresentationRig();
-            _factory = new UnitViewFactory(_rig.Scene, _rig.Config, new IsoProjection(_rig.Scene));
+            _factory = new UnitViewFactory(_rig.Scene, _rig.Config, new IsoProjection(_rig.Scene), _rig.SortedSpriteMaterial);
             _animator = new UnitAnimator(_rig.Config, _rig.Layers);
         }
 
@@ -236,7 +236,7 @@ namespace Pit.Tests.Presentation
         {
             var view = _factory.Create();
             _factory.Apply(view, _rig.Config.FallbackLook, _rig.Config.FallbackLook.Tint);
-            _animator.Begin(view, index, _now);
+            _animator.Begin(view, index, Facing.Right, _now);
             return view;
         }
 

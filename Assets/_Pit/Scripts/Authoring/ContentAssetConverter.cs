@@ -189,7 +189,9 @@ namespace Pit.Authoring
                 EffectChancePermille = asset.EffectChancePermille,
                 HealPercent = asset.HealPercent,
                 HealAmount = asset.HealAmount,
+                HealMagicPercent = asset.HealMagicPercent,
                 ManaPercent = asset.ManaPercent,
+                RevivePercent = asset.RevivePercent,
                 IsPassive = asset.IsPassive,
                 PassiveModifiers = ToModifiers(asset.PassiveModifiers),
                 InventorySlotBonus = asset.InventorySlotBonus,
@@ -211,7 +213,9 @@ namespace Pit.Authoring
                     MagicDamagePercent = raise.MagicDamagePercent,
                     HealPercent = raise.HealPercent,
                     HealAmount = raise.HealAmount,
+                    HealMagicPercent = raise.HealMagicPercent,
                     ManaPercent = raise.ManaPercent,
+                    RevivePercent = raise.RevivePercent,
                     EffectPowerPercent = raise.EffectPowerPercent,
                     PassiveModifiers = ToModifiers(raise.PassiveModifiers),
                 }),
@@ -229,6 +233,7 @@ namespace Pit.Authoring
                 DamagePerHit = asset.DamagePerHit,
                 HitIntervalTicks = asset.HitIntervalTicks,
                 ExclusiveGroup = asset.ExclusiveGroup ?? string.Empty,
+                IsTaunt = asset.IsTaunt,
             };
         }
 

@@ -72,18 +72,26 @@ namespace Pit.ContentAssets
         public SpriteClip AreaClip = new SpriteClip();
         [Tooltip("The same for a cone, pivot at the user's feet, a clip for each of the nine ways on the screen: straight up first, then every 22.5 degrees clockwise to straight down; the ways to the left are mirrored. Empty on any other skill.")]
         public SpriteClip[] ConeClips = Array.Empty<SpriteClip>();
+        [Tooltip("Its area's clip lies on the ground, under loot, shadows, units and bodies, as a wave that runs over the floor does. Off: over the units, as a blow's trail. Presentation only.")]
+        public bool IsAreaOnGround;
         public EffectAsset? Effect;
         [Range(0, 1000)]
         public int EffectChancePermille = 1000;
         [Range(0, 100)]
-        [Tooltip("Percent of each target's MaxHp restored at once; adds to Heal Amount.")]
+        [Tooltip("Percent of each target's MaxHp restored at once; adds to Heal Amount and Heal Magic Percent.")]
         public int HealPercent;
         [Min(0)]
-        [Tooltip("HP restored to each target at once; adds to Heal Percent.")]
+        [Tooltip("HP restored to each target at once; adds to Heal Percent and Heal Magic Percent.")]
         public int HealAmount;
+        [Min(0)]
+        [Tooltip("Percent of the user's magic attack restored to each target at once, may be above 100; adds to Heal Percent and Heal Amount.")]
+        public int HealMagicPercent;
         [Range(0, 100)]
         [Tooltip("Percent of each target's MaxMana restored at once; only on an active Self, Ally or Group skill.")]
         public int ManaPercent;
+        [Range(0, 100)]
+        [Tooltip("Percent of its maximum health and mana a dead member of the group gets up with: 1 to 100 on a Fallen Ally skill, 0 on any other.")]
+        public int RevivePercent;
         [Header("Passive")]
         [Tooltip("Never used; it works through its passive data while the character knows it.")]
         public bool IsPassive;

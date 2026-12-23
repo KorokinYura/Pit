@@ -66,6 +66,15 @@ namespace Pit.Presentation.Units
         /// <summary>Its x scale is the health fraction.</summary>
         public Transform HealthFill { get; }
 
+        /// <summary>
+        /// The sign over the head, outside <see cref="Layers"/>, so it never mirrors; made when the view first shows one, null
+        /// until then.
+        /// </summary>
+        public SpriteRenderer? MarkRenderer { get; set; }
+
+        /// <summary>The sign it shows, as last written; null for none.</summary>
+        public Sprite? Mark { get; set; }
+
         /// <summary>Local position at the tick before <see cref="Tick"/>.</summary>
         public float2 Previous { get; set; }
 
@@ -100,6 +109,9 @@ namespace Pit.Presentation.Units
 
         /// <summary>When <see cref="Clip"/> started, in the presentation's (scaled) seconds.</summary>
         public float ClipStart { get; set; }
+
+        /// <summary>When a body that gets up stands, in the presentation's (scaled) seconds; null while it only lies or falls.</summary>
+        public float? StandsAt { get; set; }
 
         /// <summary>The start tick of the swing whose attack clip it played last; null when none since it was taken, or when it was cancelled.</summary>
         public uint? SwingStart { get; set; }

@@ -112,7 +112,7 @@ namespace Pit.Tests.Presentation
             var plate = PlateOf(name);
             Assert.That(plate.color, Is.EqualTo(_rig.Config.LootLabelPlateColor));
             Assert.That((plate.sortingLayerName, name.renderer.sortingLayerName), Is.EqualTo((_rig.Config.OverlayLayer, _rig.Config.OverlayLayer)));
-            Assert.That(new[] { 0, plate.sortingOrder, name.renderer.sortingOrder, _rig.Config.NumberOrder }, Is.Ordered.Ascending.And.Unique, "bars, plate, name, damage numbers");
+            Assert.That(new[] { 0, _rig.Config.MarkOrder, plate.sortingOrder, name.renderer.sortingOrder, _rig.Config.NumberOrder }, Is.Ordered.Ascending.And.Unique, "bars, signs, plate, name, damage numbers");
             // A letter's quad has a font pixel of margin around its ink.
             var margin = new Vector3(1f, 1f, 0f) * name.transform.lossyScale.x / name.font.faceInfo.pointSize;
             for (int i = 0; i < name.textInfo.characterCount; i++)

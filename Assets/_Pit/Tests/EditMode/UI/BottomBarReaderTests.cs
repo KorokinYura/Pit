@@ -8,6 +8,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -209,6 +210,28 @@ namespace Pit.Tests.UI
             Assert.That(stage.Selection.TrySelect(stage.Hero), Is.True, "precondition");
             Read(stage);
             Assert.That(Toggles(stage), Is.EqualTo(new[] { ToggleState.On, ToggleState.Off, ToggleState.None, ToggleState.None }), "nothing sleeps in the hub");
+        }
+
+        /// <summary>
+        /// One that slept when its character died reads as on while it lies dead: no mana would wake it there. As read in the
+        /// frame it fell, before the selection lets it go.
+        /// </summary>
+        [Test]
+        public void Slot_ToggleAsleepAtDeath_On()
+        {
+            using var stage = new ToggleBar().Create();
+            stage.Sim.SetMana(stage.Hero, 0);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+            stage.Select();
+            stage.Sim.RequestDamage(stage.Hero, 100000);
+            stage.Sim.Tick();
+            Assert.That(stage.Sim.EntityManager.IsComponentEnabled<Fallen>(stage.Hero), Is.True, "precondition: dead");
+            Assert.That(stage.Sim.EntityManager.GetBuffer<ActiveToggle>(stage.Hero, true)[0].IsAsleep, Is.True, "precondition: it sleeps on");
+
+            stage.Reader.Read();
+
+            Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Hero), "precondition");
+            Assert.That(Toggles(stage), Is.EqualTo(new[] { ToggleState.On, ToggleState.Off, ToggleState.None, ToggleState.None }));
         }
 
         /// <summary>A toggle has no cost: without mana it can still be switched; without its weapon it is dimmed.</summary>

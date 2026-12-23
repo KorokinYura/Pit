@@ -37,6 +37,12 @@ namespace Pit.Tests.UI.Settings
             ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(960f, 540f);
             var view = Open();
             var screen = Bounds((RectTransform)_stage.Ui.Canvas.transform);
+            float buttons = Bounds((RectTransform)view.Reset.transform).yMax;
+            foreach (var row in view.Categories)
+            {
+                Assert.That(Bounds((RectTransform)row.transform).yMin, Is.GreaterThanOrEqualTo(buttons), $"{row.name}: above the buttons");
+            }
+
             for (int category = 0; category < view.Categories.Count; category++)
             {
                 view.Categories[category].onClick.Invoke();

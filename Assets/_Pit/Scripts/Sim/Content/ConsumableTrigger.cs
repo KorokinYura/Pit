@@ -9,5 +9,10 @@ namespace Pit.Sim.Content
         LowHealth = 10,
         /// <summary>A mana potion: the character's mana is below its ManaThreshold.</summary>
         LowMana = 20,
+        /// <summary>
+        /// A resurrection scroll: a dead member of the character's group lies within the use skill's range, doesn't get up yet and
+        /// is raised by nobody else. The trigger of a FallenAlly use skill, and of no other.
+        /// </summary>
+        FallenMember = 30,
     }
 }

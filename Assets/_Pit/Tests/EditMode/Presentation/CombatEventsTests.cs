@@ -3,6 +3,7 @@ using Pit.Presentation.Hits;
 using Pit.Sim.Combat;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
+using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -64,6 +65,8 @@ namespace Pit.Tests.Presentation
             Assert.That(_events.Restores, Has.Count.EqualTo(1));
             Assert.That(_events.Restores[0].Target, Is.EqualTo(_hero));
             Assert.That(_events.Restores[0].Amount, Is.EqualTo(40));
+            Assert.That(_events.Rises, Has.Count.EqualTo(1));
+            Assert.That(_events.Rises[0].Character, Is.EqualTo(_hero));
         }
 
         [Test]
@@ -99,6 +102,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_events.Areas, Is.Empty);
             Assert.That(_events.Heals, Is.Empty);
             Assert.That(_events.Restores, Is.Empty);
+            Assert.That(_events.Rises, Is.Empty);
         }
 
         [Test]
@@ -118,6 +122,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_events.Areas[0].Source, Is.EqualTo(_hero));
             Assert.That(_events.Heals[0].Target, Is.EqualTo(_hero));
             Assert.That(_events.Restores[0].Target, Is.EqualTo(_hero));
+            Assert.That(_events.Rises[0].Character, Is.EqualTo(_hero));
         }
 
         [Test]
@@ -195,7 +200,7 @@ namespace Pit.Tests.Presentation
             _frame.Observe(++_now);
         }
 
-        /// <summary>A tick with one hit, one heal and one mana restore on each character and one area of its own, there as the tick would leave it.</summary>
+        /// <summary>A tick with one hit, one heal and one mana restore on each character and one area and one rise of its own, there as the tick would leave it.</summary>
         private void TickEveryKind(params Entity[] characters)
         {
             foreach (var character in characters)
@@ -213,6 +218,8 @@ namespace Pit.Tests.Presentation
                 var area = _sim.EntityManager.CreateEntity(typeof(AreaHitEvent), typeof(SimEvent));
                 int location = _sim.EntityManager.GetSharedComponent<LocationId>(character).Index;
                 _sim.EntityManager.SetComponentData(area, new AreaHitEvent { Source = character, LocationIndex = location });
+                var rise = _sim.EntityManager.CreateEntity(typeof(RiseEvent), typeof(SimEvent));
+                _sim.EntityManager.SetComponentData(rise, new RiseEvent { Character = character, LocationIndex = location });
             }
         }
 
@@ -222,6 +229,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_events.Areas, Has.Count.EqualTo(count), because);
             Assert.That(_events.Heals, Has.Count.EqualTo(count), because);
             Assert.That(_events.Restores, Has.Count.EqualTo(count), because);
+            Assert.That(_events.Rises, Has.Count.EqualTo(count), because);
         }
     }
 }

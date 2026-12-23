@@ -116,7 +116,8 @@ namespace Pit.UI.BottomBar
             _next.Character = character;
             _next.Id = _entityManager.GetComponentData<PersistentId>(character).Value;
             _next.Name = _entityManager.GetComponentData<CharacterName>(character).Value;
-            (_next.Health, _next.MaxHealth, _) = _health.Read(character);
+            bool isFallen;
+            (_next.Health, _next.MaxHealth, isFallen) = _health.Read(character);
             (_next.Mana, _next.MaxMana) = _mana.Read(character);
             if (_roster.Snapshot.Value.TryFindCharacter(character, out var listed))
             {
@@ -145,13 +146,16 @@ namespace Pit.UI.BottomBar
                 int level = LevelOf(skill, isItem, known, content);
                 float cooldownLeft = CooldownLeft(usedSkill, skill, level, cooldowns, tick, content, rules, stats);
                 var availability = default(SkillUseCheck).Check(ref content.Value, usedSkill, level, slot.ItemId, count, gear, _next.Mana);
-                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, availability, level, ToggleOf(skill, switchedOn, ref content.Value)));
+                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, availability, level, ToggleOf(skill, switchedOn, isFallen, ref content.Value)));
             }
         }
 
-        /// <summary>In the hub a switched-on toggle reads as on: only a unit in a location has one asleep.</summary>
+        /// <summary>
+        /// A switched-on toggle of a dead character reads as on, though one that slept at the fall still sleeps in the simulation
+        /// (ActiveToggle.IsAsleep): no mana would wake it while the character lies. In the hub none sleeps.
+        /// </summary>
         /// <param name="skill">The slot's skill's index in the content; -1 for none.</param>
-        private ToggleState ToggleOf(int skill, DynamicBuffer<ActiveToggle> switchedOn, ref ContentBlob content)
+        private ToggleState ToggleOf(int skill, DynamicBuffer<ActiveToggle> switchedOn, bool isFallen, ref ContentBlob content)
         {
             if (skill < 0 || !content.Skills[skill].IsToggle)
             {
@@ -164,7 +168,7 @@ namespace Pit.UI.BottomBar
                 return ToggleState.Off;
             }
 
-            return switchedOn[entry].IsAsleep ? ToggleState.Asleep : ToggleState.On;
+            return switchedOn[entry].IsAsleep && !isFallen ? ToggleState.Asleep : ToggleState.On;
         }
 
         private int SecondsLeft(ContentId skillId, SkillCooldownEditor cooldowns, uint tick, int ticksPerSecond)

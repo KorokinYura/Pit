@@ -247,6 +247,8 @@ namespace Pit.Tests.Presentation
             Assert.That(config.HealthBarSize * config.HealthBarFrame.pixelsPerUnit, Is.EqualTo(frame), "drawn at the art's own size, its pixels whole");
             Assert.That(config.DetailsTapSeconds, Is.GreaterThan(0f).And.LessThan(1f));
             Assert.That(config.HealthBarOffset, Is.GreaterThanOrEqualTo(0f));
+            Assert.That(config.MarkOffset, Is.GreaterThan(0f), "an effect's sign stands clear of the bar");
+            Assert.That(config.MarkOrder, Is.GreaterThan(0), "and over the bars, in an order of its own");
             Assert.That(config.SnapDistance, Is.GreaterThan(0f));
             Assert.That(config.HitHoldSeconds, Is.GreaterThan(0f), "a blow with another to come shows its hit frame");
             Assert.That(config.CorpseSeconds, Is.GreaterThanOrEqualTo(0f));
@@ -296,7 +298,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.LootLabelOffset, Is.GreaterThan(config.LootSize * 0.5f), "a name stands clear of its icon");
             Assert.That(config.LootLabelPadding, Is.EqualTo(Vector2Int.Max(config.LootLabelPadding, Vector2Int.one)), "a margin on every side");
             Assert.That(config.LootLabelSpacing, Is.GreaterThan(0), "stacked names stay apart");
-            Assert.That(config.LootLabelOrder, Is.GreaterThan(0), "above the health bars");
+            Assert.That(config.LootLabelOrder, Is.GreaterThan(config.MarkOrder), "above the effects' signs, which are above the health bars");
             Assert.That(config.LootLabelOrder + 1, Is.LessThan(config.NumberOrder), "plates and names below the damage numbers");
             var names = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
             Assert.That(config.LootLabelPlateColor.a, Is.GreaterThan(0.5f));
@@ -392,15 +394,35 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The path line and its goal ring sort on the ground layer above every shipped map's floor and its blends, as the
-        /// loot does, and below the loot, so an item on a path stays seen.
+        /// What lies on the ground layer over a map's floor and its blends, the lowest first: the darkness covers the
+        /// tufts, and a hall's walls hide no path, an item on a path or in an aimed skill's shape stays seen, and a unit's shadow
+        /// falls on all of it. What gets an order on this layer goes into this list.
         /// </summary>
         [Test]
-        public void PathOrder_AboveBlends_BelowLoot()
+        public void GroundLayerOrders_InSequence_NoneShared()
         {
             var config = new ShippedPresentation().LoadConfig();
-            Assert.That(config.PathOrder, Is.LessThan(config.LootOrder), "below the loot");
-            Assert.That(config.AimOrder, Is.GreaterThan(config.PathOrder).And.LessThan(config.LootOrder), "the aimed skill's shape between them");
+            var orders = new (string Name, int Order)[]
+            {
+                ("tufts", config.TuftOrder),
+                ("darkness past the map", config.EdgeShadeOrder),
+                ("a hall's walls", config.EdgeWallsOrder),
+                ("paths", config.PathOrder),
+                ("the aimed skill's shape and a landed area on the ground", config.AimOrder),
+                ("loot", config.LootOrder),
+                ("shadows", config.ShadowOrder),
+            };
+            for (int i = 1; i < orders.Length; i++)
+            {
+                Assert.That(orders[i].Order, Is.GreaterThan(orders[i - 1].Order), $"{orders[i].Name} above {orders[i - 1].Name}");
+            }
+        }
+
+        /// <summary>The path line and its goal ring sort on the ground layer above every shipped map's floor and its blends, as the loot does.</summary>
+        [Test]
+        public void PathOrder_AboveBlends()
+        {
+            var config = new ShippedPresentation().LoadConfig();
             foreach (var asset in new ShippedContent().LoadCatalog().Assets)
             {
                 if (asset is LocationAsset { Map: { } map })
@@ -479,16 +501,13 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The shipped shadow lies on the ground layer above the loot (so above the floor, its blends and the paths too); its
-        /// sprite is the art manifest's, imported as a map sprite: 64 pixels per unit, point filter, no compression, no
-        /// mipmaps, its pivot where the manifest has it.
+        /// The shipped shadow's sprite is the art manifest's, imported as a map sprite: 64 pixels per unit, point filter, no
+        /// compression, no mipmaps, its pivot where the manifest has it.
         /// </summary>
         [Test]
-        public void ShadowLook_AboveLoot_SpriteImported()
+        public void ShadowLook_SpriteImported()
         {
             var config = new ShippedPresentation().LoadConfig();
-            Assert.That(config.ShadowOrder, Is.GreaterThan(config.LootOrder), "above the loot");
-
             AssertManifestSprite(config.ShadowSprite);
             Assert.That(config.ShadowSprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Placeholders/unit_shadow.png")), "the manifest's shadow");
         }
@@ -533,6 +552,38 @@ namespace Pit.Tests.Presentation
             Assert.That(config.EdgeShadeMaterial, Is.Not.Null);
             Assert.That(config.EdgeShadeMaterial.shader.name, Is.EqualTo(PresentationRig.PathShader), "unlit, blended by alpha, in the mesh's own colors");
             Assert.That(config.EdgeShadeMaterial.color, Is.EqualTo(Color.white), "and nothing but those");
+        }
+
+        /// <summary>The shipped wind's material: Pit's shader compiles, and instancing, which drew atlas tiles with other tiles' sprites, is off.</summary>
+        [Test]
+        public void PlantMaterial_DrawnByThePlantShader()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+
+            Assert.That(config.PlantMaterial, Is.SameAs(AssetDatabase.LoadAssetAtPath<Material>(PresentationRig.PlantMaterialPath)));
+            Assert.That(config.PlantMaterial.shader.name, Is.EqualTo("Pit/Plant"));
+            Assert.That(ShaderUtil.ShaderHasError(config.PlantMaterial.shader), Is.False);
+            Assert.That(config.PlantMaterial.enableInstancing, Is.False);
+        }
+
+        /// <summary>The shipped wind blows and is sane; the exact values are the designer's.</summary>
+        [Test]
+        public void Wind_ShippedValuesAreSane()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+
+            Assert.That(config.LightWindStrength, Is.GreaterThan(0f));
+            Assert.That(config.StrongWindStrength, Is.GreaterThan(config.LightWindStrength).And.LessThanOrEqualTo(1f), "the sway masks are drawn for 1 at most");
+            Assert.That(config.LightGustSpeed, Is.GreaterThan(0f));
+            Assert.That(config.StrongGustSpeed, Is.GreaterThan(config.LightGustSpeed));
+            Assert.That(config.ChangingWindEase, Is.GreaterThan(0f).And.LessThan(config.ChosenWindEase), "by itself it takes its time");
+            Assert.That(config.LightSpellSecondsMax, Is.GreaterThanOrEqualTo(config.LightSpellSecondsMin));
+            Assert.That(config.StrongSpellSecondsMax, Is.GreaterThanOrEqualTo(config.StrongSpellSecondsMin));
+            Assert.That(config.LightSpellSecondsMin, Is.GreaterThan(config.StrongSpellSecondsMax), "light most of the time");
+            Assert.That(config.StrongSpellSecondsMin * config.ChangingWindEase, Is.GreaterThan(config.StrongWindStrength - config.LightWindStrength), "a strong spell reaches its full strength");
+            Assert.That(config.GustSize.x, Is.GreaterThan(0f), "the shader divides by it");
+            Assert.That(config.GustSize.y, Is.GreaterThan(0f), "the shader divides by it");
+            Assert.That(config.MaxWindStep, Is.GreaterThan(1f / 30f).And.LessThan(1f), "an ordinary frame moves the wind by its whole length");
         }
 
         /// <summary>

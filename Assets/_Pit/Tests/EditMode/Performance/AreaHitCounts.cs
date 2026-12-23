@@ -4,7 +4,6 @@ using System.Linq;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
-using Unity.Collections;
 using Unity.Entities;
 
 namespace Pit.Tests.Performance
@@ -108,8 +107,8 @@ namespace Pit.Tests.Performance
 
         private void Count(SimTestWorld sim)
         {
-            var hits = Events<HitEvent>(sim);
-            var areas = Events<AreaHitEvent>(sim);
+            var hits = sim.Events<HitEvent>();
+            var areas = sim.Events<AreaHitEvent>();
             // A unit lands one swing a tick, so its blows in the tick of its area are the area's.
             var strikers = new HashSet<(Entity Source, bool IsShot)>();
             foreach (var area in areas)
@@ -130,13 +129,6 @@ namespace Pit.Tests.Performance
                     SecondHits[swing.SkillId] = SecondHits.GetValueOrDefault(swing.SkillId) + 1;
                 }
             }
-        }
-
-        private T[] Events<T>(SimTestWorld sim) where T : unmanaged, IComponentData
-        {
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<T>());
-            using var events = query.ToComponentDataArray<T>(Allocator.Temp);
-            return events.ToArray();
         }
     }
 }

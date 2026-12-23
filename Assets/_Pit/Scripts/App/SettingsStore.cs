@@ -74,6 +74,15 @@ namespace Pit.App
                 kept = Add(kept, $"HealthBars {record.HealthBars}");
             }
 
+            if (Enum.IsDefined(typeof(WindChoice), record.Wind))
+            {
+                settings.Wind = (WindChoice)record.Wind;
+            }
+            else
+            {
+                kept = Add(kept, $"Wind {record.Wind}");
+            }
+
             if (Enum.IsDefined(typeof(WindowMode), record.Window))
             {
                 settings.Window = (WindowMode)record.Window;
@@ -135,6 +144,7 @@ namespace Pit.App
             public int HealthBars;
             public bool ShowHelmets;
             public bool ShakeOnCrit;
+            public int Wind;
             public int Window;
             public int AutosaveMinutes;
 
@@ -147,6 +157,7 @@ namespace Pit.App
                 HealthBars = (int)settings.HealthBars;
                 ShowHelmets = settings.ShowHelmets;
                 ShakeOnCrit = settings.ShakeOnCrit;
+                Wind = (int)settings.Wind;
                 Window = (int)settings.Window;
                 AutosaveMinutes = settings.AutosaveMinutes;
             }

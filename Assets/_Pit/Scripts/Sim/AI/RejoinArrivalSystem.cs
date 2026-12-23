@@ -11,7 +11,7 @@ using Unity.Transforms;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// Ends the way back of the members that came with a Rejoin (Rejoining) once they are back with their group: a living
+    /// Ends the way back of the members a Rejoin or a resurrection brought back (Rejoining) once they are back with their group: a living
     /// member on its way is back when it is its group's leader (GroupLeaders falls back to it only when every living
     /// member of its group is on its way) or within regroup distance of the leader (DecisionRules.IsWithinRegroup, edge
     /// distance, as regrouping measures). Per location it fills a GroupLeaders from the tags as the tick started and

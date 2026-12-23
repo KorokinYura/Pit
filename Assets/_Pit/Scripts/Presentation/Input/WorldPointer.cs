@@ -56,6 +56,16 @@ namespace Pit.Presentation.Input
             return new PointerHit(PointerHitKind.Ground, Entity.Null, localPosition);
         }
 
+        /// <summary>
+        /// The dead member of the watched group whose drawn body holds the point, for a skill that raises one; <see cref="Pick"/>
+        /// never finds a body, so nothing else can be done to it. False in the hub view.
+        /// </summary>
+        public bool TryPickBody(Vector2 screenPosition, out Entity character)
+        {
+            character = Entity.Null;
+            return _watched.IsLocation && _units.TryPickBody(ViewPointAt(screenPosition), out character);
+        }
+
         /// <summary>The ground under a screen point, local to the watched location, whatever stands there; off the map it goes on past the edge.</summary>
         public float2 GroundAt(Vector2 screenPosition)
         {

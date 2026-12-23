@@ -74,7 +74,12 @@ namespace Pit.Tests.PlayMode
         private const float AreaSeconds = 0.08f;
         // Longer than any effect or number lives.
         private const float ClearSeconds = 1.2f;
+        // Into a rise: half up, the light still over the body.
+        private const float RisingSeconds = 0.7f;
         private const int SwingTicks = 6;
+        // The wind's frames, for a GIF of four seconds at each zoom.
+        private const int WindFrames = 60;
+        private const float WindFrameSeconds = 1f / 15f;
 
         /// <summary>Whether a stop's hero becomes a character of this class.</summary>
         private delegate bool ClassChoice(ref ContentBlob content, ref ClassBlob characterClass);
@@ -86,6 +91,8 @@ namespace Pit.Tests.PlayMode
         private Entity _group;
         // Null: the camera and the canvas are as the game has them.
         private CameraScreen? _screen;
+        // The wind the stop found; null before it set the light one.
+        private WindChoice? _windBefore;
         // Puts back what a stop wrote into the world for its picture; null when it wrote nothing.
         private Action? _restore;
         // Switches off the toggle a stop switched on, a tick before _restore: the simulation takes the effect with its
@@ -111,6 +118,12 @@ namespace Pit.Tests.PlayMode
             _keyboard = null;
             _screen?.Dispose();
             _screen = null;
+            if (_windBefore is { } windBefore)
+            {
+                _game.SetWind(windBefore);
+                _windBefore = null;
+            }
+
             if (_switchOff != null)
             {
                 _switchOff();
@@ -188,11 +201,7 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             var hero = Selected();
             var (active, passive) = TeachUnusableSkills(hero);
-            yield return OpenByKey(Key.K);
-            // The window reads the gear when it opens, the bar only when the roster walks (a tick), so wait for one.
-            yield return _game.NextTick();
-            yield return Frames(3);
-            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+            yield return OpenSkills(hero);
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
             var bar = Object.FindAnyObjectByType<BottomBarView>();
 
@@ -222,10 +231,7 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             var hero = Selected();
             var (skill, isPassive) = RaiseFirstLevelledSkill(hero);
-            yield return OpenByKey(Key.K);
-            yield return _game.NextTick();
-            yield return Frames(3);
-            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+            yield return OpenSkills(hero);
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
 
             Click(view.Tabs[(int)SkillTab.Learn]);
@@ -435,9 +441,11 @@ namespace Pit.Tests.PlayMode
         public IEnumerator Tavern()
         {
             yield return ShootBuildingWindow(BuildingKind.Tavern, WindowId.Tavern, "11-tavern");
-            var rows = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Tavern.TavernView>().ClassRows;
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Tavern.TavernView>();
+            view.ClassScroll.content.anchoredPosition = new Vector2(0f, view.ClassScroll.content.sizeDelta.y);
+            yield return Frames(3);
             Pit.UI.Tavern.ClassRowView? last = null;
-            foreach (var row in rows)
+            foreach (var row in view.ClassRows)
             {
                 last = row.gameObject.activeSelf ? row : last;
             }
@@ -471,6 +479,25 @@ namespace Pit.Tests.PlayMode
             Leave(numbers[0].Tip);
             yield return Hover(numbers[1].Tip);
             Shoot("25-settings-regeneration-tip");
+        }
+
+        /// <summary>The test tab Weather, with the wind as a new player has it.</summary>
+        [UnityTest]
+        public IEnumerator WeatherSettings()
+        {
+            yield return StartInField();
+            _game.SetWind(WindChoice.Changing);
+            // The window opens on the category last shown.
+            var page = _game.Container.Resolve<SettingsPage>();
+            int shown = page.Category;
+            _restore += () => page.Category = shown;
+            yield return OpenByKey(Key.Escape);
+            yield return Frames(3);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SettingsView>();
+            var tab = view.Categories[view.Categories.Count - 1];
+            Assert.That(tab.name, Is.EqualTo("Weather"));
+            tab.onClick.Invoke();
+            yield return ShootWindow(WindowId.Settings, Entity.Null, "75-settings-weather");
         }
 
         [UnityTest]
@@ -666,6 +693,151 @@ namespace Pit.Tests.PlayMode
             Shoot("57-cleave");
         }
 
+        /// <summary>
+        /// The content's first taunt landed among enemies of every kind, staged as <see cref="Areas"/>: its wave, then the signs
+        /// over the heads of those it holds, half of them wounded, so with a health bar. The one that resists it (a debuff is
+        /// rolled) has none.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TauntedPack()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            var taunt = TauntSkill();
+            // Far enough that the sign of the one in front of the hero isn't over the hero.
+            var pack = SpawnEnemies(hero, RingOfEnemies(3.6f));
+            for (int i = 0; i < pack.Count; i += 2)
+            {
+                _game.World.EntityManager.SetComponentData(pack[i], new Health { Current = math.max(1, MaxHpOf(pack[i]) / 2) });
+            }
+
+            yield return LandArea(hero, new Swing { SkillId = taunt, Target = pack[0] });
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(taunt)), Is.True, "the wave");
+            Shoot("65-taunt-wave");
+
+            yield return Step(ClearSeconds);
+            Assert.That(MarksOver(pack), Is.GreaterThan(pack.Count / 2), "signs over the pack");
+            Shoot("66-taunted-pack");
+        }
+
+        /// <summary>
+        /// The hero dead on the ground and raised, on its way up in the light: the request is the one a resurrection's impact
+        /// makes. Staged as <see cref="Areas"/>; the hero stands again after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator RisingMember()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            var entityManager = _game.World.EntityManager;
+            var bodies = _game.Container.Resolve<Bodies>();
+            entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = hero, Source = hero, Amount = 1_000_000 });
+            yield return _game.NextTick();
+            // The blow's own effects are gone and the body lies.
+            yield return Step(ClearSeconds);
+            Assert.That(bodies.Count, Is.EqualTo(1), "the body lies");
+
+            entityManager.AddComponentData(entityManager.CreateEntity(), new ReviveRequest { Character = hero, Percent = 100 });
+            yield return _game.NextTick();
+            yield return Step(RisingSeconds);
+            Assert.That(bodies.RisingCount, Is.EqualTo(1), "it gets up");
+            Assert.That(IsDrawn(_game.Container.Resolve<PresentationConfig>().HitEffects.Rise), Is.True, "in the light");
+            Shoot("67-member-rising");
+
+            yield return Step(ClearSeconds);
+            Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(hero, out _), Is.True, "the hero stands");
+            Assert.That(bodies.Count, Is.Zero, "where its body lay");
+        }
+
+        /// <summary>
+        /// The hero as a character of the content's first class that starts with a heal for an ally (the healer, Plan 06 M7
+        /// Task 6), standing in its starting gear, the camera as close as it goes, its skills on the bar; staged as
+        /// <see cref="Areas"/>, so no blow hides it, but with the interface drawn. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator HealerInField()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
+            ZoomIn();
+            yield return StageFight(hero);
+            _game.Container.Resolve<Canvas>().enabled = true;
+            yield return Frames(3);
+            AssertOpenWindows(0);
+            Shoot("68-healer");
+        }
+
+        /// <summary>
+        /// The hero of <see cref="HealerInField"/>: in the skills window the tooltips of its heal, its shot and its resurrection.
+        /// The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator HealerSkillTips()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
+            var (heal, shot, resurrection) = HealerSkillsOf(hero);
+            yield return OpenSkills(hero);
+            var grid = ShownSkills();
+            yield return ShootSkillTip(grid, heal, "of magic attack as health", "69-heal-tip");
+            yield return ShootSkillTip(grid, shot, "of magic attack", "70-holy-bolt-tip");
+            yield return ShootSkillTip(grid, resurrection, "Raises a dead member of the group with ", "71-resurrection-tip");
+        }
+
+        /// <summary>
+        /// The tooltip of the content's first taunt in the skills window of the hero as a character of the first class that can
+        /// learn it: the window lists only its class's skills. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TauntSkillTip()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, LearnsTaunt, "a class that can learn a taunt");
+            yield return OpenSkills(hero);
+            yield return ShootSkillTip(ShownSkills(), TauntSkill(), "Attacks only the taunter", "72-taunt-tip");
+        }
+
+        /// <summary>
+        /// The hero of <see cref="HealerInField"/> in its inventory: the card of its weapon, the wand, then that of the content's
+        /// first item that raises a dead member, put into its bag. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator HealerItemCards()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
+            int place = PutRaisingItemInBag(hero);
+            yield return OpenByKey(Key.I);
+            // The window reads the gear when it opens; a tick and frames let it draw.
+            yield return _game.NextTick();
+            // As in ItemCards: a card whose slot moves closes.
+            Time.timeScale = 0f;
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Inventory.InventoryView>();
+            var card = _game.Container.Resolve<ItemCard>();
+
+            Click(view.Equipment[default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand)].Slot);
+            yield return Frames(2);
+            Assert.That(card.IsOpen, Is.True, "the wand's card is open");
+            card.Box.Description.ForceMeshUpdate();
+            Assert.That(card.Box.Description.GetParsedText(), Does.StartWith("Wand"), "the kind line names the weapon's type");
+            Shoot("73-item-card-wand");
+
+            Click(view.Bag[place].Slot);
+            yield return Frames(2);
+            Assert.That(card.IsOpen, Is.True, "the scroll's card is open");
+            card.Box.Description.ForceMeshUpdate();
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("Raises a dead member of the group with "), "what it does");
+            Shoot("74-item-card-scroll");
+        }
+
         /// <summary>The shot that an upgrade of the content makes burst, just landed on an enemy with others around it; staged as <see cref="Areas"/>.</summary>
         [UnityTest]
         public IEnumerator Burst()
@@ -749,10 +921,7 @@ namespace Pit.Tests.PlayMode
             var hero = Selected();
             BecomeArcher(hero);
             var (shot, _) = BurstingShot();
-            yield return OpenByKey(Key.K);
-            yield return _game.NextTick();
-            yield return Frames(3);
-            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+            yield return OpenSkills(hero);
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
             yield return Hover(SlotOf(view.ActiveGrid, shot));
             Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain("Hits every enemy within "), "the upgrade is counted in");
@@ -845,10 +1014,7 @@ namespace Pit.Tests.PlayMode
             var hero = Selected();
             BecomeArcher(hero);
             var (usable, unusable) = ShotsOf(hero);
-            yield return OpenByKey(Key.K);
-            yield return _game.NextTick();
-            yield return Frames(3);
-            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+            yield return OpenSkills(hero);
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
             var lit = SlotOf(view.ActiveGrid, usable);
             var dimmed = SlotOf(view.ActiveGrid, unusable);
@@ -1046,6 +1212,42 @@ namespace Pit.Tests.PlayMode
             Shoot("55-walled-location");
         }
 
+        /// <summary>The light wind, which no still shows, as default-NN and max-NN in screenshots/wind/ (<see cref="RecordWinds"/>).</summary>
+        [UnityTest]
+        public IEnumerator FieldWind()
+        {
+            yield return StartInField();
+            yield return RecordWinds("");
+        }
+
+        /// <summary>The strong wind, as strong-default-NN and strong-max-NN beside <see cref="FieldWind"/>'s frames.</summary>
+        [UnityTest]
+        public IEnumerator FieldStrongWind()
+        {
+            yield return StartInField();
+            _game.SetWind(WindChoice.Strong);
+            float strength = _game.Container.Resolve<PresentationConfig>().StrongWindStrength;
+            var plants = _game.Container.Resolve<Wind>().PlantMaterial;
+            yield return WaitUntil(() => plants.GetFloat("_WindStrength") == strength, "the strong wind blows");
+            yield return RecordWinds("strong-");
+        }
+
+        /// <summary>
+        /// Numbered frames of the field's far left side, where trees, bushes, grass and flowers stand together, at the default
+        /// zoom and at MaxZoom. The game is paused, so nothing but the wind moves.
+        /// </summary>
+        private IEnumerator RecordWinds(string prefix)
+        {
+            HideCanvas();
+            FreezeDecisions();
+            var config = _game.Container.Resolve<PresentationConfig>();
+            float2 size = _game.Container.Resolve<WatchedLocation>().Size;
+            // As the picture 51-field-far-left-side.
+            var place = new float2(size.x / 4f, size.y - 10f);
+            yield return RecordWind(prefix + "default", config.DefaultZoom, place);
+            yield return RecordWind(prefix + "max", config.MaxZoom, place);
+        }
+
         /// <summary>The game at the tour's size: Quick start's group in the field, watched, and no window open.</summary>
         private IEnumerator StartInField()
         {
@@ -1058,6 +1260,7 @@ namespace Pit.Tests.PlayMode
             // The hero is the last stop's, with the wounds it left there: it would die during this one.
             HealWatchedGroup();
             yield return _game.StartFresh();
+            _windBefore = _game.SetWind(WindChoice.Light);
             HealWatchedGroup();
             _group = _game.Container.Resolve<WatchedLocation>().Group;
             // A new game opens the tavern by itself.
@@ -1669,6 +1872,35 @@ namespace Pit.Tests.PlayMode
             return false;
         }
 
+        private bool StartsWithAllyHeal(ref ContentBlob content, ref ClassBlob characterClass)
+        {
+            for (int i = 0; i < characterClass.SkillIds.Length; i++)
+            {
+                ref var skill = ref content.Skills[content.FindSkill(characterClass.SkillIds[i])];
+                if (skill.Target == SkillTarget.Ally && skill.Heals)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>It can learn the content's first taunt.</summary>
+        private bool LearnsTaunt(ref ContentBlob content, ref ClassBlob characterClass)
+        {
+            var taunt = TauntSkill();
+            for (int i = 0; i < characterClass.Learnable.Length; i++)
+            {
+                if (characterClass.Learnable[i].SkillId == taunt)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>It knows a cone at the start or can learn one.</summary>
         private bool HasCone(ref ContentBlob content, ref ClassBlob characterClass)
         {
@@ -2054,7 +2286,8 @@ namespace Pit.Tests.PlayMode
             var health = entityManager.GetComponentData<Health>(hero);
             _restore += () =>
             {
-                if (entityManager.Exists(hero))
+                // No unit when a stop that kills it failed halfway.
+                if (entityManager.HasComponent<LocalTransform>(hero))
                 {
                     entityManager.SetComponentData(hero, transform);
                     entityManager.SetComponentData(hero, health);
@@ -2087,9 +2320,78 @@ namespace Pit.Tests.PlayMode
 
             var map = _game.Container.Resolve<MapView>().Instance;
             Assert.That(map, Is.Not.Null, "the map is drawn");
-            var scenery = new BorderScenery(map!, _game.Outline(), _game.Container.Resolve<WatchedLocation>().Size);
+            var scenery = new BorderScenery(map!, _game.Outline(), _game.Container.Resolve<WatchedLocation>().Size, _game.Tufts());
             Assert.That(scenery.CountOver(view.MiddleCell, view.CellOffsets()).EdgeProps, Is.GreaterThan(0), $"{name}: the forest past the map is on the screen");
             Shoot(name);
+        }
+
+        /// <summary>
+        /// Numbered frames of the paused game, WindFrameSeconds apart in real time (Time.captureDeltaTime doesn't change unscaled
+        /// time, which the wind runs on). They become PNGs only after the last one, since encoding takes longer than a frame may;
+        /// a late one is taken when it comes, and the largest gap is printed, so the film can be judged. The gaps are the drawn wind's own
+        /// clock, not the captures' times: the game writes it after this coroutine has run, so a picture shows the frame before.
+        /// </summary>
+        private IEnumerator RecordWind(string name, float zoom, float2 place)
+        {
+            yield return LookAt(zoom, place);
+            AssertOpenWindows(0);
+            Time.timeScale = 0f;
+            yield return Frames(2);
+            var camera = _game.Container.Resolve<PresentationScene>().Camera;
+            var wind = _game.Container.Resolve<Wind>();
+            float period = (float)wind.ClockPeriod;
+            var pictures = new List<Texture2D>(WindFrames);
+            try
+            {
+                float start = Time.unscaledTime;
+                float last = 0f;
+                float length = 0f;
+                float largestGap = 0f;
+                for (int i = 0; i < WindFrames; i++)
+                {
+                    // At least one game frame between two pictures, also after a late one.
+                    do
+                    {
+                        yield return null;
+                    }
+                    while (Time.unscaledTime < start + i * WindFrameSeconds);
+
+                    pictures.Add(_game.Capture(camera));
+                    float clock = wind.PlantMaterial.GetFloat("_WindTime");
+                    if (i > 0)
+                    {
+                        // The clock may have started again in between.
+                        float gap = Mathf.Repeat(clock - last, period);
+                        length += gap;
+                        largestGap = Mathf.Max(largestGap, gap);
+                    }
+
+                    last = clock;
+                }
+
+                float recorded = Time.realtimeSinceStartup;
+                Assert.That((pictures[0].width, pictures[0].height), Is.EqualTo((Width, Height)));
+                Assert.That(IsSamePicture(pictures[0], pictures[^1]), Is.False, $"{name}: the plants moved");
+                for (int i = 0; i < WindFrames; i++)
+                {
+                    _game.Save(pictures[i], $"screenshots/wind/{name}-{i:00}.png");
+                    Object.Destroy(pictures[i]);
+                    yield return null;
+                }
+
+                TestContext.WriteLine($"[Wind] {name}: {WindFrames} frames over {length:F2} s of wind, wanted {WindFrameSeconds * 1000f:F0} ms apart, the largest gap {largestGap * 1000f:F0} ms; written in {Time.realtimeSinceStartup - recorded:F1} s");
+            }
+            finally
+            {
+                foreach (var picture in pictures)
+                {
+                    // Null: written and destroyed already.
+                    if (picture != null)
+                    {
+                        Object.Destroy(picture);
+                    }
+                }
+            }
         }
 
         /// <summary>
@@ -2457,6 +2759,113 @@ namespace Pit.Tests.PlayMode
             return default;
         }
 
+        /// <summary>The content's first skill whose effect is a taunt.</summary>
+        private ContentId TauntSkill()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            for (int i = 0; i < content.Skills.Length; i++)
+            {
+                int effect = content.FindEffect(content.Skills[i].EffectId);
+                if (effect >= 0 && content.Effects[effect].IsTaunt)
+                {
+                    return content.Skills[i].Id;
+                }
+            }
+
+            Assert.Fail("a taunt");
+            return default;
+        }
+
+        /// <summary>The first heal for an ally, the first shot and the first resurrection that the hero knows.</summary>
+        private (ContentId Heal, ContentId Shot, ContentId Resurrection) HealerSkillsOf(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            ContentId heal = default, shot = default, resurrection = default;
+            foreach (var known in entityManager.GetBuffer<KnownSkill>(hero, true))
+            {
+                ref var skill = ref content.Skills[content.FindSkill(known.SkillId)];
+                heal = heal.IsNone && skill.Target == SkillTarget.Ally && skill.Heals ? skill.Id : heal;
+                shot = shot.IsNone && skill.IsShot ? skill.Id : shot;
+                resurrection = resurrection.IsNone && skill.Revives ? skill.Id : resurrection;
+            }
+
+            Assert.That(heal.IsNone || shot.IsNone || resurrection.IsNone, Is.False, "the hero knows a heal, a shot and a resurrection");
+            return (heal, shot, resurrection);
+        }
+
+        /// <summary>Opens the hero's skills window on its active skills.</summary>
+        private IEnumerator OpenSkills(Entity hero)
+        {
+            yield return OpenByKey(Key.K);
+            // The window reads the gear when it opens, the bar only when the roster walks (a tick), so wait for one.
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+        }
+
+        /// <summary>The active skills in the open skills window.</summary>
+        private SkillGridView ShownSkills()
+        {
+            return _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>().ActiveGrid;
+        }
+
+        /// <summary>The picture of a skill's tooltip in a grid of the skills window, with these words in it.</summary>
+        private IEnumerator ShootSkillTip(SkillGridView grid, ContentId skill, string words, string name)
+        {
+            var slot = SlotOf(grid, skill);
+            yield return Hover(slot);
+            Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain(words), name);
+            Shoot(name);
+            Leave(slot);
+        }
+
+        /// <summary>
+        /// A setup shortcut: one of the content's first item that raises a dead member in the first free slot of the hero's bag.
+        /// Returns the slot; the tear-down empties it.
+        /// </summary>
+        private int PutRaisingItemInBag(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var items = ref query.GetSingleton<ContentDatabase>().Blob.Value.Items;
+            ContentId raising = default;
+            for (int i = 0; i < items.Length && raising.IsNone; i++)
+            {
+                raising = items[i].UseTrigger == ConsumableTrigger.FallenMember ? items[i].Id : default;
+            }
+
+            Assert.That(raising.IsNone, Is.False, "an item that raises a dead member");
+            var bag = entityManager.GetBuffer<InventorySlot>(hero);
+            int free = Array.FindIndex(bag.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray(), slot => slot.IsEmpty);
+            Assert.That(free, Is.GreaterThanOrEqualTo(0), "a free slot in the bag");
+            var previous = bag[free];
+            bag[free] = new InventorySlot { ItemId = raising, Count = 1 };
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    entityManager.GetBuffer<InventorySlot>(hero).ElementAt(free) = previous;
+                }
+            };
+            return free;
+        }
+
+        /// <summary>How many of the units have an effect's sign over their heads.</summary>
+        private int MarksOver(List<Entity> units)
+        {
+            var views = _game.Container.Resolve<UnitViews>();
+            int count = 0;
+            foreach (var unit in units)
+            {
+                count += views.TryGetView(unit, out var view) && view.Mark != null ? 1 : 0;
+            }
+
+            return count;
+        }
+
         /// <summary>The first shot of the content that an upgrade makes burst, and how far that burst reaches.</summary>
         private (ContentId Shot, float Radius) BurstingShot()
         {
@@ -2796,6 +3205,11 @@ namespace Pit.Tests.PlayMode
         {
             var pixels = picture.GetPixels32();
             return Array.TrueForAll(pixels, pixel => pixel.Equals(pixels[0]));
+        }
+
+        private bool IsSamePicture(Texture2D one, Texture2D other)
+        {
+            return one.GetRawTextureData().AsSpan().SequenceEqual(other.GetRawTextureData());
         }
 
         /// <summary>The camera and the canvas draw the tour's size from now on, so the windows are laid out for it too.</summary>

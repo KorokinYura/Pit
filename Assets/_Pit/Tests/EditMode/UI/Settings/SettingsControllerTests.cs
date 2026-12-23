@@ -42,22 +42,22 @@ namespace Pit.Tests.UI.Settings
         [Test]
         public void Opens_OnLastCategory_DisplayFirst()
         {
-            Assert.That(Catalog.Categories.Select(category => category.Name), Is.EqualTo(new[] { "Display", "Screen", "Game" }));
+            Assert.That(Catalog.Categories.Select(category => category.Name), Is.EqualTo(new[] { "Display", "Screen", "Game", "Weather" }));
             var view = Open();
             Assert.That(view.Shown, Is.EqualTo(0));
             Assert.That(view.Title.text, Is.EqualTo("Display"));
-            Assert.That(view.Categories.Select(row => row.IsChosen), Is.EqualTo(new[] { true, false, false }));
+            Assert.That(view.Categories.Select(row => row.IsChosen), Is.EqualTo(new[] { true, false, false, false }));
 
             view.Categories[2].onClick.Invoke();
             _stage.Refresh();
             Assert.That((view.Shown, view.Title.text, _stage.Page.Category), Is.EqualTo((2, "Game", 2)));
-            Assert.That(view.Categories.Select(row => row.IsChosen), Is.EqualTo(new[] { false, false, true }));
+            Assert.That(view.Categories.Select(row => row.IsChosen), Is.EqualTo(new[] { false, false, true, false }));
             _stage.Windows.TryCloseFocused();
             _stage.Refresh();
 
             view = Open();
             Assert.That((view.Shown, view.Title.text), Is.EqualTo((2, "Game")), "the category last shown");
-            Assert.That(view.Categories.Select(row => row.IsChosen), Is.EqualTo(new[] { false, false, true }));
+            Assert.That(view.Categories.Select(row => row.IsChosen), Is.EqualTo(new[] { false, false, true, false }));
             Assert.That(_stage.SettingsStore.Saved, Is.Empty, "choosing a category changes no setting");
         }
 
@@ -71,7 +71,7 @@ namespace Pit.Tests.UI.Settings
                 string path = Path.Combine(directory, "settings.json");
                 var defaults = new SettingsDefaults(TestSettings.Make());
                 var lines = Catalog.Categories.SelectMany(category => category.Sections).SelectMany(section => section.Lines).ToList();
-                Assert.That(lines.Count(line => line.Kind != SettingsLineKind.Note), Is.EqualTo(9), "five switches, three choices, the stepper");
+                Assert.That(lines.Count(line => line.Kind != SettingsLineKind.Note), Is.EqualTo(10), "five switches, three choices, two steppers");
                 for (int index = 0; index < lines.Count; index++)
                 {
                     var kind = lines[index].Kind;
@@ -138,6 +138,7 @@ namespace Pit.Tests.UI.Settings
             built.Paths = PathDisplay.All;
             built.HealthBars = HealthBarDisplay.Always;
             built.ShowHelmets = false;
+            built.Wind = WindChoice.Strong;
             built.Window = WindowMode.Windowed;
             built.AutosaveMinutes = 0;
             var catalog = new SettingsCatalog(TestSettings.Make(), new SettingsDefaults(built), _stage.Screen);
@@ -145,7 +146,7 @@ namespace Pit.Tests.UI.Settings
 
             Assert.That(lines.Select(line => (line.Label, line.Default)), Is.EqualTo(new[]
             {
-                ("Damage numbers", 0), ("Heal numbers", 0), ("Regeneration numbers", 1), ("Screen shake", 1), ("Path display", 2), ("Health bars", 1), ("Helmets", 0), ("Window mode", 1), ("Autosave", 3),
+                ("Damage numbers", 0), ("Heal numbers", 0), ("Regeneration numbers", 1), ("Screen shake", 1), ("Path display", 2), ("Health bars", 1), ("Helmets", 0), ("Window mode", 1), ("Autosave", 3), ("Wind", 3),
             }));
             Assert.That(catalog.Categories.Select(category => category.IsDefault), Has.All.False, "the live settings are the shipped ones");
         }
@@ -274,6 +275,55 @@ namespace Pit.Tests.UI.Settings
 
             Assert.That(_stage.SettingsStore.Saved, Has.Count.EqualTo(steps.Length));
             Assert.That(view.LinesOf(2).Single(other => other.Line.Kind == SettingsLineKind.Note).Label.text, Is.EqualTo("The game also saves when it closes."));
+        }
+
+        /// <summary>The test tab: the wind's four values, Changing first and by default, and a note that says what the tab is for.</summary>
+        [Test]
+        public void Weather_WindStepsOverItsFourValues_NoteSaysItIsForTesting()
+        {
+            var view = Open();
+            view.Categories[3].onClick.Invoke();
+            _stage.Refresh();
+            var lines = view.LinesOf(3);
+            Assert.That(Catalog.Categories[3].Sections.Select(section => section.Title), Is.EqualTo(new[] { "Wind" }));
+            Assert.That(lines.Select(shown => shown.Line.Kind), Is.EqualTo(new[] { SettingsLineKind.Stepper, SettingsLineKind.Note }));
+            Assert.That(lines[1].Label.text, Is.EqualTo("This tab is for testing the weather."));
+            var line = Line(view, "Wind");
+            Assert.That(line.Value!.text, Is.EqualTo("Changing"));
+            Assert.That(view.Reset.interactable, Is.False, "the default");
+            _stage.Hover(line.Tip);
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("How the wind sways the trees, bushes and grass. Changing: light, with strong spells now and then. Calm: no wind. Light and Strong: always so."));
+
+            foreach (var (value, shown) in new[] { (WindChoice.Calm, "Calm"), (WindChoice.Light, "Light"), (WindChoice.Strong, "Strong"), (WindChoice.Changing, "Changing") })
+            {
+                line.Right!.onClick.Invoke();
+                Assert.That(_stage.Settings.Wind, Is.EqualTo(value), "before the next frame");
+                _stage.Refresh();
+                Assert.That(line.Value.text, Is.EqualTo(shown));
+            }
+
+            Assert.That(_stage.SettingsStore.Saved.Select(saved => saved.Wind), Is.EqualTo(new[] { WindChoice.Calm, WindChoice.Light, WindChoice.Strong, WindChoice.Changing }));
+        }
+
+        [Test]
+        public void Reset_WindChanging()
+        {
+            var view = Open();
+            view.Categories[3].onClick.Invoke();
+            _stage.Refresh();
+            var line = Line(view, "Wind");
+            // Back from the first value to the last.
+            line.Left!.onClick.Invoke();
+            _stage.Refresh();
+            Assert.That((_stage.Settings.Wind, line.Value!.text), Is.EqualTo((WindChoice.Strong, "Strong")));
+            Assert.That(view.Reset.interactable, Is.True);
+
+            view.Reset.onClick.Invoke();
+            _stage.Refresh();
+
+            Assert.That((_stage.Settings.Wind, line.Value.text), Is.EqualTo((WindChoice.Changing, "Changing")));
+            Assert.That(_stage.SettingsStore.Saved.Select(saved => saved.Wind), Is.EqualTo(new[] { WindChoice.Strong, WindChoice.Changing }), "the change and the reset");
+            Assert.That(view.Reset.interactable, Is.False);
         }
 
         /// <summary>In the Unity editor the window mode is off, drawn dim, and its tooltip says why.</summary>

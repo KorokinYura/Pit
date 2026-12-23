@@ -46,6 +46,17 @@
     0.5,
     0.5
    ]
+  },
+  "holy_bolt": {
+   "file": "Projectiles/holy_bolt.png",
+   "size": [
+    22,
+    13
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ]
   }
  }
 }

@@ -87,7 +87,7 @@ namespace Pit.Tests.Units
                 Assert.That(entities.GetComponentData<Mana>(character), Is.EqualTo(new Mana { Current = 30 }), "full");
                 Assert.That(entities.GetComponentData<HealthRegen>(character).Fraction, Is.EqualTo(0));
                 Assert.That(entities.GetComponentData<ManualOrder>(character), Is.EqualTo(new ManualOrder()));
-                Assert.That(entities.GetComponentData<DroppedTarget>(character).Enemies.Length, Is.EqualTo(0));
+                Assert.That(entities.GetComponentData<DroppedTarget>(character).Entries.Length, Is.EqualTo(0));
                 AssertUnitValues(entities, character, position, home, TeamKind.Players, 0.4f, collider, 55);
             }
             finally

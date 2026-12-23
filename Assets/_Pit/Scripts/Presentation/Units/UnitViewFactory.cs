@@ -9,29 +9,37 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// Builds unit views under the view root, styles them for a look, places a view that stands still (a corpse, a
-    /// fallen character's body), shows or hides what only a standing one has and writes a hit's flash and recoil. A body
-    /// is drawn at its sprites' own size (pivot at the feet); health bar sizes are in screen tiles, one screen tile being
-    /// the width of a grid cell.
+    /// fallen character's body), shows or hides what only a standing one has (its bar, an effect's sign) and writes a hit's
+    /// flash and recoil. A body is drawn at its sprites' own size (pivot at the feet); health bar sizes are in screen tiles,
+    /// one screen tile being the width of a grid cell.
     /// </summary>
     public sealed class UnitViewFactory
     {
+        // Read by no shader, so it changes no pixel.
+        private const string MergedProperty = "_DrawnMerged";
+
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
         private readonly IsoProjection _projection;
+        private readonly SortedSpriteMaterial _sortedMaterial;
         // Read once: every view gets one renderer per layer, named after it.
         private readonly UnitLayer[] _kinds;
         private readonly string[] _names;
-        // Empty: having a block at all takes a renderer out of the SRP Batcher (Unity Manual, "Remove SRP Batcher compatibility
+        // Having a block at all takes a renderer out of the SRP Batcher (Unity Manual, "Remove SRP Batcher compatibility
         // for GameObjects in URP"), which draws every sprite on its own; outside it, sprites that follow each other with one
-        // material and one texture are drawn at once. A renderer needs its block before it is first drawn. Not a shader the
-        // batcher refuses: with one, sprites of different textures were merged too and drawn with the wrong one.
+        // material and one texture are drawn at once. A renderer needs its block before it is first drawn, and the block needs a
+        // value: with an empty one a drawn renderer whose object was switched off and on again (a bar, a pooled view) is drawn on
+        // its own again, most likely back in the batcher (MergedDrawTests). Not a shader the batcher refuses: with one, sprites of different textures were merged too and
+        // drawn with the wrong one.
         private readonly MaterialPropertyBlock _merged = new MaterialPropertyBlock();
 
-        public UnitViewFactory(PresentationScene scene, PresentationConfig config, IsoProjection projection)
+        public UnitViewFactory(PresentationScene scene, PresentationConfig config, IsoProjection projection, SortedSpriteMaterial sortedMaterial)
         {
             _scene = scene;
             _config = config;
             _projection = projection;
+            _sortedMaterial = sortedMaterial;
+            _merged.SetFloat(MergedProperty, 1f);
             _kinds = (UnitLayer[])Enum.GetValues(typeof(UnitLayer));
             _names = Array.ConvertAll(_kinds, kind => kind.ToString());
         }
@@ -62,6 +70,7 @@ namespace Pit.Presentation.Units
                 var renderer = CreateRenderer(_names[i], layers.transform, null, Color.white);
                 renderer.sortingLayerName = _config.UnitLayer;
                 renderer.spriteSortPoint = SpriteSortPoint.Pivot;
+                renderer.sharedMaterial = _sortedMaterial.Material;
                 renderer.enabled = layer == UnitLayer.Body;
                 renderers[(int)layer] = renderer;
             }
@@ -96,8 +105,8 @@ namespace Pit.Presentation.Units
         /// Tints the body with <paramref name="tint"/> (the look's tint, times a character's skin tone) when it differs from
         /// the tint last written, and for a different look puts the health bar, centered,
         /// <see cref="PresentationConfig.HealthBarOffset"/> screen tiles above the top of the look's first idle frame, makes
-        /// the shadow <see cref="BodyLook.ShadowWidth"/> wide and has the next frame written in full.
-        /// A view already styled for that look (a pooled one) keeps its bar and shadow.
+        /// the shadow <see cref="BodyLook.ShadowWidth"/> wide, puts a shown sign over the new look's head and has the next frame
+        /// written in full. A view already styled for that look (a pooled one) keeps its bar and shadow.
         /// </summary>
         public void Apply(UnitView view, BodyLook look, Color tint)
         {
@@ -125,6 +134,7 @@ namespace Pit.Presentation.Units
 
             float shadowScale = look.ShadowWidth / _config.ShadowSprite.bounds.size.x;
             view.Shadow.transform.localScale = new Vector3(shadowScale, shadowScale, 1f);
+            PlaceMark(view);
         }
 
         /// <summary>
@@ -141,9 +151,9 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// A view that stands has a shadow; one that lies (a corpse, a body) has neither shadow nor health bar. A view
-        /// standing again (before it is pooled) gets no bar here: <see cref="UnitViews"/> decides it for the unit that
-        /// takes the view.
+        /// A view that stands has a shadow; one that lies (a corpse, a body) has neither shadow, health bar nor sign. A view
+        /// standing again (before it is pooled) gets no bar and no sign here: <see cref="UnitViews"/> decides them for the
+        /// unit that takes the view.
         /// </summary>
         public void ShowStanding(UnitView view, bool isStanding)
         {
@@ -151,10 +161,11 @@ namespace Pit.Presentation.Units
             if (!isStanding)
             {
                 ShowHealthBar(view, false);
+                ShowMark(view, null);
             }
         }
 
-        /// <summary>Shows or hides the view's health bar, written only when it changes.</summary>
+        /// <summary>Shows or hides the view's health bar, written only when it changes; a shown sign makes room for it.</summary>
         public void ShowHealthBar(UnitView view, bool isShown)
         {
             if (view.IsHealthBarShown == isShown)
@@ -164,6 +175,34 @@ namespace Pit.Presentation.Units
 
             view.HealthBar.gameObject.SetActive(isShown);
             view.IsHealthBarShown = isShown;
+            PlaceMark(view);
+        }
+
+        /// <summary>
+        /// Shows a sign over the head of a styled view, or none for null; written only when it changes. The object is made at
+        /// the view's first sign, so a unit that never has one costs nothing.
+        /// </summary>
+        public void ShowMark(UnitView view, Sprite? mark)
+        {
+            if (ReferenceEquals(view.Mark, mark))
+            {
+                return;
+            }
+
+            view.Mark = mark;
+            var renderer = view.MarkRenderer;
+            if (renderer == null)
+            {
+                renderer = CreateMark(view.Root.transform);
+                view.MarkRenderer = renderer;
+            }
+
+            renderer.enabled = mark != null;
+            if (mark != null)
+            {
+                renderer.sprite = mark;
+                PlaceMark(view);
+            }
         }
 
         /// <summary>Draws every layer with a material, the hidden ones too (gear may come during a flash); written only when it changes.</summary>
@@ -208,6 +247,34 @@ namespace Pit.Presentation.Units
             view.RecoilPlace = Vector2.zero;
             ShowMaterial(view, view.OwnMaterial);
             ShowOffset(view, Vector2.zero);
+        }
+
+        /// <summary>
+        /// Puts a shown sign <see cref="PresentationConfig.MarkOffset"/> screen tiles above the shown health bar, else above
+        /// the top of the look's first idle frame; for whatever moves one of them.
+        /// </summary>
+        private void PlaceMark(UnitView view)
+        {
+            if (view.Mark == null)
+            {
+                return;
+            }
+
+            float tile = _scene.Grid.cellSize.x;
+            float top = view.IsHealthBarShown
+                ? view.HealthBar.localPosition.y + _config.HealthBarSize.y * tile / 2f
+                : view.Look!.Idle.Frames[0].bounds.max.y;
+            view.MarkRenderer!.transform.localPosition = new Vector3(0f, top + _config.MarkOffset * tile, 0f);
+        }
+
+        private SpriteRenderer CreateMark(Transform root)
+        {
+            var renderer = CreateRenderer("Mark", root, null, Color.white);
+            renderer.sortingLayerName = _config.OverlayLayer;
+            renderer.sortingOrder = _config.MarkOrder;
+            // In an order of their own above the bars, so the signs follow each other and the bars still do.
+            renderer.SetPropertyBlock(_merged);
+            return renderer;
         }
 
         private SpriteRenderer CreateRenderer(string name, Transform parent, Sprite? sprite, Color color)

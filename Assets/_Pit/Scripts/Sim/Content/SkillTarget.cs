@@ -13,5 +13,10 @@ namespace Pit.Sim.Content
         /// an area hit.
         /// </summary>
         EnemiesInCone = 50,
+        /// <summary>
+        /// A fallen member of the user's own group whose body lies within the skill's Range of the user's edge
+        /// (Pit.Sim.Roster.FallenReach): the skill raises it.
+        /// </summary>
+        FallenAlly = 60,
     }
 }

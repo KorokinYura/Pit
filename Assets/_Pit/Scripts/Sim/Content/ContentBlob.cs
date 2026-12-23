@@ -416,7 +416,7 @@ namespace Pit.Sim.Content
         /// </summary>
         public bool TakesNamedEnemy => Target == SkillTarget.Enemy && !IsAimed;
 
-        /// <summary>Restores HP on every level: a percent of max HP, a flat amount, or both.</summary>
+        /// <summary>Restores HP on every level: see <see cref="SkillLevelBlob.Heals"/>.</summary>
         public bool Heals => Levels[0].Heals;
 
         /// <summary>Deals damage on every level: a physical percent, a magic percent, or both.</summary>
@@ -424,6 +424,9 @@ namespace Pit.Sim.Content
 
         /// <summary>Restores mana on every level: a percent of max mana.</summary>
         public bool RestoresMana => Levels[0].RestoresMana;
+
+        /// <summary>Raises a fallen member on every level (SkillTarget.FallenAlly).</summary>
+        public bool Revives => Levels[0].Revives;
 
         /// <summary>
         /// Gives stat modifiers while known (a passive's, on every level, naming the same stats): learning or raising it
@@ -476,8 +479,12 @@ namespace Pit.Sim.Content
         public int MagicDamagePercent;
         public int HealPercent;
         public int HealAmount;
+        /// <summary>Percent of the user's MagicAttack added to the heal (CombatRules.CalculateHeal).</summary>
+        public int HealMagicPercent;
         /// <summary>Percent of each target's max mana restored at the impact (CombatRules.CalculateManaRestore).</summary>
         public int ManaPercent;
+        /// <summary>Percent of its max health and mana a fallen member gets up with (ReviveSystem); 0 for a skill that raises nobody.</summary>
+        public int RevivePercent;
         /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage over time; 100 on level 1.</summary>
         public int EffectPowerPercent;
         /// <summary>A passive's; tagged with SourceSkillId = the skill's id.</summary>
@@ -485,14 +492,17 @@ namespace Pit.Sim.Content
         /// <summary>What raising the skill to this level needs; empty on level 1 (learning's needs are on the class).</summary>
         public SkillNeedsBlob Needs;
 
-        /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
-        public bool Heals => HealPercent > 0 || HealAmount > 0;
+        /// <summary>Restores HP: a percent of the target's max HP, a flat amount, a percent of the user's magic attack, or several of them.</summary>
+        public bool Heals => HealPercent > 0 || HealAmount > 0 || HealMagicPercent > 0;
 
         /// <summary>Deals damage: a physical percent, a magic percent, or both.</summary>
         public bool Damages => DamagePercent > 0 || MagicDamagePercent > 0;
 
         /// <summary>Restores mana: a percent of max mana.</summary>
         public bool RestoresMana => ManaPercent > 0;
+
+        /// <summary>Raises a fallen member with a percent of its max health and mana.</summary>
+        public bool Revives => RevivePercent > 0;
 
         /// <summary>Whether this much mana (whole points) pays a use: the one comparison of the cost, for the simulation and the interface.</summary>
         public bool IsAffordable(int mana)
@@ -524,6 +534,8 @@ namespace Pit.Sim.Content
         public int HitIntervalTicks;
         /// <summary>The exclusive group (the id of its name); none for an effect exclusive only with itself.</summary>
         public ContentId GroupId;
+        /// <summary>Who has it attacks only its source while it holds (TauntRule).</summary>
+        public bool IsTaunt;
 
         /// <summary>The time a new application has (ActiveEffect.RemainingTicks): its duration, or ActiveEffect.Endless.</summary>
         public int FullTicks => DurationTicks == 0 ? ActiveEffect.Endless : DurationTicks;

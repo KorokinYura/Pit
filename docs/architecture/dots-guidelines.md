@@ -58,6 +58,7 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 - One component = one idea. `Health { Current }` (max HP is a stat, `StatType.MaxHp`), not a 20-field "creature module". Split when fields are read by different systems.
 - Frequently toggled state flags: `IEnableableComponent` (`Dead`, `Fallen`, `StatsDirty`). Adding/removing a component (a structural change) only for rare transitions.
 - Lists on an entity: `DynamicBuffer<T>` (inventory, stat modifiers, active effects, skill bar). Buffers that can grow large or vary a lot (inventories, the stash, equipment, quest and buyback lists) use `[InternalBufferCapacity(0)]`, so the chunk keeps only a header.
+- **The chunk budget: an enemy's chunk holds at least 16 (Plan 06 M7).** A chunk is 16 KB whatever is in it, so every byte on a unit leaves room for fewer of them, and the queries over all units (movement, AI, effects) load more chunks for the same crowd; chunks are split by location besides. A new stat costs an enemy 8 bytes (base and final). `TauntTests.Enemy_ChunkHoldsSixteen` holds the budget: when it fails, make components smaller or move a buffer out of the chunk, don't lower the number.
 - Reference to another entity: an `Entity` field. Check `SystemAPI.Exists(e)` / `HasComponent` before use.
 - Stable id for saves and UI: `PersistentId { ulong Value }`. `Entity` itself is not stable across sessions.
 - Content data is not copied into every entity: a component holds a `BlobAssetReference<…>` or a definition index/hash.
@@ -83,7 +84,7 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 ```
 FixedStepSimulationSystemGroup
   SimCommandGroup    one [UpdateAfter] chain: state bootstrap (first) → clock → location bootstrap → player state bootstrap → hire → create group →
-                     move member → reorder group → disband → send → recall → rejoin → heal group → observe → give item →
+                     move member → reorder group → disband → send → recall → rejoin → heal group → revive → observe → give item →
                      give gold → give experience → kill enemies (the heal, the gives and the kill are the debug panel's
                      test tools; editor and development builds only) → manual commands (modes, then slot uses by hand,
                      then orders) → item moves → locks → unload → skill bar → skill bar swap → sell →

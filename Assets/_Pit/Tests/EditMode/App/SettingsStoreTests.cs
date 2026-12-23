@@ -59,6 +59,7 @@ namespace Pit.Tests.App
             {
                 s.Paths = PathDisplay.Off;
                 s.HealthBars = HealthBarDisplay.KeyOnly;
+                s.Wind = WindChoice.Strong;
                 s.ShowHelmets = false;
                 s.ShakeOnCrit = true;
                 s.Window = WindowMode.Windowed;
@@ -70,6 +71,7 @@ namespace Pit.Tests.App
 
             Assert.That(loaded.Paths, Is.EqualTo(PathDisplay.Off));
             Assert.That(loaded.HealthBars, Is.EqualTo(HealthBarDisplay.KeyOnly));
+            Assert.That(loaded.Wind, Is.EqualTo(WindChoice.Strong));
             Assert.That(loaded.ShowHelmets, Is.False);
             Assert.That(loaded.ShakeOnCrit, Is.True);
             Assert.That(loaded.Window, Is.EqualTo(WindowMode.Windowed));
@@ -89,7 +91,7 @@ namespace Pit.Tests.App
 
         /// <summary>A settings.json from before the visual pass.</summary>
         [Test]
-        public void OldFile_HealthBarsWounded_HelmetsShown_NoShake()
+        public void OldFile_HealthBarsWounded_HelmetsShown_NoShake_WindChanging()
         {
             File.WriteAllText(_path, "{\"ShowDamageNumbers\":false,\"ShowHealNumbers\":true,\"Paths\":1,\"Window\":1,\"AutosaveMinutes\":2}");
             var settings = TestSettings.Make();
@@ -100,6 +102,7 @@ namespace Pit.Tests.App
             Assert.That(settings.HealthBars, Is.EqualTo(HealthBarDisplay.Wounded));
             Assert.That(settings.ShowHelmets, Is.True);
             Assert.That(settings.ShakeOnCrit, Is.False);
+            Assert.That(settings.Wind, Is.EqualTo(WindChoice.Changing));
             LogAssert.NoUnexpectedReceived();
         }
 
@@ -113,6 +116,7 @@ namespace Pit.Tests.App
             {
                 s.Paths = PathDisplay.All;
                 s.HealthBars = HealthBarDisplay.Always;
+                s.Wind = WindChoice.Calm;
                 s.ShowHelmets = false;
                 s.ShakeOnCrit = true;
                 s.Window = WindowMode.Windowed;
@@ -124,6 +128,7 @@ namespace Pit.Tests.App
             Assert.That(settings.ShowDamageNumbers, Is.False, "the saved switch");
             Assert.That(settings.Paths, Is.EqualTo(PathDisplay.All), "a missing field keeps its value");
             Assert.That(settings.HealthBars, Is.EqualTo(HealthBarDisplay.Always));
+            Assert.That(settings.Wind, Is.EqualTo(WindChoice.Calm));
             Assert.That(settings.ShowHelmets, Is.False);
             Assert.That(settings.ShakeOnCrit, Is.True);
             Assert.That(settings.Window, Is.EqualTo(WindowMode.Windowed));
@@ -134,16 +139,17 @@ namespace Pit.Tests.App
         [Test]
         public void UnknownEnumOrAutosaveNotAChoice_Default_OneWarning()
         {
-            File.WriteAllText(_path, "{\"ShowDamageNumbers\":false,\"Paths\":7,\"HealthBars\":3,\"Window\":-1,\"AutosaveMinutes\":3}");
+            File.WriteAllText(_path, "{\"ShowDamageNumbers\":false,\"Paths\":7,\"HealthBars\":3,\"Wind\":4,\"Window\":-1,\"AutosaveMinutes\":3}");
             var settings = TestSettings.Make();
 
-            LogAssert.Expect(LogType.Warning, new Regex("Paths.*HealthBars.*Window.*AutosaveMinutes"));
+            LogAssert.Expect(LogType.Warning, new Regex("Paths.*HealthBars.*Wind 4.*Window.*AutosaveMinutes"));
             new SettingsStore(_path, new AtomicFile()).Load(settings);
             LogAssert.NoUnexpectedReceived();
 
             Assert.That(settings.ShowDamageNumbers, Is.False, "the valid field still loads");
             Assert.That(settings.Paths, Is.EqualTo(PathDisplay.Selected));
             Assert.That(settings.HealthBars, Is.EqualTo(HealthBarDisplay.Wounded));
+            Assert.That(settings.Wind, Is.EqualTo(WindChoice.Changing));
             Assert.That(settings.Window, Is.EqualTo(WindowMode.Fullscreen));
             Assert.That(settings.AutosaveMinutes, Is.EqualTo(TestSettings.DefaultAutosaveMinutes));
 

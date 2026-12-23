@@ -37,6 +37,8 @@ namespace Pit.Sim.Stats
         public int ManaRegen;
         /// <summary>See <see cref="StatType.ShotRange"/>; only final stats have it, as <see cref="HpRegen"/>.</summary>
         public int ShotRange;
+        /// <summary>See <see cref="StatType.DamageDealt"/>; only final stats have it, as <see cref="HpRegen"/>.</summary>
+        public int DamageDealt;
 
         public int Get(StatType stat)
         {
@@ -61,6 +63,7 @@ namespace Pit.Sim.Stats
                 case StatType.HpRegen: return HpRegen;
                 case StatType.ManaRegen: return ManaRegen;
                 case StatType.ShotRange: return ShotRange;
+                case StatType.DamageDealt: return DamageDealt;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }
@@ -88,6 +91,7 @@ namespace Pit.Sim.Stats
                 case StatType.HpRegen: HpRegen = value; break;
                 case StatType.ManaRegen: ManaRegen = value; break;
                 case StatType.ShotRange: ShotRange = value; break;
+                case StatType.DamageDealt: DamageDealt = value; break;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }
@@ -112,7 +116,8 @@ namespace Pit.Sim.Stats
                 && MaxMana == other.MaxMana
                 && HpRegen == other.HpRegen
                 && ManaRegen == other.ManaRegen
-                && ShotRange == other.ShotRange;
+                && ShotRange == other.ShotRange
+                && DamageDealt == other.DamageDealt;
         }
 
         public override bool Equals(object obj)
@@ -122,7 +127,7 @@ namespace Pit.Sim.Stats
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(HashCode.Combine(MaxHp, Attack, Defense, DebuffResist, AttackSpeed, MoveSpeed, CastSpeed), MagicAttack, MagicDefense, MaxMana, HpRegen, ManaRegen, ShotRange);
+            return HashCode.Combine(HashCode.Combine(MaxHp, Attack, Defense, DebuffResist, AttackSpeed, MoveSpeed, CastSpeed), MagicAttack, MagicDefense, MaxMana, HpRegen, ManaRegen, ShotRange, DamageDealt);
         }
     }
 }

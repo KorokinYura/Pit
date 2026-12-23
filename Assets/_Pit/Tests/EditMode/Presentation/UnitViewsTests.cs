@@ -486,8 +486,9 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// The shadow and the bar carry a property block, which takes them out of the SRP Batcher, so the renderer merges the
-        /// shadows with each other and the bars with each other. Merging needs all of them alike: the block empty, the material
-        /// the sprites' own. The layers stay in the batcher. The merged draws themselves show only in a rendered frame's count (measurements.md).
+        /// shadows with each other and the bars with each other. Merging needs all of them alike: the same block, one material
+        /// for every unit (not the layers', which sort among the plants). The block holds a value: with an empty one the merging is lost
+        /// once a drawn renderer's object is switched off and on again. The layers stay in the batcher. The merged draws themselves show only in a rendered frame's count (MergedDrawTests).
         /// </summary>
         [Test]
         public void ShadowAndBar_DrawnMerged_LayersBatched()
@@ -495,6 +496,8 @@ namespace Pit.Tests.Presentation
             var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
             DrawAtAlpha(1f);
             var block = new MaterialPropertyBlock();
+            var material = ViewFor(_hero).Shadow.sharedMaterial;
+            Assert.That(material, Is.Not.Null);
             foreach (var unit in new[] { _hero, rat })
             {
                 var view = ViewFor(unit);
@@ -504,8 +507,8 @@ namespace Pit.Tests.Presentation
                 {
                     Assert.That(renderer.HasPropertyBlock(), Is.True, renderer.name);
                     renderer.GetPropertyBlock(block);
-                    Assert.That(block.isEmpty, Is.True, $"{renderer.name}: nothing of its own in the block");
-                    Assert.That(renderer.sharedMaterial, Is.SameAs(view.OwnMaterial), renderer.name);
+                    Assert.That(block.isEmpty, Is.False, $"{renderer.name}: a value in the block");
+                    Assert.That(renderer.sharedMaterial, Is.SameAs(material), renderer.name);
                 }
 
                 foreach (var layer in view.Renderers)
@@ -978,6 +981,29 @@ namespace Pit.Tests.Presentation
             Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the second landed");
             DrawAt(landed + (HitInterval + 0.1f) * TickSeconds);
             Assert.That(BodyOf(_hero).sprite, Is.SameAs(hit), "the second lands");
+        }
+
+        /// <summary>A dead member has no place of its own: the one who raises it turns to its body.</summary>
+        [Test]
+        public void Raiser_TurnsToBody()
+        {
+            var member = _sim.Hire("member", "warrior");
+            var group = _sim.CreateGroup(member, _sim.Hire("third", "warrior"));
+            _sim.SendGroup(group, "field");
+            // Local +y goes left and up the screen.
+            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
+            _sim.Teleport(member, new float2(6.5f, 7.5f));
+            _sim.RequestDamage(member, 100000);
+            _sim.Tick();
+            DrawAt(_now + 1f);
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(member), Is.True, "precondition");
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Right), "precondition: a new view faces right");
+
+            StartSwing(_hero, member, impactTicks: 4);
+            DrawAt(_now + 1f);
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left));
         }
 
         /// <summary>A cone lands where it pointed at its start, so its later hits face that way, not the target that walked behind.</summary>

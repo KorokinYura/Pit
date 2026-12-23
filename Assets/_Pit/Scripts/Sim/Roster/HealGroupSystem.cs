@@ -4,6 +4,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Physics;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -17,12 +18,12 @@ namespace Pit.Sim.Roster
     /// member gets its full health and mana (its effects stay) and every fallen one is raised as RejoinGroupSystem raises it
     /// (RejoinRaise), without waiting for SimConfig.RejoinDelayTicks. Rejected: a missing group, one in the hub, a group
     /// whose members are all alive at full health and mana, and a second request for a group this tick. It has Rejoin's slot: right
-    /// after it, so a member Rejoin raised this tick is found up, and before every later command of the tick. Requests are
-    /// handled in group PersistentId order.
+    /// after it, so a member Rejoin raised this tick is found up, and before every later command of the tick (ReviveSystem
+    /// comes next, so a heal ends a rise as a Rejoin does). Requests are handled in group PersistentId order.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(RejoinGroupSystem))]
-    [UpdateBefore(typeof(ObserveGroupSystem))]
+    [UpdateBefore(typeof(ReviveSystem))]
     public partial struct HealGroupSystem : ISystem
     {
         private EntityQuery _requests;
@@ -60,7 +61,7 @@ namespace Pit.Sim.Roster
                 SystemAPI.GetComponentLookup<Character>(true),
                 finalStats,
                 SystemAPI.GetSingleton<MovementRules>().FormationGap);
-            var raise = new RejoinRaise(commands, formation, new FallenMembers(commands, fallen));
+            var raise = new RejoinRaise(commands, formation, new FallenMembers(commands, fallen), SystemAPI.GetBufferLookup<ActiveToggle>(true), SystemAPI.GetBufferLookup<ActiveToggle>());
 
             var requests = _requests.ToComponentDataArray<HealGroupRequest>(Allocator.Temp);
             var keys = new NativeArray<GroupRequestKey>(requests.Length, Allocator.Temp);
