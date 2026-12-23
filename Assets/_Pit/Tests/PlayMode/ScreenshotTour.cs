@@ -1899,6 +1899,7 @@ namespace Pit.Tests.PlayMode
             return false;
         }
 
+        /// <summary>It can learn the content's first taunt.</summary>
         private bool LearnsTaunt(ref ContentBlob content, ref ClassBlob characterClass)
         {
             var taunt = TauntSkill();

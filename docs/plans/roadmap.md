@@ -166,7 +166,7 @@ Found by the reviews of the UI text fixes (2026-12-19) and deferred.
 
 Ideas for the final version of the game, recorded as planned rules in `docs/design/`; plans and their order are not set yet.
 
-- Death: bodies staying in the location are built (Death and the new look, M1); the resurrection skill for some classes comes later (design: characters).
+- Death: bodies staying in the location are built (Death and the new look, M1); resurrection is built too (Plan 06 M7: the healer's skill and a scroll any class can use; design: characters).
 - Large locations with spots of different difficulty, friendly NPCs that a character walks up to (dialog, quests), rare elite spawns (design: world, quests).
 - Opening locations: few open at the start, more by quest rewards and found passages; sending a group through a passage; the world map and its send window (design: world, interface).
 - Boss locations: boss keys (a new item kind from quests, crafting and drops), an instance per group per key, the run's end, auto re-entry (design: world, items).
