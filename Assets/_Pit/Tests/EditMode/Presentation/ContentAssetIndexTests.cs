@@ -542,12 +542,14 @@ namespace Pit.Tests.Presentation
             Assert.That(index.EffectDescription(id), Is.EqualTo("Hurts."));
             Assert.That(index.IsDebuff(id), Is.True);
             Assert.That(index.EffectIcon(id), Is.Null, "none given");
+            Assert.That(index.EffectMark(id), Is.Null, "none given");
             Assert.That(index.ClassIcon(new ContentId("warrior")), Is.Null);
             LogAssert.Expect(LogType.Warning, new Regex("effect 'nameless'"));
             Assert.That(index.EffectName(new ContentId("nameless")), Is.EqualTo("nameless"));
             Assert.That(index.IsDebuff(unknown), Is.False);
             Assert.That(index.EffectDescription(unknown), Is.Empty);
             Assert.That(index.EffectIcon(unknown), Is.Null);
+            Assert.That(index.EffectMark(unknown), Is.Null);
             Assert.That(index.ClassIcon(unknown), Is.Null);
         }
 

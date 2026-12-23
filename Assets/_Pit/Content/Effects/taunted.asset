@@ -18,6 +18,7 @@ MonoBehaviour:
   TickClip:
     Frames: []
     FramesPerSecond: 8
+  Mark: {fileID: -720823615631504930, guid: 5df6797a78d7f55458d74f6cfd3f0e60, type: 3}
   IsDebuff: 1
   DurationTicks: 60
   Modifiers:

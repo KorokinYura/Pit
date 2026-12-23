@@ -412,6 +412,7 @@ namespace Pit.Tests.Content
                 effect.Description = "";
                 effect.Icon = null;
                 effect.TickClip = new SpriteClip();
+                effect.Mark = null;
             }
 
             foreach (var quest in bare.OfType<QuestAsset>())

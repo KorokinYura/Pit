@@ -666,6 +666,34 @@ namespace Pit.Tests.PlayMode
             Shoot("57-cleave");
         }
 
+        /// <summary>
+        /// The content's first taunt landed among enemies of every kind, staged as <see cref="Areas"/>: its wave, then the signs
+        /// over the heads of those it holds, half of them wounded, so with a health bar. The one that resists it (a debuff is
+        /// rolled) has none.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TauntedPack()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            var taunt = TauntSkill();
+            // Far enough that the sign of the one in front of the hero isn't over the hero.
+            var pack = SpawnEnemies(hero, RingOfEnemies(3.6f));
+            for (int i = 0; i < pack.Count; i += 2)
+            {
+                _game.World.EntityManager.SetComponentData(pack[i], new Health { Current = math.max(1, MaxHpOf(pack[i]) / 2) });
+            }
+
+            yield return LandArea(hero, new Swing { SkillId = taunt, Target = pack[0] });
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(taunt)), Is.True, "the wave");
+            Shoot("65-taunt-wave");
+
+            yield return Step(ClearSeconds);
+            Assert.That(MarksOver(pack), Is.GreaterThan(pack.Count / 2), "signs over the pack");
+            Shoot("66-taunted-pack");
+        }
+
         /// <summary>The shot that an upgrade of the content makes burst, just landed on an enemy with others around it; staged as <see cref="Areas"/>.</summary>
         [UnityTest]
         public IEnumerator Burst()
@@ -2455,6 +2483,37 @@ namespace Pit.Tests.PlayMode
 
             Assert.Fail($"a skill with target {target}");
             return default;
+        }
+
+        /// <summary>The content's first skill whose effect is a taunt.</summary>
+        private ContentId TauntSkill()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            for (int i = 0; i < content.Skills.Length; i++)
+            {
+                int effect = content.FindEffect(content.Skills[i].EffectId);
+                if (effect >= 0 && content.Effects[effect].IsTaunt)
+                {
+                    return content.Skills[i].Id;
+                }
+            }
+
+            Assert.Fail("a taunt");
+            return default;
+        }
+
+        /// <summary>How many of the units have an effect's sign over their heads.</summary>
+        private int MarksOver(List<Entity> units)
+        {
+            var views = _game.Container.Resolve<UnitViews>();
+            int count = 0;
+            foreach (var unit in units)
+            {
+                count += views.TryGetView(unit, out var view) && view.Mark != null ? 1 : 0;
+            }
+
+            return count;
         }
 
         /// <summary>The first shot of the content that an upgrade makes burst, and how far that burst reaches.</summary>

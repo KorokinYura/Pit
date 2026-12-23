@@ -70,6 +70,7 @@ namespace Pit.Presentation
             builder.Register<UnitStyler>(Lifetime.Singleton);
             builder.Register<Corpses>(Lifetime.Singleton);
             builder.Register<Bodies>(Lifetime.Singleton);
+            builder.Register<UnitMarks>(Lifetime.Singleton);
             builder.Register<UnitViews>(Lifetime.Singleton);
             builder.Register<ProjectileViews>(Lifetime.Singleton);
             builder.Register<FlashMaterials>(Lifetime.Singleton);

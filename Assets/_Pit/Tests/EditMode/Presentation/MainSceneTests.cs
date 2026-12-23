@@ -247,6 +247,8 @@ namespace Pit.Tests.Presentation
             Assert.That(config.HealthBarSize * config.HealthBarFrame.pixelsPerUnit, Is.EqualTo(frame), "drawn at the art's own size, its pixels whole");
             Assert.That(config.DetailsTapSeconds, Is.GreaterThan(0f).And.LessThan(1f));
             Assert.That(config.HealthBarOffset, Is.GreaterThanOrEqualTo(0f));
+            Assert.That(config.MarkOffset, Is.GreaterThan(0f), "an effect's sign stands clear of the bar");
+            Assert.That(config.MarkOrder, Is.GreaterThan(0), "and over the bars, in an order of its own");
             Assert.That(config.SnapDistance, Is.GreaterThan(0f));
             Assert.That(config.HitHoldSeconds, Is.GreaterThan(0f), "a blow with another to come shows its hit frame");
             Assert.That(config.CorpseSeconds, Is.GreaterThanOrEqualTo(0f));
@@ -296,7 +298,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.LootLabelOffset, Is.GreaterThan(config.LootSize * 0.5f), "a name stands clear of its icon");
             Assert.That(config.LootLabelPadding, Is.EqualTo(Vector2Int.Max(config.LootLabelPadding, Vector2Int.one)), "a margin on every side");
             Assert.That(config.LootLabelSpacing, Is.GreaterThan(0), "stacked names stay apart");
-            Assert.That(config.LootLabelOrder, Is.GreaterThan(0), "above the health bars");
+            Assert.That(config.LootLabelOrder, Is.GreaterThan(config.MarkOrder), "above the effects' signs, which are above the health bars");
             Assert.That(config.LootLabelOrder + 1, Is.LessThan(config.NumberOrder), "plates and names below the damage numbers");
             var names = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
             Assert.That(config.LootLabelPlateColor.a, Is.GreaterThan(0.5f));

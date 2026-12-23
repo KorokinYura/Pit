@@ -66,6 +66,15 @@ namespace Pit.Presentation.Units
         /// <summary>Its x scale is the health fraction.</summary>
         public Transform HealthFill { get; }
 
+        /// <summary>
+        /// The sign over the head, outside <see cref="Layers"/>, so it never mirrors; made when the view first shows one, null
+        /// until then.
+        /// </summary>
+        public SpriteRenderer? MarkRenderer { get; set; }
+
+        /// <summary>The sign it shows, as last written; null for none.</summary>
+        public Sprite? Mark { get; set; }
+
         /// <summary>Local position at the tick before <see cref="Tick"/>.</summary>
         public float2 Previous { get; set; }
 

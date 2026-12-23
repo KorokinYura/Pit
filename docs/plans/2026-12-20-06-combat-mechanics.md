@@ -1149,7 +1149,7 @@ Every code task's Step 3 is the same: the affected EditMode tests green in the o
 
 **Files:**
 - Create: `Presentation/Units/UnitMarks.cs`; `Tests/EditMode/Presentation/UnitMarksTests.cs`.
-- Modify: `ContentAssets/EffectAsset.cs` (`Sprite? Mark`, presentation only), `Presentation/ContentAssetIndex.cs`, `UnitViews.cs`, `UnitView.cs`, `PresentationConfig` (`MarkOffset`), `Tests/PlayMode/ScreenshotTour.cs`.
+- Modify: `ContentAssets/EffectAsset.cs` (`Sprite? Mark`, presentation only), `Presentation/ContentAssetIndex.cs`, `UnitViews.cs`, `UnitView.cs`, `UnitViewFactory.cs`, `PresentationInstaller.cs`, `PresentationConfig` (`MarkOffset`, `MarkOrder`; `LootLabelOrder` and `NumberOrder` one higher), `Tests/PlayMode/ScreenshotTour.cs`.
 - Content: `taunted`'s `Mark`, `taunt_mark` from Task 7.
 
 **Interfaces:**

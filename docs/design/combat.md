@@ -44,7 +44,7 @@
 - Taunted enemies follow the taunter wherever it goes, also past their aggro range. One that can neither walk to it nor hit it picks its target as usual meanwhile. When the taunter dies, the taunt ends at once. **[Yura, 2026-12-23]** **[builder]** So it does when the taunter leaves the location, and a taunter that is up again at once doesn't get it back. A swing begun before the taunt lands where it was aimed. A taunt counts as no hit (see bows, Enemies answer).
 - Autobattle uses a looped taunt as any attack skill, when its target is within reach, also when the character fights alone. **[Yura, 2026-12-23]** **[builder]** A character that holds its basic attack back waits only for skills that deal damage, never for a taunt.
 - The first one is the warrior's (`taunt`; the tank comes in Plan 07): learned for gold, with any weapon, each level with a shorter cooldown. **[Yura, 2026-12-23]** Radius, duration, cooldown and cost are content, the radius a little under the enemies' aggro ranges, so it wakes nobody else.
-- On the screen: a wave runs over the ground, and (planned, M7 Task 2) a red sign stands over a taunted enemy's head. **[Yura, 2026-12-23]** What its tooltip says: see interface, bars and panels.
+- On the screen: a wave runs over the ground, and a red sign stands over a taunted enemy's head (see interface and graphics, Signs over a head). **[Yura, 2026-12-23]** What its tooltip says: see interface, bars and panels.
 
 ### Planned: temperament **[Yura, 2026-12-05]**
 

@@ -17,6 +17,8 @@ namespace Pit.ContentAssets
         public Sprite? Icon;
         [Tooltip("Plays once around the unit's feet at each hit of its damage over time, seen from the front (never mirrored). Empty: the damage number alone. Presentation only.")]
         public SpriteClip TickClip = new SpriteClip();
+        [Tooltip("A sign over the head of every unit that holds the effect, pivot at its bottom, at its own size and never mirrored; of several effects with one the oldest's shows (a buff that replaced one of its group counts as old as that one). Empty: none. Presentation only.")]
+        public Sprite? Mark;
         [Header("Rules")]
         public bool IsDebuff;
         [Min(0)]

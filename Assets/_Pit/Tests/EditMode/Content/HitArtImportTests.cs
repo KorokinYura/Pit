@@ -102,6 +102,21 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>The shipped taunt stands as a sign over the heads of those it holds.</summary>
+        [Test]
+        public void Taunt_HasItsMark()
+        {
+            var effects = new ShippedContent().LoadCatalog().Assets.OfType<EffectAsset>().ToList();
+            var taunts = effects.Where(effect => effect.IsTaunt).ToList();
+
+            Assert.That(taunts, Is.Not.Empty);
+            foreach (var taunt in taunts)
+            {
+                Assert.That(taunt.Mark, Is.Not.Null, taunt.name);
+                Assert.That(AssetDatabase.GetAssetPath(taunt.Mark), Is.EqualTo($"{Folder}/taunt_mark.png"), taunt.name);
+            }
+        }
+
         /// <summary>Every shipped skill that hits an area shows it, one that gets its area from an upgrade too; no other has a clip.</summary>
         [Test]
         public void EveryAreaSkill_HasAClip()
