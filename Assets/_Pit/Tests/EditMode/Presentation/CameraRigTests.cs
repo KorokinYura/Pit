@@ -1,10 +1,13 @@
 using NUnit.Framework;
+using Pit.ContentAssets;
+using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
+using Unity.Cinemachine;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -13,6 +16,11 @@ namespace Pit.Tests.Presentation
 {
     public sealed class CameraRigTests
     {
+        // The test content's locations in order: field, cellar, arena, hub.
+        private const int CellarIndex = 1;
+
+        private const float FrameSeconds = 0.01f;
+
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
         private WatchedLocation _watched = null!;
@@ -23,6 +31,10 @@ namespace Pit.Tests.Presentation
         private Selection _selection = null!;
         private CameraRig _camera = null!;
         private Entity _hero;
+        private readonly System.Collections.Generic.List<Object> _created = new System.Collections.Generic.List<Object>();
+        // The field's outline, a rectangle until a test rounds it.
+        private LocationEdges _fieldEdges = null!;
+        private BlobAssetReference<ContentBlob> _rebaked;
         private float _now = 100f;
 
         [SetUp]
@@ -34,12 +46,14 @@ namespace Pit.Tests.Presentation
             // Off identity, so a view position (view root space) and the target position (world space) differ.
             _rig.Scene.ViewRoot.position = new Vector3(3f, -2f, 0f);
             _rig.Scene.ViewRoot.localScale = new Vector3(2f, 2f, 1f);
+            // Damped, as the follow camera of Main.unity.
+            _rig.Scene.FollowCamera.gameObject.AddComponent<CinemachinePositionComposer>();
             _watched = new WatchedLocation(_sim.World);
             _clock = new TickClock(_sim.World);
             _projection = new IsoProjection(_rig.Scene);
             _units = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies);
             _selection = new Selection(_sim.World, _watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
-            _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection);
+            _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection, PlainLocations());
             _hero = _sim.Hire("hero", "warrior");
             var group = _sim.CreateGroup(_hero);
             _sim.SendGroup(group, "field");
@@ -52,6 +66,17 @@ namespace Pit.Tests.Presentation
             _bodies.Dispose();
             _rig.Dispose();
             _sim.Dispose();
+            if (_rebaked.IsCreated)
+            {
+                _rebaked.Dispose();
+            }
+
+            foreach (var created in _created)
+            {
+                Object.DestroyImmediate(created);
+            }
+
+            _created.Clear();
         }
 
         [Test]
@@ -160,7 +185,8 @@ namespace Pit.Tests.Presentation
         [Test]
         public void Pan_DetachesAndMovesTargetAgainstDrag()
         {
-            Draw(alpha: 1f);
+            // Far from the map's edges, so nothing stops the pan.
+            DrawHeroInTheMiddle();
             Assert.That(_camera.IsFollowing, Is.True, "precondition: following at the start");
             _rig.Config.PanSpeed = 2f;
             _rig.Scene.Camera.orthographicSize = 6f;
@@ -223,11 +249,386 @@ namespace Pit.Tests.Presentation
             AssertTargetOnView(other);
         }
 
+        /// <summary>One edge of the 20x20 field at a time, the other axis untouched.</summary>
+        [TestCase(-30f, 0f)]
+        [TestCase(30f, 0f)]
+        [TestCase(0f, -30f)]
+        [TestCase(0f, 30f)]
+        public void Pan_PastAnEdge_StopsAtIt(float x, float y)
+        {
+            DrawHeroInTheMiddle();
+            var start = TargetLocal();
+
+            PanBy(new float2(x, y));
+
+            AssertTargetAt(math.clamp(start + new float2(x, y), float2.zero, _watched.Size));
+            Assert.That(_camera.IsFollowing, Is.False);
+
+            Draw(alpha: 1f);
+
+            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f), "the picture's middle is at the edge too");
+        }
+
+        /// <summary>The field's corners are rounded: straight at one the camera stops at its arc, and along it the camera slides.</summary>
+        [Test]
+        public void Pan_IntoACutCorner_StopsAtTheArc()
+        {
+            _fieldEdges.SideRadius = 8f;
+            _fieldEdges.EndRadius = 3f;
+            DrawHeroInTheMiddle();
+            var outline = _fieldEdges.OutlineOf(_watched.Size);
+
+            PanBy(new float2(0f, 8f) - TargetLocal() + new float2(-40f, 52f));
+
+            // The left corner's arc, its center 8 cells from both sides; past it at 45 degrees from there.
+            var center = new float2(8f, _watched.Size.y - 8f);
+            Assert.That(outline.Distance(TargetLocal()), Is.EqualTo(0f).Within(1e-3f), $"on the outline, at {TargetLocal()}");
+            Assert.That(math.distance(TargetLocal(), center), Is.EqualTo(8f).Within(1e-3f), "on the arc");
+
+            PanBy(new float2(-3f, -3f));
+
+            Assert.That(outline.Distance(TargetLocal()), Is.EqualTo(0f).Within(1e-3f), "along it");
+            Assert.That(TargetLocal().y, Is.LessThan(17f), "it slid");
+        }
+
+        /// <summary>A unit may still stand past an arc; the camera goes with it there.</summary>
+        [Test]
+        public void HeroInACutCorner_FollowedThere()
+        {
+            _fieldEdges.SideRadius = 8f;
+            _sim.Teleport(_hero, new float2(0.7f, 19.3f));
+            _sim.Tick();
+
+            Draw(alpha: 1f);
+
+            Assert.That(_fieldEdges.OutlineOf(_watched.Size).Distance(TargetLocal()), Is.GreaterThan(1f), "precondition: past the arc");
+            AssertTargetOnView(_hero);
+        }
+
+        /// <summary>A drag that starts while the followed unit stands past an arc moves the picture by the drag only: no jump, and no way farther out.</summary>
+        [Test]
+        public void Pan_FromPastTheArc_NoJump_NoFartherOut()
+        {
+            _fieldEdges.SideRadius = 8f;
+            _sim.Teleport(_hero, new float2(0.7f, 19.3f));
+            _sim.Tick();
+            Draw(alpha: 1f);
+            var start = TargetLocal();
+            Assert.That(_fieldEdges.OutlineOf(_watched.Size).Distance(start), Is.GreaterThan(1f), "precondition: past the arc");
+
+            // One small step toward the map.
+            var step = new float2(0.1f, -0.1f);
+            PanBy(step);
+            AssertTargetAt(start + step);
+
+            // Straight out from the arc's center, (8, 12): it stays as far out as it is.
+            var center = new float2(8f, _watched.Size.y - 8f);
+            float farthest = math.distance(TargetLocal(), center);
+            PanBy(new float2(-30f, 30f));
+            Assert.That(math.distance(TargetLocal(), center), Is.EqualTo(farthest).Within(1e-3f), $"no farther out, at {TargetLocal()}");
+
+            // Once over the map it is held at the outline again.
+            PanBy(new float2(5f, -5f));
+            PanBy(new float2(-30f, 30f));
+            Assert.That(math.distance(TargetLocal(), center), Is.EqualTo(8f).Within(1e-3f), $"on the arc, at {TargetLocal()}");
+        }
+
+        [Test]
+        public void Pan_AlongAnEdge_Slides()
+        {
+            DrawHeroInTheMiddle();
+            var start = TargetLocal();
+
+            PanBy(new float2(-30f, 3f));
+            PanBy(new float2(-1f, 2f));
+
+            AssertTargetAt(new float2(0f, start.y + 5f));
+        }
+
+        [Test]
+        public void Pan_BackFromTheEdge_MovesAtOnce()
+        {
+            DrawHeroInTheMiddle();
+            var start = TargetLocal();
+            PanBy(new float2(-30f, 0f));
+
+            PanBy(new float2(2f, 0f));
+
+            AssertTargetAt(new float2(2f, start.y));
+        }
+
+        [Test]
+        public void HubView_PanStopsAtTheVillagesEdge()
+        {
+            _sim.Observe(Entity.Null);
+            _sim.Tick();
+            Draw(alpha: 1f);
+            Assert.That(_watched.IsHub, Is.True, "precondition: the hub view");
+
+            PanBy(new float2(3f, 30f));
+
+            AssertTargetAt(new float2(_watched.Entry.x + 3f, _watched.Size.y));
+        }
+
+        [Test]
+        public void NoMap_PanFree()
+        {
+            Assert.That(_watched.IsLocation || _watched.IsHub, Is.False, "precondition: nothing is drawn yet");
+            var start = TargetLocal();
+
+            PanBy(new float2(-30f, 40f));
+
+            AssertTargetAt(start + new float2(-30f, 40f));
+        }
+
+        /// <summary>The hero's group is followed in the field; the group watched next lies wiped out in the cellar.</summary>
+        [Test]
+        public void LocationChange_NobodySelected_CameraAtEntry()
+        {
+            var wiped = WipedInCellar();
+            DrawHeroInTheMiddle();
+
+            _sim.Observe(wiped);
+            Draw(alpha: 1f);
+
+            Assert.That(_watched.Index, Is.EqualTo(CellarIndex), "precondition: the cellar is watched");
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "precondition: nobody is alive there");
+            AssertTargetAt(_watched.Entry);
+            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f), "the picture is there at once");
+
+            PanBy(new float2(4f, 2f));
+            Draw(alpha: 1f);
+
+            AssertTargetAt(_watched.Entry + new float2(4f, 2f));
+        }
+
+        /// <summary>
+        /// Recalled and sent on between two frames, the group keeps its selected character: the place the player panned to
+        /// was the other map's, so the camera follows again.
+        /// </summary>
+        [Test]
+        public void LocationChange_SameSelected_PannedCameraFollowsAgain()
+        {
+            DrawHeroInTheMiddle();
+            PanBy(new float2(8f, 8f));
+            var group = _watched.Group;
+
+            _sim.Recall(group);
+            _sim.SendGroup(group, "cellar");
+            _sim.Observe(group);
+            Draw(alpha: 1f);
+
+            Assert.That(_watched.Index, Is.EqualTo(CellarIndex), "precondition: the cellar is watched");
+            Assert.That(_selection.Selected, Is.EqualTo(_hero), "precondition: the same character is selected");
+            Assert.That(_camera.IsFollowing, Is.True);
+            AssertTargetOnView(_hero);
+        }
+
+        [Test]
+        public void HubViewToLocation_NobodyAlive_CameraAtEntry()
+        {
+            var wiped = WipedInCellar();
+            _sim.Observe(Entity.Null);
+            Draw(alpha: 1f);
+            PanBy(new float2(4f, 5f));
+            Assert.That(_watched.IsHub, Is.True, "precondition: the hub view");
+
+            _sim.Observe(wiped);
+            Draw(alpha: 1f);
+
+            Assert.That(_watched.Index, Is.EqualTo(CellarIndex), "precondition: the cellar is watched");
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "precondition: nobody is alive there");
+            AssertTargetAt(_watched.Entry);
+            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f), "the picture is there at once");
+        }
+
+        /// <summary>The camera of a smaller map never shows a middle left over from the last one.</summary>
+        [Test]
+        public void LocationChange_LivingHero_PictureOnItAtOnce()
+        {
+            var (other, group) = LivingInCellar();
+            DrawHeroInTheMiddle();
+
+            _sim.Observe(group);
+            Draw(alpha: 1f);
+
+            Assert.That(_selection.Selected, Is.EqualTo(other), "precondition: the cellar's character is selected");
+            AssertTargetOnView(other);
+            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f));
+        }
+
+        /// <summary>A switch while the camera still glides to a character newly selected in the field.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void PlaceChange_InTheMiddleOfAGlide_PictureOnTargetAtOnce(bool isToHub)
+        {
+            var (_, cellarGroup) = LivingInCellar();
+            var (_, fieldGroup) = LivingInField();
+            DrawHeroInTheMiddle();
+            _sim.Observe(fieldGroup);
+            Draw(alpha: 1f);
+            Assert.That(PictureOffTarget(), Is.GreaterThan(1f), "precondition: the camera glides");
+
+            _sim.Observe(isToHub ? Entity.Null : cellarGroup);
+            Draw(alpha: 1f);
+
+            Assert.That(isToHub ? _watched.IsHub : _watched.Index == CellarIndex, Is.True, "precondition: another place is watched");
+            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f));
+        }
+
+        [Test]
+        public void SelectionChanged_SameLocation_Glides()
+        {
+            var (other, group) = LivingInField();
+            DrawHeroInTheMiddle();
+            var start = Picture();
+
+            _sim.Observe(group);
+            Draw(alpha: 1f);
+
+            AssertTargetOnView(other);
+            float whole = Vector2.Distance(start, _rig.Scene.CameraTarget.position);
+            Assert.That(PictureOffTarget(), Is.GreaterThan(0.5f * whole).And.LessThan(whole), "on its way");
+
+            for (int frame = 0; frame < 5f / FrameSeconds; frame++)
+            {
+                Draw(alpha: 1f);
+            }
+
+            Assert.That(PictureOffTarget(), Is.LessThan(0.05f), "and there in the end");
+        }
+
+        /// <summary>The field is baked again during play, as large as it was or smaller, under a camera the player panned.</summary>
+        [TestCase(20)]
+        [TestCase(9)]
+        public void Rebake_PannedCamera_StaysOverTheMap(int size)
+        {
+            DrawHeroInTheMiddle();
+            PanBy(new float2(8f, 8f));
+            var panned = TargetLocal();
+
+            Rebake(size);
+            Draw(alpha: 1f);
+
+            Assert.That(_watched.Changed, Is.True, "precondition: the content was replaced");
+            Assert.That(_watched.Size, Is.EqualTo(new int2(size, size)), "precondition: the new size is read");
+            AssertTargetAt(math.min(panned, size));
+            Assert.That(_camera.IsFollowing, Is.False);
+        }
+
         private void AssertTargetOnView(Entity unit)
         {
             Assert.That(_units.TryGetViewPosition(unit, out var viewPosition), Is.True);
             var expected = _rig.Scene.ViewRoot.TransformPoint(viewPosition);
             Assert.That(Vector3.Distance(_rig.Scene.CameraTarget.position, expected), Is.LessThan(1e-4f), $"target at {_rig.Scene.CameraTarget.position}, view at {expected}");
+        }
+
+        /// <summary>The test content's locations as assets with sharp corners (the shipped ones are rounded for their own, bigger maps).</summary>
+        private ContentAssetIndex PlainLocations()
+        {
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            _created.Add(catalog);
+            foreach (var key in new[] { "field", "cellar", "hub" })
+            {
+                var location = ScriptableObject.CreateInstance<LocationAsset>();
+                location.name = key;
+                _created.Add(location);
+                catalog.Assets.Add(location);
+                if (key == "field")
+                {
+                    _fieldEdges = location.Edges;
+                }
+            }
+
+            return new ContentAssetIndex(catalog);
+        }
+
+        /// <summary>A group whose only member lies dead in the cellar.</summary>
+        private Entity WipedInCellar()
+        {
+            var fallen = _sim.Hire("fallen", "warrior");
+            var group = _sim.CreateGroup(fallen);
+            _sim.SendGroup(group, "cellar");
+            _sim.RequestDamage(fallen, 100000);
+            _sim.Tick();
+            return group;
+        }
+
+        private (Entity Character, Entity Group) LivingInCellar()
+        {
+            return Living("cellar", new float2(8.5f, 3.5f));
+        }
+
+        private (Entity Character, Entity Group) LivingInField()
+        {
+            return Living("field", new float2(3.5f, 16.5f));
+        }
+
+        private (Entity Character, Entity Group) Living(string locationKey, float2 localPosition)
+        {
+            var character = _sim.Hire(locationKey, "warrior");
+            var group = _sim.CreateGroup(character);
+            _sim.SendGroup(group, locationKey);
+            _sim.Teleport(character, localPosition);
+            return (character, group);
+        }
+
+        /// <summary>Replaces the content entity, as a re-bake does, with a field of this size.</summary>
+        private void Rebake(int fieldSize)
+        {
+            var content = new TestContent().Create();
+            var field = content.Locations[0];
+            field.Size = new int2(fieldSize, fieldSize);
+            // Its zone lies outside the smaller map.
+            field.SpawnZones.Clear();
+            _rebaked = new ContentBlobBuilder().Build(content);
+            using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            _sim.EntityManager.DestroyEntity(query.GetSingletonEntity());
+            var entity = _sim.EntityManager.CreateEntity();
+            _sim.EntityManager.AddComponentData(entity, new ContentDatabase { Blob = _rebaked });
+        }
+
+        /// <summary>The middle of the follow camera's picture.</summary>
+        private Vector2 Picture()
+        {
+            return _rig.Scene.FollowCamera.State.GetFinalPosition();
+        }
+
+        /// <summary>How far the picture's middle is from the target, in world units.</summary>
+        private float PictureOffTarget()
+        {
+            return Vector2.Distance(Picture(), _rig.Scene.CameraTarget.position);
+        }
+
+        /// <summary>The hero stands in the middle of the field and the camera follows it there.</summary>
+        private void DrawHeroInTheMiddle()
+        {
+            _sim.Teleport(_hero, new float2(10.5f, 7.5f));
+            _sim.Tick();
+            Draw(alpha: 1f);
+            Assert.That(_camera.IsFollowing, Is.True, "precondition: following the hero");
+            Assert.That(math.distance(TargetLocal(), new float2(10.5f, 7.5f)), Is.LessThan(0.5f), "precondition: the camera is over the hero, in the middle of the field");
+        }
+
+        /// <summary>Drags the ground so that a free camera would move by this much, in the location's cells.</summary>
+        private void PanBy(float2 localStep)
+        {
+            var view = _projection.ToView(localStep) - _projection.ToView(float2.zero);
+            var step = _rig.Scene.ViewRoot.TransformVector(view);
+            var camera = _rig.Scene.Camera;
+            float worldPerPixel = 2f * camera.orthographicSize / camera.pixelHeight * _rig.Config.PanSpeed;
+            _camera.Pan(new Vector2(-step.x, -step.y) / worldPerPixel);
+        }
+
+        /// <summary>The camera target's place on the map, in the location's cells.</summary>
+        private float2 TargetLocal()
+        {
+            return _projection.ToLocal(_rig.Scene.ViewRoot.InverseTransformPoint(_rig.Scene.CameraTarget.position));
+        }
+
+        private void AssertTargetAt(float2 expected)
+        {
+            Assert.That(math.distance(TargetLocal(), expected), Is.LessThan(1e-3f), $"target at {TargetLocal()}, expected {expected}");
         }
 
         /// <summary>The hub's entry, where a group stands when it comes back, under the camera.</summary>
@@ -258,6 +659,7 @@ namespace Pit.Tests.Presentation
             _units.Sync(_now + alpha * 0.1f);
             _selection.Sync();
             _camera.Sync();
+            _rig.Scene.FollowCamera.InternalUpdateCameraState(Vector3.up, FrameSeconds);
         }
     }
 }

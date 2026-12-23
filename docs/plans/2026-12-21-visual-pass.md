@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-21, PR #65). M1 is done (2026-12-22, PR #69); M2 is done (2026-12-22, PR #72); M3 is an outline, detailed with Yura before it starts.
+**Status:** approved by Yura (2026-12-21, PR #65). M1 is done (2026-12-22, PR #69); M2 is done (2026-12-22, PR #72); M3 is done (2026-12-23, PR #74). The plan is done.
 
 **Goal:** The field reads better and hits are felt: shadows under units, soft worn ground, health bars only where they say something, loot drawn as itself with names on Alt, hits that show on the one who is hit, and a map edge that looks like a place instead of a blue void.
 
@@ -19,10 +19,10 @@
 3. Loot lies on the ground as its own item icon.
 4. A setting "don't show the helmet".
 5. Hits need effects and a reaction of the one who is hit, in the second of the four drawn styles (medium: a white trail and flash, a recoil, blood and dust, a crit in gold). Yura is not sure about its screen shake.
-6. The map edge must be solved for all four sides, for indoor maps and mountains too. A forest is not always right; no cliff drop. The approach of the second mock is fine for now: an edge kind per side, tall things only on the far sides, low ones on the near sides, then darkness.
+6. The map edge must be solved for all four sides, for indoor maps and mountains too. A forest is not always right; no cliff drop. The approach of the second mock is fine for now: an edge kind per side, tall things only on the far sides, low ones on the near sides, then darkness. (Replaced for the forest by the decisions of 2026-12-22 in M3: the same forest on every side.)
 7. The work runs in a second clone of the project, beside Plan 06.
 
-**Out of this plan:** redrawing the characters so they look less flat (Yura: later); the cellar's look (a placeholder location); arrow and spell effects (they come with their skills in Plan 06, M5 and later; M2 only leaves them a place to plug in); weather and night; enhancement glow; key rebinding.
+**Out of this plan:** redrawing the characters so they look less flat (Yura: later); the cellar's look (a placeholder location) but for its walls and floor (M3); arrow and spell effects (they come with their skills in Plan 06, M5 and later; M2 only leaves them a place to plug in); weather and night; enhancement glow; key rebinding.
 
 **Where it runs:** code tasks in the second clone `E:\MyProjects\Pit-visual` on Yura's PC, through a Remote Control session that only coordinates (`docs/process.md`); never in `E:\MyProjects\Pit`, where Plan 06 works. No editor stays open on the clone: every test run goes through the clone's own `tools/run-editmode-tests.ps1` (`-Filter` for a task's tests), which needs only the clone's editor closed. A `unity` command, if one is needed, always gets `--project-path E:\MyProjects\Pit-visual`; without it the command can reach Yura's editor. `tools/format.ps1` needs `Pit.slnx`, which is not in git: generate it in the clone before Task 1. Art is drawn in the cloud and imported by the PC session (the art flow). A performance test runs only while the other project's Unity is idle, since both share the machine.
 
@@ -32,7 +32,7 @@
 |---|---|---|
 | M1: a readable field | `visual-pass-m1-field` | Shadows, soft worn ground, bars over the wounded, Alt, loot icons and names, the helmet setting |
 | M2: hits | `visual-pass-m2-hits` | A hit is seen on the attacker and on the one who is hit, in the medium style; a crit, a hit on a hero and a heal each look different |
-| M3: map edges | `visual-pass-m3-edges` | No blue anywhere; the field and the village end in forest, and the edge kinds for shore, mountains and indoor maps exist for later locations |
+| M3: map edges | `visual-pass-m3-edges` | No blue anywhere; the field and the village end in forest, the cellar in walls, and the camera stays over the map (the shore comes with Living world M3, mountains with the first mountain location) |
 
 ## Global Constraints
 
@@ -211,10 +211,101 @@ The style is number 2 of `v3/hit-styles.gif` (Yura, 2026-12-21); the kinds of hi
 
 **Milestone end:** the rendered performance tests and the tour (with a frame at a hit's impact, one at a crit's and one of a heal, each set up so that it is the same every run), the whole-PR review, `main` merged in, the PR with the pictures, Yura's go.
 
-## M3: map edges (outline)
+## M3: map edges (detailed)
 
-- The camera's background becomes the darkness color the edges fade into.
-- A location's asset names an **edge kind for each of its four sides** (forest, shore, mountains or wall). Beyond the map's cells the presentation draws the kind's ground and scenery, chosen by a fixed seed so it is the same every time, wide enough that the camera at its farthest zoom on an edge cell sees no end but the darkness. The bake never sees it: no cell, path or rule changes.
-- Far sides may be tall; near sides get only low growth, low rocks or a cut wall, so nothing hides a unit.
-- First used: the field and the village with forest edges; the cellar, a placeholder location, gets the wall kind as soon as it exists. Shore, mountains and wall get their art and a test map each; real locations use them in Plan 09.
-- **To ask before it starts:** whether the field's own border of trees on the near sides (two cells deep, it hides units now) is thinned; how mountains look (their mock was rough); how far the camera may look past the edge.
+The samples, composed from the shipped maps and the new art: `/mnt/project-files/visual-discussion/m3-edges/` (`forest-near.png`, `forest-far.png`, `forest-left.png`, `forest-right.png`, `forest-hub.png`, `cellar.png`; the script `edge_scene4.py`, called the sample's script below).
+
+**Decisions (Yura, 2026-12-22):** the same forest stands on every side of the field and the village, without a border of bushes (low growth on the near sides, Yura's first answer, looked artificial beside the tall far sides); the corners are rounded; the cellar gets a wall edge now, while the shore comes with the living water (Living world M3) and mountains with the first mountain location; the camera's center never leaves the map; the ceiling of the switch into the field may rise, it isn't critical.
+
+**What it looks like [builder unless marked]:**
+
+- The sides, named as on the screen: `TopLeft` (past the last y), `TopRight` (past the last x), `BottomLeft` (x below 0), `BottomRight` (y below 0).
+- The forest: trees and here and there a young one on dark grass, in stands (more pines here, more leaf trees there), 8 cells deep past the outline, darkening until only the darkness is left **[Yura: a strip, then darkness]**. The empty color of the whole scene is that darkness.
+- The outline is rounded **[Yura]**, in a wide arc at the left and the right corner and a small one at the top and the bottom. The forest's line wavers by a few cells, and single bushes, ferns and tall grass stand before it.
+- The trees of the strip stand a little off their cells' centers, so they don't show the grid's rows. They are the same every time a location is entered.
+- A road leaves each of the two maps through a gap in the forest, into the dark: from the field's entry straight down the screen, and from the village's gate. No tree stands where it would cover the road or whoever enters.
+- On the near sides the crowns cover the ground some 6 cells deep, as the maps' border trees do today. Over a unit they turn see-through as every prop does, the strip's too; loot under them shows by its name on Alt. In the village nothing fades (Yura's rule of 2026-12-19), so a walker at the lowest edge may be hidden, as now.
+- The cellar: stone walls 62 px high on the far sides, with a torch now and then (a picture, no light), walls cut 7 px low on the near ones, corner pieces, darkness right behind them. Its green placeholder floor becomes stone flags.
+- Past the map only scenery: no unit walks there. The one change to the maps is their border (Task 3).
+
+**Art (cloud, branch `visual-pass-m3-edges-art`, done):** `Art/Placeholders/` by `art/field/map_edges.py` with `map_edges.manifest.json`: `young_tree`, `young_birch`, `young_pine`, `hall_wall_top_left_*` and `hall_wall_top_right_*` (`a`, `b`, `torch`), `hall_wall_bottom_left`, `hall_wall_bottom_right`, `hall_wall_corner_*` (`top`, `right`, `bottom`, `left`), and `floor`, `floor_dark`, `floor_light` redrawn in place.
+
+**Beside others:** Plan 06 M5 changes `PresentationInstaller.cs`; whoever merges second resolves it. Living world M1 gives its plant material to the drawn `Walls` and `Decor`; the strip's trees stand on `Walls`, so they sway with them.
+
+### Task 1: dropped
+
+It was to draw the inside of a patch of dark grass without blends, so that the strip doesn't lengthen the field's entry. If the village's entry doesn't fit its own ceiling (Task 2), this is the first remedy: a `MapTile.IsSolid` for tiles whose `Blend[15]` covers the whole diamond; a cell whose eight neighbors hold the same solid tile keeps its painted tile without an `Under`, and a corner between four such cells gets no blend tile.
+
+### Task 2: the forest past the map
+
+**Reviewers:** architecture, design, performance
+**Read:** design world-and-locations.md, character-graphics.md (see-through props); architecture maps.md, art-pipeline.md; guidelines views-and-maps, content, presentation-rules, testing, performance-tests
+
+**Files:** import the art; create `ContentAssets/MapEdgeAsset.cs`, `ContentAssets/LocationEdges.cs`, `Presentation/Map/MapSurroundings.cs`, the tiles (the young trees on `Walls`), `Content/Locations/Edges/forest.asset`; modify `LocationAsset.cs`, `field.asset`, `hub.asset`, `MapView.cs`, `PropIndex.cs`, `PresentationConfig.cs`, `PresentationInstaller.cs`, `Main.unity` (the camera's background); test new `Presentation/MapSurroundingsTests.cs`, `Content/MapEdgeContentTests.cs`, `PropIndexTests.cs`, `MapViewTests.cs`, `MainSceneTests.cs`, `PresentationRig.cs`, `PresentationFrame.cs`, `ContentAssetConverterTests.cs`, PlayMode `BigFieldTests.cs`, `WallDenseFieldTests.cs`, `VillageTests.cs`.
+
+**Interfaces:**
+
+- `MapEdgeAsset : ScriptableObject`, what ends a side: `int Depth` (cells, at least 1); `MapTile? Ground` (empty: only the darkness lies there); `List<EdgeProp> Props` (`MapTile Tile`, `float Weight`), `float Density` (the share of cells that get one; the sample 0.8), `float StandSize` (cells; each prop's weight is multiplied by a smooth noise of its own of this size, which makes the stands; the sample 7), `float PropShift` (how far a prop may stand off its cell's center, in cells).
+- `LocationAsset.Edges`, a `LocationEdges`, serializable: an edge per side (`TopLeft`, `TopRight`, `BottomRight`, `BottomLeft`; the field and the village name `forest` four times; empty: darkness from the outline on), `SideRadius` (the left and the right corner, in cells; the field 34, the village 22), `EndRadius` (the top and the bottom one; 14 and 6), and `Roads`: `int2 Cell`, a cell at the map's end, and `int2 Step`, the way its ground tile goes on from there (the field: (0, 0), (1, 0) and (0, 1) by (-1, -1); the village: (0, 6) and (0, 7) by (-1, 0)).
+- Presentation only: the converter reads none of it, and the bake must not depend on the edge assets (a test changes one and gets the same blob). The assets stay out of the catalog, as the villagers do; `ContentAssetConverterTests`' check of every asset under `Content/` exempts them.
+- `MapOutline`, a readonly struct (size, the two radii): `float Distance(float2 position)` and `float2 Clamp(float2 position)`, the nearest point not past the outline. The strip measures by it, and `CameraRig` clamps a pan by it instead of by the rectangle of Task 5, so the center is never dragged into a cut corner's darkness.
+- `MapSurroundings.Draw(LocationMap map, LocationAsset location)`, called by `MapView` between `HideZones` and `_blend.Draw`, works only on the drawn instance. The map's size is the instance's own `Ground` after [`CompressBounds`](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/tilemaps/tilemap/compressbounds) (an erased outer row leaves the bounds too large), read before anything is painted:
+  - the outline is the map's rectangle with its corners rounded by the two radii; a cell's distance is measured from its center to the outline, negative inside. The strip is every cell past the outline up to `Depth`, the cut corners of the map itself among them;
+  - the strip's ground goes onto the instance's own `Ground` where the map has none, so `GroundBlend` blends the map into it and a road runs on without a seam;
+  - the strip's props go onto the instance's own `Walls`, only past the map's cells: they sort, fade and are pointed at as the map's own. `PropIndex` adds a tile's own offset (its transform) to the sprite's rect, which it ignores today;
+  - no prop where it would cover a road that leaves: on the road's cells past the map, on its last 8 cells inside, and on the cells up to 7 straight down the screen from those, 2 to each side;
+  - a cell past two sides belongs to the one it is farther past; on a tie to the first of `TopLeft`, `TopRight`, `BottomRight`, `BottomLeft`;
+  - the darkness: `AnimationCurve EdgeFade` over the distance, 0 at the outline and 1 at `Depth` (0 for an edge of one cell). Props get it as a tint, those the map itself has past the outline too; the ground through `EdgeShade`, a new tilemap in `Chunk` mode on the Ground layer at `PresentationConfig.EdgeShadeOrder` (above every blend, below `PathOrder`), the shade's diamond in `EdgeDarkness` with the alpha of its distance in half cells, one runtime tile per step, made and destroyed as `GroundBlend`'s, set with plain `SetTiles` (since 2026-12-23 one mesh with an alpha per cell corner instead, `EdgeShade`: the tiles showed as a staircase on open ground; `maps.md`). The last cell's width, nearly black, gets no props. The shipped curve is judged against the samples (the project blends in linear color, the samples in sRGB). The main camera's background is `EdgeDarkness`, pure black since Yura's words of 2026-12-22 on the pictures ((6, 8, 6) in the samples; `MainSceneTests` compares them), and the shipped curve is 1 from a cell and a half before `Depth`, where no prop is drawn;
+  - the choice of prop, the gaps and the shift come from a hash of the cell and the location's key, never from `UnityEngine.Random`;
+  - one batch call for the props: [`Tilemap.SetTiles(TileChangeData[], bool ignoreLockFlags)`](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/tilemaps/tilemap/settiles) with `ignoreLockFlags` true (the tiles lock their color). The arrays may be thrown away: a map is entered seldom.
+- A profiler marker `Pit.MapSurroundings.Draw`, printed by `BigFieldTests` beside `Pit.GroundBlend.Draw`.
+- What takes the drawn tilemaps for the map: `MapViewTests.AssertSameMap` compares the prefab's cells only, and the three PlayMode tests take the size from `WatchedLocation.Size`; the implementer looks for other readers of the drawn `Walls` (the hover, the walkers).
+
+- [ ] **Step 1: failing tests:** `MapSurroundingsTests`: `EverySide_StripOfItsDepth`, `EmptySide_NothingPastTheMap`, `CornerTie_FirstSideInOrder` (all four corners), `ErasedOuterRow_StripStartsAtTheMap`, `RoundedCorner_StripFollowsTheArc`, `CutCorner_MapsOwnCellsDarken`, `ZeroRadius_SquareCorner`, `Shade_DarkerWithDistance`, `ShadeOrder_AboveBlendsBelowPath`, `OneCellDeep_NoDarkness`, `Prefab_Untouched`, `SameLocation_SameTrees`, `OtherLocation_OtherTrees`, `Road_RunsOnByItsStep`, `Road_NothingCoversIt`; `MapOutlineTests` (inside, past a side, past an arc, zero radii, a map that isn't square), `CameraRigTests.Pan_IntoACutCorner_StopsAtTheArc`; `PropIndexTests.ShiftedTile_RectFollows`; `MapViewTests`: `DrawnMap_EdgeBlendsIntoTheGround`, `LocationSwitch_EdgesGo`; a `PropFade` test: `UnitBehindAStripTree_ItFades_BackToItsTint`; `MapEdgeContentTests`: `FieldAndHub_ForestOnEverySide`, `Roads_StartOnRoadTilesAtTheMapsEnd`, `EdgeAsset_ChangesNoBlob`; `MainSceneTests.CameraBackground_IsTheEdgeDarkness`, and its manifest check (`AssertManifestSprite`) reads `map_edges.manifest.json` too.
+- [ ] **Step 2:** Import the art and implement.
+- [ ] **Step 3:** Tests green, format, docs (maps.md, a Planned line of the design becomes built for this part). Measure in `BigFieldTests` (a quiet machine): the switch into the field stays under `EntryCeilingMs` (120, raised to 150 on 2026-12-22 after Task 2's first run; 74 to 99 seen, 110 to 125 estimated; Yura, 2026-12-22: it may rise, "it isn't critical": if the runs don't fit, up to 150, noted in measurements.md), the switch to the hub under `HubEntryCeilingMs` (49, unchanged; 23 to 32 seen, 8 to 11 more estimated); if not, first the dropped Task 1, the props' `NativeArray` overload of `SetTiles` and a smaller `Depth`, then the coordinator; no other ceiling is raised. `PropFade`'s stress test stays under its ceiling. Compare the printed draw calls with and without the props' tint, and look for trees popping at the screen's border while panning (the renderer's `Auto` culling bounds). Commit `feat: forest past the map's edges`.
+
+### Task 3: the maps' borders, rounded and uneven
+
+**Reviewers:** architecture, design
+**Read:** design world-and-locations.md; architecture maps.md; guidelines views-and-maps, content, testing
+
+**Files:** put the `young_*` tiles on the `Placeholders` palette; modify `field_map.prefab`, `hub_map.prefab`, `PlaceholderTiles.cs`, `LocationMapsTests.cs`.
+
+- The new border is computed by the sample's script and handed over as data: `samples/border_cells4.json` on the throwaway branch `visual-pass-m3-edges-samples`, for each map and tilemap the changed cells with their new tile (`[x, y, tile]`, null: none). A throwaway editor script (batchmode, the clone, deleted afterwards) sets exactly those. After the reviews the field's straight stretches became uneven too (`border_cells5.json`) and its pockets were closed. As built, against main: the field 2,998 cells of `Walls`, 2,169 of `Ground` (dark grass under the forest, the road from the entry to the corner), 742 of `Decor` (the fringe); the village 614, 815 and 170.
+- 1,861 of the field's 35,960 walkable cells grow over, in the rounded corners and along the uneven sides, and 14 open where its road leaves: 34,113 are left, 14.7 % of the field is blocked and decor stands on 12.1 % of the walkable cells. In the village 267 of 3,175 grow over, nearly all in the corners. No zone cell, road, cobble, garden or flower bed is covered, every walkable cell stays reachable from the entry, and the field gets no new passage one cell wide. The bake and the content tests (`ShippedFieldTests`, `LocationMapsTests`: one region, zones, entry, walk spots, shares of blocked cells and decor) check it again. Saves keep no positions, so none can lie in a cell that is blocked now.
+- maps.md says it for whoever repaints: the corners rounded by the location's radii, the forest's line uneven, nothing tall before a road that leaves. The design's "a border of trees two cells deep closes the map" (the field) and "a belt of trees around it" (the village) change with it.
+
+- [ ] **Step 1: failing tests:** `LocationMapsTests.CutCorners_AreBlocked` (no walkable cell of a shipped map lies past its outline, but on and beside a road that leaves), `RoadsThatLeave_ReachTheMapsEnd`.
+- [ ] **Step 2:** The script, the prefabs, the palette.
+- [ ] **Step 3:** Tests green, docs; commit `feat: rounded forest borders for the field and the village`.
+
+### Task 4: the cellar's walls and floor
+
+**Reviewers:** architecture, design
+**Read:** design world-and-locations.md; architecture maps.md, art-pipeline.md; guidelines views-and-maps, content, testing
+
+**Files:** modify `MapEdgeAsset.cs`, `MapSurroundings.cs`; create `Content/Locations/Edges/hall_top_left.asset`, `hall_top_right.asset`, `hall_bottom_right.asset`, `hall_bottom_left.asset`, the wall tiles; modify `cellar.asset`; test `MapSurroundingsTests.cs`, `MapEdgeContentTests.cs`.
+
+**Interfaces:** `List<MapTile> MapEdgeAsset.Row`: tiles set one after another along the side in the first cells past the map, repeated (the far walls: `a`, `b`, `a`, `torch`, `a`, `b`), without shift or tint; `MapTile? Corner`: the piece on the corner cell at the side's clockwise end, seen on the screen (`TopLeft` the top corner, `TopRight` the right, `BottomRight` the bottom, `BottomLeft` the left), whatever the tie rule says. They go onto a tilemap of their own, `EdgeWalls`, on the ground layer at `PresentationConfig.EdgeWallsOrder` (above `EdgeShadeOrder`, below `PathOrder`) with the drawn `Ground`'s material, so units, loot, paths and shadows are drawn whole over the walls, and a wall never fades (`PropIndex` doesn't read it; the design's sentence on the cellar's walls, character-graphics.md, says so then). Changed after the review: on the units' layer the walls hid loot lying by them. An edge has a `Row` or `Props`, not both (a content test). The hall edges have `Depth` 1 and no `Ground`, the cellar's radii are 0. The wall tiles are not on a palette and not in `PlaceholderTiles`: they aren't painted, and their foot is 18 px up; views-and-maps.md gets the exception.
+
+- [ ] **Step 1: failing tests:** `Row_RepeatsAlongTheSide`, `Corners_AtTheClockwiseEnd`, `RowTiles_FullColor`; content: `Cellar_WallsOnEverySide`, `Edge_RowOrProps_NotBoth`, `NearWalls_Low` (their sprites are at most 48 px high).
+- [ ] **Step 2:** Implement. The floor's three sprites keep their names, sizes and pivots, so the map isn't repainted.
+- [ ] **Step 3:** Tests green, docs; commit `feat: walls and a stone floor for the cellar`.
+
+### Task 5: the camera stays over the map
+
+**Reviewers:** architecture, design
+**Read:** design world-and-locations.md, interface-and-graphics.md (camera); architecture presentation-input-and-settings.md; guidelines presentation-rules, testing, performance-tests
+
+**Files:** modify `Presentation/Follow/CameraRig.cs`; test `CameraRigTests.cs` (`Pan_DetachesAndMovesTargetAgainstDrag` starts in the middle of the map), PlayMode `ScreenshotTour.cs`, `BigFieldTests.cs`, `WallDenseFieldTests.cs`.
+
+**Interfaces:** a pan moves the target no farther than the map: its place, local to the location (`IsoProjection.ToLocal`), is clamped per axis to 0 to `WatchedLocation.Size`, in the hub view too, so a drag along an edge slides along it. With neither a location nor the hub drawn nothing is clamped. Following is never clamped (a unit is always on the map). When the watched location changes and nobody can be followed (a group that has all fallen), the target goes to the location's `Entry`, as it does in the hub, instead of staying where the other location left it.
+
+- [ ] **Step 1: failing tests:** `Pan_PastAnEdge_StopsAtIt`, `Pan_AlongAnEdge_Slides`, `Pan_BackFromTheEdge_MovesAtOnce`, `HubView_PanStopsAtTheVillagesEdge`, `NoMap_PanFree`, `LocationChange_NobodySelected_CameraAtEntry`.
+- [ ] **Step 2:** Implement, and add the tour's frames and the performance cases of the milestone's end.
+- [ ] **Step 3:** Tests green, docs (the design's free camera and "with none selected it stays where it is"); commit `feat: the camera stays over the map`.
+
+**Review focus:** (1) a map repainted to another size, or one without a side's edge; (2) units at the lowest border: seen through every tree, the strip's too, and never behind a near wall; (3) entering a location again and again: nothing left behind, the same scenery; (4) the seam between the map and the strip at every zoom; (5) the tallest scenery at the far corner at `MaxZoom` on 1920x1080: the frame time.
+
+**Milestone end:** the rendered performance tests, with a new `BigFieldTests` case at `MaxZoom` over the point of the field's border with the most wall, decor and edge tiles on the screen (by the art's numbers near (200, 70), more than at the top corner), under `FrameCeilingMs`, and one `WallDenseFieldTests` run of the humanoid crowd there, printed without a ceiling (about 1 ms more than in the middle is expected; over 16.67 ms goes to Yura, the first remedy being an atlas for the props); the tour with frames at the field's near and far corners, the village's gate and the whole cellar; the whole-PR review, `main` merged in, the PR with the pictures, Yura's go. Then Living world M1 may start.

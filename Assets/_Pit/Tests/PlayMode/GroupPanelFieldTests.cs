@@ -49,10 +49,11 @@ namespace Pit.Tests.PlayMode
     /// PresentationConfig.HitEffectMax effects: not comparable with earlier measurements. The limit of active
     /// characters is raised for it in the game's world only. Measured as BigFieldTests does, but only at 1920×1080
     /// (Yura, 2026-12-22: at 1366×768 too it took 15 of the PlayMode suite's 26 minutes; that the interface fits the
-    /// smaller screen is EditMode's to check), with the canvas of that size, drawn by the camera (an overlay would have
-    /// the batchmode screen's size), and again with the groups window open on a group's settings, with the character
-    /// windows open and with every character's path drawn, each set under its own ceilings. At the end it saves a
-    /// picture of the interface (TestResults/group-panel-*.png) and of the groups window's four views
+    /// smaller screen is EditMode's to check) and at DefaultZoom, whatever ran before (Yura, 2026-12-23),
+    /// with the canvas of that size, drawn by the camera (an overlay would have the batchmode screen's
+    /// size), and again with the groups window open on a group's settings, with the character windows
+    /// open and with every character's path drawn, each set under its own ceilings. At the end it saves
+    /// a picture of the interface (TestResults/group-panel-*.png) and of the groups window's four views
     /// (groups-window-*.png), and of the paths drawn while four warriors walk (Plan 05 Task 23c, path-lines-*.png). The
     /// hired characters are gone afterwards. Run it through tools/run-editmode-tests.ps1 -Platform PlayMode.
     /// </summary>
@@ -79,6 +80,8 @@ namespace Pit.Tests.PlayMode
         // Past Unity's default of 180 s for a test.
         private const int TimeoutMs = 900000;
         private const double FrameCeilingMs = 1000.0 / 60.0;
+        // The p99 ceilings below come from full PlayMode runs, where BigFieldTests had left the camera at MaxZoom, so they
+        // are looser at the DefaultZoom this case sets since 2026-12-23.
         // The fight's ceiling: about 1.5 times the highest measured p99 (20.84 ms, the full PlayMode runs of 2026-12-19,
         // measurements.md), rounded up; Yura's OK 2026-12-19.
         private const double TickFrameP99CeilingMs = 32.0;
@@ -129,6 +132,8 @@ namespace Pit.Tests.PlayMode
         private Entity[] _warriors = Array.Empty<Entity>();
         private float _timeScale;
         private Camera? _camera;
+        // The zoom a test found, put back in the tear-down; null when it set none.
+        private float? _zoomBefore;
         private int _previousLimit;
         private long _previousGold;
         private bool _showedDamage;
@@ -161,6 +166,12 @@ namespace Pit.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            if (_zoomBefore is { } zoomBefore)
+            {
+                _game.SetZoom(zoomBefore);
+                _zoomBefore = null;
+            }
+
             RestoreScreen();
             Time.timeScale = SettleTimeScale;
             if (_charactersBefore != null)
@@ -208,6 +219,8 @@ namespace Pit.Tests.PlayMode
             Time.timeScale = 1f;
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
+            float zoom = container.Resolve<PresentationConfig>().DefaultZoom;
+            _zoomBefore = _game.SetZoom(zoom);
             yield return CreateGroups();
             yield return SendGroups(_game.FindLocation(watched.Index).DefinitionId);
             PutEffectsOn();
@@ -219,6 +232,7 @@ namespace Pit.Tests.PlayMode
 
             ShowOnCamera(container);
             yield return null;
+            Assert.That(_camera!.orthographicSize, Is.EqualTo(zoom).Within(0.001f), "the camera draws at the default zoom");
             using var frames = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity);
             yield return MeasureFight(frames, WarmUpFrames);
 
@@ -227,10 +241,11 @@ namespace Pit.Tests.PlayMode
             Assert.That(_changedManaTicks, Is.GreaterThan(frames.TickFrameCount * 9 / 10), "its mana bars changed in the tick frames");
             var tickMs = frames.TickFrameMs();
             double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] group panel with {GroupCount} groups of {GroupSize} in the field at {frames.Width}x{frames.Height} pixels, {_game.Living(watched.Index).Length} living units, every warrior's health and mana changing every tick, {EffectKeys.Length} effects on each, {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render, the canvas in it, {frames.RenderMs.Average():F2} ms (average); the roster changed in {_changedTicks} of the tick frames; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] group panel with {GroupCount} groups of {GroupSize} in the field at {frames.Width}x{frames.Height} pixels, zoomed to {_camera!.orthographicSize} (DefaultZoom), {_game.Living(watched.Index).Length} living units, every warrior's health and mana changing every tick, {EffectKeys.Length} effects on each, {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render, the canvas in it, {frames.RenderMs.Average():F2} ms (average); the roster changed in {_changedTicks} of the tick frames; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
             yield return MeasureSettings(container);
             yield return MeasureCharacterWindows(container);
             yield return MeasurePaths(container);
+            Assert.That(_camera!.orthographicSize, Is.EqualTo(zoom).Within(0.001f), "every set was drawn at the default zoom");
             yield return EnhancementPictures(container);
             yield return PrepareForPicture(panel);
             yield return HireRecruits();

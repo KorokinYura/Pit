@@ -228,18 +228,17 @@ namespace Pit.Presentation.Loot
         private void FindNearest()
         {
             _nearest.Clear();
-            float halfHeight = _zoom;
-            float halfWidth = _zoom * _scene.Camera.aspect;
+            var screen = _scene.ScreenRect();
             int max = _config.LootLabelMax;
             for (int i = 0; i < _items.Count; i++)
             {
-                var offset = _items[i].Place - _middle;
-                if (Mathf.Abs(offset.x) > halfWidth || Mathf.Abs(offset.y) > halfHeight)
+                Vector2 place = _items[i].Place;
+                if (!screen.Contains(place))
                 {
                     continue;
                 }
 
-                float distance = offset.x * offset.x + offset.y * offset.y;
+                float distance = (place - screen.center).sqrMagnitude;
                 if (_nearest.Count == max)
                 {
                     if (max == 0 || distance >= _nearest[max - 1].Distance)

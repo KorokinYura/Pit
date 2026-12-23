@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f3714fd7ab7e344fb1845c126e20d75, type: 3}
+  m_Name: forest
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.MapEdgeAsset
+  Depth: 8
+  Ground: {fileID: 11400000, guid: 5679ad1bff409404987fc453d2362871, type: 2}
+  Props:
+  - Tile: {fileID: 11400000, guid: 6b74372ee3338fc479e571327e4c75d3, type: 2}
+    Weight: 41
+  - Tile: {fileID: 11400000, guid: fb775a52905913e4486a162a3a3ff47e, type: 2}
+    Weight: 6.5
+  - Tile: {fileID: 11400000, guid: 3d68def8dd93af5478550cada9db757b, type: 2}
+    Weight: 31.5
+  - Tile: {fileID: 11400000, guid: 3cead02ac9216734197cf07357bc9daf, type: 2}
+    Weight: 4.3
+  - Tile: {fileID: 11400000, guid: b1460e038d534da498bc470b38ae4d6c, type: 2}
+    Weight: 14.8
+  - Tile: {fileID: 11400000, guid: 5046acb9da226c94ea0300129bbc8944, type: 2}
+    Weight: 2
+  Density: 0.8
+  StandSize: 7
+  PropShift: 0.22

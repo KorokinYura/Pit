@@ -1244,7 +1244,12 @@ namespace Pit.Tests.Presentation
             // The cellar's map is drawn and nothing of the field's is left.
             Assert.That(_rig.Assets.TryGetLocation(new ContentId("cellar"), out var cellar), Is.True);
             Assert.That(_frame.Map.Instance != null, Is.True);
-            Assert.That(_frame.Map.Instance!.Ground.cellBounds, Is.EqualTo(cellar!.Map!.Ground.cellBounds));
+            var painted = cellar!.Map!.Ground;
+            foreach (var cell in painted.cellBounds.allPositionsWithin)
+            {
+                Assert.That(_frame.Map.Instance!.Ground.GetTile(cell), Is.SameAs(painted.GetTile(cell)), $"the cellar's floor at {cell}");
+            }
+
             Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(1));
         }
 

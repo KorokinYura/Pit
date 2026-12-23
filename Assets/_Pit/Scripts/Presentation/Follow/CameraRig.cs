@@ -1,6 +1,8 @@
+using Pit.ContentAssets;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Unity.Entities;
+using Unity.Mathematics;
 using UnityEngine;
 
 namespace Pit.Presentation.Follow
@@ -8,9 +10,13 @@ namespace Pit.Presentation.Follow
     /// <summary>
     /// Points the follow camera: moves <see cref="PresentationScene.CameraTarget"/> to the selected character's drawn view
     /// (with nothing selected it stays where it is) and sets the zoom, the follow camera's orthographic size. A pan
-    /// frees the camera from the selection until <see cref="Follow"/> or another character is selected. Entering the hub
-    /// view moves the target to the hub's entry (the village gate) and frees it: in the hub it never follows (a selection
-    /// change or Follow does nothing) and only pans; leaving the hub view for a location follows again.
+    /// frees the camera from the selection until <see cref="Follow"/>, another character is selected or another location
+    /// is watched; it never takes the target past the drawn map's outline (its corners are rounded; a followed character
+    /// is never held back by it, and a pan that starts past it may stay as far out, but goes no farther). Entering the
+    /// hub view moves the target to the hub's entry
+    /// (the village gate) and frees it: in the hub it never follows (a selection change or Follow does nothing) and only
+    /// pans. Entering a location follows again, from the location's entry while nobody can be followed there. Either way
+    /// the picture is on the new target at once: the last map's coordinates mean nothing on this one.
     /// </summary>
     public sealed class CameraRig
     {
@@ -20,10 +26,13 @@ namespace Pit.Presentation.Follow
         private readonly UnitViews _units;
         private readonly WatchedLocation _watched;
         private readonly IsoProjection _projection;
+        private readonly ContentAssetIndex _assets;
         private Entity _followed;
         private bool _isInHub;
+        // The watched location's index as of the last frame; -1 when it was none.
+        private int _locationIndex = -1;
 
-        public CameraRig(PresentationScene scene, PresentationConfig config, Selection selection, UnitViews units, WatchedLocation watched, IsoProjection projection)
+        public CameraRig(PresentationScene scene, PresentationConfig config, Selection selection, UnitViews units, WatchedLocation watched, IsoProjection projection, ContentAssetIndex assets)
         {
             _scene = scene;
             _config = config;
@@ -31,6 +40,7 @@ namespace Pit.Presentation.Follow
             _units = units;
             _watched = watched;
             _projection = projection;
+            _assets = assets;
             SetZoom(config.DefaultZoom);
         }
 
@@ -38,29 +48,38 @@ namespace Pit.Presentation.Follow
         public float CurrentZoom { get; private set; }
 
         /// <summary>
-        /// Panned away (false) or following the selected character (true, also at the start and whenever another
-        /// character is selected).
+        /// Panned away or in the hub view (false), or following the selected character (true, also at the start and
+        /// whenever another character is selected or another location is watched).
         /// </summary>
         public bool IsFollowing { get; private set; } = true;
 
+        private bool IsMapDrawn => _watched.IsLocation || _watched.IsHub;
+
         /// <summary>
         /// Call after <see cref="UnitViews.Sync"/> and <see cref="Selection.Sync"/> of the same frame. A change of the
-        /// selected character makes the camera follow again.
+        /// selected character or of the watched location makes the camera follow again.
         /// </summary>
         public void Sync()
         {
-            if (_watched.Changed && _watched.IsHub && !_isInHub)
+            bool isNewPlace = _watched.IsHub ? !_isInHub : _watched.IsLocation && _watched.Index != _locationIndex;
+            if (_watched.Changed && isNewPlace)
             {
-                MoveTo(_scene.ViewRoot.TransformPoint(_projection.ToView(_watched.Entry)));
-                IsFollowing = false;
+                EnterMap();
             }
-            else if (!_watched.IsHub && _isInHub)
+            else if (_watched.Changed)
             {
-                // Back from the hub view: the selection is followed again.
+                // The same map baked again, perhaps smaller.
+                MoveTo(KeepOverMap(_scene.CameraTarget.position, 0f));
+            }
+
+            if (!_watched.IsHub && _isInHub)
+            {
+                // Out of the hub view, into a location or into none that can be read.
                 IsFollowing = true;
             }
 
             _isInHub = _watched.IsHub;
+            _locationIndex = _watched.Index;
             if (_isInHub)
             {
                 // Nothing is followed in the village; a selection made there isn't a change once it is left.
@@ -85,7 +104,8 @@ namespace Pit.Presentation.Follow
 
         /// <summary>
         /// Moves the camera against a drag of the pointer, so the ground under it follows it (1:1 at a
-        /// <see cref="PresentationConfig.PanSpeed"/> of 1), and stops following.
+        /// <see cref="PresentationConfig.PanSpeed"/> of 1), no farther than the drawn map's edges, and stops following.
+        /// From past an edge, where a followed character may stand, it starts without a jump.
         /// </summary>
         public void Pan(Vector2 screenDelta)
         {
@@ -99,7 +119,8 @@ namespace Pit.Presentation.Follow
             float worldPerPixel = 2f * camera.orthographicSize / camera.pixelHeight;
             var view = camera.transform;
             var worldDelta = (view.right * screenDelta.x + view.up * screenDelta.y) * worldPerPixel;
-            MoveTo(_scene.CameraTarget.position - worldDelta * _config.PanSpeed);
+            var start = _scene.CameraTarget.position;
+            MoveTo(KeepOverMap(start - worldDelta * _config.PanSpeed, PastMap(start)));
             IsFollowing = false;
         }
 
@@ -118,6 +139,65 @@ namespace Pit.Presentation.Follow
         public void Zoom(float steps)
         {
             SetZoom(CurrentZoom + steps * _config.ZoomStep);
+        }
+
+        /// <summary>
+        /// The nearest place no more than <paramref name="leeway"/> cells past the drawn map's outline, so a pan slides along
+        /// its sides and round its corners; the position itself if it is such a place, or with no map drawn.
+        /// </summary>
+        private Vector3 KeepOverMap(Vector3 position, float leeway)
+        {
+            if (!IsMapDrawn)
+            {
+                return position;
+            }
+
+            var local = ToLocal(position);
+            var nearest = Outline().Clamp(local);
+            float past = math.distance(local, nearest);
+            return past <= leeway ? position : ToWorld(math.lerp(nearest, local, leeway / past));
+        }
+
+        /// <summary>How far a position lies past the drawn map's outline (cells); 0 within it, or with no map drawn.</summary>
+        private float PastMap(Vector3 position)
+        {
+            if (!IsMapDrawn)
+            {
+                return 0f;
+            }
+
+            var local = ToLocal(position);
+            return math.distance(local, Outline().Clamp(local));
+        }
+
+        /// <summary>The line the map's surroundings start at; the plain rectangle for a location without an asset.</summary>
+        private MapOutline Outline()
+        {
+            return _assets.TryGetLocation(_watched.Id, out var location) ? location.Edges.OutlineOf(_watched.Size) : new MapOutline(_watched.Size, 0f, 0f);
+        }
+
+        /// <summary>
+        /// Another map is drawn: the target starts at its entry (a character to follow takes it on in the same frame), and
+        /// the follow camera's next update centers on the target. Not a warp, which would keep the way the camera still
+        /// had to go on the last map.
+        /// </summary>
+        private void EnterMap()
+        {
+            _scene.CameraTarget.position = ToWorld(_watched.Entry);
+            _scene.FollowCamera.CancelDamping();
+            IsFollowing = !_watched.IsHub;
+        }
+
+        /// <summary>A position in the scene's space in the drawn map's cells.</summary>
+        private float2 ToLocal(Vector3 position)
+        {
+            return _projection.ToLocal(_scene.ViewRoot.InverseTransformPoint(position));
+        }
+
+        /// <summary>A local position of the drawn map in the scene's space, where the target lives.</summary>
+        private Vector3 ToWorld(float2 localPosition)
+        {
+            return _scene.ViewRoot.TransformPoint(_projection.ToView(localPosition));
         }
 
         /// <summary>Moves the target, and the follow camera with it at once, so the composer's damping doesn't trail it.</summary>

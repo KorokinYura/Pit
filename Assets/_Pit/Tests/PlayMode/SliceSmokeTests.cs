@@ -36,7 +36,7 @@ namespace Pit.Tests.PlayMode
     /// tools/run-editmode-tests.ps1 -Platform PlayMode, which points the save at a scratch directory: the game loads its
     /// save on the first frame and writes it when play mode ends. Play mode, and so the world, lasts the whole run, and
     /// the order of the fixtures is not guaranteed (Unity's NUnit takes [Order] on methods only): it starts the game itself
-    /// whatever ran before, and its tear-down turns the decisions back on.
+    /// whatever ran before, and its tear-down turns the decisions back on and puts the zoom back.
     /// </summary>
     public sealed class SliceSmokeTests
     {
@@ -78,6 +78,8 @@ namespace Pit.Tests.PlayMode
         // What the gear picture changed on the hero, given back in the tear-down (the equipment it wrote over; its place is left, see the tear-down).
         private Entity _hero;
         private EquipmentSlot[]? _previousGear;
+        // The zoom a test found, put back in the tear-down; null when it set none.
+        private float? _zoomBefore;
 
         [SetUp]
         public void SetUp()
@@ -89,6 +91,12 @@ namespace Pit.Tests.PlayMode
         public void TearDown()
         {
             Time.timeScale = _timeScale;
+            if (_zoomBefore is { } zoomBefore)
+            {
+                _game.SetZoom(zoomBefore);
+                _zoomBefore = null;
+            }
+
             if (_decisionsOff)
             {
                 _game.SetDecisions(true);
@@ -199,9 +207,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(IsCameraOnTarget(scene), Is.True, "the camera reached the hero for the gear picture");
             Time.timeScale = 0f;
             // Zoomed in as far as a player can, for the picture.
-            var rig = container.Resolve<CameraRig>();
-            var config = container.Resolve<PresentationConfig>();
-            rig.Zoom((config.MinZoom - rig.CurrentZoom) / config.ZoomStep);
+            _zoomBefore = _game.SetZoom(container.Resolve<PresentationConfig>().MinZoom);
             yield return null;
             yield return null;
             AssertGearShown(units, hero);

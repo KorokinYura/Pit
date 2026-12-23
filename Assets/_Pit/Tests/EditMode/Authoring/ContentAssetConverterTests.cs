@@ -771,8 +771,8 @@ namespace Pit.Tests.Authoring
                 {
                     var path = AssetDatabase.GUIDToAssetPath(guid);
                     var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
-                    // Villagers are presentation only (never baked): the hub's location lists them, not the catalog.
-                    if (asset is not ContentCatalog and not VillagerAsset)
+                    // Villagers and map edges are presentation only (never baked): their locations name them, not the catalog.
+                    if (asset is not ContentCatalog and not VillagerAsset and not MapEdgeAsset)
                     {
                         Assert.That(catalog, Does.Contain(asset), path + " is in the catalog");
                     }

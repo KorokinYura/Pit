@@ -53,6 +53,9 @@ namespace Pit.Presentation.Map
         /// <summary>Index into ContentBlob.Locations: the watched location's, or the hub's in the hub view; -1 when neither.</summary>
         public int ContentIndex { get; private set; } = -1;
 
+        /// <summary>The watched location's content id, or the hub's in the hub view; the default when neither.</summary>
+        public ContentId Id { get; private set; }
+
         /// <summary>World position of the location's local (0, 0).</summary>
         public float2 Origin { get; private set; }
 
@@ -153,6 +156,7 @@ namespace Pit.Presentation.Map
             IsHub = false;
             Index = data.Index;
             ContentIndex = data.ContentIndex;
+            Id = read.Id;
             Origin = data.Origin;
             Size = read.Size;
             Entry = read.EntryPosition;
@@ -165,6 +169,7 @@ namespace Pit.Presentation.Map
             {
                 bool wasHub = IsHub;
                 var contentIndex = ContentIndex;
+                var id = Id;
                 var size = Size;
                 var entry = Entry;
                 Clear(group);
@@ -172,6 +177,7 @@ namespace Pit.Presentation.Map
                 {
                     // The same hub view: everything but the group is as last read.
                     ContentIndex = contentIndex;
+                    Id = id;
                     Size = size;
                     Entry = entry;
                 }
@@ -211,6 +217,7 @@ namespace Pit.Presentation.Map
 
             IsHub = true;
             ContentIndex = _hubIndex;
+            Id = locations[_hubIndex].Id;
             Size = locations[_hubIndex].Size;
             Entry = locations[_hubIndex].EntryPosition;
         }
@@ -222,6 +229,7 @@ namespace Pit.Presentation.Map
             IsLocation = false;
             Index = -1;
             ContentIndex = -1;
+            Id = default;
             Origin = float2.zero;
             Size = int2.zero;
         }

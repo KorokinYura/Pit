@@ -168,19 +168,20 @@ def oak(seed):
     return cv
 
 
-def pine(seed):
+def pine(seed, size=(112, 232), tiers_count=8, reach=(8, 40), foot=30, trunk_width=10):
+    """A pine: its tiers' reach from the top one to the added at the lowest, whose edge hangs foot above the ground."""
     rng = np.random.default_rng(seed)
-    cv, cx, by = prop_canvas(112, 232)
-    shadow(cv, cx + 8, by - 1, 34, 9)
-    trunk(cv, rng, cx, by, by - 60, 10, 6)
+    cv, cx, by = prop_canvas(*size)
+    shadow(cv, cx + 8, by - 1, 34 * sum(reach) / 48, 9 * sum(reach) / 48)
+    trunk(cv, rng, cx, by, by - foot - 30, trunk_width, trunk_width * 0.6)
     tiers = []
-    n = 8
-    top_y, bottom_y = by - 206, by - 30
+    n = tiers_count
+    top_y, bottom_y = by - (size[1] - 26), by - foot
     for k in range(n):
         t = k / (n - 1)  # 0 top .. 1 bottom
         yb = top_y + 22 + t * (bottom_y - top_y - 22)
         yt = yb - (20 + 14 * t)
-        r = 8 + 40 * t ** 0.85
+        r = reach[0] + reach[1] * t ** 0.85
         tiers.append((yt, yb, r))
     wob = lattice_noise(np.random.default_rng(seed + 3), [(3, 1, 0.6), (5, 2, 0.4)])
 

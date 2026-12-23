@@ -30,6 +30,7 @@ namespace Pit.Tests.Presentation
     {
         private const string MainScenePath = "Assets/_Pit/Scenes/Main.unity";
         private const string RendererPath = "Assets/Settings/Renderer2D.asset";
+        private const string ArtFolder = "Assets/_Pit/Art/Placeholders/";
 
         [Test]
         public void MainScene_PresentationWired()
@@ -252,6 +253,13 @@ namespace Pit.Tests.Presentation
             Assert.That(config.ProjectileHeight, Is.GreaterThan(0f), "an arrow flies above the ground");
             Assert.That(config.PropFadeAlpha, Is.GreaterThan(0f).And.LessThanOrEqualTo(1f), "a prop over a unit fades, never out of sight");
             Assert.That(config.PropFadeSeconds, Is.GreaterThanOrEqualTo(0f));
+            Assert.That(config.PropFadeVisibleShare, Is.GreaterThan(0f).And.LessThan(1f), "a unit under many props is seen, and so are they");
+            Assert.That(config.PropFadeAlpha, Is.LessThanOrEqualTo(1f - config.PropFadeVisibleShare), "a lone prop fades to PropFadeAlpha, not as the share says");
+            Assert.That(config.PropFadeMinAlpha, Is.GreaterThan(0f).And.LessThan(config.PropFadeAlpha), "nor does one of many");
+            Assert.That(config.PropFadeScreenMargin, Is.GreaterThan(0f), "props are faded before the unit comes into view");
+            Assert.That(config.RoadGapDepth, Is.GreaterThan(0), "trees are taller than a cell");
+            Assert.That(config.RoadGapAside, Is.GreaterThan(0));
+            Assert.That(config.RoadGapOnMap, Is.GreaterThan(0));
             AssertSortingLayerExists(config.UnitLayer);
             AssertSortingLayerExists(config.OverlayLayer);
         }
@@ -466,6 +474,98 @@ namespace Pit.Tests.Presentation
             Assert.That(config.ShadowSprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Placeholders/unit_shadow.png")), "the manifest's shadow");
         }
 
+        /// <summary>What lies past a map fades into the color of the empty scene: pure black (Yura, 2026-12-22), so nothing shows against it.</summary>
+        [Test]
+        public void CameraBackground_IsTheEdgeDarkness()
+        {
+            bool wasLoaded = SceneManager.GetSceneByPath(MainScenePath).isLoaded;
+            var scene = wasLoaded ? SceneManager.GetSceneByPath(MainScenePath) : EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Additive);
+            try
+            {
+                var config = new ShippedPresentation().LoadConfig();
+                Assert.That(config.EdgeDarkness, Is.EqualTo(Color.black));
+                var background = FindInScene<PresentationScene>(scene).Camera.backgroundColor;
+                Assert.That(new Color(background.r, background.g, background.b), Is.EqualTo(config.EdgeDarkness));
+            }
+            finally
+            {
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        /// <summary>The shipped fade only darkens on the way out, from the picture as it is to the darkness alone.</summary>
+        [Test]
+        public void EdgeFade_FromNothingToDarkness()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            float last = config.EdgeFade.Evaluate(0f);
+            Assert.That(last, Is.EqualTo(0f).Within(1e-4f));
+            for (int i = 1; i <= 32; i++)
+            {
+                float fade = config.EdgeFade.Evaluate(i / 32f);
+                Assert.That(fade, Is.GreaterThanOrEqualTo(last - 1e-4f), $"at {i} of 32");
+                last = fade;
+            }
+
+            Assert.That(last, Is.EqualTo(1f).Within(1e-4f));
+            Assert.That(config.EdgeShadeMaterial, Is.Not.Null);
+            Assert.That(config.EdgeShadeMaterial.shader.name, Is.EqualTo(PresentationRig.PathShader), "unlit, blended by alpha, in the mesh's own colors");
+            Assert.That(config.EdgeShadeMaterial.color, Is.EqualTo(Color.white), "and nothing but those");
+        }
+
+        /// <summary>
+        /// On every shipped edge the darkness is whole a cell and a half before the depth, and the last row before that all but
+        /// dark, so the ground ends in no line; the trees of the row before still show, so the strip isn't cut.
+        /// </summary>
+        [Test]
+        public void EdgeFade_WholeBeforeTheDepth()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            int edges = 0;
+            foreach (var asset in new ShippedContent().LoadCatalog().Assets)
+            {
+                if (asset is not LocationAsset location)
+                {
+                    continue;
+                }
+
+                foreach (var edge in new[] { location.Edges.TopLeft, location.Edges.TopRight, location.Edges.BottomRight, location.Edges.BottomLeft })
+                {
+                    if (edge == null || edge.Depth <= 1)
+                    {
+                        continue;
+                    }
+
+                    edges++;
+                    for (float distance = edge.Depth - 1.5f; distance <= edge.Depth; distance += 0.5f)
+                    {
+                        // Exactly: MapSurroundings leaves the props out at 1.
+                        Assert.That(config.EdgeFade.Evaluate(distance / edge.Depth), Is.EqualTo(1f), $"{location.name}, {distance} past the outline");
+                    }
+
+                    Assert.That(config.EdgeFade.Evaluate((edge.Depth - 2.5f) / edge.Depth), Is.InRange(0.98f, 0.995f), $"{location.name}: the last row that shows");
+                    Assert.That(config.EdgeFade.Evaluate((edge.Depth - 3.5f) / edge.Depth), Is.LessThan(0.95f), $"{location.name}: the row before");
+                }
+            }
+
+            Assert.That(edges, Is.GreaterThan(0));
+        }
+
+        /// <summary>Every picture of the map edges' art, those a later task draws with too.</summary>
+        [Test]
+        public void MapEdgeArt_ImportedAsItsManifest()
+        {
+            foreach (var entry in JObject.Parse(File.ReadAllText(ArtFolder + "map_edges.manifest.json")))
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(ArtFolder + entry.Key + ".png");
+                Assert.That(sprite, Is.Not.Null, entry.Key);
+                AssertManifestSprite(sprite);
+            }
+        }
+
         /// <summary>
         /// The health bar's two sprites share one atlas of their own, or no bar would be drawn together with the next one; it
         /// is imported as they are (point filter, no mipmaps, not turned, not tight) and ships.
@@ -493,11 +593,15 @@ namespace Pit.Tests.Presentation
         private void AssertManifestSprite(Sprite sprite)
         {
             Assert.That(sprite, Is.Not.Null);
-            const string artFolder = "Assets/_Pit/Art/Placeholders/";
             // By its file: a packed sprite's texture is its atlas's page.
             string name = Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(sprite));
-            var entry = JObject.Parse(File.ReadAllText(artFolder + "visual_pass_m1.manifest.json"))[name];
-            Assert.That(entry, Is.Not.Null, $"{name} in the manifest");
+            JToken? entry = null;
+            foreach (var manifest in new[] { "visual_pass_m1.manifest.json", "map_edges.manifest.json" })
+            {
+                entry ??= JObject.Parse(File.ReadAllText(ArtFolder + manifest))[name];
+            }
+
+            Assert.That(entry, Is.Not.Null, $"{name} in a manifest");
             Assert.That(sprite.rect.size, Is.EqualTo(new Vector2((float)entry!["w"]!, (float)entry["h"]!)));
             Assert.That(sprite.pivot, Is.EqualTo(new Vector2((float)entry["pivot_x"]!, (float)entry["pivot_y"]!)));
             var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(sprite));
@@ -534,7 +638,9 @@ namespace Pit.Tests.Presentation
             var follow = presentation.FollowCamera;
             Assert.That(follow, Is.Not.Null);
             Assert.That(follow.Follow, Is.EqualTo(presentation.CameraTarget));
-            Assert.That(follow.GetComponent<CinemachinePositionComposer>(), Is.Not.Null, "a position composer");
+            var composer = follow.GetComponent<CinemachinePositionComposer>();
+            Assert.That(composer, Is.Not.Null, "a position composer");
+            Assert.That(composer.CenterOnActivate, Is.True, "a canceled damping centers the target (CameraRig, another location)");
             Assert.That(follow.Lens.ModeOverride, Is.EqualTo(LensSettings.OverrideModes.Orthographic));
             Assert.That(follow.Lens.OrthographicSize, Is.EqualTo(config.DefaultZoom));
             Assert.That(Vector3.Angle(follow.transform.forward, Vector3.forward), Is.LessThan(0.01f), "looks along +z, unrotated, as the 2D views expect");

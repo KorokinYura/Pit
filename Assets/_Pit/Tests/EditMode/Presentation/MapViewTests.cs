@@ -39,7 +39,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _watched = new WatchedLocation(_sim.World);
             _props = new PropIndex();
-            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new GroundBlend(_rig.Destroyer), _props);
+            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), _props);
         }
 
         [TearDown]
@@ -108,12 +108,14 @@ namespace Pit.Tests.Presentation
             Assert.That(_watched.ContentIndex, Is.EqualTo(hub));
             Assert.That(_watched.Size, Is.EqualTo(size));
             Assert.That(_watched.Entry, Is.EqualTo(entry));
+            Assert.That(_watched.Id, Is.EqualTo(new ContentId("hub")));
 
             SendAndWatch("a", "field");
             Draw();
 
             Assert.That(_watched.IsHub, Is.False);
             Assert.That(_watched.IsLocation, Is.True);
+            Assert.That(_watched.Id, Is.EqualTo(new ContentId("field")));
         }
 
         [Test]
@@ -169,6 +171,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_watched.Changed, Is.False);
             Assert.That(_watched.IsHub, Is.True, "the reading freezes");
+            Assert.That(_watched.Id, Is.EqualTo(new ContentId("hub")));
             Assert.That(_map.Instance, Is.SameAs(drawn));
             Assert.That(drawn != null, Is.True, "the drawn village is kept");
         }
@@ -237,6 +240,80 @@ namespace Pit.Tests.Presentation
                 Assert.That(prefab.Ground.GetTile(cell), Is.SameAs(tile), $"{name} at {cell}: the prefab is left as painted");
                 var layer = drawn.transform.Find("Blend " + name);
                 Assert.That(layer != null && layer.GetComponent<Tilemap>().GetTile(cell) != null, Is.True, $"{name} at {cell}: blended");
+            }
+        }
+
+        /// <summary>
+        /// The ground past the map is on the drawn Ground when it blends: one blend runs over the map's last row and the strip's
+        /// first, so there is no seam along the map's edge.
+        /// </summary>
+        [Test]
+        public void DrawnMap_EdgeBlendsIntoTheGround()
+        {
+            SendAndWatch("a", "field");
+
+            Draw();
+
+            var location = Asset("field");
+            var ground = location.Edges.BottomRight!.Ground!;
+            var drawn = _map.Instance!;
+            var past = new Vector3Int(100, -1, 0);
+            Assert.That(drawn.Ground.GetTile(past), Is.SameAs(ground.Under), "past the map, under its blend");
+            var blend = drawn.transform.Find("Blend " + ground.name).GetComponent<Tilemap>();
+            // The corner shared by the cells (100, -1), (101, -1), (100, 0) and (101, 0): bits 0 and 1 are the strip's.
+            var sprite = blend.GetSprite(past);
+            int mask = System.Array.IndexOf(ground.Blend, sprite);
+            Assert.That(mask & 0b0011, Is.EqualTo(0b0011));
+            int expected = 0b0011 | (HoldsGround(100) ? 0b0100 : 0) | (HoldsGround(101) ? 0b1000 : 0);
+            Assert.That(mask, Is.EqualTo(expected), "and the map's own cells beside them");
+
+            bool HoldsGround(int x) => location.Map!.Ground.GetTile(new Vector3Int(x, 0, 0)) == ground;
+        }
+
+        [Test]
+        public void LocationSwitch_EdgesGo()
+        {
+            var field = SendAndWatch("a", "field");
+            Draw();
+            var fieldMap = _map.Instance!;
+            var shade = new DrawnShade(fieldMap).Mesh;
+            Assert.That(shade != null, Is.True, "precondition: the field's surroundings are shaded");
+
+            var cellar = SendAndWatch("b", "cellar");
+            Draw();
+
+            Assert.That(fieldMap == null, Is.True);
+            Assert.That(shade == null, Is.True, "the field's shade is destroyed");
+            Assert.That(_map.Instance!.transform.Find("EdgeWalls") != null, Is.True, "the cellar ends in walls");
+
+            // In and out again and again: the same scenery, and nothing left behind.
+            int tiles = 0;
+            int meshes = 0;
+            int propCount = 0;
+            for (int visit = 0; visit < 3; visit++)
+            {
+                _sim.Observe(field);
+                Draw();
+                int runtimeTiles = Resources.FindObjectsOfTypeAll<Tile>().Length;
+                int runtimeMeshes = Resources.FindObjectsOfTypeAll<Mesh>().Length;
+                Assert.That(new DrawnShade(_map.Instance!).Mesh != null, Is.True, $"visit {visit}: shaded");
+                if (visit > 0)
+                {
+                    Assert.That(runtimeTiles, Is.EqualTo(tiles), $"visit {visit}");
+                    Assert.That(runtimeMeshes, Is.EqualTo(meshes), $"visit {visit}");
+                    Assert.That(_props.Count, Is.EqualTo(propCount), $"visit {visit}");
+                }
+
+                tiles = runtimeTiles;
+                meshes = runtimeMeshes;
+                propCount = _props.Count;
+                Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(1));
+                _sim.Observe(cellar);
+                Draw();
+                Assert.That(_map.Instance!.transform.Find("EdgeWalls") != null, Is.True, $"visit {visit}: walls");
+                Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(1));
+                _sim.Observe(Entity.Null);
+                Draw();
             }
         }
 
@@ -370,7 +447,7 @@ namespace Pit.Tests.Presentation
 
             var drawn = container.Resolve<MapView>().Instance;
             Assert.That(drawn, Is.Not.Null);
-            AssertSameMap(drawn!, Asset("field").Map!);
+            AssertSameMap(drawn!, Asset("field"));
         }
 
         /// <summary>The hub's index into the content's locations, with its size and entry.</summary>
@@ -433,12 +510,6 @@ namespace Pit.Tests.Presentation
             return null!;
         }
 
-        private int CountTiles(Tilemap tilemap)
-        {
-            var bounds = tilemap.cellBounds;
-            return tilemap.GetTilesRangeCount(bounds.min, bounds.max - Vector3Int.one);
-        }
-
         private void AssertNoMap()
         {
             Assert.That(_map.Instance == null, Is.True);
@@ -453,19 +524,34 @@ namespace Pit.Tests.Presentation
             Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(1));
             Assert.That(drawn!.transform.parent, Is.EqualTo(_rig.Scene.MapRoot));
             Assert.That(drawn.transform.localPosition, Is.EqualTo(Vector3.zero));
-            AssertSameMap(drawn, Asset(locationKey).Map!);
+            AssertSameMap(drawn, Asset(locationKey));
         }
 
-        private void AssertSameMap(LocationMap drawn, LocationMap prefab)
+        private void AssertSameMap(LocationMap drawn, LocationAsset location)
         {
+            var prefab = location.Map!;
             Assert.That(drawn, Is.Not.SameAs(prefab), "an instance, not the prefab");
-            Assert.That(drawn.Ground.cellBounds, Is.EqualTo(prefab.Ground.cellBounds));
-            // The same cells hold ground; which tile may differ (a blend tile's cells hold its Under in play).
-            Assert.That(CountTiles(drawn.Ground), Is.EqualTo(CountTiles(prefab.Ground)));
-            Assert.That(drawn.Walls.cellBounds, Is.EqualTo(prefab.Walls.cellBounds));
-            foreach (var cell in prefab.Walls.cellBounds.allPositionsWithin)
+            // The prefab's own cells: past them the drawn map has its surroundings. The same cells hold ground; which tile may
+            // differ (a blend tile's cells hold its Under in play). A prop may be left out only where it is wholly dark.
+            var bounds = prefab.Ground.cellBounds;
+            var size = new int2(bounds.xMax, bounds.yMax);
+            var outline = location.Edges.OutlineOf(size);
+            foreach (var cell in bounds.allPositionsWithin)
             {
-                Assert.That(drawn.Walls.HasTile(cell), Is.EqualTo(prefab.Walls.HasTile(cell)), $"wall at {cell}");
+                var prop = drawn.Walls.GetTile(cell);
+                bool isLeftOut = prop == null && IsWhollyDark(new float2(cell.x + 0.5f, cell.y + 0.5f));
+                if (drawn.Ground.HasTile(cell) != prefab.Ground.HasTile(cell) || (prop != prefab.Walls.GetTile(cell) && !isLeftOut))
+                {
+                    Assert.Fail($"{prefab.name} is drawn otherwise at {cell}");
+                }
+            }
+
+            bool IsWhollyDark(float2 center)
+            {
+                float distance = outline.Distance(center);
+                var edge = location.Edges.EdgeAt(center, size);
+                // Props darken by half cells: a quarter of one before the dark already rounds to it.
+                return distance > 0f && (edge == null || _rig.Config.EdgeFade.Evaluate(math.min(distance + 0.25f, edge.Depth) / edge.Depth) >= 1f);
             }
         }
     }

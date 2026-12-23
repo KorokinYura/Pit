@@ -79,3 +79,31 @@ MonoBehaviour:
     x: 8.5
     y: 8.5
   IsHub: 0
+  Villagers: []
+  Shop: {fileID: 0}
+  Edges:
+    TopLeft: {fileID: 11400000, guid: b640adcc9b93c474ab981399a0973c90, type: 2}
+    TopRight: {fileID: 11400000, guid: b640adcc9b93c474ab981399a0973c90, type: 2}
+    BottomRight: {fileID: 11400000, guid: b640adcc9b93c474ab981399a0973c90, type: 2}
+    BottomLeft: {fileID: 11400000, guid: b640adcc9b93c474ab981399a0973c90, type: 2}
+    SideRadius: 34
+    EndRadius: 14
+    Roads:
+    - Cell:
+        x: 0
+        y: 0
+      Step:
+        x: -1
+        y: -1
+    - Cell:
+        x: 1
+        y: 0
+      Step:
+        x: -1
+        y: -1
+    - Cell:
+        x: 0
+        y: 1
+      Step:
+        x: -1
+        y: -1

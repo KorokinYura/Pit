@@ -33,7 +33,7 @@ namespace Pit.Tests.Support
                 Rig = new PresentationRig();
                 Frame = new PresentationFrame(Sim, Rig);
                 Selection = new Selection(Sim.World, Frame.Watched, new CharacterPlace(Sim.World), new CharacterHealth(Sim.World));
-                Camera = new CameraRig(Rig.Scene, Rig.Config, Selection, Frame.Units, Frame.Watched, Frame.Projection);
+                Camera = new CameraRig(Rig.Scene, Rig.Config, Selection, Frame.Units, Frame.Watched, Frame.Projection, Rig.Assets);
                 Roster = Rig.CreateRoster(Sim, Frame.Clock);
                 Walkers = Rig.CreateHubWalkers(Sim, Frame.Watched, Frame.Map, Roster, Frame.Projection);
                 Pointer = new HubPointer(Rig.Scene, Frame.Watched, Frame.Props, Rig.Looks, Walkers);
