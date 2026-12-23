@@ -189,6 +189,12 @@ namespace Pit.Tests.Integration
                 swing.Aim = new SkillAim { Kind = AimKind.Place, Place = new float2(1f, 2f) };
                 entities.SetComponentData(hero, swing);
             });
+            AssertChangesHash(sim, "swing at one named by hand", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.Aim = new SkillAim { Kind = AimKind.Unit, Unit = other };
+                entities.SetComponentData(hero, swing);
+            });
         }
 
         /// <summary>A projectile in flight (Plan 06 M5): that it flies at all, where it is and what it carries.</summary>

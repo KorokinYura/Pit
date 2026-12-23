@@ -244,6 +244,12 @@ namespace Pit.Sim.AI
             if (NeedsNamedOne(ref skill))
             {
                 target = pointed.NamedUnit;
+                if (skill.TakesNamedUnit)
+                {
+                    // The swing remembers it, and lands though the target leaves the reach (SkillHits.CollectTargets).
+                    aim = new SkillAim { Kind = AimKind.Unit, Unit = target };
+                }
+
                 return true;
             }
 

@@ -1326,7 +1326,45 @@ namespace Pit.Tests.AI
             sim.Tick();
 
             AssertUsedNow(sim, healer, "mend");
-            Assert.That((SwingOf(sim, healer).Target, SwingOf(sim, healer).Aim.Kind), Is.EqualTo((named, AimKind.None)));
+            Assert.That((SwingOf(sim, healer).Target, SwingOf(sim, healer).Aim.Kind), Is.EqualTo((named, AimKind.Unit)));
+        }
+
+        /// <summary>
+        /// Once the cast has begun the heal lands on the named ally though it left the reach; one that died meanwhile is lost to it,
+        /// also when a Rejoin has it back, alive and in reach, by the impact.
+        /// </summary>
+        [Test]
+        public void HandUse_NamedAlly_LostDuringCast_HealedUnlessItDied([Values] bool isDead)
+        {
+            var content = CostlyMend();
+            content.Skills.Find(skill => skill.Key == "mend").ImpactTicks = SwingTicks;
+            using var sim = HandUseWorld(content);
+            var (healer, mostWounded, named) = HealerAndTwo(sim);
+            Click(sim, healer, Slot, UnitAim(named));
+            sim.Tick();
+            AssertUsedNow(sim, healer, "mend");
+            uint impact = SwingOf(sim, healer).ImpactTick;
+
+            if (isDead)
+            {
+                sim.RequestDamage(named, 100000);
+                sim.Tick();
+                sim.Rejoin(GroupOf(sim, named));
+                Assert.That(sim.EntityManager.IsComponentEnabled<Dead>(named), Is.False, "precondition: it is back");
+                sim.Teleport(named, new float2(2.5f, 1.5f));
+                SetHealth(sim, named, 50, 100);
+            }
+            else
+            {
+                sim.Teleport(named, new float2(8.5f, 8.5f));
+            }
+
+            Assert.That(sim.CurrentTick, Is.LessThan(impact), "precondition: still casting");
+            int before = HealthOf(sim, named);
+            TickUntil(sim, impact + 1);
+
+            Assert.That(HealthOf(sim, named) > before, Is.EqualTo(!isDead));
+            Assert.That(HealthOf(sim, mostWounded), Is.EqualTo(20), "nobody else");
         }
 
         [Test]
@@ -1869,6 +1907,11 @@ namespace Pit.Tests.AI
             stats.Value.MaxHp = max;
             sim.EntityManager.SetComponentData(character, stats);
             sim.EntityManager.SetComponentData(character, new Health { Current = current });
+        }
+
+        private int HealthOf(SimTestWorld sim, Entity character)
+        {
+            return sim.EntityManager.GetComponentData<Health>(character).Current;
         }
 
         private Entity GroupOf(SimTestWorld sim, Entity character)

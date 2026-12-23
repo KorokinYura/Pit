@@ -162,6 +162,29 @@ namespace Pit.Tests.AI
             AssertHealed(sim, caster, second);
         }
 
+        /// <summary>Autobattle's heal is lost on a member out of its range at the impact, unlike one on a member named by hand.</summary>
+        [Test]
+        public void Autobattle_Heal_MemberLeavesReachDuringCast_Lost()
+        {
+            var content = AllyHealContent();
+            content.Skills.Find(skill => skill.Key == AllyHeal).ImpactTicks = 4;
+            using var sim = new SimTestWorld(content);
+            var (caster, _, wounded) = HealerAndTwo(sim);
+            SetHealth(sim, wounded, 40);
+            sim.Tick();
+            AssertHealed(sim, caster, wounded);
+            uint impact = sim.EntityManager.GetComponentData<Swing>(caster).ImpactTick;
+
+            sim.Teleport(wounded, new float2(8.5f, 8.5f));
+            while (sim.CurrentTick <= impact)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(caster), Is.False, "precondition: over");
+            Assert.That(sim.EntityManager.GetComponentData<Health>(wounded).Current, Is.EqualTo(40));
+        }
+
         /// <summary>The order the group lists them in doesn't break a tie, the lower id does, as for a use by hand.</summary>
         [Test]
         public void Autobattle_HealTie_LowerIdWins()

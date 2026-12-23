@@ -581,6 +581,166 @@ namespace Pit.Tests.AI
             WalkUntilUsedOn(sim, hero, Bolt, rats[1]);
         }
 
+        /// <summary>
+        /// Begun in reach, a blow or a shot at the named enemy lands though it left the reach before the impact; the arrow flies
+        /// after it. The shorter reach is that of an ordinary blow.
+        /// </summary>
+        [Test]
+        public void Named_LeavesReachDuringWindUp_StillLands([Values(0.5f, BoltRange)] float range, [Values] bool isShot)
+        {
+            var content = WindUp(Bolt);
+            Skill(content, Bolt).Range = range;
+            Skill(content, Bolt).ProjectileSpeed = isShot ? 12f : 0f;
+            using var sim = AimWorld(content);
+            var hero = Aimer(sim, Bolt);
+            var rat = Rats(sim, At(0f, 1.05f))[0];
+            Press(sim, hero, UnitAim(rat));
+            sim.Tick();
+            AssertUsedOn(sim, hero, Bolt, rat);
+            Assert.That(Lost(sim, rat), Is.Zero, "precondition: still winding up");
+
+            sim.Teleport(rat, At(45f, 5.5f));
+            sim.Tick(20);
+
+            Assert.That(Lost(sim, rat), Is.EqualTo(Damage));
+        }
+
+        /// <summary>Each hit asks anew: out of reach the second one lands too, in another location it is lost.</summary>
+        [Test]
+        public void Named_TwoHits_LeavesBetween([Values] bool isElsewhere, [Values] bool isShot)
+        {
+            var content = TwoHits(Bolt);
+            Skill(content, Bolt).ProjectileSpeed = isShot ? 100f : 0f;
+            using var sim = AimWorld(content);
+            var hero = Aimer(sim, Bolt);
+            var rat = Rats(sim, At(0f, 1.5f))[0];
+            sim.Tick();
+            Press(sim, hero, UnitAim(rat));
+            // The arrow lands in the tick after its launch.
+            sim.Tick(2);
+            Assert.That((Lost(sim, rat), SwingOf(sim, hero).HitsLeft), Is.EqualTo((Damage, 0)), "precondition: the first landed");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.True, "precondition: the second is still to come");
+
+            if (isElsewhere)
+            {
+                MoveElsewhere(sim, rat);
+            }
+            else
+            {
+                sim.Teleport(rat, At(45f, 5.5f));
+            }
+
+            TickUntilSwingEnds(sim, hero);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "over");
+            // The second arrow's flight.
+            sim.Tick(3);
+
+            Assert.That(Lost(sim, rat), Is.EqualTo(isElsewhere ? Damage : 2 * Damage));
+        }
+
+        /// <summary>
+        /// The area an upgrade gives a blow goes with the named enemy: out of reach it strikes that one and whoever stands beside
+        /// it there, not the one beside whom it stood.
+        /// </summary>
+        [Test]
+        public void Named_UpgradedArea_LeavesReachDuringWindUp_LandsAroundIt()
+        {
+            const string upgrade = "wider";
+            var content = WindUp(Bolt);
+            content.Skills.Add(new SkillDefinition { Key = upgrade, IsPassive = true, UpgradedSkill = Bolt, ExtraAreaRadius = 1f });
+            using var sim = AimWorld(content);
+            var hero = Aimer(sim, Bolt);
+            sim.SetKnownLevel(hero, upgrade, 1);
+            var far = At(45f, 5.5f);
+            var rats = Rats(sim, At(0f, 1.5f), far + new float2(-0.9f, 0f), At(0f, 2.4f));
+            sim.Tick();
+            Press(sim, hero, UnitAim(rats[0]));
+            sim.Tick();
+            AssertUsedOn(sim, hero, Bolt, rats[0]);
+
+            sim.Teleport(rats[0], far);
+            TickUntilLanded(sim);
+
+            AssertArea(sim, hero, Bolt, rats[0]);
+            Assert.That(rats.Select(rat => Lost(sim, rat)), Is.EqualTo(new[] { Damage, Damage, 0 }));
+        }
+
+        /// <summary>Dead or in another location by the impact: the use is wasted, its cooldown and mana spent, and nobody else is struck.</summary>
+        [Test]
+        public void Named_GoneDuringWindUp_Wasted([Values] bool isDead)
+        {
+            using var sim = AimWorld(WindUp(Bolt));
+            var hero = Aimer(sim, Bolt);
+            var rats = Rats(sim, At(0f, 1.5f), At(90f, 1.5f));
+            sim.Tick();
+            int mana = ManaOf(sim, hero);
+            Press(sim, hero, UnitAim(rats[0]));
+            sim.Tick();
+            AssertUsedOn(sim, hero, Bolt, rats[0]);
+
+            if (isDead)
+            {
+                Lose(sim, rats[0], "dies");
+            }
+            else
+            {
+                MoveElsewhere(sim, rats[0]);
+            }
+
+            TickUntilSwingEnds(sim, hero);
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "over");
+            Assert.That((IsCoolingDown(sim, hero, Bolt), ManaOf(sim, hero) < mana), Is.EqualTo((true, true)), "spent");
+            Assert.That(Lost(sim, rats[1]), Is.Zero, "nobody else");
+            if (!isDead)
+            {
+                Assert.That(Lost(sim, rats[0]), Is.Zero);
+            }
+        }
+
+        /// <summary>The attack order's blow at the very enemy named before is an ordinary one: out of reach it is lost.</summary>
+        [Test]
+        public void BasicAttack_AfterNamedUse_LostOutOfReach()
+        {
+            var content = AimSkills();
+            Skill(content, "slash").ImpactTicks = WindUpTicks;
+            using var sim = AimWorld(content);
+            var hero = Aimer(sim, Bolt);
+            var rat = Rats(sim, At(0f, 1.05f))[0];
+            Press(sim, hero, UnitAim(rat));
+            sim.Tick();
+            AssertUsedOn(sim, hero, Bolt, rat);
+            sim.OrderManualAttack(hero, rat);
+            TickUntilUsed(sim, hero, "slash");
+            int lost = Lost(sim, rat);
+
+            sim.Teleport(rat, At(45f, 5.5f));
+            TickUntilSwingEnds(sim, hero);
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "precondition: over");
+            Assert.That(Lost(sim, rat), Is.EqualTo(lost));
+        }
+
+        /// <summary>The same skill used by autobattle is lost on an enemy that left its reach.</summary>
+        [Test]
+        public void Autobattle_LeavesReachDuringWindUp_Lost()
+        {
+            using var sim = AimWorld(WindUp(Bolt));
+            var hero = Aimer(sim, Bolt);
+            sim.SetKnownLevel(hero, Bolt, 1);
+            sim.PutOnBar(hero, Slot, Bolt, isLooped: true);
+            var rat = Rats(sim, At(0f, 1.5f))[0];
+            sim.SetControlMode(hero, ControlMode.Autobattle);
+            TickUntilUsed(sim, hero, Bolt);
+            int lost = Lost(sim, rat);
+
+            sim.Teleport(rat, At(45f, 5.5f));
+            TickUntilSwingEnds(sim, hero);
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "precondition: over");
+            Assert.That(Lost(sim, rat), Is.EqualTo(lost));
+        }
+
         /// <summary>What ends the use on the way: the hero stops at once, with the reason, and nothing is spent.</summary>
         [TestCase("target dies", "No enemy there.")]
         [TestCase("target leaves", "No enemy there.")]
@@ -603,9 +763,7 @@ namespace Pit.Tests.AI
                     break;
 
                 case "target leaves":
-                    var field = sim.EntityManager.GetComponentData<Location>(sim.GetLocation("field"));
-                    sim.EntityManager.SetSharedComponent(rats[1], new LocationId { Index = field.Index });
-                    sim.Teleport(rats[1], new float2(9.5f, 5.5f));
+                    MoveElsewhere(sim, rats[1]);
                     break;
 
                 case "mana":
@@ -891,7 +1049,7 @@ namespace Pit.Tests.AI
             Press(sim, hero, new SkillAim { Kind = kind, Unit = rats[1], Place = sim.ToWorld(Arena, At(180f, 4f)) });
             sim.Tick();
 
-            AssertUsedOn(sim, hero, AreaContent.Spin, rats[0]);
+            AssertUsedOn(sim, hero, AreaContent.Spin, rats[0], AimKind.None);
             AssertArea(sim, hero, AreaContent.Spin, hero);
             Assert.That(rats.Select(rat => Lost(sim, rat)), Is.All.EqualTo(Damage));
         }
@@ -1130,6 +1288,14 @@ namespace Pit.Tests.AI
             }
         }
 
+        /// <summary>The unit goes on living in the field.</summary>
+        private void MoveElsewhere(SimTestWorld sim, Entity unit)
+        {
+            var field = sim.EntityManager.GetComponentData<Location>(sim.GetLocation("field"));
+            sim.EntityManager.SetSharedComponent(unit, new LocationId { Index = field.Index });
+            sim.Teleport(unit, new float2(9.5f, 5.5f));
+        }
+
         /// <summary>Queues the use of Slot with this aim.</summary>
         private void Press(SimTestWorld sim, Entity hero, SkillAim aim, int slot = Slot)
         {
@@ -1293,11 +1459,11 @@ namespace Pit.Tests.AI
             Assert.That((swing.SkillId, swing.StartTick), Is.EqualTo((new ContentId(skill), sim.CurrentTick)), $"{skill} used in this tick; refusals: {string.Join(" ", sim.RejectionReasons())}");
         }
 
-        /// <summary>Used in this tick on this enemy, as a use without an aim is.</summary>
-        private void AssertUsedOn(SimTestWorld sim, Entity hero, string skill, Entity target)
+        /// <summary>Used in this tick on this enemy, by default as one the player named by hand.</summary>
+        private void AssertUsedOn(SimTestWorld sim, Entity hero, string skill, Entity target, AimKind aim = AimKind.Unit)
         {
             AssertUsedNow(sim, hero, skill);
-            Assert.That((SwingOf(sim, hero).Target, SwingOf(sim, hero).Aim.Kind), Is.EqualTo((target, AimKind.None)));
+            Assert.That((SwingOf(sim, hero).Target, SwingOf(sim, hero).Aim.Kind), Is.EqualTo((target, aim)));
             Assert.That(sim.RejectionReasons(), Is.Empty);
         }
 

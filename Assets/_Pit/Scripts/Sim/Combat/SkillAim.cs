@@ -15,9 +15,10 @@ namespace Pit.Sim.Combat
     /// <summary>
     /// What the player pointed at when using a skill by hand. As it was sent it waits with the use (ManualOrder.UseAim);
     /// ManualOrders then settles what counts: an intent and a swing carry a <see cref="Place"/>, within the skill's reach, only
-    /// for an aimed skill (SkillBlob.IsAimed), and for any other use <see cref="AimKind.None"/>, a named enemy, ally or dead member
-    /// being their target. A skill that needs a place or a unit goes to the one named or is refused with the reason; nobody is
-    /// picked in its stead. Any other skill passes it over.
+    /// for an aimed skill (SkillBlob.IsAimed), the named enemy or ally, their target too, for a skill on one living unit
+    /// (SkillBlob.TakesNamedUnit), so that the impact lands on it out of reach, and for any other use <see cref="AimKind.None"/>, a
+    /// named dead member being only their target. A skill that needs a place or a unit goes to the one named or is refused with
+    /// the reason; nobody is picked in its stead. Any other skill passes it over.
     /// Its methods are the rules of a place, for the simulation and for whoever shows the player where a use would go.
     /// </summary>
     public struct SkillAim
