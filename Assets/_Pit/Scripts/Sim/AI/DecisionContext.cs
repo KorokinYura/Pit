@@ -233,7 +233,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The same with what the player pointed at (<paramref name="aim"/>): a place an aimed skill goes to instead of a target,
-        /// within its reach, or the target itself, named by hand; none for any other use.
+        /// within its reach but for a cone, which only points there, or the target itself, named by hand; none for any other use.
         /// </summary>
         public void Act(Entity unit, ContentId skillId, Entity target, ContentId itemId, in SkillAim aim)
         {

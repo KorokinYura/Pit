@@ -23,7 +23,8 @@ namespace Pit.Presentation.Input
         public readonly float2 Direction;
         /// <summary>From a cone's direction to each side, in radians; 0 for a circle.</summary>
         public readonly float HalfAngle;
-        /// <summary>A wall stands in a shot's way to the place, so the simulation would refuse the use.</summary>
+        /// <summary>A wall stands in a shot's way from the user to the place: a click there is refused (AimedStrike). The simulation refuses none
+        /// for it: it walks the user on until the line is clear.</summary>
         public readonly bool IsBlocked;
 
         /// <summary>Only how far it reaches: a circle of no size at the user's center, which shows nothing.</summary>

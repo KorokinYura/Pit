@@ -952,10 +952,11 @@ namespace Pit.Tests.AI
         /// RepathIntervalTicks: a second failure ends the use, a way found meanwhile goes on.
         /// </summary>
         [Test]
-        public void SearchFails_TriedOnceMore([Values] bool isFoundThen)
+        public void SearchFails_TriedOnceMore([Values] bool isPlace, [Values] bool isFoundThen)
         {
+            string skill = isPlace ? Fireball : Bolt;
             using var sim = AimWorld();
-            var hero = Aimer(sim, Bolt);
+            var hero = Aimer(sim, skill);
             var rat = Rats(sim, At(0f, 4.2f))[0];
             sim.Teleport(hero, At(180f, 4f));
             sim.Tick();
@@ -963,7 +964,7 @@ namespace Pit.Tests.AI
             int budget = sim.GetSingleton<MovementRules>().MaxSearchNodes;
             sim.SetSearchBudget(1);
 
-            Press(sim, hero, UnitAim(rat));
+            Press(sim, hero, isPlace ? PlaceAim(sim, At(0f, 4.2f)) : UnitAim(rat));
             sim.Tick();
             var failed = sim.EntityManager.GetComponentData<PathState>(hero);
             Assert.That((failed.PathFailed, failed.SearchTick), Is.EqualTo((true, sim.CurrentTick)), "precondition: the first search failed");
@@ -980,12 +981,13 @@ namespace Pit.Tests.AI
 
             if (isFoundThen)
             {
-                WalkUntilUsedOn(sim, hero, Bolt, rat);
+                WalkUntilUsed(sim, hero, skill);
+                Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(isPlace ? Entity.Null : rat));
                 return;
             }
 
             sim.Tick();
-            AssertNamedRefused(sim, hero, Bolt, mana, "No way there.");
+            AssertNamedRefused(sim, hero, skill, mana, "No way there.");
         }
 
         /// <summary>

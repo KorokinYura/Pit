@@ -73,6 +73,22 @@ namespace Pit.Tests.Presentation
             AssertCircle(Ring(), Stage.Center, AreaContent.BlastRange);
         }
 
+        /// <summary>A place off the map is one like any other here: that nobody can walk there the simulation says, once the aiming is over.</summary>
+        [Test]
+        public void OffTheMap_DrawnThere_ClickStrikes()
+        {
+            var off = Stage.Center + new float2(0f, 8f);
+            Stage.Aim(AimingStage.Circle, off);
+            AssertCircle(Outline(), off, AreaContent.BlastRadius);
+
+            Stage.Orders.Click(Stage.OnScreen(off));
+
+            var sent = Stage.Bar.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Character, sent.Slot, sent.Aim.Kind), Is.EqualTo((SentCommandKind.UseSlot, Stage.Hero, AimingStage.Circle, AimKind.Place)));
+            Assert.That(math.distance(sent.Aim.Place, Stage.Bar.Watched.Origin + off), Is.LessThan(0.01f));
+            Assert.That(Stage.Aiming.IsOn, Is.False);
+        }
+
         /// <summary>The drawn cone is the ground the simulation hits: its arc and sides lie on that cone's border, its inner edge inside.</summary>
         [Test]
         public void ConeTurnsToCursor()
