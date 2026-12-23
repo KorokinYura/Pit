@@ -17,8 +17,9 @@ namespace Pit.Sim.AI
     /// Aiming with the mouse says <see cref="TooFarToRaise"/> and <see cref="NoLongerRaisable"/> too, for what it doesn't send, and
     /// the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming ends.
     /// ManualOrders takes <see cref="Unusable"/>, <see cref="NobodyToRaise"/>, <see cref="TooFarToRaise"/>,
-    /// <see cref="NoLongerRaisable"/> and <see cref="StrongerEffect"/> from here too: the last, as ShotLine.NotClear, for what
-    /// SkillHits.CollectStartTargets refuses once the target is picked and SkillUsability never returns.
+    /// <see cref="NoLongerRaisable"/>, <see cref="StrongerEffect"/>, <see cref="OutOfRange"/>, <see cref="NoEnemyThere"/> and
+    /// <see cref="NoAllyThere"/> from here too: the last four, as ShotLine.NotClear, for what SkillHits.CollectStartTargets refuses
+    /// once the target is settled and SkillUsability never returns.
     /// </summary>
     public struct HandUseRefusal
     {
@@ -36,6 +37,18 @@ namespace Pit.Sim.AI
 
         /// <summary>The dead member the player named already gets up, or its body is gone; no other one is raised instead.</summary>
         public const string NoLongerRaisable = "This one can't be raised any more.";
+
+        /// <summary>The living enemy or ally the player named is out of the skill's reach; nobody else is taken instead.</summary>
+        public const string OutOfRange = "Out of range.";
+
+        /// <summary>Whom the player named for a skill on one enemy is no living enemy here (any more); nobody else is struck instead.</summary>
+        public const string NoEnemyThere = "No enemy there.";
+
+        /// <summary>
+        /// Whom the player named for a skill on one ally is no living member of the user's group here (any more); nobody else is
+        /// taken instead.
+        /// </summary>
+        public const string NoAllyThere = "No ally there.";
 
         /// <summary>The inventory holds none of the slot's item.</summary>
         public const string NoneLeft = "None left.";

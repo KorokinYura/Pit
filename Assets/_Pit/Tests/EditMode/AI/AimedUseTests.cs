@@ -340,14 +340,15 @@ namespace Pit.Tests.AI
             Assert.That(OrderOf(sim, hero).Target, Is.EqualTo(rats[1]), "the order stays");
         }
 
+        /// <summary>A named enemy is binding: out of reach it gives way neither to the attack order's target nor to the nearest.</summary>
         [Test]
-        public void Unit_OutOfReach_UsualTarget([Values] bool isAttackOrdered)
+        public void Unit_OutOfReach_Refused([Values] bool isAttackOrdered)
         {
             using var sim = AimWorld();
             var hero = Aimer(sim, Bolt);
             var rats = Rats(sim, At(0f, 1.5f), At(120f, 2f), At(240f, 4.2f));
             sim.Tick();
-
+            int mana = ManaOf(sim, hero);
             if (isAttackOrdered)
             {
                 sim.Queue(new ManualAttackRequest { Character = hero, Target = rats[1] });
@@ -356,49 +357,80 @@ namespace Pit.Tests.AI
             Press(sim, hero, UnitAim(rats[2]));
             sim.Tick();
 
-            AssertUsedOn(sim, hero, Bolt, isAttackOrdered ? rats[1] : rats[0]);
+            AssertNamedRefused(sim, hero, Bolt, mana, "Out of range.");
+            Assert.That(OrderOf(sim, hero).Target, Is.EqualTo(isAttackOrdered ? rats[1] : Entity.Null), "the order stays");
         }
 
-        /// <summary>The reach of a shot asks for a clear line too.</summary>
-        [Test]
-        public void Unit_BehindWall_UsualTarget()
+        /// <summary>A shot at a named enemy asks for a clear line too, and out of range that is the reason.</summary>
+        [TestCase(3f, "No clear shot.")]
+        [TestCase(4.1f, "Out of range.")]
+        public void Unit_BehindWall_Refused(float distance, string reason)
+        {
+            var content = AimSkills();
+            Skill(content, Fireball).AreaRadius = 0f;
+            Skill(content, Fireball).Range = 3f;
+            content.Locations.Find(location => location.Key == Arena).BlockedCells.Add(new int2(7, 5));
+            using var sim = AimWorld(content);
+            var hero = Aimer(sim, Fireball);
+            // To the left in the open, to the right behind the wall.
+            var rats = Rats(sim, At(180f, 3f), At(0f, distance));
+            sim.Tick();
+            int mana = ManaOf(sim, hero);
+
+            Press(sim, hero, UnitAim(rats[1]));
+            sim.Tick();
+
+            AssertNamedRefused(sim, hero, Fireball, mana, reason);
+            Assert.That(sim.Projectiles(), Is.Empty);
+        }
+
+        /// <summary>The use waits for a swing; the named enemy dies, walks off or steps behind a wall meanwhile.</summary>
+        [TestCase("dies", "No enemy there.")]
+        [TestCase("walks off", "Out of range.")]
+        [TestCase("hides", "No clear shot.")]
+        public void Unit_LostMeanwhile_Refused(string change, string reason)
         {
             var content = AimSkills();
             Skill(content, Fireball).AreaRadius = 0f;
             content.Locations.Find(location => location.Key == Arena).BlockedCells.Add(new int2(7, 5));
             using var sim = AimWorld(content);
             var hero = Aimer(sim, Fireball);
-            var rats = Rats(sim, At(0f, 3f), At(180f, 3.5f));
+            var rats = Rats(sim, At(180f, 2f), At(120f, 1.5f));
             sim.Tick();
-
-            Press(sim, hero, UnitAim(rats[0]));
-            sim.Tick();
-
-            AssertUsedOn(sim, hero, Fireball, rats[1]);
-        }
-
-        [Test]
-        public void Unit_DiedMeanwhile_UsualTarget()
-        {
-            using var sim = AimWorld();
-            var hero = Aimer(sim, Bolt);
-            var rats = Rats(sim, At(0f, 2f), At(120f, 1.5f));
-            sim.Tick();
+            int mana = ManaOf(sim, hero);
             StartSwing(sim, hero);
             Press(sim, hero, UnitAim(rats[1]));
             sim.Tick();
             Assert.That(OrderOf(sim, hero).UseAim.Unit, Is.EqualTo(rats[1]), "precondition: it waits");
 
-            sim.RequestDamage(rats[1], Lethal);
-            sim.Tick();
-            Assert.That(sim.EntityManager.Exists(rats[1]), Is.False, "precondition: dead");
-            TickUntilUsed(sim, hero, Bolt);
+            switch (change)
+            {
+                case "dies":
+                    sim.RequestDamage(rats[1], Lethal);
+                    sim.Tick();
+                    Assert.That(sim.EntityManager.Exists(rats[1]), Is.False, "precondition: dead");
+                    break;
 
-            AssertUsedOn(sim, hero, Bolt, rats[0]);
+                case "walks off":
+                    sim.Teleport(rats[1], At(45f, 5.5f));
+                    break;
+
+                default:
+                    sim.Teleport(rats[1], At(0f, 3f));
+                    break;
+            }
+
+            for (int i = 0; i < 2 * CryTicks && OrderOf(sim, hero).HasUse; i++)
+            {
+                sim.Tick();
+            }
+
+            AssertNamedRefused(sim, hero, Fireball, mana, reason);
         }
 
+        /// <summary>One of the own group, the user, an enemy of another location and nobody at all are no enemy to strike here.</summary>
         [Test]
-        public void Unit_Ally_Ignored()
+        public void Unit_NoEnemyHere_Refused([Values("friend", "user", "far enemy", "nobody")] string named)
         {
             using var sim = AimWorld();
             var hero = sim.Hire("hero", "warrior");
@@ -406,13 +438,22 @@ namespace Pit.Tests.AI
             Send(sim, hero, friend);
             sim.PutOnBar(hero, Slot, Bolt);
             sim.Teleport(friend, At(180f, 1.5f));
-            var rat = Rats(sim, At(0f, 2f))[0];
+            Rats(sim, At(0f, 2f));
+            var farEnemy = sim.SpawnEnemy("rat", "cellar", Center);
+            sim.Tick();
+            int mana = ManaOf(sim, hero);
+            var unit = named switch
+            {
+                "friend" => friend,
+                "user" => hero,
+                "far enemy" => farEnemy,
+                _ => Entity.Null,
+            };
+
+            Press(sim, hero, UnitAim(unit));
             sim.Tick();
 
-            Press(sim, hero, UnitAim(friend));
-            sim.Tick();
-
-            AssertUsedOn(sim, hero, Bolt, rat);
+            AssertNamedRefused(sim, hero, Bolt, mana, "No enemy there.");
         }
 
         /// <summary>An aimed skill takes only a place: an enemy named for it changes nothing.</summary>
@@ -586,7 +627,7 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// The area skills and shoot, which bursts, each for Cost mana; bolt; and a battle cry that swings for CryTicks.
+        /// The area skills, shoot, which bursts, and bolt, each for Cost mana; and a battle cry that swings for CryTicks.
         /// </summary>
         private ContentDefinitions AimSkills()
         {
@@ -594,7 +635,7 @@ namespace Pit.Tests.AI
             content.Skills.Add(new SkillDefinition { Key = Bolt, Target = SkillTarget.Enemy, Range = BoltRange, CooldownTicks = 10, DamagePercent = 100 });
             Skill(content, Fireball).AreaRadius = 1f;
             Skill(content, SlowCry).ImpactTicks = CryTicks;
-            foreach (string key in new[] { Sweep, Blast, Fireball })
+            foreach (string key in new[] { Sweep, Blast, Fireball, Bolt })
             {
                 Skill(content, key).ManaCost = Cost;
             }
@@ -739,6 +780,14 @@ namespace Pit.Tests.AI
         private void AssertNothingSpent(SimTestWorld sim, Entity hero, string skill, int manaBefore)
         {
             Assert.That((IsCoolingDown(sim, hero, skill), ManaOf(sim, hero)), Is.EqualTo((false, manaBefore)));
+        }
+
+        /// <summary>The use on the named unit is refused with this reason and spends nothing, and nobody else is struck.</summary>
+        private void AssertNamedRefused(SimTestWorld sim, Entity hero, string skill, int manaBefore, string reason)
+        {
+            AssertRefused(sim, hero, reason);
+            AssertNothingSpent(sim, hero, skill, manaBefore);
+            Assert.That(SwingOf(sim, hero).SkillId, Is.Not.EqualTo(new ContentId(skill)));
         }
 
         private void AssertRefused(SimTestWorld sim, Entity hero, string reason)

@@ -15,9 +15,9 @@ namespace Pit.Sim.Combat
     /// <summary>
     /// What the player pointed at when using a skill by hand. As it was clicked it waits with the use (ManualOrder.UseAim);
     /// ManualOrders then settles what counts: an intent and a swing carry a <see cref="Place"/>, within the skill's reach, only
-    /// for an aimed skill (SkillBlob.IsAimed), and for any other use <see cref="AimKind.None"/>, a named enemy or dead member being
-    /// their target. A dead member named for a skill that raises is binding: the use raises that one or is refused
-    /// (RaiseTargets.PickByHand); a named enemy that can't be reached gives way to the usual target.
+    /// for an aimed skill (SkillBlob.IsAimed), and for any other use <see cref="AimKind.None"/>, a named enemy, ally or dead member
+    /// being their target. A named one is binding for a skill that takes one (SkillBlob.TakesNamedUnit, or one that raises:
+    /// RaiseTargets.PickByHand): the use goes to it or is refused with the reason. Any other skill passes it over.
     /// Its methods are the rules of a place, for the simulation and for whoever shows the player where a use would go.
     /// </summary>
     public struct SkillAim

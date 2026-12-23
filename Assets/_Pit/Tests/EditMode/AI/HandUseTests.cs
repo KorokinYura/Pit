@@ -1287,6 +1287,178 @@ namespace Pit.Tests.AI
             Assert.That(sim.CountOf(raiser, ReviveContent.Scroll), Is.EqualTo(1));
         }
 
+        /// <summary>The ally the player names is healed though another one in range is more wounded, also when it needs no healing.</summary>
+        [Test]
+        public void HandUse_NamedAlly_HealedThoughAnotherIsMoreWounded([Values] bool isAtFullHealth)
+        {
+            using var sim = HandUseWorld(CostlyMend());
+            var (healer, _, named) = HealerAndTwo(sim);
+            if (isAtFullHealth)
+            {
+                SetHealth(sim, named, 100, 100);
+            }
+
+            Click(sim, healer, Slot, UnitAim(named));
+            sim.Tick();
+
+            AssertUsedNow(sim, healer, "mend");
+            Assert.That((SwingOf(sim, healer).Target, SwingOf(sim, healer).Aim.Kind), Is.EqualTo((named, AimKind.None)));
+        }
+
+        [Test]
+        public void HandUse_NamedAlly_TheUserItself()
+        {
+            using var sim = HandUseWorld(CostlyMend());
+            var (healer, _, _) = HealerAndTwo(sim);
+
+            Click(sim, healer, Slot, UnitAim(healer));
+            sim.Tick();
+
+            AssertUsedNow(sim, healer, "mend");
+            Assert.That(SwingOf(sim, healer).Target, Is.EqualTo(healer));
+        }
+
+        /// <summary>A named ally is binding: whatever keeps the skill from it, the wounded one in range is not healed in its place.</summary>
+        [Test]
+        public void HandUse_NamedAlly_NotToBeHealed_RefusedAndNothingSpent([Values] Unhealable reason)
+        {
+            using var sim = HandUseWorld(CostlyMend());
+            Entity stranger = default;
+            if (reason == Unhealable.OfAnotherGroup || reason == Unhealable.InAnotherLocation)
+            {
+                stranger = sim.Hire("stranger", "warrior");
+                Send(sim, reason == Unhealable.OfAnotherGroup ? "arena" : "field", stranger);
+            }
+
+            var (healer, _, named) = HealerAndTwo(sim);
+            var ordered = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+            sim.Tick();
+            switch (reason)
+            {
+                case Unhealable.Dead:
+                    sim.RequestDamage(named, 100000);
+                    sim.Tick();
+                    Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(named), Is.True, "precondition: it died");
+                    break;
+
+                case Unhealable.OutOfReach:
+                    sim.Teleport(named, new float2(1.5f, 6.5f));
+                    break;
+
+                case Unhealable.AnEnemy:
+                    named = sim.SpawnEnemy("rat", "arena", new float2(3.5f, 1.5f));
+                    sim.Tick();
+                    break;
+
+                case Unhealable.Nobody:
+                    named = Entity.Null;
+                    break;
+
+                default:
+                    named = stranger;
+                    break;
+            }
+
+            if (reason == Unhealable.OfAnotherGroup)
+            {
+                sim.Teleport(stranger, new float2(2.5f, 2.5f));
+            }
+
+            sim.Queue(new ManualAttackRequest { Character = healer, Target = ordered });
+            Click(sim, healer, Slot, UnitAim(named));
+            sim.Tick();
+
+            AssertMendRefused(sim, healer, reason == Unhealable.OutOfReach ? "Out of range." : "No ally there.");
+            Assert.That((OrderOf(sim, healer).Kind, OrderOf(sim, healer).Target), Is.EqualTo((ManualOrderKind.Attack, ordered)), "the order stays");
+        }
+
+        /// <summary>The use waits for a swing and the named ally dies or walks off meanwhile: nobody else is healed.</summary>
+        [Test]
+        public void WaitingUse_NamedAllyLostMeanwhile_RefusedAndNothingSpent([Values] bool isDead)
+        {
+            var content = CostlyMend();
+            content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = SwingTicks;
+            using var sim = HandUseWorld(content);
+            var (healer, _, named) = HealerAndTwo(sim);
+            uint landed = StartSwing(sim, healer);
+            Click(sim, healer, Slot, UnitAim(named));
+            sim.Tick();
+            Assert.That(OrderOf(sim, healer).UseAim.Unit, Is.EqualTo(named), "precondition: it waits");
+            if (isDead)
+            {
+                sim.RequestDamage(named, 100000);
+            }
+            else
+            {
+                sim.Teleport(named, new float2(1.5f, 6.5f));
+            }
+
+            TickUntil(sim, landed);
+
+            AssertMendRefused(sim, healer, isDead ? "No ally there." : "Out of range.");
+        }
+
+        /// <summary>Two named allies are told apart by their PersistentId, and a use that names one comes before one that names nobody.</summary>
+        [Test]
+        public void HandUse_NamedAllies_SameTick_OrderedByAim([Values] bool isOtherNamed, [Values] bool isReversed)
+        {
+            using var sim = HandUseWorld(CostlyMend());
+            var (healer, mostWounded, named) = HealerAndTwo(sim);
+            var aims = new[] { UnitAim(named), isOtherNamed ? UnitAim(mostWounded) : default };
+
+            Click(sim, healer, Slot, aims[isReversed ? 1 : 0]);
+            Click(sim, healer, Slot, aims[isReversed ? 0 : 1]);
+            sim.Tick();
+
+            AssertUsedNow(sim, healer, "mend");
+            Assert.That(SwingOf(sim, healer).Target, Is.EqualTo(named));
+            Assert.That(Rejections(sim), Is.EqualTo(new[] { "Already using a slot." }));
+        }
+
+        /// <summary>Why the skill can't heal the unit the player named.</summary>
+        public enum Unhealable
+        {
+            Dead,
+            OutOfReach,
+            OfAnotherGroup,
+            InAnotherLocation,
+            AnEnemy,
+            Nobody,
+        }
+
+        /// <summary>
+        /// A hero at the arena's entry with mend in <see cref="Slot"/> and two members of its group in the skill's range: the most
+        /// wounded of the three, and the one to name, which has the lower id.
+        /// </summary>
+        private (Entity Healer, Entity MostWounded, Entity Named) HealerAndTwo(SimTestWorld sim)
+        {
+            var named = sim.Hire("named", "warrior");
+            var mostWounded = sim.Hire("most wounded", "warrior");
+            var healer = sim.Hire("healer", "warrior");
+            Send(sim, "arena", healer, mostWounded, named);
+            sim.Teleport(healer, new float2(1.5f, 1.5f));
+            sim.Teleport(mostWounded, new float2(1.5f, 2.5f));
+            sim.Teleport(named, new float2(2.5f, 1.5f));
+            SetHealth(sim, mostWounded, 20, 100);
+            SetHealth(sim, named, 50, 100);
+            PutSkill(sim, healer, Slot, "mend");
+            return (healer, mostWounded, named);
+        }
+
+        /// <summary>Refused for this reason: nobody is healed, and the mana and the cooldown are kept.</summary>
+        private void AssertMendRefused(SimTestWorld sim, Entity healer, string reason)
+        {
+            AssertRefused(sim, healer, reason);
+            AssertNotUsed(sim, healer, "mend");
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(healer).Current, Is.EqualTo(sim.EntityManager.GetComponentData<FinalStats>(healer).Value.MaxMana), "no mana");
+            Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(healer)).IsReady(new ContentId("mend"), sim.CurrentTick), Is.True, "no cooldown");
+        }
+
+        private SkillAim UnitAim(Entity unit)
+        {
+            return new SkillAim { Kind = AimKind.Unit, Unit = unit };
+        }
+
         /// <summary>The test content and "mend", a skill that heals an ally within 3.</summary>
         private ContentDefinitions Content()
         {
@@ -1312,6 +1484,14 @@ namespace Pit.Tests.AI
         private ContentDefinitions CostlyWhirlwind(ContentDefinitions content)
         {
             content.Skills.Find(skill => skill.Key == "whirlwind").ManaCost = 8;
+            return content;
+        }
+
+        /// <summary>The content with a mend that costs 8 mana.</summary>
+        private ContentDefinitions CostlyMend()
+        {
+            var content = Content();
+            content.Skills.Find(skill => skill.Key == "mend").ManaCost = 8;
             return content;
         }
 
