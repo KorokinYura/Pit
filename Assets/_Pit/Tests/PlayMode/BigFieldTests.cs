@@ -185,7 +185,7 @@ namespace Pit.Tests.PlayMode
             yield return view.Settle(() => frames.Next(false));
 
             var offsets = view.CellOffsets();
-            var border = new BorderScenery(drawn!, _game.Outline(), watched.Size);
+            var border = new BorderScenery(drawn!, _game.Outline(), watched.Size, _game.Tufts());
             var middle = border.FullestCell(offsets);
             int fieldIndex = watched.Index;
             StandGroupBy(watched.Group, _game.NavGrid(_game.FindLocation(fieldIndex)), middle);

@@ -1,8 +1,8 @@
 // What sorts on the units' layer: a map's Walls and Decor and, with no wind in their material (SortedSpriteMaterial), the
-// units and projectiles among them; and the short tufts on the ground layer (TuftLayers). Drawn as the sprite's default material draws it, but the pixels of a sprite with
-// a sway mask (its secondary texture _SwayMask, docs/architecture/maps.md) are moved by the wind, by whole texels along
-// their row; without a mask nothing moves. Taken from Sprite-Lit-Default.shader of URP 17.6.0, the maps' painted material,
-// its Universal2D pass only, as SpriteFlash.shader. Other differences from it:
+// units and projectiles among them; and the short tufts, one mesh on the ground layer (TuftLayers). Drawn as the sprite's
+// default material draws it, but the pixels of a sprite with a sway mask (its secondary texture _SwayMask,
+// docs/architecture/maps.md) are moved by the wind, by whole texels along their row; without a mask nothing moves. Taken
+// from Sprite-Lit-Default.shader of URP 17.6.0, the maps' painted material, its Universal2D pass only, as SpriteFlash.shader. Other differences from it:
 // - left out: skinning, the debug views and the legacy properties (_RendererColor, _AlphaTex, _EnableExternalAlpha);
 // - ZWrite is always off, not a property (_ZWrite, off by default there): the sprites are sorted, not depth-tested;
 // - GPU instancing is left out: with it, tiles from an atlas were drawn with other tiles' sprites.
@@ -20,8 +20,8 @@ Shader "Pit/Plant"
         _WindTime ("Wind Time (s)", Float) = 0
         _WindFlow ("Wind Flow (tiles)", Float) = 0
         _WindGustSize ("Wind Gust Size (tiles)", Vector) = (1.5, 0.95, 0, 0)
-        // Only for a tilemap drawn in chunks (Wind.CreateMaterial): its one sprite's size (xy) and pivot from the lower left (zw), in
-        // units; 0 where every sprite has a matrix of its own.
+        // Only for a mesh of many quads of one sprite (Wind.CreateMaterial): the sprite's size (xy) and pivot from the lower left
+        // (zw), in units; 0 where every sprite has a matrix of its own.
         [HideInInspector] _SpriteFrame ("Sprite Frame", Vector) = (0, 0, 0, 0)
         [HideInInspector] _Color ("Tint", Color) = (1, 1, 1, 1)
     }
@@ -121,7 +121,7 @@ Shader "Pit/Plant"
 
                 // The tile's pivot: the whole plant bends in the gust at its foot.
                 float2 foot = GetObjectToWorldMatrix()._m03_m13;
-                // Tiles drawn in one chunk share its matrix: back from the corner to the pivot, on the seed's grid, where the tiles
+                // The quads of one mesh share its matrix: back from the corner to the pivot, on the seed's grid, where the tiles
                 // of a map stand, so all corners agree to the last bit.
                 if (_SpriteFrame.x > 0)
                 {

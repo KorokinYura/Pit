@@ -66,15 +66,16 @@ namespace Pit.Presentation.Map
         }
 
         /// <summary>
-        /// A material for a tilemap that holds one sprite only and is drawn in chunks: its tiles share the tilemap's matrix, so
-        /// the shader finds each one's foot from the sprite's size and pivot. The sprite is upright and its whole texture. The
-        /// wind writes to it until <see cref="Release"/>.
+        /// A material for many quads of one sprite in one mesh: they share the mesh's matrix, so the shader finds each one's foot
+        /// from the sprite's size and pivot, and nobody but the material names the texture. The sprite is
+        /// upright and its whole texture. The wind writes to it until <see cref="Release"/>.
         /// </summary>
         public Material CreateMaterial(Sprite sprite)
         {
             var material = new Material(_config.PlantMaterial) { name = sprite.name };
             var size = sprite.rect.size / sprite.pixelsPerUnit;
             var pivot = sprite.pivot / sprite.pixelsPerUnit;
+            material.mainTexture = sprite.texture;
             material.SetVector(_frameId, new Vector4(size.x, size.y, pivot.x, pivot.y));
             var textures = new SecondarySpriteTexture[sprite.GetSecondaryTextureCount()];
             sprite.GetSecondaryTextures(textures);

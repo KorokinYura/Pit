@@ -18,7 +18,7 @@ namespace Pit.Presentation.Map
     /// The drawn instance's Zones tilemap renderer is disabled, so spawn zones are never drawn in play, and its blending ground
     /// tiles (those with a blend set, see maps.md) blend into the grass (<see cref="GroundBlend"/>, built once per drawn map, its runtime tiles destroyed with the map).
     /// Its Walls and Decor are drawn with the <see cref="Wind"/>'s material, so their plants sway; Decor's short tufts of grass are
-    /// drawn together, on tilemaps of their own (<see cref="TuftLayers"/>).
+    /// drawn together, in one mesh (<see cref="TuftLayers"/>).
     /// Without the content singleton the watched location freezes and the map stays as drawn.
     /// </summary>
     public sealed class MapView : IDisposable

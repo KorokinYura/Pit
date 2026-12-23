@@ -11,7 +11,7 @@ namespace Pit.Tests.PlayMode
     /// The tiles of a drawn map and of the scenery past it, counted over a screen's cells: the Walls and Decor of the map's own
     /// cells, and past them the edge's props (on the drawn Walls too) and its ground. Reads the drawn tilemaps, so a repaint
     /// moves what it finds. Walls, Decor and the edge's props are drawn one sprite at a time; the ground and the short tufts of
-    /// grass (<see cref="DrawnTufts"/>) are not, so they are counted but don't choose the screen.
+    /// grass (<see cref="PaintedTufts"/>) are not, so they are counted but don't choose the screen.
     /// </summary>
     public sealed class BorderScenery
     {
@@ -23,14 +23,14 @@ namespace Pit.Tests.PlayMode
         private readonly LocationMap _map;
         private readonly MapOutline _outline;
         private readonly int2 _size;
-        private readonly DrawnTufts _tufts;
+        private readonly PaintedTufts _tufts;
 
-        public BorderScenery(LocationMap map, MapOutline outline, int2 size)
+        public BorderScenery(LocationMap map, MapOutline outline, int2 size, PaintedTufts tufts)
         {
             _map = map;
             _outline = outline;
             _size = size;
-            _tufts = new DrawnTufts(map);
+            _tufts = tufts;
         }
 
         /// <summary>

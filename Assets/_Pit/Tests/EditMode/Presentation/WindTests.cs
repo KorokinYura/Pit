@@ -163,7 +163,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_config.PlantMaterial != null, Is.True, "the asset stays");
         }
 
-        /// <summary>For a tilemap of one sprite, drawn in chunks: the shader needs the sprite's mask, size and pivot from the material.</summary>
+        /// <summary>For many quads of one sprite in one mesh: the shader needs the sprite's texture, mask, size and pivot from the material.</summary>
         [Test]
         public void CreateMaterial_KnowsItsSprite()
         {
@@ -171,6 +171,7 @@ namespace Pit.Tests.Presentation
             var material = _wind.CreateMaterial(sprite);
 
             Assert.That(material.shader, Is.SameAs(_config.PlantMaterial.shader));
+            Assert.That(material.mainTexture, Is.SameAs(sprite.texture));
             Assert.That(material.GetTexture("_SwayMask"), Is.Not.Null);
             Assert.That(material.GetTexture("_SwayMask").name, Is.EqualTo("grass_tuft_a_sway"));
             // 64×44 pixels at 64 per unit, the pivot in the middle, 16 above the bottom.

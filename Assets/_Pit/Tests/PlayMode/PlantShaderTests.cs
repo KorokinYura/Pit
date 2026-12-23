@@ -7,6 +7,7 @@ using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
 using Pit.Sim.Content;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.Tilemaps;
@@ -27,8 +28,8 @@ namespace Pit.Tests.PlayMode
         private const int TexelsPerUnit = 64;
         // Cells between two tiles: their pictures never overlap.
         private const int Apart = 3;
-        // Cells on both axes past any chunk of a tilemap (TilemapRenderer.chunkSize is 32).
-        private const int ChunkApart = 33;
+        // Cells on both axes to a tuft far across the map.
+        private const int FarApart = 33;
         // Whole screen pixels per texel, with one in the texel's middle that shares no edge with another texel.
         private const float CleanScale = 5f;
         // Texels of the picture around the tiles' feet.
@@ -372,9 +373,10 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The short tufts are drawn many at a time (<see cref="TuftLayers"/>), so the shader finds each one's foot without a
-        /// matrix of its own: tufts of one tile, two side by side and one far off in another chunk, on a map far from the
-        /// origin, look as they do one sprite each, to the pixel.
+        /// The short tufts are one mesh (<see cref="TuftLayers"/>), so the shader finds each one's foot without a matrix of its
+        /// own: tufts side by side, one over another and far apart, one of them tinted, on a map far from the origin, look as
+        /// they do one sprite each, to the pixel. Of those that overlap the nearer one's kind comes later by name: the kinds are
+        /// drawn in that order.
         /// </summary>
         [UnityTest]
         public IEnumerator TuftsDrawnTogether_LookAsOneByOne()
@@ -382,27 +384,28 @@ namespace Pit.Tests.PlayMode
             yield return StandTufts();
             var oneByOne = _tilemap.GetComponent<TilemapRenderer>();
             var config = CreateStrongWind();
-            using var wind = new Wind(config, new ViewDestroyer());
-            var tufts = new TuftLayers(config, wind);
+            var destroyer = new ViewDestroyer();
+            using var wind = new Wind(config, destroyer);
+            var tufts = new TuftLayers(config, wind, destroyer);
             var moved = new int[_cells.Count];
             try
             {
                 var together = DrawTogether(tufts);
                 foreach (float scale in new[] { 1f, 1.4f })
                 {
-                    Show(together, false);
+                    together.enabled = false;
                     oneByOne.enabled = true;
                     yield return null;
                     var still = Photograph(_spriteLit, scale);
                     for (int step = 0; step < 4; step++)
                     {
                         wind.Sync(7.3f);
-                        Show(together, false);
+                        together.enabled = false;
                         oneByOne.enabled = true;
                         yield return null;
                         var wanted = Photograph(wind.PlantMaterial, scale);
                         oneByOne.enabled = false;
-                        Show(together, true);
+                        together.enabled = true;
                         yield return null;
                         var drawn = Photograph(wind.PlantMaterial, scale);
 
@@ -413,6 +416,12 @@ namespace Pit.Tests.PlayMode
                         }
                     }
                 }
+
+                yield return PrintDraws(wind.PlantMaterial, "one mesh");
+                together.enabled = false;
+                yield return PrintDraws(wind.PlantMaterial, "nothing");
+                oneByOne.enabled = true;
+                yield return PrintDraws(wind.PlantMaterial, "one by one");
             }
             finally
             {
@@ -422,14 +431,22 @@ namespace Pit.Tests.PlayMode
             Assert.That(moved, Has.All.GreaterThan(50), "the wind bends the tufts");
         }
 
-        /// <summary>Three tufts of one tile on a map far from the origin: one, one far off in another chunk, and one nearer than the first and over it in part.</summary>
+        /// <summary>
+        /// Tufts on a map far from the origin: one with a nearer one of its kind partly over it, and, far off, one of each kind,
+        /// each nearer than the one before and partly over it. The first is tinted. The cells are half a map's: on a map the
+        /// shipped tufts of two cells side by side share no pixel, and which covers which would not show.
+        /// </summary>
         private IEnumerator StandTufts()
         {
             yield return Stand();
-            var tuft = FindTile("grass_tuft_a_tile");
-            Place(tuft);
-            Place(tuft, ChunkApart);
-            _tilemap.SetTile(_cells[0] + Vector3Int.down, tuft);
+            _tilemap.transform.parent.GetComponent<Grid>().cellSize = new Vector3(0.5f, 0.25f, 1f);
+            var first = FindTile("grass_tuft_a_tile");
+            Place(first);
+            Place(first, FarApart);
+            _tilemap.SetTile(_cells[0] + Vector3Int.down, first);
+            _tilemap.SetTile(_cells[1] + Vector3Int.down, FindTile("grass_tuft_b_tile"));
+            _tilemap.SetTile(_cells[1] + new Vector3Int(-1, -1, 0), FindTile("grass_tuft_c_tile"));
+            Paint(0, new Color(0.6f, 0.4f, 0.8f, 1f));
             _tilemap.transform.parent.position = new Vector3(-90.25f, 80.5f, 0f);
             Assert.That(_tilemap.GetComponent<TilemapRenderer>().mode, Is.EqualTo(TilemapRenderer.Mode.Individual), "precondition: as the maps' Decor");
         }
@@ -444,29 +461,28 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>A copy of the row's grid whose tufts are drawn together, for the row's camera.</summary>
-        private List<TilemapRenderer> DrawTogether(TuftLayers tufts)
+        private MeshRenderer DrawTogether(TuftLayers tufts)
         {
             var copy = Track(Object.Instantiate(_tilemap.transform.parent.gameObject));
             var map = copy.AddComponent<LocationMap>();
             map.Decor = copy.GetComponentInChildren<Tilemap>();
+            // The copy's tiles start with their own colors.
+            Paint(map.Decor, 0, _tilemap.GetColor(_cells[0]));
             tufts.Draw(map);
-            var layers = ShowToCamera(map);
-            Assert.That(layers, Is.Not.Empty);
             Assert.That(map.Decor.GetUsedTilesCount(), Is.Zero, "every tuft left Decor");
-            return layers;
+            var together = copy.GetComponentInChildren<MeshRenderer>();
+            together.gameObject.layer = EmptyLayer;
+            return together;
         }
 
-        /// <summary>The map's tilemaps with tufts, seen by the row's camera from here on.</summary>
-        private List<TilemapRenderer> ShowToCamera(LocationMap map)
+        /// <summary>Prints the draw calls of a frame with one picture of the row; "nothing" is what the frame draws besides.</summary>
+        private IEnumerator PrintDraws(Material material, string what)
         {
-            var layers = new DrawnTufts(map).Tilemaps.Select(tilemap => tilemap.GetComponent<TilemapRenderer>()).ToList();
-            layers.ForEach(layer => layer.gameObject.layer = EmptyLayer);
-            return layers;
-        }
-
-        private void Show(List<TilemapRenderer> layers, bool isShown)
-        {
-            layers.ForEach(layer => layer.enabled = isShown);
+            yield return null;
+            using var draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
+            Photograph(material, 1f);
+            yield return null;
+            TestContext.WriteLine($"[Tufts] {what}: {draws.LastValue} draw calls");
         }
 
         private int CountDifferent(Picture wanted, Picture drawn)
@@ -551,8 +567,13 @@ namespace Pit.Tests.PlayMode
         /// <summary>A tile's color, as the fade over a unit and the dark past the map set it.</summary>
         private void Paint(int tile, Color color)
         {
-            _tilemap.RemoveTileFlags(_cells[tile], TileFlags.LockColor);
-            _tilemap.SetColor(_cells[tile], color);
+            Paint(_tilemap, tile, color);
+        }
+
+        private void Paint(Tilemap tilemap, int tile, Color color)
+        {
+            tilemap.RemoveTileFlags(_cells[tile], TileFlags.LockColor);
+            tilemap.SetColor(_cells[tile], color);
         }
 
         private void SetWind(float strength, float time, float flow)

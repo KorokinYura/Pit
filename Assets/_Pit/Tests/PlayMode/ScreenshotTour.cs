@@ -2105,7 +2105,7 @@ namespace Pit.Tests.PlayMode
 
             var map = _game.Container.Resolve<MapView>().Instance;
             Assert.That(map, Is.Not.Null, "the map is drawn");
-            var scenery = new BorderScenery(map!, _game.Outline(), _game.Container.Resolve<WatchedLocation>().Size);
+            var scenery = new BorderScenery(map!, _game.Outline(), _game.Container.Resolve<WatchedLocation>().Size, _game.Tufts());
             Assert.That(scenery.CountOver(view.MiddleCell, view.CellOffsets()).EdgeProps, Is.GreaterThan(0), $"{name}: the forest past the map is on the screen");
             Shoot(name);
         }

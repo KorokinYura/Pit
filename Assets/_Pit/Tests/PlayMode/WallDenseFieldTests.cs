@@ -320,7 +320,7 @@ namespace Pit.Tests.PlayMode
 
             var reachable = WalkableCells(grid, characterCell);
             var offsets = view.CellOffsets();
-            var border = new BorderScenery(map, _game.Outline(), grid.Size);
+            var border = new BorderScenery(map, _game.Outline(), grid.Size, _game.Tufts());
             var middle = isAtBorder ? border.FullestCell(offsets) : MostProps(map, reachable, grid.Size, offsets);
             view.LookAt((float2)middle + 0.5f);
             yield return view.Settle(() => frames.Next(false));
@@ -346,7 +346,7 @@ namespace Pit.Tests.PlayMode
             var cameraStart = scene.Camera.transform.position;
             int walls = CountTiles(map.Walls, screen);
             int decor = CountTiles(map.Decor, screen);
-            int tufts = new DrawnTufts(map).CountOn(screen);
+            int tufts = _game.Tufts().CountOn(screen);
 
             var projectiles = container.Resolve<ProjectileViews>();
             int fewestArrows = int.MaxValue;

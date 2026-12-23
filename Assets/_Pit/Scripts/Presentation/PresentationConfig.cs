@@ -75,7 +75,7 @@ namespace Pit.Presentation
         [Tooltip("Draws every map's Walls and Decor in play, so the wind bends the plants on them (Plant.shader), and the short tufts of grass on the ground layer (TuftOrder); a prop without a sway mask stands still. The units and projectiles among them are drawn with it too, without wind. GPU instancing stays off. Play uses copies (Wind, with the values below; SortedSpriteMaterial).")]
         public Material PlantMaterial = null!;
 
-        [Tooltip("Order of the first tilemap of short tufts of grass on the ground layer (MapTile.IsTuft); each further tuft tile on the map lies one order above the one before. All above every map's Ground and blend orders and below EdgeShadeOrder.")]
+        [Tooltip("Order of the short tufts of grass (MapTile.IsTuft), one mesh, on the ground layer: above every map's Ground and blend orders, below EdgeShadeOrder.")]
         public int TuftOrder;
 
         [Header("Wind")]
@@ -98,7 +98,7 @@ namespace Pit.Presentation
         public AnimationCurve EdgeFade = null!;
         [Tooltip("The shade over the ground past the outline: an unlit sprite material drawing vertex colors, white itself.")]
         public Material EdgeShadeMaterial = null!;
-        [Tooltip("Order of that shade on the ground layer: above every map's Ground, blend and tuft orders (TuftOrder), below EdgeWallsOrder.")]
+        [Tooltip("Order of that shade on the ground layer: above every map's Ground and blend orders and TuftOrder, below EdgeWallsOrder.")]
         public int EdgeShadeOrder;
         [Tooltip("Order of a hall's walls past the map on the ground layer: above EdgeShadeOrder, below PathOrder, so paths, loot, shadows and units are drawn whole over them.")]
         public int EdgeWallsOrder;

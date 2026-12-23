@@ -218,7 +218,7 @@ namespace Pit.Tests.PlayMode
             var screen = OnScreenCells(scene, projection, watched.Size);
             int walls = screen.Count(cell => map.Walls.HasTile(new Vector3Int(cell.x, cell.y, 0)));
             int decor = screen.Count(cell => map.Decor.HasTile(new Vector3Int(cell.x, cell.y, 0)));
-            int tufts = new DrawnTufts(map).CountOn(screen);
+            int tufts = _game.Tufts().CountOn(screen);
             var building = BuildingOnScreen(map, scene);
             yield return UseMouse();
             var hovered = container.Resolve<HoveredBuilding>();

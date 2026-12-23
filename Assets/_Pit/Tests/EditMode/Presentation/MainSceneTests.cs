@@ -392,40 +392,27 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// What lies on the ground layer over a map's floor and its blends, the lowest first, each with the first and the last
-        /// order it uses: the darkness covers the tufts, and a hall's walls hide no path, an item on a path or in an aimed skill's shape stays seen, and a
-        /// unit's shadow falls on all of it. What gets an order on this layer goes into this list.
+        /// What lies on the ground layer over a map's floor and its blends, the lowest first: the darkness covers the
+        /// tufts, and a hall's walls hide no path, an item on a path or in an aimed skill's shape stays seen, and a unit's shadow
+        /// falls on all of it. What gets an order on this layer goes into this list.
         /// </summary>
         [Test]
         public void GroundLayerOrders_InSequence_NoneShared()
         {
             var config = new ShippedPresentation().LoadConfig();
-            int tuftTiles = 0;
-            foreach (var asset in new ShippedContent().LoadCatalog().Assets)
+            var orders = new (string Name, int Order)[]
             {
-                if (asset is LocationAsset { Map: { } map })
-                {
-                    var used = new TileBase[map.Decor.GetUsedTilesCount()];
-                    map.Decor.GetUsedTilesNonAlloc(used);
-                    tuftTiles = Math.Max(tuftTiles, used.Count(tile => tile is MapTile { IsTuft: true }));
-                }
-            }
-
-            Assert.That(tuftTiles, Is.GreaterThan(0), "precondition: a shipped map has tufts");
-            var orders = new (string Name, int First, int Last)[]
-            {
-                // One order per tuft tile of the map (TuftLayers).
-                ("tufts", config.TuftOrder, config.TuftOrder + tuftTiles - 1),
-                ("darkness past the map", config.EdgeShadeOrder, config.EdgeShadeOrder),
-                ("a hall's walls", config.EdgeWallsOrder, config.EdgeWallsOrder),
-                ("paths", config.PathOrder, config.PathOrder),
-                ("the aimed skill's shape", config.AimOrder, config.AimOrder),
-                ("loot", config.LootOrder, config.LootOrder),
-                ("shadows", config.ShadowOrder, config.ShadowOrder),
+                ("tufts", config.TuftOrder),
+                ("darkness past the map", config.EdgeShadeOrder),
+                ("a hall's walls", config.EdgeWallsOrder),
+                ("paths", config.PathOrder),
+                ("the aimed skill's shape", config.AimOrder),
+                ("loot", config.LootOrder),
+                ("shadows", config.ShadowOrder),
             };
             for (int i = 1; i < orders.Length; i++)
             {
-                Assert.That(orders[i].First, Is.GreaterThan(orders[i - 1].Last), $"{orders[i].Name} above {orders[i - 1].Name}");
+                Assert.That(orders[i].Order, Is.GreaterThan(orders[i - 1].Order), $"{orders[i].Name} above {orders[i - 1].Name}");
             }
         }
 

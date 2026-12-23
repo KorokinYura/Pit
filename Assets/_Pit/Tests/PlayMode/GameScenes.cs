@@ -376,9 +376,20 @@ namespace Pit.Tests.PlayMode
         /// <summary>How the watched location, or the hub, ends past its map.</summary>
         public LocationEdges Edges()
         {
+            return DrawnLocation().Edges;
+        }
+
+        /// <summary>The short tufts of the watched location's map, or the hub's.</summary>
+        public PaintedTufts Tufts()
+        {
+            return new PaintedTufts(DrawnLocation().Map!);
+        }
+
+        private LocationAsset DrawnLocation()
+        {
             var watched = Container.Resolve<WatchedLocation>();
             Assert.That(Container.Resolve<ContentAssetIndex>().TryGetLocation(watched.Id, out var asset), Is.True, "the drawn location has an asset");
-            return asset!.Edges;
+            return asset!;
         }
 
         /// <summary>

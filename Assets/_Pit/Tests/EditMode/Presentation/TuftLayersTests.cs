@@ -7,12 +7,13 @@ using Pit.Presentation.Map;
 using Pit.Tests.Support;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Tilemaps;
 
 namespace Pit.Tests.Presentation
 {
     /// <summary>
-    /// A drawn map's short tufts leave Decor for a tilemap per tuft tile, drawn in chunks. The shipped maps: MapViewTests;
+    /// A drawn map's short tufts leave Decor for one mesh, a submesh per tuft tile. The shipped maps: MapViewTests;
     /// that the picture stays the same: PlantShaderTests (PlayMode).
     /// </summary>
     public sealed class TuftLayersTests
@@ -33,7 +34,7 @@ namespace Pit.Tests.Presentation
             _config = Object.Instantiate(new ShippedPresentation().LoadConfig());
             _config.TuftOrder = 6;
             _wind = new Wind(_config, new ViewDestroyer());
-            _tufts = new TuftLayers(_config, _wind);
+            _tufts = new TuftLayers(_config, _wind, new ViewDestroyer());
             _tuftA = CreateTuft("tuft_a_tile");
             _tuftB = CreateTuft("tuft_b_tile");
         }
@@ -48,7 +49,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void Draw_TuftsLeaveDecor_OneTilemapPerTile()
+        public void Draw_TuftsLeaveDecor_OneMesh()
         {
             var map = _maps.Create(_size);
             _maps.PaintDecor(map, new int2(1, 1));
@@ -59,52 +60,71 @@ namespace Pit.Tests.Presentation
             _tufts.Draw(map);
 
             Assert.That(CellsOf(map.Decor), Is.EqualTo(new[] { new Vector3Int(1, 1, 0) }), "only the bush stays");
-            Assert.That(Layers(map), Has.Count.EqualTo(2));
-            Assert.That(CellsOf(Layer(map, _tuftA)), Is.EquivalentTo(new[] { new Vector3Int(2, 1, 0), new Vector3Int(4, 5, 0) }));
-            Assert.That(CellsOf(Layer(map, _tuftB)), Is.EqualTo(new[] { new Vector3Int(0, 3, 0) }));
-            Assert.That(Layer(map, _tuftA).GetTile(new Vector3Int(2, 1, 0)), Is.SameAs(_tuftA));
+            Assert.That(map.GetComponentsInChildren<MeshRenderer>(), Has.Length.EqualTo(1));
+            var drawn = new DrawnTufts(map);
+            Assert.That(drawn.Kinds, Has.Count.EqualTo(2));
+            Assert.That(KindOf(drawn, _tuftA).Cells, Is.EquivalentTo(new[] { new Vector3Int(2, 1, 0), new Vector3Int(4, 5, 0) }));
+            Assert.That(KindOf(drawn, _tuftB).Cells, Is.EqualTo(new[] { new Vector3Int(0, 3, 0) }));
         }
 
         [Test]
-        public void Draw_LayersLieOnTheGround()
+        public void Draw_MeshLiesOnTheGround()
         {
             var map = _maps.Create(_size);
-            var decor = map.Decor.gameObject.AddComponent<TilemapRenderer>();
-            decor.sortOrder = TilemapRenderer.SortOrder.BottomLeft;
+            map.transform.position = new Vector3(3f, -2f, 0f);
             map.Decor.tileAnchor = new Vector3(0.25f, 0.75f, 0f);
-            var cell = new int2(3, 2);
-            _maps.Paint(map.Decor, cell, _tuftA);
-            var place = map.Decor.GetCellCenterWorld(new Vector3Int(cell.x, cell.y, 0));
+            _maps.Paint(map.Decor, new int2(3, 2), _tuftA);
 
             _tufts.Draw(map);
 
-            var layer = Layer(map, _tuftA);
-            Assert.That(layer.GetCellCenterWorld(new Vector3Int(cell.x, cell.y, 0)), Is.EqualTo(place));
-            Assert.That(layer.tileAnchor, Is.EqualTo(map.Decor.tileAnchor));
-            var renderer = layer.GetComponent<TilemapRenderer>();
-            Assert.That(renderer.mode, Is.EqualTo(TilemapRenderer.Mode.Chunk));
-            Assert.That(renderer.sortOrder, Is.EqualTo(TilemapRenderer.SortOrder.TopRight), "the farthest first, whatever Decor's own");
+            var drawn = new DrawnTufts(map);
+            Assert.That(KindOf(drawn, _tuftA).Cells, Is.EqualTo(new[] { new Vector3Int(3, 2, 0) }));
+            var renderer = drawn.Renderer!;
+            Assert.That(renderer.transform.localToWorldMatrix, Is.EqualTo(map.Decor.transform.localToWorldMatrix));
             Assert.That(renderer.sortingLayerName, Is.EqualTo(_config.GroundLayer));
             Assert.That(renderer.sortingOrder, Is.EqualTo(_config.TuftOrder));
+            Assert.That(renderer.shadowCastingMode, Is.EqualTo(ShadowCastingMode.Off));
+            Assert.That(renderer.receiveShadows, Is.False);
+            Assert.That(renderer.lightProbeUsage, Is.EqualTo(LightProbeUsage.Off));
         }
 
-        /// <summary>One order each, or which of two tiles is on top could change from frame to frame.</summary>
+        /// <summary>Within a tile's tufts a later triangle covers an earlier one, so the nearer tuft must come later.</summary>
+        [Test]
+        public void Draw_TheFarthestFirst()
+        {
+            var map = _maps.Create(_size);
+            foreach (var cell in new[] { new int2(2, 2), new int2(1, 2), new int2(2, 1), new int2(1, 1), new int2(3, 3) })
+            {
+                _maps.Paint(map.Decor, cell, _tuftA);
+            }
+
+            _tufts.Draw(map);
+
+            var cells = KindOf(new DrawnTufts(map), _tuftA).Cells;
+            Assert.That(cells, Has.Count.EqualTo(5));
+            foreach (var (far, near) in new[] { ((3, 3), (2, 2)), ((2, 2), (1, 2)), ((2, 2), (2, 1)), ((1, 2), (1, 1)), ((2, 1), (1, 1)) })
+            {
+                Assert.That(cells.IndexOf(new Vector3Int(far.Item1, far.Item2, 0)), Is.LessThan(cells.IndexOf(new Vector3Int(near.Item1, near.Item2, 0))), $"{far} before {near}");
+            }
+        }
+
+        /// <summary>A fixed order of the tiles, or which of two is on top would change from map to map.</summary>
         [Test]
         public void Draw_OrdersByName_WhateverIsMetFirst()
         {
             var map = _maps.Create(_size);
             _maps.Paint(map.Decor, new int2(0, 0), _tuftB);
+            _maps.Paint(map.Decor, new int2(5, 5), _tuftB);
             _maps.Paint(map.Decor, new int2(0, 3), _tuftA);
 
             _tufts.Draw(map);
 
-            Assert.That(Layer(map, _tuftA).GetComponent<TilemapRenderer>().sortingOrder, Is.EqualTo(_config.TuftOrder));
-            Assert.That(Layer(map, _tuftB).GetComponent<TilemapRenderer>().sortingOrder, Is.EqualTo(_config.TuftOrder + 1));
+            Assert.That(new DrawnTufts(map).Kinds.Select(kind => kind.Material.mainTexture), Is.EqualTo(new[] { _tuftA.sprite.texture, _tuftB.sprite.texture }));
         }
 
-        /// <summary>The sway mask and the foot are the sprite's own, so each tile has a material, which the wind moves.</summary>
+        /// <summary>The texture, the sway mask and the foot are the sprite's own, so each tile has a material, which the wind moves.</summary>
         [Test]
-        public void Draw_EachLayerHasItsOwnMaterial()
+        public void Draw_EachTileHasItsOwnMaterial()
         {
             var map = _maps.Create(_size);
             _maps.Paint(map.Decor, new int2(2, 1), _tuftA);
@@ -113,8 +133,8 @@ namespace Pit.Tests.Presentation
             _tufts.Draw(map);
             _wind.Sync(0.05f);
 
-            var materials = Layers(map).Select(MaterialOf).ToList();
-            Assert.That(materials, Is.Unique);
+            var materials = new DrawnTufts(map).Kinds.Select(kind => kind.Material).ToList();
+            Assert.That(materials, Has.Count.EqualTo(2).And.Unique);
             foreach (var material in materials)
             {
                 Assert.That(material, Is.Not.SameAs(_wind.PlantMaterial));
@@ -131,14 +151,16 @@ namespace Pit.Tests.Presentation
             var dark = new Color(0.5f, 0.25f, 0f, 1f);
             _tuftA.flags = TileFlags.LockColor;
             map.Decor.SetTile(new TileChangeData(cell, _tuftA, dark, Matrix4x4.identity), true);
+            _maps.Paint(map.Decor, new int2(3, 1), _tuftA);
 
             _tufts.Draw(map);
 
-            // A tile's color is a byte per channel.
-            var drawn = Layer(map, _tuftA).GetColor(cell);
-            Assert.That(drawn.r, Is.EqualTo(dark.r).Within(0.01f));
-            Assert.That(drawn.g, Is.EqualTo(dark.g).Within(0.01f));
-            Assert.That(drawn.b, Is.EqualTo(dark.b).Within(0.01f));
+            var kind = KindOf(new DrawnTufts(map), _tuftA);
+            var drawn = kind.Colors[kind.Cells.IndexOf(cell)];
+            Assert.That(drawn.r, Is.EqualTo(dark.linear.r).Within(1e-5f));
+            Assert.That(drawn.g, Is.EqualTo(dark.linear.g).Within(1e-5f));
+            Assert.That(drawn.b, Is.EqualTo(dark.linear.b).Within(1e-5f));
+            Assert.That(kind.Colors[kind.Cells.IndexOf(new Vector3Int(3, 1, 0))], Is.EqualTo(Color.white));
         }
 
         [Test]
@@ -153,32 +175,33 @@ namespace Pit.Tests.Presentation
 
             Assert.That(map.Decor.GetTile(cell), Is.SameAs(_tuftA));
             Assert.That(map.Decor.GetTransformMatrix(cell), Is.EqualTo(mirrored));
-            Assert.That(Layers(map), Is.Empty);
+            Assert.That(new DrawnTufts(map).Renderer, Is.Null);
         }
 
         [Test]
-        public void NoTuft_NoLayer()
+        public void NoTuft_NoMesh()
         {
             var map = _maps.Create(_size);
             _maps.PaintDecor(map, new int2(1, 1));
 
             _tufts.Draw(map);
 
-            Assert.That(Layers(map), Is.Empty);
+            Assert.That(new DrawnTufts(map).Renderer, Is.Null);
             Assert.That(CellsOf(map.Decor), Has.Count.EqualTo(1));
         }
 
         [Test]
-        public void Clear_DestroysTheMaterials_WindGoesOn()
+        public void Clear_DestroysMeshAndMaterials_WindGoesOn()
         {
             var map = _maps.Create(_size);
             _maps.Paint(map.Decor, new int2(2, 1), _tuftA);
             _tufts.Draw(map);
-            var material = MaterialOf(Layer(map, _tuftA));
+            var drawn = new DrawnTufts(map);
 
             _tufts.Clear();
 
-            Assert.That(material == null, Is.True);
+            Assert.That(drawn.Mesh == null, Is.True);
+            Assert.That(drawn.Kinds[0].Material == null, Is.True);
             Assert.DoesNotThrow(() => _wind.Sync(0.05f), "it no longer writes to it");
             Assert.That(_wind.PlantMaterial != null, Is.True);
         }
@@ -190,19 +213,9 @@ namespace Pit.Tests.Presentation
             return tile;
         }
 
-        private List<Tilemap> Layers(LocationMap map)
+        private DrawnTufts.Kind KindOf(DrawnTufts drawn, MapTile tile)
         {
-            return map.GetComponentsInChildren<Tilemap>().Except(new[] { map.Ground, map.Walls, map.Decor, map.Zones }).ToList();
-        }
-
-        private Tilemap Layer(LocationMap map, MapTile tile)
-        {
-            return Layers(map).Single(layer => layer.GetUsedTilesCount() == 1 && layer.ContainsTile(tile));
-        }
-
-        private Material MaterialOf(Tilemap layer)
-        {
-            return layer.GetComponent<TilemapRenderer>().sharedMaterial;
+            return drawn.Kinds.Single(kind => kind.Material.mainTexture == tile.sprite.texture);
         }
 
         private List<Vector3Int> CellsOf(Tilemap tilemap)

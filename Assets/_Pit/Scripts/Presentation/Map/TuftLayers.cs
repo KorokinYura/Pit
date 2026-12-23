@@ -3,37 +3,47 @@ using System.Collections.Generic;
 using Pit.ContentAssets;
 using Unity.Profiling;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Tilemaps;
 
 namespace Pit.Presentation.Map
 {
     /// <summary>
     /// Draws a map's short tufts of grass (<see cref="MapTile.IsTuft"/>) together: there are thousands of them, and each would cost
-    /// a sprite of its own on Decor. Once per drawn map they leave the drawn Decor for child tilemaps "Tufts &lt;tile&gt;" under
-    /// the map's grid, one per tile, so each tilemap has one texture and is drawn in a few chunks. They lie on the ground
-    /// layer, over the floor and its blends and under everything that stands or lies on it, ordered by the tiles' names from
-    /// <see cref="PresentationConfig.TuftOrder"/> up, one order each. A tilemap's material is the wind's
-    /// (<see cref="Wind.CreateMaterial"/>), so the tufts sway as they would on Decor. A tuft keeps its cell and color; a turned
-    /// or mirrored one stays on Decor, since a shared material finds the foot only of upright sprites. The prefab stays as painted.
+    /// a sprite of its own on Decor. Once per drawn map they leave the drawn Decor for one static mesh, "Tufts", under the map: a
+    /// quad where the tilemap would draw each one, a submesh per tile. It lies on the ground layer at
+    /// <see cref="PresentationConfig.TuftOrder"/>, over the floor and its blends and under everything that stands or lies on it.
+    /// The submeshes are drawn one after another, by the tiles' names, the farthest tuft of each first. A submesh's material is
+    /// the wind's (<see cref="Wind.CreateMaterial"/>), so the tufts sway as they would on Decor; a pixel never sways out of its
+    /// quad, so the mesh's bounds hold it. A tuft keeps its place and color; a turned or mirrored one stays on Decor, since a
+    /// shared material finds the foot only of upright sprites. The prefab stays as painted.
     /// </summary>
     public sealed class TuftLayers
     {
+        private const string LayerName = "Tufts";
+
         private readonly PresentationConfig _config;
         private readonly Wind _wind;
+        private readonly ViewDestroyer _destroyer;
         // An instance field (static is kept for const); a profiler recorder finds the marker by its name.
         private readonly ProfilerMarker _drawMarker = new ProfilerMarker("Pit.TuftLayers.Draw");
         // The drawn map's tuft tiles, each with how many cells it leaves Decor on.
         private readonly List<(MapTile Tile, int Count)> _tiles = new List<(MapTile, int)>();
-        // The cells of one tile whose color is not the tile's own.
-        private readonly List<(Vector3Int Cell, Color Color)> _tints = new List<(Vector3Int, Color)>();
         private readonly List<Material> _materials = new List<Material>();
+        // The mesh's, filled once per drawn map; they only grow.
+        private readonly List<Vector3> _vertices = new List<Vector3>();
+        private readonly List<Vector2> _uvs = new List<Vector2>();
+        private readonly List<Color> _colors = new List<Color>();
+        private readonly List<int> _triangles = new List<int>();
         // The drawn Decor's cells, row by row (x first); only grows.
         private TileBase?[] _decor = Array.Empty<TileBase?>();
+        private Mesh? _mesh;
 
-        public TuftLayers(PresentationConfig config, Wind wind)
+        public TuftLayers(PresentationConfig config, Wind wind, ViewDestroyer destroyer)
         {
             _config = config;
             _wind = wind;
+            _destroyer = destroyer;
         }
 
         /// <summary>
@@ -52,9 +62,9 @@ namespace Pit.Presentation.Map
             }
 
             FindTufts(map.Decor, block, cellCount);
-            for (int i = 0; i < _tiles.Count; i++)
+            if (_tiles.Count > 0)
             {
-                Move(map, _tiles[i].Tile, _tiles[i].Count, block, _config.TuftOrder + i);
+                Build(map, block, cellCount);
             }
 
             // The tiles are assets; no reason to keep them referenced.
@@ -62,9 +72,11 @@ namespace Pit.Presentation.Map
             _tiles.Clear();
         }
 
-        /// <summary>Gives the drawn map's materials back; its tilemaps go with it.</summary>
+        /// <summary>Destroys the drawn map's mesh and gives its materials back; its object goes with the map.</summary>
         public void Clear()
         {
+            _destroyer.Destroy(_mesh);
+            _mesh = null;
             foreach (var material in _materials)
             {
                 _wind.Release(material);
@@ -113,55 +125,109 @@ namespace Pit.Presentation.Map
             _tiles.Add((tile, 1));
         }
 
-        /// <summary>Takes one tile's tufts off Decor and puts them on a tilemap of their own, with one SetTiles each.</summary>
-        private void Move(LocationMap map, MapTile tile, int count, BoundsInt block, int order)
+        private void Build(LocationMap map, BoundsInt block, int cellCount)
         {
-            var cells = new Vector3Int[count];
-            _tints.Clear();
-            int found = 0;
-            for (int i = 0; found < count; i++)
+            int tufts = 0;
+            foreach (var (_, count) in _tiles)
             {
-                if (ReferenceEquals(_decor[i], tile))
+                tufts += count;
+            }
+
+            _vertices.Clear();
+            _uvs.Clear();
+            _colors.Clear();
+            _triangles.Clear();
+            var cells = new Vector3Int[tufts];
+            var starts = new int[_tiles.Count + 1];
+            int found = 0;
+            for (int i = 0; i < _tiles.Count; i++)
+            {
+                found = AddTufts(map.Decor, _tiles[i].Tile, block, cellCount, cells, found);
+                starts[i + 1] = _triangles.Count;
+                _materials.Add(_wind.CreateMaterial(_tiles[i].Tile.sprite));
+            }
+
+            // Read first: their colors go with them.
+            map.Decor.SetTiles(cells, new TileBase[tufts]);
+            _mesh = CreateMesh(starts);
+            AddRenderer(map, _mesh);
+        }
+
+        /// <summary>Adds one tile's tufts, the farthest first, so a nearer one covers it; returns how many cells are filled then.</summary>
+        private int AddTufts(Tilemap decor, MapTile tile, BoundsInt block, int cellCount, Vector3Int[] cells, int found)
+        {
+            // Each a copy from the engine.
+            var corners = tile.sprite.vertices;
+            var uvs = tile.sprite.uv;
+            var triangles = tile.sprite.triangles;
+            var anchor = decor.tileAnchor;
+            // The cells backward: up the screen lie the greater x and y.
+            for (int i = cellCount - 1; i >= 0; i--)
+            {
+                if (!ReferenceEquals(_decor[i], tile))
                 {
-                    var cell = CellAt(block, i);
-                    cells[found++] = cell;
-                    var color = map.Decor.GetColor(cell);
-                    if (color != tile.color)
-                    {
-                        _tints.Add((cell, color));
-                    }
+                    continue;
+                }
+
+                var cell = CellAt(block, i);
+                cells[found++] = cell;
+                var foot = decor.CellToLocalInterpolated(cell + anchor);
+                // A mesh's colors reach the shader as they are; a tilemap's are made linear on the way, and not rounded to bytes.
+                var color = decor.GetColor(cell).linear;
+                int first = _vertices.Count;
+                for (int corner = 0; corner < corners.Length; corner++)
+                {
+                    _vertices.Add(foot + (Vector3)corners[corner]);
+                    _uvs.Add(uvs[corner]);
+                    _colors.Add(color);
+                }
+
+                foreach (ushort corner in triangles)
+                {
+                    _triangles.Add(first + corner);
                 }
             }
 
-            // Still empty: it takes the tufts off. Then it holds them.
-            var tiles = new TileBase[count];
-            map.Decor.SetTiles(cells, tiles);
-            Array.Fill(tiles, tile);
-            var layer = CreateLayer(map, tile, order);
-            layer.SetTiles(cells, tiles);
-            foreach (var (cell, color) in _tints)
-            {
-                layer.RemoveTileFlags(cell, TileFlags.LockColor);
-                layer.SetColor(cell, color);
-            }
+            return found;
         }
 
-        private Tilemap CreateLayer(LocationMap map, MapTile tile, int order)
+        /// <summary>The mesh of what was added; submesh i has the triangles from <paramref name="starts"/>[i] to the next one's.</summary>
+        private Mesh CreateMesh(int[] starts)
         {
-            var layerObject = new GameObject("Tufts " + tile.name);
-            layerObject.transform.SetParent(map.transform, false);
-            var layer = layerObject.AddComponent<Tilemap>();
-            layer.tileAnchor = map.Decor.tileAnchor;
-            var material = _wind.CreateMaterial(tile.sprite);
-            _materials.Add(material);
-            var renderer = layerObject.AddComponent<TilemapRenderer>();
-            renderer.mode = TilemapRenderer.Mode.Chunk;
-            // A chunk draws its tiles in this order: the farthest first, so a nearer tuft covers it.
-            renderer.sortOrder = TilemapRenderer.SortOrder.TopRight;
+            var mesh = new Mesh
+            {
+                name = LayerName,
+                indexFormat = _vertices.Count > ushort.MaxValue ? IndexFormat.UInt32 : IndexFormat.UInt16,
+            };
+            mesh.SetVertices(_vertices);
+            mesh.SetUVs(0, _uvs);
+            mesh.SetColors(_colors);
+            mesh.subMeshCount = starts.Length - 1;
+            for (int i = 0; i < starts.Length - 1; i++)
+            {
+                mesh.SetTriangles(_triangles, starts[i], starts[i + 1] - starts[i], i, false);
+            }
+
+            mesh.RecalculateBounds();
+            // Never changed again: only the graphics card keeps it.
+            mesh.UploadMeshData(true);
+            return mesh;
+        }
+
+        private void AddRenderer(LocationMap map, Mesh mesh)
+        {
+            var layer = new GameObject(LayerName);
+            layer.transform.SetParent(map.transform, false);
+            layer.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = layer.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = _materials.ToArray();
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.lightProbeUsage = LightProbeUsage.Off;
+            renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
             renderer.sortingLayerName = _config.GroundLayer;
-            renderer.sortingOrder = order;
-            renderer.sharedMaterial = material;
-            return layer;
+            renderer.sortingOrder = _config.TuftOrder;
         }
 
         private Vector3Int CellAt(BoundsInt block, int index)
