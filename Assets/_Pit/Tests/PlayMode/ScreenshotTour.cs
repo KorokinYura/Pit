@@ -778,8 +778,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The hero of <see cref="HealerInField"/>, who also knows the content's first taunt: in the skills window the tooltips of
-        /// its heal, its shot, its resurrection and the taunt. The hero is put back after.
+        /// The hero of <see cref="HealerInField"/>: in the skills window the tooltips of its heal, its shot and its resurrection.
+        /// The hero is put back after.
         /// </summary>
         [UnityTest]
         public IEnumerator HealerSkillTips()
@@ -787,19 +787,26 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             var hero = Selected();
             Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
-            // Become's tear-down puts the hero's own skills back.
-            var taunt = TauntSkill();
-            _game.World.EntityManager.GetBuffer<KnownSkill>(hero).Add(new KnownSkill { SkillId = taunt, Level = 1 });
             var (heal, shot, resurrection) = HealerSkillsOf(hero);
-            yield return OpenByKey(Key.K);
-            yield return _game.NextTick();
-            yield return Frames(3);
-            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
-            var grid = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>().ActiveGrid;
+            yield return OpenSkills(hero);
+            var grid = ShownSkills();
             yield return ShootSkillTip(grid, heal, "of magic attack as health", "69-heal-tip");
             yield return ShootSkillTip(grid, shot, "of magic attack", "70-holy-bolt-tip");
             yield return ShootSkillTip(grid, resurrection, "Raises a dead member of the group with ", "71-resurrection-tip");
-            yield return ShootSkillTip(grid, taunt, "Attacks only the taunter", "72-taunt-tip");
+        }
+
+        /// <summary>
+        /// The tooltip of the content's first taunt in the skills window of the hero as a character of the first class that can
+        /// learn it: the window lists only its class's skills. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TauntSkillTip()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, LearnsTaunt, "a class that can learn a taunt");
+            yield return OpenSkills(hero);
+            yield return ShootSkillTip(ShownSkills(), TauntSkill(), "Attacks only the taunter", "72-taunt-tip");
         }
 
         /// <summary>
@@ -1892,6 +1899,20 @@ namespace Pit.Tests.PlayMode
             return false;
         }
 
+        private bool LearnsTaunt(ref ContentBlob content, ref ClassBlob characterClass)
+        {
+            var taunt = TauntSkill();
+            for (int i = 0; i < characterClass.Learnable.Length; i++)
+            {
+                if (characterClass.Learnable[i].SkillId == taunt)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>It knows a cone at the start or can learn one.</summary>
         private bool HasCone(ref ContentBlob content, ref ClassBlob characterClass)
         {
@@ -2785,6 +2806,21 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(heal.IsNone || shot.IsNone || resurrection.IsNone, Is.False, "the hero knows a heal, a shot and a resurrection");
             return (heal, shot, resurrection);
+        }
+
+        /// <summary>Opens the hero's skills window on its active skills.</summary>
+        private IEnumerator OpenSkills(Entity hero)
+        {
+            yield return OpenByKey(Key.K);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+        }
+
+        /// <summary>The active skills in the open skills window.</summary>
+        private SkillGridView ShownSkills()
+        {
+            return _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>().ActiveGrid;
         }
 
         /// <summary>The picture of a skill's tooltip in a grid of the skills window, with these words in it.</summary>
