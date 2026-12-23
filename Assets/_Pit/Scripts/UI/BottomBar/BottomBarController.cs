@@ -3,6 +3,7 @@ using Pit.Commands;
 using Pit.Presentation;
 using Pit.Presentation.Input;
 using Pit.Presentation.Units;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
@@ -134,11 +135,11 @@ namespace Pit.UI.BottomBar
         /// <summary>
         /// Uses a slot by hand: a left click or its key. An empty or missing slot sends nothing; nor does one that isn't
         /// ready, which says how long it still cools down, also when it lacks only mana, which comes back meanwhile. One that
-        /// can't be used anyway is sent, for the simulation to say why. A skill that goes to a place is aimed first
-        /// (<see cref="Aiming"/>), and the same slot again strikes at the cursor, over the field only
-        /// (<see cref="AimedStrike"/>); any other goes at once, a skill used on enemies at the one under the cursor, one that
-        /// raises (a scroll's too) at the body under it, and a skill aimed meanwhile stays aimed. A toggle is
-        /// switched instead, also on autobattle and in the hub.
+        /// can't be used anyway is sent, for the simulation to say why. A skill that goes to a place, and a skill or a scroll that
+        /// raises while a body lies here, is aimed first (<see cref="Aiming"/>), and the same slot again strikes at the cursor, one
+        /// that raises also over the UI, with nobody named, but not on a body it can't raise
+        /// (<see cref="AimedStrike"/>); any other goes at once, a skill used on one enemy at the one under the cursor, and a skill
+        /// aimed meanwhile stays aimed. A toggle is switched instead, also on autobattle and in the hub.
         /// </summary>
         public void UseSlot(int place)
         {
@@ -190,21 +191,32 @@ namespace Pit.UI.BottomBar
         }
 
         /// <summary>
-        /// The aiming ends once its skill can't be used any more. Other gear or too little mana is said as a refusal is; a skill
-        /// that cools down, since a use that waited has gone off, shows it on its slot.
+        /// The aiming ends once its slot can't be used any more, or no body is left to raise with it. That, no item left, other gear
+        /// or too little mana is said as a refusal is; a skill that cools down, since a use that waited has gone off, shows it on its slot.
         /// </summary>
         private void StopLostAim()
         {
-            if (!_aiming.IsOn || _aiming.Character != Shown.Character || _aiming.Slot >= Shown.Slots.Count || IsReady(Shown.Slots[_aiming.Slot]))
+            if (!_aiming.IsOn || _aiming.Character != Shown.Character || _aiming.Slot >= Shown.Slots.Count)
             {
                 return;
             }
 
             var slot = Shown.Slots[_aiming.Slot];
-            _aiming.TryCancel();
-            if (slot.Availability == SkillAvailability.Blocked)
+            bool isReady = IsReady(slot);
+            if (isReady && _aiming.HasTarget)
             {
-                SayLine(SkillRequirements.NotMet);
+                return;
+            }
+
+            _aiming.TryCancel();
+            if (isReady)
+            {
+                SayLine(HandUseRefusal.NobodyToRaise);
+            }
+            else if (slot.Availability == SkillAvailability.Blocked)
+            {
+                bool isUsedUp = !slot.ItemId.IsNone && slot.Count == 0;
+                SayLine(isUsedUp ? HandUseRefusal.NoneLeft : SkillRequirements.NotMet);
             }
             else if (slot.SecondsLeft == 0)
             {

@@ -26,6 +26,8 @@ namespace Pit.Tests.AI
         private const int OtherSlot = 2;
         private const int SwingSlot = 3;
         private const int SwingTicks = 6;
+        private const string TooFar = "Too far to raise.";
+        private const string NoLonger = "This one can't be raised any more.";
         private readonly float2 _behindTree = new float2(5.5f, 1.5f);
         private readonly float2 _inTheOpen = new float2(1.5f, 7.5f);
 
@@ -1100,19 +1102,79 @@ namespace Pit.Tests.AI
             return new SimStateHasher().Hash(sim);
         }
 
-        /// <summary>The body the player pointed at is raised, though another lies nearer; one out of range gives way to the nearest.</summary>
-        [TestCase(5.5f, true)]
-        [TestCase(8.5f, false)]
-        public void HandUse_NamedBody(float x, bool isNamedRaised)
+        [Test]
+        public void HandUse_NamedBody_RaisedThoughAnotherIsNearer()
         {
             using var sim = HandUseWorld(RaisingContent());
-            var (raiser, near, named) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(x, 1.5f));
+            var (raiser, _, named) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(5.5f, 1.5f));
 
             Click(sim, raiser, Slot, new SkillAim { Kind = AimKind.Unit, Unit = named });
             sim.Tick();
 
             AssertUsedNow(sim, raiser, ReviveContent.Resurrection);
-            Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(isNamedRaised ? named : near));
+            Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(named));
+        }
+
+        /// <summary>The named body is binding: out of range it doesn't give way to the one in range.</summary>
+        [Test]
+        public void HandUse_NamedBody_OutOfRange_RefusedAndNothingSpent([Values] bool isScroll)
+        {
+            using var sim = HandUseWorld(RaisingContent());
+            var (raiser, _, named) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(8.5f, 1.5f));
+            int mana = PutRaising(sim, raiser, isScroll);
+
+            Click(sim, raiser, Slot, new SkillAim { Kind = AimKind.Unit, Unit = named });
+            sim.Tick();
+
+            AssertNamedRefused(sim, raiser, isScroll, mana, TooFar);
+        }
+
+        /// <summary>
+        /// The use waits for a swing and another one raises the named member meanwhile (the request is what a cast ends in): it
+        /// stands when the swing is over, or is just getting up. The other body in range is not taken in its place.
+        /// </summary>
+        [Test]
+        public void WaitingUse_NamedMemberRaisedMeanwhile_RefusedAndNothingSpent([Values] bool isScroll, [Values] bool standsAlready)
+        {
+            const int LongSwing = 20;
+            var content = RaisingContent();
+            content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = LongSwing;
+            using var sim = HandUseWorld(content);
+            var (raiser, _, named) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(3.5f, 1.5f));
+            int mana = PutRaising(sim, raiser, isScroll);
+            uint landed = StartSwing(sim, raiser);
+            Click(sim, raiser, Slot, new SkillAim { Kind = AimKind.Unit, Unit = named });
+            // A rise takes 10 ticks.
+            TickUntil(sim, landed - (standsAlready ? 15u : 5u));
+            Assert.That(IsWaiting(sim, raiser), Is.True, "precondition: it waits for the swing");
+            sim.Queue(new ReviveRequest { Character = named, Percent = 30 });
+
+            TickUntil(sim, landed);
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(named), Is.EqualTo(!standsAlready), "precondition: whether it stands already");
+            AssertNamedRefused(sim, raiser, isScroll, mana, NoLonger);
+        }
+
+        [Test]
+        public void WaitingUse_NamedBodyOutOfRangeMeanwhile_RefusedAndNothingSpent()
+        {
+            var content = RaisingContent();
+            content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = SwingTicks;
+            using var sim = HandUseWorld(content);
+            var (raiser, near, named) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(5.5f, 1.5f));
+            int mana = PutRaising(sim, raiser, isScroll: false);
+            uint landed = StartSwing(sim, raiser);
+            Click(sim, raiser, Slot, new SkillAim { Kind = AimKind.Unit, Unit = named });
+            sim.Tick();
+            var place = new float2(1.5f, 5.5f);
+            sim.Teleport(raiser, place);
+            Assert.That(math.distance(place, new float2(2.5f, 1.5f)), Is.LessThan(ReviveContent.Range), "precondition: the other body stays in range");
+            Assert.That(math.distance(place, new float2(5.5f, 1.5f)), Is.GreaterThan(ReviveContent.Range + 0.3f), "precondition: the named one doesn't");
+
+            TickUntil(sim, landed);
+
+            AssertNamedRefused(sim, raiser, isScroll: false, mana, TooFar);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(near), Is.True);
         }
 
         /// <summary>Without a body named the nearest one is raised, neither the group's first nor the lowest id.</summary>
@@ -1306,6 +1368,29 @@ namespace Pit.Tests.AI
             sim.Teleport(friends[1], new float2(1.5f, 3.5f));
             Assert.That(new[] { first, second }.All(hero => sim.EntityManager.IsComponentEnabled<Fallen>(hero)), Is.True, "precondition: both dead");
             return (raiser, first, second);
+        }
+
+        /// <summary>The resurrection, or one scroll of it, in <see cref="Slot"/>; returns the raiser's mana.</summary>
+        private int PutRaising(SimTestWorld sim, Entity raiser, bool isScroll)
+        {
+            if (isScroll)
+            {
+                PutItem(sim, raiser, Slot, ReviveContent.Scroll);
+                sim.Give(raiser, ReviveContent.Scroll, 1);
+            }
+
+            return sim.EntityManager.GetComponentData<Mana>(raiser).Current;
+        }
+
+        /// <summary>Nobody is raised, and the mana, the cooldown and the scroll are kept.</summary>
+        private void AssertNamedRefused(SimTestWorld sim, Entity raiser, bool isScroll, int mana, string reason)
+        {
+            string skill = isScroll ? ReviveContent.ReadScroll : ReviveContent.Resurrection;
+            AssertRefused(sim, raiser, reason);
+            AssertNotUsed(sim, raiser, skill);
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(raiser).Current, Is.GreaterThanOrEqualTo(mana));
+            Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(raiser)).IsReady(new ContentId(skill), sim.CurrentTick), Is.True, "no cooldown");
+            Assert.That(sim.CountOf(raiser, ReviveContent.Scroll), Is.EqualTo(isScroll ? 1 : 0));
         }
 
         /// <summary>One of <see cref="RaiserAndTwoDead"/>'s friends starts to raise the dead member.</summary>

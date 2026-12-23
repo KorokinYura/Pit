@@ -41,8 +41,8 @@ namespace Pit.Presentation.Loot
         private readonly ContentAssetIndex _assets;
         private readonly IItemNameColors _colors;
         private readonly EntityQuery _query;
-        private readonly LootLabelFactory _factory;
-        private readonly EntityViewSet<LootLabelView> _views;
+        private readonly FieldLabelFactory _factory;
+        private readonly EntityViewSet<FieldLabelView> _views;
         // The watched location's ground items, in the query's order.
         private readonly List<LabelledItem> _items = new List<LabelledItem>();
         // The items to name, nearest to the middle of the screen first, then sorted from the lowest up.
@@ -58,7 +58,7 @@ namespace Pit.Presentation.Loot
         private float _zoom;
         private Vector2Int _screenSize;
 
-        public LootLabels(World world, WatchedLocation watched, FieldDetails details, LootViews loot, IsoProjection projection, PresentationScene scene, PresentationConfig config, ContentAssetIndex assets, IItemNameColors colors, LootLabelFactory factory, ViewDestroyer destroyer)
+        public LootLabels(World world, WatchedLocation watched, FieldDetails details, LootViews loot, IsoProjection projection, PresentationScene scene, PresentationConfig config, ContentAssetIndex assets, IItemNameColors colors, FieldLabelFactory factory, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
@@ -76,7 +76,7 @@ namespace Pit.Presentation.Loot
                 ComponentType.ReadOnly<GroundItem>(),
                 ComponentType.ReadOnly<LocalTransform>(),
                 ComponentType.ReadOnly<LocationId>());
-            _views = new EntityViewSet<LootLabelView>(_query, factory.Create, destroyer);
+            _views = new EntityViewSet<FieldLabelView>(_query, () => factory.Create(config.LootLabelOrder), destroyer);
         }
 
         /// <summary>The names on screen now.</summary>
@@ -260,7 +260,7 @@ namespace Pit.Presentation.Loot
         }
 
         /// <summary>Only for another item or count: the text is a new string, laid out here once.</summary>
-        private void Write(LootLabelView view, LabelledItem item)
+        private void Write(FieldLabelView view, LabelledItem item)
         {
             if (view.ItemId == item.ItemId && view.Count == item.Count)
             {
@@ -274,7 +274,7 @@ namespace Pit.Presentation.Loot
             _factory.Write(view, item.Count > 1 ? $"{name} x{item.Count}" : name, color);
         }
 
-        private void Move(LootLabelView view, Vector3 position)
+        private void Move(FieldLabelView view, Vector3 position)
         {
             if (view.Position.Equals(position))
             {

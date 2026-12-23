@@ -41,7 +41,8 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// The pointer rests at a screen point this frame, sampled in Update, where "over the UI" is valid: in the hub view the
-        /// building with a window under it becomes the <see cref="HoveredBuilding"/> (none over the UI). A skill is aimed there.
+        /// building with a window under it becomes the <see cref="HoveredBuilding"/> (none over the UI). A skill is aimed there, at
+        /// the ground or at whom it names.
         /// </summary>
         public void Hover(Vector2 screenPosition)
         {
@@ -53,7 +54,7 @@ namespace Pit.Presentation.Input
         }
 
         /// <summary>
-        /// A left click while a skill is aimed strikes there, or says that the shot is blocked (<see cref="AimedStrike"/>), and
+        /// A left click while a skill is aimed strikes there, or says why it can't (<see cref="AimedStrike"/>), and
         /// does nothing else. Otherwise: in the hub view a walker of the player's character is selected (the camera stays) and a
         /// building with a window opens what it opens (<see cref="BuildingOpeners"/>); in a location an own character is selected
         /// (and the camera follows it again), the ground walks the selected character there, an enemy is attacked by it, unless it

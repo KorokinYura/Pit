@@ -8,9 +8,9 @@ namespace Pit.Presentation.Units
     /// <summary>
     /// The drawn objects of one unit, the two tick positions it is drawn between, what it shows (look, facing, clip) and
     /// the values last written to its objects (a pooled view keeps them, so a write that would change nothing is
-    /// skipped), and the flash and recoil it plays. Plain data: <see cref="UnitViews"/> moves and animates it,
-    /// <c>HitReactions</c> starts and plays its flash and recoil, <see cref="UnitViewFactory"/> builds and styles it and
-    /// ends both.
+    /// skipped), the flash and recoil it plays and the outline it wears. Plain data: <see cref="UnitViews"/> moves and animates it,
+    /// <c>HitReactions</c> starts and plays its flash and recoil, <see cref="UnitOutline"/> outlines it,
+    /// <see cref="UnitViewFactory"/> builds and styles it and ends all three.
     /// </summary>
     public sealed class UnitView : IView
     {
@@ -154,6 +154,9 @@ namespace Pit.Presentation.Units
 
         /// <summary>When <see cref="Flash"/> started, in the presentation's (scaled) seconds.</summary>
         public float FlashStart { get; set; }
+
+        /// <summary>The outline it wears, which writes this itself; null for none.</summary>
+        public UnitOutline? Outline { get; set; }
 
         /// <summary>Whether it plays a recoil; its points below are from its feet, in the view's space.</summary>
         public bool IsRecoiling { get; set; }

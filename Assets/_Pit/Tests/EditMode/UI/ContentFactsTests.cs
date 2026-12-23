@@ -328,11 +328,11 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Use(Id("fire_flask")), "Physical defense -2, 4 damage per second for 3 s", "Cooldown 1 s");
         }
 
-        /// <summary>Whoever reads the scroll goes to the body, so its range is said, unlike another use skill's.</summary>
+        /// <summary>Whoever reads the scroll goes to the body, so its range and the aiming are said, unlike another use skill's.</summary>
         [Test]
         public void Use_ResurrectionScroll_NamesItsRange()
         {
-            AssertLines(_facts.Use(Id(ReviveContent.Scroll)), "Raises a dead member of the group with 30% of health and mana", "Range 2", "Cooldown 60 s");
+            AssertLines(_facts.Use(Id(ReviveContent.Scroll)), "Raises a dead member of the group with 30% of health and mana", "Range 2", "Aimed with the mouse", "Cooldown 60 s");
         }
 
         /// <summary>A bow's shot on one line, its numbers from the skill, rounded as everywhere; nothing for another item.</summary>
@@ -375,7 +375,7 @@ namespace Pit.Tests.UI
         public void Resurrection_Tooltip()
         {
             var resurrection = Id(ReviveContent.Resurrection);
-            AssertLines(_facts.Skill(resurrection), "Raises a dead member of the group with 30% of health and mana", "Range 5", "Costs 40 mana", "Cooldown 60 s");
+            AssertLines(_facts.Skill(resurrection), "Raises a dead member of the group with 30% of health and mana", "Range 5", "Aimed with the mouse", "Costs 40 mana", "Cooldown 60 s");
             AssertLines(_facts.NextLevel(resurrection, 1), "Next level:", "Raises a dead member of the group with 45% of health and mana");
         }
 

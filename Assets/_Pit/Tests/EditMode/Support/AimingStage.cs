@@ -4,6 +4,7 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Unity.Entities;
@@ -31,10 +32,13 @@ namespace Pit.Tests.Support
         public const int Shot = 4;
         /// <summary>For the group, so nothing is pointed at.</summary>
         public const int Cry = 5;
+        /// <summary>The resurrection's slot, once <see cref="ArmToRaise"/> put it there.</summary>
+        public const int RaiseSlot = 8;
+        /// <summary>The resurrection scroll's.</summary>
+        public const int ScrollSlot = 9;
         public const float ShotRange = 4f;
 
         private readonly string[] _skills = { AreaContent.Sweep, AreaContent.Blast, AreaContent.Spin, "spark", ShootContent.Shoot, "battle_cry" };
-        private float _now = 100f;
 
         /// <param name="change">Changes the content before the world is made.</param>
         /// <param name="hasWall">
@@ -86,6 +90,9 @@ namespace Pit.Tests.Support
             }
         }
 
+        /// <summary>The last frame's time.</summary>
+        public float Now { get; private set; } = 100f;
+
         /// <summary>The middle of the arena, where the hero stands.</summary>
         public float2 Center { get; } = new float2(5.5f, 5.5f);
 
@@ -105,16 +112,44 @@ namespace Pit.Tests.Support
         public AimShape Shape { get; } = null!;
 
         /// <summary>
-        /// One frame, a second after the last, so that units are drawn where they stand. As in the game the shape is drawn before
-        /// the bar: an aiming the bar ends is drawn for the last time in that frame.
+        /// One frame, by default a second after the last, so that units are drawn where they stand. As in the game the shape is
+        /// drawn before the bar: an aiming the bar ends is drawn for the last time in that frame.
         /// </summary>
-        public void Draw()
+        public void Draw(float seconds = 1f)
         {
-            _now += 1f;
-            Bar.Observe(_now);
-            Bar.Units.Sync(_now);
+            Now += seconds;
+            Bar.Observe(Now);
+            Bar.Units.Sync(Now);
             Shape.Sync();
-            Bar.DrawBar(_now);
+            Bar.DrawBar(Now);
+        }
+
+        /// <summary>
+        /// The hero gets the wand, the resurrection and one scroll, with both on its bar, and a frame is drawn; the stage's content
+        /// has them (<see cref="ReviveContent"/>).
+        /// </summary>
+        public void ArmToRaise()
+        {
+            Sim.Equip(Hero, ReviveContent.Wand, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            Sim.Give(Hero, ReviveContent.Scroll, 1);
+            Sim.SetKnownLevel(Hero, ReviveContent.Resurrection, 1);
+            Bar.SetSlot(Hero, RaiseSlot, skillKey: ReviveContent.Resurrection);
+            Bar.SetSlot(Hero, ScrollSlot, itemKey: ReviveContent.Scroll);
+            Draw();
+        }
+
+        /// <summary>The characters die at these places and lie still.</summary>
+        public void Fall(params (Entity Character, float2 Place)[] dead)
+        {
+            foreach (var (character, place) in dead)
+            {
+                Sim.Teleport(character, place);
+                Sim.RequestDamage(character, 100000);
+            }
+
+            Sim.Tick();
+            Draw();
+            Draw();
         }
 
         /// <summary>The mouse goes to a point of the location's ground.</summary>
@@ -159,28 +194,53 @@ namespace Pit.Tests.Support
         /// <summary>What a dead character's body, as it is drawn, takes up in the view root's space.</summary>
         public Rect FallenBounds(Entity character)
         {
-            if (!Bar.Bodies.TryGetView(Sim.EntityManager.GetComponentData<Fallen>(character).Body, out var view))
-            {
-                throw new InvalidOperationException($"The body of {character} is not drawn.");
-            }
-
-            var bounds = view.Body.bounds;
+            var bounds = FallenView(character).Body.bounds;
             var root = Rig.Scene.ViewRoot;
             var min = root.InverseTransformPoint(bounds.min);
             var max = root.InverseTransformPoint(bounds.max);
             return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
-        /// <summary>The middle of a dead character's drawn body on the screen.</summary>
+        /// <summary>The middle of a dead character's drawn figure on the screen.</summary>
         public Vector2 FallenOnScreen(Entity character)
         {
-            return Rig.ToScreen(FallenBounds(character).center);
+            return Rig.ToScreen(Rig.FigureMiddle(FallenView(character)));
         }
 
-        /// <summary>The hero's skill can be used again only after this many ticks.</summary>
+        /// <summary>Whether a screen point is on a dead character's drawn figure.</summary>
+        public bool IsOnFigure(Entity character, Vector2 screenPosition)
+        {
+            var view = FallenView(character);
+            var point = Rig.Scene.ViewRoot.InverseTransformPoint(Rig.Scene.Camera.ScreenToWorldPoint(screenPosition)) - view.Position;
+            return new SpriteFigures().Contains(view.Body.sprite, new Vector2(point.x * view.Layers.localScale.x, point.y));
+        }
+
+        /// <summary>The view a dead character's body is drawn with.</summary>
+        public UnitView FallenView(Entity character)
+        {
+            if (!Bar.Bodies.TryGetViewOf(character, out var view))
+            {
+                throw new InvalidOperationException($"The body of {character} is not drawn.");
+            }
+
+            return view;
+        }
+
+        /// <summary>The hero's slot, a skill's or the scroll's, can be used again only after this many ticks.</summary>
         public void Cool(int slot, uint ticks)
         {
-            new SkillCooldownEditor(Sim.EntityManager.GetBuffer<SkillCooldown>(Hero)).SetReadyTick(new ContentId(_skills[slot]), Sim.CurrentTick + ticks);
+            var skill = Sim.EntityManager.GetBuffer<SkillBarSlot>(Hero, true)[slot].SkillId;
+            new SkillCooldownEditor(Sim.EntityManager.GetBuffer<SkillCooldown>(Hero)).SetReadyTick(skill.IsNone ? new ContentId(ReviveContent.ReadScroll) : skill, Sim.CurrentTick + ticks);
+        }
+
+        /// <summary>The hero's bag loses its scrolls, as if used up; their slot stays.</summary>
+        public void TakeScrolls()
+        {
+            var bag = Sim.EntityManager.GetBuffer<InventorySlot>(Hero);
+            for (int i = 0; i < bag.Length; i++)
+            {
+                bag[i] = bag[i].ItemId == new ContentId(ReviveContent.Scroll) ? default : bag[i];
+            }
         }
 
         public void Dispose()

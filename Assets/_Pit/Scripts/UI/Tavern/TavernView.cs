@@ -72,14 +72,14 @@ namespace Pit.UI.Tavern
         [Tooltip("Under the drawing: the name.")]
         public TMP_Text Plate = null!;
 
-        // The editor's rows' places in EditorLabels (Name, Body, Hair, Beard, Skin).
+        // The editor's rows' places in EditorLabels (Name, Gender, Hair, Beard, Skin).
         public const int NameRow = 0;
         public const int BodyRow = 1;
         public const int HairRow = 2;
         public const int BeardRow = 3;
 
         [Header("Editor")]
-        [Tooltip("The editor's rows' labels: Name, Body, Hair, Beard, Skin (NameRow…BeardRow, then Skin).")]
+        [Tooltip("The editor's rows' labels: Name, Gender, Hair, Beard, Skin (NameRow…BeardRow, then Skin).")]
         public TMP_Text[] EditorLabels = Array.Empty<TMP_Text>();
         public NameField Name = null!;
         [Tooltip("Another random name.")]

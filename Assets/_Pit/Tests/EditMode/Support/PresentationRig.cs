@@ -182,6 +182,10 @@ namespace Pit.Tests.Support
             Config.AimRangeWidth = 0.05f;
             Config.AimSegments = 32;
             Config.AimOrder = 1;
+            Config.TargetOutlineColor = new Color(1f, 0.8f, 0.2f);
+            Config.TargetOutlineWidth = 1;
+            Config.RaiseNameOffset = 0.1f;
+            Config.RaiseNameOrder = 4;
             Config.InCombatSeconds = 2f;
             Config.DefaultZoom = 6f;
             Config.MinZoom = 3f;
@@ -193,7 +197,7 @@ namespace Pit.Tests.Support
             Config.ShakeTurns = 3f;
             // An asset, so not destroyed with the rig.
             Config.FieldFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FieldFontPath);
-            Config.NumberOrder = 4;
+            Config.NumberOrder = 6;
             // An asset, so not destroyed with the rig.
             Config.NumberShader = AssetDatabase.LoadAssetAtPath<Shader>(NumberShaderPath);
             Config.NumberOutlineColor = new Color(0.1f, 0.1f, 0.1f, 1f);
@@ -325,7 +329,7 @@ namespace Pit.Tests.Support
             var factory = CreateUnitViewFactory(projection);
             var styler = new UnitStyler(assets, factory, looks, layers);
             var corpses = new Corpses(sim.World, watched, factory, clock, animator, new CharacterHealth(sim.World), Config);
-            bodies = new Bodies(sim.World, watched, clock, factory, styler, layers, animator, Destroyer);
+            bodies = new Bodies(sim.World, watched, clock, factory, styler, layers, animator, new SpriteFigures(), Destroyer);
             return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, new UnitMarks(assets, factory), corpses, bodies, Config, settings, details, Destroyer);
         }
 
@@ -380,6 +384,20 @@ namespace Pit.Tests.Support
             return Scene.Camera.WorldToScreenPoint(Scene.ViewRoot.TransformPoint(viewPosition));
         }
 
+        /// <summary>The middle of a view's drawn figure, not of its frame, in the view root's space; on the figure for a lying or a standing body of the shipped art.</summary>
+        public Vector2 FigureMiddle(UnitView view)
+        {
+            var vertices = view.Body.sprite.vertices;
+            var (min, max) = (vertices[0], vertices[0]);
+            foreach (var vertex in vertices)
+            {
+                min = Vector2.Min(min, vertex);
+                max = Vector2.Max(max, vertex);
+            }
+
+            return (Vector2)view.Position + Vector2.Scale((min + max) / 2f, view.Layers.localScale);
+        }
+
         /// <summary>A 4×4 sprite of one color, one unit wide, with a normalized pivot; destroyed with the rig.</summary>
         public Sprite CreateSprite(Color color, Vector2 pivot)
         {
@@ -389,6 +407,15 @@ namespace Pit.Tests.Support
             texture.SetPixels(pixels);
             texture.Apply();
             return Track(Sprite.Create(texture, new Rect(0f, 0f, 4f, 4f), pivot, 4f));
+        }
+
+        /// <summary>A square picture one unit wide on its feet, its mesh cut from its pixels as the import cuts the shipped ones.</summary>
+        public Sprite CreateTightSprite(Color[] pixels, int size)
+        {
+            var texture = Track(new Texture2D(size, size));
+            texture.SetPixels(pixels);
+            texture.Apply();
+            return Track(Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0f), size, 0, SpriteMeshType.Tight));
         }
 
         /// <summary>A clip of distinct generated frames (pivot at the feet).</summary>

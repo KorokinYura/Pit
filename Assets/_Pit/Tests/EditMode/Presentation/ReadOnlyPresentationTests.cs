@@ -76,11 +76,14 @@ namespace Pit.Tests.Presentation
             Assert.That(RunWatchedField(withReads: true, killsMember: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
         }
 
-        /// <summary>The dead member's body lies under the cursor, asked for every frame, then gets up and its unit fights on.</summary>
+        /// <summary>
+        /// The hero, on manual control with its wand in hand, aims its resurrection: the dead member's body lies under the cursor,
+        /// asked for every frame, with the ring of the reach, outlined and named, then gets up and its unit fights on.
+        /// </summary>
         [Test]
         public void PresentationAndDebugReads_ABodyIsPickedAndGetsUp_DoNotChangeSimulation()
         {
-            Assert.That(RunWatchedField(withReads: true, killsMember: true, raisesMember: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true, raisesMember: true)));
+            Assert.That(RunWatchedField(withReads: true, killsMember: true, isManual: true, raisesMember: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true, isManual: true, raisesMember: true)));
         }
 
         /// <summary>The bottom bar reads a character under manual control, whose slots are usable, every frame.</summary>
@@ -1183,7 +1186,7 @@ namespace Pit.Tests.Presentation
         /// </summary>
         private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false, bool showsDetails = false, bool aims = false, bool raisesMember = false)
         {
-            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : null, seed: 3);
+            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : null, seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
             if (readsWindow || readsSettings || readsInventory || readsSkillsAndStats || readsEnhancement)
@@ -1246,6 +1249,16 @@ namespace Pit.Tests.Presentation
                     sim.PutOnBar(hero, 0, ShootContent.Shoot);
                 }
 
+                if (raisesMember)
+                {
+                    sim.SetKnownLevel(hero, ReviveContent.Resurrection, 1);
+                    sim.PutOnBar(hero, 0, ReviveContent.Resurrection);
+                    // Without it the aiming ends.
+                    sim.Equip(hero, ReviveContent.Wand, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+                    // It dies where both came in, in the hero's reach.
+                    sim.SetControlMode(member, ControlMode.Manual);
+                }
+
                 if (readsPaths)
                 {
                     container.Resolve<GameSettings>().Paths = PathDisplay.All;
@@ -1270,6 +1283,9 @@ namespace Pit.Tests.Presentation
                 int mostNames = 0;
                 int mostRising = 0;
                 int picks = 0;
+                int outlines = 0;
+                int names = 0;
+                int rings = 0;
                 var handOvers = new List<HandOver>();
                 for (int tick = 0; tick < Ticks; tick++)
                 {
@@ -1281,6 +1297,8 @@ namespace Pit.Tests.Presentation
                     if (raisesMember && tick == RaiseTick)
                     {
                         sim.Queue(new ReviveRequest { Character = member, Percent = 30 });
+                        // So that it fights on once it stands.
+                        sim.Queue(new SetControlModeRequest { Character = member, Mode = ControlMode.Auto });
                     }
 
                     if (hasEffect && tick % EffectTicks == 0)
@@ -1356,8 +1374,19 @@ namespace Pit.Tests.Presentation
                         mostRising = Mathf.Max(mostRising, bodies.RisingCount);
                         if (raisesMember && bodies.TryGetView(sim.EntityManager.GetComponentData<Fallen>(member).Body, out var lying))
                         {
-                            var middle = rig.Scene.ViewRoot.InverseTransformPoint(lying.Body.bounds.center);
-                            picks += container.Resolve<WorldPointer>().TryPickBody(rig.ToScreen(middle), out _) ? 1 : 0;
+                            var cursor = rig.ToScreen(rig.FigureMiddle(lying));
+                            var aiming = container.Resolve<Aiming>();
+                            if (!aiming.IsOn)
+                            {
+                                // For the next frame, as the cursor.
+                                aiming.Begin(hero, 0, new SkillBarSlot { SkillId = new ContentId(ReviveContent.Resurrection) });
+                            }
+
+                            picks += container.Resolve<WorldPointer>().TryPickBody(cursor, out _) ? 1 : 0;
+                            names += container.Resolve<AimedUnitReader>().TryRead(cursor, out _, out _) ? 1 : 0;
+                            aiming.Point(cursor, isOverUi: false);
+                            rings += container.Resolve<AimShape>().IsShown ? 1 : 0;
+                            outlines += container.Resolve<AimedUnitHighlight>().Shown == member ? 1 : 0;
                         }
 
                         mostPaths = Mathf.Max(mostPaths, container.Resolve<PathLines>().Count);
@@ -1462,6 +1491,9 @@ namespace Pit.Tests.Presentation
                     if (raisesMember)
                     {
                         Assert.That(picks, Is.GreaterThan(0), "the body was under the cursor");
+                        Assert.That(names, Is.GreaterThan(0), "and named by the aimed slot");
+                        Assert.That(rings, Is.GreaterThan(0), "whose reach was drawn");
+                        Assert.That(outlines, Is.GreaterThan(0), "and outlined");
                         Assert.That(mostRising, Is.EqualTo(1), "and got up");
                     }
                     else if (killsMember)

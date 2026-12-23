@@ -185,7 +185,7 @@ namespace Pit.Presentation
         public int LootLabelSpacing;
         [Tooltip("The plate behind a name; dark, so every rarity's color reads on it.")]
         public Color LootLabelPlateColor;
-        [Tooltip("Order of the plates within the overlay layer, their names one above: over the effects' signs (MarkOrder) and below NumberOrder.")]
+        [Tooltip("Order of the plates within the overlay layer, their names one above: over the effects' signs (MarkOrder) and below RaiseNameOrder.")]
         public int LootLabelOrder;
 
         [Header("Paths")]
@@ -240,14 +240,23 @@ namespace Pit.Presentation
         public int AimSegments = 8;
         [Tooltip("Order on the ground layer of the aimed skill's shape and of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave): above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape is drawn with PathMaterial.")]
         public int AimOrder;
+        [Tooltip("The outline around whom a click would use the skill on that is aimed at a unit: the body and gear of the dead member a resurrection or its scroll would raise, while the cursor is on it (drawn with FlashShader; its alpha isn't used).")]
+        public Color TargetOutlineColor;
+        [Tooltip("Width of that outline, in art pixels of the unit's sheet; rounded up to whole screen pixels, so it is never thinner than that.")]
+        [Min(1)]
+        public int TargetOutlineWidth = 1;
+        [Tooltip("How far above the outlined body's lying figure the plate with its name stands, in screen tiles; the name is drawn as the loot's names (LootLabelSize, LootLabelPadding, LootLabelPlateColor).")]
+        public float RaiseNameOffset;
+        [Tooltip("Order of that plate within the overlay layer, its name one above: over the loot's names (LootLabelOrder and the one after it) and below NumberOrder.")]
+        public int RaiseNameOrder;
 
         [Header("Texts on the field")]
-        [Tooltip("The font of every text on the field, the damage and heal numbers and the loot's names: the interface's pixel font (UiConfig.Font), without fallbacks; drawn on the overlay layer.")]
+        [Tooltip("The font of every text on the field, the damage and heal numbers, the loot's names and that of the body a click would raise: the interface's pixel font (UiConfig.Font), without fallbacks; drawn on the overlay layer.")]
         [FormerlySerializedAs("NumberFont")]
         public TMP_FontAsset FieldFont = null!;
 
         [Header("Damage and heal numbers")]
-        [Tooltip("Order of the numbers within the overlay layer: above the loot's names (LootLabelOrder and the one after it), which are above the health bars.")]
+        [Tooltip("Order of the numbers within the overlay layer: above the name of the body a click would raise (RaiseNameOrder and the one after it), which is above the loot's names and the health bars.")]
         public int NumberOrder;
         [Tooltip("Draws the numbers' glyphs with their outline (PixelTextOutline.shader).")]
         public Shader NumberShader = null!;
