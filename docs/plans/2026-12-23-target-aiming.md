@@ -63,4 +63,19 @@
 - [ ] **Step 4:** a stop of the screenshot tour: an enemy in a small crowd outlined by an attack skill, an ally outlined by the heal, the default zoom.
 - [ ] **Step 5:** docs: `docs/design/interface-and-graphics.md` (the paragraph on an enemy under the cursor goes; At a unit covers all three kinds), `skills.md`, `interface-bars-and-panels.md`, `combat.md` and `characters-and-progression.md` where they speak of a named target, `docs/architecture/presentation-input-and-settings.md`, `presentation-units-and-world.md`; a row in `docs/plans/roadmap.md`. Yura's decisions as **[Yura, 2026-12-23]**, ours as **[builder]**.
 
+### Task 3: The player picks, as in Dota 2
+
+Yura, 2026-12-23, after seeing Task 2: "the idea is choosing the target by hand, as in Dota 2". It replaces what the Decisions and Tasks 1 and 2 say of the second press: the game picks no target for an aimed use by hand any more. Where they differ, this task holds.
+
+- **A second press on one enemy [Yura]** uses the skill on the enemy under the cursor if a click there would. Else it uses nothing, says what that click would say, and the aiming goes on; over the UI there is nobody under the cursor ("No enemy there.").
+- **A second press of the heal** (any skill on one ally) goes to the member under the cursor, at full health too **[Yura]**; with none there, also over the UI, to the user itself, as Dota's double press does **[builder]**. A member under the cursor out of reach is refused, as for a click.
+- **It is as binding as a click [builder]:** lost before the use goes off, it is refused with the reason and nothing is spent. `SkillAim.IsPreferred`, its order within a tick, its place in the state hash and the fallback in `ManualOrders` go.
+- Raising, place skills, the ring's delay, `AimClickGuard` (not after a second press that used the skill), autobattle, and what a use without a named unit picks in the simulation (a request with no aim) stay.
+
+**Files:** `Sim/Combat/SkillAim.cs`, `Sim/AI/ManualOrders.cs`, `ManualCommandSystem.cs`, `Presentation/Input/AimedStrike.cs`, `Aiming.cs`, `AimedUnitReader.cs`, `UI/BottomBar/BottomBarController.cs`, the tests of Tasks 1 and 2, `SimStateHasher`.
+
+- [ ] **Step 1: failing tests** in `TargetAimingTests`: the second press over an enemy in reach, out of reach, behind a wall, over the ground, over an ally, over the UI, in the same frame as the first; the heal's over a wounded member, one at full health, one out of reach, the ground, an enemy, the UI. Each: what is sent, the words, whether the aiming goes on. In the simulation a unit named by a second press and lost while the use waits is refused.
+- [ ] **Step 2:** implement; delete what only the preferred unit needed, its tests too.
+- [ ] **Step 3:** docs: every line in `docs/design` and `docs/architecture` that says the second press falls back to the usual target, prefers a unit, or does what one press did before.
+
 One commit per task. Reviewers: Task 1 architecture and design; Task 2 architecture, ui, design, performance.
