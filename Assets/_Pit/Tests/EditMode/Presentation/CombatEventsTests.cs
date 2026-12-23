@@ -1,6 +1,8 @@
 using NUnit.Framework;
 using Pit.Presentation.Hits;
 using Pit.Sim.Combat;
+using Pit.Sim.Core;
+using Pit.Sim.Locations;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -47,14 +49,15 @@ namespace Pit.Tests.Presentation
         [Test]
         public void NewTick_EventsOfWatchedLocation()
         {
-            RequestEveryKind(_hero);
-            _sim.Tick();
+            TickEveryKind(_hero);
 
             Frame();
 
             Assert.That(_events.Hits, Has.Count.EqualTo(1));
             Assert.That(_events.Hits[0].Target, Is.EqualTo(_hero));
             Assert.That(_events.Hits[0].Amount, Is.EqualTo(4));
+            Assert.That(_events.Areas, Has.Count.EqualTo(1));
+            Assert.That(_events.Areas[0].Source, Is.EqualTo(_hero));
             Assert.That(_events.Heals, Has.Count.EqualTo(1));
             Assert.That(_events.Heals[0].Target, Is.EqualTo(_hero));
             Assert.That(_events.Heals[0].Amount, Is.EqualTo(10));
@@ -66,8 +69,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void SameTickNextFrame_Empty()
         {
-            RequestEveryKind(_hero);
-            _sim.Tick();
+            TickEveryKind(_hero);
             Frame();
             AssertCounts(1, "precondition: the tick's first frame");
 
@@ -81,14 +83,12 @@ namespace Pit.Tests.Presentation
         [Test]
         public void SeveralTicksInOneFrame_OnlyNewestTicksEvents()
         {
-            RequestEveryKind(_hero);
-            _sim.Tick();
+            TickEveryKind(_hero);
             Frame();
             AssertCounts(1, "precondition: an earlier frame's events");
 
             // Two ticks before the next frame, as at a sped-up game.
-            RequestEveryKind(_hero);
-            _sim.Tick();
+            TickEveryKind(_hero);
             Assert.That(_sim.CountEntitiesWith<HealEvent>(), Is.EqualTo(1), "precondition: the skipped tick had events");
             _sim.RequestDamage(_hero, 7);
             _sim.Tick();
@@ -96,6 +96,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_events.Hits, Has.Count.EqualTo(1));
             Assert.That(_events.Hits[0].Amount, Is.EqualTo(7));
+            Assert.That(_events.Areas, Is.Empty);
             Assert.That(_events.Heals, Is.Empty);
             Assert.That(_events.Restores, Is.Empty);
         }
@@ -105,9 +106,7 @@ namespace Pit.Tests.Presentation
         {
             var other = _sim.Hire("other", "warrior");
             _sim.SendGroup(_sim.CreateGroup(other), "cellar");
-            RequestEveryKind(other);
-            RequestEveryKind(_hero);
-            _sim.Tick();
+            TickEveryKind(other, _hero);
             Assert.That(_sim.CountEntitiesWith<HitEvent>(), Is.EqualTo(2), "precondition: a hit in each location");
             Assert.That(_sim.CountEntitiesWith<HealEvent>(), Is.EqualTo(2), "precondition: a heal in each location");
             Assert.That(_sim.CountEntitiesWith<ManaEvent>(), Is.EqualTo(2), "precondition: a restore in each location");
@@ -116,6 +115,7 @@ namespace Pit.Tests.Presentation
 
             AssertCounts(1, "the watched location's");
             Assert.That(_events.Hits[0].Target, Is.EqualTo(_hero));
+            Assert.That(_events.Areas[0].Source, Is.EqualTo(_hero));
             Assert.That(_events.Heals[0].Target, Is.EqualTo(_hero));
             Assert.That(_events.Restores[0].Target, Is.EqualTo(_hero));
         }
@@ -130,27 +130,24 @@ namespace Pit.Tests.Presentation
             Frame();
 
             _sim.Observe(otherGroup);
-            RequestEveryKind(other);
-            RequestEveryKind(_hero);
-            _sim.Tick();
+            TickEveryKind(other, _hero);
             Frame();
 
             Assert.That(_frame.Watched.Changed, Is.True, "precondition");
             AssertCounts(1, "the new location's");
             Assert.That(_events.Hits[0].Target, Is.EqualTo(other));
+            Assert.That(_events.Areas[0].Source, Is.EqualTo(other));
         }
 
         [Test]
         public void HubView_Empty()
         {
-            RequestEveryKind(_hero);
-            _sim.Tick();
+            TickEveryKind(_hero);
             Frame();
             AssertCounts(1, "precondition: the field is watched");
 
             _sim.Observe(Entity.Null);
-            RequestEveryKind(_hero);
-            _sim.Tick();
+            TickEveryKind(_hero);
             Frame();
 
             Assert.That(_sim.CountEntitiesWith<HitEvent>(), Is.EqualTo(1), "precondition: the hit happened");
@@ -161,8 +158,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void NoEvents_NoAllocation()
         {
-            RequestEveryKind(_hero);
-            _sim.Tick();
+            TickEveryKind(_hero);
             Frame();
             AssertCounts(1, "precondition: a tick with events before");
 
@@ -179,19 +175,19 @@ namespace Pit.Tests.Presentation
         [Test]
         public void EventsAgain_ListsReused_NoAllocation()
         {
-            RequestEveryKind(_hero);
-            _sim.Tick();
+            TickEveryKind(_hero);
             Frame();
             var hits = _events.Hits;
+            var areas = _events.Areas;
 
-            RequestEveryKind(_hero);
-            _sim.Tick();
+            TickEveryKind(_hero);
             Frame();
 
             Assert.That(_frame.Clock.IsNewTick, Is.True, "precondition: a new tick");
             Assert.That(() => _events.Sync(), Is.Not.AllocatingGCMemory());
             AssertCounts(1, "the tick's events, once");
             Assert.That(_events.Hits, Is.SameAs(hits));
+            Assert.That(_events.Areas, Is.SameAs(areas));
         }
 
         private void Frame()
@@ -199,19 +195,31 @@ namespace Pit.Tests.Presentation
             _frame.Observe(++_now);
         }
 
-        /// <summary>One hit, one heal and one mana restore on the character in the next tick.</summary>
-        private void RequestEveryKind(Entity character)
+        /// <summary>A tick with one hit, one heal and one mana restore on each character and one area of its own, there as the tick would leave it.</summary>
+        private void TickEveryKind(params Entity[] characters)
         {
-            _sim.EntityManager.SetComponentData(character, new Health { Current = 50 });
-            _sim.SetMana(character, 10);
-            _sim.RequestDamage(character, 4);
-            _sim.RequestHeal(character, 10);
-            _sim.RequestMana(character, 40);
+            foreach (var character in characters)
+            {
+                _sim.EntityManager.SetComponentData(character, new Health { Current = 50 });
+                _sim.SetMana(character, 10);
+                _sim.RequestDamage(character, 4);
+                _sim.RequestHeal(character, 10);
+                _sim.RequestMana(character, 40);
+            }
+
+            _sim.Tick();
+            foreach (var character in characters)
+            {
+                var area = _sim.EntityManager.CreateEntity(typeof(AreaHitEvent), typeof(SimEvent));
+                int location = _sim.EntityManager.GetSharedComponent<LocationId>(character).Index;
+                _sim.EntityManager.SetComponentData(area, new AreaHitEvent { Source = character, LocationIndex = location });
+            }
         }
 
         private void AssertCounts(int count, string because)
         {
             Assert.That(_events.Hits, Has.Count.EqualTo(count), because);
+            Assert.That(_events.Areas, Has.Count.EqualTo(count), because);
             Assert.That(_events.Heals, Has.Count.EqualTo(count), because);
             Assert.That(_events.Restores, Has.Count.EqualTo(count), because);
         }

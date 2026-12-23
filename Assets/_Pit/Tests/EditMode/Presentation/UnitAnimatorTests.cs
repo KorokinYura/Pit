@@ -171,6 +171,19 @@ namespace Pit.Tests.Presentation
             Assert.That(FrameAt(view, 0f), Is.Zero);
         }
 
+        /// <summary>A new use of a skill starts a tick after the last one landed at the earliest: no next hit, nothing is held.</summary>
+        [Test]
+        public void Swing_ATickAfterTheImpactBefore_WindsUpAtOnce()
+        {
+            var view = CreateView(0);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now);
+            _now += 0.5f;
+
+            _animator.Swing(view, startTick: 6, impactTick: 10, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now);
+
+            Assert.That(FrameAt(view, 0f), Is.Zero);
+        }
+
         [Test]
         public void StopThresholdAboveMoveThreshold_LogsAnError()
         {

@@ -12,20 +12,23 @@ using UnityEngine;
 namespace Pit.Presentation.Hits
 {
     /// <summary>
-    /// The drawn effects of the tick's hits and heals (<see cref="CombatEvents"/>), clips of
-    /// <see cref="PresentationConfig.HitEffects"/> that play once where they started, on scaled time. A hit: a star and
-    /// blood on the one who is hit, <see cref="PresentationConfig.HitHeightShare"/> up its body, and dust at its feet, all
-    /// the way the hit drives them (<see cref="HitWays"/>); with a blow's the attacker's trail
+    /// The drawn effects of the tick's hits, areas and heals (<see cref="CombatEvents"/>), clips of
+    /// <see cref="PresentationConfig.HitEffects"/> and of the content that play once where they started, on scaled time. A
+    /// hit: a star and blood on the one who is hit, <see cref="PresentationConfig.HitHeightShare"/> up its body, and dust at
+    /// its feet, all the way the hit drives them (<see cref="HitWays"/>); with a blow's the attacker's trail
     /// (<see cref="UnitView.Trail"/>) at its own feet, as it faces, one for all it hit in the tick, but none for a
-    /// projectile's hit: no swing landed it. A crit has its own star and blood, and one crit makes the whole trail a crit's. A
-    /// hit of a damage over time: only its effect's clip (<see cref="EffectAsset.TickClip"/>) at the feet. A heal that
-    /// isn't regeneration: its light at the feet of the living unit; one that fell in the same tick has none. One who is hit
-    /// and isn't drawn has the hit's where the event says, on a body of the fallback look's height.
+    /// projectile's hit: no swing landed it. An area that landed, also one that hurt nobody: its skill's clip in its middle
+    /// on the ground, a round one (<see cref="SkillAsset.AreaClip"/>) or a cone's for the way it points on the screen
+    /// (<see cref="SkillAsset.ConeClips"/>); it is the trail of the swing that landed it, so that attacker has no other. A
+    /// crit has its own star and blood, and one crit makes the whole trail a crit's. A hit of a damage over time: only its
+    /// effect's clip (<see cref="EffectAsset.TickClip"/>) at the feet. A heal that isn't regeneration: its light at the feet
+    /// of the living unit; one that fell in the same tick has none. One who is hit and isn't drawn has the hit's where the
+    /// event says, on a body of the fallback look's height.
     /// All are on the overlay layer below the health bars: the debris (blood, dust, damage over time) undermost, over it the
-    /// trails and heals, over them the stars, so a trail never hides where the blow lands. A clip that isn't filled in,
-    /// checked once at the start, is not shown. New debris stops at <see cref="PresentationConfig.HitDebrisMax"/> effects in
-    /// the watched location, on the screen or not, everything at <see cref="PresentationConfig.HitEffectMax"/>. The objects are
-    /// pooled; a change of the watched location releases all.
+    /// trails, areas and heals, over them the stars, so a trail never hides where the blow lands. A clip that isn't filled
+    /// in, checked once at the start, is not shown. New debris stops at <see cref="PresentationConfig.HitDebrisMax"/>
+    /// effects in the watched location, on the screen or not, everything at <see cref="PresentationConfig.HitEffectMax"/>.
+    /// The objects are pooled; a change of the watched location releases all.
     /// </summary>
     public sealed class HitEffects : IDisposable
     {
@@ -50,6 +53,8 @@ namespace Pit.Presentation.Hits
         private readonly List<HitEffectView> _active = new List<HitEffectView>();
         // This tick's attackers, and whether a hit of theirs is a crit.
         private readonly Dictionary<Entity, bool> _swings = new Dictionary<Entity, bool>();
+        // Of them, those whose swing landed an area that is drawn.
+        private readonly HashSet<Entity> _areaAttackers = new HashSet<Entity>();
         private readonly ProfilerMarker _syncMarker = new ProfilerMarker("Pit.HitEffects.Sync");
         // The config's clips; null (or left out of the blood) when one isn't filled in.
         private readonly SpriteClip? _trail;
@@ -104,7 +109,8 @@ namespace Pit.Presentation.Hits
 
             // First, so an effect that is over takes no place of a new one.
             Animate(now);
-            // The debris last: in a crowded tick the trails and stars take the places left.
+            // The debris last: in a crowded tick the areas, trails and stars take the places left.
+            ShowAreas(now);
             ShowTrails(now);
             ShowStars(now);
             ShowHeals(now);
@@ -118,13 +124,49 @@ namespace Pit.Presentation.Hits
             _pool.Dispose();
         }
 
+        private void ShowAreas(float now)
+        {
+            var areas = _events.Areas;
+            for (int i = 0; i < areas.Count; i++)
+            {
+                var area = areas[i];
+                bool isMirrored = false;
+                var clip = math.any(area.Direction != float2.zero) ? ConeClipOf(area, out isMirrored) : _assets.AreaClip(area.SkillId);
+                if (clip == null)
+                {
+                    continue;
+                }
+
+                ShowLight(clip, _projection.ToView(area.Position - _watched.Origin), isMirrored, LightStep, now);
+                // A shot bursts far from its shooter, who may land a blow in the same tick.
+                if (_assets.ProjectileSprite(area.SkillId) == null)
+                {
+                    _areaAttackers.Add(area.Source);
+                }
+            }
+        }
+
+        /// <summary>
+        /// The clip drawn for the way nearest to the cone's on the screen: the projection turns it away from the one on the
+        /// ground. Straight up and straight down are never mirrored.
+        /// </summary>
+        private SpriteClip? ConeClipOf(in AreaHitEvent area, out bool isMirrored)
+        {
+            const int last = SkillAsset.DrawnConeWays - 1;
+            var screenWay = _projection.Axes().ToView(area.Direction);
+            float fromUp = Mathf.Atan2(Mathf.Abs(screenWay.x), screenWay.y) / Mathf.PI;
+            int way = Mathf.RoundToInt(fromUp * last);
+            isMirrored = screenWay.x < 0f && way > 0 && way < last;
+            return _assets.ConeClip(area.SkillId, way);
+        }
+
         private void ShowTrails(float now)
         {
             var hits = _events.Hits;
             for (int i = 0; i < hits.Count; i++)
             {
                 var hit = hits[i];
-                if (!hit.IsOverTime && !hit.IsShot)
+                if (!hit.IsOverTime && !hit.IsShot && !_areaAttackers.Contains(hit.Source))
                 {
                     _swings.TryGetValue(hit.Source, out bool isCritical);
                     _swings[hit.Source] = isCritical || hit.IsCritical;
@@ -140,6 +182,7 @@ namespace Pit.Presentation.Hits
             }
 
             _swings.Clear();
+            _areaAttackers.Clear();
         }
 
         private SpriteClip? TrailOf(SwingTrail trail, bool isCritical)

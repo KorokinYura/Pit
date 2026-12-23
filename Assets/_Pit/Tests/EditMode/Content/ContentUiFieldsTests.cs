@@ -354,6 +354,8 @@ namespace Pit.Tests.Content
                 skill.Description = "";
                 skill.Icon = null;
                 skill.Category = SkillCategory.None;
+                skill.AreaClip = new SpriteClip();
+                skill.ConeClips = Array.Empty<SpriteClip>();
             }
 
             foreach (var location in bare.OfType<LocationAsset>())

@@ -88,6 +88,18 @@ namespace Pit.Tests.Performance
         private const double FewestCrowdArrows = 50.0;
         private const double FewestFarChasers = 130.0;
 
+        // What makes the area crowds the cases they are: about a quarter of what the skills' cooldowns allow 48 tanks in the
+        // measured ticks (1200 areas, 360 second spins, 240 second strikes, 1440 bursts); set again from the first counts.
+        private const int FewestAreas = 300;
+        private const int FewestSecondSpins = 90;
+        private const int FewestSecondStrikes = 60;
+        private const int FewestBursts = 360;
+        // More than the one enemy a burst always counts, or an area skill is used on; set again from the first counts.
+        private const double FewestTargetsPerArea = 1.5;
+        // The bursting crowd must be no lighter than the one with bows: that crowd's floors, set again from its own first counts.
+        private const double FewestBurstingCrowdArrows = 50.0;
+        private const double FewestBurstingFarChasers = 130.0;
+
         private readonly int2 _locationSize = new int2(30, 30);
         private readonly EquipmentLayout _layout = default;
 
@@ -138,7 +150,7 @@ namespace Pit.Tests.Performance
         [Test]
         public void WalledLocations_500Units_WithBows_TickUnderCeiling()
         {
-            var run = new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, archers: true, provoked: true);
+            var run = new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, provoked: true, arms: Bows());
 
             double millisecondsPerTick = run.Measure();
 
@@ -163,8 +175,8 @@ namespace Pit.Tests.Performance
             var runs = new[]
             {
                 (Name: "melee", Run: new CrowdRun(12, EnemiesPerArcherLocation, ArchersPerLocation, _locationSize, walled: true), Archers: false),
-                (Name: "with bows", Run: new CrowdRun(12, EnemiesPerArcherLocation, ArchersPerLocation, _locationSize, walled: true, archers: true), Archers: true),
-                (Name: "with bows, few archers and every rat provoked", Run: new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, archers: true, provoked: true), Archers: true),
+                (Name: "with bows", Run: new CrowdRun(12, EnemiesPerArcherLocation, ArchersPerLocation, _locationSize, walled: true, arms: Bows()), Archers: true),
+                (Name: "with bows, few archers and every rat provoked", Run: new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, provoked: true, arms: Bows()), Archers: true),
             };
             foreach (var (name, run, archers) in runs)
             {
@@ -184,6 +196,76 @@ namespace Pit.Tests.Performance
             }
         }
 
+        /// <summary>
+        /// The walled crowd with the shipped area skills: every tank loops Blade storm, which spins twice, and Cleave, every
+        /// second one Double strike too, among rats that outlive several blows. Prints what landed and the slowest ticks with
+        /// their damage requests.
+        /// </summary>
+        [Test]
+        public void WalledLocations_500Units_AreaSkills_TickUnderCeiling()
+        {
+            var run = AreaCrowd();
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("12 walled locations with area skills", run, millisecondsPerTick);
+            PrintAreaHits(run);
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
+            Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestAreas), "areas landed");
+            Assert.That(run.AreaHits.TargetsPerArea, Is.GreaterThan(FewestTargetsPerArea), "enemies hit by an area");
+            Assert.That(run.SecondSpins, Is.GreaterThan(FewestSecondSpins), "second spins hit somebody");
+            Assert.That(run.SecondStrikes, Is.GreaterThan(FewestSecondStrikes), "second blows of Double strike landed");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The crowd of <see cref="WalledLocations_500Units_WithBows_TickUnderCeiling"/> whose tanks also loop Power shot with
+        /// Bursting shot known, so shots burst among the rats that chase them; the rats are tougher, so that as many
+        /// still chase. Prints the bursts, their hits and the slowest ticks with their damage requests (the provoked rats'
+        /// scratches among them).
+        /// </summary>
+        [Test]
+        public void WalledLocations_500Units_BurstingShots_TickUnderCeiling()
+        {
+            var run = BurstingCrowd();
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("12 walled locations with bursting shots", run, millisecondsPerTick);
+            PrintAreaHits(run);
+            PrintRequests(run);
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
+            Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestBursts), "shots burst");
+            Assert.That(run.AreaHits.TargetsPerArea, Is.GreaterThan(FewestTargetsPerArea), "enemies hit by a burst");
+            Assert.That(run.Flying.Average(), Is.GreaterThan(FewestBurstingCrowdArrows), "arrows in the air");
+            Assert.That(run.FarChasers.Average(), Is.GreaterThan(FewestBurstingFarChasers), "enemies walking after an attacker beyond their aggro range");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>The three area crowds system by system: where the average tick's time goes and that of the slowest ticks.</summary>
+        [Test]
+        public void AreaSkillCrowds_BySystem_Printed()
+        {
+            foreach (var (name, run) in new[] { ("12 walled locations, area skills", AreaCrowd()), ("12 walled locations, bursting shots", BurstingCrowd()), ("1 crowded location, area skills", DenseAreaCrowd()) })
+            {
+                var splits = new List<Dictionary<string, double>>();
+
+                double millisecondsPerTick = run.Measure(splits);
+                var average = Sum(splits);
+                int[] slowest = run.SlowestFirst.Take(SlowestTicks).ToArray();
+                var slow = Sum(slowest.Select(tick => splits[tick]));
+
+                Print($"by system: {name} (jobs completed after each system, so slower than a plain tick)", run, millisecondsPerTick);
+                PrintAreaHits(run);
+                TestContext.WriteLine($"[Stress]   average ms per tick: {Split(average, MeasuredTicks)}; of it {Striking(average, MeasuredTicks)}");
+                TestContext.WriteLine($"[Stress]   average ms per slow tick (the {slowest.Length} slowest): {Split(slow, slowest.Length)}; of it {Striking(slow, slowest.Length)}");
+                Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(0), "areas landed");
+                run.AssertTanksFoughtThroughout();
+            }
+        }
+
         [Test]
         public void OneCrowdedLocation_200Units_TickUnderCeiling()
         {
@@ -193,6 +275,26 @@ namespace Pit.Tests.Performance
 
             Print("1 crowded location", run, millisecondsPerTick);
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The one crowded location with the tanks of the area crowd: the most enemies around each of them, so the most damage
+        /// requests an area.
+        /// </summary>
+        [Test]
+        public void OneCrowdedLocation_200Units_AreaSkills_TickUnderCeiling()
+        {
+            var run = DenseAreaCrowd();
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("1 crowded location with area skills", run, millisecondsPerTick);
+            PrintAreaHits(run);
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.AreaHits.TargetsPerArea, Is.GreaterThan(FewestTargetsPerArea), "enemies hit by an area");
+            Assert.That(run.SecondSpins, Is.GreaterThan(0), "second spins hit somebody");
+            Assert.That(run.SecondStrikes, Is.GreaterThan(0), "second blows of Double strike landed");
             run.AssertTanksFoughtThroughout();
         }
 
@@ -1237,6 +1339,138 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
+        /// 50 areas landing in every tick, harder than any fight: 25 geared warriors, each with a shipped ring or a cone, the
+        /// cones turning through every way, and a burst, among hits that would leave trails. The rig's limits are
+        /// raised over the shipped ones, which a few ticks of this would fill, so every area and star really starts in every
+        /// tick; the shipped limit filled is <see cref="HitEffects_50Fighting_SyncUnderCeiling"/>'s. At the game's cadence
+        /// <see cref="CombatEvents.Sync"/> and <see cref="HitEffects.Sync"/> are timed together, nothing else. Once warm
+        /// neither allocates.
+        /// </summary>
+        [Test]
+        public void HitEffects_50Areas_SyncUnderCeiling()
+        {
+            const int warriorCount = 25;
+            const int areasPerTick = 2 * warriorCount;
+            const int warmUpTicks = 30;
+            const int measuredTicks = 100;
+            const int allocationTicks = 10;
+            const int sturdyHealth = 10_000_000;
+            const float turnPerArea = 0.4f;
+            // Eight ticks of 50 areas and a star, blood and dust for each of 25 hits: more than any clip lasts.
+            const int unreachedMax = 1000;
+            var content = new CrowdedContent().Create(1, 1, _locationSize);
+            content.Locations.Find(location => location.Key == "crowd0").SpawnZones.Clear();
+            using var sim = new SimTestWorld(content, decisions: false);
+            using var rig = new PresentationRig();
+            rig.Config.HitEffectMax = unreachedMax;
+            rig.Config.HitDebrisMax = unreachedMax;
+            sim.Tick();
+            sim.ActiveCharacterLimit = warriorCount;
+            var warriors = HireGeared(sim, warriorCount);
+            var group = sim.CreateGroup(warriors);
+            sim.SendGroup(group, "crowd0");
+            sim.Observe(group);
+            TickUntilUnitCount(sim, "crowd0", warriorCount);
+            for (int i = 0; i < warriorCount; i++)
+            {
+                sim.Teleport(warriors[i], new float2(4f + 4f * (i % 5), 4f + 4f * (i / 5)));
+                sim.EntityManager.SetComponentData(warriors[i], new Health { Current = sturdyHealth });
+            }
+
+            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
+            var area = sim.EntityManager.CreateArchetype(typeof(AreaHitEvent), typeof(SimEvent));
+            // No MapView: the crowd locations are not in the shipped catalog.
+            var watched = new WatchedLocation(sim.World);
+            var clock = new TickClock(sim.World);
+            var events = new CombatEvents(sim.World, watched, clock);
+            var projection = new IsoProjection(rig.Scene);
+            using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
+            using var ownedBodies = bodies;
+            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Scene, rig.Config, rig.Destroyer);
+
+            var frameMs = new List<double>();
+            var tickFrameMs = new List<double>();
+            int frame = 0;
+            int landed = 0;
+            // These clips leave their first frame within half a tick, so on a tick's frame whatever shows it has just started.
+            var areaStarts = Enumerable.Range(0, SkillAsset.DrawnConeWays).Select(way => rig.Assets.ConeClip(new ContentId("cleave"), way)!.Frames[0]).ToHashSet();
+            areaStarts.Add(rig.Assets.AreaClip(new ContentId("blade_storm"))!.Frames[0]);
+            areaStarts.Add(rig.Assets.AreaClip(new ContentId("power_shot"))!.Frames[0]);
+            var starStarts = new HashSet<UnityEngine.Sprite> { rig.Config.HitEffects.Impact.Frames[0] };
+            int mostActive = 0;
+            for (int tick = 0; tick < warmUpTicks + measuredTicks + allocationTicks; tick++)
+            {
+                bool isMeasured = tick >= warmUpTicks && tick < warmUpTicks + measuredTicks;
+                bool isAllocationChecked = tick >= warmUpTicks + measuredTicks;
+                for (int i = 0; i < warriorCount; i++)
+                {
+                    sim.RequestDamage(warriors[i], 1, source: warriors[(i + 1) % warriorCount]);
+                }
+
+                sim.Tick();
+                // As the tick would have left them: the next one takes them away.
+                for (int i = 0; i < warriorCount; i++)
+                {
+                    Land(warriors[i], (i + tick) % 2 == 0 ? "blade_storm" : "cleave");
+                    Land(warriors[i], "power_shot");
+                }
+
+                bool isTickFrame = true;
+                for (; frame * ticksPerSecond < (tick + 1) * FramesPerSecond; frame++, isTickFrame = false)
+                {
+                    float now = (float)frame / FramesPerSecond;
+                    watched.Refresh();
+                    clock.Observe(now);
+                    if (isAllocationChecked)
+                    {
+                        Assert.That(() => events.Sync(), Is.Not.AllocatingGCMemory(), $"the events' read, tick {tick}, frame {frame}");
+                        views.Sync(now);
+                        Assert.That(() => effects.Sync(now), Is.Not.AllocatingGCMemory(), $"tick {tick}, frame {frame}");
+                        continue;
+                    }
+
+                    double ms = MeasureMs(() => events.Sync());
+                    views.Sync(now);
+                    ms += MeasureMs(() => effects.Sync(now));
+                    if (isMeasured)
+                    {
+                        frameMs.Add(ms);
+                        mostActive = Math.Max(mostActive, effects.ActiveCount);
+                        if (isTickFrame)
+                        {
+                            tickFrameMs.Add(ms);
+                            Assert.That(CountDrawn(areaStarts), Is.EqualTo(areasPerTick), $"areas started in tick {tick}");
+                            Assert.That(CountDrawn(starStarts), Is.EqualTo(warriorCount), $"stars started in tick {tick}");
+                        }
+                    }
+                }
+            }
+
+            double average = frameMs.Average();
+            TestContext.WriteLine($"[Stress] hit effects of {areasPerTick} areas and {warriorCount} stars started every tick (up to {mostActive} effects on screen), {frameMs.Count} frames at {FramesPerSecond} a second: {average:F3} ms per sync with the events' read, worst {frameMs.Max():F3} ms; the {tickFrameMs.Count} frames with a new tick: {tickFrameMs.Average():F3} ms");
+            Assert.That(mostActive, Is.LessThan(unreachedMax), "no effect was left out");
+            Assert.That(average, Is.LessThan(ViewSyncCeilingMs));
+
+            int CountDrawn(HashSet<UnityEngine.Sprite> sprites)
+            {
+                return rig.Scene.ViewRoot.GetComponentsInChildren<UnityEngine.SpriteRenderer>().Count(renderer => sprites.Contains(renderer.sprite));
+            }
+
+            void Land(Entity warrior, string skill)
+            {
+                math.sincos(turnPerArea * landed++, out float y, out float x);
+                sim.EntityManager.SetComponentData(sim.EntityManager.CreateEntity(area), new AreaHitEvent
+                {
+                    Source = warrior,
+                    SkillId = new ContentId(skill),
+                    LocationIndex = watched.Index,
+                    Position = sim.EntityManager.GetComponentData<LocalTransform>(warrior).Position.xy,
+                    Direction = skill == "cleave" ? new float2(x, y) : float2.zero,
+                });
+            }
+        }
+
+        /// <summary>
         /// The path lines of 50 walkers on long paths (All): each has 20 waypoints, about 100 cells of path in four legs up and
         /// down a 30×30 location, and walks toward its first one every tick (the simulation's movement off, so the path stays
         /// as written), so its drawn feet move in every frame and only the segment from the feet is laid again. At the game's
@@ -1779,14 +2013,81 @@ namespace Pit.Tests.Performance
         private string Named(Dictionary<string, double> msBySystem, int ticks)
         {
             var systems = new[] { nameof(ToggleUpkeepSystem), nameof(RegenerationSystem), nameof(ApplyEffectSystem), nameof(EffectTickSystem), nameof(RecalculateStatsSystem) };
-            return string.Join(", ", systems.Select(system => $"{system} {msBySystem.Single(entry => entry.Key.Split('.').Last() == system).Value / ticks:F4}"));
+            return TimesOf(systems, msBySystem, ticks);
         }
 
         /// <summary>The systems that decide, walk and shoot (Plan 06 M5), as <see cref="Split"/> prints them.</summary>
         private string Shooting(Dictionary<string, double> msBySystem, int ticks)
         {
             var systems = new[] { nameof(CharacterDecisionSystem), nameof(EnemyDecisionSystem), nameof(UnitMovementSystem), nameof(SkillExecutionSystem), nameof(SkillImpactSystem), nameof(ProjectileFlightSystem) };
+            return TimesOf(systems, msBySystem, ticks);
+        }
+
+        /// <summary>The systems that start swings and land their hits (Plan 06 M6), as <see cref="Split"/> prints them.</summary>
+        private string Striking(Dictionary<string, double> msBySystem, int ticks)
+        {
+            var systems = new[] { nameof(CharacterDecisionSystem), nameof(SkillExecutionSystem), nameof(SkillImpactSystem), nameof(ProjectileFlightSystem), nameof(ApplyDamageSystem) };
+            return TimesOf(systems, msBySystem, ticks);
+        }
+
+        /// <summary>The systems of these names, in this order, as "name ms".</summary>
+        private string TimesOf(string[] systems, Dictionary<string, double> msBySystem, int ticks)
+        {
             return string.Join(", ", systems.Select(system => $"{system} {msBySystem.Single(entry => entry.Key.Split('.').Last() == system).Value / ticks:F4}"));
+        }
+
+        /// <summary>The walled crowd whose tanks loop the area skills in melee.</summary>
+        private CrowdRun AreaCrowd()
+        {
+            return new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, arms: Swords());
+        }
+
+        /// <summary>The provoked shooting crowd whose tanks loop Power shot that bursts.</summary>
+        private CrowdRun BurstingCrowd()
+        {
+            return new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, provoked: true, arms: BurstingBows());
+        }
+
+        /// <summary>The one crowded location whose tanks loop the area skills in melee.</summary>
+        private CrowdRun DenseAreaCrowd()
+        {
+            return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: Swords());
+        }
+
+        /// <summary>The shipped area skills in melee; the rats survive several blows, so one hit by a first spin is there for the second.</summary>
+        private CrowdArms Swords()
+        {
+            return new CrowdArms
+            {
+                Weapon = "iron_sword",
+                Looped = new[] { "blade_storm", "cleave" },
+                LoopedByEverySecond = new[] { "double_strike" },
+                Upgrades = new[] { "second_spin" },
+                RatMaxHp = 300,
+            };
+        }
+
+        /// <summary>A bow and its basic shot; an arrow takes about a tenth of a rat's health.</summary>
+        private CrowdArms Bows()
+        {
+            return new CrowdArms { Weapon = BowContent.ShortBow, RatMaxHp = 1000 };
+        }
+
+        /// <summary>The bow with a Power shot that bursts; the rats survive as much longer as the tanks hit harder (an estimate).</summary>
+        private CrowdArms BurstingBows()
+        {
+            return new CrowdArms
+            {
+                Weapon = BowContent.ShortBow,
+                Looped = new[] { ArcherContent.PowerShot },
+                Upgrades = new[] { ArcherContent.BurstingShot },
+                RatMaxHp = 2500,
+            };
+        }
+
+        private void PrintAreaHits(CrowdRun run)
+        {
+            TestContext.WriteLine($"[Stress]   {run.DescribeAreaHits(SlowestTicks)}");
         }
 
         private Dictionary<string, double> Sum(IEnumerable<Dictionary<string, double>> splits)

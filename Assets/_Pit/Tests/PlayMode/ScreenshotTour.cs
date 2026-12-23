@@ -70,6 +70,8 @@ namespace Pit.Tests.PlayMode
         private const float StagedFrameSeconds = 0.01f;
         // Where a blow's flash, trail, star and blood are all drawn.
         private const float BlowSeconds = 0.04f;
+        // Where an area's own clip shows best, with the stars of those it hits.
+        private const float AreaSeconds = 0.08f;
         // Longer than any effect or number lives.
         private const float ClearSeconds = 1.2f;
         private const int SwingTicks = 6;
@@ -616,7 +618,7 @@ namespace Pit.Tests.PlayMode
             yield return Step(ClearSeconds);
             entityManager.DestroyEntity(enemy);
             entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) });
-            var crowd = SpawnEnemies(hero, RingOfEnemies());
+            var crowd = SpawnEnemies(hero, RingOfEnemies(1.7f));
             var blows = new List<(Entity, Entity, int, bool)> { (hero, crowd[0], 9, false) };
             foreach (var one in crowd)
             {
@@ -627,6 +629,60 @@ namespace Pit.Tests.PlayMode
             Assert.That(FlashOf(views, hero), Is.EqualTo((FlashKind?)FlashKind.Character), "the hero flashes");
             Assert.That(effects.ActiveCount, Is.GreaterThan(crowd.Count), "a star for each blow and more");
             Shoot("36-crowd");
+        }
+
+        /// <summary>
+        /// The area skills of a swing, staged as <see cref="Hits"/>: the content's first skill around its user among a ring of
+        /// enemies of every kind, then its first cone, to the right. The swings are the simulation's own, so the numbers are
+        /// rolled and may differ from run to run.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Areas()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Wear(hero, EquipmentType.OneHandedWeapon);
+            yield return StageFight(hero);
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            var around = SkillWith(SkillTarget.EnemiesAround);
+            var ring = SpawnSturdyEnemies(hero, RingOfEnemies(1.35f));
+            yield return LandArea(hero, new Swing { SkillId = around, Target = ring[0] });
+            Assert.That(IsDrawn(assets.AreaClip(around)), Is.True, "the ring");
+            Shoot("56-blade-storm");
+
+            yield return Step(ClearSeconds);
+            foreach (var enemy in ring)
+            {
+                _game.World.EntityManager.DestroyEntity(enemy);
+            }
+
+            var cone = SkillWith(SkillTarget.EnemiesInCone);
+            var crowd = SpawnSturdyEnemies(hero, RingOfEnemies(1.7f));
+            yield return LandArea(hero, new Swing { SkillId = cone, Target = crowd[0], Direction = math.normalize(OnScreen(1f, 0f)) });
+            Assert.That(IsDrawn(assets.ConeClip(cone, (SkillAsset.DrawnConeWays - 1) / 2)), Is.True, "the sweep to the right");
+            Shoot("57-cleave");
+        }
+
+        /// <summary>The shot that an upgrade of the content makes burst, just landed on an enemy with others around it; staged as <see cref="Areas"/>.</summary>
+        [UnityTest]
+        public IEnumerator Burst()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            HoldBow(hero);
+            yield return StageFight(hero);
+            var (shot, radius) = BurstingShot();
+            var middle = OnScreen(2.2f, 0f);
+            var places = new List<(int Kind, float2 Offset)> { (0, middle) };
+            foreach (var (kind, offset) in RingOfEnemies(1.1f))
+            {
+                places.Add((kind, middle + offset));
+            }
+
+            var enemies = SpawnSturdyEnemies(hero, places);
+            yield return LandArea(hero, new Swing { SkillId = shot, Target = enemies[0], ExtraAreaRadius = radius });
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(shot)), Is.True, "the burst");
+            Shoot("58-burst");
         }
 
         /// <summary>A character with each weapon of the content that shoots (the bows) up from the hero, the camera as close as it goes; all is put back after.</summary>
@@ -1716,17 +1772,16 @@ namespace Pit.Tests.PlayMode
             return -1;
         }
 
-        /// <summary>Enemies of every kind in turn, evenly around the unit, the first at its right.</summary>
-        private (int Kind, float2 Offset)[] RingOfEnemies()
+        /// <summary>Enemies of every kind in turn, evenly around the unit at this distance, the first at its right.</summary>
+        private (int Kind, float2 Offset)[] RingOfEnemies(float radius)
         {
             const int Count = 8;
-            const float Radius = 1.7f;
             int kinds = EnemyKinds();
             var ring = new (int Kind, float2 Offset)[Count];
             for (int i = 0; i < Count; i++)
             {
                 math.sincos(math.PI * 2f * i / Count - math.PI / 4f, out float y, out float x);
-                ring[i] = (i % kinds, new float2(x, y) * Radius);
+                ring[i] = (i % kinds, new float2(x, y) * radius);
             }
 
             return ring;
@@ -2063,6 +2118,95 @@ namespace Pit.Tests.PlayMode
 
             yield return _game.NextTick();
             yield return Step(BlowSeconds);
+        }
+
+        /// <summary>
+        /// The user's swing starts, lands by the simulation's rules (a shot flies first) and its area is drawn, stopped where
+        /// that shows best.
+        /// </summary>
+        private IEnumerator LandArea(Entity user, Swing swing)
+        {
+            const int MostTicks = 3 * SwingTicks;
+            var entityManager = _game.World.EntityManager;
+            // The new ones are drawn, and the physics knows them.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            using var areas = entityManager.CreateEntityQuery(ComponentType.ReadOnly<AreaHitEvent>());
+            swing.Level = 1;
+            swing.StartTick = clock.GetSingleton<SimClock>().Tick + 1;
+            swing.ImpactTick = swing.StartTick + SwingTicks;
+            entityManager.SetComponentData(user, swing);
+            entityManager.SetComponentEnabled<Swing>(user, true);
+            for (int i = 0; i < MostTicks && areas.IsEmptyIgnoreFilter; i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            Assert.That(areas.IsEmptyIgnoreFilter, Is.False, "the area landed");
+            yield return Step(AreaSeconds);
+        }
+
+        /// <summary>As <see cref="SpawnEnemies"/>, with so much health that no blow kills one.</summary>
+        private List<Entity> SpawnSturdyEnemies(Entity beside, IReadOnlyList<(int Kind, float2 Offset)> places)
+        {
+            var enemies = SpawnEnemies(beside, places);
+            foreach (var enemy in enemies)
+            {
+                _game.World.EntityManager.SetComponentData(enemy, new Health { Current = 1_000_000 });
+            }
+
+            return enemies;
+        }
+
+        /// <summary>The content's first skill of this target.</summary>
+        private ContentId SkillWith(SkillTarget target)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var skills = ref query.GetSingleton<ContentDatabase>().Blob.Value.Skills;
+            for (int i = 0; i < skills.Length; i++)
+            {
+                if (skills[i].Target == target)
+                {
+                    return skills[i].Id;
+                }
+            }
+
+            Assert.Fail($"a skill with target {target}");
+            return default;
+        }
+
+        /// <summary>The first shot of the content that an upgrade makes burst, and how far that burst reaches.</summary>
+        private (ContentId Shot, float Radius) BurstingShot()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            for (int i = 0; i < content.Skills.Length; i++)
+            {
+                ref var upgrade = ref content.Skills[i];
+                if (upgrade.ExtraAreaRadius > 0f && content.Skills[content.FindSkill(upgrade.UpgradedSkillId)].IsShot)
+                {
+                    return (upgrade.UpgradedSkillId, upgrade.ExtraAreaRadius);
+                }
+            }
+
+            Assert.Fail("an upgrade that makes a shot burst");
+            return default;
+        }
+
+        /// <summary>Whether an effect shows a frame of the clip now.</summary>
+        private bool IsDrawn(SpriteClip? clip)
+        {
+            Assert.That(clip, Is.Not.Null, "the skill has a clip");
+            foreach (var renderer in _game.Container.Resolve<PresentationScene>().ViewRoot.GetComponentsInChildren<SpriteRenderer>())
+            {
+                if (Array.IndexOf(clip!.Frames, renderer.sprite) >= 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

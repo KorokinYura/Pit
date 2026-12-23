@@ -969,11 +969,11 @@ Every code task's Step 3 is the same: the affected EditMode tests green in the o
 
 **Interfaces:**
 - Consumes: Task 1's `AreaHitEvent`.
-- Produces: `HitEffects` plays the skill's `AreaClip` once at each area event's place, on the ground, in the light layer below the stars. A cone's clip is picked by its direction on the screen out of 16: nine are drawn, from straight up to straight down on the right side, the left ones mirrored. All are counted under `HitEffectMax`; an attacker with an area of its own clip this tick has no weapon trail (the ring is its trail). A skill without a clip shows none. No allocation once warm.
+- Produces: `HitEffects` plays the skill's `AreaClip` once at each area event's place, not lifted, over the units on the overlay layer, in the trails' order below the stars (the art leaves out the strip where the user's body stands). A cone's clip is picked by its direction on the screen out of 16: nine are drawn, from straight up to straight down on the right side, the left ones mirrored. All are counted under `HitEffectMax`; an attacker whose swing landed an area with a clip this tick has no weapon trail (the ring is its trail); a shot that bursts takes nothing from its shooter's blow. A skill without a clip shows none. No allocation once warm.
 - `StressTests`: `WalledLocations_500Units_AreaSkills_TickUnderCeiling` (the crowd with Blade storm and Cleave looped on every tank, each tank knowing `second_spin`; the test asserts that second hits landed) and `WalledLocations_500Units_BurstingShots_TickUnderCeiling` (the crowd with a bow in every tank's hand, Power shot looped and `bursting_shot` known; the test asserts that shots burst), both under `TickCeilingMs`, `HitEffects_50Areas_SyncUnderCeiling` under `ViewSyncCeilingMs`. Run on the PC at the milestone's end.
 
 - [ ] **Step 1: Write the failing tests:** `Area_ClipAtItsPlace`, `Area_NobodyHit_StillShown`, `AreaAttacker_NoTrail`, `Area_NoClip_TrailStays`, `Area_OtherLocation_NotShown`, `Cone_SixteenWays_RightClipAndMirror`, `EveryAreaSkill_HasAClip` (shipped content, skills an upgrade gives an area included); the three stress cases.
-- [ ] **Step 2:** Implement as above; the tour gains `47-blade-storm`, `48-cleave` and `49-burst`.
+- [ ] **Step 2:** Implement as above; the tour gains `56-blade-storm`, `57-cleave` and `58-burst` (47 to 55 are the maps' edges).
 - [ ] **Step 3:** The affected tests and checks.
 - [ ] **Step 4:** `docs/design/interface-and-graphics.md`, `presentation-units-and-world.md`, `guidelines/testing.md`. Commit `feat: area effects on the screen`.
 

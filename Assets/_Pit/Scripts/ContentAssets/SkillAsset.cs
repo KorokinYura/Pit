@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Pit.Sim.Content;
 using UnityEngine;
@@ -9,6 +10,12 @@ namespace Pit.ContentAssets
     [CreateAssetMenu(menuName = "Pit/Content/Skill")]
     public sealed class SkillAsset : ScriptableObject
     {
+        /// <summary>
+        /// The ways a cone is drawn for: from straight up the screen over right to straight down, evenly; the ways to the left
+        /// are their mirror images, sixteen in all.
+        /// </summary>
+        public const int DrawnConeWays = 9;
+
         [Header("Interface")]
         [Tooltip("What the interface calls it; empty: its key. Presentation only, like the icon: no rule reads it.")]
         public string DisplayName = "";
@@ -59,6 +66,10 @@ namespace Pit.ContentAssets
         [Min(0)]
         [Tooltip("The most enemies one area hits, the nearest first; 0: all of them. Only on a skill with an Area Radius or with Target Enemies Around or Enemies In Cone.")]
         public int MaxTargets;
+        [Tooltip("Played once on the ground at the middle of each round area that lands (around the user, around the target or a burst), pivot at that middle, drawn for the area's size. Presentation only. Empty: only its hits' own effects; every skill with an area, its own or from an upgrade, ships with one.")]
+        public SpriteClip AreaClip = new SpriteClip();
+        [Tooltip("The same for a cone, pivot at the user's feet, a clip for each of the nine ways on the screen: straight up first, then every 22.5 degrees clockwise to straight down; the ways to the left are mirrored. Empty on any other skill.")]
+        public SpriteClip[] ConeClips = Array.Empty<SpriteClip>();
         public EffectAsset? Effect;
         [Range(0, 1000)]
         public int EffectChancePermille = 1000;

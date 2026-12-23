@@ -30,6 +30,16 @@ MonoBehaviour:
   ProjectileSprite: {fileID: 0}
   AreaRadius: 0
   MaxTargets: 0
+  AreaClip:
+    Frames:
+    - {fileID: 6869568917294502808, guid: 6723b21425f3cce4a89ea07cf4e6f097, type: 3}
+    - {fileID: -6981446726183280677, guid: 6723b21425f3cce4a89ea07cf4e6f097, type: 3}
+    - {fileID: -5938767917268372512, guid: 6723b21425f3cce4a89ea07cf4e6f097, type: 3}
+    - {fileID: -1757831003858137197, guid: 6723b21425f3cce4a89ea07cf4e6f097, type: 3}
+    - {fileID: -6014879392899286988, guid: 6723b21425f3cce4a89ea07cf4e6f097, type: 3}
+    - {fileID: 1705657287006713039, guid: 6723b21425f3cce4a89ea07cf4e6f097, type: 3}
+    FramesPerSecond: 20
+  ConeClips: []
   Effect: {fileID: 0}
   EffectChancePermille: 1000
   HealPercent: 0

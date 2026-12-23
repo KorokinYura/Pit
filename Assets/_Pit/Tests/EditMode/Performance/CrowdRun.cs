@@ -32,13 +32,18 @@ namespace Pit.Tests.Performance
         public const int MeasuredTicks = 600;
         /// <summary>How near a rat of a shooting crowd sees a player by itself, in tiles.</summary>
         public const float ArcherAggroRange = 2f;
-        /// <summary>A tank's arrow takes about a tenth of it, and the rats walk at half speed: most are still on their way when they die.</summary>
-        private const int ArcherRatMaxHp = 1000;
+        /// <summary>Half speed: most rats are still on their way when they die.</summary>
         private const int ArcherRatMoveSpeed = 50;
         /// <summary>Twice as far and three times as often as the shipped bow shoots, so many arrows fly and many rats have far to run.</summary>
         private const float ArcherShotRange = 12f;
         private const int ArcherShotCooldownTicks = 10;
         private const string RatArcher = "rat_archer";
+        private const string BladeStorm = "blade_storm";
+        private const string DoubleStrike = "double_strike";
+        /// <summary>More than the skills cost in a whole run, so no tank ever waits for mana.</summary>
+        private const int LoopingTankMaxMana = 100_000;
+        /// <summary>Four times as often as the shipped Power shot, so that many shots burst.</summary>
+        private const int LoopedShotCooldownTicks = 20;
         private const int GroupSize = 8;
         /// <summary>Below RetaliationTicks (TestConfig), so a provoked rat never forgets its attacker.</summary>
         private const int ProvokeIntervalTicks = 40;
@@ -48,24 +53,21 @@ namespace Pit.Tests.Performance
         private readonly int _tanksPerLocation;
         private readonly int2 _size;
         private readonly bool _walled;
-        private readonly bool _archers;
         private readonly bool _provoked;
+        private readonly CrowdArms _arms;
         private Entity[] _tanks = Array.Empty<Entity>();
         private long[] _xpBefore = Array.Empty<long>();
         private long[] _xpAfter = Array.Empty<long>();
         private bool[] _aliveAfter = Array.Empty<bool>();
 
-        /// <param name="archers">
-        /// Every tank holds a bow and picks a target of its own, every second zone's rat shoots the bow's shot too, the shot
-        /// is made longer and faster, and the rats are tougher and slower and see a player only <see cref="ArcherAggroRange"/> away.
-        /// </param>
         /// <param name="provoked">
         /// Every rat, however far, is hurt by a tank again and again (<see cref="Provoke"/>), so the whole location walks
         /// after its attackers through the serpentine.
         /// </param>
-        public CrowdRun(int locationCount, int enemiesPerLocation, int tanksPerLocation, int2 size, bool walled = false, bool archers = false, bool provoked = false)
+        /// <param name="arms">What the tanks fight with; a crowd of basic attacks when null.</param>
+        public CrowdRun(int locationCount, int enemiesPerLocation, int tanksPerLocation, int2 size, bool walled = false, bool provoked = false, CrowdArms? arms = null)
         {
-            _archers = archers;
+            _arms = arms ?? new CrowdArms();
             _provoked = provoked;
             _size = size;
             _walled = walled;
@@ -103,6 +105,15 @@ namespace Pit.Tests.Performance
         /// <summary>The projectiles in the air after each measured tick.</summary>
         public List<int> Flying { get; } = new List<int>();
 
+        /// <summary>What the tanks' area skills did in the measured ticks (all empty without them).</summary>
+        public AreaHitCounts AreaHits { get; } = new AreaHitCounts(BladeStorm, DoubleStrike);
+
+        /// <summary>How often a second spin of Blade storm hit somebody in the measured ticks.</summary>
+        public int SecondSpins => AreaHits.SecondHitsOf(BladeStorm);
+
+        /// <summary>How often the second blow of Double strike landed in the measured ticks.</summary>
+        public int SecondStrikes => AreaHits.SecondHitsOf(DoubleStrike);
+
         /// <summary>The enemies walking toward a target farther than their aggro range, after each measured tick.</summary>
         public List<int> FarChasers { get; } = new List<int>();
 
@@ -116,6 +127,13 @@ namespace Pit.Tests.Performance
             return $"path requests {searches} closing {closed} cells in all, per tick {Searches.Average(tick => tick.Searches):F2} (most {Searches.Max(tick => tick.Searches)}) closing {Searches.Average(tick => tick.ClosedCells):F0} (most {Searches.Max(tick => tick.ClosedCells)}; most in one request {Searches.Max(tick => tick.MostClosedCells)}), failed {Searches.Sum(tick => tick.FailedPaths)}; " +
                 $"arrows in the air {Flying.Average():F2} (most {Flying.Max()}); " +
                 $"enemies walking after a target beyond their aggro range {FarChasers.Average():F2} (most {FarChasers.Max()}), the farthest {FarthestChase:F1} tiles away";
+        }
+
+        /// <summary>What the area skills did, and the <paramref name="count"/> slowest ticks with their damage requests, the slowest first.</summary>
+        public string DescribeAreaHits(int count)
+        {
+            return $"{AreaHits.Describe()} (second spins {SecondSpins}, second strikes {SecondStrikes}); " +
+                $"the {count} slowest ticks: {string.Join("; ", SlowestFirst.Take(count).Select(tick => $"{tick}: {TickMs[tick]:F3} ms, {AreaHits.DescribeTick(tick)}"))}";
         }
 
         /// <summary>Why the paths were asked for, over all measured ticks, and what the watched lines of sight did.</summary>
@@ -165,9 +183,19 @@ namespace Pit.Tests.Performance
         public double Measure(List<Dictionary<string, double>>? splits = null)
         {
             var content = new CrowdedContent().Create(_locationCount, _enemiesPerLocation, _size, _walled);
-            if (_archers)
+            if (_arms.RatMaxHp > 0)
+            {
+                content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = _arms.RatMaxHp;
+            }
+
+            if (_arms.IsShooting)
             {
                 GiveBows(content);
+            }
+
+            if (_arms.Looped.Length > 0)
+            {
+                GiveSkills(content);
             }
 
             using var sim = new SimTestWorld(content);
@@ -184,17 +212,19 @@ namespace Pit.Tests.Performance
                 {
                     members[t] = sim.Hire($"tank{l}_{t}", "tank");
                     _tanks[l * _tanksPerLocation + t] = members[t];
-                    if (_archers)
+                    if (_arms.Weapon.Length > 0)
                     {
-                        sim.Equip(members[t], BowContent.ShortBow, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+                        sim.Equip(members[t], _arms.Weapon, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
                     }
+
+                    LoopSkills(sim, members[t], t);
                 }
 
                 for (int first = 0; first < members.Length; first += GroupSize)
                 {
                     var group = sim.CreateGroup(members.Skip(first).Take(GroupSize).ToArray());
                     sim.SendGroup(group, $"crowd{l}");
-                    if (_archers)
+                    if (_arms.IsShooting)
                     {
                         sim.SetGroupTargetMode(group, GroupTargetMode.Spread);
                     }
@@ -207,6 +237,8 @@ namespace Pit.Tests.Performance
                 Provoke(sim, i);
                 sim.Tick();
             }
+
+            AreaHits.Look(sim, _tanks, isCounted: false);
 
             _xpBefore = _tanks.Select(tank => xp.Of(sim.EntityManager.GetComponentData<Character>(tank))).ToArray();
             var tickStopwatch = new Stopwatch();
@@ -232,9 +264,14 @@ namespace Pit.Tests.Performance
                 Reasons.Add(reasons.Count(sim));
                 Flying.Add(sim.CountEntitiesWith<Projectile>());
                 FarChasers.Add(CountFarChasers(sim, content));
-                if (_archers)
+                if (_arms.IsShooting)
                 {
                     Lines.Look(sim);
+                }
+
+                if (_arms.Looped.Length > 0)
+                {
+                    AreaHits.Look(sim, _tanks, isCounted: true);
                 }
 
                 if (split != null)
@@ -258,7 +295,6 @@ namespace Pit.Tests.Performance
             shot.Range = ArcherShotRange;
             shot.CooldownTicks = ArcherShotCooldownTicks;
             var rat = content.Enemies.Find(enemy => enemy.Key == "rat");
-            rat.Stats.MaxHp = ArcherRatMaxHp;
             rat.Stats.MoveSpeed = ArcherRatMoveSpeed;
             rat.AggroRange = ArcherAggroRange;
             // Every enemy needs a table of its own; this one drops nothing.
@@ -282,6 +318,45 @@ namespace Pit.Tests.Performance
                 {
                     zones[zone].Enemy = RatArcher;
                 }
+            }
+        }
+
+        /// <summary>The shipped skills the tanks use join the content, a shooting crowd's made longer and faster, and the tanks get mana for them.</summary>
+        private void GiveSkills(ContentDefinitions content)
+        {
+            var shipped = new ArcherContent().CreateShipped().Skills;
+            foreach (string key in _arms.Skills)
+            {
+                content.Skills.Add(shipped.Find(skill => skill.Key == key));
+            }
+
+            content.Classes.Find(definition => definition.Key == "tank").BaseStats.MaxMana = LoopingTankMaxMana;
+            if (!_arms.IsShooting)
+            {
+                return;
+            }
+
+            foreach (string key in _arms.Looped)
+            {
+                var shot = content.Skills.Find(skill => skill.Key == key);
+                shot.Range = ArcherShotRange;
+                shot.CooldownTicks = LoopedShotCooldownTicks;
+            }
+        }
+
+        private void LoopSkills(SimTestWorld sim, Entity tank, int index)
+        {
+            foreach (string upgrade in _arms.Upgrades)
+            {
+                sim.SetKnownLevel(tank, upgrade, 1);
+            }
+
+            // Past slot 0, where every tank has battle_cry from the start.
+            int slot = 1;
+            foreach (string skill in index % 2 == 0 ? _arms.Looped.Concat(_arms.LoopedByEverySecond) : _arms.Looped)
+            {
+                sim.SetKnownLevel(tank, skill, 1);
+                sim.PutOnBar(tank, slot++, skill, isLooped: true);
             }
         }
 
