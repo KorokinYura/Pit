@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and done (2026-12-21, PR #63). M3 detailed with Yura (2026-12-21) and done (2026-12-22, PR #66). M4 detailed with Yura and done (2026-12-22, PR #68). M5 detailed with Yura (2026-12-22), in progress (PR #75). M6 detailed with Yura (2026-12-23; six smaller points wait for an answer), its code starts after PR #75 merges. M7 and M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
+**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and done (2026-12-21, PR #63). M3 detailed with Yura (2026-12-21) and done (2026-12-22, PR #66). M4 detailed with Yura and done (2026-12-22, PR #68). M5 detailed with Yura (2026-12-22), in progress (PR #75). M6 detailed with Yura (2026-12-23), its code starts after PR #75 merges. M7 and M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
 
 **Goal:** The combat mechanics the classes of Plan 07 need, each tried in play on first versions of classes or the existing content: weapon and armor types with the skills tied to them, magic attack and magic defense, armor sets, skill levels, exclusive buffs, mana with regeneration and toggles, projectiles and bows, area and multi-hit attacks with skill upgrades, taunt, resurrection, and stun, knockback and charge.
 
@@ -824,24 +824,24 @@ Branch `plan06-m6-area`. **[Yura, 2026-12-23]** the code is written in `E:\MyPro
 8. The staff doesn't shoot (the rule of 2026-12-20 stands: only bows do). The mage gets a separate skill with a short cooldown instead.
 9. Ice spikes stay with the mage in Plan 07.
 
-**Put to Yura on 2026-12-23, answer awaited.** A task that builds one of these starts after the answer, or marks the rule **[builder, proposed to Yura 2026-12-23]** in `docs/design/` and is changed when the answer differs:
+**[Yura, 2026-12-23]** agreed to the rest (his second answer):
 
 - a. Walls don't stop an area, as they don't stop a melee hit or a group skill. Trees and rocks are walls to a ray too, so a burst in a wood would often hurt nobody.
 - b. Whirlwind stays a blow at one enemy. New: **Blade storm** (the circle, 80%) and **Cleave** (the cone, 90 degrees, 2 tiles, 100%). The second spin belongs to Blade storm.
 - c. Aiming: the key or a click on the slot starts it, the shape on the ground follows the cursor, a left click strikes, a right click or `Esc` calls it off; past the range the skill lands on the range's edge.
 - d. Fireball and Cleave are aimed; Blade storm goes at once; any other skill used on an enemy takes the one under the cursor, else its usual target.
 - e. **Spark**: one enemy, 1.5 s, 70% of magic attack, no mana (the mage has about 120 and gets back about 1 in 5 s).
-- f. Autobattle: with a looped shot ready within 2 s the character waits where the shot reaches instead of walking up for its melee attack.
+- f. Autobattle: a per-character setting, whether the character uses its basic attack while its looped attack skills cool down (Yura's own idea, instead of a rule that waits for a shot).
 
-**[builder]** calls: an area never hurts the user's own side; a skill may cap its targets, without a cap it hits all; hits come nearest first (ties by id), so a cap keeps the nearest. Autobattle uses an area skill on one enemy too. Enemies may have area skills by the rules, no shipped one does. A cone points where it did when the swing began. An upgrade works only while its passive's own requirements are met, counts from the swing's start like the skill's level, and has one level; the outline's third kind of upgrade, a damage percent, waits for a class that needs it; a wider circle around the user and a wider cone are refused, since their size is the skill's range. A basic attack has one hit and no area. In aiming, a second press of the same slot strikes at the cursor; a throw at a place behind a wall is refused ("No clear shot.") and its shape is red.
+**[builder]** calls: an area never hurts the user's own side; a skill may cap its targets, without a cap it hits all; hits come nearest first (ties by id), so a cap keeps the nearest. Autobattle uses an area skill on one enemy too. Enemies may have area skills by the rules, no shipped one does. A cone points where it did when the swing began. An upgrade works only while its passive's own requirements are met, counts from the swing's start like the skill's level, and has one level; the outline's third kind of upgrade, a damage percent, waits for a class that needs it; a wider circle around the user and a wider cone are refused, since their size is the skill's range. A basic attack has one hit and no area. The basic attack setting is on for every class but the elemental mage, whose characters arrive with it off (told to Yura); switched off, it still attacks when no looped attack skill could strike once ready (no mana, gear missing, nothing looped). In aiming, a second press of the same slot strikes at the cursor; a throw at a place behind a wall is refused ("No clear shot.") and its shape is red.
 
-**Size:** nine code tasks, more than a milestone's usual three to six. Tasks 8 and 9 (aiming) depend on nothing after them, so they come last and can become their own PR if Yura wants the rest sooner.
+**Size:** ten code tasks, more than a milestone's usual three to six. Tasks 9 and 10 (aiming) depend on nothing after them, so they come last and can become their own PR if Yura wants the rest sooner.
 
 **Review Focus for M6:**
 
 1. A target that dies, is recalled or falls between two hits of a swing, or while a bursting shot flies. → `MultiHitTests.TargetDiesAfterFirst_RestLost`, `BurstTests.TargetDies_BurstsWhereItLastWas`, `TargetRecalled_BurstsWhereItLastWas`.
 2. A shooter dead or gone when its shot bursts: the burst must still know whose side it is on. → `BurstTests.ShooterDead_StillHurtsEnemiesOnly_NoReward`.
-3. A character that loops an area skill or waits for a shot with nobody it can use it on: it must not stand for ever. → `CharacterAITests.Autobattle_AreaSkill_NobodyInRadius_WalksOn`, `WaitsForShot_NoMana_WalksUp`, `WaitsForShot_LineBlocked_WalksOn`.
+3. A character that loops an area skill or holds back its basic attack with no skill that could strike: it must not stand for ever. → `CharacterAITests.Autobattle_AreaSkill_NobodyInRadius_WalksOn`, `BasicAttackOff_NoMana_Attacks`, `BasicAttackOff_LineBlocked_WalksOn`.
 4. Aiming left open while the character dies, is recalled, goes to autobattle, its gear comes off, another character is selected, or a window or a popup opens. → `AimingTests.*_Ends`.
 5. A long multi-hit swing and orders: a move order or Recall between the hits. → `MultiHitTests.MoveOrderBetweenHits_CancelsRest`, `RecallBetweenHits_NoHit`.
 
@@ -855,7 +855,7 @@ Every code task's Step 3 is the same: the affected EditMode tests green in the o
 **Files:**
 - Create: `Sim/Combat/AreaHitEvent.cs`; `Tests/EditMode/Support/AreaContent.cs`, `Tests/EditMode/Combat/AreaHitTests.cs`.
 - Modify: `Sim/Content/SkillTarget.cs` (`EnemiesAround = 40`), `ContentAssets/SkillAsset.cs`, `ContentDefinitions.cs`, `ContentAssetConverter.cs`, `ContentBlob.cs`, `SkillContentBuilder.cs`, `Sim/Combat/SkillHits.cs`, `SkillExecutionSystem.cs`, `SkillImpactSystem.cs`, `Sim/AI/LoopedSkills.cs`, `EnemyDecisionSystem.cs`, `HandUseTarget.cs`, `UI/Common/ContentFacts.cs`, `SlotLooks.cs`, every other place that asks `Target == Enemy`.
-- Content: skill `blade_storm`: physical, `EnemiesAround`, `Range` 1, 80% (levels 2 and 3: 95%, 110%), impact 4, cooldown 80, 12 mana, the weapons of `whirlwind`; learned at level 5 for 800 gold, levels 2 and 3 at character level 8 and 11 for 1000 and 2000 gold; description "Spins and strikes every enemy around."; the warrior's `Learnable`; the catalog. Its icon, and every icon and clip below, is the art of Task 10.
+- Content: skill `blade_storm`: physical, `EnemiesAround`, `Range` 1, 80% (levels 2 and 3: 95%, 110%), impact 4, cooldown 80, 12 mana, the weapons of `whirlwind`; learned at level 5 for 800 gold, levels 2 and 3 at character level 8 and 11 for 1000 and 2000 gold; description "Spins and strikes every enemy around."; the warrior's `Learnable`; the catalog. Its icon, and every icon and clip below, is the art of Task 11.
 - Test: also `Content/ContentBlobTests.cs`, `AI/CharacterAITests.cs`, `AI/EnemyTests.cs`, `AI/HandUseTests.cs`, `UI/ContentFactsTests.cs`.
 
 **Interfaces:**
@@ -964,7 +964,7 @@ Every code task's Step 3 is the same: the affected EditMode tests green in the o
 
 **Files:**
 - Modify: `SkillAsset.cs` (`SpriteClip AreaClip`; `SpriteClip[] ConeClips`, nine; presentation only), `Presentation/ContentAssetIndex.cs`, `Hits/CombatEvents.cs` (`Areas`), `Hits/HitEffects.cs`, `Hits/HitWays.cs` if the burst's way needs it, `Performance/StressTests.cs`, `Tests/PlayMode/ScreenshotTour.cs`.
-- Content: `blade_storm` and `power_shot` get their `AreaClip`, `cleave` its `ConeClips`, from the art of Task 10 (its PNGs imported here).
+- Content: `blade_storm` and `power_shot` get their `AreaClip`, `cleave` its `ConeClips`, from the art of Task 11 (its PNGs imported here).
 - Test: `Presentation/HitEffectsTests.cs`, `Content/HitArtImportTests.cs`.
 
 **Interfaces:**
@@ -977,29 +977,47 @@ Every code task's Step 3 is the same: the affected EditMode tests green in the o
 - [ ] **Step 3:** The affected tests and checks.
 - [ ] **Step 4:** `docs/design/interface-and-graphics.md`, `presentation-units-and-world.md`, `guidelines/testing.md`. Commit `feat: area effects on the screen`.
 
-### Task 7: the elemental mage's first version
+### Task 7: the basic attack setting
 
-**Reviewers:** architecture, design, ui, performance
+**Reviewers:** architecture, design, performance, ui
+**Read:** design combat.md (Autobattle), interface-character-windows.md (Stats), README.md (saves); guidelines systems, content, saving, presentation-rules, testing
+
+**Files:**
+- Create: `Sim/Skills/BasicAttackUse.cs`, `Sim/Skills/SetBasicAttackUseSystem.cs`; `Tests/EditMode/AI/BasicAttackUseTests.cs`.
+- Modify: `RosterRequests.cs`, `ICharacterCommandSender.cs`, `CharacterCommandSender.cs`, `CharacterFactory.cs`, `ContentAssets/ClassAsset.cs` and its bake, `LoopedSkills.cs`, `CharacterDecisionSystem.cs`, `DecisionContext.cs`, `SkillUsability.cs`, `Save/Records/CharacterRecord.cs`, `SaveWriter.cs`, `CharacterRestorer.cs`, `Presentation/Stats/StatsReader.cs`, `UI/Stats/StatsWindowFactory.cs`, `StatsController.cs`, `SimStateHasher.cs`.
+
+**Interfaces:**
+- Produces: `BasicAttackUse : IComponentData { bool IsHeldBack; }` on every character; `SetBasicAttackUseRequest { Entity Character; bool IsHeldBack; }`; `ClassAsset.HoldsBackBasicAttack` (false on every shipped class so far), what a new character starts with. `CharacterRecord.HoldsBackBasicAttack` (`bool?`): a save without it loads the class's value, silently.
+- Autobattle only, and only when held back: `LoopedSkills.TryFindAttackReach(Entity character, ref DecisionContext context, out SkillReach reach)`: the shortest reach among the looped slots' skills used on enemies that nothing refuses but their cooldown (`SkillUsability.CheckBesidesCooldown`), so each of them can strike from there. With one: the character walks as `Engage` walks, by that reach, stands once it covers the target, and never starts its basic attack, an enemy beside it included; the target search asks for the same reach. With none: as when it is not held back.
+- A character under manual control is not touched: an attack order is a basic attack.
+- The stats window: a check box under the sliders, "Basic attack between skills", checked when not held back; tooltip "On autobattle, attacks with the weapon while looped attack skills cool down. Off: waits for them at their range."
+
+- [ ] **Step 1: Write the failing tests:** `BasicAttackUseTests.On_AttacksWhileCoolingDown`, `BasicAttackOff_StandsAtShortestReach`, `BasicAttackOff_BothLoopedSkillsUsed`, `BasicAttackOff_EnemyAdjacent_NoBasicAttack`, `BasicAttackOff_NoMana_Attacks`, `BasicAttackOff_GearMissing_Attacks`, `BasicAttackOff_NothingLooped_Attacks`, `BasicAttackOff_OnlyBuffsLooped_Attacks`, `BasicAttackOff_LineBlocked_WalksOn`, `BasicAttackOff_ManualOrder_Attacks`, `Request_Sets`, `Request_NotACharacter_Refused`, `NewCharacter_TakesItsClassValue`; the save round trip and `OldSave_TakesItsClassValue`; `StatsControllerTests.BasicAttackBox_ShowsAndSends`.
+- [ ] **Step 2:** Implement as above.
+- [ ] **Step 3:** The affected tests and checks.
+- [ ] **Step 4:** `docs/design/combat.md`, `interface-character-windows.md`, `README.md` (saves). Commit `feat: a setting for the basic attack between skills`.
+
+### Task 8: the elemental mage's first version
+
+**Reviewers:** architecture, design, ui
 **Read:** design characters-and-progression.md (Classes, First versions of classes), combat.md (Bows and ranged attacks, Autobattle), items-and-enhancement.md, interface-village-windows.md (The tavern window), interface-bars-and-panels.md; guidelines systems, content, testing
 
 **Files:**
-- Modify: `SkillAsset.cs` (`string ShotText`, presentation only, required with a `ProjectileSpeed`), `ContentAssetIndex.cs`, `ContentFacts.cs`; `Sim/AI/LoopedSkills.cs`, `CharacterDecisionSystem.cs`, `DecisionContext.cs`, `SkillUsability.cs`, the AI config's asset and baked struct (`ShotWaitTicks`, 20).
-- Content: class `elemental_mage` (not a starter; 70 health +7, 8 attack +1, 16 magic attack +2, 2 defense +1, 2 magic defense +1, 120 mana +6, the warrior's crits, body and look; basic attack `slash`; `StartingGear` `wooden_staff`, `cloth_armor`). Skills, both known from the start and for both staff types: `fireball` (range 6, 200/230/260% magic, speed 9, area 1.5, 15 mana, cooldown 80, impact 5; levels 2 and 3 at character level 4 and 7 for 400 and 1000 gold) and `spark` (range 5, 70/80/90% magic, no area, no mana, cooldown 15, impact 3, speed 10; levels 2 and 3 at character level 3 and 6 for 200 and 600 gold). Item `wooden_staff` (one-handed staff, rank 0, 300 gold, +4 magic attack, no `BasicAttack`), in `general_store`. The bows' and shots' `ShotText`. The catalog.
-- Test: `Integration/MageTests.cs` (new), `AI/CharacterAITests.cs`, `Content/ItemContentTests.cs`, `Content/ContentBlobTests.cs`, `UI/ContentFactsTests.cs`, `UI/Tavern/TavernControllerTests.cs`.
+- Modify: `SkillAsset.cs` (`string ShotText`, presentation only, required with a `ProjectileSpeed`), `ContentAssetIndex.cs`, `ContentFacts.cs`.
+- Content: class `elemental_mage` (not a starter; 70 health +7, 8 attack +1, 16 magic attack +2, 2 defense +1, 2 magic defense +1, 120 mana +6, the warrior's crits, body and look; basic attack `slash`, `HoldsBackBasicAttack`; `StartingGear` `wooden_staff`, `cloth_armor`). Skills, both known from the start and for both staff types: `fireball` (range 6, 200/230/260% magic, speed 9, area 1.5, 15 mana, cooldown 80, impact 5; levels 2 and 3 at character level 4 and 7 for 400 and 1000 gold) and `spark` (range 5, 70/80/90% magic, no area, no mana, cooldown 15, impact 3, speed 10; levels 2 and 3 at character level 3 and 6 for 200 and 600 gold). Item `wooden_staff` (one-handed staff, rank 0, 300 gold, +4 magic attack, no `BasicAttack`), in `general_store`. The bows' and shots' `ShotText`. The catalog.
+- Test: `Integration/MageTests.cs` (new), `Content/ItemContentTests.cs`, `Content/ContentBlobTests.cs`, `UI/ContentFactsTests.cs`, `UI/Tavern/TavernControllerTests.cs`.
 
 **Interfaces:**
-- Consumes: Tasks 1, 3, 6.
+- Consumes: Tasks 1, 3, 6, 7.
 - `ShotText`: "Shoots an arrow", "Throws a ball of fire", "Shoots a spark": the first line of a shot's tooltip and the start of the weapon card's line, instead of the arrow words in `ContentFacts`.
-- Waiting for a shot (autobattle only): `LoopedSkills.TryWaitForShot(Entity character, Entity target, ref DecisionContext context, out SkillReach reach)`: true for the first looped slot whose skill is a shot at an enemy (`ProjectileSpeed` above 0) that nothing refuses but a cooldown of at most `ShotWaitTicks` more. With one, and unless the basic attack covers the target already, the character walks by that shot's reach (`Engage`'s walk, its line included) and stands once it covers the target. Without one, `Engage` as before. The longest reach isn't asked for: slot order is the player's.
-- A character ordered to attack by hand still walks up for its basic attack: nothing is looped for it.
 - The staff's basic attack stays the class's melee `slash`, physical.
 
-- [ ] **Step 1: Write the failing tests:** `MageContent` (gear, skills, needs), `Mage_NotAStarter`, `Hire_Mage_BothSkillsLooped`, `Autobattle_Mage_FireballThenSparks_KeepsDistance`, `Fireball_BurstsOnAPack`, `Fireball_WithoutStaff_Skipped`, `EveryShot_HasItsWords`, `Tavern_ListsMage`, `Mage_Farms` (integration); `WaitsForShot_ReadySoon_Stands`, `WaitsForShot_LongCooldown_WalksUp`, `WaitsForShot_NoMana_WalksUp`, `WaitsForShot_LineBlocked_WalksOn`, `WaitsForShot_EnemyAdjacent_StrikesWithStaff`, `WaitsForShot_NotLooped_WalksUp`, `Archer_Unchanged`.
+- [ ] **Step 1: Write the failing tests:** `MageContent` (gear, skills, needs), `Mage_NotAStarter`, `Hire_Mage_BothSkillsLooped`, `Autobattle_Mage_FireballThenSparks_KeepsDistance`, `Fireball_BurstsOnAPack`, `Fireball_WithoutStaff_Skipped`, `EveryShot_HasItsWords`, `Tavern_ListsMage`, `Mage_Farms` (integration), `Hire_Mage_HoldsBackBasicAttack`, `Mage_OutOfStaff_AttacksByHand`.
 - [ ] **Step 2:** Implement as above; the tour gains `50-mage-fireball`.
 - [ ] **Step 3:** The affected tests and checks.
-- [ ] **Step 4:** `docs/design/` (characters, combat's autobattle, items, skills, character-graphics). Commit `feat: the elemental mage's first version`.
+- [ ] **Step 4:** `docs/design/` (characters, items, skills, character-graphics). Commit `feat: the elemental mage's first version`.
 
-### Task 8: a skill used by hand at a place or an enemy, in the simulation
+### Task 9: a skill used by hand at a place or an enemy, in the simulation
 
 **Reviewers:** architecture, design, performance
 **Read:** design interface-and-graphics.md (Controls), combat.md (Area hits); guidelines systems, tick, testing
@@ -1019,7 +1037,7 @@ Every code task's Step 3 is the same: the affected EditMode tests green in the o
 - [ ] **Step 3:** The affected tests and checks.
 - [ ] **Step 4:** `docs/design/interface-and-graphics.md`, `combat.md`. Commit `feat: skills used by hand at a place`.
 
-### Task 9: aiming with the mouse
+### Task 10: aiming with the mouse
 
 **Reviewers:** architecture, design, ui, performance
 **Read:** design interface-and-graphics.md (Controls), interface-bars-and-panels.md (Hotkeys, slots); architecture presentation.md; guidelines presentation-rules, testing
@@ -1029,7 +1047,7 @@ Every code task's Step 3 is the same: the affected EditMode tests green in the o
 - Modify: `PlayerOrders.cs`, `CharacterOrders.cs`, `WorldInput.cs`, the input actions (World `CancelAim`, the right button), `PresentationLoop.cs`, `PresentationInstaller.cs`, `PresentationConfig.cs` (the shape's fill, edge, blocked and range colors), `UI/BottomBar/BottomBarController.cs`, `UI/UiLoop.cs`, `ScreenshotTour.cs`, `StressTests.cs` if the shape allocates or costs.
 
 **Interfaces:**
-- Consumes: Task 8's `SkillAim`, `IsAimed`, `Clamped`.
+- Consumes: Task 9's `SkillAim`, `IsAimed`, `Clamped`.
 - `Aiming`: `Begin(Entity character, int slot, in SkillBarSlot seen)`, `bool IsOn`, `bool TryCancel()`, `bool TryStrike(Vector2 screenPosition)`, `Sync()`. A slot's click or key: an aimed skill that nothing refuses now begins it (a refused one says why, as today, and begins nothing); the same slot again strikes at the cursor, another slot switches to it. A left click in the world strikes and orders nothing else; over the UI it does what the UI does and aiming goes on. Right click or `Esc` ends it: `Esc` after the save message, a drag and a question, before the card and the windows. A strike sends one request and ends the aiming.
 - It ends by itself when the character no longer takes orders (`CharacterOrders.TakesOrders`), another one is selected, the slot holds something else, the skill can't be used any more (gear, mana), or a modal popup opens.
 - Any other skill used on enemies sends `Unit` with the enemy under the cursor at the key's press, by `WorldPointer`'s own pick; from a click on the slot the cursor is on the bar, so `None`.
@@ -1040,9 +1058,9 @@ Every code task's Step 3 is the same: the affected EditMode tests green in the o
 - [ ] **Step 3:** The affected tests and checks.
 - [ ] **Step 4:** `docs/design/interface-and-graphics.md`, `interface-bars-and-panels.md`; architecture `presentation.md`. Commit `feat: aiming skills with the mouse`.
 
-### Task 10: the art (cloud)
+### Task 11: the art (cloud)
 
-**Reviewers:** none of its own; the imports are reviewed with Tasks 1 to 7.
+**Reviewers:** none of its own; the imports are reviewed with Tasks 1 to 8.
 
 Runs first, on `plan06-m6-area-art`, by the repo's scripts and the skill `pit-pixel-art`. Projectiles (pivot in the middle, pointing right): `fireball`, `spark`. Effects, sheets of frames like `hits`, each on the isometric ground: `blade_storm_ring` (a flat ring around the feet, for a radius of 1.3 tiles from the center), `arrow_burst` (1 tile), `fire_burst` (1.5 tiles), `cleave_0` to `cleave_8` (a 90 degree sweep reaching 2.3 tiles from the center, nine ways on the screen from straight up over right to straight down). Gear sheet: `wooden_staff`, all clips. Icons 32×32: `wooden_staff`, `blade_storm`, `cleave`, `double_strike`, `second_spin`, `bursting_shot`, `fireball`, `spark`, and the class icon `elemental_mage`. The aiming shapes are meshes and need no art.
 
