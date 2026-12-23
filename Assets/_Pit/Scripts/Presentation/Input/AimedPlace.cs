@@ -13,9 +13,9 @@ namespace Pit.Presentation.Input
     {
         /// <summary>The user's center.</summary>
         public readonly float2 User;
-        /// <summary>From the user's center to the farthest place, or to a cone's arc.</summary>
+        /// <summary>From the user's center to the farthest place it reaches without a step, or to a cone's arc.</summary>
         public readonly float Range;
-        /// <summary>The circle's center, within the range; a cone's tip, the user's center.</summary>
+        /// <summary>The circle's center, past the range too: the user walks up first; a cone's tip, the user's center.</summary>
         public readonly float2 Center;
         /// <summary>The circle's radius; a cone's, from its tip to its arc.</summary>
         public readonly float Radius;

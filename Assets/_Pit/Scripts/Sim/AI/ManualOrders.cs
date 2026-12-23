@@ -12,8 +12,8 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// A manually controlled character of the observed group follows its ManualOrder, after a skill-bar slot used by hand
-    /// that waits in it (TryHandUse), for which it walks up to the one the player named (TryWalkToUse). Orders ignore the
-    /// character's SearchRadius.
+    /// that waits in it (TryHandUse), for which it walks up to the one or the point the player named (TryWalkToUse).
+    /// Orders ignore the character's SearchRadius.
     /// An attack order on an enemy that cannot be reached keeps trying until the target dies or leaves; a move order
     /// ends on arrival or when no path leads to the point; a use ends when no path leads to its target.
     /// </summary>
@@ -91,16 +91,16 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The skill-bar slot used by hand that waits in the order: once the character is not swinging, its skill (an item's
-        /// use skill) is used at the place the player pointed at (an aimed skill: SkillBlob.IsAimed; cut to its reach from where
-        /// the character stands now, with nobody needed there), on the living enemy or ally the player named (SkillBlob.TakesNamedUnit),
-        /// on the dead member it named, or, for a skill that goes at once, on the target HandUseTarget picks. Whoever the player
-        /// named is binding; a use that names nothing for a skill that needs it never waits here (HandUseRefusal.IsUnaimed).
-        /// While the one it named is out of reach, or a shot's line to it blocked, the character walks there (TryWalkToUse), unless an
-        /// order came after the use (UseWalk.Forbidden). True when it is used or walked for in this tick, so nothing else is done.
-        /// With its skill gone, not usable by then (HandUseRefusal, asked in every tick of the walk too), no target, no way there, or
-        /// refused by SkillHits.CollectStartTargets (IsStartRefused), as the swing start asks it in the same tick, it is refused with
-        /// the reason. Used or refused it waits no more; the order beside it stays.
+        /// The skill-bar slot used by hand that waits in the order: once the character is not swinging, its skill (an item's use
+        /// skill) is used at the place the player pointed at (an aimed skill: SkillBlob.IsAimed; with nobody needed there), on
+        /// the living enemy or ally the player named (SkillBlob.TakesNamedUnit), on the dead member it named, or, for a skill
+        /// that goes at once, on the target HandUseTarget picks. Whoever the player named is binding; a use that names nothing
+        /// for a skill that needs it never waits here (HandUseRefusal.IsUnaimed). While the one or the point (NeedsPoint) it
+        /// named is out of reach, or a shot's line to it blocked, the character walks there (TryWalkToUse), unless an order came
+        /// after the use (UseWalk.Forbidden). True when it is used or walked for in this tick, so nothing else is done. With its
+        /// skill gone, not usable by then (HandUseRefusal, asked in every tick of the walk too), no target, no way there, or
+        /// refused by SkillHits.CollectStartTargets (IsStartRefused), as the swing start asks it in the same tick, it is refused
+        /// with the reason. Used or refused it waits no more; the order beside it stays.
         /// </summary>
         private bool TryHandUse(Entity character, in ManualOrder order, Entity attackTarget, in NavGridView map, ref DecisionContext context)
         {
@@ -127,17 +127,20 @@ namespace Pit.Sim.AI
             ref var skill = ref context.Content.Value.Skills[skillIndex];
             int level = context.Levels.LevelOfUse(character, ref skill, order.UseItemId, ref context.Content.Value);
             bool isNamed = NeedsNamedOne(ref skill);
+            bool isPoint = NeedsPoint(ref skill);
             if (!TryFindTarget(character, order.UseAim, attackTarget, ref skill, ref context, out var target, out var aim, out reason))
             {
                 context.RefuseUse(character, reason);
                 return false;
             }
 
-            var start = isNamed ? CheckNamed(character, target, ref skill, level, ref context) : CheckStart(character, target, aim, ref skill, level, ref context);
+            var start = isNamed ? CheckNamed(character, target, ref skill, level, ref context)
+                : isPoint ? CheckPoint(character, aim, ref skill, level, ref context)
+                : CheckStart(character, target, aim, ref skill, level, ref context);
             bool isOutOfReach = start == SkillUseResult.OutOfRange || start == SkillUseResult.NoClearLine;
-            if (isNamed && isOutOfReach && order.UseWalk != UseWalk.Forbidden)
+            if ((isNamed || isPoint) && isOutOfReach && order.UseWalk != UseWalk.Forbidden)
             {
-                if (TryWalkToUse(character, order, target, ref skill, level, map, ref context, out reason))
+                if (TryWalkToUse(character, order, target, aim, ref skill, level, map, ref context, out reason))
                 {
                     return true;
                 }
@@ -146,7 +149,7 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            if (IsStartRefused(start, isNamed, ref skill, out reason))
+            if (IsStartRefused(start, isNamed || isPoint, ref skill, out reason))
             {
                 context.RefuseUse(character, reason);
                 return false;
@@ -164,26 +167,35 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Walks toward the one the player named until the skill reaches it, as an attack order does (DecisionContext.Approach); the
-        /// walk ends a move order. False with the reason when the character would walk for nothing: the one named would not take the
-        /// buff, or no path leads there. That is known at once from the map's connected regions; where they say nothing (a search out
-        /// of its budget) the second failed search in a row says it, since the target may move and the first may have been bad luck.
-        /// Units don't count for a path, so one that stands in the way fails none.
+        /// Walks toward the one or the point the player named until the skill reaches it, as an attack order does
+        /// (DecisionContext.Approach); the walk ends a move order. False with the reason when the character would walk for
+        /// nothing: the one named would not take the buff, or no path leads there. That is known at once from the map's connected
+        /// regions; where they say nothing (a search out of its budget) the second failed search in a row says it, since the
+        /// target may move and the first may have been bad luck. A point where nobody can stand stays there, so that is no way at
+        /// once too. Units don't count for a path, so one that stands in the way fails none.
         /// </summary>
-        private bool TryWalkToUse(Entity character, ManualOrder order, Entity target, ref SkillBlob skill, int level, in NavGridView map, ref DecisionContext context, out FixedString128Bytes reason)
+        private bool TryWalkToUse(Entity character, ManualOrder order, Entity target, in SkillAim aim, ref SkillBlob skill, int level, in NavGridView map, ref DecisionContext context, out FixedString128Bytes reason)
         {
             reason = default;
-            if (context.Hits.IsBuffRefused(target, ref skill, level, context.Content))
+            if (!aim.IsPlace && context.Hits.IsBuffRefused(target, ref skill, level, context.Content))
             {
                 reason = HandUseRefusal.StrongerEffect;
                 return false;
             }
 
-            var targetBody = BodyOf(target, ref skill, ref context);
+            var body = context.Body(character);
+            var targetBody = aim.IsPlace ? new UnitBody(aim.Place, 0f) : BodyOf(target, ref skill, ref context);
+            var reach = context.ReachOf(character, ref skill);
+            if (aim.IsPlace)
+            {
+                reach = reach.FromCenterOf(body);
+            }
+
+            bool isUnwalkable = aim.IsPlace && !map.IsWalkable(map.ToCell(aim.Place));
             // A search counts only once this walk began: the last one may have been for an order.
             bool hasJustFailed = order.IsWalkingToUse && context.HasWalkJustFailed(character, out _);
             bool hasFailedBefore = order.UseWalk == UseWalk.SearchFailed;
-            if (IsCutOff(context.Body(character).Position, targetBody.Position, map) || (hasJustFailed && hasFailedBefore))
+            if (isUnwalkable || IsCutOff(body.Position, targetBody.Position, map) || (hasJustFailed && hasFailedBefore))
             {
                 reason = HandUseRefusal.NoWayThere;
                 return false;
@@ -198,7 +210,7 @@ namespace Pit.Sim.AI
             }
 
             context.ManualOrders[character] = order;
-            context.Approach(character, targetBody, context.ReachOf(character, ref skill), true);
+            context.Approach(character, targetBody, reach, true);
             return true;
         }
 
@@ -224,6 +236,12 @@ namespace Pit.Sim.AI
             return skill.TakesNamedUnit || skill.Target == SkillTarget.FallenAlly;
         }
 
+        /// <summary>The skill is used at a point the character has to reach; a cone only turns to its place.</summary>
+        private bool NeedsPoint(ref SkillBlob skill)
+        {
+            return skill.IsAimed && skill.Target != SkillTarget.EnemiesInCone;
+        }
+
         /// <summary>
         /// Whom or what place the use goes to: the one the player pointed at, for a skill that needs that, else HandUseTarget's.
         /// False with the reason. That it named one was asked at the click (HandUseRefusal.IsUnaimed); the one named is
@@ -237,7 +255,7 @@ namespace Pit.Sim.AI
             if (skill.IsAimed)
             {
                 aim.Kind = AimKind.Place;
-                aim.Place = pointed.Clamped(context.Body(character).Position, context.ReachOf(character, ref skill).Range);
+                aim.Place = pointed.Place;
                 return true;
             }
 
@@ -272,9 +290,18 @@ namespace Pit.Sim.AI
                 : CheckStart(character, unit, default, ref skill, level, ref context);
         }
 
+        /// <summary>The same for a point: the swing start asks only for a shot's clear line there, the range counts here.</summary>
+        private SkillUseResult CheckPoint(Entity character, in SkillAim aim, ref SkillBlob skill, int level, ref DecisionContext context)
+        {
+            var body = context.Body(character);
+            return context.ReachOf(character, ref skill).FromCenterOf(body).IsInRange(body, new UnitBody(aim.Place, 0f))
+                ? CheckStart(character, Entity.Null, aim, ref skill, level, ref context)
+                : SkillUseResult.OutOfRange;
+        }
+
         /// <summary>
-        /// The words for what SkillHits.CollectStartTargets refuses: a blocked line, an exclusive buff, and whom the player named
-        /// (<paramref name="isNamed"/>) out of range, no enemy or ally here, or a member that can't be raised any more. Any
+        /// The words for what SkillHits.CollectStartTargets refuses: a blocked line, an exclusive buff, and whom or the point the player
+        /// named (<paramref name="isNamed"/>) out of range, no enemy or ally here, or a member that can't be raised any more. Any
         /// other refusal is left to the swing start.
         /// </summary>
         private bool IsStartRefused(SkillUseResult start, bool isNamed, ref SkillBlob skill, out FixedString128Bytes reason)

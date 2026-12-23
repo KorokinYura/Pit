@@ -106,7 +106,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(_stage.Hero));
         }
 
-        /// <summary>The simulation cuts the place to the skill's reach when it handles the use, from where the hero stands then.</summary>
+        /// <summary>The simulation walks the hero up to it.</summary>
         [Test]
         public void Click_PastRange_SendsThePlaceAsClicked()
         {

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`.
 
-**Status:** agreed with Yura (2026-12-23), Tasks 1 to 4 of 5 built on `skill-walk-to-target`, not merged; order of work: Tasks 1, 2, 4, 3, 5; cut from `target-aiming` (PR #88), a PR of its own after that one.
+**Status:** agreed with Yura (2026-12-23), all 5 tasks built on `skill-walk-to-target`, not merged; order of work: Tasks 1, 2, 4, 3, 5; cut from `target-aiming` (PR #88), a PR of its own after that one.
 
 **Goal:** a skill used by hand on a target out of its reach makes the character walk up and use it there, as in Dota 2.
 
@@ -14,7 +14,7 @@
 
 - One rule for the walk: `DecisionContext.Approach`. Systems set move intents, never positions.
 - One answer for the click and the outline: `AimedUnitReader`.
-- Autobattle, place skills (cut to their reach, as before), and uses with no named unit don't change.
+- Autobattle, place skills (cut to their reach, as before; until Task 5), and uses with no named unit don't change.
 - An unchanged frame allocates nothing. English only; analyzer warnings PIT0001 to PIT0004: none. No new ceiling, and none raised.
 
 ## Decisions
@@ -113,7 +113,7 @@ Yura, 2026-12-23 (21:33), yes to: "a click past the reach leads the character un
 
 **Files:** `ManualOrders`, `SkillAim` (`Clamped`), `ManualCommandSystem`, `AimedPlaceReader`, `AimShape`, their tests, the tour, the docs.
 
-- [ ] **Step 1: failing tests. Step 2:** implement; what only the cut to the reach needed goes, unless the cone needs it. **Step 3:** the tour: a Fireball's shape beyond the ring. **Step 4:** docs.
+- [x] **Step 1: failing tests. Step 2:** implement; what only the cut to the reach needed goes, unless the cone needs it. **Step 3:** the tour: a Fireball's shape beyond the ring. **Step 4:** docs.
 
 Reviewers: architecture, design, ui.
 

@@ -99,7 +99,8 @@ namespace Pit.Sim.Roster
     }
 
     /// <summary>
-    /// What the waiting use of a ManualOrder does while the unit or the body the player named is out of the skill's reach.
+    /// What the waiting use of a ManualOrder does while the unit, the body or the point the player named is out of the
+    /// skill's reach.
     /// </summary>
     public enum UseWalk : byte
     {
@@ -116,8 +117,8 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// The player's current order for a manually controlled character: a move or attack order, and beside it a skill-bar
     /// slot used by hand, used once: in the same tick, when the swing in progress ends, or when the character has walked up to
-    /// the one the player named. The order and the use are set and end each on its own, except that the walk ends a move order
-    /// and a new order drops a use the character walks for.
+    /// the one, or the point, the player named. The order and the use are set and end each on its own, except that the
+    /// walk ends a move order and a new order drops a use the character walks for.
     /// </summary>
     public struct ManualOrder : IComponentData
     {

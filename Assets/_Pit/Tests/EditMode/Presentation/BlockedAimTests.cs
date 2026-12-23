@@ -72,6 +72,23 @@ namespace Pit.Tests.Presentation
             AssertStruckAt(Open);
         }
 
+        /// <summary>Past the reach the straight line from where the hero stands decides too: red behind the wall, struck in the open.</summary>
+        [Test]
+        public void Click_PastRange_RefusedOnlyBehindTheWall()
+        {
+            var red = _stage.Center + new float2(4.4f, 0f);
+            var open = _stage.Center + new float2(0f, 4.4f);
+            _stage.Aim(AimingStage.Shot, red);
+            _stage.Orders.Click(_stage.OnScreen(red));
+            _stage.Draw();
+            AssertRefused();
+
+            _stage.PointAt(open);
+            _stage.Orders.Click(_stage.OnScreen(open));
+
+            AssertStruckAt(open);
+        }
+
         /// <summary>The character is somewhere else a moment later and the line is clear: the refused click is no use, only the next one is.</summary>
         [Test]
         public void Click_LineOpensLater_NothingUsedByItself()

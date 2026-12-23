@@ -1057,6 +1057,24 @@ namespace Pit.Tests.PlayMode
             Shoot("61-aim-circle");
         }
 
+        /// <summary>That hero aiming the shot at an enemy past its ring, in the open: the circle is at the cursor. Nothing is used.</summary>
+        [UnityTest]
+        public IEnumerator AimPastRange()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            var shot = BurstOf(hero);
+            // The first whole step to the right on the screen that is past the range.
+            int steps = (int)(RangeOf(shot) / math.length(OnScreen(1f, 0f))) + 1;
+            yield return StageFight(hero, grid => BeforeOpenGround(grid, steps));
+            var far = OnScreen(steps, 0f);
+            yield return Aim(hero, shot, far, new[] { (0, far) }, isBlocked: false);
+            Assert.That(_game.Container.Resolve<AimedPlaceReader>().TryRead(out var place), Is.True);
+            Assert.That(math.distance(place.User, place.Center), Is.GreaterThan(place.Range), "past the ring");
+            Shoot("85-aim-past-range");
+        }
+
         /// <summary>That hero aiming the shot at an enemy with a wall, a tree or a rock before it, so the shape is red; nothing is used.</summary>
         [UnityTest]
         public IEnumerator AimBlocked()
@@ -2317,6 +2335,13 @@ namespace Pit.Tests.PlayMode
             return skill.IsShot && skill.AreaRadius > 0f;
         }
 
+        private float RangeOf(ContentId skill)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            return content.Skills[content.FindSkill(skill)].Range;
+        }
+
         /// <summary>The first shot with an area of its own that the hero knows.</summary>
         private ContentId BurstOf(Entity hero)
         {
@@ -2979,6 +3004,43 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(least, Is.LessThan(float.MaxValue), "a blocked cell between open ones");
             return grid.ToWorld(best);
+        }
+
+        /// <summary>The cell nearest the map's middle with open ground around it and that many cells on to the right on the screen; in world positions.</summary>
+        private float2 BeforeOpenGround(NavGridView grid, int steps)
+        {
+            var right = (int2)OnScreen(1f, 0f);
+            var best = new int2(-1);
+            float least = float.MaxValue;
+            for (int y = 0; y < grid.Size.y; y++)
+            {
+                for (int x = 0; x < grid.Size.x; x++)
+                {
+                    var cell = new int2(x, y);
+                    float distance = math.distance((float2)cell, (float2)grid.Size / 2f);
+                    if (distance < least && IsOpenRow(grid, cell, right, steps))
+                    {
+                        least = distance;
+                        best = cell;
+                    }
+                }
+            }
+
+            Assert.That(least, Is.LessThan(float.MaxValue), "a row of open cells");
+            return grid.ToWorld(best);
+        }
+
+        private bool IsOpenRow(NavGridView grid, int2 cell, int2 way, int steps)
+        {
+            for (int step = 0; step <= steps; step++)
+            {
+                if (!IsOpenAround(grid, cell + (step * way), 1))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private bool IsOpenAround(NavGridView grid, int2 cell, int radius)

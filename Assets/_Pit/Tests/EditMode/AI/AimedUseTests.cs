@@ -173,43 +173,134 @@ namespace Pit.Tests.AI
             Assert.That(sim.Projectiles(), Is.Empty);
         }
 
-        /// <summary>The edge is the shot's: a tile of ShotRange moves it a tile out.</summary>
+        /// <summary>The hero walks until the place is in the shot's range, a tile farther off with a tile of ShotRange, and it bursts there.</summary>
         [Test]
-        public void Fireball_PastRange_BurstsAtEdge([Values] bool hasBonus)
+        public void Fireball_PastRange_WalksUpAndBurstsThere([Values] bool hasBonus)
         {
             using var sim = AimWorld();
             var hero = Aimer(sim, Fireball);
             if (hasBonus)
             {
                 sim.AddModifier(hero, StatType.ShotRange, 10);
-                sim.Tick();
             }
 
-            Press(sim, hero, PlaceAim(sim, At(180f, 20f)));
+            sim.Teleport(hero, new float2(1.5f, 5.5f));
             sim.Tick();
-            TickUntilLanded(sim);
+            var place = new float2(8.5f, 5.5f);
 
-            AssertLandedAt(sim, hero, Fireball, At(180f, hasBonus ? FireballRange + 1f : FireballRange));
+            Press(sim, hero, PlaceAim(sim, place));
+            WalkUntilUsed(sim, hero, Fireball);
+
+            float range = hasBonus ? FireballRange + 1f : FireballRange;
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.InRange(range - 0.3f, range + 0.001f), "as soon as it reaches");
+            Assert.That(IsWalking(sim, hero), Is.False);
+            TickUntilLanded(sim);
+            AssertLandedAt(sim, hero, Fireball, place);
         }
 
-        /// <summary>A rat in the open doesn't take the shot instead.</summary>
-        [Test]
-        public void Fireball_BehindWall_Refused_NothingSpent()
+        /// <summary>On the ring that shows the range the place is in reach: no step is made.</summary>
+        [TestCase(Blast, AreaContent.BlastRange)]
+        [TestCase(Fireball, FireballRange)]
+        public void OnTheRing_UsedAtOnce(string skill, float range)
         {
-            var content = AimSkills();
-            content.Locations.Find(location => location.Key == Arena).BlockedCells.Add(new int2(7, 5));
-            using var sim = AimWorld(content);
-            var hero = Aimer(sim, Fireball);
-            Rats(sim, At(180f, 2f));
+            using var sim = AimWorld();
+            var hero = Aimer(sim, skill);
+
+            Press(sim, hero, PlaceAim(sim, At(0f, range)));
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, skill);
+            Assert.That(IsWalking(sim, hero), Is.False);
+        }
+
+        /// <summary>An area that doesn't fly lands on a blocked cell in reach, as ever.</summary>
+        [Test]
+        public void Blast_OnBlockedCell_InReach_StrikesThere()
+        {
+            using var sim = AimWorld(Walled());
+            var hero = Aimer(sim, Blast);
+
+            Press(sim, hero, PlaceAim(sim, At(0f, 2f)));
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, Blast);
+        }
+
+        /// <summary>A cone never walks: it only points at the place.</summary>
+        [Test]
+        public void Cone_FarPlace_UsedAtOnce()
+        {
+            using var sim = AimWorld();
+            var hero = Aimer(sim, Sweep);
+
+            Press(sim, hero, PlaceAim(sim, At(180f, 40f)));
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, Sweep);
+            Assert.That(IsWalking(sim, hero), Is.False);
+            Assert.That(math.distance(SwingOf(sim, hero).Direction, new float2(-1f, 0f)), Is.LessThan(0.001f), "it points there");
+        }
+
+        /// <summary>
+        /// A place nobody can walk to, out of reach: in a closed room, on a blocked cell, outside the map. Said at once, without a step.
+        /// </summary>
+        [Test]
+        public void Place_NoWayThere_RefusedAtOnce([Values(Blast, Fireball)] string skill, [Values("room", "wall", "outside")] string where)
+        {
+            using var sim = AimWorld(ClosedRoom());
+            var hero = Aimer(sim, skill);
             sim.Tick();
             int mana = ManaOf(sim, hero);
+            var place = where == "room" ? new float2(9.5f, 9.5f) : where == "wall" ? new float2(8.5f, 9.5f) : new float2(25.5f, 5.5f);
 
-            Press(sim, hero, PlaceAim(sim, At(0f, 3f)));
+            Press(sim, hero, PlaceAim(sim, place));
             sim.Tick();
 
-            AssertRefused(sim, hero, "No clear shot.");
-            AssertNothingSpent(sim, hero, Fireball, mana);
-            Assert.That(sim.Projectiles(), Is.Empty);
+            AssertNamedRefused(sim, hero, skill, mana, "No way there.");
+            Assert.That(IsWalking(sim, hero), Is.False);
+        }
+
+        /// <summary>A move or attack order drops the use walked for without a word.</summary>
+        [Test]
+        public void Fireball_WalkedFor_NewOrder_DropsTheUse([Values] bool isAttack)
+        {
+            using var sim = AimWorld();
+            var hero = Aimer(sim, Fireball);
+            sim.Teleport(hero, new float2(1.5f, 5.5f));
+            var rat = Rats(sim, new float2(1.5f, 8.5f))[0];
+            sim.Tick();
+            int mana = ManaOf(sim, hero);
+            Press(sim, hero, PlaceAim(sim, new float2(8.5f, 5.5f)));
+            sim.Tick(2);
+            Assert.That((OrderOf(sim, hero).HasUse, IsWalking(sim, hero)), Is.EqualTo((true, true)), "precondition: on its way");
+
+            if (isAttack)
+            {
+                sim.OrderManualAttack(hero, rat);
+            }
+            else
+            {
+                sim.OrderManualMove(hero, new float2(8.5f, 5.5f));
+            }
+
+            AssertDroppedSilently(sim, hero, mana, skill: Fireball);
+        }
+
+        /// <summary>A line blocked in range or past it: the hero walks on until it is clear. The click on such a place is the player's red one.</summary>
+        [TestCase(3f)]
+        [TestCase(4.1f)]
+        public void Fireball_BehindWall_WalksToClearLine(float distance)
+        {
+            using var sim = AimWorld(Walled());
+            var hero = Aimer(sim, Fireball);
+            // The walls join the physics world in the second tick.
+            sim.Tick(3);
+
+            Press(sim, hero, PlaceAim(sim, At(0f, distance)));
+            WalkUntilUsed(sim, hero, Fireball);
+            TickUntilLanded(sim);
+
+            AssertLandedAt(sim, hero, Fireball, At(0f, distance));
         }
 
         [Test]
@@ -228,22 +319,51 @@ namespace Pit.Tests.AI
             Assert.That(math.distance(shot.TargetPlace, sim.ToWorld(Arena, At(90f, 2f))), Is.LessThan(0.01f));
         }
 
-        /// <summary>The place waits as it was clicked and is cut to the range from where the hero stands once its swing is over.</summary>
+        /// <summary>The place waits as it was clicked, and its distance counts from where the hero stands once its swing is over.</summary>
         [Test]
-        public void Fireball_WaitsForSwing_ClampedFromNewSpot()
+        public void Fireball_WaitsForSwing_MeasuredFromNewSpot([Values] bool isInReachThen)
         {
             using var sim = AimWorld();
             var hero = Aimer(sim, Fireball);
             StartSwing(sim, hero);
-            Press(sim, hero, PlaceAim(sim, At(0f, 20f)));
+            Press(sim, hero, PlaceAim(sim, At(0f, isInReachThen ? 4.4f : 2f)));
             sim.Tick();
             Assert.That(OrderOf(sim, hero).UseAim.Kind, Is.EqualTo(AimKind.Place), "precondition: it waits");
 
-            sim.Teleport(hero, At(180f, 2f));
-            TickUntilUsed(sim, hero, Fireball);
+            sim.Teleport(hero, isInReachThen ? At(0f, 2f) : At(180f, 4f));
+            if (isInReachThen)
+            {
+                TickUntilUsed(sim, hero, Fireball);
+                Assert.That(math.distance(sim.LocalPosition(hero), At(0f, 2f)), Is.LessThan(0.01f), "without a step");
+            }
+            else
+            {
+                TickUntilSwingEnds(sim, hero);
+                WalkUntilUsed(sim, hero, Fireball);
+            }
 
-            Assert.That(math.distance(OnlyProjectile(sim).TargetPlace, sim.ToWorld(Arena, At(0f, 2f))), Is.LessThan(0.01f));
+            Assert.That(math.distance(OnlyProjectile(sim).TargetPlace, sim.ToWorld(Arena, At(0f, isInReachThen ? 4.4f : 2f))), Is.LessThan(0.01f));
             Assert.That(OrderOf(sim, hero).UseAim.Kind, Is.EqualTo(AimKind.None), "nothing waits");
+        }
+
+        /// <summary>An order that came after the use took the walk away: out of reach the use is refused, never cut to the reach.</summary>
+        [Test]
+        public void Fireball_WaitsForSwing_LaterOrder_RefusedOutOfReach()
+        {
+            using var sim = AimWorld();
+            var hero = Aimer(sim, Fireball);
+            var rat = Rats(sim, At(270f, 0.9f))[0];
+            sim.Tick();
+            StartSwing(sim, hero);
+            int mana = ManaOf(sim, hero);
+            Press(sim, hero, PlaceAim(sim, At(0f, 4.4f)));
+            sim.Tick();
+
+            sim.OrderManualAttack(hero, rat);
+            TickUntilUseEnds(sim, hero);
+
+            AssertNamedRefused(sim, hero, Fireball, mana, "Out of range.");
+            Assert.That(OrderOf(sim, hero).Target, Is.EqualTo(rat), "the order stays");
         }
 
         [Test]
@@ -957,8 +1077,21 @@ namespace Pit.Tests.AI
         {
             var content = AimSkills();
             Skill(content, Fireball).AreaRadius = 0f;
-            content.Locations.Find(location => location.Key == Arena).BlockedCells.Add(new int2(7, 5));
+            BlockCell(content);
             return content;
+        }
+
+        /// <summary>A wall on cell (7, 5), two to the right of the arena's middle.</summary>
+        private ContentDefinitions Walled()
+        {
+            var content = AimSkills();
+            BlockCell(content);
+            return content;
+        }
+
+        private void BlockCell(ContentDefinitions content)
+        {
+            content.Locations.Find(location => location.Key == Arena).BlockedCells.Add(new int2(7, 5));
         }
 
         /// <summary>The hero swings, and a fireball at the named rat, in reach, waits; another rat is in reach too.</summary>
@@ -1330,11 +1463,17 @@ namespace Pit.Tests.AI
             return (hero, rats, mana);
         }
 
-        /// <summary>
-        /// Ticks until the hero uses the skill on this enemy: it walks in every tick before, without a pause, another skill, a refusal
-        /// or anything spent, and what the use costs is spent only then.
-        /// </summary>
         private void WalkUntilUsedOn(SimTestWorld sim, Entity hero, string skill, Entity target)
+        {
+            WalkUntilUsed(sim, hero, skill);
+            AssertUsedOn(sim, hero, skill, target);
+        }
+
+        /// <summary>
+        /// Ticks until the hero uses the skill: it walks in every tick before, without a pause, another skill, a refusal or anything
+        /// spent, and what the use costs is spent only then.
+        /// </summary>
+        private void WalkUntilUsed(SimTestWorld sim, Entity hero, string skill)
         {
             int mana = ManaOf(sim, hero);
             uint lastSwing = SwingOf(sim, hero).StartTick;
@@ -1355,22 +1494,22 @@ namespace Pit.Tests.AI
             }
 
             Assert.That(walked, Is.GreaterThan(0), "it had to walk");
-            AssertUsedOn(sim, hero, skill, target);
+            AssertUsedNow(sim, hero, skill);
             AssertSpent(sim, hero, skill, mana);
         }
 
         /// <summary>The use is over without a word and never goes off later; what the hero does since, it does without it.</summary>
-        private void AssertDroppedSilently(SimTestWorld sim, Entity hero, int manaBefore, string? usedInstead = null)
+        private void AssertDroppedSilently(SimTestWorld sim, Entity hero, int manaBefore, string? usedInstead = null, string skill = Bolt)
         {
             Assert.That(sim.RejectionReasons(), Is.Empty);
             Assert.That(OrderOf(sim, hero).HasUse, Is.False, "nothing waits");
             for (int i = 0; i < 30; i++)
             {
                 sim.Tick();
-                Assert.That(SwingOf(sim, hero).SkillId, Is.Not.EqualTo(new ContentId(Bolt)));
+                Assert.That(SwingOf(sim, hero).SkillId, Is.Not.EqualTo(new ContentId(skill)));
             }
 
-            AssertNothingSpent(sim, hero, Bolt, manaBefore);
+            AssertNothingSpent(sim, hero, skill, manaBefore);
             if (usedInstead != null)
             {
                 Assert.That(SwingOf(sim, hero).SkillId, Is.EqualTo(new ContentId(usedInstead)));

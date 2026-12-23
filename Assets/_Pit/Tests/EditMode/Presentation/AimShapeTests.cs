@@ -61,12 +61,16 @@ namespace Pit.Tests.Presentation
             Assert.That((renderer.sortingLayerName, renderer.sortingOrder), Is.EqualTo((config.GroundLayer, config.AimOrder)), "under the units");
         }
 
+        /// <summary>Where the hero will strike once it has walked there: the ring goes on showing how far it reaches from here.</summary>
         [Test]
-        public void PastRange_AtEdge()
+        public void PastRange_AtTheCursor()
         {
-            Stage.Aim(AimingStage.Circle, Stage.Center + new float2(0f, 4.4f));
+            var far = Stage.Center + new float2(0f, 4.4f);
 
-            AssertCircle(Outline(), Stage.Center + new float2(0f, AreaContent.BlastRange), AreaContent.BlastRadius);
+            Stage.Aim(AimingStage.Circle, far);
+
+            AssertCircle(Outline(), far, AreaContent.BlastRadius);
+            AssertCircle(Ring(), Stage.Center, AreaContent.BlastRange);
         }
 
         /// <summary>The drawn cone is the ground the simulation hits: its arc and sides lie on that cone's border, its inner edge inside.</summary>

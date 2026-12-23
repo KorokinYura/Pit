@@ -16,9 +16,9 @@ using UnityEngine;
 namespace Pit.Presentation.Input
 {
     /// <summary>
-    /// Says where the skill the player aims would go if it were used now, by the simulation's own rules (CombatRules, SkillAim,
-    /// ShotLine, KnownUpgrades), from where its user is drawn. For one aimed at a unit only how far it reaches: whom it names is
-    /// <see cref="AimedUnitReader"/>'s. Reads the world only.
+    /// Says where the skill the player aims would go, past its reach too, where its user walks up first, by the simulation's own
+    /// rules (CombatRules, SkillAim, ShotLine, KnownUpgrades), from where its user is drawn. For one aimed at a unit only how far
+    /// it reaches: whom it names is <see cref="AimedUnitReader"/>'s. Reads the world only.
     /// </summary>
     public sealed class AimedPlaceReader
     {
@@ -95,7 +95,6 @@ namespace Pit.Presentation.Input
             }
 
             float range = rules.ReachOf(ref skill, stats).Range;
-            aim.Place = aim.Clamped(user, range);
             place = new AimedPlace(user, range, aim.Place, skill.AreaRadiusWith(ExtraRadius(ref content.Blob.Value)), IsBlocked(user, aim, ref skill));
             return true;
         }

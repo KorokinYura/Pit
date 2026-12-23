@@ -19,6 +19,12 @@ namespace Pit.Sim.Combat
             NeedsLine = needsLine;
         }
 
+        /// <summary>The same range counted from the user's center, as it is for a skill used at a point.</summary>
+        public SkillReach FromCenterOf(in UnitBody user)
+        {
+            return new SkillReach(Range - user.Radius, NeedsLine);
+        }
+
         /// <summary>The distance alone; for whether the skill can be used now ask <see cref="Covers"/>.</summary>
         public bool IsInRange(in UnitBody user, in UnitBody target)
         {

@@ -9,10 +9,10 @@ using UnityEngine.Rendering;
 namespace Pit.Presentation.Units
 {
     /// <summary>
-    /// Draws where the skill the player aims would go (<see cref="AimedPlaceReader"/>), flat on the ground under the loot and
-    /// the units: a thin ring as far as the skill reaches and the ground it would hit, a circle or a cone, filled, with an
-    /// edge; in <see cref="PresentationConfig.AimBlockedColor"/> when a wall is in the way. Of a skill aimed at a unit only the
-    /// ring. One mesh of a fixed number of vertices, laid again only when the place changed.
+    /// Draws where the skill the player aims would go (<see cref="AimedPlaceReader"/>), flat on the ground under the loot and the
+    /// units: a thin ring as far as the skill reaches and the ground it would hit, a circle, past the ring too, or a cone,
+    /// filled, with an edge; in <see cref="PresentationConfig.AimBlockedColor"/> when a wall is in the way. Of a skill aimed at a
+    /// unit only the ring. One mesh of a fixed number of vertices, laid again only when the place changed.
     /// </summary>
     public sealed class AimShape : IDisposable
     {
