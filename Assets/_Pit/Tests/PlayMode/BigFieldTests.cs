@@ -8,6 +8,7 @@ using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Navigation;
@@ -73,6 +74,8 @@ namespace Pit.Tests.PlayMode
         private Camera? _camera;
         // The zoom a test found, put back in the tear-down; null when it set none.
         private float? _zoomBefore;
+        // The wind a test found, as the zoom.
+        private WindChoice? _windBefore;
         // Puts the group back where a case took it from; null when none did.
         private Action? _restore;
 
@@ -92,6 +95,12 @@ namespace Pit.Tests.PlayMode
         public void TearDown()
         {
             Time.timeScale = _timeScale;
+            if (_windBefore is { } windBefore)
+            {
+                _game.SetWind(windBefore);
+                _windBefore = null;
+            }
+
             if (_zoomBefore is { } zoomBefore)
             {
                 _game.SetZoom(zoomBefore);
@@ -158,7 +167,7 @@ namespace Pit.Tests.PlayMode
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] big field rendered ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, the hero fighting in the rat zone by the entry with the AI on, {living} living units in the field ({fewestViews}-{mostViews} unit views), zoomed out to {rig.CurrentZoom} (MaxZoom), {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; switch to the hub (the field's map destroyed, the village drawn): worst of the {switchOut.FrameMs.Count} frames from the recall to {SwitchFrames} frames after it {switchOut.FrameMs.Max():F2} ms ({switchOut.WorstFrameMarkers("Instantiate", "Pit.MapSurroundings.Draw", "Pit.GroundBlend.Draw", "Pit.PropIndex.Build", "Pit.BuildingHover.Read", "Pit.HubWalkers.Sync", "Pit.WalkSpots.Build")}; {switchOut.WorstFrameSplit()}; over the switch {switchOut.MarkerTimes("Pit.HubWalkers.Sync", name => name == "Pit.HubWalkers.Sync")}, {switchOut.MarkerTimes("Pit.WalkSpots.Build", name => name == "Pit.WalkSpots.Build")}); switch back to the field (map instantiated): worst of the {switchIn.FrameMs.Count} frames from the send to {SwitchFrames} frames after it {switchIn.FrameMs.Max():F2} ms ({switchIn.WorstFrameMarkers("Instantiate", "Pit.MapSurroundings.Draw", "Pit.GroundBlend.Draw", "Pit.PropIndex.Build")}; {switchIn.WorstFrameSplit()}); measured frames' {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] big field rendered ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, the hero fighting in the rat zone by the entry with the AI on, {living} living units in the field ({fewestViews}-{mostViews} unit views), zoomed out to {rig.CurrentZoom} (MaxZoom), {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; switch to the hub (the field's map destroyed, the village drawn): worst of the {switchOut.FrameMs.Count} frames from the recall to {SwitchFrames} frames after it {switchOut.FrameMs.Max():F2} ms ({switchOut.WorstFrameMarkers("Instantiate", "Pit.MapSurroundings.Draw", "Pit.TuftMesh.Draw", "Pit.GroundBlend.Draw", "Pit.PropIndex.Build", "Pit.BuildingHover.Read", "Pit.HubWalkers.Sync", "Pit.WalkSpots.Build")}; {switchOut.WorstFrameSplit()}; over the switch {switchOut.MarkerTimes("Pit.HubWalkers.Sync", name => name == "Pit.HubWalkers.Sync")}, {switchOut.MarkerTimes("Pit.WalkSpots.Build", name => name == "Pit.WalkSpots.Build")}); switch back to the field (map instantiated): worst of the {switchIn.FrameMs.Count} frames from the send to {SwitchFrames} frames after it {switchIn.FrameMs.Max():F2} ms ({switchIn.WorstFrameMarkers("Instantiate", "Pit.MapSurroundings.Draw", "Pit.TuftMesh.Draw", "Pit.GroundBlend.Draw", "Pit.PropIndex.Build")}; {switchIn.WorstFrameSplit()}); measured frames' {frames.WorstFrameSplit()}");
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(TickFrameP99CeilingMs), "the p99 of the tick frames");
             Assert.That(switchIn.FrameMs.Max(), Is.LessThan(EntryCeilingMs), "the worst frame of the switch back into the field");
@@ -185,7 +194,7 @@ namespace Pit.Tests.PlayMode
             yield return view.Settle(() => frames.Next(false));
 
             var offsets = view.CellOffsets();
-            var border = new BorderScenery(drawn!, _game.Outline(), watched.Size);
+            var border = new BorderScenery(drawn!, _game.Outline(), watched.Size, _game.Tufts());
             var middle = border.FullestCell(offsets);
             int fieldIndex = watched.Index;
             StandGroupBy(watched.Group, _game.NavGrid(_game.FindLocation(fieldIndex)), middle);
@@ -225,6 +234,7 @@ namespace Pit.Tests.PlayMode
             yield return _game.Load();
             var container = _game.Container;
             yield return _game.StartFresh();
+            _windBefore = _game.SetWind(WindChoice.Light);
             Time.timeScale = 1f;
             var location = _game.FindLocation(container.Resolve<WatchedLocation>().Index);
             Assert.That(location.DefinitionId, Is.EqualTo(new ContentId(FieldKey)), "the watched location is the field");

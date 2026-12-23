@@ -1,7 +1,7 @@
-// A unit's sprite while it flashes: drawn as the sprite's default material draws it, then mixed toward one color, the
-// alpha kept (so a corpse's fade stays). Taken from Sprite-Lit-Default.shader of URP 17.6.0, the material the 2D renderer
-// gives every sprite here (Renderer2D's default material type is lit), its Universal2D pass only: the other two draw
-// normal maps and cameras without the 2D renderer, and the units have neither. Other differences from it:
+// A unit's sprite while it flashes: drawn as without a flash, then mixed toward one color, the alpha kept (so a corpse's
+// fade stays). Without a flash Plant.shader draws it, with no wind (SortedSpriteMaterial). Both are taken from
+// Sprite-Lit-Default.shader of URP 17.6.0, its Universal2D pass only, so a URP update compares both with it: the other two
+// passes draw normal maps and cameras without the 2D renderer, and the units have neither. Other differences from it:
 // - left out: skinning, the debug views and the legacy properties (_RendererColor, _AlphaTex, _EnableExternalAlpha);
 // - ZWrite is always off, not a property (_ZWrite, off by default there): the sprites are sorted, not depth-tested;
 // - the vertex shader sets up the instance id before SetUpSpriteInstanceProperties, which reads the instance's own flip

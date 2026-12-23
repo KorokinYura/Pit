@@ -18,6 +18,8 @@ namespace Pit.UI.Settings
         private readonly PathDisplay[] _paths = { PathDisplay.Off, PathDisplay.Selected, PathDisplay.All };
         // In HealthBarDisplay's order.
         private readonly HealthBarDisplay[] _healthBars = { HealthBarDisplay.Wounded, HealthBarDisplay.Always, HealthBarDisplay.KeyOnly };
+        // In WindChoice's order.
+        private readonly WindChoice[] _winds = { WindChoice.Changing, WindChoice.Calm, WindChoice.Light, WindChoice.Strong };
         // In WindowMode's order.
         private readonly WindowMode[] _windows = { WindowMode.Fullscreen, WindowMode.Windowed };
 
@@ -68,6 +70,16 @@ namespace Pit.UI.Settings
                     {
                         new SettingsLine(SettingsLineKind.Stepper, "Autosave", "How often the game saves itself while it runs.", autosave, () => AutosaveIndex(settings, settings.AutosaveMinutes), index => settings.AutosaveMinutes = index < settings.AutosaveChoices.Count ? settings.AutosaveChoices[index] : 0, AutosaveIndex(settings, initial.AutosaveMinutes)),
                         new SettingsLine(SettingsLineKind.Note, "The game also saves when it closes.", "Whatever the autosave interval.", Array.Empty<string>(), () => 0, _ => { }, 0),
+                    }),
+                }),
+                // A test tab (Yura, 2026-12-23): later weather settings come here too.
+                new SettingsCategory("Weather", new[]
+                {
+                    new SettingsSection("Wind", new[]
+                    {
+                        // A stepper: a choice line has three buttons at most.
+                        new SettingsLine(SettingsLineKind.Stepper, "Wind", "How the wind sways the trees, bushes and grass. Changing: light, with strong spells now and then. Calm: no wind. Light and Strong: always so.", new[] { "Changing", "Calm", "Light", "Strong" }, () => IndexOf(_winds, settings.Wind), index => settings.Wind = _winds[index], IndexOf(_winds, initial.Wind)),
+                        new SettingsLine(SettingsLineKind.Note, "This tab is for testing the weather.", "It may change or go before the release.", Array.Empty<string>(), () => 0, _ => { }, 0),
                     }),
                 }),
             };

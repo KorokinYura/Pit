@@ -44,6 +44,9 @@ namespace Pit.Presentation.Settings
         /// <summary>Whether the view shakes a little when one of the player's characters lands a crit in the watched location (<see cref="Follow.CameraShake"/>).</summary>
         public bool ShakeOnCrit { get; set; }
 
+        /// <summary>How the wind blows over every map (<see cref="Map.Wind"/>).</summary>
+        public WindChoice Wind { get; set; } = WindChoice.Changing;
+
         public WindowMode Window { get; set; } = WindowMode.Fullscreen;
 
         /// <summary>Minutes of real time between autosaves; 0 is Off. A value that is not a choice is ignored.</summary>

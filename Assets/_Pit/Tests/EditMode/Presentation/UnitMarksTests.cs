@@ -237,7 +237,7 @@ namespace Pit.Tests.Presentation
             var second = CreateEffect("second");
             var catalog = Create<ContentCatalog>("catalog");
             catalog.Assets.AddRange(new ScriptableObject[] { second, first });
-            var factory = new UnitViewFactory(_rig.Scene, _rig.Config, _frame.Projection);
+            var factory = new UnitViewFactory(_rig.Scene, _rig.Config, _frame.Projection, _rig.SortedSpriteMaterial);
             var marks = new UnitMarks(new ContentAssetIndex(catalog), factory);
             var view = factory.Create();
             factory.Apply(view, _rig.Config.FallbackLook, Color.white);
@@ -257,7 +257,7 @@ namespace Pit.Tests.Presentation
             Assert.That(view.MarkRenderer.enabled, Is.False, "a unit that can hold no effect");
         }
 
-        /// <summary>The signs are drawn merged as the bars are: a block, empty, and the sprites' own material.</summary>
+        /// <summary>The signs are drawn merged as the bars are: a block with a value and the shadows' material.</summary>
         [Test]
         public void Mark_DrawnMerged_MadeOnlyWhenNeeded()
         {
@@ -270,8 +270,8 @@ namespace Pit.Tests.Presentation
             var block = new MaterialPropertyBlock();
             Assert.That(mark.HasPropertyBlock(), Is.True);
             mark.GetPropertyBlock(block);
-            Assert.That(block.isEmpty, Is.True);
-            Assert.That(mark.sharedMaterial, Is.SameAs(view.OwnMaterial));
+            Assert.That(block.isEmpty, Is.False, "a value in the block, else the merging is lost once the sign is hidden and shown again");
+            Assert.That(mark.sharedMaterial, Is.SameAs(view.Shadow.sharedMaterial), "the shadows' and bars', not the layers'");
         }
 
         /// <summary>Neither a frame within a tick nor one on a new tick allocates or writes a sign that stays as it is.</summary>

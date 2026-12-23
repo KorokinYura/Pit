@@ -27,7 +27,7 @@ namespace Pit.Tests.Presentation
         {
             _sim = new SimTestWorld(decisions: false);
             _rig = new PresentationRig();
-            _factory = new UnitViewFactory(_rig.Scene, _rig.Config, new IsoProjection(_rig.Scene));
+            _factory = new UnitViewFactory(_rig.Scene, _rig.Config, new IsoProjection(_rig.Scene), _rig.SortedSpriteMaterial);
             _styler = new UnitStyler(_rig.Assets, _factory, _rig.Looks, _rig.Layers);
             _hero = _sim.Hire("hero", "warrior");
             _sim.EntityManager.SetComponentData(_hero, new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_dark") });

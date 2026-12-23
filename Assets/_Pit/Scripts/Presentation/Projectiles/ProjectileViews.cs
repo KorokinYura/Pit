@@ -31,11 +31,12 @@ namespace Pit.Presentation.Projectiles
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
         private readonly ContentAssetIndex _assets;
+        private readonly SortedSpriteMaterial _sortedMaterial;
         private readonly EntityQuery _query;
         private readonly EntityViewSet<ProjectileView> _views;
         private readonly ProfilerMarker _syncMarker = new ProfilerMarker("Pit.ProjectileViews.Sync");
 
-        public ProjectileViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, PresentationScene scene, PresentationConfig config, ContentAssetIndex assets, ViewDestroyer destroyer)
+        public ProjectileViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, PresentationScene scene, PresentationConfig config, ContentAssetIndex assets, SortedSpriteMaterial sortedMaterial, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
@@ -44,6 +45,7 @@ namespace Pit.Presentation.Projectiles
             _scene = scene;
             _config = config;
             _assets = assets;
+            _sortedMaterial = sortedMaterial;
             // Owned by the world and disposed with it.
             _query = _entityManager.CreateEntityQuery(
                 ComponentType.ReadOnly<Projectile>(),
@@ -171,6 +173,7 @@ namespace Pit.Presentation.Projectiles
             sprite.transform.SetParent(root.transform, false);
             sprite.transform.localPosition = new Vector3(0f, _config.ProjectileHeight * _scene.Grid.cellSize.x, 0f);
             sprite.sortingLayerName = _config.UnitLayer;
+            sprite.sharedMaterial = _sortedMaterial.Material;
             return new ProjectileView(root, sprite);
         }
     }

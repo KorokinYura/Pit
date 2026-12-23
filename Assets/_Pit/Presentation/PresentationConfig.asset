@@ -52,13 +52,27 @@ MonoBehaviour:
   CorpseSeconds: 3
   CorpseFadeSeconds: 1
   ShadowSprite: {fileID: 21300000, guid: a12f84d7551505d498ad48f47a182f0c, type: 3}
-  ShadowOrder: 13
+  ShadowOrder: 15
   ProjectileHeight: 0.4
   PropFadeAlpha: 0.45
   PropFadeSeconds: 0.15
   PropFadeVisibleShare: 0.1
   PropFadeMinAlpha: 0.1
   PropFadeScreenMargin: 1
+  PlantMaterial: {fileID: 2100000, guid: ba9491a2ab578334da6ceb7dfd44f15f, type: 2}
+  TuftOrder: 7
+  LightWindStrength: 0.42
+  LightGustSpeed: 0.63
+  StrongWindStrength: 1
+  StrongGustSpeed: 1.45
+  ChosenWindEase: 1.4
+  ChangingWindEase: 0.08
+  LightSpellSecondsMin: 180
+  LightSpellSecondsMax: 360
+  StrongSpellSecondsMin: 60
+  StrongSpellSecondsMax: 120
+  GustSize: {x: 1.5, y: 0.95}
+  MaxWindStep: 0.1
   EdgeDarkness: {r: 0, g: 0, b: 0, a: 1}
   EdgeFade:
     serializedVersion: 2
@@ -112,8 +126,8 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   EdgeShadeMaterial: {fileID: 2100000, guid: 6fcee03a5842158418789938ee9f5673, type: 2}
-  EdgeShadeOrder: 8
-  EdgeWallsOrder: 9
+  EdgeShadeOrder: 10
+  EdgeWallsOrder: 11
   RoadGapDepth: 7
   RoadGapAside: 2
   RoadGapOnMap: 8
@@ -129,7 +143,7 @@ MonoBehaviour:
   LootSprite: {fileID: 21300000, guid: e6dd3fc8df359b945b0ef0f39fef8faa, type: 3}
   LootSize: 0.25
   GroundLayer: Ground
-  LootOrder: 12
+  LootOrder: 14
   LootLabelMax: 24
   LootLabelSize: 0.22
   LootLabelOffset: 0.2
@@ -143,7 +157,7 @@ MonoBehaviour:
   PathShadowOffset: 0.015625
   PathFeetClear: 0.15625
   PathGoalClear: 0.0625
-  PathOrder: 10
+  PathOrder: 12
   PathColor: {r: 0.9254902, g: 0.8862745, b: 0.74509805, a: 0.8627451}
   PathSelectedColor: {r: 0.98039216, g: 0.8392157, b: 0.47058824, a: 0.8627451}
   PathShadowColor: {r: 0.0627451, g: 0.043137256, b: 0.02745098, a: 0.43137255}
@@ -156,7 +170,7 @@ MonoBehaviour:
   AimEdgeWidth: 0.1
   AimRangeWidth: 0.07
   AimSegments: 64
-  AimOrder: 11
+  AimOrder: 13
   FieldFont: {fileID: 11400000, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
   NumberOrder: 4
   NumberShader: {fileID: 4800000, guid: 91c064f701d7469b9d6e5f5b570bd115, type: 3}

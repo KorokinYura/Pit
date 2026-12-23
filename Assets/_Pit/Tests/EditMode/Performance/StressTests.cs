@@ -1434,7 +1434,7 @@ namespace Pit.Tests.Performance
             using var rig = new PresentationRig();
             var watched = new WatchedLocation(sim.World);
             var clock = new TickClock(sim.World);
-            using var arrows = new ProjectileViews(sim.World, watched, new IsoProjection(rig.Scene), clock, rig.Scene, rig.Config, rig.Assets, rig.Destroyer);
+            using var arrows = new ProjectileViews(sim.World, watched, new IsoProjection(rig.Scene), clock, rig.Scene, rig.Config, rig.Assets, rig.SortedSpriteMaterial, rig.Destroyer);
             var hero = sim.Hire("hero", "warrior");
             var group = sim.CreateGroup(hero);
             sim.SendGroup(group, "field");

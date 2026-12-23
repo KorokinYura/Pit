@@ -146,7 +146,9 @@ TextureImporter:
     indices: 
     edges: []
     weights: []
-    secondaryTextures: []
+    secondaryTextures:
+    - texture: {fileID: 2800000, guid: 6b93723a49831a44ebf06a509bc43713, type: 3}
+      name: _SwayMask
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
