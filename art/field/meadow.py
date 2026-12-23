@@ -29,10 +29,10 @@ def ramp(*colors):
 
 
 # From the root to the tip.
-KNEE = ramp("26301b", "32401f", "3f5228", "4e6431", "5f783a", "738c45", "8ba354", "a9b968")
-WAIST = ramp("232d1c", "2f3d22", "3d522c", "4d6635", "5f7a40", "768f4e", "92a662")
+KNEE = ramp("232d1a", "2c391d", "384a25", "45592c", "536a32", "627839", "748b46", "8fa158")
+WAIST = ramp("1f281a", "2a3720", "364929", "445c30", "546c38", "677d44", "7e9253")
 STRAW = ramp("463b22", "594b2a", "6e5d33", "86723e", "9d874a", "b29a58", "c6ae6c", "d8c486")
-STEM, PANICLE, PANICLE_DARK = (104, 104, 62), (170, 160, 112), (140, 132, 86)
+STEM, PANICLE, PANICLE_DARK = (96, 97, 57), (156, 147, 102), (128, 121, 78)
 
 
 class Clump:
