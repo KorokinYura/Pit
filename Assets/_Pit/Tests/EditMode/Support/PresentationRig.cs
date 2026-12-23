@@ -294,7 +294,7 @@ namespace Pit.Tests.Support
         public HubPointer CreateHubPointer(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection)
         {
             var props = new PropIndex();
-            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, new EdgeShade(Config, Destroyer)), new GroundBlend(Destroyer), props);
+            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls()), new GroundBlend(Destroyer), props);
             return new HubPointer(Scene, watched, props, Looks, CreateHubWalkers(sim, watched, map, CreateRoster(sim, clock), projection));
         }
 

@@ -51,6 +51,7 @@ namespace Pit.Presentation
             builder.Register<WatchedLocation>(Lifetime.Singleton);
             builder.Register<GroundBlend>(Lifetime.Singleton);
             builder.Register<EdgeShade>(Lifetime.Singleton);
+            builder.Register<EdgeWalls>(Lifetime.Singleton);
             builder.Register<MapSurroundings>(Lifetime.Singleton);
             // The drawn map's props: built by MapView, read by the fade, the hub's pointer and the hover.
             builder.Register<PropIndex>(Lifetime.Singleton);

@@ -39,7 +39,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _watched = new WatchedLocation(_sim.World);
             _props = new PropIndex();
-            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer)), new GroundBlend(_rig.Destroyer), _props);
+            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls()), new GroundBlend(_rig.Destroyer), _props);
         }
 
         [TearDown]
@@ -284,7 +284,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(fieldMap == null, Is.True);
             Assert.That(shade == null, Is.True, "the field's shade is destroyed");
-            Assert.That(_map.Instance!.transform.Find("EdgeShade") == null, Is.True, "the cellar has no edges yet");
+            Assert.That(_map.Instance!.transform.Find("EdgeWalls") != null, Is.True, "the cellar ends in walls");
 
             // In and out again and again: the same scenery, and nothing left behind.
             int tiles = 0;

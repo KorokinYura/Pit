@@ -5,7 +5,8 @@ using UnityEngine;
 namespace Pit.ContentAssets
 {
     /// <summary>
-    /// What ends a side of a location past its map: a strip of scenery (the forest) that fades into darkness. A location
+    /// What ends a side of a location past its map: a strip of scenery (the forest) that fades into darkness, or a wall (a
+    /// hall's), with darkness right behind it. A location
     /// names one per side in its <see cref="LocationAsset.Edges"/>. Read by presentation only (its MapSurroundings), never
     /// baked and not in the catalog.
     /// </summary>
@@ -19,6 +20,10 @@ namespace Pit.ContentAssets
         public MapTile? Ground;
         [Tooltip("What grows on the strip, each cell's prop picked by weight.")]
         public List<EdgeProp> Props = new List<EdgeProp>();
+        [Tooltip("Walls tiles set one after another along the side, on the first cells past the map, and again from the first: a hall's wall. Counted by the cells' own x or y, from 0. An edge has these or props.")]
+        public List<MapTile> Row = new List<MapTile>();
+        [Tooltip("The Walls tile on the corner cell at the side's clockwise end, as the screen shows the map: the top corner for the top left side, the right one for the top right, the bottom one for the bottom right, the left one for the bottom left.")]
+        public MapTile? Corner;
         [Tooltip("The share of the strip's cells that get a prop.")]
         [Range(0f, 1f)]
         public float Density;

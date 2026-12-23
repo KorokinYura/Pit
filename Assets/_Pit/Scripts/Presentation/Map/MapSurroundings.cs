@@ -15,7 +15,8 @@ namespace Pit.Presentation.Map
     /// tilemap (so it blends, sorts and turns see-through as the map's own) and the darkness, thicker with the distance:
     /// over the ground the <see cref="EdgeShade"/>, on the props a tint. The map's own cells past the outline keep their
     /// tiles and only darken. Where it is wholly dark no prop is drawn, the map's own neither: nothing of it would show but
-    /// its shape, over the trees behind it. The roads that leave the map go on into the dark with no prop over them.
+    /// its shape, over the trees behind it. The roads that leave the map go on into the dark with no prop over them. A side
+    /// that ends in a wall gets it from <see cref="EdgeWalls"/>.
     /// </summary>
     public sealed class MapSurroundings
     {
@@ -29,6 +30,7 @@ namespace Pit.Presentation.Map
         private readonly ProfilerMarker _drawMarker = new ProfilerMarker("Pit.MapSurroundings.Draw");
         private readonly PresentationConfig _config;
         private readonly EdgeShade _shade;
+        private readonly EdgeWalls _edgeWalls;
         // What the drawn map gets, gathered cell by cell and set at once.
         private readonly Dictionary<int2, TileBase> _roadTiles = new Dictionary<int2, TileBase>();
         private readonly HashSet<int2> _keptClear = new HashSet<int2>();
@@ -37,10 +39,11 @@ namespace Pit.Presentation.Map
         private readonly List<TileChangeData> _walls = new List<TileChangeData>();
         private readonly List<TileChangeData> _decor = new List<TileChangeData>();
 
-        public MapSurroundings(PresentationConfig config, EdgeShade shade)
+        public MapSurroundings(PresentationConfig config, EdgeShade shade, EdgeWalls edgeWalls)
         {
             _config = config;
             _shade = shade;
+            _edgeWalls = edgeWalls;
         }
 
         /// <summary>Draws the location's surroundings onto <paramref name="map"/>, its drawn instance.</summary>
@@ -62,6 +65,7 @@ namespace Pit.Presentation.Map
             ReadRoads(map.Ground, edges, outline, size);
             Gather(map, edges, outline, size, new EdgeScatter(new ContentId(location.name).Value));
             Paint(map);
+            _edgeWalls.Draw(map, edges, size);
             Forget();
         }
 

@@ -47,7 +47,7 @@ namespace Pit.Tests.Presentation
             _config.RoadGapOnMap = 8;
             _config.EdgeShadeMaterial = new Material(Shader.Find(PresentationRig.PathShader));
             _created.Add(_config.EdgeShadeMaterial);
-            _surroundings = new MapSurroundings(_config, new EdgeShade(_config, new ViewDestroyer()));
+            _surroundings = new MapSurroundings(_config, new EdgeShade(_config, new ViewDestroyer()), new EdgeWalls());
             _ground = _maps.CreateTile("edge_ground_tile", MapLayer.Ground);
             _tree = _maps.CreateTile("tree_tile", MapLayer.Walls, 144);
             _tree.flags = TileFlags.LockColor;
@@ -926,6 +926,106 @@ namespace Pit.Tests.Presentation
             Assert.That(mesh == null, Is.True);
         }
 
+        /// <summary>
+        /// A hall's walls: each side's tiles one after another on the first cells past the map, by the cells' own x or y, and
+        /// from the first again.
+        /// </summary>
+        [Test]
+        public void Row_RepeatsAlongTheSide()
+        {
+            var map = _maps.Create(_size);
+            var location = HallLocation();
+
+            _surroundings.Draw(map, location);
+
+            var walls = EdgeWallsOf(map);
+            for (int x = 0; x < _size.x; x++)
+            {
+                Assert.That(NameAt(walls, x, _size.y), Is.EqualTo($"top_left_{x % 3}"));
+                Assert.That(NameAt(walls, x, -1), Is.EqualTo($"bottom_right_{x % 3}"));
+            }
+
+            for (int y = 0; y < _size.y; y++)
+            {
+                Assert.That(NameAt(walls, _size.x, y), Is.EqualTo($"top_right_{y % 3}"));
+                Assert.That(NameAt(walls, -1, y), Is.EqualTo($"bottom_left_{y % 3}"));
+            }
+
+            Assert.That(CellsOf(walls), Has.Count.EqualTo(2 * (_size.x + _size.y) + 4), "the four corners and no other cell");
+            Assert.That(CellsOf(map.Walls), Is.Empty, "the fade and the pointer read these");
+            Assert.That(CellsOf(map.Ground), Has.Count.EqualTo(_size.x * _size.y), "no ground under a wall");
+        }
+
+        /// <summary>Clockwise as the screen shows the map, whichever side the corner's cell belongs to.</summary>
+        [Test]
+        public void Corners_AtTheClockwiseEnd()
+        {
+            var map = _maps.Create(_size);
+
+            _surroundings.Draw(map, HallLocation());
+
+            var walls = EdgeWallsOf(map);
+            Assert.That(NameAt(walls, _size.x, _size.y), Is.EqualTo("top_left_corner"), "the top corner");
+            Assert.That(NameAt(walls, _size.x, -1), Is.EqualTo("top_right_corner"), "the right corner");
+            Assert.That(NameAt(walls, -1, -1), Is.EqualTo("bottom_right_corner"), "the bottom corner");
+            Assert.That(NameAt(walls, -1, _size.y), Is.EqualTo("bottom_left_corner"), "the left corner");
+            float Height(int x, int y) => map.Ground.GetCellCenterWorld(new Vector3Int(x, y, 0)).y;
+            Assert.That(Height(_size.x, _size.y), Is.GreaterThan(Height(-1, _size.y)), "the top corner is the highest on the screen");
+            Assert.That(Height(-1, -1), Is.LessThan(Height(_size.x, -1)), "and the bottom one the lowest");
+        }
+
+        /// <summary>A wall is neither tinted nor moved, on whatever tile flags, and the map's own props beside it stay.</summary>
+        [Test]
+        public void RowTiles_FullColor()
+        {
+            var map = _maps.Create(_size);
+            var beside = new int2(0, _size.y - 1);
+            _maps.Paint(map.Walls, beside, _tree);
+
+            _surroundings.Draw(map, HallLocation());
+
+            var walls = EdgeWallsOf(map);
+            foreach (var cell in CellsOf(walls))
+            {
+                Assert.That(walls.GetColor(cell), Is.EqualTo(Color.white), $"{cell}");
+                Assert.That(walls.GetTransformMatrix(cell), Is.EqualTo(Matrix4x4.identity), $"{cell}");
+            }
+
+            var own = new Vector3Int(beside.x, beside.y, 0);
+            Assert.That(map.Walls.GetTile(own), Is.SameAs(_tree));
+            Assert.That(map.Walls.GetColor(own), Is.EqualTo(Color.white));
+            Assert.That(new DrawnShade(map).Alphas, Has.All.Matches<KeyValuePair<int2, float>>(corner => corner.Value == 0f || Outside(corner.Key) > 1f), "no shade on the floor or under a wall");
+
+            float Outside(int2 corner) => new MapOutline(_size, 0f, 0f).Distance(corner);
+        }
+
+        /// <summary>A side without walls gets none, and its corner with them.</summary>
+        [Test]
+        public void ForestSideBesideAHalls_NoWallOnIt()
+        {
+            var map = _maps.Create(_size);
+            var location = HallLocation();
+            location.Edges.TopRight = Edge();
+
+            _surroundings.Draw(map, location);
+
+            var walls = EdgeWallsOf(map);
+            Assert.That(walls.HasTile(new Vector3Int(_size.x, 5, 0)), Is.False);
+            Assert.That(walls.HasTile(new Vector3Int(_size.x, -1, 0)), Is.False, "the right corner is that side's");
+            Assert.That(walls.HasTile(new Vector3Int(5, _size.y, 0)), Is.True);
+        }
+
+        /// <summary>A forest's edge adds no layer for walls.</summary>
+        [Test]
+        public void NoRow_NoWallsLayer()
+        {
+            var map = _maps.Create(_size);
+
+            _surroundings.Draw(map, Location(Edge()));
+
+            Assert.That(map.transform.Find("EdgeWalls") == null, Is.True);
+        }
+
         /// <summary>A map drawn over another without a <see cref="MapSurroundings.Clear"/> between them leaves no mesh behind.</summary>
         [Test]
         public void DrawnAgainWithoutClear_EarlierMeshDestroyed()
@@ -1004,6 +1104,42 @@ namespace Pit.Tests.Presentation
             edge.Props.Add(new MapEdgeAsset.EdgeProp { Tile = _tree, Weight = 1f });
             edge.Density = 1f;
             return edge;
+        }
+
+        /// <summary>Walls on every side: three tiles and a corner of its own for each, named by the side.</summary>
+        private LocationAsset HallLocation()
+        {
+            var location = Location(null, name: "cellar");
+            location.Edges.TopLeft = HallEdge("top_left");
+            location.Edges.TopRight = HallEdge("top_right");
+            location.Edges.BottomRight = HallEdge("bottom_right");
+            location.Edges.BottomLeft = HallEdge("bottom_left");
+            return location;
+        }
+
+        private MapEdgeAsset HallEdge(string side)
+        {
+            var edge = Create<MapEdgeAsset>(side);
+            for (int i = 0; i < 3; i++)
+            {
+                edge.Row.Add(_maps.CreateTile($"{side}_{i}", MapLayer.Walls, 64));
+            }
+
+            edge.Corner = _maps.CreateTile(side + "_corner", MapLayer.Walls, 64);
+            return edge;
+        }
+
+        private Tilemap EdgeWallsOf(LocationMap map)
+        {
+            var layer = map.transform.Find("EdgeWalls");
+            Assert.That(layer != null, Is.True, "a layer for the walls");
+            return layer!.GetComponent<Tilemap>();
+        }
+
+        private string NameAt(Tilemap tilemap, int x, int y)
+        {
+            var tile = tilemap.GetTile(new Vector3Int(x, y, 0));
+            return tile != null ? tile.name : "none";
         }
 
         private MapEdgeAsset MixedEdge()

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using NUnit.Framework;
 using Pit.Authoring;
@@ -10,6 +12,7 @@ using Unity.Entities.Serialization;
 using Unity.Mathematics;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace Pit.Tests.Content
 {
@@ -33,6 +36,64 @@ namespace Pit.Tests.Content
             Assert.That(edges.SideRadius, Is.GreaterThan(edges.EndRadius), "a wide arc at the left and the right, a small one at the top and the bottom");
         }
 
+        /// <summary>The cellar's walls: tall ones with a torch now and then on the far sides, low ones on the near sides, darkness behind them.</summary>
+        [Test]
+        public void Cellar_WallsOnEverySide()
+        {
+            var edges = Location("cellar").Edges;
+
+            AssertHall(edges.TopLeft, "hall_wall_top_left", isFar: true, "hall_wall_corner_top");
+            AssertHall(edges.TopRight, "hall_wall_top_right", isFar: true, "hall_wall_corner_right");
+            AssertHall(edges.BottomRight, "hall_wall_bottom_right", isFar: false, "hall_wall_corner_bottom");
+            AssertHall(edges.BottomLeft, "hall_wall_bottom_left", isFar: false, "hall_wall_corner_left");
+            Assert.That(edges.SideRadius, Is.EqualTo(0f), "walls meet in sharp corners");
+            Assert.That(edges.EndRadius, Is.EqualTo(0f));
+            Assert.That(edges.Roads, Is.Empty);
+
+            void AssertHall(MapEdgeAsset? edge, string wall, bool isFar, string corner)
+            {
+                Assert.That(edge != null, Is.True, wall);
+                Assert.That(edge!.Depth, Is.EqualTo(1), wall);
+                Assert.That(edge.Ground == null, Is.True, $"{wall}: no ground");
+                var row = isFar ? new[] { wall + "_a", wall + "_b", wall + "_a", wall + "_torch", wall + "_a", wall + "_b" } : new[] { wall };
+                Assert.That(edge.Row.ConvertAll(tile => tile.sprite.texture.name), Is.EqualTo(row));
+                Assert.That(edge.Corner != null, Is.True, wall);
+                Assert.That(edge.Corner!.sprite.texture.name, Is.EqualTo(corner));
+            }
+        }
+
+        /// <summary>A near wall is cut low, so that it stands in front of nobody.</summary>
+        [Test]
+        public void NearWalls_Low()
+        {
+            var edges = Location("cellar").Edges;
+            var near = new List<MapTile>();
+            foreach (var edge in new[] { edges.BottomRight, edges.BottomLeft })
+            {
+                Assert.That(edge != null, Is.True);
+                near.AddRange(edge!.Row);
+            }
+
+            near.Add(edges.BottomRight!.Corner!);
+            Assert.That(near, Has.Count.GreaterThanOrEqualTo(3));
+            foreach (var tile in near)
+            {
+                Assert.That(tile.sprite.rect.height, Is.LessThanOrEqualTo(48f), tile.name);
+            }
+        }
+
+        /// <summary>One stands on the strip's cells by chance, the other in a line: an edge is a wood or a wall.</summary>
+        [Test]
+        public void Edge_RowOrProps_NotBoth()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:MapEdgeAsset", new[] { EdgesFolder }))
+            {
+                var edge = AssetDatabase.LoadAssetAtPath<MapEdgeAsset>(AssetDatabase.GUIDToAssetPath(guid));
+                Assert.That(edge.Row.Count > 0, Is.Not.EqualTo(edge.Props.Count > 0), edge.name);
+                Assert.That(edge.Corner == null || edge.Row.Count > 0, Is.True, $"{edge.name}: a corner without a wall");
+            }
+        }
+
         [Test]
         public void ShippedEdges_TilesOnTheirLayers()
         {
@@ -43,10 +104,13 @@ namespace Pit.Tests.Content
             {
                 var edge = AssetDatabase.LoadAssetAtPath<MapEdgeAsset>(AssetDatabase.GUIDToAssetPath(guid));
                 Assert.That(edge.Depth, Is.GreaterThanOrEqualTo(1), edge.name);
-                Assert.That(edge.Density, Is.GreaterThan(0f).And.LessThanOrEqualTo(1f), $"{edge.name}: density");
+                if (edge.Props.Count > 0)
+                {
+                    Assert.That(edge.Density, Is.GreaterThan(0f).And.LessThanOrEqualTo(1f), $"{edge.name}: density");
+                }
+
                 Assert.That(edge.StandSize, Is.GreaterThanOrEqualTo(1f), $"{edge.name}: stand size");
                 Assert.That(edge.PropShift, Is.InRange(0f, 0.5f), $"{edge.name}: prop shift");
-                Assert.That(edge.Props, Is.Not.Empty, $"{edge.name}: props");
                 if (edge.Ground != null)
                 {
                     Assert.That(edge.Ground.Layer, Is.EqualTo(MapLayer.Ground), edge.name);
@@ -58,6 +122,17 @@ namespace Pit.Tests.Content
                     Assert.That(prop.Tile!.Layer, Is.EqualTo(MapLayer.Walls), $"{edge.name}: {prop.Tile.name}");
                     Assert.That(prop.Tile.sprite, Is.Not.Null, $"{edge.name}: {prop.Tile.name}");
                     Assert.That(prop.Weight, Is.GreaterThan(0f), $"{edge.name}: {prop.Tile.name}");
+                }
+
+                foreach (var tile in edge.Corner != null ? edge.Row.Append(edge.Corner) : edge.Row)
+                {
+                    Assert.That(tile != null, Is.True, $"{edge.name}: a wall without a tile");
+                    Assert.That(tile!.Layer, Is.EqualTo(MapLayer.Walls), $"{edge.name}: {tile.name}");
+                    Assert.That(tile.color, Is.EqualTo(Color.white), $"{edge.name}: {tile.name}");
+                    Assert.That(tile.colliderType, Is.EqualTo(Tile.ColliderType.None), $"{edge.name}: {tile.name}");
+                    // One cell of a wall, its foot in the middle of the cell: the sprite's bottom is the wall's nearest corner.
+                    Assert.That(tile.sprite.rect.width, Is.EqualTo(64f), $"{edge.name}: {tile.name}");
+                    Assert.That(tile.sprite.pivot, Is.EqualTo(new Vector2(32f, 18f)), $"{edge.name}: {tile.name}");
                 }
             }
         }
