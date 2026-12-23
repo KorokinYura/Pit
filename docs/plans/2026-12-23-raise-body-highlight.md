@@ -1,6 +1,8 @@
 # The body a press would raise: plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`. Status: in work.
+> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`.
+
+**Status:** agreed with Yura (2026-12-23), built the same day on `raise-body-highlight`; the PR waits for Yura.
 
 **Goal:** before the player presses the key of a resurrection or its scroll, the game shows whom the press raises, and two bodies side by side can be told apart by the cursor.
 

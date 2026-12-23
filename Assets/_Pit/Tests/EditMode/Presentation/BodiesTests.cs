@@ -675,12 +675,12 @@ namespace Pit.Tests.Presentation
         {
             var figures = new SpriteFigures();
             var bounds = sprite.bounds;
-            const int Steps = 40;
-            for (int y = 1; y < Steps; y++)
+            const int steps = 40;
+            for (int y = 1; y < steps; y++)
             {
-                for (int x = 1; x < Steps; x++)
+                for (int x = 1; x < steps; x++)
                 {
-                    var point = new Vector2(Mathf.Lerp(bounds.min.x, bounds.max.x, x / (float)Steps), Mathf.Lerp(bounds.min.y, bounds.max.y, y / (float)Steps));
+                    var point = new Vector2(Mathf.Lerp(bounds.min.x, bounds.max.x, x / (float)steps), Mathf.Lerp(bounds.min.y, bounds.max.y, y / (float)steps));
                     if (figures.Contains(sprite, point) && !figures.Contains(sprite, new Vector2(-point.x, point.y)))
                     {
                         return point;
