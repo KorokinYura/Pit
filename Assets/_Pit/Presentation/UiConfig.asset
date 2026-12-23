@@ -104,7 +104,7 @@ MonoBehaviour:
     IsInTooltipsOnly: 0
   - Stat: 130
     Name: Magic attack
-    Description: The strength of its skills' magic damage.
+    Description: The strength of its skills' magic damage and of heals that grow with it.
     Format: 0
     IsInTooltipsOnly: 0
   - Stat: 140

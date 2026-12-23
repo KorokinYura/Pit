@@ -20,7 +20,7 @@ namespace Pit.UI.Stats
     public sealed class StatsView : MonoBehaviour, IViewReset
     {
         private const string Kind = "Stats";
-        private const string BasicAttackDescription = "On autobattle, attacks with the weapon while looped attack skills cool down. Off: waits for them at their range. Attacks anyway when none of them can be used.";
+        private const string BasicAttackDescription = "On autobattle, attacks with the weapon while looped skills that deal damage cool down. Off: waits for them at their range. Attacks anyway when none of them can be used.";
 
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]

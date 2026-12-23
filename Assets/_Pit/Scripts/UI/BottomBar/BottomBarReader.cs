@@ -116,7 +116,8 @@ namespace Pit.UI.BottomBar
             _next.Character = character;
             _next.Id = _entityManager.GetComponentData<PersistentId>(character).Value;
             _next.Name = _entityManager.GetComponentData<CharacterName>(character).Value;
-            (_next.Health, _next.MaxHealth, _) = _health.Read(character);
+            bool isFallen;
+            (_next.Health, _next.MaxHealth, isFallen) = _health.Read(character);
             (_next.Mana, _next.MaxMana) = _mana.Read(character);
             if (_roster.Snapshot.Value.TryFindCharacter(character, out var listed))
             {
@@ -135,7 +136,6 @@ namespace Pit.UI.BottomBar
             var inventory = new InventoryEditor(_entityManager.GetBuffer<InventorySlot>(character, true), content);
             var known = _entityManager.GetBuffer<KnownSkill>(character, true);
             var switchedOn = _entityManager.GetBuffer<ActiveToggle>(character, true);
-            bool isFallen = _entityManager.HasComponent<Fallen>(character) && _entityManager.IsComponentEnabled<Fallen>(character);
             for (int i = 0; i < bar.Length; i++)
             {
                 var slot = bar[i];

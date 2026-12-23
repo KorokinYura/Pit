@@ -136,7 +136,7 @@ namespace Pit.Tests.UI
             AssertBox(view, true);
             _stage.Hover(view.BasicAttack);
             Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Basic attack between skills"));
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("On autobattle, attacks with the weapon while looped attack skills cool down. Off: waits for them at their range. Attacks anyway when none of them can be used."));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("On autobattle, attacks with the weapon while looped skills that deal damage cool down. Off: waits for them at their range. Attacks anyway when none of them can be used."));
             Assert.That(sent, Is.Empty);
 
             _stage.Click(view.BasicAttack);

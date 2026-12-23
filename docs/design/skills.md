@@ -75,7 +75,7 @@
 
 ## Taunt **[Yura, 2026-12-23, Plan 06 M7]**
 
-- **Taunt** (warrior, built in Plan 06 M7 Task 1): every enemy around the warrior attacks only it for a while and deals half its damage (see combat, Taunt). **[Yura, 2026-12-23]** It deals no damage, needs no weapon and is learned for gold; each further level only shortens its cooldown. **[Yura, 2026-12-23]** **[builder]** Physical, in the Debuffs category. The numbers are in the asset (`taunt`), its effect (`taunted`) and on the class's `Learnable` list.
+- **Taunt** (warrior, built in Plan 06 M7 Task 1): every enemy around the warrior attacks only it for a while and deals much less damage (the effect's `DamageDealt`; see combat, Taunt). **[Yura, 2026-12-23]** It deals no damage, needs no weapon and is learned for gold; each further level only shortens its cooldown. **[Yura, 2026-12-23]** **[builder]** Physical, in the Debuffs category. The numbers are in the asset (`taunt`), its effect (`taunted`) and on the class's `Learnable` list.
 
 ## The healer's skills **[Yura, 2026-12-23, Plan 06 M7; built; placeholder numbers]**
 

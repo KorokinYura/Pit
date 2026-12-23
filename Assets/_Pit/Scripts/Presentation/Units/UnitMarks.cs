@@ -6,8 +6,8 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// Chooses the sign over a unit's head (<see cref="Pit.ContentAssets.EffectAsset.Mark"/>): the one of the first effect
-    /// it holds, in its buffer's order, that has one. <see cref="UnitViews"/> asks once a tick; a unit without effects costs a look at its empty
-    /// buffer.
+    /// it holds, in its buffer's order, that has one. <see cref="UnitViews"/> asks once a tick; a unit without effects
+    /// costs a look at its empty buffer.
     /// </summary>
     public sealed class UnitMarks
     {

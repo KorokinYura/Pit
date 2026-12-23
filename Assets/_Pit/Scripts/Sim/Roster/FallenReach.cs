@@ -6,8 +6,10 @@ using Unity.Transforms;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// The one test of whether a dead group member's body can be raised, shared by everyone who asks for it (SkillHits: whether
-    /// a FallenAlly skill starts and lands): the member is fallen, its body lies in the location and it doesn't get up yet.
+    /// Whether a dead group member's body can be raised, for everyone who chooses or checks one before the request: whom to raise
+    /// (RaiseTargets, on autobattle and by hand) and whether a FallenAlly skill starts and lands (SkillHits). The member is
+    /// fallen, its body lies in the location and it doesn't get up yet. ReviveSystem checks again, by itself, when it handles
+    /// the request, that the member is still fallen and its body doesn't get up yet.
     /// Whose group the member is in is the caller's question, and so is whether the place is in reach (SkillReach.IsInRange,
     /// from the user's edge; walls don't matter). Built in OnUpdate from up-to-date read-only lookups.
     /// </summary>

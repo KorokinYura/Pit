@@ -34,7 +34,7 @@ Decided for the content plans (Plans 06 to 09, see `docs/plans/roadmap.md`). Bui
   - **Archer** (physical): a physical bow; light armor.
   - **Magic archer**: a magic bow; light armor. **[builder, Yura agreed 2026-12-20]** A hybrid.
   - **Shaman** (magic): a two-handed staff; a robe; slow casts, short buffs on the whole group, debuffs.
-  - **Healer** (magic): mostly heals; a robe and a magic weapon. **[Yura]** **[builder, Yura agreed 2026-12-20]** A priest that also has the planned resurrection skill (see Death).
+  - **Healer** (magic): mostly heals; a robe and a magic weapon. **[Yura]** **[builder, Yura agreed 2026-12-20]** A priest that also has the resurrection skill (see Death; built in Plan 06 M7).
   - **Buffer**: mostly buffs. **[builder, Yura agreed 2026-12-20]** Long buffs on one ally, through exclusive buffs (see skills), so it does not overlap the shaman's short group buffs.
   - **Elemental mage** (magic): a one- or two-handed staff; a robe. The planned ice spikes are its skill (see skills).
 - **Starter classes. [builder, Yura agreed 2026-12-20]** The warrior, the archer and the elemental mage, since they can play alone.
@@ -45,7 +45,7 @@ Decided for the content plans (Plans 06 to 09, see `docs/plans/roadmap.md`). Bui
 - Killing enemies gives experience; a level needs more experience the higher it is (`XpBase` × level × (level + 1), config). Each level adds the class's growth to the base stats. **[builder]**
 - Kill experience is split evenly among the living members of the killer's group that are in the kill's location. A solo character levels faster, a big group is safer. **[builder]**
 - Gold from a kill goes to the player's shared wallet.
-- Only kills made by a character in a group count. A kill by damage over time goes to the group its source (see combat, refresh) is in at the moment of the kill. **[Yura, 2026-12-01]** A damage-over-time hit is credited to its source only if the source is alive and in the target's location when the hit lands; otherwise the hit has no source, and a kill by it gives no gold or experience to anyone. So a dead source (see Death) or one in the hub (its group recalled) gets nothing, and a source that rejoined and is alive in the location is credited again by the effect it left. **[Yura, 2026-12-07]** The kill of a shot in flight (an arrow) is credited by the same rule **[Yura, 2026-12-22]**, decided when it hits **[builder]** (see combat, bows). A source that dies in the same moment as the kill still gets it: it was alive when the hit landed. **[builder]**
+- Only kills made by a character in a group count. A kill by damage over time goes to the group its source (see combat, refresh) is in at the moment of the kill. **[Yura, 2026-12-01]** A damage-over-time hit is credited to its source only if the source is alive and in the target's location when the hit lands; otherwise the hit has no source, and a kill by it gives no gold or experience to anyone. So a dead source (see Death) or one in the hub (its group recalled) gets nothing, and a source that rejoined or was raised and is alive in the location is credited again by the effect it left. **[Yura, 2026-12-07]** The kill of a shot in flight (an arrow) is credited by the same rule **[Yura, 2026-12-22]**, decided when it hits **[builder]** (see combat, bows). A source that dies in the same moment as the kill still gets it: it was alive when the hit landed. **[builder]**
 
 ## Groups
 

@@ -330,7 +330,7 @@ namespace Pit.Tests.Support
         /// <summary>
         /// Skill cooldowns of any unit or character (a character keeps them in the hub), then health, death, a character's mana
         /// and the fractions its regeneration keeps, exact
-        /// position, effects (with their level and strength), swing (enabled, skill, target's PersistentId, start and impact
+        /// position, effects (with their level, strength and source), swing (enabled, skill, target's PersistentId, start and impact
         /// ticks, level, direction, hits left, extra area, aim) and manual order, with the aim of its waiting use, of
         /// a unit in a location.
         /// </summary>
@@ -371,6 +371,7 @@ namespace Pit.Tests.Support
                 Add(effect.RemainingTicks);
                 Add(effect.Level);
                 Add(effect.PowerPercent);
+                Add(IdOf(sim, effect.Source));
             }
 
             var swing = entities.GetComponentData<Swing>(unit);

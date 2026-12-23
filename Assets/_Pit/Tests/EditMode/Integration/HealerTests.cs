@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.AI;
@@ -17,7 +18,8 @@ namespace Pit.Tests.Integration
     /// <summary>
     /// The healer's first version (Plan 06 M7 Task 6) from the hire to the field, on the shipped content: Heal (reach 5) every 3
     /// seconds, Resurrection (reach 5) every 60 and Holy bolt (reach 5) every 1.5 between them. The groups arrive at the arena's
-    /// entry (1.5, 1.5), bodies are 0.3 in radius, and the rats have 100 000 health and stand still.
+    /// entry (1.5, 1.5), bodies are 0.3 in radius, and the rats have 100 000 health and stand still
+    /// but in the same-seed run.
     /// </summary>
     public sealed class HealerTests
     {
@@ -149,9 +151,66 @@ namespace Pit.Tests.Integration
             Assert.That(sim.SkillsSwung(warrior, 50), Is.Not.Empty, "it fights on");
         }
 
-        private SimTestWorld NewSim(bool decisions)
+        /// <summary>What autobattle does with a healer and a scroll carrier, twice from one seed.</summary>
+        [Test]
+        public void SameSeed_SameResult()
         {
-            return new SimTestWorld(new ShippedContent().CreateOnTestMaps(RatHealth), decisions: decisions, enemyDecisions: false);
+            ulong first = RaisingFight(seed: 7);
+
+            Assert.That(RaisingFight(seed: 7), Is.EqualTo(first));
+            Assert.That(RaisingFight(seed: 8), Is.Not.EqualTo(first), "the seed matters: a crit");
+        }
+
+        /// <summary>
+        /// A healer, a warrior and a warrior with one looped scroll against a rat that bites, all on autobattle: both warriors
+        /// come in wounded, and the first dies twice, the second time while the healer's resurrection cools down. The state
+        /// hash after 30 seconds; also checks that the most wounded was healed first and that both ways to raise were used.
+        /// </summary>
+        private ulong RaisingFight(uint seed)
+        {
+            const string Scroll = "resurrection_scroll";
+            const int LastSlot = 9;
+            using var sim = NewSim(decisions: true, enemyDecisions: true, seed);
+            var healer = HireHealer(sim);
+            var warrior = sim.FindCharacter("starter");
+            var reader = sim.Hire("reader", "warrior");
+            sim.Give(reader, Scroll, 1);
+            sim.PutOnBar(reader, LastSlot, itemKey: Scroll, isLooped: true);
+            sim.SendGroup(sim.CreateGroup(healer, warrior, reader), Arena);
+            sim.SpawnEnemy("rat", Arena, new float2(4.5f, 1.5f));
+            sim.EntityManager.SetComponentData(warrior, new Health { Current = 30 });
+            sim.EntityManager.SetComponentData(reader, new Health { Current = 10 });
+
+            var uses = new List<(Entity User, ContentId Skill, Entity Target)>();
+            for (int tick = 0; tick < 300; tick++)
+            {
+                if (tick == 40 || tick == 200)
+                {
+                    Assert.That(IsFallen(sim, warrior), Is.False, $"precondition: alive before tick {tick}");
+                    sim.RequestDamage(warrior, 100_000);
+                }
+
+                sim.Tick();
+                foreach (var user in new[] { healer, reader })
+                {
+                    var swing = sim.EntityManager.GetComponentData<Swing>(user);
+                    if (swing.StartTick == sim.CurrentTick)
+                    {
+                        uses.Add((user, swing.SkillId, swing.Target));
+                    }
+                }
+            }
+
+            Assert.That(uses.First(use => use.Skill == Id(HealerContent.Heal)), Is.EqualTo((healer, Id(HealerContent.Heal), reader)), "precondition: the most wounded first, not the group's order");
+            Assert.That(uses, Has.Member((healer, Id(HealerContent.Resurrection), warrior)), "precondition: raised by the healer");
+            Assert.That(uses, Has.Member((reader, Id("read_resurrection"), warrior)), "precondition: raised by the scroll");
+            Assert.That(IsFallen(sim, warrior), Is.False, "precondition: it stands again");
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private SimTestWorld NewSim(bool decisions, bool enemyDecisions = false, uint seed = 1)
+        {
+            return new SimTestWorld(new ShippedContent().CreateOnTestMaps(RatHealth), seed, decisions: decisions, enemyDecisions: enemyDecisions);
         }
 
         /// <summary>A healer, after the starter class a new game asks for first.</summary>

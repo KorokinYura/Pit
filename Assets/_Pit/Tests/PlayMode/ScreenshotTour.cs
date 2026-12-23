@@ -747,6 +747,67 @@ namespace Pit.Tests.PlayMode
             Shoot("68-healer");
         }
 
+        /// <summary>
+        /// The hero of <see cref="HealerInField"/>, who also knows the content's first taunt: in the skills window the tooltips of
+        /// its heal, its shot, its resurrection and the taunt. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator HealerSkillTips()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
+            // Become's tear-down puts the hero's own skills back.
+            var taunt = TauntSkill();
+            _game.World.EntityManager.GetBuffer<KnownSkill>(hero).Add(new KnownSkill { SkillId = taunt, Level = 1 });
+            var (heal, shot, resurrection) = HealerSkillsOf(hero);
+            yield return OpenByKey(Key.K);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+            var grid = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>().ActiveGrid;
+            yield return ShootSkillTip(grid, heal, "of magic attack as health", "69-heal-tip");
+            yield return ShootSkillTip(grid, shot, "of magic attack", "70-holy-bolt-tip");
+            yield return ShootSkillTip(grid, resurrection, "Raises a dead member of the group with ", "71-resurrection-tip");
+            yield return ShootSkillTip(grid, taunt, "Attacks only the taunter", "72-taunt-tip");
+        }
+
+        /// <summary>
+        /// The hero of <see cref="HealerInField"/> in its inventory: the card of its weapon, the wand, then that of the content's
+        /// first item that raises a dead member, put into its bag. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator HealerItemCards()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
+            int place = PutRaisingItemInBag(hero);
+            yield return OpenByKey(Key.I);
+            // The window reads the gear when it opens; a tick and frames let it draw.
+            yield return _game.NextTick();
+            // As in ItemCards: a card whose slot moves closes.
+            Time.timeScale = 0f;
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Inventory, hero), Is.True, "the inventory is open");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Inventory.InventoryView>();
+            var card = _game.Container.Resolve<ItemCard>();
+
+            Click(view.Equipment[default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand)].Slot);
+            yield return Frames(2);
+            Assert.That(card.IsOpen, Is.True, "the wand's card is open");
+            card.Box.Description.ForceMeshUpdate();
+            Assert.That(card.Box.Description.GetParsedText(), Does.StartWith("Wand"), "the kind line names the weapon's type");
+            Shoot("73-item-card-wand");
+
+            Click(view.Bag[place].Slot);
+            yield return Frames(2);
+            Assert.That(card.IsOpen, Is.True, "the scroll's card is open");
+            card.Box.Description.ForceMeshUpdate();
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("Raises a dead member of the group with "), "what it does");
+            Shoot("74-item-card-scroll");
+        }
+
         /// <summary>The shot that an upgrade of the content makes burst, just landed on an enemy with others around it; staged as <see cref="Areas"/>.</summary>
         [UnityTest]
         public IEnumerator Burst()
@@ -2569,6 +2630,66 @@ namespace Pit.Tests.PlayMode
 
             Assert.Fail("a taunt");
             return default;
+        }
+
+        /// <summary>The first heal for an ally, the first shot and the first resurrection that the hero knows.</summary>
+        private (ContentId Heal, ContentId Shot, ContentId Resurrection) HealerSkillsOf(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            ContentId heal = default, shot = default, resurrection = default;
+            foreach (var known in entityManager.GetBuffer<KnownSkill>(hero, true))
+            {
+                ref var skill = ref content.Skills[content.FindSkill(known.SkillId)];
+                heal = heal.IsNone && skill.Target == SkillTarget.Ally && skill.Heals ? skill.Id : heal;
+                shot = shot.IsNone && skill.IsShot ? skill.Id : shot;
+                resurrection = resurrection.IsNone && skill.Revives ? skill.Id : resurrection;
+            }
+
+            Assert.That(heal.IsNone || shot.IsNone || resurrection.IsNone, Is.False, "the hero knows a heal, a shot and a resurrection");
+            return (heal, shot, resurrection);
+        }
+
+        /// <summary>The picture of a skill's tooltip in a grid of the skills window, with these words in it.</summary>
+        private IEnumerator ShootSkillTip(SkillGridView grid, ContentId skill, string words, string name)
+        {
+            var slot = SlotOf(grid, skill);
+            yield return Hover(slot);
+            Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain(words), name);
+            Shoot(name);
+            Leave(slot);
+        }
+
+        /// <summary>
+        /// A setup shortcut: one of the content's first item that raises a dead member in the first free slot of the hero's bag.
+        /// Returns the slot; the tear-down empties it.
+        /// </summary>
+        private int PutRaisingItemInBag(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var items = ref query.GetSingleton<ContentDatabase>().Blob.Value.Items;
+            ContentId raising = default;
+            for (int i = 0; i < items.Length && raising.IsNone; i++)
+            {
+                raising = items[i].UseTrigger == ConsumableTrigger.FallenMember ? items[i].Id : default;
+            }
+
+            Assert.That(raising.IsNone, Is.False, "an item that raises a dead member");
+            var bag = entityManager.GetBuffer<InventorySlot>(hero);
+            int free = Array.FindIndex(bag.ToNativeArray(Unity.Collections.Allocator.Temp).ToArray(), slot => slot.IsEmpty);
+            Assert.That(free, Is.GreaterThanOrEqualTo(0), "a free slot in the bag");
+            var previous = bag[free];
+            bag[free] = new InventorySlot { ItemId = raising, Count = 1 };
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    entityManager.GetBuffer<InventorySlot>(hero).ElementAt(free) = previous;
+                }
+            };
+            return free;
         }
 
         /// <summary>How many of the units have an effect's sign over their heads.</summary>
