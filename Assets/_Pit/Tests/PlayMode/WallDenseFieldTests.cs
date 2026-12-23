@@ -57,7 +57,8 @@ namespace Pit.Tests.PlayMode
     /// The humanoid case (New look Task 13) fills the same screen with <see cref="MaxLayeredCharactersOnScreen"/> characters
     /// drawing every layer a character can show at once (body, six gear sheets with the cloak's two, hair and beard) and
     /// bandits (one sheet each) for the rest instead of rats.
-    /// One more case has that crowd by the field's border instead, printed without a ceiling and without what follows.
+    /// Two more cases have that crowd, walking and with a brawl in it, on the field's fullest screen with the forest past its
+    /// border, printed without a ceiling and without what follows.
     /// After the measured frames the rats' and the plain humanoids' case strews the screen with items and holds left Alt through the input, and prints the
     /// frame that shows every health bar and the names of the loot, and a short set with them on; no ceiling holds those.
     /// </summary>
@@ -229,14 +230,26 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The humanoid crowd by the field's border, over the cell of its outline whose screen shows the most Walls, Decor and
-        /// props past the map (visual pass M3; <see cref="BigFieldTests"/> has the same place as it is played). Printed only: no
-        /// ceiling holds its times, and an average over <see cref="FrameCeilingMs"/> is Yura's to judge.
+        /// The humanoid crowd by the field's border, over the cell whose screen shows the most Walls, Decor and props past the
+        /// map, of all the camera may stand over (<see cref="BorderScenery.FullestCell"/>; visual pass M3;
+        /// <see cref="BigFieldTests"/> has the same place as it is played). Printed only: no ceiling holds its times, and an
+        /// average over <see cref="FrameCeilingMs"/> is Yura's to judge.
         /// </summary>
         [UnityTest]
         public IEnumerator FieldBorder_250Humanoids_Printed()
         {
             return Measure(Crowd.Humanoids, null, isAtBorder: true);
+        }
+
+        /// <summary>
+        /// The brawl of <see cref="WallDenseMap_50Hitting_FrameUnderCeiling"/> on the screen of
+        /// <see cref="FieldBorder_250Humanoids_Printed"/>. Printed only as well; that enough units react and enough effects are
+        /// drawn is asserted.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FieldBorder_50Hitting_Printed()
+        {
+            return Measure(Crowd.Humanoids, null, isBrawl: true, isAtBorder: true);
         }
 
         /// <param name="tickFrameP99CeilingMs">Null: no ceiling holds the times, they are only printed.</param>
@@ -363,15 +376,16 @@ namespace Pit.Tests.PlayMode
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
             TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {views} views, {bars} with a health bar; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
             float drift = Vector3.Distance(cameraStart, scene.Camera.transform.position);
+            if (isAtBorder)
+            {
+                TestContext.WriteLine($"[Perf] that crowd stood by the field's border, over {border.CountOver(middle, offsets)}: printed only, no ceiling holds it; {Parts(frames)}");
+            }
+
             if (isBrawl)
             {
                 TestContext.WriteLine($"[Perf] the brawl of {BrawlUnits} units in it, each hit every {BrawlTicksBetweenHits} ticks: {fewestReacting}+ units flash or recoil and {fewestEffects}+ effects are drawn in every measured frame; {Parts(frames)}");
             }
-            else if (isAtBorder)
-            {
-                TestContext.WriteLine($"[Perf] that crowd stood by the field's border, over {border.CountOver(middle, offsets)}: printed only, no ceiling holds it; {Parts(frames)}");
-            }
-            else
+            else if (!isAtBorder)
             {
                 // Before the asserts on the times, so a slow run still shows it.
                 yield return PrintDetails(location, cells, characterCell, grid);

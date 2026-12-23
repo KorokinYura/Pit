@@ -14,6 +14,11 @@ namespace Pit.Tests.PlayMode
     /// </summary>
     public sealed class BorderScenery
     {
+        // The search looks at every so many cells first, then at each cell around the best of those.
+        private const int CoarseStep = 4;
+        // The fewest sprites the fullest screen shows; the field's has about 1190 at 4:3 and 1370 at 16:9.
+        private const int FewestSprites = 1000;
+
         private readonly LocationMap _map;
         private readonly MapOutline _outline;
         private readonly int2 _size;
@@ -26,8 +31,9 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The map's cell along its outline whose screen (<paramref name="offsets"/> from its middle cell) shows the most
-        /// Walls, Decor and edge props; the first by row of equals. The camera's middle may stand on any of them.
+        /// The cell whose screen (<paramref name="offsets"/> from its middle cell) shows the most Walls, Decor and edge props,
+        /// of all the camera's middle may stand on (those within the map's outline): of every <see cref="CoarseStep"/>th cell
+        /// first, then of the cells around the best; the first by row of equals. Fails when even that screen is too empty.
         /// </summary>
         public int2 FullestCell(IReadOnlyList<int2> offsets)
         {
@@ -52,36 +58,44 @@ namespace Pit.Tests.PlayMode
                 }
             }
 
-            var fullest = new int2(-1);
-            int most = -1;
-            for (int y = 0; y < _size.y; y++)
+            var coarse = Fullest(int2.zero, _size - 1, CoarseStep, out _);
+            var nearStart = math.max(coarse - CoarseStep, 0);
+            var nearEnd = math.min(coarse + CoarseStep, _size - 1);
+            var fullest = Fullest(nearStart, nearEnd, 1, out int most);
+            Assert.That(most, Is.GreaterThanOrEqualTo(FewestSprites), $"wall, decor and edge sprites on the fullest screen, over {fullest}");
+            return fullest;
+
+            int2 Fullest(int2 start, int2 end, int step, out int mostSprites)
             {
-                for (int x = 0; x < _size.x; x++)
+                var best = int2.zero;
+                mostSprites = -1;
+                for (int y = start.y; y <= end.y; y += step)
                 {
-                    var cell = new int2(x, y);
-                    float distance = _outline.Distance((float2)cell + 0.5f);
-                    if (distance > 0f || distance <= -1f)
+                    for (int x = start.x; x <= end.x; x += step)
                     {
-                        continue;
-                    }
+                        var cell = new int2(x, y);
+                        if (_outline.Distance((float2)cell + 0.5f) > 0f)
+                        {
+                            continue;
+                        }
 
-                    int count = 0;
-                    foreach (var offset in offsets)
-                    {
-                        var shown = cell + offset - first;
-                        count += sprites[shown.x, shown.y];
-                    }
+                        int count = 0;
+                        foreach (var offset in offsets)
+                        {
+                            var shown = cell + offset - first;
+                            count += sprites[shown.x, shown.y];
+                        }
 
-                    if (count > most)
-                    {
-                        most = count;
-                        fullest = cell;
+                        if (count > mostSprites)
+                        {
+                            mostSprites = count;
+                            best = cell;
+                        }
                     }
                 }
-            }
 
-            Assert.That(most, Is.GreaterThan(0), "a cell of the map along its outline, with scenery on its screen");
-            return fullest;
+                return best;
+            }
         }
 
         /// <summary>What the screen over a cell shows.</summary>

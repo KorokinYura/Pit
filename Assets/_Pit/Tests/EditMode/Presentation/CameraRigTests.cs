@@ -305,6 +305,34 @@ namespace Pit.Tests.Presentation
             AssertTargetOnView(_hero);
         }
 
+        /// <summary>A drag that starts while the followed unit stands past an arc moves the picture by the drag only: no jump, and no way farther out.</summary>
+        [Test]
+        public void Pan_FromPastTheArc_NoJump_NoFartherOut()
+        {
+            _fieldEdges.SideRadius = 8f;
+            _sim.Teleport(_hero, new float2(0.7f, 19.3f));
+            _sim.Tick();
+            Draw(alpha: 1f);
+            var start = TargetLocal();
+            Assert.That(_fieldEdges.OutlineOf(_watched.Size).Distance(start), Is.GreaterThan(1f), "precondition: past the arc");
+
+            // One small step toward the map.
+            var step = new float2(0.1f, -0.1f);
+            PanBy(step);
+            AssertTargetAt(start + step);
+
+            // Straight out from the arc's center, (8, 12): it stays as far out as it is.
+            var center = new float2(8f, _watched.Size.y - 8f);
+            float farthest = math.distance(TargetLocal(), center);
+            PanBy(new float2(-30f, 30f));
+            Assert.That(math.distance(TargetLocal(), center), Is.EqualTo(farthest).Within(1e-3f), $"no farther out, at {TargetLocal()}");
+
+            // Once over the map it is held at the outline again.
+            PanBy(new float2(5f, -5f));
+            PanBy(new float2(-30f, 30f));
+            Assert.That(math.distance(TargetLocal(), center), Is.EqualTo(8f).Within(1e-3f), $"on the arc, at {TargetLocal()}");
+        }
+
         [Test]
         public void Pan_AlongAnEdge_Slides()
         {

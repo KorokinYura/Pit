@@ -593,6 +593,27 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
+        /// All 250 on one screen at MaxZoom by the field's low side, with gaps between them, on the free cells with most props over
+        /// a body: the most props to find with many of them changing at once, where the packed rows change few and the screen with
+        /// most walls to stand behind has fewer over each unit.
+        /// </summary>
+        [Test]
+        public void PropFade_250UnitsUnderMostPropsByTheEdge_UnderCeiling()
+        {
+            var run = MeasurePropFade("spread by the field's low side where most props are over them", 250, (frame, rig) =>
+            {
+                PointCamera(frame, rig, new float2(100f, 8f));
+                return StandingUnderMostProps(frame, rig, 250);
+            });
+
+            Assert.That(run.FewestOnScreen, Is.EqualTo(250), "all on the screen");
+            // These floors are estimates until the first quiet run sets them (measurements.md).
+            Assert.That(run.FoundPerFrame, Is.GreaterThan(1800.0), "props found over the units in a frame");
+            Assert.That(run.ChangedPerTick, Is.GreaterThan(9.0), "props that came over a unit or left the last one in a tick");
+            AssertPropFade(run, faded: 400, writes: 3000);
+        }
+
+        /// <summary>
         /// <see cref="PropFade.Sync"/> alone, timed over so many units on the shipped field, its map drawn through MapView, the
         /// camera at MaxZoom; <paramref name="place"/> points it and tells where the units stand. At the game's cadence (60 frames
         /// a second, the unit views synced untimed before it). Idle: nobody moves and every fade has settled, so the frames only
@@ -666,6 +687,11 @@ namespace Pit.Tests.Performance
 
             run.IdleWrites = fade.Writes - writesBefore;
             var over = new List<int>();
+            int found = 0;
+            int changed = 0;
+            var covering = new HashSet<int>();
+            var lastCovering = new HashSet<int>();
+            ReadCovering(frame, searched, over, lastCovering);
             writesBefore = fade.Writes;
             for (int tick = 0; tick < busyTicks; tick++)
             {
@@ -684,16 +710,23 @@ namespace Pit.Tests.Performance
                     long start = Stopwatch.GetTimestamp();
                     fade.Sync(frameSeconds);
                     run.BusyMs.Add(ElapsedMs(start));
-                    run.FindMs.Add(MeasureMs(() => FindCovering(frame, searched, over)));
+                    run.FindMs.Add(MeasureMs(() => found += FindCovering(frame, searched, over)));
                 }
 
                 int onScreen = CountOnScreen(frame.Units, screen);
                 run.FewestOnScreen = math.min(run.FewestOnScreen, onScreen);
                 run.MostOnScreen = math.max(run.MostOnScreen, onScreen);
+                ReadCovering(frame, searched, over, covering);
+                // Leaves the props over somebody at only one of the two ticks' ends.
+                lastCovering.SymmetricExceptWith(covering);
+                changed += lastCovering.Count;
+                (lastCovering, covering) = (covering, lastCovering);
             }
 
             run.BusyWrites = fade.Writes - writesBefore;
-            TestContext.WriteLine($"[Stress] prop fade, {frame.Units.Visible.Count} units {setup}, {run.FewestOnScreen} to {run.MostOnScreen} on the screen, {run.UnderStrip} under the trees past the map ({FramesPerSecond} frames per second): idle {run.IdleMs.Average():F4} ms per sync (average, {run.IdleMs.Count} frames, worst {run.IdleMs.Max():F4} ms, {run.FadedAtRest} cells faded at rest, {run.IdleWrites} writes), busy {run.BusyMs.Average():F4} ms per sync (average, {run.BusyMs.Count} frames, worst {run.BusyMs.Max():F4} ms, {run.BusyWrites} writes; the search for the props alone, at least {run.FindMs.Average():F4} ms, worst {run.FindMs.Max():F4} ms)");
+            run.FoundPerFrame = (double)found / run.FindMs.Count;
+            run.ChangedPerTick = (double)changed / busyTicks;
+            TestContext.WriteLine($"[Stress] prop fade, {frame.Units.Visible.Count} units {setup}, {run.FewestOnScreen} to {run.MostOnScreen} on the screen, {run.UnderStrip} under the trees past the map ({FramesPerSecond} frames per second): idle {run.IdleMs.Average():F4} ms per sync (average, {run.IdleMs.Count} frames, worst {run.IdleMs.Max():F4} ms, {run.FadedAtRest} cells faded at rest, {run.IdleWrites} writes), busy {run.BusyMs.Average():F4} ms per sync (average, {run.BusyMs.Count} frames, worst {run.BusyMs.Max():F4} ms, {run.BusyWrites} writes; the search for the props alone, at least {run.FindMs.Average():F4} ms, worst {run.FindMs.Max():F4} ms; {run.FoundPerFrame:F0} props found over the units per frame, {run.ChangedPerTick:F1} props per tick came over a unit or left the last one)");
             Assert.That(frame.Units.Visible.Count, Is.EqualTo(unitCount), "every unit drawn");
             return run;
         }
@@ -1331,22 +1364,8 @@ namespace Pit.Tests.Performance
             int ownWalls = math.min(fullest.Count, count);
             if (fullest.Count < count)
             {
-                var outline = FieldOutline(size);
-                var others = new List<float2>();
-                for (int y = 0; y < size.y; y++)
-                {
-                    for (int x = 0; x < size.x; x++)
-                    {
-                        var place = new float2(x + 0.5f, y + 0.5f);
-                        if (outline.Distance(place) < 0f && !walls.HasTile(new Vector3Int(x, y, 0)))
-                        {
-                            others.Add(place);
-                        }
-                    }
-                }
-
                 var all = new List<float2>(fullest);
-                AddApart(all, others, frame, rig.Scene.ScreenRect());
+                AddApart(all, FreePlaces(walls, size), frame, rig.Scene.ScreenRect());
                 Assert.That(all.Count, Is.GreaterThanOrEqualTo(count), "precondition: enough free cells apart on the screen");
                 var rest = SpreadOver(all.GetRange(fullest.Count, all.Count - fullest.Count), count - fullest.Count);
                 fullest.AddRange(rest);
@@ -1354,6 +1373,49 @@ namespace Pit.Tests.Performance
 
             TestContext.WriteLine($"[Stress] prop fade, the fullest screen is over {middle}: {ownWalls} of {count} units behind a wall of their own");
             return SpreadOver(fullest, count);
+        }
+
+        /// <summary>
+        /// <paramref name="count"/> places on the camera's screen, two cells or more apart, taken from the field's free cells in
+        /// the order of how many props are over a rat standing there, the most first; cell order among equals.
+        /// </summary>
+        private float2[] StandingUnderMostProps(PresentationFrame frame, PresentationRig rig, int count)
+        {
+            var body = rig.Looks.PickBoundsOf(rig.Looks.ForEnemy(new ContentId("rat")));
+            var over = new List<int>();
+            var ranked = FreePlaces(frame.Map.Instance!.Walls, frame.Watched.Size).OrderByDescending(PropsOver).ToList();
+            var places = new List<float2>();
+            AddApart(places, ranked, frame, rig.Scene.ScreenRect());
+            Assert.That(places.Count, Is.GreaterThanOrEqualTo(count), "precondition: enough free cells apart on the screen");
+            return places.GetRange(0, count).ToArray();
+
+            int PropsOver(float2 place)
+            {
+                UnityEngine.Vector2 feet = frame.Projection.ToView(place);
+                over.Clear();
+                frame.Props.FindCovering(new UnityEngine.Rect(feet + body.position, body.size), feet, over);
+                return over.Count;
+            }
+        }
+
+        /// <summary>The field's cells within its outline with no Walls tile, by row; cell centers, in local positions.</summary>
+        private List<float2> FreePlaces(Tilemap walls, int2 size)
+        {
+            var outline = FieldOutline(size);
+            var free = new List<float2>();
+            for (int y = 0; y < size.y; y++)
+            {
+                for (int x = 0; x < size.x; x++)
+                {
+                    var place = new float2(x + 0.5f, y + 0.5f);
+                    if (outline.Distance(place) < 0f && !walls.HasTile(new Vector3Int(x, y, 0)))
+                    {
+                        free.Add(place);
+                    }
+                }
+            }
+
+            return free;
         }
 
         /// <summary>Adds the places on the screen through a whole walk, with a body's width to spare, each two cells or more from every one before it.</summary>
@@ -1384,16 +1446,35 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// Finds the props over every unit in <paramref name="searched"/>, as PropFade does: the search alone, at least, since what
-        /// PropFade does with each prop it finds is not in it.
+        /// PropFade does with each prop it finds is not in it. Returns how many it found, a prop once for each unit under it.
         /// </summary>
-        private void FindCovering(PresentationFrame frame, UnityEngine.Rect searched, List<int> over)
+        private int FindCovering(PresentationFrame frame, UnityEngine.Rect searched, List<int> over)
         {
+            int found = 0;
             foreach (var unit in frame.Units.Visible)
             {
                 if (searched.Overlaps(unit.PickBounds))
                 {
                     over.Clear();
                     frame.Props.FindCovering(unit.PickBounds, unit.Feet, over);
+                    found += over.Count;
+                }
+            }
+
+            return found;
+        }
+
+        /// <summary>Puts into <paramref name="covering"/> the props over any unit in <paramref name="searched"/>, each once.</summary>
+        private void ReadCovering(PresentationFrame frame, UnityEngine.Rect searched, List<int> over, HashSet<int> covering)
+        {
+            covering.Clear();
+            foreach (var unit in frame.Units.Visible)
+            {
+                if (searched.Overlaps(unit.PickBounds))
+                {
+                    over.Clear();
+                    frame.Props.FindCovering(unit.PickBounds, unit.Feet, over);
+                    covering.UnionWith(over);
                 }
             }
         }
@@ -2238,6 +2319,10 @@ namespace Pit.Tests.Performance
             public int FewestOnScreen;
             public int MostOnScreen;
             public int UnderStrip;
+            /// <summary>Props found over the units in a busy frame, on average, a prop once for each unit under it.</summary>
+            public double FoundPerFrame;
+            /// <summary>Props that came over a unit or left the last one in a busy tick, on average.</summary>
+            public double ChangedPerTick;
         }
     }
 }

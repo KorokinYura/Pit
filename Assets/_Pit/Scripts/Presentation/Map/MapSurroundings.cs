@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Unity.Mathematics;
@@ -25,6 +26,8 @@ namespace Pit.Presentation.Map
         // Ground blends half a cell over the cells beside it, so the ones around the last ground cells are dark too: one row
         // along a side, and round an arc those a diagonal step away.
         private const float RimCells = 1.45f;
+        // Half a cell's diagonal, rounded up: a cell whose center lies this deep inside the outline has no corner past it.
+        private const float CornerReach = 0.71f;
 
         // An instance field (static is kept for const); a profiler recorder finds the marker by its name.
         private readonly ProfilerMarker _drawMarker = new ProfilerMarker("Pit.MapSurroundings.Draw");
@@ -91,7 +94,7 @@ namespace Pit.Presentation.Map
                     KeepClear(road.Cell - i * road.Step);
                 }
 
-                for (var cell = road.Cell + road.Step; !IsOnMap(cell, size) && IsOnStrip(edges, outline, cell, size); cell += road.Step)
+                for (var cell = road.Cell + road.Step; !IsOnMap(cell, size) && IsOnStrip(edges.EdgeAt(CenterOf(cell), size), outline.Distance(CenterOf(cell))); cell += road.Step)
                 {
                     _roadTiles[cell] = tile;
                     KeepClear(cell);
@@ -99,11 +102,10 @@ namespace Pit.Presentation.Map
             }
         }
 
-        private bool IsOnStrip(LocationEdges edges, MapOutline outline, int2 cell, int2 size)
+        /// <summary>Whether a place this far past the outline still has the edge's scenery; never on a side without an edge.</summary>
+        private bool IsOnStrip([NotNullWhen(true)] MapEdgeAsset? edge, float distance)
         {
-            var center = CenterOf(cell);
-            var edge = edges.EdgeAt(center, size);
-            return edge != null && outline.Distance(center) <= edge.Depth;
+            return edge != null && distance <= edge.Depth;
         }
 
         /// <summary>No prop on the cells straight down the screen from this one, whose sprites would cover it.</summary>
@@ -149,8 +151,12 @@ namespace Pit.Presentation.Map
                     float distance = outline.Distance(center);
                     if (distance <= 0f)
                     {
-                        // Its far corners may lie past the arc.
-                        _shade.Cover(cell);
+                        if (distance > -CornerReach)
+                        {
+                            // Its far corners may lie past the arc.
+                            _shade.Cover(cell);
+                        }
+
                         continue;
                     }
 
@@ -159,7 +165,7 @@ namespace Pit.Presentation.Map
                     {
                         Darken(map, cell, PropFadeAt(edge, distance));
                     }
-                    else if (edge != null && distance <= edge.Depth)
+                    else if (IsOnStrip(edge, distance))
                     {
                         Grow(edge, cell, distance, scatter, stepX, stepY);
                     }
@@ -221,8 +227,7 @@ namespace Pit.Presentation.Map
         /// <summary>How dark a prop this far past the outline is: as the shade there, in whole steps up to the edge's depth.</summary>
         private float PropFadeAt(MapEdgeAsset? edge, float distance)
         {
-            bool isStepped = edge != null && distance <= edge.Depth;
-            return _shade.FadeAt(edge, isStepped ? math.round(distance * StepsPerCell) / StepsPerCell : distance);
+            return _shade.FadeAt(edge, IsOnStrip(edge, distance) ? math.round(distance * StepsPerCell) / StepsPerCell : distance);
         }
 
         /// <summary>

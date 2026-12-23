@@ -34,7 +34,7 @@ namespace Pit.Tests.PlayMode
     /// camera's aspect is set to the size's for the test and reset in the tear-down. Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Like the other
     /// PlayMode tests it starts the game itself whatever ran before, and leaves the hero's group in the field.
-    /// A second case has the camera and the group by the field's border, where the forest past the map is densest.
+    /// A second case has the camera and the group where the screen is fullest, the forest past the field's border on it.
     /// </summary>
     [Category("Performance")]
     [TestFixture(640, 480)]
@@ -158,9 +158,9 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The field's border as it is played (visual pass M3): the watched group stands by it with the AI on, and the camera,
-        /// at MaxZoom, over the cell of the map's outline whose screen shows the most Walls, Decor and props past the map
-        /// (<see cref="BorderScenery.FullestCell"/>). Under the field's own <see cref="FrameCeilingMs"/>; the p99 is only printed.
+        /// The field's fullest screen as it is played (visual pass M3), by its border: the watched group stands there with the AI
+        /// on, and the camera, at MaxZoom, over the cell whose screen shows the most Walls, Decor and props past the map, of all
+        /// it may stand over (<see cref="BorderScenery.FullestCell"/>). Under the field's own <see cref="FrameCeilingMs"/>; the p99 is only printed.
         /// The group goes back to where it was.
         /// </summary>
         [UnityTest]

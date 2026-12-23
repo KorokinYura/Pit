@@ -148,7 +148,7 @@ namespace Pit.Presentation
         [Tooltip("With the goal ring shown, the line stops this far outside the ring's edge (world units).")]
         [Min(0f)]
         public float PathGoalClear;
-        [Tooltip("Order of the path lines and goal rings on the ground layer: above every map's Ground and blend orders and EdgeWallsOrder, below LootOrder.")]
+        [Tooltip("Order of the path lines and goal rings on the ground layer: above every map's Ground and blend orders, EdgeShadeOrder and EdgeWallsOrder, below LootOrder.")]
         public int PathOrder;
         [Tooltip("The line and ring of a shown character's path.")]
         public Color PathColor;

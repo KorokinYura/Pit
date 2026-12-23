@@ -12,7 +12,8 @@ namespace Pit.Presentation.Follow
     /// (with nothing selected it stays where it is) and sets the zoom, the follow camera's orthographic size. A pan
     /// frees the camera from the selection until <see cref="Follow"/>, another character is selected or another location
     /// is watched; it never takes the target past the drawn map's outline (its corners are rounded; a followed character
-    /// is never held back by it). Entering the hub view moves the target to the hub's entry
+    /// is never held back by it, and a pan that starts past it may stay as far out, but goes no farther). Entering the
+    /// hub view moves the target to the hub's entry
     /// (the village gate) and frees it: in the hub it never follows (a selection change or Follow does nothing) and only
     /// pans. Entering a location follows again, from the location's entry while nobody can be followed there. Either way
     /// the picture is on the new target at once: the last map's coordinates mean nothing on this one.
@@ -52,6 +53,8 @@ namespace Pit.Presentation.Follow
         /// </summary>
         public bool IsFollowing { get; private set; } = true;
 
+        private bool IsMapDrawn => _watched.IsLocation || _watched.IsHub;
+
         /// <summary>
         /// Call after <see cref="UnitViews.Sync"/> and <see cref="Selection.Sync"/> of the same frame. A change of the
         /// selected character or of the watched location makes the camera follow again.
@@ -66,7 +69,7 @@ namespace Pit.Presentation.Follow
             else if (_watched.Changed)
             {
                 // The same map baked again, perhaps smaller.
-                MoveTo(KeepOverMap(_scene.CameraTarget.position));
+                MoveTo(KeepOverMap(_scene.CameraTarget.position, 0f));
             }
 
             if (!_watched.IsHub && _isInHub)
@@ -102,6 +105,7 @@ namespace Pit.Presentation.Follow
         /// <summary>
         /// Moves the camera against a drag of the pointer, so the ground under it follows it (1:1 at a
         /// <see cref="PresentationConfig.PanSpeed"/> of 1), no farther than the drawn map's edges, and stops following.
+        /// From past an edge, where a followed character may stand, it starts without a jump.
         /// </summary>
         public void Pan(Vector2 screenDelta)
         {
@@ -115,7 +119,8 @@ namespace Pit.Presentation.Follow
             float worldPerPixel = 2f * camera.orthographicSize / camera.pixelHeight;
             var view = camera.transform;
             var worldDelta = (view.right * screenDelta.x + view.up * screenDelta.y) * worldPerPixel;
-            MoveTo(KeepOverMap(_scene.CameraTarget.position - worldDelta * _config.PanSpeed));
+            var start = _scene.CameraTarget.position;
+            MoveTo(KeepOverMap(start - worldDelta * _config.PanSpeed, PastMap(start)));
             IsFollowing = false;
         }
 
@@ -137,19 +142,32 @@ namespace Pit.Presentation.Follow
         }
 
         /// <summary>
-        /// The nearest place within the drawn map's outline, so a pan slides along its sides and round its corners; the
-        /// position itself within it, or with no map drawn.
+        /// The nearest place no more than <paramref name="leeway"/> cells past the drawn map's outline, so a pan slides along
+        /// its sides and round its corners; the position itself if it is such a place, or with no map drawn.
         /// </summary>
-        private Vector3 KeepOverMap(Vector3 position)
+        private Vector3 KeepOverMap(Vector3 position, float leeway)
         {
-            if (!_watched.IsLocation && !_watched.IsHub)
+            if (!IsMapDrawn)
             {
                 return position;
             }
 
-            var local = _projection.ToLocal(_scene.ViewRoot.InverseTransformPoint(position));
-            var kept = Outline().Clamp(local);
-            return kept.Equals(local) ? position : ToWorld(kept);
+            var local = ToLocal(position);
+            var nearest = Outline().Clamp(local);
+            float past = math.distance(local, nearest);
+            return past <= leeway ? position : ToWorld(math.lerp(nearest, local, leeway / past));
+        }
+
+        /// <summary>How far a position lies past the drawn map's outline (cells); 0 within it, or with no map drawn.</summary>
+        private float PastMap(Vector3 position)
+        {
+            if (!IsMapDrawn)
+            {
+                return 0f;
+            }
+
+            var local = ToLocal(position);
+            return math.distance(local, Outline().Clamp(local));
         }
 
         /// <summary>The line the map's surroundings start at; the plain rectangle for a location without an asset.</summary>
@@ -168,6 +186,12 @@ namespace Pit.Presentation.Follow
             _scene.CameraTarget.position = ToWorld(_watched.Entry);
             _scene.FollowCamera.CancelDamping();
             IsFollowing = !_watched.IsHub;
+        }
+
+        /// <summary>A position in the scene's space in the drawn map's cells.</summary>
+        private float2 ToLocal(Vector3 position)
+        {
+            return _projection.ToLocal(_scene.ViewRoot.InverseTransformPoint(position));
         }
 
         /// <summary>A local position of the drawn map in the scene's space, where the target lives.</summary>

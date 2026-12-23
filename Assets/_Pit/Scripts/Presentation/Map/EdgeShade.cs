@@ -136,7 +136,7 @@ namespace Pit.Presentation.Map
             mesh.indexFormat = _vertices.Count > ushort.MaxValue ? IndexFormat.UInt32 : IndexFormat.UInt16;
             mesh.SetVertices(_vertices);
             mesh.SetColors(_colors);
-            // With the bounds, by which the camera leaves the mesh out.
+            // With the bounds the camera culls by. The shade is a ring round the map, so they hold all of it: it is never left out.
             mesh.SetTriangles(_triangles, 0, true);
             var layer = new GameObject(LayerName);
             layer.transform.SetParent(map.transform, false);
