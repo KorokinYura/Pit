@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and done (2026-12-21, PR #63). M3 detailed with Yura (2026-12-21) and done (2026-12-22, PR #66). M4 detailed with Yura and done (2026-12-22, PR #68). M5 detailed with Yura (2026-12-22) and done (2026-12-23, PR #75). M6 detailed with Yura and done (2026-12-23, PR #76). M7 detailed with Yura and done (2026-12-23, PR #82). M8 is an outline, detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
+**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and done (2026-12-21, PR #63). M3 detailed with Yura (2026-12-21) and done (2026-12-22, PR #66). M4 detailed with Yura and done (2026-12-22, PR #68). M5 detailed with Yura (2026-12-22) and done (2026-12-23, PR #75). M6 detailed with Yura and done (2026-12-23, PR #76). M7 detailed with Yura and done (2026-12-23, PR #82). M8 detailed with Yura (2026-12-24), not started. M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
 
 **Goal:** The combat mechanics the classes of Plan 07 need, each tried in play on first versions of classes or the existing content: weapon and armor types with the skills tied to them, magic attack and magic defense, armor sets, skill levels, exclusive buffs, mana with regeneration and toggles, projectiles and bows, area and multi-hit attacks with skill upgrades, taunt, resurrection, and stun, knockback and charge.
 
@@ -43,12 +43,12 @@
 | M5 — projectiles and bows | A bow any character can wear: its basic attack shoots arrows; the archer's first version (tavern) with one bow skill; a bandit archer among the enemies; a magic bow with a magic skill on the archer's first version; an enemy that is hit goes for its attacker from any distance |
 | M6 — area and multi-hit attacks | New warrior skills that hit everyone around and everyone in front; a skill that hits twice; passives that upgrade one skill (more hits, a wider area); the elemental mage's first version with a Fireball that bursts; area skills aimed with the mouse |
 | M7 — taunt and resurrection | A warrior taunt that turns nearby enemies on it; the healer's first version and a resurrection scroll that raise a dead member where it lies; autobattle using both |
-| M8 — stun, knockback and charge | A skill that stuns, one that knocks back, the warrior's charge between its minimum and maximum range; a boss that can't be stunned forever |
+| M8 — stun, knockback and charge | A skill that stuns, one that knocks back, the warrior's charge between its minimum and maximum range; a boss that can't be stunned |
 
 ## Global Constraints
 
 - Everything in the Global Constraints of the earlier plans still holds: English only, DI, `static` only when required, naming, SOLID, determinism through `SimRandom` only, presentation and UI never write components, structural changes through an ECB, `-pitSaveDir` for every run an agent starts, no Play Mode in Yura's editor unless he says it is free, asset changes through a throwaway batchmode `-executeMethod` script with the editor closed (deleted afterwards).
-- **Every new number is content or config,** never code: weapon and armor types, set bonuses, skill levels and their needs, mana costs, regeneration (`StatRules`, `RegenRules`), projectile speeds, area radii, taunt, stun and knockback durations, `StunImmunityTicks`. Numbers of new content are placeholders; no balancing, no balance report.
+- **Every new number is content or config,** never code: weapon and armor types, set bonuses, skill levels and their needs, mana costs, regeneration (`StatRules`, `RegenRules`), projectile speeds, area radii, taunt and stun durations, knockback distances. Numbers of new content are placeholders; no balancing, no balance report.
 - **Old saves stay valid:** a save from before a milestone loads with its new fields at their defaults (skills at level 1, full mana, no toggles on), with no warning where the default is the natural one. Shipped content is never renamed; the equipment layout only grows by appending.
 - **Every mechanic ships with real content that uses it** (Yura, 2026-12-20): a skill, an item or an enemy that can be tried in play, on the existing content or a class's first version (hired in the tavern, not a starter class yet).
 - **Free movement:** projectiles, knockback and charge set velocities, never positions (`CLAUDE.md` rule 6); ranges are edge distances.
@@ -1255,19 +1255,200 @@ As M6's: the whole-PR review (architecture, design, performance, ui), its fixes 
 
 ---
 
-## M8 — outline
+## M8 — stun, knockback and charge (detailed)
 
-It is detailed with Yura before it starts (Yura, 2026-12-20): the questions below are asked then, the answers recorded in `docs/design/`, and the milestone's tasks written into this file. The task list is a first cut.
+Branch `plan06-m8-stun-knockback-charge`, its art on `plan06-m8-stun-knockback-charge-art`. Yura's answers on 2026-12-24 (M8 thread), in full in `docs/design/combat.md` (Planned: control effects) and `skills.md` (Charge, Force wave):
 
-From earlier milestones, for what comes later:
+1. A stunned unit does nothing; a swing or a cast in progress is lost, its mana and cooldown stay spent.
+2. A stun has no landing chance and gives no immunity afterwards. A new one on a stunned unit starts the time anew (1 s left and a stun of 1.5 s make 1.5 s).
+3. A new stat, the resistance, shortens any control and any debuff, poison too: at 50% a stun of 4 s lasts 2 s. A knockback pushes half as far at 50% and does nothing at 100%, the swing included. A boss resists fully, so nobody controls it endlessly.
+4. The last move or attack order given while stunned is carried out after the stun; a skill or a potion is refused ("Stunned.") and not remembered.
+5. Stances go on working and draining, and can't be switched while stunned.
+6. The rat king gets a tail strike: one target, half damage, a sure stun of 1.5 s, cooldown 8 s. Common enemies don't stun.
+7. The charge: four times the walking speed, 100% damage, a stun of 1.5 s, 2 to 6 tiles, cooldown 12 s, 10 mana, level 4 for 800 gold, a sword or an axe. **Its levels raise the distance instead of the damage** (Yura's change).
+8. It needs a straight way clear of walls and trees, runs through other units and hits only the chosen enemy. Other variants for other classes may come later.
+9. By hand: the skill, then a click on the enemy; far away the warrior walks up first; nearer than the minimum "Too close.". On autobattle the ordinary order of the slots, for now.
+10. The mage's force wave: no damage, everyone within 2 tiles is pushed 2.5 tiles; cooldown 12, 10, 8 s; 15 mana; level 3 for 500 gold. A wall stops the pushed one without damage. The warrior and the archer get no push.
+11. On the screen: stars circle over a stunned unit, which freezes; the trail behind a charge and the one behind a pushed unit must look different.
+12. Bleeding and burning come with the classes (Plan 07).
 
-- From M5, for the first buff that launches projectiles (the ice spikes, Plan 07): the launch (`Launch` and its archetype) is private to `SkillImpactSystem`. Move it to one shared struct, and let the tests that build a projectile by hand (`GameScenes`, `StressTests`, `ProjectileViewsTests`) use it.
-- From M4, for the first support skill that restores mana (Plan 07): autobattle picks for an ally skill that heals by the health share (`HealthShares`); one that restores mana should pick by the mana share. By hand the player picks (`2026-12-23-target-aiming.md`). No shipped skill restores an ally's mana yet.
-- Enemy chunk capacity: M8's stun adds state to every enemy, as M7's `DamageDealt` does. A chunk must still hold 16 enemies (a test from M7 Task 1); if it doesn't, `ActionIntent.Aim` and `Swing.Aim` could keep only a place and a flag, since their `Unit` is never set: 16 bytes back.
+**Open with Yura (asked 2026-12-24):** what a boss resists fully. The tasks build the builder's proposal, stun and knockback only (`IsControlImmune`), a poison and a taunt landing as before; with full resistance the taunt of the tank and the poisons and burns of Plan 07 would do nothing to a boss. His answer changes only Task 1: "everything" puts `Resistance` 100 on the rat king, with a flag on the taunt's effect if that one must still work.
 
-### M8 — stun, knockback and charge
+**[builder]** calls (the game's rules among them are in the design files):
 
-- Tasks (first cut): (1) the stun state (combat, planned control effects) with `StunImmunityTicks`; `SkillUsability` refuses while stunned, a swing in progress is wasted. (2) Knockback as a velocity state for a short time. (3) Charge: `MinRange`, a rush speed field, the hit on arrival; autobattle uses it in its distance band. (4) Bleeding, poison and burning effects as plain damage over time on one skill or weapon each (optional, to ask).
-- Real content: the warrior's charge with a stun chance; a knockback skill; a strong enemy (the rat king) that stuns.
-- To ask: whether stun and knockback show on the unit (an icon, a sound later); the immunity's length; whether the damage-over-time effects come here or with the classes; which words win for a stunned character with none of the item left; whether a stunned character's toggle keeps working and draining, and whether it can be switched (from M4).
-- From M1: enemies go through the same `SkillUsability.Check`.
+- **A stun is an effect** (`IsStun`), so its icon, time and end come from what exists, plus a tag, `Stunned`, that the other systems ask instead of walking the effects. A push and a charge are states of their own: they hold a velocity.
+- **One writer of velocities:** `UnitMovementSystem`, in the order push, stun, charge, swing, move intent.
+- **A charge is a run and then an ordinary swing** at the named target, so its hit, crit, stun and attack clip need nothing new, and the blow lands like any started skill, though the target left the reach.
+- A stunned unit still decides: it finds nothing to use (`SkillUsability`) and its velocity stays zero, so orders wait without a rule of their own.
+- `Resistance` stands beside `DebuffResist`: the first is time, the second chance. Two stats with near names may confuse; whether they become one is for Plan 08, when gear gives them.
+- The charge's distances by level, 6, 7 and 8 tiles, its raises (character level 7 and 10; 1000 and 2000 gold) and the wave's (level 6 and 9; 800 and 1600 gold) are placeholders.
+
+**Size:** six code tasks and the art.
+
+**Review Focus for M8:**
+
+1. A charge that never arrives: the target dies, is recalled, walks away round a corner, or the warrior is stunned, pushed, sent home or killed on the way. No endless run, no blow, and its body collides with units again. → `ChargeTests.TargetDies_EndsWithoutHit`, `TargetBehindWall_EndsInTime`, `StunnedOnTheWay_Ends`, `RecalledOnTheWay_NothingLeft`, `AfterAnyEnd_CollidesWithUnits`.
+2. Many units in one place: a charge into a crowd ends with nobody inside anybody or a wall; a wave beside a wall pushes nobody through it. → `ChargeTests.IntoCrowd_PushedApart_NobodyInWall`, `PushTests.AtWall_StopsBeforeIt`, `CornerCrowd_NobodyInWall`.
+3. A stun that ends together with another thing: death, Recall, a second stun in the same tick, a load. → `StunTests.DiesStunned_RisesFree`, `RecalledStunned_ReturnsFree`, `TwoStunsInOneTick_LongerStays`, `LoadedGame_NobodyStunned`.
+4. A looped skill the stun or the minimum distance refuses: nobody stands trying it. → `CharacterAITests.Autobattle_SkipsUnusableLoopedSkill_UsesNext` (a charge at a target too near), `BasicAttackUseTests.OnlyChargeOrWaveLooped_Attacks`.
+5. The shortened time of a debuff and what counts from it: a taunt on a unit with resistance still ends with its taunter's fall and only with it. → `ResistanceTests.ShortenedTaunt_TaunterFellBefore_Holds`, `ShortenedTaunt_TaunterFalls_Ends`.
+
+### Task 1: resistance, stun and the rat king's tail strike in the simulation
+
+**Reviewers:** architecture, design, performance
+**Read:** design combat.md (Planned: control effects; Buffs and debuffs; Hit timing), world-and-locations.md; guidelines systems, tick, movement, content, testing
+
+**Files:**
+- Create: `Sim/Effects/Stunned.cs`; `Tests/EditMode/Effects/StunTests.cs`, `ResistanceTests.cs`.
+- Import from Task 7: the icon `stunned`.
+- Modify: `Sim/Stats/StatType.cs` (`Resistance = 200`), `StatBlock.cs`, `StatRules.cs`, `Sim/Effects/EffectRules.cs`, `ExclusiveEffects.cs`, `ApplyEffectSystem.cs`, `EffectTickSystem.cs`, `TauntRule.cs`, `Sim/Units/UnitComponents.cs` (`ActiveEffect.AppliedTick`, `SkillUseResult.Stunned`), `UnitFactory.cs`, `Sim/Movement/UnitMovementSystem.cs`, `Sim/Combat/SkillUsability.cs`, `Sim/Loot/LootPickupSystem.cs`, the content chain (`EffectAsset.cs`, `EnemyAsset.cs`, `ContentDefinitions.cs`, `ContentBlob.cs`, `SkillContentBuilder.cs`, `EnemyContentBuilder.cs`, `UnitContentChecks.cs`, `ContentAssetConverter.cs`), `UI/Common/ContentFacts.cs`, `Presentation/UiConfig.asset`, `Tests/EditMode/Support/SimStateHasher.cs`.
+- Content: effect `stunned` (debuff, `IsStun`, 15 ticks, "Can't do anything", its icon); skill `tail_strike` (`Enemy`, range 0.5, 50% physical, impact 5, cooldown 80, effect `stunned`, chance 1000); `rat_king`: `tail_strike` first in its `Skills`, `IsControlImmune`; the catalog.
+- Test: also `Stats/`, `Content/ContentBlobTests.cs`, `ItemContentTests.cs`, `Combat/SkillUsabilityTests.cs`, `Combat/TauntTests.cs`, `UI/ContentFactsTests.cs`.
+
+**Interfaces:**
+- Produces: `StatBlock.Resistance` (percent; a class or an enemy may have a base; `StatRules.CalculateFinalStats` clamps it to 0…100). `EffectRules.ShortenedTicks(int fullTicks, int resistance)` = fullTicks × (100 − resistance) / 100, rounded down; `ActiveEffect.Endless` stays. `EffectRules.ShortenedDistance(float distance, int resistance)`, for Task 3.
+- `ApplyEffectSystem`: a debuff's time is the shortened one; at 0 the request is dropped before any roll. `ExclusiveEffects.WouldTake` compares with that time, so it takes the new application's ticks. `ActiveEffect.AppliedTick` is the tick it landed in, and `TauntRule.Holds` reads it instead of counting back from `FullTicks` (which a shortened time breaks).
+- `EffectAsset.IsStun`, `EffectBlob.IsStun`. The bake refuses it on a buff, on a taunt, and on a skill with an `EffectChancePermille` below 1000. A stun lands without a roll (`DebuffResist` is not asked and `SimRandom` not drawn), whatever its level against the held one's; the time left becomes the longer of the held and the new one.
+- `struct Stunned : IComponentData, IEnableableComponent` (no data) in `UnitFactory.StateTypes()`, added disabled. `ApplyEffectSystem` enables it and disables the unit's `Swing`; `EffectTickSystem` disables it when the last stun of the unit runs out. Nothing else writes it.
+- `EnemyAsset.IsControlImmune` / `EnemyBlob.IsControlImmune`: a stun on such an enemy is dropped (Task 3: a push too).
+- `SkillUsability`: `SkillUseResult.Stunned = 120`, asked first in `Check` and `CheckBesidesCooldown`, for characters and enemies; `UnitMovementSystem.MoveUnit` gives a stunned unit zero velocity and keeps its `MoveIntent` and path; `ShouldYield` counts it as standing; `LootPickupSystem` skips it.
+- Tooltips: the effect "Can't do anything for 1.5 s"; the stat line `Resistance` ("Resistance", Percent, "Shortens stuns, knockbacks and debuffs on the character").
+- The enemy's chunk still holds 16 (`TauntTests.Enemy_ChunkHoldsSixteen`): the stat takes 8 bytes and `Push` (Task 3) 12, of about 20 left; `AppliedTick` makes an `ActiveEffect` 28 bytes, so 4 instead of 5 of them lie in the chunk, which frees 8. If it fails, `ActionIntent.Aim` and `Swing.Aim` keep only a place and a flag.
+
+- [ ] **Step 1: Write the failing tests:** `StunTests.Stunned_StandsAndUsesNothing` (a character on autobattle and an enemy), `SwingInProgress_Lost_CooldownAndManaSpent`, `SeveralHits_RestLost`, `NoRoll_DebuffResistIgnored` (`SimRandom`'s state unchanged), `SecondStun_StartsAnew` (5 ticks left and a stun of 15: 15), `ShorterSecondStun_KeepsLonger`, `LowerLevelStun_StartsAnew`, `TwoStunsInOneTick_LongerStays`, `TwoDifferentStuns_FreeAfterTheLast`, `Damage_DoesNotWake`, `Heal_Works`, `StunEnds_WalksOnAlongItsPath`, `NoPickupWhileStunned`, `Stance_DrainsAndStays`, `DiesStunned_RisesFree`, `RecalledStunned_ReturnsFree`, `LoadedGame_NobodyStunned`, `ControlImmune_SwingGoesOn`, `RatKing_StunsWithTail`, `SameSeed_SameResult`; `ResistanceTests.Half_HalvesStun` (40 ticks to 20), `Half_HalvesPoison_FewerHitsSameDamage`, `Full_NothingLands_NoRoll`, `AboveHundred_CountsAsHundred`, `BelowZero_CountsAsZero`, `Buffs_NotShortened`, `ShortenedTaunt_TaunterFellBefore_Holds`, `ShortenedTaunt_TaunterFalls_Ends`; the bake refusals; the tooltips.
+- [ ] **Step 2:** Implement as above.
+- [ ] **Step 3:** The affected tests and checks; the speed tests `WalledLocations_500Units*` once.
+- [ ] **Step 4:** `docs/design/combat.md` (Resistance and Stun become built), `characters-and-progression.md`, `world-and-locations.md`; `guidelines/systems.md`, `tick.md`, `content.md`. Commit `feat: stun and resistance`.
+
+### Task 2: a stunned character by hand and on the screen
+
+**Reviewers:** architecture, design, ui
+**Read:** design interface-and-graphics.md (Controls, Signs over a head), interface-bars-and-panels.md (Dimming); guidelines requests, presentation-rules, testing; architecture presentation-units-and-world.md, presentation-ui-framework.md
+
+**Files:**
+- Import from Task 7: `stun_stars`.
+- Modify: `Sim/AI/HandUseRefusal.cs`, `Sim/Skills/SwitchToggleSystem.cs`, `UI/Common/SkillUseCheck.cs`, `UI/BottomBar/BottomBarReader.cs`, `UI/Skills/SkillsReader.cs`, `ContentAssets/EffectAsset.cs` (`SpriteClip MarkClip`), `Presentation/ContentAssetIndex.cs`, `Presentation/Units/UnitMarks.cs`, `UnitView.cs`, `UnitViews.cs`, `UnitViewFactory.cs`, `UnitAnimator.cs`, `Tests/PlayMode/ScreenshotTour.cs`.
+- Test: `AI/HandUseTests.cs`, `Skills/` (toggles), `UI/SkillUserTests.cs`, `UI/BottomBarRequirementsTests.cs`, `Presentation/UnitMarksTests.cs`, `UnitViewsTests.cs`.
+
+**Interfaces:**
+- Consumes: `Stunned`, `SkillUseResult.Stunned`.
+- Produces: `HandUseRefusal.Stunned = "Stunned."` for a skill or a potion, at the click and for a use that waits (it is dropped with the words); "None left." comes before it. `SwitchToggleSystem` refuses a switch, on or off, with the same words. A move or attack order given while stunned replaces the older one and stays in `ManualOrder`.
+- `SkillUseCheck.Check` takes whether the character is stunned: every slot but a toggle's working frame is dimmed (`SkillAvailability.Blocked`), on the bar and in the skills window alike.
+- `EffectAsset.MarkClip`: a looping sign in place of `Mark` (the bake's asset check refuses both on one effect); `UnitMarks` plays it on scaled time; an effect that `IsStun` shows before older signs.
+- A stunned unit's body holds the frame it shows (`UnitAnimator.Freeze`), a cancelled attack clip the idle's first; hit flash and recoil still play; it plays on when the stun ends.
+
+- [ ] **Step 1: Write the failing tests:** `Stunned_SkillByHand_SaysStunned`, `Stunned_PotionByHand_NotUsed_SaysStunned`, `Stunned_NoPotionLeft_SaysNoneLeft`, `WaitingUse_StunLands_Dropped`, `MoveOrderWhileStunned_WalksAfter`, `AttackOrderWhileStunned_AttacksAfter`, `LastOrderWins`, `ToggleSwitchWhileStunned_Refused` (on and off), `Stunned_SlotsDimmed_BarAndWindow`, `Stunned_ShowsStars_Loop`, `StunAndTaunt_StarsShow`, `Stunned_BodyFrozen_ThenPlaysOn`, `StunInAttackClip_StandsFrozen`, `PooledView_NoStarsNoFreezeLeft`.
+- [ ] **Step 2:** Implement as above; a tour stop with a stunned character and a stunned enemy.
+- [ ] **Step 3:** The affected tests and checks.
+- [ ] **Step 4:** `docs/design/interface-and-graphics.md`, `interface-bars-and-panels.md`; the presentation architecture files. Commit `feat: a stunned unit by hand and on the screen`.
+
+### Task 3: knockback and the mage's force wave
+
+**Reviewers:** architecture, design, performance
+**Read:** design combat.md (Knockback), skills.md (Force wave); guidelines movement, systems, tick, content, testing
+
+**Files:**
+- Create: `Sim/Movement/Push.cs`, `Sim/Movement/PushRequest.cs`, `Sim/Movement/ApplyPushSystem.cs`, `Sim/Combat/BusyUnits.cs`; `Tests/EditMode/Combat/PushTests.cs`.
+- Import from Task 7: the icon `force_wave`, the clip `force_wave_ring`.
+- Modify: `UnitFactory.cs`, `UnitMovementSystem.cs`, `MovementRules.cs` and `SimConfigAuthoring.cs` (`PushSpeed`), `SkillHits.cs` (`Request`), `SkillExecutionSystem.cs`, `DecisionContext.cs` (`Act`), `EnemyDecisionSystem.cs`, `ManualOrders.cs`, the skill content chain (`PushDistance`), `ContentFacts.cs`, `SimStateHasher.cs`.
+- Content: skill `force_wave` (`EnemiesAround`, range 2, `PushDistance` 2.5, magic, category Magic, no damage, impact 4, cooldown 120, 15 mana, staff mask 768, `AreaClip` `force_wave_ring`, `IsAreaOnGround`; `Raises` at character level 6 and 9 for 800 and 1600 gold with cooldowns 100 and 80); the mage's `Learnable` (level 3, 500 gold); the catalog.
+- Test: also `Content/ContentBlobTests.cs`, `ItemContentTests.cs`, `AI/BasicAttackUseTests.cs`, `AI/HandUseTests.cs`, `UI/ContentFactsTests.cs`.
+
+**Interfaces:**
+- Consumes: `EffectRules.ShortenedDistance`, `IsControlImmune`.
+- Produces: `SkillAsset.PushDistance` (tiles, 0 for none; a skill's own value on every level; the bake refuses it below 0, on a skill not used on enemies, on a toggle and on a passive). `SkillHits.Request` creates `PushRequest { Entity Target; float2 Direction; float Distance; ulong SourceId }`, the direction from the user's center (a shot's: its way; a burst's: from its middle), the x axis when the two are on one spot.
+- `ApplyPushSystem` (`SimResolveGroup`, after `ApplyEffectSystem`): by target, then `SourceId`; drops one for a dead or control immune target or with nothing left of its distance; else writes `Push { float2 Velocity; uint EndTick }` (enableable, in `StateTypes()`), the distance over ceil(distance / (`PushSpeed` × tick length)) ticks from the next tick on, and disables the `Swing`. The last request of a tick wins.
+- `UnitMovementSystem` moves a pushed unit by `Push.Velocity` up to `EndTick`, then disables it; a stunned one too. `PushSpeed` (config, 8 tiles per second) × the tick length stays within `SensorMargin` (a test on the shipped config).
+- `struct BusyUnits` (lookups of `Swing` and `Push`, Task 5 adds `Charge`): `bool IsBusy(Entity unit)`, the one answer to "starts nothing new now"; `SkillExecutionSystem.Use` returns `Swinging` by it, `DecisionContext.Act`, `ManualOrders.TryHandUse` (the use waits) and `EnemyDecisionSystem` ask it.
+- `RejectUnchanged` and the shape check are unchanged: a raise of the wave changes its cooldown. Tooltip: "Pushes 2.5 away".
+
+- [ ] **Step 1: Write the failing tests:** `PushTests.Wave_PushesEveryoneAround_ByItsDistance` (within 0.1), `Wave_NoDamage_NoLastAttacker`, `OutsideRadius_Unmoved`, `AtWall_StopsBeforeIt`, `CornerCrowd_NobodyInWall`, `BreaksSwing_CooldownSpent`, `HalfResistance_HalfDistance`, `FullResistance_NotMoved_SwingGoesOn`, `ControlImmune_NotMoved_SwingGoesOn`, `SameSpot_PushedAlongX`, `SecondPush_Replaces`, `Stunned_IsPushed_StunRunsOn`, `PushEnds_WalksOn`, `StartsNothingWhilePushed`, `UseByHandWhilePushed_WaitsThenGoes`, `DiesPushed_BodyStays`, `Wave_LevelsShortenCooldown`, `Mage_LearnsForceWave`, `ByHand_NobodyNear_NoTargetInRange`, `BasicAttackUseTests.OnlyChargeOrWaveLooped_Attacks` (its wave half), `SameSeed_SameResult`; `ShippedPushSpeed_WithinSensorMargin`; the bake refusals; the tooltip.
+- [ ] **Step 2:** Implement as above.
+- [ ] **Step 3:** The affected tests and checks; the speed test `OneCrowdedLocation_200Units_AreaSkills` with the wave looped by its mages.
+- [ ] **Step 4:** `docs/design/combat.md` (Knockback becomes built), `skills.md`; `guidelines/movement.md` (the order of velocities, the push), `systems.md` (`BusyUnits`), `tick.md`. Commit `feat: knockback and the force wave`.
+
+### Task 4: a skill's range by level, and a minimum range
+
+**Reviewers:** architecture, design
+**Read:** design skills.md (Skill levels, Charge); guidelines content, movement, testing
+
+No shipped skill changes in play: every raise keeps level 1's range and no skill has a minimum yet.
+
+**Files:**
+- Modify: `SkillLevelEntry.cs` (`Range`), `SkillAsset.cs` (`MinRange`), `ContentDefinitions.cs`, `ContentBlob.cs`, `SkillContentBuilder.cs`, `ContentAssetConverter.cs`, `CombatRules.cs` (`ReachOf`, `ConeOf`), `SkillReach.cs`, `SkillHits.cs`, `UnitComponents.cs`, `HandUseRefusal.cs`, and every caller of `ReachOf`: `HandUseTarget.cs`, `ManualOrders.cs`, `RaiseTargets.cs`, `LoopedSkills.cs`, `DecisionContext.cs`, `CharacterDecisionSystem.cs`, `EnemyDecisionSystem.cs`, `Presentation/Input/AimedPlaceReader.cs`, `UI/Common/ContentFacts.cs`.
+- Test: `Content/ContentBlobTests.cs`, `Combat/CombatRulesTests.cs`, `Combat/SkillExecutionTests.cs`, `AI/CharacterAITests.cs`, `AI/HandUseTests.cs`, `UI/ContentFactsTests.cs`.
+
+**Interfaces:**
+- Produces: `SkillLevelBlob.Range` replaces `SkillBlob.Range` (every value that changes by level lives only in `Levels`). `SkillLevelEntry.Range` 0 keeps level 1's, so shipped assets stay valid; `RejectUnchanged` counts it as a change; the checks of a range hold on every level.
+- `CombatRules.ReachOf(ref SkillBlob skill, int level, in StatBlock userStats)`, the level by `SkillLevels.LevelOfUse`, `Swing.Level` or, for an enemy and a basic attack, 1.
+- `SkillBlob.MinRange` (tiles, edge to edge; the bake wants 0 ≤ `MinRange` < level 1's `Range`, and 0 on every skill that is not on one chosen enemy). `SkillReach.MinRange`; `bool IsTooClose(in UnitBody user, in UnitBody target)`; `Covers` is false when too close. `SkillUseResult.TooClose = 130` from `SkillHits.CollectChosenTarget` at the start, never at the impact; the words `HandUseRefusal.TooClose = "Too close."`; nobody walks for it.
+- `TryFindAttackReach` leaves out a skill with a `MinRange`.
+- Tooltip: "Range 2 to 6".
+
+- [ ] **Step 1: Write the failing tests:** `Build_RaiseWithoutRange_KeepsLevelOnes`, `Build_RaiseRangeOnly_IsAChange`, `Build_MinRangeNotBelowRange_Throws`, `Build_MinRangeOnArea_Throws`, `Level3_ReachesItsRange_Level1DoesNot`, `NearerThanMin_TooClose_NoCooldown`, `AtMinExactly_Used`, `Autobattle_SkipsUnusableLoopedSkill_UsesNext` (too close), `ByHand_TooClose_SaysSo_StandsStill`, `ByHand_PastRange_WalksIntoRange_NotPastMin`, `Skill_Tooltip_RangeFromTo`, `Skill_Tooltip_NextLevelsRange`.
+- [ ] **Step 2:** Implement as above.
+- [ ] **Step 3:** The affected tests and checks (`Combat`, `AI`, `Content`, `UI`, `Integration`).
+- [ ] **Step 4:** `docs/design/skills.md` (Skill levels: the range among the values of a level); `guidelines/movement.md` (A skill's reach), `content.md`. Commit `feat: a range by level and a minimum range`.
+
+### Task 5: the warrior's charge
+
+**Reviewers:** architecture, design, performance
+**Read:** design skills.md (Charge), combat.md (Hit timing, Autobattle); guidelines movement, systems, tick, content, testing; the pages of `CollisionFilter` and `PhysicsCollider` for Unity Physics 6.6 (`unity docs --package com.unity.physics --url`)
+
+**Files:**
+- Create: `Sim/Combat/Charge.cs`, `Sim/Combat/ChargeSystem.cs`; `Tests/EditMode/Combat/ChargeTests.cs`.
+- Import from Task 7: the icon `charge`.
+- Modify: `UnitFactory.cs` (`AddPlayerTypes`), `CollisionLayers.cs`, `ColliderLibraryEditor` (`GetUnitSphere`), `ShotLine.cs`, `SkillReach.cs`, `CombatRules.cs`, `SkillExecutionSystem.cs`, `BusyUnits.cs`, `UnitMovementSystem.cs`, `ManualCommandSystem.cs`, the skill content chain (`ChargeSpeed`), `ContentFacts.cs`, `SimConfigAuthoring.cs` (`ChargeStopDistance`), `SimStateHasher.cs`.
+- Content: skill `charge` (`Enemy`, range 6, `MinRange` 2, `ChargeSpeed` 10, 100% physical, category Physical, impact 2, cooldown 120, 10 mana, effect `stunned`, chance 1000, weapons 15; `Raises` at character level 7 and 10 for 1000 and 2000 gold with ranges 7 and 8, all else the same); the warrior's `Learnable` (level 4, 800 gold); the catalog.
+- Test: also `Content/ContentBlobTests.cs`, `ItemContentTests.cs`, `AI/CharacterAITests.cs`, `AI/BasicAttackUseTests.cs`, `AI/HandUseTests.cs`, `Physics/`, `UI/ContentFactsTests.cs`.
+
+**Interfaces:**
+- Consumes: `BusyUnits`, `Stunned`, `Push`, `SkillReach.MinRange`, the range by level.
+- Produces: `SkillAsset.ChargeSpeed` (tiles per second, 0 for none), `SkillBlob.IsCharge`. The bake refuses it on anything but an `Enemy` skill without an area, a projectile or further hits, on a basic attack, a consumable's skill and an enemy's skill (only characters have the state), and with an upgrade. `ChargeSpeed` × the tick length stays within `SensorMargin` (10 × 0.1 = 1, the shipped margin; a test on the shipped content).
+- `Charge : IComponentData, IEnableableComponent { Entity Target; ContentId SkillId; int Level; uint EndTick; bool IsCancelled; }` on characters only; with it, `Stunned` and `Push` a player's state types are 16, and a `ComponentTypeSet` holds 15, so `UnitFactory` adds and removes the players' own types as a set of their own. `SkillExecutionSystem` spends the cooldown and the mana and enables it instead of the `Swing`; `EndTick` = tick + 2 × the ticks the way takes at `ChargeSpeed`, at least 2.
+- `SkillReach.NeedsLine` is true for a charge, with `LineRadius` = the user's body radius: `ShotLine.IsClear(from, to, radius)` casts a sphere for it, a ray for a shot (0). The words of a blocked one are "No clear way.".
+- `ChargeSystem` (`SimActionGroup`, after `SkillExecutionSystem`, before `SkillImpactSystem`) is the only one that ends a charge. At its start the body takes `GetUnitSphere(radius, team, onlyWalls: true)`, which still belongs to its team's layer, so sensors find it, but collides with walls alone; at its end the usual one. It ends without a hit when the target is no living enemy here (`LivingUnits`) or fell since, the user is stunned or pushed, `IsCancelled` (set by a manual move order in `ManualCommandSystem`), or `EndTick` came. Within `ChargeStopDistance` (config, 0.3) of the target's edge it ends and starts a `Swing` with `Aim` naming the target, `ImpactTick` by the skill's `ImpactTicks`, and the charge's level.
+- `UnitMovementSystem` runs a charging unit straight at the target's present place at `ChargeSpeed`, the last step capped at the stop distance; no path, no yielding; others don't wait for it.
+- Tooltip: "Rushes at the enemy", "Range 2 to 6", the stun's line from the effect.
+
+- [ ] **Step 1: Write the failing tests:** `ChargeTests.RunsAtItsSpeed_ThenHitsAndStuns` (5 tiles in 5 to 6 ticks), `CooldownAndManaSpentAtStart`, `ThroughOtherUnits_OnlyTargetHit`, `TargetWalks_Followed`, `BlockedByTree_Refused`, `GapNarrowerThanBody_Refused`, `TargetDies_EndsWithoutHit`, `TargetRecalled_Ends`, `TargetBehindWall_EndsInTime`, `StunnedOnTheWay_Ends`, `PushedOnTheWay_Ends`, `MoveOrder_Ends_CooldownSpent`, `RecalledOnTheWay_NothingLeft`, `DiesOnTheWay_NoHit`, `AfterAnyEnd_CollidesWithUnits`, `IntoCrowd_PushedApart_NobodyInWall`, `SensorsFindCharging`, `ControlImmuneTarget_HitNotStunned`, `SlowedUser_SameSpeed`, `Level2And3_ReachFarther_SameDamage`, `Autobattle_UsesInItsBand_ByHandToo`, `Autobattle_TooNear_NextSlot`, `ByHand_Far_WalksUpThenCharges`, `NoSwordOrAxe_Refused`, `Warrior_LearnsCharge`, `SameSeed_SameResult`; `BasicAttackUseTests.OnlyChargeOrWaveLooped_Attacks` (its charge half); `ShippedChargeSpeed_WithinSensorMargin`; the bake refusals; the tooltip.
+- [ ] **Step 2:** Implement as above.
+- [ ] **Step 3:** The affected tests and checks; the speed test `OneCrowdedLocation_200Units_AreaSkills` with the charge looped by its warriors.
+- [ ] **Step 4:** `docs/design/skills.md` (Charge becomes built), `combat.md` (Autobattle); `guidelines/movement.md` (the charge's collider and line), `systems.md`, `tick.md`. Commit `feat: the warrior's charge`.
+
+### Task 6: the charge and the push on the screen
+
+**Reviewers:** architecture, performance, design
+**Read:** design interface-and-graphics.md (Hit effects), character-graphics.md; architecture presentation-units-and-world.md; guidelines presentation-rules, performance-tests, testing
+
+**Files:**
+- Create: `Presentation/Units/MoveTrails.cs`; `Tests/EditMode/Presentation/MoveTrailsTests.cs`.
+- Import from Task 7: `charge_streak_0` … `charge_streak_8`, `push_dust`.
+- Modify: `UnitViews.cs`, `UnitView.cs`, `UnitAnimator.cs`, `HitEffectClips.cs`, `PresentationConfig.cs` and its asset, `PresentationInstaller.cs`, `PresentationLoop.cs`, `Tests/PlayMode/ScreenshotTour.cs`, the hits' atlas.
+- Test: also `UnitViewsTests.cs`, `Content/HitArtImportTests.cs`.
+
+**Interfaces:**
+- Consumes: `Charge`, `Push` (read once a tick, only of units that have them enabled).
+- Produces: `MoveTrails` leaves, once a tick at the feet of every charging unit, the light streak for its way on the screen (nine drawn ways, the others mirrored, as `ConeClips`), and at the feet of every pushed one the dust; each plays once where it was left, on the ground layer at `AimOrder`, under loot and units. They count against `HitDebrisMax`; pooled, no allocation once warm; a change of the watched location clears them.
+- A charging unit faces its target and plays the walk clip at a faster rate (`ChargeClipSpeed`, `PresentationConfig`); a pushed one keeps its facing, back or front, and its frame.
+
+- [ ] **Step 1: Write the failing tests:** `Charging_LeavesStreaks_ForItsWay` (all 16 ways), `Pushed_LeavesDust_NoStreaks`, `Stands_LeavesNothing`, `Trails_UnderUnits`, `Limit_DebrisMax`, `WatchedLocationChanges_Cleared`, `Charging_FacesTarget_FastWalk`, `Pushed_KeepsFacing`, `PooledView_NothingLeft`, `NoAllocationsWarm`.
+- [ ] **Step 2:** Implement as above; two tour stops, a charge on the way and a wave just landed.
+- [ ] **Step 3:** The affected tests and checks.
+- [ ] **Step 4:** `docs/design/interface-and-graphics.md`, `character-graphics.md`; `presentation-units-and-world.md`. Commit `feat: the charge and the push on the screen`.
+
+### Task 7: the art (cloud)
+
+**Reviewers:** none of its own; the imports are reviewed with Tasks 1 to 6.
+
+Runs first, on `plan06-m8-stun-knockback-charge-art`, by the repo's scripts and the skill `pit-pixel-art`; **Yura sees a picture of it before the code** (promised in the thread). In `Hits/`: `stun_stars` (a loop of yellow stars that circle, pivot at the bottom middle, as `taunt_mark`), `charge_streak_0` … `_8` (thin light streaks behind the runner, every 22.5 degrees as Cleave's sweeps), `push_dust` (a low brown puff along the ground), `force_wave_ring` (a pale ring that runs outward to 2.3 tiles from the center and doesn't look like the taunt's red wave). Icons 32×32: `charge`, `force_wave`; the effect icon `stunned` (10×10). The tail strike needs none: the window lists no enemy skills.
+
+### M8 end
+
+As M7's: the whole-PR review (architecture, design, performance, ui), its fixes as `fix: milestone review findings`; on the PC, once: the speed tests, the full PlayMode suite, the tour; the Status line, `roadmap.md` and the design README last; Yura's go before merge. M8 is the plan's last milestone: after its merge comes the whole-main review.
+
+**For Plan 07, from earlier milestones:**
+
+- From M5, for the first buff that launches projectiles (the ice spikes): the launch (`Launch` and its archetype) is private to `SkillImpactSystem`. Move it to one shared struct, and let the tests that build a projectile by hand (`GameScenes`, `StressTests`, `ProjectileViewsTests`) use it.
+- From M4, for the first support skill that restores mana: autobattle picks for an ally skill that heals by the health share (`HealthShares`); one that restores mana should pick by the mana share. By hand the player picks (`2026-12-23-target-aiming.md`). No shipped skill restores an ally's mana yet.
+- Bleeding and burning as effects with damage over time (Yura, 2026-12-24).

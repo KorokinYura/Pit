@@ -91,8 +91,39 @@
 
 ## Planned: control effects and more damage over time **[Yura, 2026-12-08]**
 
-- New effects for skills, weapons and enemies: **bleeding**, **poison** and **burning** (damage over time) and **stun** and **knockback** (control). **[Yura]** (Idea taken from Stoneshard.)
-- **[builder]** Bleeding, poison and burning are ordinary effects with damage over time (the effect data already has it); once damage types exist (below) each deals its own type, so a resistance to fire weakens burning. A **stun** is a new effect state: while it lasts the unit starts no swing, uses nothing and does not walk (its velocity is set to zero); a swing in progress when the stun lands is wasted and its cooldown stays spent, like a cancelled swing. A unit that comes out of a stun can't be stunned again for `StunImmunityTicks`, so a group can't keep a boss stunned forever. **Knockback** is applied at the impact: the target is pushed away from the attacker for a short time, a knockback state during which the push is the unit's velocity in place of its own steering and of the stop of a swinging unit (velocities only, never positions: `CLAUDE.md` rule 6, `guidelines/movement.md`), so walls and bodies stop it. A knockback wastes a swing in progress like a stun. When one hit both stuns and knocks back, the push plays out first and the stun starts when it ends. Control effects land by the same debuff chance rule as other debuffs (debuff resist, see buffs and debuffs), and on enemies they stay with the strong ones, like every enemy debuff (**[Yura]**, see buffs and debuffs): a common wolf does not make its target bleed. A weapon may carry an on-hit effect with a chance (for example a dagger that makes a target bleed), applied by its holder's basic attacks. Autobattle needs no new rule: a stunned unit simply makes no decision, and a stunned character under manual control has its orders refused while the stun lasts. `StunImmunityTicks` is a config value (`CombatRules`).
+New effects for skills, weapons and enemies: **bleeding**, **poison** and **burning** (damage over time) and **stun** and **knockback** (control). **[Yura]** (Idea taken from Stoneshard.) Stun, knockback and the resistance come in Plan 06 M8, as below; bleeding and burning with the classes (Plan 07) **[Yura, 2026-12-24]**. All numbers are content.
+
+### Resistance **[Yura, 2026-12-24]**
+
+- A stat of its own, `Resistance` (percent): it works on **any control and any debuff**, poison too, and shortens it. At 50% a stun of 4 s lasts 2 s. **[Yura]** A knockback pushes half as far at 50%. **[Yura]** At 100% nothing of it lands. **[builder]** It counts from 0 to 100, whatever the modifiers add up to; a time is rounded down to a whole tick; a poison takes its usual damage per hit, for a shorter time; buffs are never shortened.
+- **[builder]** Debuff resist stays beside it and does something else: it lowers the chance that a poison or a taunt lands at all, the resistance shortens what landed.
+- **A boss can't be controlled endlessly**: it resists fully. **[Yura]** **[builder, asked Yura 2026-12-24, open]** Fully against stun and knockback (`IsControlImmune` on the enemy); a poison and a taunt land on it by the debuff chance, as before, since else neither the tank's taunt nor the poisons and burns of Plan 07 would do anything to a boss.
+- **[builder]** No shipped item or skill gives the stat yet; it is there for the gear of Plan 08.
+
+### Stun **[Yura, 2026-12-24]**
+
+- A stunned unit does nothing: it does not walk, attack, use a skill or drink a potion. **[Yura]** **[builder]** It picks up nothing either. It can be hit, healed and pushed as ever, and damage does not wake it.
+- A swing or a cast in progress when the stun lands is lost, its mana and its cooldown stay spent; **[builder]** of a skill with several hits the rest is lost.
+- **It lands for sure**: a stun has no chance, and debuff resist does nothing to it. **[Yura]** (checked when content is baked **[builder]**)
+- A new stun on a stunned unit starts the time anew: with 1 s left, a stun of 1.5 s makes it 1.5 s, not 2.5. **[Yura]** **[builder]** It never shortens one that has longer to go, and the skill's level does not matter for that.
+- There is no time of immunity after a stun; the resistance is the answer to a chain of them. **[Yura]** (This replaces `StunImmunityTicks`.)
+- **Orders.** The last move or attack order given to a stunned character is remembered and carried out after the stun. A skill or a potion used by hand is refused ("Stunned.") and not remembered. **[Yura]** **[builder]** So is a skill that waited for its walk when the stun landed. With none of a potion left the game says that, not the stun.
+- **Stances** go on working and draining mana, and can't be switched while stunned. **[Yura]** Health and mana come back as usual. **[builder]**
+- Who stuns: the warrior's charge (see skills) and the rat king with its new **tail strike**: one target, half its usual damage, a sure stun of 1.5 s, cooldown 8 s. Common enemies don't stun. **[Yura]**
+- On the screen: stars circle over the head and the unit freezes (see interface and graphics, Signs over a head). **[Yura]**
+- **[builder]** A stun ends with death and with leaving the location, and is not saved, as every effect.
+
+### Knockback **[Yura, 2026-12-24]**
+
+- The target is pushed away from the attacker by a distance (a field of the skill), quickly. A wall stops it, and hitting the wall does no damage. **[Yura]** **[builder]** Only velocities do it, never positions, so other bodies hold it up too; the way is from the attacker's center to the target's, and a second push replaces the first.
+- It breaks a swing or a cast in progress, as a stun does, and a charge. **[Yura]** **[builder]** The unit starts nothing while it is pushed, a fraction of a second; a skill used by hand waits for that moment instead of being refused, and orders stay. A unit both pushed and stunned is pushed while its stun runs.
+- A unit on which the resistance leaves nothing of the push does not move and its swing is not broken. **[Yura]**
+- Who pushes: the mage's **force wave** (see skills). Neither the warrior nor the archer has a push. **[Yura]**
+- On the screen: dust runs along the ground behind the pushed one, unlike the light streaks behind a charge. **[Yura]**: the two must look different.
+
+### More damage over time
+
+- **[builder]** Bleeding, poison and burning are ordinary effects with damage over time (the effect data already has it); once damage types exist (below) each deals its own type, so a resistance to fire weakens burning. On enemies control and damage over time stay with the strong ones, like every enemy debuff (**[Yura]**, see buffs and debuffs): a common wolf does not make its target bleed. A weapon may carry an on-hit effect with a chance (for example a dagger that makes a target bleed), applied by its holder's basic attacks.
 
 ## Planned: block, parry and counter **[Yura, 2026-12-08]**
 
