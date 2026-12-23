@@ -14,10 +14,13 @@ namespace Pit.Sim.AI
     /// toggle's switch says too, and those for too little mana Mana.NotEnough: the bottom bar says both when an aiming ends;
     /// those for a shot's blocked line are ShotLine.NotClear, which a strike with an aimed shot says too),
     /// asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
-    /// ManualOrders takes <see cref="Unusable"/>, <see cref="NobodyToRaise"/> and <see cref="StrongerEffect"/> from here
-    /// too: the last, as ShotLine.NotClear, for what SkillHits.CollectStartTargets refuses once the target is picked and SkillUsability never returns.
+    /// Aiming with the mouse says <see cref="TooFarToRaise"/> and <see cref="NoLongerRaisable"/> too, for what it doesn't send, and
+    /// the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming ends.
+    /// ManualOrders takes <see cref="Unusable"/>, <see cref="NobodyToRaise"/>, <see cref="TooFarToRaise"/>,
+    /// <see cref="NoLongerRaisable"/> and <see cref="StrongerEffect"/> from here too: the last, as ShotLine.NotClear, for what
+    /// SkillHits.CollectStartTargets refuses once the target is picked and SkillUsability never returns.
     /// </summary>
-    internal struct HandUseRefusal
+    public struct HandUseRefusal
     {
         /// <summary>The slot's skill or item is gone from content, or its skill is a toggle, which is switched and not used.</summary>
         public const string Unusable = "This slot can't be used.";
@@ -27,6 +30,15 @@ namespace Pit.Sim.AI
 
         /// <summary>No dead member of the group whose body can be raised lies in range of a skill or an item that raises one.</summary>
         public const string NobodyToRaise = "Nobody to raise in range.";
+
+        /// <summary>The dead member the player named lies out of range; no other one is raised instead.</summary>
+        public const string TooFarToRaise = "Too far to raise.";
+
+        /// <summary>The dead member the player named already gets up, or its body is gone; no other one is raised instead.</summary>
+        public const string NoLongerRaisable = "This one can't be raised any more.";
+
+        /// <summary>The inventory holds none of the slot's item.</summary>
+        public const string NoneLeft = "None left.";
 
         /// <summary>A place to aim at that is no place on the ground (SkillAim.IsMeasurableFrom); asked at the click (ManualCommandSystem).</summary>
         public const string NoPlace = "Nothing to aim at.";
@@ -61,7 +73,7 @@ namespace Pit.Sim.AI
                     return false;
 
                 case SkillUseResult.NoItem:
-                    reason = "None left.";
+                    reason = NoneLeft;
                     return true;
 
                 case SkillUseResult.OnCooldown:

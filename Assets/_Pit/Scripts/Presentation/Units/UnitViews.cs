@@ -134,12 +134,18 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// The dead member of the watched group whose drawn body holds a point of the view root's space
-        /// (<see cref="Bodies.TryPick"/>); for a press, not for every frame.
+        /// The dead member of the watched group whose drawn figure holds a point of the view root's space
+        /// (<see cref="Bodies.TryPick"/>).
         /// </summary>
         public bool TryPickBody(Vector2 viewPoint, out Entity character)
         {
             return _bodies.TryPick(viewPoint, out character);
+        }
+
+        /// <summary>Whether a dead member of the watched group lies here that can still be raised.</summary>
+        public bool HasBodyToRaise()
+        {
+            return _bodies.HasOneToRaise();
         }
 
         /// <summary>The view drawn for a unit this frame, if it has one.</summary>

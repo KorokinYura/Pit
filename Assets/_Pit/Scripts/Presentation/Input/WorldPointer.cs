@@ -10,7 +10,8 @@ namespace Pit.Presentation.Input
     /// <summary>
     /// What a screen point shows in the watched location: a unit's drawn body, the ground of the map, or nothing. Bodies
     /// are hit where they are drawn (<see cref="VisibleUnit.PickBounds"/>: the bounds of the look's first idle frame
-    /// on the unit's feet), where they are drawn this frame.
+    /// on the unit's feet), where they are drawn this frame; a dead member's body is hit on its
+    /// drawn figure alone (<see cref="Bodies.TryPick"/>).
     /// </summary>
     public sealed class WorldPointer
     {
@@ -57,13 +58,19 @@ namespace Pit.Presentation.Input
         }
 
         /// <summary>
-        /// The dead member of the watched group whose drawn body holds the point, for a skill that raises one; <see cref="Pick"/>
+        /// The dead member of the watched group whose drawn figure holds the point, for what raises one; <see cref="Pick"/>
         /// never finds a body, so nothing else can be done to it. False in the hub view.
         /// </summary>
         public bool TryPickBody(Vector2 screenPosition, out Entity character)
         {
             character = Entity.Null;
             return _watched.IsLocation && _units.TryPickBody(ViewPointAt(screenPosition), out character);
+        }
+
+        /// <summary>Whether a body lies here that can still be raised, wherever the point is. False in the hub view.</summary>
+        public bool HasBodyToRaise()
+        {
+            return _watched.IsLocation && _units.HasBodyToRaise();
         }
 
         /// <summary>The ground under a screen point, local to the watched location, whatever stands there; off the map it goes on past the edge.</summary>

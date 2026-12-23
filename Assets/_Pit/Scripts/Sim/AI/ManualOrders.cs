@@ -90,7 +90,8 @@ namespace Pit.Sim.AI
         /// The skill-bar slot used by hand that waits in the order: once the character is not swinging, its skill (an item's
         /// use skill) is used at the place the player pointed at (an aimed skill: SkillBlob.IsAimed; cut to its reach from where
         /// the character stands now, with nobody needed there), else on the target HandUseTarget picks, the character itself for
-        /// every item but one that raises a dead member, and RaiseTargets.PickByHand picks whom that one and such a skill raise;
+        /// every item but one that raises a dead member, and RaiseTargets.PickByHand picks whom that one and such a skill raise
+        /// (the member the player named or nobody, unlike a named enemy, which gives way to the usual target);
         /// true when it is used in this tick. With its skill gone, not usable by then (HandUseRefusal), no target, a shot without a
         /// clear line or a buff none of its targets would take (SkillHits.CollectStartTargets, as the swing start asks it in the
         /// same tick), it is refused with the reason. Either way it waits no more; the order beside it stays.
@@ -138,7 +139,7 @@ namespace Pit.Sim.AI
             {
                 if (skill.Target == SkillTarget.FallenAlly)
                 {
-                    context.RefuseUse(character, HandUseRefusal.NobodyToRaise);
+                    RefuseRaise(character, order.UseAim, ref context);
                 }
                 else
                 {
@@ -166,6 +167,26 @@ namespace Pit.Sim.AI
             context.ClearUse(character);
             context.Act(character, skill.Id, target, order.UseItemId, aim);
             return true;
+        }
+
+        /// <summary>
+        /// Refuses a use that raises nobody: the member the player named lies too far or can't be raised any more, or with none named
+        /// nobody lies in range.
+        /// </summary>
+        private void RefuseRaise(Entity character, in SkillAim aim, ref DecisionContext context)
+        {
+            if (aim.Kind != AimKind.Unit)
+            {
+                context.RefuseUse(character, HandUseRefusal.NobodyToRaise);
+            }
+            else if (context.FallenReach.TryFindPlace(aim.Unit, context.LocationIndex, out _))
+            {
+                context.RefuseUse(character, HandUseRefusal.TooFarToRaise);
+            }
+            else
+            {
+                context.RefuseUse(character, HandUseRefusal.NoLongerRaisable);
+            }
         }
 
         /// <summary>

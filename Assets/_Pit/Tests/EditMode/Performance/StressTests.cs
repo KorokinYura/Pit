@@ -1303,7 +1303,7 @@ namespace Pit.Tests.Performance
             }
 
             using var loot = new LootViews(sim.World, frame.Watched, frame.Projection, new LootViewFactory(rig.Scene, rig.Config), rig.Assets, rig.Destroyer);
-            using var factory = new LootLabelFactory(rig.Scene, rig.Config, new PixelTextFactory(rig.Config), rig.Destroyer);
+            using var factory = new FieldLabelFactory(rig.Scene, rig.Config, new PixelTextFactory(rig.Config), rig.Destroyer);
             using var labels = new LootLabels(sim.World, frame.Watched, frame.Details, loot, frame.Projection, rig.Scene, rig.Config, rig.Assets, rig.NameColors, factory, rig.Destroyer);
             var camera = rig.Scene.Camera.transform;
             camera.position = rig.Scene.ViewRoot.TransformPoint(frame.Projection.ToView(new float2(9.5f, 9.5f))) + new UnityEngine.Vector3(0f, 0f, -10f);

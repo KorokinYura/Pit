@@ -171,8 +171,12 @@ MonoBehaviour:
   AimRangeWidth: 0.07
   AimSegments: 64
   AimOrder: 13
+  TargetOutlineColor: {r: 1, g: 0.8392157, b: 0.2509804, a: 1}
+  TargetOutlineWidth: 1
+  RaiseNameOffset: 0.35
+  RaiseNameOrder: 4
   FieldFont: {fileID: 11400000, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
-  NumberOrder: 4
+  NumberOrder: 6
   NumberShader: {fileID: 4800000, guid: 91c064f701d7469b9d6e5f5b570bd115, type: 3}
   NumberOutlineColor: {r: 0.05, g: 0.05, b: 0.03, a: 1}
   NumberOutlineWidth: 0.4

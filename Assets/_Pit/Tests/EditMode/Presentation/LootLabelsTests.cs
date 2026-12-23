@@ -30,7 +30,7 @@ namespace Pit.Tests.Presentation
         private PresentationFrame _frame = null!;
         private EditModeInput _input = null!;
         private LootViews _loot = null!;
-        private LootLabelFactory _factory = null!;
+        private FieldLabelFactory _factory = null!;
         private LootLabels _labels = null!;
         private Entity _group;
         private float _now;
@@ -43,7 +43,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _frame = new PresentationFrame(_sim, _rig);
             _loot = new LootViews(_sim.World, _frame.Watched, _frame.Projection, new LootViewFactory(_rig.Scene, _rig.Config), _rig.Assets, _rig.Destroyer);
-            _factory = new LootLabelFactory(_rig.Scene, _rig.Config, new PixelTextFactory(_rig.Config), _rig.Destroyer);
+            _factory = new FieldLabelFactory(_rig.Scene, _rig.Config, new PixelTextFactory(_rig.Config), _rig.Destroyer);
             _labels = new LootLabels(_sim.World, _frame.Watched, _frame.Details, _loot, _frame.Projection, _rig.Scene, _rig.Config, _rig.Assets, _rig.NameColors, _factory, _rig.Destroyer);
             _input = new EditModeInput();
             _frame.Controls.Start();

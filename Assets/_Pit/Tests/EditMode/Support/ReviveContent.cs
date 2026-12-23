@@ -16,6 +16,8 @@ namespace Pit.Tests.Support
         public const string ReadScroll = "read_resurrection";
         /// <summary>From the user's edge to the place the body lies at.</summary>
         public const float Range = 5f;
+        /// <summary>The scroll's, measured the same way.</summary>
+        public const float ScrollRange = 2f;
         public const int ImpactTicks = 20;
         public const int ManaCost = 40;
         public const int Percent = 30;
@@ -41,7 +43,7 @@ namespace Pit.Tests.Support
                     new SkillLevelDefinition { Level = 8, GoldCost = 2000, CooldownTicks = 600, ManaCost = ManaCost, RevivePercent = 60 },
                 },
             });
-            content.Skills.Add(new SkillDefinition { Key = ReadScroll, Target = SkillTarget.FallenAlly, Kind = SkillKind.Magic, Range = 2f, CooldownTicks = 600, RevivePercent = Percent });
+            content.Skills.Add(new SkillDefinition { Key = ReadScroll, Target = SkillTarget.FallenAlly, Kind = SkillKind.Magic, Range = ScrollRange, CooldownTicks = 600, RevivePercent = Percent });
             content.Items.Add(new ItemDefinition { Key = Scroll, Kind = ItemKind.Consumable, MaxStack = 20, Price = 200, UseSkill = ReadScroll, UseTrigger = ConsumableTrigger.FallenMember });
             return content;
         }

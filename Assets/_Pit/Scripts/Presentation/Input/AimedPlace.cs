@@ -6,7 +6,8 @@ namespace Pit.Presentation.Input
 {
     /// <summary>
     /// Where an aimed skill would go now, local to the watched location, in tiles: how far it reaches from its user's center
-    /// and the ground it would hit, a circle or a cone from the user. Two equal ones look the same.
+    /// and the ground it would hit, a circle or a cone from the user, or none when it is aimed at a unit. Two equal ones look
+    /// the same.
     /// </summary>
     public readonly struct AimedPlace : IEquatable<AimedPlace>
     {
@@ -24,6 +25,11 @@ namespace Pit.Presentation.Input
         public readonly float HalfAngle;
         /// <summary>A wall stands in a shot's way to the place, so the simulation would refuse the use.</summary>
         public readonly bool IsBlocked;
+
+        /// <summary>Only how far it reaches: a circle of no size at the user's center, which shows nothing.</summary>
+        public AimedPlace(float2 user, float range) : this(user, range, user, 0f, false)
+        {
+        }
 
         /// <summary>A circle.</summary>
         public AimedPlace(float2 user, float range, float2 center, float radius, bool isBlocked)

@@ -526,16 +526,7 @@ namespace Pit.Tests.PlayMode
             Shoot("26-field-loot");
 
             var details = _game.Container.Resolve<FieldDetails>();
-            InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState(Key.LeftAlt));
-            // Longer than a tap, so letting go leaves nothing switched on.
-            float released = Time.realtimeSinceStartup + _game.Container.Resolve<PresentationConfig>().DetailsTapSeconds * 2f;
-            while (Time.realtimeSinceStartup < released)
-            {
-                yield return null;
-            }
-
-            yield return Frames(2);
-            Assert.That(details.IsShown, Is.True, "Alt shows the details");
+            yield return HoldAlt();
             Assert.That(LootNames(), Is.GreaterThanOrEqualTo(labelled), "a name over every item dropped");
             Shoot("27-field-details");
 
@@ -749,6 +740,77 @@ namespace Pit.Tests.PlayMode
             yield return Step(ClearSeconds);
             Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(hero, out _), Is.True, "the hero stands");
             Assert.That(bodies.Count, Is.Zero, "where its body lay");
+        }
+
+        /// <summary>
+        /// Two dead members side by side, the front one's frame over the other's figure, and the cursor on the one behind, then
+        /// on the front one: each is outlined and named, since the hero, a healer on manual control, aims its resurrection,
+        /// whose reach is a ring around it. Then the one
+        /// behind again at the default zoom, an item beside it, with Alt held: its name among the loot's; and from as far as the
+        /// camera goes. The front one lies mirrored. Staged as
+        /// <see cref="Areas"/>, the camera as close as it goes before; the hero is put back after, the two and the item are
+        /// taken away.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator BodyToRaise()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
+            ZoomIn();
+            yield return StageFight(hero);
+            var entityManager = _game.World.EntityManager;
+            var previous = entityManager.GetComponentData<Control>(hero);
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    entityManager.SetComponentData(hero, previous);
+                }
+            };
+            entityManager.SetComponentData(hero, new Control { Mode = ControlMode.Manual });
+            var front = LayDeadMember(hero, "In front", OnScreen(0.9f, -0.2f));
+            var behind = LayDeadMember(hero, "Behind", OnScreen(1.1f, 0.4f));
+            SetMana(hero, 100);
+            // An earlier stop may have used the skill.
+            entityManager.GetBuffer<SkillCooldown>(hero).Clear();
+            yield return _game.NextTick();
+            yield return Frames(2);
+            Assert.That(_game.Container.Resolve<Bodies>().TryGetViewOf(front, out var frontView), Is.True, "its body is drawn");
+            _game.Container.Resolve<UnitAnimator>().Lie(frontView!, Facing.Left, isFalling: false, Time.time);
+            int slot = AimToRaise(hero);
+
+            yield return PointAtBody(hero, slot, behind);
+            Shoot("76-body-raise-behind");
+            yield return PointAtBody(hero, slot, front);
+            Shoot("77-body-raise-front");
+
+            var rig = _game.Container.Resolve<CameraRig>();
+            var config = _game.Container.Resolve<PresentationConfig>();
+            // ZoomIn's tear-down puts it back.
+            rig.Zoom((config.DefaultZoom - rig.CurrentZoom) / config.ZoomStep);
+            yield return Step(SettleSeconds);
+            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            // The game stands still from here on, so the hero doesn't take it.
+            var item = Drop(hero, contentQuery.GetSingleton<ContentDatabase>().Blob.Value.Items[0].Id, 1, OnScreen(1.7f, 0.5f));
+            _restore += () =>
+            {
+                if (entityManager.Exists(item))
+                {
+                    entityManager.DestroyEntity(item);
+                }
+            };
+            yield return HoldAlt();
+            yield return PointAtBody(hero, slot, behind);
+            Assert.That(LootNames(), Is.GreaterThanOrEqualTo(2), "the item's name and the body's");
+            Shoot("78-body-raise-loot-names");
+            InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState());
+            yield return Frames(3);
+
+            rig.Zoom((config.MaxZoom - rig.CurrentZoom) / config.ZoomStep);
+            yield return Step(SettleSeconds);
+            yield return PointAtBody(hero, slot, behind);
+            Shoot("79-body-raise-far");
         }
 
         /// <summary>
@@ -1750,6 +1812,110 @@ namespace Pit.Tests.PlayMode
         private void BecomeArcher(Entity hero)
         {
             Become(hero, StartsWithBow, "a class that starts with a weapon that shoots");
+        }
+
+        /// <summary>Alt goes down and stays so, longer than a tap, so letting go leaves nothing switched on: the field's details are shown.</summary>
+        private IEnumerator HoldAlt()
+        {
+            InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState(Key.LeftAlt));
+            float held = Time.realtimeSinceStartup + _game.Container.Resolve<PresentationConfig>().DetailsTapSeconds * 2f;
+            while (Time.realtimeSinceStartup < held)
+            {
+                yield return null;
+            }
+
+            yield return Frames(2);
+            Assert.That(_game.Container.Resolve<FieldDetails>().IsShown, Is.True, "Alt shows the details");
+        }
+
+        /// <summary>The hero aims its resurrection as the first press of its slot does; returns the slot. It must be ready and paid for.</summary>
+        private int AimToRaise(Entity hero)
+        {
+            var (_, _, resurrection) = HealerSkillsOf(hero);
+            var bar = _game.World.EntityManager.GetBuffer<SkillBarSlot>(hero, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            int slot = Array.FindIndex(bar, filled => filled.SkillId == resurrection);
+            Assert.That(slot, Is.GreaterThanOrEqualTo(0), "the skill is on the bar");
+            var aiming = _game.Container.Resolve<Aiming>();
+            Assert.That(aiming.IsAimed(bar[slot]), Is.True, "a body lies here to point at");
+            aiming.Begin(hero, slot, bar[slot]);
+            return slot;
+        }
+
+        /// <summary>
+        /// The cursor on a dead member's drawn body, which is outlined. As in <see cref="Aim"/> the picture is taken before the next
+        /// frame draws, in which the mouse, wherever it is, moves the cursor.
+        /// </summary>
+        /// <param name="slot">The aimed slot that raises (<see cref="AimToRaise"/>).</param>
+        private IEnumerator PointAtBody(Entity hero, int slot, Entity member)
+        {
+            var container = _game.Container;
+            Assert.That(container.Resolve<Aiming>().IsAt(hero, slot), Is.True, "still aimed");
+            Assert.That(container.Resolve<Bodies>().TryGetViewOf(member, out var view), Is.True, "its body is drawn");
+            var scene = container.Resolve<PresentationScene>();
+            // The middle of the lying figure: 20 pixels up of its frame's 116.
+            var middle = view!.Position + new Vector3(0f, 20f / 128f, 0f);
+            container.Resolve<Aiming>().Point(scene.Camera.WorldToScreenPoint(scene.ViewRoot.TransformPoint(middle)), isOverUi: false);
+            yield return null;
+            Assert.That(container.Resolve<AimedUnitHighlight>().Shown, Is.EqualTo(member), "the one under the cursor is outlined");
+        }
+
+        /// <summary>
+        /// A setup shortcut: a new character of the hero's class, dead, in the hero's group, its body at this offset from the hero:
+        /// all that a member that died there leaves. The tear-down takes it away.
+        /// </summary>
+        private Entity LayDeadMember(Entity hero, string name, float2 offset)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var rules = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
+            using var decisions = entityManager.CreateEntityQuery(ComponentType.ReadOnly<DecisionRules>());
+            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            using var ids = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
+            var content = contentQuery.GetSingleton<ContentDatabase>().Blob;
+            ref var characterClass = ref content.Value.Classes[content.Value.FindClass(entityManager.GetComponentData<Character>(hero).ClassId)];
+            var config = rules.GetSingleton<SimConfig>();
+            ulong id = ids.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
+            var look = content.Value.Appearance.RollFor(id, config.RandomSeed);
+            var stats = entityManager.GetComponentData<BaseStats>(hero).Value;
+            var place = entityManager.GetComponentData<LocalTransform>(hero).Position.xy + offset;
+            int location = entityManager.GetSharedComponent<LocationId>(hero).Index;
+            var group = entityManager.GetComponentData<GroupMember>(hero).Group;
+
+            using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
+            var member = new CharacterFactory(commands, content).CreateNew(id, name, ref characterClass, stats, look, config, decisions.GetSingleton<DecisionRules>());
+            commands.SetComponent(member, new GroupMember { Group = group });
+            commands.AppendToBuffer(group, new GroupMemberEntry { Character = member });
+            // Fall reads nothing, so it gets no lookup.
+            new FallenMembers(commands, default).Fall(member, clock.GetSingleton<SimClock>().Tick, location, place);
+            commands.Playback(entityManager);
+            _restore += () =>
+            {
+                if (!entityManager.Exists(member))
+                {
+                    return;
+                }
+
+                if (entityManager.Exists(group))
+                {
+                    var members = entityManager.GetBuffer<GroupMemberEntry>(group);
+                    for (int i = members.Length - 1; i >= 0; i--)
+                    {
+                        if (members[i].Character == member)
+                        {
+                            members.RemoveAt(i);
+                        }
+                    }
+                }
+
+                var body = entityManager.GetComponentData<Fallen>(member).Body;
+                if (entityManager.Exists(body))
+                {
+                    entityManager.DestroyEntity(body);
+                }
+
+                entityManager.DestroyEntity(member);
+            };
+            return member;
         }
 
         /// <summary>
@@ -3081,7 +3247,7 @@ namespace Pit.Tests.PlayMode
             return Entity.Null;
         }
 
-        /// <summary>The names of ground items drawn now.</summary>
+        /// <summary>The names on their plates drawn now: the ground items' and that of the body a click would raise.</summary>
         private int LootNames()
         {
             int count = 0;

@@ -64,7 +64,8 @@ namespace Pit.Tests.Support
                 Pointer = new WorldPointer(Rig.Scene, Projection, Watched, Units);
                 Aiming = new Aiming(Sim.World, Watched, Selection, CharacterOrders, Controls, Pointer);
                 AimedPlaces = new AimedPlaceReader(Sim.World, Watched, Units, Projection, Pointer, Aiming);
-                Strike = new AimedStrike(Aiming, AimedPlaces, CharacterOrders, Rejections);
+                AimedUnits = new AimedUnitReader(Sim.World, Pointer, Aiming);
+                Strike = new AimedStrike(Aiming, AimedPlaces, AimedUnits, CharacterOrders, Rejections);
                 _rosterClock = new WrittenWorldClock(Sim);
                 var reads = new CharacterReads(Sim.World);
                 Roster = reads.CreateRoster(Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), Load);
@@ -118,6 +119,8 @@ namespace Pit.Tests.Support
         public Aiming Aiming { get; } = null!;
 
         public AimedPlaceReader AimedPlaces { get; } = null!;
+
+        public AimedUnitReader AimedUnits { get; } = null!;
 
         public AimedStrike Strike { get; } = null!;
 
