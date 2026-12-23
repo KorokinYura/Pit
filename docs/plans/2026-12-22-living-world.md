@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura 2026-12-22 (PR #71). M1 (wind) merged 2026-12-23 (PR #77). M2 (meadow grass) is in work (draft PR #84): the look agreed by Yura, Task 1 (the speed probe) done 2026-12-23, its cost put to Yura; Tasks 2 and 3 next. M3 (water) is an outline, detailed with Yura before it starts.
+**Status:** approved by Yura 2026-12-22 (PR #71). M1 (wind) merged 2026-12-23 (PR #77). M2 (meadow grass) is in work (draft PR #84): the look agreed by Yura, Task 1 (the speed probe) done 2026-12-23, its cost accepted by Yura; Tasks 2 and 3 next. M3 (water) is an outline, detailed with Yura before it starts.
 
 **Goal:** Grass, trees and water move: a light wind sways every plant, meadow grass parts under whoever walks through it, and ponds ripple.
 
@@ -183,13 +183,16 @@ The plan's first idea, three strips to a line of cells and a 512×512 press text
 | Bands of 16, list of stamps | +0.48 ±0.13 and +0.31 ±0.12 ms | +0.23 ±0.08 ms |
 | Bands of 32, list of stamps | +0.22 ±0.11 ms | |
 
-- The gate was 0.2 ms. The best way, bands of 16 near and 32 at the wide zoom, stands at that limit and isn't proven under it. **Asked Yura (2026-12-23, 17:50):** go on with the meadows as on the map (recommended; `FrameCeilingMs` stays, measured again at Task 4), smaller meadows, or first savings elsewhere.
+- The gate was 0.2 ms. The best way, bands of 16 near and 32 at the wide zoom, stands at that limit and isn't proven under it. **Yura (2026-12-23, 17:47):** the meadows stay as on the map, at about 0.2 ms in the biggest brawl. `FrameCeilingMs` stays; measured again at Task 4.
 - Nearly all of it is the render call, about 4 µs for every strip on the screen (67 of 16 at `MaxZoom`, 34 of 32; 32 at the default zoom); SetPass calls don't grow. The graphics card: a full screen of waist-high grass 0.59 ms.
 - A mesh is sorted by the middle of its bounds; 0.000004 units decide. On an exact tie units, arrows, fences, boulders and trees were drawn over the strip.
 - For the real code: mix the bits of `math.hash`, or the choice of clumps shows diagonal stripes; the brawl reached 875 stamps, those left behind included. The probe's code is kept as a patch in the project files (`/mnt/project-files/living-world/m2/probe/`): a source of ideas, not to be copied unread.
 
 **Seen on the probe's pictures (2026-12-23), for the tasks below:**
-- A meadow's outline follows its cells like the teeth of a saw. Clumps on the outer cells are left out at random, more toward the outside, and the cells' corners are cut, so the edge frays (Task 3).
+- A meadow's outline follows its cells like the teeth of a saw, and so does the border between the knee-high and the waist-high grass. **Yura (2026-12-23, 17:49):** the corners are too sharp at both. So not the cell but a soft share decides, at each clump's own foot (Task 3; the script of the picture shown to him: `/mnt/project-files/living-world/m2/edge.py`, the numbers go to `PresentationConfig`):
+  - the share of meadow around the foot: every cell within 1.35 cells counts with the weight (1 − d²)², d its distance as a share of that; a clump stands where the share, plus smooth noise of ±0.17 (22×13 art pixels) and ±0.08 of its own, is above a half, so corners round off and edges fray; never on a blocked cell, a road or dirt. The same share for the high cells, with ±0.15 and ±0.1, decides between waist-high and knee-high;
+  - heights slope: a clump at the outer edge has 0.55 of its height, growing inward; a waist-high one at the inner border 0.62, and the knee-high ones beside it grow a little. The clump's quad gets lower, as under a press, so no other sprites are needed;
+  - the wheat keeps its straight sides along the fence: its share is the cell itself, with a little of the noise.
 - A cell with a bush or a small prop leaves a dark notch in the grass. Inside a meadow only what blocks stays (boulders, fences, trees), and the grass in front of it covers its foot, which is right (Task 4).
 - In waist-high grass and wheat a rat, loot and a body were hardly seen although the grass was pressed, and the dents had hard, dark edges like holes. Under what lies and around beasts the blades go down to a few pixels as far toward the viewer as the blades are high; the dent's edge is soft (the press is read at both ends of a clump's root and goes from one to the other), and the blades in it don't darken much (Task 5: pictures of a rat, a wolf, a body and an item in all three kinds, looked at before the commit).
 
