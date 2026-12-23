@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`.
 
-**Status:** done and merged (PR #86, 2026-12-23).
+**Status:** done and merged (PR #86, 2026-12-23). Yura saw Task 1's pictures and changed it the same day: a yellow outline instead of the light (Task 2), and the skill or the scroll is pressed first, the body picked after it (Task 3). Where they differ, Tasks 2 and 3 replace what Task 1 and the Decisions say. The same choice of a target for skills on one enemy and for the heal is a plan of its own (`2026-12-23-target-aiming.md`).
 
 **Goal:** before the player presses the key of a resurrection or its scroll, the game shows whom the press raises, and two bodies side by side can be told apart by the cursor.
 
