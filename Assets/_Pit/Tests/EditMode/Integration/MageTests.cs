@@ -155,7 +155,7 @@ namespace Pit.Tests.Integration
 
         private SimTestWorld NewSim(bool decisions)
         {
-            return new SimTestWorld(new MageContent().Create(RatHealth), decisions: decisions, enemyDecisions: false);
+            return new SimTestWorld(new ShippedContent().CreateOnTestMaps(RatHealth), decisions: decisions, enemyDecisions: false);
         }
 
         /// <summary>A mage, after the starter class a new game asks for first.</summary>

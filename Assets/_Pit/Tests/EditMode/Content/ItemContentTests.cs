@@ -400,7 +400,7 @@ namespace Pit.Tests.Content
                 ("rusty_sword", WeaponType.OneHandedSword), ("iron_sword", WeaponType.OneHandedSword), ("long_sword", WeaponType.OneHandedSword),
                 ("great_axe", WeaponType.TwoHandedAxe), ("wooden_shield", WeaponType.Shield),
                 ("short_bow", WeaponType.PhysicalBow), ("rune_bow", WeaponType.MagicBow),
-                ("wooden_staff", WeaponType.OneHandedStaff),
+                ("wooden_staff", WeaponType.OneHandedStaff), ("wooden_wand", WeaponType.Wand),
             };
             var armor = new (string Key, ArmorType Type)[]
             {
@@ -475,7 +475,7 @@ namespace Pit.Tests.Content
             {
                 ref var skill = ref content.Skills[i];
                 bool isBound = skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
-                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack) || skill.Id == new ContentId("resurrection")), $"skill {i} bound: these, the shots (ArcherContent, MageContent) and the resurrection (its scroll needs nothing)");
+                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack) || skill.Id == new ContentId("heal") || skill.Id == new ContentId("resurrection")), $"skill {i} bound: these, the shots (ArcherContent, MageContent) and the healer's skills (HealerContent; the scroll of its resurrection needs nothing)");
             }
         }
 
@@ -877,7 +877,7 @@ namespace Pit.Tests.Content
             Assert.That(taunted.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.DamageDealt, -50, 0) }));
         }
 
-        /// <summary>Resurrection ships with no class yet: the healer learns it (Plan 06 M7 Task 6).</summary>
+        /// <summary>The healer's second skill (HealerContent); levels 2 and 3 only raise the share.</summary>
         [Test]
         public void Resurrection_ShippedValues()
         {
@@ -1118,6 +1118,59 @@ namespace Pit.Tests.Content
             Assert.That(staff.BasicAttackSkillId.IsNone, Is.True, "a staff doesn't shoot");
             Assert.That(staff.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.MagicAttack, 4, 0) }));
             Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(staff.Id), Is.True, "the general store sells it");
+        }
+
+        /// <summary>
+        /// The healer's first version (Yura, 2026-12-23; every number a placeholder): no starter class, the mage's stats with more
+        /// health, it starts with the Wooden wand and the Cloth armor and holds its basic attack, the warrior's slash, back. It
+        /// knows the Heal, the Resurrection (Resurrection_ShippedValues) and the Holy bolt from the hire, in this order, all with a
+        /// wand only; the heal grows with its magic attack and the bolt, the mage's Spark, costs no mana.
+        /// </summary>
+        [Test]
+        public void HealerContent()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindClass(new ContentId("healer"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "healer ships");
+            ref var healer = ref content.Classes[index];
+            ref var mage = ref content.Classes[content.FindClass(new ContentId("elemental_mage"))];
+            Assert.That((healer.IsStarter, healer.HoldsBackBasicAttack), Is.EqualTo((false, true)));
+            var (stats, growth) = (mage.BaseStats, mage.GrowthPerLevel);
+            (stats.MaxHp, growth.MaxHp) = (80, 8);
+            Assert.That((healer.BaseStats, healer.GrowthPerLevel), Is.EqualTo((stats, growth)), "the rest is the mage's");
+            Assert.That(healer.BodyRadius, Is.EqualTo(mage.BodyRadius));
+            Assert.That(healer.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
+            Assert.That(healer.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EquivalentTo(new[] { new ContentId("wooden_wand"), new ContentId("cloth_armor") }));
+            Assert.That(healer.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), new ContentId("heal"), new ContentId("resurrection"), new ContentId("holy_bolt") }));
+            Assert.That(healer.Learnable.Length, Is.Zero);
+            for (int i = 1; i < healer.SkillIds.Length; i++)
+            {
+                Assert.That(content.Skills[content.FindSkill(healer.SkillIds[i])].Weapons, Is.EqualTo(WeaponType.Wand), $"skill {i}");
+            }
+
+            ref var heal = ref content.Skills[content.FindSkill(new ContentId("heal"))];
+            Assert.That((heal.Target, heal.Range, heal.Kind, heal.ImpactTicks, heal.MaxLevel, heal.EffectId.IsNone), Is.EqualTo((SkillTarget.Ally, 5f, SkillKind.Magic, 8, 3, true)));
+            ref var bolt = ref content.Skills[content.FindSkill(new ContentId("holy_bolt"))];
+            Assert.That((bolt.Target, bolt.Range, bolt.Kind, bolt.ImpactTicks, bolt.MaxLevel, bolt.EffectId.IsNone), Is.EqualTo((SkillTarget.Enemy, 5f, SkillKind.Magic, 3, 3, true)));
+            Assert.That((bolt.ProjectileSpeed, bolt.AreaRadius, bolt.HitCount), Is.EqualTo((10f, 0f, 1)));
+            for (int level = 1; level <= 3; level++)
+            {
+                ref var healing = ref heal.AtLevel(level);
+                Assert.That((healing.HealMagicPercent, healing.HealPercent, healing.HealAmount), Is.EqualTo((120 + 30 * level, 0, 0)), $"heal level {level}");
+                Assert.That((healing.ManaCost, healing.CooldownTicks), Is.EqualTo((15, 30)), $"heal level {level}");
+                ref var shot = ref bolt.AtLevel(level);
+                Assert.That((shot.MagicDamagePercent, shot.DamagePercent, shot.ManaCost, shot.CooldownTicks), Is.EqualTo((60 + 10 * level, 0, 0, 15)), $"holy_bolt level {level}");
+            }
+
+            Assert.That((NeedsOf(heal.AtLevel(2).Needs), NeedsOf(heal.AtLevel(3).Needs)), Is.EqualTo(((4, 400, true), (7, 1000, true))));
+            Assert.That((NeedsOf(bolt.AtLevel(2).Needs), NeedsOf(bolt.AtLevel(3).Needs)), Is.EqualTo(((3, 200, true), (6, 600, true))));
+
+            ref var wand = ref content.Items[ItemIndex(ref content, "wooden_wand")];
+            Assert.That((wand.Weapon, wand.Equipment, wand.Rank, wand.Price), Is.EqualTo((WeaponType.Wand, EquipmentType.OneHandedWeapon, 0, 300)));
+            Assert.That(wand.BasicAttackSkillId.IsNone, Is.True, "a wand doesn't shoot");
+            Assert.That(wand.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.MagicAttack, 4, 0) }));
+            Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(wand.Id), Is.True, "the general store sells it");
         }
 
         /// <summary>

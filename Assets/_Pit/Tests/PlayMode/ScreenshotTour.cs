@@ -437,9 +437,11 @@ namespace Pit.Tests.PlayMode
         public IEnumerator Tavern()
         {
             yield return ShootBuildingWindow(BuildingKind.Tavern, WindowId.Tavern, "11-tavern");
-            var rows = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Tavern.TavernView>().ClassRows;
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Tavern.TavernView>();
+            view.ClassScroll.content.anchoredPosition = new Vector2(0f, view.ClassScroll.content.sizeDelta.y);
+            yield return Frames(3);
             Pit.UI.Tavern.ClassRowView? last = null;
-            foreach (var row in rows)
+            foreach (var row in view.ClassRows)
             {
                 last = row.gameObject.activeSelf ? row : last;
             }
@@ -724,6 +726,25 @@ namespace Pit.Tests.PlayMode
             yield return Step(ClearSeconds);
             Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(hero, out _), Is.True, "the hero stands");
             Assert.That(bodies.Count, Is.Zero, "where its body lay");
+        }
+
+        /// <summary>
+        /// The hero as a character of the content's first class that starts with a heal for an ally (the healer, Plan 06 M7
+        /// Task 6), standing in its starting gear, the camera as close as it goes, its skills on the bar; staged as
+        /// <see cref="Areas"/>, so no blow hides it, but with the interface drawn. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator HealerInField()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
+            ZoomIn();
+            yield return StageFight(hero);
+            _game.Container.Resolve<Canvas>().enabled = true;
+            yield return Frames(3);
+            AssertOpenWindows(0);
+            Shoot("68-healer");
         }
 
         /// <summary>The shot that an upgrade of the content makes burst, just landed on an enemy with others around it; staged as <see cref="Areas"/>.</summary>
@@ -1721,6 +1742,20 @@ namespace Pit.Tests.PlayMode
             for (int i = 0; i < characterClass.SkillIds.Length; i++)
             {
                 if (IsBurst(ref content, characterClass.SkillIds[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool StartsWithAllyHeal(ref ContentBlob content, ref ClassBlob characterClass)
+        {
+            for (int i = 0; i < characterClass.SkillIds.Length; i++)
+            {
+                ref var skill = ref content.Skills[content.FindSkill(characterClass.SkillIds[i])];
+                if (skill.Target == SkillTarget.Ally && skill.Heals)
                 {
                     return true;
                 }

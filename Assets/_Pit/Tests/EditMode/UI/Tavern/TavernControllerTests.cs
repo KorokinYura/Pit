@@ -141,9 +141,9 @@ namespace Pit.Tests.UI.Tavern
         }
 
         /// <summary>
-        /// The shipped classes in the shipped tavern: the warrior first, then the archer and the mage. The archer has its own icon
-        /// and is dimmed until someone is hired; chosen, it shows its numbers and the bow and the armor it starts with, and the
-        /// hire is allowed.
+        /// The shipped classes in the shipped tavern: the warrior first, then the archer and the mage, the healer below the rows
+        /// shown (Tavern_ListsHealer). The archer has its own icon and is dimmed until someone is hired; chosen, it shows its
+        /// numbers and the bow and the armor it starts with, and the hire is allowed.
         /// </summary>
         [Test]
         public void Tavern_ListsArcher()
@@ -199,6 +199,33 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.Headers[1].text, Is.EqualTo("Elemental mage, level 1"));
             Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "70", "8", "2", "16", "2" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(MageContent.WoodenStaff), Item(MageContent.ClothArmor) }));
+            Assert.That(view.Hire.interactable, Is.True);
+        }
+
+        /// <summary>The healer's row, the fourth, one row down the list, with its own icon; chosen, its numbers and the wand and the armor it starts with.</summary>
+        [Test]
+        public void Tavern_ListsHealer()
+        {
+            _stage.Dispose();
+            _stage = null!;
+            _stage = new GroupPanelStage(hasWindows: true, content: new ShippedContent().Create());
+            Frame();
+            var view = Open();
+            view.ClassScroll.content.anchoredPosition = new Vector2(0f, view.ClassPitch);
+            Frame();
+            var healer = Row(view, new ContentId(HealerContent.Healer));
+
+            Assert.That((healer.Name.text, healer.Icon.sprite.name), Is.EqualTo(("Healer", HealerContent.Healer)));
+            Assert.That(healer.Starter.gameObject.activeSelf, Is.False);
+
+            Sim.Hire("Mira", "warrior");
+            Frame();
+            _stage.Click(healer.Button);
+            Frame();
+
+            Assert.That(view.Headers[1].text, Is.EqualTo("Healer, level 1"));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "80", "8", "2", "16", "2" }));
+            Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(HealerContent.WoodenWand), Item(HealerContent.ClothArmor) }));
             Assert.That(view.Hire.interactable, Is.True);
         }
 

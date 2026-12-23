@@ -148,10 +148,12 @@ namespace Pit.Sim.Content
         public int MaxTargets;
         public string? Effect;
         public int EffectChancePermille = 1000;
-        /// <summary>Percent of each target's MaxHp restored at once (0…100); adds to <see cref="HealAmount"/>.</summary>
+        /// <summary>Percent of each target's MaxHp restored at once (0…100); adds to <see cref="HealAmount"/> and <see cref="HealMagicPercent"/>.</summary>
         public int HealPercent;
-        /// <summary>HP restored to each target at once (≥ 0); adds to <see cref="HealPercent"/>.</summary>
+        /// <summary>HP restored to each target at once (≥ 0); adds to <see cref="HealPercent"/> and <see cref="HealMagicPercent"/>.</summary>
         public int HealAmount;
+        /// <summary>Percent of the user's MagicAttack restored to each target at once (≥ 0, may be above 100); adds to <see cref="HealPercent"/> and <see cref="HealAmount"/>.</summary>
+        public int HealMagicPercent;
         /// <summary>
         /// Percent of each target's MaxMana restored at once (0…100); above 0 only on an active Self, Ally or Group skill.
         /// </summary>
@@ -206,6 +208,7 @@ namespace Pit.Sim.Content
             MagicDamagePercent = MagicDamagePercent,
             HealPercent = HealPercent,
             HealAmount = HealAmount,
+            HealMagicPercent = HealMagicPercent,
             ManaPercent = ManaPercent,
             RevivePercent = RevivePercent,
             PassiveModifiers = PassiveModifiers,
@@ -248,6 +251,8 @@ namespace Pit.Sim.Content
         /// <summary>0…100.</summary>
         public int HealPercent;
         public int HealAmount;
+        /// <summary>≥ 0; of the user's MagicAttack.</summary>
+        public int HealMagicPercent;
         /// <summary>0…100; above 0 on every level or on none.</summary>
         public int ManaPercent;
         /// <summary>1…100 on every level of a FallenAlly skill, 0 on any other.</summary>
@@ -257,8 +262,8 @@ namespace Pit.Sim.Content
         /// <summary>A passive's stat changes on this level: level 1's stats, in the same order.</summary>
         public List<StatModifier> PassiveModifiers = new List<StatModifier>();
 
-        /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
-        public bool Heals => HealPercent > 0 || HealAmount > 0;
+        /// <summary>Restores HP: a percent of the target's max HP, a flat amount, a percent of the user's magic attack, or several of them.</summary>
+        public bool Heals => HealPercent > 0 || HealAmount > 0 || HealMagicPercent > 0;
 
         /// <summary>Deals damage: a physical percent, a magic percent, or both.</summary>
         public bool Damages => DamagePercent > 0 || MagicDamagePercent > 0;

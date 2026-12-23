@@ -717,6 +717,7 @@ namespace Pit.UI.Common
             }
         }
 
+        /// <summary>"Restores 30% of maximum health and 5 health and 150% of magic attack as health": only the parts it has.</summary>
         private void AppendHeal(ref SkillLevelBlob level)
         {
             var number = default(NumberText);
@@ -734,6 +735,16 @@ namespace Pit.UI.Common
             if (level.HealAmount > 0)
             {
                 number.AppendWhole(_text, level.HealAmount).Append(" health");
+            }
+
+            if (level.HealMagicPercent > 0)
+            {
+                if (level.HealPercent > 0 || level.HealAmount > 0)
+                {
+                    _text.Append(" and ");
+                }
+
+                number.AppendWhole(_text, level.HealMagicPercent).Append("% of magic attack as health");
             }
         }
 

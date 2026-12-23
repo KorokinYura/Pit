@@ -416,7 +416,7 @@ namespace Pit.Sim.Content
         /// </summary>
         public bool TakesNamedEnemy => Target == SkillTarget.Enemy && !IsAimed;
 
-        /// <summary>Restores HP on every level: a percent of max HP, a flat amount, or both.</summary>
+        /// <summary>Restores HP on every level: see <see cref="SkillLevelBlob.Heals"/>.</summary>
         public bool Heals => Levels[0].Heals;
 
         /// <summary>Deals damage on every level: a physical percent, a magic percent, or both.</summary>
@@ -479,6 +479,8 @@ namespace Pit.Sim.Content
         public int MagicDamagePercent;
         public int HealPercent;
         public int HealAmount;
+        /// <summary>Percent of the user's MagicAttack added to the heal (CombatRules.CalculateHeal).</summary>
+        public int HealMagicPercent;
         /// <summary>Percent of each target's max mana restored at the impact (CombatRules.CalculateManaRestore).</summary>
         public int ManaPercent;
         /// <summary>Percent of its max health and mana a fallen member gets up with (ReviveSystem); 0 for a skill that raises nobody.</summary>
@@ -490,8 +492,8 @@ namespace Pit.Sim.Content
         /// <summary>What raising the skill to this level needs; empty on level 1 (learning's needs are on the class).</summary>
         public SkillNeedsBlob Needs;
 
-        /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
-        public bool Heals => HealPercent > 0 || HealAmount > 0;
+        /// <summary>Restores HP: a percent of the target's max HP, a flat amount, a percent of the user's magic attack, or several of them.</summary>
+        public bool Heals => HealPercent > 0 || HealAmount > 0 || HealMagicPercent > 0;
 
         /// <summary>Deals damage: a physical percent, a magic percent, or both.</summary>
         public bool Damages => DamagePercent > 0 || MagicDamagePercent > 0;

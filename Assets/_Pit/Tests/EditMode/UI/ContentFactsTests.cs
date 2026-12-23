@@ -281,6 +281,15 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Use(Id("bandage")), "Restores 30 health", "Cooldown 3 s");
         }
 
+        /// <summary>A heal that grows with its user's magic attack says so (Plan 06 M7), with the other parts before it, and in the next level's line.</summary>
+        [Test]
+        public void Skill_Heal_PercentOfMagicAttack()
+        {
+            AssertLines(_facts.Skill(Id("magic_heal"), 1), "Restores 150% of magic attack as health", "Range 5", "Costs 15 mana", "Cooldown 3 s");
+            AssertLines(_facts.NextLevel(Id("magic_heal"), 1), "Next level:", "Restores 180% of magic attack as health");
+            AssertLines(_facts.Skill(Id("full_heal")), "Restores 10% of maximum health and 5 health and 150% of magic attack as health", "Cooldown 30 s");
+        }
+
         [Test]
         public void Skill_DebuffWithChance_DamagePerSecondAndChance()
         {
@@ -804,6 +813,17 @@ namespace Pit.Tests.UI
                 Raises = { new SkillLevelDefinition { CooldownTicks = 300, HealPercent = 10, ManaPercent = 25 } },
             });
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5 });
+            content.Skills.Add(new SkillDefinition { Key = "full_heal", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5, HealMagicPercent = 150 });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "magic_heal",
+                Target = SkillTarget.Ally,
+                Range = 5f,
+                CooldownTicks = 30,
+                ManaCost = 15,
+                HealMagicPercent = 150,
+                Raises = { new SkillLevelDefinition { CooldownTicks = 30, ManaCost = 15, HealMagicPercent = 180 } },
+            });
             content.Skills.Add(new SkillDefinition
             {
                 Key = "jab",

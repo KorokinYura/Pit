@@ -1,0 +1,198 @@
+using System.Linq;
+using NUnit.Framework;
+using Pit.Sim.AI;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
+using Pit.Sim.Roster;
+using Pit.Sim.Skills;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Pit.Tests.Support;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.Tests.Integration
+{
+    /// <summary>
+    /// The healer's first version (Plan 06 M7 Task 6) from the hire to the field, on the shipped content: Heal (reach 5) every 3
+    /// seconds, Resurrection (reach 5) every 60 and Holy bolt (reach 5) every 1.5 between them. The groups arrive at the arena's
+    /// entry (1.5, 1.5), bodies are 0.3 in radius, and the rats have 100 000 health and stand still.
+    /// </summary>
+    public sealed class HealerTests
+    {
+        private const string Arena = "arena";
+        private const int RatHealth = 100_000;
+        // The heal of a new healer: 150% of its magic attack, 16 and 4 of the wand.
+        private const int HealedHealth = 30;
+        // From the start of a resurrection's cast through the tick the member stands in, by the skill and the test config.
+        private const int UntilStands = 20 + 1 + 10;
+
+        [Test]
+        public void Healer_NotAStarter()
+        {
+            using var sim = NewSim(decisions: false);
+
+            Assert.That(sim.Hire("first", HealerContent.Healer), Is.EqualTo(Entity.Null));
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { RosterRefusals.NotStarter }));
+
+            Assert.That(HireHealer(sim), Is.Not.EqualTo(Entity.Null), "after a starter class it can be hired");
+        }
+
+        /// <summary>It can use all three at once: it knows them, they are looped on its bar in the class's order, and its wand allows them.</summary>
+        [Test]
+        public void Hire_Healer_ThreeSkillsLooped_InOrder()
+        {
+            using var sim = NewSim(decisions: false);
+            var healer = HireHealer(sim);
+            var layout = default(EquipmentLayout);
+
+            var gear = sim.EntityManager.GetBuffer<EquipmentSlot>(healer);
+            Assert.That(gear[layout.SlotOf(EquipmentSlotKind.MainHand)].ItemId, Is.EqualTo(Id(HealerContent.WoodenWand)));
+            Assert.That(gear[layout.SlotOf(EquipmentSlotKind.Armor)].ItemId, Is.EqualTo(Id(HealerContent.ClothArmor)));
+            Assert.That(gear.AsNativeArray().ToArray().Count(slot => !slot.IsEmpty), Is.EqualTo(2), "nothing else");
+
+            var skills = new[] { HealerContent.Heal, HealerContent.Resurrection, HealerContent.HolyBolt };
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(healer).AsNativeArray().ToArray();
+            Assert.That(bar.Take(3).Select(slot => (slot.SkillId, slot.IsLooped)), Is.EqualTo(skills.Select(skill => (Id(skill), true))));
+            Assert.That(bar.Skip(3).All(slot => slot.SkillId.IsNone && slot.ItemId.IsNone), Is.True);
+            foreach (string skill in skills)
+            {
+                Assert.That((sim.KnownLevel(healer, skill), sim.AreRequirementsMet(healer, skill)), Is.EqualTo((1, true)), skill);
+            }
+
+            Assert.That(sim.EntityManager.GetComponentData<BasicAttackUse>(healer).IsHeldBack, Is.True, "as the mage");
+        }
+
+        /// <summary>A wounded member and a dead one, both in reach: the living first, by the order on its bar.</summary>
+        [Test]
+        public void Healer_HealsBeforeRaising()
+        {
+            using var sim = NewSim(decisions: false);
+            var healer = HireHealer(sim);
+            var wounded = sim.FindCharacter("starter");
+            var dead = sim.Hire("dead", "warrior");
+            sim.SendGroup(sim.CreateGroup(healer, dead, wounded), Arena);
+            Kill(sim, dead);
+            sim.EntityManager.SetComponentData(wounded, new Health { Current = 10 });
+            sim.EnableSystem<CharacterDecisionSystem>();
+
+            var swings = sim.SkillsSwung(healer, 40);
+
+            Assert.That(swings.Take(2), Is.EqualTo(new[] { Id(HealerContent.Heal), Id(HealerContent.Resurrection) }));
+            Assert.That(HealthOf(sim, wounded), Is.GreaterThanOrEqualTo(10 + HealedHealth));
+        }
+
+        /// <summary>Alone, unhurt, with the rat 6.4 from its edge: it walks no nearer than Holy bolt needs and shoots nothing else.</summary>
+        [Test]
+        public void Healer_KeepsDistance()
+        {
+            using var sim = NewSim(decisions: true);
+            var healer = SendHealer(sim);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
+
+            var swings = sim.SkillsSwung(healer, 100);
+
+            Assert.That(swings.Count, Is.GreaterThan(3));
+            Assert.That(swings.Distinct(), Is.EqualTo(new[] { Id(HealerContent.HolyBolt) }), "neither a heal nor the basic attack");
+            Assert.That(EdgeDistance(sim, healer, rat), Is.InRange(4.5f, 5f));
+            Assert.That(HealthOf(sim, rat), Is.LessThan(RatHealth));
+        }
+
+        /// <summary>Its wand in the bag, none of the three can be used, so it neither waits nor heals itself: it walks up and strikes.</summary>
+        [Test]
+        public void Healer_WithoutWand_AttacksByHand()
+        {
+            using var sim = NewSim(decisions: true);
+            var healer = SendHealer(sim);
+            sim.MoveItem(sim.EquipmentOf(healer), default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand), sim.InventoryOf(healer), 0);
+            sim.EntityManager.SetComponentData(healer, new Health { Current = 10 });
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(6.5f, 1.5f));
+
+            var swings = sim.SkillsSwung(healer, 100);
+
+            Assert.That(swings.Distinct(), Is.EqualTo(new[] { Id("slash") }));
+            Assert.That(EdgeDistance(sim, healer, rat), Is.LessThan(0.6f), "at melee range");
+            Assert.That(HealthOf(sim, rat), Is.LessThan(RatHealth));
+        }
+
+        /// <summary>
+        /// A warrior and a healer fight on autobattle and the warrior falls: the healer raises it where it lies, heals it, since it
+        /// got up below its heal threshold, and the warrior fights on.
+        /// </summary>
+        [Test]
+        public void Group_WithHealer_RaisesItsWarrior()
+        {
+            using var sim = NewSim(decisions: true);
+            var healer = HireHealer(sim);
+            var warrior = sim.FindCharacter("starter");
+            sim.SendGroup(sim.CreateGroup(warrior, healer), Arena);
+            sim.SpawnEnemy("rat", Arena, new float2(5.5f, 1.5f));
+            sim.Tick(30);
+            int mana = sim.EntityManager.GetComponentData<Mana>(healer).Current;
+            Kill(sim, warrior);
+
+            for (int tick = 0; tick < 2 * UntilStands && IsFallen(sim, warrior); tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(IsFallen(sim, warrior), Is.False, "it stands");
+            int maxHealth = sim.EntityManager.GetComponentData<FinalStats>(warrior).Value.MaxHp;
+            Assert.That(HealthOf(sim, warrior), Is.EqualTo(maxHealth * 30 / 100));
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(healer).Current, Is.LessThan(mana), "the cast was paid");
+            // It begins the heal in the tick the warrior stands in.
+            var swing = sim.EntityManager.GetComponentData<Swing>(healer);
+            Assert.That((swing.SkillId, swing.Target, swing.StartTick), Is.EqualTo((Id(HealerContent.Heal), warrior, sim.CurrentTick)));
+            sim.Tick(20);
+            Assert.That(HealthOf(sim, warrior), Is.GreaterThanOrEqualTo(maxHealth * 30 / 100 + HealedHealth));
+            Assert.That(sim.SkillsSwung(warrior, 50), Is.Not.Empty, "it fights on");
+        }
+
+        private SimTestWorld NewSim(bool decisions)
+        {
+            return new SimTestWorld(new ShippedContent().CreateOnTestMaps(RatHealth), decisions: decisions, enemyDecisions: false);
+        }
+
+        /// <summary>A healer, after the starter class a new game asks for first.</summary>
+        private Entity HireHealer(SimTestWorld sim)
+        {
+            return sim.HireAfterStarter("healer", HealerContent.Healer);
+        }
+
+        private Entity SendHealer(SimTestWorld sim)
+        {
+            var healer = HireHealer(sim);
+            sim.SendGroup(sim.CreateGroup(healer), Arena);
+            return healer;
+        }
+
+        private void Kill(SimTestWorld sim, Entity character)
+        {
+            sim.RequestDamage(character, 100_000);
+            sim.Tick();
+            Assert.That(IsFallen(sim, character), Is.True, "precondition: dead");
+        }
+
+        private bool IsFallen(SimTestWorld sim, Entity character)
+        {
+            return sim.EntityManager.IsComponentEnabled<Fallen>(character);
+        }
+
+        private int HealthOf(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+        }
+
+        private float EdgeDistance(SimTestWorld sim, Entity unit, Entity other)
+        {
+            float radii = sim.EntityManager.GetComponentData<BodyRadius>(unit).Value + sim.EntityManager.GetComponentData<BodyRadius>(other).Value;
+            return math.distance(sim.LocalPosition(unit), sim.LocalPosition(other)) - radii;
+        }
+
+        private ContentId Id(string key)
+        {
+            return new ContentId(key);
+        }
+    }
+}

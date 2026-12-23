@@ -112,6 +112,9 @@ namespace Pit.Sim.AI
         /// <summary>The members a Group or Ally skill reaches, from this context's lookups.</summary>
         public GroupReach Reach => new GroupReach(new LivingUnits(Teams, Dead, Entities), Transforms, Radii, Entities);
 
+        /// <summary>Which of two members a heal goes to first, from this context's lookups.</summary>
+        public HealthShares HealthShares => new HealthShares(Healths, Stats, PersistentIds);
+
         public UnitBody Body(Entity unit)
         {
             return new UnitBody(Transforms[unit].Position.xy, Radii[unit].Value);

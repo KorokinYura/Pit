@@ -302,7 +302,7 @@ namespace Pit.Sim.Combat
 
             if (level.Heals)
             {
-                int amount = rules.CalculateHeal(_finalStats[target].Value.MaxHp, level.HealPercent, level.HealAmount);
+                int amount = rules.CalculateHeal(_finalStats[target].Value.MaxHp, level.HealPercent, level.HealAmount, origin.Stats.MagicAttack, level.HealMagicPercent);
                 var heal = commands.CreateEntity(_healArchetype);
                 commands.SetComponent(heal, new HealRequest { Target = target, Source = origin.User, Amount = amount });
             }

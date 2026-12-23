@@ -65,7 +65,7 @@ namespace Pit.Sim.Content
                 RejectBadManaCost(definition, first, 1);
                 if (first.Heals && definition.IsUsedOnEnemies)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' heals {definition.HealPercent}% + {definition.HealAmount}, but a skill used on enemies heals nobody.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' heals {definition.HealPercent}% + {definition.HealAmount} + {definition.HealMagicPercent}% of magic attack, but a skill used on enemies heals nobody.");
                 }
 
                 if (first.RestoresMana && (definition.IsPassive || definition.IsUsedOnEnemies))
@@ -229,18 +229,18 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// One check for every level, level 1 included: its needs and values are never negative, its heal, mana and
-        /// revive percents are at most 100, and the character level it needs is at least the previous level's (level 1 needs
+        /// One check for every level, level 1 included: its needs and values are never negative, its heal (of max
+        /// health), mana and revive percents are at most 100, and the character level it needs is at least the previous level's (level 1 needs
         /// none of its own: 1).
         /// </summary>
         private void RejectBadLevelNumbers(string skillKey, SkillLevelDefinition values, int level, int previousLevel)
         {
             bool badNeeds = values.Level < previousLevel || values.GoldCost < 0;
-            bool badValues = values.CooldownTicks < 0 || values.DamagePercent < 0 || values.MagicDamagePercent < 0 || values.HealAmount < 0 || values.EffectPowerPercent < 0;
+            bool badValues = values.CooldownTicks < 0 || values.DamagePercent < 0 || values.MagicDamagePercent < 0 || values.HealAmount < 0 || values.HealMagicPercent < 0 || values.EffectPowerPercent < 0;
             bool badShares = values.HealPercent < 0 || values.HealPercent > 100 || values.ManaPercent < 0 || values.ManaPercent > 100 || values.RevivePercent < 0 || values.RevivePercent > 100;
             if (badNeeds || badValues || badShares)
             {
-                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{skillKey}' level {level} needs character level {values.Level} (at least the previous level's {previousLevel}) and gold {values.GoldCost}; its gold, cooldown, damage percents, heal and effect power must be ≥ 0, its heal, mana and revive percents 0…100.");
+                throw new ArgumentOutOfRangeException(nameof(values), $"Skill '{skillKey}' level {level} needs character level {values.Level} (at least the previous level's {previousLevel}) and gold {values.GoldCost}; its gold, cooldown, damage percents, flat heal, heal percent of magic attack and effect power must be ≥ 0, its other heal percent and its mana and revive percents 0…100.");
             }
         }
 
@@ -292,6 +292,7 @@ namespace Pit.Sim.Content
                 || raise.MagicDamagePercent != previous.MagicDamagePercent
                 || raise.HealPercent != previous.HealPercent
                 || raise.HealAmount != previous.HealAmount
+                || raise.HealMagicPercent != previous.HealMagicPercent
                 || raise.ManaPercent != previous.ManaPercent
                 || raise.RevivePercent != previous.RevivePercent
                 || raise.EffectPowerPercent != previous.EffectPowerPercent;
@@ -316,6 +317,7 @@ namespace Pit.Sim.Content
             level.MagicDamagePercent = definition.MagicDamagePercent;
             level.HealPercent = definition.HealPercent;
             level.HealAmount = definition.HealAmount;
+            level.HealMagicPercent = definition.HealMagicPercent;
             level.ManaPercent = definition.ManaPercent;
             level.RevivePercent = definition.RevivePercent;
             level.EffectPowerPercent = definition.EffectPowerPercent;

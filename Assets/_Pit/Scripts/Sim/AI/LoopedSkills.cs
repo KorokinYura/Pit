@@ -19,8 +19,8 @@ namespace Pit.Sim.AI
         /// The first looped skill-bar slot that is worth using now: a usable skill (a Self buff the character lacks, a Self
         /// heal or mana restore when the character is below its heal or mana threshold, a Group skill of these when any
         /// living member of the group lacks the effect or is below its threshold, an Ally one for a group member in range
-        /// that needs it, a FallenAlly one for a dead member it can raise from here (RaiseTargets), or a skill used on enemies on
-        /// the target its reach covers, a shot's line included; one that hits
+        /// that needs it (for a heal, the most wounded), a FallenAlly one for a dead member it can raise from here
+        /// (RaiseTargets), or a skill used on enemies on the target its reach covers, a shot's line included; one that hits
         /// every enemy around or in front too, so a single enemy is enough for it) or a consumable whose trigger holds (see
         /// TryUseConsumable). A unit "lacks" a buff when it holds neither the effect nor one of its exclusive group at the
         /// level the use counts at or higher (DecisionContext.WantsEffect), so a buff the swing start would refuse is skipped
@@ -294,8 +294,9 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The first member of the character's group (itself included) in range and alive here (GroupReach) that the skill
-        /// is worth using on (IsWanted).
+        /// Of the members of the character's group (itself included) in range and alive here (GroupReach) that the skill is
+        /// worth using on (IsWanted, so a heal by each one's own threshold): the one with the lowest health share (HealthShares)
+        /// for a skill that heals, the first in the group's order for one that doesn't.
         /// </summary>
         private bool TryFindAllyInNeed(Entity character, ref SkillBlob skill, int level, ref DecisionContext context, out Entity ally)
         {
@@ -307,20 +308,24 @@ namespace Pit.Sim.AI
             }
 
             var reach = context.Reach;
+            var shares = context.HealthShares;
             float range = context.ReachOf(character, ref skill).Range;
             var body = context.Body(character);
             var members = context.GroupEntries[group];
-            for (int i = 0; i < members.Length; i++)
+            bool isSearching = true;
+            for (int i = 0; i < members.Length && isSearching; i++)
             {
                 var member = members[i].Character;
-                if (reach.Reaches(body, context.LocationIndex, member, range) && IsWanted(member, ref skill, level, ref context))
+                if (reach.Reaches(body, context.LocationIndex, member, range)
+                    && IsWanted(member, ref skill, level, ref context)
+                    && (ally == Entity.Null || shares.IsLower(member, ally)))
                 {
                     ally = member;
-                    return true;
+                    isSearching = skill.Heals;
                 }
             }
 
-            return false;
+            return ally != Entity.Null;
         }
     }
 }

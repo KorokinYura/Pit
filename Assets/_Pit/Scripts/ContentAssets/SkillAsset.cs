@@ -78,11 +78,14 @@ namespace Pit.ContentAssets
         [Range(0, 1000)]
         public int EffectChancePermille = 1000;
         [Range(0, 100)]
-        [Tooltip("Percent of each target's MaxHp restored at once; adds to Heal Amount.")]
+        [Tooltip("Percent of each target's MaxHp restored at once; adds to Heal Amount and Heal Magic Percent.")]
         public int HealPercent;
         [Min(0)]
-        [Tooltip("HP restored to each target at once; adds to Heal Percent.")]
+        [Tooltip("HP restored to each target at once; adds to Heal Percent and Heal Magic Percent.")]
         public int HealAmount;
+        [Min(0)]
+        [Tooltip("Percent of the user's magic attack restored to each target at once, may be above 100; adds to Heal Percent and Heal Amount.")]
+        public int HealMagicPercent;
         [Range(0, 100)]
         [Tooltip("Percent of each target's MaxMana restored at once; only on an active Self, Ally or Group skill.")]
         public int ManaPercent;

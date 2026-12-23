@@ -21,5 +21,14 @@ namespace Pit.Tests.Support
         {
             return new ContentAssetConverter(new MapReader()).Convert(LoadCatalog().Assets);
         }
+
+        /// <summary>The same on the test content's locations, its rats with this much health.</summary>
+        public ContentDefinitions CreateOnTestMaps(int ratHealth)
+        {
+            var content = Create();
+            content.Locations = new TestContent().Create().Locations;
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = ratHealth;
+            return content;
+        }
     }
 }
