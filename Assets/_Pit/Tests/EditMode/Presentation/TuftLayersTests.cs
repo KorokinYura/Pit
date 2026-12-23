@@ -14,7 +14,7 @@ namespace Pit.Tests.Presentation
 {
     /// <summary>
     /// A drawn map's short tufts leave Decor for one mesh, a submesh per tuft tile. The shipped maps: MapViewTests;
-    /// that the picture stays the same: PlantShaderTests (PlayMode).
+    /// that the picture stays the same: TuftPictureTests (PlayMode).
     /// </summary>
     public sealed class TuftLayersTests
     {

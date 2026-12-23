@@ -295,15 +295,17 @@ namespace Pit.Tests.Presentation
             var corner = Vector3Int.zero;
             painted.Decor.SetTile(corner, tuft);
             var location = ScriptableObject.CreateInstance<LocationAsset>();
-            location.name = "field";
-            location.Map = painted;
-            location.Edges = Asset("field").Edges;
-            Assert.That(location.Edges.OutlineOf(size).Distance(new float2(0.5f)), Is.GreaterThan(0f), "precondition");
-            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
-            catalog.Assets.Add(location);
-            var view = new MapView(_sim.World, _watched, _rig.Scene, new ContentAssetIndex(catalog), _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), new TuftLayers(_rig.Config, _rig.Wind, _rig.Destroyer), _props, _rig.Wind);
+            ContentCatalog? catalog = null;
+            MapView? view = null;
             try
             {
+                location.name = "field";
+                location.Map = painted;
+                location.Edges = Asset("field").Edges;
+                Assert.That(location.Edges.OutlineOf(size).Distance(new float2(0.5f)), Is.GreaterThan(0f), "precondition");
+                catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+                catalog.Assets.Add(location);
+                view = new MapView(_sim.World, _watched, _rig.Scene, new ContentAssetIndex(catalog), _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), new TuftLayers(_rig.Config, _rig.Wind, _rig.Destroyer), _props, _rig.Wind);
                 SendAndWatch("a", "field");
                 _watched.Refresh();
                 view.Sync();
@@ -315,7 +317,7 @@ namespace Pit.Tests.Presentation
             }
             finally
             {
-                view.Dispose();
+                view?.Dispose();
                 Object.DestroyImmediate(catalog);
                 Object.DestroyImmediate(location);
             }
