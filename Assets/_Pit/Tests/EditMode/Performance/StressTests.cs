@@ -2085,7 +2085,7 @@ namespace Pit.Tests.Performance
 
             public string Describe()
             {
-                return $"200×200 shipped field, {SpawnedEnemies} enemies spawned in the field, {_fighters.Length} warriors fighting in zones of {string.Join("/", _zoneNames)}, {_walkers.Length} walkers ordered to the farthest corner every {OrderIntervalTicks} ticks, {UnitCount()} units in the field";
+                return $"200×200 shipped field, {SpawnedEnemies} enemies spawned in the field, {_fighters.Length} warriors fighting in zones of {string.Join("/", _zoneNames)}, {_walkers.Length} walkers ordered to the farthest of {_corners.Length} cells by the corners every {OrderIntervalTicks} ticks, {UnitCount()} units in the field";
             }
 
             /// <summary>
@@ -2174,9 +2174,9 @@ namespace Pit.Tests.Performance
             }
 
             /// <summary>
-            /// Puts walker i on corner i and orders it once to the opposite corner, then ticks until every order has ended
-            /// (arrived, or given up as unreachable) or <paramref name="maxTicks"/> passed; describes each walk and whether
-            /// it arrived (its order ended within <see cref="ArrivalDistance"/> of the corner).
+            /// Puts walker i on cell i of <see cref="_cornerCells"/> and orders it once to the one farthest from it, then ticks
+            /// until every order has ended (arrived, or given up as unreachable) or <paramref name="maxTicks"/> passed; describes
+            /// each walk and whether it arrived (its order ended within <see cref="ArrivalDistance"/> of the cell).
             /// </summary>
             public IEnumerable<(string Description, bool Arrived)> OrderCornerToCorner(int maxTicks)
             {
