@@ -33,7 +33,7 @@ namespace Pit.Tests.Presentation
             _maps = new TestMaps();
             _config = Object.Instantiate(new ShippedPresentation().LoadConfig());
             _config.TuftOrder = 6;
-            _wind = new Wind(_config, new ViewDestroyer());
+            _wind = new Wind(_config, new WindLevel(_config, TestSettings.Make(), 1), new ViewDestroyer());
             _tufts = new TuftMesh(_config, _wind, new ViewDestroyer());
             _tuftA = CreateTuft("tuft_a_tile");
             _tuftB = CreateTuft("tuft_b_tile");

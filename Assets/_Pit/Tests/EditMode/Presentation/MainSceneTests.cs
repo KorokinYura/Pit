@@ -570,8 +570,15 @@ namespace Pit.Tests.Presentation
         {
             var config = new ShippedPresentation().LoadConfig();
 
-            Assert.That(config.WindStrength, Is.GreaterThan(0f).And.LessThanOrEqualTo(1f), "the sway masks are drawn for 1 at most");
-            Assert.That(config.GustSpeed, Is.GreaterThan(0f));
+            Assert.That(config.LightWindStrength, Is.GreaterThan(0f));
+            Assert.That(config.StrongWindStrength, Is.GreaterThan(config.LightWindStrength).And.LessThanOrEqualTo(1f), "the sway masks are drawn for 1 at most");
+            Assert.That(config.LightGustSpeed, Is.GreaterThan(0f));
+            Assert.That(config.StrongGustSpeed, Is.GreaterThan(config.LightGustSpeed));
+            Assert.That(config.ChangingWindEase, Is.GreaterThan(0f).And.LessThan(config.ChosenWindEase), "by itself it takes its time");
+            Assert.That(config.LightSpellSecondsMax, Is.GreaterThanOrEqualTo(config.LightSpellSecondsMin));
+            Assert.That(config.StrongSpellSecondsMax, Is.GreaterThanOrEqualTo(config.StrongSpellSecondsMin));
+            Assert.That(config.LightSpellSecondsMin, Is.GreaterThan(config.StrongSpellSecondsMax), "light most of the time");
+            Assert.That(config.StrongSpellSecondsMin * config.ChangingWindEase, Is.GreaterThan(config.StrongWindStrength - config.LightWindStrength), "a strong spell reaches its full strength");
             Assert.That(config.GustSize.x, Is.GreaterThan(0f), "the shader divides by it");
             Assert.That(config.GustSize.y, Is.GreaterThan(0f), "the shader divides by it");
             Assert.That(config.MaxWindStep, Is.GreaterThan(1f / 30f).And.LessThan(1f), "an ordinary frame moves the wind by its whole length");

@@ -10,6 +10,7 @@ using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -401,6 +402,18 @@ namespace Pit.Tests.PlayMode
             var rig = Container.Resolve<CameraRig>();
             float previous = rig.CurrentZoom;
             rig.Zoom((zoom - previous) / Container.Resolve<PresentationConfig>().ZoomStep);
+            return previous;
+        }
+
+        /// <summary>
+        /// Chooses the wind and returns the choice there was, for the tear-down. What is compared from run to run, pictures or
+        /// frame times, is taken in the light wind: by itself the wind changes.
+        /// </summary>
+        public WindChoice SetWind(WindChoice choice)
+        {
+            var settings = Container.Resolve<GameSettings>();
+            var previous = settings.Wind;
+            settings.Wind = choice;
             return previous;
         }
 

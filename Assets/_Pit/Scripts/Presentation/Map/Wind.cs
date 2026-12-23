@@ -5,10 +5,10 @@ using UnityEngine;
 namespace Pit.Presentation.Map
 {
     /// <summary>
-    /// The wind: runs the clock and the gusts' way over the map, and writes them with the config's strength and gust size to
-    /// every material it moves: the one the plants on Walls and Decor share, and one for each sprite drawn many at a time
-    /// (<see cref="CreateMaterial"/>). All are copies of the config's (<see cref="PresentationConfig.PlantMaterial"/>), so play
-    /// never changes the asset.
+    /// The wind: runs the clock and the gusts' way over the map, and writes them with its strength (<see cref="WindLevel"/>)
+    /// and the config's gust size to every material it moves: the one the plants on Walls and Decor share, and one for each
+    /// sprite drawn many at a time (<see cref="CreateMaterial"/>). All are copies of the config's
+    /// (<see cref="PresentationConfig.PlantMaterial"/>), so play never changes the asset.
     /// </summary>
     public sealed class Wind : IDisposable
     {
@@ -27,14 +27,16 @@ namespace Pit.Presentation.Map
         // PlantMaterial first, then what CreateMaterial made and nobody has released.
         private readonly List<Material> _materials = new List<Material>();
         private readonly PresentationConfig _config;
+        private readonly WindLevel _level;
         private readonly ViewDestroyer _destroyer;
         // Seconds, and tiles to the right; each within its period, so the floats the shader gets stay fine after days.
         private double _clock;
         private double _flow;
 
-        public Wind(PresentationConfig config, ViewDestroyer destroyer)
+        public Wind(PresentationConfig config, WindLevel level, ViewDestroyer destroyer)
         {
             _config = config;
+            _level = level;
             _destroyer = destroyer;
             PlantMaterial = new Material(config.PlantMaterial);
             _materials.Add(PlantMaterial);
@@ -57,8 +59,10 @@ namespace Pit.Presentation.Map
         public void Sync(float deltaTime)
         {
             double step = Math.Min(deltaTime, _config.MaxWindStep);
+            _level.Advance(step);
             _clock = (_clock + step) % ClockPeriod;
-            _flow = (_flow + step * _config.GustSpeed) % FlowPeriod;
+            // The way is summed up frame by frame: a time multiplied by the speed would throw the gusts across the map when it changes.
+            _flow = (_flow + step * _level.GustSpeed) % FlowPeriod;
             foreach (var material in _materials)
             {
                 Write(material);
@@ -114,7 +118,7 @@ namespace Pit.Presentation.Map
 
         private void Write(Material material)
         {
-            material.SetFloat(_strengthId, _config.WindStrength);
+            material.SetFloat(_strengthId, _level.Strength);
             material.SetFloat(_timeId, (float)_clock);
             material.SetFloat(_flowId, (float)_flow);
             material.SetVector(_gustSizeId, _config.GustSize);

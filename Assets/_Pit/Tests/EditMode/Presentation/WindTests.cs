@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
 using Pit.Tests.Support;
 using UnityEditor;
 using UnityEngine;
@@ -12,13 +13,14 @@ using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Pit.Tests.Presentation
 {
-    /// <summary>The wind's own material and what each frame writes to it. What it draws: PlantShaderTests (PlayMode).</summary>
+    /// <summary>The wind's own material and what each frame writes to it. How hard it blows: WindLevelTests. What it draws: PlantShaderTests (PlayMode).</summary>
     public sealed class WindTests
     {
         private const float FrameSeconds = 1f / 60f;
         private const float Tolerance = 1e-5f;
 
         private PresentationConfig _config = null!;
+        private GameSettings _settings = null!;
         private Wind _wind = null!;
 
         [SetUp]
@@ -26,11 +28,22 @@ namespace Pit.Tests.Presentation
         {
             // A copy: the tests change its values.
             _config = Object.Instantiate(new ShippedPresentation().LoadConfig());
-            _config.WindStrength = 0.5f;
-            _config.GustSpeed = 0.63f;
+            _config.LightWindStrength = 0.5f;
+            _config.LightGustSpeed = 0.63f;
             _config.GustSize = new Vector2(1.25f, 0.75f);
+            _config.StrongWindStrength = 1f;
+            _config.StrongGustSpeed = 1.45f;
+            _config.ChosenWindEase = 1.4f;
+            _config.ChangingWindEase = 0.1f;
+            _config.LightSpellSecondsMin = 20f;
+            _config.LightSpellSecondsMax = 30f;
+            _config.StrongSpellSecondsMin = 10f;
+            _config.StrongSpellSecondsMax = 15f;
             _config.MaxWindStep = 0.1f;
-            _wind = new Wind(_config, new ViewDestroyer());
+            // One strength, until a test chooses another.
+            _settings = TestSettings.Make();
+            _settings.Wind = WindChoice.Light;
+            _wind = CreateWindOf(_settings);
         }
 
         [TearDown]
@@ -55,20 +68,62 @@ namespace Pit.Tests.Presentation
             _wind.Sync(0.03f);
 
             Assert.That(Clock, Is.EqualTo(0.08f).Within(Tolerance));
-            Assert.That(Flow, Is.EqualTo(0.08f * _config.GustSpeed).Within(Tolerance));
-            Assert.That(Strength, Is.EqualTo(_config.WindStrength));
+            Assert.That(Flow, Is.EqualTo(0.08f * _config.LightGustSpeed).Within(Tolerance));
+            Assert.That(Strength, Is.EqualTo(_config.LightWindStrength));
             var gustSize = _wind.PlantMaterial.GetVector("_WindGustSize");
             Assert.That(new Vector2(gustSize.x, gustSize.y), Is.EqualTo(_config.GustSize));
         }
 
+        /// <summary>Another level: however far the gusts have come, they go on from there at the speed the level has now.</summary>
         [Test]
-        public void NoStrength_WritesNoBend()
+        public void ChoiceAfterAWhile_TheGustsDoNotJump()
         {
-            _config.WindStrength = 0f;
+            SyncFor(100f);
+            _settings.Wind = WindChoice.Strong;
+            float speed = _config.LightGustSpeed;
+            for (int frame = 0; frame < 60; frame++)
+            {
+                float flow = Flow;
+                _wind.Sync(FrameSeconds);
+                float now = (Flow - flow) / FrameSeconds;
+                Assert.That(now, Is.InRange(speed - 0.01f, speed + 0.05f), $"tiles per second in frame {frame}");
+                speed = now;
+            }
 
-            _wind.Sync(FrameSeconds);
+            Assert.That(speed, Is.EqualTo(_config.StrongGustSpeed).Within(0.01f));
+            Assert.That(Strength, Is.EqualTo(_config.StrongWindStrength), "written to the material");
+        }
 
-            Assert.That(Strength, Is.Zero, "the shader multiplies the bend and the flutter by it");
+        /// <summary>In the strong wind too the gusts start their way again without a jump.</summary>
+        [Test]
+        public void StrongWind_FlowWrapsWithoutAJump()
+        {
+            Recreate(WindChoice.Strong);
+            bool hasWrapped = false;
+            // A little more than one period.
+            for (int i = 0; i < _wind.FlowPeriod / _config.StrongGustSpeed / 0.1 + 10; i++)
+            {
+                float before = Flow;
+                _wind.Sync(0.1f);
+                hasWrapped |= Flow < before;
+                Assert.That(Mathf.Repeat(Flow - before, (float)_wind.FlowPeriod), Is.EqualTo(0.145f).Within(1e-3f));
+            }
+
+            Assert.That(hasWrapped, Is.True, "precondition");
+        }
+
+        /// <summary>Hours in one frame are one step of the wind: a spell goes on where it was.</summary>
+        [Test]
+        public void Changing_AHitchSkipsNoSpell()
+        {
+            Recreate(WindChoice.Changing);
+            float undisturbed = SecondsOfTheFirstSpell();
+            Recreate(WindChoice.Changing);
+
+            _wind.Sync(3600f);
+
+            Assert.That(Strength, Is.EqualTo(_config.LightWindStrength), "still the first, light spell");
+            Assert.That(_config.MaxWindStep + SecondsOfTheFirstSpell(), Is.EqualTo(undisturbed).Within(0.05f), "as long as without the hitch");
         }
 
         /// <summary>A hitch, or the window back after hours: the plants go on from where they were.</summary>
@@ -78,7 +133,7 @@ namespace Pit.Tests.Presentation
             _wind.Sync(3600f);
 
             Assert.That(Clock, Is.EqualTo(_config.MaxWindStep).Within(Tolerance));
-            Assert.That(Flow, Is.EqualTo(_config.MaxWindStep * _config.GustSpeed).Within(Tolerance));
+            Assert.That(Flow, Is.EqualTo(_config.MaxWindStep * _config.LightGustSpeed).Within(Tolerance));
         }
 
         /// <summary>A day's clock in a float would move by whole 1/128 of a second: the material gets it wrapped.</summary>
@@ -99,7 +154,7 @@ namespace Pit.Tests.Presentation
                 _wind.Sync(FrameSeconds);
 
                 Assert.That(Clock - clock, Is.EqualTo(FrameSeconds).Within(10).Percent, $"the clock in frame {frame}");
-                Assert.That(Flow - flow, Is.EqualTo(FrameSeconds * _config.GustSpeed).Within(10).Percent, $"the gusts in frame {frame}");
+                Assert.That(Flow - flow, Is.EqualTo(FrameSeconds * _config.LightGustSpeed).Within(10).Percent, $"the gusts in frame {frame}");
             }
         }
 
@@ -108,14 +163,14 @@ namespace Pit.Tests.Presentation
         public void Wrap_KeepsTheRemainder()
         {
             _config.MaxWindStep = 1000f;
-            _config.GustSpeed = 10f;
+            _config.LightGustSpeed = 10f;
 
             _wind.Sync((float)_wind.ClockPeriod + 0.5f);
             Assert.That(Clock, Is.EqualTo(0.5f).Within(Tolerance));
 
             _wind.Dispose();
-            _wind = new Wind(_config, new ViewDestroyer());
-            _wind.Sync((float)(_wind.FlowPeriod / _config.GustSpeed) + 0.5f);
+            _wind = CreateWindOf(_settings);
+            _wind.Sync((float)(_wind.FlowPeriod / _config.LightGustSpeed) + 0.5f);
             Assert.That(Flow, Is.EqualTo(5f).Within(1e-4f));
         }
 
@@ -137,7 +192,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_config.GustSize, Is.EqualTo(new Vector2(1.5f, 0.95f)), "a sane size is kept");
             float flow = Flow;
             _wind.Sync(FrameSeconds);
-            Assert.That(Flow - flow, Is.EqualTo(FrameSeconds * _config.GustSpeed).Within(Tolerance), "the gusts go on");
+            Assert.That(Flow - flow, Is.EqualTo(FrameSeconds * _config.LightGustSpeed).Within(Tolerance), "the gusts go on");
         }
 
         [Test]
@@ -147,6 +202,8 @@ namespace Pit.Tests.Presentation
             _wind.Sync(FrameSeconds);
 
             Assert.That(() => _wind.Sync(FrameSeconds), Is.Not.AllocatingGCMemory());
+            _settings.Wind = WindChoice.Changing;
+            Assert.That(() => SyncFor(60f), Is.Not.AllocatingGCMemory(), "through a choice and spells");
             Assert.That(material.GetFloat("_WindTime"), Is.EqualTo(Clock), "with a second material");
         }
 
@@ -199,6 +256,40 @@ namespace Pit.Tests.Presentation
             Assert.That(material == null, Is.True, "destroyed");
             Assert.DoesNotThrow(() => _wind.Sync(0.03f), "no longer written to");
             Assert.That(_wind.PlantMaterial != null, Is.True);
+        }
+
+        private void Recreate(WindChoice choice)
+        {
+            _wind.Dispose();
+            _settings.Wind = choice;
+            _wind = CreateWindOf(_settings);
+        }
+
+        private void SyncFor(float seconds)
+        {
+            for (float time = 0f; time < seconds; time += 0.1f)
+            {
+                _wind.Sync(0.1f);
+            }
+        }
+
+        /// <summary>Until the strength leaves the light wind's.</summary>
+        private float SecondsOfTheFirstSpell()
+        {
+            int frames = 0;
+            do
+            {
+                Assert.That(frames++ * FrameSeconds, Is.LessThan(_config.LightSpellSecondsMax + 1f), "the spell ends");
+                _wind.Sync(FrameSeconds);
+            }
+            while (Strength == _config.LightWindStrength);
+
+            return frames * FrameSeconds;
+        }
+
+        private Wind CreateWindOf(GameSettings settings)
+        {
+            return new Wind(_config, new WindLevel(_config, settings, 7), new ViewDestroyer());
         }
 
         private void Validate()

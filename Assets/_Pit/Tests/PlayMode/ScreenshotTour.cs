@@ -89,6 +89,8 @@ namespace Pit.Tests.PlayMode
         private Entity _group;
         // Null: the camera and the canvas are as the game has them.
         private CameraScreen? _screen;
+        // The wind the stop found; null before it set the light one.
+        private WindChoice? _windBefore;
         // Puts back what a stop wrote into the world for its picture; null when it wrote nothing.
         private Action? _restore;
         // Switches off the toggle a stop switched on, a tick before _restore: the simulation takes the effect with its
@@ -114,6 +116,12 @@ namespace Pit.Tests.PlayMode
             _keyboard = null;
             _screen?.Dispose();
             _screen = null;
+            if (_windBefore is { } windBefore)
+            {
+                _game.SetWind(windBefore);
+                _windBefore = null;
+            }
+
             if (_switchOff != null)
             {
                 _switchOff();
@@ -474,6 +482,25 @@ namespace Pit.Tests.PlayMode
             Leave(numbers[0].Tip);
             yield return Hover(numbers[1].Tip);
             Shoot("25-settings-regeneration-tip");
+        }
+
+        /// <summary>The test tab Weather, with the wind as a new player has it.</summary>
+        [UnityTest]
+        public IEnumerator WeatherSettings()
+        {
+            yield return StartInField();
+            _game.SetWind(WindChoice.Changing);
+            // The window opens on the category last shown.
+            var page = _game.Container.Resolve<SettingsPage>();
+            int shown = page.Category;
+            _restore += () => page.Category = shown;
+            yield return OpenByKey(Key.Escape);
+            yield return Frames(3);
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SettingsView>();
+            var tab = view.Categories[view.Categories.Count - 1];
+            Assert.That(tab.name, Is.EqualTo("Weather"));
+            tab.onClick.Invoke();
+            yield return ShootWindow(WindowId.Settings, Entity.Null, "65-settings-weather");
         }
 
         [UnityTest]
@@ -1049,22 +1076,40 @@ namespace Pit.Tests.PlayMode
             Shoot("55-walled-location");
         }
 
-        /// <summary>
-        /// The wind, which no still shows: numbered frames of the field's far left side, where trees, bushes, grass and flowers
-        /// stand together, at the default zoom and at MaxZoom, in screenshots/wind/. The game is paused, so nothing but the wind moves.
-        /// </summary>
+        /// <summary>The light wind, which no still shows, as default-NN and max-NN in screenshots/wind/ (<see cref="RecordWinds"/>).</summary>
         [UnityTest]
         public IEnumerator FieldWind()
         {
             yield return StartInField();
+            yield return RecordWinds("");
+        }
+
+        /// <summary>The strong wind, as strong-default-NN and strong-max-NN beside <see cref="FieldWind"/>'s frames.</summary>
+        [UnityTest]
+        public IEnumerator FieldStrongWind()
+        {
+            yield return StartInField();
+            _game.SetWind(WindChoice.Strong);
+            float strength = _game.Container.Resolve<PresentationConfig>().StrongWindStrength;
+            var plants = _game.Container.Resolve<Wind>().PlantMaterial;
+            yield return WaitUntil(() => plants.GetFloat("_WindStrength") == strength, "the strong wind blows");
+            yield return RecordWinds("strong-");
+        }
+
+        /// <summary>
+        /// Numbered frames of the field's far left side, where trees, bushes, grass and flowers stand together, at the default
+        /// zoom and at MaxZoom. The game is paused, so nothing but the wind moves.
+        /// </summary>
+        private IEnumerator RecordWinds(string prefix)
+        {
             HideCanvas();
             FreezeDecisions();
             var config = _game.Container.Resolve<PresentationConfig>();
             float2 size = _game.Container.Resolve<WatchedLocation>().Size;
             // As the picture 51-field-far-left-side.
             var place = new float2(size.x / 4f, size.y - 10f);
-            yield return RecordWind("default", config.DefaultZoom, place);
-            yield return RecordWind("max", config.MaxZoom, place);
+            yield return RecordWind(prefix + "default", config.DefaultZoom, place);
+            yield return RecordWind(prefix + "max", config.MaxZoom, place);
         }
 
         /// <summary>The game at the tour's size: Quick start's group in the field, watched, and no window open.</summary>
@@ -1079,6 +1124,7 @@ namespace Pit.Tests.PlayMode
             // The hero is the last stop's, with the wounds it left there: it would die during this one.
             HealWatchedGroup();
             yield return _game.StartFresh();
+            _windBefore = _game.SetWind(WindChoice.Light);
             HealWatchedGroup();
             _group = _game.Container.Resolve<WatchedLocation>().Group;
             // A new game opens the tavern by itself.

@@ -44,10 +44,8 @@ namespace Pit.Tests.PlayMode
         {
             yield return StandTufts();
             var oneByOne = _tiles.Tilemap.GetComponent<TilemapRenderer>();
-            var config = _tiles.CreateStrongWind();
-            var destroyer = new ViewDestroyer();
-            using var wind = new Wind(config, destroyer);
-            var tufts = new TuftMesh(config, wind, destroyer);
+            using var wind = _tiles.CreateStrongWind(out var config);
+            var tufts = new TuftMesh(config, wind, new ViewDestroyer());
             var moved = new int[_tiles.Cells.Count];
             try
             {

@@ -160,6 +160,8 @@ namespace Pit.Tests.PlayMode
         private Camera? _camera;
         // The zoom a test found, put back in the tear-down; null when it set none.
         private float? _zoomBefore;
+        // The wind a test found, as the zoom.
+        private WindChoice? _windBefore;
         // The game's settings while the test changes them, and the health bars they had.
         private GameSettings? _settings;
         private HealthBarDisplay _healthBarsBefore;
@@ -181,6 +183,12 @@ namespace Pit.Tests.PlayMode
         public void TearDown()
         {
             Time.timeScale = _timeScale;
+            if (_windBefore is { } windBefore)
+            {
+                _game.SetWind(windBefore);
+                _windBefore = null;
+            }
+
             if (_zoomBefore is { } zoomBefore)
             {
                 _game.SetZoom(zoomBefore);
@@ -285,6 +293,7 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
             yield return _game.StartFresh();
+            _windBefore = _game.SetWind(WindChoice.Light);
             Time.timeScale = 1f;
             var location = _game.FindLocation(watched.Index);
             Assert.That(location.DefinitionId, Is.EqualTo(new ContentId(FieldKey)), "the watched location is the field");

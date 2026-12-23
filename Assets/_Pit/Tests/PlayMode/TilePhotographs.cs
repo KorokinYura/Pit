@@ -6,6 +6,7 @@ using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
 using Pit.Sim.Content;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -234,13 +235,12 @@ namespace Pit.Tests.PlayMode
             shown.layer = EmptyLayer;
         }
 
-        /// <summary>The game's config with a full wind that may go any step at once.</summary>
-        public PresentationConfig CreateStrongWind()
+        /// <summary>The game's strong wind, which may go any step at once, over a copy of the config; the caller disposes it.</summary>
+        public Wind CreateStrongWind(out PresentationConfig config)
         {
-            var config = Track(Object.Instantiate(_game.Container.Resolve<PresentationConfig>()));
-            config.WindStrength = 1f;
+            config = Track(Object.Instantiate(_game.Container.Resolve<PresentationConfig>()));
             config.MaxWindStep = 1000f;
-            return config;
+            return new Wind(config, new WindLevel(config, new GameSettings(0, Array.Empty<int>()) { Wind = WindChoice.Strong }, 1), new ViewDestroyer());
         }
 
         /// <summary>Destroyed with the row.</summary>

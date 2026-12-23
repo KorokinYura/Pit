@@ -17,7 +17,7 @@
 1. Grass, trees and water first; birds, weather, night and sound stay later ideas.
 2. Tall grass that reacts to being stepped on, knee-high. It stands up again almost at once (a second was too long).
 3. No wind effect on the flat ground itself (moving light bands looked strange); short swaying tufts on it instead.
-4. A light wind.
+4. A light wind. A stronger one can be chosen, and by default the wind changes by itself (2026-12-23, Task 5).
 5. The order: wind for all plants, then meadows on the field, then ponds (one or two on the field, one in the village), not walkable.
 
 **Approaches** (chosen by the builder; Yura left the how open):
@@ -139,6 +139,24 @@ At strength 1 (`bend` = 2, room for the windy weather) the shift must fit the sp
 - [ ] **Step 2:** Paint them once with a throwaway batchmode script (editor closed, a fixed seed, in loose groups, only on cells without decor), as the field art pass did. No other tile of the maps changes: the test run compares ground, walls and zones with `main`.
 - [ ] **Step 3:** The tufts up to double the field's decor sprites (about 2,600 to 4,400 beside today's 4,000), so run `WallDenseFieldTests` before the commit; if a ceiling breaks, lower the share and say so in the report.
 - [ ] **Step 4:** Tests green; `world-and-locations.md` (the big field: the tufts' share); commit `feat: short tufts of grass on the field and in the village`.
+
+### Task 5: a stronger wind, and a Weather tab to try it
+
+**Reviewers:** architecture, design, ui; performance confirms in one line that only numbers sent to the shader change
+**Read:** design interface-and-graphics.md, interface-settings-and-debug.md; architecture maps.md, presentation-input-and-settings.md; guidelines presentation-rules, testing
+
+**Added 2026-12-23, after Yura saw the milestone's film:** he asked for a stronger wind as a variant, as in the mock, chose that the settings offer it and that the wind also changes by itself, which is the default, and asked for a test tab "Weather" in the settings for it. Names, levels, lengths and numbers are the builder's.
+
+**Files:** create `Scripts/Presentation/Settings/WindChoice.cs`, `Scripts/Presentation/Map/WindLevel.cs`; modify `GameSettings.cs`, `SettingsStore.cs`, `SettingsCatalog.cs`, `Wind.cs`, `PresentationConfig.cs` and its asset; tests `WindTests`, `WindLevelTests`, `SettingsStoreTests`, `SettingsControllerTests`, `SettingsViewTests`, the picture tests, the tour and the speed tests (light wind).
+
+**Interfaces:**
+- `GameSettings.Wind`: `WindChoice` `Changing` (default), `Calm`, `Light`, `Strong`, kept in `settings.json`; an older file reads `Changing`.
+- `PresentationConfig`, header "Wind": `LightWindStrength` 0.42 and `LightGustSpeed` 0.63 (Task 3's `WindStrength` and `GustSpeed`), `StrongWindStrength` 1, `StrongGustSpeed` 1.45, `ChosenWindEase` 1.4 and `ChangingWindEase` 0.08 (strength per second), the spells' `LightSpellSecondsMin`/`Max` 180 and 360, `StrongSpellSecondsMin`/`Max` 60 and 120.
+- `WindLevel(config, settings, seed)`: how hard the wind blows (the choice, the spells, the easing); `Advance(step)`, `Strength`, `GustSpeed`. `Wind` keeps the clock, the gusts' way and the materials. The installer gives the seed, another one at every start.
+
+- [ ] **Step 1: failing tests:** every level is reached exactly and without a jump of the strength or of the gusts' way; the gusts wrap at the strong speed; spells take turns within their lengths, the same for one seed; a hitch skips none; no allocation; the setting goes through the file; the tab's lines.
+- [ ] **Step 2:** `Wind` follows the setting; the tab in the catalog; the tour, the film and the speed tests take the light wind and put the setting back.
+- [ ] **Step 3:** The film at the strong wind for both zooms and a picture of the tab; no crown or tuft cut at its sprite's border, no gap between trunk and crown. Docs; commit `feat: a stronger wind, and a Weather tab to try it`.
 
 **Milestone end:** `WallDenseFieldTests`, `BigFieldTests` and `VillageTests` against `main`; the tour; the GIF at the default zoom and at `MaxZoom`; the design docs' Planned rules for the wind and the flat ground become built; the whole-PR review; `main` merged in; the PR with the pictures; Yura's go.
 

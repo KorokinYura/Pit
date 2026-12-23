@@ -109,7 +109,7 @@ namespace Pit.Tests.Presentation
             using var sim = new SimTestWorld(decisions: false);
             using var rig = new PresentationRig();
             using var container = BuildContainer(sim, rig);
-            rig.Config.WindStrength = 0.3f;
+            rig.Config.LightWindStrength = 0.3f;
 
             LoopOf(container).LateTick();
 

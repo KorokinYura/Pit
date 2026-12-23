@@ -1,3 +1,4 @@
+using System;
 using Pit.ContentAssets;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
@@ -56,6 +57,8 @@ namespace Pit.Presentation
             builder.Register<MapSurroundings>(Lifetime.Singleton);
             // The drawn map's props: built by MapView, read by the fade, the hub's pointer and the hover.
             builder.Register<PropIndex>(Lifetime.Singleton);
+            // Its spells differ at every start.
+            builder.Register<WindLevel>(Lifetime.Singleton).WithParameter((uint)Environment.TickCount);
             builder.Register<Wind>(Lifetime.Singleton);
             builder.Register<SortedSpriteMaterial>(Lifetime.Singleton);
             builder.Register<TuftMesh>(Lifetime.Singleton);

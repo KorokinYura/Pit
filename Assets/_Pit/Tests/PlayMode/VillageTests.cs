@@ -9,6 +9,7 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.Content;
@@ -89,6 +90,8 @@ namespace Pit.Tests.PlayMode
         private Camera? _camera;
         // The zoom a test found, put back in the tear-down; null when it set none.
         private float? _zoomBefore;
+        // The wind a test found, as the zoom.
+        private WindChoice? _windBefore;
         private Entity _heroGroup;
         private int _fieldIndex;
         private Mouse? _mouse;
@@ -121,6 +124,12 @@ namespace Pit.Tests.PlayMode
         public IEnumerator TearDown()
         {
             Time.timeScale = _timeScale;
+            if (_windBefore is { } windBefore)
+            {
+                _game.SetWind(windBefore);
+                _windBefore = null;
+            }
+
             if (_zoomBefore is { } zoomBefore)
             {
                 _game.SetZoom(zoomBefore);
@@ -184,6 +193,7 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
             yield return _game.StartFresh();
+            _windBefore = _game.SetWind(WindChoice.Light);
             Time.timeScale = 1f;
             int fieldIndex = watched.Index;
             _heroGroup = watched.Group;
@@ -453,6 +463,7 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
             yield return _game.StartFresh();
+            _windBefore = _game.SetWind(WindChoice.Light);
             Time.timeScale = 1f;
             int fieldIndex = watched.Index;
             _heroGroup = watched.Group;
@@ -605,6 +616,7 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
             yield return _game.StartFresh();
+            _windBefore = _game.SetWind(WindChoice.Light);
             Time.timeScale = 1f;
             _fieldIndex = watched.Index;
             _heroGroup = watched.Group;

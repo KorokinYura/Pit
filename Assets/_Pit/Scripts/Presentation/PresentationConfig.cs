@@ -21,6 +21,8 @@ namespace Pit.Presentation
     {
         // Tiles: far below any gust that can be seen.
         private const float MinGustSize = 0.01f;
+        // Strength per second: at 0 the wind would never arrive.
+        private const float MinWindEase = 0.01f;
 
         [Header("Units")]
         [Tooltip("The look of a class or enemy without one, and the clip used in place of an incomplete one (no frames, a missing frame, the hit frame outside the attack clip). Must itself be complete.")]
@@ -79,12 +81,36 @@ namespace Pit.Presentation
         public int TuftOrder;
 
         [Header("Wind")]
-        [Tooltip("How far the wind bends the plants: 0 none, 1 the strongest their sway masks have room for.")]
+        [Tooltip("How far the light wind bends the plants: 0 none, 1 the strongest their sway masks have room for. The calm's strength is always 0.")]
         [Range(0f, 1f)]
-        public float WindStrength;
-        [Tooltip("How fast the gusts travel over the map, to the right (tiles, a cell's width on the screen, per second of unscaled time).")]
+        public float LightWindStrength;
+        [Tooltip("How fast the light wind's gusts travel over the map, to the right (tiles, a cell's width on the screen, per second of unscaled time). In the calm they stand.")]
         [Min(0f)]
-        public float GustSpeed;
+        public float LightGustSpeed;
+        [Tooltip("How far the strong wind bends the plants, as LightWindStrength.")]
+        [Range(0f, 1f)]
+        public float StrongWindStrength;
+        [Tooltip("How fast the strong wind's gusts travel, as LightGustSpeed.")]
+        [Min(0f)]
+        public float StrongGustSpeed;
+        [Tooltip("How fast the wind goes over to what the player chose in the settings: strength per second of unscaled time. The gusts' speed changes along with it and arrives with it.")]
+        [Min(MinWindEase)]
+        public float ChosenWindEase;
+        [Tooltip("The same when the wind changes by itself (the setting Changing).")]
+        [Min(MinWindEase)]
+        public float ChangingWindEase;
+        [Tooltip("The shortest light spell of a wind that changes by itself (seconds of unscaled time, the change to it included).")]
+        [Min(0f)]
+        public float LightSpellSecondsMin;
+        [Tooltip("The longest light spell; at least LightSpellSecondsMin.")]
+        [Min(0f)]
+        public float LightSpellSecondsMax;
+        [Tooltip("The shortest strong spell (seconds of unscaled time, the change to it included).")]
+        [Min(0f)]
+        public float StrongSpellSecondsMin;
+        [Tooltip("The longest strong spell; at least StrongSpellSecondsMin.")]
+        [Min(0f)]
+        public float StrongSpellSecondsMax;
         [Tooltip("A gust's length along the screen (x) and up it (y), in tiles; lifted to 0.01 at least, since the wind divides by it. A change while playing moves the gusts at once.")]
         public Vector2 GustSize;
         [Tooltip("The most one frame moves the wind (seconds): a longer frame, or the window back after hours, moves it by this much, so the plants don't jump.")]

@@ -291,12 +291,11 @@ namespace Pit.Tests.PlayMode
         public IEnumerator AtTheWrap_ThePictureIsTheSame([Values("_WindTime", "_WindFlow")] string wrapped)
         {
             yield return Stand("tree_tile", "birch_tile", "bush_tile");
-            var config = _tiles.CreateStrongWind();
-            using var wind = new Wind(config, new ViewDestroyer());
+            using var wind = _tiles.CreateStrongWind(out var config);
             // One of the two at a time: the gusts stand, or come to their wrap before the clock comes to its own.
             bool isClock = wrapped == "_WindTime";
             float seconds = isClock ? (float)wind.ClockPeriod : 40f;
-            config.GustSpeed = isClock ? 0f : (float)(wind.FlowPeriod / seconds);
+            config.StrongGustSpeed = isClock ? 0f : (float)(wind.FlowPeriod / seconds);
             var still = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
 
             wind.Sync(seconds - WrapHair);

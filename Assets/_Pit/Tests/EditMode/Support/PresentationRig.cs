@@ -117,8 +117,16 @@ namespace Pit.Tests.Support
             // An asset, so not destroyed with the rig.
             Config.PlantMaterial = AssetDatabase.LoadAssetAtPath<Material>(PlantMaterialPath);
             Config.TuftOrder = -5;
-            Config.WindStrength = 0.4f;
-            Config.GustSpeed = 0.6f;
+            Config.LightWindStrength = 0.4f;
+            Config.LightGustSpeed = 0.6f;
+            Config.StrongWindStrength = 0.9f;
+            Config.StrongGustSpeed = 1.2f;
+            Config.ChosenWindEase = 1f;
+            Config.ChangingWindEase = 0.1f;
+            Config.LightSpellSecondsMin = 20f;
+            Config.LightSpellSecondsMax = 30f;
+            Config.StrongSpellSecondsMin = 10f;
+            Config.StrongSpellSecondsMax = 15f;
             Config.GustSize = new Vector2(1.5f, 1f);
             Config.MaxWindStep = 0.1f;
             // Not the shipped values: any fade from nothing to darkness.
@@ -242,7 +250,7 @@ namespace Pit.Tests.Support
             Looks = new UnitLooks(Assets, Config);
             Layers = new UnitLayers(Assets, Config, Settings);
             Animator = new UnitAnimator(Config, Layers);
-            Wind = new Wind(Config, Destroyer);
+            Wind = new Wind(Config, new WindLevel(Config, Settings, 1), Destroyer);
             SortedSpriteMaterial = new SortedSpriteMaterial(Config, Destroyer);
         }
 
