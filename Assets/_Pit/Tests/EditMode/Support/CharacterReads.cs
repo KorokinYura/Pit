@@ -32,9 +32,9 @@ namespace Pit.Tests.Support
             return new RosterReader(_world, assets, clock, config, _health, _mana, load);
         }
 
-        public BottomBarReader CreateBar(Selection selection, SlotLooks looks, RosterReader roster)
+        public BottomBarReader CreateBar(Selection selection, SlotLooks looks, ContentAssetIndex assets, RosterReader roster)
         {
-            return new BottomBarReader(_world, selection, looks, roster, _health, _mana);
+            return new BottomBarReader(_world, selection, looks, assets, roster, _health, _mana);
         }
     }
 }

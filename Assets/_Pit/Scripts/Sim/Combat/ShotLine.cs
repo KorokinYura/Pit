@@ -13,6 +13,12 @@ namespace Pit.Sim.Combat
     /// </summary>
     public readonly struct ShotLine
     {
+        /// <summary>
+        /// The words of a refusal for a blocked line, written once: a shot used by hand (ManualOrders) and a strike with an aimed
+        /// one that the interface refuses itself say the same.
+        /// </summary>
+        public const string NotClear = "No clear shot.";
+
         private readonly CollisionWorld _collisionWorld;
         private readonly CollisionFilter _walls;
 

@@ -34,8 +34,8 @@ namespace Pit.UI.Tavern
         private const string MoreLines = "…";
         private const string FreeHiresLeft = "Free hires left: ";
 
-        // The stats the labels name, in their order: the order DrawClass writes the class's numbers in.
-        private readonly StatType[] _shownStats = { StatType.MaxHp, StatType.Attack, StatType.Defense };
+        // The stats the hire card shows, one per label and value, in the stats window's order.
+        private readonly StatType[] _shownStats = { StatType.MaxHp, StatType.Attack, StatType.Defense, StatType.MagicAttack, StatType.MagicDefense };
 
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]
@@ -57,7 +57,7 @@ namespace Pit.UI.Tavern
         public float ClassPitch;
         [Tooltip("The headers' labels: 'Class', then '<class>, level 1'.")]
         public TMP_Text[] Headers = Array.Empty<TMP_Text>();
-        [Tooltip("Max health, physical attack and physical defense, left aligned; named at Attach from UiConfig.StatLines (the stats window's names), so the prefab's text is a placeholder.")]
+        [Tooltip("Max health, the physical attack and defense, the magic ones, left aligned; named at Attach from UiConfig.StatLines (the stats window's names), so the prefab's text is a placeholder.")]
         public TMP_Text[] StatLabels = Array.Empty<TMP_Text>();
         [Tooltip("The chosen class's level 1 numbers without gear, right aligned, in the labels' order.")]
         public TMP_Text[] StatValues = Array.Empty<TMP_Text>();
@@ -289,7 +289,7 @@ namespace Pit.UI.Tavern
             for (int i = 0; i < StatLabels.Length; i++)
             {
                 StatLabels[i].color = config.TextColor;
-                StatLabels[i].SetText(i < _shownStats.Length ? NameOf(config, _shownStats[i]) : "");
+                StatLabels[i].SetText(NameOf(config, _shownStats[i]));
             }
 
             foreach (var value in StatValues)
@@ -483,9 +483,11 @@ namespace Pit.UI.Tavern
             _isClassDrawn = true;
             _class = facts;
             Headers[1].SetText(facts?.StatsTitle ?? "");
-            WriteStat(0, facts?.Health);
-            WriteStat(1, facts?.Attack);
-            WriteStat(2, facts?.Defense);
+            for (int i = 0; i < StatValues.Length; i++)
+            {
+                WriteStat(i, facts?.Stats.Get(_shownStats[i]));
+            }
+
             var wearing = facts?.Wearing;
             int count = wearing?.Count ?? 0;
             for (int i = 0; i < WearLines.Length; i++)

@@ -22,9 +22,10 @@ namespace Pit.Presentation.Input
         private readonly BuildingOpeners _openers;
         private readonly HoveredBuilding _hovered;
         private readonly Aiming _aiming;
+        private readonly AimedStrike _strike;
         private bool _isPanning;
 
-        public PlayerOrders(WorldPointer pointer, HubPointer hub, IPointerOverUi ui, Selection selection, CharacterOrders orders, CameraRig camera, BuildingOpeners openers, HoveredBuilding hovered, Aiming aiming)
+        public PlayerOrders(WorldPointer pointer, HubPointer hub, IPointerOverUi ui, Selection selection, CharacterOrders orders, CameraRig camera, BuildingOpeners openers, HoveredBuilding hovered, Aiming aiming, AimedStrike strike)
         {
             _pointer = pointer;
             _hub = hub;
@@ -35,6 +36,7 @@ namespace Pit.Presentation.Input
             _openers = openers;
             _hovered = hovered;
             _aiming = aiming;
+            _strike = strike;
         }
 
         /// <summary>
@@ -51,11 +53,11 @@ namespace Pit.Presentation.Input
         }
 
         /// <summary>
-        /// A left click while a skill is aimed strikes there and does nothing else. Otherwise: in the hub view a walker of the
-        /// player's character is selected (the camera stays) and a building with a window opens what it opens
-        /// (<see cref="BuildingOpeners"/>); in a location an own character is selected (and the camera follows it again), the
-        /// ground walks the selected character there, an enemy is attacked by it, unless it is on autobattle
-        /// (<see cref="CharacterOrders"/>). Over the UI, off the map or with nothing selected: nothing.
+        /// A left click while a skill is aimed strikes there, or says that the shot is blocked (<see cref="AimedStrike"/>), and
+        /// does nothing else. Otherwise: in the hub view a walker of the player's character is selected (the camera stays) and a
+        /// building with a window opens what it opens (<see cref="BuildingOpeners"/>); in a location an own character is selected
+        /// (and the camera follows it again), the ground walks the selected character there, an enemy is attacked by it, unless it
+        /// is on autobattle (<see cref="CharacterOrders"/>). Over the UI, off the map or with nothing selected: nothing.
         /// </summary>
         public void Click(Vector2 screenPosition)
         {
@@ -64,7 +66,7 @@ namespace Pit.Presentation.Input
                 return;
             }
 
-            if (_aiming.TryStrike(screenPosition))
+            if (_strike.TryStrike(screenPosition))
             {
                 return;
             }

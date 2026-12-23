@@ -171,7 +171,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Archer, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "80", "12", "3" }));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "80", "12", "3", "8", "0" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item("short_bow"), Item("leather_armor") }));
             Assert.That(archer.Name.color, Is.EqualTo(Config.TitleColor), "chosen, no longer dimmed");
         }
@@ -197,7 +197,7 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Elemental mage, level 1"));
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "70", "8", "2" }));
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "70", "8", "2", "16", "2" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item(MageContent.WoodenStaff), Item(MageContent.ClothArmor) }));
             Assert.That(view.Hire.interactable, Is.True);
         }
@@ -212,17 +212,19 @@ namespace Pit.Tests.UI.Tavern
             var stats = leveling.CalculateBaseStats(warrior.BaseStats, warrior.GrowthPerLevel, 1);
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Warrior, level 1"));
-            var names = new[] { StatType.MaxHp, StatType.Attack, StatType.Defense }.Select(stat => Config.StatLines.Single(line => line.Stat == stat).Name);
-            Assert.That(view.StatLabels.Select(label => label.text), Is.EqualTo(names), "named as the stats window names them");
-            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { $"{stats.MaxHp}", $"{stats.Attack}", $"{stats.Defense}" }), "level 1, no gear");
+            var shown = new[] { StatType.MaxHp, StatType.Attack, StatType.Defense, StatType.MagicAttack, StatType.MagicDefense };
+            var names = Config.StatLines.Where(line => shown.Contains(line.Stat)).Select(line => line.Name);
+            Assert.That(view.StatLabels.Select(label => label.text), Is.EqualTo(names), "the stats window's names, in its order");
+            Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(shown.Select(stat => $"{stats.Get(stat)}")), "level 1, no gear");
+            Assert.That(view.StatValues[4].text, Is.EqualTo("0"), "a stat the class has none of");
             Assert.That(view.WearLabel.text, Is.EqualTo("Starts wearing:"));
-            Assert.That(view.WearLines.Select(line => line.text), Is.EqualTo(new[] { Item("rusty_sword"), Item("cloth_armor"), Item("leather_cap"), "", "" }));
+            Assert.That(view.WearLines.Select(line => line.text), Is.EqualTo(new[] { Item("rusty_sword"), Item("cloth_armor"), Item("leather_cap"), "" }));
 
             _stage.Click(Row(view, Cleric).Button);
             Frame();
             Assert.That(view.Headers[1].text, Is.EqualTo("Cleric, level 1"));
-            Assert.That(view.WearLines, Has.Length.EqualTo(5), "the manifest's maxLines");
-            Assert.That(view.WearLines.Select(line => line.text), Is.EqualTo(new[] { Item("rusty_sword"), Item("wooden_shield"), Item("leather_cap"), Item("cloth_armor"), "…" }), "six items: the last line says more");
+            Assert.That(view.WearLines, Has.Length.EqualTo(4), "the manifest's maxLines");
+            Assert.That(view.WearLines.Select(line => line.text), Is.EqualTo(new[] { Item("rusty_sword"), Item("wooden_shield"), Item("leather_cap"), "…" }), "six items: the last line says more");
         }
 
         [Test]

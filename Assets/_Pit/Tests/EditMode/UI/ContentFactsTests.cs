@@ -162,12 +162,15 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("twin_poison")), "2 hits", "3 damage per second for 5 s", "Range 0.5", "Cooldown 6 s");
         }
 
-        /// <summary>An upgrade says what it gives, naming its skill as the windows do (Plan 06 M6).</summary>
+        /// <summary>
+        /// An upgrade says its own bonus, then what it gives its skill, by the skill's own name, and what it makes it be called;
+        /// one without a new name says none (Plan 06 M6).
+        /// </summary>
         [Test]
         public void Upgrade_NamesItsSkill()
         {
-            AssertLines(_facts.Skill(Id("second_spin")), "Blade storm: 1 more hit");
-            AssertLines(_facts.Skill(Id("bursting_shot")), "Power shot: also hits enemies within 1 of the target");
+            AssertLines(_facts.Skill(Id("second_spin")), "Physical attack +2", "Blade storm: 1 more hit", "Blade storm: becomes Double blade storm");
+            AssertLines(_facts.Skill(Id("bursting_shot")), "Basic crit chance +2.0%", "Physical crit chance +2.0%", "Magic crit chance +2.0%", "Power shot: also hits enemies within 1 of the target", "Power shot: becomes Bursting power shot");
             AssertLines(_facts.Skill(Id("great_upgrade")), "Double strike: 2 more hits", "Double strike: its area reaches 0.5 farther");
         }
 
@@ -755,9 +758,9 @@ namespace Pit.Tests.UI
             });
             content.Skills.Add(new SkillDefinition { Key = "power_shot", Target = SkillTarget.Enemy, Range = 6f, ProjectileSpeed = 12f, CooldownTicks = 80, DamagePercent = 400 });
             content.Skills.Add(new SkillDefinition { Key = "double_strike", Target = SkillTarget.Enemy, Range = 0.5f, AreaRadius = 1f, HitCount = 2, HitIntervalTicks = 3, CooldownTicks = 60, DamagePercent = 100 });
-            content.Skills.Add(new SkillDefinition { Key = "second_spin", IsPassive = true, UpgradedSkill = "blade_storm", ExtraHits = 1 });
+            content.Skills.Add(new SkillDefinition { Key = "second_spin", IsPassive = true, UpgradedSkill = "blade_storm", ExtraHits = 1, PassiveModifiers = { new StatModifier { Stat = StatType.Attack, Flat = 2 } } });
             content.Skills.Add(new SkillDefinition { Key = "sword_spin", IsPassive = true, UpgradedSkill = "blade_storm", ExtraHits = 2, Weapons = WeaponType.OneHandedSword });
-            content.Skills.Add(new SkillDefinition { Key = "bursting_shot", IsPassive = true, UpgradedSkill = "power_shot", ExtraAreaRadius = 1f });
+            content.Skills.Add(new SkillDefinition { Key = "bursting_shot", IsPassive = true, UpgradedSkill = "power_shot", ExtraAreaRadius = 1f, PassiveModifiers = { new StatModifier { Stat = StatType.BasicCritChance, Flat = 20 }, new StatModifier { Stat = StatType.PhysicalCritChance, Flat = 20 }, new StatModifier { Stat = StatType.MagicCritChance, Flat = 20 } } });
             content.Skills.Add(new SkillDefinition { Key = "great_upgrade", IsPassive = true, UpgradedSkill = "double_strike", ExtraHits = 2, ExtraAreaRadius = 0.5f });
             content.Skills.Add(new SkillDefinition { Key = "far_sight", IsPassive = true, PassiveModifiers = new List<StatModifier> { new StatModifier { Stat = StatType.ShotRange, Flat = 10 } } });
             content.Skills.Add(new SkillDefinition { Key = "bolt", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, MagicDamagePercent = 100, Kind = SkillKind.Magic });
@@ -824,7 +827,7 @@ namespace Pit.Tests.UI
 
         private SkillUser UserOf(Entity character)
         {
-            return default(SkillUseCheck).UserOf(_sim.EntityManager, character, ref _sim.GetSingleton<ContentDatabase>().Blob.Value);
+            return default(SkillUseCheck).UserOf(_sim.EntityManager, character, _assets, ref _sim.GetSingleton<ContentDatabase>().Blob.Value);
         }
 
         private string Amount(StringBuilder text, StatFormat format, int amount, bool isPercent)
