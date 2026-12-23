@@ -224,7 +224,7 @@ namespace Pit.Tests.AI
             sim.PutOnBar(hero, 0, AreaContent.Spin, isLooped: true);
             sim.SpawnEnemy("rat", "arena", new float2(8.5f, 1.5f));
             sim.Tick();
-            float2 start = sim.LocalPosition(hero);
+            var start = sim.LocalPosition(hero);
 
             Assert.That(sim.SkillsSwung(hero, 10), Has.No.Member(Id(AreaContent.Spin)), "nobody around");
             Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(hero).SkillId, Is.Not.EqualTo(Id(AreaContent.Spin)), "not even tried");
