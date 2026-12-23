@@ -117,6 +117,31 @@ namespace Pit.Tests.Stats
             Assert.That(Calc(baseStats, (StatType.ShotRange, -10, 0)).ShotRange, Is.EqualTo(0), "never below 0");
         }
 
+        [Test]
+        public void DamageDealt_FlatAdds_NeverBelowMinusHundred()
+        {
+            var baseStats = new StatBlock { MaxHp = 100 };
+
+            Assert.That(Calc(baseStats).DamageDealt, Is.EqualTo(0), "as it is without modifiers");
+            Assert.That(Calc(baseStats, (StatType.DamageDealt, -50, 0), (StatType.DamageDealt, 20, 0)).DamageDealt, Is.EqualTo(-30));
+            Assert.That(Calc(baseStats, (StatType.DamageDealt, -50, 0), (StatType.DamageDealt, 0, 50)).DamageDealt, Is.EqualTo(-75));
+            Assert.That(Calc(baseStats, (StatType.DamageDealt, -80, 0), (StatType.DamageDealt, -80, 0)).DamageDealt, Is.EqualTo(-100), "no damage at all is the least");
+        }
+
+        /// <summary>A stat left out of any part of the block would be lost on its way or unseen by a comparison.</summary>
+        [Test]
+        public void StatBlock_EveryStat_SetGetAndEquals()
+        {
+            foreach (StatType stat in System.Enum.GetValues(typeof(StatType)))
+            {
+                var block = default(StatBlock);
+                block.Set(stat, 7);
+
+                Assert.That(block.Get(stat), Is.EqualTo(7), stat.ToString());
+                Assert.That(block.Equals(default), Is.False, stat.ToString());
+            }
+        }
+
         /// <summary>1% of a maximum of 105 is 1.05 points: no part of it is lost.</summary>
         [Test]
         public void Regen_OnePercentOfMax_InHundredths()

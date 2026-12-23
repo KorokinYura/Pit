@@ -69,8 +69,8 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The reach all looped skills used on enemies that nothing refuses but their cooldown
-        /// (SkillUsability.CheckBesidesCooldown) can strike from: the shortest of their ranges, with a clear line when any of
+        /// The reach all looped skills that deal damage (a taunt is no attack to wait for) and that nothing refuses but their
+        /// cooldown (SkillUsability.CheckBesidesCooldown) can strike from: the shortest of their ranges, with a clear line when any of
         /// them needs one. False when there is none, so waiting would bring no strike.
         /// </summary>
         public bool TryFindAttackReach(Entity character, ref DecisionContext context, out SkillReach reach)
@@ -93,7 +93,8 @@ namespace Pit.Sim.AI
                 }
 
                 ref var skill = ref context.Content.Value.Skills[skillIndex];
-                if (!skill.IsUsedOnEnemies || context.Usability.CheckBesidesCooldown(character, ref skill, context.Content) != SkillUseResult.None)
+                bool isAttack = skill.IsUsedOnEnemies && skill.AtLevel(context.Levels.LevelOf(character, ref skill)).Damages;
+                if (!isAttack || context.Usability.CheckBesidesCooldown(character, ref skill, context.Content) != SkillUseResult.None)
                 {
                     continue;
                 }

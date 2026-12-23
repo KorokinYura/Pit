@@ -97,6 +97,16 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
+        /// A hit's damage changed by its user's DamageDealt (percent points, 0 = as it is), rounded half up, never below
+        /// MinDamage and at most int.MaxValue.
+        /// </summary>
+        public int ApplyDamageDealt(int damage, int damageDealt)
+        {
+            long dealt = ((long)damage * (100 + damageDealt) + 50) / 100;
+            return (int)math.clamp(dealt, MinDamage, int.MaxValue);
+        }
+
+        /// <summary>
         /// Basic attacks speed up with AttackSpeed (percent, 100 = base, never below StatRules.MinSpeedPercent);
         /// other skills keep their base cooldown.
         /// </summary>

@@ -3,6 +3,8 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Quests;
 using Pit.Sim.Stats;
@@ -712,9 +714,9 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The warrior's skill levels (Plan 06 M3 Task 4, placeholders): Whirlwind and Battle cry 5 levels, Second wind,
-        /// Toughness, the two stances, Blade storm and Cleave 3, its other skills one; each level's needs never go down from the
-        /// previous level's (the character's level and the gold), its values never weaken, and the cooldown stays level 1's
-        /// (Yura: the same on every level for now).
+        /// Toughness, the two stances, Blade storm, Cleave, Double strike and Taunt 3, its other skills one; each level's needs
+        /// never go down from the previous level's (the character's level and the gold), its values never weaken, and the
+        /// cooldown stays level 1's (Yura: the same on every level for now) but for Taunt, whose levels only shorten it (M7).
         /// </summary>
         [Test]
         public void WarriorSkillLevels()
@@ -722,7 +724,7 @@ namespace Pit.Tests.Content
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
-            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3), ("berserker_stance", 3), ("guard_stance", 3), ("blade_storm", 3), ("cleave", 3), ("double_strike", 3) };
+            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3), ("berserker_stance", 3), ("guard_stance", 3), ("blade_storm", 3), ("cleave", 3), ("double_strike", 3), ("taunt", 3) };
             foreach (var (key, levels) in expected)
             {
                 ref var skill = ref content.Skills[content.FindSkill(new ContentId(key))];
@@ -748,7 +750,7 @@ namespace Pit.Tests.Content
                         Assert.That(next.Needs.GoldCost, Is.GreaterThan(previous.Needs.GoldCost), at);
                     }
 
-                    Assert.That(next.CooldownTicks, Is.EqualTo(skill.AtLevel(1).CooldownTicks), at);
+                    Assert.That(next.CooldownTicks, key == "taunt" ? Is.LessThan(previous.CooldownTicks) : Is.EqualTo(previous.CooldownTicks), at);
                     Assert.That(next.DamagePercent, Is.GreaterThanOrEqualTo(previous.DamagePercent), at);
                     Assert.That(next.HealPercent, Is.GreaterThanOrEqualTo(previous.HealPercent), at);
                     Assert.That(next.EffectPowerPercent, Is.GreaterThanOrEqualTo(previous.EffectPowerPercent), at);
@@ -820,6 +822,57 @@ namespace Pit.Tests.Content
                 Assert.That((effect.Modifiers[0].Stat, effect.Modifiers[0].Percent), Is.EqualTo(gives), key);
                 Assert.That((effect.Modifiers[1].Stat, effect.Modifiers[1].Percent), Is.EqualTo(takes), key);
             }
+        }
+
+        /// <summary>
+        /// Taunt (Yura, 2026-12-23, Plan 06 M7): every enemy within 4 tiles attacks only the warrior for 6 s and deals half its
+        /// damage; no damage and no weapon needed, and each level only shortens its cooldown: 15, 13, 11 s.
+        /// </summary>
+        [Test]
+        public void Warrior_LearnsTaunt()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            int index = content.FindSkill(new ContentId("taunt"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "taunt ships");
+            ref var taunt = ref content.Skills[index];
+            Assert.That((taunt.Target, taunt.Range, taunt.MaxTargets, taunt.Kind, taunt.ImpactTicks, taunt.HitCount), Is.EqualTo((SkillTarget.EnemiesAround, 4f, 0, SkillKind.Physical, 4, 1)));
+            Assert.That((taunt.Weapons, taunt.EffectId, taunt.EffectChancePermille, taunt.MaxLevel), Is.EqualTo((WeaponType.None, new ContentId("taunted"), 1000, 3)));
+            for (int level = 1; level <= 3; level++)
+            {
+                Assert.That((taunt.AtLevel(level).Damages, taunt.AtLevel(level).ManaCost, taunt.AtLevel(level).EffectPowerPercent), Is.EqualTo((false, 10, 100)), $"level {level}");
+            }
+
+            Assert.That((taunt.AtLevel(1).CooldownTicks, taunt.AtLevel(2).CooldownTicks, taunt.AtLevel(3).CooldownTicks), Is.EqualTo((150, 130, 110)));
+            Assert.That((NeedsOf(taunt.AtLevel(2).Needs), NeedsOf(taunt.AtLevel(3).Needs)), Is.EqualTo(((6, 700, true), (9, 1400, true))));
+            int learnable = warrior.FindLearnable(taunt.Id);
+            Assert.That(learnable, Is.GreaterThanOrEqualTo(0), "the warrior learns it");
+            Assert.That(NeedsOf(warrior.Learnable[learnable].Needs), Is.EqualTo((3, 500, true)));
+
+            ref var taunted = ref content.Effects[content.FindEffect(taunt.EffectId)];
+            Assert.That((taunted.IsDebuff, taunted.IsTaunt, taunted.DurationTicks, taunted.DamagePerSecond), Is.EqualTo((true, true, 60, 0)));
+            Assert.That(taunted.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.DamageDealt, -50, 0) }));
+        }
+
+        /// <summary>The rat king resists a sure debuff 3 times of 10 (Yura, 2026-12-23): by the shipped config a resist of 43 lands 100 of 143.</summary>
+        [Test]
+        public void RatKing_ResistsAboutThreeInTen()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int resist = content.Enemies[content.FindEnemy(new ContentId("rat_king"))].Stats.DebuffResist;
+            using var subscene = new SimulationSubscene();
+            int chance = subscene.Find<SimConfigAuthoring>().CreateEffectRules().CalculateLandChancePermille(1000, resist);
+            var random = new SimRandom { Value = new Unity.Mathematics.Random(1) };
+            int landed = 0;
+            for (int i = 0; i < 1000; i++)
+            {
+                landed += random.RollPermille(chance) ? 1 : 0;
+            }
+
+            Assert.That(resist, Is.EqualTo(43));
+            Assert.That(landed, Is.InRange(670, 730));
         }
 
         /// <summary>

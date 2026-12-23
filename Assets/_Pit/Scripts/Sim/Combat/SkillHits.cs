@@ -263,7 +263,8 @@ namespace Pit.Sim.Combat
         /// Requests the skill's damage, heal, mana and effect for one target, with the stats, crit and level of
         /// <paramref name="origin"/> and the target's stats as they are now (the effect lands with that level and the level's
         /// power). A damaging hit sums its physical and magic parts (CombatRules.CalculateDamage), then varies by the damage
-        /// spread (drawn first), then may crit; heals, mana and effects never crit.
+        /// spread (drawn first), then may crit, and last changes by the user's DamageDealt (CombatRules.ApplyDamageDealt);
+        /// heals, mana and effects never crit.
         /// </summary>
         public void Request(in HitOrigin origin, Entity target, ref SkillBlob skill, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
         {
@@ -279,6 +280,8 @@ namespace Pit.Sim.Combat
                 {
                     amount = rules.ApplyCrit(amount, origin.Crit.y);
                 }
+
+                amount = rules.ApplyDamageDealt(amount, origin.Stats.DamageDealt);
 
                 var damage = commands.CreateEntity(_damageArchetype);
                 commands.SetComponent(damage, new DamageRequest { Target = target, Source = origin.Credited, Amount = amount, IsCritical = isCritical, IsShot = origin.IsShot, ShotWay = origin.ShotWay });

@@ -1,4 +1,5 @@
 using System.Text;
+using Pit.Sim.Stats;
 using Pit.UI.Common;
 using TMPro;
 using UnityEngine;
@@ -12,6 +13,9 @@ namespace Pit.UI.Stats
         [Tooltip("As wide as the row: the pointer finds the row by it.")]
         public TMP_Text Value = null!;
         public HoverTip Tip = null!;
+
+        /// <summary>The stat whose number it shows.</summary>
+        public StatType Stat => _line.Stat;
 
         private StatLine _line;
         private int _value;

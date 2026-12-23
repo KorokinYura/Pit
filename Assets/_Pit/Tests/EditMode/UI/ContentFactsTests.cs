@@ -343,6 +343,17 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Effect(Id("burn")), "Physical defense -2", "4 damage per second");
         }
 
+        /// <summary>A taunt (Plan 06 M7): first whom the enemy attacks, then what it loses; the skill's lines are an area skill's.</summary>
+        [Test]
+        public void Taunt_Tooltip()
+        {
+            var taunt = Id(TauntContent.Taunt);
+            AssertLines(_facts.Effect(Id(TauntContent.Taunted)), "Attacks only the taunter", "Damage dealt -50%");
+            AssertLines(_facts.Effect(Id(TauntContent.Taunted), 120), "Attacks only the taunter", "Damage dealt -60%");
+            AssertLines(_facts.Skill(taunt), "Hits every enemy around", "Attacks only the taunter, Damage dealt -50% for 6 s", "Radius 4", "Cooldown 15 s");
+            AssertLines(_facts.NextLevel(taunt, 1), "Next level:", "Cooldown 13 s");
+        }
+
         /// <summary>
         /// A known skill's tooltip by its level (Plan 06 M3 Task 4): "Level 2/3", what that level gives (its effect at the
         /// level's strength), and under "Next level:" only the next level's lines that differ from this level's (no reach, no
@@ -721,6 +732,7 @@ namespace Pit.Tests.UI
                 Raises = { new SkillLevelDefinition { CooldownTicks = 80, ManaCost = 10, DamagePercent = 440 } },
             });
             new AreaContent().Add(content);
+            new TauntContent().Add(content);
             content.Skills.Add(new SkillDefinition
             {
                 Key = "great_spin",

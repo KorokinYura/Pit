@@ -143,6 +143,36 @@ namespace Pit.Tests.AI
             Assert.That(sim.SkillsSwung(hero, Ticks), Does.Contain(Id(Slash)));
         }
 
+        /// <summary>
+        /// A taunt deals no damage, so it is no attack to wait for (Plan 06 M7): the hero fights with its basic attack, while
+        /// one with an attack skill beside the taunt waits for that at its reach, not at the taunt's.
+        /// </summary>
+        [Test]
+        public void BasicAttackOff_OnlyTauntLooped_Attacks()
+        {
+            using var sim = NewSim(new TauntContent().Add(Content()));
+            var hero = Solo(sim, isHeldBack: true, TauntContent.Taunt);
+            sim.SpawnEnemy("rat", Arena, _far);
+
+            var swung = sim.SkillsSwung(hero, 100);
+
+            Assert.That(swung, Does.Contain(Id(TauntContent.Taunt)));
+            Assert.That(swung, Does.Contain(Id(Slash)));
+        }
+
+        [Test]
+        public void BasicAttackOff_TauntBesideAttack_WaitsForTheAttack()
+        {
+            using var sim = NewSim(new TauntContent().Add(Content(whirlwindRange: 1f)));
+            var hero = Solo(sim, isHeldBack: true, TauntContent.Taunt, Whirlwind);
+            var rat = sim.SpawnEnemy("rat", Arena, _far);
+
+            var swung = sim.SkillsSwung(hero, 200);
+
+            Assert.That(swung, Has.Member(Id(Whirlwind)).And.No.Member(Id(Slash)));
+            Assert.That(EdgeDistance(sim, hero, rat), Is.InRange(0.6f, 1f));
+        }
+
         /// <summary>In range with a tree in the way: it walks until the line is clear, and shoots from there.</summary>
         [Test]
         public void BasicAttackOff_LineBlocked_WalksOn()

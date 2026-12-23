@@ -33,5 +33,10 @@ namespace Pit.Sim.Stats
         ManaRegen = 170,
         /// <summary>Added to the range of every skill that flies (CombatRules.ReachOf), in tenths of a tile; from modifiers only.</summary>
         ShotRange = 180,
+        /// <summary>
+        /// Percent points added to the final damage of every hit it deals (CombatRules.ApplyDamageDealt): -50 is half of it. Its
+        /// damage over time stays as it is. From modifiers only.
+        /// </summary>
+        DamageDealt = 190,
     }
 }

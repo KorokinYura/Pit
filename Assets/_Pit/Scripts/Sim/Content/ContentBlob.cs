@@ -521,6 +521,8 @@ namespace Pit.Sim.Content
         public int DamagePerSecond;
         /// <summary>The exclusive group (the id of its name); none for an effect exclusive only with itself.</summary>
         public ContentId GroupId;
+        /// <summary>Who has it attacks only its source while it holds (TauntRule).</summary>
+        public bool IsTaunt;
 
         /// <summary>The time a new application has (ActiveEffect.RemainingTicks): its duration, or ActiveEffect.Endless.</summary>
         public int FullTicks => DurationTicks == 0 ? ActiveEffect.Endless : DurationTicks;

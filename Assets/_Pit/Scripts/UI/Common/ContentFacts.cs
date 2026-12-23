@@ -323,7 +323,7 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Effects.Length; i++)
             {
                 ref var effect = ref blob.Effects[i];
-                var values = new EffectValues(effect.Modifiers.ToArray(), effect.DamagePerSecond);
+                var values = new EffectValues(effect.Modifiers.ToArray(), effect.DamagePerSecond, effect.IsTaunt);
                 _effectValues[effect.Id] = values;
                 _text.Clear();
                 AppendEffect(values, "\n", FullPower);
@@ -760,11 +760,19 @@ namespace Pit.UI.Common
             }
         }
 
-        /// <summary>Each modifier and the damage per second at a strength (EffectRules, as a unit has them), apart by a separator.</summary>
+        /// <summary>
+        /// That it taunts, each modifier and the damage per second at a strength (EffectRules, as a unit has them), apart by a
+        /// separator.
+        /// </summary>
         private void AppendEffect(in EffectValues effect, string separator, int powerPercent)
         {
             var rules = _rules;
             int start = _text.Length;
+            if (effect.IsTaunt)
+            {
+                _text.Append("Attacks only the taunter");
+            }
+
             for (int i = 0; i < effect.Modifiers.Length; i++)
             {
                 AppendModifier(rules.ScaleModifier(effect.Modifiers[i], powerPercent), separator, start);
@@ -897,11 +905,13 @@ namespace Pit.UI.Common
         {
             public readonly StatModifier[] Modifiers;
             public readonly int DamagePerSecond;
+            public readonly bool IsTaunt;
 
-            public EffectValues(StatModifier[] modifiers, int damagePerSecond)
+            public EffectValues(StatModifier[] modifiers, int damagePerSecond, bool isTaunt)
             {
                 Modifiers = modifiers;
                 DamagePerSecond = damagePerSecond;
+                IsTaunt = isTaunt;
             }
         }
 

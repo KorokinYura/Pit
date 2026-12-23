@@ -21,6 +21,9 @@ namespace Pit.Sim.Stats
         /// <summary>A crit never hits weaker than a normal hit.</summary>
         public const int MinCritPower = 100;
 
+        /// <summary>DamageDealt takes at most all of a hit's damage.</summary>
+        public const int MinDamageDealt = -100;
+
         /// <summary>
         /// MaxHp never drops to 0: health is clamped to MaxHp, so a MaxHp of 0 would kill the unit with no damage and
         /// credit the kill to whoever hit it last.
@@ -29,8 +32,8 @@ namespace Pit.Sim.Stats
 
         /// <summary>
         /// Per stat: (base + sum of flat) * (100 + sum of percent) / 100, never below 0 (MaxHp: 1, so modifiers alone
-        /// never kill; speeds: MinSpeedPercent; crit powers: MinCritPower); crit chances never above MaxCritChance. The
-        /// regenerations have no base: they start from their share of the final maximum (<see cref="ApplyRegen"/>).
+        /// never kill; speeds: MinSpeedPercent; crit powers: MinCritPower; DamageDealt: MinDamageDealt); crit chances never above
+        /// MaxCritChance. The regenerations have no base: they start from their share of the final maximum (<see cref="ApplyRegen"/>).
         /// </summary>
         public StatBlock CalculateFinalStats(in StatBlock baseStats, DynamicBuffer<StatModifier> modifiers)
         {
@@ -66,6 +69,7 @@ namespace Pit.Sim.Stats
                 HpRegen = ApplyRegen(maxHp, HpRegenPermille, flat.HpRegen, percent.HpRegen),
                 ManaRegen = ApplyRegen(maxMana, ManaRegenPermille, flat.ManaRegen, percent.ManaRegen),
                 ShotRange = Apply(baseStats.ShotRange, flat.ShotRange, percent.ShotRange, 0),
+                DamageDealt = Apply(baseStats.DamageDealt, flat.DamageDealt, percent.DamageDealt, MinDamageDealt),
             };
         }
 

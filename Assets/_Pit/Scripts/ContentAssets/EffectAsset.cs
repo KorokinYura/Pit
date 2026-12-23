@@ -26,5 +26,7 @@ namespace Pit.ContentAssets
         public int DamagePerSecond;
         [Tooltip("The exclusive group of a buff: of a group, a unit holds one effect at a time, and a new one replaces it only at a higher level, or at an equal level when it lasts at least as long as the time left on the held one. Empty: none (the effect is still exclusive with itself). Never on a debuff.")]
         public string ExclusiveGroup = "";
+        [Tooltip("A taunt: an enemy with it attacks only the one who applied it, wherever that goes, while it can get at it; it ends at once when that one falls or leaves. Only on a debuff, and only on one that characters' skills used on enemies apply.")]
+        public bool IsTaunt;
     }
 }

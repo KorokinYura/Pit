@@ -69,6 +69,20 @@ namespace Pit.Tests.Combat
             Assert.That(Combat().ApplyCrit(int.MaxValue, 200), Is.EqualTo(int.MaxValue));
         }
 
+        [TestCase(10, 0, 10)]
+        [TestCase(10, -50, 5)]
+        [TestCase(11, -50, 6, Description = "5.5, half up")]
+        [TestCase(10, 25, 13, Description = "12.5, half up")]
+        [TestCase(1, -50, 1)]
+        [TestCase(1, -60, 1, Description = "0.4 rounds to 0, but a hit takes at least MinDamage")]
+        [TestCase(1000, -100, 1)]
+        [TestCase(int.MaxValue, 100, int.MaxValue)]
+        [TestCase(int.MaxValue, 0, int.MaxValue)]
+        public void DamageDealt_PercentPoints_HalfUp_NeverBelowMinDamage(int damage, int damageDealt, int expected)
+        {
+            Assert.That(Combat().ApplyDamageDealt(damage, damageDealt), Is.EqualTo(expected));
+        }
+
         [Test]
         public void Heal_PercentOfMaxHpAtLeastOne()
         {

@@ -29,7 +29,13 @@ MonoBehaviour:
     MagicCritChance: 50
     MagicCritPower: 200
     CastSpeed: 100
+    MagicAttack: 0
+    MagicDefense: 0
     MaxMana: 100
+    HpRegen: 0
+    ManaRegen: 0
+    ShotRange: 0
+    DamageDealt: 0
   GrowthPerLevel:
     MaxHp: 10
     Attack: 2
@@ -44,7 +50,13 @@ MonoBehaviour:
     MagicCritChance: 0
     MagicCritPower: 0
     CastSpeed: 0
+    MagicAttack: 0
+    MagicDefense: 0
     MaxMana: 5
+    HpRegen: 0
+    ManaRegen: 0
+    ShotRange: 0
+    DamageDealt: 0
   BodyRadius: 0.3
   Look:
     Idle:
@@ -81,7 +93,9 @@ MonoBehaviour:
     AttackHitFrame: 2
     Tint: {r: 1, g: 1, b: 1, a: 1}
     ShadowWidth: 0.46875
+    Trail: 0
   BasicAttack: {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
+  HoldsBackBasicAttack: 0
   Skills:
   - {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
   - {fileID: 11400000, guid: 2ea3b097437491c4aa01dcc59953b951, type: 2}
@@ -129,6 +143,10 @@ MonoBehaviour:
   - Skill: {fileID: 11400000, guid: e625eadf2c3b414f8c227d23991aed0a, type: 2}
     Level: 8
     GoldCost: 1500
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: f06ee5c6f36b9424e94416ee8f87231d, type: 2}
+    Level: 3
+    GoldCost: 500
     Book: {fileID: 0}
   StartingGear:
   - {fileID: 11400000, guid: 11fd53e655da435d83ef7d2d3d54aac7, type: 2}

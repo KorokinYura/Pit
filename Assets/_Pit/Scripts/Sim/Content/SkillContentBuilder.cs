@@ -306,7 +306,7 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// Effects with their exclusive group baked as the id of its name (none for an empty one); only a buff may have a
-        /// group (Yura, 2026-12-21, Plan 06 M3). A duration of 0 is an endless effect, whose use RejectBadToggles checks.
+        /// group (Yura, 2026-12-21, Plan 06 M3) and only a debuff may taunt. A duration of 0 is an endless effect, whose use RejectBadToggles checks.
         /// </summary>
         public void BuildEffects(ref BlobBuilder builder, ref ContentBlob root, List<EffectDefinition> definitions)
         {
@@ -326,11 +326,17 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' is a debuff in the exclusive group '{definition.ExclusiveGroup}'; only buffs have groups.");
                 }
 
+                if (definition.IsTaunt && !definition.IsDebuff)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' is a taunt, so it must be a debuff: it turns an enemy.");
+                }
+
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
                 entry.IsDebuff = definition.IsDebuff;
                 entry.DurationTicks = definition.DurationTicks;
                 entry.DamagePerSecond = definition.DamagePerSecond;
+                entry.IsTaunt = definition.IsTaunt;
                 entry.GroupId = hasGroup ? new ContentId(definition.ExclusiveGroup) : default;
                 var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
                 for (int m = 0; m < definition.Modifiers.Count; m++)
@@ -647,6 +653,36 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' is used on enemies and its effect '{effect.Key}' raises ShotRange: the enemy would shoot from beyond the reach the bake checks.");
                 }
             }
+        }
+
+        /// <summary>
+        /// Only a character's skill used on enemies taunts (EffectDefinition.IsTaunt): a character has no AI to turn, so a
+        /// taunt on one would change nothing but its other modifiers. Runs after the effects are resolved, so every effect key
+        /// is known.
+        /// </summary>
+        public void RejectBadTaunts(ContentDefinitions definitions)
+        {
+            foreach (var skill in definitions.Skills)
+            {
+                if (!skill.IsUsedOnEnemies && IsTaunting(skill, definitions.Effects))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' has target {skill.Target}, but its effect '{skill.Effect}' is a taunt; only a skill used on enemies taunts.");
+                }
+            }
+
+            foreach (var enemy in definitions.Enemies)
+            {
+                var taunting = definitions.Skills.Find(skill => (skill.Key == enemy.BasicAttackSkill || enemy.Skills.Contains(skill.Key)) && IsTaunting(skill, definitions.Effects));
+                if (taunting != null)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Enemy '{enemy.Key}' uses '{taunting.Key}', whose effect '{taunting.Effect}' is a taunt; a character can't be taunted.");
+                }
+            }
+        }
+
+        private bool IsTaunting(SkillDefinition skill, List<EffectDefinition> effects)
+        {
+            return !string.IsNullOrEmpty(skill.Effect) && effects.Exists(effect => effect.Key == skill.Effect && effect.IsTaunt);
         }
 
         /// <summary>

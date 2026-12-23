@@ -228,6 +228,7 @@ namespace Pit.Authoring
                 Modifiers = ToModifiers(asset.Modifiers),
                 DamagePerSecond = asset.DamagePerSecond,
                 ExclusiveGroup = asset.ExclusiveGroup ?? string.Empty,
+                IsTaunt = asset.IsTaunt,
             };
         }
 

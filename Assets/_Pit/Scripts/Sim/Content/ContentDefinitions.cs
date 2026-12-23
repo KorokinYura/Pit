@@ -272,6 +272,11 @@ namespace Pit.Sim.Content
         /// Buffs only.
         /// </summary>
         public string ExclusiveGroup = string.Empty;
+        /// <summary>
+        /// Who has it attacks only its source while that can be got at (TauntRule). A debuff, applied only by characters'
+        /// skills used on enemies.
+        /// </summary>
+        public bool IsTaunt;
     }
 
     public sealed class EnemyDefinition

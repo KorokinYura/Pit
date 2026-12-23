@@ -1,4 +1,5 @@
 using Pit.Sim.Locations;
+using Pit.Sim.Roster;
 using Unity.Entities;
 
 namespace Pit.Sim.Units
@@ -33,6 +34,16 @@ namespace Pit.Sim.Units
         public bool IsAliveInLocationOf(Entity unit, Entity other)
         {
             return IsAlive(unit) && _entities.GetSharedComponent<LocationId>(unit).Index == _entities.GetSharedComponent<LocationId>(other).Index;
+        }
+
+        /// <summary>
+        /// Still in the life it had in <paramref name="sinceTick"/>, in the same location as <paramref name="other"/>: alive
+        /// there, and not fallen in that tick or later (Fallen.HasFallenSince; a Rejoin may raise a character before anyone
+        /// sees it dead). An enemy never falls.
+        /// </summary>
+        public bool IsStillAliveInLocationOf(Entity unit, Entity other, uint sinceTick, in ComponentLookup<Fallen> fallen)
+        {
+            return IsAliveInLocationOf(unit, other) && !(fallen.TryGetComponent(unit, out var fall) && fall.HasFallenSince(sinceTick));
         }
 
         /// <summary>

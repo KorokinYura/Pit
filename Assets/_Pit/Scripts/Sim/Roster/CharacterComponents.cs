@@ -71,7 +71,8 @@ namespace Pit.Sim.Roster
         /// <summary>
         /// Whether its last fall was in <paramref name="tick"/> or later, so what was at its life then is over, although a
         /// Rejoin may have raised it since, before anyone saw it dead: a projectile launched at it (ProjectileFlightSystem), an
-        /// enemy it hit (EnemyDecisionSystem). A character that never fell has the tick 0, before every launch and hit.
+        /// enemy it hit (EnemyDecisionSystem) or taunted (TauntRule). A character that never fell has the tick 0, before every
+        /// launch, hit and taunt. Asked through LivingUnits.IsStillAliveInLocationOf.
         /// </summary>
         public readonly bool HasFallenSince(uint tick) => Tick >= tick;
     }

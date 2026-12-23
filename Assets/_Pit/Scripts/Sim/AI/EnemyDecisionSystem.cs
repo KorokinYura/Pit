@@ -1,6 +1,7 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
@@ -18,7 +19,8 @@ using Unity.Transforms;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// Writes intents for living enemies. Target: the nearest living player unit within AggroRange that the enemy can either
+    /// Writes intents for living enemies. Target: its taunter (TauntRule), at any distance, when the enemy can get at it; with
+    /// none, the nearest living player unit within AggroRange that the enemy can either
     /// walk to (connected on the nav grid) or hit from where it stands (one of its enemy-targeted skills covers it,
     /// SkillReach: in range, and for a shot with a clear line); with none there, the unit that damaged it last (LastAttacker),
     /// at any distance, for DecisionRules.RetaliationTicks after its last hit, while it is alive in the location, has not
@@ -70,15 +72,19 @@ namespace Pit.Sim.AI
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
             var collisionWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
+            var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), dead, state.EntityManager);
+            var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var context = new EnemyDecisionContext
             {
                 Rules = SystemAPI.GetSingleton<DecisionRules>(),
                 Tick = SystemAPI.GetSingleton<SimClock>().Tick,
-                Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
+                Content = content,
                 Sensor = new UnitSensor(collisionWorld, SystemAPI.GetSingleton<MovementRules>().SensorMargin, persistentIds, dead, radii, transforms),
-                Living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), dead, state.EntityManager),
+                Living = living,
+                Taunts = new TauntRule(living, fallen, SystemAPI.GetBufferLookup<ActiveEffect>(true), content),
                 LastAttackers = SystemAPI.GetComponentLookup<LastAttacker>(true),
-                Fallen = SystemAPI.GetComponentLookup<Fallen>(true),
+                Fallen = fallen,
                 Combat = SystemAPI.GetSingleton<CombatRules>(),
                 Line = new ShotLine(collisionWorld),
                 Stats = SystemAPI.GetComponentLookup<FinalStats>(true),
@@ -167,13 +173,20 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The nearest player unit within AggroRange that the enemy can get at (CanGetAt), else its attacker (TryGetAttacker)
-        /// when it can get at that one. <paramref name="canWalkTo"/> tells whether it can walk to the target.
+        /// The enemy's taunter (TauntRule) when it can get at it (CanGetAt), else the nearest player unit within AggroRange that
+        /// it can get at, else its attacker (TryGetAttacker) when it can get at that one.
+        /// <paramref name="canWalkTo"/> tells whether it can walk to the target.
         /// </summary>
         private bool TryFindTarget(Entity enemy, ref EnemyBlob definition, in NavGridView map, ref EnemyDecisionContext context, out Entity target, out bool canWalkTo)
         {
             var body = context.Body(enemy);
             var startCell = map.ToCell(body.Position);
+            if (context.Taunts.TryGetTaunter(enemy, context.Tick, out target)
+                && CanGetAt(enemy, ref definition, body, startCell, target, map, ref context, out canWalkTo))
+            {
+                return true;
+            }
+
             context.Sensor.CollectNearestFirst(body, definition.AggroRange, CollisionLayers.Player, enemy, ref context.Sensed);
             for (int i = 0; i < context.Sensed.Length; i++)
             {
@@ -205,8 +218,7 @@ namespace Pit.Sim.AI
             var last = context.LastAttackers[enemy];
             attacker = last.Unit;
             return context.Tick - last.Tick < (uint)context.Rules.RetaliationTicks
-                && context.Living.IsAliveInLocationOf(attacker, enemy)
-                && !(context.Fallen.TryGetComponent(attacker, out var fall) && fall.HasFallenSince(last.Tick));
+                && context.Living.IsStillAliveInLocationOf(attacker, enemy, last.Tick, context.Fallen);
         }
 
         /// <summary>
@@ -268,6 +280,7 @@ namespace Pit.Sim.AI
             public BlobAssetReference<ContentBlob> Content;
             public UnitSensor Sensor;
             public LivingUnits Living;
+            public TauntRule Taunts;
             public ComponentLookup<LastAttacker> LastAttackers;
             public ComponentLookup<Fallen> Fallen;
             public CombatRules Combat;
