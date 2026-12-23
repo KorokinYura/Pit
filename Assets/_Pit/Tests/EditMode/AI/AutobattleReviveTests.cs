@@ -338,7 +338,7 @@ namespace Pit.Tests.AI
             sim.Teleport(auto, new float2(5.5f, 6.5f));
             KillAt(sim, dead, Grave);
 
-            sim.Queue(new UseSkillBarSlotRequest { Character = manual, Slot = 0, SkillId = new ContentId(Resurrection) });
+            sim.Queue(new UseSkillBarSlotRequest { Character = manual, Slot = 0, SkillId = new ContentId(Resurrection), Aim = new SkillAim { Kind = AimKind.Unit, Unit = dead } });
             Decide(sim);
 
             AssertRaisingNow(sim, manual, dead);

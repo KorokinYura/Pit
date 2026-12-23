@@ -18,8 +18,8 @@ namespace Pit.Presentation.Input
     /// <summary>
     /// Says whom the slot the player aims at a unit (<see cref="Aiming.Kind"/>) names at a screen point, while its skill can be used
     /// on that one from here: the living enemy, the living member of the group or the dead member's body drawn there, by whom the
-    /// skill is for (<see cref="Aiming.Target"/>), whoever else stands in front. The one answer for the click, the slot's second
-    /// press and the outline. The reach and a shot's line are judged as the simulation judges the use (CombatRules.ReachOf,
+    /// skill is for (<see cref="Aiming.Target"/>), whoever else stands in front. The one answer for the click and the
+    /// outline. The reach and a shot's line are judged as the simulation judges the use (CombatRules.ReachOf,
     /// SkillReach, ShotLine) from where the units stand in the newest tick, not from their drawn feet, which trail it. Reads the
     /// world only.
     /// </summary>
@@ -53,7 +53,7 @@ namespace Pit.Presentation.Input
         /// <summary>How many rays were cast at walls, for tests.</summary>
         public int Rays { get; private set; }
 
-        /// <summary>What a click, or an attack's slot pressed again, says where nobody is whom the aimed skill is for.</summary>
+        /// <summary>What a click says where nobody is whom the aimed skill is for.</summary>
         public string NobodyThere => _aiming.Target switch
         {
             SkillTarget.FallenAlly => "Nobody to raise there.",

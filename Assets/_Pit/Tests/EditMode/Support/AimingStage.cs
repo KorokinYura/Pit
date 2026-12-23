@@ -45,6 +45,16 @@ namespace Pit.Tests.Support
         public const float ShotRange = 4f;
         public const float MendRange = 3f;
 
+        /// <summary>How the slot being aimed is pressed again.</summary>
+        public enum Again
+        {
+            KeyOnTarget = 0,
+            KeyOnGround = 10,
+            KeyOverUi = 20,
+            /// <summary>A left click on the slot, so the mouse is over the UI.</summary>
+            SlotClick = 30,
+        }
+
         private readonly string[] _skills = { AreaContent.Sweep, AreaContent.Blast, AreaContent.Spin, "spark", ShootContent.Shoot, "battle_cry", "arrow", "mend" };
 
         /// <param name="change">Changes the content before the world is made.</param>
@@ -86,7 +96,7 @@ namespace Pit.Tests.Support
                 var projection = Bar.Projection;
                 var camera = new CameraRig(Rig.Scene, Rig.Config, Bar.Selection, Bar.Units, Bar.Watched, projection, Rig.Assets);
                 Orders = new PlayerOrders(Bar.Pointer, Rig.CreateHubPointer(Sim, Bar.Watched, Bar.Clock, projection), Bar.OverUi, Bar.Selection, Bar.CharacterOrders, camera, new BuildingOpeners(), new HoveredBuilding(), Aiming, Bar.Strike);
-                Shape = new AimShape(Aiming, Bar.AimedPlaces, projection, Rig.Scene, Rig.Config, Rig.Destroyer);
+                Shape = new AimShape(Bar.AimedPlaces, projection, Rig.Scene, Rig.Config, Rig.Destroyer);
                 Rig.Scene.Camera.transform.position = Rig.Scene.ViewRoot.TransformPoint(projection.ToView(Center)) + new Vector3(0f, 0f, -10f);
                 Rig.Scene.Camera.orthographicSize = 6f;
                 Draw();
@@ -130,7 +140,7 @@ namespace Pit.Tests.Support
             Aiming.Observe(Now);
             Bar.Observe(Now);
             Bar.Units.Sync(Now);
-            Shape.Sync(Now);
+            Shape.Sync();
             Bar.DrawBar(Now);
         }
 
@@ -194,6 +204,36 @@ namespace Pit.Tests.Support
         public void Press(int slot)
         {
             Bar.Controller.UseSlot(slot);
+        }
+
+        /// <summary>
+        /// The slot is pressed to aim and twice more, with a frame of a few milliseconds after each press or all in one; then a frame is
+        /// drawn and the mouse is off the UI.
+        /// </summary>
+        /// <param name="target">The screen point the slot could be used at.</param>
+        public void PressAgainAndAgain(int slot, Again again, Vector2 target, bool isOneFrame)
+        {
+            Bar.OverUi.IsOver = again == Again.KeyOverUi || again == Again.SlotClick;
+            Orders.Hover(again == Again.KeyOnGround ? OnScreen(Center + new float2(3f, -3f)) : target);
+            for (int i = 0; i < 3; i++)
+            {
+                if (again == Again.SlotClick)
+                {
+                    Bar.Click(Bar.View.Slots[slot]);
+                }
+                else
+                {
+                    Press(slot);
+                }
+
+                if (!isOneFrame)
+                {
+                    Draw(0.004f);
+                }
+            }
+
+            Draw(0.004f);
+            Bar.OverUi.IsOver = false;
         }
 
         /// <summary>Aims a slot's skill at a point of the location's ground, and draws.</summary>

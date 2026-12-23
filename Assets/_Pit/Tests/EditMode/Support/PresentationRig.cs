@@ -180,7 +180,6 @@ namespace Pit.Tests.Support
             Config.AimRangeColor = new Color(0.9f, 0.9f, 0.7f, 0.5f);
             Config.AimEdgeWidth = 0.1f;
             Config.AimRangeWidth = 0.05f;
-            Config.AimRingDelay = 0.2f;
             Config.AimClickGuard = 0.3f;
             Config.AimSegments = 32;
             Config.AimOrder = 1;

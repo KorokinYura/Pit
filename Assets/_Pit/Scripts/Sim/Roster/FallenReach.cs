@@ -7,7 +7,7 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Whether a dead group member's body can be raised, for everyone who chooses or checks one before the request: whom to raise
-    /// (RaiseTargets, on autobattle and by hand) and whether a FallenAlly skill starts and lands (SkillHits). The member is
+    /// (RaiseTargets on autobattle, ManualOrders for the one the player names) and whether a FallenAlly skill starts and lands (SkillHits). The member is
     /// fallen, its body lies in the location and it doesn't get up yet. ReviveSystem checks again, by itself, when it handles
     /// the request, that the member is still fallen and its body doesn't get up yet.
     /// Whose group the member is in is the caller's question, and so is whether the place is in reach (SkillReach.IsInRange,

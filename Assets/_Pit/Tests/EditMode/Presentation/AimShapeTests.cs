@@ -132,17 +132,17 @@ namespace Pit.Tests.Presentation
             Assert.That(Stage.Shape.IsShown, Is.True, "precondition");
             // Warm up: the mesh, and each lookup twice.
             Stage.Orders.Hover(far);
-            Stage.Shape.Sync(Stage.Now);
+            Stage.Shape.Sync();
             Stage.Orders.Hover(near);
-            Stage.Shape.Sync(Stage.Now);
-            Stage.Shape.Sync(Stage.Now);
+            Stage.Shape.Sync();
+            Stage.Shape.Sync();
             int rebuilds = Stage.Shape.Rebuilds;
 
-            Assert.That(() => Stage.Shape.Sync(Stage.Now), Is.Not.AllocatingGCMemory(), "a frame that keeps it");
+            Assert.That(() => Stage.Shape.Sync(), Is.Not.AllocatingGCMemory(), "a frame that keeps it");
             Assert.That(Stage.Shape.Rebuilds, Is.EqualTo(rebuilds));
 
             Stage.Aiming.Point(far, isOverUi: false);
-            Assert.That(() => Stage.Shape.Sync(Stage.Now), Is.Not.AllocatingGCMemory(), "a frame that lays it again");
+            Assert.That(() => Stage.Shape.Sync(), Is.Not.AllocatingGCMemory(), "a frame that lays it again");
             Assert.That(Stage.Shape.Rebuilds, Is.EqualTo(rebuilds + followed));
         }
 
@@ -176,68 +176,27 @@ namespace Pit.Tests.Presentation
             Assert.That(Outline().Select(point => math.distance(point, Stage.Center)), Is.All.LessThan(Tolerance), "no area");
             int rebuilds = Stage.Shape.Rebuilds;
             Stage.PointAt(Stage.Center + new float2(-1f, 1f));
-            Stage.Shape.Sync(Stage.Now);
+            Stage.Shape.Sync();
             Assert.That(Stage.Shape.Rebuilds, Is.EqualTo(rebuilds), "it doesn't follow the cursor");
         }
 
-        /// <summary>The ring comes once the unit has been aimed at for the delay, counted anew for every aiming.</summary>
+        /// <summary>
+        /// The ring, or a place's shape, is there the first time the shape is drawn after the press, also in place of another
+        /// aiming's. For a click on the slot (in Update) that is the same frame, for its key (UiLoop, after PresentationLoop) the next.
+        /// </summary>
         [Test]
-        public void AimedAtAUnit_RingAfterTheDelay([Values(AimingStage.RaiseSlot, AimingStage.Arrow, AimingStage.Mend)] int slot)
+        public void ShownAtOnce([Values(AimingStage.Circle, AimingStage.RaiseSlot, AimingStage.ScrollSlot, AimingStage.Plain, AimingStage.Arrow, AimingStage.Mend)] int slot, [Values] bool isAfterAnother)
         {
-            const float Short = 0.05f;
             _made = new AimingStage(content => new ReviveContent().Add(content), heroes: 3);
-            float delay = Stage.Rig.Config.AimRingDelay;
-            Assert.That(delay, Is.GreaterThan(2f * Short), "precondition");
             Stage.ArmToRaise();
             Stage.Fall((Stage.Bar.Heroes[1], new float2(4.3f, 5.5f)));
-
-            foreach (int aimed in new[] { slot, AimingStage.Plain, slot })
+            if (isAfterAnother)
             {
-                Stage.Press(aimed);
-                Stage.Draw(Short);
-                Assert.That(Stage.Shape.IsShown, Is.False, "the first frame");
-                Stage.Draw(delay - Short);
-                Assert.That(Stage.Shape.IsShown, Is.False, "not yet");
-                Stage.Draw(2f * Short);
-                Assert.That(Stage.Shape.IsShown, Is.True, "aimed at long enough");
-            }
-        }
-
-        /// <summary>A slot pressed twice in a row over an enemy, or in one frame, again and again: no aiming lasts, so no ring is ever drawn.</summary>
-        [Test]
-        public void DoublePress_NoRing([Values(0, 1, 2)] int framesBetween)
-        {
-            const float Frame = 0.016f;
-            Stage.Orders.Hover(Stage.BodyOnScreen(Stage.AddRat(Stage.Center + new float2(-0.9f, 0f))));
-            for (int i = 0; i < 20; i++)
-            {
-                Stage.Press(AimingStage.Arrow);
-                for (int frame = 0; frame < framesBetween; frame++)
-                {
-                    Stage.Draw(Frame);
-                    Assert.That(Stage.Shape.IsShown, Is.False);
-                }
-
-                Stage.Press(AimingStage.Arrow);
-                Stage.Draw(Frame);
-                Assert.That(Stage.Shape.IsShown, Is.False);
-            }
-
-            Assert.That(Stage.Bar.Orders.Sent, Has.Count.EqualTo(20), "precondition: used every time");
-            Assert.That(Stage.Shape.Rebuilds, Is.Zero);
-        }
-
-        /// <summary>A place's shape is there in the frame of the press, also in place of a unit's.</summary>
-        [Test]
-        public void AimedAtAPlace_AtOnce([Values] bool isAfterAUnit)
-        {
-            if (isAfterAUnit)
-            {
-                Stage.Press(AimingStage.Arrow);
+                Stage.Press(AimingStage.Cone);
                 Stage.Draw(0f);
             }
 
-            Stage.Press(AimingStage.Circle);
+            Stage.Press(slot);
             Stage.Draw(0f);
 
             Assert.That(Stage.Shape.IsShown, Is.True);

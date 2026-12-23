@@ -268,8 +268,8 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// The highlight's rule against the simulation's own: just inside the slot's reach the shown one is raised by the click,
-        /// though another lies nearer; just outside nobody is shown, neither the click nor the slot's second press there sends
-        /// anything, and the second press over the ground raises that other one.
+        /// though another lies nearer; just outside nobody is shown, the click sends nothing, and the simulation refuses that one for
+        /// the same reason and raises nobody.
         /// </summary>
         [Test]
         public void EdgeOfTheReach_ShownExactlyWhenTheClickRaisesIt([Values(RaiseSlot, ScrollSlot)] int slot, [Values] bool isInside)
@@ -293,16 +293,10 @@ namespace Pit.Tests.Presentation
             }
 
             _stage.Orders.Click(_stage.FallenOnScreen(Member));
-            Assert.That(_stage.Bar.Orders.Sent, Has.Count.EqualTo(isInside ? 1 : 0), "the click's use");
-            if (!isInside)
-            {
-                _stage.Press(slot);
-                Assert.That(_stage.Bar.Orders.Sent, Is.Empty, "the second press on it");
-                _stage.PointAt(_stage.Center + new float2(3f, -3f));
-                _stage.Press(slot);
-            }
-
-            Assert.That(RaisedBySent(), Is.EqualTo(isInside ? Member : Other));
+            Assert.That(_stage.Bar.Orders.Sent.Select(sent => sent.Aim.Unit), Is.EqualTo(isInside ? new[] { Member } : new Entity[0]), "the click");
+            Draw(0.01f);
+            Assert.That(_stage.Reason, isInside ? Is.Null : Is.EqualTo("Too far to raise."));
+            Assert.That(RaisedByUse(slot, Member), Is.EqualTo(isInside ? Member : Entity.Null), "the simulation");
         }
 
         /// <summary>Waiting doesn't cure a wrong weapon: the resurrection isn't aimed, or no longer; the scroll needs none.</summary>
@@ -700,14 +694,14 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// Whom the one use sent raises: it goes through real ticks until a body begins to get up; none when no cast could still
-        /// land.
+        /// Whom a use of the slot on this member raises: it goes through real ticks until a body begins to get up; none when no cast
+        /// could still land.
         /// </summary>
-        private Entity RaisedBySent()
+        private Entity RaisedByUse(int slot, Entity named)
         {
-            var sent = _stage.Bar.Orders.Sent.Single();
+            var seen = Sim.EntityManager.GetBuffer<SkillBarSlot>(_stage.Hero, true)[slot];
             Sim.EnableSystem<CharacterDecisionSystem>();
-            Sim.Queue(new UseSkillBarSlotRequest { Character = sent.Character, Slot = sent.Slot, SkillId = sent.SkillId, ItemId = sent.ItemId, Aim = sent.Aim });
+            Sim.Queue(new UseSkillBarSlotRequest { Character = _stage.Hero, Slot = slot, SkillId = seen.SkillId, ItemId = seen.ItemId, Aim = new SkillAim { Kind = AimKind.Unit, Unit = named } });
             for (int i = 0; i < ReviveContent.ImpactTicks + 5; i++)
             {
                 Sim.Tick();

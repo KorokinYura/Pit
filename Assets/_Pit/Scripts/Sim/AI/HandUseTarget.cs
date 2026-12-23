@@ -1,7 +1,6 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Physics;
-using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Collections;
@@ -11,69 +10,52 @@ using Unity.Transforms;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// Picks the targets of a manually controlled character that the player did not name: of a skill used by hand from the
-    /// skill bar (Pick), and of the basic attack of an idle one (NearestEnemy). Entity.Null when none is in range.
+    /// Picks the targets of a manually controlled character that the player has no say in: of a skill used by hand that goes at
+    /// once (Pick), and of the basic attack of an idle one (NearestEnemy). Entity.Null when none is in range. Whom an aimed
+    /// skill takes the player says, and it is never picked here.
     /// </summary>
     public struct HandUseTarget
     {
         private UnitSensor _sensor;
         private ShotLine _line;
         private CombatRules _rules;
-        private LivingUnits _living;
-        private HealthShares _shares;
         [ReadOnly] private ComponentLookup<LocalTransform> _transforms;
         [ReadOnly] private ComponentLookup<BodyRadius> _radii;
         [ReadOnly] private ComponentLookup<FinalStats> _stats;
-        [ReadOnly] private ComponentLookup<GroupMember> _groupMembers;
-        [ReadOnly] private BufferLookup<GroupMemberEntry> _groupEntries;
 
         public HandUseTarget(
             UnitSensor sensor,
             in ShotLine line,
             in CombatRules rules,
-            LivingUnits living,
-            HealthShares shares,
             ComponentLookup<LocalTransform> transforms,
             ComponentLookup<BodyRadius> radii,
-            ComponentLookup<FinalStats> stats,
-            ComponentLookup<GroupMember> groupMembers,
-            BufferLookup<GroupMemberEntry> groupEntries)
+            ComponentLookup<FinalStats> stats)
         {
             _sensor = sensor;
             _line = line;
             _rules = rules;
-            _living = living;
-            _shares = shares;
             _transforms = transforms;
             _radii = radii;
             _stats = stats;
-            _groupMembers = groupMembers;
-            _groupEntries = groupEntries;
         }
 
         /// <summary>
-        /// Self and Group: the character itself. A skill used on enemies: <paramref name="attackTarget"/> (the living enemy
-        /// here its attack order names, Entity.Null without one) while the skill's reach covers it, else the nearest enemy it
-        /// covers, else, for a shot whose line to all of them is blocked, the nearest in range, which the swing start then
-        /// refuses (NoClearLine). Ally: the living member of its group in this location and in range, itself included, with
-        /// the lowest health share (HealthShares). Whom a skill raises: RaiseTargets.PickByHand.
+        /// Self and Group: the character itself. EnemiesAround: <paramref name="attackTarget"/> (the living enemy here its attack
+        /// order names, Entity.Null without one) while the skill's reach covers it, else the nearest enemy it covers. Any other
+        /// target needs the player to point: Entity.Null.
         /// </summary>
-        public Entity Pick(Entity character, int locationIndex, Entity attackTarget, ref SkillBlob skill)
+        public Entity Pick(Entity character, Entity attackTarget, ref SkillBlob skill)
         {
-            var reach = _rules.ReachOf(ref skill, _stats[character].Value);
             switch (skill.Target)
             {
                 case SkillTarget.Self:
                 case SkillTarget.Group:
                     return character;
 
-                case SkillTarget.Enemy:
                 case SkillTarget.EnemiesAround:
-                case SkillTarget.EnemiesInCone:
-                    return PickEnemy(character, attackTarget, reach);
-
-                case SkillTarget.Ally:
-                    return PickAlly(character, locationIndex, reach);
+                    var reach = _rules.ReachOf(ref skill, _stats[character].Value);
+                    bool isCovered = attackTarget != Entity.Null && reach.Covers(Body(character), Body(attackTarget), _line);
+                    return isCovered ? attackTarget : NearestEnemy(character, reach);
 
                 default:
                     return Entity.Null;
@@ -81,65 +63,30 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The nearest enemy the reach covers; when a shot has a clear line to none of those in range, the nearest of them,
-        /// and <paramref name="isCovered"/> is false. Entity.Null with none in range. A shot casts one ray per enemy, nearest
-        /// first, up to the first clear one.
+        /// The nearest enemy the reach covers; Entity.Null for none. A shot casts one ray per enemy in range, nearest first, up to
+        /// the first clear one.
         /// </summary>
-        public Entity NearestEnemy(Entity character, in SkillReach reach, out bool isCovered)
+        public Entity NearestEnemy(Entity character, in SkillReach reach)
         {
             var body = Body(character);
             if (!reach.NeedsLine)
             {
-                isCovered = _sensor.TryFindNearest(body, reach.Range, CollisionLayers.Enemy, character, out var found);
-                return found;
+                return _sensor.TryFindNearest(body, reach.Range, CollisionLayers.Enemy, character, out var found) ? found : Entity.Null;
             }
 
             var inRange = new NativeList<SensedUnit>(16, Allocator.Temp);
             _sensor.CollectNearestFirst(body, reach.Range, CollisionLayers.Enemy, character, ref inRange);
-            var nearest = inRange.Length > 0 ? inRange[0].Unit : Entity.Null;
-            isCovered = false;
-            for (int i = 0; i < inRange.Length && !isCovered; i++)
+            var nearest = Entity.Null;
+            for (int i = 0; i < inRange.Length && nearest == Entity.Null; i++)
             {
                 if (reach.Covers(body, Body(inRange[i].Unit), _line))
                 {
                     nearest = inRange[i].Unit;
-                    isCovered = true;
                 }
             }
 
             inRange.Dispose();
             return nearest;
-        }
-
-        private Entity PickEnemy(Entity character, Entity attackTarget, in SkillReach reach)
-        {
-            bool isCovered = attackTarget != Entity.Null && reach.Covers(Body(character), Body(attackTarget), _line);
-            return isCovered ? attackTarget : NearestEnemy(character, reach, out _);
-        }
-
-        private Entity PickAlly(Entity character, int locationIndex, in SkillReach reach)
-        {
-            var group = _groupMembers[character].Group;
-            if (!_groupEntries.HasBuffer(group))
-            {
-                return Entity.Null;
-            }
-
-            var body = Body(character);
-            var members = _groupEntries[group];
-            var lowest = Entity.Null;
-            for (int i = 0; i < members.Length; i++)
-            {
-                var member = members[i].Character;
-                if (_living.IsAliveIn(member, locationIndex)
-                    && reach.IsInRange(body, Body(member))
-                    && (lowest == Entity.Null || _shares.IsLower(member, lowest)))
-                {
-                    lowest = member;
-                }
-            }
-
-            return lowest;
         }
 
         private UnitBody Body(Entity unit)
