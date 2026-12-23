@@ -95,9 +95,9 @@ namespace Pit.Tests.Content
         public void DamageOverTime_NamesItsOwnClip()
         {
             var effects = new ShippedContent().LoadCatalog().Assets.OfType<EffectAsset>().ToList();
-            Assert.That(effects.Where(effect => effect.TickClip.Frames.Length > 0), Is.EquivalentTo(effects.Where(effect => effect.DamagePerSecond > 0)));
+            Assert.That(effects.Where(effect => effect.TickClip.Frames.Length > 0), Is.EquivalentTo(effects.Where(effect => effect.DamagePerHit > 0)));
             AssertPlays(effects.Single(effect => effect.name == "poison").TickClip, "poison");
-            foreach (var effect in effects.Where(effect => effect.DamagePerSecond > 0))
+            foreach (var effect in effects.Where(effect => effect.DamagePerHit > 0))
             {
                 Assert.That(effect.TickClip.IsComplete, Is.True, effect.name);
             }

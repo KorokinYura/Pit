@@ -230,7 +230,8 @@ namespace Pit.Authoring
                 IsDebuff = asset.IsDebuff,
                 DurationTicks = asset.DurationTicks,
                 Modifiers = ToModifiers(asset.Modifiers),
-                DamagePerSecond = asset.DamagePerSecond,
+                DamagePerHit = asset.DamagePerHit,
+                HitIntervalTicks = asset.HitIntervalTicks,
                 ExclusiveGroup = asset.ExclusiveGroup ?? string.Empty,
                 IsTaunt = asset.IsTaunt,
             };

@@ -355,6 +355,17 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_DamageOverTime()
+        {
+            var poison = Create<EffectAsset>("poison");
+            (poison.DurationTicks, poison.DamagePerHit, poison.HitIntervalTicks) = (60, 8, 30);
+
+            var effect = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { poison }).Effects[0];
+
+            Assert.That((effect.DurationTicks, effect.DamagePerHit, effect.HitIntervalTicks), Is.EqualTo((60, 8, 30)));
+        }
+
+        [Test]
         public void Convert_EffectReferenceBecomesKey()
         {
             var poison = Create<EffectAsset>("poison");

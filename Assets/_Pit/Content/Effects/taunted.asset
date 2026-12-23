@@ -25,6 +25,7 @@ MonoBehaviour:
   - Stat: 190
     Flat: -50
     Percent: 0
-  DamagePerSecond: 0
+  DamagePerHit: 0
+  HitIntervalTicks: 10
   ExclusiveGroup: 
   IsTaunt: 1

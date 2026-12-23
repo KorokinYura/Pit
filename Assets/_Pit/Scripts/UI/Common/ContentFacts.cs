@@ -50,7 +50,7 @@ namespace Pit.UI.Common
         private readonly Dictionary<(ContentId Skill, int Level, bool LacksMana, int ShotRange, SkillBonus Bonus), string> _usersSkills = new Dictionary<(ContentId Skill, int Level, bool LacksMana, int ShotRange, SkillBonus Bonus), string>();
         // The next level's lines with a character's extra hits in them, by the level it knows: likewise.
         private readonly Dictionary<(ContentId Skill, int Level, int ExtraHits), string> _usersNext = new Dictionary<(ContentId Skill, int Level, int ExtraHits), string>();
-        // Each effect's modifiers and damage per second, kept from the blob for the texts at other strengths.
+        // Each effect's modifiers and damage over time, kept from the blob for the texts at other strengths.
         private readonly Dictionary<ContentId, EffectValues> _effectValues = new Dictionary<ContentId, EffectValues>();
         // An effect's text at a strength other than its own, by ScaledKey: written when first asked for, then kept.
         private readonly Dictionary<long, string> _scaledEffects = new Dictionary<long, string>();
@@ -194,7 +194,7 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// What an effect does on a unit at a strength (ActiveEffect.PowerPercent), without its duration: each modifier part
-        /// and the damage per second scaled as the unit has them (EffectRules.ScaleModifier); empty for an unknown one. A
+        /// and the damage over time scaled as the unit has them (EffectRules.ScaleModifier); empty for an unknown one. A
         /// strength's text is written the first time it is asked for, then kept until the content changes.
         /// </summary>
         public string Effect(ContentId effect, int powerPercent)
@@ -323,7 +323,7 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Effects.Length; i++)
             {
                 ref var effect = ref blob.Effects[i];
-                var values = new EffectValues(effect.Modifiers.ToArray(), effect.DamagePerSecond, effect.IsTaunt);
+                var values = new EffectValues(effect.Modifiers.ToArray(), effect.DamagePerHit, effect.HitIntervalTicks, effect.IsTaunt);
                 _effectValues[effect.Id] = values;
                 _text.Clear();
                 AppendEffect(values, "\n", FullPower);
@@ -778,8 +778,8 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// That it taunts, each modifier and the damage per second at a strength (EffectRules, as a unit has them), apart by a
-        /// separator.
+        /// That it taunts, each modifier and the damage over time ("3 damage per second", "8 damage every 3 s") at a strength
+        /// (EffectRules, as a unit has them), apart by a separator.
         /// </summary>
         private void AppendEffect(in EffectValues effect, string separator, int powerPercent)
         {
@@ -795,11 +795,19 @@ namespace Pit.UI.Common
                 AppendModifier(rules.ScaleModifier(effect.Modifiers[i], powerPercent), separator, start);
             }
 
-            int damagePerSecond = rules.ScaleByPower(effect.DamagePerSecond, powerPercent);
-            if (damagePerSecond > 0)
+            int damagePerHit = rules.ScaleByPower(effect.DamagePerHit, powerPercent);
+            if (damagePerHit > 0)
             {
                 Separate(separator, start);
-                default(NumberText).AppendWhole(_text, damagePerSecond).Append(" damage per second");
+                default(NumberText).AppendWhole(_text, damagePerHit);
+                if (effect.HitIntervalTicks == _ticksPerSecond)
+                {
+                    _text.Append(" damage per second");
+                }
+                else
+                {
+                    AppendSeconds(_text.Append(" damage every "), effect.HitIntervalTicks);
+                }
             }
         }
 
@@ -921,13 +929,15 @@ namespace Pit.UI.Common
         private readonly struct EffectValues
         {
             public readonly StatModifier[] Modifiers;
-            public readonly int DamagePerSecond;
+            public readonly int DamagePerHit;
+            public readonly int HitIntervalTicks;
             public readonly bool IsTaunt;
 
-            public EffectValues(StatModifier[] modifiers, int damagePerSecond, bool isTaunt)
+            public EffectValues(StatModifier[] modifiers, int damagePerHit, int hitIntervalTicks, bool isTaunt)
             {
                 Modifiers = modifiers;
-                DamagePerSecond = damagePerSecond;
+                DamagePerHit = damagePerHit;
+                HitIntervalTicks = hitIntervalTicks;
                 IsTaunt = isTaunt;
             }
         }
