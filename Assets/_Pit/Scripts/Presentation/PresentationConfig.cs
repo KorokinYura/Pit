@@ -51,12 +51,42 @@ namespace Pit.Presentation
         public float ProjectileHeight;
 
         [Header("Map")]
-        [Tooltip("The alpha a Walls prop (a tree crown, a wall) fades to while it is drawn over a unit behind it; 1 keeps it opaque.")]
+        [Tooltip("The alpha a Walls prop (a tree crown, a wall) fades to while it alone is drawn over a unit behind it, and the most any prop over a unit keeps. At most 1 - PropFadeVisibleShare, or that share decides for a lone prop too.")]
         [Range(0f, 1f)]
         public float PropFadeAlpha;
-        [Tooltip("How long a full fade takes, from opaque to PropFadeAlpha and back the same way (seconds of unscaled time, so a fade finishes while the game is paused or sped up); 0 fades and returns at once.")]
+        [Tooltip("How long a full fade takes, from opaque however deep and back the same way (seconds of unscaled time, so a fade finishes while the game is paused or sped up); 0 fades and returns at once.")]
         [Min(0f)]
         public float PropFadeSeconds;
+        [Tooltip("The share of a unit meant to stay visible under several props: the more of them, the more see-through each, below PropFadeAlpha, until PropFadeMinAlpha stops it.")]
+        [Range(0f, 1f)]
+        public float PropFadeVisibleShare;
+        [Tooltip("The least alpha a prop over a unit keeps, however many stand over it, so a wood over a unit never goes out of sight; it wins over PropFadeVisibleShare, so under very many props less than that share shows.")]
+        [Range(0f, 1f)]
+        public float PropFadeMinAlpha;
+        [Tooltip("Props fade only over units on the screen or this close to it (screen tiles), so they are faded when the unit comes into view.")]
+        [Min(0f)]
+        public float PropFadeScreenMargin;
+
+        [Header("Past the map")]
+        [Tooltip("The darkness every location's surroundings fade into, black; the main camera's background is the same color. A color near black but not black would come out coarse on the props (tile colors are a byte per channel in linear color).")]
+        public Color EdgeDarkness;
+        [Tooltip("The share of EdgeDarkness (in linear color) over the distance past the map's outline: 0 at the outline (time 0), 1 at the edge's depth (time 1) or before it. Ground and props darken alike; where it is 1 no prop is drawn.")]
+        public AnimationCurve EdgeFade = null!;
+        [Tooltip("The shade over the ground past the outline: an unlit sprite material drawing vertex colors, white itself.")]
+        public Material EdgeShadeMaterial = null!;
+        [Tooltip("Order of that shade on the ground layer: above every map's Ground and blend orders, below EdgeWallsOrder.")]
+        public int EdgeShadeOrder;
+        [Tooltip("Order of a hall's walls past the map on the ground layer: above EdgeShadeOrder, below PathOrder, so paths, loot, shadows and units are drawn whole over them.")]
+        public int EdgeWallsOrder;
+        [Tooltip("The gap a leaving road gets: how many cells straight behind its own a tree covers on the screen, by its sprite.")]
+        [Min(0)]
+        public int RoadGapDepth;
+        [Tooltip("And how many half steps to each side of it.")]
+        [Min(0)]
+        public int RoadGapAside;
+        [Tooltip("How many of the road's last cells on the map are kept clear of the trees past it too.")]
+        [Min(0)]
+        public int RoadGapOnMap;
 
         [Header("Village")]
         [Tooltip("How the hub's walkers walk: their seed, speed, idle times and the walk spots' link distance.")]
@@ -122,7 +152,7 @@ namespace Pit.Presentation
         [Tooltip("With the goal ring shown, the line stops this far outside the ring's edge (world units).")]
         [Min(0f)]
         public float PathGoalClear;
-        [Tooltip("Order of the path lines and goal rings on the ground layer: above every map's Ground and blend orders, below LootOrder.")]
+        [Tooltip("Order of the path lines and goal rings on the ground layer: above every map's Ground and blend orders, EdgeShadeOrder and EdgeWallsOrder, below LootOrder.")]
         public int PathOrder;
         [Tooltip("The line and ring of a shown character's path.")]
         public Color PathColor;

@@ -5,6 +5,7 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
+using Pit.ContentAssets;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
@@ -348,6 +349,47 @@ namespace Pit.Tests.PlayMode
         {
             using var query = World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             return new NavGridView(query.GetSingleton<ContentDatabase>().Blob, location.ContentIndex, location.Origin);
+        }
+
+        /// <summary>
+        /// A setup shortcut: a unit stands at a world position at once, without the walk or the swing it was at. Its AI, if on,
+        /// decides again in the next tick.
+        /// </summary>
+        public void Stand(Entity unit, float2 worldPosition)
+        {
+            var entityManager = World.EntityManager;
+            var transform = entityManager.GetComponentData<LocalTransform>(unit);
+            transform.Position.xy = worldPosition;
+            entityManager.SetComponentData(unit, transform);
+            entityManager.SetComponentEnabled<MoveIntent>(unit, false);
+            entityManager.SetComponentEnabled<Swing>(unit, false);
+        }
+
+        /// <summary>The line the drawn map of the watched location, or of the hub, ends at; its edge starts there.</summary>
+        public MapOutline Outline()
+        {
+            var watched = Container.Resolve<WatchedLocation>();
+            return Edges().OutlineOf(watched.Size);
+        }
+
+        /// <summary>How the watched location, or the hub, ends past its map.</summary>
+        public LocationEdges Edges()
+        {
+            var watched = Container.Resolve<WatchedLocation>();
+            Assert.That(Container.Resolve<ContentAssetIndex>().TryGetLocation(watched.Id, out var asset), Is.True, "the drawn location has an asset");
+            return asset!.Edges;
+        }
+
+        /// <summary>
+        /// Zooms the camera, as a player's wheel does, and returns the zoom there was: play mode keeps it for the whole run, so
+        /// the tear-down sets it back.
+        /// </summary>
+        public float SetZoom(float zoom)
+        {
+            var rig = Container.Resolve<CameraRig>();
+            float previous = rig.CurrentZoom;
+            rig.Zoom((zoom - previous) / Container.Resolve<PresentationConfig>().ZoomStep);
+            return previous;
         }
 
         /// <summary>

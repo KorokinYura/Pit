@@ -14,7 +14,7 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The shipped field as built (Large maps Task 10; Yura repaints it freely, so these check the rules of its layout,
-    /// not its cells): a 200×200 map in one walkable region, about a tenth of it blocked, rats by the entry, wolves
+    /// not its cells): a 200×200 map in one walkable region, about a seventh of it blocked, rats by the entry, wolves
     /// farther, bandits with their archers farthest, and zones of different enemies far enough apart that autobattle doesn't
     /// wander over.
     /// </summary>
@@ -288,7 +288,7 @@ namespace Pit.Tests.Content
         }
 
         [Test]
-        public void ShippedField_BlockedShareAboutTenPercent()
+        public void ShippedField_BlockedShareInRange()
         {
             ref var field = ref Field();
 
@@ -322,9 +322,9 @@ namespace Pit.Tests.Content
             Assert.That(painted, Is.SupersetOf(new PlaceholderTiles().Outdoor()));
         }
 
-        /// <summary>Yura, 2026-12-08: the field looks less flat, so decor stands on about a tenth of its walkable cells.</summary>
+        /// <summary>Yura, 2026-12-08: the field looks less flat, so decor stands on a good share of its walkable cells, about an eighth.</summary>
         [Test]
-        public void ShippedField_DecorOnAboutATenthOfWalkableCells()
+        public void ShippedField_DecorShareInRange()
         {
             ref var field = ref Field();
             var decor = _fieldAsset.Map!.Decor;

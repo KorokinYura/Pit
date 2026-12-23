@@ -21,7 +21,8 @@ namespace Pit.Tests.Support
         public IReadOnlyList<string> Walls { get; } = new[]
         {
             "wall_tile", "tree_tile", "fence_tile", "fence_y_tile", "pine_tile", "birch_tile", "dead_tree_tile", "boulder_tile",
-            "log_tile", "stump_tile", "fence_broken_tile", "fence_y_broken_tile", "fence_post_tile",
+            "log_tile", "stump_tile", "fence_broken_tile", "fence_y_broken_tile", "fence_post_tile", "young_tree_tile",
+            "young_birch_tile", "young_pine_tile",
         };
 
         /// <summary>Decor that never blocks, standing on its cell like the wall.</summary>

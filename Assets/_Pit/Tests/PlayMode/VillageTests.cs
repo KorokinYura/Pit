@@ -48,7 +48,8 @@ namespace Pit.Tests.PlayMode
     /// on those (their average and p99). Two screen sizes, as the other rendered tests. Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Like the other
     /// PlayMode tests it starts the game itself whatever ran before; it hires the characters the hub lacks, for the gold it
-    /// adds for them and no more, and its tear-down gives back the windows, the characters, the quest, the stash and the watch.
+    /// adds for them and no more, and its tear-down gives back the windows, the characters, the quest, the stash, the zoom
+    /// and the watch.
     /// </summary>
     [Category("Performance")]
     [TestFixture(640, 480)]
@@ -63,10 +64,12 @@ namespace Pit.Tests.PlayMode
         // A loose bound on the p99 of the village's tick frames, at both screen sizes: about 1.5 times the worst measured p99
         // (9.19 ms at 640x480, the full PlayMode runs of 2026-12-19; measurements.md), rounded up; Yura's OK 2026-12-19.
         private const double VillageTickFrameP99CeilingMs = 14.0;
-        // The character windows' bound on the p99 of tick frames (GroupPanelFieldTests' WindowsTickFrameP99CeilingMs, measurements.md).
+        // The character windows' bound on the p99 of tick frames (GroupPanelFieldTests' WindowsTickFrameP99CeilingMs,
+        // measurements.md): from runs at MaxZoom, so looser at the DefaultZoom the window sets have now.
         private const double WindowsTickFrameP99CeilingMs = 38.0;
         // The tavern, shop, quests and settings windows over the village: about 1.5 times the worst measured p99 (8.48 ms on Buy
-        // at 1920x1080, the full PlayMode runs of 2026-12-19; measurements.md), rounded up; Yura's OK 2026-12-19.
+        // at 1920x1080, the full PlayMode runs of 2026-12-19; measurements.md), rounded up; Yura's OK 2026-12-19. Those runs drew
+        // at MaxZoom, so it is looser at the DefaultZoom the window sets have now.
         private const double VillageWindowsTickFrameP99CeilingMs = 13.0;
         private const int StashItems = 1000;
         private const string BringQuest = "tail_collector";
@@ -84,6 +87,8 @@ namespace Pit.Tests.PlayMode
         private readonly int _height;
         private float _timeScale;
         private Camera? _camera;
+        // The zoom a test found, put back in the tear-down; null when it set none.
+        private float? _zoomBefore;
         private Entity _heroGroup;
         private int _fieldIndex;
         private Mouse? _mouse;
@@ -116,6 +121,12 @@ namespace Pit.Tests.PlayMode
         public IEnumerator TearDown()
         {
             Time.timeScale = _timeScale;
+            if (_zoomBefore is { } zoomBefore)
+            {
+                _game.SetZoom(zoomBefore);
+                _zoomBefore = null;
+            }
+
             if (_mouse != null)
             {
                 InputSystem.RemoveDevice(_mouse);
@@ -199,12 +210,12 @@ namespace Pit.Tests.PlayMode
             _camera = scene.Camera;
             _camera.aspect = (float)_width / _height;
             using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
-            rig.Zoom((config.MaxZoom - rig.CurrentZoom) / config.ZoomStep);
+            SetZoom(config.MaxZoom);
             yield return SettleCamera(frames);
             var square = Square(walkers.Spots);
             PanTo(rig, scene, config, projection, square);
             yield return SettleCamera(frames);
-            var screen = OnScreenCells(scene, projection, map.Ground.cellBounds.size);
+            var screen = OnScreenCells(scene, projection, watched.Size);
             int walls = screen.Count(cell => map.Walls.HasTile(new Vector3Int(cell.x, cell.y, 0)));
             int decor = screen.Count(cell => map.Decor.HasTile(new Vector3Int(cell.x, cell.y, 0)));
             var building = BuildingOnScreen(map, scene);
@@ -444,6 +455,7 @@ namespace Pit.Tests.PlayMode
             Time.timeScale = 1f;
             int fieldIndex = watched.Index;
             _heroGroup = watched.Group;
+            SetZoom(container.Resolve<PresentationConfig>().DefaultZoom);
             var commands = container.Resolve<ISimCommandSender>();
             commands.ObserveGroup(Entity.Null);
             if (!IsQuestActive(BringQuest))
@@ -595,6 +607,7 @@ namespace Pit.Tests.PlayMode
             Time.timeScale = 1f;
             _fieldIndex = watched.Index;
             _heroGroup = watched.Group;
+            SetZoom(container.Resolve<PresentationConfig>().DefaultZoom);
             container.Resolve<ISimCommandSender>().ObserveGroup(Entity.Null);
             float deadline = Time.realtimeSinceStartup + HireSeconds;
             while (!watched.IsHub && Time.realtimeSinceStartup < deadline)
@@ -867,6 +880,13 @@ namespace Pit.Tests.PlayMode
             yield return null;
         }
 
+        /// <summary>Zooms the camera; the tear-down puts back the zoom found by the test's first call.</summary>
+        private void SetZoom(float zoom)
+        {
+            float found = _game.SetZoom(zoom);
+            _zoomBefore ??= found;
+        }
+
         /// <summary>Lets frames pass until the camera stops.</summary>
         private IEnumerator SettleCamera(RenderedFrames frames)
         {
@@ -899,7 +919,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>The village's cells whose centers are on screen.</summary>
-        private List<int2> OnScreenCells(PresentationScene scene, IsoProjection projection, Vector3Int size)
+        private List<int2> OnScreenCells(PresentationScene scene, IsoProjection projection, int2 size)
         {
             var cells = new List<int2>();
             for (int y = 0; y < size.y; y++)

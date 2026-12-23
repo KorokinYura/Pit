@@ -308,7 +308,7 @@ namespace Pit.Tests.Presentation
         public void WatchedGroupWiped_StaysWatched_NothingSelected_BodiesDrawn()
         {
             var selection = new Selection(_sim.World, _frame.Watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
-            var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _frame.Units, _frame.Watched, _frame.Projection);
+            var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _frame.Units, _frame.Watched, _frame.Projection, _rig.Assets);
             SyncFollow(selection, camera);
             Assert.That(selection.Selected, Is.EqualTo(_hero), "precondition: the hero is selected");
             Kill(_hero);
@@ -340,7 +340,7 @@ namespace Pit.Tests.Presentation
             config.RejoinDelayTicks = 3;
             _sim.SetSingleton(config);
             var selection = new Selection(_sim.World, _frame.Watched, new CharacterPlace(_sim.World), new CharacterHealth(_sim.World));
-            var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _frame.Units, _frame.Watched, _frame.Projection);
+            var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _frame.Units, _frame.Watched, _frame.Projection, _rig.Assets);
             Kill(_hero);
             Kill(_other);
             SyncFollow(selection, camera);

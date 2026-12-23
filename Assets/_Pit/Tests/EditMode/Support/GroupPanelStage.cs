@@ -76,7 +76,7 @@ namespace Pit.Tests.Support
                 _rig = new PresentationRig(Settings);
                 var projection = new IsoProjection(_rig.Scene);
                 var units = _rig.CreateUnitViews(Sim, Watched, Clock, projection, out _bodies);
-                Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units, Watched, projection);
+                Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units, Watched, projection, _rig.Assets);
                 Parts = new UiParts(Ui, Assets, Controls, Selection);
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Assets, Parts.Facts, Tooltip, BarHeight);

@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f3714fd7ab7e344fb1845c126e20d75, type: 3}
+  m_Name: hall_bottom_right
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.MapEdgeAsset
+  Depth: 1
+  Ground: {fileID: 0}
+  Props: []
+  Row:
+  - {fileID: 11400000, guid: 5faa3cd3abe32cc4a8877abb571813b1, type: 2}
+  Corner: {fileID: 11400000, guid: 61e3d07a2db11fb4a844da24a471617c, type: 2}
+  Density: 0
+  StandSize: 1
+  PropShift: 0

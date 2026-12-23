@@ -12,7 +12,8 @@ namespace Pit.Presentation.Map
     /// Draws the watched location's painted map, or in the hub view the hub's (the village): an instance of its
     /// <see cref="LocationAsset.Map"/> prefab under the scene's map root, so the map's cells are the scene grid's. Replaced
     /// only when the watched location changes (to or from the hub view included); a location without a map asset draws
-    /// nothing, with a warning naming it (once per change). After drawing, the drawn map's Walls props are read once into
+    /// nothing, with a warning naming it (once per change). What lies past the map is drawn onto the same instance
+    /// (<see cref="MapSurroundings"/>). After drawing, the drawn map's Walls props are read once into
     /// the shared <see cref="PropIndex"/> (in the view root's space), which the fade, the hover and the pointer read.
     /// The drawn instance's Zones tilemap renderer is disabled, so spawn zones are never drawn in play, and its blending ground
     /// tiles (those with a blend set, see maps.md) blend into the grass (<see cref="GroundBlend"/>, built once per drawn map, its runtime tiles destroyed with the map).
@@ -24,16 +25,18 @@ namespace Pit.Presentation.Map
         private readonly PresentationScene _scene;
         private readonly ContentAssetIndex _assets;
         private readonly ViewDestroyer _destroyer;
+        private readonly MapSurroundings _surroundings;
         private readonly GroundBlend _blend;
         private readonly PropIndex _props;
         private readonly EntityQuery _contentQuery;
 
-        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer, GroundBlend blend, PropIndex props)
+        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer, MapSurroundings surroundings, GroundBlend blend, PropIndex props)
         {
             _watched = watched;
             _scene = scene;
             _assets = assets;
             _destroyer = destroyer;
+            _surroundings = surroundings;
             _blend = blend;
             _props = props;
             // Owned by the world and disposed with it.
@@ -61,6 +64,8 @@ namespace Pit.Presentation.Map
             {
                 Instance = Object.Instantiate(asset.Map, _scene.MapRoot, false);
                 HideZones(Instance);
+                // Before the blend, so the ground past the map blends into the map's.
+                _surroundings.Draw(Instance, asset);
                 _blend.Draw(Instance);
                 var walls = Instance.Walls;
                 _props.Build(walls, _scene.ViewRoot.worldToLocalMatrix * walls.transform.localToWorldMatrix);
@@ -91,6 +96,7 @@ namespace Pit.Presentation.Map
             // Unity's null check: the map may have gone with its scene already.
             _destroyer.Destroy(Instance != null ? Instance.gameObject : null);
             Instance = null;
+            _surroundings.Clear();
             _blend.Clear();
             _props.Clear();
         }
