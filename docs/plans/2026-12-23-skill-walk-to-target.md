@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`.
 
-**Status:** agreed with Yura (2026-12-23), 6 of 6 tasks built on `skill-walk-to-target`, not merged; order of work: Tasks 1, 2, 4, 3, 5, 6; cut from `target-aiming` (PR #88), a PR of its own after that one.
+**Status:** agreed with Yura (2026-12-23), 6 of 6 tasks built and reviewed on `skill-walk-to-target` (PR #89), not merged; left: the timed tests, `MergedDrawTests`, `UiSmokeTests` and the screenshot tour in one quiet slot; order of work: Tasks 1, 2, 4, 3, 5, 6; cut from `target-aiming` (PR #88), a PR of its own after that one.
 
 **Goal:** a skill used by hand on a target out of its reach makes the character walk up and use it there, as in Dota 2.
 
@@ -104,7 +104,7 @@ Yura, 2026-12-23 (21:33), yes to: "a click past the reach leads the character un
 
 - **An area skill aimed at a point (Fireball) [Yura]:** a click past the reach is no longer cut to the reach: the character walks until the point is in reach and uses the skill there. **[builder]** The walk is that of Tasks 1 and 2 in every way: what drops it, "No way there.", nothing spent before the use.
 - **A cone (Cleave) [Yura]** stays as it is: used at once, it points at the cursor.
-- **A red place [Yura]** stays refused at the click. **[builder]** *(Replaced by Task 6: only a place within the reach is red.)* Near or far, it is red while a wall stands on the straight line from where the character stands to the point. Is the line blocked only once it has walked there, it walks on until it is clear, as toward a unit.
+- **A red place [Yura]** stays refused at the click. **[builder]** Near or far, it is red while a wall stands on the straight line from where the character stands to the point. *(Replaced by Task 6: only a place within the reach is red.)* Is the line blocked only once it has walked there, it walks on until it is clear, as toward a unit.
 - **A later order [builder]:** a use that waits for a swing and lost its walk to one is refused out of reach ("Out of range."), not cut to the reach.
 - **The shape [builder]** follows the cursor past the ring instead of stopping at its edge; the ring still shows the reach. A cone's shape is as before.
 - **Autobattle** doesn't change.
@@ -129,4 +129,4 @@ Yura, 2026-12-23, yes to: "Red will be only a blocked place within the radius; t
 
 - [x] Failing tests, then `AimedPlaceReader`, then the docs.
 
-One commit per task. Reviewers: Task 1 architecture and design; Task 2 architecture, ui, design, performance.
+One commit per task. Reviewers: Task 1 architecture and design; Task 2 architecture, ui, design, performance; Task 3 ui, design, architecture; Task 4 architecture and design; Task 5 architecture, design, ui; Task 6 architecture and design.

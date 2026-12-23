@@ -5,7 +5,7 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// How far a user's skill reaches and whether it needs a clear line there (CombatRules.ReachOf makes it): the one range
-    /// check of the skills used on an enemy or an ally, shared by the AI, a use by hand, the swing start and the impact.
+    /// check of the skills used on an enemy, an ally or at a point, shared by the AI, a use by hand, the swing start and the impact.
     /// </summary>
     public readonly struct SkillReach
     {

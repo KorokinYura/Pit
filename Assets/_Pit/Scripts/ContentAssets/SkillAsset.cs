@@ -28,7 +28,7 @@ namespace Pit.ContentAssets
         public SkillCategory Category;
         [Header("Rules")]
         public SkillTarget Target = SkillTarget.Enemy;
-        [Tooltip("Edge distance in world units. For a Group skill: the radius from the user's body within which its group's members are reached; above 0. For Enemies Around and Enemies In Cone: how far from the user's body enemies are hit; above 0.")]
+        [Tooltip("Edge distance in world units. For a Group skill: the radius from the user's body within which its group's members are reached; above 0. For Enemies Around and Enemies In Cone: how far from the user's body enemies are hit; above 0. With an AreaRadius at least 0.5: a use by hand at a point counts it from the user's center.")]
         public float Range;
         public int CooldownTicks;
         [Min(0)]
