@@ -18,15 +18,15 @@ namespace Pit.Presentation.Map
     /// quad, so the mesh's bounds hold it. A tuft keeps its place and color; a turned or mirrored one stays on Decor, since a
     /// shared material finds the foot only of upright sprites. The prefab stays as painted.
     /// </summary>
-    public sealed class TuftLayers
+    public sealed class TuftMesh
     {
-        private const string LayerName = "Tufts";
+        private const string ObjectName = "Tufts";
 
         private readonly PresentationConfig _config;
         private readonly Wind _wind;
         private readonly ViewDestroyer _destroyer;
         // An instance field (static is kept for const); a profiler recorder finds the marker by its name.
-        private readonly ProfilerMarker _drawMarker = new ProfilerMarker("Pit.TuftLayers.Draw");
+        private readonly ProfilerMarker _drawMarker = new ProfilerMarker("Pit.TuftMesh.Draw");
         // The drawn map's tuft tiles, each with how many cells it leaves Decor on.
         private readonly List<(MapTile Tile, int Count)> _tiles = new List<(MapTile, int)>();
         private readonly List<Material> _materials = new List<Material>();
@@ -39,7 +39,7 @@ namespace Pit.Presentation.Map
         private TileBase?[] _decor = Array.Empty<TileBase?>();
         private Mesh? _mesh;
 
-        public TuftLayers(PresentationConfig config, Wind wind, ViewDestroyer destroyer)
+        public TuftMesh(PresentationConfig config, Wind wind, ViewDestroyer destroyer)
         {
             _config = config;
             _wind = wind;
@@ -198,7 +198,7 @@ namespace Pit.Presentation.Map
         {
             var mesh = new Mesh
             {
-                name = LayerName,
+                name = ObjectName,
                 indexFormat = _vertices.Count > ushort.MaxValue ? IndexFormat.UInt32 : IndexFormat.UInt16,
             };
             mesh.SetVertices(_vertices);
@@ -218,10 +218,10 @@ namespace Pit.Presentation.Map
 
         private void AddRenderer(LocationMap map, Mesh mesh)
         {
-            var layer = new GameObject(LayerName);
-            layer.transform.SetParent(map.transform, false);
-            layer.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var renderer = layer.AddComponent<MeshRenderer>();
+            var tufts = new GameObject(ObjectName);
+            tufts.transform.SetParent(map.transform, false);
+            tufts.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = tufts.AddComponent<MeshRenderer>();
             renderer.sharedMaterials = _materials.ToArray();
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;

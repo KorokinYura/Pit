@@ -323,7 +323,7 @@ namespace Pit.Tests.Support
         public HubPointer CreateHubPointer(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection)
         {
             var props = new PropIndex();
-            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls(Config)), new GroundBlend(Destroyer), new TuftLayers(Config, Wind, Destroyer), props, Wind);
+            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls(Config)), new GroundBlend(Destroyer), new TuftMesh(Config, Wind, Destroyer), props, Wind);
             return new HubPointer(Scene, watched, props, Looks, CreateHubWalkers(sim, watched, map, CreateRoster(sim, clock), projection));
         }
 

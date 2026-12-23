@@ -34,7 +34,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The short tufts are one mesh (<see cref="TuftLayers"/>), so the shader finds each one's foot without a matrix of its
+        /// The short tufts are one mesh (<see cref="TuftMesh"/>), so the shader finds each one's foot without a matrix of its
         /// own: tufts side by side, one over another and far apart, one of them tinted, on a map far from the origin, look as
         /// they do one sprite each, to the pixel. Of those that overlap the nearer one's kind comes later by name: the kinds are
         /// drawn in that order.
@@ -47,7 +47,7 @@ namespace Pit.Tests.PlayMode
             var config = _tiles.CreateStrongWind();
             var destroyer = new ViewDestroyer();
             using var wind = new Wind(config, destroyer);
-            var tufts = new TuftLayers(config, wind, destroyer);
+            var tufts = new TuftMesh(config, wind, destroyer);
             var moved = new int[_tiles.Cells.Count];
             try
             {
@@ -114,7 +114,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>A copy of the row's grid whose tufts are drawn together, for the row's camera.</summary>
-        private MeshRenderer DrawTogether(TuftLayers tufts)
+        private MeshRenderer DrawTogether(TuftMesh tufts)
         {
             var copy = _tiles.Track(Object.Instantiate(_tiles.Tilemap.transform.parent.gameObject));
             var map = copy.AddComponent<LocationMap>();

@@ -16,14 +16,14 @@ namespace Pit.Tests.Presentation
     /// A drawn map's short tufts leave Decor for one mesh, a submesh per tuft tile. The shipped maps: MapViewTests;
     /// that the picture stays the same: TuftPictureTests (PlayMode).
     /// </summary>
-    public sealed class TuftLayersTests
+    public sealed class TuftMeshTests
     {
         private readonly int2 _size = new int2(6, 6);
 
         private TestMaps _maps = null!;
         private PresentationConfig _config = null!;
         private Wind _wind = null!;
-        private TuftLayers _tufts = null!;
+        private TuftMesh _tufts = null!;
         private MapTile _tuftA = null!;
         private MapTile _tuftB = null!;
 
@@ -34,7 +34,7 @@ namespace Pit.Tests.Presentation
             _config = Object.Instantiate(new ShippedPresentation().LoadConfig());
             _config.TuftOrder = 6;
             _wind = new Wind(_config, new ViewDestroyer());
-            _tufts = new TuftLayers(_config, _wind, new ViewDestroyer());
+            _tufts = new TuftMesh(_config, _wind, new ViewDestroyer());
             _tuftA = CreateTuft("tuft_a_tile");
             _tuftB = CreateTuft("tuft_b_tile");
         }

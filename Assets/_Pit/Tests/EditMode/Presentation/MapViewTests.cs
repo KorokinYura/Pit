@@ -40,7 +40,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _watched = new WatchedLocation(_sim.World);
             _props = new PropIndex();
-            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), new TuftLayers(_rig.Config, _rig.Wind, _rig.Destroyer), _props, _rig.Wind);
+            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), new TuftMesh(_rig.Config, _rig.Wind, _rig.Destroyer), _props, _rig.Wind);
         }
 
         [TearDown]
@@ -306,7 +306,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(location.Edges.OutlineOf(size).Distance(new float2(0.5f)), Is.GreaterThan(0f), "precondition");
                 catalog = ScriptableObject.CreateInstance<ContentCatalog>();
                 catalog.Assets.Add(location);
-                view = new MapView(_sim.World, _watched, _rig.Scene, new ContentAssetIndex(catalog), _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), new TuftLayers(_rig.Config, _rig.Wind, _rig.Destroyer), _props, _rig.Wind);
+                view = new MapView(_sim.World, _watched, _rig.Scene, new ContentAssetIndex(catalog), _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), new TuftMesh(_rig.Config, _rig.Wind, _rig.Destroyer), _props, _rig.Wind);
                 SendAndWatch("a", "field");
                 _watched.Refresh();
                 view.Sync();

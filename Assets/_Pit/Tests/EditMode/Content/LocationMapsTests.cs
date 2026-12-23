@@ -716,7 +716,7 @@ namespace Pit.Tests.Content
             Assert.That(_placeholders.TuftsOn(map).Misplaced, Is.EqualTo(new[] { new Vector3Int(1, 1, 0) }));
         }
 
-        /// <summary>Play draws the flagged tiles together (TuftLayers), which works only for a sprite that is a whole, unturned texture with a full rectangle's mesh.</summary>
+        /// <summary>Play draws the flagged tiles together (TuftMesh), which works only for a sprite that is a whole, unturned texture with a full rectangle's mesh.</summary>
         [Test]
         public void TuftTiles_Flagged_AndDrawableTogether()
         {

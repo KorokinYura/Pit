@@ -17,14 +17,14 @@ namespace Pit.Tests.Support
 
         public DrawnTufts(LocationMap map)
         {
-            var layer = map.transform.Find("Tufts");
-            if (layer == null)
+            var drawn = map.transform.Find("Tufts");
+            if (drawn == null)
             {
                 return;
             }
 
-            Renderer = layer.GetComponent<MeshRenderer>();
-            Mesh = layer.GetComponent<MeshFilter>().sharedMesh;
+            Renderer = drawn.GetComponent<MeshRenderer>();
+            Mesh = drawn.GetComponent<MeshFilter>().sharedMesh;
             var vertices = Mesh.vertices;
             var uvs = Mesh.uv;
             var colors = Mesh.colors;

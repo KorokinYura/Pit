@@ -1,5 +1,5 @@
 // What sorts on the units' layer: a map's Walls and Decor and, with no wind in their material (SortedSpriteMaterial), the
-// units and projectiles among them; and the short tufts, one mesh on the ground layer (TuftLayers). Drawn as the sprite's
+// units and projectiles among them; and the short tufts, one mesh on the ground layer (TuftMesh). Drawn as the sprite's
 // default material draws it, but the pixels of a sprite with a sway mask (its secondary texture _SwayMask,
 // docs/architecture/maps.md) are moved by the wind, by whole texels along their row; without a mask nothing moves. Taken
 // from Sprite-Lit-Default.shader of URP 17.6.0, the maps' painted material, its Universal2D pass only, as

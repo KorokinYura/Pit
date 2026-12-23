@@ -20,7 +20,7 @@ namespace Pit.Tests.Support
         {
             Settings = rig.Settings;
             Watched = new WatchedLocation(sim.World);
-            Map = new MapView(sim.World, Watched, rig.Scene, rig.Assets, rig.Destroyer, new MapSurroundings(rig.Config, new EdgeShade(rig.Config, rig.Destroyer), new EdgeWalls(rig.Config)), new GroundBlend(rig.Destroyer), new TuftLayers(rig.Config, rig.Wind, rig.Destroyer), Props, rig.Wind);
+            Map = new MapView(sim.World, Watched, rig.Scene, rig.Assets, rig.Destroyer, new MapSurroundings(rig.Config, new EdgeShade(rig.Config, rig.Destroyer), new EdgeWalls(rig.Config)), new GroundBlend(rig.Destroyer), new TuftMesh(rig.Config, rig.Wind, rig.Destroyer), Props, rig.Wind);
             Clock = new TickClock(sim.World);
             Events = new CombatEvents(sim.World, Watched, Clock);
             Projection = new IsoProjection(rig.Scene);

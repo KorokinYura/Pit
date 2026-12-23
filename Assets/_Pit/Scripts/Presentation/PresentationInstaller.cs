@@ -58,7 +58,7 @@ namespace Pit.Presentation
             builder.Register<PropIndex>(Lifetime.Singleton);
             builder.Register<Wind>(Lifetime.Singleton);
             builder.Register<SortedSpriteMaterial>(Lifetime.Singleton);
-            builder.Register<TuftLayers>(Lifetime.Singleton);
+            builder.Register<TuftMesh>(Lifetime.Singleton);
             builder.Register<MapView>(Lifetime.Singleton);
             builder.Register<TickClock>(Lifetime.Singleton);
             builder.Register<CombatEvents>(Lifetime.Singleton);

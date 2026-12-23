@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Pit.Tests.PlayMode
 {
-    /// <summary>The short tufts of a map, read off the prefab's Decor: the drawn map has them in one mesh (TuftLayers), which no longer knows their cells.</summary>
+    /// <summary>The short tufts of a map, read off the prefab's Decor: the drawn map has them in one mesh (TuftMesh), which no longer knows their cells.</summary>
     public sealed class PaintedTufts
     {
         private readonly LocationMap _painted;
