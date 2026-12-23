@@ -134,6 +134,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "waiting aim kind", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Kind = AimKind.Place));
             AssertChangesHash(sim, "waiting aim unit", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Unit = hero));
             AssertChangesHash(sim, "waiting aim place", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Place = new float2(1f, 2f)));
+            AssertChangesHash(sim, "waiting use's walk", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseWalk = UseWalk.Walking));
         }
 
         /// <summary>
@@ -186,6 +187,12 @@ namespace Pit.Tests.Integration
             {
                 var swing = entities.GetComponentData<Swing>(hero);
                 swing.Aim = new SkillAim { Kind = AimKind.Place, Place = new float2(1f, 2f) };
+                entities.SetComponentData(hero, swing);
+            });
+            AssertChangesHash(sim, "swing at one named by hand", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.Aim = new SkillAim { Kind = AimKind.Unit, Unit = other };
                 entities.SetComponentData(hero, swing);
             });
         }

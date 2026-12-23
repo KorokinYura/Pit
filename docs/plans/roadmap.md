@@ -24,6 +24,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | Living world | **in progress**: plan approved (`2026-12-22-living-world.md`, PR #71; 3 milestones: wind, meadow grass, water); M1 built, PR open (plants that sway in travelling gusts, short tufts of grass on the flat ground, a stronger wind that comes by itself or by a setting in the test tab Weather; the brawl at 1920×1080 is under its ceiling, `measurements.md`); next M2 (meadow grass), then M3 (water), each detailed with Yura first; runs beside 06 in the visual pass's second clone |
 | The body a press would raise | **done** (2026-12-23, PR #86): a yellow outline, and the skill pressed before the body is picked (`2026-12-23-raise-body-highlight.md`, one task after Plan 06 M7): a resurrection or its scroll is pressed first and aimed; the dead member under the cursor that it reaches, picked by its lying figure, is then outlined with its name, and a click raises that one or nobody |
 | Aiming at enemies and allies | **in progress** (2026-12-23), built, not merged: a skill used by hand on one enemy, and the heal, is pressed first, then the target under the cursor is outlined and clicked; the same slot pressed again does nothing, and the game never picks for the player (`2026-12-23-target-aiming.md`, after the body a click would raise) |
+| Walking up to a skill's target | **in progress** (2026-12-23), not merged: a skill used by hand on a target out of its reach makes the character walk up and use it there, any new order cancels it; the target under the cursor is outlined and clicked near or far; a heal and a raising also take a member's entry on the group panel; an area aimed at a point past the reach is walked up to as well, round an obstacle too (`2026-12-23-skill-walk-to-target.md`, 6 of 6 tasks built; its own PR after #88) |
 | Main review fixes (after Plan 06) | after 06, before 07 (`docs/process.md`, "Per plan"); plan not written yet; one fix is already set for it (Tech debt below, "For the next whole-`main` review") |
 | 07 — classes | after 06; plan not written yet |
 | 08 — items and crafting | after 07; plan not written yet |
@@ -165,6 +166,8 @@ Found by the reviews of the UI text fixes (2026-12-19) and deferred.
 - Release builds: add a release build profile with its own scene list (`overrideGlobalScenes`) that leaves out `DevTools.unity`; keep `DevToolsSceneStripper` as the safety net for builds started any other way. The build ships the interface font's license (`Assets/_Pit/Art/UI/Fonts/LICENSE.md`). Check that the first release build has no wrench, no Debug window and no test requests.
 
 - Accuracy and dodge.
+- A dead member's body behind a tree or a wall seen through it, as a living unit is: `PropFade` knows only living units, so a body to raise can lie hidden (an idea from the review of `2026-12-23-skill-walk-to-target.md`, not decided by Yura).
+- A member's entry on the group panel shows that the aimed skill can be used on it (an idea from the same review, not decided by Yura).
 - Ideas from Yura (2026-12-05), order not set:
   - Enemy spawning: a random spot around a zone cell instead of a point, packs of several enemies in one zone, patrols near the enemy's home cell (design: world).
   - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).

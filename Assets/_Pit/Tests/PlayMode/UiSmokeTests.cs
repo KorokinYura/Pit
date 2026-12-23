@@ -169,6 +169,40 @@ namespace Pit.Tests.PlayMode
             }
         }
 
+        /// <summary>The mouse rests on a member's entry, then a window opens and is put over it: the entry isn't pointed at any more.</summary>
+        [UnityTest]
+        public IEnumerator MemberEntry_Hovered_UntilAWindowIsOverIt()
+        {
+            yield return StartPaused();
+            var container = _game.Container;
+            var windows = container.Resolve<WindowStack>();
+            var aiming = container.Resolve<Aiming>();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                var entry = container.Resolve<GroupPanelView>().Groups.Single(group => group.gameObject.activeInHierarchy).Members[0];
+                var point = CenterOf(entry);
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
+                yield return null;
+                yield return null;
+                Assert.That(entry.Drawn.Character, Is.EqualTo(container.Resolve<Selection>().Selected), "precondition: the hero's entry");
+                Assert.That(aiming.HoveredMember, Is.EqualTo(entry.Drawn.Character));
+
+                yield return Press(Key.G);
+                var window = container.Resolve<Canvas>().GetComponentInChildren<GroupsWindowView>().GetComponent<WindowView>();
+                window.Rect.position += (Vector3)(point - CenterOf(window));
+                yield return null;
+                yield return null;
+                Assert.That(WindowAt(point), Is.SameAs(window), "precondition: the window is over the entry");
+                Assert.That(aiming.HoveredMember, Is.EqualTo(Entity.Null));
+            }
+            finally
+            {
+                CloseGroups(windows);
+                InputSystem.RemoveDevice(mouse);
+            }
+        }
+
         /// <summary>The panel's Groups button and the G key open the groups window; while its name field is typed in, the keyboard is the field's.</summary>
         [UnityTest]
         public IEnumerator GroupsWindow_OpensByButtonAndKey_AndItsFieldTakesTheKeyboard()

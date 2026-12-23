@@ -232,8 +232,8 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The same with a place an aimed skill goes to instead of a target (<paramref name="aim"/>, within its reach; none for any
-        /// other use).
+        /// The same with what the player pointed at (<paramref name="aim"/>): a place an aimed skill goes to instead of a target,
+        /// within its reach but for a cone, which only points there, or the target itself, named by hand; none for any other use.
         /// </summary>
         public void Act(Entity unit, ContentId skillId, Entity target, ContentId itemId, in SkillAim aim)
         {
@@ -250,7 +250,10 @@ namespace Pit.Sim.AI
         public void EndOrder(Entity character)
         {
             var order = ManualOrders[character];
-            ManualOrders[character] = new ManualOrder { UseSkillId = order.UseSkillId, UseItemId = order.UseItemId, UseAim = order.UseAim };
+            order.Kind = default;
+            order.Position = default;
+            order.Target = default;
+            ManualOrders[character] = order;
         }
 
         /// <summary>Ends the waiting hand use; the move or attack order goes on.</summary>
@@ -260,6 +263,7 @@ namespace Pit.Sim.AI
             order.UseSkillId = default;
             order.UseItemId = default;
             order.UseAim = default;
+            order.UseWalk = default;
             ManualOrders[character] = order;
         }
 
@@ -299,8 +303,13 @@ namespace Pit.Sim.AI
         /// </summary>
         public bool Approach(Entity character, Entity target, in SkillReach reach, bool mayWalk)
         {
+            return Approach(character, Body(target), reach, mayWalk);
+        }
+
+        /// <summary>The same toward a target that may be no unit: a dead member's body is a point (FallenReach.TryFindPlace, radius 0).</summary>
+        public bool Approach(Entity character, in UnitBody targetBody, in SkillReach reach, bool mayWalk)
+        {
             var body = Body(character);
-            var targetBody = Body(target);
             bool isCovered = reach.Covers(body, targetBody, Line);
             if (isCovered || !mayWalk)
             {

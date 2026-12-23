@@ -40,8 +40,9 @@ namespace Pit.Sim.Combat
         /// </summary>
         public Entity Target;
         /// <summary>
-        /// The place an aimed skill used by hand goes to, fixed at the start: every hit of the use lands there or flies there.
-        /// None for every other use.
+        /// What the player pointed at, fixed at the start. The place an aimed skill used by hand goes to: every hit of the use
+        /// lands there or flies there. Or the living unit it was used on by hand, which is <see cref="Target"/> then: every hit
+        /// lands on it though it left the reach. None for every other use (a basic attack, autobattle, a resurrection).
         /// </summary>
         public SkillAim Aim;
         /// <summary>The consumable used up at the start; none for a plain skill.</summary>

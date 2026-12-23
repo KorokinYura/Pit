@@ -94,8 +94,8 @@ namespace Pit.Tests.Support
                 // The walls join the physics world in the second tick.
                 Sim.Tick(3);
                 var projection = Bar.Projection;
-                var camera = new CameraRig(Rig.Scene, Rig.Config, Bar.Selection, Bar.Units, Bar.Watched, projection, Rig.Assets);
-                Orders = new PlayerOrders(Bar.Pointer, Rig.CreateHubPointer(Sim, Bar.Watched, Bar.Clock, projection), Bar.OverUi, Bar.Selection, Bar.CharacterOrders, camera, new BuildingOpeners(), new HoveredBuilding(), Aiming, Bar.Strike);
+                Camera = new CameraRig(Rig.Scene, Rig.Config, Bar.Selection, Bar.Units, Bar.Watched, projection, Rig.Assets);
+                Orders = new PlayerOrders(Bar.Pointer, Rig.CreateHubPointer(Sim, Bar.Watched, Bar.Clock, projection), Bar.OverUi, Bar.Selection, Bar.CharacterOrders, Camera, new BuildingOpeners(), new HoveredBuilding(), Aiming, Bar.Strike);
                 Shape = new AimShape(Bar.AimedPlaces, projection, Rig.Scene, Rig.Config, Rig.Destroyer);
                 Rig.Scene.Camera.transform.position = Rig.Scene.ViewRoot.TransformPoint(projection.ToView(Center)) + new Vector3(0f, 0f, -10f);
                 Rig.Scene.Camera.orthographicSize = 6f;
@@ -127,6 +127,9 @@ namespace Pit.Tests.Support
 
         /// <summary>The world's clicks.</summary>
         public PlayerOrders Orders { get; } = null!;
+
+        /// <summary>What a selection makes follow; no frame moves it.</summary>
+        public CameraRig Camera { get; } = null!;
 
         public AimShape Shape { get; } = null!;
 

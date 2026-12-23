@@ -56,7 +56,10 @@ namespace Pit.Sim.Units
         public Entity Target;
         /// <summary>The consumable used up to cast the skill; none for a plain skill.</summary>
         public ContentId ItemId;
-        /// <summary>The place an aimed skill used by hand goes to, already within its reach; none for every other use.</summary>
+        /// <summary>
+        /// For a use by hand the place an aimed skill goes to, already within its reach but for a cone, which only points
+        /// there, or the living unit the player named, which is <see cref="Target"/> then; none for every other use.
+        /// </summary>
         public SkillAim Aim;
     }
 

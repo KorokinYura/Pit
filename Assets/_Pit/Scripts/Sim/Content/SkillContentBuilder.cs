@@ -143,6 +143,8 @@ namespace Pit.Sim.Content
         /// An area radius is finite and ≥ 0, and above 0 only on a skill used on one enemy, around which it reaches; a cap
         /// needs an area to cap. A skill on every enemy around or in a cone reaches them within its Range, so it needs one, and
         /// a cone alone has an angle, a half circle at most. A basic attack has no area, and a passive is never used.
+        /// One with a radius is aimed at a point, and its Range counts from the user's center (SkillReach.FromCenterOf), so it
+        /// holds the widest body a character may have: below that no point would ever be in reach, and a use would wait forever.
         /// </summary>
         private void RejectBadArea(SkillDefinition definition, bool isBasicAttack)
         {
@@ -151,6 +153,11 @@ namespace Pit.Sim.Content
             if (!float.IsFinite(radius) || radius < 0f || (radius > 0f && !(isUsed && definition.Target == SkillTarget.Enemy)))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has AreaRadius {radius.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle, a basic attack and a skill whose Target is not Enemy.");
+            }
+
+            if (radius > 0f && !(definition.Range >= ContentBlobBuilder.MaxNarrowBodyRadius))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has Range {definition.Range.ToString(CultureInfo.InvariantCulture)}; with an AreaRadius it must be at least {ContentBlobBuilder.MaxNarrowBodyRadius.ToString(CultureInfo.InvariantCulture)}, since it counts from its user's center.");
             }
 
             if (definition.IsAreaFromUser && !(isUsed && definition.Range > 0f))

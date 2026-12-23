@@ -80,6 +80,7 @@ namespace Pit.Tests.Support
                 var pointer = new WorldPointer(_rig.Scene, projection, Watched, units);
                 Aiming = new Aiming(Sim.World, Watched, Selection, BarOrders, Controls, pointer, _rig.Config);
                 Rejections = new Rejections(Sim.World, Clock);
+                var strike = new AimedStrike(Aiming, new AimedPlaceReader(Sim.World, Watched, units, projection, pointer, Aiming), new AimedUnitReader(Sim.World, Watched, pointer, Aiming), BarOrders, Rejections);
                 Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units, Watched, projection, _rig.Assets);
                 Parts = new UiParts(Ui, Assets, Controls, Selection);
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
@@ -108,7 +109,7 @@ namespace Pit.Tests.Support
                 }
 
                 TopBarController = new TopBarController(TopBar, Roster, Windows, Controls, Keys);
-                Controller = new GroupPanelController(View, Roster, Quests, Watched, Focus, Orders, Windows, Controls, Keys);
+                Controller = new GroupPanelController(View, Roster, Quests, Watched, Focus, Orders, Windows, Controls, Keys, Aiming, strike);
             }
             catch
             {

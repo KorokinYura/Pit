@@ -17,8 +17,9 @@ namespace Pit.Sim.AI
     /// waiting hand use), skill-bar slots used by hand and move and attack orders only for a manually controlled character
     /// of the observed group that is in a location; anything else is rejected. An accepted move order cancels the
     /// character's swing (its cooldown stays spent); an attack order or a mode change does not. A slot use is kept in
-    /// the ManualOrder beside the move or attack order until CharacterDecisionSystem uses it: in the same tick, or when
-    /// the character's swing is over. Mode changes are applied first, then slot uses, then orders, so all can arrive in
+    /// the ManualOrder beside the move or attack order until CharacterDecisionSystem uses it: in the same tick, when the
+    /// character's swing is over, or when it has walked up to the one the player named; an order that comes meanwhile takes the
+    /// walk away (SetOrder). Mode changes are applied first, then slot uses, then orders, so all can arrive in
     /// the same tick. Each kind is handled in character PersistentId order, then by its content, so entity indices never
     /// decide anything: of several mode changes or orders of a kind for one character in one tick the last in that order
     /// stays, of several slot uses the first (ApplySlotUses).
@@ -233,6 +234,7 @@ namespace Pit.Sim.AI
                 order.UseSkillId = request.SkillId;
                 order.UseItemId = request.ItemId;
                 order.UseAim = request.Aim;
+                order.UseWalk = UseWalk.Allowed;
                 SystemAPI.SetComponent(user, order);
             }
 
@@ -258,13 +260,22 @@ namespace Pit.Sim.AI
             return true;
         }
 
-        /// <summary>Replaces the character's move or attack order; a waiting hand use goes on waiting.</summary>
+        /// <summary>
+        /// Replaces the character's move or attack order. A hand use it walks for is dropped without a word; one that waits goes on
+        /// waiting, but no longer walks: this order is the later one, over a use of the same tick too.
+        /// </summary>
         private void SetOrder(ref SystemState state, Entity character, ManualOrderKind kind, float2 position, Entity target)
         {
-            var order = SystemAPI.GetComponent<ManualOrder>(character);
+            var current = SystemAPI.GetComponent<ManualOrder>(character);
+            var order = current.IsWalkingToUse ? default : current;
             order.Kind = kind;
             order.Position = position;
             order.Target = target;
+            if (order.HasUse)
+            {
+                order.UseWalk = UseWalk.Forbidden;
+            }
+
             SystemAPI.SetComponent(character, order);
         }
 

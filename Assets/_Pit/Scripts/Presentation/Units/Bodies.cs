@@ -159,6 +159,17 @@ namespace Pit.Presentation.Units
             return character != Entity.Null;
         }
 
+        /// <summary>
+        /// Whether this character is a dead member of the watched group whose body is drawn, on the screen or off it: whom
+        /// <see cref="TryPick"/> would find with the point on its figure, one that already gets up too.
+        /// </summary>
+        public bool HasBodyOf(Entity character)
+        {
+            return _entityManager.HasComponent<GroupMember>(character)
+                && _entityManager.GetComponentData<GroupMember>(character).Group == _watched.Group
+                && TryGetBodyOf(character, out _, out _);
+        }
+
         /// <summary>Whether a body of the watched group is drawn that can still be raised: one that doesn't get up yet.</summary>
         public bool HasOneToRaise()
         {
