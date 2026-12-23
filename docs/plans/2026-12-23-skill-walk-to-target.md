@@ -27,6 +27,7 @@
 - **When it ends without a use [builder],** with the reason and nothing spent: the target dies, leaves or can't be raised any more (the words of today), no path leads there ("No way there."), or the skill can't be used any more (mana, gear, item, cooldown: asked each tick, so it doesn't walk for nothing).
 - **Aiming [builder]:** the outline marks every valid target, near or far; the ring still shows the reach. A click or a second press on it ends the aiming. "Out of range.", "Too far to raise." and "No clear shot." are no longer said for a click on a unit.
 - **Raising [builder]:** walks to the body as well; the scroll is used up only when the reading starts, as today.
+- **A second press of a raising [builder],** by Yura's "choosing the target by hand, as in Dota 2": with no body under the cursor, also over the UI, it raises nobody, spends nothing, says "Nobody to raise there." and the aiming goes on, as an attack's does. A first press with no body in the location stays a use that says there is nobody to raise.
 
 ## Review focus
 
@@ -50,8 +51,8 @@
 
 **Files:** `Presentation/Input/AimedUnitReader.cs`, `AimedStrike.cs`, `Aiming.cs`, `Presentation/Units/AimedUnitHighlight.cs`, their tests, `Tests/PlayMode/ScreenshotTour.cs`.
 
-- [ ] **Step 1: failing tests:** the outline, the click and the second press on an enemy, a member and a body out of reach and behind a wall; what is still refused (nobody there, a body that gets up); one click ends the aiming; no ray is cast any more for the outline; in a real run a far click ends in the use.
-- [ ] **Step 2:** implement; remove what only the reach and the line needed (the ray and its cache).
+- [ ] **Step 1: failing tests:** the outline, the click and the second press on an enemy, a member and a body out of reach and behind a wall; what is still refused (nobody there, a body that gets up); a second press of the resurrection and of the scroll over the ground, over the UI and in the frame of the first; one click ends the aiming; no ray is cast any more for the outline; in a real run a far click ends in the use.
+- [ ] **Step 2:** implement; remove what only the reach and the line needed (the ray and its cache), and what only a raising with nobody named needed in `AimedStrike` and `Aiming`.
 - [ ] **Step 3:** the tour: an enemy outlined beyond the ring.
 - [ ] **Step 4:** docs: Controls, `interface-bars-and-panels.md`, `presentation-input-and-settings.md`, `presentation-units-and-world.md`, the roadmap row.
 
