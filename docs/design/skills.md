@@ -73,6 +73,11 @@
 
 - **Double strike** (warrior, built in Plan 06 M6 Task 4): two quick blows at one enemy, one after the other (see combat, Hit timing, several hits). **[Yura, 2026-12-23]** **[builder]** Physical, in the Physical category, each blow a full one, with Whirlwind's weapons and reach, learned for gold; its further levels raise the `DamagePercent` of both. The numbers are placeholders, in the asset (`double_strike`) and on the class's `Learnable` list.
 
+## Planned: taunt and the healer's skills **[Yura, 2026-12-23, Plan 06 M7]**
+
+- **Taunt** (`taunt`, warrior, learned): see combat, taunt. **Heal** (`heal`), **Resurrection** (`resurrection`) and **Holy bolt** (`holy_bolt`, a weak ranged spell without a mana cost, the healer's Spark), all three the healer's from the hire: see combat, Heals, and characters, Death. **[Yura]** **[builder]** The names; three levels each. A level raises the resurrection's share of health and mana, the heal's and the bolt's percent of magic attack, and shortens the taunt's cooldown.
+- **The resurrection scroll** (`resurrection_scroll`): a consumable, sold in the general store; its share is the skill's on level 1. Looped, it is used when a dead member of the group lies in reach. Drops come with Plan 08. **[Yura]**
+
 ## Planned: new skills **[Yura, 2026-12-07]**
 
 - **Ice spikes** (mage): a buff on the mage that makes several ice spikes appear above its head. Each spike flies at the nearest enemy, hits it, and appears above the head again a few seconds later, for as long as the buff lasts. **[Yura]** It is expensive to learn, not to use. **[Yura]** **[builder]** Learning it costs a lot of gold or a rare skill book. The buff has a duration like other buffs, and autobattle casts it again when it ends if its slot is looped. The number of spikes, a spike's damage percent, its search range and the time before it appears again are fields of the skill asset. A spike is a magic hit by the mage (its crit stats, its kill credit). The projectiles that spikes need exist (see combat, The arrow); so does the elemental mage in its first version (see characters, First versions of classes); the spikes still wait for launching projectiles from a buff, and come with the class in Plan 07.
