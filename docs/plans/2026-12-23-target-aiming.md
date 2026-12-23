@@ -24,16 +24,17 @@
 - **The first press [builder]** aims whenever the skill could be used at once, also with no enemy near: enemies move.
 - **Whom the cursor finds [builder]:** aimed at an enemy only enemies, aimed at an ally only living members of the watched group, the user included; whoever else stands in front is passed over. Where they are hit is where a click hits them today.
 - **The outline [Yura]** is the same yellow one, only while a click would use the skill on that unit. **[builder]** No name: the figure stands and is known.
-- **A click [Yura]** on the target uses the skill on it. **[builder]** It gives no attack order, selects nobody and walks nowhere. A click on nobody of the kind ("No enemy there.", "No ally there."), out of reach ("Out of range.") or behind a wall for a shot ("No clear shot.") uses nothing, says why, and the aiming goes on.
+- **A click [Yura]** on the target uses the skill on it. **[builder]** It gives no attack order, selects nobody and walks nowhere. A click on nobody of the kind ("No enemy there.", for the heal "Only a living member of the group."), out of reach ("Out of range.") or behind a wall for a shot ("No clear shot.") uses nothing, says why, and the aiming goes on.
 - **The second press [Yura]** strikes at once: the unit under the cursor if a click would, else whom the game picks as before (attack order's target, nearest; the most wounded). **[builder]** So over a target out of reach the game picks. Only the raising refuses there, as it costs a scroll or a long cast.
 - **Two quick presses [builder]:** skills with a short cooldown (Spark, Holy bolt) are used often, so the second press works from the very next frame, or later in the same one, and nothing waits for the drawing. The ring of the reach appears only once a unit has been aimed at for `AimRingDelay` (`PresentationConfig`, 0.15 seconds), so a double press doesn't flash it; the outline shows at once, since it marks who is hit. A place skill's shape shows at once, as before.
-- **A named target is binding [builder]**, as for a body: gone, dead, out of reach or out of line when the use goes off, it is refused with the reason, nothing is spent and nobody else is taken.
+- **A clicked target is binding [builder]**, as for a body: gone, dead, out of reach or out of line when the use goes off (it may wait for a swing), it is refused with the reason, nothing is spent and nobody else is taken. Once the skill's own swing has started, a target lost by the impact wastes it, as for any use (combat).
+- **A second press only prefers its target [builder]**, since Yura's second press strikes at once, the enemy under the cursor or whom the game picks: when the unit it named can't be taken any more as the use goes off, the game picks as with nobody named. So `SkillAim` tells a preferred unit from a clicked one. Raising stays binding in both.
 - **Slots used at once name nobody any more [builder]:** the enemy under the cursor counted at the first press; now that press aims. `Aiming.AimAtUnit` goes.
 
 ## Review focus
 
 - A crowd: the front unit of the wanted kind under the cursor, not one of the other kind before it.
-- The target dies or leaves between the click and the end of the swing.
+- The target dies or leaves while the use waits for a swing: after a click, and after a second press.
 - The heal on oneself, at full health, and on a member of another group.
 - A shot past a tree: the outline, the click and the simulation agree.
 - The character's attack order goes on during and after the aiming.
