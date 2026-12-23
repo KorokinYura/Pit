@@ -736,6 +736,59 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
+        /// The tall grass and the wheat: decor drawn in play from clumps, all of them cut from one texture that is in no atlas, since
+        /// a strip has one material, their feet in the middle of their lowest row, on a ground tile that blends. Each is on its palette.
+        /// </summary>
+        [Test]
+        public void MeadowTiles_ClumpsFromOneTexture_OnTheirSoil()
+        {
+            var expected = new[]
+            {
+                (TilesFolder + "meadow_grass_tile", PalettePath, TilesFolder + "grass_dark_tile", 22, false),
+                (TilesFolder + "meadow_grass_high_tile", PalettePath, TilesFolder + "grass_dark_tile", 38, false),
+                (VillageTilesFolder + "wheat_tile", VillagePalettePath, VillageTilesFolder + "wheat_soil_tile", 31, true),
+            };
+            var tiles = new List<MapTile>();
+            foreach (var (path, palette, soil, height, isSown) in expected)
+            {
+                var tile = AssetDatabase.LoadAssetAtPath<MapTile>(path + ".asset");
+                Assert.That(tile, Is.Not.Null, path);
+                tiles.Add(tile);
+                Assert.That(tile.Layer, Is.EqualTo(MapLayer.Decor), path);
+                Assert.That(tile.colliderType, Is.EqualTo(Tile.ColliderType.None), path);
+                Assert.That(tile.sprite, Is.Not.Null, $"{path}: what painting shows");
+                Assert.That(tile.Soil, Is.Not.Null.And.SameAs(AssetDatabase.LoadAssetAtPath<MapTile>(soil + ".asset")), path);
+                Assert.That(tile.Soil!.Blend, Has.Length.EqualTo(16), path);
+                Assert.That(tile.IsSown, Is.EqualTo(isSown), path);
+                Assert.That(tile.Clumps, Has.Length.EqualTo(8).And.Unique, path);
+                Assert.That(tile.Clumps.Select(clump => clump.rect.size), Has.All.EqualTo(new Vector2(24f, height)), path);
+                var painted = AssetDatabase.LoadAssetAtPath<GameObject>(palette).GetComponentsInChildren<Tilemap>().SelectMany(tilemap => PaintedTiles(tilemap).Values);
+                Assert.That(painted, Has.Member(tile), $"{path} is on its palette");
+            }
+
+            var clumps = tiles.SelectMany(tile => tile.Clumps).ToList();
+            Assert.That(clumps, Is.Unique);
+            var sheet = clumps.Select(clump => clump.texture).Distinct().Single();
+            foreach (var clump in clumps)
+            {
+                Assert.That(clump.packed, Is.False, clump.name);
+                Assert.That(clump.pivot, Is.EqualTo(new Vector2(12f, 0f)), clump.name);
+                Assert.That(clump.pixelsPerUnit, Is.EqualTo(64f), clump.name);
+                Assert.That(clumps.Count(other => other.rect.Overlaps(clump.rect)), Is.EqualTo(1), $"{clump.name}: a place of its own");
+            }
+
+            Assert.That(tiles.Where(tile => !tile.IsSown).Select(tile => tile.name), Is.EquivalentTo(_placeholders.Meadow));
+            var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(sheet));
+            Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed));
+            Assert.That(importer.mipmapEnabled, Is.False);
+            var others = AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(tile => tile.Clumps.Length > 0 || tile.Soil != null || tile.IsSown);
+            Assert.That(others, Is.EquivalentTo(tiles), "no other tile is a meadow");
+        }
+
+        /// <summary>
         /// Each building of the Village palette, laid out whole (a group of touching Walls cells): a strip on every cell of
         /// its two front edges (from its lowest cell along x and along y), a sprite-less block on every other cell of its
         /// footprint, the strips cut from one sheet; a building with a window has its kind on every strip and block and each

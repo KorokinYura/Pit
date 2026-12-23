@@ -61,6 +61,7 @@ namespace Pit.Tests.PlayMode
     /// bandits (one sheet each) for the rest instead of rats.
     /// Two more cases have that crowd, walking and with a brawl in it, on the field's fullest screen with the forest past its
     /// border, printed without a ceiling and without the details below.
+    /// Another has the brawl in tall grass, and frames with and without the grass in turn.
     /// While it is measured <see cref="ArrowCount"/> arrows fly among the units of every crowd, each on to another unit before
     /// it would land, so they hurt nobody; the hits of a brawl are requests of their own.
     /// After the measured frames the rats' and the plain humanoids' case strews the screen with items and holds left Alt
@@ -122,6 +123,12 @@ namespace Pit.Tests.PlayMode
         private const int PlainTickFrames = 60;
         // The most frames until the first hits show: they land in the next tick.
         private const int FirstHitFrames = 600;
+        // How long the grass is shown, then hidden, in turn: a few ticks each.
+        private const int GrassTurnFrames = 50;
+        // The first frames of a turn, not measured.
+        private const int GrassSettleFrames = 5;
+        // Of each side, at each of the two zooms: fewer than usual, or the case takes too long.
+        private const int GrassTickFrames = 200;
 
         private readonly GameScenes _game = new GameScenes();
         // Cells this close to the screen's edge (a share of its size) are left out of the spawn and walk cells, so a body
@@ -161,6 +168,7 @@ namespace Pit.Tests.PlayMode
         private int _locationIndex = -1;
         private CameraRig? _rig;
         private Camera? _camera;
+        private PlantedMeadows? _meadows;
         // The zoom a test found, put back in the tear-down; null when it set none.
         private float? _zoomBefore;
         // The wind a test found, as the zoom.
@@ -186,6 +194,8 @@ namespace Pit.Tests.PlayMode
         public void TearDown()
         {
             Time.timeScale = _timeScale;
+            _meadows?.Dispose();
+            _meadows = null;
             if (_windBefore is { } windBefore)
             {
                 _game.SetWind(windBefore);
@@ -272,6 +282,18 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// The brawl of <see cref="WallDenseMap_50Hitting_FrameUnderCeiling"/> in the field's largest meadow, twice, on the screen's
+        /// left and right: frames with their strips and without them, in turn, at MaxZoom, where the strips are wide, and at the farthest zoom
+        /// of the near ones, where the most of those are on the screen (some of the brawl is past it there); then the brawl's
+        /// frames with them at MaxZoom. Printed only.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator WallDenseMap_50Hitting_InGrass_Printed()
+        {
+            return Measure(Crowd.Humanoids, null, isBrawl: true, isInGrass: true);
+        }
+
+        /// <summary>
         /// The humanoid crowd by the field's border, over the cell whose screen shows the most Walls, Decor and props past the
         /// map, of all the camera may stand over (<see cref="BorderScenery.FullestCell"/>; visual pass M3;
         /// <see cref="BigFieldTests"/> has the same place as it is played). The <see cref="ArrowCount"/> arrows fly here too.
@@ -296,7 +318,8 @@ namespace Pit.Tests.PlayMode
 
         /// <param name="tickFrameP99CeilingMs">Null: no ceiling holds the times, they are only printed.</param>
         /// <param name="hasSigns">Of a brawl: every bandit is taunted, after a set of frames in which none is.</param>
-        private IEnumerator Measure(Crowd crowd, double? tickFrameP99CeilingMs, bool isBrawl = false, bool isAtBorder = false, bool hasSigns = false)
+        /// <param name="isInGrass">Of a brawl: it is in two meadows, after frames with and without them in turn.</param>
+        private IEnumerator Measure(Crowd crowd, double? tickFrameP99CeilingMs, bool isBrawl = false, bool isAtBorder = false, bool hasSigns = false, bool isInGrass = false)
         {
             if (!_game.UsesScratchSave())
             {
@@ -392,6 +415,25 @@ namespace Pit.Tests.PlayMode
             if (hasSigns)
             {
                 yield return PrintWithoutSigns(cells, grid, units);
+            }
+
+            if (isInGrass)
+            {
+                _meadows = new PlantedMeadows(map, middle, config, scene, container.Resolve<Wind>());
+                yield return PrintGrassInTurns(cells, grid, _meadows);
+                _game.SetZoom(config.GrassWideZoom - config.ZoomStep);
+                yield return view.Settle(NextWithArrows);
+                yield return PrintGrassInTurns(cells, grid, _meadows);
+                _game.SetZoom(config.MaxZoom);
+                yield return view.Settle(NextWithArrows);
+                _meadows.Sync();
+
+                // Left alone they would land while the camera settles.
+                IEnumerator NextWithArrows()
+                {
+                    KeepArrowsFlying(entityManager, ref random);
+                    return frames.Next(false);
+                }
             }
 
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
@@ -592,6 +634,40 @@ namespace Pit.Tests.PlayMode
 
             TestContext.WriteLine($"[Perf] the brawl without signs at {_width}x{_height} pixels: {plain.TickSplit()}; {plain.Counters()}; {Parts(plain)}");
             Assert.That(CountSigns(units), Is.Zero, "nobody is taunted yet");
+        }
+
+        /// <summary>
+        /// The brawl's frames with the meadows' strips and without them, in turn, so whatever else the PC does meets both alike.
+        /// </summary>
+        private IEnumerator PrintGrassInTurns(List<int2> cells, NavGridView grid, PlantedMeadows meadows)
+        {
+            var entityManager = _game.World.EntityManager;
+            var random = new Random(5);
+            using var with = new RenderedFrames(_game, _camera!, _width, _height, tickFrames: GrassTickFrames);
+            using var without = new RenderedFrames(_game, _camera!, _width, _height, tickFrames: GrassTickFrames);
+            meadows.Show(true);
+            meadows.Sync();
+            int strips = meadows.CountStripsSeen(_camera!);
+            Assert.That(strips, Is.GreaterThan(0), "the meadows are on the screen");
+            for (int frame = 0; frame < WarmUpFrames || with.NeedsTickFrames() || without.NeedsTickFrames(); frame++)
+            {
+                if (frame % OrderFrames == 0)
+                {
+                    OrderWalks(entityManager, cells, grid, ref random);
+                }
+
+                // A walk order's frame falls to each side as often: a turn is not a whole part of the orders' time.
+                bool isShown = frame / GrassTurnFrames % 2 == 0;
+                meadows.Show(isShown);
+                KeepArrowsFlying(entityManager, ref random);
+                HitInTurns(entityManager);
+                yield return (isShown ? with : without).Next(frame >= WarmUpFrames && frame % GrassTurnFrames >= GrassSettleFrames);
+            }
+
+            meadows.Show(true);
+            TestContext.WriteLine($"[Perf] the brawl in two meadows of {meadows.CellCount} cells at {_width}x{_height} pixels and zoom {_camera!.orthographicSize}, {strips} of their strips on the screen, in turn with the grass: {with.TickSplit()}; {with.Counters()}; {Parts(with)}");
+            TestContext.WriteLine($"[Perf] and without: {without.TickSplit()}; {without.Counters()}; {Parts(without)}");
+            TestContext.WriteLine($"[Perf] the grass takes {with.TickFrameMs().Average() - without.TickFrameMs().Average():F2} ms of a tick frame, {with.OtherFrameMs().Average() - without.OtherFrameMs().Average():F2} ms of another, {with.RenderMs.Average() - without.RenderMs.Average():F2} ms of the camera render; draw calls {with.DrawCalls.Average():F0} with it and {without.DrawCalls.Average():F0} without, SetPass calls {with.SetPassCalls.Average():F0} and {without.SetPassCalls.Average():F0}");
         }
 
         /// <summary>

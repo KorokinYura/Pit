@@ -46,6 +46,9 @@ namespace Pit.Tests.Support
         /// <summary>The decor that keeps the plain grass from looking flat: short tufts that sway in the wind.</summary>
         public IReadOnlyList<string> Tufts { get; } = new[] { "grass_tuft_a_tile", "grass_tuft_b_tile", "grass_tuft_c_tile" };
 
+        /// <summary>The meadows' grass, knee-high and waist-high: decor drawn in play as clumps all over its cell; on no shipped map yet.</summary>
+        public IReadOnlyList<string> Meadow { get; } = new[] { "meadow_grass_tile", "meadow_grass_high_tile" };
+
         /// <summary>The walls and decor that grow, so the wind moves them: each one's sprite has a sway mask.</summary>
         public IReadOnlyList<string> Plants { get; } = new[]
         {

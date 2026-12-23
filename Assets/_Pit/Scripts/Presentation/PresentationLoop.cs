@@ -47,9 +47,10 @@ namespace Pit.Presentation
         private readonly RosterReader _roster;
         private readonly HubWalkers _walkers;
         private readonly CameraRig _camera;
+        private readonly MeadowStrips _meadows;
         private readonly CameraShake _shake;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, CameraRig camera, CameraShake shake)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, CameraRig camera, MeadowStrips meadows, CameraShake shake)
         {
             _screen = screen;
             _watched = watched;
@@ -79,6 +80,7 @@ namespace Pit.Presentation
             _roster = roster;
             _walkers = walkers;
             _camera = camera;
+            _meadows = meadows;
             _shake = shake;
         }
 
@@ -130,6 +132,8 @@ namespace Pit.Presentation
             // The hub view's walkers, from the roster just read.
             _walkers.Sync(now);
             _camera.Sync();
+            // After the camera's target is in its place: on a new map the camera jumps there in this frame, and the grass is there with it.
+            _meadows.Sync();
             // The tick's crits on the drawn picture, over the camera's own place; real time, so it ends in a paused game.
             _shake.Sync(Time.unscaledTime);
         }

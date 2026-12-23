@@ -236,6 +236,32 @@ namespace Pit.Tests.Presentation
             Assert.That(_wind.PlantMaterial.GetVector("_SpriteFrame"), Is.EqualTo(Vector4.zero), "the plants on Walls and Decor have a matrix each");
         }
 
+        /// <summary>The clumps' quads carry their own feet, so the material has no sprite's frame but the grass's switch, which is off on every other one.</summary>
+        [Test]
+        public void CreateGrassMaterial_IsTheOnlyOneWithGrass()
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<MapTile>(PlaceholderTiles.Folder + "grass_tuft_a_tile.asset").sprite;
+            var tuft = _wind.CreateMaterial(sprite);
+            _wind.Sync(0.05f);
+
+            var grass = _wind.CreateGrassMaterial(sprite.texture);
+
+            Assert.That(grass.shader, Is.SameAs(_config.PlantMaterial.shader));
+            Assert.That(grass.mainTexture, Is.SameAs(sprite.texture));
+            Assert.That(grass.GetVector("_SpriteFrame"), Is.EqualTo(Vector4.zero));
+            Assert.That(grass.GetFloat("_Grass"), Is.EqualTo(1f));
+            Assert.That(grass.GetFloat("_GrassLean"), Is.EqualTo(_config.GrassLean));
+            Assert.That(tuft.GetFloat("_Grass"), Is.Zero);
+            Assert.That(_wind.PlantMaterial.GetFloat("_Grass"), Is.Zero);
+            Assert.That(grass.GetFloat("_WindTime"), Is.EqualTo(_wind.PlantMaterial.GetFloat("_WindTime")), "at once");
+            _wind.Sync(0.05f);
+            Assert.That(grass.GetFloat("_WindTime"), Is.EqualTo(_wind.PlantMaterial.GetFloat("_WindTime")), "and blown on");
+
+            _wind.Release(grass);
+
+            Assert.That(grass == null, Is.True);
+        }
+
         [Test]
         public void CreatedMaterial_BlownAsThePlants_UntilReleased()
         {

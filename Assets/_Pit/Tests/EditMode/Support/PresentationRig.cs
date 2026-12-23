@@ -129,6 +129,14 @@ namespace Pit.Tests.Support
             Config.StrongSpellSecondsMax = 15f;
             Config.GustSize = new Vector2(1.5f, 1f);
             Config.MaxWindStep = 0.1f;
+            Config.GrassWideZoom = 8f;
+            Config.GrassLean = 0.4f;
+            Config.GrassPatchSize = new Vector2(20f, 12f);
+            Config.GrassEdge = new MeadowEdge { Reach = 1.35f, PatchNoise = 0.17f, OwnNoise = 0.08f, EdgeHeight = 0.55f };
+            Config.HighGrassEdge = new MeadowEdge { Reach = 1.35f, PatchNoise = 0.15f, OwnNoise = 0.1f, EdgeHeight = 0.6f };
+            Config.SownEdge = new MeadowEdge { Reach = 0.75f, PatchNoise = 0.08f, OwnNoise = 0.04f, EdgeHeight = 0.85f };
+            Config.HighGrassShare = 0.9f;
+            Config.GrassBesideHigh = 1.1f;
             // Not the shipped values: any fade from nothing to darkness.
             Config.EdgeDarkness = new Color(0.02f, 0.03f, 0.02f);
             Config.EdgeFade = AnimationCurve.Linear(0f, 0f, 1f, 1f);
@@ -258,6 +266,7 @@ namespace Pit.Tests.Support
             Layers = new UnitLayers(Assets, Config, Settings);
             Animator = new UnitAnimator(Config, Layers);
             Wind = new Wind(Config, new WindLevel(Config, Settings, 1), Destroyer);
+            Meadows = new MeadowStrips(Config, Scene, Wind, new MeadowFinder(Config, Scene), Destroyer);
             SortedSpriteMaterial = new SortedSpriteMaterial(Config, Destroyer);
         }
 
@@ -284,6 +293,9 @@ namespace Pit.Tests.Support
         /// <summary>The wind the rig's maps are drawn with, one for all of them.</summary>
         public Wind Wind { get; }
 
+        /// <summary>The meadows of the rig's drawn map; one for all of its map views, as the wind.</summary>
+        public MeadowStrips Meadows { get; }
+
         /// <summary>What the rig's units and projectiles are drawn with.</summary>
         public SortedSpriteMaterial SortedSpriteMaterial { get; }
 
@@ -300,7 +312,7 @@ namespace Pit.Tests.Support
         public MapView CreateMapView(SimTestWorld sim, WatchedLocation watched, PropIndex props, ContentAssetIndex? assets = null)
         {
             var surroundings = new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls(Config));
-            return new MapView(sim.World, watched, Scene, assets ?? Assets, Destroyer, surroundings, new GroundBlend(Destroyer), new TuftMesh(Config, Wind, Destroyer), props, Wind);
+            return new MapView(sim.World, watched, Scene, assets ?? Assets, Destroyer, surroundings, new GroundBlend(Destroyer), new TuftMesh(Config, Wind, Destroyer), Meadows, props, Wind);
         }
 
         /// <summary>
@@ -433,6 +445,7 @@ namespace Pit.Tests.Support
         public void Dispose()
         {
             SortedSpriteMaterial.Dispose();
+            Meadows.Clear();
             Wind.Dispose();
             // A camera still rendering into its texture logs an error when the texture goes first.
             if (Scene.Camera != null)

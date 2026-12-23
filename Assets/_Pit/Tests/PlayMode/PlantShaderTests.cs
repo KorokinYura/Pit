@@ -26,6 +26,8 @@ namespace Pit.Tests.PlayMode
         // How long before and after the wrap its two pictures are taken: a few steps of the clock's float there.
         private const float WrapHair = 2e-5f;
         private const float PausedSeconds = 1f;
+        // How far the wind may move a clump's tip, in texels, with room to spare.
+        private const int ClumpReach = 40;
 
         // Clock (seconds) and the way the gusts have come (tiles).
         private readonly (float Time, float Flow)[] _winds = { (0f, 0f), (7.3f, 1.1f), (21.4f, 4.2f), (48.6f, 9.7f), (60.1f, 23.3f) };
@@ -346,6 +348,61 @@ namespace Pit.Tests.PlayMode
             }
         }
 
+        /// <summary>
+        /// A clump of the tall grass is its sprite, texel for texel; one drawn lower or higher leaves out some of its rows or repeats
+        /// some. Nothing shows beside it, though the next clump on the sheet is two texels away.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Clump_NoWind_IsItsSprite([Values(38, 24, 42)] int height)
+        {
+            yield return _tiles.Stand("bush_tile");
+            using var wind = _tiles.CreateStrongWind(out _);
+            var clump = StandClump(wind, height, out var sprite);
+            // As the plants: a clock that runs and gusts that have come far.
+            SetWind(clump, 0f, 21.4f, 4.2f);
+
+            var drawn = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
+
+            for (int y = -3; y < height + 3; y++)
+            {
+                int row = y < 0 || y >= height ? -1 : Mathf.FloorToInt((y + 0.5f) * sprite.GetLength(0) / height);
+                Assert.That(IsRow(drawn, y, sprite, row, 0), Is.True, $"row {y} is the sprite's row {row}");
+            }
+        }
+
+        /// <summary>The wind moves a clump's rows by whole texels, the higher the farther: the lowest stands, and each shows all of its own texels and no others.</summary>
+        [UnityTest]
+        public IEnumerator Clump_Wind_MovesTheTip_NotTheFoot()
+        {
+            yield return _tiles.Stand("bush_tile");
+            using var wind = _tiles.CreateStrongWind(out _);
+            var clump = StandClump(wind, 38, out var sprite);
+            int farthest = 0;
+            foreach (var (time, flow) in _winds)
+            {
+                SetWind(clump, 1f, time, flow);
+                var blown = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
+                int last = 0;
+                for (int y = 0; y < sprite.GetLength(0); y++)
+                {
+                    int shift = Enumerable.Range(-ClumpReach, 2 * ClumpReach + 1).OrderBy(Mathf.Abs).FirstOrDefault(by => IsRow(blown, y, sprite, y, by));
+                    Assert.That(IsRow(blown, y, sprite, y, shift), Is.True, $"at {time} s: row {y} is its own, moved");
+                    if (Enumerable.Range(0, sprite.GetLength(1)).All(x => sprite[y, x].a == 0f))
+                    {
+                        // An empty row looks the same wherever it is.
+                        continue;
+                    }
+
+                    Assert.That(shift, y == 0 ? Is.Zero : Is.InRange(last - 1, last + 1), $"at {time} s: row {y}, the one below moved by {last}");
+                    last = shift;
+                }
+
+                farthest = Mathf.Max(farthest, last);
+            }
+
+            Assert.That(farthest, Is.GreaterThan(3), "a gust bends the tip to the right");
+        }
+
         /// <summary>The field's tiles of these names in a row, and the plants' material for the test to set the wind in.</summary>
         private IEnumerator Stand(params string[] tiles)
         {
@@ -355,9 +412,82 @@ namespace Pit.Tests.PlayMode
 
         private void SetWind(float strength, float time, float flow)
         {
-            _plant.SetFloat("_WindStrength", strength);
-            _plant.SetFloat("_WindTime", time);
-            _plant.SetFloat("_WindFlow", flow);
+            SetWind(_plant, strength, time, flow);
+        }
+
+        private void SetWind(Material material, float strength, float time, float flow)
+        {
+            material.SetFloat("_WindStrength", strength);
+            material.SetFloat("_WindTime", time);
+            material.SetFloat("_WindFlow", flow);
+        }
+
+        /// <summary>
+        /// One clump of the waist-high grass at the row's first foot, in place of its tile, in a mesh as MeadowStrips writes it, and the
+        /// colors of its sprite, row by row, as the default material draws them there. Returns its material.
+        /// </summary>
+        private Material StandClump(Wind wind, int height, out Color[,] sprite)
+        {
+            _tiles.Tilemap.GetComponent<TilemapRenderer>().enabled = false;
+            // One with another on each side of it on the sheet.
+            var clump = new MeadowPainter().FindTile("meadow_grass_high_tile").Clumps[3];
+            var foot = (Vector3)(Vector2)_tiles.FootOf(0) / TilePhotographs.TexelsPerUnit;
+            var asSprite = _tiles.Track(new GameObject("Sprite")).AddComponent<SpriteRenderer>();
+            _tiles.Show(asSprite.gameObject);
+            asSprite.transform.position = foot;
+            asSprite.sprite = clump;
+            asSprite.sharedMaterial = _tiles.SpriteLit;
+            var still = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
+            asSprite.enabled = false;
+            sprite = new Color[(int)clump.rect.height, (int)clump.rect.width];
+            for (int y = 0; y < sprite.GetLength(0); y++)
+            {
+                for (int x = 0; x < sprite.GetLength(1); x++)
+                {
+                    sprite[y, x] = AtFoot(still, x - (int)clump.pivot.x, y);
+                }
+            }
+
+            var rect = clump.rect;
+            var places = new[] { new Vector2(-1f, 0f), new Vector2(rect.width + 1f, 0f), new Vector2(-1f, height), new Vector2(rect.width + 1f, height) };
+            var mesh = _tiles.Track(new Mesh());
+            mesh.SetVertices(places.Select(place => foot + (Vector3)(place - clump.pivot) / TilePhotographs.TexelsPerUnit).ToArray());
+            mesh.SetColors(Enumerable.Repeat(Color.white, places.Length).ToArray());
+            mesh.SetUVs(0, places);
+            mesh.SetUVs(1, Enumerable.Repeat(new Vector4(rect.x, rect.y, rect.width, rect.height), places.Length).ToArray());
+            mesh.SetUVs(2, Enumerable.Repeat(new Vector2(height, clump.pivot.x), places.Length).ToArray());
+            mesh.SetTriangles(new[] { 0, 2, 1, 1, 2, 3 }, 0);
+            var strip = _tiles.Track(new GameObject("Strip"));
+            _tiles.Show(strip);
+            strip.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var material = wind.CreateGrassMaterial(clump.texture);
+            strip.AddComponent<MeshRenderer>().sharedMaterial = material;
+            return material;
+        }
+
+        /// <summary>Whether a row of the clump shows a row of its sprite, moved by so many texels, and nothing else; none past the sprite's rows.</summary>
+        private bool IsRow(TilePhotographs.Picture drawn, int y, Color[,] sprite, int row, int shift)
+        {
+            int width = sprite.GetLength(1);
+            bool isIn = row >= 0 && row < sprite.GetLength(0);
+            for (int x = -ClumpReach - width; x < ClumpReach + width; x++)
+            {
+                int from = x - shift + width / 2;
+                var wanted = isIn && from >= 0 && from < width ? sprite[row, from] : Color.clear;
+                if (!_tiles.IsNear(AtFoot(drawn, x, y), wanted, EdgeMix))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>The color so many texels from the row's first foot.</summary>
+        private Color AtFoot(TilePhotographs.Picture picture, int x, int y)
+        {
+            var pivot = Vector2Int.RoundToInt(_tiles.Tilemap.GetSprite(_tiles.Cells[0]).pivot);
+            return picture.At(0, pivot.x + x, pivot.y + y);
         }
 
         /// <summary>Pixel for pixel, without a tolerance.</summary>

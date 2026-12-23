@@ -9,7 +9,8 @@ namespace Pit.ContentAssets
     /// bake (MapReader) rejects a map tile on another layer's tilemap and any tile that is not a map tile.
     /// A ground tile may blend into its neighbors in play (see maps.md): painting shows its own sprite, a full diamond, and
     /// the drawn map puts <see cref="Under"/> in its cells and draws <see cref="Blend"/> on a dual grid over them (the
-    /// presentation's GroundBlend). The bake never reads the blend fields.
+    /// presentation's GroundBlend). A Decor tile with <see cref="Clumps"/> is tall grass or wheat: the drawn map takes it off
+    /// Decor, puts its <see cref="Soil"/> on Ground and draws the clumps (MeadowStrips). The bake never reads these fields.
     /// A building is drawn in strips, one Walls tile per cell of its two front edges, the rest of its footprint holding a
     /// sprite-less block tile; a building with a window (the hub's) has its <see cref="Building"/> kind on every strip and
     /// block and a lit copy of each strip in <see cref="HoverSprite"/>. A walk spot is a Zones tile with
@@ -41,5 +42,14 @@ namespace Pit.ContentAssets
 
         [Tooltip("A short tuft of grass (a Decor tile): a map holds thousands, so play draws them together, flat on the ground under everything that stands there. Its sprite must be its whole texture, with a sway mask.")]
         public bool IsTuft;
+
+        [Tooltip("Tall grass or wheat (a Decor tile): play fills the whole cell with these clumps instead of drawing the tile's sprite, which is only for painting (MeadowStrips). Every clump of every tile is cut from one texture, its pivot in the middle of its lowest row; the more there are, the less they repeat.")]
+        public Sprite[] Clumps = Array.Empty<Sprite>();
+
+        [Tooltip("The ground tile drawn in play under the clumps. Required with Clumps.")]
+        public MapTile? Soil;
+
+        [Tooltip("The clumps keep to their cells, as a sown field does; without it a meadow's corners are rounded and its edge frays.")]
+        public bool IsSown;
     }
 }

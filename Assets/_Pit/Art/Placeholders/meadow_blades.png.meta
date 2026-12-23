@@ -1,0 +1,774 @@
+fileFormatVersion: 2
+guid: 7ef50c1f327f0c7469184de24dcc51fd
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6167337282320650194
+    second: meadow_blades_0
+  - first:
+      213: 8541333153912357571
+    second: meadow_blades_1
+  - first:
+      213: 7957461318051951124
+    second: meadow_blades_2
+  - first:
+      213: 3884240609564339267
+    second: meadow_blades_3
+  - first:
+      213: 5641290154224847879
+    second: meadow_blades_4
+  - first:
+      213: 9154200350261204117
+    second: meadow_blades_5
+  - first:
+      213: 5913316064982004321
+    second: meadow_blades_6
+  - first:
+      213: 4242854038558347483
+    second: meadow_blades_7
+  - first:
+      213: -4985567540977886069
+    second: meadow_blades_8
+  - first:
+      213: 4892795099001381292
+    second: meadow_blades_9
+  - first:
+      213: 726177634803612679
+    second: meadow_blades_10
+  - first:
+      213: -4257948917699113874
+    second: meadow_blades_11
+  - first:
+      213: 5362148913164374964
+    second: meadow_blades_12
+  - first:
+      213: 812214552320064654
+    second: meadow_blades_13
+  - first:
+      213: 8421658788120072290
+    second: meadow_blades_14
+  - first:
+      213: 5374773693793888333
+    second: meadow_blades_15
+  - first:
+      213: -4455517034037017529
+    second: meadow_blades_16
+  - first:
+      213: 293988814100987603
+    second: meadow_blades_17
+  - first:
+      213: 5537087494686135460
+    second: meadow_blades_18
+  - first:
+      213: -479650533086219171
+    second: meadow_blades_19
+  - first:
+      213: -3760009508534951421
+    second: meadow_blades_20
+  - first:
+      213: -7630150437887547424
+    second: meadow_blades_21
+  - first:
+      213: 1910758351348520940
+    second: meadow_blades_22
+  - first:
+      213: -415370816995918307
+    second: meadow_blades_23
+  - first:
+      213: -7202307342404246710
+    second: meadow_blades_24
+  - first:
+      213: -9039191905831013203
+    second: meadow_blades_25
+  - first:
+      213: 5726440380189564022
+    second: meadow_blades_26
+  - first:
+      213: -1362205007316162462
+    second: meadow_blades_27
+  - first:
+      213: 5774545613836828482
+    second: meadow_blades_28
+  - first:
+      213: 7723437887890390854
+    second: meadow_blades_29
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 9
+  spritePivot: {x: 0.5, y: 0.36363637}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: meadow_grass_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 75
+        width: 24
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4762dc8081a4fdc418789aa054d5e279
+      internalID: -1789125588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_1
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 75
+        width: 24
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98c2072e897c0844994786b0e88f49b9
+      internalID: -1746135458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_2
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 75
+        width: 24
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ecd00e7dd40f5d04c89db090329eb005
+      internalID: -769764364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_3
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 75
+        width: 24
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b93ea2039c1f282439448580fe414280
+      internalID: 1610533574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_4
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 75
+        width: 24
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b568481f0492e044bbda6a1cc85a1a70
+      internalID: -861457852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_5
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 75
+        width: 24
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30df0b958ad7e804081687f0b5f10317
+      internalID: 2022183740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_6
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 75
+        width: 24
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c940dbc00a00c7249be429ea9354e891
+      internalID: -2114383464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_7
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 75
+        width: 24
+        height: 22
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40df92c75df857d449a4ae851470ff83
+      internalID: -1315950876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_high_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 35
+        width: 24
+        height: 38
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4e05a682e60a714ead6cd5ef1aa5007
+      internalID: -1232802569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_high_1
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 35
+        width: 24
+        height: 38
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b86a2c7360305314dbba63a8f8bd38ad
+      internalID: 891236519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_high_2
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 35
+        width: 24
+        height: 38
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64f6245dcab692746accb23b3a1d51a5
+      internalID: 943492815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_high_3
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 35
+        width: 24
+        height: 38
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b036628beb85a774bb29e74efd3b74d1
+      internalID: -2131050287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_high_4
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 35
+        width: 24
+        height: 38
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b92a023db4f8bb042a75ad0a34421390
+      internalID: -855259091
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_high_5
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 35
+        width: 24
+        height: 38
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5b5a26dc620c82d4a95f9025b2632529
+      internalID: -755912106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_high_6
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 35
+        width: 24
+        height: 38
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b71dcb9a5811374886c27a0e238276d
+      internalID: -1607963848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: meadow_grass_high_7
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 35
+        width: 24
+        height: 38
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e248b8734e9cc64d9bbf606d9c00fff
+      internalID: -1594359069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wheat_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2
+        width: 24
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82a4216b8f6423441999a8fdef69e51b
+      internalID: 42913363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wheat_1
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 2
+        width: 24
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f80ad337d318864fac31233f70dc8c7
+      internalID: 1368041485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wheat_2
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 2
+        width: 24
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73e83851a81c6c143b452ffa72ed20b4
+      internalID: -546524991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wheat_3
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 2
+        width: 24
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d33d2fd5875cc8b4fb454c62f7cec5bb
+      internalID: -2109883563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wheat_4
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 2
+        width: 24
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7caceea2eadce6842b40454bfa715aa9
+      internalID: 173378440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wheat_5
+      rect:
+        serializedVersion: 2
+        x: 130
+        y: 2
+        width: 24
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37d48745199903141bbc922a1aa2e5f7
+      internalID: -600875886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wheat_6
+      rect:
+        serializedVersion: 2
+        x: 156
+        y: 2
+        width: 24
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9bcbe8fc6d2e8544c867f93522798d9f
+      internalID: -1354864003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wheat_7
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 2
+        width: 24
+        height: 31
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e01e88ae80f67134084b02d3b648106c
+      internalID: 576003461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      meadow_grass_0: -1789125588
+      meadow_grass_1: -1746135458
+      meadow_grass_2: -769764364
+      meadow_grass_3: 1610533574
+      meadow_grass_4: -861457852
+      meadow_grass_5: 2022183740
+      meadow_grass_6: -2114383464
+      meadow_grass_7: -1315950876
+      meadow_grass_high_0: -1232802569
+      meadow_grass_high_1: 891236519
+      meadow_grass_high_2: 943492815
+      meadow_grass_high_3: -2131050287
+      meadow_grass_high_4: -855259091
+      meadow_grass_high_5: -755912106
+      meadow_grass_high_6: -1607963848
+      meadow_grass_high_7: -1594359069
+      wheat_0: 42913363
+      wheat_1: 1368041485
+      wheat_2: -546524991
+      wheat_3: -2109883563
+      wheat_4: 173378440
+      wheat_5: -600875886
+      wheat_6: -1354864003
+      wheat_7: 576003461
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

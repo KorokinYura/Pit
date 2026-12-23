@@ -73,6 +73,26 @@ MonoBehaviour:
   StrongSpellSecondsMax: 120
   GustSize: {x: 1.5, y: 0.95}
   MaxWindStep: 0.1
+  GrassWideZoom: 8
+  GrassLean: 0.36
+  GrassPatchSize: {x: 22, y: 13}
+  GrassEdge:
+    Reach: 1.35
+    PatchNoise: 0.17
+    OwnNoise: 0.08
+    EdgeHeight: 0.55
+  HighGrassEdge:
+    Reach: 1.35
+    PatchNoise: 0.15
+    OwnNoise: 0.1
+    EdgeHeight: 0.62
+  SownEdge:
+    Reach: 0.75
+    PatchNoise: 0.08
+    OwnNoise: 0.04
+    EdgeHeight: 0.85
+  HighGrassShare: 0.9
+  GrassBesideHigh: 1.1
   EdgeDarkness: {r: 0, g: 0, b: 0, a: 1}
   EdgeFade:
     serializedVersion: 2

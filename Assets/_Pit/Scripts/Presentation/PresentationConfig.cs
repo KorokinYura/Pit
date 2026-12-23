@@ -1,5 +1,6 @@
 using Pit.ContentAssets;
 using Pit.Presentation.Hits;
+using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using TMPro;
@@ -116,6 +117,28 @@ namespace Pit.Presentation
         [Tooltip("The most one frame moves the wind (seconds): a longer frame, or the window back after hours, moves it by this much, so the plants don't jump.")]
         [Min(0f)]
         public float MaxWindStep;
+
+        [Header("Grass")]
+        [Tooltip("Tall grass and wheat (MapTile.Clumps) are drawn in strips across the screen, sorted among the units: from this orthographic size on in half as many, twice as high ones. Fewer cost less, but a strip covers whoever stands in it also with the grass of up to half a strip behind: in the high ones a person in waist-high grass nearly vanishes until the grass is pressed.")]
+        [Min(0f)]
+        public float GrassWideZoom;
+        [Tooltip("How far the wind moves a clump's tip at a bend of 1, as a share of its height; the strong wind's gusts bend it by up to 2.")]
+        [Range(0f, 1f)]
+        public float GrassLean;
+        [Tooltip("The size of the patches the edges below fray in (art pixels along the screen and up it), at least 1.")]
+        public Vector2 GrassPatchSize;
+        [Tooltip("Where a meadow of grass ends, and how its clumps get lower there.")]
+        public MeadowEdge GrassEdge;
+        [Tooltip("Where the waist-high grass in a meadow ends and the knee-high begins, and how the high clumps get lower there.")]
+        public MeadowEdge HighGrassEdge;
+        [Tooltip("The share of the meadow around a clump's foot, before any noise, from which on it may be waist-high: nearer the outer edge it is knee-high, so in a meadow that also has knee-high cells a knee-high ring stands around a waist-high patch however it is painted; a meadow of waist-high cells alone has none. The high clumps rise from there to their whole height where the share is full.")]
+        [Range(0.5f, 0.99f)]
+        public float HighGrassShare;
+        [Tooltip("Where a sown field ends (MapTile.IsSown): a short reach keeps its sides straight.")]
+        public MeadowEdge SownEdge;
+        [Tooltip("How much of its height a knee-high clump has right beside the waist-high grass: above 1, so the two meet halfway.")]
+        [Range(1f, 2f)]
+        public float GrassBesideHigh;
 
         [Header("Past the map")]
         [Tooltip("The darkness every location's surroundings fade into, black; the main camera's background is the same color. A color near black but not black would come out coarse on the props (a tile's color may reach the screen as a byte per channel in linear color).")]
@@ -371,6 +394,7 @@ namespace Pit.Presentation
             // Here, so the period the gusts wrap at and the size the shader divides by are the same value. A size typed over in play
             // passes through 0, and the gusts' way would stay no number for good.
             GustSize = Vector2.Max(GustSize, new Vector2(MinGustSize, MinGustSize));
+            GrassPatchSize = Vector2.Max(GrassPatchSize, Vector2.one);
         }
     }
 }

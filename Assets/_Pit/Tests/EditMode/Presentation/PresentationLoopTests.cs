@@ -116,6 +116,24 @@ namespace Pit.Tests.Presentation
             Assert.That(container.Resolve<Wind>().PlantMaterial.GetFloat("_WindStrength"), Is.EqualTo(0.3f));
         }
 
+        [Test]
+        public void Loop_BuildsTheMeadowInView()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var maps = new TestMaps();
+            using var container = BuildContainer(sim, rig);
+            var map = maps.Create(new int2(6, 6));
+            maps.Paint(map.Decor, new int2(2, 2), maps.CreateMeadowTile("grass_tile", 70, 22, maps.GroundTile));
+            var meadows = container.Resolve<MeadowStrips>();
+            meadows.Draw(map);
+
+            LoopOf(container).LateTick();
+
+            Assert.That(new DrawnMeadows(map).Count, Is.EqualTo(1));
+            meadows.Clear();
+        }
+
         /// <summary>
         /// The aiming is checked before its shape is drawn: one that ends in this loop (autobattle, death, another selected, a
         /// modal popup) isn't drawn once more. The UI runs after it, so one that Esc or the bar ends (gear, mana, cooldown) is

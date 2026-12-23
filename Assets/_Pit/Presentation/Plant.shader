@@ -1,5 +1,6 @@
 // What sorts on the units' layer: a map's Walls and Decor and, with no wind in their material (SortedSpriteMaterial), the
-// units and projectiles among them; and the short tufts, one mesh on the ground layer (TuftMesh). Drawn as the sprite's
+// units and projectiles among them; the short tufts, one mesh on the ground layer (TuftMesh); and the tall grass and wheat,
+// strips of clumps cut from one sheet (MeadowStrips), which bend by their height (GrassVertex). Drawn as the sprite's
 // default material draws it, but the pixels of a sprite with a sway mask (its secondary texture _SwayMask,
 // docs/architecture/maps.md) are moved by the wind, by whole texels along their row; without a mask nothing moves. Taken
 // from Sprite-Lit-Default.shader of URP 17.6.0, the maps' painted material, its Universal2D pass only, as
@@ -24,6 +25,10 @@ Shader "Pit/Plant"
         // Only for a mesh of many quads of one sprite (Wind.CreateMaterial): the sprite's size (xy) and pivot from the lower left
         // (zw), in units; 0 where every sprite has a matrix of its own.
         [HideInInspector] _SpriteFrame ("Sprite Frame", Vector) = (0, 0, 0, 0)
+        // 1 only for the strips of tall grass (Wind.CreateGrassMaterial), with how far a clump's tip leans at a bend of 1, as a
+        // share of its height. A value and not a keyword: every one of these materials draws with the same shader variant.
+        [HideInInspector] _Grass ("Grass", Float) = 0
+        [HideInInspector] _GrassLean ("Grass Lean", Float) = 0
         [HideInInspector] _Color ("Tint", Color) = (1, 1, 1, 1)
     }
 
@@ -52,13 +57,18 @@ Shader "Pit/Plant"
             {
                 COMMON_2D_INPUTS
                 half4 color : COLOR;
+                // Only a strip's mesh has these (FillStrips.Corner), so only the grass may read them; all in texels. Its uv is
+                // the corner's place from the lower left of the clump as it is drawn.
+                float4 clump : TEXCOORD1; // its picture on the sheet: left, bottom, width, height
+                float2 drawn : TEXCOORD2; // the height it is drawn at, its foot's distance from its left side
             };
 
             struct Varyings
             {
                 COMMON_2D_LIT_OUTPUTS
                 half4 color : COLOR;
-                // The plant's own, the same at each of its pixels.
+                // The plant's own, the same at each of its pixels. The grass packs other values in them (GrassVertex), so that
+                // the sprites pay for no more.
                 nointerpolation float bend : TEXCOORD2;
                 nointerpolation float gust : TEXCOORD3;
                 nointerpolation uint seed : TEXCOORD4;
@@ -73,6 +83,8 @@ Shader "Pit/Plant"
                 half4 _Color;
                 WIND_PROPERTIES
                 float4 _SpriteFrame;
+                float _Grass;
+                float _GrassLean;
             CBUFFER_END
 
             // What a full channel of the mask means, in texels: REACH and FLUTTER in art/field/wind.py.
@@ -92,6 +104,10 @@ Shader "Pit/Plant"
             static const float PhaseSpread = 6;
             // A plant's seed is its place on a grid this fine (per tile), so the matrix's rounding can't change it.
             static const float SeedGrid = 64;
+            // The clumps of grass stand on the art's pixels, so many to a tile, and sway almost together: their phases are up to
+            // this far apart, in radians.
+            static const float TexelsPerUnit = 64;
+            static const float GrassPhaseSpread = 0.6;
 
             // How many texels the wind has moved what is seen at this texel (its middle), to the right above 0.
             float ShiftAt(float2 texel, float2 size, Varyings plant)
@@ -112,8 +128,48 @@ Shader "Pit/Plant"
                 return round(sway.r * SwayReach * plant.bend + sway.g * FlutterReach * flutter);
             }
 
+            // A clump leans as one: its quad's top goes to the side, and GrassTexel moves the rows in it by whole texels.
+            Varyings GrassVertex(Attributes input)
+            {
+                float height = input.drawn.x;
+                float2 fromFoot = float2(input.uv.x - input.drawn.y, input.uv.y) / TexelsPerUnit;
+                float2 foot = TransformObjectToWorld(input.positionOS - float3(fromFoot, 0)).xy;
+                foot = round(foot * SeedGrid) / SeedGrid;
+                uint seed = JenkinsHash(asuint(int2(round(foot * SeedGrid))));
+                float gust = WindGust(foot, _WindFlow, _WindGustSize.xy);
+                float lean = WindBend(foot, gust, ConstructFloat(seed) * GrassPhaseSpread, _WindTime, _WindStrength) * _GrassLean * height;
+                input.positionOS.x += lean * input.uv.y / height / TexelsPerUnit;
+
+                Varyings o = CommonLitVertex(input);
+                o.color = input.color * _Color * unity_SpriteColor;
+                o.bend = lean;
+                o.gust = height + 256 * input.clump.w;
+                o.seed = uint(input.clump.x) | uint(input.clump.y) << 12 | uint(input.clump.z) << 24;
+                return o;
+            }
+
+            // The texel of the sheet at a pixel of a clump, never one outside of its picture. Each row of the clump as it is drawn
+            // is a whole one of the picture: a lower clump leaves some out, a higher one repeats some.
+            float2 GrassTexel(Varyings input)
+            {
+                float2 corner = float2(input.seed & 4095, input.seed >> 12 & 4095);
+                float width = input.seed >> 24;
+                float pictureHeight = floor(input.gust / 256);
+                float height = input.gust - 256 * pictureHeight;
+                float row = clamp(floor(input.uv.y), 0, height - 1) + 0.5;
+                float column = floor(input.uv.x + input.bend * input.uv.y / height - round(input.bend * row / height)) + 0.5;
+                clip(float2(column, width - column));
+                return corner + float2(column, floor(row * pictureHeight / height) + 0.5);
+            }
+
             Varyings PlantVertex(Attributes input)
             {
+                [branch]
+                if (_Grass > 0)
+                {
+                    return GrassVertex(input);
+                }
+
                 SetUpSpriteInstanceProperties();
                 // A mesh that is no sprite (the tufts) gets a flip of 1 and a white unity_SpriteColor: TuftPictureTests.
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
@@ -143,15 +199,23 @@ Shader "Pit/Plant"
                 // Not _MainTex_TexelSize: it would take the shader out of the SRP Batcher.
                 float2 size;
                 _MainTex.GetDimensions(size.x, size.y);
-                // From the texel's middle, so all its pixels on the screen move alike and it stays whole.
-                float2 texel = floor(input.uv * size) + 0.5;
-                float shift = ShiftAt(texel, size, input);
-                // A texel that stays is read where the default material reads it.
-                if (shift != 0)
+                [branch]
+                if (_Grass > 0)
                 {
-                    texel.x -= shift;
-                    clip(float2(texel.x, size.x - texel.x));
-                    input.uv = texel / size;
+                    input.uv = GrassTexel(input) / size;
+                }
+                else
+                {
+                    // From the texel's middle, so all its pixels on the screen move alike and it stays whole.
+                    float2 texel = floor(input.uv * size) + 0.5;
+                    float shift = ShiftAt(texel, size, input);
+                    // A texel that stays is read where the default material reads it.
+                    if (shift != 0)
+                    {
+                        texel.x -= shift;
+                        clip(float2(texel.x, size.x - texel.x));
+                        input.uv = texel / size;
+                    }
                 }
 
                 return CommonLitFragment(input, input.color);
