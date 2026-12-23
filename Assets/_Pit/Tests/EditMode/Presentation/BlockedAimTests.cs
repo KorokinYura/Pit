@@ -72,21 +72,29 @@ namespace Pit.Tests.Presentation
             AssertStruckAt(Open);
         }
 
-        /// <summary>Past the reach the straight line from where the hero stands decides too: red behind the wall, struck in the open.</summary>
-        [Test]
-        public void Click_PastRange_RefusedOnlyBehindTheWall()
+        /// <summary>
+        /// Behind the wall a click is refused as far as the ring; past it the hero walks up anyway, to where the line is clear
+        /// (AimedUseTests.Fireball_BehindWall_WalksToClearLine), so the click is sent.
+        /// </summary>
+        [TestCase(AimingStage.ShotRange - 0.05f, true)]
+        [TestCase(AimingStage.ShotRange + 0.05f, false)]
+        [TestCase(AimingStage.ShotRange + 0.4f, false)]
+        public void Click_BehindTheWall_RefusedOnlyWithinTheRing(float distance, bool isRefused)
         {
-            var red = _stage.Center + new float2(4.4f, 0f);
-            var open = _stage.Center + new float2(0f, 4.4f);
-            _stage.Aim(AimingStage.Shot, red);
-            _stage.Orders.Click(_stage.OnScreen(red));
+            var place = _stage.Center + new float2(distance, 0f);
+            _stage.Aim(AimingStage.Shot, place);
+
+            _stage.Orders.Click(_stage.OnScreen(place));
             _stage.Draw();
-            AssertRefused();
 
-            _stage.PointAt(open);
-            _stage.Orders.Click(_stage.OnScreen(open));
+            if (isRefused)
+            {
+                AssertRefused();
+                return;
+            }
 
-            AssertStruckAt(open);
+            AssertStruckAt(place);
+            Assert.That(Reason, Is.Null);
         }
 
         /// <summary>The character is somewhere else a moment later and the line is clear: the refused click is no use, only the next one is.</summary>

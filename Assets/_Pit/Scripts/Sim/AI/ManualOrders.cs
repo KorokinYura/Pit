@@ -293,8 +293,7 @@ namespace Pit.Sim.AI
         /// <summary>The same for a point: the swing start asks only for a shot's clear line there, the range counts here.</summary>
         private SkillUseResult CheckPoint(Entity character, in SkillAim aim, ref SkillBlob skill, int level, ref DecisionContext context)
         {
-            var body = context.Body(character);
-            return context.ReachOf(character, ref skill).FromCenterOf(body).IsInRange(body, new UnitBody(aim.Place, 0f))
+            return context.ReachOf(character, ref skill).IsPointInRange(context.Body(character), aim.Place)
                 ? CheckStart(character, Entity.Null, aim, ref skill, level, ref context)
                 : SkillUseResult.OutOfRange;
         }

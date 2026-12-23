@@ -129,6 +129,20 @@ namespace Pit.Tests.Presentation
             Assert.That(Colors(EdgeStart, 2 * Segments), Is.All.EqualTo((Color32)config.AimEdgeColor), "an open way");
         }
 
+        /// <summary>Past the ring the wall doesn't matter yet: the hero walks up to where the line is clear.</summary>
+        [TestCase(AimingStage.ShotRange - 0.05f, true)]
+        [TestCase(AimingStage.ShotRange + 0.05f, false)]
+        [TestCase(AimingStage.ShotRange + 0.4f, false)]
+        public void BehindWall_RedOnlyWithinTheRing(float distance, bool isRed)
+        {
+            _made = new AimingStage(hasWall: true);
+            var config = Stage.Rig.Config;
+
+            Stage.Aim(AimingStage.Shot, Stage.Center + new float2(distance, 0f));
+
+            Assert.That(Colors(EdgeStart, 2 * Segments), Is.All.EqualTo((Color32)(isRed ? config.AimBlockedColor : config.AimEdgeColor)));
+        }
+
         /// <summary>Only a shot flies: a wall before any other place doesn't matter.</summary>
         [Test]
         public void NoShot_BehindWall_NotRed()

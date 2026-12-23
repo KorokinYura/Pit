@@ -1,4 +1,5 @@
 using Pit.Sim.Physics;
+using Unity.Mathematics;
 
 namespace Pit.Sim.Combat
 {
@@ -23,6 +24,15 @@ namespace Pit.Sim.Combat
         public SkillReach FromCenterOf(in UnitBody user)
         {
             return new SkillReach(Range - user.Radius, NeedsLine);
+        }
+
+        /// <summary>
+        /// Whether a skill used at a point reaches this one from where the user stands, the line aside: asked by the simulation and
+        /// by whoever shows the player what a click there would do.
+        /// </summary>
+        public bool IsPointInRange(in UnitBody user, float2 point)
+        {
+            return FromCenterOf(user).IsInRange(user, new UnitBody(point, 0f));
         }
 
         /// <summary>The distance alone; for whether the skill can be used now ask <see cref="Covers"/>.</summary>

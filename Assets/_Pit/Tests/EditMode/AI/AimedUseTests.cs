@@ -286,9 +286,13 @@ namespace Pit.Tests.AI
             AssertDroppedSilently(sim, hero, mana, skill: Fireball);
         }
 
-        /// <summary>A line blocked in range or past it: the hero walks on until it is clear. The click on such a place is the player's red one.</summary>
+        /// <summary>
+        /// A place behind a wall: the hero walks round until its line is clear, and the shot bursts there. Past the range (the last
+        /// two) the player's click sends it; one in range is red and refused at the click, but the line may close after it.
+        /// </summary>
         [TestCase(3f)]
         [TestCase(4.1f)]
+        [TestCase(4.4f)]
         public void Fireball_BehindWall_WalksToClearLine(float distance)
         {
             using var sim = AimWorld(Walled());

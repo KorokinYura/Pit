@@ -5,12 +5,12 @@ using UnityEngine;
 namespace Pit.Presentation.Input
 {
     /// <summary>
-    /// The player strikes with the aimed skill: by a click in the world, or on a member's entry on the group panel while the skill is
-    /// for an ally or a dead member, and nothing else. A click that can't be a use sends
-    /// nothing, so nothing can come of it later: the reason is said, and the aiming goes on. Aimed at a place that is where a wall
-    /// stands in a shot's way (<see cref="AimedPlace.IsBlocked"/>, the red shape, said in the simulation's words); aimed at a unit,
-    /// where the click names nobody (<see cref="AimedUnitReader"/>): the player picks the target, never the game. Otherwise the
-    /// skill is used and the aiming ends, whatever the simulation then says.
+    /// The player strikes with the aimed skill: by a click in the world, or on a member's entry on the group panel while the
+    /// skill is for an ally or a dead member, and nothing else. A click that can't be a use sends nothing, so nothing can come of
+    /// it later: the reason is said, and the aiming goes on. Aimed at a place that is where, within the range, a wall stands in a
+    /// shot's way (<see cref="AimedPlace.IsBlocked"/>, the red shape, said in the simulation's words); aimed at a unit, where the
+    /// click names nobody (<see cref="AimedUnitReader"/>): the player picks the target, never the game. Otherwise the skill is
+    /// used and the aiming ends, whatever the simulation then says.
     /// </summary>
     public sealed class AimedStrike
     {
@@ -94,7 +94,7 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// Whether the shape is red there is read as the shape's drawing reads it, from the character and the camera as they are on
-        /// the screen: one ray, for a shot only.
+        /// the screen: one ray, for a shot within its range only.
         /// </summary>
         private void StrikePlace(Vector2 screenPosition)
         {
