@@ -31,6 +31,8 @@ namespace Pit.Tests.Performance
         public int BodiesPerGroup;
         /// <summary>Whether those two slots are looped: false for the same crowd whose dead nobody raises.</summary>
         public bool LoopsRaising = true;
+        /// <summary>Whether a taunt among <see cref="Looped"/> is used: false for the same crowd that has it on the bar and never taunts.</summary>
+        public bool LoopsTaunt = true;
         /// <summary>0: the crowd content's.</summary>
         public int RatMaxHp;
 
@@ -43,7 +45,7 @@ namespace Pit.Tests.Performance
         /// <summary>The tanks die by schedule and can raise their dead.</summary>
         public bool IsFalling => BodiesPerGroup > 0;
 
-        /// <summary>The tanks loop the shipped taunt.</summary>
+        /// <summary>The tanks have the shipped taunt on the bar, looped or not (<see cref="LoopsTaunt"/>).</summary>
         public bool IsTaunting => Looped.Contains(TauntContent.Taunt);
 
         /// <summary>Every shipped skill the crowd's content needs.</summary>

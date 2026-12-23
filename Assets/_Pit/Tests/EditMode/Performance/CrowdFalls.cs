@@ -7,7 +7,6 @@ using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
-using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -61,6 +60,8 @@ namespace Pit.Tests.Performance
 
         /// <summary>The bodies that lay after each tick, those already getting up left out.</summary>
         public List<int> Lying { get; } = new List<int>();
+
+        public int GroupCount => _groups.Count;
 
         /// <summary>The groups with a lying body after each tick.</summary>
         public List<int> GroupsWithBodies { get; } = new List<int>();
@@ -154,7 +155,7 @@ namespace Pit.Tests.Performance
         /// <summary>Call it after every counted tick.</summary>
         public void Look(SimTestWorld sim)
         {
-            var risen = Events<RiseEvent>(sim).Select(rise => rise.Character).ToHashSet();
+            var risen = sim.Events<RiseEvent>().Select(rise => rise.Character).ToHashSet();
             int nearRises = 0, farRises = 0, lying = 0, withBodies = 0, waiting = 0, nearWalkers = 0, farWalkers = 0;
             foreach (var group in _groups)
             {
@@ -179,7 +180,7 @@ namespace Pit.Tests.Performance
             Waiting.Add(waiting);
             NearWalkers.Add(nearWalkers);
             FarWalkers.Add(farWalkers);
-            Heals.Add(Events<HealEvent>(sim).Count(heal => !heal.IsRegeneration));
+            Heals.Add(sim.Events<HealEvent>().Count(heal => !heal.IsRegeneration));
         }
 
         public string Describe()
@@ -276,13 +277,6 @@ namespace Pit.Tests.Performance
         private bool IsReady(SimTestWorld sim, Entity member)
         {
             return new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(member, true)).IsReady(_resurrection, sim.CurrentTick);
-        }
-
-        private T[] Events<T>(SimTestWorld sim) where T : unmanaged, IComponentData
-        {
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<T>());
-            using var events = query.ToComponentDataArray<T>(Allocator.Temp);
-            return events.ToArray();
         }
 
         private sealed class FallingGroup

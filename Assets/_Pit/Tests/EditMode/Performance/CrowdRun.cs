@@ -31,6 +31,8 @@ namespace Pit.Tests.Performance
     {
         public const int WarmUpTicks = 100;
         public const int MeasuredTicks = 600;
+        /// <summary>The last measured ticks, in which even a provoked walled crowd has arrived at its tanks: the approach's long searches are over.</summary>
+        public const int SettledTicks = 300;
         /// <summary>How near a rat of a shooting crowd sees a player by itself, in tiles.</summary>
         public const float ArcherAggroRange = 2f;
         /// <summary>Half speed: most rats are still on their way when they die.</summary>
@@ -78,6 +80,11 @@ namespace Pit.Tests.Performance
         public CrowdRun(int locationCount, int enemiesPerLocation, int tanksPerLocation, int2 size, bool walled = false, bool provoked = false, CrowdArms? arms = null, int groupSize = GroupSize)
         {
             _arms = arms ?? new CrowdArms();
+            if (_arms.IsFalling && _arms.IsTaunting)
+            {
+                throw new ArgumentException("A crowd either dies by schedule or taunts: the tanks that walk and taunt by hand must live.", nameof(arms));
+            }
+
             _groupSize = groupSize;
             Falls = new CrowdFalls(_arms.BodiesPerGroup, _arms.LoopsRaising);
             _provoked = provoked;
@@ -113,6 +120,9 @@ namespace Pit.Tests.Performance
 
         /// <summary>The measured ticks' indexes, the slowest tick's first; set by Measure.</summary>
         public int[] SlowestFirst { get; private set; } = Array.Empty<int>();
+
+        /// <summary>The last <see cref="SettledTicks"/> ticks' indexes, the slowest tick's first; set by Measure.</summary>
+        public int[] SettledSlowestFirst => SlowestFirst.Where(tick => tick >= MeasuredTicks - SettledTicks).ToArray();
 
         /// <summary>The projectiles in the air after each measured tick.</summary>
         public List<int> Flying { get; } = new List<int>();
@@ -160,16 +170,28 @@ namespace Pit.Tests.Performance
         /// <summary>What came of the deaths, and the <paramref name="count"/> slowest ticks with their bodies and path requests, the slowest first.</summary>
         public string DescribeFalls(int count)
         {
-            return $"{Falls.Describe()}; path requests per tick {Searches.Average(tick => tick.Searches):F2} (most {Searches.Max(tick => tick.Searches)}); " +
-                $"the {count} slowest ticks: {string.Join("; ", SlowestFirst.Take(count).Select(tick => $"{tick}: {TickMs[tick]:F3} ms, {Falls.DescribeTick(tick)}, {Searches[tick].Searches} requests"))}";
+            return $"{Falls.Describe()}; path requests per tick {Searches.Average(tick => tick.Searches):F2} (most {Searches.Max(tick => tick.Searches)}) closing {Searches.Average(tick => tick.ClosedCells):F0} cells (most {Searches.Max(tick => tick.ClosedCells)}); " +
+                $"the {count} slowest ticks: {string.Join("; ", SlowestFirst.Take(count).Select(tick => $"{tick}: {TickMs[tick]:F3} ms, {Falls.DescribeTick(tick)}, {Searches[tick].Searches} requests closing {Searches[tick].ClosedCells} cells"))}";
         }
 
-        /// <summary>What the taunts did, the tick in which the most enemies turned at once, and the largest wave of taunts with the ticks it searches in again.</summary>
-        public string DescribeTaunts(int repathIntervalTicks)
+        /// <summary>
+        /// What the taunts did, the tick in which the most enemies turned at once, and the ticks after the most taunts landed at
+        /// once. The tanks taunt again before a taunt ends, so those ticks hold the searches of several overlapping waves.
+        /// </summary>
+        public string DescribeTaunts()
         {
             int turned = Taunts.MostTurnedTick;
             return $"{Taunts.Describe()}; the tick in which the most turned, {turned}: {TickMs[turned]:F3} ms, {Taunts.Turned[turned]} enemies turned, {Searches[turned].Searches} path requests closing {Searches[turned].ClosedCells} cells; " +
-                Taunts.DescribeWave(TickMs, Searches, repathIntervalTicks);
+                $"overlapping waves, {Taunts.DescribeWave(TickMs, Searches)}";
+        }
+
+        /// <summary>The time of the last <see cref="SettledTicks"/> ticks alone, and the <paramref name="count"/> slowest of them with what the taunts did in each.</summary>
+        public string DescribeSettled(int count)
+        {
+            int[] settled = SettledSlowestFirst;
+            return $"the settled last {settled.Length} ticks, the approach over: {settled.Average(tick => TickMs[tick]):F3} ms per tick (average), p99 {TickMs[settled[settled.Length - 1 - (int)(settled.Length * 0.99)]]:F3} ms, worst {TickMs[settled[0]]:F3} ms, " +
+                $"{settled.Average(tick => Searches[tick].Searches):F1} path requests closing {settled.Average(tick => Searches[tick].ClosedCells):F0} cells per tick; the {count} slowest: " +
+                string.Join("; ", settled.Take(count).Select(tick => $"{tick}: {TickMs[tick]:F3} ms, {Searches[tick].Searches} requests closing {Searches[tick].ClosedCells} cells{TauntsIn(tick)}"));
         }
 
         /// <summary>Why the paths were asked for, over all measured ticks, and what the watched lines of sight did.</summary>
@@ -194,7 +216,7 @@ namespace Pit.Tests.Performance
         {
             int tenth = TickMs.Length / 10;
             int[] mostCellsFirst = Enumerable.Range(0, TickMs.Length).OrderByDescending(tick => Searches[tick].ClosedCells).ToArray();
-            return $"the {count} slowest ticks: {string.Join("; ", SlowestFirst.Take(count).Select(tick => $"{tick}: {TickMs[tick]:F3} ms, {Searches[tick].Searches} requests closing {Searches[tick].ClosedCells} cells, {FarChasers[tick]} far chasers, most requests toward one point {Reasons[tick].MostForOneTarget} ({Reasons[tick].Describe()})"))}; " +
+            return $"the {count} slowest ticks: {string.Join("; ", SlowestFirst.Take(count).Select(tick => $"{tick}: {TickMs[tick]:F3} ms, {Searches[tick].Searches} requests closing {Searches[tick].ClosedCells} cells, {FarChasers[tick]} far chasers, most requests toward one point {Reasons[tick].MostForOneTarget} ({Reasons[tick].Describe()}){TauntsIn(tick)}"))}; " +
                 $"the {tenth} ticks that closed the most cells: {Cells(mostCellsFirst.Take(tenth))}; the {tenth} that closed the fewest: {Cells(mostCellsFirst.Skip(TickMs.Length - tenth))}";
         }
 
@@ -204,6 +226,12 @@ namespace Pit.Tests.Performance
             var runs = Enumerable.Range(0, TickMs.Length / length).Select(run => Enumerable.Range(run * length, length).ToArray());
             return $"every {length} ticks (ms, requests, closed cells, far chasers per tick): " +
                 string.Join("; ", runs.Select(ticks => $"{ticks.Average(tick => TickMs[tick]):F3}, {ticks.Average(tick => Searches[tick].Searches):F1}, {ticks.Average(tick => Searches[tick].ClosedCells):F0}, {ticks.Average(tick => FarChasers[tick]):F0}"));
+        }
+
+        /// <summary>What the taunts did in a tick; nothing in a crowd without the taunt.</summary>
+        private string TauntsIn(int tick)
+        {
+            return _arms.IsTaunting ? $", {Taunts.DescribeTick(tick)}" : string.Empty;
         }
 
         private string Cells(IEnumerable<int> ticks)
@@ -278,7 +306,7 @@ namespace Pit.Tests.Performance
 
                     if (_arms.IsTaunting && l == 0 && first == 0)
                     {
-                        _walkingTaunters = new WalkingTaunters(sim, group, grouped.Skip(grouped.Length - WalkingTaunterCount).ToArray(), "crowd0", FirstLoopedSlot);
+                        _walkingTaunters = new WalkingTaunters(sim, group, grouped.Skip(grouped.Length - WalkingTaunterCount).ToArray(), "crowd0", FirstLoopedSlot + Array.IndexOf(_arms.Looped, TauntContent.Taunt), _arms.LoopsTaunt);
                     }
 
                     if (_arms.IsShooting)
@@ -296,7 +324,10 @@ namespace Pit.Tests.Performance
             }
 
             AreaHits.Look(sim, _tanks, isCounted: false);
-            Taunts.Look(sim, isCounted: false);
+            if (_arms.IsTaunting)
+            {
+                Taunts.Look(sim, isCounted: false);
+            }
 
             _xpBefore = _tanks.Select(tank => xp.Of(sim.EntityManager.GetComponentData<Character>(tank))).ToArray();
             var tickStopwatch = new Stopwatch();
@@ -440,7 +471,7 @@ namespace Pit.Tests.Performance
             foreach (string skill in index % 2 == 0 ? _arms.Looped.Concat(_arms.LoopedByEverySecond) : _arms.Looped)
             {
                 sim.SetKnownLevel(tank, skill, 1);
-                sim.PutOnBar(tank, slot++, skill, isLooped: true);
+                sim.PutOnBar(tank, slot++, skill, isLooped: skill != TauntContent.Taunt || _arms.LoopsTaunt);
             }
         }
 

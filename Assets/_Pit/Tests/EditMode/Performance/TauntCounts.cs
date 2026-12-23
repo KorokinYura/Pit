@@ -20,6 +20,10 @@ namespace Pit.Tests.Performance
         // Every living enemy's target and taunter after the last tick, Entity.Null for none, and the time its taunt had left.
         private Dictionary<Entity, (Entity Target, Entity Taunter, int RemainingTicks)> _last = new Dictionary<Entity, (Entity Target, Entity Taunter, int RemainingTicks)>();
 
+        // The world's rules, read at the first look.
+        private int _tauntTicks;
+        private int _repathIntervalTicks;
+
         /// <summary>The enemies that held a taunt after each tick.</summary>
         public List<int> Taunted { get; } = new List<int>();
 
@@ -48,6 +52,11 @@ namespace Pit.Tests.Performance
         public void Look(SimTestWorld sim, bool isCounted)
         {
             var entityManager = sim.EntityManager;
+            if (_tauntTicks == 0)
+            {
+                ReadRules(sim);
+            }
+
             using var query = entityManager.CreateEntityQuery(new EntityQueryDesc
             {
                 All = new[] { ComponentType.ReadOnly<EnemyUnit>(), ComponentType.ReadOnly<EnemyTarget>(), ComponentType.ReadOnly<ActiveEffect>() },
@@ -105,23 +114,36 @@ namespace Pit.Tests.Performance
                 $"taunts landed on {Landed.Sum()} (most in a tick {Landed.Max()}), taken over by another taunter {TakenOver.Sum()}, turned to another target {Turned.Sum()} (most in a tick {Turned.Max()})";
         }
 
-        /// <summary>
-        /// The tick T in which taunts landed on the most enemies, and the ticks in which these search their paths again together
-        /// for as long as the taunt lasts: T + 1, in which they turn, then every <paramref name="repathIntervalTicks"/>. Each
-        /// with its time and its path requests.
-        /// </summary>
-        public string DescribeWave(double[] tickMs, IReadOnlyList<PathSearchCounts> searches, int repathIntervalTicks)
+        /// <summary>What the taunts did in one tick.</summary>
+        public string DescribeTick(int tick)
         {
-            int counted = Math.Max(1, Landed.Count - TauntContent.DurationTicks);
+            return $"taunts landed on {Landed[tick]}, {Turned[tick]} turned";
+        }
+
+        /// <summary>
+        /// The tick T in which taunts landed on the most enemies, then T + 1, in which these turn, and every RepathIntervalTicks
+        /// after it for as long as the taunt lasts, in which they search again together. Each with all the path requests of the
+        /// world: only where no other taunt lands meanwhile are they one wave's.
+        /// </summary>
+        public string DescribeWave(double[] tickMs, IReadOnlyList<PathSearchCounts> searches)
+        {
+            int counted = Math.Max(1, Landed.Count - _tauntTicks);
             int landing = Landed.IndexOf(Landed.Take(counted).Max());
             var ticks = new List<int> { landing };
-            for (int tick = landing + 1; tick <= landing + TauntContent.DurationTicks && tick < Landed.Count; tick += repathIntervalTicks)
+            for (int tick = landing + 1; tick <= landing + _tauntTicks && tick < Landed.Count; tick += _repathIntervalTicks)
             {
                 ticks.Add(tick);
             }
 
-            return $"the wave of the most taunts landed at once, on {Landed[landing]} enemies in tick T = {landing}: " +
+            return $"from the tick in which taunts landed on the most enemies, {Landed[landing]} in tick T = {landing}, while they last: " +
                 string.Join("; ", ticks.Select(tick => $"T+{tick - landing} {tickMs[tick]:F3} ms, {searches[tick].Searches} requests closing {searches[tick].ClosedCells} cells"));
+        }
+
+        private void ReadRules(SimTestWorld sim)
+        {
+            _repathIntervalTicks = sim.GetSingleton<MovementRules>().RepathIntervalTicks;
+            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+            _tauntTicks = content.Effects[content.FindEffect(_taunted)].FullTicks;
         }
 
         /// <summary>Who taunts the enemy and for how long yet; Entity.Null for nobody.</summary>

@@ -444,7 +444,7 @@ namespace Pit.Tests.PlayMode
 
             if (hasSigns)
             {
-                TestContext.WriteLine($"[Perf] the brawl with a sign over {fewestSigns}+ heads at {_width}x{_height} pixels: {frames.TickSplit()}; {frames.Counters()}");
+                TestContext.WriteLine($"[Perf] the brawl with a sign over {fewestSigns}+ heads at {_width}x{_height} pixels: {frames.TickSplit()}; {frames.Counters()}; the frames also tick {bandits.Count} effects, so compare the draw calls and the parts' times with those of the brawl without signs, not the frame times");
             }
 
             if (isBrawl || isAtBorder)

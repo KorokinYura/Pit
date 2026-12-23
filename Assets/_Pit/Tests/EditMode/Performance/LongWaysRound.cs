@@ -5,6 +5,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Movement;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -29,8 +30,6 @@ namespace Pit.Tests.Performance
         private const int BanditsPerRow = 2;
         private const string FieldKey = "field";
         private const string CampEnemy = "bandit";
-        private const string Taunt = "taunt";
-        private const string Resurrection = "resurrection";
         private const string Wand = "wooden_wand";
         private const int DeadlyDamage = 10_000_000;
 
@@ -49,6 +48,8 @@ namespace Pit.Tests.Performance
         private readonly Entity[] _bandits;
         private readonly TauntCounts _taunts = new TauntCounts();
         private readonly List<int> _walkingRaisers = new List<int>();
+        // How many ticks into its round each counted tick was: 0 is the one that puts everyone back, 1 the one that asks for the taunt.
+        private readonly List<int> _roundTicks = new List<int>();
         private int _tick;
 
         /// <param name="taunters">The members of the watched group, on manual control.</param>
@@ -72,16 +73,16 @@ namespace Pit.Tests.Performance
 
             foreach (var taunter in taunters)
             {
-                sim.SetKnownLevel(taunter, Taunt, 1);
-                sim.PutOnBar(taunter, 0, Taunt);
+                sim.SetKnownLevel(taunter, TauntContent.Taunt, 1);
+                sim.PutOnBar(taunter, 0, TauntContent.Taunt);
             }
 
             float farthest = sim.GetSingleton<DecisionRules>().MaxSearchRadius;
             foreach (var member in group)
             {
-                sim.SetKnownLevel(member, Resurrection, 1);
+                sim.SetKnownLevel(member, ReviveContent.Resurrection, 1);
                 sim.Equip(member, Wand, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
-                sim.PutOnBar(member, 0, Resurrection, isLooped: true);
+                sim.PutOnBar(member, 0, ReviveContent.Resurrection, isLooped: true);
                 sim.EntityManager.SetComponentData(member, new SearchRadius { Value = farthest });
             }
         }
@@ -116,7 +117,7 @@ namespace Pit.Tests.Performance
             if (_tick % RoundTicks == 1)
             {
                 var taunter = _taunters[_tick / RoundTicks % _taunters.Length];
-                _sim.Queue(new UseSkillBarSlotRequest { Character = taunter, Slot = 0, SkillId = new ContentId(Taunt) });
+                _sim.Queue(new UseSkillBarSlotRequest { Character = taunter, Slot = 0, SkillId = new ContentId(TauntContent.Taunt) });
             }
 
             _tick++;
@@ -129,6 +130,7 @@ namespace Pit.Tests.Performance
             if (isCounted)
             {
                 _walkingRaisers.Add(CountWalkingRaisers());
+                _roundTicks.Add((_tick - 1) % RoundTicks);
             }
         }
 
@@ -137,9 +139,18 @@ namespace Pit.Tests.Performance
             return $"{_taunts.Describe()}; raisers walking to the body {_walkingRaisers.Average():F2} (most {_walkingRaisers.Max()})";
         }
 
+        /// <summary>
+        /// The ticks after a taunt over the fence. One is over before the next round's lands, so the long searches in them are
+        /// one wave's, beside those of the three raisers and the short ones of the field's fights.
+        /// </summary>
+        public string DescribeWave(double[] tickMs, IReadOnlyList<PathSearchCounts> searches)
+        {
+            return _taunts.DescribeWave(tickMs, searches);
+        }
+
         public string DescribeTick(int tick)
         {
-            return $"{_taunts.Walking[tick]} taunted and {_walkingRaisers[tick]} raisers walking";
+            return $"{_roundTicks[tick]} ticks into its round, {_taunts.DescribeTick(tick)}, {_taunts.Walking[tick]} taunted and {_walkingRaisers[tick]} raisers walking";
         }
 
         private int CountWalkingRaisers()

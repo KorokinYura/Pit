@@ -118,20 +118,21 @@ namespace Pit.Tests.Performance
         private const int RaiserLocations = 12;
         private const int OneGroupMembers = 50;
         private const int OneGroupBodies = 10;
-        // Every how many ticks a chaser searches again (TestConfig's RepathIntervalTicks, as shipped).
-        private const int RepathIntervalTicks = 5;
         // What makes the raisers' and the taunters' crowds the cases they are, about half of what was counted (2026-12-23).
         private const int FewestNearRises = 380;
         private const int FewestFarRises = 100;
         private const double FewestWaitingRaisers = 12.0;
         private const double FewestFarWalkers = 9.0;
-        private const double FewestGroupsWithBodies = 18.0;
+        // Of the 36 groups, after every measured tick: 33 at the least when counted.
+        private const int FewestGroupsWithBodies = 30;
         private const double FewestTaunted = 160.0;
         private const double FewestWalkingToTaunter = 125.0;
         private const double FewestWalkingAfterWalker = 9.0;
         private const int FewestTakenOver = 8900;
         private const int FewestLongWayTaunted = 1800;
         private const int FewestLongWayRaisers = 900;
+        private const string IdleRaisers = "raisers whose raising slots are not looped (no more deaths and rises either: the difference is the whole cycle; the search for a body is in CharacterDecisionSystem, split by system)";
+        private const string IdleTaunters = "the same crowd that never taunts";
         // More cells in one path request than a walled crowd location has: a way around the camp.
         private const int LongWayCells = 900;
 
@@ -354,8 +355,8 @@ namespace Pit.Tests.Performance
         /// The walled crowd of many tanks that all raise their dead, with the skill and with the scroll, while one or two of
         /// every group lie dead most of the time (<see cref="CrowdFalls"/>): in half of the locations in the middle of the fight, in
         /// the other half behind a wall with no rat near, so that the raisers walk there. Every decision of a ready raiser asks
-        /// for each member's body and who raises it already. Prints then the same crowd with nobody raising, to compare it
-        /// with, and one group of 50 with 10 bodies that loops the healer's heal too, the longest such searches (members by
+        /// for each member's body and who raises it already. Prints then the same crowd with nobody raising, in which nobody dies or
+        /// rises any more, so the difference is the whole cycle of deaths and raising, not the search alone; and one group of 50 with 10 bodies that loops the healer's heal too, the longest such searches (members by
         /// bodies by raisers); no ceiling holds these two.
         /// </summary>
         [Test]
@@ -369,7 +370,7 @@ namespace Pit.Tests.Performance
             PrintFalls(run);
 
             var idle = RaiserCrowd(loopsRaising: false);
-            Print($"{RaiserLocations} walled locations of raisers whose raising slots are not looped", idle, idle.Measure());
+            Print($"{RaiserLocations} walled locations of {IdleRaisers}", idle, idle.Measure());
             PrintFalls(idle);
 
             var one = OneGroupOfRaisers();
@@ -383,7 +384,7 @@ namespace Pit.Tests.Performance
             Assert.That(run.Falls.FarRises.Sum(), Is.GreaterThan(FewestFarRises), "members raised behind the wall");
             Assert.That(run.Falls.FarWalkers.Average(), Is.GreaterThan(FewestFarWalkers), "raisers walking to a body behind the wall");
             Assert.That(run.Falls.Waiting.Average(), Is.GreaterThan(FewestWaitingRaisers), "raisers waiting while another raises");
-            Assert.That(run.Falls.GroupsWithBodies.Average(), Is.GreaterThan(FewestGroupsWithBodies), "groups with a body lying");
+            Assert.That(run.Falls.GroupsWithBodies.Min(), Is.AtLeast(FewestGroupsWithBodies), "groups with a body lying, in every tick");
             for (int location = 0; location < RaiserLocations; location++)
             {
                 Assert.That(run.ExperienceGainedIn(location), run.Falls.IsFar(location) ? Is.Zero : Is.GreaterThan(0L), $"experience gained in location {location}");
@@ -399,8 +400,11 @@ namespace Pit.Tests.Performance
         /// The provoked walled crowd whose tanks loop the taunt so often that they take the rats over from each other: all the
         /// rats of a location press on its tanks, and many turn around at once, each asking a new path, then again together for as
         /// long as the taunt lasts. In the first location two of the tanks walk up and down and taunt by hand
-        /// (<see cref="WalkingTaunters"/>). Prints the taunted, the path requests, the tick in which the most turned and the
-        /// ticks after the largest wave of taunts.
+        /// (<see cref="WalkingTaunters"/>). The first measured ticks are the rats' approach, whose long searches make the p99 and the
+        /// worst tick; so the settled ticks (<see cref="CrowdRun.SettledTicks"/>) are printed by themselves too, and so is the same
+        /// crowd that never taunts, to compare with. Prints also the taunted, the path requests, the tick in which the most
+        /// turned and the ticks after the most taunts landed at once, in which several waves of taunts overlap
+        /// (<see cref="BigField_LongWaysRound_Printed"/> shows one alone).
         /// </summary>
         [Test]
         public void WalledLocations_500Units_Taunters_TickUnderCeiling()
@@ -409,9 +413,16 @@ namespace Pit.Tests.Performance
 
             double millisecondsPerTick = run.Measure();
 
-            Print("12 walled locations of taunters", run, millisecondsPerTick);
+            Print("12 walled locations of taunters (p99 and worst: approach included)", run, millisecondsPerTick);
+            PrintSettled(run);
             PrintTaunts(run);
             PrintRequests(run);
+
+            var idle = TauntingCrowd(loopsTaunt: false);
+            Print($"12 walled locations, {IdleTaunters} (p99 and worst: approach included)", idle, idle.Measure());
+            PrintSettled(idle);
+            PrintRequests(idle);
+
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
             Assert.That(run.Taunts.Taunted.Average(), Is.GreaterThan(FewestTaunted), "enemies taunted at a time");
@@ -419,39 +430,52 @@ namespace Pit.Tests.Performance
             Assert.That(run.Taunts.WalkingAfterWalker.Average(), Is.GreaterThan(FewestWalkingAfterWalker), "taunted enemies walking after a taunter that walks");
             Assert.That(run.Taunts.TakenOver.Sum(), Is.GreaterThan(FewestTakenOver), "enemies one taunter took over from another");
             run.AssertTanksFoughtThroughout();
+            Assert.That(idle.Taunts.Landed.Sum(), Is.Zero, "nobody taunts in the crowd to compare with");
+            idle.AssertTanksFoughtThroughout();
         }
 
         /// <summary>
-        /// The raisers', the same crowd's with nobody raising, the one large group's and the taunters' ticks system by system: the
-        /// average one, the slowest ones and, for the taunters, the one in which the most enemies turned.
+        /// The raisers', the same crowd's with nobody raising, the one large group's, the taunters' and the same
+        /// crowd's that never taunts, system by system: the average tick, the slowest ones (of the last two only settled ones, since
+        /// the slowest of all are the approach's) and, for the taunters, the one in which the most enemies turned.
         /// </summary>
         [Test]
         public void RaisersAndTaunters_BySystem_Printed()
         {
-            foreach (var (name, run) in new[] { ("raisers", RaiserCrowd()), ("raisers whose raising slots are not looped", RaiserCrowd(loopsRaising: false)), ($"one group of {OneGroupMembers} raisers and healers", OneGroupOfRaisers()), ("taunters", TauntingCrowd()) })
+            int taunted = 0;
+            foreach (var (name, run) in new[] { ("raisers", RaiserCrowd()), (IdleRaisers, RaiserCrowd(loopsRaising: false)), ($"one group of {OneGroupMembers} raisers and healers", OneGroupOfRaisers()), ("taunters", TauntingCrowd()), (IdleTaunters, TauntingCrowd(loopsTaunt: false)) })
             {
                 var splits = new List<Dictionary<string, double>>();
 
                 double millisecondsPerTick = run.Measure(splits);
                 var average = Sum(splits);
-                int[] slowest = run.SlowestFirst.Take(SlowestTicks).ToArray();
+                bool isSettled = run.Taunts.Taunted.Count > 0;
+                int[] slowest = (isSettled ? run.SettledSlowestFirst : run.SlowestFirst).Take(SlowestTicks).ToArray();
                 var slow = Sum(slowest.Select(tick => splits[tick]));
 
-                Print($"by system: walled locations, {name} (jobs completed after each system, so slower than a plain tick)", run, millisecondsPerTick);
+                Print($"by system: walled locations, {name} (jobs completed after each system, so slower than a plain tick{(isSettled ? "; p99 and worst: approach included" : string.Empty)})", run, millisecondsPerTick);
                 TestContext.WriteLine($"[Stress]   average ms per tick: {Split(average, MeasuredTicks)}; of it {Raising(average, MeasuredTicks)}");
-                TestContext.WriteLine($"[Stress]   average ms per slow tick (the {slowest.Length} slowest): {Split(slow, slowest.Length)}; of it {Raising(slow, slowest.Length)}");
-                if (run.Taunts.Taunted.Count == 0)
+                TestContext.WriteLine($"[Stress]   average ms per slow tick (the {slowest.Length} slowest{(isSettled ? $" of the settled last {CrowdRun.SettledTicks}" : string.Empty)}): {Split(slow, slowest.Length)}; of it {Raising(slow, slowest.Length)}");
+                if (!isSettled)
                 {
                     PrintFalls(run);
                     Assert.That(run.Falls.Lying.Sum(), Is.GreaterThan(0), "bodies lay");
                     continue;
                 }
 
+                PrintSettled(run);
+                if (run.Taunts.Landed.Sum() == 0)
+                {
+                    continue;
+                }
+
                 PrintTaunts(run);
                 int turned = run.Taunts.MostTurnedTick;
                 TestContext.WriteLine($"[Stress]   the tick in which the most turned by system: {Split(splits[turned], 1)}; of it {Raising(splits[turned], 1)}");
-                Assert.That(run.Taunts.Walking.Sum(), Is.GreaterThan(0), "taunted enemies walked to their taunter");
+                taunted += run.Taunts.Walking.Sum();
             }
+
+            Assert.That(taunted, Is.GreaterThan(0), "taunted enemies walked to their taunter");
         }
 
         [Test]
@@ -614,23 +638,27 @@ namespace Pit.Tests.Performance
         /// (<see cref="LongWaysRound"/>): bandits taunted from outside the camp, and three free raisers outside with their dead
         /// member inside, all on ways around that close many times the cells of a walled crowd location's. The other three groups
         /// fight on as in <see cref="BigField_FourGroups_TickUnderCeiling"/>; the walkers are the taunters. Printed only, with the
-        /// path requests, their closed cells and the slowest ticks; that the ways were long and walked is asserted.
+        /// path requests, their closed cells, the slowest ticks and the ticks after one taunt, a wave no other one overlaps; that the
+        /// ways were long and walked and that the three groups fought on is asserted.
         /// </summary>
         [Test]
         public void BigField_LongWaysRound_Printed()
         {
             using var run = new BigFieldRun(longWaysRound: true);
             run.Run(WarmUpTicks);
+            run.RememberExperience();
 
             var ticks = run.Measure(MeasuredTicks);
 
             var ways = run.LongWays!;
-            TestContext.WriteLine($"[Stress] big field, long ways round the bandit camp's fence ({run.SpawnedEnemies} enemies spawned): {ticks.Describe()}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all, most cells in a tick {ticks.Searches.Max(tick => tick.ClosedCells)}, partial paths {ticks.Searches.Sum(tick => tick.PartialPaths)}; {ways.Describe()}");
+            TestContext.WriteLine($"[Stress] big field, long ways round the bandit camp's fence ({run.SpawnedEnemies} enemies spawned): {ticks.Describe(ways.DescribeTick(ticks.SlowestFirst[0]))}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all, most cells in a tick {ticks.Searches.Max(tick => tick.ClosedCells)}, partial paths {ticks.Searches.Sum(tick => tick.PartialPaths)}; {ways.Describe()}");
             TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
             TestContext.WriteLine($"[Stress]   in these ticks: {string.Join("; ", ticks.SlowestFirst.Take(SlowestTicks).Select(tick => $"{tick}: {ways.DescribeTick(tick)}"))}");
+            TestContext.WriteLine($"[Stress]   one wave of a taunt, {ways.DescribeWave(ticks.Ms, ticks.Searches)}");
             Assert.That(ticks.Searches.Max(tick => tick.MostClosedCells), Is.GreaterThan(LongWayCells), "a path request around the fence");
             Assert.That(ways.WalkingTaunted, Is.GreaterThan(FewestLongWayTaunted), "taunted bandits on their way");
             Assert.That(ways.WalkingRaisers, Is.GreaterThan(FewestLongWayRaisers), "raisers on their way to the body");
+            run.AssertFightersFoughtThroughout();
         }
 
         /// <summary>
@@ -2480,10 +2508,10 @@ namespace Pit.Tests.Performance
             return new CrowdRun(1, EnemiesPerArcherLocation, OneGroupMembers, _locationSize, walled: true, arms: arms, groupSize: OneGroupMembers);
         }
 
-        /// <summary>The provoked walled crowd whose tanks loop the taunt.</summary>
-        private CrowdRun TauntingCrowd()
+        /// <summary>The provoked walled crowd whose tanks loop the taunt, or only have it on the bar.</summary>
+        private CrowdRun TauntingCrowd(bool loopsTaunt = true)
         {
-            return new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, provoked: true, arms: Taunters());
+            return new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, provoked: true, arms: Taunters(loopsTaunt));
         }
 
         /// <summary>The rats survive several blows, so the fight goes on around the bodies.</summary>
@@ -2496,9 +2524,9 @@ namespace Pit.Tests.Performance
         /// The shipped taunt every 30 ticks, half as long as it lasts, so that taunts always overlap; the rats survive long
         /// enough to crowd around the tanks.
         /// </summary>
-        private CrowdArms Taunters()
+        private CrowdArms Taunters(bool loopsTaunt)
         {
-            return new CrowdArms { Looped = new[] { TauntContent.Taunt }, LoopedCooldownTicks = 30, RatMaxHp = 1000 };
+            return new CrowdArms { Looped = new[] { TauntContent.Taunt }, LoopsTaunt = loopsTaunt, LoopedCooldownTicks = 30, RatMaxHp = 1000 };
         }
 
         /// <summary>The shipped area skills in melee; the rats survive several blows, so one hit by a first spin is there for the second.</summary>
@@ -2546,7 +2574,12 @@ namespace Pit.Tests.Performance
 
         private void PrintTaunts(CrowdRun run)
         {
-            TestContext.WriteLine($"[Stress]   {run.DescribeTaunts(RepathIntervalTicks)}");
+            TestContext.WriteLine($"[Stress]   {run.DescribeTaunts()}");
+        }
+
+        private void PrintSettled(CrowdRun run)
+        {
+            TestContext.WriteLine($"[Stress]   {run.DescribeSettled(SlowestTicks)}");
         }
 
         /// <summary>Members rose in the measured ticks, others waited while one raised, and no group was ever wiped.</summary>
@@ -2560,7 +2593,7 @@ namespace Pit.Tests.Performance
         /// <summary>Bodies lay all the time and nobody raised one.</summary>
         private void AssertNobodyRaised(CrowdRun run)
         {
-            Assert.That(run.Falls.Lying.Min(), Is.GreaterThan(0), "bodies lay all the time");
+            Assert.That(run.Falls.GroupsWithBodies.Min(), Is.EqualTo(run.Falls.GroupCount), "a body lay in every group all the time");
             Assert.That(run.Falls.NearRises.Sum() + run.Falls.FarRises.Sum(), Is.Zero, "nobody rose");
         }
 
@@ -2647,8 +2680,14 @@ namespace Pit.Tests.Performance
             /// <summary>The average, the p99 and the worst tick, with where that one fell and its path requests.</summary>
             public string Describe()
             {
+                return Describe($"{SlowestFirst[0] % BigFieldRun.OrderIntervalTicks} ticks after a walk order");
+            }
+
+            /// <param name="worstTick">What the worst tick was, for a run without walk orders.</param>
+            public string Describe(string worstTick)
+            {
                 int worst = SlowestFirst[0];
-                return $"{AverageMs:F3} ms per tick (average), p99 {P99Ms:F3} ms, worst {WorstMs:F3} ms (measured tick {worst}, {worst % BigFieldRun.OrderIntervalTicks} ticks after a walk order, {Searches[worst].Searches} path requests closing {Searches[worst].ClosedCells} cells in it)";
+                return $"{AverageMs:F3} ms per tick (average), p99 {P99Ms:F3} ms, worst {WorstMs:F3} ms (measured tick {worst}, {worstTick}, {Searches[worst].Searches} path requests closing {Searches[worst].ClosedCells} cells in it)";
             }
         }
 

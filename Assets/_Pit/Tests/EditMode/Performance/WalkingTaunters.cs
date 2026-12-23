@@ -22,13 +22,16 @@ namespace Pit.Tests.Performance
         private readonly Entity[] _walkers;
         private readonly string _location;
         private readonly int _slot;
+        private readonly bool _taunts;
 
         /// <param name="slot">The skill-bar slot the taunt is in.</param>
-        public WalkingTaunters(SimTestWorld sim, Entity group, Entity[] walkers, string location, int slot)
+        /// <param name="taunts">False: they only walk.</param>
+        public WalkingTaunters(SimTestWorld sim, Entity group, Entity[] walkers, string location, int slot, bool taunts)
         {
             _walkers = walkers;
             _location = location;
             _slot = slot;
+            _taunts = taunts;
             sim.Observe(group);
             foreach (var walker in walkers)
             {
@@ -48,7 +51,7 @@ namespace Pit.Tests.Performance
                 }
             }
 
-            if (tick % TauntTicks == 0)
+            if (_taunts && tick % TauntTicks == 0)
             {
                 sim.Queue(new UseSkillBarSlotRequest { Character = _walkers[tick / TauntTicks % _walkers.Length], Slot = _slot, SkillId = new ContentId(TauntContent.Taunt) });
             }
