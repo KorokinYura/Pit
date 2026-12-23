@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
@@ -27,7 +28,11 @@ namespace Pit.Tests.Content
         private const int ZoneTileCount = 16;
         private const string RoadTile = "road_tile";
         private const string GardenTile = "garden_row_tile";
+        private const string FlowerBedTile = "flower_bed_tile";
         private const string TilesFolder = PlaceholderTiles.Folder;
+        private const string VillageTilesFolder = "Assets/_Pit/Art/Village/Tiles/";
+        private const string ArtFolder = "Assets/_Pit/Art";
+        private const string SwayMask = "_SwayMask";
         private const string GrassMixPath = "Assets/_Pit/Art/Palettes/GrassMix.asset";
         private const string RendererPath = "Assets/Settings/Renderer2D.asset";
         private const string PresentationConfigPath = ShippedPresentation.ConfigPath;
@@ -244,6 +249,68 @@ namespace Pit.Tests.Content
                 var tile = AssetDatabase.LoadAssetAtPath<MapTile>(TilesFolder + name + ".asset");
                 Assert.That(tile, Is.Not.Null, name);
                 Assert.That(tile.Layer, Is.EqualTo(layer), name);
+            }
+        }
+
+        /// <summary>
+        /// How far the wind moves each pixel of a plant is a mask that comes with its sprite, over the same canvas, since the shader
+        /// reads both at one uv.
+        /// </summary>
+        [Test]
+        public void Plants_HaveASwayMaskOfTheirSize()
+        {
+            foreach (var tile in PlantTiles())
+            {
+                var masks = SecondaryTexturesOf(tile.sprite);
+                Assert.That(masks.Select(mask => mask.name), Is.EqualTo(new[] { SwayMask }), tile.name);
+                var texture = masks[0].texture;
+                Assert.That(texture, Is.Not.Null, tile.name);
+                Assert.That(texture.name, Is.EqualTo(tile.sprite.texture.name + "_sway"), $"{tile.name}: its own mask");
+                Assert.That(new Vector2(texture.width, texture.height), Is.EqualTo(tile.sprite.rect.size), tile.name);
+            }
+        }
+
+        /// <summary>Whatever is no plant (a boulder, a fence, a building's strip and its lit copy, the ground and its blends) has no mask, so the wind leaves it.</summary>
+        [Test]
+        public void ThingsThatStandStill_HaveNoSwayMask()
+        {
+            var plants = PlantTiles();
+            int checkedSprites = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder }))
+            {
+                var tile = AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid));
+                if (plants.Contains(tile))
+                {
+                    continue;
+                }
+
+                foreach (var sprite in tile.Blend.Append(tile.sprite).Append(tile.HoverSprite).Where(sprite => sprite != null))
+                {
+                    checkedSprites++;
+                    Assert.That(SecondaryTexturesOf(sprite!), Is.Empty, $"{tile.name}: {sprite!.name}");
+                }
+            }
+
+            Assert.That(checkedSprites, Is.GreaterThan(0), "precondition: there are tiles that stand still");
+        }
+
+        /// <summary>A mask holds numbers, not a picture: its bytes reach the shader as they were drawn. Every mask is a plant's.</summary>
+        [Test]
+        public void SwayMasks_AreImportedAsData()
+        {
+            var masks = Directory.GetFiles(ArtFolder, "*_sway.png", SearchOption.AllDirectories).Select(path => path.Replace('\\', '/')).ToList();
+            Assert.That(masks.Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(PlantTiles().Select(tile => tile.sprite.texture.name + "_sway")));
+            foreach (var path in masks)
+            {
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Default), path);
+                Assert.That(importer.sRGBTexture, Is.False, path);
+                Assert.That(importer.alphaIsTransparency, Is.False, path);
+                Assert.That(importer.npotScale, Is.EqualTo(TextureImporterNPOTScale.None), path);
+                Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point), path);
+                Assert.That(importer.wrapMode, Is.EqualTo(TextureWrapMode.Clamp), path);
+                Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed), path);
+                Assert.That(importer.mipmapEnabled, Is.False, path);
             }
         }
 
@@ -768,6 +835,29 @@ namespace Pit.Tests.Content
         private int2 SizeOf(Dictionary<Vector3Int, TileBase> ground)
         {
             return new int2(ground.Keys.Max(cell => cell.x), ground.Keys.Max(cell => cell.y)) + 1;
+        }
+
+        /// <summary>The tiles of everything that grows: the field's plants and the village's two beds.</summary>
+        private List<MapTile> PlantTiles()
+        {
+            var paths = _placeholders.Plants.Select(name => TilesFolder + name)
+                .Concat(new[] { VillageTilesFolder + FlowerBedTile, VillageTilesFolder + GardenTile });
+            var tiles = new List<MapTile>();
+            foreach (var path in paths)
+            {
+                var tile = AssetDatabase.LoadAssetAtPath<MapTile>(path + ".asset");
+                Assert.That(tile, Is.Not.Null, path);
+                tiles.Add(tile);
+            }
+
+            return tiles;
+        }
+
+        private SecondarySpriteTexture[] SecondaryTexturesOf(Sprite sprite)
+        {
+            var textures = new SecondarySpriteTexture[sprite.GetSecondaryTextureCount()];
+            sprite.GetSecondaryTextures(textures);
+            return textures;
         }
 
         private LocationAsset HubAsset()

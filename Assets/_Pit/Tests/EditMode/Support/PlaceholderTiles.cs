@@ -29,7 +29,15 @@ namespace Pit.Tests.Support
         public IReadOnlyList<string> Decor { get; } = new[]
         {
             "bush_tile", "stone_tile", "pebbles_tile", "flowers_red_tile", "flowers_yellow_tile", "tall_grass_tile", "mushrooms_tile",
-            "fern_tile", "branch_tile",
+            "fern_tile", "branch_tile", "grass_tuft_a_tile", "grass_tuft_b_tile", "grass_tuft_c_tile",
+        };
+
+        /// <summary>The walls and decor that grow, so the wind moves them: each one's sprite has a sway mask.</summary>
+        public IReadOnlyList<string> Plants { get; } = new[]
+        {
+            "tree_tile", "pine_tile", "birch_tile", "dead_tree_tile", "young_tree_tile", "young_birch_tile", "young_pine_tile",
+            "bush_tile", "fern_tile", "tall_grass_tile", "flowers_red_tile", "flowers_yellow_tile", "grass_tuft_a_tile",
+            "grass_tuft_b_tile", "grass_tuft_c_tile",
         };
 
         /// <summary>The tiles of the indoors (the cellar): every other placeholder is of the outdoors (the field and the hub's village).</summary>
