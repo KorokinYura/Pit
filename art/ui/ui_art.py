@@ -227,7 +227,8 @@ GROUPS_WINDOW = {'w': 432,
          'sprite': 'row',
          'columns': 2,
          'gap': 2,
-         'note': 'name, class, level; in the member list also bar_back_small + bar_health_small (60 px) and '
+         'note': "name, then 'Level N, <class>', each cut with an ellipsis and whole in the row's tooltip; "
+                 'in the member list also bar_back_small + bar_health_small (60 px) and '
                  'icon_dead'},
  'settings': {'name': 'text_field (h 16)',
               'modes': ['mode_focus', 'mode_defend', 'mode_spread'],

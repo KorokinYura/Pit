@@ -31,6 +31,8 @@ TILE = (45.25, 22.6)
 KICKED = ((176, 158, 120), (139, 121, 87))   # what a blade low over the ground kicks up, over grass
 WOOD = ((226, 188, 128), (168, 120, 72), (92, 60, 36))
 FEATHER = (228, 218, 194)
+# The ring of an arrow that bursts: its bright rim, its body, its dark inner edge.
+AMBER = ((255, 206, 84), (232, 134, 30), (112, 56, 20))
 # Fire from its hottest to its coolest, then the smoke it leaves.
 FIRE = ((255, 250, 222), (255, 214, 98), (246, 142, 42), (206, 70, 28), (126, 32, 22))
 SMOKE = ((104, 88, 76), (76, 62, 54), (52, 42, 38))
@@ -272,8 +274,9 @@ def sweep(way):
     return sheet.cropped()
 
 
-def shock(sheet, frame, radius, thick, seed):
-    """A ring that tears open over the ground: arcs with gaps between them, pointed at their ends (sizes in tiles)."""
+def shock(sheet, frame, radius, thick, seed, fade=1.0):
+    """A ring that tears open over the ground: arcs with gaps between them, pointed at their ends, bright outside and dark
+    toward the center, so it reads over grass and over a body that flashes white (sizes in tiles)."""
     rng = np.random.default_rng(seed)
     edges = np.cumsum(rng.uniform(0.6, 1.4, 9))
     edges = np.append(0, edges / edges[-1])
@@ -283,9 +286,10 @@ def shock(sheet, frame, radius, thick, seed):
             turn = np.arctan2(gy, gx) / (2 * np.pi) % 1
             k = np.searchsorted(edges, turn, side="right") - 1
             along = (turn - edges[k]) / (edges[k + 1] - edges[k])   # 0 .. 1 along its arc
-            depth = (radius - np.hypot(gx, gy)) / (thick * max(np.sin(np.pi * along) - 0.25, 1e-6))
+            depth = (radius - np.hypot(gx, gy)) / (thick * np.clip(2.4 * np.sin(np.pi * along) - 0.35, 1e-6, 1))
             if 0 <= depth < 1:
-                sheet.put(frame, x, y, STEEL[0] if depth < 0.4 else GOLD[0], 0.95 if depth < 0.4 else 0.6)
+                part = 0 if depth < 0.45 else 1 if depth < 0.75 else 2
+                sheet.put(frame, x, y, AMBER[part], fade * (1 if part < 2 else 0.8))
 
 
 def stroke(sheet, frame, start, way, length, colors):
@@ -307,8 +311,9 @@ def splinters():
     of its shaft, bits of steel and feathers thrown up and out to the edge of the circle, where they drop."""
     frames, height = 6, 20
     sheet = Sheet(frames, 116, 88, (58, 30))
-    for i, (reach, thick) in enumerate(((0.5, 0.28), (0.82, 0.19), (1.0, 0.11))):
-        shock(sheet, i, reach, thick, 62)
+    # The ring outlasts the white flash of the bodies it hits, three frames, by two.
+    for i, (reach, thick, fade) in enumerate(((0.55, 0.32, 1.0), (0.86, 0.3, 1.0), (1.0, 0.25, 1.0), (1.0, 0.18, 1.0), (1.0, 0.1, 0.85))):
+        shock(sheet, i, reach, thick, 62, fade)
     rng = np.random.default_rng(61)
     count = 13
     for k in range(count):
