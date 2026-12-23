@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura 2026-12-22 (PR #71); starts right after the visual pass is done (Yura). M1 is detailed; M2 and M3 are outlines, each detailed with Yura before it starts.
+**Status:** approved by Yura 2026-12-22 (PR #71); started right after the visual pass (Yura). M1 (wind) is built, PR open (2026-12-23). Next M2 (meadow grass), then M3 (water): both are outlines, each detailed with Yura before it starts.
 
 **Goal:** Grass, trees and water move: a light wind sways every plant, meadow grass parts under whoever walks through it, and ponds ripple.
 
@@ -10,7 +10,7 @@
 
 **Tech Stack:** Unity 6.6, URP 2D (HLSL), Tilemaps, VContainer 1.19, Unity Test Framework; art: Python 3 + Pillow in the cloud (`art/`, `docs/architecture/art-pipeline.md`, skill `pit-pixel-art`).
 
-**Spec:** `docs/design/interface-and-graphics.md` (Planned: living grass, trees and water), `docs/design/world-and-locations.md` (Planned: water). The mock Yura approved (project files, outside the repo): `/mnt/project-files/living-world/v4/` (`index.html` runs in a browser; `template.html` holds the motion's formulas, `build.py` the tufts' and the reeds' drawing).
+**Spec:** `docs/design/interface-and-graphics.md` (The wind; Planned: meadow grass and water), `docs/design/world-and-locations.md` (Planned: water). The mock Yura approved (project files, outside the repo): `/mnt/project-files/living-world/v4/` (`index.html` runs in a browser; `template.html` holds the motion's formulas, `build.py` the tufts' and the reeds' drawing).
 
 **Decisions (Yura, 2026-12-22, in the thread about bringing grass, trees and water to life):**
 
@@ -30,7 +30,7 @@
 
 **Out of this plan:** the windy weather and every other weather, night, birds and insects, sound, the windmill's turning sails, falling leaves; enemies that wander (planned as patrols, `docs/design/world-and-locations.md`).
 
-**Where it runs:** code tasks in the second clone `E:\MyProjects\Pit-visual` on Yura's PC, under the visual pass plan's rules for that clone ("Where it runs" there). It starts when the visual pass is done, so the two never share a branch or the clone. `CLAUDE.md` (Skills, no git worktrees) allows that clone for the visual pass only; Yura agreed that this plan uses it too (2026-12-22), and M1's PR adds it to that line. Art is drawn in the cloud and imported by the PC session (the art flow).
+**Where it runs:** code tasks in the second clone `E:\MyProjects\Pit-visual` on Yura's PC, under the visual pass plan's rules for that clone ("Where it runs" there). It started when the visual pass was done, so the two never share a branch or the clone. `CLAUDE.md` (Skills, no git worktrees) allows that clone for the visual pass and, after it, for this plan (Yura, 2026-12-22). Art is drawn in the cloud and imported by the PC session (the art flow).
 
 **Milestones (one branch and PR to `main` each):**
 
@@ -133,6 +133,8 @@ At strength 1 (`bend` = 2, room for the windy weather) the shift must fit the sp
 
 **Files:** `Content/Locations/Maps/field_map.prefab`, `hub_map.prefab`; tests `Tests/EditMode/Content/ShippedFieldTests.cs`, `LocationMapsTests.cs`.
 
+**Built differently (2026-12-23):** the tufts were to be ordinary `Decor` sprites. Measured so, they were too dear: the brawl's tick frames at 1920×1080 went from 16.19 to 17.07 ms on average, over `FrameCeilingMs` (16.67 ms). They are still painted on `Decor`, but `MapView` takes them off the drawn map and draws them together, in one mesh (`TuftLayers`; `maps.md`, Drawing a map; numbers in `measurements.md`). **Open:** at the milestone's end the brawl at 1920×1080 is still over that ceiling in one of two runs.
+
 - [ ] **Step 1: failing tests:** `ShippedFieldTests.ShippedField_TuftsOnTheFlatGrass`: tufts stand on 12 to 20% of the walkable cells whose ground is plain grass (`grass_a_tile`, `grass_b_tile`, `grass_c_tile`), none on any other ground or on the entry; `ShippedField_DecorShareInRange` counts the decor without the tufts, its bounds unchanged. For the village only the tufts' check: it has no rule for its decor's share.
 - [ ] **Step 2:** Paint them once with a throwaway batchmode script (editor closed, a fixed seed, in loose groups, only on cells without decor), as the field art pass did. No other tile of the maps changes: the test run compares ground, walls and zones with `main`.
 - [ ] **Step 3:** The tufts up to double the field's decor sprites (about 2,600 to 4,400 beside today's 4,000), so run `WallDenseFieldTests` before the commit; if a ceiling breaks, lower the share and say so in the report.
@@ -142,16 +144,18 @@ At strength 1 (`bend` = 2, room for the windy weather) the shift must fit the sp
 
 ## M2: meadow grass (outline)
 
+- First step: `PresentationRig` gets the factories `CreateMapView` and `CreateUnitViewFactory` (deferred by M1's review), so a new constructor parameter changes one place in the tests.
 - A new `Decor` tile `meadow_grass` is painted for a meadow's cells (in place of the tufts there; neither the decor's nor the tufts' share counts it, and `world-and-locations.md`, the big field, says so). When a map is drawn, each meadow cell becomes a few rows of blades, one behind another (runtime tilemaps, as `GroundBlend` makes them), so a unit stands between the rows: the blades nearer to the viewer cover its feet.
 - What presses the grass is a small texture over the visible part of the map, written once a frame from the feet of the drawn units: which way the blades lean and how far. Pressed grass waits `GrassHoldSeconds`, then rises over `GrassRiseSeconds` (`PresentationConfig`; the mock's values are the start). The shader reads it together with `Wind.hlsl`. Nothing of it reaches the simulation.
 - The blades sort on the units' layer, so they use this same shader and variant (`Pit/Plant`), not one of their own: another shader there breaks the units' batches (M1 Task 2).
 - Loot and lying bodies press the grass down too, so neither is hidden (**[builder]**, to be agreed with Yura).
-- Measured first: the meadow's rows are the most sprites this plan adds; a ceiling for the number of meadow cells on one screen comes out of that measurement.
+- Measured first: the meadow's rows are the most sprites this plan adds; a ceiling for the number of meadow cells on one screen comes out of that measurement. From M1: a sprite on the units' layer costs 2.0 to 2.5 µs of a tick frame, and the brawl without tufts stood at 16.19 of 16.67 ms at 1920×1080, so about 200 blade rows fit on the fullest screen (an estimate; M1 at its end leaves less, `measurements.md`).
 - **To ask before it starts:** where the meadows lie on the field and how large they are; whether loot and bodies press the grass; whether the village gets a small one.
 
 ## M3: water (outline)
 
 - `MapTile` gets a flag that its ground tile blocks; `MapReader` counts such a cell as blocked (the bake's rule and `docs/design/world-and-locations.md` change together). Water blends into the shore on the dual grid like the other ground; its blend tilemap is drawn with a water shader: depth tones, ripples from two moving noise layers, glints, foam that breathes along the shore, rings now and then.
+- `Wind.CreateMaterial` copies only the plants' material, and `GroundBlend` gives its tilemaps the painted `Ground`'s: the water's shader needs a way through both (M1's review).
 - What of the water sorts on the units' layer (the reeds) uses this same shader and variant (`Pit/Plant`), for the same reason as M2's blades.
 - Reeds are a `Decor` tile with a sway mask. The shore as a map edge comes with this milestone too (Yura, 2026-12-22: the visual pass M3 draws only forest and wall edges): an edge asset whose ground is this water (`MapEdgeAsset`, visual pass M3 Task 2).
 - The field and the village are repainted by hand for the ponds. The field stays one walkable region, no zone or road loses a cell, no passage narrows to one cell; the village's walk spots stay linked.
