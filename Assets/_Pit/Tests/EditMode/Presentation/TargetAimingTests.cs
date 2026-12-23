@@ -164,10 +164,10 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// What the click sends, played in the simulation: the use waits for a swing, the target leaves the reach, and the
-        /// use is refused, though somebody else could be taken.
+        /// character walks up to it and uses the skill on it, though somebody else could be taken.
         /// </summary>
         [Test]
-        public void Click_TargetLostWhileItWaits_Refused([Values(Plain, Arrow, Mend)] int slot)
+        public void Click_TargetLeavesWhileItWaits_StillTaken([Values(Plain, Arrow, Mend)] int slot)
         {
             RecreateStage(content => content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = 20);
             var target = AddTarget(slot);
@@ -180,14 +180,16 @@ namespace Pit.Tests.Presentation
             PlaySent();
             Assert.That(OrderOfHero().UseAim.Unit, Is.EqualTo(target), "precondition: it waits");
 
-            _stage.Sim.Teleport(target, _stage.Center + new float2(-3.5f, 3.5f));
+            // Away from the other hero, which strikes whatever comes near it.
+            _stage.Sim.Teleport(target, _stage.Center + new float2(-3.5f, -3.5f));
             for (int i = 0; i < 40 && OrderOfHero().HasUse; i++)
             {
                 _stage.Sim.Tick();
             }
 
-            Assert.That(_stage.Sim.RejectionReasons(), Is.EqualTo(new[] { "Out of range." }));
+            Assert.That(_stage.Sim.RejectionReasons(), Is.Empty);
             Assert.That(OrderOfHero().HasUse, Is.False);
+            Assert.That(_stage.Sim.EntityManager.GetComponentData<Swing>(_stage.Hero).Target, Is.EqualTo(target));
         }
 
         /// <summary>A skill on all around, one for the group and a potion point at nobody, whoever is under the cursor.</summary>

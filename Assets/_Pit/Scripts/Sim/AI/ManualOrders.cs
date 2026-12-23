@@ -1,5 +1,6 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
@@ -11,9 +12,10 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// A manually controlled character of the observed group follows its ManualOrder, after a skill-bar slot used by hand
-    /// that waits in it (TryHandUse). Orders ignore the character's SearchRadius.
+    /// that waits in it (TryHandUse), for which it walks up to the one the player named (TryWalkToUse). Orders ignore the
+    /// character's SearchRadius.
     /// An attack order on an enemy that cannot be reached keeps trying until the target dies or leaves; a move order
-    /// ends on arrival or when no path leads to the point.
+    /// ends on arrival or when no path leads to the point; a use ends when no path leads to its target.
     /// </summary>
     internal struct ManualOrders
     {
@@ -38,18 +40,18 @@ namespace Pit.Sim.AI
             }
         }
 
-        public void FollowManualOrder(Entity character, ref SkillBlob basicAttack, ref DecisionContext context)
+        public void FollowManualOrder(Entity character, in NavGridView map, ref SkillBlob basicAttack, ref DecisionContext context)
         {
             var order = context.ManualOrders[character];
             bool isAttacking = order.Kind == ManualOrderKind.Attack && IsLivingEnemyHere(character, order.Target, ref context);
             var group = context.GroupMembers[character].Group;
             if (isAttacking && context.Leaders.IsLeader(character, group))
             {
-                // A watched manual leader's attack order is its group's focus target, also in a tick it uses a slot.
+                // A watched manual leader's attack order is its group's focus target, also while it walks to use a slot and in the tick it does.
                 context.Leaders.SetLeaderTarget(group, order.Target);
             }
 
-            if (TryHandUse(character, order, isAttacking ? order.Target : Entity.Null, ref context))
+            if (TryHandUse(character, order, isAttacking ? order.Target : Entity.Null, map, ref context))
             {
                 return;
             }
@@ -94,11 +96,13 @@ namespace Pit.Sim.AI
         /// the character stands now, with nobody needed there), on the living enemy or ally the player named (SkillBlob.TakesNamedUnit),
         /// on the dead member it named, or, for a skill that goes at once, on the target HandUseTarget picks. Whoever the player
         /// named is binding; a use that names nothing for a skill that needs it never waits here (HandUseRefusal.IsUnaimed).
-        /// True when it is used in this tick. With its skill gone, not usable by then (HandUseRefusal), no target, or refused by
-        /// SkillHits.CollectStartTargets (IsStartRefused), as the swing start asks it in the same tick, it is refused with the
-        /// reason. Either way it waits no more; the order beside it stays.
+        /// While the one it named is out of reach, or a shot's line to it blocked, the character walks there (TryWalkToUse), unless an
+        /// order came after the use (UseWalk.Forbidden). True when it is used or walked for in this tick, so nothing else is done.
+        /// With its skill gone, not usable by then (HandUseRefusal, asked in every tick of the walk too), no target, no way there, or
+        /// refused by SkillHits.CollectStartTargets (IsStartRefused), as the swing start asks it in the same tick, it is refused with
+        /// the reason. Used or refused it waits no more; the order beside it stays.
         /// </summary>
-        private bool TryHandUse(Entity character, in ManualOrder order, Entity attackTarget, ref DecisionContext context)
+        private bool TryHandUse(Entity character, in ManualOrder order, Entity attackTarget, in NavGridView map, ref DecisionContext context)
         {
             if (!order.HasUse || context.Swings.IsComponentEnabled(character))
             {
@@ -122,7 +126,7 @@ namespace Pit.Sim.AI
 
             ref var skill = ref context.Content.Value.Skills[skillIndex];
             int level = context.Levels.LevelOfUse(character, ref skill, order.UseItemId, ref context.Content.Value);
-            bool isNamed = skill.TakesNamedUnit;
+            bool isNamed = NeedsNamedOne(ref skill);
             if (!TryFindTarget(character, order.UseAim, attackTarget, ref skill, ref context, out var target, out var aim, out reason))
             {
                 context.RefuseUse(character, reason);
@@ -130,15 +134,27 @@ namespace Pit.Sim.AI
             }
 
             var start = isNamed ? CheckNamed(character, target, ref skill, level, ref context) : CheckStart(character, target, aim, ref skill, level, ref context);
+            bool isOutOfReach = start == SkillUseResult.OutOfRange || start == SkillUseResult.NoClearLine;
+            if (isNamed && isOutOfReach && order.UseWalk != UseWalk.Forbidden)
+            {
+                if (TryWalkToUse(character, order, target, ref skill, level, map, ref context, out reason))
+                {
+                    return true;
+                }
+
+                context.RefuseUse(character, reason);
+                return false;
+            }
+
             if (IsStartRefused(start, isNamed, ref skill, out reason))
             {
                 context.RefuseUse(character, reason);
                 return false;
             }
 
-            if (order.Kind == ManualOrderKind.None)
+            if (order.Kind == ManualOrderKind.None || order.IsWalkingToUse)
             {
-                // No order: never move, whatever walk was left from autobattle.
+                // Nothing left to walk for: a walk to use this slot is over, and without an order so is one left from autobattle.
                 context.MoveIntents.SetComponentEnabled(character, false);
             }
 
@@ -148,8 +164,69 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
+        /// Walks toward the one the player named until the skill reaches it, as an attack order does (DecisionContext.Approach); the
+        /// walk ends a move order. False with the reason when the character would walk for nothing: the one named would not take the
+        /// buff, or no path leads there. That is known at once from the map's connected regions; where they say nothing (a search out
+        /// of its budget) the second failed search in a row says it, since the target may move and the first may have been bad luck.
+        /// Units don't count for a path, so one that stands in the way fails none.
+        /// </summary>
+        private bool TryWalkToUse(Entity character, ManualOrder order, Entity target, ref SkillBlob skill, int level, in NavGridView map, ref DecisionContext context, out FixedString128Bytes reason)
+        {
+            reason = default;
+            if (context.Hits.IsBuffRefused(target, ref skill, level, context.Content))
+            {
+                reason = HandUseRefusal.StrongerEffect;
+                return false;
+            }
+
+            var targetBody = BodyOf(target, ref skill, ref context);
+            // A search counts only once this walk began: the last one may have been for an order.
+            bool hasJustFailed = order.IsWalkingToUse && context.HasWalkJustFailed(character, out _);
+            bool hasFailedBefore = order.UseWalk == UseWalk.SearchFailed;
+            if (IsCutOff(context.Body(character).Position, targetBody.Position, map) || (hasJustFailed && hasFailedBefore))
+            {
+                reason = HandUseRefusal.NoWayThere;
+                return false;
+            }
+
+            bool isStillFailed = hasFailedBefore && context.Paths[character].PathFailed;
+            order.UseWalk = hasJustFailed || isStillFailed ? UseWalk.SearchFailed : UseWalk.Walking;
+            if (order.Kind == ManualOrderKind.Move)
+            {
+                order.Kind = ManualOrderKind.None;
+                order.Position = default;
+            }
+
+            context.ManualOrders[character] = order;
+            context.Approach(character, targetBody, context.ReachOf(character, ref skill), true);
+            return true;
+        }
+
+        /// <summary>Both stand on walkable cells of regions that no path joins (NavGridView.AreConnected).</summary>
+        private bool IsCutOff(float2 from, float2 to, in NavGridView map)
+        {
+            var start = map.ToCell(from);
+            var goal = map.ToCell(to);
+            return map.IsWalkable(start) && map.IsWalkable(goal) && !map.AreConnected(start, goal);
+        }
+
+        /// <summary>The living unit's body, or for a skill that raises the place the dead member lies at.</summary>
+        private UnitBody BodyOf(Entity target, ref SkillBlob skill, ref DecisionContext context)
+        {
+            return skill.Target == SkillTarget.FallenAlly && context.FallenReach.TryFindPlace(target, context.LocationIndex, out var place)
+                ? new UnitBody(place, 0f)
+                : context.Body(target);
+        }
+
+        /// <summary>The skill is used on one the player names: a living unit, or a dead member.</summary>
+        private bool NeedsNamedOne(ref SkillBlob skill)
+        {
+            return skill.TakesNamedUnit || skill.Target == SkillTarget.FallenAlly;
+        }
+
+        /// <summary>
         /// Whom or what place the use goes to: the one the player pointed at, for a skill that needs that, else HandUseTarget's.
-        /// False with the reason. That it named one was asked at the click (HandUseRefusal.IsUnaimed); a named living unit is
+        /// False with the reason. That it named one was asked at the click (HandUseRefusal.IsUnaimed); the one named is
         /// checked after this (CheckNamed).
         /// </summary>
         private bool TryFindTarget(Entity character, in SkillAim pointed, Entity attackTarget, ref SkillBlob skill, ref DecisionContext context, out Entity target, out SkillAim aim, out FixedString128Bytes reason)
@@ -164,13 +241,7 @@ namespace Pit.Sim.AI
                 return true;
             }
 
-            if (skill.Target == SkillTarget.FallenAlly)
-            {
-                target = pointed.NamedUnit;
-                return CanRaise(character, target, ref skill, ref context, out reason);
-            }
-
-            if (skill.TakesNamedUnit)
+            if (NeedsNamedOne(ref skill))
             {
                 target = pointed.NamedUnit;
                 return true;
@@ -187,7 +258,7 @@ namespace Pit.Sim.AI
             return context.Hits.CollectStartTargets(character, target, aim, ref skill, level, context.Content, context.Combat, context.Line, context.Sensor, ref context.HitTargets);
         }
 
-        /// <summary>The same for a unit the player named: the swing start asks only for its side, but by hand a heal stays in the group.</summary>
+        /// <summary>The same for the one the player named: the swing start asks only for its side, but by hand a heal stays in the group.</summary>
         private SkillUseResult CheckNamed(Entity character, Entity unit, ref SkillBlob skill, int level, ref DecisionContext context)
         {
             return skill.TakesNamedAlly && !IsInGroupOf(character, unit, ref context)
@@ -196,30 +267,9 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Whether the skill raises this dead member from where the character stands, raised by another already or not; false with
-        /// the reason.
-        /// </summary>
-        private bool CanRaise(Entity character, Entity member, ref SkillBlob skill, ref DecisionContext context, out FixedString128Bytes reason)
-        {
-            reason = default;
-            if (!IsInGroupOf(character, member, ref context) || !context.FallenReach.TryFindPlace(member, context.LocationIndex, out var place))
-            {
-                reason = HandUseRefusal.NoLongerRaisable;
-                return false;
-            }
-
-            if (!context.ReachOf(character, ref skill).IsInRange(context.Body(character), new UnitBody(place, 0f)))
-            {
-                reason = HandUseRefusal.TooFarToRaise;
-                return false;
-            }
-
-            return true;
-        }
-
-        /// <summary>
         /// The words for what SkillHits.CollectStartTargets refuses: a blocked line, an exclusive buff, and whom the player named
-        /// (<paramref name="isNamed"/>) out of range or no enemy or ally here. Any other refusal is left to the swing start.
+        /// (<paramref name="isNamed"/>) out of range, no enemy or ally here, or a member that can't be raised any more. Any
+        /// other refusal is left to the swing start.
         /// </summary>
         private bool IsStartRefused(SkillUseResult start, bool isNamed, ref SkillBlob skill, out FixedString128Bytes reason)
         {
@@ -231,6 +281,14 @@ namespace Pit.Sim.AI
 
                 case SkillUseResult.StrongerEffectActive:
                     reason = HandUseRefusal.StrongerEffect;
+                    return true;
+
+                case SkillUseResult.OutOfRange when skill.Target == SkillTarget.FallenAlly:
+                    reason = HandUseRefusal.TooFarToRaise;
+                    return true;
+
+                case SkillUseResult.InvalidTarget when skill.Target == SkillTarget.FallenAlly:
+                    reason = HandUseRefusal.NoLongerRaisable;
                     return true;
 
                 case SkillUseResult.OutOfRange when isNamed:

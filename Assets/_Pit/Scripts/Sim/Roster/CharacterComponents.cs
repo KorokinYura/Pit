@@ -98,9 +98,25 @@ namespace Pit.Sim.Roster
     }
 
     /// <summary>
+    /// What the waiting use of a ManualOrder does while the unit or the body the player named is out of the skill's reach.
+    /// </summary>
+    public enum UseWalk : byte
+    {
+        /// <summary>It has not walked yet, and will: a new use, also one that waits for a swing.</summary>
+        Allowed = 0,
+        /// <summary>The character walks for it; a new move or attack order drops the use.</summary>
+        Walking = 10,
+        /// <summary>Walking, and the last path search found no way: a second one in a row ends the use.</summary>
+        SearchFailed = 20,
+        /// <summary>A move or attack order given while the use waited took the walk away: out of reach the use is refused.</summary>
+        Forbidden = 30,
+    }
+
+    /// <summary>
     /// The player's current order for a manually controlled character: a move or attack order, and beside it a skill-bar
-    /// slot used by hand, used once: in the same tick, or when the swing in progress ends. The order and the use are set
-    /// and end each on its own.
+    /// slot used by hand, used once: in the same tick, when the swing in progress ends, or when the character has walked up to
+    /// the one the player named. The order and the use are set and end each on its own, except that the walk ends a move order
+    /// and a new order drops a use the character walks for.
     /// </summary>
     public struct ManualOrder : IComponentData
     {
@@ -113,7 +129,11 @@ namespace Pit.Sim.Roster
         public ContentId UseItemId;
         /// <summary>What the player pointed at with the waiting use, as it was clicked.</summary>
         public SkillAim UseAim;
+        /// <summary>Whether the character may walk for the waiting use, or does so already.</summary>
+        public UseWalk UseWalk;
 
         public readonly bool HasUse => !UseSkillId.IsNone || !UseItemId.IsNone;
+
+        public readonly bool IsWalkingToUse => UseWalk == UseWalk.Walking || UseWalk == UseWalk.SearchFailed;
     }
 }

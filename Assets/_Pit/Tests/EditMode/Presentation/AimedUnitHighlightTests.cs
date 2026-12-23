@@ -268,8 +268,8 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// The highlight's rule against the simulation's own: just inside the slot's reach the shown one is raised by the click,
-        /// though another lies nearer; just outside nobody is shown, the click sends nothing, and the simulation refuses that one for
-        /// the same reason and raises nobody.
+        /// though another lies nearer; just outside nobody is shown, the click sends nothing, and in the simulation the character
+        /// has to walk before it raises that one.
         /// </summary>
         [Test]
         public void EdgeOfTheReach_ShownExactlyWhenTheClickRaisesIt([Values(RaiseSlot, ScrollSlot)] int slot, [Values] bool isInside)
@@ -296,7 +296,9 @@ namespace Pit.Tests.Presentation
             Assert.That(_stage.Bar.Orders.Sent.Select(sent => sent.Aim.Unit), Is.EqualTo(isInside ? new[] { Member } : new Entity[0]), "the click");
             Draw(0.01f);
             Assert.That(_stage.Reason, isInside ? Is.Null : Is.EqualTo("Too far to raise."));
-            Assert.That(RaisedByUse(slot, Member), Is.EqualTo(isInside ? Member : Entity.Null), "the simulation");
+            Assert.That(RaisedByUse(slot, Member), Is.EqualTo(Member), "the simulation");
+            float walked = math.distance(Sim.EntityManager.GetComponentData<LocalTransform>(_stage.Hero).Position.xy, from);
+            Assert.That(walked, isInside ? Is.LessThan(0.001f) : Is.GreaterThan(0.01f), "it walks only from outside the reach");
         }
 
         /// <summary>Waiting doesn't cure a wrong weapon: the resurrection isn't aimed, or no longer; the scroll needs none.</summary>
@@ -495,8 +497,8 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// The outline's rule against the simulation's own, at both edges of the reach: just inside the shown one is whom the use
-        /// goes to, though another is nearer or more wounded; just outside nobody is shown, the click says why, and the simulation
-        /// refuses that one for the same reason.
+        /// goes to, though another is nearer or more wounded; just outside nobody is shown, the click says why, and in the simulation
+        /// the character walks up to that one first.
         /// </summary>
         [Test]
         public void EdgeOfTheReach_ShownExactlyWhenTheClickHits([Values(Plain, Arrow, Mend)] int slot, [Values] bool isInside)
@@ -750,7 +752,7 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// The slot is aimed and the cursor on the target: the outline, the click and a real use of the simulation agree on whether
-        /// it can be taken, and the last two on why not.
+        /// it can be taken from here; if not, the click says why and the simulation walks there.
         /// </summary>
         private void AssertAgreed(int slot, Entity target, bool isTaken, string reason)
         {
@@ -773,7 +775,8 @@ namespace Pit.Tests.Presentation
             Sim.Queue(new UseSkillBarSlotRequest { Character = _stage.Hero, Slot = slot, SkillId = seen.SkillId, Aim = new SkillAim { Kind = AimKind.Unit, Unit = target } });
             Sim.Tick();
             var swing = Sim.EntityManager.GetComponentData<Swing>(_stage.Hero);
-            Assert.That(Sim.RejectionReasons(), Is.EqualTo(isTaken ? new string[0] : new[] { reason }), "the simulation");
+            Assert.That(Sim.RejectionReasons(), Is.Empty, "the simulation");
+            Assert.That(Sim.EntityManager.GetComponentData<ManualOrder>(_stage.Hero).IsWalkingToUse, Is.EqualTo(!isTaken), "it walks there first");
             Assert.That(swing.SkillId == seen.SkillId ? swing.Target : Entity.Null, Is.EqualTo(isTaken ? target : Entity.Null), "whom it takes");
         }
 

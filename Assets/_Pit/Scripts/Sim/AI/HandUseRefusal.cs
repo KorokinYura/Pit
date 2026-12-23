@@ -18,10 +18,10 @@ namespace Pit.Sim.AI
     /// <see cref="NoEnemyThere"/> and <see cref="NoAllyThere"/> too, for a click it doesn't send,
     /// and the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming ends.
     /// ManualOrders takes <see cref="Unusable"/>, <see cref="TooFarToRaise"/>,
-    /// <see cref="NoLongerRaisable"/>, <see cref="StrongerEffect"/>, <see cref="OutOfRange"/>, <see cref="NoEnemyThere"/> and
-    /// <see cref="NoAllyThere"/> from here too: the last four, as ShotLine.NotClear, for what SkillHits.CollectStartTargets refuses
-    /// once the target is settled and SkillUsability never returns. A use that names nothing for a skill that needs it is refused
-    /// at the click alone (IsUnaimed), so none ever waits.
+    /// <see cref="NoLongerRaisable"/>, <see cref="StrongerEffect"/>, <see cref="OutOfRange"/>, <see cref="NoEnemyThere"/>,
+    /// <see cref="NoAllyThere"/> and <see cref="NoWayThere"/> from here too: all but the first and the last, as ShotLine.NotClear, for
+    /// what SkillHits.CollectStartTargets refuses once the target is settled and SkillUsability never returns. A use that names
+    /// nothing for a skill that needs it is refused at the click alone (IsUnaimed), so none ever waits.
     /// </summary>
     public struct HandUseRefusal
     {
@@ -34,14 +34,20 @@ namespace Pit.Sim.AI
         /// <summary>The player named nobody for a skill or an item that raises a dead member: no body lay there to point at.</summary>
         public const string NobodyToRaise = "Nobody to raise in range.";
 
-        /// <summary>The dead member the player named lies out of range; no other one is raised instead.</summary>
+        /// <summary>
+        /// The dead member the player named lies out of range and the character doesn't walk there, since an order came after the
+        /// use (UseWalk.Forbidden); no other one is raised instead.
+        /// </summary>
         public const string TooFarToRaise = "Too far to raise.";
 
         /// <summary>The dead member the player named already gets up, or its body is gone; no other one is raised instead.</summary>
         public const string NoLongerRaisable = "This one can't be raised any more.";
 
-        /// <summary>The living enemy or ally the player named is out of the skill's reach; nobody else is taken instead.</summary>
+        /// <summary>The same for the living enemy or ally the player named, out of the skill's reach; nobody else is taken instead.</summary>
         public const string OutOfRange = "Out of range.";
+
+        /// <summary>The one the player named is out of reach, and no path leads there (ManualOrders).</summary>
+        public const string NoWayThere = "No way there.";
 
         /// <summary>Whom the player named for a skill on one enemy is no living enemy here (any more); nobody else is struck instead.</summary>
         public const string NoEnemyThere = "No enemy there.";

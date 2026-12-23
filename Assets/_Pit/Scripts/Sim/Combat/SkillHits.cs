@@ -179,21 +179,30 @@ namespace Pit.Sim.Combat
                 return SkillUseResult.NoClearLine;
             }
 
-            var exclusive = default(ExclusiveEffects);
-            if (result != SkillUseResult.Used || !exclusive.IsBuffOnly(ref skill, ref skill.AtLevel(level), ref content.Value))
+            if (result != SkillUseResult.Used || !default(ExclusiveEffects).IsBuffOnly(ref skill, ref skill.AtLevel(level), ref content.Value))
             {
                 return result;
             }
 
             for (int i = 0; i < targets.Length; i++)
             {
-                if (!_effects.TryGetBuffer(targets[i], out var effects) || exclusive.WouldTake(effects, skill.EffectId, level, ref content.Value))
+                if (WouldTakeEffect(targets[i], ref skill, level, ref content.Value))
                 {
                     return SkillUseResult.Used;
                 }
             }
 
             return SkillUseResult.StrongerEffectActive;
+        }
+
+        /// <summary>
+        /// Whether a use at <paramref name="level"/> on this unit alone would be StrongerEffectActive, wherever it stands: a buff and
+        /// nothing more that it would not take. Asked before a character walks up to it (ManualOrders).
+        /// </summary>
+        public bool IsBuffRefused(Entity target, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content)
+        {
+            return default(ExclusiveEffects).IsBuffOnly(ref skill, ref skill.AtLevel(level), ref content.Value)
+                && !WouldTakeEffect(target, ref skill, level, ref content.Value);
         }
 
         /// <summary>
@@ -333,6 +342,11 @@ namespace Pit.Sim.Combat
                     PowerPercent = level.EffectPowerPercent,
                 });
             }
+        }
+
+        private bool WouldTakeEffect(Entity target, ref SkillBlob skill, int level, ref ContentBlob content)
+        {
+            return !_effects.TryGetBuffer(target, out var effects) || default(ExclusiveEffects).WouldTake(effects, skill.EffectId, level, ref content);
         }
 
         /// <summary>The chosen unit when it is alive in the user's location, on the side the skill wants and in range.</summary>
