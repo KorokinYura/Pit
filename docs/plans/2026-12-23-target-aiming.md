@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`.
 
-**Status:** agreed with Yura (2026-12-23), both tasks built on `target-aiming` (not merged), cut from `raise-body-highlight` (PR #86), a PR of its own after that one.
+**Status:** agreed with Yura (2026-12-23), both tasks built on `target-aiming` (not merged), a PR of its own after PR #86, which is merged.
 
 **Goal:** a skill used by hand on one enemy, and the heal, is pressed first; then the player points at the target, which gets the yellow outline, and clicks. The same key again uses it at once.
 
