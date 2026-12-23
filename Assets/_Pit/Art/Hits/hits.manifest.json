@@ -728,6 +728,156 @@
      "height": 64
     }
    ]
+  },
+  "whirlwind_ring": {
+   "pivot": [
+    0.5,
+    0.4444444444444444
+   ],
+   "frames": [
+    {
+     "name": "whirlwind_ring_0",
+     "x": 0,
+     "y": 0,
+     "width": 124,
+     "height": 72
+    },
+    {
+     "name": "whirlwind_ring_1",
+     "x": 126,
+     "y": 0,
+     "width": 124,
+     "height": 72
+    },
+    {
+     "name": "whirlwind_ring_2",
+     "x": 252,
+     "y": 0,
+     "width": 124,
+     "height": 72
+    },
+    {
+     "name": "whirlwind_ring_3",
+     "x": 378,
+     "y": 0,
+     "width": 124,
+     "height": 72
+    },
+    {
+     "name": "whirlwind_ring_4",
+     "x": 504,
+     "y": 0,
+     "width": 124,
+     "height": 72
+    },
+    {
+     "name": "whirlwind_ring_5",
+     "x": 630,
+     "y": 0,
+     "width": 124,
+     "height": 72
+    }
+   ]
+  },
+  "arrow_burst": {
+   "pivot": [
+    0.5,
+    0.3409090909090909
+   ],
+   "frames": [
+    {
+     "name": "arrow_burst_0",
+     "x": 0,
+     "y": 0,
+     "width": 116,
+     "height": 88
+    },
+    {
+     "name": "arrow_burst_1",
+     "x": 118,
+     "y": 0,
+     "width": 116,
+     "height": 88
+    },
+    {
+     "name": "arrow_burst_2",
+     "x": 236,
+     "y": 0,
+     "width": 116,
+     "height": 88
+    },
+    {
+     "name": "arrow_burst_3",
+     "x": 354,
+     "y": 0,
+     "width": 116,
+     "height": 88
+    },
+    {
+     "name": "arrow_burst_4",
+     "x": 472,
+     "y": 0,
+     "width": 116,
+     "height": 88
+    },
+    {
+     "name": "arrow_burst_5",
+     "x": 590,
+     "y": 0,
+     "width": 116,
+     "height": 88
+    }
+   ]
+  },
+  "fire_burst": {
+   "pivot": [
+    0.5,
+    0.40384615384615385
+   ],
+   "frames": [
+    {
+     "name": "fire_burst_0",
+     "x": 0,
+     "y": 0,
+     "width": 152,
+     "height": 104
+    },
+    {
+     "name": "fire_burst_1",
+     "x": 154,
+     "y": 0,
+     "width": 152,
+     "height": 104
+    },
+    {
+     "name": "fire_burst_2",
+     "x": 308,
+     "y": 0,
+     "width": 152,
+     "height": 104
+    },
+    {
+     "name": "fire_burst_3",
+     "x": 462,
+     "y": 0,
+     "width": 152,
+     "height": 104
+    },
+    {
+     "name": "fire_burst_4",
+     "x": 616,
+     "y": 0,
+     "width": 152,
+     "height": 104
+    },
+    {
+     "name": "fire_burst_5",
+     "x": 770,
+     "y": 0,
+     "width": 152,
+     "height": 104
+    }
+   ]
   }
  }
 }
