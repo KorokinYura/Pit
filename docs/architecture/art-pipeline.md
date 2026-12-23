@@ -10,11 +10,11 @@ How it should look: `docs/design/character-graphics.md` (units), `docs/design/in
 |---|---|---|
 | `field/field_art.py` (on `field/gen.py`: canvas, palettes, foliage, noise) | `Placeholders/`: ground tiles, `<name>_blend_00` … `_15`, trees, rocks, decor | 64 pixels per unit; a tile is a 64×32 diamond, its pivot the center; a prop's pivot is the middle, 16 px above the bottom; no manifest |
 | `field/visual_pass.py` | `Placeholders/`: `worn_grass_blend_00` … `_15`, `unit_shadow`, `health_bar_frame`, `health_bar_fill` | 64 pixels per unit; `visual_pass_m1.manifest.json` |
-| `field/hit_effects.py` | `Hits/`: weapon trails, impact, blood, dust, heal, poison, one sheet of frames each, drawn for a blow to the right | 64 pixels per unit; pivots, frames and the frame rate in `hits.manifest.json` |
+| `field/hit_effects.py` | `Hits/`: weapon trails, impact, blood, dust, heal, poison, one sheet of frames each, drawn for a blow to the right; the area effects (`whirlwind_ring`, `arrow_burst`, `fire_burst`), each for its own radius: a ground circle of r tiles is an ellipse of half-width r × 45.25 and half-height r × 22.6 pixels around the pivot | 64 pixels per unit; pivots, frames and the frame rate in `hits.manifest.json` |
 | `village/village_art.py` | `Village/`, and in `Placeholders/` the fences, `log` and `stump` | 64 pixels per unit; pivots and strips only from `village.manifest.json` |
 | `units/units_art.py` (`rig`, `body`, `gear`, `bows`, `hair`, `villager`) | `Units/`: bodies, hair, beards, gear and the villagers' clothes, one sheet each | 128 pixels per unit; `units.manifest.json` |
 | `units/beasts.py`, `units/bandit.py`, `units/bandit_archer.py` | `Units/`: `rat`, `rat_king`, `wolf`; `bandit`; `bandit_archer` | 128 pixels per unit; `beasts.manifest.json`, `bandit.manifest.json`, `bandit_archer.manifest.json` |
-| `units/projectiles.py` | `Projectiles/`: what flies (`arrow`, `arcane_arrow`), pointing right and the same above and below its middle, since the game turns it in flight | 64 pixels per unit, pivot in the middle; `projectiles.manifest.json` |
+| `units/projectiles.py` | `Projectiles/`: what flies (`arrow`, `arcane_arrow`, `fireball`, `spark`), pointing right and the same above and below its middle, since the game turns it in flight | 64 pixels per unit, pivot in the middle; `projectiles.manifest.json` |
 | `ui/ui_art.py` (`pix`, `kit*`, `icons`) | `UI/`, `Icons/`, `Paths/` | 32 pixels per unit, `Paths/` 64; `ui.manifest.json`, which also holds the windows' layout numbers |
 
 `art/build.py` runs them all and lists, as `UNSCRIPTED`, the few PNGs that have no script (the first plain placeholders and the zone tiles). The font in `UI/Fonts/` is not ours: see its `LICENSE.md`.
