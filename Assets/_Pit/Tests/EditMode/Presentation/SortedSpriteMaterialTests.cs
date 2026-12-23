@@ -28,7 +28,7 @@ namespace Pit.Tests.Presentation
         public void UnitsAndTiles_ShareTheShader()
         {
             var tiles = _rig.Wind.PlantMaterial;
-            var view = new UnitViewFactory(_rig.Scene, _rig.Config, new IsoProjection(_rig.Scene), _rig.SortedSpriteMaterial).Create();
+            var view = _rig.CreateUnitViewFactory().Create();
 
             foreach (var layer in view.Renderers)
             {

@@ -290,6 +290,25 @@ namespace Pit.Tests.Support
         public ViewDestroyer Destroyer { get; } = new ViewDestroyer();
 
         /// <summary>
+        /// A map view on this rig's scene, the one place its constructor is called from in tests. The content index defaults
+        /// to the rig's; the caller disposes the view (before the rig).
+        /// </summary>
+        public MapView CreateMapView(SimTestWorld sim, WatchedLocation watched, PropIndex props, ContentAssetIndex? assets = null)
+        {
+            var surroundings = new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls(Config));
+            return new MapView(sim.World, watched, Scene, assets ?? Assets, Destroyer, surroundings, new GroundBlend(Destroyer), new TuftMesh(Config, Wind, Destroyer), props, Wind);
+        }
+
+        /// <summary>
+        /// A unit view factory on this rig's scene, the one place its constructor is called from in tests. The projection
+        /// defaults to one of its own on the rig's scene.
+        /// </summary>
+        public UnitViewFactory CreateUnitViewFactory(IsoProjection? projection = null)
+        {
+            return new UnitViewFactory(Scene, Config, projection ?? new IsoProjection(Scene), SortedSpriteMaterial);
+        }
+
+        /// <summary>
         /// Unit views with their corpses and bodies on this rig's scene, the one place the unit views' constructor is
         /// called from in tests. Looks, layers, animator and the content index default to the rig's (looks and layers
         /// built on another index pass that index too), the settings to the rig's, the field's details to ones no key
@@ -303,7 +322,7 @@ namespace Pit.Tests.Support
             layers ??= Layers;
             animator ??= Animator;
             assets ??= Assets;
-            var factory = new UnitViewFactory(Scene, Config, projection, SortedSpriteMaterial);
+            var factory = CreateUnitViewFactory(projection);
             var styler = new UnitStyler(assets, factory, looks, layers);
             var corpses = new Corpses(sim.World, watched, factory, clock, animator, new CharacterHealth(sim.World), Config);
             bodies = new Bodies(sim.World, watched, clock, factory, styler, layers, animator, Destroyer);
@@ -316,7 +335,7 @@ namespace Pit.Tests.Support
         /// </summary>
         public HubWalkers CreateHubWalkers(SimTestWorld sim, WatchedLocation watched, MapView map, RosterReader roster, IsoProjection projection)
         {
-            var factory = new UnitViewFactory(Scene, Config, projection, SortedSpriteMaterial);
+            var factory = CreateUnitViewFactory(projection);
             var styler = new UnitStyler(Assets, factory, Looks, Layers);
             return new HubWalkers(sim.World, watched, map, roster, projection, factory, styler, Animator, Assets, Config, Destroyer);
         }
@@ -334,7 +353,7 @@ namespace Pit.Tests.Support
         public HubPointer CreateHubPointer(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection)
         {
             var props = new PropIndex();
-            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls(Config)), new GroundBlend(Destroyer), new TuftMesh(Config, Wind, Destroyer), props, Wind);
+            var map = CreateMapView(sim, watched, props);
             return new HubPointer(Scene, watched, props, Looks, CreateHubWalkers(sim, watched, map, CreateRoster(sim, clock), projection));
         }
 

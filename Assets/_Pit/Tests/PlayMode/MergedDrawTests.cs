@@ -8,11 +8,7 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
-using Pit.Sim.Core;
-using Pit.Sim.Physics;
 using Pit.Sim.Roster;
-using Pit.Sim.Units;
-using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -248,8 +244,7 @@ namespace Pit.Tests.PlayMode
             var entityManager = _game.World.EntityManager;
             var location = _game.FindLocation(_game.Container.Resolve<WatchedLocation>().Index);
             var grid = _game.NavGrid(location);
-            var before = new HashSet<Entity>(_game.Living(location.Index));
-            var hero = before.First(entityManager.HasComponent<Character>);
+            var hero = _game.Living(location.Index).First(entityManager.HasComponent<Character>);
             var heroCell = grid.ToCell(entityManager.GetComponentData<LocalTransform>(hero).Position.xy);
             var cells = new List<int2>();
             for (int y = -SpawnDistance; y <= SpawnDistance; y++)
@@ -266,22 +261,11 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(cells, Is.Not.Empty, "precondition: room around the hero");
             using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            using var allocatorQuery = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
-            using var libraryQuery = entityManager.CreateEntityQuery(ComponentType.ReadWrite<ColliderLibraryEntry>());
-            var content = contentQuery.GetSingleton<ContentDatabase>().Blob;
-            ref var enemy = ref content.Value.Enemies[content.Value.FindEnemy(new ContentId(EnemyKey))];
-            var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity()));
-            var collider = colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies);
-            using var commands = new EntityCommandBuffer(Allocator.Temp);
-            var factory = new UnitFactory(commands);
+            int kind = contentQuery.GetSingleton<ContentDatabase>().Blob.Value.FindEnemy(new ContentId(EnemyKey));
             for (int i = 0; i < UnitCount; i++)
             {
-                ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
-                factory.CreateEnemy(ref enemy, location.Index, -1, grid.ToWorld(cells[i % cells.Count]), persistentId, collider);
+                _spawned.Add(_game.SpawnEnemy(kind, location.Index, grid.ToWorld(cells[i % cells.Count])));
             }
-
-            commands.Playback(entityManager);
-            _spawned.AddRange(_game.Living(location.Index).Where(unit => !before.Contains(unit)));
         }
 
         private void RemoveSpawned()

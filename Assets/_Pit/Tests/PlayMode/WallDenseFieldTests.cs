@@ -866,8 +866,7 @@ namespace Pit.Tests.PlayMode
         {
             using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             var content = contentQuery.GetSingleton<ContentDatabase>().Blob;
-            int enemyIndex = content.Value.FindEnemy(new ContentId(crowd == Crowd.Rats ? EnemyKey : BanditKey));
-            ref var enemy = ref content.Value.Enemies[enemyIndex];
+            int enemyKind = content.Value.FindEnemy(new ContentId(crowd == Crowd.Rats ? EnemyKey : BanditKey));
             ref var characterClass = ref content.Value.Classes[content.Value.FindClass(new ContentId(ClassKey))];
             ref var looks = ref content.Value.Appearance;
             using var allocatorQuery = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
@@ -877,7 +876,6 @@ namespace Pit.Tests.PlayMode
             var decisions = rulesQuery.GetSingleton<DecisionRules>();
             var stats = rulesQuery.GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
             var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity()));
-            var collider = colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies);
             var characterCollider = colliders.GetUnitSphere(characterClass.BodyRadius, TeamKind.Players);
             var before = new HashSet<Entity>(_game.Living(location.Index));
             // Units already there count only away from the edges, like the spawn cells, so a small camera move keeps 250 on screen.
@@ -885,35 +883,39 @@ namespace Pit.Tests.PlayMode
             // A character every stride-th spawn until the limit is made, so the characters are spread among the bandits.
             int stride = math.max(1, missing / MaxLayeredCharactersOnScreen);
             int made = 0;
-            var commands = new EntityCommandBuffer(Allocator.Temp);
-            var factory = new UnitFactory(commands);
-            var characterFactory = new CharacterFactory(commands, content);
-            for (int i = 0; i < missing; i++)
+            try
             {
-                ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
-                var position = grid.ToWorld(cells[random.NextInt(cells.Count)]);
-                if (crowd == Crowd.Humanoids && made < MaxLayeredCharactersOnScreen && i % stride == 0)
+                for (int i = 0; i < missing; i++)
                 {
-                    var look = new Appearance
+                    var position = grid.ToWorld(cells[random.NextInt(cells.Count)]);
+                    if (crowd == Crowd.Humanoids && made < MaxLayeredCharactersOnScreen && i % stride == 0)
                     {
-                        Body = BodyType.Male,
-                        Hair = looks.MaleHairstyles[made % looks.MaleHairstyles.Length].Id,
-                        Beard = looks.Beards[made % looks.Beards.Length].Id,
-                        Skin = looks.SkinTones[made % looks.SkinTones.Length].Id,
-                    };
-                    made++;
-                    var character = characterFactory.Create(persistentId, new FixedString64Bytes($"crowd{i}"), ref characterClass, stats, look, config, decisions);
-                    factory.AddUnitComponents(character, location.Index, position, position, TeamKind.Players, characterClass.BodyRadius, characterCollider, stats.MaxHp, stats.MaxMana);
-                }
-                else
-                {
-                    factory.CreateEnemy(ref enemy, location.Index, -1, position, persistentId, collider);
+                        var look = new Appearance
+                        {
+                            Body = BodyType.Male,
+                            Hair = looks.MaleHairstyles[made % looks.MaleHairstyles.Length].Id,
+                            Beard = looks.Beards[made % looks.Beards.Length].Id,
+                            Skin = looks.SkinTones[made % looks.SkinTones.Length].Id,
+                        };
+                        made++;
+                        ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
+                        using var commands = new EntityCommandBuffer(Allocator.Temp);
+                        var character = new CharacterFactory(commands, content).Create(persistentId, new FixedString64Bytes($"crowd{i}"), ref characterClass, stats, look, config, decisions);
+                        new UnitFactory(commands).AddUnitComponents(character, location.Index, position, position, TeamKind.Players, characterClass.BodyRadius, characterCollider, stats.MaxHp, stats.MaxMana);
+                        commands.Playback(entityManager);
+                    }
+                    else
+                    {
+                        _game.SpawnEnemy(enemyKind, location.Index, position);
+                    }
                 }
             }
+            finally
+            {
+                // Also what a failed spawn left behind, for the tear-down.
+                _spawned.AddRange(_game.Living(location.Index).Where(unit => !before.Contains(unit)));
+            }
 
-            commands.Playback(entityManager);
-            commands.Dispose();
-            _spawned.AddRange(_game.Living(location.Index).Where(unit => !before.Contains(unit)));
             Assert.That(CountOnScreen(entityManager, location, view, ScreenMargin), Is.GreaterThanOrEqualTo(UnitCount), "precondition: 250 units on screen");
         }
 

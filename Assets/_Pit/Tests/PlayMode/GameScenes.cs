@@ -18,6 +18,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Navigation;
+using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.UI.BottomBar;
@@ -255,6 +256,25 @@ namespace Pit.Tests.PlayMode
         public void SetEnemyDecisions(bool isOn)
         {
             World.Unmanaged.ResolveSystemStateRef(World.GetExistingSystem<EnemyDecisionSystem>()).Enabled = isOn;
+        }
+
+        /// <summary>
+        /// A setup shortcut, as the simulation's own spawns are made: one enemy of the kind at that index of the content, at a
+        /// world position of the location, tied to no spawn slot. The caller destroys it.
+        /// </summary>
+        public Entity SpawnEnemy(int kind, int locationIndex, float2 position)
+        {
+            var entityManager = World.EntityManager;
+            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            using var allocatorQuery = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
+            using var libraryQuery = entityManager.CreateEntityQuery(ComponentType.ReadWrite<ColliderLibraryEntry>());
+            ref var enemy = ref contentQuery.GetSingleton<ContentDatabase>().Blob.Value.Enemies[kind];
+            var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity()));
+            ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
+            using var commands = new EntityCommandBuffer(Allocator.Temp);
+            new UnitFactory(commands).CreateEnemy(ref enemy, locationIndex, -1, position, persistentId, colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies));
+            commands.Playback(entityManager);
+            return Living(locationIndex).Single(unit => entityManager.GetComponentData<PersistentId>(unit).Value == persistentId);
         }
 
         /// <summary>

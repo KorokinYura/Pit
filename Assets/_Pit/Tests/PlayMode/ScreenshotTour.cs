@@ -2168,42 +2168,15 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// A setup shortcut, as the simulation's own spawns are made: one enemy for each entry, of the kind at that index of the
+        /// A setup shortcut (<see cref="GameScenes.SpawnEnemy"/>): one enemy for each entry, of the kind at that index of the
         /// content, at that offset from the unit, in the same order. The tear-down takes them away.
         /// </summary>
         private List<Entity> SpawnEnemies(Entity beside, IReadOnlyList<(int Kind, float2 Offset)> places)
         {
             var entityManager = _game.World.EntityManager;
-            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            ref var content = ref contentQuery.GetSingleton<ContentDatabase>().Blob.Value;
-            using var allocator = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
-            using var library = entityManager.CreateEntityQuery(ComponentType.ReadWrite<ColliderLibraryEntry>());
-            var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(library.GetSingletonEntity()));
             var middle = entityManager.GetComponentData<LocalTransform>(beside).Position.xy;
             int location = entityManager.GetSharedComponent<LocationId>(beside).Index;
-            var ids = new List<ulong>();
-            using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
-            var factory = new UnitFactory(commands);
-            foreach (var (kind, offset) in places)
-            {
-                ref var enemy = ref content.Enemies[kind];
-                ulong id = allocator.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
-                factory.CreateEnemy(ref enemy, location, -1, middle + offset, id, colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies));
-                ids.Add(id);
-            }
-
-            commands.Playback(entityManager);
-            var spawned = new List<Entity>(new Entity[ids.Count]);
-            foreach (var unit in _game.Living(location))
-            {
-                int index = ids.IndexOf(entityManager.GetComponentData<PersistentId>(unit).Value);
-                if (index >= 0)
-                {
-                    spawned[index] = unit;
-                }
-            }
-
-            Assert.That(spawned, Has.None.EqualTo(Entity.Null), "every enemy asked for");
+            var spawned = new List<Entity>();
             _restore += () =>
             {
                 foreach (var unit in spawned)
@@ -2214,6 +2187,11 @@ namespace Pit.Tests.PlayMode
                     }
                 }
             };
+            foreach (var (kind, offset) in places)
+            {
+                spawned.Add(_game.SpawnEnemy(kind, location, middle + offset));
+            }
+
             return spawned;
         }
 
