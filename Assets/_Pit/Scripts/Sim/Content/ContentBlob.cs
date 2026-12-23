@@ -404,6 +404,12 @@ namespace Pit.Sim.Content
         /// <summary>Its hit is an area that starts at the user, around it or a cone in front of it; it lands on whoever is there.</summary>
         public bool IsAreaFromUser => Target == SkillTarget.EnemiesAround || Target == SkillTarget.EnemiesInCone;
 
+        /// <summary>
+        /// Used by hand it goes to a place the player points at (SkillAim): a cone, or an area of its own around a point. An area
+        /// an upgrade adds doesn't count: such a skill is still used on one enemy.
+        /// </summary>
+        public bool IsAimed => Target == SkillTarget.EnemiesInCone || (Target == SkillTarget.Enemy && AreaRadius > 0f);
+
         /// <summary>Restores HP on every level: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => Levels[0].Heals;
 

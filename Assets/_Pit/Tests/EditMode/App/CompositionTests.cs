@@ -2,6 +2,7 @@ using System.IO;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Roster;
@@ -105,7 +106,7 @@ namespace Pit.Tests.App
             sender.OrderMove(character, new float2(3f, 4f));
             sender.OrderAttack(character, target);
             sender.SetControlMode(character, ControlMode.Manual);
-            sender.UseSkillBarSlot(character, 3, new ContentId("battle_cry"), new ContentId("rage_potion"));
+            sender.UseSkillBarSlot(character, 3, new ContentId("battle_cry"), new ContentId("rage_potion"), new SkillAim { Kind = AimKind.Place, Unit = target, Place = new float2(5f, 6f) });
 
             Assert.That(OnlyMember(entityManager).Character, Is.EqualTo(character));
             var create = Request<CreateGroupRequest>(entityManager);
@@ -140,6 +141,7 @@ namespace Pit.Tests.App
             Assert.That(use.Slot, Is.EqualTo(3));
             Assert.That(use.SkillId, Is.EqualTo(new ContentId("battle_cry")));
             Assert.That(use.ItemId, Is.EqualTo(new ContentId("rage_potion")));
+            Assert.That((use.Aim.Kind, use.Aim.Unit, use.Aim.Place), Is.EqualTo((AimKind.Place, target, new float2(5f, 6f))));
         }
 
         [Test]

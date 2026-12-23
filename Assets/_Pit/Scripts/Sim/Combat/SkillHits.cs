@@ -96,9 +96,11 @@ namespace Pit.Sim.Combat
         /// EnemiesAround and EnemiesInCone ignore the chosen target and are OutOfRange with nobody around or in the cone, which
         /// points along <paramref name="direction"/> (DirectionOf at the swing's start). An area around the
         /// target is wider by <paramref name="extraAreaRadius"/>, what the use's upgrades add; the target itself must be in the
-        /// skill's own range. A shot is launched at its target alone: who its burst hits is asked when it arrives.
+        /// skill's own range. A shot is launched at its target alone: who its burst hits is asked when it arrives. A use at a
+        /// place (<paramref name="aim"/>) has no target: an area around it is collected there, OutOfRange with nobody in it, its
+        /// range not asked for again; a cone needs only its direction; a shot at a place is launched without asking here.
         /// </summary>
-        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, float2 direction, float extraAreaRadius, ref SkillBlob skill, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
+        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, in SkillAim aim, float2 direction, float extraAreaRadius, ref SkillBlob skill, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
         {
             targets.Clear();
             switch (skill.Target)
@@ -110,6 +112,10 @@ namespace Pit.Sim.Combat
                 case SkillTarget.Group:
                     CollectGroup(user, rules.ReachOf(ref skill, _finalStats[user].Value).Range, ref targets);
                     return SkillUseResult.Used;
+
+                case SkillTarget.Enemy when aim.IsPlace:
+                    CollectArea(aim.Place, _teams[user].Value, skill.RadiusAtImpact(extraAreaRadius), skill.MaxTargets, Entity.Null, sensor, ref targets);
+                    return targets.Length > 0 ? SkillUseResult.Used : SkillUseResult.OutOfRange;
 
                 case SkillTarget.Enemy:
                 case SkillTarget.Ally:
@@ -138,15 +144,22 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// The targets of a use that starts now, the one check the swing start and hand use share: InvalidTarget for a cone
-        /// without a living enemy here to point at, then CollectTargets, then NoClearLine for a shot whose line to its target is
-        /// blocked, then StrongerEffectActive when the use at
-        /// <paramref name="level"/> is a buff and nothing more (ExclusiveEffects.IsBuffOnly) and none of its targets would
-        /// take it, each holding a higher level of its effect or of the effect's group. Used when at least one would: the
-        /// others keep theirs (ApplyEffectSystem drops theirs).
+        /// The targets of a use that starts now, the one check the swing start and hand use share. At a place
+        /// (<paramref name="aim"/>, already within reach) it needs nobody: NoClearLine for a shot whose line there is blocked, else
+        /// Used, and <paramref name="targets"/> stays empty. On a target: InvalidTarget for a cone without a living enemy here to
+        /// point at, then CollectTargets, then NoClearLine for a shot whose line to its target is blocked, then
+        /// StrongerEffectActive when the use at <paramref name="level"/> is a buff and nothing more (ExclusiveEffects.IsBuffOnly)
+        /// and none of its targets would take it, each holding a higher level of its effect or of the effect's group. Used when at
+        /// least one would: the others keep theirs (ApplyEffectSystem drops theirs).
         /// </summary>
-        public SkillUseResult CollectStartTargets(Entity user, Entity chosenTarget, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content, in CombatRules rules, in ShotLine line, UnitSensor sensor, ref NativeList<Entity> targets)
+        public SkillUseResult CollectStartTargets(Entity user, Entity chosenTarget, in SkillAim aim, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content, in CombatRules rules, in ShotLine line, UnitSensor sensor, ref NativeList<Entity> targets)
         {
+            if (aim.IsPlace)
+            {
+                targets.Clear();
+                return aim.IsLineClear(_transforms[user].Position.xy, ref skill, line) ? SkillUseResult.Used : SkillUseResult.NoClearLine;
+            }
+
             if (skill.Target == SkillTarget.EnemiesInCone && !IsAliveOnSide(user, chosenTarget, wantsEnemy: true))
             {
                 targets.Clear();
@@ -154,7 +167,7 @@ namespace Pit.Sim.Combat
             }
 
             // Whether a use may start never depends on upgrades: whoever an extra area adds stands beside a target in range.
-            var result = CollectTargets(user, chosenTarget, DirectionOf(user, chosenTarget, ref skill), 0f, ref skill, rules, sensor, ref targets);
+            var result = CollectTargets(user, chosenTarget, aim, DirectionOf(user, chosenTarget, aim, ref skill), 0f, ref skill, rules, sensor, ref targets);
             if (result == SkillUseResult.Used && skill.IsShot && !rules.ReachOf(ref skill, _finalStats[user].Value).Covers(Body(user), Body(chosenTarget), line))
             {
                 targets.Clear();
@@ -179,14 +192,20 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// The way a cone used on this unit now points: from the user's center to the unit's, a unit vector, and along the x
-        /// axis when the two are on one spot. Zero for a skill that is no cone, whatever its target.
+        /// The way a cone used on this unit, or at the aim's place, now points: from the user's center to there, a unit vector,
+        /// and along the x axis when the two are on one spot. For another skill used at a place the way there, zero on one spot;
+        /// zero for one used on a unit.
         /// </summary>
-        public float2 DirectionOf(Entity user, Entity chosenTarget, ref SkillBlob skill)
+        public float2 DirectionOf(Entity user, Entity chosenTarget, in SkillAim aim, ref SkillBlob skill)
         {
-            return skill.Target == SkillTarget.EnemiesInCone
-                ? math.normalizesafe(_transforms[chosenTarget].Position.xy - _transforms[user].Position.xy, new float2(1f, 0f))
-                : float2.zero;
+            if (skill.Target != SkillTarget.EnemiesInCone && !aim.IsPlace)
+            {
+                return float2.zero;
+            }
+
+            // A cone used on a unit points as one aimed at the unit's center does.
+            var goal = aim.IsPlace ? aim : new SkillAim { Kind = AimKind.Place, Place = _transforms[chosenTarget].Position.xy };
+            return goal.DirectionFrom(_transforms[user].Position.xy, ref skill);
         }
 
         /// <summary>

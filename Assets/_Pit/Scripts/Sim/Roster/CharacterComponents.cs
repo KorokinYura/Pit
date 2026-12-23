@@ -1,3 +1,4 @@
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Unity.Collections;
 using Unity.Entities;
@@ -107,6 +108,8 @@ namespace Pit.Sim.Roster
         public ContentId UseSkillId;
         /// <summary>The waiting use's consumable; none for a skill's use or with no use waiting.</summary>
         public ContentId UseItemId;
+        /// <summary>What the player pointed at with the waiting use, as it was clicked.</summary>
+        public SkillAim UseAim;
 
         public readonly bool HasUse => !UseSkillId.IsNone || !UseItemId.IsNone;
     }

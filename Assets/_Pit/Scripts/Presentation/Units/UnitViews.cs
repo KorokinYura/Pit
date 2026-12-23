@@ -323,8 +323,8 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// A swing seen for the first time: the attack clip from the swing's start (seconds of ticks already past), facing
-        /// the target's newest position (none for a swing without a target, or with one gone: the facing is kept), or along a
-        /// cone's direction, wherever its target went between two hits.
+        /// the target's newest position (none for a swing without a target, or with one gone: the facing is kept), or along
+        /// the swing's direction (a cone's, wherever its target went between two hits, or toward the place it was aimed at).
         /// </summary>
         private void StartAttack(UnitView view, in Swing swing, float2 position, float now, ViewAxes axes)
         {

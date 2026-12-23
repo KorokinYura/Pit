@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Unity.Collections;
@@ -39,8 +40,11 @@ namespace Pit.Commands
 
         void OrderAttack(Entity character, Entity target);
 
-        /// <summary>Uses a skill-bar slot once by hand; the ids are what the player saw in the slot.</summary>
-        void UseSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId);
+        /// <summary>
+        /// Uses a skill-bar slot once by hand; the ids are what the player saw in the slot, <paramref name="aim"/> what the player
+        /// pointed at (none: the skill picks its usual target).
+        /// </summary>
+        void UseSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId, in SkillAim aim);
 
         void SetControlMode(Entity character, ControlMode mode);
 

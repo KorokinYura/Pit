@@ -1,3 +1,4 @@
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Physics;
 using Unity.Entities;
@@ -51,9 +52,12 @@ namespace Pit.Sim.Units
     public struct ActionIntent : IComponentData, IEnableableComponent
     {
         public ContentId SkillId;
+        /// <summary>Whom; Entity.Null with a place in <see cref="Aim"/>.</summary>
         public Entity Target;
         /// <summary>The consumable used up to cast the skill; none for a plain skill.</summary>
         public ContentId ItemId;
+        /// <summary>The place an aimed skill used by hand goes to, already within its reach; none for every other use.</summary>
+        public SkillAim Aim;
     }
 
     /// <summary>

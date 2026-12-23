@@ -20,15 +20,15 @@ namespace Pit.Sim.Combat
     /// SkillUsability says whether the user can use the skill now (its cooldown, its mana, the intent's item), then
     /// SkillHits whether the skill reaches a target now (self, an enemy or ally in range, with a clear line there for a
     /// shot, any enemy around or in the cone toward the intent's target, whose direction the swing keeps, or the user's
-    /// group in its location) and, for a buff and nothing more, whether any of them would take it (StrongerEffectActive
-    /// when none would: exclusive buffs), before any cooldown, mana or item is spent. A usable intent starts the
-    /// cooldown, takes the skill's mana cost (not given back when the hit is wasted; a user without mana, an enemy, pays
-    /// none), uses up one item and enables the user's Swing, whose impact comes after the skill's ImpactTicks scaled by
-    /// the user's AttackSpeed (basic attack, Physical) or CastSpeed (Magic), or at once for an intent with an item;
-    /// SkillImpactSystem lands it. The swing counts at the level SkillLevels gives when it starts (the item's
-    /// EffectPriority for an intent with an item, whose use skill has one level): the cooldown and the cost are that
-    /// level's, and Swing.Level keeps it for the impact. What the user's upgrades add to the skill is asked then too
-    /// (SkillUpgrades) and kept in Swing.HitsLeft and Swing.ExtraAreaRadius.
+    /// group in its location; a use at a place, ActionIntent.Aim, needs nobody, a shot only a clear line there) and, for a
+    /// buff and nothing more, whether any of them would take it (StrongerEffectActive when none would: exclusive buffs),
+    /// before any cooldown, mana or item is spent. A usable intent starts the cooldown, takes the skill's mana cost (not
+    /// given back when the hit is wasted; a user without mana, an enemy, pays none), uses up one item and enables the user's
+    /// Swing, whose impact comes after the skill's ImpactTicks scaled by the user's AttackSpeed (basic attack, Physical) or
+    /// CastSpeed (Magic), or at once for an intent with an item; SkillImpactSystem lands it. The swing counts at the level
+    /// SkillLevels gives when it starts (the item's EffectPriority for an intent with an item, whose use skill has one level):
+    /// the cooldown and the cost are that level's, and Swing.Level keeps it for the impact. What the user's upgrades add to
+    /// the skill is asked then too (SkillUpgrades) and kept in Swing.HitsLeft and Swing.ExtraAreaRadius.
     /// The outcome goes to LastSkillResult; the intent is always disabled.
     /// Units are processed by PersistentId, so the result is deterministic.
     /// Rules callers rely on: an unknown skill gives InvalidTarget; whether the user owns the skill is not checked
@@ -158,7 +158,7 @@ namespace Pit.Sim.Combat
             }
 
             int level = _levels.LevelOfUse(user, ref skill, intent.ItemId, ref content.Value);
-            var result = _hits.CollectStartTargets(user, intent.Target, ref skill, level, content, rules, line, sensor, ref targets);
+            var result = _hits.CollectStartTargets(user, intent.Target, intent.Aim, ref skill, level, content, rules, line, sensor, ref targets);
             if (result != SkillUseResult.Used)
             {
                 return result;
@@ -182,11 +182,12 @@ namespace Pit.Sim.Combat
             {
                 SkillId = skill.Id,
                 Target = intent.Target,
+                Aim = intent.Aim,
                 ItemId = intent.ItemId,
                 StartTick = tick,
                 ImpactTick = tick + (uint)impactTicks,
                 Level = level,
-                Direction = _hits.DirectionOf(user, intent.Target, ref skill),
+                Direction = _hits.DirectionOf(user, intent.Target, intent.Aim, ref skill),
                 HitsLeft = skill.HitCount + bonus.Hits - 1,
                 ExtraAreaRadius = bonus.AreaRadius,
             };

@@ -1630,7 +1630,7 @@ namespace Pit.Tests.PlayMode
             SetMana(hero, 100);
             var bar = _game.World.EntityManager.GetBuffer<SkillBarSlot>(hero, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
             int place = Array.FindIndex(bar, slot => slot.SkillId == skill);
-            _game.Container.Resolve<ISimCommandSender>().UseSkillBarSlot(hero, place, skill, default);
+            _game.Container.Resolve<ISimCommandSender>().UseSkillBarSlot(hero, place, skill, default, default);
             yield return WaitUntil(() => IsInTheAir(hero, skill), "the shot is in the air");
             // Stopped as it leaves the hands, then one tick on its way: an arrow needs only a few to arrive.
             Time.timeScale = 0f;

@@ -46,7 +46,7 @@ namespace Pit.Presentation.Input
         {
             if (TakesOrders(character))
             {
-                _commands.UseSkillBarSlot(character, slot, seen.SkillId, seen.ItemId);
+                _commands.UseSkillBarSlot(character, slot, seen.SkillId, seen.ItemId, default);
             }
         }
 

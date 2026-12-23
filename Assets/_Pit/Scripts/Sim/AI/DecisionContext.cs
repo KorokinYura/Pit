@@ -172,12 +172,21 @@ namespace Pit.Sim.AI
         /// </summary>
         public void Act(Entity unit, ContentId skillId, Entity target, ContentId itemId)
         {
+            Act(unit, skillId, target, itemId, default);
+        }
+
+        /// <summary>
+        /// The same with a place an aimed skill goes to instead of a target (<paramref name="aim"/>, within its reach; none for any
+        /// other use).
+        /// </summary>
+        public void Act(Entity unit, ContentId skillId, Entity target, ContentId itemId, in SkillAim aim)
+        {
             if (Swings.IsComponentEnabled(unit))
             {
                 return;
             }
 
-            ActionIntents[unit] = new ActionIntent { SkillId = skillId, Target = target, ItemId = itemId };
+            ActionIntents[unit] = new ActionIntent { SkillId = skillId, Target = target, ItemId = itemId, Aim = aim };
             ActionIntents.SetComponentEnabled(unit, true);
         }
 
@@ -185,7 +194,7 @@ namespace Pit.Sim.AI
         public void EndOrder(Entity character)
         {
             var order = ManualOrders[character];
-            ManualOrders[character] = new ManualOrder { UseSkillId = order.UseSkillId, UseItemId = order.UseItemId };
+            ManualOrders[character] = new ManualOrder { UseSkillId = order.UseSkillId, UseItemId = order.UseItemId, UseAim = order.UseAim };
         }
 
         /// <summary>Ends the waiting hand use; the move or attack order goes on.</summary>
@@ -194,6 +203,7 @@ namespace Pit.Sim.AI
             var order = ManualOrders[character];
             order.UseSkillId = default;
             order.UseItemId = default;
+            order.UseAim = default;
             ManualOrders[character] = order;
         }
 

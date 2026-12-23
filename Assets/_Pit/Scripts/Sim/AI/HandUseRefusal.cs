@@ -22,8 +22,14 @@ namespace Pit.Sim.AI
         /// <summary>A buff, and nothing more, that none of its targets would take (StrongerEffectActive, exclusive buffs).</summary>
         public const string StrongerEffect = "A stronger or longer effect of this kind is active.";
 
-        /// <summary>A shot with enemies in range and a wall, a tree or another blocked cell before every one of them (NoClearLine).</summary>
+        /// <summary>
+        /// A shot with enemies in range and a wall, a tree or another blocked cell before every one of them, or before the place it
+        /// is aimed at (NoClearLine).
+        /// </summary>
         public const string NoClearLine = "No clear shot.";
+
+        /// <summary>A place to aim at that is no place on the ground (SkillAim.IsMeasurableFrom); asked at the click (ManualCommandSystem).</summary>
+        public const string NoPlace = "Nothing to aim at.";
 
         /// <summary>
         /// The item is asked for before everything else, unlike at the swing start: with none left, waiting for the cooldown

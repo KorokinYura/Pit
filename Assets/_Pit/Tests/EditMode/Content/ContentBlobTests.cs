@@ -684,6 +684,7 @@ namespace Pit.Tests.Content
             Assert.That((blast.AreaRadius, blast.MaxTargets, blast.IsUsedOnEnemies), Is.EqualTo((AreaContent.BlastRadius, 0, true)));
             Assert.That((sweep.AreaRadius, sweep.ConeAngle, sweep.IsUsedOnEnemies), Is.EqualTo((0f, AreaContent.SweepAngle, true)));
             Assert.That((spin.IsAreaFromUser, sweep.IsAreaFromUser, blast.IsAreaFromUser, slash.IsAreaFromUser), Is.EqualTo((true, true, false, false)));
+            Assert.That((spin.IsAimed, sweep.IsAimed, blast.IsAimed, slash.IsAimed), Is.EqualTo((false, true, true, false)));
             Assert.That((slash.AreaRadius, slash.IsUsedOnEnemies, cry.IsUsedOnEnemies), Is.EqualTo((0f, true, false)));
         }
 

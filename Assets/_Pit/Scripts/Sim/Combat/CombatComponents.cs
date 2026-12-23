@@ -36,9 +36,14 @@ namespace Pit.Sim.Combat
         public ContentId SkillId;
         /// <summary>
         /// The chosen target of the intent; Self and Group skills ignore it, EnemiesAround only turns the user to it, and
-        /// EnemiesInCone takes its <see cref="Direction"/> from it.
+        /// EnemiesInCone takes its <see cref="Direction"/> from it. Entity.Null for a use at a place (<see cref="Aim"/>).
         /// </summary>
         public Entity Target;
+        /// <summary>
+        /// The place an aimed skill used by hand goes to, fixed at the start: every hit of the use lands there or flies there.
+        /// None for every other use.
+        /// </summary>
+        public SkillAim Aim;
         /// <summary>The consumable used up at the start; none for a plain skill.</summary>
         public ContentId ItemId;
         /// <summary>The tick the skill was used in; for a later hit of several, the tick the hit before it landed in.</summary>
@@ -52,7 +57,8 @@ namespace Pit.Sim.Combat
         public int Level;
         /// <summary>
         /// The way an EnemiesInCone skill's cone points, a unit vector along the ground, fixed at the start
-        /// (SkillHits.DirectionOf) wherever the target goes; zero for every other skill.
+        /// (SkillHits.DirectionOf) wherever the target goes. For another skill used at a place the way from the user to it, which
+        /// only turns the user there (zero with the two on one spot); zero for every other use.
         /// </summary>
         public float2 Direction;
         /// <summary>

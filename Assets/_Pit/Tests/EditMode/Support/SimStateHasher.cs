@@ -371,6 +371,7 @@ namespace Pit.Tests.Support
             Add(entities.IsComponentEnabled<Swing>(unit) ? 1 : 0);
             Add(swing.SkillId.Value);
             Add(IdOf(sim, swing.Target));
+            AddAim(sim, swing.Aim);
             Add((ulong)swing.StartTick);
             Add((ulong)swing.ImpactTick);
             Add(swing.Level);
@@ -386,7 +387,15 @@ namespace Pit.Tests.Support
                 Add(IdOf(sim, order.Target));
                 Add(order.UseSkillId.Value);
                 Add(order.UseItemId.Value);
+                AddAim(sim, order.UseAim);
             }
+        }
+
+        private void AddAim(SimTestWorld sim, SkillAim aim)
+        {
+            Add((int)aim.Kind);
+            Add(IdOf(sim, aim.Unit));
+            AddPosition(aim.Place);
         }
 
         /// <summary>An entity's PersistentId; 0 for one without it (none, or destroyed).</summary>
