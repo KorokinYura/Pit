@@ -1,0 +1,63 @@
+# Skills on one target, aimed: plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`.
+
+**Status:** agreed with Yura (2026-12-23), in work on `target-aiming`, cut from `raise-body-highlight` (PR #86), a PR of its own after that one.
+
+**Goal:** a skill used by hand on one enemy, and the heal, is pressed first; then the player points at the target, which gets the yellow outline, and clicks. The same key again uses it at once.
+
+**Spec:** `docs/design/interface-and-graphics.md`, Controls (Aimed by hand, At a unit). Yura, 2026-12-23: "the same system for buffs and skills on a target", and, on how skills on one enemy are used by hand, "choosing the target, a second press at once": press, point, click; the second press of the same key strikes at once, the enemy under the cursor or whom the game picks.
+
+**Architecture:** PR #86 made `Aiming`, `AimedUnitReader`, `AimedStrike` and `UnitOutline` for a dead member's body. This adds two more kinds of target to them, a living enemy and a living ally, and the rules in `Pit.Sim` for a named ally and a binding target.
+
+## Global constraints
+
+- One answer for the click, the second press and the outline: `AimedUnitReader`.
+- Reach and line are judged by the simulation's own rules (`CombatRules.ReachOf`, `SkillReach`, `ShotLine`) from simulated positions.
+- Autobattle doesn't change. Skills on oneself, the group and all around, toggles, potions and place skills work as before.
+- An unchanged frame allocates nothing. While a shot is aimed at an enemy a frame casts at most one ray, and none otherwise.
+- English only; analyzer warnings PIT0001 to PIT0004: none. No new ceiling, and none raised.
+
+## Decisions
+
+- **Which skills [Yura]:** every skill on one enemy (`SkillBlob.TakesNamedEnemy`) and on one ally (`SkillTarget.Ally`, the heal today; a later buff on one ally comes with it).
+- **The first press [builder]** aims whenever the skill could be used at once, also with no enemy near: enemies move.
+- **Whom the cursor finds [builder]:** aimed at an enemy only enemies, aimed at an ally only living members of the watched group, the user included; whoever else stands in front is passed over. Where they are hit is where a click hits them today.
+- **The outline [Yura]** is the same yellow one, only while a click would use the skill on that unit. **[builder]** No name: the figure stands and is known.
+- **A click [Yura]** on the target uses the skill on it. **[builder]** It gives no attack order, selects nobody and walks nowhere. A click on nobody of the kind ("No enemy there.", "No ally there."), out of reach ("Out of range.") or behind a wall for a shot ("No clear shot.") uses nothing, says why, and the aiming goes on.
+- **The second press [Yura]** strikes at once: the unit under the cursor if a click would, else whom the game picks as before (attack order's target, nearest; the most wounded). **[builder]** So over a target out of reach the game picks. Only the raising refuses there, as it costs a scroll or a long cast.
+- **A named target is binding [builder]**, as for a body: gone, dead, out of reach or out of line when the use goes off, it is refused with the reason, nothing is spent and nobody else is taken.
+- **Slots used at once name nobody any more [builder]:** the enemy under the cursor counted at the first press; now that press aims. `Aiming.AimAtUnit` goes.
+
+## Review focus
+
+- A crowd: the front unit of the wanted kind under the cursor, not one of the other kind before it.
+- The target dies or leaves between the click and the end of the swing.
+- The heal on oneself, at full health, and on a member of another group.
+- A shot past a tree: the outline, the click and the simulation agree.
+- The character's attack order goes on during and after the aiming.
+
+---
+
+### Task 1: The rules in the simulation
+
+**Files:** `Sim/AI/ManualOrders.cs`, `HandUseTarget.cs`, `HandUseRefusal.cs`, `Sim/Combat/SkillAim.cs`, `Sim/Content/ContentBlob.cs` (`TakesNamedAlly`, `TakesNamedUnit` where it saves a repeated choice).
+
+- [ ] **Step 1: failing tests** in `HandUseTests`: a named ally in range is healed although another is more wounded; the user names itself; a named ally at full health is healed (as today's use is); nobody named: the most wounded; a named enemy in reach comes before the attack order's; a named enemy or ally that is dead, gone, in another location, of another group, out of reach, or for a shot out of line at the time of the use: refused with its reason, no mana, cooldown or item spent, nobody else hit or healed; the attack order beside it stays; an enemy named for a heal and an ally named for an attack are refused the same way; autobattle's picks unchanged.
+- [ ] **Step 2:** implement. Existing tests that expect the fallback of a named enemy change to the new rule, each named in the report.
+
+### Task 2: Aiming at enemies and allies
+
+**Files:** `Presentation/Input/Aiming.cs`, `AimedUnitReader.cs`, `AimedStrike.cs`, `AimedPlaceReader.cs` (the ring), `WorldPointer.cs` (a pick of one kind), `Presentation/Units/AimedUnitHighlight.cs` (any view; the name only for a body), `UnitOutline.cs` (Step 3), `UI/BottomBar/BottomBarController.cs`, `UI/Common/ContentFacts.cs` ("Aimed with the mouse").
+
+- [ ] **Step 1: failing tests**
+  - Aiming and bar: the first press of an attack skill and of the heal aims and sends nothing, also with no enemy near; a click on the target sends that unit and ends the aiming; each refusal above says its reason, sends nothing, neither walk, attack nor selection, and keeps the aiming; the second press over a target in reach, over one out of reach, over the ground and over the UI; `Esc`, the right click, a switch to Fireball and to the resurrection and back; self, group, around, toggle and potion slots at once.
+  - Picking: an ally before an enemy and an enemy before an ally at one point; the front one of two of a kind.
+  - Outline: only the unit a click would take; none on a blocked shot; it follows a walking target; gone when the target dies or the aiming ends; no name on a standing unit, the name still on a body.
+  - The outlined unit is the one a real click hits, at both edges of the reach, for a melee skill, a shot and the heal.
+- [ ] **Step 2:** implement.
+- [ ] **Step 3: the outline's draws** (left from PR #86's performance review): the copies join the merged draw by a property block and an order per layer, if a count in the style of `MergedDrawTests` shows fewer draws and the picture stays the same; else leave it and write down the count.
+- [ ] **Step 4:** a stop of the screenshot tour: an enemy in a small crowd outlined by an attack skill, an ally outlined by the heal, the default zoom.
+- [ ] **Step 5:** docs: `docs/design/interface-and-graphics.md` (the paragraph on an enemy under the cursor goes; At a unit covers all three kinds), `skills.md`, `interface-bars-and-panels.md`, `combat.md` and `characters-and-progression.md` where they speak of a named target, `docs/architecture/presentation-input-and-settings.md`, `presentation-units-and-world.md`; a row in `docs/plans/roadmap.md`. Yura's decisions as **[Yura, 2026-12-23]**, ours as **[builder]**.
+
+One commit per task. Reviewers: Task 1 architecture and design; Task 2 architecture, ui, design, performance.
