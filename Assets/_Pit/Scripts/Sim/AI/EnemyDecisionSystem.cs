@@ -228,7 +228,7 @@ namespace Pit.Sim.AI
             {
                 var skillId = i < definition.SkillIds.Length ? definition.SkillIds[i] : definition.BasicAttackSkillId;
                 ref var skill = ref context.Content.Value.Skills[context.Content.Value.FindSkill(skillId)];
-                if (skill.Target == SkillTarget.Enemy && context.ReachOf(enemy, ref skill).Covers(body, target, context.Line))
+                if (skill.IsUsedOnEnemies && context.ReachOf(enemy, ref skill).Covers(body, target, context.Line))
                 {
                     return true;
                 }
@@ -248,7 +248,7 @@ namespace Pit.Sim.AI
                 skillId = i < definition.SkillIds.Length ? definition.SkillIds[i] : definition.BasicAttackSkillId;
                 ref var skill = ref context.Content.Value.Skills[context.Content.Value.FindSkill(skillId)];
                 var reach = context.ReachOf(enemy, ref skill);
-                if (skill.Target == SkillTarget.Enemy && reach.IsInRange(body, target)
+                if (skill.IsUsedOnEnemies && reach.IsInRange(body, target)
                     && context.Usability.Check(enemy, ref skill, default, context.Content, context.Tick) == SkillUseResult.None
                     && reach.Covers(body, target, context.Line))
                 {

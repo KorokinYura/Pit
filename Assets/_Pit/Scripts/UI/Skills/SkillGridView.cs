@@ -126,7 +126,7 @@ namespace Pit.UI.Skills
         /// <param name="rows">The window's snapshot rows; the known ones of the tab's kind are shown, one that can't be used now dimmed.</param>
         /// <param name="isPassive">The tab's kind: its categories in order; a skill of none of them goes under Other, last.</param>
         /// <param name="user">What the character brings to its skills, for the tooltips.</param>
-        public void Show(IReadOnlyList<SkillRow> rows, bool isPassive, SkillUser user)
+        public void Show(IReadOnlyList<SkillRow> rows, bool isPassive, in SkillUser user)
         {
             _isPassive = isPassive;
             var order = _categories.Of(isPassive);
@@ -176,7 +176,7 @@ namespace Pit.UI.Skills
             Scroll.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, unit * Pitch);
             bool isUserChanged = !user.Equals(_user);
             _user = user;
-            // Another weapon or body armor turns a requirement line on or off, another shot range changes a shot's; another level, need or too little mana changes the rest.
+            // Another weapon or body armor turns a requirement line on or off, another shot range changes a shot's, an upgrade its skill's; another level, need or too little mana changes the rest.
             if (_hovered >= 0 && _hovered < _shown.Count && (isUserChanged || !hovered.Equals(_shown[_hovered])))
             {
                 ShowTooltip(_hovered);

@@ -36,6 +36,7 @@ namespace Pit.Presentation.Stats
                 || !_entityManager.HasComponent<HealThreshold>(_character)
                 || !_entityManager.HasComponent<ManaThreshold>(_character)
                 || !_entityManager.HasComponent<SearchRadius>(_character)
+                || !_entityManager.HasComponent<BasicAttackUse>(_character)
                 || !_rules.TryGetSingleton<DecisionRules>(out var rules)
                 || !_roster.Snapshot.Value.TryFindCharacter(_character, out var character))
             {
@@ -49,7 +50,8 @@ namespace Pit.Presentation.Stats
                 _entityManager.GetComponentData<ManaThreshold>(_character).Percent,
                 _entityManager.GetComponentData<SearchRadius>(_character).Value,
                 rules.MinSearchRadius,
-                rules.MaxSearchRadius);
+                rules.MaxSearchRadius,
+                _entityManager.GetComponentData<BasicAttackUse>(_character).IsHeldBack);
             if (!next.Equals(Snapshot.Value))
             {
                 Snapshot.Set(next);

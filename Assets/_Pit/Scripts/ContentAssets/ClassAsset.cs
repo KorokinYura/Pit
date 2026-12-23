@@ -35,6 +35,8 @@ namespace Pit.ContentAssets
         [Tooltip("How it is drawn; read by presentation only, and only for a unit without an appearance (a character draws its appearance's body). A missing or incomplete clip is drawn from PresentationConfig.FallbackLook.")]
         public BodyLook Look = new BodyLook();
         public SkillAsset? BasicAttack;
+        [Tooltip("What a new character starts with (the player changes it in the stats window): on autobattle it holds back its basic attack while its looped attack skills cool down, and waits for them at their range.")]
+        public bool HoldsBackBasicAttack;
         [Tooltip("All class skills, the basic attack included.")]
         public List<SkillAsset> Skills = new List<SkillAsset>();
         [Tooltip("Skills learned later.")]

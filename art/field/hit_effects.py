@@ -1,10 +1,13 @@
-"""The hit effects (the visual pass, M2): weapon trails, the impact's star, blood, dust, the heal and a poison tick, in frames.
+"""The hit effects (the visual pass, M2): weapon trails, the impact's star, blood, dust, the heal and a poison tick, in frames;
+the area effects (Plan 06 M6): Blade storm's ring, Cleave's sweep nine ways, the arrow that bursts and the burst of fire.
 
 Usage: python3 -I hit_effects.py <art root>   (writes into <art root>/Hits/ with hits.manifest.json; art/build.py runs
 every set)
 
 Each effect is one sheet, its frames left to right, drawn for a blow to the right (the game mirrors it). The pivot is the
-attacker's feet for a trail, the point that is hit for the star and the blood, the feet of the unit for dust, a heal and poison.
+attacker's feet for a trail, the point that is hit for the star and the blood, the feet of the unit for dust, a heal and poison, the center of
+the ground circle for an area, and the feet of the one who sweeps for Cleave, which is drawn for the way it goes and not only
+to the right.
 """
 import json
 import os
@@ -23,6 +26,16 @@ DUST = ((139, 121, 87), (122, 104, 75), (90, 75, 53))
 HEAL_LIGHT, HEAL_DARK = (190, 255, 180), (90, 190, 90)
 # A sour yellow green, unlike a heal's: lit top, body, underside.
 POISON = ((218, 222, 92), (170, 178, 48), (114, 122, 36))
+# A ground circle of one tile's radius on the screen, half its width and half its height: a tile is a 64x32 diamond.
+TILE = (45.25, 22.6)
+KICKED = ((176, 158, 120), (139, 121, 87))   # what a blade low over the ground kicks up, over grass
+WOOD = ((226, 188, 128), (168, 120, 72), (92, 60, 36))
+FEATHER = (228, 218, 194)
+# The ring of an arrow that bursts: its bright rim, its body, its dark inner edge.
+AMBER = ((255, 206, 84), (232, 134, 30), (112, 56, 20))
+# Fire from its hottest to its coolest, then the smoke it leaves.
+FIRE = ((255, 250, 222), (255, 214, 98), (246, 142, 42), (206, 70, 28), (126, 32, 22))
+SMOKE = ((104, 88, 76), (76, 62, 54), (52, 42, 38))
 # Where the blade's arc stands at each frame (degrees, clockwise from the right; -90 is up) and how much of its width is left.
 SWEEP = ((-85, 45, 1.0), (-30, 62, 0.7), (18, 66, 0.4))
 WIDE_SWEEP = ((-130, 20, 1.0), (-70, 66, 0.82), (-5, 72, 0.6), (40, 76, 0.34))
@@ -41,6 +54,16 @@ class Sheet:
         if not (0 <= px < self.width and 0 <= py < self.height):
             raise ValueError(f"frame {frame}: a pixel at {x}, {y} falls outside {self.width}x{self.height}")
         self.frames[frame, py, px] = (*color, 255 * alpha)
+
+    def cropped(self):
+        """The same frames without the empty border they all share; the pivot stays inside, on its pixel."""
+        rows, cols = np.nonzero(self.frames[..., 3].any(axis=0))
+        foot = self.height - 1 - self.pivot[1]
+        top, bottom = min(rows.min(), foot), max(rows.max(), foot) + 1
+        first, last = min(cols.min(), self.pivot[0]), max(cols.max(), self.pivot[0]) + 1
+        sheet = Sheet(len(self.frames), int(last - first), int(bottom - top), (int(self.pivot[0] - first), int(bottom - 1 - foot)))
+        sheet.frames = self.frames[:, top:bottom, first:last]
+        return sheet
 
     def image(self):
         count = len(self.frames)
@@ -164,6 +187,235 @@ def cloud():
     return sheet
 
 
+def ring():
+    """A blade swung once round the feet, low over the ground: a bright front that runs clockwise with its tail behind it,
+    dust kicked up where it has passed. Where the swinger's own body stands before the far side of the circle, nothing is
+    drawn, so the ring passes behind it."""
+    radius, behind_body = 1.3, 9
+    # Per frame: where the front stands (degrees, clockwise from the left), how long its tail is, how much of its width is left.
+    sweep = ((215, 170, 1.0), (320, 240, 1.0), (425, 270, 0.9), (485, 230, 0.65), (515, 160, 0.42), (530, 90, 0.28))
+    sheet = Sheet(len(sweep), 124, 72, (62, 32))
+    rng = np.random.default_rng(60)
+    for k in range(26):
+        angle, share = rng.uniform(60, 420), rng.uniform(1.0, 1.27)
+        start = next((i for i, (front, _, _) in enumerate(sweep) if front >= angle), len(sweep) - 1)
+        way = np.radians(180 - angle)
+        color, side, rise = KICKED[k % 2], 2 if k % 3 else 1, rng.uniform(1.5, 3.0)
+        for age in range(start, min(start + 3, len(sweep))):
+            x, y = np.cos(way) * TILE[0] * share, np.sin(way) * TILE[1] * share + rise * (age - start + 1)
+            if y > 0 and abs(x) < behind_body + 2:
+                continue
+            for ox in range(side):
+                for oy in range(side if age < start + 2 else 1):
+                    sheet.put(age, x + ox, y + oy, color)
+    for i, (front, length, left) in enumerate(sweep):
+        for y in range(-32, 38):
+            for x in range(-62, 62):
+                gx, gy = x / TILE[0], y / TILE[1]
+                r = np.hypot(gx, gy)
+                t = 1 - (front - 180 + np.degrees(np.arctan2(gy, gx))) % 360 / length
+                if r > radius or t < 0.1 or (y > 0 and abs(x) < behind_body):
+                    continue
+                depth = (radius - r) / (0.36 * left * t ** 0.8)
+                if depth < 1:
+                    is_core = depth < 0.45
+                    sheet.put(i, x, y, STEEL[0] if is_core else STEEL[1], (1.0 if is_core else 0.62) * (1 if i < 4 else 0.75))
+    return sheet
+
+
+def sweep(way):
+    """Cleave: a blade swept clockwise through the quarter circle in front, low over the ground: the ring's bright front and
+    tail, with the lines the blade draws through the air nearer to the feet, and dust. The way is the middle of the quarter on
+    the screen: 0 straight up, then every 22.5 degrees clockwise, 4 to the right, 8 straight down. The quarter is one on the
+    ground, so on the screen it is wide and low upward and downward, narrow and tall to the side."""
+    reach, opening, behind_body = 2.3, 90, 9
+    screen = np.radians(90 - 22.5 * way)
+    middle = np.degrees(np.arctan2(np.sin(screen) / TILE[1], np.cos(screen) / TILE[0]))   # the same way on the ground
+    # Per frame: where the front stands (degrees from the quarter's first side), how long its tail is, how much of its width is
+    # left, and how much of its length tapers toward the front: nothing while the blade moves.
+    sweep_frames = ((48, 60, 1.0, 0.0), (90, 98, 1.0, 0.0), (90, 88, 0.8, 0.12), (90, 70, 0.55, 0.3), (90, 52, 0.36, 0.45),
+                    (90, 34, 0.22, 0.5))
+    # The lines behind the front: how far from the feet, how much of the tail they keep.
+    lines = ((1.62, 0.75), (1.22, 0.55), (0.84, 0.4))
+    left, right, down, up = 112, 112, 58, 62
+    sheet = Sheet(len(sweep_frames), left + right, down + up, (left, down))
+    rng = np.random.default_rng(80 + way)
+    for k in range(16):
+        angle, far = (k + rng.uniform(0.1, 0.9)) * opening / 16, reach * rng.uniform(0.84, 1.0)
+        start = 0 if angle < sweep_frames[0][0] else 1
+        turn = np.radians(middle + opening / 2 - angle)
+        color, side, rise = KICKED[k % 2], 2 if k % 3 else 1, rng.uniform(1.2, 2.4)
+        for age in range(start, start + 4):
+            x, y = np.cos(turn) * TILE[0] * far, np.sin(turn) * TILE[1] * far + rise * (age - start + 1)
+            if y > 0 and abs(x) < behind_body + 2:
+                continue
+            for ox in range(side):
+                for oy in range(side if age < start + 2 else 1):
+                    sheet.put(age, x + ox, y + oy, color)
+    for i, (front, length, wide, taper) in enumerate(sweep_frames):
+        fade = 1 if i < 4 else 0.75
+        for y in range(-down, up):
+            for x in range(-left, right):
+                gx, gy = (x + 0.5) / TILE[0], (y + 0.5) / TILE[1]
+                r = np.hypot(gx, gy)
+                angle = opening / 2 - (np.degrees(np.arctan2(gy, gx)) - middle + 180) % 360 + 180
+                t = 1 - (front - angle) / length
+                if r > reach or not 0 <= angle <= front or t < 0.06 or (y > 0 and abs(x) < behind_body):
+                    continue
+                swell = t ** 0.8 * (min(1.0, (1 - t) / taper) if taper else 1.0)
+                depth = (reach - r) / max(0.56 * wide * swell, 1e-6)
+                if depth < 1:
+                    is_core = depth < 0.45
+                    sheet.put(i, x, y, STEEL[0] if is_core else STEEL[1], (1.0 if is_core else 0.62) * fade)
+                elif i < 4:
+                    for far, kept in lines:
+                        if t > 1 - kept and 0 <= far - r < 0.07 * wide:
+                            sheet.put(i, x, y, STEEL[0], 0.5 * wide)
+    return sheet.cropped()
+
+
+def shock(sheet, frame, radius, thick, seed, fade=1.0):
+    """A ring that tears open over the ground: arcs with gaps between them, pointed at their ends, bright outside and dark
+    toward the center, so it reads over grass and over a body that flashes white (sizes in tiles)."""
+    rng = np.random.default_rng(seed)
+    edges = np.cumsum(rng.uniform(0.6, 1.4, 9))
+    edges = np.append(0, edges / edges[-1])
+    for y in range(-sheet.pivot[1], sheet.height - sheet.pivot[1]):
+        for x in range(-sheet.pivot[0], sheet.width - sheet.pivot[0]):
+            gx, gy = x / TILE[0], y / TILE[1]
+            turn = np.arctan2(gy, gx) / (2 * np.pi) % 1
+            k = np.searchsorted(edges, turn, side="right") - 1
+            along = (turn - edges[k]) / (edges[k + 1] - edges[k])   # 0 .. 1 along its arc
+            depth = (radius - np.hypot(gx, gy)) / (thick * np.clip(2.4 * np.sin(np.pi * along) - 0.35, 1e-6, 1))
+            if 0 <= depth < 1:
+                part = 0 if depth < 0.45 else 1 if depth < 0.75 else 2
+                sheet.put(frame, x, y, AMBER[part], fade * (1 if part < 2 else 0.8))
+
+
+def stroke(sheet, frame, start, way, length, colors):
+    """A piece in flight, two pixels thick but for its ends, light above and dark below, its point at start."""
+    way = np.array(way) / (np.hypot(*way) or 1)
+    steps = int(np.ceil(length * max(abs(way))))
+    cells = [(int(np.floor(start[0] - way[0] * length * k / steps)), int(np.floor(start[1] - way[1] * length * k / steps)))
+             for k in range(steps)]
+    is_steep = abs(way[1]) > abs(way[0])
+    for x, y in cells[1:-1] or cells:
+        sheet.put(frame, x + is_steep, y - (not is_steep), colors[1])
+        sheet.put(frame, x + 2 * is_steep, y - 2 * (not is_steep), colors[2])
+    for x, y in cells:
+        sheet.put(frame, x, y, colors[0])
+
+
+def splinters():
+    """An arrow that bursts on whom it hits: a flash at the body's height, a torn ring that runs over the ground, long splinters
+    of its shaft, bits of steel and feathers thrown up and out to the edge of the circle, where they drop."""
+    frames, height = 6, 20
+    sheet = Sheet(frames, 116, 88, (58, 30))
+    # The ring outlasts the white flash of the bodies it hits, three frames, by two.
+    for i, (reach, thick, fade) in enumerate(((0.55, 0.32, 1.0), (0.86, 0.3, 1.0), (1.0, 0.25, 1.0), (1.0, 0.18, 1.0), (1.0, 0.1, 0.85))):
+        shock(sheet, i, reach, thick, 62, fade)
+    rng = np.random.default_rng(61)
+    count = 13
+    for k in range(count):
+        angle = (k + rng.uniform(-0.25, 0.25)) * 2 * np.pi / count
+        reach, lift, length = rng.uniform(0.8, 1.04), rng.uniform(9, 17), int(rng.integers(6, 11))
+        colors, size = ((STEEL[0], STEEL[1], (70, 76, 84)), 4) if k % 4 == 1 else (WOOD, length)
+        if k % 5 == 3:
+            colors, size = (FEATHER, FEATHER, (138, 122, 98)), 3
+
+        def place(t):
+            share = 1 - (1 - t) ** 2.1
+            return np.array((np.cos(angle) * TILE[0] * reach * share,
+                             np.sin(angle) * TILE[1] * reach * share + height * (1 - t) + 4 * lift * t * (1 - t)))
+        for age in range(frames - (k % 3 == 0)):
+            t = (age + 1) / frames
+            stroke(sheet, age, place(t), place(t) - place(t - 0.08), size if age < 5 else max(3, size - 2), colors)
+    for r, frame in ((11, 0), (6, 1)):   # the flash
+        for a in range(-r, r + 1):
+            for b in range(-r, r + 1):
+                if abs(a * b) <= r // 2 and abs(a) + abs(b) <= r:
+                    sheet.put(frame, a, height + b, STEEL[0] if abs(a) + abs(b) < r * 0.6 else GOLD[0])
+    return sheet
+
+
+def fire():
+    """A ball of fire bursting: a white-hot flash that rolls out to the edge of the circle in billows of flame, then breaks up
+    at once into low tongues of fire on the ground, so the fighters show again, and a few puffs of smoke."""
+    frames, width, height, pivot = 6, 152, 104, (76, 42)
+    radius = 1.5
+    sheet = Sheet(frames, width, height, pivot)
+    rows, cols = np.mgrid[0:height, 0:width]
+    xs, ys = cols - pivot[0] + 0.5, rows - pivot[1] + 0.5
+    ground = np.hypot(xs / TILE[0], ys / TILE[1]) / radius
+    rough = np.random.default_rng(72).random((height, width)).repeat(3, 0).repeat(3, 1)[:height, :width] - 0.5
+
+    def fill(frame, mask, levels, colors, alpha=1.0):
+        for y, x in zip(*np.nonzero(mask)):
+            sheet.put(frame, x - pivot[0], y - pivot[1], colors[levels[y, x]], alpha)
+
+    # The light the burst throws on the ground, out to the circle's edge, then the scorched grass.
+    for i, (reach, alpha) in enumerate(((0.5, 0.45), (0.93, 0.5), (1.0, 0.42))):
+        fill(i, ground + rough * 0.09 < reach, np.where(ground + rough * 0.12 < reach * 0.78, 0, 1), (FIRE[2], FIRE[3]), alpha)
+    for i, alpha in ((3, 0.4), (4, 0.28), (5, 0.14)):
+        fill(i, ground + rough * 0.45 < 0.9, np.zeros((height, width), int), (SMOKE[2],), alpha)
+
+    rng = np.random.default_rng(71)
+    billows = [(0.0, 0.0, 19.0, 14.0)]   # each: its way over the ground, how far it goes, its size, how high it rolls
+    for count, far, size, high in ((7, 0.40, 15.0, 12.0), (17, 0.80, 12.5, 7.0)):
+        for k in range(count):
+            billows.append(((k + rng.uniform(-0.25, 0.25)) * 2 * np.pi / count, far * rng.uniform(0.92, 1.02),
+                            size * rng.uniform(0.7, 1.25), high * rng.uniform(0.6, 1.5)))
+    billows.sort(key=lambda b: -np.sin(b[0]) * b[1])   # the far ones first
+    for i, (roll, grown, cooled) in enumerate(((0.26, 0.66, -0.5), (0.74, 0.95, 0.0), (0.98, 0.95, 0.75))):
+        near, heat = np.full((height, width), -np.inf), np.zeros((height, width))
+        for angle, far, size, high in billows:
+            r = size * grown
+            dx = (xs - np.cos(angle) * TILE[0] * radius * far * roll) / r
+            dy = (ys - np.sin(angle) * TILE[1] * radius * far * roll - high * (0.7 + 0.3 * i)) / r
+            away = np.clip(np.hypot(dx, dy) + rough * 0.34, 0, None)
+            # Billows melt into each other: the one that bulges the most toward the viewer shows, and only the folds are dark.
+            bulge = np.where(away < 1, np.sqrt(np.clip(1 - away * away, 0, 1)) * r - np.sin(angle) * far * 9, -np.inf)
+            front = bulge > near
+            near = np.where(front, bulge, near)
+            heat = np.where(front, 2.3 * away ** 1.6 + 0.7 * dy + 1.1 * far * roll + cooled + rough * 0.7, heat)
+        fill(i, near > -np.inf, np.digitize(heat, (0.45, 1.25, 2.25, 3.4)), FIRE)
+
+    # The tongues of fire left on the ground: each stands on its foot and leans outward, hot at the foot, red at the tip.
+    tongues = []
+    for count, far, tall in ((30, 0.88, 14.0), (9, 0.45, 11.0)):
+        for k in range(count):
+            angle = (k + rng.uniform(-0.45, 0.45)) * 2 * np.pi / count
+            tongues.append((np.cos(angle) * TILE[0] * radius * far * rng.uniform(0.9, 1.03),
+                            np.sin(angle) * TILE[1] * radius * far * rng.uniform(0.9, 1.03),
+                            tall * rng.choice((0.45, 0.8, 1.0, 1.45)), rng.uniform(0, 2 * np.pi)))
+    tongues.sort(key=lambda t: -t[1])
+    for i, left in ((3, 1.0), (4, 0.68), (5, 0.36)):
+        for x, y, tall, phase in tongues:
+            tall = tall * left
+            up = (ys - y) / tall
+            wide = (1.2 + tall * 0.3) * np.sin(np.pi * np.clip(up * 0.75 + 0.25, 0, 1)) ** 0.9 * (1 - np.clip(up, 0, 1) * 0.5)
+            side = np.abs(xs - x - np.sin(phase + up * 3.2 + i * 1.7) * tall * 0.16 * np.clip(up, 0, 1)) / np.maximum(wide, 0.1)
+            body = (up >= -0.05) & (up <= 1) & (side <= 1)
+            fill(i, body, np.digitize(side * 1.2 + up * 2.2 + (1 - left) * 1.4, (0.7, 1.5, 2.4)) + 1, FIRE)
+
+    for k in range(6):   # smoke, behind and above where the billows were
+        angle, far = (k + rng.uniform(0, 0.6)) * np.pi / 3, rng.uniform(0.3, 0.7)
+        for i, (size, rise, alpha) in ((3, (7.0, 22, 0.5)), (4, (6.0, 28, 0.42)), (5, (4.5, 33, 0.3))):
+            dx = (xs - np.cos(angle) * TILE[0] * radius * far) / size
+            dy = (ys - np.sin(angle) * TILE[1] * radius * far - rise + (k % 3) * 3) / (size * 0.8)
+            free = sheet.frames[i, ::-1, :, 3] < 128
+            puff = (np.hypot(dx, dy) + rough * 0.6 < 1) & free
+            fill(i, puff, np.where(dy - dx > 0.4, 0, np.where(dy - dx < -0.6, 2, 1)), SMOKE, alpha)
+
+    for _ in range(18):   # embers
+        angle, far, rise = rng.uniform(0, 2 * np.pi), rng.uniform(0.6, 1.0), rng.uniform(4, 7)
+        for age in range(1, int(rng.integers(5, frames + 1))):
+            x = np.cos(angle) * TILE[0] * radius * far * min(1, 0.6 + age * 0.12)
+            y = np.sin(angle) * TILE[1] * radius * far * min(1, 0.6 + age * 0.12) + rise * age
+            sheet.put(age, x, y, FIRE[min(3, age // 2 + 1)])
+    return sheet
+
+
 def sheets():
     return {
         "trail": trail(38, 8, SWEEP, STEEL),
@@ -178,6 +430,10 @@ def sheets():
         "dust": burst(7, 14, DUST, 2.0, 8, (48, 24), (24, 6), back=0.5, fall=0.12),
         "heal": heal(),
         "poison": cloud(),
+        "blade_storm_ring": ring(),
+        **{f"cleave_{way}": sweep(way) for way in range(9)},
+        "arrow_burst": splinters(),
+        "fire_burst": fire(),
     }
 
 

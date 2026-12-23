@@ -7,7 +7,8 @@ namespace Pit.Presentation.Hits
 {
     /// <summary>
     /// Which way a hit drives what it does to the one it lands on, its recoil and its blood: a projectile's the way it flew,
-    /// wherever its shooter is by now, a blow's away from where its attacker is drawn.
+    /// or for whom a burst hits beside its target the way from the burst's middle (HitEvent.ShotWay), wherever its shooter is
+    /// by now; a blow's away from where its attacker is drawn.
     /// </summary>
     public sealed class HitWays
     {

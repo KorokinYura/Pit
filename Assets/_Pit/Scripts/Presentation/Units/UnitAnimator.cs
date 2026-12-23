@@ -61,10 +61,13 @@ namespace Pit.Presentation.Units
         /// A swing first seen on a new tick (<paramref name="startTick"/> differs from the last one played): the view
         /// turns toward its target (<paramref name="toTarget"/>, the screen move from the unit to the target; none keeps
         /// the facing) and plays the attack clip from its start, <paramref name="elapsed"/> seconds ago, so that the hit
-        /// frame shows <paramref name="secondsToImpact"/> after it.
+        /// frame shows <paramref name="secondsToImpact"/> after it. One that starts in the tick the last one played landed in is
+        /// the next hit of the same use (a new use starts a tick later at the earliest): the clip first holds the hit frame
+        /// of the blow that landed (<see cref="PresentationConfig.HitHoldSeconds"/>), then winds up again.
         /// </summary>
         public void Swing(UnitView view, uint startTick, uint impactTick, Vector2 toTarget, float secondsToImpact, float elapsed, float now)
         {
+            view.IsNextHit = view.SwingStart.HasValue && startTick == view.SwingImpact;
             view.SwingStart = startTick;
             view.SwingImpact = impactTick;
             view.SecondsToImpact = secondsToImpact;
@@ -72,9 +75,13 @@ namespace Pit.Presentation.Units
             Play(view, UnitClip.Attack, now - elapsed, isNew: true);
         }
 
-        /// <summary>The swing of the attack clip playing was cancelled before its impact: the view stands.</summary>
+        /// <summary>
+        /// The swing of the attack clip playing was cancelled before its impact: the view stands, and no later swing goes on
+        /// from it.
+        /// </summary>
         public void Cancel(UnitView view, float now)
         {
+            view.SwingStart = null;
             if (view.Clip == UnitClip.Attack)
             {
                 Play(view, UnitClip.Idle, now, isNew: false);
@@ -145,7 +152,9 @@ namespace Pit.Presentation.Units
             switch (view.Clip)
             {
                 case UnitClip.Attack:
-                    return _player.AttackFrame(clip.Frames.Length, look.AttackHitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact);
+                    return view.IsNextHit
+                        ? _player.NextHitFrame(clip.Frames.Length, look.AttackHitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact, _config.HitHoldSeconds)
+                        : _player.AttackFrame(clip.Frames.Length, look.AttackHitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact);
                 case UnitClip.Die:
                     return _player.OnceFrame(clip.Frames.Length, clip.FramesPerSecond, elapsed);
                 default:

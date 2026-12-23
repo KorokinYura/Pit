@@ -30,8 +30,8 @@ namespace Pit.Tests.Skills
             sim.Equip(geared, "great_axe", Slot(EquipmentSlotKind.MainHand));
             sim.Equip(geared, "cloth_armor", Slot(EquipmentSlotKind.Armor));
 
-            Assert.That(AreMet(sim, bare, "slash"), Is.True, "nothing held or worn");
-            Assert.That(AreMet(sim, geared, "slash"), Is.True, "an axe and a robe");
+            Assert.That(sim.AreRequirementsMet(bare, "slash"), Is.True, "nothing held or worn");
+            Assert.That(sim.AreRequirementsMet(geared, "slash"), Is.True, "an axe and a robe");
             Assert.That(Gear(sim, bare), Is.EqualTo(default(GearTypes)), "empty hands and no armor");
         }
 
@@ -47,9 +47,9 @@ namespace Pit.Tests.Skills
             sim.Equip(both, "wooden_shield", Slot(EquipmentSlotKind.OffHand));
 
             Assert.That(Gear(sim, offHand).Held, Is.EqualTo(WeaponType.OneHandedSword));
-            Assert.That(AreMet(sim, offHand, SwordSkill), Is.True, "a sword in the off hand");
+            Assert.That(sim.AreRequirementsMet(offHand, SwordSkill), Is.True, "a sword in the off hand");
             Assert.That(Gear(sim, both).Held, Is.EqualTo(WeaponType.OneHandedSword | WeaponType.Shield), "both hands' types");
-            Assert.That(AreMet(sim, both, SwordSkill), Is.True, "a sword and a shield");
+            Assert.That(sim.AreRequirementsMet(both, SwordSkill), Is.True, "a sword and a shield");
         }
 
         [Test]
@@ -62,9 +62,9 @@ namespace Pit.Tests.Skills
             sim.Equip(shield, "wooden_shield", Slot(EquipmentSlotKind.OffHand));
             var bare = sim.Hire("bare", "warrior");
 
-            Assert.That(AreMet(sim, axe, SwordSkill), Is.False, "a two-handed axe");
-            Assert.That(AreMet(sim, shield, SwordSkill), Is.False, "a shield alone");
-            Assert.That(AreMet(sim, bare, SwordSkill), Is.False, "empty hands");
+            Assert.That(sim.AreRequirementsMet(axe, SwordSkill), Is.False, "a two-handed axe");
+            Assert.That(sim.AreRequirementsMet(shield, SwordSkill), Is.False, "a shield alone");
+            Assert.That(sim.AreRequirementsMet(bare, SwordSkill), Is.False, "empty hands");
         }
 
         /// <summary>Only the body armor's type counts (Yura, 2026-12-20): a heavy helmet over a robe is not heavy armor.</summary>
@@ -77,12 +77,12 @@ namespace Pit.Tests.Skills
             sim.Equip(hero, "cloth_armor", Slot(EquipmentSlotKind.Armor));
 
             Assert.That(Gear(sim, hero).Worn, Is.EqualTo(ArmorType.Robe));
-            Assert.That(AreMet(sim, hero, HeavyPassive), Is.False, "a heavy helmet over a robe");
+            Assert.That(sim.AreRequirementsMet(hero, HeavyPassive), Is.False, "a heavy helmet over a robe");
 
             sim.Equip(hero, HeavyArmor, Slot(EquipmentSlotKind.Armor));
 
             Assert.That(Gear(sim, hero).Worn, Is.EqualTo(ArmorType.Heavy));
-            Assert.That(AreMet(sim, hero, HeavyPassive), Is.True, "heavy body armor");
+            Assert.That(sim.AreRequirementsMet(hero, HeavyPassive), Is.True, "heavy body armor");
         }
 
         /// <summary>A passive bound to both a weapon and an armor type needs both (Yura, 2026-12-21).</summary>
@@ -92,13 +92,13 @@ namespace Pit.Tests.Skills
             using var sim = new SimTestWorld(Content());
             var hero = sim.Hire("hero", "warrior");
             sim.Equip(hero, "wooden_shield", Slot(EquipmentSlotKind.OffHand));
-            Assert.That(AreMet(sim, hero, ShieldPassive), Is.False, "a shield without light armor");
+            Assert.That(sim.AreRequirementsMet(hero, ShieldPassive), Is.False, "a shield without light armor");
 
             sim.Equip(hero, "leather_armor", Slot(EquipmentSlotKind.Armor));
-            Assert.That(AreMet(sim, hero, ShieldPassive), Is.True, "a shield and light armor");
+            Assert.That(sim.AreRequirementsMet(hero, ShieldPassive), Is.True, "a shield and light armor");
 
             sim.Equip(hero, "rusty_sword", Slot(EquipmentSlotKind.OffHand));
-            Assert.That(AreMet(sim, hero, ShieldPassive), Is.False, "light armor without a shield");
+            Assert.That(sim.AreRequirementsMet(hero, ShieldPassive), Is.False, "light armor without a shield");
         }
 
         /// <summary>The test content with the three bound skills, a heavy body armor and a light one.</summary>
@@ -122,13 +122,6 @@ namespace Pit.Tests.Skills
         {
             var content = sim.GetSingleton<ContentDatabase>().Blob;
             return default(SkillRequirements).GearOf(sim.EntityManager.GetBuffer<EquipmentSlot>(character), ref content.Value);
-        }
-
-        private bool AreMet(SimTestWorld sim, Entity character, string skillKey)
-        {
-            var content = sim.GetSingleton<ContentDatabase>().Blob;
-            ref var skill = ref content.Value.Skills[content.Value.FindSkill(new ContentId(skillKey))];
-            return default(SkillRequirements).AreMet(ref skill, Gear(sim, character));
         }
     }
 }

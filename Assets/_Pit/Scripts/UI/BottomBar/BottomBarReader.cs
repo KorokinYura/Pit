@@ -123,7 +123,9 @@ namespace Pit.UI.BottomBar
             }
 
             _next.Mode = _entityManager.GetComponentData<Control>(character).Mode;
-            _next.User = default(SkillUseCheck).UserOf(_entityManager, character, ref content.Value);
+            var user = default(SkillUseCheck).UserOf(_entityManager, character, ref content.Value);
+            var gear = user.Gear;
+            _next.User = user;
 
             var bar = _entityManager.GetBuffer<SkillBarSlot>(character, true);
             var cooldowns = new SkillCooldownEditor(_entityManager.GetBuffer<SkillCooldown>(character, true));
@@ -139,7 +141,7 @@ namespace Pit.UI.BottomBar
                 int skill = usedSkill.IsNone ? -1 : content.Value.FindSkill(usedSkill);
                 int level = LevelOf(skill, isItem, known, content);
                 float cooldownLeft = CooldownLeft(usedSkill, skill, level, cooldowns, tick, content, rules, stats);
-                var availability = default(SkillUseCheck).Check(ref content.Value, usedSkill, level, slot.ItemId, count, _next.User.Gear, _next.Mana);
+                var availability = default(SkillUseCheck).Check(ref content.Value, usedSkill, level, slot.ItemId, count, gear, _next.Mana);
                 _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, availability, level, ToggleOf(skill, switchedOn, ref content.Value)));
             }
         }

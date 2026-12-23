@@ -177,8 +177,9 @@ namespace Pit.Tests.UI.Tavern
 
         /// <summary>
         /// Review Focus 5: Appearance at 960x540 with a full list, every part inside the window, the rows inside the list's
-        /// viewport and the widest texts: the tab's label, the longest name and class line, "Look changed: …" with the longest
-        /// name, the look change's refusals and the empty list's words. Its body row is hidden.
+        /// viewport and the widest texts: the tab's label, the longest name, "Look changed: …" with it, the look change's
+        /// refusals and the empty list's words. A row's class line may be cut: its level is always seen, the rest is in its
+        /// tooltip. Its body row is hidden.
         /// </summary>
         [Test]
         public void FitsAtSmallestCanvas_Looks()
@@ -223,7 +224,15 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(Bounds(view.LooksMessage).xMax, Is.LessThanOrEqualTo(Bounds(view.Reset).xMin), "the line left of the buttons");
             AssertFits(rows[0].Name, longestName);
             string longestClass = assets.ClassIds.Select(assets.ClassName).OrderByDescending(name => name.Length).First();
-            AssertFits(rows[0].Class, $"{longestClass}, level 99");
+            AssertFits(rows[0].Class, "Level 99, …");
+            string classLine = $"Level 99, {longestClass}";
+            rows[0].Class.SetText(classLine);
+            LayOut();
+            Assert.That(rows[0].Class.preferredWidth, Is.GreaterThan(rows[0].Class.rectTransform.rect.width), "precondition: the longest class is cut");
+            _stage.Hover(rows[0].ClassTip);
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(classLine));
+            _stage.Leave(rows[0].ClassTip);
             AssertFits(view.Plate, longestName);
             AssertFits(view.LooksMessage, $"Look changed: {longestName}.");
             foreach (string refusal in new[] { RosterRefusals.UnknownLook, RosterRefusals.LookTwice, RosterRefusals.NotACharacter, RosterRefusals.BodyFixed })

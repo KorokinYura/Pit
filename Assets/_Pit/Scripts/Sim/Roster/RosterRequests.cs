@@ -1,3 +1,4 @@
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Skills;
 using Unity.Collections;
@@ -118,6 +119,8 @@ namespace Pit.Sim.Roster
         public int Slot;
         public ContentId SkillId;
         public ContentId ItemId;
+        /// <summary>What the player pointed at; none lets the skill pick its usual target.</summary>
+        public SkillAim Aim;
     }
 
     /// <summary>
@@ -161,6 +164,13 @@ namespace Pit.Sim.Roster
     {
         public Entity Character;
         public float Value;
+    }
+
+    /// <summary>Sets a character's BasicAttackUse, anywhere.</summary>
+    public struct SetBasicAttackUseRequest : IComponentData
+    {
+        public Entity Character;
+        public bool IsHeldBack;
     }
 
     /// <summary>Sets a character's whole look, anywhere; an unknown option or a beard on a female body is rejected.</summary>

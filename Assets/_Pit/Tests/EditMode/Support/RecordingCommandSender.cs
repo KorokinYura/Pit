@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Pit.Commands;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Unity.Collections;
@@ -73,9 +74,9 @@ namespace Pit.Tests.Support
             Sent.Add(new SentCommand(SentCommandKind.Attack, character, target: target));
         }
 
-        public void UseSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId)
+        public void UseSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId, in SkillAim aim)
         {
-            Sent.Add(new SentCommand(SentCommandKind.UseSlot, character, slot: slot, skillId: skillId, itemId: itemId));
+            Sent.Add(new SentCommand(SentCommandKind.UseSlot, character, slot: slot, skillId: skillId, itemId: itemId, aim: aim));
         }
 
         public void SetControlMode(Entity character, ControlMode mode)

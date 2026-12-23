@@ -42,6 +42,10 @@ def _sword(key, seed, off_hand=False):
     return lambda c, p, cut, clip, i: gear.draw_sword(c, p, clip, i, seed, key, off_hand)
 
 
+def _staff(seed, off_hand=False):
+    return lambda c, p, cut, clip, i: gear.draw_staff(c, p, clip, i, seed, off_hand)
+
+
 def _bow(key, seed):
     return lambda c, p, cut, clip, i: bows.draw_held(c, p, clip, i, seed, key)
 
@@ -84,6 +88,9 @@ SHEETS = {
     # Plan 06 M5: bows, two-handed, drawn in the main hand like the great axe.
     "short_bow": ("MainHand", _bow("short_bow", 65)),
     "rune_bow": ("MainHand", _bow("rune_bow", 66)),
+    # Plan 06 M6: the elemental mage's one-handed staff.
+    "wooden_staff": ("MainHand", _staff(67)),
+    "wooden_staff_offhand": ("OffHand", _staff(67, True)),
     "wooden_shield": ("OffHand", lambda c, p, cut, clip, i: gear.draw_shield(c, p, clip, i, 71)),
 }
 
@@ -99,6 +106,7 @@ ITEMS = {
     "great_axe": {"Worn": "great_axe"},
     "short_bow": {"Worn": "short_bow"},
     "rune_bow": {"Worn": "rune_bow"},
+    "wooden_staff": {"Worn": "wooden_staff", "OffHand": "wooden_staff_offhand"},
     "wooden_shield": {"Worn": "wooden_shield"},
     "leather_cap": {"Worn": "leather_cap"},
     "iron_helmet": {"Worn": "iron_helmet"},

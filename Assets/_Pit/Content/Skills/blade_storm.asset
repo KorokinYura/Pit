@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
+  m_Name: blade_storm
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
+  DisplayName: Blade storm
+  Description: A full spin with the weapon held out, best in the thick of a fight.
+  Icon: {fileID: 21300000, guid: e060e64dbef5cff499aa9a8f6581ff07, type: 3}
+  Category: 10
+  Target: 40
+  Range: 1
+  CooldownTicks: 80
+  ManaCost: 12
+  DamagePercent: 80
+  MagicDamagePercent: 0
+  Kind: 0
+  ImpactTicks: 4
+  HitCount: 1
+  HitIntervalTicks: 3
+  ProjectileSpeed: 0
+  ProjectileSprite: {fileID: 0}
+  AreaRadius: 0
+  MaxTargets: 0
+  AreaClip:
+    Frames:
+    - {fileID: 6869568917294502808, guid: 6723b21425f3cce4a89ea07cf4e6f097, type: 3}
+    - {fileID: -6981446726183280677, guid: 6723b21425f3cce4a89ea07cf4e6f097, type: 3}
+    - {fileID: -5938767917268372512, guid: 6723b21425f3cce4a89ea07cf4e6f097, type: 3}
+    - {fileID: -1757831003858137197, guid: 6723b21425f3cce4a89ea07cf4e6f097, type: 3}
+    - {fileID: -6014879392899286988, guid: 6723b21425f3cce4a89ea07cf4e6f097, type: 3}
+    - {fileID: 1705657287006713039, guid: 6723b21425f3cce4a89ea07cf4e6f097, type: 3}
+    FramesPerSecond: 20
+  ConeClips: []
+  Effect: {fileID: 0}
+  EffectChancePermille: 1000
+  HealPercent: 0
+  HealAmount: 0
+  ManaPercent: 0
+  IsPassive: 0
+  PassiveModifiers: []
+  InventorySlotBonus: 0
+  AllowsDualWield: 0
+  IsToggle: 0
+  ToggleGroup: 
+  ManaDrain: 0
+  Weapons: 15
+  Armors: 0
+  Raises:
+  - Level: 8
+    GoldCost: 1000
+    Book: {fileID: 0}
+    CooldownTicks: 80
+    ManaCost: 12
+    ManaDrain: 0
+    DamagePercent: 95
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    ManaPercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []
+  - Level: 11
+    GoldCost: 2000
+    Book: {fileID: 0}
+    CooldownTicks: 80
+    ManaCost: 12
+    ManaDrain: 0
+    DamagePercent: 110
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    ManaPercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []

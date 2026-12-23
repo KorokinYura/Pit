@@ -3,6 +3,7 @@ using Pit.Commands;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
@@ -112,7 +113,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void UseSlot_AutoCharacter_SendsNothing()
         {
-            _orders.UseSlot(_hero, 0, BattleCry());
+            _orders.UseSlot(_hero, 0, BattleCry(), default);
 
             Assert.That(_sim.CountEntitiesWith<UseSkillBarSlotRequest>(), Is.EqualTo(0));
         }
@@ -122,10 +123,11 @@ namespace Pit.Tests.Presentation
         {
             _sim.SetControlMode(_hero, ControlMode.Manual);
 
-            _orders.UseSlot(_hero, 2, BattleCry());
+            _orders.UseSlot(_hero, 2, BattleCry(), new SkillAim { Kind = AimKind.Place, Place = new float2(3f, 4f) });
 
             var request = _sim.GetSingleton<UseSkillBarSlotRequest>();
             Assert.That((request.Character, request.Slot, request.SkillId, request.ItemId), Is.EqualTo((_hero, 2, new ContentId("battle_cry"), default(ContentId))));
+            Assert.That((request.Aim.Kind, request.Aim.Place), Is.EqualTo((AimKind.Place, new float2(3f, 4f))));
         }
 
         [Test]
@@ -175,7 +177,7 @@ namespace Pit.Tests.Presentation
             var pooled = ManualInHub();
             WatchHub();
 
-            _orders.UseSlot(pooled, 0, BattleCry());
+            _orders.UseSlot(pooled, 0, BattleCry(), default);
 
             Assert.That(_sim.CountEntitiesWith<UseSkillBarSlotRequest>(), Is.EqualTo(0));
         }

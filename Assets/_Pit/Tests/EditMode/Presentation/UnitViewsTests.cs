@@ -34,6 +34,9 @@ namespace Pit.Tests.Presentation
     {
         // TestConfig runs 10 ticks per second.
         private const float TickSeconds = 0.1f;
+        // A skill of two hits, this many ticks apart.
+        private const string Twin = "twin";
+        private const int HitInterval = 3;
 
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
@@ -46,7 +49,9 @@ namespace Pit.Tests.Presentation
         [SetUp]
         public void CreateWorld()
         {
-            _sim = new SimTestWorld();
+            var content = new TestContent().Create();
+            content.Skills.Add(new SkillDefinition { Key = Twin, Target = SkillTarget.Enemy, Range = 0.5f, HitCount = 2, HitIntervalTicks = HitInterval, CooldownTicks = 10, DamagePercent = 100 });
+            _sim = new SimTestWorld(content);
             _sim.DisableDecisions();
             _rig = new PresentationRig();
             _frame = new PresentationFrame(_sim, _rig);
@@ -938,6 +943,62 @@ namespace Pit.Tests.Presentation
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
         }
 
+        /// <summary>
+        /// Every blow of a use shows its hit frame in the tick it lands (Plan 06 M6): the first holds it for HitHoldSeconds,
+        /// then the clip winds up again to the second.
+        /// </summary>
+        [Test]
+        public void SecondHit_PlaysAttackAgain()
+        {
+            var rat = StandHeroBelowRat();
+            _sim.Teleport(rat, new float2(6.5f, 5.3f));
+            StartSwing(_hero, rat, impactTicks: 2, hitsLeft: 1, skill: Twin);
+            var attack = _rig.ShippedBodyOf(_sim, _hero).Attack.Frames;
+            var hit = attack[_rig.ShippedBodyOf(_sim, _hero).AttackHitFrame];
+            float start = _now + 1f;
+            DrawAt(start);
+            _sim.Tick();
+            DrawAt(start + TickSeconds);
+            Assert.That(ViewFor(_hero).ClipStart, Is.EqualTo(start).Within(1e-5f), "precondition: the first hit's clip plays");
+
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.True, "precondition: the second hit is to come");
+            float landed = start + 2 * TickSeconds;
+            DrawAt(landed);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(hit), "the first lands");
+            DrawAt(landed + 0.9f * _rig.Config.HitHoldSeconds);
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(hit), "held");
+
+            _sim.Tick();
+            DrawAt(landed + 1.2f * TickSeconds);
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(attack[0]), "winds up again");
+            _sim.Tick();
+            DrawAt(landed + 2.2f * TickSeconds);
+            Assert.That(BodyOf(_hero).sprite, Is.Not.SameAs(hit), "before the second");
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the second landed");
+            DrawAt(landed + (HitInterval + 0.1f) * TickSeconds);
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(hit), "the second lands");
+        }
+
+        /// <summary>A cone lands where it pointed at its start, so its later hits face that way, not the target that walked behind.</summary>
+        [Test]
+        public void ConeSwing_FacesItsDirection()
+        {
+            var rat = StandHeroBelowRat();
+            StartSwing(_hero, rat, impactTicks: 4);
+            var swing = _sim.EntityManager.GetComponentData<Swing>(_hero);
+            // Local -y goes right and down the screen; the rat stands on the other side.
+            swing.Direction = new float2(0f, -1f);
+            _sim.EntityManager.SetComponentData(_hero, swing);
+
+            DrawAt(_now + 1f);
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Right));
+        }
+
         [Test]
         public void CancelledSwing_StopsTheAttackClip()
         {
@@ -1380,11 +1441,11 @@ namespace Pit.Tests.Presentation
         /// A new tick in which <paramref name="unit"/> started a swing at <paramref name="target"/>, as SkillExecutionSystem
         /// starts one; not drawn yet.
         /// </summary>
-        private void StartSwing(Entity unit, Entity target, uint impactTicks)
+        private void StartSwing(Entity unit, Entity target, uint impactTicks, int hitsLeft = 0, string skill = "slash")
         {
             _sim.Tick();
             uint tick = _sim.CurrentTick;
-            _sim.EntityManager.SetComponentData(unit, new Swing { SkillId = new ContentId("slash"), Target = target, StartTick = tick, ImpactTick = tick + impactTicks });
+            _sim.EntityManager.SetComponentData(unit, new Swing { SkillId = new ContentId(skill), Target = target, StartTick = tick, ImpactTick = tick + impactTicks, HitsLeft = hitsLeft });
             _sim.EntityManager.SetComponentEnabled<Swing>(unit, true);
         }
 

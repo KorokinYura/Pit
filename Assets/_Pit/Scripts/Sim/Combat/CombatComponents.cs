@@ -18,33 +18,57 @@ namespace Pit.Sim.Combat
         /// <summary>A projectile landed it, not a swing or an effect.</summary>
         public bool IsShot;
         /// <summary>
-        /// The way the projectile that landed this flew, a unit vector along the ground; zero for what no projectile brought,
-        /// and for a shot whose shooter and target were at one point.
+        /// The way the projectile that landed this flew, a unit vector along the ground; for whom a burst hits beside its target,
+        /// the way from the burst's middle to it. Zero for what no projectile brought, and for a shot whose shooter and target
+        /// were at one point.
         /// </summary>
         public float2 ShotWay;
     }
 
     /// <summary>
     /// A unit's attack or skill between its start and its impact: enabled when the skill is used (its cooldown starts
-    /// then) and disabled once SkillImpactSystem has landed it at <see cref="ImpactTick"/>, or when a manual move order
-    /// cancels it. While it is enabled the unit stands still and starts nothing new. Every unit has one (UnitFactory); it
-    /// leaves with the unit, so a swing never lands after death or recall, and it is not saved.
+    /// then) and disabled once SkillImpactSystem has landed it at <see cref="ImpactTick"/> (its last hit, of several), or when
+    /// a manual move order cancels it. While it is enabled the unit stands still and starts nothing new. Every unit has one
+    /// (UnitFactory); it leaves with the unit, so a swing never lands after death or recall, and it is not saved.
     /// </summary>
     public struct Swing : IComponentData, IEnableableComponent
     {
         public ContentId SkillId;
-        /// <summary>The chosen target of the intent; Self and Group skills ignore it.</summary>
+        /// <summary>
+        /// The chosen target of the intent; Self and Group skills ignore it, EnemiesAround only turns the user to it, and
+        /// EnemiesInCone takes its <see cref="Direction"/> from it. Entity.Null for a use at a place (<see cref="Aim"/>).
+        /// </summary>
         public Entity Target;
+        /// <summary>
+        /// The place an aimed skill used by hand goes to, fixed at the start: every hit of the use lands there or flies there.
+        /// None for every other use.
+        /// </summary>
+        public SkillAim Aim;
         /// <summary>The consumable used up at the start; none for a plain skill.</summary>
         public ContentId ItemId;
+        /// <summary>The tick the skill was used in; for a later hit of several, the tick the hit before it landed in.</summary>
         public uint StartTick;
-        /// <summary>The tick the hit lands in; equal to <see cref="StartTick"/> for an instant skill.</summary>
+        /// <summary>The tick the next hit lands in; equal to <see cref="StartTick"/> for an instant skill.</summary>
         public uint ImpactTick;
         /// <summary>
         /// The level the swing counts at, fixed at its start (SkillLevels.LevelOfUse: a skill's known level; a consumable's
         /// item's EffectPriority, its priority among exclusive effects), so a raise mid-swing changes nothing until the next swing.
         /// </summary>
         public int Level;
+        /// <summary>
+        /// The way an EnemiesInCone skill's cone points, a unit vector along the ground, fixed at the start
+        /// (SkillHits.DirectionOf) wherever the target goes. For another skill used at a place the way from the user to it, which
+        /// only turns the user there (zero with the two on one spot); zero for every other use.
+        /// </summary>
+        public float2 Direction;
+        /// <summary>
+        /// The hits after the next one (at the start SkillBlob.HitCount and the upgrades' extra hits, - 1). Each hit that
+        /// reaches somebody restarts the swing for the next with its own <see cref="StartTick"/> and
+        /// <see cref="ImpactTick"/>; one that reaches nobody ends it.
+        /// </summary>
+        public int HitsLeft;
+        /// <summary>Tiles the user's upgrades add to the skill's AreaRadius, fixed at the start (SkillUpgrades); 0 for none.</summary>
+        public float ExtraAreaRadius;
     }
 
     /// <summary>Event (with SimEvent) created when a unit's health reaches 0; the kill is credited to <see cref="Killer"/>.</summary>
@@ -73,8 +97,9 @@ namespace Pit.Sim.Combat
         /// <summary>A projectile landed it, not a swing or an effect.</summary>
         public bool IsShot;
         /// <summary>
-        /// The way the projectile that landed this flew, a unit vector along the ground; zero for what no projectile brought,
-        /// and for a shot whose shooter and target were at one point.
+        /// The way the projectile that landed this flew, a unit vector along the ground; for whom a burst hits beside its target,
+        /// the way from the burst's middle to it. Zero for what no projectile brought, and for a shot whose shooter and target
+        /// were at one point.
         /// </summary>
         public float2 ShotWay;
         public TeamKind TargetTeam;

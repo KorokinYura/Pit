@@ -29,8 +29,7 @@ namespace Pit.Tests.Support
     {
         public const int SlotCount = 30;
 
-        private readonly WatchedLocation _watched = null!;
-        private readonly TickClock _clock = null!;
+        private readonly Bodies? _bodies;
         // The roster's own: the tests write the world between ticks.
         private readonly WrittenWorldClock _rosterClock = null!;
 
@@ -54,11 +53,16 @@ namespace Pit.Tests.Support
                 Ui = new UiStage(Sim.World);
                 Ui.Config.SlotsPerPage = slotsPerPage;
                 Assets = assets ?? new ContentAssetIndex(new ShippedContent().LoadCatalog());
-                _watched = new WatchedLocation(Sim.World);
-                _clock = new TickClock(Sim.World);
-                Selection = new Selection(Sim.World, _watched, new CharacterPlace(Sim.World), new CharacterHealth(Sim.World));
-                Rejections = new Rejections(Sim.World, _clock);
-                var orders = new CharacterOrders(Sim.World, Orders, _watched);
+                Watched = new WatchedLocation(Sim.World);
+                Clock = new TickClock(Sim.World);
+                Selection = new Selection(Sim.World, Watched, new CharacterPlace(Sim.World), new CharacterHealth(Sim.World));
+                Rejections = new Rejections(Sim.World, Clock);
+                CharacterOrders = new CharacterOrders(Sim.World, Orders, Watched);
+                Rig = new PresentationRig();
+                Projection = new IsoProjection(Rig.Scene);
+                Units = Rig.CreateUnitViews(Sim, Watched, Clock, Projection, out _bodies);
+                Pointer = new WorldPointer(Rig.Scene, Projection, Watched, Units);
+                Aiming = new Aiming(Sim.World, Watched, Selection, CharacterOrders, Controls, Pointer);
                 _rosterClock = new WrittenWorldClock(Sim);
                 var reads = new CharacterReads(Sim.World);
                 Roster = reads.CreateRoster(Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), Load);
@@ -66,7 +70,7 @@ namespace Pit.Tests.Support
                 Reader = reads.CreateBar(Selection, Parts.Looks, Roster);
                 View = Object.Instantiate(Ui.Config.BottomBarPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.SkillTooltip, Parts.Drag);
-                Controller = new BottomBarController(View, Reader, orders, Bar, Assets, Parts.Looks, Ui.CreateStack(), Rejections, Controls, Keys, Ui.Config, Parts.Drag, _clock);
+                Controller = new BottomBarController(View, Reader, CharacterOrders, Aiming, Bar, Assets, Parts.Looks, Ui.CreateStack(), Rejections, Controls, Keys, Ui.Config, Parts.Drag, Clock);
             }
             catch
             {
@@ -85,7 +89,28 @@ namespace Pit.Tests.Support
 
         public ContentAssetIndex Assets { get; } = null!;
 
+        public WatchedLocation Watched { get; } = null!;
+
+        public TickClock Clock { get; } = null!;
+
         public Selection Selection { get; } = null!;
+
+        /// <summary>The field under the bar: its scene, camera and config.</summary>
+        public PresentationRig Rig { get; } = null!;
+
+        public IsoProjection Projection { get; } = null!;
+
+        /// <summary>Drawn only by a test that syncs them (<see cref="AimingStage"/>).</summary>
+        public UnitViews Units { get; } = null!;
+
+        public WorldPointer Pointer { get; } = null!;
+
+        /// <summary>The mouse is over the UI while a test says so.</summary>
+        public TestPointerOverUi OverUi { get; } = new TestPointerOverUi();
+
+        public CharacterOrders CharacterOrders { get; } = null!;
+
+        public Aiming Aiming { get; } = null!;
 
         public Rejections Rejections { get; } = null!;
 
@@ -120,9 +145,21 @@ namespace Pit.Tests.Support
         /// <summary>One frame: what is watched and selected, then the bar.</summary>
         public void Refresh(float now = 0f)
         {
+            Observe(now);
+            DrawBar(now);
+        }
+
+        /// <summary>The frame's first part, the presentation's: what is watched, selected and aimed, and the tick's refusals.</summary>
+        public void Observe(float now)
+        {
             Select();
-            _clock.Observe(now);
+            Clock.Observe(now);
             Rejections.Sync();
+        }
+
+        /// <summary>The frame's second part, the UI's.</summary>
+        public void DrawBar(float now)
+        {
             Controller.Refresh(now);
             Parts.Sync();
         }
@@ -164,7 +201,7 @@ namespace Pit.Tests.Support
 
         public void Click(Component target, PointerEventData.InputButton button = PointerEventData.InputButton.Left)
         {
-            ExecuteEvents.Execute(target.gameObject, Pointer(button), ExecuteEvents.pointerClickHandler);
+            ExecuteEvents.Execute(target.gameObject, PointerEvent(button), ExecuteEvents.pointerClickHandler);
         }
 
         /// <summary>Opens the layout's lock, which is closed at the start.</summary>
@@ -175,13 +212,13 @@ namespace Pit.Tests.Support
 
         public void Hover(Component target)
         {
-            ExecuteEvents.Execute(target.gameObject, Pointer(), ExecuteEvents.pointerEnterHandler);
+            ExecuteEvents.Execute(target.gameObject, PointerEvent(), ExecuteEvents.pointerEnterHandler);
         }
 
         /// <summary>The pointer, pressed on a slot, moves; returns whether letting go there is still a click.</summary>
         public bool BeginDrag(SlotView slot)
         {
-            var pointer = Pointer();
+            var pointer = PointerEvent();
             pointer.eligibleForClick = true;
             ExecuteEvents.Execute(slot.gameObject, pointer, ExecuteEvents.beginDragHandler);
             return pointer.eligibleForClick;
@@ -190,14 +227,14 @@ namespace Pit.Tests.Support
         /// <summary>Lets the drag of a slot go over another slot, as the input module does: the drop, then the drag's end.</summary>
         public void DropOn(SlotView dragged, SlotView target)
         {
-            ExecuteEvents.Execute(target.gameObject, Pointer(), ExecuteEvents.dropHandler);
+            ExecuteEvents.Execute(target.gameObject, PointerEvent(), ExecuteEvents.dropHandler);
             EndDrag(dragged, target.gameObject);
         }
 
         /// <summary>Lets the drag of a slot go over an object, or over nothing.</summary>
         public void EndDrag(SlotView dragged, GameObject? over)
         {
-            var pointer = Pointer();
+            var pointer = PointerEvent();
             pointer.pointerCurrentRaycast = new RaycastResult { gameObject = over };
             ExecuteEvents.Execute(dragged.gameObject, pointer, ExecuteEvents.endDragHandler);
         }
@@ -212,17 +249,21 @@ namespace Pit.Tests.Support
             }
 
             Ui?.Dispose();
+            Units?.Dispose();
+            _bodies?.Dispose();
+            Rig?.Dispose();
             Sim.Dispose();
         }
 
         private void SyncSelection()
         {
-            _watched.Refresh();
+            Watched.Refresh();
             Selection.Sync();
+            Aiming.Sync();
             Roster.Read();
         }
 
-        private PointerEventData Pointer(PointerEventData.InputButton button = PointerEventData.InputButton.Left)
+        private PointerEventData PointerEvent(PointerEventData.InputButton button = PointerEventData.InputButton.Left)
         {
             return new PointerEventData(null) { button = button };
         }

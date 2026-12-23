@@ -177,7 +177,7 @@ namespace Pit.Tests.UI
         [Test]
         public void Card_Bow_ItsShotAfterTheStats()
         {
-            const string shot = "Shoots arrows: 250% of physical attack, range 6, every 3 s";
+            const string shot = "Shoots an arrow: 250% of physical attack, range 6, every 3 s";
             Open(new ShownItem(_stage.ShortBow, place: ItemPlace.Inventory));
 
             AssertBody("Physical bow · Rank 0", "Physical attack 3", shot, "About the Short bow.", "Price 120", "Right click: equip");

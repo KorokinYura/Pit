@@ -70,6 +70,32 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void NextHitFrame_HoldsTheHit_ThenWindsUp_HitFrameAtImpact()
+        {
+            // The hit on frame 2 of 4, 0.5 s to the next, 0.1 s held: frames 0 and 1 share the 0.4 s left.
+            Assert.That(NextHit(0f), Is.EqualTo(2));
+            Assert.That(NextHit(0.09f), Is.EqualTo(2));
+            Assert.That(NextHit(0.11f), Is.EqualTo(0));
+            Assert.That(NextHit(0.29f), Is.EqualTo(0));
+            Assert.That(NextHit(0.31f), Is.EqualTo(1));
+            Assert.That(NextHit(0.49f), Is.EqualTo(1));
+            Assert.That(NextHit(0.5f), Is.EqualTo(2));
+            Assert.That(NextHit(0.65f), Is.EqualTo(3), "after the last hit as after any");
+            Assert.That(NextHit(0.75f), Is.EqualTo(-1));
+
+            int NextHit(float elapsed) => _player.NextHitFrame(4, 2, 10f, elapsed, 0.5f, 0.1f);
+        }
+
+        [Test]
+        public void NextHitFrame_NoTimeBeyondTheHold_ShowsOnlyTheHit()
+        {
+            foreach (float elapsed in new[] { 0f, 0.05f, 0.099f, 0.1f })
+            {
+                Assert.That(_player.NextHitFrame(4, 2, 10f, elapsed, 0.1f, 0.3f), Is.EqualTo(2), $"{elapsed} s");
+            }
+        }
+
+        [Test]
         public void AttackFrame_NoTimeToImpact_StartsAtTheHitFrame()
         {
             Assert.That(_player.AttackFrame(4, 2, 10f, 0f, 0f), Is.EqualTo(2));

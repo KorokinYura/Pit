@@ -47,6 +47,24 @@ namespace Pit.Presentation.Units
             return frame < frameCount ? frame : -1;
         }
 
+        /// <summary>
+        /// The frame of an attack clip that goes on to a use's next hit, <paramref name="elapsed"/> seconds after the hit
+        /// before it: the hit frame for <paramref name="holdSeconds"/> (at most the whole time to the impact), then
+        /// <see cref="AttackFrame"/> from there, so the hit frame shows again exactly at the next impact.
+        /// </summary>
+        public int NextHitFrame(int frameCount, int hitFrame, float framesPerSecond, float elapsed, float secondsToImpact, float holdSeconds)
+        {
+            if (elapsed >= secondsToImpact)
+            {
+                return AttackFrame(frameCount, hitFrame, framesPerSecond, elapsed, secondsToImpact);
+            }
+
+            // The start of a clip without time to its impact is its hit frame.
+            return elapsed < holdSeconds
+                ? AttackFrame(frameCount, hitFrame, framesPerSecond, 0f, 0f)
+                : AttackFrame(frameCount, hitFrame, framesPerSecond, elapsed - holdSeconds, secondsToImpact - holdSeconds);
+        }
+
         private int FramesSince(float framesPerSecond, float elapsed)
         {
             return elapsed > 0f ? Mathf.FloorToInt(elapsed * framesPerSecond) : 0;

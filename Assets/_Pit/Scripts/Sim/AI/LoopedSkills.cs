@@ -1,13 +1,15 @@
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Effects;
 using Pit.Sim.Units;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Sim.AI
 {
     /// <summary>
     /// The looped skill-bar slots of a character on autobattle: the first one worth using now, in slot order, and the target
-    /// its skill is used on.
+    /// its skill is used on; and, for a character that holds back its basic attack, the reach it waits for them at.
     /// </summary>
     internal struct LoopedSkills
     {
@@ -15,7 +17,8 @@ namespace Pit.Sim.AI
         /// The first looped skill-bar slot that is worth using now: a usable skill (a Self buff the character lacks, a Self
         /// heal or mana restore when the character is below its heal or mana threshold, a Group skill of these when any
         /// living member of the group lacks the effect or is below its threshold, an Ally one for a group member in range
-        /// that needs it, or an Enemy skill on the target its reach covers, a shot's line included) or a consumable whose trigger holds (see
+        /// that needs it, or a skill used on enemies on the target its reach covers, a shot's line included; one that hits
+        /// every enemy around or in front too, so a single enemy is enough for it) or a consumable whose trigger holds (see
         /// TryUseConsumable). A unit "lacks" a buff when it holds neither the effect nor one of its exclusive group at the
         /// level the use counts at or higher (DecisionContext.WantsEffect), so a buff the swing start would refuse is skipped
         /// for the next slot. So is a buff that costs mana while there is nothing to fight (IsWorthItsMana).
@@ -63,6 +66,46 @@ namespace Pit.Sim.AI
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// The reach all looped skills used on enemies that nothing refuses but their cooldown
+        /// (SkillUsability.CheckBesidesCooldown) can strike from: the shortest of their ranges, with a clear line when any of
+        /// them needs one. False when there is none, so waiting would bring no strike.
+        /// </summary>
+        public bool TryFindAttackReach(Entity character, ref DecisionContext context, out SkillReach reach)
+        {
+            float range = float.MaxValue;
+            bool needsLine = false;
+            bool isFound = false;
+            var bar = context.SkillBars[character];
+            for (int slot = 0; slot < bar.Length; slot++)
+            {
+                if (!bar[slot].IsLooped || bar[slot].SkillId.IsNone)
+                {
+                    continue;
+                }
+
+                int skillIndex = context.Content.Value.FindSkill(bar[slot].SkillId);
+                if (skillIndex < 0)
+                {
+                    continue;
+                }
+
+                ref var skill = ref context.Content.Value.Skills[skillIndex];
+                if (!skill.IsUsedOnEnemies || context.Usability.CheckBesidesCooldown(character, ref skill, context.Content) != SkillUseResult.None)
+                {
+                    continue;
+                }
+
+                var skillReach = context.ReachOf(character, ref skill);
+                range = math.min(range, skillReach.Range);
+                needsLine |= skillReach.NeedsLine;
+                isFound = true;
+            }
+
+            reach = new SkillReach(range, needsLine);
+            return isFound;
         }
 
         /// <summary>
@@ -123,8 +166,8 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// A Self, Group or Ally skill asks the level the use counts at (the level its buff would land at); an Enemy skill
-        /// needs none.
+        /// A Self, Group or Ally skill asks the level the use counts at (the level its buff would land at); a skill used on
+        /// enemies needs none.
         /// </summary>
         private bool TryChooseSkillTarget(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context, out Entity skillTarget)
         {
@@ -143,6 +186,8 @@ namespace Pit.Sim.AI
                     return TryFindAllyInNeed(character, ref skill, context.Levels.LevelOf(character, ref skill), ref context, out skillTarget);
 
                 case SkillTarget.Enemy:
+                case SkillTarget.EnemiesAround:
+                case SkillTarget.EnemiesInCone:
                     skillTarget = target;
                     return target != Entity.Null && context.ReachOf(character, ref skill).Covers(context.Body(character), context.Body(target), context.Line);
 

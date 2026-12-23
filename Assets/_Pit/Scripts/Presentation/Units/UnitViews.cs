@@ -323,13 +323,18 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// A swing seen for the first time: the attack clip from the swing's start (seconds of ticks already past), facing
-        /// the target's newest position (none for a swing without a target, or with one gone: the facing is kept).
+        /// the target's newest position (none for a swing without a target, or with one gone: the facing is kept), or along
+        /// the swing's direction (a cone's, wherever its target went between two hits, or toward the place it was aimed at).
         /// </summary>
         private void StartAttack(UnitView view, in Swing swing, float2 position, float now, ViewAxes axes)
         {
             var toTarget = Vector2.zero;
             var target = swing.Target;
-            if (_entityManager.Exists(target) && _entityManager.HasComponent<LocalTransform>(target))
+            if (!swing.Direction.Equals(float2.zero))
+            {
+                toTarget = axes.ToView(swing.Direction);
+            }
+            else if (_entityManager.Exists(target) && _entityManager.HasComponent<LocalTransform>(target))
             {
                 // Local to the watched location: the simulation starts swings only on targets in the attacker's location.
                 var targetPosition = _entityManager.GetComponentData<LocalTransform>(target).Position.xy - _watched.Origin;

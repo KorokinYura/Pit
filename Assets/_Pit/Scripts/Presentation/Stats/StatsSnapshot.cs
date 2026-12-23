@@ -4,7 +4,7 @@ using Pit.Sim.Stats;
 
 namespace Pit.Presentation.Stats
 {
-    /// <summary>One character's stats and the three settings of its autobattle.</summary>
+    /// <summary>One character's stats and the four settings of its autobattle.</summary>
     public readonly struct StatsSnapshot : IEquatable<StatsSnapshot>
     {
         public readonly RosterCharacter Character;
@@ -18,7 +18,10 @@ namespace Pit.Presentation.Stats
         public readonly float MinSearchRadius;
         public readonly float MaxSearchRadius;
 
-        public StatsSnapshot(in RosterCharacter character, in StatBlock stats, int healPercent, int manaPercent, float searchRadius, float minSearchRadius, float maxSearchRadius)
+        /// <summary>It doesn't use its basic attack while its looped attack skills cool down.</summary>
+        public readonly bool HoldsBackBasicAttack;
+
+        public StatsSnapshot(in RosterCharacter character, in StatBlock stats, int healPercent, int manaPercent, float searchRadius, float minSearchRadius, float maxSearchRadius, bool holdsBackBasicAttack)
         {
             Character = character;
             Stats = stats;
@@ -27,6 +30,7 @@ namespace Pit.Presentation.Stats
             SearchRadius = searchRadius;
             MinSearchRadius = minSearchRadius;
             MaxSearchRadius = maxSearchRadius;
+            HoldsBackBasicAttack = holdsBackBasicAttack;
         }
 
         public bool Equals(StatsSnapshot other)
@@ -37,7 +41,8 @@ namespace Pit.Presentation.Stats
                 && ManaPercent == other.ManaPercent
                 && SearchRadius == other.SearchRadius
                 && MinSearchRadius == other.MinSearchRadius
-                && MaxSearchRadius == other.MaxSearchRadius;
+                && MaxSearchRadius == other.MaxSearchRadius
+                && HoldsBackBasicAttack == other.HoldsBackBasicAttack;
         }
 
         public override bool Equals(object? obj)
@@ -47,7 +52,7 @@ namespace Pit.Presentation.Stats
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Character, Stats, HealPercent, ManaPercent, SearchRadius);
+            return HashCode.Combine(Character, Stats, HealPercent, ManaPercent, SearchRadius, HoldsBackBasicAttack);
         }
     }
 }

@@ -8,7 +8,8 @@ using Unity.Entities;
 namespace Pit.Presentation.Hits
 {
     /// <summary>
-    /// The newest tick's hits, heals and mana restores in the watched location, read once for everything that shows them.
+    /// The newest tick's hits, landed areas, heals and mana restores in the watched location, read once for everything that
+    /// shows them.
     /// They are there on the frame that first sees the tick and gone on the next; in the hub view there are none. An event
     /// lives one tick, so of a frame that ran several ticks only the last one's are seen. The lists are reused: walk them by
     /// index (a foreach over the interface allocates) and keep none of them past the frame. Reads the world only through
@@ -19,9 +20,11 @@ namespace Pit.Presentation.Hits
         private readonly WatchedLocation _watched;
         private readonly TickClock _clock;
         private readonly EntityQuery _hitQuery;
+        private readonly EntityQuery _areaQuery;
         private readonly EntityQuery _healQuery;
         private readonly EntityQuery _manaQuery;
         private readonly List<HitEvent> _hits = new List<HitEvent>();
+        private readonly List<AreaHitEvent> _areas = new List<AreaHitEvent>();
         private readonly List<HealEvent> _heals = new List<HealEvent>();
         private readonly List<ManaEvent> _restores = new List<ManaEvent>();
 
@@ -31,12 +34,16 @@ namespace Pit.Presentation.Hits
             _clock = clock;
             // Owned by the world and disposed with it.
             _hitQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HitEvent>());
+            _areaQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<AreaHitEvent>());
             _healQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HealEvent>());
             _manaQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ManaEvent>());
         }
 
         /// <summary>The hits, damage over time included (<see cref="HitEvent.IsOverTime"/>).</summary>
         public IReadOnlyList<HitEvent> Hits => _hits;
+
+        /// <summary>The areas that landed, those that hurt nobody included; what one dealt is among <see cref="Hits"/>.</summary>
+        public IReadOnlyList<AreaHitEvent> Areas => _areas;
 
         /// <summary>The heals, regeneration included (<see cref="HealEvent.IsRegeneration"/>).</summary>
         public IReadOnlyList<HealEvent> Heals => _heals;
@@ -48,6 +55,7 @@ namespace Pit.Presentation.Hits
         public void Sync()
         {
             _hits.Clear();
+            _areas.Clear();
             _heals.Clear();
             _restores.Clear();
             if (!_watched.IsLocation || !_clock.IsNewTick)
@@ -59,6 +67,11 @@ namespace Pit.Presentation.Hits
             if (!_hitQuery.IsEmptyIgnoreFilter)
             {
                 ReadHits();
+            }
+
+            if (!_areaQuery.IsEmptyIgnoreFilter)
+            {
+                ReadAreas();
             }
 
             if (!_healQuery.IsEmptyIgnoreFilter)
@@ -80,6 +93,18 @@ namespace Pit.Presentation.Hits
                 if (hit.LocationIndex == _watched.Index)
                 {
                     _hits.Add(hit);
+                }
+            }
+        }
+
+        private void ReadAreas()
+        {
+            using var areas = _areaQuery.ToComponentDataArray<AreaHitEvent>(Allocator.Temp);
+            foreach (var area in areas)
+            {
+                if (area.LocationIndex == _watched.Index)
+                {
+                    _areas.Add(area);
                 }
             }
         }

@@ -21,7 +21,7 @@ namespace Pit.UI.Settings
 
         // A kind's own parts; the others' are left empty on its template.
         [SerializeField]
-        private SettingsSwitch? _switch;
+        private CheckBox? _switch;
         [SerializeField]
         private ChoiceButton[] _choices = Array.Empty<ChoiceButton>();
         [SerializeField]
@@ -39,7 +39,7 @@ namespace Pit.UI.Settings
         private int _drawn = -1;
 
         /// <summary>A switch line's checkbox; null on another kind's.</summary>
-        public SettingsSwitch? Switch => _switch != null ? _switch : null;
+        public CheckBox? Switch => _switch != null ? _switch : null;
 
         /// <summary>A choice line's buttons, those past its options hidden; none on another kind's.</summary>
         public IReadOnlyList<ChoiceButton> Choices => _choices;

@@ -1,5 +1,6 @@
 using Pit.Commands;
 using Pit.Presentation.Map;
+using Pit.Sim.Combat;
 using Pit.Sim.Roster;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -41,12 +42,15 @@ namespace Pit.Presentation.Input
             }
         }
 
-        /// <summary>Uses a skill-bar slot once; <paramref name="seen"/> is what the player saw in it.</summary>
-        public void UseSlot(Entity character, int slot, in SkillBarSlot seen)
+        /// <summary>
+        /// Uses a skill-bar slot once; <paramref name="seen"/> is what the player saw in it, <paramref name="aim"/> the enemy or
+        /// the place pointed at (<see cref="Aiming"/>), if any.
+        /// </summary>
+        public void UseSlot(Entity character, int slot, in SkillBarSlot seen, in SkillAim aim)
         {
             if (TakesOrders(character))
             {
-                _commands.UseSkillBarSlot(character, slot, seen.SkillId, seen.ItemId);
+                _commands.UseSkillBarSlot(character, slot, seen.SkillId, seen.ItemId, aim);
             }
         }
 

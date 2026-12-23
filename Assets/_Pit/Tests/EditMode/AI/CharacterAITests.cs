@@ -213,6 +213,46 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.Exists(rat), Is.False, "the rat is fought to death");
         }
 
+        /// <summary>A looped area skill (Plan 06 M6) waits until the target is within its reach: it isn't swung at nobody on the way.</summary>
+        [Test]
+        public void Autobattle_AreaSkill_NobodyInRadius_WalksOn()
+        {
+            var content = new AreaContent().Add(new TestContent().Create());
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = TargetHealth;
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            var hero = Solo(sim, "arena");
+            sim.PutOnBar(hero, 0, AreaContent.Spin, isLooped: true);
+            sim.SpawnEnemy("rat", "arena", new float2(8.5f, 1.5f));
+            sim.Tick();
+            var start = sim.LocalPosition(hero);
+
+            Assert.That(sim.SkillsSwung(hero, 10), Has.No.Member(Id(AreaContent.Spin)), "nobody around");
+            Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(hero).SkillId, Is.Not.EqualTo(Id(AreaContent.Spin)), "not even tried");
+            Assert.That(sim.LocalPosition(hero).x, Is.GreaterThan(start.x + 0.5f), "it walks to the rat");
+            Assert.That(sim.SkillsSwung(hero, 100), Does.Contain(Id(AreaContent.Spin)), "used once the rat is around it");
+        }
+
+        /// <summary>The shipped Blade storm is worth its use on a single enemy too: autobattle doesn't wait for a crowd.</summary>
+        [Test]
+        public void Autobattle_BladeStorm_OneEnemy_Used()
+        {
+            AssertUsedOnOneRat("blade_storm");
+        }
+
+        /// <summary>The shipped Cleave too, on the target its reach covers.</summary>
+        [Test]
+        public void Autobattle_Cleave_Used()
+        {
+            AssertUsedOnOneRat("cleave");
+        }
+
+        /// <summary>The shipped Double strike too.</summary>
+        [Test]
+        public void Autobattle_DoubleStrike_Used()
+        {
+            AssertUsedOnOneRat("double_strike");
+        }
+
         /// <summary>
         /// The same for a skill tied to a kind of bow (M5): with the Short bow the archer passes over Arcane arrow, looped before
         /// Power shot, and shoots on; with the Rune bow in its hands it is the other way round.
@@ -900,8 +940,7 @@ namespace Pit.Tests.AI
             var sim = new SimTestWorld(content, enemyDecisions: false);
             try
             {
-                sim.Hire("starter", "warrior");
-                archer = sim.Hire("archer", ArcherContent.Archer);
+                archer = sim.HireAfterStarter("archer", ArcherContent.Archer);
                 sim.SendGroup(sim.CreateGroup(archer), "arena");
                 return sim;
             }
@@ -910,6 +949,22 @@ namespace Pit.Tests.AI
                 sim.Dispose();
                 throw;
             }
+        }
+
+        /// <summary>A warrior with a sword that knows the shipped skill and loops it swings it at the one rat near it.</summary>
+        private void AssertUsedOnOneRat(string skill)
+        {
+            var content = new ShippedContent().Create();
+            content.Locations = new TestContent().Create().Locations;
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = TargetHealth;
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            var hero = Solo(sim, "arena");
+            sim.Equip(hero, "rusty_sword", 0);
+            sim.SetKnownLevel(hero, skill, 1);
+            sim.PutOnBar(hero, 0, skill, isLooped: true);
+            sim.SpawnEnemy("rat", "arena", new float2(3.5f, 1.5f));
+
+            Assert.That(sim.SkillsSwung(hero, 50), Does.Contain(Id(skill)));
         }
 
         private ContentId Id(string key)

@@ -248,6 +248,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.DetailsTapSeconds, Is.GreaterThan(0f).And.LessThan(1f));
             Assert.That(config.HealthBarOffset, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.SnapDistance, Is.GreaterThan(0f));
+            Assert.That(config.HitHoldSeconds, Is.GreaterThan(0f), "a blow with another to come shows its hit frame");
             Assert.That(config.CorpseSeconds, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.CorpseFadeSeconds, Is.GreaterThan(0f), "a corpse fades out, it doesn't pop");
             Assert.That(config.ProjectileHeight, Is.GreaterThan(0f), "an arrow flies above the ground");
@@ -392,7 +393,7 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// What lies on the ground layer over a map's floor and its blends, the lowest first, each with the first and the last
-        /// order it uses: the darkness covers the tufts, and a hall's walls hide no path, an item on a path stays seen, and a
+        /// order it uses: the darkness covers the tufts, and a hall's walls hide no path, an item on a path or in an aimed skill's shape stays seen, and a
         /// unit's shadow falls on all of it. What gets an order on this layer goes into this list.
         /// </summary>
         [Test]
@@ -418,6 +419,7 @@ namespace Pit.Tests.Presentation
                 ("darkness past the map", config.EdgeShadeOrder, config.EdgeShadeOrder),
                 ("a hall's walls", config.EdgeWallsOrder, config.EdgeWallsOrder),
                 ("paths", config.PathOrder, config.PathOrder),
+                ("the aimed skill's shape", config.AimOrder, config.AimOrder),
                 ("loot", config.LootOrder, config.LootOrder),
                 ("shadows", config.ShadowOrder, config.ShadowOrder),
             };
@@ -449,6 +451,23 @@ namespace Pit.Tests.Presentation
                     Assert.That(config.PathOrder, Is.GreaterThan(floor.sortingOrder + blendTiles.Count), $"paths sort above {map.name}'s floor and its blends");
                 }
             }
+        }
+
+        /// <summary>The shipped look of the aimed skill's shape: seen, its inside clearer than its edge, red when blocked, its lines thin.</summary>
+        [Test]
+        public void AimLook_FilledIn()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            Assert.That(config.AimFillColor.a, Is.GreaterThan(0f).And.LessThan(config.AimEdgeColor.a), "the ground shows through");
+            Assert.That(config.AimRangeColor.a, Is.GreaterThan(0f));
+            Assert.That(config.AimBlockedColor.a, Is.GreaterThan(0f));
+            Assert.That(config.AimBlockedColor.r, Is.GreaterThan(config.AimBlockedColor.g * 2f).And.GreaterThan(config.AimBlockedColor.b * 2f), "red");
+            Assert.That(config.AimEdgeWidth, Is.GreaterThan(0f).And.LessThan(0.25f));
+            Assert.That(config.AimRangeWidth, Is.GreaterThan(0f).And.LessThanOrEqualTo(config.AimEdgeWidth), "the thinnest line");
+            // A tile across the screen is 1 by 0.5 units: a line that runs flat is its ground width times sqrt(2) / 4.
+            float pixelsPerUnit = 1080f / (2f * config.MaxZoom);
+            Assert.That(config.AimRangeWidth * Mathf.Sqrt(2f) / 4f * pixelsPerUnit, Is.GreaterThanOrEqualTo(1f), "never less than a pixel at 1080p");
+            Assert.That(config.AimSegments, Is.GreaterThanOrEqualTo(32), "round");
         }
 
         /// <summary>

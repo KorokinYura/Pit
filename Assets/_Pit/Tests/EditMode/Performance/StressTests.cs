@@ -8,6 +8,7 @@ using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
+using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.PixelFont;
@@ -81,12 +82,36 @@ namespace Pit.Tests.Performance
         private const int SlowestTicks = MeasuredTicks / 100;
         private const int EnemiesPerSpreadLocation = 40;
         private const int TanksPerSpreadLocation = 4;
+        /// <summary>Tanks a location where the characters' decisions are to weigh in the tick.</summary>
+        private const int ManyTanks = 20;
         // The same 44 units a location, so many of them characters that many bows shoot at once.
         private const int EnemiesPerArcherLocation = 24;
         private const int ArchersPerLocation = 20;
         // What makes the provoked shooting crowd the case it is, about half of what was counted (100 and 266 on average, 2026-12-22).
         private const double FewestCrowdArrows = 50.0;
         private const double FewestFarChasers = 130.0;
+
+        // What makes the area crowds the cases they are, about half of what was counted (measurements.md, 2026-12-23).
+        private const int FewestAreas = 520;
+        private const int FewestSecondSpins = 120;
+        private const int FewestSecondStrikes = 54;
+        private const int FewestBursts = 680;
+        private const double FewestBurstingCrowdArrows = 56.0;
+        private const double FewestBurstingFarChasers = 139.0;
+        private const int FewestDenseAreas = 100;
+        private const int FewestDenseSecondSpins = 27;
+        private const int FewestDenseSecondStrikes = 8;
+        // The bursting crowd of many tanks that hold their basic attack back.
+        private const int FewestHeldBackBursts = 2550;
+        private const int FewestHeldBackHitsBeyondOne = 970;
+        private const double FewestHeldBackArrows = 27.0;
+        private const double FewestHeldBackFarChasers = 61.0;
+        // The enemies the areas hit beyond one each, half of the count too. Not a floor on the enemies an area hits on
+        // average: in the spread crowd that is 1.37, whose half a skill that hits a single enemy passes. Beyond one each such
+        // a skill counts nothing, so half of the count still tells the two apart.
+        private const int FewestHitsBeyondOne = 190;
+        private const int FewestBurstHitsBeyondOne = 610;
+        private const int FewestDenseHitsBeyondOne = 235;
 
         private readonly int2 _locationSize = new int2(30, 30);
         private readonly EquipmentLayout _layout = default;
@@ -138,7 +163,7 @@ namespace Pit.Tests.Performance
         [Test]
         public void WalledLocations_500Units_WithBows_TickUnderCeiling()
         {
-            var run = new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, archers: true, provoked: true);
+            var run = new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, provoked: true, arms: Bows());
 
             double millisecondsPerTick = run.Measure();
 
@@ -163,8 +188,8 @@ namespace Pit.Tests.Performance
             var runs = new[]
             {
                 (Name: "melee", Run: new CrowdRun(12, EnemiesPerArcherLocation, ArchersPerLocation, _locationSize, walled: true), Archers: false),
-                (Name: "with bows", Run: new CrowdRun(12, EnemiesPerArcherLocation, ArchersPerLocation, _locationSize, walled: true, archers: true), Archers: true),
-                (Name: "with bows, few archers and every rat provoked", Run: new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, archers: true, provoked: true), Archers: true),
+                (Name: "with bows", Run: new CrowdRun(12, EnemiesPerArcherLocation, ArchersPerLocation, _locationSize, walled: true, arms: Bows()), Archers: true),
+                (Name: "with bows, few archers and every rat provoked", Run: new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, provoked: true, arms: Bows()), Archers: true),
             };
             foreach (var (name, run, archers) in runs)
             {
@@ -184,6 +209,125 @@ namespace Pit.Tests.Performance
             }
         }
 
+        /// <summary>
+        /// The walled crowd with the shipped area skills: every tank loops Blade storm, which spins twice, and Cleave, every
+        /// second one Double strike too, among rats that outlive several blows. Prints what landed and the slowest ticks with
+        /// their damage requests.
+        /// </summary>
+        [Test]
+        public void WalledLocations_500Units_AreaSkills_TickUnderCeiling()
+        {
+            var run = AreaCrowd();
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("12 walled locations with area skills", run, millisecondsPerTick);
+            PrintAreaHits(run);
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
+            Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestAreas), "areas landed");
+            Assert.That(run.AreaHits.HitsBeyondOne, Is.GreaterThan(FewestHitsBeyondOne), "enemies hit by the areas beyond one each");
+            Assert.That(run.SecondSpins, Is.GreaterThan(FewestSecondSpins), "second spins hit somebody");
+            Assert.That(run.SecondStrikes, Is.GreaterThan(FewestSecondStrikes), "second blows of Double strike landed");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The bursting crowd with as many units, nearly half of them tanks, that all hold their basic attack back (Plan 06 M6
+        /// Task 7): each of their decisions also looks for the reach they wait at, and with bows for a clear line. Few tanks
+        /// would hide that cost behind the rats'.
+        /// </summary>
+        [Test]
+        public void WalledLocations_500Units_BurstingShotsHeldBack_TickUnderCeiling()
+        {
+            var run = BurstingCrowd(ArchersPerLocation, holdsBack: true, EnemiesPerArcherLocation);
+
+            double millisecondsPerTick = run.Measure();
+
+            Print($"12 walled locations with bursting shots, {ArchersPerLocation} tanks each, basic attacks held back", run, millisecondsPerTick);
+            PrintAreaHits(run);
+            PrintRequests(run);
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
+            Assert.That(run.BasicAttacks, Is.Zero, "no tank shot its basic attack");
+            Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestHeldBackBursts), "shots burst");
+            Assert.That(run.AreaHits.HitsBeyondOne, Is.GreaterThan(FewestHeldBackHitsBeyondOne), "enemies hit by the bursts beyond one each");
+            Assert.That(run.Flying.Average(), Is.GreaterThan(FewestHeldBackArrows), "arrows in the air");
+            Assert.That(run.FarChasers.Average(), Is.GreaterThan(FewestHeldBackFarChasers), "enemies walking after an attacker beyond their aggro range");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// What holding the basic attack back costs, system by system, with <see cref="ManyTanks"/> tanks a location: the swords
+        /// and the bursting bows, whose reach needs a line to check, each with the setting on and off.
+        /// </summary>
+        [Test]
+        public void HeldBackCrowds_BySystem_Printed()
+        {
+            foreach (bool holdsBack in new[] { false, true })
+            {
+                foreach (var (name, run) in new[] { ("area skills", AreaCrowd(ManyTanks, holdsBack)), ("bursting shots", BurstingCrowd(ManyTanks, holdsBack)) })
+                {
+                    var splits = new List<Dictionary<string, double>>();
+
+                    double millisecondsPerTick = run.Measure(splits);
+                    var average = Sum(splits);
+
+                    Print($"by system: 12 walled locations, {ManyTanks} tanks each, {name}, basic attacks {(holdsBack ? "held back" : "used")} (jobs completed after each system, so slower than a plain tick)", run, millisecondsPerTick);
+                    TestContext.WriteLine($"[Stress]   {run.BasicAttacks} basic attacks; average ms per tick: {Split(average, MeasuredTicks)}; of it {Striking(average, MeasuredTicks)}");
+                    Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(0), "areas landed");
+                    Assert.That(run.BasicAttacks > 0, Is.EqualTo(!holdsBack), name);
+                }
+            }
+        }
+
+        /// <summary>
+        /// The crowd of <see cref="WalledLocations_500Units_WithBows_TickUnderCeiling"/> whose tanks also loop Power shot with
+        /// Bursting shot known, so shots burst among the rats that chase them; the rats are tougher, so that as many
+        /// still chase. Prints the bursts, their hits and the slowest ticks with their damage requests (the provoked rats'
+        /// scratches among them).
+        /// </summary>
+        [Test]
+        public void WalledLocations_500Units_BurstingShots_TickUnderCeiling()
+        {
+            var run = BurstingCrowd();
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("12 walled locations with bursting shots", run, millisecondsPerTick);
+            PrintAreaHits(run);
+            PrintRequests(run);
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
+            Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestBursts), "shots burst");
+            Assert.That(run.AreaHits.HitsBeyondOne, Is.GreaterThan(FewestBurstHitsBeyondOne), "enemies hit by the bursts beyond one each");
+            Assert.That(run.Flying.Average(), Is.GreaterThan(FewestBurstingCrowdArrows), "arrows in the air");
+            Assert.That(run.FarChasers.Average(), Is.GreaterThan(FewestBurstingFarChasers), "enemies walking after an attacker beyond their aggro range");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>The three area crowds system by system: where the average tick's time goes and that of the slowest ticks.</summary>
+        [Test]
+        public void AreaSkillCrowds_BySystem_Printed()
+        {
+            foreach (var (name, run) in new[] { ("12 walled locations, area skills", AreaCrowd()), ("12 walled locations, bursting shots", BurstingCrowd()), ("1 crowded location, area skills", DenseAreaCrowd()) })
+            {
+                var splits = new List<Dictionary<string, double>>();
+
+                double millisecondsPerTick = run.Measure(splits);
+                var average = Sum(splits);
+                int[] slowest = run.SlowestFirst.Take(SlowestTicks).ToArray();
+                var slow = Sum(slowest.Select(tick => splits[tick]));
+
+                Print($"by system: {name} (jobs completed after each system, so slower than a plain tick)", run, millisecondsPerTick);
+                PrintAreaHits(run);
+                TestContext.WriteLine($"[Stress]   average ms per tick: {Split(average, MeasuredTicks)}; of it {Striking(average, MeasuredTicks)}");
+                TestContext.WriteLine($"[Stress]   average ms per slow tick (the {slowest.Length} slowest): {Split(slow, slowest.Length)}; of it {Striking(slow, slowest.Length)}");
+                Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(0), "areas landed");
+                run.AssertTanksFoughtThroughout();
+            }
+        }
+
         [Test]
         public void OneCrowdedLocation_200Units_TickUnderCeiling()
         {
@@ -193,6 +337,27 @@ namespace Pit.Tests.Performance
 
             Print("1 crowded location", run, millisecondsPerTick);
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The one crowded location with the tanks of the area crowd: the most enemies around each of them, so the most damage
+        /// requests an area.
+        /// </summary>
+        [Test]
+        public void OneCrowdedLocation_200Units_AreaSkills_TickUnderCeiling()
+        {
+            var run = DenseAreaCrowd();
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("1 crowded location with area skills", run, millisecondsPerTick);
+            PrintAreaHits(run);
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestDenseAreas), "areas landed");
+            Assert.That(run.AreaHits.HitsBeyondOne, Is.GreaterThan(FewestDenseHitsBeyondOne), "enemies hit by the areas beyond one each");
+            Assert.That(run.SecondSpins, Is.GreaterThan(FewestDenseSecondSpins), "second spins hit somebody");
+            Assert.That(run.SecondStrikes, Is.GreaterThan(FewestDenseSecondStrikes), "second blows of Double strike landed");
             run.AssertTanksFoughtThroughout();
         }
 
@@ -321,9 +486,9 @@ namespace Pit.Tests.Performance
         /// <summary>
         /// The same field, measured system by system: the path searches per tick (searches, closed cells, partial and failed
         /// paths; average and most), where the tick's time goes (average and the worst tick), and what partial paths do to a
-        /// long order: each walker put on a corner of the field (the walkable cell nearest it) and ordered once to the
-        /// opposite one, then ticked until every order ended or <see cref="BigFieldRun.LongOrderTicks"/> passed. Every walker
-        /// must arrive within that limit: a walker left short fails the test instead of only being printed.
+        /// long order: each walker put on one of the walkers' cells by the field's corners and ordered once to the one
+        /// farthest from it, then ticked until every order ended or <see cref="BigFieldRun.LongOrderTicks"/> passed. Every
+        /// walker must arrive within that limit: a walker left short fails the test instead of only being printed.
         /// </summary>
         [Test]
         public void BigField_PathSearchesPerTick_Printed()
@@ -1237,6 +1402,139 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
+        /// 50 areas landing in every tick, harder than any fight: 25 geared warriors, each with a shipped ring or a cone, the
+        /// cones turning through every way, and a burst, among hits that would leave trails. The rig's limits are
+        /// raised over the shipped ones, which a few ticks of this would fill, so every area and star really starts in every
+        /// tick; the shipped limit filled is <see cref="HitEffects_50Fighting_SyncUnderCeiling"/>'s. At the game's cadence
+        /// <see cref="CombatEvents.Sync"/> and <see cref="HitEffects.Sync"/> are timed together, nothing else. Once warm
+        /// neither allocates.
+        /// </summary>
+        [Test]
+        public void HitEffects_50Areas_SyncUnderCeiling()
+        {
+            const int warriorCount = 25;
+            const int areasPerTick = 2 * warriorCount;
+            const int warmUpTicks = 30;
+            const int measuredTicks = 100;
+            const int allocationTicks = 10;
+            const int sturdyHealth = 10_000_000;
+            const float turnPerArea = 0.4f;
+            // Eight ticks of 50 areas and a star, blood and dust for each of 25 hits: more than any clip lasts.
+            const int unreachedMax = 1000;
+            var content = new CrowdedContent().Create(1, 1, _locationSize);
+            content.Locations.Find(location => location.Key == "crowd0").SpawnZones.Clear();
+            using var sim = new SimTestWorld(content, decisions: false);
+            using var rig = new PresentationRig();
+            rig.Config.HitEffectMax = unreachedMax;
+            rig.Config.HitDebrisMax = unreachedMax;
+            sim.Tick();
+            sim.ActiveCharacterLimit = warriorCount;
+            var warriors = HireGeared(sim, warriorCount);
+            var group = sim.CreateGroup(warriors);
+            sim.SendGroup(group, "crowd0");
+            sim.Observe(group);
+            TickUntilUnitCount(sim, "crowd0", warriorCount);
+            for (int i = 0; i < warriorCount; i++)
+            {
+                sim.Teleport(warriors[i], new float2(4f + 4f * (i % 5), 4f + 4f * (i / 5)));
+                sim.EntityManager.SetComponentData(warriors[i], new Health { Current = sturdyHealth });
+            }
+
+            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
+            var area = sim.EntityManager.CreateArchetype(typeof(AreaHitEvent), typeof(SimEvent));
+            // No MapView: the crowd locations are not in the shipped catalog.
+            var watched = new WatchedLocation(sim.World);
+            var clock = new TickClock(sim.World);
+            var events = new CombatEvents(sim.World, watched, clock);
+            var projection = new IsoProjection(rig.Scene);
+            using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
+            using var ownedBodies = bodies;
+            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Scene, rig.Config, rig.Destroyer);
+
+            var frameMs = new List<double>();
+            var tickFrameMs = new List<double>();
+            int frame = 0;
+            int landed = 0;
+            // These clips leave their first frame within half a tick, so on a tick's frame whatever shows it has just started.
+            var areaStarts = Enumerable.Range(0, SkillAsset.DrawnConeWays).Select(way => rig.Assets.ConeClip(new ContentId("cleave"), way)!.Frames[0]).ToHashSet();
+            areaStarts.Add(rig.Assets.AreaClip(new ContentId("blade_storm"))!.Frames[0]);
+            areaStarts.Add(rig.Assets.AreaClip(new ContentId("power_shot"))!.Frames[0]);
+            var starStarts = new HashSet<UnityEngine.Sprite> { rig.Config.HitEffects.Impact.Frames[0] };
+            int mostActive = 0;
+            for (int tick = 0; tick < warmUpTicks + measuredTicks + allocationTicks; tick++)
+            {
+                bool isMeasured = tick >= warmUpTicks && tick < warmUpTicks + measuredTicks;
+                bool isAllocationChecked = tick >= warmUpTicks + measuredTicks;
+                for (int i = 0; i < warriorCount; i++)
+                {
+                    sim.RequestDamage(warriors[i], 1, source: warriors[(i + 1) % warriorCount]);
+                }
+
+                sim.Tick();
+                // As the tick would have left them: the next one takes them away.
+                for (int i = 0; i < warriorCount; i++)
+                {
+                    Land(warriors[i], (i + tick) % 2 == 0 ? "blade_storm" : "cleave");
+                    Land(warriors[i], "power_shot");
+                }
+
+                bool isTickFrame = true;
+                for (; frame * ticksPerSecond < (tick + 1) * FramesPerSecond; frame++, isTickFrame = false)
+                {
+                    float now = (float)frame / FramesPerSecond;
+                    watched.Refresh();
+                    clock.Observe(now);
+                    if (isAllocationChecked)
+                    {
+                        Assert.That(() => events.Sync(), Is.Not.AllocatingGCMemory(), $"the events' read, tick {tick}, frame {frame}");
+                        views.Sync(now);
+                        Assert.That(() => effects.Sync(now), Is.Not.AllocatingGCMemory(), $"tick {tick}, frame {frame}");
+                        continue;
+                    }
+
+                    double ms = MeasureMs(() => events.Sync());
+                    views.Sync(now);
+                    ms += MeasureMs(() => effects.Sync(now));
+                    if (isMeasured)
+                    {
+                        frameMs.Add(ms);
+                        mostActive = Math.Max(mostActive, effects.ActiveCount);
+                        if (isTickFrame)
+                        {
+                            tickFrameMs.Add(ms);
+                            Assert.That(CountDrawn(areaStarts), Is.EqualTo(areasPerTick), $"areas started in tick {tick}");
+                            Assert.That(CountDrawn(starStarts), Is.EqualTo(warriorCount), $"stars started in tick {tick}");
+                        }
+                    }
+                }
+            }
+
+            double average = frameMs.Average();
+            TestContext.WriteLine($"[Stress] hit effects of {areasPerTick} areas and {warriorCount} stars started every tick (up to {mostActive} effects on screen), {frameMs.Count} frames at {FramesPerSecond} a second: {average:F3} ms per sync with the events' read, worst {frameMs.Max():F3} ms; the {tickFrameMs.Count} frames with a new tick: {tickFrameMs.Average():F3} ms");
+            Assert.That(mostActive, Is.LessThan(unreachedMax), "no effect was left out");
+            Assert.That(average, Is.LessThan(ViewSyncCeilingMs));
+
+            int CountDrawn(HashSet<UnityEngine.Sprite> sprites)
+            {
+                return rig.Scene.ViewRoot.GetComponentsInChildren<UnityEngine.SpriteRenderer>().Count(renderer => sprites.Contains(renderer.sprite));
+            }
+
+            void Land(Entity warrior, string skill)
+            {
+                math.sincos(turnPerArea * landed++, out float y, out float x);
+                sim.EntityManager.SetComponentData(sim.EntityManager.CreateEntity(area), new AreaHitEvent
+                {
+                    Source = warrior,
+                    SkillId = new ContentId(skill),
+                    IsShot = skill == "power_shot",
+                    LocationIndex = watched.Index,
+                    Position = sim.EntityManager.GetComponentData<LocalTransform>(warrior).Position.xy,
+                    Direction = skill == "cleave" ? new float2(x, y) : float2.zero,
+                });
+            }
+        }
+
+        /// <summary>
         /// The path lines of 50 walkers on long paths (All): each has 20 waypoints, about 100 cells of path in four legs up and
         /// down a 30×30 location, and walks toward its first one every tick (the simulation's movement off, so the path stays
         /// as written), so its drawn feet move in every frame and only the segment from the feet is laid again. At the game's
@@ -1268,6 +1566,101 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress] path lines of {PathWalkers} walkers, every goal moved each tick, {run.Vertices} vertices drawn: {run.WholeFrameMs.Count} frames laying every line whole, {average:F3} ms per PathLines.Sync, worst {run.WholeFrameMs.Max():F3} ms; the other {run.OtherFrameMs.Count} frames {run.OtherFrameMs.Average():F3} ms; {run.FullRebuilds - run.WholeBeforeMeasured} whole builds in the measured frames");
             Assert.That(run.FullRebuilds - run.WholeBeforeMeasured, Is.EqualTo(PathWalkers * run.WholeFrameMs.Count), "the first frame after each tick laid every line whole");
             Assert.That(average, Is.LessThan(PathLinesWholeCeilingMs));
+        }
+
+        /// <summary>
+        /// The aimed skill's shape at its dearest: the shipped Fireball on the shipped field (<see cref="BigFieldRun"/>), its user
+        /// walking up and down beside a wall, so its drawn feet move in every frame, and the cursor before the wall in one frame
+        /// and on the open side in the next, so every frame casts a ray and lays the whole mesh again, half of them blocked. At
+        /// the game's cadence <see cref="AimShape.Sync"/> alone is timed, its average held under <see cref="ViewSyncCeilingMs"/>.
+        /// </summary>
+        [Test]
+        public void AimShape_ShotWhileWalking_SyncUnderCeiling()
+        {
+            const string shot = "fireball";
+            const int warmUpTicks = 5;
+            const int measuredTicks = 40;
+            // Half a walk up or down: so many ticks, this many cells each.
+            const int legTicks = 6;
+            const float step = 0.05f;
+            const float cursorDistance = 4f;
+            using var run = new BigFieldRun();
+            var sim = run.Sim;
+            var user = run.Walkers[0];
+            sim.SetKnownLevel(user, shot, 1);
+            sim.PutOnBar(user, 0, shot);
+            sim.DisableDecisions();
+            using var rig = new PresentationRig();
+            rig.Config.AimSegments = new ShippedPresentation().LoadConfig().AimSegments;
+            var watched = new WatchedLocation(sim.World);
+            var clock = new TickClock(sim.World);
+            var projection = new IsoProjection(rig.Scene);
+            using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
+            using var ownedBodies = bodies;
+            var selection = new Selection(sim.World, watched, new CharacterPlace(sim.World), new CharacterHealth(sim.World));
+            var pointer = new WorldPointer(rig.Scene, projection, watched, views);
+            var aiming = new Aiming(sim.World, watched, selection, new CharacterOrders(sim.World, new RecordingCommandSender(), watched), new Controls(), pointer);
+            var reader = new AimedPlaceReader(sim.World, watched, views, projection, pointer, aiming);
+            using var shape = new AimShape(reader, projection, rig.Scene, rig.Config, rig.Destroyer);
+            float frameSeconds = 1f / FramesPerSecond;
+            int framesPerTick = FramesPerSecond / sim.GetSingleton<SimConfig>().TicksPerSecond;
+            var frameMs = new List<double>();
+            int blocked = 0;
+            int rebuildsBefore = 0;
+            float now = 100f;
+            for (int tick = 0; tick < warmUpTicks + measuredTicks; tick++)
+            {
+                if (tick == warmUpTicks)
+                {
+                    rebuildsBefore = shape.Rebuilds;
+                }
+
+                int leg = tick % (2 * legTicks);
+                float along = step * (leg < legTicks ? leg : (2 * legTicks) - leg);
+                var place = run.BesideWall + new float2(0f, along - (0.5f * step * legTicks));
+                sim.Teleport(user, place);
+                sim.Tick();
+                for (int frame = 0; frame < framesPerTick; frame++, now += frameSeconds)
+                {
+                    watched.Refresh();
+                    clock.Observe(now);
+                    views.Sync(now);
+                    selection.Sync();
+                    if (!aiming.IsOn)
+                    {
+                        Assert.That(selection.TrySelect(user), Is.True, "precondition: the walker can be selected");
+                        aiming.Begin(user, 0, sim.EntityManager.GetBuffer<SkillBarSlot>(user, true)[0]);
+                    }
+
+                    aiming.Sync();
+                    PointAt(place, isWall: frame % 2 == 0);
+                    double ms = MeasureMs(shape.Sync);
+                    Assert.That(reader.TryRead(out var aimed), Is.True, "the shot is aimed in every frame");
+                    if (tick >= warmUpTicks)
+                    {
+                        frameMs.Add(ms);
+                        blocked += aimed.IsBlocked ? 1 : 0;
+                    }
+                }
+            }
+
+            int rebuilds = shape.Rebuilds - rebuildsBefore;
+            double average = frameMs.Average();
+            TestContext.WriteLine($"[Stress] an aimed {shot} on the shipped field, its user and the cursor moving, {shape.Mesh!.vertexCount} vertices: {frameMs.Count} frames at {FramesPerSecond} a second, {blocked} blocked: {average:F3} ms per AimShape.Sync, worst {frameMs.Max():F3} ms, {rebuilds} rebuilds");
+            Assert.That(rebuilds, Is.EqualTo(frameMs.Count), "every frame laid the shape again");
+            Assert.That(blocked, Is.EqualTo(frameMs.Count / 2), "blocked before the wall, clear on the open side");
+            Assert.That(average, Is.LessThan(ViewSyncCeilingMs));
+            foreach (bool isWall in new[] { true, false })
+            {
+                PointAt(run.BesideWall, isWall);
+                Assert.That(() => shape.Sync(), Is.Not.AllocatingGCMemory(), isWall ? "blocked" : "clear");
+            }
+
+            void PointAt(float2 from, bool isWall)
+            {
+                var target = from + new float2(isWall ? cursorDistance : -cursorDistance, 0f);
+                aiming.Point(rig.ToScreen(projection.ToView(target)), isOverUi: false);
+            }
         }
 
         /// <summary>Times <see cref="PathLines.Sync"/> for <see cref="PathWalkers"/> walkers on long paths, every frame, and apart the first frame after each tick.</summary>
@@ -1779,14 +2172,83 @@ namespace Pit.Tests.Performance
         private string Named(Dictionary<string, double> msBySystem, int ticks)
         {
             var systems = new[] { nameof(ToggleUpkeepSystem), nameof(RegenerationSystem), nameof(ApplyEffectSystem), nameof(EffectTickSystem), nameof(RecalculateStatsSystem) };
-            return string.Join(", ", systems.Select(system => $"{system} {msBySystem.Single(entry => entry.Key.Split('.').Last() == system).Value / ticks:F4}"));
+            return TimesOf(systems, msBySystem, ticks);
         }
 
         /// <summary>The systems that decide, walk and shoot (Plan 06 M5), as <see cref="Split"/> prints them.</summary>
         private string Shooting(Dictionary<string, double> msBySystem, int ticks)
         {
             var systems = new[] { nameof(CharacterDecisionSystem), nameof(EnemyDecisionSystem), nameof(UnitMovementSystem), nameof(SkillExecutionSystem), nameof(SkillImpactSystem), nameof(ProjectileFlightSystem) };
+            return TimesOf(systems, msBySystem, ticks);
+        }
+
+        /// <summary>The systems that start swings and land their hits (Plan 06 M6), as <see cref="Split"/> prints them.</summary>
+        private string Striking(Dictionary<string, double> msBySystem, int ticks)
+        {
+            var systems = new[] { nameof(CharacterDecisionSystem), nameof(SkillExecutionSystem), nameof(SkillImpactSystem), nameof(ProjectileFlightSystem), nameof(ApplyDamageSystem) };
+            return TimesOf(systems, msBySystem, ticks);
+        }
+
+        /// <summary>The systems of these names, in this order, as "name ms".</summary>
+        private string TimesOf(string[] systems, Dictionary<string, double> msBySystem, int ticks)
+        {
             return string.Join(", ", systems.Select(system => $"{system} {msBySystem.Single(entry => entry.Key.Split('.').Last() == system).Value / ticks:F4}"));
+        }
+
+        /// <summary>The walled crowd whose tanks loop the area skills in melee.</summary>
+        private CrowdRun AreaCrowd(int tanks = TanksPerSpreadLocation, bool holdsBack = false)
+        {
+            return new CrowdRun(12, EnemiesPerSpreadLocation, tanks, _locationSize, walled: true, arms: Swords(holdsBack));
+        }
+
+        /// <summary>The provoked shooting crowd whose tanks loop Power shot that bursts.</summary>
+        private CrowdRun BurstingCrowd(int tanks = TanksPerSpreadLocation, bool holdsBack = false, int enemies = EnemiesPerSpreadLocation)
+        {
+            return new CrowdRun(12, enemies, tanks, _locationSize, walled: true, provoked: true, arms: BurstingBows(holdsBack));
+        }
+
+        /// <summary>The one crowded location whose tanks loop the area skills in melee.</summary>
+        private CrowdRun DenseAreaCrowd()
+        {
+            return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: Swords());
+        }
+
+        /// <summary>The shipped area skills in melee; the rats survive several blows, so one hit by a first spin is there for the second.</summary>
+        private CrowdArms Swords(bool holdsBack = false)
+        {
+            return new CrowdArms
+            {
+                Weapon = "iron_sword",
+                Looped = new[] { "blade_storm", "cleave" },
+                LoopedByEverySecond = new[] { "double_strike" },
+                Upgrades = new[] { "second_spin" },
+                HoldsBackBasicAttack = holdsBack,
+                RatMaxHp = 300,
+            };
+        }
+
+        /// <summary>A bow and its basic shot; an arrow takes about a tenth of a rat's health.</summary>
+        private CrowdArms Bows()
+        {
+            return new CrowdArms { Weapon = BowContent.ShortBow, RatMaxHp = 1000 };
+        }
+
+        /// <summary>The bow with a Power shot that bursts; the rats survive so much longer that as many still chase as with plain bows.</summary>
+        private CrowdArms BurstingBows(bool holdsBack)
+        {
+            return new CrowdArms
+            {
+                Weapon = BowContent.ShortBow,
+                Looped = new[] { ArcherContent.PowerShot },
+                Upgrades = new[] { ArcherContent.BurstingShot },
+                HoldsBackBasicAttack = holdsBack,
+                RatMaxHp = 2500,
+            };
+        }
+
+        private void PrintAreaHits(CrowdRun run)
+        {
+            TestContext.WriteLine($"[Stress]   {run.DescribeAreaHits(SlowestTicks)}");
         }
 
         private Dictionary<string, double> Sum(IEnumerable<Dictionary<string, double>> splits)
@@ -1883,9 +2345,9 @@ namespace Pit.Tests.Performance
         /// Four groups of four warriors fight in four zones (the first rat zone, the first and last wolf zones and the first
         /// bandit zone in content order), each teleported onto its zone's cells nearest the zone's middle. Four walkers form
         /// the watched group in manual control (only the watched group keeps manual orders), one starting in each of those
-        /// zones; every <see cref="OrderIntervalTicks"/> ticks each is ordered to the field's corner farthest from it (the
-        /// walkable cell nearest that corner), so its paths are as long as the field allows and replanned every
-        /// RepathIntervalTicks.
+        /// zones; every <see cref="OrderIntervalTicks"/> ticks each is ordered to the one of four cells by the field's
+        /// corners that is farthest from it, so its paths are nearly as long as the field allows and replanned every
+        /// RepathIntervalTicks. The cells are fixed, so a repainted border doesn't send the walkers another way.
         /// </summary>
         private sealed class BigFieldRun : IDisposable
         {
@@ -1904,6 +2366,12 @@ namespace Pit.Tests.Performance
             private const string Bow = "short_bow";
 
             private readonly SimTestWorld _sim;
+            /// <summary>
+            /// Where the walkers are sent, by the field's near, right, top and left corner: the walkable cells nearest them
+            /// when visual pass M3 painted the forest (2026-12-23). Moving one changes the case: which cell is farthest, and so
+            /// how often the walkers search the long way around the bandit camp's fence to the top one.
+            /// </summary>
+            private readonly int2[] _cornerCells = { new int2(0, 0), new int2(187, 10), new int2(193, 194), new int2(11, 188) };
             private readonly float2[] _corners;
             private readonly string[] _zoneNames;
             private readonly Entity[] _fighters;
@@ -1958,6 +2426,7 @@ namespace Pit.Tests.Performance
                     };
                     var zoneCells = zones.Select(NearestMiddleFirst).ToArray();
                     _corners = Corners(field);
+                    BesideWall = OpenSideOfAWall(field);
                     _zoneNames = zones.Select(zone => zone.Enemy).ToArray();
 
                     var stopwatch = Stopwatch.StartNew();
@@ -2041,6 +2510,15 @@ namespace Pit.Tests.Performance
                 }
             }
 
+            /// <summary>For a test that measures something else on the field than its ticks.</summary>
+            public SimTestWorld Sim => _sim;
+
+            /// <summary>The watched group's characters, on manual control.</summary>
+            public IReadOnlyList<Entity> Walkers => _walkers;
+
+            /// <summary>The middle of a cell with a blocked one two cells along x and open ground the other way.</summary>
+            public float2 BesideWall { get; }
+
             public double SpawnTickMs { get; }
 
             /// <summary>The spawn tick's milliseconds by system, when it ran split (empty otherwise).</summary>
@@ -2079,7 +2557,7 @@ namespace Pit.Tests.Performance
 
             public string Describe()
             {
-                return $"200×200 shipped field, {SpawnedEnemies} enemies spawned in the field, {_fighters.Length} warriors fighting in zones of {string.Join("/", _zoneNames)}, {_walkers.Length} walkers ordered to the farthest corner every {OrderIntervalTicks} ticks, {UnitCount()} units in the field";
+                return $"200×200 shipped field, {SpawnedEnemies} enemies spawned in the field, {_fighters.Length} warriors fighting in zones of {string.Join("/", _zoneNames)}, {_walkers.Length} walkers ordered to the farthest of {_corners.Length} cells by the corners every {OrderIntervalTicks} ticks, {UnitCount()} units in the field";
             }
 
             /// <summary>
@@ -2168,9 +2646,9 @@ namespace Pit.Tests.Performance
             }
 
             /// <summary>
-            /// Puts walker i on corner i and orders it once to the opposite corner, then ticks until every order has ended
-            /// (arrived, or given up as unreachable) or <paramref name="maxTicks"/> passed; describes each walk and whether
-            /// it arrived (its order ended within <see cref="ArrivalDistance"/> of the corner).
+            /// Puts walker i on cell i of <see cref="_cornerCells"/> and orders it once to the one farthest from it, then ticks
+            /// until every order has ended (arrived, or given up as unreachable) or <paramref name="maxTicks"/> passed; describes
+            /// each walk and whether it arrived (its order ended within <see cref="ArrivalDistance"/> of the cell).
             /// </summary>
             public IEnumerable<(string Description, bool Arrived)> OrderCornerToCorner(int maxTicks)
             {
@@ -2383,26 +2861,28 @@ namespace Pit.Tests.Performance
                 return _corners.OrderByDescending(corner => math.distance(corner, from)).First();
             }
 
-            /// <summary>The centers of the walkable cells nearest the field's four corners: (0, 0), (max, 0), (max, max), (0, max).</summary>
+            /// <summary>The centers of <see cref="_cornerCells"/>, each checked to be walkable on the shipped field.</summary>
             private float2[] Corners(LocationDefinition field)
             {
-                var blocked = new HashSet<int2>(field.BlockedCells);
-                var walkable = new List<int2>();
-                for (int y = 0; y < field.Size.y; y++)
-                {
-                    for (int x = 0; x < field.Size.x; x++)
-                    {
-                        if (!blocked.Contains(new int2(x, y)))
-                        {
-                            walkable.Add(new int2(x, y));
-                        }
-                    }
-                }
+                Assert.That(field.BlockedCells.Intersect(_cornerCells), Is.Empty, "precondition: the walkers' cells are walkable; a repainted field that blocks one needs another cell there");
+                return _cornerCells.Select(cell => (float2)cell + 0.5f).ToArray();
+            }
 
-                var last = field.Size - 1;
-                return new[] { new int2(0, 0), new int2(last.x, 0), last, new int2(0, last.y) }
-                    .Select(corner => (float2)walkable.OrderBy(cell => math.distancesq((float2)cell, (float2)corner)).First() + 0.5f)
-                    .ToArray();
+            /// <summary>
+            /// The middle of the cell two before a blocked one along x, the nearest such place to the field's middle: free from five
+            /// cells before it to the one after it, and so are the rows beside it.
+            /// </summary>
+            private float2 OpenSideOfAWall(LocationDefinition field)
+            {
+                const int OpenCells = 5;
+                var blocked = new HashSet<int2>(field.BlockedCells);
+                bool IsFree(int2 cell) => math.all(cell >= 0) && math.all(cell < field.Size) && !blocked.Contains(cell);
+                bool IsOpen(int2 cell) => Enumerable.Range(-OpenCells, OpenCells + 2).All(x => Enumerable.Range(-1, 3).All(y => IsFree(cell + new int2(x, y))));
+                return (float2)field.BlockedCells
+                    .Select(wall => wall - new int2(2, 0))
+                    .Where(IsOpen)
+                    .OrderBy(cell => math.distancesq((float2)cell, (float2)field.Size / 2f))
+                    .First() + 0.5f;
             }
 
             /// <summary>A zone's cells, the one nearest the mean of its cells first (ties in the zone's order).</summary>

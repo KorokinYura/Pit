@@ -12,22 +12,23 @@ namespace Pit.Sim.AI
     /// The enemies a character on autobattle may go for, and the one its group's target mode picks among them (TargetPick).
     /// It looks only within the character's own SearchRadius (edge distance from its body); in defend and focus a member
     /// also stays near its leader (DecisionRules.RegroupDistance, see CollectCandidates). An enemy its path to failed is
-    /// dropped for a while (DropUnreachable).
+    /// dropped for a while (DropUnreachable). The attack reach it asks for is the one the character fights at: its basic attack's,
+    /// or its looped attack skills' while it holds the basic attack back.
     /// </summary>
     internal struct AutobattleTargets
     {
         /// <summary>
         /// The enemy the group's target mode picks (TargetPick) among the candidates, sorted by edge distance (ties by
-        /// PersistentId), whose cell can be walked to or that its basic attack covers from where it stands (TargetReach);
+        /// PersistentId), whose cell can be walked to or that the attack reach covers from where it stands (TargetReach);
         /// Entity.Null when there is none.
         /// </summary>
-        public Entity FindReachableTarget(Entity character, Entity group, GroupTargetMode mode, Entity leader, in NavGridView map, NativeArray<Entity> enemies, in SkillReach basicAttack, ref DecisionContext context)
+        public Entity FindReachableTarget(Entity character, Entity group, GroupTargetMode mode, Entity leader, in NavGridView map, NativeArray<Entity> enemies, in SkillReach attackReach, ref DecisionContext context)
         {
             var body = context.Body(character);
-            DropUnreachable(character, body, enemies, basicAttack, ref context);
-            CollectCandidates(character, body, enemies, basicAttack, leader, ref context);
+            DropUnreachable(character, body, enemies, attackReach, ref context);
+            CollectCandidates(character, body, enemies, attackReach, leader, ref context);
             context.Candidates.Sort();
-            var reach = new TargetReach(map, body, basicAttack, context.Line, context.Transforms, context.Radii);
+            var reach = new TargetReach(map, body, attackReach, context.Line, context.Transforms, context.Radii);
             return context.Picks.Pick(mode, group, leader != Entity.Null, context.Candidates, reach, ref context.Leaders);
         }
 
@@ -35,12 +36,12 @@ namespace Pit.Sim.AI
         /// The candidates, unsorted: the living enemies of the location within the character's search radius (edge
         /// distance from its body), minus, with a <paramref name="leader"/> to keep to, those farther than the search
         /// radius + RegroupDistance from the leader's body, and minus its DroppedTarget until its RetryTick; one of those
-        /// within basic attack range is still a candidate, but only to attack from here (TargetCandidate.OnlyFromHere). Reach,
+        /// within the attack reach's range is still a candidate, but only to attack from here (TargetCandidate.OnlyFromHere). Reach,
         /// a shot's line included, is left to the pick (TargetReach), which checks it only as far as it walks the sorted
         /// list, so no ray is cast here. Also keeps the nearest distance to any living enemy of the location, the skipped
         /// ones included, for LootSafeRadius.
         /// </summary>
-        private void CollectCandidates(Entity character, in UnitBody body, NativeArray<Entity> enemies, in SkillReach basicAttack, Entity leader, ref DecisionContext context)
+        private void CollectCandidates(Entity character, in UnitBody body, NativeArray<Entity> enemies, in SkillReach attackReach, Entity leader, ref DecisionContext context)
         {
             context.Candidates.Clear();
             float searchRadius = context.SearchRadii[character].Value;
@@ -55,7 +56,7 @@ namespace Pit.Sim.AI
                 float distance = body.EdgeDistanceTo(enemyBody);
                 context.NearestEnemyDistance = math.min(context.NearestEnemyDistance, distance);
                 bool isOnlyFromHere = distance > searchRadius || (keepsToLeader && leaderBody.EdgeDistanceTo(enemyBody) > leash) || IsDropped(dropped, enemies[i], context.Tick);
-                if (isOnlyFromHere && !basicAttack.IsInRange(body, enemyBody))
+                if (isOnlyFromHere && !attackReach.IsInRange(body, enemyBody))
                 {
                     continue;
                 }
@@ -84,14 +85,14 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Unreachable target: when the character's path search of the previous tick failed (PathState.SearchTick, so a
-        /// failure counts once), the living enemy of the location its basic attack does not cover (out of range, or a shot's
+        /// failure counts once), the living enemy of the location the attack reach does not cover (out of range, or a shot's
         /// line blocked) nearest the point it searched for, within RetargetDistance of it (ties by PersistentId), joins the
         /// character's DroppedTarget until UnreachableRetryTicks have passed (Remember); a drop that pushes out an entry
         /// still waiting sets DroppedTarget.HoldTick to the failed search's RepathTick. Runs before the candidates are
         /// collected, so the new drop and an entry it replaced count already in this decision, and no spread claim or focus
         /// target names a dropped enemy.
         /// </summary>
-        private void DropUnreachable(Entity character, in UnitBody body, NativeArray<Entity> enemies, in SkillReach basicAttack, ref DecisionContext context)
+        private void DropUnreachable(Entity character, in UnitBody body, NativeArray<Entity> enemies, in SkillReach attackReach, ref DecisionContext context)
         {
             var path = context.Paths[character];
             if (!path.PathFailed || path.SearchTick + 1 != context.Tick)
@@ -111,7 +112,7 @@ namespace Pit.Sim.AI
                     ? distance <= nearestDistance
                     : distance < nearestDistance || (distance == nearestDistance && id < nearestId);
                 // Asked last, so a shot casts its ray only for an enemy that would be dropped.
-                if (isNearer && !basicAttack.Covers(body, enemyBody, context.Line))
+                if (isNearer && !attackReach.Covers(body, enemyBody, context.Line))
                 {
                     nearest = enemies[i];
                     nearestId = id;

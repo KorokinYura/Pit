@@ -38,8 +38,8 @@ namespace Pit.Tests.Support
                 var parts = Panel.Parts;
                 BarView.Attach(Panel.Ui.Config, parts.Looks, parts.Tooltip, parts.ItemTooltip, parts.SkillTooltip, parts.Drag);
                 var reader = new CharacterReads(Sim.World).CreateBar(Panel.Selection, parts.Looks, Panel.Roster);
-                Bar = new BottomBarController(BarView, reader, new CharacterOrders(Sim.World, Panel.Orders, Panel.Watched), BarOrders, Panel.Assets, parts.Looks, Panel.Windows, Rejections, Panel.Controls, Panel.Keys, Panel.Ui.Config, parts.Drag, Panel.Clock);
-                Loop = Panel.CreateLoop(Bar);
+                Bar = new BottomBarController(BarView, reader, Panel.BarOrders, Panel.Aiming, BarOrders, Panel.Assets, parts.Looks, Panel.Windows, Rejections, Panel.Controls, Panel.Keys, Panel.Ui.Config, parts.Drag, Panel.Clock);
+                Loop = Panel.CreateLoop(Bar, Panel.Aiming);
             }
             catch
             {

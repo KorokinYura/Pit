@@ -3,6 +3,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Movement;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -180,6 +181,41 @@ namespace Pit.Tests.AI
 
             Assert.That(MoveTarget(sim, leader), Is.EqualTo(Position(sim, nearLeader)), "the leader picks by the defend rule");
             Assert.That(MoveTarget(sim, member), Is.EqualTo(Position(sim, nearLeader)), "and the group follows that pick");
+        }
+
+        /// <summary>
+        /// A leader that holds back its basic attack waits at its looped skill's range; its target is still the group's, so a
+        /// member that attacks between its skills goes past it to the same enemy.
+        /// </summary>
+        [Test]
+        public void Focus_LeaderHoldsBack_MemberAttacksItsTarget()
+        {
+            var content = new TestContent().Create();
+            content.Skills.Find(skill => skill.Key == "whirlwind").Range = 3f;
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = 100_000;
+            using var sim = FocusWorld(content);
+            var (leader, member) = Pair(sim, "arena");
+            sim.PutOnBar(leader, 1, "whirlwind", isLooped: true);
+            sim.SetBasicAttackUse(leader, true);
+            sim.Teleport(leader, new float2(1.5f, 1.5f));
+            sim.Teleport(member, new float2(8.5f, 1.5f));
+            var target = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 6.5f));
+            var nearMember = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 6f));
+
+            var swung = sim.SkillsSwung(leader, 300);
+
+            Assert.That(swung, Does.Contain(new ContentId("whirlwind")));
+            Assert.That(swung, Has.No.Member(new ContentId("slash")));
+            Assert.That(EdgeDistance(sim, leader, target), Is.InRange(2f, 3f), "it waits at its range");
+            Assert.That(EdgeDistance(sim, member, target), Is.LessThanOrEqualTo(0.5f), "the member beside the same enemy");
+            Assert.That(sim.SkillsSwung(member, 30), Does.Contain(new ContentId("slash")));
+            Assert.That(sim.EntityManager.GetComponentData<Health>(nearMember).Current, Is.EqualTo(100_000), "nobody's target");
+        }
+
+        private float EdgeDistance(SimTestWorld sim, Entity unit, Entity other)
+        {
+            float radii = sim.EntityManager.GetComponentData<BodyRadius>(unit).Value + sim.EntityManager.GetComponentData<BodyRadius>(other).Value;
+            return math.distance(sim.LocalPosition(unit), sim.LocalPosition(other)) - radii;
         }
 
         /// <summary>A test world in which enemies don't decide.</summary>

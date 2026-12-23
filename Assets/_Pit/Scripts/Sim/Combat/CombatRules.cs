@@ -1,5 +1,6 @@
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Physics;
 using Pit.Sim.Stats;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -9,6 +10,12 @@ namespace Pit.Sim.Combat
     /// <summary>Singleton with combat balance values and formulas.</summary>
     public struct CombatRules : IComponentData
     {
+        /// <summary>
+        /// Added to a cone's reach, so that rounding never leaves out a target that SkillReach.IsInRange, which sums the same
+        /// distance in another order, says is in range: a use would be refused again and again. Too small to see in play.
+        /// </summary>
+        private const float ReachRounding = 0.0001f;
+
         /// <summary>Lowest damage a hit deals when either of its damage percents (physical or magic) is above 0, however high the defenses.</summary>
         public int MinDamage;
 
@@ -132,12 +139,31 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
+        /// The ground a cone skill of this user hits when it points along <paramref name="direction"/> (a unit vector): from the
+        /// user's center to the skill's reach past its body's edge.
+        /// </summary>
+        public ConeArea ConeOf(ref SkillBlob skill, in UnitBody user, float2 direction, in StatBlock userStats)
+        {
+            float reach = user.Radius + ReachOf(ref skill, userStats).Range + ReachRounding;
+            return new ConeArea(user.Position, direction, reach, math.radians(0.5f * skill.ConeAngle));
+        }
+
+        /// <summary>
         /// Ticks from a swing's start to its impact: baseImpactTicks * 100 / speedPercent (the matching speed, percent,
         /// 100 = base, never below StatRules.MinSpeedPercent), never below 1; a base of 0 stays 0 (lands in the start tick).
         /// </summary>
         public int CalculateImpactTicks(int baseImpactTicks, int speedPercent)
         {
             return baseImpactTicks == 0 ? 0 : math.max(1, baseImpactTicks * 100 / speedPercent);
+        }
+
+        /// <summary>
+        /// Ticks from one hit of a use to its next: baseIntervalTicks scaled as an impact's ticks are, never below 1, so two
+        /// hits never land in one tick.
+        /// </summary>
+        public int CalculateHitInterval(int baseIntervalTicks, int speedPercent)
+        {
+            return math.max(1, CalculateImpactTicks(baseIntervalTicks, speedPercent));
         }
     }
 }

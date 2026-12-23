@@ -123,7 +123,7 @@ namespace Pit.Sim.AI
     }
 
     /// <summary>
-    /// Whether a character can reach a candidate: its cell can be walked to, or the basic attack covers it from where the
+    /// Whether a character can reach a candidate: its cell can be walked to, or the attack reach covers it from where the
     /// character stands. The cells come first: a shot's line costs a ray, and the pick asks this only as far as it needs.
     /// </summary>
     public readonly struct TargetReach
@@ -131,17 +131,17 @@ namespace Pit.Sim.AI
         private readonly NavGridView _map;
         private readonly int2 _startCell;
         private readonly UnitBody _body;
-        private readonly SkillReach _basicAttack;
+        private readonly SkillReach _attackReach;
         private readonly ShotLine _line;
         [ReadOnly] private readonly ComponentLookup<LocalTransform> _transforms;
         [ReadOnly] private readonly ComponentLookup<BodyRadius> _radii;
 
-        public TargetReach(in NavGridView map, in UnitBody body, in SkillReach basicAttack, in ShotLine line, ComponentLookup<LocalTransform> transforms, ComponentLookup<BodyRadius> radii)
+        public TargetReach(in NavGridView map, in UnitBody body, in SkillReach attackReach, in ShotLine line, ComponentLookup<LocalTransform> transforms, ComponentLookup<BodyRadius> radii)
         {
             _map = map;
             _startCell = map.ToCell(body.Position);
             _body = body;
-            _basicAttack = basicAttack;
+            _attackReach = attackReach;
             _line = line;
             _transforms = transforms;
             _radii = radii;
@@ -151,7 +151,7 @@ namespace Pit.Sim.AI
         {
             var enemy = new UnitBody(_transforms[candidate.Enemy.Unit].Position.xy, _radii[candidate.Enemy.Unit].Value);
             return (!candidate.OnlyFromHere && _map.AreConnected(_startCell, _map.ToCell(enemy.Position)))
-                || _basicAttack.Covers(_body, enemy, _line);
+                || _attackReach.Covers(_body, enemy, _line);
         }
     }
 }

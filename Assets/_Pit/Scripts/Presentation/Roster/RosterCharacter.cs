@@ -65,6 +65,12 @@ namespace Pit.Presentation.Roster
             return $"{ClassName}, level {Level}";
         }
 
+        /// <summary>For a narrow row: cut, it loses the class's end and not the level.</summary>
+        public string DescribeLevelFirst()
+        {
+            return $"Level {Level}, {ClassName}";
+        }
+
         public bool Equals(RosterCharacter other)
         {
             return Character == other.Character

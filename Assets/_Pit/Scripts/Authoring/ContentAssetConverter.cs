@@ -134,6 +134,7 @@ namespace Pit.Authoring
                 GrowthPerLevel = asset.GrowthPerLevel,
                 BodyRadius = asset.BodyRadius,
                 BasicAttackSkill = KeyOf(asset.BasicAttack),
+                HoldsBackBasicAttack = asset.HoldsBackBasicAttack,
                 Skills = KeysOf(asset.Skills),
                 Learnable = asset.Learnable.ConvertAll(entry => new LearnableSkillDefinition
                 {
@@ -148,10 +149,15 @@ namespace Pit.Authoring
 
         private SkillDefinition ToDefinition(SkillAsset asset)
         {
-            // The content blob knows no sprites, so nothing after this could tell that the shot flies unseen.
+            // The content blob knows no sprites and no words, so nothing after this could tell that the shot lacks them.
             if (asset.ProjectileSpeed > 0f && asset.ProjectileSprite == null)
             {
                 throw new ArgumentException($"Skill '{asset.name}' has a ProjectileSpeed but no ProjectileSprite: its projectile would fly unseen.", nameof(asset));
+            }
+
+            if (asset.ProjectileSpeed > 0f && string.IsNullOrWhiteSpace(asset.ShotText))
+            {
+                throw new ArgumentException($"Skill '{asset.name}' has a ProjectileSpeed but no ShotText: its tooltip wouldn't say that it shoots.", nameof(asset));
             }
 
             return new SkillDefinition
@@ -168,7 +174,12 @@ namespace Pit.Authoring
                 MagicDamagePercent = asset.MagicDamagePercent,
                 Kind = asset.Kind,
                 ImpactTicks = asset.ImpactTicks,
+                HitCount = asset.HitCount,
+                HitIntervalTicks = asset.HitIntervalTicks,
                 ProjectileSpeed = asset.ProjectileSpeed,
+                AreaRadius = asset.AreaRadius,
+                ConeAngle = asset.ConeAngle,
+                MaxTargets = asset.MaxTargets,
                 Effect = asset.Effect != null ? asset.Effect.name : null,
                 EffectChancePermille = asset.EffectChancePermille,
                 HealPercent = asset.HealPercent,
@@ -178,6 +189,9 @@ namespace Pit.Authoring
                 PassiveModifiers = ToModifiers(asset.PassiveModifiers),
                 InventorySlotBonus = asset.InventorySlotBonus,
                 AllowsDualWield = asset.AllowsDualWield,
+                UpgradedSkill = asset.UpgradedSkill != null ? asset.UpgradedSkill.name : null,
+                ExtraHits = asset.ExtraHits,
+                ExtraAreaRadius = asset.ExtraAreaRadius,
                 Weapons = asset.Weapons,
                 Armors = asset.Armors,
                 Raises = asset.Raises.ConvertAll(raise => new SkillLevelDefinition

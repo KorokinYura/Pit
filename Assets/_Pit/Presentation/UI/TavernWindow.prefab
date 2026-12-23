@@ -6160,6 +6160,7 @@ GameObject:
   - component: {fileID: 9176179965949790863}
   - component: {fileID: 8399514356536906998}
   - component: {fileID: 4499337591961277632}
+  - component: {fileID: 4222915918673598074}
   m_Layer: 5
   m_Name: Class
   m_TagString: Untagged
@@ -6208,7 +6209,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -6298,6 +6299,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a7d3b4cc12cdc14f998878d9cdad469, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.PixelText
+--- !u!114 &4222915918673598074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4995958330507625185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5ab4bbd3fcc7bd419a5d61f8df68a87, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.FullNameTip
+  Name: {fileID: 8399514356536906998}
 --- !u!1 &5064401624120688280
 GameObject:
   m_ObjectHideFlags: 0
@@ -7042,6 +7056,7 @@ MonoBehaviour:
   Name: {fileID: 5698207606803958968}
   NameTip: {fileID: 431078894929689779}
   Class: {fileID: 8399514356536906998}
+  ClassTip: {fileID: 4222915918673598074}
 --- !u!1 &5542885965531878820
 GameObject:
   m_ObjectHideFlags: 0

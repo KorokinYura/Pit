@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using Pit.Presentation.Roster;
 using Pit.Sim.AI;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -99,7 +100,7 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void Rows_NameClassLevel()
+        public void Rows_NameLevelClass()
         {
             var lone = _stage.HirePool("lone");
             _stage.Sim.SetLevel(lone, 3);
@@ -107,8 +108,30 @@ namespace Pit.Tests.UI
 
             var row = _stage.PoolRow(lone);
             Assert.That(row.Name.text, Is.EqualTo("lone"));
-            Assert.That(row.Class.text, Is.EqualTo($"{row.Drawn.ClassName}, level 3"));
+            Assert.That(row.Class.text, Is.EqualTo($"Level 3, {row.Drawn.ClassName}"));
             Assert.That(row.Drawn.ClassName, Is.Not.Empty);
+        }
+
+        /// <summary>
+        /// The longest shipped class name at level 99 in each of the four lists: the level is seen, the class may be cut and is
+        /// whole in the row's tooltip.
+        /// </summary>
+        [Test]
+        public void Rows_LongestClass_LevelSeen_WholeInTooltip()
+        {
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.HirePool("lone");
+            _stage.Open();
+            AssertLongestClass(_stage.View.Pool);
+
+            _stage.OpenCreate();
+            _stage.Click(_stage.Shown(_stage.View.Create.Candidates)[0]);
+            _stage.Panel.Refresh();
+            AssertLongestClass(_stage.View.Create.Candidates);
+            AssertLongestClass(_stage.View.Create.Members);
+
+            _stage.OpenSettings(group);
+            AssertLongestClass(_stage.View.Settings.Members);
         }
 
         [Test]
@@ -829,6 +852,26 @@ namespace Pit.Tests.UI
                     Assert.That(Bounds(parts[i]).Overlaps(Bounds(parts[k])), Is.False, $"{parts[i].name} and {parts[k].name}");
                 }
             }
+        }
+
+        private void AssertLongestClass(CharacterListView list)
+        {
+            var assets = _stage.Panel.Assets;
+            string longest = assets.ClassIds.Select(assets.ClassName).OrderByDescending(name => name.Length).First();
+            var row = _stage.Shown(list)[0];
+            LayOut();
+            float width = row.Class.rectTransform.rect.width;
+            row.Class.SetText("Level 99, …");
+            row.Class.ForceMeshUpdate();
+            Assert.That(row.Class.preferredWidth, Is.LessThanOrEqualTo(width), $"{list.name}: the level is seen");
+
+            row.Show(new RosterCharacter(row.Drawn.Character, row.Drawn.Id, "hero", default, longest, 99, 0, 1, 1, 1, 1, 1, isDead: false, isLeader: false, 0, 0), isChosen: false);
+            LayOut();
+            Assert.That(row.Class.text, Is.EqualTo($"Level 99, {longest}"), list.name);
+            Assert.That(row.Class.preferredWidth, Is.GreaterThan(width), $"precondition: {list.name} cuts the longest class");
+            _stage.Panel.Hover(row);
+            Assert.That(default(DrawnText).Of(_stage.Panel.Tooltip.Description), Is.EqualTo($"Level 99, {longest}\nRight click: inventory"), list.name);
+            _stage.Panel.Leave(row);
         }
 
         private void AssertOrder()

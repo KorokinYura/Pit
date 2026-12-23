@@ -40,11 +40,7 @@ namespace Pit.Presentation.Input
                 return default;
             }
 
-            // Orthographic and looking along +z: the depth doesn't change the point, so it goes onto the views' plane.
-            var worldPoint = _scene.Camera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y, 0f));
-            var viewPoint = _scene.ViewRoot.InverseTransformPoint(worldPoint);
-            viewPoint.z = 0f;
-
+            var viewPoint = ViewPointAt(screenPosition);
             if (TryFindBody(viewPoint, out var unit))
             {
                 var kind = unit.Team == TeamKind.Enemies ? PointerHitKind.Enemy : PointerHitKind.OwnCharacter;
@@ -58,6 +54,22 @@ namespace Pit.Presentation.Input
             }
 
             return new PointerHit(PointerHitKind.Ground, Entity.Null, localPosition);
+        }
+
+        /// <summary>The ground under a screen point, local to the watched location, whatever stands there; off the map it goes on past the edge.</summary>
+        public float2 GroundAt(Vector2 screenPosition)
+        {
+            return _projection.ToLocal(ViewPointAt(screenPosition));
+        }
+
+        /// <summary>A screen point in the view root's space, on the views' plane.</summary>
+        private Vector3 ViewPointAt(Vector2 screenPosition)
+        {
+            // Orthographic and looking along +z: the depth doesn't change the point.
+            var worldPoint = _scene.Camera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y, 0f));
+            var viewPoint = _scene.ViewRoot.InverseTransformPoint(worldPoint);
+            viewPoint.z = 0f;
+            return viewPoint;
         }
 
         /// <summary>The front-most enemy or watched-group character whose drawn body holds the point.</summary>

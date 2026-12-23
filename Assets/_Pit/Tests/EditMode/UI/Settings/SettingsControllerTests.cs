@@ -6,6 +6,7 @@ using Pit.App;
 using Pit.Presentation.Settings;
 using Pit.Save;
 using Pit.Tests.Support;
+using Pit.UI.Common;
 using Pit.UI.Settings;
 using Pit.UI.Windowing;
 using UnityEngine;
@@ -480,7 +481,7 @@ namespace Pit.Tests.UI.Settings
             return catalog.Categories.SelectMany(category => category.Sections).SelectMany(section => section.Lines).ElementAt(index);
         }
 
-        private void AssertLook(SettingsSwitch box, bool isOn)
+        private void AssertLook(CheckBox box, bool isOn)
         {
             string name = isOn ? "checkbox_on" : "checkbox";
             Assert.That(box.IsOn, Is.EqualTo(isOn));

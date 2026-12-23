@@ -88,6 +88,7 @@ namespace Pit.Presentation
             builder.Register<LootLabels>(Lifetime.Singleton);
             builder.Register<Selection>(Lifetime.Singleton);
             builder.Register<PathLines>(Lifetime.Singleton);
+            builder.Register<AimShape>(Lifetime.Singleton);
             builder.Register<CharacterHealth>(Lifetime.Singleton);
             builder.Register<CharacterMana>(Lifetime.Singleton);
             builder.Register<CharacterPlace>(Lifetime.Singleton);
@@ -108,6 +109,8 @@ namespace Pit.Presentation
             builder.Register<BuildingOpeners>(Lifetime.Singleton);
             builder.Register<HoveredBuilding>(Lifetime.Singleton);
             builder.Register<CharacterOrders>(Lifetime.Singleton);
+            builder.Register<Aiming>(Lifetime.Singleton);
+            builder.Register<AimedPlaceReader>(Lifetime.Singleton);
             builder.Register<PlayerOrders>(Lifetime.Singleton);
             builder.Register<BuildingHover>(Lifetime.Singleton);
             builder.Register<HealThresholdEdits>(Lifetime.Singleton);

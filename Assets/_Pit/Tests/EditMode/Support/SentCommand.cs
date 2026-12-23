@@ -1,3 +1,4 @@
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Unity.Entities;
@@ -18,11 +19,13 @@ namespace Pit.Tests.Support
         public readonly int Slot;
         public readonly ContentId SkillId;
         public readonly ContentId ItemId;
+        /// <summary>What a slot used by hand is aimed at.</summary>
+        public readonly SkillAim Aim;
         /// <summary>Where a group is sent.</summary>
         public readonly ContentId LocationId;
         public readonly GroupTargetMode GroupMode;
 
-        public SentCommand(SentCommandKind kind, Entity character = default, float2 position = default, Entity target = default, ControlMode mode = default, int slot = default, ContentId skillId = default, ContentId itemId = default, ContentId locationId = default, GroupTargetMode groupMode = default)
+        public SentCommand(SentCommandKind kind, Entity character = default, float2 position = default, Entity target = default, ControlMode mode = default, int slot = default, ContentId skillId = default, ContentId itemId = default, ContentId locationId = default, GroupTargetMode groupMode = default, SkillAim aim = default)
         {
             Kind = kind;
             Character = character;
@@ -34,11 +37,12 @@ namespace Pit.Tests.Support
             ItemId = itemId;
             LocationId = locationId;
             GroupMode = groupMode;
+            Aim = aim;
         }
 
         public override string ToString()
         {
-            return $"{Kind} {Character} pos {Position} target {Target} mode {Mode} slot {Slot} skill {SkillId} item {ItemId} location {LocationId} group mode {GroupMode}";
+            return $"{Kind} {Character} pos {Position} target {Target} mode {Mode} slot {Slot} skill {SkillId} item {ItemId} location {LocationId} group mode {GroupMode} aim {Aim.Kind} {Aim.Unit} {Aim.Place}";
         }
     }
 }

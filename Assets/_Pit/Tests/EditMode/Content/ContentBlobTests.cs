@@ -422,6 +422,31 @@ namespace Pit.Tests.Content
             Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(longPoison).Dispose(), "default rules skip the check");
         }
 
+        /// <summary>
+        /// An enemy's area counts with its range (Plan 06 M6), and so does the target's body, up to the cap of a character's
+        /// (`MaxNarrowBodyRadius`): the range ends at the target's edge, the area starts at its center. An area that starts at
+        /// the enemy itself, a cone too, ends its range from the enemy's edge, so the range is all it reaches.
+        /// </summary>
+        [Test]
+        public void Build_EnemyAreaAboveMinSearchRadius_Throws()
+        {
+            var rules = new DecisionRules { DefaultSearchRadius = 8f, MinSearchRadius = 3f, MaxSearchRadius = 20f };
+            foreach (var (key, range, radius, isRefused) in new[] { (AreaContent.Blast, 2f, 0.5f, false), (AreaContent.Blast, 2f, 1f, true), (AreaContent.Spin, 3f, 0f, false), (AreaContent.Spin, 3.5f, 0f, true), (AreaContent.Sweep, 3f, 0f, false), (AreaContent.Sweep, 3.5f, 0f, true) })
+            {
+                var definitions = Areas();
+                (Skill(definitions, key).Range, Skill(definitions, key).AreaRadius) = (range, radius);
+                definitions.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add(key);
+                if (isRefused)
+                {
+                    Assert.That(() => new ContentBlobBuilder().Build(definitions, default, rules), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("MinSearchRadius"), $"{key} {range} + {radius}");
+                }
+                else
+                {
+                    Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(definitions, default, rules).Dispose(), $"{key} {range} + {radius}");
+                }
+            }
+        }
+
         [Test]
         public void Build_EffectWithoutDuration_Throws()
         {
@@ -466,7 +491,7 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>An enemy's reach is checked on its skills' Range alone (RejectLongEnemyReach), so no unit has a base of it.</summary>
+        /// <summary>An enemy's reach is checked on its skills' Range and AreaRadius alone (RejectLongEnemyReach), so no unit has a base of it.</summary>
         [Test]
         public void Build_BaseShotRange_Throws()
         {
@@ -640,6 +665,238 @@ namespace Pit.Tests.Content
             ref var slash = ref content.Value.Skills[content.Value.FindSkill(new ContentId("slash"))];
             ref var bite = ref content.Value.Skills[content.Value.FindSkill(new ContentId("bite"))];
             Assert.That((slash.ProjectileSpeed, slash.IsShot, bite.ProjectileSpeed, bite.IsShot), Is.EqualTo((12f, true, 0f, false)));
+        }
+
+        /// <summary>An area hit's fields (Plan 06 M6), and the question every other rule asks: is the skill an attack.</summary>
+        [Test]
+        public void Build_AreaSkills_Copied()
+        {
+            var definitions = Areas();
+            Skill(definitions, AreaContent.Spin).MaxTargets = 5;
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            ref var spin = ref content.Value.Skills[content.Value.FindSkill(new ContentId(AreaContent.Spin))];
+            ref var blast = ref content.Value.Skills[content.Value.FindSkill(new ContentId(AreaContent.Blast))];
+            ref var sweep = ref content.Value.Skills[content.Value.FindSkill(new ContentId(AreaContent.Sweep))];
+            ref var slash = ref content.Value.Skills[content.Value.FindSkill(new ContentId("slash"))];
+            ref var cry = ref content.Value.Skills[content.Value.FindSkill(new ContentId("battle_cry"))];
+            Assert.That((spin.AreaRadius, spin.MaxTargets, spin.IsUsedOnEnemies), Is.EqualTo((0f, 5, true)));
+            Assert.That((blast.AreaRadius, blast.MaxTargets, blast.IsUsedOnEnemies), Is.EqualTo((AreaContent.BlastRadius, 0, true)));
+            Assert.That((sweep.AreaRadius, sweep.ConeAngle, sweep.IsUsedOnEnemies), Is.EqualTo((0f, AreaContent.SweepAngle, true)));
+            Assert.That((spin.IsAreaFromUser, sweep.IsAreaFromUser, blast.IsAreaFromUser, slash.IsAreaFromUser), Is.EqualTo((true, true, false, false)));
+            Assert.That((spin.IsAimed, sweep.IsAimed, blast.IsAimed, slash.IsAimed), Is.EqualTo((false, true, true, false)));
+            Assert.That((spin.TakesNamedEnemy, sweep.TakesNamedEnemy, blast.TakesNamedEnemy, slash.TakesNamedEnemy, cry.TakesNamedEnemy), Is.EqualTo((false, false, false, true, false)));
+            Assert.That((slash.AreaRadius, slash.IsUsedOnEnemies, cry.IsUsedOnEnemies), Is.EqualTo((0f, true, false)));
+        }
+
+        /// <summary>
+        /// An area radius is finite and never negative, and only an active Enemy skill that is no toggle and nobody's basic
+        /// attack has one; a cap needs an area to cap.
+        /// </summary>
+        [Test]
+        public void Build_BadArea_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Skill(definitions, "whirlwind").AreaRadius = -1f, "'whirlwind' has AreaRadius"),
+                (definitions => Skill(definitions, "whirlwind").AreaRadius = float.NaN, "'whirlwind' has AreaRadius"),
+                (definitions => Skill(definitions, "whirlwind").AreaRadius = float.PositiveInfinity, "'whirlwind' has AreaRadius"),
+                (definitions => (Skill(definitions, "toughness").Target, Skill(definitions, "toughness").AreaRadius) = (SkillTarget.Enemy, 1f), "'toughness' has AreaRadius"),
+                (definitions => (Skill(definitions, "whirlwind").IsToggle, Skill(definitions, "whirlwind").AreaRadius) = (true, 1f), "'whirlwind' has AreaRadius"),
+                (definitions => Skill(definitions, "battle_cry").AreaRadius = 1f, "'battle_cry' has AreaRadius"),
+                (definitions => (Skill(definitions, "whirlwind").Target, Skill(definitions, "whirlwind").AreaRadius) = (SkillTarget.EnemiesAround, 1f), "'whirlwind' has AreaRadius"),
+                (definitions => Skill(definitions, "slash").AreaRadius = 1f, "'slash' has AreaRadius"),
+                (definitions => Skill(definitions, "bite").AreaRadius = 1f, "'bite' has AreaRadius"),
+                (definitions => (Skill(definitions, "whirlwind").AreaRadius, Skill(definitions, "whirlwind").MaxTargets) = (1f, -1), "'whirlwind' has MaxTargets"),
+                (definitions => Skill(definitions, "whirlwind").MaxTargets = 3, "'whirlwind' has MaxTargets"),
+                (definitions => Skill(definitions, "battle_cry").MaxTargets = 3, "'battle_cry' has MaxTargets"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>A skill around its user needs a radius, flies nowhere, restores nothing, and is no passive and nobody's basic attack.</summary>
+        [Test]
+        public void Build_BadEnemiesAround_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Around(definitions, "whirlwind").Range = 0f, "'whirlwind'"),
+                (definitions => Around(definitions, "whirlwind").ProjectileSpeed = 12f, "'whirlwind' has ProjectileSpeed"),
+                (definitions => (Around(definitions, "whirlwind").DamagePercent, Skill(definitions, "whirlwind").HealPercent) = (0, 10), "'whirlwind' heals"),
+                (definitions => (Around(definitions, "whirlwind").DamagePercent, Skill(definitions, "whirlwind").ManaPercent) = (0, 10), "'whirlwind' restores"),
+                (definitions => Around(definitions, "slash"), "'slash'"),
+                (definitions => Around(definitions, "toughness").Range = 1f, "'toughness'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+
+            var harmless = new TestContent().Create();
+            Around(harmless, "whirlwind").DamagePercent = 0;
+            Skill(harmless, "whirlwind").Effect = "poison";
+            Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(harmless).Dispose(), "it may deal damage, it needn't");
+        }
+
+        /// <summary>A cone's opening is 10 to 180 degrees and nothing else has one; the rest is asked as of a skill around its user.</summary>
+        [Test]
+        public void Build_BadCone_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Cone(definitions, "whirlwind").ConeAngle = 0, "'whirlwind' has ConeAngle"),
+                (definitions => Cone(definitions, "whirlwind").ConeAngle = 9, "'whirlwind' has ConeAngle"),
+                (definitions => Cone(definitions, "whirlwind").ConeAngle = 181, "'whirlwind' has ConeAngle"),
+                (definitions => Cone(definitions, "whirlwind").ConeAngle = -90, "'whirlwind' has ConeAngle"),
+                (definitions => Skill(definitions, "whirlwind").ConeAngle = 90, "'whirlwind' has ConeAngle"),
+                (definitions => Around(definitions, "whirlwind").ConeAngle = 90, "'whirlwind' has ConeAngle"),
+                (definitions => Skill(definitions, "battle_cry").ConeAngle = 90, "'battle_cry' has ConeAngle"),
+                (definitions => Cone(definitions, "whirlwind").AreaRadius = 1f, "'whirlwind' has AreaRadius"),
+                (definitions => Cone(definitions, "whirlwind").Range = 0f, "'whirlwind'"),
+                (definitions => Cone(definitions, "whirlwind").ProjectileSpeed = 12f, "'whirlwind' has ProjectileSpeed"),
+                (definitions => (Cone(definitions, "whirlwind").DamagePercent, Skill(definitions, "whirlwind").HealPercent) = (0, 10), "'whirlwind' heals"),
+                (definitions => (Cone(definitions, "whirlwind").DamagePercent, Skill(definitions, "whirlwind").ManaPercent) = (0, 10), "'whirlwind' restores"),
+                (definitions => Cone(definitions, "slash"), "'slash'"),
+                (definitions => Cone(definitions, "toughness").Range = 1f, "'toughness'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+
+            foreach (int angle in new[] { 10, 180 })
+            {
+                var cone = new TestContent().Create();
+                (Cone(cone, "whirlwind").ConeAngle, Skill(cone, "whirlwind").MaxTargets) = (angle, 3);
+                Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(cone).Dispose(), $"{angle} degrees");
+            }
+        }
+
+        /// <summary>One hit unless the skill says more (Plan 06 M6); an interval may stand on a skill of one hit, for an upgrade.</summary>
+        [Test]
+        public void Build_Hits_Copied()
+        {
+            var definitions = new TestContent().Create();
+            (Skill(definitions, "whirlwind").HitCount, Skill(definitions, "whirlwind").HitIntervalTicks) = (ContentBlobBuilder.MaxHitCount, ContentBlobBuilder.MaxImpactTicks);
+            Skill(definitions, "spark").HitIntervalTicks = 3;
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(HitsOf(ref content.Value, "whirlwind"), Is.EqualTo((10, 10000)));
+            Assert.That(HitsOf(ref content.Value, "spark"), Is.EqualTo((1, 3)));
+            Assert.That(HitsOf(ref content.Value, "slash"), Is.EqualTo((1, 0)));
+        }
+
+        /// <summary>
+        /// A use has 1 to 10 hits, more than one only on an active skill used on enemies that is nobody's basic attack, and then
+        /// with time between them.
+        /// </summary>
+        [Test]
+        public void Build_BadHits_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Twice(definitions, "whirlwind").HitCount = 0, "'whirlwind' has HitCount"),
+                (definitions => Twice(definitions, "whirlwind").HitCount = ContentBlobBuilder.MaxHitCount + 1, "'whirlwind' has HitCount"),
+                (definitions => Twice(definitions, "slash"), "'slash' has HitCount"),
+                (definitions => Twice(definitions, "bite"), "'bite' has HitCount"),
+                (definitions => Twice(definitions, "battle_cry"), "'battle_cry' has HitCount"),
+                (definitions => Twice(definitions, "second_wind"), "'second_wind' has HitCount"),
+                (definitions => Twice(definitions, "toughness").Target = SkillTarget.Enemy, "'toughness' has HitCount"),
+                (definitions => Twice(definitions, "whirlwind").IsToggle = true, "'whirlwind' has HitCount"),
+                (definitions => Twice(definitions, "whirlwind").HitIntervalTicks = 0, "'whirlwind' has HitIntervalTicks"),
+                (definitions => Skill(definitions, "whirlwind").HitIntervalTicks = -1, "'whirlwind' has HitIntervalTicks"),
+                (definitions => Skill(definitions, "whirlwind").HitIntervalTicks = ContentBlobBuilder.MaxImpactTicks + 1, "'whirlwind' has HitIntervalTicks"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+
+            foreach (string area in new[] { AreaContent.Spin, AreaContent.Blast, AreaContent.Sweep })
+            {
+                var areas = Areas();
+                Twice(areas, area);
+                Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(areas).Dispose(), area);
+            }
+        }
+
+        [Test]
+        public void Build_Upgrade_Copied()
+        {
+            var definitions = Upgraded(hits: 2, area: 1.5f);
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            ref var upgrade = ref content.Value.Skills[content.Value.FindSkill(new ContentId("upgrade"))];
+            Assert.That((upgrade.UpgradedSkillId, upgrade.ExtraHits, upgrade.ExtraAreaRadius), Is.EqualTo((new ContentId("whirlwind"), 2, 1.5f)));
+            ref var toughness = ref content.Value.Skills[content.Value.FindSkill(new ContentId("toughness"))];
+            Assert.That((toughness.UpgradedSkillId.IsNone, toughness.ExtraHits, toughness.ExtraAreaRadius), Is.EqualTo((true, 0, 0f)));
+        }
+
+        /// <summary>
+        /// An upgrade is a passive of one level that gives something, never less than nothing, to an active skill used on enemies
+        /// that is no toggle and nobody's basic attack: hits only with a time between them, area only around one target.
+        /// </summary>
+        [Test]
+        public void Build_BadUpgrade_Throws()
+        {
+            const string Bad = "'upgrade'";
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Skill(definitions, "upgrade").IsPassive = false, Bad),
+                (definitions => Skill(definitions, "toughness").ExtraHits = 1, "'toughness'"),
+                (definitions => Skill(definitions, "toughness").ExtraAreaRadius = 1f, "'toughness'"),
+                (definitions => Skill(definitions, "toughness").ExtraAreaRadius = float.NaN, "'toughness'"),
+                (definitions => (Skill(definitions, "upgrade").ExtraHits, Skill(definitions, "upgrade").ExtraAreaRadius) = (0, 0f), Bad),
+                (definitions => Skill(definitions, "upgrade").ExtraHits = -1, Bad),
+                (definitions => Skill(definitions, "upgrade").ExtraHits = int.MaxValue, Bad),
+                (definitions => Skill(definitions, "upgrade").ExtraAreaRadius = -1f, Bad),
+                (definitions => Skill(definitions, "upgrade").ExtraAreaRadius = float.NaN, Bad),
+                (definitions => Skill(definitions, "upgrade").ExtraAreaRadius = float.PositiveInfinity, Bad),
+                (definitions => RaiseUpgrade(definitions), Bad),
+                (definitions => Skill(definitions, "upgrade").UpgradedSkill = "upgrade", Bad),
+                (definitions => Skill(definitions, "upgrade").UpgradedSkill = "toughness", Bad),
+                (definitions => Skill(definitions, "upgrade").UpgradedSkill = "battle_cry", Bad),
+                (definitions => Skill(definitions, "upgrade").UpgradedSkill = "second_wind", Bad),
+                (definitions => Skill(definitions, "upgrade").UpgradedSkill = "slash", Bad),
+                (definitions => Skill(definitions, "whirlwind").HitIntervalTicks = 0, Bad),
+                (definitions => Skill(definitions, "whirlwind").Target = SkillTarget.EnemiesAround, Bad),
+                (definitions => Cone(definitions, "whirlwind"), Bad),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases, () => Upgraded(hits: 1, area: 1f));
+
+            var toggled = new ToggleContent().Create();
+            toggled.Skills.Add(new SkillDefinition { Key = "upgrade", IsPassive = true, UpgradedSkill = toggled.Skills.Find(skill => skill.IsToggle).Key, ExtraHits = 1 });
+            Assert.That(() => new ContentBlobBuilder().Build(toggled), Throws.InstanceOf<ArgumentOutOfRangeException>().With.Message.Contains(Bad), "a toggle");
+            var unknown = Upgraded(hits: 1, area: 0f);
+            Skill(unknown, "upgrade").UpgradedSkill = "nothing";
+            Assert.That(() => new ContentBlobBuilder().Build(unknown), Throws.InstanceOf<KeyNotFoundException>().With.Message.Contains("'nothing'"));
+        }
+
+        /// <summary>Extra hits fit every active attack, one with an area around the user or in a cone too; extra area alone needs no interval.</summary>
+        [Test]
+        public void Build_GoodUpgrades()
+        {
+            foreach (string area in new[] { AreaContent.Spin, AreaContent.Sweep })
+            {
+                var hits = Areas();
+                Skill(hits, area).HitIntervalTicks = 3;
+                hits.Skills.Add(new SkillDefinition { Key = "upgrade", IsPassive = true, UpgradedSkill = area, ExtraHits = 1 });
+                Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(hits).Dispose(), area);
+            }
+
+            var burst = Upgraded(hits: 0, area: 1f);
+            Skill(burst, "whirlwind").HitIntervalTicks = 0;
+            Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(burst).Dispose());
+        }
+
+        /// <summary>The most hits of one use count every upgrade of the skill, whoever learns them.</summary>
+        [Test]
+        public void Build_UpgradesOverMaxHits_Throws()
+        {
+            var definitions = Upgraded(hits: 4, area: 0f);
+            Skill(definitions, "whirlwind").HitCount = 2;
+            definitions.Skills.Add(new SkillDefinition { Key = "other_upgrade", IsPassive = true, UpgradedSkill = "whirlwind", ExtraHits = 4 });
+            Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(definitions).Dispose(), "ten in all");
+
+            Skill(definitions, "whirlwind").HitCount = 3;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.InstanceOf<ArgumentOutOfRangeException>().With.Message.Contains("'whirlwind'"));
         }
 
         /// <summary>A projectile speed is finite and never negative, and only an active Enemy skill that is no toggle flies.</summary>
@@ -2024,11 +2281,32 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
         }
 
-        private void AssertEachThrows<TException>((Action<ContentDefinitions> Break, string Key)[] cases) where TException : Exception
+        private ContentDefinitions Areas()
+        {
+            return new AreaContent().Add(new TestContent().Create());
+        }
+
+        /// <summary>The skill, made one that hits every enemy around its user.</summary>
+        private SkillDefinition Around(ContentDefinitions definitions, string key)
+        {
+            var skill = Skill(definitions, key);
+            skill.Target = SkillTarget.EnemiesAround;
+            return skill;
+        }
+
+        /// <summary>The skill, made one that hits every enemy in a cone of 90 degrees.</summary>
+        private SkillDefinition Cone(ContentDefinitions definitions, string key)
+        {
+            var skill = Skill(definitions, key);
+            (skill.Target, skill.ConeAngle) = (SkillTarget.EnemiesInCone, 90);
+            return skill;
+        }
+
+        private void AssertEachThrows<TException>((Action<ContentDefinitions> Break, string Key)[] cases, Func<ContentDefinitions>? create = null) where TException : Exception
         {
             for (int i = 0; i < cases.Length; i++)
             {
-                var definitions = new TestContent().Create();
+                var definitions = create != null ? create() : new TestContent().Create();
                 cases[i].Break(definitions);
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<TException>().With.Message.Contains(cases[i].Key), $"case {i}");
             }
@@ -2058,6 +2336,37 @@ namespace Pit.Tests.Content
         private ClassDefinition Warrior(ContentDefinitions definitions)
         {
             return definitions.Classes.Find(characterClass => characterClass.Key == "warrior");
+        }
+
+        /// <summary>The test content with a passive that gives Whirlwind, whose hits may repeat, more hits and area.</summary>
+        private ContentDefinitions Upgraded(int hits, float area)
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "whirlwind").HitIntervalTicks = 3;
+            definitions.Skills.Add(new SkillDefinition { Key = "upgrade", IsPassive = true, UpgradedSkill = "whirlwind", ExtraHits = hits, ExtraAreaRadius = area });
+            return definitions;
+        }
+
+        /// <summary>A raise that is good but for the upgrade: it changes a modifier.</summary>
+        private void RaiseUpgrade(ContentDefinitions definitions)
+        {
+            var upgrade = Skill(definitions, "upgrade");
+            upgrade.PassiveModifiers.Add(new StatModifier { Stat = StatType.MaxHp, Flat = 1 });
+            upgrade.Raises.Add(new SkillLevelDefinition { PassiveModifiers = { new StatModifier { Stat = StatType.MaxHp, Flat = 2 } } });
+        }
+
+        /// <summary>The skill, made to land two hits.</summary>
+        private SkillDefinition Twice(ContentDefinitions definitions, string key)
+        {
+            var skill = Skill(definitions, key);
+            (skill.HitCount, skill.HitIntervalTicks) = (2, 3);
+            return skill;
+        }
+
+        private (int Count, int IntervalTicks) HitsOf(ref ContentBlob content, string key)
+        {
+            ref var skill = ref content.Skills[content.FindSkill(new ContentId(key))];
+            return (skill.HitCount, skill.HitIntervalTicks);
         }
 
         private SkillDefinition Skill(ContentDefinitions definitions, string key)

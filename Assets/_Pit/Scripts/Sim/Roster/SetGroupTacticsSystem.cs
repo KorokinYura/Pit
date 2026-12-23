@@ -1,5 +1,5 @@
-using Pit.Sim.AI;
 using Pit.Sim.Core;
+using Pit.Sim.Skills;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -11,7 +11,7 @@ namespace Pit.Sim.Roster
     /// in <see cref="GroupRequestKey"/> order (group PersistentId, then mode), so the largest of several for one group wins.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
-    [UpdateAfter(typeof(SetSearchRadiusSystem))]
+    [UpdateAfter(typeof(SetBasicAttackUseSystem))]
     public partial struct SetGroupTacticsSystem : ISystem
     {
         private EntityQuery _requests;

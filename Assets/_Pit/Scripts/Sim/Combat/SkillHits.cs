@@ -16,8 +16,10 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// The skill rules that starting a swing and landing it share: which units a skill reaches (self, an enemy or ally
-    /// alive in the user's location and in reach, or the user's group in its location and in range), and the damage, heal,
-    /// mana and effect requests of one target. A system creates it in OnCreate and updates it at the start of every OnUpdate.
+    /// alive in the user's location and in reach, with the enemies around it for a skill with an area, every enemy around the
+    /// user or in a cone in front of it, or the user's group in its location and in range), and the damage, heal, mana and
+    /// effect requests of one target. ProjectileFlightSystem lands its shots, bursts too, through the same rules.
+    /// A system creates it in OnCreate and updates it at the start of every OnUpdate.
     /// Rules callers rely on: a Group skill always reaches its user, and of the user's group only the members alive in its
     /// location whose bodies' edges are within the skill's Range of the user's (only the user for a unit without a group);
     /// an Ally skill may target the user itself.
@@ -37,8 +39,9 @@ namespace Pit.Sim.Combat
         private EntityArchetype _healArchetype;
         private EntityArchetype _manaArchetype;
         private EntityArchetype _effectArchetype;
+        private EntityArchetype _areaArchetype;
 
-        /// <summary>Takes the read-only lookups and the request archetypes it needs; call in the system's OnCreate.</summary>
+        /// <summary>Takes the read-only lookups and the request and event archetypes it needs; call in the system's OnCreate.</summary>
         public SkillHits(ref SystemState state)
         {
             _teams = state.GetComponentLookup<Team>(true);
@@ -60,6 +63,8 @@ namespace Pit.Sim.Combat
             _manaArchetype = state.EntityManager.CreateArchetype(request);
             request[0] = ComponentType.ReadWrite<ApplyEffectRequest>();
             _effectArchetype = state.EntityManager.CreateArchetype(request);
+            Span<ComponentType> area = stackalloc ComponentType[] { ComponentType.ReadWrite<AreaHitEvent>(), ComponentType.ReadWrite<SimEvent>() };
+            _areaArchetype = state.EntityManager.CreateArchetype(area);
         }
 
         /// <summary>Brings the lookups up to date; call at the start of every OnUpdate before using it.</summary>
@@ -82,8 +87,14 @@ namespace Pit.Sim.Combat
         /// <summary>
         /// Fills <paramref name="targets"/> for the skill; returns Used when there is at least one valid target in range. The
         /// impact's check: it asks for no clear line, so a target that stepped behind a tree during the swing is still shot.
+        /// EnemiesAround and EnemiesInCone ignore the chosen target and are OutOfRange with nobody around or in the cone, which
+        /// points along <paramref name="direction"/> (DirectionOf at the swing's start). An area around the
+        /// target is wider by <paramref name="extraAreaRadius"/>, what the use's upgrades add; the target itself must be in the
+        /// skill's own range. A shot is launched at its target alone: who its burst hits is asked when it arrives. A use at a
+        /// place (<paramref name="aim"/>) has no target: an area around it is collected there, OutOfRange with nobody in it, its
+        /// range not asked for again; a cone needs only its direction; a shot at a place is launched without asking here.
         /// </summary>
-        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, ref SkillBlob skill, in CombatRules rules, ref NativeList<Entity> targets)
+        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, in SkillAim aim, float2 direction, float extraAreaRadius, ref SkillBlob skill, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
         {
             targets.Clear();
             switch (skill.Target)
@@ -96,9 +107,28 @@ namespace Pit.Sim.Combat
                     CollectGroup(user, rules.ReachOf(ref skill, _finalStats[user].Value).Range, ref targets);
                     return SkillUseResult.Used;
 
+                case SkillTarget.Enemy when aim.IsPlace:
+                    CollectArea(aim.Place, _teams[user].Value, skill.RadiusAtImpact(extraAreaRadius), skill.MaxTargets, Entity.Null, sensor, ref targets);
+                    return targets.Length > 0 ? SkillUseResult.Used : SkillUseResult.OutOfRange;
+
                 case SkillTarget.Enemy:
                 case SkillTarget.Ally:
-                    return CollectChosenTarget(user, chosenTarget, ref skill, rules.ReachOf(ref skill, _finalStats[user].Value), ref targets);
+                    var result = CollectChosenTarget(user, chosenTarget, ref skill, rules.ReachOf(ref skill, _finalStats[user].Value), ref targets);
+                    float areaRadius = skill.RadiusAtImpact(extraAreaRadius);
+                    if (result == SkillUseResult.Used && areaRadius > 0f)
+                    {
+                        CollectArea(_transforms[chosenTarget].Position.xy, _teams[user].Value, areaRadius, skill.MaxTargets, chosenTarget, sensor, ref targets);
+                    }
+
+                    return result;
+
+                case SkillTarget.EnemiesAround:
+                    CollectOpponents(Body(user), _teams[user].Value, rules.ReachOf(ref skill, _finalStats[user].Value).Range, skill.MaxTargets, Entity.Null, sensor, ref targets);
+                    return targets.Length > 0 ? SkillUseResult.Used : SkillUseResult.OutOfRange;
+
+                case SkillTarget.EnemiesInCone:
+                    CollectCone(rules.ConeOf(ref skill, Body(user), direction, _finalStats[user].Value), _teams[user].Value, skill.MaxTargets, sensor, ref targets);
+                    return targets.Length > 0 ? SkillUseResult.Used : SkillUseResult.OutOfRange;
 
                 default:
                     return SkillUseResult.InvalidTarget;
@@ -106,15 +136,30 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// The targets of a use that starts now, the one check the swing start and hand use share: CollectTargets, then
-        /// NoClearLine for a shot whose line to its target is blocked, then StrongerEffectActive when the use at
-        /// <paramref name="level"/> is a buff and nothing more (ExclusiveEffects.IsBuffOnly) and none of its targets would
-        /// take it, each holding a higher level of its effect or of the effect's group. Used when at least one would: the
-        /// others keep theirs (ApplyEffectSystem drops theirs).
+        /// The targets of a use that starts now, the one check the swing start and hand use share. At a place
+        /// (<paramref name="aim"/>, already within reach) it needs nobody: NoClearLine for a shot whose line there is blocked, else
+        /// Used, and <paramref name="targets"/> stays empty. On a target: InvalidTarget for a cone without a living enemy here to
+        /// point at, then CollectTargets, then NoClearLine for a shot whose line to its target is blocked, then
+        /// StrongerEffectActive when the use at <paramref name="level"/> is a buff and nothing more (ExclusiveEffects.IsBuffOnly)
+        /// and none of its targets would take it, each holding a higher level of its effect or of the effect's group. Used when at
+        /// least one would: the others keep theirs (ApplyEffectSystem drops theirs).
         /// </summary>
-        public SkillUseResult CollectStartTargets(Entity user, Entity chosenTarget, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content, in CombatRules rules, in ShotLine line, ref NativeList<Entity> targets)
+        public SkillUseResult CollectStartTargets(Entity user, Entity chosenTarget, in SkillAim aim, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content, in CombatRules rules, in ShotLine line, UnitSensor sensor, ref NativeList<Entity> targets)
         {
-            var result = CollectTargets(user, chosenTarget, ref skill, rules, ref targets);
+            if (aim.IsPlace)
+            {
+                targets.Clear();
+                return aim.IsLineClear(_transforms[user].Position.xy, ref skill, line) ? SkillUseResult.Used : SkillUseResult.NoClearLine;
+            }
+
+            if (skill.Target == SkillTarget.EnemiesInCone && !IsAliveOnSide(user, chosenTarget, wantsEnemy: true))
+            {
+                targets.Clear();
+                return SkillUseResult.InvalidTarget;
+            }
+
+            // Whether a use may start never depends on upgrades: whoever an extra area adds stands beside a target in range.
+            var result = CollectTargets(user, chosenTarget, aim, DirectionOf(user, chosenTarget, aim, ref skill), 0f, ref skill, rules, sensor, ref targets);
             if (result == SkillUseResult.Used && skill.IsShot && !rules.ReachOf(ref skill, _finalStats[user].Value).Covers(Body(user), Body(chosenTarget), line))
             {
                 targets.Clear();
@@ -136,6 +181,82 @@ namespace Pit.Sim.Combat
             }
 
             return SkillUseResult.StrongerEffectActive;
+        }
+
+        /// <summary>
+        /// The way a cone used on this unit, or at the aim's place, now points: from the user's center to there, a unit vector,
+        /// and along the x axis when the two are on one spot. For another skill used at a place the way there, zero on one spot;
+        /// zero for one used on a unit.
+        /// </summary>
+        public float2 DirectionOf(Entity user, Entity chosenTarget, in SkillAim aim, ref SkillBlob skill)
+        {
+            if (skill.Target != SkillTarget.EnemiesInCone && !aim.IsPlace)
+            {
+                return float2.zero;
+            }
+
+            // A cone used on a unit points as one aimed at the unit's center does.
+            var goal = aim.IsPlace ? aim : new SkillAim { Kind = AimKind.Place, Place = _transforms[chosenTarget].Position.xy };
+            return goal.DirectionFrom(_transforms[user].Position.xy, ref skill);
+        }
+
+        /// <summary>
+        /// Every living opponent of the team whose edge is within <paramref name="radius"/> of the point, nearest first (ties by
+        /// PersistentId), at most <paramref name="maxTargets"/> of them unless it is 0; walls don't matter. The living target the
+        /// area lands on, <paramref name="first"/>, is always hit and comes before all, under a cap too; Entity.Null for none.
+        /// It asks for a team, not for a user, who may be gone. Clears <paramref name="targets"/> first.
+        /// </summary>
+        public void CollectArea(float2 center, TeamKind userTeam, float radius, int maxTargets, Entity first, UnitSensor sensor, ref NativeList<Entity> targets)
+        {
+            CollectOpponents(new UnitBody(center, 0f), userTeam, radius, maxTargets, first, sensor, ref targets);
+        }
+
+        /// <summary>
+        /// Every living opponent of the team whose body touches the cone, in CollectArea's order and with its cap; walls don't
+        /// matter. Clears <paramref name="targets"/> first.
+        /// </summary>
+        public void CollectCone(in ConeArea cone, TeamKind userTeam, int maxTargets, UnitSensor sensor, ref NativeList<Entity> targets)
+        {
+            targets.Clear();
+            var found = new NativeList<SensedUnit>(16, Allocator.Temp);
+            sensor.CollectNearestFirst(new UnitBody(cone.Apex, 0f), cone.Reach, default(CollisionLayers).OpponentsOf(userTeam), Entity.Null, ref found);
+            for (int i = 0; i < found.Length && (maxTargets == 0 || targets.Length < maxTargets); i++)
+            {
+                if (cone.Overlaps(Body(found[i].Unit)))
+                {
+                    targets.Add(found[i].Unit);
+                }
+            }
+
+            found.Dispose();
+        }
+
+        /// <summary>
+        /// The opponents within an edge distance of the body, nearest first, after <paramref name="first"/> (the target of an
+        /// area around it, always hit; Entity.Null for none), cut at the cap when it is above 0.
+        /// </summary>
+        private void CollectOpponents(in UnitBody origin, TeamKind userTeam, float maxEdgeDistance, int maxTargets, Entity first, UnitSensor sensor, ref NativeList<Entity> targets)
+        {
+            targets.Clear();
+            if (first != Entity.Null)
+            {
+                targets.Add(first);
+            }
+
+            var found = new NativeList<SensedUnit>(16, Allocator.Temp);
+            sensor.CollectNearestFirst(origin, maxEdgeDistance, default(CollisionLayers).OpponentsOf(userTeam), first, ref found);
+            for (int i = 0; i < found.Length && (maxTargets == 0 || targets.Length < maxTargets); i++)
+            {
+                targets.Add(found[i].Unit);
+            }
+
+            found.Dispose();
+        }
+
+        /// <summary>Raises the event of one area that landed, whomever it hurt.</summary>
+        public void RaiseArea(in AreaHitEvent area, ref EntityCommandBuffer commands)
+        {
+            commands.SetComponent(commands.CreateEntity(_areaArchetype), area);
         }
 
         /// <summary>
@@ -195,8 +316,7 @@ namespace Pit.Sim.Combat
         /// <summary>The chosen unit when it is alive in the user's location, on the side the skill wants and in range.</summary>
         private SkillUseResult CollectChosenTarget(Entity user, Entity chosenTarget, ref SkillBlob skill, in SkillReach reach, ref NativeList<Entity> targets)
         {
-            bool wantsEnemy = skill.Target == SkillTarget.Enemy;
-            if (!Living.IsAliveInLocationOf(chosenTarget, user) || (_teams[chosenTarget].Value != _teams[user].Value) != wantsEnemy)
+            if (!IsAliveOnSide(user, chosenTarget, wantsEnemy: skill.Target == SkillTarget.Enemy))
             {
                 return SkillUseResult.InvalidTarget;
             }
@@ -208,6 +328,12 @@ namespace Pit.Sim.Combat
 
             targets.Add(chosenTarget);
             return SkillUseResult.Used;
+        }
+
+        /// <summary>The unit is alive in the user's location and its enemy, or on its side when no enemy is wanted.</summary>
+        private bool IsAliveOnSide(Entity user, Entity unit, bool wantsEnemy)
+        {
+            return Living.IsAliveInLocationOf(unit, user) && (_teams[unit].Value != _teams[user].Value) == wantsEnemy;
         }
 
         /// <summary>

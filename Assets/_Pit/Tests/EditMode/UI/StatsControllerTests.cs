@@ -104,6 +104,53 @@ namespace Pit.Tests.UI
             Assert.That(_stage.CharacterOrders.SearchRadii, Is.Empty);
         }
 
+        /// <summary>
+        /// Checked while the basic attack is used between the skills. A click asks for the other state, shown at once, and
+        /// takes no second one before a tick; then the box follows the world.
+        /// </summary>
+        [Test]
+        public void BasicAttackBox_ShowsAndSends()
+        {
+            var holding = Sim.Hire("Ada", "warrior");
+            Sim.SetBasicAttackUse(holding, true);
+            var view = Open(_hero);
+            var sent = _stage.CharacterOrders.BasicAttackUses;
+            Assert.That(view.BasicAttackName.text, Is.EqualTo("Basic attack between skills"));
+            AssertBox(view, true);
+            _stage.Hover(view.BasicAttack);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Basic attack between skills"));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("On autobattle, attacks with the weapon while looped attack skills cool down. Off: waits for them at their range. Attacks anyway when none of them can be used."));
+            Assert.That(sent, Is.Empty);
+
+            _stage.Click(view.BasicAttack);
+            _stage.Click(view.BasicAttack);
+            Assert.That(sent, Is.EqualTo(new[] { (_hero, true) }), "one a tick");
+            AssertBox(view, false);
+            _stage.Refresh();
+            AssertBox(view, false);
+
+            Sim.SetBasicAttackUse(_hero, true);
+            _stage.Refresh();
+            AssertBox(view, false);
+            _stage.Click(view.BasicAttack);
+            Assert.That(sent, Is.EqualTo(new[] { (_hero, true), (_hero, false) }));
+            AssertBox(view, true);
+
+            // Nothing carried the order out: the box shows the world again.
+            Sim.Tick();
+            _stage.Refresh();
+            AssertBox(view, false);
+
+            Sim.SetBasicAttackUse(_hero, false);
+            _stage.Windows.TryCloseFocused();
+            var reopened = Open(holding);
+            Assert.That(reopened, Is.SameAs(view), "precondition: the pooled view");
+            AssertBox(reopened, false);
+            _stage.Click(reopened.BasicAttack);
+            Assert.That(sent.Last(), Is.EqualTo((holding, false)));
+            Assert.That(sent, Has.Count.EqualTo(3), "the closed window's click is gone");
+        }
+
         /// <summary>"Drink mana at", under the heal threshold's: a slider and an order of its own.</summary>
         [Test]
         public void Slider_SendsManaThreshold()
@@ -250,6 +297,14 @@ namespace Pit.Tests.UI
         private StatsView Open(Entity character)
         {
             return _stage.Open<StatsView>(WindowId.Stats, character);
+        }
+
+        private void AssertBox(StatsView view, bool isChecked)
+        {
+            Assert.That((view.BasicAttack.IsOn, view.BasicAttack.image.sprite.name), Is.EqualTo((isChecked, isChecked ? "checkbox_on" : "checkbox")));
+            var looks = view.BasicAttack.spriteState;
+            string name = view.BasicAttack.image.sprite.name;
+            Assert.That((looks.highlightedSprite.name, looks.pressedSprite.name, looks.disabledSprite.name), Is.EqualTo((name + "_hover", name + "_hover", name + "_disabled")));
         }
 
         private string ValueOf(StatsView view, StatType stat)

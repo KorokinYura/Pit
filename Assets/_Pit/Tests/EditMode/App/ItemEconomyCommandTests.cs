@@ -149,6 +149,7 @@ namespace Pit.Tests.App
             var fromSeen = new SkillBarSlot { SkillId = new ContentId("whirlwind"), IsLooped = true };
             sender.SwapSkillBarSlots(character, 1, fromSeen, 12, new SkillBarSlot { ItemId = new ContentId("rage_potion") });
             sender.SetHealThreshold(character, 40);
+            sender.SetBasicAttackUse(character, true);
             sender.LearnSkill(character, new ContentId("second_wind"));
             sender.RaiseSkill(character, new ContentId("battle_cry"));
             sender.SwitchToggle(character, new ContentId("guard_stance"), true);
@@ -162,6 +163,8 @@ namespace Pit.Tests.App
             Assert.That((swap.To, swap.ToSkillId, swap.ToItemId), Is.EqualTo((12, default(ContentId), new ContentId("rage_potion"))));
             var threshold = Request<SetThresholdRequest>(entityManager);
             Assert.That((threshold.Character, threshold.Kind, threshold.Percent), Is.EqualTo((character, ThresholdKind.Heal, 40)));
+            var basicAttack = Request<SetBasicAttackUseRequest>(entityManager);
+            Assert.That((basicAttack.Character, basicAttack.IsHeldBack), Is.EqualTo((character, true)));
             var learn = Request<LearnSkillRequest>(entityManager);
             Assert.That((learn.Character, learn.SkillId), Is.EqualTo((character, new ContentId("second_wind"))));
             var raise = Request<RaiseSkillLevelRequest>(entityManager);

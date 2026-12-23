@@ -110,7 +110,7 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows and a bar's.</summary>
         public UiLoop CreateLoop(BottomBarStage bar)
         {
-            return Panel.CreateLoop(bar.Controller);
+            return Panel.CreateLoop(bar.Controller, bar.Aiming);
         }
 
         public void Drag(CharacterRowView row, Component target)

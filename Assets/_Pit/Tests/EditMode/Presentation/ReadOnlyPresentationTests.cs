@@ -186,6 +186,13 @@ namespace Pit.Tests.Presentation
             Assert.That(RunWatchedField(withReads: true, killsMember: true, readsPaths: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
         }
 
+        /// <summary>A shot with an area aimed all the time: its place, its upgrades, its line and its shape read every frame.</summary>
+        [Test]
+        public void AimFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, isManual: true, aims: true), Is.EqualTo(RunWatchedField(withReads: false, isManual: true, aims: true)));
+        }
+
         /// <summary>Alt held all the time: every unit's health bar and the names of the loot, some of it a stack nobody takes.</summary>
         [Test]
         public void FieldDetailsFrame_LeavesStateHash()
@@ -1154,13 +1161,21 @@ namespace Pit.Tests.Presentation
             return default;
         }
 
+        /// <summary>The test content with a shot that bursts, so it is aimed.</summary>
+        private ContentDefinitions BurstingShot()
+        {
+            var content = new ShootContent().Add(new TestContent().Create());
+            content.Skills.Find(skill => skill.Key == ShootContent.Shoot).AreaRadius = 1f;
+            return content;
+        }
+
         /// <summary>
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the dev tools with
         /// the open Debug window run around every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false, bool showsDetails = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false, bool showsDetails = false, bool aims = false)
         {
-            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : null, seed: 3);
+            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : null, seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
             if (readsWindow || readsSettings || readsInventory || readsSkillsAndStats || readsEnhancement)
@@ -1217,6 +1232,12 @@ namespace Pit.Tests.Presentation
                     sim.SetControlMode(hero, ControlMode.Manual);
                 }
 
+                if (aims)
+                {
+                    sim.SetKnownLevel(hero, ShootContent.Shoot, 1);
+                    sim.PutOnBar(hero, 0, ShootContent.Shoot);
+                }
+
                 if (readsPaths)
                 {
                     container.Resolve<GameSettings>().Paths = PathDisplay.All;
@@ -1265,6 +1286,10 @@ namespace Pit.Tests.Presentation
                         if ((readsWindow || readsSettings) && tick == 0)
                         {
                             container.Resolve<WindowStack>().Open(WindowId.Groups);
+                        }
+                        else if (aims && tick == 0)
+                        {
+                            container.Resolve<Aiming>().Begin(hero, 0, new SkillBarSlot { SkillId = new ContentId(ShootContent.Shoot) });
                         }
                         else if (readsInventory && tick == 0)
                         {
@@ -1324,6 +1349,11 @@ namespace Pit.Tests.Presentation
                     Assert.That(container.Resolve<BottomBarReader>().Snapshot.Value.Character, Is.EqualTo(hero), "the bar shows the hero");
                     Assert.That(container.Resolve<RosterReader>().Snapshot.Value.Members[0].Character, Is.EqualTo(hero), "the roster lists the hero");
                     Assert.That(container.Resolve<ContentFacts>().Skill(new ContentId("battle_cry")), Is.Not.Empty, "the UI read what the skills give");
+                    if (aims)
+                    {
+                        Assert.That(container.Resolve<AimShape>().Rebuilds, Is.GreaterThan(0), "the shape was drawn");
+                    }
+
                     if (showsDetails)
                     {
                         Assert.That(container.Resolve<FieldDetails>().IsShown, Is.True, "the details were shown");
