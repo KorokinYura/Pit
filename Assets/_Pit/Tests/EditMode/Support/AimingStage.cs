@@ -37,11 +37,20 @@ namespace Pit.Tests.Support
         private float _now = 100f;
 
         /// <param name="change">Changes the content before the world is made.</param>
-        public AimingStage(Action<ContentDefinitions>? change = null)
+        /// <param name="hasWall">
+        /// One blocked cell of the arena, two to the right of the middle one: it stands in the way of a shot from
+        /// <see cref="Center"/> along the x axis.
+        /// </param>
+        public AimingStage(Action<ContentDefinitions>? change = null, bool hasWall = false)
         {
             var content = new ShootContent().Add(new AreaContent().Add(new TestContent().Create()), range: ShotRange);
             Skill(content, ShootContent.Shoot).AreaRadius = 1f;
             Skill(content, AreaContent.Blast).ManaCost = 10;
+            if (hasWall)
+            {
+                content.Locations.Find(location => location.Key == "arena").BlockedCells.Add(new int2(7, 5));
+            }
+
             change?.Invoke(content);
             Bar = new BottomBarStage(heroes: 2, content: content);
             try
@@ -62,8 +71,8 @@ namespace Pit.Tests.Support
                 Sim.Tick(3);
                 var projection = Bar.Projection;
                 var camera = new CameraRig(Rig.Scene, Rig.Config, Bar.Selection, Bar.Units, Bar.Watched, projection, Rig.Assets);
-                Orders = new PlayerOrders(Bar.Pointer, Rig.CreateHubPointer(Sim, Bar.Watched, Bar.Clock, projection), Bar.OverUi, Bar.Selection, Bar.CharacterOrders, camera, new BuildingOpeners(), new HoveredBuilding(), Aiming);
-                Shape = new AimShape(new AimedPlaceReader(Sim.World, Bar.Watched, Bar.Units, projection, Bar.Pointer, Aiming), projection, Rig.Scene, Rig.Config, Rig.Destroyer);
+                Orders = new PlayerOrders(Bar.Pointer, Rig.CreateHubPointer(Sim, Bar.Watched, Bar.Clock, projection), Bar.OverUi, Bar.Selection, Bar.CharacterOrders, camera, new BuildingOpeners(), new HoveredBuilding(), Aiming, Bar.Strike);
+                Shape = new AimShape(Bar.AimedPlaces, projection, Rig.Scene, Rig.Config, Rig.Destroyer);
                 Rig.Scene.Camera.transform.position = Rig.Scene.ViewRoot.TransformPoint(projection.ToView(Center)) + new Vector3(0f, 0f, -10f);
                 Rig.Scene.Camera.orthographicSize = 6f;
                 Draw();
