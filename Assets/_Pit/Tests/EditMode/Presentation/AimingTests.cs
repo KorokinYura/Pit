@@ -23,7 +23,7 @@ namespace Pit.Tests.Presentation
     /// <summary>Aiming skills with the mouse, over the bottom bar and the field (<see cref="AimingStage"/>).</summary>
     public sealed class AimingTests
     {
-        private const int EmptySlot = 7;
+        private const int EmptySlot = 8;
         // A stage of its own fills these (RaisingStage).
         private const int RaiseSlot = AimingStage.RaiseSlot;
         private const int ScrollSlot = AimingStage.ScrollSlot;
@@ -435,36 +435,6 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void PlainSkill_TakesEnemyUnderCursor()
-        {
-            var rat = _stage.Sim.SpawnEnemy("rat", "arena", _stage.Center + new float2(2f, 0f));
-            _stage.Sim.Tick();
-            _stage.Draw();
-            _stage.Draw();
-
-            _stage.Orders.Hover(_stage.BodyOnScreen(rat));
-            _stage.Press(AimingStage.Plain);
-            _stage.Press(AimingStage.Around);
-            _stage.Press(AimingStage.Cry);
-            _stage.PointAt(_stage.Center + new float2(-2f, -2f));
-            _stage.Press(AimingStage.Plain);
-            _stage.Orders.Hover(_stage.BodyOnScreen(_stage.Bar.Heroes[1]));
-            _stage.Press(AimingStage.Plain);
-            // As a click on the slot: the cursor is on the bar.
-            _stage.Bar.OverUi.IsOver = true;
-            _stage.Orders.Hover(_stage.BodyOnScreen(rat));
-            _stage.Press(AimingStage.Plain);
-
-            Assert.That(
-                _stage.Bar.Orders.Sent.Select(sent => (sent.Slot, sent.Aim.Kind, sent.Aim.Unit)),
-                Is.EqualTo(new[]
-                {
-                    (AimingStage.Plain, AimKind.Unit, rat), (AimingStage.Around, AimKind.None, Entity.Null), (AimingStage.Cry, AimKind.None, Entity.Null),
-                    (AimingStage.Plain, AimKind.None, Entity.Null), (AimingStage.Plain, AimKind.None, Entity.Null), (AimingStage.Plain, AimKind.None, Entity.Null),
-                }));
-        }
-
-        [Test]
         public void Raise_FirstPress_BeginsAiming_SendsNothing([Values(RaiseSlot, ScrollSlot)] int slot)
         {
             using var stage = RaisingStage();
@@ -522,7 +492,7 @@ namespace Pit.Tests.Presentation
             Assert.That(stage.Bar.Orders.Sent, Is.Empty);
             Assert.That(stage.Bar.Selection.Selected, Is.EqualTo(stage.Hero));
             Assert.That(stage.Aiming.IsAt(stage.Hero, ScrollSlot), Is.True);
-            Assert.That(ReasonOf(stage), Is.EqualTo(clicked == NotRaised.FarBody ? "Too far to raise." : "Nobody to raise there."));
+            Assert.That(stage.Reason, Is.EqualTo(clicked == NotRaised.FarBody ? "Too far to raise." : "Nobody to raise there."));
 
             stage.Orders.Click(stage.FallenOnScreen(near));
             AssertNamed(stage, (ScrollSlot, AimKind.Unit, near));
@@ -568,7 +538,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(stage.Bar.Orders.Sent, Is.Empty);
             Assert.That(stage.Aiming.IsAt(stage.Hero, ScrollSlot), Is.True);
-            Assert.That(ReasonOf(stage), Is.EqualTo("Too far to raise."));
+            Assert.That(stage.Reason, Is.EqualTo("Too far to raise."));
 
             stage.PointAt(stage.Center + new float2(3f, -3f));
             stage.Press(ScrollSlot);
@@ -599,7 +569,7 @@ namespace Pit.Tests.Presentation
             stage.Draw();
             Assert.That(stage.Bar.Orders.Sent, Is.Empty);
             Assert.That(stage.Aiming.IsAt(stage.Hero, RaiseSlot), Is.True);
-            Assert.That(ReasonOf(stage), Is.EqualTo("This one can't be raised any more."));
+            Assert.That(stage.Reason, Is.EqualTo("This one can't be raised any more."));
         }
 
         /// <summary>The last body gets up, or is gone already: nobody is left to point at, which is said once.</summary>
@@ -618,10 +588,10 @@ namespace Pit.Tests.Presentation
 
             Assert.That(stage.Bar.Bodies.Count, Is.EqualTo(standsAlready ? 0 : 1), "precondition: whether its body is gone");
             Assert.That(stage.Aiming.IsOn, Is.False);
-            Assert.That(ReasonOf(stage), Is.EqualTo("Nobody to raise in range."));
+            Assert.That(stage.Reason, Is.EqualTo("Nobody to raise in range."));
             Assert.That(stage.Bar.Orders.Sent, Is.Empty);
             stage.Draw(stage.Bar.Ui.Config.RejectionSeconds + 1f);
-            Assert.That(ReasonOf(stage), Is.Null, "said once");
+            Assert.That(stage.Reason, Is.Null, "said once");
         }
 
         [Test]
@@ -639,7 +609,7 @@ namespace Pit.Tests.Presentation
             Raise(stage, member, 1);
 
             Assert.That(stage.Aiming.IsOn, Is.False);
-            Assert.That(ReasonOf(stage), Is.EqualTo("Nobody to raise in range."));
+            Assert.That(stage.Reason, Is.EqualTo("Nobody to raise in range."));
         }
 
         [Test]
@@ -653,7 +623,7 @@ namespace Pit.Tests.Presentation
             Raise(stage, raised, standsAlready ? 12 : 1);
 
             Assert.That(stage.Aiming.IsAt(stage.Hero, RaiseSlot), Is.True);
-            Assert.That(ReasonOf(stage), Is.Null);
+            Assert.That(stage.Reason, Is.Null);
             stage.Orders.Click(stage.FallenOnScreen(lying));
             AssertNamed(stage, (RaiseSlot, AimKind.Unit, lying));
         }
@@ -721,7 +691,7 @@ namespace Pit.Tests.Presentation
             stage.Draw();
 
             Assert.That(stage.Aiming.IsOn, Is.False);
-            Assert.That(ReasonOf(stage), Is.EqualTo("None left."));
+            Assert.That(stage.Reason, Is.EqualTo("None left."));
             Assert.That(stage.Bar.Orders.Sent, Is.Empty);
         }
 
@@ -738,7 +708,7 @@ namespace Pit.Tests.Presentation
             stage.Draw();
 
             Assert.That(stage.Aiming.IsOn, Is.False);
-            Assert.That(ReasonOf(stage), Is.Null);
+            Assert.That(stage.Reason, Is.Null);
             Assert.That(stage.Bar.Orders.Sent, Is.Empty);
         }
 
@@ -753,7 +723,7 @@ namespace Pit.Tests.Presentation
             stage.Sim.SetMana(stage.Hero, 0);
             stage.Draw();
             Assert.That(stage.Aiming.IsOn, Is.False);
-            Assert.That(ReasonOf(stage), Is.EqualTo("Not enough mana."));
+            Assert.That(stage.Reason, Is.EqualTo("Not enough mana."));
 
             stage.Orders.Hover(stage.FallenOnScreen(stage.Bar.Heroes[1]));
             stage.Press(RaiseSlot);
@@ -868,7 +838,7 @@ namespace Pit.Tests.Presentation
             AssertNamed(stage, (RaiseSlot, AimKind.Unit, member));
         }
 
-        /// <summary>A slot whose skill raises nobody names no body, and a click on one selects nobody.</summary>
+        /// <summary>A skill on an enemy names no body, and with nothing aimed a click on one selects nobody.</summary>
         [Test]
         public void CursorOnBody_OtherSlotsAndClick_NameNobody()
         {
@@ -877,7 +847,7 @@ namespace Pit.Tests.Presentation
             stage.Fall((member, _near));
 
             stage.Orders.Hover(stage.FallenOnScreen(member));
-            stage.Press(AimingStage.Plain);
+            PressTwice(stage, AimingStage.Plain);
 
             AssertNamed(stage, (AimingStage.Plain, AimKind.None, Entity.Null));
             stage.Orders.Click(stage.FallenOnScreen(member));
@@ -1087,12 +1057,6 @@ namespace Pit.Tests.Presentation
         {
             stage.Press(slot);
             stage.Press(slot);
-        }
-
-        /// <summary>What the line over the bar says; null when it is hidden.</summary>
-        private string? ReasonOf(AimingStage stage)
-        {
-            return stage.Bar.View.Rejection.activeSelf ? stage.Bar.View.RejectionText.text : null;
         }
 
         private void AssertNamed(AimingStage stage, params (int, AimKind, Entity)[] uses)

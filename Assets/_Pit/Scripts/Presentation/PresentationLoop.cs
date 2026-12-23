@@ -124,7 +124,7 @@ namespace Pit.Presentation
             // After the unit views (their drawn feet) and the selection (whose line stands out).
             _paths.Sync();
             // Under the cursor by the camera's last place: Cinemachine moves the camera only after this loop, in LateUpdate.
-            _aimShape.Sync();
+            _aimShape.Sync(Time.unscaledTime);
             // What the UI's windows show, read once for all of them.
             _roster.Read();
             // The hub view's walkers, from the roster just read.

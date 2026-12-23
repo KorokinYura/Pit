@@ -49,7 +49,7 @@ namespace Pit.Tests.Presentation
             _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection, _rig.Assets);
             var pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
-            var aiming = new Aiming(_sim.World, _watched, _selection, characterOrders, new Controls(), pointer);
+            var aiming = new Aiming(_sim.World, _watched, _selection, characterOrders, new Controls(), pointer, _rig.Config);
             _orders = new PlayerOrders(pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _ui, _selection, characterOrders, _camera, new BuildingOpeners(), new HoveredBuilding(), aiming, CreateStrike(aiming, pointer, characterOrders));
 
             _a = _sim.Hire("a", "warrior");
@@ -471,13 +471,13 @@ namespace Pit.Tests.Presentation
             var pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
             var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _units, _watched, _projection, _rig.Assets);
-            var aiming = new Aiming(_sim.World, _watched, selection, characterOrders, new Controls(), pointer);
+            var aiming = new Aiming(_sim.World, _watched, selection, characterOrders, new Controls(), pointer, _rig.Config);
             return new PlayerOrders(pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _ui, selection, characterOrders, camera, new BuildingOpeners(), new HoveredBuilding(), aiming, CreateStrike(aiming, pointer, characterOrders));
         }
 
         private AimedStrike CreateStrike(Aiming aiming, WorldPointer pointer, CharacterOrders characterOrders)
         {
-            return new AimedStrike(aiming, new AimedPlaceReader(_sim.World, _watched, _units, _projection, pointer, aiming), new AimedUnitReader(_sim.World, pointer, aiming), characterOrders, new Rejections(_sim.World, _clock));
+            return new AimedStrike(aiming, new AimedPlaceReader(_sim.World, _watched, _units, _projection, pointer, aiming), new AimedUnitReader(_sim.World, _watched, pointer, aiming), characterOrders, new Rejections(_sim.World, _clock));
         }
 
         /// <summary>One frame of the loop's order.</summary>

@@ -42,7 +42,7 @@ namespace Pit.Presentation.Input
             }
 
             var viewPoint = ViewPointAt(screenPosition);
-            if (TryFindBody(viewPoint, out var unit))
+            if (TryFindUnit(viewPoint, null, out var unit))
             {
                 var kind = unit.Team == TeamKind.Enemies ? PointerHitKind.Enemy : PointerHitKind.OwnCharacter;
                 return new PointerHit(kind, unit.Entity, unit.LocalPosition);
@@ -55,6 +55,22 @@ namespace Pit.Presentation.Input
             }
 
             return new PointerHit(PointerHitKind.Ground, Entity.Null, localPosition);
+        }
+
+        /// <summary>
+        /// The front-most enemy (<see cref="TeamKind.Enemies"/>) or character of the watched group whose drawn body holds the point,
+        /// whoever else stands in front of it; false for nobody and in the hub view.
+        /// </summary>
+        public bool TryPickUnit(Vector2 screenPosition, TeamKind team, out Entity unit)
+        {
+            unit = Entity.Null;
+            if (!_watched.IsLocation || !TryFindUnit(ViewPointAt(screenPosition), team, out var found))
+            {
+                return false;
+            }
+
+            unit = found.Entity;
+            return true;
         }
 
         /// <summary>
@@ -90,19 +106,23 @@ namespace Pit.Presentation.Input
         }
 
         /// <summary>The front-most enemy or watched-group character whose drawn body holds the point.</summary>
-        private bool TryFindBody(Vector3 viewPoint, out VisibleUnit found)
+        /// <param name="wanted">Only units of this team; null for both.</param>
+        private bool TryFindUnit(Vector3 viewPoint, TeamKind? wanted, out VisibleUnit found)
         {
             found = default;
             bool isFound = false;
             float frontFeet = float.MaxValue;
-            foreach (var unit in _units.Visible)
+            // Asked every frame while a unit is aimed at: a foreach over the interface would allocate its enumerator.
+            var visible = _units.Visible;
+            for (int i = 0; i < visible.Count; i++)
             {
+                var unit = visible[i];
                 if (unit.Team != TeamKind.Enemies && !(unit.IsCharacter && unit.Group == _watched.Group))
                 {
                     continue;
                 }
 
-                if (!unit.PickBounds.Contains(viewPoint))
+                if ((wanted is { } team && unit.Team != team) || !unit.PickBounds.Contains(viewPoint))
                 {
                     continue;
                 }

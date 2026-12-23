@@ -55,7 +55,7 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// A left click while a skill is aimed strikes there, or says why it can't (<see cref="AimedStrike"/>), and
-        /// does nothing else. Otherwise: in the hub view a walker of the player's character is selected (the camera stays) and a
+        /// does nothing else; one right after an aiming ended does nothing (<see cref="Aiming.HoldsClicks"/>). Otherwise: in the hub view a walker of the player's character is selected (the camera stays) and a
         /// building with a window opens what it opens (<see cref="BuildingOpeners"/>); in a location an own character is selected
         /// (and the camera follows it again), the ground walks the selected character there, an enemy is attacked by it, unless it
         /// is on autobattle (<see cref="CharacterOrders"/>). Over the UI, off the map or with nothing selected: nothing.
@@ -67,7 +67,8 @@ namespace Pit.Presentation.Input
                 return;
             }
 
-            if (_strike.TryStrike(screenPosition))
+            // The aiming's own click comes first: a slot pressed again aims at once.
+            if (_strike.TryStrike(screenPosition) || _aiming.HoldsClicks)
             {
                 return;
             }

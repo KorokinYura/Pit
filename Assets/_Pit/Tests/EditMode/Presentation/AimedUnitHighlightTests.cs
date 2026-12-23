@@ -9,6 +9,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using TMPro;
@@ -23,13 +24,17 @@ using Is = UnityEngine.TestTools.Constraints.Is;
 namespace Pit.Tests.Presentation
 {
     /// <summary>
-    /// The outline and the name on the body a click would raise while a slot that raises is aimed: three heroes in the arena, the
-    /// selected one in its middle on manual control with a resurrection (within 5 tiles) and its scroll (within 2) on its bar.
+    /// The outline of whom a click would use the aimed slot on, an enemy, an ally or a dead member's body, which has its name too:
+    /// three heroes in the arena, the selected one in its middle on manual control with a resurrection (within 5 tiles) and its
+    /// scroll (within 2) on its bar beside <see cref="AimingStage"/>'s skills.
     /// </summary>
     public sealed class AimedUnitHighlightTests
     {
         private const int RaiseSlot = AimingStage.RaiseSlot;
         private const int ScrollSlot = AimingStage.ScrollSlot;
+        private const int Plain = AimingStage.Plain;
+        private const int Arrow = AimingStage.Arrow;
+        private const int Mend = AimingStage.Mend;
 
         // In the scroll's reach, and only in the resurrection's.
         private readonly float2 _near = new float2(4.3f, 5.5f);
@@ -54,7 +59,12 @@ namespace Pit.Tests.Presentation
         [SetUp]
         public void CreateStage()
         {
-            _stage = new AimingStage(content => new ReviveContent().Add(content), heroes: 3);
+            CreateStage(hasWall: false);
+        }
+
+        private void CreateStage(bool hasWall)
+        {
+            _stage = new AimingStage(content => new ReviveContent().Add(content), hasWall, heroes: 3);
             _stage.ArmToRaise();
             var bar = _stage.Bar;
             var factory = new UnitViewFactory(Rig.Scene, Rig.Config, bar.Projection, Rig.SortedSpriteMaterial);
@@ -63,7 +73,7 @@ namespace Pit.Tests.Presentation
             _reactions = new HitReactions(_events, bar.Units, new HitWays(bar.Units, bar.Projection), factory, _flashes, Rig.Scene, Rig.Config);
             _labels = new FieldLabelFactory(Rig.Scene, Rig.Config, new PixelTextFactory(Rig.Config), Rig.Destroyer);
             _outline = new UnitOutline(Rig.Scene, Rig.Config, Rig.Destroyer);
-            _highlight = new AimedUnitHighlight(Sim.World, bar.AimedUnits, bar.Bodies, new SpriteFigures(), _outline, _labels, Rig.Scene, Rig.Config, Rig.NameColors, Rig.Destroyer);
+            _highlight = new AimedUnitHighlight(Sim.World, bar.AimedUnits, bar.Units, bar.Bodies, new SpriteFigures(), _outline, _labels, Rig.Scene, Rig.Config, Rig.NameColors, Rig.Destroyer);
         }
 
         [TearDown]
@@ -437,6 +447,196 @@ namespace Pit.Tests.Presentation
             AssertShown(Member);
         }
 
+        /// <summary>The figure stands and is known, so it has no name.</summary>
+        [Test]
+        public void AimedOnTarget_OutlinedWithoutAName([Values(Plain, Arrow, Mend)] int slot)
+        {
+            var target = AddTarget(slot, _stage.Center + new float2(-0.9f, 0f));
+            HoverUnit(target);
+            AssertNobody("nothing is aimed");
+
+            _stage.Press(slot);
+            Draw(0.01f);
+
+            AssertShownStanding(target);
+        }
+
+        /// <summary>Whom a skill is not for, though a click with nothing aimed would find that one.</summary>
+        [Test]
+        public void AimedOnTheOtherKind_NobodyShown([Values(Plain, Arrow, Mend)] int slot)
+        {
+            var other = AddTarget(slot == Mend ? Plain : Mend, _stage.Center + new float2(-0.9f, 0f));
+
+            _stage.Press(slot);
+            HoverUnit(other);
+
+            Assert.That(_stage.Aiming.IsOn, Is.True, "precondition");
+            AssertNobody("the skill isn't for that one");
+        }
+
+        [Test]
+        public void HealOnOneself_Shown()
+        {
+            _stage.Press(Mend);
+
+            HoverUnit(_stage.Hero);
+
+            AssertShownStanding(_stage.Hero);
+        }
+
+        /// <summary>A shot past the wall: the outline, the click and the simulation say the same on both sides of its shadow.</summary>
+        [Test]
+        public void ShotPastAWall_ShownExactlyWhenItIsClear([Values] bool isClear)
+        {
+            DisposeStage();
+            CreateStage(hasWall: true);
+            // The wall is the cell from (7, 5) to (8, 6): the line to the first grazes over it.
+            var rat = _stage.AddRat(_stage.Center + (isClear ? new float2(2.6f, 1f) : new float2(2.6f, 0.3f)));
+
+            _stage.Press(Arrow);
+            HoverUnit(rat);
+
+            AssertAgreed(Arrow, rat, isClear, "No clear shot.");
+        }
+
+        /// <summary>
+        /// The outline's rule against the simulation's own, at both edges of the reach: just inside the shown one is whom the use
+        /// goes to, though another is nearer or more wounded; just outside nobody is shown, the click says why, and the simulation
+        /// refuses that one for the same reason.
+        /// </summary>
+        [Test]
+        public void EdgeOfTheReach_ShownExactlyWhenTheClickHits([Values(Plain, Arrow, Mend)] int slot, [Values] bool isInside)
+        {
+            float range = slot switch
+            {
+                Plain => AimingStage.PlainRange,
+                Arrow => AimingStage.ShotRange,
+                _ => AimingStage.MendRange,
+            };
+            var way = math.normalize(new float2(-1f, 1f));
+            var near = AddTarget(slot, _stage.Center + new float2(0.7f, -0.7f), index: 2);
+            var target = AddTarget(slot, _stage.Center + 1.5f * way);
+            float radii = Sim.EntityManager.GetComponentData<BodyRadius>(_stage.Hero).Value + Sim.EntityManager.GetComponentData<BodyRadius>(target).Value;
+            float distance = radii + range + (isInside ? -0.02f : 0.02f);
+            _stage.Move(target, _stage.Center + distance * way);
+            Assert.That(math.distance(Sim.LocalPosition(target), Sim.LocalPosition(_stage.Hero)), Is.EqualTo(distance).Within(0.01f), "precondition: it stands where it was put");
+            if (slot == Mend)
+            {
+                Sim.EntityManager.SetComponentData(near, new Health { Current = 1 });
+            }
+
+            _stage.Press(slot);
+            HoverUnit(target);
+
+            AssertAgreed(slot, target, isInside, "Out of range.");
+        }
+
+        [Test]
+        public void WalkingTarget_OutlineFollows_GoneOutOfReach()
+        {
+            var rat = _stage.AddRat(_stage.Center + new float2(-3f, 0f));
+            _stage.Press(Arrow);
+            HoverUnit(rat);
+            var view = ViewOf(rat);
+
+            _stage.Move(rat, _stage.Center + new float2(-3f, 1f));
+            HoverUnit(rat);
+
+            Assert.That(ViewOf(rat), Is.SameAs(view), "precondition");
+            AssertShownStanding(rat);
+
+            _stage.Move(rat, _stage.Center + new float2(-3f, 4.4f));
+            HoverUnit(rat);
+
+            AssertNobody("out of reach");
+            Assert.That(IsOutlined(view), Is.False);
+        }
+
+        [Test]
+        public void TargetDies_OutlineGone()
+        {
+            var rat = _stage.AddRat(_stage.Center + new float2(-3f, 0f));
+            _stage.Press(Arrow);
+            HoverUnit(rat);
+            AssertShownStanding(rat);
+            var view = ViewOf(rat);
+
+            Sim.RequestDamage(rat, 100000);
+            Sim.Tick();
+            Draw(0.01f);
+
+            Assert.That(_stage.Aiming.IsOn, Is.True, "precondition: aimed on");
+            AssertNobody("it is dead");
+            Assert.That(IsOutlined(view), Is.False);
+        }
+
+        /// <summary>The name goes with the body's outline and doesn't stay for a unit's, and comes back.</summary>
+        [Test]
+        public void FromABodyToAUnit_NameGone_AndBack()
+        {
+            _stage.Move(Other, _stage.Center + new float2(0f, -0.9f));
+            ShowMember();
+
+            _stage.Press(Mend);
+            HoverUnit(Other);
+            AssertShownStanding(Other);
+            Assert.That(IsOutlined(_stage.FallenView(Member)), Is.False);
+
+            _stage.Press(RaiseSlot);
+            HoverBody(Member);
+            AssertShown(Member);
+        }
+
+        /// <summary>
+        /// One ray for a frame's outline and what else asks in it, a refused click too; a skill that doesn't fly casts none, and
+        /// neither does a shot with nobody under the cursor or with one out of its reach.
+        /// </summary>
+        [Test]
+        public void Rays_AtMostOneAFrame_ForAShotOnly([Values(Plain, Arrow, Mend)] int slot)
+        {
+            DisposeStage();
+            CreateStage(hasWall: true);
+            var target = AddTarget(slot, _stage.Center + (slot == Arrow ? new float2(2.6f, 0f) : new float2(-0.9f, 0f)));
+            var reader = _stage.Bar.AimedUnits;
+            _stage.Press(slot);
+            for (int frame = 0; frame < 3; frame++)
+            {
+                Sim.Tick();
+                int rays = reader.Rays;
+                HoverUnit(target);
+                _highlight.Sync();
+                if (slot == Arrow)
+                {
+                    _stage.Orders.Click(_stage.BodyOnScreen(target));
+                    Assert.That(_stage.Reason, Is.EqualTo("No clear shot.").Or.Null, "precondition: refused; said from the next frame on");
+                }
+
+                Assert.That(reader.Rays - rays, Is.EqualTo(slot == Arrow ? 1 : 0));
+            }
+
+            Assert.That(_stage.Aiming.IsOn, Is.True, "precondition");
+            int before = reader.Rays;
+            _stage.PointAt(_stage.Center + new float2(3f, -3f));
+            Draw();
+            var far = _stage.AddRat(_stage.Center + new float2(-3f, 4.4f));
+            HoverUnit(far);
+            Assert.That(reader.Rays, Is.EqualTo(before));
+        }
+
+        [Test]
+        public void Sync_UnitShown_NoAllocation([Values(Plain, Arrow, Mend)] int slot)
+        {
+            var target = AddTarget(slot, _stage.Center + new float2(-0.9f, 0f));
+            _stage.Press(slot);
+            HoverUnit(target);
+            Draw();
+            AssertShownStanding(target);
+
+            Assert.That(() => _highlight.Sync(), Is.Not.AllocatingGCMemory());
+
+            AssertShownStanding(target);
+        }
+
         [Test]
         public void Sync_BodyShown_NoAllocation()
         {
@@ -534,6 +734,66 @@ namespace Pit.Tests.Presentation
         {
             _stage.Orders.Hover(_stage.FallenOnScreen(member));
             Draw();
+        }
+
+        private void HoverUnit(Entity unit)
+        {
+            _stage.Orders.Hover(_stage.BodyOnScreen(unit));
+            Draw();
+        }
+
+        /// <summary>One the slot's skill is for, at this place: a new rat, or for the heal the group's member of this index.</summary>
+        private Entity AddTarget(int slot, float2 place, int index = 1)
+        {
+            if (slot != Mend)
+            {
+                return _stage.AddRat(place);
+            }
+
+            _stage.Move(_stage.Bar.Heroes[index], place);
+            return _stage.Bar.Heroes[index];
+        }
+
+        /// <summary>
+        /// The slot is aimed and the cursor on the target: the outline, the click and a real use of the simulation agree on whether
+        /// it can be taken, and the last two on why not.
+        /// </summary>
+        private void AssertAgreed(int slot, Entity target, bool isTaken, string reason)
+        {
+            if (isTaken)
+            {
+                AssertShownStanding(target);
+            }
+            else
+            {
+                AssertNobody(reason);
+            }
+
+            _stage.Orders.Click(_stage.BodyOnScreen(target));
+            Assert.That(_stage.Bar.Orders.Sent.Select(sent => sent.Aim.Unit), Is.EqualTo(isTaken ? new[] { target } : new Entity[0]), "the click");
+            Draw(0.01f);
+            Assert.That(_stage.Reason, isTaken ? Is.Null : Is.EqualTo(reason));
+
+            var seen = Sim.EntityManager.GetBuffer<SkillBarSlot>(_stage.Hero, true)[slot];
+            Sim.EnableSystem<CharacterDecisionSystem>();
+            Sim.Queue(new UseSkillBarSlotRequest { Character = _stage.Hero, Slot = slot, SkillId = seen.SkillId, Aim = new SkillAim { Kind = AimKind.Unit, Unit = target } });
+            Sim.Tick();
+            var swing = Sim.EntityManager.GetComponentData<Swing>(_stage.Hero);
+            Assert.That(Sim.RejectionReasons(), Is.EqualTo(isTaken ? new string[0] : new[] { reason }), "the simulation");
+            Assert.That(swing.SkillId == seen.SkillId ? swing.Target : Entity.Null, Is.EqualTo(isTaken ? target : Entity.Null), "whom it takes");
+        }
+
+        private UnitView ViewOf(Entity unit)
+        {
+            Assert.That(_stage.Bar.Units.TryGetView(unit, out var view), Is.True, "it is drawn");
+            return view!;
+        }
+
+        private void AssertShownStanding(Entity unit)
+        {
+            Assert.That(_highlight.Shown, Is.EqualTo(unit), "shown");
+            Assert.That(IsOutlined(ViewOf(unit)), Is.True);
+            Assert.That(Names(), Is.Empty, "no name");
         }
 
         private void Clear(int slot)

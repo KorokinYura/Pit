@@ -135,11 +135,10 @@ namespace Pit.UI.BottomBar
         /// <summary>
         /// Uses a slot by hand: a left click or its key. An empty or missing slot sends nothing; nor does one that isn't
         /// ready, which says how long it still cools down, also when it lacks only mana, which comes back meanwhile. One that
-        /// can't be used anyway is sent, for the simulation to say why. A skill that goes to a place, and a skill or a scroll that
-        /// raises while a body lies here, is aimed first (<see cref="Aiming"/>), and the same slot again strikes at the cursor, one
-        /// that raises also over the UI, with nobody named, but not on a body it can't raise
-        /// (<see cref="AimedStrike"/>); any other goes at once, a skill used on one enemy at the one under the cursor, and a skill
-        /// aimed meanwhile stays aimed. A toggle is switched instead, also on autobattle and in the hub.
+        /// can't be used anyway is sent, for the simulation to say why. A skill that goes to a place or is used on one enemy or one
+        /// ally, and a skill or a scroll that raises while a body lies here, is aimed first (<see cref="Aiming"/>), and the same
+        /// slot again uses it at once, at the cursor or with nobody named (<see cref="AimedStrike"/>); any other goes at once, and a
+        /// skill aimed meanwhile stays aimed. A toggle is switched instead, also on autobattle and in the hub.
         /// </summary>
         public void UseSlot(int place)
         {
@@ -162,7 +161,7 @@ namespace Pit.UI.BottomBar
             }
             else if (slot.SecondsLeft == 0 || slot.Availability == SkillAvailability.Blocked)
             {
-                _orders.UseSlot(Shown.Character, index, slot.Content, _aiming.AimAtUnit(slot.Content));
+                _orders.UseSlot(Shown.Character, index, slot.Content, default);
             }
             else if (_orders.TakesOrders(Shown.Character))
             {
@@ -208,7 +207,7 @@ namespace Pit.UI.BottomBar
                 return;
             }
 
-            _aiming.TryCancel();
+            _aiming.Lose();
             if (isReady)
             {
                 SayLine(HandUseRefusal.NobodyToRaise);

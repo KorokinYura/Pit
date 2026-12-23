@@ -1,6 +1,7 @@
 using System;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
+using Pit.Sim.Combat;
 using Unity.Mathematics;
 using Unity.Profiling;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace Pit.Presentation.Units
     /// Draws where the skill the player aims would go (<see cref="AimedPlaceReader"/>), flat on the ground under the loot and
     /// the units: a thin ring as far as the skill reaches and the ground it would hit, a circle or a cone, filled, with an
     /// edge; in <see cref="PresentationConfig.AimBlockedColor"/> when a wall is in the way. Of a skill aimed at a unit only the
-    /// ring. One mesh of a fixed number of vertices, laid again only when the place changed.
+    /// ring, once it has been aimed for <see cref="PresentationConfig.AimRingDelay"/>. One mesh of a fixed number of vertices, laid again only when the place changed.
     /// </summary>
     public sealed class AimShape : IDisposable
     {
@@ -21,6 +22,7 @@ namespace Pit.Presentation.Units
         private const MeshUpdateFlags UploadFlags = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds
             | MeshUpdateFlags.DontResetBoneBounds;
 
+        private readonly Aiming _aiming;
         private readonly AimedPlaceReader _reader;
         private readonly IsoProjection _projection;
         private readonly PresentationScene _scene;
@@ -41,11 +43,15 @@ namespace Pit.Presentation.Units
         };
         private GameObject? _root;
         private Mesh? _mesh;
+        // The aiming at a unit that is timed (Aiming.Count), and the first frame that saw it; 0 for none.
+        private int _timed;
+        private float _timedSince;
         // What the mesh was last laid from; nothing before the first time.
         private AimedPlace? _laid;
 
-        public AimShape(AimedPlaceReader reader, IsoProjection projection, PresentationScene scene, PresentationConfig config, ViewDestroyer destroyer)
+        public AimShape(Aiming aiming, AimedPlaceReader reader, IsoProjection projection, PresentationScene scene, PresentationConfig config, ViewDestroyer destroyer)
         {
+            _aiming = aiming;
             _reader = reader;
             _projection = projection;
             _scene = scene;
@@ -67,10 +73,11 @@ namespace Pit.Presentation.Units
         public int Rebuilds { get; private set; }
 
         /// <summary>Call after <see cref="UnitViews.Sync"/> and <see cref="Aiming.Sync"/> of the same frame.</summary>
-        public void Sync()
+        /// <param name="unscaledNow">Real time: the ring waits as long at any game speed.</param>
+        public void Sync(float unscaledNow)
         {
             using var marker = _syncMarker.Auto();
-            if (!_reader.TryRead(out var place))
+            if (IsTooSoon(unscaledNow) || !_reader.TryRead(out var place))
             {
                 Show(false);
                 return;
@@ -88,6 +95,23 @@ namespace Pit.Presentation.Units
             }
 
             Show(true);
+        }
+
+        /// <summary>Whether a unit is aimed at and hasn't been for long enough to show the ring.</summary>
+        private bool IsTooSoon(float unscaledNow)
+        {
+            if (!_aiming.IsOn || _aiming.Kind != AimKind.Unit)
+            {
+                return false;
+            }
+
+            if (_timed != _aiming.Count)
+            {
+                _timed = _aiming.Count;
+                _timedSince = unscaledNow;
+            }
+
+            return unscaledNow - _timedSince < _config.AimRingDelay;
         }
 
         /// <summary>Destroys the shape and its mesh; the container calls it when the scope goes.</summary>

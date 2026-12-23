@@ -760,15 +760,7 @@ namespace Pit.Tests.PlayMode
             ZoomIn();
             yield return StageFight(hero);
             var entityManager = _game.World.EntityManager;
-            var previous = entityManager.GetComponentData<Control>(hero);
-            _restore += () =>
-            {
-                if (entityManager.Exists(hero))
-                {
-                    entityManager.SetComponentData(hero, previous);
-                }
-            };
-            entityManager.SetComponentData(hero, new Control { Mode = ControlMode.Manual });
+            TakeOrders(hero);
             var front = LayDeadMember(hero, "In front", OnScreen(0.9f, -0.2f));
             var behind = LayDeadMember(hero, "Behind", OnScreen(1.1f, 0.4f));
             SetMana(hero, 100);
@@ -778,7 +770,8 @@ namespace Pit.Tests.PlayMode
             yield return Frames(2);
             Assert.That(_game.Container.Resolve<Bodies>().TryGetViewOf(front, out var frontView), Is.True, "its body is drawn");
             _game.Container.Resolve<UnitAnimator>().Lie(frontView!, Facing.Left, isFalling: false, Time.time);
-            int slot = AimToRaise(hero);
+            int slot = SlotOf(hero, HealerSkillsOf(hero).Resurrection);
+            yield return BeginAim(hero, slot);
 
             yield return PointAtBody(hero, slot, behind);
             Shoot("76-body-raise-behind");
@@ -811,6 +804,50 @@ namespace Pit.Tests.PlayMode
             yield return Step(SettleSeconds);
             yield return PointAtBody(hero, slot, behind);
             Shoot("79-body-raise-far");
+        }
+
+        /// <summary>
+        /// At the default zoom a small crowd to the hero's right, a healer on manual control, and a wounded member of its group to
+        /// its left: the shot aimed and the cursor on the enemy in the middle of the crowd, then the heal aimed and the cursor on
+        /// the member. Each is outlined, without a name, in the ring of the skill's reach. Staged as <see cref="Areas"/>; the hero
+        /// is put back after, the member is taken away.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator UnitToAimAt()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
+            var rig = _game.Container.Resolve<CameraRig>();
+            var config = _game.Container.Resolve<PresentationConfig>();
+            // Its tear-down puts the zoom back.
+            ZoomIn();
+            rig.Zoom((config.DefaultZoom - rig.CurrentZoom) / config.ZoomStep);
+            yield return StageFight(hero);
+            var entityManager = _game.World.EntityManager;
+            TakeOrders(hero);
+            // All that a new member of the group needs is what a dead one that is raised has.
+            var member = LayDeadMember(hero, "Wounded", OnScreen(-1.3f, 0.2f));
+            yield return _game.NextTick();
+            entityManager.AddComponentData(entityManager.CreateEntity(), new ReviveRequest { Character = member, Percent = 50 });
+            yield return _game.NextTick();
+            yield return Step(ClearSeconds);
+            Assert.That(_game.Container.Resolve<Bodies>().Count, Is.Zero, "the member stands");
+            // The one in the middle first: two behind it, one before it to the side.
+            var enemy = SpawnSturdyEnemies(hero, new[] { (0, OnScreen(1.8f, 0f)), (0, OnScreen(1.45f, 0.5f)), (0, OnScreen(2.25f, 0.5f)), (0, OnScreen(2.3f, -0.4f)) })[0];
+            SetMana(hero, 100);
+            // An earlier stop may have used the skills.
+            entityManager.GetBuffer<SkillCooldown>(hero).Clear();
+            // The new ones are drawn, and the physics knows them.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            yield return Frames(2);
+            var (heal, shot, _) = HealerSkillsOf(hero);
+
+            yield return PointAtUnit(hero, shot, enemy);
+            Shoot("80-enemy-aimed-at");
+            yield return PointAtUnit(hero, heal, member);
+            Shoot("81-ally-aimed-at");
         }
 
         /// <summary>
@@ -1828,24 +1865,71 @@ namespace Pit.Tests.PlayMode
             Assert.That(_game.Container.Resolve<FieldDetails>().IsShown, Is.True, "Alt shows the details");
         }
 
-        /// <summary>The hero aims its resurrection as the first press of its slot does; returns the slot. It must be ready and paid for.</summary>
-        private int AimToRaise(Entity hero)
+        /// <summary>The hero is on manual control; the tear-down gives it back what it had.</summary>
+        private void TakeOrders(Entity hero)
         {
-            var (_, _, resurrection) = HealerSkillsOf(hero);
+            var entityManager = _game.World.EntityManager;
+            var previous = entityManager.GetComponentData<Control>(hero);
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    entityManager.SetComponentData(hero, previous);
+                }
+            };
+            entityManager.SetComponentData(hero, new Control { Mode = ControlMode.Manual });
+        }
+
+        /// <summary>The bar's slot that holds the skill.</summary>
+        private int SlotOf(Entity hero, ContentId skill)
+        {
             var bar = _game.World.EntityManager.GetBuffer<SkillBarSlot>(hero, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
-            int slot = Array.FindIndex(bar, filled => filled.SkillId == resurrection);
+            int slot = Array.FindIndex(bar, filled => filled.SkillId == skill);
             Assert.That(slot, Is.GreaterThanOrEqualTo(0), "the skill is on the bar");
-            var aiming = _game.Container.Resolve<Aiming>();
-            Assert.That(aiming.IsAimed(bar[slot]), Is.True, "a body lies here to point at");
-            aiming.Begin(hero, slot, bar[slot]);
             return slot;
+        }
+
+        /// <summary>
+        /// The hero aims a slot's skill at a unit as the first press of the slot does, until its ring shows. The skill must be ready
+        /// and paid for.
+        /// </summary>
+        private IEnumerator BeginAim(Entity hero, int slot)
+        {
+            var aiming = _game.Container.Resolve<Aiming>();
+            var filled = _game.World.EntityManager.GetBuffer<SkillBarSlot>(hero, true)[slot];
+            Assert.That(aiming.IsAimed(filled), Is.True, "it is pressed first, then the unit is picked");
+            aiming.Begin(hero, slot, filled);
+            // The next frame is the first that sees it.
+            yield return null;
+            float shown = Time.unscaledTime + _game.Container.Resolve<PresentationConfig>().AimRingDelay;
+            while (Time.unscaledTime < shown)
+            {
+                yield return null;
+            }
+
+            yield return Frames(2);
+            Assert.That(aiming.IsAt(hero, slot), Is.True, "still aimed: the skill can be used");
+            Assert.That(_game.Container.Resolve<AimShape>().IsShown, Is.True, "the ring");
+        }
+
+        /// <summary>The hero aims a skill and the cursor is on the unit's drawn body, which is outlined; as <see cref="PointAtBody"/>.</summary>
+        private IEnumerator PointAtUnit(Entity hero, ContentId skill, Entity unit)
+        {
+            yield return BeginAim(hero, SlotOf(hero, skill));
+            var container = _game.Container;
+            var drawn = UnitsOnScreen().Find(visible => visible.Entity == unit);
+            Assert.That(drawn.Entity, Is.EqualTo(unit), "it is on the screen");
+            var scene = container.Resolve<PresentationScene>();
+            container.Resolve<Aiming>().Point(scene.Camera.WorldToScreenPoint(scene.ViewRoot.TransformPoint(drawn.PickBounds.center)), isOverUi: false);
+            yield return null;
+            Assert.That(container.Resolve<AimedUnitHighlight>().Shown, Is.EqualTo(unit), "the one under the cursor is outlined");
         }
 
         /// <summary>
         /// The cursor on a dead member's drawn body, which is outlined. As in <see cref="Aim"/> the picture is taken before the next
         /// frame draws, in which the mouse, wherever it is, moves the cursor.
         /// </summary>
-        /// <param name="slot">The aimed slot that raises (<see cref="AimToRaise"/>).</param>
+        /// <param name="slot">The aimed slot that raises (<see cref="BeginAim"/>).</param>
         private IEnumerator PointAtBody(Entity hero, int slot, Entity member)
         {
             var container = _game.Container;
@@ -2098,15 +2182,7 @@ namespace Pit.Tests.PlayMode
         private IEnumerator Aim(Entity hero, ContentId skill, float2 offset, (int Kind, float2 Offset)[] enemies, bool isBlocked)
         {
             var entityManager = _game.World.EntityManager;
-            var previous = entityManager.GetComponentData<Control>(hero);
-            _restore += () =>
-            {
-                if (entityManager.Exists(hero))
-                {
-                    entityManager.SetComponentData(hero, previous);
-                }
-            };
-            entityManager.SetComponentData(hero, new Control { Mode = ControlMode.Manual });
+            TakeOrders(hero);
             SetMana(hero, 100);
             // An earlier stop may have used the skill.
             entityManager.GetBuffer<SkillCooldown>(hero).Clear();

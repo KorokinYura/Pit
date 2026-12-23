@@ -457,6 +457,8 @@ namespace Pit.Tests.Presentation
             float pixelsPerUnit = 1080f / (2f * config.MaxZoom);
             Assert.That(config.AimRangeWidth * Mathf.Sqrt(2f) / 4f * pixelsPerUnit, Is.GreaterThanOrEqualTo(1f), "never less than a pixel at 1080p");
             Assert.That(config.AimSegments, Is.GreaterThanOrEqualTo(32), "round");
+            Assert.That(config.AimRingDelay, Is.InRange(0.1f, 0.3f), "longer than a double press, short enough to look prompt");
+            Assert.That(config.AimClickGuard, Is.InRange(0.2f, 0.4f), "as long as a double click, too short to be in the way");
         }
 
         /// <summary>The shipped outline of the body a click would raise: yellow and thin, its name just over the body.</summary>
