@@ -1328,6 +1328,233 @@
      "height": 104
     }
    ]
+  },
+  "taunt_wave": {
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "frames": [
+    {
+     "name": "taunt_wave_0",
+     "x": 0,
+     "y": 612,
+     "width": 394,
+     "height": 202
+    },
+    {
+     "name": "taunt_wave_1",
+     "x": 396,
+     "y": 612,
+     "width": 394,
+     "height": 202
+    },
+    {
+     "name": "taunt_wave_2",
+     "x": 0,
+     "y": 408,
+     "width": 394,
+     "height": 202
+    },
+    {
+     "name": "taunt_wave_3",
+     "x": 396,
+     "y": 408,
+     "width": 394,
+     "height": 202
+    },
+    {
+     "name": "taunt_wave_4",
+     "x": 0,
+     "y": 204,
+     "width": 394,
+     "height": 202
+    },
+    {
+     "name": "taunt_wave_5",
+     "x": 396,
+     "y": 204,
+     "width": 394,
+     "height": 202
+    },
+    {
+     "name": "taunt_wave_6",
+     "x": 0,
+     "y": 0,
+     "width": 394,
+     "height": 202
+    },
+    {
+     "name": "taunt_wave_7",
+     "x": 396,
+     "y": 0,
+     "width": 394,
+     "height": 202
+    }
+   ]
+  },
+  "taunt_mark": {
+   "pivot": [
+    0.42857142857142855,
+    0.0
+   ],
+   "frames": [
+    {
+     "name": "taunt_mark_0",
+     "x": 0,
+     "y": 0,
+     "width": 7,
+     "height": 12
+    }
+   ]
+  },
+  "rise": {
+   "pivot": [
+    0.5,
+    0.1875
+   ],
+   "frames": [
+    {
+     "name": "rise_0",
+     "x": 0,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_1",
+     "x": 86,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_2",
+     "x": 172,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_3",
+     "x": 258,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_4",
+     "x": 344,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_5",
+     "x": 430,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_6",
+     "x": 516,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_7",
+     "x": 602,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_8",
+     "x": 688,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_9",
+     "x": 774,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_10",
+     "x": 860,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_11",
+     "x": 946,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_12",
+     "x": 1032,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_13",
+     "x": 1118,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_14",
+     "x": 1204,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_15",
+     "x": 1290,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_16",
+     "x": 1376,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_17",
+     "x": 1462,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_18",
+     "x": 1548,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    },
+    {
+     "name": "rise_19",
+     "x": 1634,
+     "y": 0,
+     "width": 84,
+     "height": 112
+    }
+   ]
   }
  }
 }
