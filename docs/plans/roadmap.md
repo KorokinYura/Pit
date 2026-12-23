@@ -22,6 +22,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | **06 — combat mechanics** | **in progress**: plan approved (`2026-12-20-06-combat-mechanics.md`, PR #61; 8 milestones); M1 done (PR #62); M2 done (weapon and armor types, magic attack and defense, armor sets; PR #63); M3 done (skill levels, exclusive buffs; PR #66); M4 done (mana, regeneration, toggles; PR #68); M5 done (projectiles, bows, the archer, the bandit archer; PR #75); M6 done (area, cone, burst and several-hit skills, skill upgrades, the basic attack setting, the elemental mage, aiming with the mouse; PR #76); M7 done (taunt, resurrection as a skill and a scroll, the healer; PR #82); next M8 (stun, knockback, charge), an outline to detail with Yura first |
 | Visual pass | **done** (2026-12-23): plan approved (`2026-12-21-visual-pass.md`; 3 milestones: a readable field, hits, map edges, PR #65); M1 done (unit shadows, worn ground, health bars and loot names on Alt, loot icons, the helmet setting; PR #69); M2 done (flashes and recoil, weapon trails, blood, dust, a heal's light, a cloud on a poison tick, the screen shake setting; PR #72); M3 done (the forest past the field and the village, their uneven borders, the darkness, the cellar's walls and floor, the camera kept over the map; PR #74); ran beside 06 in a second clone |
 | Living world | **in progress**: plan approved (`2026-12-22-living-world.md`, PR #71; 3 milestones: wind, meadow grass, water); M1 merged (PR #77: plants that sway in travelling gusts, short tufts of grass on the flat ground, a stronger wind that comes by itself or by a setting in the test tab Weather; the brawl at 1920×1080 is under its ceiling, `measurements.md`); M2 (meadow grass and wheat) detailed and next, its speed probe first; then M3 (water), detailed with Yura first; runs beside 06 in the visual pass's second clone |
+| Main review fixes (after Plan 06) | after 06, before 07 (`docs/process.md`, "Per plan"); plan not written yet; one fix is already set for it (Tech debt below, "For the next whole-`main` review") |
 | 07 — classes | after 06; plan not written yet |
 | 08 — items and crafting | after 07; plan not written yet |
 | 09 — the start of the game and the world | after 08; plan not written yet |
@@ -77,7 +78,14 @@ Kept from the older lists and not yet placed in a plan: monster tiers (design: c
 
 ## Tech debt
 
-Found by reviews and deferred, grouped by the review that found it; each is best done when the code around it changes.
+Found by reviews and deferred, grouped by the review that found it (or, in the first group, by the review that will take it); each is best done when the code around it changes.
+
+### For the next whole-`main` review (after Plan 06)
+
+- **Folders of `Pit.Sim` that import each other (Yura, 2026-12-23: into the plan of that review):** on `main` at 0952834d, 45 pairs of its 19 feature folders use each other's types both ways, and all 19 form one dependency cycle (found while drawing an architecture map; counted by a script from `using`s and type names, not by the compiler). It costs neither speed nor behaviour; it makes a feature hard to read or change alone.
+  - **To do, one task of the review's fixes plan:** move `Core/ISimSettings`, `Core/PlayerStateBootstrapSystem` and `Locations/LocationBootstrapSystem`, which know many features, to a new folder `Sim/Setup`: `Core` then imports no feature (the first two moves do that; the third puts the bootstraps together). By the same count 33 pairs stay. No rule changes and the tick order must not: the attributes stay, but a new namespace, like a rename, may move systems that no attribute ties together, which `SystemOrderTests` mostly can't see, so compare the sorted system list before and after. Add a check that fails when `Core` imports a feature, and update the docs: `guidelines/structure.md` (the folder tree, and `Setup` as the exception to "one folder = one feature") and the namespace in `balance-report.md`.
+  - The cross-cutting pass counts the pairs again first: M8 may have changed them.
+  - **Later steps, not part of that task (proposed, not decided by Yura):** named phases in the tick instead of the 41 `UpdateAfter`/`UpdateBefore` attributes between features, with `ContentId` moved to `Core` (about 23 pairs would stay): it risks the tick order, and `ContentId` is used in about 385 files. Worth it when the chain of command systems gets in the way of adding commands. The pairs left after that mostly come from the game itself (`UnitFactory` and `CharacterFactory` build a unit from many features, `Content` describes them all, combat, skills and effects work together): the proposal is to leave them and keep `Pit.Sim` one assembly.
 
 ### From the state table (moved here on 2026-12-19)
 

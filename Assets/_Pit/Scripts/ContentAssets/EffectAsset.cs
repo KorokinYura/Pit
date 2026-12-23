@@ -25,7 +25,12 @@ namespace Pit.ContentAssets
         [Tooltip("0: endless, which a toggle skill's effect must be and no other may.")]
         public int DurationTicks = 1;
         public List<StatModifierEntry> Modifiers = new List<StatModifierEntry>();
-        public int DamagePerSecond;
+        [Min(0)]
+        [Tooltip("Damage over time: health each hit takes, past defense. 0: none.")]
+        public int DamagePerHit;
+        [Min(1)]
+        [Tooltip("Ticks between two hits of the damage over time, counted by the game's clock, the same for everyone. The duration must be a multiple of it, so every application makes the same number of hits. Read only with DamagePerHit.")]
+        public int HitIntervalTicks = 10;
         [Tooltip("The exclusive group of a buff: of a group, a unit holds one effect at a time, and a new one replaces it only at a higher level, or at an equal level when it lasts at least as long as the time left on the held one. Empty: none (the effect is still exclusive with itself). Never on a debuff.")]
         public string ExclusiveGroup = "";
         [Tooltip("A taunt: an enemy with it attacks only the one who applied it, wherever that goes, while it can get at it; it ends at once when that one falls or leaves. Only on a debuff, and only on one that characters' skills used on enemies apply.")]

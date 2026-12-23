@@ -846,6 +846,17 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>Poison hits once in 3 seconds, not every second (Yura, 2026-12-23).</summary>
+        [Test]
+        public void Poison_HitsEveryThreeSeconds()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var poison = ref content.Effects[content.FindEffect(new ContentId("poison"))];
+            Assert.That(poison.DamagePerHit, Is.GreaterThan(0));
+            Assert.That(poison.HitIntervalTicks, Is.EqualTo(30), "at 10 ticks per second");
+        }
+
         /// <summary>
         /// Taunt (Yura, 2026-12-23, Plan 06 M7): every enemy within 4 tiles attacks only the warrior for 6 s and deals half its
         /// damage; no damage and no weapon needed, and each level only shortens its cooldown: 15, 13, 11 s.
@@ -873,7 +884,7 @@ namespace Pit.Tests.Content
             Assert.That(NeedsOf(warrior.Learnable[learnable].Needs), Is.EqualTo((3, 500, true)));
 
             ref var taunted = ref content.Effects[content.FindEffect(taunt.EffectId)];
-            Assert.That((taunted.IsDebuff, taunted.IsTaunt, taunted.DurationTicks, taunted.DamagePerSecond), Is.EqualTo((true, true, 60, 0)));
+            Assert.That((taunted.IsDebuff, taunted.IsTaunt, taunted.DurationTicks, taunted.DamagePerHit), Is.EqualTo((true, true, 60, 0)));
             Assert.That(taunted.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.DamageDealt, -50, 0) }));
         }
 

@@ -19,7 +19,7 @@ namespace Pit.Sim.Effects
     /// when the mana covers its drain on top of the next one of every earlier toggle that works, which pays first: a unit
     /// without mana gets no effect from a switch, and two toggles don't both start on one drain's mana. One that works is asked
     /// for mana only at the drain: it works out the second it paid for.
-    /// The drain: on EffectTickSystem's once-a-second tick an awake one takes its level's ManaDrain, in the very tick it was
+    /// The drain: once a second (EffectRules.IsSecondTick) an awake one takes its level's ManaDrain, in the very tick it was
     /// switched on or woke if that is one; without the whole drain it takes nothing and is asleep.
     /// The effect: awake, it requests its effect when the unit lacks it or holds it at a lower level (the skill was raised),
     /// and the effect lands in this tick; asleep, it loses the effect here with its modifiers. So an arrival and Rejoin need

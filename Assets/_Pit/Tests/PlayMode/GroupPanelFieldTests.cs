@@ -99,7 +99,7 @@ namespace Pit.Tests.PlayMode
         private const double PathsTickFrameP99CeilingMs = 33.0;
         // A bar redraws at any change.
         private const int HealthChange = 5;
-        // The poison's damage between two heals is less than this.
+        // Together with the heals between its hits, more than the poison takes.
         private const int PoisonHeal = 3;
         private const int ManaChange = 5;
         // The fight's skills cost less than this between two restores.
