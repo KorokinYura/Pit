@@ -5,11 +5,13 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
+using Pit.ContentAssets;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -21,6 +23,8 @@ using Pit.UI.BottomBar;
 using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
@@ -300,6 +304,35 @@ namespace Pit.Tests.PlayMode
         {
             using var query = World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             return new NavGridView(query.GetSingleton<ContentDatabase>().Blob, location.ContentIndex, location.Origin);
+        }
+
+        /// <summary>
+        /// A setup shortcut: a unit stands at a world position at once, without the walk or the swing it was at. Its AI, if on,
+        /// decides again in the next tick.
+        /// </summary>
+        public void Stand(Entity unit, float2 worldPosition)
+        {
+            var entityManager = World.EntityManager;
+            var transform = entityManager.GetComponentData<LocalTransform>(unit);
+            transform.Position.xy = worldPosition;
+            entityManager.SetComponentData(unit, transform);
+            entityManager.SetComponentEnabled<MoveIntent>(unit, false);
+            entityManager.SetComponentEnabled<Swing>(unit, false);
+        }
+
+        /// <summary>The line the drawn map of the watched location, or of the hub, ends at; its edge starts there.</summary>
+        public MapOutline Outline()
+        {
+            var watched = Container.Resolve<WatchedLocation>();
+            return Edges().OutlineOf(watched.Size);
+        }
+
+        /// <summary>How the watched location, or the hub, ends past its map.</summary>
+        public LocationEdges Edges()
+        {
+            var watched = Container.Resolve<WatchedLocation>();
+            Assert.That(Container.Resolve<ContentAssetIndex>().TryGetLocation(watched.Id, out var asset), Is.True, "the drawn location has an asset");
+            return asset!.Edges;
         }
 
         /// <summary>

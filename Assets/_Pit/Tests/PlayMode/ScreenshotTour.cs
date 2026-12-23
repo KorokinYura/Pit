@@ -10,6 +10,7 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
@@ -83,6 +84,8 @@ namespace Pit.Tests.PlayMode
         // Switches off the toggle a stop switched on, a tick before _restore: the simulation takes the effect with its
         // modifiers, and only while the hero still knows the skill. Null when no stop did.
         private Action? _switchOff;
+        // A stop took the group out of the field to another location: the tear-down recalls it.
+        private bool _isGroupAway;
 
         [SetUp]
         public void SetUp()
@@ -110,6 +113,18 @@ namespace Pit.Tests.PlayMode
 
             _restore?.Invoke();
             _restore = null;
+
+            if (_isGroupAway)
+            {
+                _isGroupAway = false;
+                var watched = _game.Container.Resolve<WatchedLocation>();
+                if (watched.IsLocation)
+                {
+                    _game.Container.Resolve<ISimCommandSender>().RecallGroup(_group);
+                    yield return WaitUntil(() => watched.IsHub, "the group is recalled");
+                    Time.timeScale = _timeScale;
+                }
+            }
 
             if (_group != Entity.Null)
             {
@@ -573,6 +588,120 @@ namespace Pit.Tests.PlayMode
             Assert.That(FlashOf(views, hero), Is.EqualTo((FlashKind?)FlashKind.Character), "the hero flashes");
             Assert.That(effects.ActiveCount, Is.GreaterThan(crowd.Count), "a star for each blow and more");
             Shoot("36-crowd");
+        }
+
+        /// <summary>
+        /// The field's edges (visual pass M3), without the canvas: the bottom corner with the road that leaves the map, at the
+        /// default zoom; the left, the right and the top corner, whose arcs only MaxZoom shows whole; and the straight stretch of
+        /// the far left side, a quarter of the way along it, at the default zoom again. The places come from the map's size and
+        /// outline, and one entry of the field does for all.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FieldEdges()
+        {
+            yield return StartInField();
+            HideCanvas();
+            // Nobody dies far off the pictures.
+            FreezeDecisions();
+            var config = _game.Container.Resolve<PresentationConfig>();
+            float2 size = _game.Container.Resolve<WatchedLocation>().Size;
+            var outline = _game.Outline();
+            yield return ShootEdge("37-field-near-corner", config.DefaultZoom, outline.Clamp(float2.zero), RoadCells());
+            yield return ShootEdge("38-field-left-corner", config.MaxZoom, outline.Clamp(new float2(0f, size.y)));
+            yield return ShootEdge("39-field-right-corner", config.MaxZoom, outline.Clamp(new float2(size.x, 0f)));
+            yield return ShootEdge("40-field-far-corner", config.MaxZoom, outline.Clamp(size));
+            // Ten cells into the map, so the forest's line on it is on the screen too.
+            yield return ShootEdge("41-field-far-left-side", config.DefaultZoom, new float2(size.x / 4f, size.y - 10f));
+        }
+
+        /// <summary>
+        /// The hero and an enemy beside it deep behind the trees of the field's low side, where most props stand over them, the
+        /// forest past the map's among them: only the real renderer shows whether the trees are drawn over the units, and
+        /// see-through. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FieldBehindTrees()
+        {
+            yield return StartInField();
+            HideCanvas();
+            FreezeDecisions();
+            var hero = Selected();
+            var entityManager = _game.World.EntityManager;
+            var before = entityManager.GetComponentData<LocalTransform>(hero).Position.xy;
+            _restore += () =>
+            {
+                if (entityManager.HasComponent<LocalTransform>(hero))
+                {
+                    _game.Stand(hero, before);
+                }
+            };
+            var beside = OnScreen(0.8f, 0f);
+            var place = MostCoveredByLowSide(hero, beside);
+            _game.Stand(hero, _game.Container.Resolve<WatchedLocation>().Origin + place);
+            var enemy = SpawnEnemies(hero, new[] { (KindWithTrail(), beside) })[0];
+            yield return _game.NextTick();
+            yield return LookAt(_game.Container.Resolve<PresentationConfig>().DefaultZoom, place);
+
+            AssertOpenWindows(0);
+            AssertBehindTrees(hero, "the hero");
+            AssertBehindTrees(enemy, "the enemy");
+            Shoot("42-field-behind-trees");
+        }
+
+        /// <summary>The village's edges (visual pass M3), without the canvas: its gate, where the road leaves into the dark, and its left corner.</summary>
+        [UnityTest]
+        public IEnumerator VillageEdges()
+        {
+            yield return StartInVillage();
+            HideCanvas();
+            float zoom = _game.Container.Resolve<PresentationConfig>().DefaultZoom;
+            float2 size = _game.Container.Resolve<WatchedLocation>().Size;
+            var road = RoadCells();
+            yield return ShootEdge("43-village-gate", zoom, road[0], road);
+            yield return ShootEdge("44-village-left-corner", zoom, _game.Outline().Clamp(new float2(0f, size.y)));
+        }
+
+        /// <summary>
+        /// The whole of the first location that ends in walls (the cellar), without the canvas, with the enemies that live in
+        /// it, who stand still. The group goes there through the hub; the tear-down recalls it, so the next stop finds it in the
+        /// hub and enters the field again.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator WalledLocation()
+        {
+            yield return StartInField();
+            HideCanvas();
+            FreezeDecisions();
+            var watched = _game.Container.Resolve<WatchedLocation>();
+            var sender = _game.Container.Resolve<ISimCommandSender>();
+            var walled = FirstWalled();
+            _isGroupAway = true;
+            sender.RecallGroup(_group);
+            yield return WaitUntil(() => watched.IsHub, "the group is recalled");
+            sender.SendGroup(_group, walled);
+            yield return WaitUntil(() => watched.IsLocation && watched.Id == walled, "the group is in the walled location");
+            yield return WaitUntil(() => HasEnemies(watched.Index), "its enemies stand in it");
+            yield return _game.NextTick();
+            float2 size = watched.Size;
+            yield return LookAt(_game.Container.Resolve<PresentationConfig>().DefaultZoom, size / 2f);
+
+            AssertOpenWindows(0);
+            var view = View();
+            foreach (var corner in new[] { float2.zero, new float2(size.x, 0f), new float2(0f, size.y), size })
+            {
+                // The corner pieces stand on the cell past it.
+                var past = math.select(new float2(-1f), size + 1f, corner > 0f);
+                Assert.That(view.Shows(past), Is.True, $"the walls' corner at {past} is on the screen");
+            }
+
+            var entityManager = _game.World.EntityManager;
+            foreach (var unit in _game.Living(watched.Index))
+            {
+                Assert.That(view.Shows(entityManager.GetComponentData<LocalTransform>(unit).Position.xy - watched.Origin), Is.True, "every unit in it is on the screen");
+                Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(unit, out _), Is.True, "and drawn");
+            }
+
+            Shoot("45-walled-location");
         }
 
         /// <summary>The game at the tour's size: Quick start's group in the field, watched, and no window open.</summary>
@@ -1063,16 +1192,11 @@ namespace Pit.Tests.PlayMode
             };
             TakeAwayOthers(location);
 
-            var canvas = _game.Container.Resolve<Canvas>();
+            HideCanvas();
             var settings = _game.Container.Resolve<GameSettings>();
             bool showedRegen = settings.ShowRegenNumbers;
-            canvas.enabled = false;
             settings.ShowRegenNumbers = false;
-            _restore += () =>
-            {
-                canvas.enabled = true;
-                settings.ShowRegenNumbers = showedRegen;
-            };
+            _restore += () => settings.ShowRegenNumbers = showedRegen;
 
             var transform = entityManager.GetComponentData<LocalTransform>(hero);
             var health = entityManager.GetComponentData<Health>(hero);
@@ -1084,18 +1208,193 @@ namespace Pit.Tests.PlayMode
                     entityManager.SetComponentData(hero, health);
                 }
             };
-            var place = transform;
-            place.Position.xy = WidestOpenGround(_game.NavGrid(_game.FindLocation(location)));
-            entityManager.SetComponentData(hero, place);
+            _game.Stand(hero, WidestOpenGround(_game.NavGrid(_game.FindLocation(location))));
             entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) });
-            entityManager.SetComponentEnabled<MoveIntent>(hero, false);
-            entityManager.SetComponentEnabled<Swing>(hero, false);
 
             Time.captureDeltaTime = StagedFrameSeconds;
             // The camera comes to rest and what the fight before left is gone.
             yield return Step(ClearSeconds + SettleSeconds * 3f);
             yield return WaitUntil(() => _game.Container.Resolve<UnitViews>().CorpseCount == 0, "the corpses are gone");
             Time.timeScale = 0f;
+        }
+
+        /// <summary>
+        /// A picture of an edge: the camera at that zoom over a local position. The place, the cells given and props past the
+        /// map must be on it.
+        /// </summary>
+        private IEnumerator ShootEdge(string name, float zoom, float2 place, params float2[] shown)
+        {
+            yield return LookAt(zoom, place);
+            AssertOpenWindows(0);
+            var view = View();
+            Assert.That(view.Shows(place), Is.True, $"{name}: {place} is on the screen");
+            foreach (var cell in shown)
+            {
+                Assert.That(view.Shows(cell), Is.True, $"{name}: {cell} is on the screen");
+            }
+
+            var map = _game.Container.Resolve<MapView>().Instance;
+            Assert.That(map, Is.Not.Null, "the map is drawn");
+            var scenery = new BorderScenery(map!, _game.Outline(), _game.Container.Resolve<WatchedLocation>().Size);
+            Assert.That(scenery.CountOver(view.MiddleCell, view.CellOffsets()).EdgeProps, Is.GreaterThan(0), $"{name}: the forest past the map is on the screen");
+            Shoot(name);
+        }
+
+        /// <summary>
+        /// The camera at a zoom over a local position of the drawn map, at rest; it can't leave the map's outline. The tear-down
+        /// puts the zoom back and lets it follow the hero.
+        /// </summary>
+        private IEnumerator LookAt(float zoom, float2 place)
+        {
+            var rig = _game.Container.Resolve<CameraRig>();
+            var config = _game.Container.Resolve<PresentationConfig>();
+            float previous = rig.CurrentZoom;
+            Action undo = () =>
+            {
+                rig.Zoom((previous - rig.CurrentZoom) / config.ZoomStep);
+                rig.Follow();
+            };
+            // Before the earlier ones, so of several looks the first one's zoom is the last put back.
+            _restore = undo + _restore;
+            rig.Zoom((zoom - rig.CurrentZoom) / config.ZoomStep);
+            Time.timeScale = 1f;
+            var view = View();
+            view.LookAt(place);
+            yield return view.Settle(() => null);
+        }
+
+        private MapScreen View()
+        {
+            var container = _game.Container;
+            return new MapScreen(container.Resolve<PresentationScene>(), container.Resolve<PresentationConfig>(), container.Resolve<IsoProjection>(), container.Resolve<CameraRig>());
+        }
+
+        /// <summary>The middles of the cells where the watched map's roads leave it, and of the next ones, past the map.</summary>
+        private float2[] RoadCells()
+        {
+            var cells = new List<float2>();
+            foreach (var road in _game.Edges().Roads)
+            {
+                cells.Add((float2)road.Cell + 0.5f);
+                cells.Add((float2)(road.Cell + road.Step) + 0.5f);
+            }
+
+            Assert.That(cells, Is.Not.Empty, "a road leaves the map");
+            return cells.ToArray();
+        }
+
+        /// <summary>
+        /// The middle of the walkable cell near the field's two low sides where most props stand over the unit, with ground for
+        /// another one at the offset and a tree of the forest past the map over both; the first by row of equals. A local position.
+        /// </summary>
+        private float2 MostCoveredByLowSide(Entity unit, float2 beside)
+        {
+            const int Reach = 12;
+            var grid = _game.NavGrid(_game.FindLocation(_game.Container.Resolve<WatchedLocation>().Index));
+            var outline = _game.Outline();
+            float2 best = default;
+            int most = 0;
+            for (int y = 0; y < grid.Size.y; y++)
+            {
+                for (int x = 0; x < grid.Size.x; x++)
+                {
+                    var cell = new int2(x, y);
+                    var place = (float2)cell + 0.5f;
+                    if (math.cmin(cell) >= Reach || outline.Distance(place) > 0f || !grid.IsWalkable(cell) || !grid.IsWalkable((int2)math.floor(place + beside)))
+                    {
+                        continue;
+                    }
+
+                    var over = PropsOver(unit, place);
+                    if (over.Count > most && HasStripProp(over) && HasStripProp(PropsOver(unit, place + beside)))
+                    {
+                        (most, best) = (over.Count, place);
+                    }
+                }
+            }
+
+            Assert.That(most, Is.GreaterThan(1), "a place under several trees by the low side");
+            return best;
+        }
+
+        /// <summary>The numbers of the drawn props that would stand over a unit if it stood at a local position.</summary>
+        private List<int> PropsOver(Entity unit, float2 place)
+        {
+            foreach (var visible in _game.Container.Resolve<UnitViews>().Visible)
+            {
+                if (visible.Entity == unit)
+                {
+                    var feet = (Vector2)_game.Container.Resolve<IsoProjection>().ToView(place);
+                    var body = visible.PickBounds;
+                    body.position += feet - visible.Feet;
+                    var over = new List<int>();
+                    _game.Container.Resolve<PropIndex>().FindCovering(body, feet, over);
+                    return over;
+                }
+            }
+
+            Assert.Fail("the unit is drawn");
+            return new List<int>();
+        }
+
+        private bool HasStripProp(List<int> props)
+        {
+            var index = _game.Container.Resolve<PropIndex>();
+            return props.Exists(prop => index.CellOf(prop).x < 0 || index.CellOf(prop).y < 0);
+        }
+
+        /// <summary>The unit is drawn on the screen under a tree of the forest past the map, and everything over it is see-through.</summary>
+        private void AssertBehindTrees(Entity unit, string what)
+        {
+            var origin = _game.Container.Resolve<WatchedLocation>().Origin;
+            var place = _game.World.EntityManager.GetComponentData<LocalTransform>(unit).Position.xy - origin;
+            Assert.That(View().Shows(place), Is.True, $"{what} is on the screen");
+            var over = PropsOver(unit, place);
+            Assert.That(HasStripProp(over), Is.True, $"a tree past the map over {what}");
+            var index = _game.Container.Resolve<PropIndex>();
+            var walls = _game.Container.Resolve<MapView>().Instance!.Walls;
+            float alpha = _game.Container.Resolve<PresentationConfig>().PropFadeAlpha;
+            foreach (int prop in over)
+            {
+                Assert.That(walls.GetColor(index.CellOf(prop)).a, Is.LessThanOrEqualTo(alpha + 0.01f), $"the tree at {index.CellOf(prop)} over {what} is see-through");
+            }
+        }
+
+        /// <summary>The first location a group can be sent to whose edge is a row of walls.</summary>
+        private ContentId FirstWalled()
+        {
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            foreach (var location in _game.Container.Resolve<SendableLocations>().All)
+            {
+                if (assets.TryGetLocation(location.Id, out var asset) && asset!.Edges.TopLeft != null && asset.Edges.TopLeft.Row.Count > 0)
+                {
+                    return location.Id;
+                }
+            }
+
+            Assert.Fail("a location that ends in walls");
+            return default;
+        }
+
+        private bool HasEnemies(int location)
+        {
+            var entityManager = _game.World.EntityManager;
+            return Array.Exists(_game.Living(location), unit => entityManager.GetComponentData<Team>(unit).Value == TeamKind.Enemies);
+        }
+
+        /// <summary>Nobody decides anything until the tear-down.</summary>
+        private void FreezeDecisions()
+        {
+            _game.SetDecisions(false);
+            _restore += () => _game.SetDecisions(true);
+        }
+
+        /// <summary>The user interface isn't drawn until the tear-down.</summary>
+        private void HideCanvas()
+        {
+            var canvas = _game.Container.Resolve<Canvas>();
+            canvas.enabled = false;
+            _restore += () => canvas.enabled = true;
         }
 
         /// <summary>The location's enemies and ground items are disabled, so nothing sees them; the tear-down enables them.</summary>

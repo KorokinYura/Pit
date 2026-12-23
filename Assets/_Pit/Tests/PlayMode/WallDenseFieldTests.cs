@@ -57,7 +57,8 @@ namespace Pit.Tests.PlayMode
     /// The humanoid case (New look Task 13) fills the same screen with <see cref="MaxLayeredCharactersOnScreen"/> characters
     /// drawing every layer a character can show at once (body, six gear sheets with the cloak's two, hair and beard) and
     /// bandits (one sheet each) for the rest instead of rats.
-    /// After the measured frames each case strews the screen with items and holds left Alt through the input, and prints the
+    /// One more case has that crowd by the field's border instead, printed without a ceiling and without what follows.
+    /// After the measured frames the rats' and the plain humanoids' case strews the screen with items and holds left Alt through the input, and prints the
     /// frame that shows every health bar and the names of the loot, and a short set with them on; no ceiling holds those.
     /// </summary>
     [Category("Performance")]
@@ -110,11 +111,6 @@ namespace Pit.Tests.PlayMode
         private const int FirstHitFrames = 600;
 
         private readonly GameScenes _game = new GameScenes();
-        // The camera is damped (it still trails the hero when the test starts, and a pan keeps that distance): it has stopped
-        // once it moves less than this (world units) in a window (seconds). Not per frame: a short frame barely moves it.
-        private const float SettledMove = 0.02f;
-        private const float SettleWindow = 0.25f;
-        private const float SettleSeconds = 10f;
         // Cells this close to the screen's edge (a share of its size) are left out of the spawn and walk cells, so a body
         // the crowd pushes a cell or two past its target is still on screen.
         private const float ScreenMargin = 0.1f;
@@ -232,7 +228,19 @@ namespace Pit.Tests.PlayMode
             return Measure(Crowd.Humanoids, HumanoidTickFrameP99CeilingMs, isBrawl: true);
         }
 
-        private IEnumerator Measure(Crowd crowd, double tickFrameP99CeilingMs, bool isBrawl = false)
+        /// <summary>
+        /// The humanoid crowd by the field's border, over the cell of its outline whose screen shows the most Walls, Decor and
+        /// props past the map (visual pass M3; <see cref="BigFieldTests"/> has the same place as it is played). Printed only: no
+        /// ceiling holds its times, and an average over <see cref="FrameCeilingMs"/> is Yura's to judge.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FieldBorder_250Humanoids_Printed()
+        {
+            return Measure(Crowd.Humanoids, null, isAtBorder: true);
+        }
+
+        /// <param name="tickFrameP99CeilingMs">Null: no ceiling holds the times, they are only printed.</param>
+        private IEnumerator Measure(Crowd crowd, double? tickFrameP99CeilingMs, bool isBrawl = false, bool isAtBorder = false)
         {
             if (!_game.UsesScratchSave())
             {
@@ -266,7 +274,7 @@ namespace Pit.Tests.PlayMode
             _rig = container.Resolve<CameraRig>();
             var config = container.Resolve<PresentationConfig>();
             var scene = container.Resolve<PresentationScene>();
-            var projection = container.Resolve<IsoProjection>();
+            var view = new MapScreen(scene, config, container.Resolve<IsoProjection>(), _rig);
             var drawnMap = container.Resolve<MapView>().Instance;
             Assert.That(drawnMap, Is.Not.Null, "the field's map is drawn");
             var map = drawnMap!;
@@ -275,20 +283,22 @@ namespace Pit.Tests.PlayMode
             _camera.aspect = (float)_width / _height;
             using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
             _rig.Zoom((config.MaxZoom - _rig.CurrentZoom) / config.ZoomStep);
-            yield return SettleCamera(frames);
+            yield return view.Settle(() => frames.Next(false));
 
             var reachable = WalkableCells(grid, characterCell);
-            var offsets = ScreenOffsets(scene, projection);
-            var middle = MostProps(map, reachable, grid.Size, offsets);
-            PanTo(scene, config, projection, middle);
-            yield return SettleCamera(frames);
+            var offsets = view.CellOffsets();
+            var border = new BorderScenery(map, _game.Outline(), grid.Size);
+            var middle = isAtBorder ? border.FullestCell(offsets) : MostProps(map, reachable, grid.Size, offsets);
+            view.LookAt((float2)middle + 0.5f);
+            yield return view.Settle(() => frames.Next(false));
 
-            // PanTo repeats CameraRig.Pan's formula: the drag must have put the camera target over the chosen cell.
-            Assert.That(CellUnderTarget(scene, projection), Is.EqualTo(middle), "the camera target is over the chosen cell");
+            // LookAt repeats CameraRig.Pan's formula: the drag must have put the camera target over the chosen cell.
+            Assert.That(view.MiddleCell, Is.EqualTo(middle), "the camera target is over the chosen cell");
 
-            var cells = OnScreen(scene, projection, reachable);
+            // Away from the screen's edges.
+            var cells = reachable.Where(cell => view.Shows((float2)cell + 0.5f, ScreenMargin)).ToList();
             Assert.That(cells.Count, Is.GreaterThan(UnitCount), "the screen shows more walkable cells than units");
-            SpawnOnScreen(entityManager, location, cells, scene, projection, grid, crowd, ref random);
+            SpawnOnScreen(entityManager, location, cells, view, grid, crowd, ref random);
             var characters = _spawned.Where(unit => entityManager.HasComponent<Character>(unit)).ToList();
             if (crowd == Crowd.Humanoids)
             {
@@ -338,7 +348,7 @@ namespace Pit.Tests.PlayMode
 
             var frameMs = frames.FrameMs;
             int living = _game.Living(watched.Index).Length;
-            int onScreen = CountOnScreen(entityManager, location, scene, projection, 0f);
+            int onScreen = CountOnScreen(entityManager, location, view, 0f);
             var units = container.Resolve<UnitViews>();
             int fullyDrawn = CountFullyDrawn(units, characters);
             int views = units.Visible.Count;
@@ -356,6 +366,10 @@ namespace Pit.Tests.PlayMode
             if (isBrawl)
             {
                 TestContext.WriteLine($"[Perf] the brawl of {BrawlUnits} units in it, each hit every {BrawlTicksBetweenHits} ticks: {fewestReacting}+ units flash or recoil and {fewestEffects}+ effects are drawn in every measured frame; {Parts(frames)}");
+            }
+            else if (isAtBorder)
+            {
+                TestContext.WriteLine($"[Perf] that crowd stood by the field's border, over {border.CountOver(middle, offsets)}: printed only, no ceiling holds it; {Parts(frames)}");
             }
             else
             {
@@ -375,8 +389,12 @@ namespace Pit.Tests.PlayMode
             Assert.That(views, Is.GreaterThanOrEqualTo(onScreen), "every unit on screen has a view");
             Assert.That(bars, Is.EqualTo(views), "every view shows its health bar");
             _game.AssertBarShown();
-            Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
-            Assert.That(tickP99, Is.LessThan(tickFrameP99CeilingMs), "the p99 of the tick frames");
+            if (tickFrameP99CeilingMs is { } p99CeilingMs)
+            {
+                Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
+                Assert.That(tickP99, Is.LessThan(p99CeilingMs), "the p99 of the tick frames");
+            }
+
             if (isBrawl)
             {
                 // After the times, so a floor set wrong never hides them.
@@ -562,28 +580,6 @@ namespace Pit.Tests.PlayMode
             Assert.That((details.IsShown, labels.Count), Is.EqualTo((false, 0)), "off again");
         }
 
-        /// <summary>Lets frames pass until the camera stops, before the screen's cells are read.</summary>
-        private IEnumerator SettleCamera(RenderedFrames frames)
-        {
-            var camera = _camera!.transform;
-            float deadline = Time.realtimeSinceStartup + SettleSeconds;
-            float moved;
-            do
-            {
-                var start = camera.position;
-                float windowEnd = Time.realtimeSinceStartup + SettleWindow;
-                while (Time.realtimeSinceStartup < windowEnd)
-                {
-                    yield return frames.Next(false);
-                }
-
-                moved = Vector3.Distance(start, camera.position);
-            }
-            while (moved >= SettledMove && Time.realtimeSinceStartup < deadline);
-
-            Assert.That(moved, Is.LessThan(SettledMove), $"the camera stopped within {SettleSeconds} s");
-        }
-
         /// <summary>
         /// The humanoid case's VContainer update (the UI's and the dev tools' frame) and garbage
         /// collection per frame, for the printout; nothing for the rats.
@@ -613,56 +609,6 @@ namespace Pit.Tests.PlayMode
         private int CountHealthBars(UnitViews units)
         {
             return units.Visible.Count(unit => units.TryGetView(unit.Entity, out var view) && view.HealthBar.gameObject.activeInHierarchy);
-        }
-
-        /// <summary>
-        /// Moves the camera, as a player's drag would (<see cref="CameraRig.Pan"/>), so that it centers on a cell; the
-        /// camera stops following the hero until the tear-down.
-        /// </summary>
-        private void PanTo(PresentationScene scene, PresentationConfig config, IsoProjection projection, int2 cell)
-        {
-            var camera = scene.Camera;
-            var offset = scene.ViewRoot.TransformPoint(projection.ToView((float2)cell + 0.5f)) - scene.CameraTarget.position;
-            // Pan moves the target by minus the dragged screen distance in world units, times PanSpeed.
-            // pixelHeight is the batchmode screen's (480) at both sizes, not the render target's: Pan uses it too, so they agree.
-            float worldPerPixel = 2f * camera.orthographicSize / camera.pixelHeight * config.PanSpeed;
-            var drag = new Vector2(-Vector3.Dot(offset, camera.transform.right), -Vector3.Dot(offset, camera.transform.up)) / worldPerPixel;
-            _rig!.Pan(drag);
-        }
-
-        /// <summary>The cells whose centers the camera shows, away from the screen's edges.</summary>
-        private List<int2> OnScreen(PresentationScene scene, IsoProjection projection, List<int2> cells)
-        {
-            return cells.Where(cell => IsOnScreen(scene, projection, (float2)cell + 0.5f, ScreenMargin)).ToList();
-        }
-
-        /// <summary>
-        /// The cells on screen, as offsets from the cell under the screen's middle: the projection is affine, so the screen
-        /// over another cell shows that cell plus the same offsets.
-        /// </summary>
-        private List<int2> ScreenOffsets(PresentationScene scene, IsoProjection projection)
-        {
-            const int reach = 100;
-            var middle = CellUnderTarget(scene, projection);
-            var offsets = new List<int2>();
-            for (int y = -reach; y <= reach; y++)
-            {
-                for (int x = -reach; x <= reach; x++)
-                {
-                    if (IsOnScreen(scene, projection, (float2)(middle + new int2(x, y)) + 0.5f, 0f))
-                    {
-                        offsets.Add(new int2(x, y));
-                    }
-                }
-            }
-
-            return offsets;
-        }
-
-        /// <summary>The cell under the camera target, the middle of the screen.</summary>
-        private int2 CellUnderTarget(PresentationScene scene, IsoProjection projection)
-        {
-            return (int2)math.floor(projection.ToLocal(scene.ViewRoot.InverseTransformPoint(scene.CameraTarget.position)));
         }
 
         /// <summary>
@@ -703,17 +649,10 @@ namespace Pit.Tests.PlayMode
             return best;
         }
 
-        /// <summary>Whether a local position is on screen, at least <paramref name="margin"/> (a share of the screen) from its edges.</summary>
-        private bool IsOnScreen(PresentationScene scene, IsoProjection projection, float2 localPosition, float margin)
-        {
-            var viewport = scene.Camera.WorldToViewportPoint(scene.ViewRoot.TransformPoint(projection.ToView(localPosition)));
-            return viewport.x >= margin && viewport.x <= 1f - margin && viewport.y >= margin && viewport.y <= 1f - margin;
-        }
-
         /// <summary>The living units of the location whose centers are on screen, at least <paramref name="margin"/> from its edges.</summary>
-        private int CountOnScreen(EntityManager entityManager, Location location, PresentationScene scene, IsoProjection projection, float margin)
+        private int CountOnScreen(EntityManager entityManager, Location location, MapScreen view, float margin)
         {
-            return _game.Living(location.Index).Count(unit => IsOnScreen(scene, projection, entityManager.GetComponentData<LocalTransform>(unit).Position.xy - location.Origin, margin));
+            return _game.Living(location.Index).Count(unit => view.Shows(entityManager.GetComponentData<LocalTransform>(unit).Position.xy - location.Origin, margin));
         }
 
         /// <summary>How many of the cells hold a tile of a tilemap (its cells are the grid's).</summary>
@@ -764,7 +703,7 @@ namespace Pit.Tests.PlayMode
         /// (<see cref="CharacterFactory.Create"/>) with a bearded male look cycling through the content's men's hairstyles,
         /// beards and skin tones, placed as <see cref="EntryFormation"/> places one.
         /// </summary>
-        private void SpawnOnScreen(EntityManager entityManager, Location location, List<int2> cells, PresentationScene scene, IsoProjection projection, NavGridView grid, Crowd crowd, ref Random random)
+        private void SpawnOnScreen(EntityManager entityManager, Location location, List<int2> cells, MapScreen view, NavGridView grid, Crowd crowd, ref Random random)
         {
             using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             var content = contentQuery.GetSingleton<ContentDatabase>().Blob;
@@ -783,7 +722,7 @@ namespace Pit.Tests.PlayMode
             var characterCollider = colliders.GetUnitSphere(characterClass.BodyRadius, TeamKind.Players);
             var before = new HashSet<Entity>(_game.Living(location.Index));
             // Units already there count only away from the edges, like the spawn cells, so a small camera move keeps 250 on screen.
-            int missing = UnitCount - CountOnScreen(entityManager, location, scene, projection, ScreenMargin);
+            int missing = UnitCount - CountOnScreen(entityManager, location, view, ScreenMargin);
             // A character every stride-th spawn until the limit is made, so the characters are spread among the bandits.
             int stride = math.max(1, missing / MaxLayeredCharactersOnScreen);
             int made = 0;
@@ -816,7 +755,7 @@ namespace Pit.Tests.PlayMode
             commands.Playback(entityManager);
             commands.Dispose();
             _spawned.AddRange(_game.Living(location.Index).Where(unit => !before.Contains(unit)));
-            Assert.That(CountOnScreen(entityManager, location, scene, projection, ScreenMargin), Is.GreaterThanOrEqualTo(UnitCount), "precondition: 250 units on screen");
+            Assert.That(CountOnScreen(entityManager, location, view, ScreenMargin), Is.GreaterThanOrEqualTo(UnitCount), "precondition: 250 units on screen");
         }
 
         /// <summary>
