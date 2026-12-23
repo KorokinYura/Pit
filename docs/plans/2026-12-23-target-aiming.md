@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`.
 
-**Status:** agreed with Yura (2026-12-23), all three tasks built on `target-aiming` (PR #88, not merged), a PR of its own after PR #86, which is merged.
+**Status:** agreed with Yura (2026-12-23), Tasks 1 to 3 built on `target-aiming` (PR #88, not merged), Task 4 in work there, a PR of its own after PR #86, which is merged.
 
 **Goal:** a skill used by hand on one enemy, and the heal, is pressed first; then the player points at the target, which gets the yellow outline, and clicks. The same key again uses it at once.
 
@@ -79,3 +79,21 @@ Yura, 2026-12-23, after seeing Task 2: "the idea is choosing the target by hand,
 - [ ] **Step 3:** docs: every line in `docs/design` and `docs/architecture` that says the second press falls back to the usual target, prefers a unit, or does what one press did before.
 
 One commit per task. Reviewers: Task 1 architecture and design; Task 2 architecture, ui, design, performance.
+
+### Task 4: An aimed slot pressed again does nothing
+
+Yura, 2026-12-23 (20:02): "on a double press nothing may be done". It replaces the second press of Tasks 2 and 3 and of Plan 06 M6.
+
+**Decisions**
+
+- **The slot of the skill being aimed, pressed again [Yura]:** by its key or by a click on it, does nothing: nothing is used, nothing is said, and the aiming goes on. **[builder]** For every aimed skill: at a place, at an enemy, at an ally, at a body, and for the scroll; over the field and over the UI, and in the frame of the first press too. Only a left click in the world uses the skill; a right click and `Esc` call it off; another slot does what it did.
+- **Healing oneself [builder]** is a click on oneself.
+- **A use that names nobody [builder]** is no longer sent for a skill that raises either, so the game never picks whom to raise for the player. A first press with no body here still says that there is nobody to raise.
+- **The ring [builder]** comes at once: its delay (`AimRingDelay`) was there only for the flash of a double press.
+- The guard after a click (`AimClickGuard`) stays.
+
+**Files:** `AimedStrike`, `Aiming`, `AimShape`, `PresentationConfig` and its asset, `BottomBarController`; in `Pit.Sim` what only a use that names nobody needed (after a check of its other callers); their tests, the screenshot tour, the docs.
+
+- [ ] **Step 1: failing tests:** for each kind of aimed skill, by key and by a click on the slot, over a target, over the ground, over the UI and in the frame of the first press: nothing sent, nothing said, still aiming, and a click then uses it; a click on oneself heals oneself; the ring is there in the first frame.
+- [ ] **Step 2:** implement: remove `StrikeAtCursor`, `isClick`, the delay and whatever else only the second press needed. The first press of a skill that can't be used now never lets the game pick somebody (a raising too).
+- [ ] **Step 3:** docs: every line on the slot pressed again, and the ring's delay, in `docs/design/` and `docs/architecture/`, tagged as above; the older decisions of this plan marked as replaced.
