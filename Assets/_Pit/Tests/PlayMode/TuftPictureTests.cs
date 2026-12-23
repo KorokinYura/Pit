@@ -126,7 +126,7 @@ namespace Pit.Tests.PlayMode
             return together;
         }
 
-        /// <summary>Adds the draw calls of a frame with one picture of the row, with whatever else the frame draws.</summary>
+        /// <summary>Adds the draw calls of a frame with one picture of the row, with whatever else the frame draws: an editor's game view draws too, so the bound holds in batchmode only.</summary>
         private IEnumerator CountDraws(Material material, List<long> counts)
         {
             yield return null;

@@ -115,7 +115,7 @@ namespace Pit.Tests.Presentation
             Assert.That(Spells(Seed + 1, 200f), Is.Not.EqualTo(first));
         }
 
-        /// <summary>The seed is a start time: small and neighboring ones must give first spells all over the range, and any at all must do.</summary>
+        /// <summary>The seed is the tick count at the game's start: small and neighboring ones must give first spells all over the range, and any at all must do.</summary>
         [Test]
         public void Changing_FirstSpellsOfSmallSeeds_AllOverTheRange()
         {
@@ -151,6 +151,7 @@ namespace Pit.Tests.Presentation
         {
             var level = Create(WindChoice.Changing);
             AdvanceTo(level, Strong);
+            Assert.That(level.Strength, Is.EqualTo(Strong), "precondition: it grew strong by itself");
 
             _settings.Wind = WindChoice.Calm;
             for (int i = 0; i < 60; i++)
@@ -205,6 +206,7 @@ namespace Pit.Tests.Presentation
             _settings.Wind = WindChoice.Changing;
 
             Assert.That(() => AdvanceTo(level, Strong), Is.Not.AllocatingGCMemory(), "through a choice and a spell's end");
+            Assert.That(level.Strength, Is.EqualTo(Strong), "precondition: it came to the end of the light spell");
         }
 
         private WindLevel Create(WindChoice choice, uint seed = Seed)
@@ -213,7 +215,7 @@ namespace Pit.Tests.Presentation
             return new WindLevel(_config, _settings, seed);
         }
 
-        /// <summary>Moves it on, by one step at least, until it blows this hard; at most for two minutes.</summary>
+        /// <summary>Moves it on, by one step at least, until it blows this hard; at most for two minutes, so the caller checks that it does (an assertion here would allocate).</summary>
         private void AdvanceTo(WindLevel level, float strength)
         {
             for (int i = 0; i < 1200; i++)
