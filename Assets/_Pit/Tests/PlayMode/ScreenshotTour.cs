@@ -704,9 +704,11 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             var hero = Selected();
             Become(hero, HasCone, "a class with a cone");
-            SetMana(hero, 100);
+            var cone = SkillWith(SkillTarget.EnemiesInCone);
+            // The class may start without a weapon.
+            ArmFor(hero, cone);
             yield return StageFight(hero);
-            yield return Aim(hero, SkillWith(SkillTarget.EnemiesInCone), OnScreen(1.2f, 0.4f));
+            yield return Aim(hero, cone, OnScreen(1.2f, 0.4f), RingOfEnemies(1.7f), isBlocked: false);
             Shoot("60-aim-cone");
         }
 
@@ -717,10 +719,23 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             var hero = Selected();
             Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
-            SetMana(hero, 100);
             yield return StageFight(hero);
-            yield return Aim(hero, BurstOf(hero), OnScreen(1.6f, 0f));
+            yield return Aim(hero, BurstOf(hero), OnScreen(1.6f, 0f), RingOfEnemies(1.7f), isBlocked: false);
             Shoot("61-aim-circle");
+        }
+
+        /// <summary>That hero aiming the shot at an enemy with a wall, a tree or a rock before it, so the shape is red; nothing is used.</summary>
+        [UnityTest]
+        public IEnumerator AimBlocked()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            yield return StageFight(hero, BeforeAWall);
+            // Three cells to the right on the screen, the blocked one between.
+            var behind = OnScreen(3f, 0f);
+            yield return Aim(hero, BurstOf(hero), behind, new[] { (0, behind) }, isBlocked: true);
+            Shoot("62-aim-blocked");
         }
 
         /// <summary>A character with each weapon of the content that shoots (the bows) up from the hero, the camera as close as it goes; all is put back after.</summary>
@@ -990,12 +1005,34 @@ namespace Pit.Tests.PlayMode
             }
 
             yield return _game.Load();
+            // The hero is the last stop's, with the wounds it left there: it would die during this one.
+            HealWatchedGroup();
             yield return _game.StartFresh();
+            HealWatchedGroup();
             _group = _game.Container.Resolve<WatchedLocation>().Group;
             // A new game opens the tavern by itself.
             CloseWindows();
             ShowOnCamera();
             yield return Play(SettleSeconds);
+        }
+
+        /// <summary>A setup shortcut: full health for every living member of the watched group; nothing while none is watched in a location.</summary>
+        private void HealWatchedGroup()
+        {
+            var watched = _game.Container.Resolve<WatchedLocation>();
+            if (!watched.IsLocation)
+            {
+                return;
+            }
+
+            var entityManager = _game.World.EntityManager;
+            foreach (var member in entityManager.GetBuffer<GroupMemberEntry>(watched.Group, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray())
+            {
+                if (watched.IsLivingMember(member.Character))
+                {
+                    entityManager.SetComponentData(member.Character, new Health { Current = MaxHpOf(member.Character) });
+                }
+            }
         }
 
         /// <summary>The hub view, by the group panel's button, while the group stays in the field.</summary>
@@ -1605,10 +1642,11 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The hero, on manual control among enemies, aims a skill of its bar at a place beside it. The picture is taken
-        /// before the next frame draws, in which the mouse, wherever it is, moves the aim.
+        /// The hero, on manual control among these enemies, aims a skill of its bar, ready and paid for, at a place beside it.
+        /// The picture is taken before the next frame draws, in which the mouse, wherever it is, moves the aim.
         /// </summary>
-        private IEnumerator Aim(Entity hero, ContentId skill, float2 offset)
+        /// <param name="isBlocked">Whether a wall must stand in the way.</param>
+        private IEnumerator Aim(Entity hero, ContentId skill, float2 offset, (int Kind, float2 Offset)[] enemies, bool isBlocked)
         {
             var entityManager = _game.World.EntityManager;
             var previous = entityManager.GetComponentData<Control>(hero);
@@ -1620,7 +1658,10 @@ namespace Pit.Tests.PlayMode
                 }
             };
             entityManager.SetComponentData(hero, new Control { Mode = ControlMode.Manual });
-            SpawnSturdyEnemies(hero, RingOfEnemies(1.7f));
+            SetMana(hero, 100);
+            // An earlier stop may have used the skill.
+            entityManager.GetBuffer<SkillCooldown>(hero).Clear();
+            SpawnSturdyEnemies(hero, enemies);
             // The new ones are drawn, and the physics knows them.
             yield return _game.NextTick();
             yield return _game.NextTick();
@@ -1636,6 +1677,8 @@ namespace Pit.Tests.PlayMode
             var local = entityManager.GetComponentData<LocalTransform>(hero).Position.xy - watched.Origin + offset;
             var scene = container.Resolve<PresentationScene>();
             aiming.Point(scene.Camera.WorldToScreenPoint(scene.ViewRoot.TransformPoint(container.Resolve<IsoProjection>().ToView(local))), isOverUi: false);
+            Assert.That(container.Resolve<AimedPlaceReader>().TryRead(out var aimed), Is.True, "aimed at a place");
+            Assert.That(aimed.IsBlocked, Is.EqualTo(isBlocked), "a wall in the way");
             yield return null;
             Assert.That(aiming.IsOn, Is.True, "still aimed: the skill can be used");
             Assert.That(container.Resolve<AimShape>().IsShown, Is.True, "its shape");
@@ -1692,24 +1735,25 @@ namespace Pit.Tests.PlayMode
             return (usable, unusable);
         }
 
-        /// <summary>A setup shortcut: the first weapon that shoots and meets the skill's needs in the hero's hands; whoever changed the gear first puts it back.</summary>
+        /// <summary>A setup shortcut: the first weapon by rank that meets the skill's needs in the hero's hands; whoever changed the gear first puts it back.</summary>
         private void ArmFor(Entity hero, ContentId skill)
         {
             var entityManager = _game.World.EntityManager;
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
             var needed = content.Skills[content.FindSkill(skill)].Weapons;
-            foreach (var bow in BowsOf(ref content))
+            int best = -1;
+            for (int i = 0; i < content.Items.Length; i++)
             {
-                if ((content.Items[content.FindItem(bow)].Weapon & needed) != 0)
+                if ((content.Items[i].Weapon & needed) != 0 && (best < 0 || content.Items[i].Rank < content.Items[best].Rank))
                 {
-                    Arm(entityManager.GetBuffer<EquipmentSlot>(hero), bow);
-                    entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
-                    return;
+                    best = i;
                 }
             }
 
-            Assert.Fail("a bow that meets the skill's needs");
+            Assert.That(best, Is.GreaterThanOrEqualTo(0), "a weapon that meets the skill's needs");
+            Arm(entityManager.GetBuffer<EquipmentSlot>(hero), content.Items[best].Id);
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
         }
 
         /// <summary>The hero uses the skill from its bar with full mana, and the picture is taken with its arrow in the air.</summary>
@@ -1933,7 +1977,8 @@ namespace Pit.Tests.PlayMode
         /// steps, each frame as long as the others. The enemies and the loot are out of the world, nobody decides or spawns,
         /// and the canvas and the regeneration's numbers, which go by when the game started, aren't drawn. All of it is put back after.
         /// </summary>
-        private IEnumerator StageFight(Entity hero)
+        /// <param name="ground">Where the hero stands, in world positions; <see cref="WidestOpenGround"/> by default.</param>
+        private IEnumerator StageFight(Entity hero, Func<NavGridView, float2>? ground = null)
         {
             var entityManager = _game.World.EntityManager;
             int location = entityManager.GetSharedComponent<LocationId>(hero).Index;
@@ -1962,7 +2007,7 @@ namespace Pit.Tests.PlayMode
                     entityManager.SetComponentData(hero, health);
                 }
             };
-            _game.Stand(hero, WidestOpenGround(_game.NavGrid(_game.FindLocation(location))));
+            _game.Stand(hero, (ground ?? WidestOpenGround)(_game.NavGrid(_game.FindLocation(location))));
             entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) });
 
             Time.captureDeltaTime = StagedFrameSeconds;
@@ -2211,6 +2256,33 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(widest, Is.GreaterThan(2), "open ground for a fight");
             return grid.ToWorld(middle);
+        }
+
+        /// <summary>
+        /// The cell nearest the map's middle with open ground around it, a blocked cell two to the right on the screen and open
+        /// ground behind that one; in world positions.
+        /// </summary>
+        private float2 BeforeAWall(NavGridView grid)
+        {
+            var right = (int2)OnScreen(1f, 0f);
+            var best = new int2(-1);
+            float least = float.MaxValue;
+            for (int y = 0; y < grid.Size.y; y++)
+            {
+                for (int x = 0; x < grid.Size.x; x++)
+                {
+                    var cell = new int2(x, y);
+                    float distance = math.distance((float2)cell, (float2)grid.Size / 2f);
+                    if (distance < least && !grid.IsWalkable(cell + (2 * right)) && grid.IsWalkable(cell + (3 * right)) && IsOpenAround(grid, cell, 1))
+                    {
+                        least = distance;
+                        best = cell;
+                    }
+                }
+            }
+
+            Assert.That(least, Is.LessThan(float.MaxValue), "a blocked cell between open ones");
+            return grid.ToWorld(best);
         }
 
         private bool IsOpenAround(NavGridView grid, int2 cell, int radius)

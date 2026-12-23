@@ -258,7 +258,8 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// A setup shortcut, as SkillImpactSystem launches one: an arrow of the content's first skill that shoots, in the air at
-        /// <paramref name="from"/> on its way to the target. It carries no shooter's stats. The caller destroys it.
+        /// <paramref name="from"/> on its way to the target. It carries no shooter's stats,
+        /// nor its id if it is a figure that is only drawn and has none. The caller destroys it.
         /// </summary>
         public Entity LaunchArrow(Entity shooter, Entity target, float3 from)
         {
@@ -285,7 +286,7 @@ namespace Pit.Tests.PlayMode
                 SkillId = content.Skills[shot].Id,
                 Level = 1,
                 LaunchTick = clockQuery.GetSingleton<SimClock>().Tick,
-                SourceId = entityManager.GetComponentData<PersistentId>(shooter).Value,
+                SourceId = entityManager.HasComponent<PersistentId>(shooter) ? entityManager.GetComponentData<PersistentId>(shooter).Value : 0,
             });
             entityManager.SetComponentData(arrow, LocalTransform.FromPosition(from));
             entityManager.SetComponentData(arrow, new PhysicsVelocity { Linear = math.normalizesafe(way) * content.Skills[shot].ProjectileSpeed });
