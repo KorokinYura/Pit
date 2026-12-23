@@ -1,0 +1,626 @@
+fileFormatVersion: 2
+guid: b507c0c08afcb804ba90c6005d043900
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3829446090001031036
+    second: short_bow_0
+  - first:
+      213: 5616512993385836817
+    second: short_bow_1
+  - first:
+      213: 9210139456108944400
+    second: short_bow_2
+  - first:
+      213: -6821295612392857972
+    second: short_bow_3
+  - first:
+      213: 1438335207682107619
+    second: short_bow_4
+  - first:
+      213: 3600668882448868368
+    second: short_bow_5
+  - first:
+      213: -2144775819192392813
+    second: short_bow_6
+  - first:
+      213: 405183857654866624
+    second: short_bow_7
+  - first:
+      213: -9056247231278165830
+    second: short_bow_8
+  - first:
+      213: 132176815198139417
+    second: short_bow_9
+  - first:
+      213: -6616195428094929156
+    second: short_bow_10
+  - first:
+      213: -2548279837511479243
+    second: short_bow_11
+  - first:
+      213: 6337310588275878140
+    second: short_bow_12
+  - first:
+      213: -263525104277117025
+    second: short_bow_13
+  - first:
+      213: -2025884214973194456
+    second: short_bow_14
+  - first:
+      213: -3619390980622312758
+    second: short_bow_15
+  - first:
+      213: -821874481312354028
+    second: short_bow_16
+  - first:
+      213: -4820183926727379534
+    second: short_bow_17
+  - first:
+      213: -7693946191112124944
+    second: short_bow_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 128
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: short_bow_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 356
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68a70e355bb447f4694cb3ce7f6835a9
+      internalID: 1730950498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_idle_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 356
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fb0608a3d6201e94f90f350df3d43f96
+      internalID: 234609722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_idle_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 356
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed0d6124b4176c74ebb140d3568ef6c6
+      internalID: -99832754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_idle_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 356
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46fcf46a5e937d34b873119f5f12cfe9
+      internalID: -1758703797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_walk_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d3dcc8401959d84a8bba7db2ed3ae12
+      internalID: -1059434630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_walk_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 848ecb370b0798048850a7a07b804055
+      internalID: -83814073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_walk_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2472033a10f87b54f966c11c4191d723
+      internalID: 2121588372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_walk_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2bde65ec64123941bc2dcb22ce54df2
+      internalID: 1180597714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_walk_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb8d387ae7358e2429efbe8b41acacb0
+      internalID: -803531914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_walk_5
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72318ee30720f5e4ca0060e4fdb52b0c
+      internalID: 415590680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_attack_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9906a7a616ee084aa126d1dcf190047
+      internalID: -1132970182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_attack_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 299b5bc2c6f7dc4419c4ad3693f110bf
+      internalID: -6144534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_attack_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 746131deb78f0f143be19e5953b498cd
+      internalID: 955770242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_attack_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8cb4e670b346b424e89adc00e868bb33
+      internalID: -961163349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_attack_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6a64d992d05f2d40ad9caad324f3908
+      internalID: 288976602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_die_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 41c5f34247f132641a604e2fa2607a20
+      internalID: 1352567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_die_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1017c7a8f2c07f04097486eecce16140
+      internalID: 550633326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_die_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c2afac10b64d394aa2c01ce335fa0f2
+      internalID: -633863972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: short_bow_die_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 700be3f3e8e9b7243bf0867ed57bb9b2
+      internalID: -1896613721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: c7eb7f0624ffa6e418480cb428c9064c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      short_bow_attack_0: -1132970182
+      short_bow_attack_1: -6144534
+      short_bow_attack_2: 955770242
+      short_bow_attack_3: -961163349
+      short_bow_attack_4: 288976602
+      short_bow_die_0: 1352567
+      short_bow_die_1: 550633326
+      short_bow_die_2: -633863972
+      short_bow_die_3: -1896613721
+      short_bow_idle_0: 1730950498
+      short_bow_idle_1: 234609722
+      short_bow_idle_2: -99832754
+      short_bow_idle_3: -1758703797
+      short_bow_walk_0: -1059434630
+      short_bow_walk_1: -83814073
+      short_bow_walk_2: 2121588372
+      short_bow_walk_3: 1180597714
+      short_bow_walk_4: -803531914
+      short_bow_walk_5: 415590680
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -150,13 +150,13 @@ namespace Pit.Presentation.Village
 
             for (int i = 0; i < _arrivals.Count; i++)
             {
-                AddCharacter(_arrivals[i], isStart, now);
+                AddCharacter(_arrivals[i], isStart, now, axes);
             }
 
             _arrivals.Clear();
             if (isStart)
             {
-                AddVillagers(now);
+                AddVillagers(now, axes);
                 _isStarted = true;
             }
 
@@ -412,19 +412,19 @@ namespace Pit.Presentation.Village
         /// A character's walker: at the start at a random spot, standing a random time; later at the spot nearest the entry,
         /// about to walk off.
         /// </summary>
-        private void AddCharacter(Entity character, bool isStart, float now)
+        private void AddCharacter(Entity character, bool isStart, float now, ViewAxes axes)
         {
             var walker = new Walker(character, null, character.Index, _pool.Get());
             bool hasAppearance = _entityManager.HasComponent<Appearance>(character);
             var worn = _entityManager.HasBuffer<EquipmentSlot>(character) ? _entityManager.GetBuffer<EquipmentSlot>(character, true) : default;
             StyleCharacter(walker, _entityManager.GetComponentData<Character>(character).ClassId, hasAppearance ? _entityManager.GetComponentData<Appearance>(character) : null, worn);
-            Begin(walker, isStart, now);
+            Begin(walker, isStart, now, axes);
             _walkers.Add(walker);
             _byCharacter.Add(character, walker);
         }
 
         /// <summary>The hub's villagers, once, at the start: each at a random spot.</summary>
-        private void AddVillagers(float now)
+        private void AddVillagers(float now, ViewAxes axes)
         {
             var villagers = _assets.HubVillagers;
             for (int i = 0; i < villagers.Count; i++)
@@ -432,19 +432,19 @@ namespace Pit.Presentation.Village
                 var walker = new Walker(Entity.Null, villagers[i], i, _pool.Get());
                 _styler.StyleVillager(walker.View, villagers[i]);
                 walker.IsPresent = true;
-                Begin(walker, isStart: true, now);
+                Begin(walker, isStart: true, now, axes);
                 _walkers.Add(walker);
             }
         }
 
-        private void Begin(Walker walker, bool isStart, float now)
+        private void Begin(Walker walker, bool isStart, float now, ViewAxes axes)
         {
             walker.Spot = isStart ? FreeSpot() : _spots.Nearest(_watched.Entry);
             walker.Target = -1;
             walker.Position = walker.Spot >= 0 ? _spots.CenterOf(walker.Spot) : _watched.Entry;
             walker.IdleLeft = isStart ? RollIdle() : 0f;
             _animator.Begin(walker.View, walker.Index, now);
-            Place(walker, isNew: true);
+            Place(walker, isNew: true, axes);
         }
 
         /// <summary>A random spot no walker took at the start; any random spot once all are taken; -1 without spots.</summary>
@@ -523,14 +523,14 @@ namespace Pit.Presentation.Village
                 walker.Position += (target - walker.Position) * (step / distance);
             }
 
-            Place(walker, isNew: false);
+            Place(walker, isNew: false, axes);
         }
 
         /// <summary>Writes the walker's drawn position when it changed (or for a new view).</summary>
-        private void Place(Walker walker, bool isNew)
+        private void Place(Walker walker, bool isNew, ViewAxes axes)
         {
             var view = walker.View;
-            var viewPosition = _projection.ToView(walker.Position);
+            var viewPosition = axes.PlaceOf(walker.Position);
             if (!isNew && viewPosition.Equals(view.Position))
             {
                 return;

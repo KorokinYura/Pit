@@ -16,6 +16,8 @@ namespace Pit.Sim.Content
         public HashSet<ContentId> Locations = new HashSet<ContentId>();
         public HashSet<ContentId> Quests = new HashSet<ContentId>();
         public HashSet<ContentId> PassiveSkills = new HashSet<ContentId>();
+        /// <summary>The skills a class, an enemy or an item names as its basic attack; a key missing from content too.</summary>
+        public HashSet<ContentId> BasicAttacks = new HashSet<ContentId>();
         /// <summary>Items of kind SkillBook.</summary>
         public HashSet<ContentId> SkillBooks = new HashSet<ContentId>();
     }

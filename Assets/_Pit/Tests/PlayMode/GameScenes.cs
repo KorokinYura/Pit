@@ -10,6 +10,7 @@ using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -21,11 +22,15 @@ using Pit.UI.BottomBar;
 using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using VContainer;
 using Object = UnityEngine.Object;
+using PhysicsVelocity = Unity.Physics.PhysicsVelocity;
+using PhysicsWorldIndex = Unity.Physics.PhysicsWorldIndex;
 
 namespace Pit.Tests.PlayMode
 {
@@ -241,7 +246,39 @@ namespace Pit.Tests.PlayMode
         public void SetDecisions(bool isOn)
         {
             World.Unmanaged.ResolveSystemStateRef(World.GetExistingSystem<CharacterDecisionSystem>()).Enabled = isOn;
+            SetEnemyDecisions(isOn);
+        }
+
+        /// <summary>Turns only the enemies' decisions on or off, as <see cref="SetDecisions"/>.</summary>
+        public void SetEnemyDecisions(bool isOn)
+        {
             World.Unmanaged.ResolveSystemStateRef(World.GetExistingSystem<EnemyDecisionSystem>()).Enabled = isOn;
+        }
+
+        /// <summary>
+        /// A setup shortcut, as SkillImpactSystem launches one: an arrow of the content's first skill that shoots, in the air at
+        /// <paramref name="from"/> on its way to the target. It carries no shooter's stats. The caller destroys it.
+        /// </summary>
+        public Entity LaunchArrow(Entity shooter, Entity target, float3 from)
+        {
+            var entityManager = World.EntityManager;
+            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            using var clockQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            ref var content = ref contentQuery.GetSingleton<ContentDatabase>().Blob.Value;
+            int shot = 0;
+            while (shot < content.Skills.Length && !content.Skills[shot].IsShot)
+            {
+                shot++;
+            }
+
+            Assert.That(shot, Is.LessThan(content.Skills.Length), "a skill that shoots");
+            var way = entityManager.GetComponentData<LocalTransform>(target).Position - from;
+            var arrow = entityManager.CreateEntity(typeof(Projectile), typeof(LocalTransform), typeof(PhysicsVelocity), typeof(PhysicsWorldIndex), typeof(LocationId));
+            entityManager.SetComponentData(arrow, new Projectile { Source = shooter, Target = target, SkillId = content.Skills[shot].Id, Level = 1, LaunchTick = clockQuery.GetSingleton<SimClock>().Tick });
+            entityManager.SetComponentData(arrow, LocalTransform.FromPosition(from));
+            entityManager.SetComponentData(arrow, new PhysicsVelocity { Linear = math.normalizesafe(way) * content.Skills[shot].ProjectileSpeed });
+            entityManager.SetSharedComponent(arrow, entityManager.GetSharedComponent<LocationId>(shooter));
+            return arrow;
         }
 
         /// <summary>

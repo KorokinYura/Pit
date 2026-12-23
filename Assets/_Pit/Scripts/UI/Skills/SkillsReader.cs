@@ -47,11 +47,11 @@ namespace Pit.UI.Skills
             }
 
             var skills = Snapshot.Value;
-            var gear = default(SkillUseCheck).GearOf(_entityManager, _character, ref content.Blob.Value);
+            var user = default(SkillUseCheck).UserOf(_entityManager, _character, ref content.Blob.Value);
             // Taken once per read: every row asks it.
             var known = _entityManager.GetBuffer<KnownSkill>(_character, true);
             // No short circuit: each is read.
-            bool isChanged = skills.SetOwner(character.Name, character.IsDead) | skills.SetGear(gear) | ReadRows(skills, character, gear, known, content.Blob);
+            bool isChanged = skills.SetOwner(character.Name, character.IsDead) | skills.SetUser(user) | ReadRows(skills, character, user.Gear, known, content.Blob);
             if (isChanged)
             {
                 Snapshot.Set(skills);

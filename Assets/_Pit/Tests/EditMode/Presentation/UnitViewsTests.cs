@@ -433,6 +433,83 @@ namespace Pit.Tests.Presentation
             Assert.That(() => _frame.Sync(_now), Is.Not.AllocatingGCMemory());
         }
 
+        /// <summary>
+        /// A frame in which nothing changed, within a tick or on a new one that has the hero's look read again, writes neither
+        /// place, facing, bar nor tint: all are written on a change only. Each is set to a value no unit has behind the view's
+        /// back, and a write would put the right one back (Transform.hasChanged doesn't tell: it misses a write of the same value).
+        /// </summary>
+        [Test]
+        public void SteadyFrame_WritesNothing([Values(false, true)] bool isNewTick)
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.37f, 4.73f));
+            Wound(_hero);
+            DrawAtAlpha(1f);
+            DrawAtAlpha(1f);
+            var place = new Vector3(-50f, -60f, 0f);
+            var scale = new Vector3(7f, 7f, 7f);
+            foreach (var unit in new[] { _hero, rat })
+            {
+                var view = ViewFor(unit);
+                view.Root.transform.localPosition = place;
+                view.Layers.localScale = scale;
+                view.HealthBar.localPosition = place;
+                view.HealthFill.localScale = scale;
+                view.Shadow.transform.localScale = scale;
+                view.Body.color = Color.magenta;
+            }
+
+            if (isNewTick)
+            {
+                _sim.Tick();
+                // Taken to write, so the chunk counts as changed.
+                _sim.EntityManager.GetBuffer<EquipmentSlot>(_hero);
+            }
+
+            DrawAtAlpha(1f);
+
+            foreach (var unit in new[] { _hero, rat })
+            {
+                var view = ViewFor(unit);
+                Assert.That(view.Root.transform.localPosition, Is.EqualTo(place), "the place");
+                Assert.That(view.Layers.localScale, Is.EqualTo(scale), "the facing");
+                Assert.That(view.HealthBar.localPosition, Is.EqualTo(place), "the bar's place");
+                Assert.That(view.HealthFill.localScale, Is.EqualTo(scale), "the bar's fill");
+                Assert.That(view.Shadow.transform.localScale, Is.EqualTo(scale), "the shadow's width");
+                Assert.That(view.Body.color, Is.EqualTo(Color.magenta), "the tint");
+            }
+        }
+
+        /// <summary>
+        /// The shadow and the bar carry a property block, which takes them out of the SRP Batcher, so the renderer merges the
+        /// shadows with each other and the bars with each other. Merging needs all of them alike: the block empty, the material
+        /// the sprites' own. The layers stay in the batcher. The merged draws themselves show only in a rendered frame's count (measurements.md).
+        /// </summary>
+        [Test]
+        public void ShadowAndBar_DrawnMerged_LayersBatched()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            DrawAtAlpha(1f);
+            var block = new MaterialPropertyBlock();
+            foreach (var unit in new[] { _hero, rat })
+            {
+                var view = ViewFor(unit);
+                var bar = view.HealthBar.GetComponentsInChildren<SpriteRenderer>(true);
+                Assert.That(bar, Has.Length.EqualTo(2), "the frame and the fill");
+                foreach (var renderer in new[] { view.Shadow, bar[0], bar[1] })
+                {
+                    Assert.That(renderer.HasPropertyBlock(), Is.True, renderer.name);
+                    renderer.GetPropertyBlock(block);
+                    Assert.That(block.isEmpty, Is.True, $"{renderer.name}: nothing of its own in the block");
+                    Assert.That(renderer.sharedMaterial, Is.SameAs(view.OwnMaterial), renderer.name);
+                }
+
+                foreach (var layer in view.Renderers)
+                {
+                    Assert.That(layer.HasPropertyBlock(), Is.False, layer.name);
+                }
+            }
+        }
+
         [Test]
         public void Unit_HasShadow_AtFeet_OnGroundLayer()
         {

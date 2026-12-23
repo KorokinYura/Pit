@@ -1,0 +1,360 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using NUnit.Framework;
+using Pit.Sim.AI;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Items;
+using Pit.Sim.Locations;
+using Pit.Sim.Movement;
+using Pit.Sim.Physics;
+using Pit.Sim.Progression;
+using Pit.Sim.Roster;
+using Pit.Sim.Units;
+using Pit.Tests.Support;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
+
+namespace Pit.Tests.Performance
+{
+    /// <summary>
+    /// Crowded locations with a group of sturdy tanks fighting in each; measures the average tick after a warm-up and
+    /// remembers each tank's experience before the measurement.
+    /// </summary>
+    public sealed class CrowdRun
+    {
+        public const int WarmUpTicks = 100;
+        public const int MeasuredTicks = 600;
+        /// <summary>How near a rat of a shooting crowd sees a player by itself, in tiles.</summary>
+        public const float ArcherAggroRange = 2f;
+        /// <summary>A tank's arrow takes about a tenth of it, and the rats walk at half speed: most are still on their way when they die.</summary>
+        private const int ArcherRatMaxHp = 1000;
+        private const int ArcherRatMoveSpeed = 50;
+        /// <summary>Twice as far and three times as often as the shipped bow shoots, so many arrows fly and many rats have far to run.</summary>
+        private const float ArcherShotRange = 12f;
+        private const int ArcherShotCooldownTicks = 10;
+        private const string RatArcher = "rat_archer";
+        private const int GroupSize = 8;
+        /// <summary>Below RetaliationTicks (TestConfig), so a provoked rat never forgets its attacker.</summary>
+        private const int ProvokeIntervalTicks = 40;
+
+        private readonly int _locationCount;
+        private readonly int _enemiesPerLocation;
+        private readonly int _tanksPerLocation;
+        private readonly int2 _size;
+        private readonly bool _walled;
+        private readonly bool _archers;
+        private readonly bool _provoked;
+        private Entity[] _tanks = Array.Empty<Entity>();
+        private long[] _xpBefore = Array.Empty<long>();
+        private long[] _xpAfter = Array.Empty<long>();
+        private bool[] _aliveAfter = Array.Empty<bool>();
+
+        /// <param name="archers">
+        /// Every tank holds a bow and picks a target of its own, every second zone's rat shoots the bow's shot too, the shot
+        /// is made longer and faster, and the rats are tougher and slower and see a player only <see cref="ArcherAggroRange"/> away.
+        /// </param>
+        /// <param name="provoked">
+        /// Every rat, however far, is hurt by a tank again and again (<see cref="Provoke"/>), so the whole location walks
+        /// after its attackers through the serpentine.
+        /// </param>
+        public CrowdRun(int locationCount, int enemiesPerLocation, int tanksPerLocation, int2 size, bool walled = false, bool archers = false, bool provoked = false)
+        {
+            _archers = archers;
+            _provoked = provoked;
+            _size = size;
+            _walled = walled;
+            _locationCount = locationCount;
+            _enemiesPerLocation = enemiesPerLocation;
+            _tanksPerLocation = tanksPerLocation;
+        }
+
+        public int UnitCount => _locationCount * (_enemiesPerLocation + _tanksPerLocation);
+
+        /// <summary>The first tick after the world is built (the mass spawn), in milliseconds; set by Measure.</summary>
+        public double SpawnTickMs { get; private set; }
+
+        /// <summary>The 99th percentile of the measured ticks, in milliseconds (a spike number steadier than the worst); set by Measure.</summary>
+        public double P99TickMs { get; private set; }
+
+        /// <summary>The slowest measured tick, in milliseconds; set by Measure.</summary>
+        public double WorstTickMs { get; private set; }
+
+        /// <summary>Each measured tick's path requests; set by Measure.</summary>
+        public List<PathSearchCounts> Searches { get; } = new List<PathSearchCounts>();
+
+        /// <summary>Why the units asked for them, tick by tick.</summary>
+        public List<PathRequestReasons.Requests> Reasons { get; } = new List<PathRequestReasons.Requests>();
+
+        /// <summary>The lines of the rats that shoot, over the measured ticks (none are watched without bows).</summary>
+        public ShotLineChanges Lines { get; } = new ShotLineChanges(new ContentId(RatArcher), new ContentId(BowContent.Shot));
+
+        /// <summary>Each measured tick's milliseconds; set by Measure.</summary>
+        public double[] TickMs { get; private set; } = Array.Empty<double>();
+
+        /// <summary>The measured ticks' indexes, the slowest tick's first; set by Measure.</summary>
+        public int[] SlowestFirst { get; private set; } = Array.Empty<int>();
+
+        /// <summary>The projectiles in the air after each measured tick.</summary>
+        public List<int> Flying { get; } = new List<int>();
+
+        /// <summary>The enemies walking toward a target farther than their aggro range, after each measured tick.</summary>
+        public List<int> FarChasers { get; } = new List<int>();
+
+        /// <summary>The farthest of <see cref="FarChasers"/> in any measured tick, edge to edge in tiles.</summary>
+        public float FarthestChase { get; private set; }
+
+        public string DescribeShooting()
+        {
+            int searches = Searches.Sum(tick => tick.Searches);
+            long closed = Searches.Sum(tick => (long)tick.ClosedCells);
+            return $"path requests {searches} closing {closed} cells in all, per tick {Searches.Average(tick => tick.Searches):F2} (most {Searches.Max(tick => tick.Searches)}) closing {Searches.Average(tick => tick.ClosedCells):F0} (most {Searches.Max(tick => tick.ClosedCells)}; most in one request {Searches.Max(tick => tick.MostClosedCells)}), failed {Searches.Sum(tick => tick.FailedPaths)}; " +
+                $"arrows in the air {Flying.Average():F2} (most {Flying.Max()}); " +
+                $"enemies walking after a target beyond their aggro range {FarChasers.Average():F2} (most {FarChasers.Max()}), the farthest {FarthestChase:F1} tiles away";
+        }
+
+        /// <summary>Why the paths were asked for, over all measured ticks, and what the watched lines of sight did.</summary>
+        public string DescribeRequests()
+        {
+            var all = new PathRequestReasons.Requests
+            {
+                First = Reasons.Sum(tick => tick.First),
+                Dropped = Reasons.Sum(tick => tick.Dropped),
+                Interval = Reasons.Sum(tick => tick.Interval),
+                IntervalAndTargetMoved = Reasons.Sum(tick => tick.IntervalAndTargetMoved),
+                TargetMoved = Reasons.Sum(tick => tick.TargetMoved),
+                PartialLeg = Reasons.Sum(tick => tick.PartialLeg),
+            };
+            return $"path requests by reason: {all.Describe()}; " +
+                $"early (the same target again before the interval) {Reasons.Sum(tick => tick.Early)}, most in a tick {Reasons.Max(tick => tick.Early)}; " +
+                $"lines of the rats that shoot, in range of their target: {Lines.InRange} looks, {Lines.Blocked} blocked, opened {Lines.Opened} and closed {Lines.Closed} times, {Lines.Flickers} of these within RepathIntervalTicks of the rat's last change";
+        }
+
+        /// <summary>The slowest ticks with their path requests, and how the time goes with the closed cells over all of them.</summary>
+        public string DescribeSlowest(int count)
+        {
+            int tenth = TickMs.Length / 10;
+            int[] mostCellsFirst = Enumerable.Range(0, TickMs.Length).OrderByDescending(tick => Searches[tick].ClosedCells).ToArray();
+            return $"the {count} slowest ticks: {string.Join("; ", SlowestFirst.Take(count).Select(tick => $"{tick}: {TickMs[tick]:F3} ms, {Searches[tick].Searches} requests closing {Searches[tick].ClosedCells} cells, {FarChasers[tick]} far chasers, most requests toward one point {Reasons[tick].MostForOneTarget} ({Reasons[tick].Describe()})"))}; " +
+                $"the {tenth} ticks that closed the most cells: {Cells(mostCellsFirst.Take(tenth))}; the {tenth} that closed the fewest: {Cells(mostCellsFirst.Skip(TickMs.Length - tenth))}";
+        }
+
+        /// <summary>The measured ticks in runs of <paramref name="length"/>: how the crowd and its cost change over the measurement.</summary>
+        public string DescribeCourse(int length)
+        {
+            var runs = Enumerable.Range(0, TickMs.Length / length).Select(run => Enumerable.Range(run * length, length).ToArray());
+            return $"every {length} ticks (ms, requests, closed cells, far chasers per tick): " +
+                string.Join("; ", runs.Select(ticks => $"{ticks.Average(tick => TickMs[tick]):F3}, {ticks.Average(tick => Searches[tick].Searches):F1}, {ticks.Average(tick => Searches[tick].ClosedCells):F0}, {ticks.Average(tick => FarChasers[tick]):F0}"));
+        }
+
+        private string Cells(IEnumerable<int> ticks)
+        {
+            return $"{ticks.Average(tick => TickMs[tick]):F3} ms and {ticks.Average(tick => Searches[tick].ClosedCells):F0} cells on average";
+        }
+
+        /// <summary>
+        /// Builds the world, warms it up and returns the measured milliseconds per tick (the average). With
+        /// <paramref name="splits"/> the ticks run system by system (<see cref="SimTestWorld.TickBySystem"/>), each tick's
+        /// times by system added to it.
+        /// </summary>
+        public double Measure(List<Dictionary<string, double>>? splits = null)
+        {
+            var content = new CrowdedContent().Create(_locationCount, _enemiesPerLocation, _size, _walled);
+            if (_archers)
+            {
+                GiveBows(content);
+            }
+
+            using var sim = new SimTestWorld(content);
+            var spawnStopwatch = Stopwatch.StartNew();
+            sim.Tick();
+            spawnStopwatch.Stop();
+            SpawnTickMs = spawnStopwatch.Elapsed.TotalMilliseconds;
+            sim.ActiveCharacterLimit = _locationCount * _tanksPerLocation;
+            _tanks = new Entity[_locationCount * _tanksPerLocation];
+            for (int l = 0; l < _locationCount; l++)
+            {
+                var members = new Entity[_tanksPerLocation];
+                for (int t = 0; t < _tanksPerLocation; t++)
+                {
+                    members[t] = sim.Hire($"tank{l}_{t}", "tank");
+                    _tanks[l * _tanksPerLocation + t] = members[t];
+                    if (_archers)
+                    {
+                        sim.Equip(members[t], BowContent.ShortBow, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+                    }
+                }
+
+                for (int first = 0; first < members.Length; first += GroupSize)
+                {
+                    var group = sim.CreateGroup(members.Skip(first).Take(GroupSize).ToArray());
+                    sim.SendGroup(group, $"crowd{l}");
+                    if (_archers)
+                    {
+                        sim.SetGroupTargetMode(group, GroupTargetMode.Spread);
+                    }
+                }
+            }
+
+            var xp = new XpTotals(sim.GetSingleton<LevelingRules>());
+            for (int i = 0; i < WarmUpTicks; i++)
+            {
+                Provoke(sim, i);
+                sim.Tick();
+            }
+
+            _xpBefore = _tanks.Select(tank => xp.Of(sim.EntityManager.GetComponentData<Character>(tank))).ToArray();
+            var tickStopwatch = new Stopwatch();
+            TickMs = new double[MeasuredTicks];
+            var reasons = new PathRequestReasons(sim);
+            for (int i = 0; i < MeasuredTicks; i++)
+            {
+                Provoke(sim, WarmUpTicks + i);
+                var split = splits != null ? new Dictionary<string, double>() : null;
+                tickStopwatch.Restart();
+                if (split != null)
+                {
+                    sim.TickBySystem(split);
+                }
+                else
+                {
+                    sim.Tick();
+                }
+
+                tickStopwatch.Stop();
+                TickMs[i] = tickStopwatch.Elapsed.TotalMilliseconds;
+                Searches.Add(sim.LastPathSearches());
+                Reasons.Add(reasons.Count(sim));
+                Flying.Add(sim.CountEntitiesWith<Projectile>());
+                FarChasers.Add(CountFarChasers(sim, content));
+                if (_archers)
+                {
+                    Lines.Look(sim);
+                }
+
+                if (split != null)
+                {
+                    splits!.Add(split);
+                }
+            }
+
+            _aliveAfter = _tanks.Select(tank => sim.EntityManager.HasComponent<LocalTransform>(tank)).ToArray();
+            _xpAfter = _tanks.Select(tank => xp.Of(sim.EntityManager.GetComponentData<Character>(tank))).ToArray();
+            SlowestFirst = Enumerable.Range(0, MeasuredTicks).OrderByDescending(tick => TickMs[tick]).ToArray();
+            P99TickMs = TickMs[SlowestFirst[MeasuredTicks - 1 - (int)(MeasuredTicks * 0.99)]];
+            WorstTickMs = TickMs[SlowestFirst[0]];
+            return TickMs.Average();
+        }
+
+        private void GiveBows(ContentDefinitions content)
+        {
+            new BowContent().Add(content);
+            var shot = content.Skills.Find(skill => skill.Key == BowContent.Shot);
+            shot.Range = ArcherShotRange;
+            shot.CooldownTicks = ArcherShotCooldownTicks;
+            var rat = content.Enemies.Find(enemy => enemy.Key == "rat");
+            rat.Stats.MaxHp = ArcherRatMaxHp;
+            rat.Stats.MoveSpeed = ArcherRatMoveSpeed;
+            rat.AggroRange = ArcherAggroRange;
+            // Every enemy needs a table of its own; this one drops nothing.
+            content.LootTables.Add(new LootTableDefinition { Key = RatArcher });
+            content.Enemies.Add(new EnemyDefinition
+            {
+                Key = RatArcher,
+                BodyRadius = rat.BodyRadius,
+                Stats = rat.Stats,
+                BasicAttackSkill = BowContent.Shot,
+                XpReward = rat.XpReward,
+                GoldMin = rat.GoldMin,
+                GoldMax = rat.GoldMax,
+                LootTable = RatArcher,
+                AggroRange = ArcherAggroRange,
+            });
+            for (int l = 0; l < _locationCount; l++)
+            {
+                var zones = content.Locations.Find(location => location.Key == $"crowd{l}").SpawnZones;
+                for (int zone = 0; zone < zones.Count; zone += 2)
+                {
+                    zones[zone].Enemy = RatArcher;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Of a provoked crowd, asks for a scratch on every living rat once in <see cref="ProvokeIntervalTicks"/>, in turn,
+        /// by one of its location's tanks: what an arrow from afar leaves behind.
+        /// </summary>
+        private void Provoke(SimTestWorld sim, int tick)
+        {
+            if (!_provoked)
+            {
+                return;
+            }
+
+            var entityManager = sim.EntityManager;
+            var tanksByLocation = _tanks.ToLookup(tank => entityManager.GetSharedComponent<LocationId>(tank).Index);
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<EnemyUnit>(), ComponentType.ReadOnly<LocationId>());
+            using var enemies = query.ToEntityArray(Allocator.Temp);
+            foreach (var enemy in enemies)
+            {
+                // The content's other locations have rats too, and no tanks.
+                var tanks = tanksByLocation[entityManager.GetSharedComponent<LocationId>(enemy).Index];
+                // Not the entity's index: the worlds of a run share the numbers, so it would differ from run to run.
+                int turn = (int)entityManager.GetComponentData<PersistentId>(enemy).Value;
+                if ((turn + tick) % ProvokeIntervalTicks == 0 && tanks.Any())
+                {
+                    sim.RequestDamage(enemy, 1, source: tanks.ElementAt(turn % _tanksPerLocation));
+                }
+            }
+        }
+
+        /// <summary>See <see cref="FarChasers"/>; raises <see cref="FarthestChase"/>.</summary>
+        private int CountFarChasers(SimTestWorld sim, ContentDefinitions content)
+        {
+            var entityManager = sim.EntityManager;
+            // Enableable: All takes only the enabled ones, None only those whose Dead is disabled.
+            using var query = entityManager.CreateEntityQuery(new EntityQueryDesc
+            {
+                All = new[] { ComponentType.ReadOnly<EnemyUnit>(), ComponentType.ReadOnly<EnemyTarget>(), ComponentType.ReadOnly<LocalTransform>(), ComponentType.ReadOnly<BodyRadius>(), ComponentType.ReadOnly<MoveIntent>() },
+                None = new[] { ComponentType.ReadOnly<Dead>() },
+            });
+            using var enemies = query.ToEntityArray(Allocator.Temp);
+            int far = 0;
+            foreach (var enemy in enemies)
+            {
+                var target = entityManager.GetComponentData<EnemyTarget>(enemy).Value;
+                if (target == Entity.Null || !entityManager.HasComponent<LocalTransform>(target))
+                {
+                    continue;
+                }
+
+                var body = new UnitBody(entityManager.GetComponentData<LocalTransform>(enemy).Position.xy, entityManager.GetComponentData<BodyRadius>(enemy).Value);
+                var targetBody = new UnitBody(entityManager.GetComponentData<LocalTransform>(target).Position.xy, entityManager.GetComponentData<BodyRadius>(target).Value);
+                float distance = body.EdgeDistanceTo(targetBody);
+                var kind = entityManager.GetComponentData<EnemyUnit>(enemy).DefinitionId;
+                if (distance > content.Enemies.Find(definition => new ContentId(definition.Key) == kind).AggroRange)
+                {
+                    far++;
+                    FarthestChase = math.max(FarthestChase, distance);
+                }
+            }
+
+            return far;
+        }
+
+        /// <summary>The measured world was busy: every tank survived and kept earning experience the whole time.</summary>
+        public void AssertTanksFoughtThroughout()
+        {
+            for (int i = 0; i < _tanks.Length; i++)
+            {
+                Assert.That(_aliveAfter[i], Is.True, $"tank {i} died");
+                Assert.That(_xpAfter[i], Is.GreaterThan(_xpBefore[i]), $"tank {i} stopped fighting");
+            }
+        }
+    }
+}

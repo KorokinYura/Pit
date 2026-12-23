@@ -18,6 +18,29 @@ namespace Pit.Sim.Units
             return tick >= GetReadyTick(skillId);
         }
 
+        /// <summary>
+        /// Whether every basic attack the unit has ever used is ready: they share one cooldown (Plan 06 M5), so another
+        /// weapon in hand gives no blow before the last one's cooldown ends.
+        /// </summary>
+        public bool IsBasicAttackReady(uint tick, ref ContentBlob content)
+        {
+            for (int i = 0; i < _cooldowns.Length; i++)
+            {
+                if (tick >= _cooldowns[i].ReadyTick)
+                {
+                    continue;
+                }
+
+                int skill = content.FindSkill(_cooldowns[i].SkillId);
+                if (skill >= 0 && content.Skills[skill].IsBasicAttack)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         public uint GetReadyTick(ContentId skillId)
         {
             for (int i = 0; i < _cooldowns.Length; i++)

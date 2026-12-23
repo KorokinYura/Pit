@@ -120,6 +120,10 @@ MonoBehaviour:
     Name: Move speed
     Description: The speed it walks at.
     Format: 20
+  - Stat: 180
+    Name: Shot range
+    Description: The distance added to the range of its shots.
+    Format: 40
   - Stat: 60
     Name: Basic crit chance
     Description: How often its basic attack is a critical hit.

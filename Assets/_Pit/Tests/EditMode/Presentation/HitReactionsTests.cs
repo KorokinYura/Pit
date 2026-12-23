@@ -51,7 +51,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _frame = new PresentationFrame(_sim, _rig);
             _materials = new FlashMaterials(_rig.Config, _rig.Destroyer);
-            _reactions = new HitReactions(_frame.Events, _frame.Units, new UnitViewFactory(_rig.Scene, _rig.Config, _frame.Projection), _materials, _rig.Scene, _rig.Config);
+            _reactions = new HitReactions(_frame.Events, _frame.Units, new HitWays(_frame.Units, _frame.Projection), new UnitViewFactory(_rig.Scene, _rig.Config, _frame.Projection), _materials, _rig.Scene, _rig.Config);
             _hero = _sim.Hire("hero", "warrior");
             _group = _sim.CreateGroup(_hero);
             _sim.SendGroup(_group, "field");
@@ -280,6 +280,26 @@ namespace Pit.Tests.Presentation
             AssertFlash(view, FlashKind.Enemy, 0);
             Draw(_rig.Config.RecoilSeconds * 0.5f);
             Assert.That(OffsetOf(view), Is.EqualTo(Vector2.zero));
+        }
+
+        /// <summary>An arrow pushes the way it flew, not away from where its shooter is by now: at another side, or gone.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Shot_RecoilsTheWayItFlew(bool isShooterGone)
+        {
+            var view = ViewOf(_rat);
+            var way = new float2(0f, 1f);
+
+            _sim.RequestDamage(_rat, 1, source: isShooterGone ? Entity.Null : _hero, shotWay: way);
+            _sim.Tick();
+            Draw(Step);
+
+            AssertFlash(view, FlashKind.Enemy, 0);
+            Draw(_rig.Config.RecoilSeconds * 0.5f);
+            var offset = OffsetOf(view);
+            Assert.That(offset.magnitude, Is.EqualTo(_rig.Config.RecoilDistance).Within(Pixel));
+            Vector2 flown = _frame.Projection.ToView(_ratPlace + way) - _frame.Projection.ToView(_ratPlace);
+            Assert.That(Vector2.Dot(offset.normalized, flown.normalized), Is.GreaterThan(0.99f), $"{offset} is along {flown}");
         }
 
         /// <summary>A unit hurt by itself stands where its attacker does: there is no way away.</summary>

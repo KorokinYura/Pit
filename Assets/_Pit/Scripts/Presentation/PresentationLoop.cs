@@ -3,6 +3,7 @@ using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
+using Pit.Presentation.Projectiles;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
@@ -27,6 +28,7 @@ namespace Pit.Presentation
         private readonly Rejections _rejections;
         private readonly FieldDetails _details;
         private readonly UnitViews _units;
+        private readonly ProjectileViews _projectiles;
         private readonly HitReactions _reactions;
         private readonly HitEffects _effects;
         private readonly PropFade _fade;
@@ -43,7 +45,7 @@ namespace Pit.Presentation
         private readonly CameraRig _camera;
         private readonly CameraShake _shake;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, HitReactions reactions, HitEffects effects, PropFade fade, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera, CameraShake shake)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, PropFade fade, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, PathLines paths, RosterReader roster, HubWalkers walkers, CameraRig camera, CameraShake shake)
         {
             _screen = screen;
             _watched = watched;
@@ -54,6 +56,7 @@ namespace Pit.Presentation
             _rejections = rejections;
             _details = details;
             _units = units;
+            _projectiles = projectiles;
             _reactions = reactions;
             _effects = effects;
             _fade = fade;
@@ -88,7 +91,9 @@ namespace Pit.Presentation
             // Whether Alt shows the field's details, before what draws them; real time: a tap is as long at any game speed.
             _details.Sync(Time.unscaledTime);
             _units.Sync(now);
-            // On the views just drawn, this tick's corpses and bodies too; scaled time, so they stand still in a paused game.
+            // In the order it reads: what is in the field, then the signs of a hit; nothing visible depends on it.
+            _projectiles.Sync(now);
+            // On the unit views just drawn, this tick's corpses and bodies too; scaled time, so they stand still in a paused game.
             _reactions.Sync(now);
             // Where those views stand; under the numbers, on the same time.
             _effects.Sync(now);

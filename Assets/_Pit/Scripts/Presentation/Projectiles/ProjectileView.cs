@@ -1,0 +1,33 @@
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace Pit.Presentation.Projectiles
+{
+    /// <summary>The drawn object of one projectile in flight. Plain data: <see cref="ProjectileViews"/> builds, moves and turns it.</summary>
+    public sealed class ProjectileView : IView
+    {
+        public ProjectileView(GameObject root, SpriteRenderer sprite)
+        {
+            Root = root;
+            Sprite = sprite;
+        }
+
+        /// <summary>On the ground under the projectile, where it sorts among the units.</summary>
+        public GameObject Root { get; }
+
+        /// <summary>Lifted above the root and turned along the way; its picture points right.</summary>
+        public SpriteRenderer Sprite { get; }
+
+        /// <summary>Where it was a tick before <see cref="Current"/>, local to the location.</summary>
+        public float2 Previous { get; set; }
+
+        /// <summary>Its newest place, local to the location.</summary>
+        public float2 Current { get; set; }
+
+        /// <summary>The tick <see cref="Current"/> was read in.</summary>
+        public uint Tick { get; set; }
+
+        /// <summary>The root's place last written, in the view root's space.</summary>
+        public Vector3 Position { get; set; }
+    }
+}

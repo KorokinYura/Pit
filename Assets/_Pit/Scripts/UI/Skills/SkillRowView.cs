@@ -44,8 +44,8 @@ namespace Pit.UI.Skills
         private SkillNeedsText _needsText = null!;
         private SkillRow _drawn;
         private bool _isDead;
-        // What the character holds and wears, for the tooltip's requirement lines.
-        private GearTypes _gear;
+        // What the character brings to its skills, for the tooltip.
+        private SkillUser _user;
         private bool _isDrawn;
         // What the tooltips say of it.
         private string _needs = "";
@@ -82,21 +82,21 @@ namespace Pit.UI.Skills
             _isDrawn = false;
             _drawn = default;
             _isDead = false;
-            _gear = default;
+            _user = default;
             _needs = "";
             _missing = "";
             Slot.Forget();
         }
 
-        /// <param name="gear">What the character holds and wears, for the tooltip's requirement lines.</param>
-        public void Show(in SkillRow row, bool isDead, GearTypes gear)
+        /// <param name="user">What the character brings to its skills, for the tooltip.</param>
+        public void Show(in SkillRow row, bool isDead, SkillUser user)
         {
             if (_isDrawn && row.Equals(_drawn) && isDead == _isDead)
             {
-                // Only the tooltip's requirement lines read the gear.
-                if (!gear.Equals(_gear))
+                // Only the tooltip reads it: the requirement lines the gear, a shot's range the shot range.
+                if (!user.Equals(_user))
                 {
-                    _gear = gear;
+                    _user = user;
                     DrawTooltip();
                 }
 
@@ -106,7 +106,7 @@ namespace Pit.UI.Skills
             _isDrawn = true;
             _drawn = row;
             _isDead = isDead;
-            _gear = gear;
+            _user = user;
             Slot.Show(_looks.LookOf(row.Skill, default));
             Name.SetText(row.IsRaisable ? $"{_assets.SkillName(row.Skill)} \u2192 level {row.SkillLevel + 1}" : _assets.SkillName(row.Skill));
             Learn.Label.SetText(row.IsRaisable ? "Raise" : "Learn");
@@ -221,11 +221,11 @@ namespace Pit.UI.Skills
             }
             else if (_isHovered && _drawn.IsKnown)
             {
-                _skillTooltip.ShowKnown(Rect, Rect, _drawn.Skill, _drawn.SkillLevel, _gear, _drawn.Availability, _needs);
+                _skillTooltip.ShowKnown(Rect, Rect, _drawn.Skill, _drawn.SkillLevel, _user, _drawn.Availability, _needs);
             }
             else if (_isHovered)
             {
-                _skillTooltip.Show(Rect, Rect, _drawn.Skill, _gear, _needs);
+                _skillTooltip.Show(Rect, Rect, _drawn.Skill, _user, _needs);
             }
             // The tooltip may be gone before this, with the scene.
             else if (_tooltip != null && (_tooltip.Hovered == Rect || _tooltip.Hovered == (RectTransform)Learn.transform))

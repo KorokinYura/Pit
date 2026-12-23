@@ -117,6 +117,7 @@ namespace Pit.Tests.Content
                 Assert.That(line.Format == StatFormat.PermilleAsPercent, Is.EqualTo(isPermille), line.Stat.ToString());
                 bool isRegeneration = line.Stat == StatType.HpRegen || line.Stat == StatType.ManaRegen;
                 Assert.That(line.Format == StatFormat.PerInterval, Is.EqualTo(isRegeneration), line.Stat.ToString());
+                Assert.That(line.Format == StatFormat.Tiles, Is.EqualTo(line.Stat == StatType.ShotRange), line.Stat.ToString());
             }
         }
 
@@ -176,7 +177,7 @@ namespace Pit.Tests.Content
             var classes = assets.OfType<ClassAsset>().Select(characterClass => (characterClass.name, characterClass.DisplayName)).ToList();
 
             Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Hub"), ("field", "Field"), ("cellar", "Cellar") }));
-            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior") }));
+            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer") }));
         }
 
         /// <summary>The item card names an armor piece's set (Plan 06 M2 Task 6).</summary>
@@ -196,7 +197,7 @@ namespace Pit.Tests.Content
             var enemies = assets.OfType<EnemyAsset>().Select(enemy => (enemy.name, enemy.DisplayName)).ToList();
 
             Assert.That(quests, Is.EquivalentTo(new[] { ("king_slayer", "King slayer"), ("rat_hunt", "Rat hunt"), ("tail_collector", "Tail collector"), ("veteran", "Veteran") }));
-            Assert.That(enemies, Is.EquivalentTo(new[] { ("rat", "Rat"), ("rat_king", "Rat king"), ("wolf", "Wolf"), ("bandit", "Bandit") }));
+            Assert.That(enemies, Is.EquivalentTo(new[] { ("rat", "Rat"), ("rat_king", "Rat king"), ("wolf", "Wolf"), ("bandit", "Bandit"), ("bandit_archer", "Bandit archer") }));
             foreach (var quest in assets.OfType<QuestAsset>())
             {
                 Assert.That(quest.Description, Is.Not.Empty, $"{quest.name}: no description");

@@ -101,8 +101,8 @@ namespace Pit.UI.BottomBar
         private int _frame;
         private int _hovered = -1;
         private bool _isLockHovered;
-        // What the skills' tooltips were told the character holds and wears.
-        private GearTypes _gear;
+        // What the skills' tooltips were told the character brings to them.
+        private SkillUser _user;
 
         private RectTransform Bar => (RectTransform)transform;
 
@@ -207,7 +207,7 @@ namespace Pit.UI.BottomBar
             DrawExperience(snapshot);
             DrawPage(page, pageCount);
             // First: a slot redrawn below shows its tooltip with it.
-            DrawGear(snapshot.Gear);
+            DrawUser(snapshot.User);
             DrawSlots(snapshot.Slots, page);
             Switch.Show(!snapshot.IsEmpty, snapshot.IsAuto, AutoFrames[_frame]);
         }
@@ -445,15 +445,15 @@ namespace Pit.UI.BottomBar
             };
         }
 
-        /// <summary>Another weapon or body armor turns a requirement line of the shown tooltip on or off.</summary>
-        private void DrawGear(GearTypes gear)
+        /// <summary>Another weapon or body armor turns a requirement line of the shown tooltip on or off, another shot range changes a shot's.</summary>
+        private void DrawUser(SkillUser user)
         {
-            if (gear.Equals(_gear))
+            if (user.Equals(_user))
             {
                 return;
             }
 
-            _gear = gear;
+            _user = user;
             if (_hovered >= 0)
             {
                 ShowTooltip(_hovered);
@@ -585,7 +585,7 @@ namespace Pit.UI.BottomBar
             }
             else if (slot.ItemId.IsNone)
             {
-                _skillTooltip.ShowKnown(_slots[place].Rect, TooltipBase(), slot.SkillId, slot.SkillLevel, _gear, slot.Availability, isWaitingForMana: IsWaitingForMana(slot));
+                _skillTooltip.ShowKnown(_slots[place].Rect, TooltipBase(), slot.SkillId, slot.SkillLevel, _user, slot.Availability, isWaitingForMana: IsWaitingForMana(slot));
             }
             else
             {

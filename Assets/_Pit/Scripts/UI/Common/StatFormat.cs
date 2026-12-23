@@ -14,5 +14,10 @@ namespace Pit.UI.Common
         /// amount something gives of it, in whole points, "+2 / 5 s".
         /// </summary>
         PerInterval = 30,
+        /// <summary>
+        /// A distance on top of another, in tenths of a tile: "+1 tile", "+1.5 tiles", "+0" for none; an item's total of it
+        /// without the plus.
+        /// </summary>
+        Tiles = 40,
     }
 }

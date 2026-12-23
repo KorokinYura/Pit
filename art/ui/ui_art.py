@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import icons  # noqa: E402
 import icons_p06m4  # noqa: E402
+import icons_p06m5  # noqa: E402
 import kit  # noqa: E402
 import kit_m2  # noqa: E402
 import kit_m3  # noqa: E402
@@ -44,7 +45,8 @@ SKILL_ROLE_COLORS = {"attack": [206, 72, 60], "buff": [226, 174, 64], "support":
 # heals the caster), whirlwind (Enemy), toughness and pack_mule (passive).
 SKILL_ROLES = {"slash": "attack", "battle_cry": "buff", "second_wind": "buff", "whirlwind": "attack",
                "toughness": "passive", "pack_mule": "passive", "dual_wield": "passive",
-               "berserker_stance": "buff", "guard_stance": "buff"}
+               "berserker_stance": "buff", "guard_stance": "buff",
+               "power_shot": "attack", "arcane_arrow": "attack", "eagle_eye": "passive"}
 # EquipmentSlotKind -> its empty slot's silhouette (the two ring and the two earring slots share theirs).
 EQUIP_SLOTS = {"MainHand": "slot_equip_main_hand", "OffHand": "slot_equip_off_hand", "Helmet": "slot_equip_helmet",
                "Armor": "slot_equip_armor", "Gloves": "slot_equip_gloves", "Boots": "slot_equip_boots",
@@ -318,17 +320,18 @@ SKILLS = {'w': 380,
                    'note': 'a learnable skill: the Learn text button (button*) at the bottom right, on the needs line, '
                            'disabled until all is met'}}}
 STATS = {'w': 260,
- 'h': 398,
+ 'h': 410,
  'coords': 'x and y in the content rect (window.content), w and h of the whole window',
- 'note': "398 tall since Plan 06 M4 Task 4 (the third slider, 30 px); 368 since Task 1 (three more stat lines, 36 px; 332 "
-         "since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, was 300): 8 px of room under the last slider",
+ 'note': "410 tall since Plan 06 M5 Task 2 (one more stat line, 12 px); 398 since M4 Task 4 (the third slider, 30 px); 368 "
+         "since M4 Task 1 (three more stat lines, 36 px; 332 since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, "
+         "was 300): 8 px of room under the last slider",
  'level': {'x': 0, 'y': 0, 'h': 12, 'note': "'Level N' left (colors.text.title), the class's name right"},
  'xp': {'x': 0, 'y': 14, 'w': 246, 'h': 12, 'note': "bar_back with bar_xp inside (2 px inset), the value centered ('45/600')"},
  'health': {'x': 0, 'y': 28, 'w': 246, 'h': 12, 'note': 'bar_back with bar_health inside, the value centered'},
- 'list': {'x': 0, 'y': 44, 'w': 246, 'h': 224, 'sprite': 'panel', 'inset': 6, 'lineH': 12,
+ 'list': {'x': 0, 'y': 44, 'w': 246, 'h': 236, 'sprite': 'panel', 'inset': 6, 'lineH': 12,
           'note': "one line per UiConfig.StatLines entry: the name left (colors.text.text), the value right "
-                  "(colors.text.digits); 18 stats fill it; the stat's description is its tooltip"},
- 'sliders': {'y': [272, 302, 332],
+                  "(colors.text.digits); 19 stats fill it; the stat's description is its tooltip"},
+ 'sliders': {'y': [284, 314, 344],
              'label': {'h': 12, 'note': "the name left, the value right (colors.text.digits): 'Heal at' 40%, "
                                         "'Drink mana at' 30%, 'Search distance' 6.0"},
              'slider': {'dy': 14, 'h': 12, 'w': 246,
@@ -819,11 +822,12 @@ def write(out):
         path = f"Icons/Effects/{key}.png"
         draw(key).image().save(f"{out}/{path}")
         icon_map["effects"][key] = {"file": path, "size": [10, 10], "pivot": [0.5, 0.5]}
-    path = "Icons/Classes/warrior.png"
-    kit_m2.class_icon_warrior().image().save(f"{out}/{path}")
-    icon_map["classes"]["warrior"] = {"file": path, "size": [16, 16], "pivot": [0.5, 0.5]}
-    for group, table, folder in (("items", {**icons.ITEMS, **icons_p06m4.ITEMS}, "Items"),
-                                 ("skills", {**icons.SKILLS, **icons_p06m4.SKILLS}, "Skills")):
+    for key, draw in {"warrior": kit_m2.class_icon_warrior, "archer": icons_p06m5.class_icon_archer}.items():
+        path = f"Icons/Classes/{key}.png"
+        draw().image().save(f"{out}/{path}")
+        icon_map["classes"][key] = {"file": path, "size": [16, 16], "pivot": [0.5, 0.5]}
+    for group, table, folder in (("items", {**icons.ITEMS, **icons_p06m4.ITEMS, **icons_p06m5.ITEMS}, "Items"),
+                                 ("skills", {**icons.SKILLS, **icons_p06m4.SKILLS, **icons_p06m5.SKILLS}, "Skills")):
         for key, draw in table.items():
             path = f"Icons/{folder}/{key}.png"
             draw().image().save(f"{out}/{path}")
@@ -832,9 +836,9 @@ def write(out):
                 icon_map[group][key]["role"] = SKILL_ROLES[key]
 
     manifest = {
-        "version": 20,
+        "version": 21,
         "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds "
-                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4)",
+                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5)",
         "root": "Assets/_Pit/Art",
         "paths": "every file path is relative to root",
         "wear": kit.WEAR,

@@ -17,8 +17,8 @@ namespace Pit.Sim.Combat
     /// A test tool, only in the editor and development builds: kills every living enemy of the location a group is in, as
     /// damage of the health each has now, so ApplyDamageSystem, DeathSystem and the reward group handle the kills later in
     /// this tick as they do a fight's (hit numbers, credit, loot, quest progress, respawn timers). The killer is the
-    /// damage's source only while it is alive in that location, as for damage over time (EffectTickSystem); otherwise
-    /// nobody is credited. Rejected: a missing group, one in the hub, a location with no living enemy, and a second request
+    /// damage's source only while it is alive in that location, as for damage over time (LivingUnits.CreditedSource);
+    /// otherwise nobody is credited. Rejected: a missing group, one in the hub, a location with no living enemy, and a second request
     /// for a group this tick. Requests are handled in group PersistentId order, then by killer (KillKey).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -86,8 +86,7 @@ namespace Pit.Sim.Combat
                 }
 
                 int locationIndex = locations[locationEntity].Index;
-                var killer = living.IsAliveIn(request.Killer, locationIndex) ? request.Killer : Entity.Null;
-                if (!TryKillEnemiesIn(locationIndex, killer, commands))
+                if (!TryKillEnemiesIn(locationIndex, request.Killer, living, commands))
                 {
                     rejections.Reject("No enemies to kill.");
                     continue;
@@ -108,7 +107,7 @@ namespace Pit.Sim.Combat
         /// Requests the lethal damage of every living enemy of the location (alive as ApplyDamageSystem has it: health left
         /// and not Dead); false when there is none. ApplyDamageSystem orders the requests by their content.
         /// </summary>
-        private bool TryKillEnemiesIn(int locationIndex, Entity killer, EntityCommandBuffer commands)
+        private bool TryKillEnemiesIn(int locationIndex, Entity killer, in LivingUnits living, EntityCommandBuffer commands)
         {
             _livingEnemies.SetSharedComponentFilter(new LocationId { Index = locationIndex });
             var enemies = _livingEnemies.ToEntityArray(Allocator.Temp);
@@ -124,7 +123,7 @@ namespace Pit.Sim.Combat
 
                 hasLiving = true;
                 var damage = commands.CreateEntity(_damageArchetype);
-                commands.SetComponent(damage, new DamageRequest { Target = enemies[i], Source = killer, Amount = health });
+                commands.SetComponent(damage, new DamageRequest { Target = enemies[i], Source = living.CreditedSource(killer, enemies[i]), Amount = health });
             }
 
             enemies.Dispose();

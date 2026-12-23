@@ -112,6 +112,11 @@ namespace Pit.Sim.Content
         /// consumable's use ignores it.
         /// </summary>
         public int ImpactTicks;
+        /// <summary>
+        /// Tiles a second its projectile flies at (ProjectileFlightSystem); 0: none, the hit lands at the impact. Finite and
+        /// ≥ 0; above 0 only on an active Enemy skill that is no toggle.
+        /// </summary>
+        public float ProjectileSpeed;
         public string? Effect;
         public int EffectChancePermille = 1000;
         /// <summary>Percent of each target's MaxHp restored at once (0…100); adds to <see cref="HealAmount"/>.</summary>
@@ -245,6 +250,11 @@ namespace Pit.Sim.Content
         /// equal EquipmentFit.EquipmentTypeOf(Weapon).
         /// </summary>
         public WeaponType Weapon;
+        /// <summary>
+        /// The shot that is the basic attack of whoever holds it, in place of its class's; required on a physical or magic
+        /// bow and only there.
+        /// </summary>
+        public string? BasicAttackSkill;
         /// <summary>One type, required on a helmet, an armor, gloves or boots and only there.</summary>
         public ArmorType Armor;
         /// <summary>0 is the starting rank; higher ranks exist only for main-slot equipment and scrolls.</summary>

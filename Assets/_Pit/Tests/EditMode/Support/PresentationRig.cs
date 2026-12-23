@@ -104,6 +104,7 @@ namespace Pit.Tests.Support
             Config.SnapDistance = 2f;
             Config.CorpseSeconds = 1f;
             Config.CorpseFadeSeconds = 0.5f;
+            Config.ProjectileHeight = 0.4f;
             Config.PropFadeAlpha = 0.45f;
             Config.PropFadeSeconds = 0.15f;
             // Assets, so not destroyed with the rig; the shipped bar's size, its art pixels at 64 per unit.

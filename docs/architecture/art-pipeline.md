@@ -12,8 +12,9 @@ How it should look: `docs/design/character-graphics.md` (units), `docs/design/in
 | `field/visual_pass.py` | `Placeholders/`: `worn_grass_blend_00` … `_15`, `unit_shadow`, `health_bar_frame`, `health_bar_fill` | 64 pixels per unit; `visual_pass_m1.manifest.json` |
 | `field/hit_effects.py` | `Hits/`: weapon trails, impact, blood, dust, heal, poison, one sheet of frames each, drawn for a blow to the right | 64 pixels per unit; pivots, frames and the frame rate in `hits.manifest.json` |
 | `village/village_art.py` | `Village/`, and in `Placeholders/` the fences, `log` and `stump` | 64 pixels per unit; pivots and strips only from `village.manifest.json` |
-| `units/units_art.py` (`rig`, `body`, `gear`, `hair`, `villager`) | `Units/`: bodies, hair, beards, gear and the villagers' clothes, one sheet each | 128 pixels per unit; `units.manifest.json` |
-| `units/beasts.py`, `units/bandit.py` | `Units/`: `rat`, `rat_king`, `wolf`; `bandit` | 128 pixels per unit; `beasts.manifest.json`, `bandit.manifest.json` |
+| `units/units_art.py` (`rig`, `body`, `gear`, `bows`, `hair`, `villager`) | `Units/`: bodies, hair, beards, gear and the villagers' clothes, one sheet each | 128 pixels per unit; `units.manifest.json` |
+| `units/beasts.py`, `units/bandit.py`, `units/bandit_archer.py` | `Units/`: `rat`, `rat_king`, `wolf`; `bandit`; `bandit_archer` | 128 pixels per unit; `beasts.manifest.json`, `bandit.manifest.json`, `bandit_archer.manifest.json` |
+| `units/projectiles.py` | `Projectiles/`: what flies (`arrow`, `arcane_arrow`), pointing right and the same above and below its middle, since the game turns it in flight | 64 pixels per unit, pivot in the middle; `projectiles.manifest.json` |
 | `ui/ui_art.py` (`pix`, `kit*`, `icons`) | `UI/`, `Icons/`, `Paths/` | 32 pixels per unit, `Paths/` 64; `ui.manifest.json`, which also holds the windows' layout numbers |
 
 `art/build.py` runs them all and lists, as `UNSCRIPTED`, the few PNGs that have no script (the first plain placeholders and the zone tiles). The font in `UI/Fonts/` is not ours: see its `LICENSE.md`.
@@ -38,6 +39,7 @@ Once: `python3 -m pip install -r art/requirements.txt` (Python 3.12 or newer; on
 
 - **Change the script, not its output.** A PNG or a manifest edited by hand is lost at the next run. A layout number that changes while a window is built goes into `ui_art.py` or its `kit*` file in the same commit; a session on a machine without Python makes the same edit in the script and in the manifest, and the next `--check` proves they agree.
 - **Replacing a sprite:** keep its name, canvas size and pivot, so its `.meta`, tiles and maps stay valid.
+- **The health bar's sprites** are named one by one in `Placeholders/HealthBarAtlas.spriteatlasv2`; one left out of it would undo the bars' merged drawing (`MainSceneTests.HealthBarSprites_InOneAtlas`).
 - **A new sprite set:** extend the script of its area; a new script gets a `write(art_root)` and a line in `build.py`'s `SETS`.
 - **Random numbers come from a fixed seed per sprite.** An extra draw from a generator moves every later one, so give a new detail its own seed.
 - **Window mocks** (`preview*.py` in the project files' `art/ui/`) stay there: each shows one old draft and nothing in the game is drawn by them. A new mock imports the kit from the repository.

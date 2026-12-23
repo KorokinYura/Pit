@@ -21,6 +21,11 @@ namespace Pit.Presentation.Units
         // Read once: every view gets one renderer per layer, named after it.
         private readonly UnitLayer[] _kinds;
         private readonly string[] _names;
+        // Empty: having a block at all takes a renderer out of the SRP Batcher (Unity Manual, "Remove SRP Batcher compatibility
+        // for GameObjects in URP"), which draws every sprite on its own; outside it, sprites that follow each other with one
+        // material and one texture are drawn at once. A renderer needs its block before it is first drawn. Not a shader the
+        // batcher refuses: with one, sprites of different textures were merged too and drawn with the wrong one.
+        private readonly MaterialPropertyBlock _merged = new MaterialPropertyBlock();
 
         public UnitViewFactory(PresentationScene scene, PresentationConfig config, IsoProjection projection)
         {
@@ -34,7 +39,8 @@ namespace Pit.Presentation.Units
         /// <summary>
         /// A view with its sprite layers (a sorting group at the feet on the unit layer: the body and one renderer per gear
         /// layer, hidden until gear is applied to it), a shadow at the feet on the ground layer and a health bar (frame, fill)
-        /// on the overlay layer, hidden until <see cref="ShowHealthBar"/>.
+        /// on the overlay layer, hidden until <see cref="ShowHealthBar"/>. The shadows and the bars are drawn merged, the layers
+        /// by the SRP Batcher.
         /// </summary>
         public UnitView Create()
         {
@@ -63,6 +69,7 @@ namespace Pit.Presentation.Units
             var shadow = CreateRenderer("Shadow", root.transform, _config.ShadowSprite, Color.white);
             shadow.sortingLayerName = _config.GroundLayer;
             shadow.sortingOrder = _config.ShadowOrder;
+            shadow.SetPropertyBlock(_merged);
 
             var bar = new GameObject("HealthBar");
             bar.transform.SetParent(root.transform, false);
@@ -74,6 +81,9 @@ namespace Pit.Presentation.Units
             var fill = CreateRenderer("Fill", bar.transform, _config.HealthBarFill, Color.white);
             fill.sortingLayerName = _config.OverlayLayer;
             fill.sortingOrder = frame.sortingOrder + 1;
+            // Both sprites are in one atlas, so bar after bar is drawn at once too.
+            frame.SetPropertyBlock(_merged);
+            fill.SetPropertyBlock(_merged);
             // In the middle of the frame, both pivoting at their left middle, so it shrinks to its left edge.
             float inset = (_config.HealthBarFrame.bounds.size.x - _config.HealthBarFill.bounds.size.x) / 2f;
             fill.transform.localPosition = new Vector3(inset, 0f, 0f);

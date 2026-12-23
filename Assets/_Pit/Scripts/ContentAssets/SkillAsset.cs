@@ -39,6 +39,11 @@ namespace Pit.ContentAssets
         [Min(0)]
         [Tooltip("Ticks from the swing's start to its impact, where the hit lands, at a speed of 100; 0 lands at once. Shortened by AttackSpeed (basic attack, Physical) or CastSpeed (Magic). Using a consumable ignores it; a passive skill keeps 0.")]
         public int ImpactTicks;
+        [Min(0f)]
+        [Tooltip("Tiles a second its projectile flies at: the hit leaves at the impact, flies after the target and lands when it reaches it. Keep it well above walking speed, or a target that walks away is never hit. 0: no projectile, the hit lands at the impact. Only on an active skill whose Target is Enemy, never a toggle.")]
+        public float ProjectileSpeed;
+        [Tooltip("The flying projectile, drawn pointing right, pivot at its center; it is turned along its way on the screen. Presentation only, but required with a Projectile Speed.")]
+        public Sprite? ProjectileSprite;
         public EffectAsset? Effect;
         [Range(0, 1000)]
         public int EffectChancePermille = 1000;

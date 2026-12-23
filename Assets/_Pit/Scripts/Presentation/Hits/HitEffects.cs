@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Pit.ContentAssets;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
+using Pit.Sim.Combat;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Profiling;
@@ -14,8 +15,9 @@ namespace Pit.Presentation.Hits
     /// The drawn effects of the tick's hits and heals (<see cref="CombatEvents"/>), clips of
     /// <see cref="PresentationConfig.HitEffects"/> that play once where they started, on scaled time. A hit: a star and
     /// blood on the one who is hit, <see cref="PresentationConfig.HitHeightShare"/> up its body, and dust at its feet, all
-    /// away from the attacker; with them the attacker's trail (<see cref="UnitView.Trail"/>) at its own feet, as it faces,
-    /// one for all it hit in the tick. A crit has its own star and blood, and one crit makes the whole trail a crit's. A
+    /// the way the hit drives them (<see cref="HitWays"/>); with a blow's the attacker's trail
+    /// (<see cref="UnitView.Trail"/>) at its own feet, as it faces, one for all it hit in the tick, but none for a
+    /// projectile's hit: no swing landed it. A crit has its own star and blood, and one crit makes the whole trail a crit's. A
     /// hit of a damage over time: only its effect's clip (<see cref="EffectAsset.TickClip"/>) at the feet. A heal that
     /// isn't regeneration: its light at the feet of the living unit; one that fell in the same tick has none. One who is hit
     /// and isn't drawn has the hit's where the event says, on a body of the fallback look's height.
@@ -30,10 +32,13 @@ namespace Pit.Presentation.Hits
         // Orders above PresentationConfig.HitEffectOrder, the debris'.
         private const int LightStep = 1;
         private const int StarStep = 2;
+        // A way this near the vertical is neither side: straight above or below, but for rounding.
+        private const float SideThreshold = 1e-4f;
 
         private readonly CombatEvents _events;
         private readonly WatchedLocation _watched;
         private readonly UnitViews _units;
+        private readonly HitWays _ways;
         private readonly UnitLooks _looks;
         private readonly ContentAssetIndex _assets;
         private readonly IsoProjection _projection;
@@ -60,11 +65,12 @@ namespace Pit.Presentation.Hits
         // Which blood clip the last hit showed.
         private int _bloodTurn;
 
-        public HitEffects(CombatEvents events, WatchedLocation watched, UnitViews units, UnitLooks looks, ContentAssetIndex assets, IsoProjection projection, PresentationScene scene, PresentationConfig config, ViewDestroyer destroyer)
+        public HitEffects(CombatEvents events, WatchedLocation watched, UnitViews units, HitWays ways, UnitLooks looks, ContentAssetIndex assets, IsoProjection projection, PresentationScene scene, PresentationConfig config, ViewDestroyer destroyer)
         {
             _events = events;
             _watched = watched;
             _units = units;
+            _ways = ways;
             _looks = looks;
             _assets = assets;
             _projection = projection;
@@ -118,7 +124,7 @@ namespace Pit.Presentation.Hits
             for (int i = 0; i < hits.Count; i++)
             {
                 var hit = hits[i];
-                if (!hit.IsOverTime)
+                if (!hit.IsOverTime && !hit.IsShot)
                 {
                     _swings.TryGetValue(hit.Source, out bool isCritical);
                     _swings[hit.Source] = isCritical || hit.IsCritical;
@@ -155,7 +161,7 @@ namespace Pit.Presentation.Hits
                 if (!hit.IsOverTime)
                 {
                     var feet = FeetOf(hit.Target, hit.Position, out var look);
-                    ShowLight(hit.IsCritical ? _impactCrit : _impact, StruckPoint(feet, look), IsBlownLeft(hit.Source, feet), StarStep, now);
+                    ShowLight(hit.IsCritical ? _impactCrit : _impact, StruckPoint(feet, look), IsBlownLeft(hit, feet), StarStep, now);
                 }
             }
         }
@@ -191,7 +197,7 @@ namespace Pit.Presentation.Hits
                     continue;
                 }
 
-                bool isMirrored = IsBlownLeft(hit.Source, feet);
+                bool isMirrored = IsBlownLeft(hit, feet);
                 ShowDebris(hit.IsCritical ? _bloodCrit : NextBlood(), StruckPoint(feet, look), isMirrored, now);
                 ShowDebris(_dust, feet, isMirrored, now);
             }
@@ -228,10 +234,10 @@ namespace Pit.Presentation.Hits
             return feet + new Vector3(0f, _looks.PickBoundsOf(look).yMax * _config.HitHeightShare, 0f);
         }
 
-        /// <summary>Whether the attacker is drawn to the right of the one it hit; straight above or below it is neither side.</summary>
-        private bool IsBlownLeft(Entity attacker, Vector3 feet)
+        /// <summary>Whether the hit drives to the left of the screen; straight up or down is neither side.</summary>
+        private bool IsBlownLeft(in HitEvent hit, Vector3 feet)
         {
-            return _units.TryGetDrawn(attacker, out var view) && view.Position.x > feet.x && !Mathf.Approximately(view.Position.x, feet.x);
+            return _ways.Of(hit, feet).x < -SideThreshold;
         }
 
         /// <param name="step">How far above the debris it is drawn.</param>
