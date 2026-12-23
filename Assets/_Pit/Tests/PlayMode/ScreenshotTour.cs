@@ -809,8 +809,9 @@ namespace Pit.Tests.PlayMode
         /// <summary>
         /// At the default zoom a small crowd to the hero's right, a healer on manual control, and a wounded member of its group to
         /// its left: the shot aimed and the cursor on the enemy in the middle of the crowd, then the heal aimed and the cursor on
-        /// the member. Each is outlined, without a name, in the ring of the skill's reach. Staged as <see cref="Areas"/>; the hero
-        /// is put back after, the member is taken away.
+        /// the member. Each is outlined, without a name, in the ring of the skill's reach. Then, with the interface drawn, the
+        /// cursor is on the member's entry on the group panel, and its figure is outlined the same way. Staged as
+        /// <see cref="Areas"/>; the hero is put back after, the member is taken away.
         /// </summary>
         [UnityTest]
         public IEnumerator UnitToAimAt()
@@ -848,6 +849,14 @@ namespace Pit.Tests.PlayMode
             Shoot("80-enemy-aimed-at");
             yield return PointAtUnit(hero, heal, member);
             Shoot("81-ally-aimed-at");
+
+            _game.Container.Resolve<Canvas>().enabled = true;
+            var entry = Array.Find(_game.Container.Resolve<GroupPanelView>().GetComponentsInChildren<MemberEntryView>(), shown => shown.Drawn.Character == member);
+            Assert.That(entry, Is.Not.Null, "the member's entry on the group panel");
+            yield return Hover(entry!);
+            Assert.That(_game.Container.Resolve<AimedUnitHighlight>().Shown, Is.EqualTo(member), "the entry's member is outlined");
+            Shoot("84-ally-aimed-at-by-entry");
+            Leave(entry!);
         }
 
         /// <summary>

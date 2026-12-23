@@ -142,6 +142,12 @@ namespace Pit.Presentation.Units
             return _bodies.TryPick(viewPoint, out character);
         }
 
+        /// <summary>Whether this character's body could be found by <see cref="TryPickBody"/> (<see cref="Bodies.HasBodyOf"/>).</summary>
+        public bool HasBodyOf(Entity character)
+        {
+            return _bodies.HasBodyOf(character);
+        }
+
         /// <summary>Whether a dead member of the watched group lies here that can still be raised.</summary>
         public bool HasBodyToRaise()
         {

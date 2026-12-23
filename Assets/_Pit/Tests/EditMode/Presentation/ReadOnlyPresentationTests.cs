@@ -80,7 +80,7 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// The hero, on manual control with its wand in hand, aims its resurrection: the dead member's body lies under the cursor,
-        /// asked for every frame, with the ring of the reach, outlined and named, then gets up and its unit fights on.
+        /// asked for every frame, by its entry on the group panel every other one, with the ring of the reach, outlined and named, then gets up and its unit fights on.
         /// </summary>
         [Test]
         public void PresentationAndDebugReads_ABodyIsPickedAndGetsUp_DoNotChangeSimulation()
@@ -201,7 +201,7 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// A plain shot aimed at a rat, whose line is asked for, or a heal aimed at the hero itself: the cursor stays on that one,
-        /// which is read, outlined and ringed.
+        /// which is read, outlined and ringed; the hero every other frame by its entry on the group panel.
         /// </summary>
         [Test]
         public void AimedAtAUnitFrame_LeavesStateHash([Values] bool isShot)
@@ -1312,6 +1312,7 @@ namespace Pit.Tests.Presentation
                 int outlines = 0;
                 int names = 0;
                 int rings = 0;
+                int entries = 0;
                 var handOvers = new List<HandOver>();
                 for (int tick = 0; tick < Ticks; tick++)
                 {
@@ -1413,6 +1414,9 @@ namespace Pit.Tests.Presentation
                             aiming.Point(cursor, isOverUi: false);
                             rings += container.Resolve<AimShape>().IsShown ? 1 : 0;
                             outlines += container.Resolve<AimedUnitHighlight>().Shown == member ? 1 : 0;
+                            entries += aiming.HoveredMember == member && container.Resolve<AimedUnitHighlight>().Shown == member ? 1 : 0;
+                            // Every other frame by its entry on the group panel instead of the cursor.
+                            aiming.PointAtMember(tick % 2 == 0 ? member : Entity.Null);
                         }
 
                         if (unitSkill != null)
@@ -1436,6 +1440,11 @@ namespace Pit.Tests.Presentation
 
                             rings += container.Resolve<AimShape>().IsShown ? 1 : 0;
                             outlines += container.Resolve<AimedUnitHighlight>().Shown != Entity.Null ? 1 : 0;
+                            if (unitSkill == Mend)
+                            {
+                                entries += aiming.HoveredMember == hero && container.Resolve<AimedUnitHighlight>().Shown == hero ? 1 : 0;
+                                aiming.PointAtMember(tick % 2 == 0 ? hero : Entity.Null);
+                            }
                         }
 
                         mostPaths = Mathf.Max(mostPaths, container.Resolve<PathLines>().Count);
@@ -1541,6 +1550,7 @@ namespace Pit.Tests.Presentation
                     {
                         Assert.That(rings, Is.GreaterThan(0), "the reach was drawn");
                         Assert.That(outlines, Is.GreaterThan(0), "somebody was outlined");
+                        Assert.That(entries > 0, Is.EqualTo(unitSkill == Mend), "a healed one by its entry too");
                     }
 
                     if (raisesMember)
@@ -1549,6 +1559,7 @@ namespace Pit.Tests.Presentation
                         Assert.That(names, Is.GreaterThan(0), "and named by the aimed slot");
                         Assert.That(rings, Is.GreaterThan(0), "whose reach was drawn");
                         Assert.That(outlines, Is.GreaterThan(0), "and outlined");
+                        Assert.That(entries, Is.GreaterThan(0), "by its entry too");
                         Assert.That(mostRising, Is.EqualTo(1), "and got up");
                     }
                     else if (killsMember)

@@ -12,8 +12,9 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// While a skill is aimed at a unit, shows whom a click would use it on: the enemy, the ally or the dead member's body under the
-    /// cursor is outlined (<see cref="UnitOutline"/>), and over a body stands its name, whole on the screen; who stands is known. The same answer as
-    /// the click's (<see cref="AimedUnitReader"/>). Reads the world only.
+    /// cursor, or whose entry on the group panel it is on, on the screen or off it, is outlined
+    /// (<see cref="UnitOutline"/>), and over a body that is on the screen, if only in part, stands its name, whole on it; who stands is known. The same answer as the
+    /// click's (<see cref="AimedUnitReader"/>). Reads the world only.
     /// </summary>
     public sealed class AimedUnitHighlight : IDisposable
     {
@@ -61,7 +62,17 @@ namespace Pit.Presentation.Units
             else if (_bodies.TryGetViewOf(unit, out var lying))
             {
                 Show(unit, lying);
-                ShowName(unit, lying);
+                var figure = LyingFigure(lying);
+                var seen = _scene.ScreenRect();
+                if (figure.Overlaps(seen))
+                {
+                    ShowName(unit, lying, figure, seen);
+                }
+                else
+                {
+                    // Its entry on the group panel, which the cursor is on, says it.
+                    HideName();
+                }
             }
             else if (_units.TryGetView(unit, out var standing))
             {
@@ -109,7 +120,18 @@ namespace Pit.Presentation.Units
             }
         }
 
-        private void ShowName(Entity member, UnitView view)
+        /// <summary>What the body takes up in the view root's space once it lies, so that its name keeps its place while it still falls.</summary>
+        private Rect LyingFigure(UnitView view)
+        {
+            var fall = view.Look!.Die.Frames;
+            var figure = _figures.BoundsOf(fall[fall.Length - 1]);
+            // Mirrored about its feet.
+            float left = view.Layers.localScale.x < 0f ? -figure.xMax : figure.xMin;
+            return new Rect(view.Position.x + left, view.Position.y + figure.yMin, figure.width, figure.height);
+        }
+
+        /// <param name="figure">The body's, in the view root's space, as <paramref name="seen"/>, what the camera shows.</param>
+        private void ShowName(Entity member, UnitView view, Rect figure, Rect seen)
         {
             _label ??= _labels.Create(_config.RaiseNameOrder);
             if (!_label.Root.activeSelf)
@@ -130,16 +152,13 @@ namespace Pit.Presentation.Units
                 _labels.Write(_label, name.ToString(), _colors.NameColorOf(ItemRarity.Common));
             }
 
-            // Over the figure as it will lie, so the name keeps its place while the body still falls.
-            var fall = view.Look!.Die.Frames;
-            float top = view.Position.y + _figures.TopOf(fall[fall.Length - 1]) + (_config.RaiseNameOffset * tile);
             // A body at the screen's edge has its name beside or over it, whole; a pixel is left for the settling.
-            var seen = _scene.ScreenRect();
             float pixel = screen.Length(1f);
             float half = (_label.Width / 2f * fontPixel) + pixel;
             float middle = Mathf.Clamp(view.Position.x, seen.xMin + half, seen.xMax - half);
-            top = Mathf.Min(top, seen.yMax - (_labels.PlateHeight * fontPixel) - pixel);
-            var place = screen.Settle(new Vector3(middle, top, 0f));
+            float height = _labels.PlateHeight * fontPixel;
+            float bottom = Mathf.Clamp(figure.yMax + (_config.RaiseNameOffset * tile), seen.yMin + pixel, seen.yMax - height - pixel);
+            var place = screen.Settle(new Vector3(middle, bottom, 0f));
             if (!_label.Position.Equals(place))
             {
                 _label.Position = place;

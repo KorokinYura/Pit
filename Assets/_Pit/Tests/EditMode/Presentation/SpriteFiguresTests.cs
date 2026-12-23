@@ -39,12 +39,12 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void TopOf_HighestPointOfTheFigure()
+        public void BoundsOf_TheFigureWithoutTheEmptyPartOfItsFrame()
         {
-            var sprite = LowerLeftHalf(0.5f);
+            var bounds = _figures.BoundsOf(LowerLeftHalf(0.5f));
 
             // The mesh Unity cuts from the pixels is a little looser than they are.
-            Assert.That(_figures.TopOf(sprite), Is.EqualTo(0.5f).Within(0.1f));
+            Assert.That(new[] { bounds.xMin, bounds.xMax, bounds.yMin, bounds.yMax }, Is.EqualTo(new[] { -0.5f, 0.5f, 0f, 0.5f }).Within(0.1f));
         }
 
         /// <summary>The shipped bodies are imported with a mesh cut from their pixels: a lying one doesn't fill its frame.</summary>

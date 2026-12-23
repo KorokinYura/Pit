@@ -132,26 +132,44 @@ namespace Pit.Tests.Presentation
             Assert.That(Vector2.Distance(label, expected), Is.LessThan(0.02f));
         }
 
-        /// <summary>The body at the left, the right or the upper edge of the screen, so that its name over it would stick out.</summary>
+        /// <summary>Only a strip of the body is on the screen, at its left, right, upper or lower edge.</summary>
         [TestCase(-1, 0)]
         [TestCase(1, 0)]
         [TestCase(0, 1)]
+        [TestCase(0, -1)]
         public void Name_OfABodyAtTheEdge_WhollyOnTheScreen(int right, int up)
         {
             Sim.EntityManager.SetComponentData(Member, new CharacterName { Value = "A fairly long name" });
             ShowMember();
+            PutAtTheEdge(Member, new Vector2(right, up), 0.05f);
+
+            _stage.Aiming.PointAtMember(Member);
+            Draw();
+
+            AssertShown(Member);
             var camera = Rig.Scene.Camera;
-            var root = Rig.Scene.ViewRoot;
-            var half = (Rig.Scene.ScreenRect().size / 2f) - new Vector2(0.1f, 0.1f);
-            camera.transform.position = root.TransformPoint(_stage.FallenView(Member).Position - new Vector3(right * half.x, up * half.y, 0f)) + new Vector3(0f, 0f, -10f);
-
-            HoverBody(Member);
-
-            Assert.That(_highlight.Shown, Is.EqualTo(Member), "precondition: named");
             var plate = Names().Single().transform.parent.GetComponentInChildren<SpriteRenderer>().bounds;
             var min = camera.WorldToViewportPoint(plate.min);
             var max = camera.WorldToViewportPoint(plate.max);
             Assert.That(new[] { min.x, min.y, max.x, max.y }, Is.All.InRange(0f, 1f));
+        }
+
+        /// <summary>Wholly past an edge, by little: its entry on the group panel, which the cursor is on, says the name already.</summary>
+        [TestCase(-1, 0)]
+        [TestCase(1, 0)]
+        [TestCase(0, 1)]
+        [TestCase(0, -1)]
+        public void BodyPastTheEdge_OutlinedWithoutAName(int right, int up)
+        {
+            ShowMember();
+            PutAtTheEdge(Member, new Vector2(right, up), -0.05f);
+
+            _stage.Aiming.PointAtMember(Member);
+            Draw();
+
+            Assert.That(_highlight.Shown, Is.EqualTo(Member));
+            Assert.That(IsOutlined(_stage.FallenView(Member)), Is.True);
+            Assert.That(Names(), Is.Empty, "no name");
         }
 
         /// <summary>The name keeps its place while the body falls: over the figure as it will lie.</summary>
@@ -673,6 +691,20 @@ namespace Pit.Tests.Presentation
         private Entity BodyOf(Entity member)
         {
             return Sim.EntityManager.GetComponentData<Fallen>(member).Body;
+        }
+
+        /// <summary>
+        /// Moves the camera so that the lying figure is at this edge of the screen, with a strip as wide as <paramref name="inside"/>
+        /// on it; a negative one is the gap it lies past the edge by.
+        /// </summary>
+        private void PutAtTheEdge(Entity member, Vector2 way, float inside)
+        {
+            var view = _stage.FallenView(member);
+            var vertices = view.Body.sprite.vertices;
+            var figure = new Vector2(vertices.Max(vertex => vertex.x) - vertices.Min(vertex => vertex.x), vertices.Max(vertex => vertex.y) - vertices.Min(vertex => vertex.y));
+            var toCenter = ((Rig.Scene.ScreenRect().size + figure) / 2f) - new Vector2(inside, inside);
+            Vector3 center = Rig.FigureMiddle(view) - Vector2.Scale(way, toCenter);
+            Rig.Scene.Camera.transform.position = Rig.Scene.ViewRoot.TransformPoint(center) + new Vector3(0f, 0f, -10f);
         }
 
         private void HoverBody(Entity member)

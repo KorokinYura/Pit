@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`.
 
-**Status:** agreed with Yura (2026-12-23), Tasks 1, 2 and 4 of 5 built on `skill-walk-to-target`, not merged; order of work: Tasks 1, 2, 4, 3, 5; cut from `target-aiming` (PR #88), a PR of its own after that one.
+**Status:** agreed with Yura (2026-12-23), Tasks 1 to 4 of 5 built on `skill-walk-to-target`, not merged; order of work: Tasks 1, 2, 4, 3, 5; cut from `target-aiming` (PR #88), a PR of its own after that one.
 
 **Goal:** a skill used by hand on a target out of its reach makes the character walk up and use it there, as in Dota 2.
 
@@ -66,7 +66,7 @@ Yura, 2026-12-23 (21:20), yes to: "while you pick the heal's target, a click on 
 - **The resurrection and its scroll [builder]** take a dead member's entry the same way.
 - **An entry the skill can't be used on [builder]** (another group's member, a dead one for the heal, a living one for the raising, one that already gets up) says what a click on the figure says, and the aiming goes on; it selects nobody.
 - **Anything else aimed, an enemy or a place, or nothing [builder]:** the click selects as before, which ends the aiming when it is another character. So do a group's header and the rows of the groups window at all times. A right click on an entry stays the panel's.
-- **The outline [builder]:** while the cursor is on the entry of a member the skill can be used on, that member's figure has the yellow outline (a body its name as well), on the screen or off it.
+- **The outline [builder]:** while the cursor is on the entry of a member the skill can be used on, that member's figure has the yellow outline, on the screen or off it. A body that is at least partly on the screen has its name as well, whole on the screen at each of its four edges; one wholly off it has none, since its entry says it.
 
 **Review focus:** the click guard (a double click on an entry must not select after the use); the entry of a member who is off the screen, hidden behind a wall or in another location; the panel redrawn under a resting cursor; a member that dies between hover and click; an entry hovered while the aiming starts; one frame of outline on both the entry's member and a figure under the panel.
 

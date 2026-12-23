@@ -57,10 +57,10 @@ namespace Pit.Presentation.Input
         /// <summary>The skill the slot uses: its own, or its item's.</summary>
         public ContentId SkillId { get; private set; }
 
-        /// <summary>What it is aimed at, <see cref="AimKind.Place"/> or <see cref="AimKind.Unit"/>; read only while <see cref="IsOn"/>.</summary>
+        /// <summary>What it is aimed at, <see cref="AimKind.Place"/> or <see cref="AimKind.Unit"/>; once it is over, the last one's.</summary>
         public AimKind Kind { get; private set; }
 
-        /// <summary>Whom the aimed skill is for; read only while <see cref="IsOn"/>.</summary>
+        /// <summary>Whom the aimed skill is for; once the aiming is over, the last one's.</summary>
         public SkillTarget Target { get; private set; }
 
         /// <summary>
@@ -74,6 +74,18 @@ namespace Pit.Presentation.Input
 
         /// <summary>The mouse was over the UI this frame, so it points at nothing in the world.</summary>
         public bool IsOverUi { get; private set; }
+
+        /// <summary>
+        /// Whose entry on the group panel the mouse is on, by what the panel said last (<see cref="PointAtMember"/>), whatever is
+        /// aimed; <see cref="Entity.Null"/> for none.
+        /// </summary>
+        public Entity HoveredMember { get; private set; }
+
+        /// <summary>
+        /// Whether a left click on a member's entry is an aiming's: one at an ally or a dead member is on, or has just ended and
+        /// holds the clicks that were meant for it (<see cref="HoldsClicks"/>).
+        /// </summary>
+        public bool TakesMembers => (IsOn || HoldsClicks) && Kind == AimKind.Unit && (Target == SkillTarget.Ally || Target == SkillTarget.FallenAlly);
 
         /// <summary>
         /// Whether left clicks on the world are held back: an aiming has just ended by a click or by itself, and what the player
@@ -92,6 +104,15 @@ namespace Pit.Presentation.Input
         {
             Cursor = screenPosition;
             IsOverUi = isOverUi;
+        }
+
+        /// <summary>
+        /// The mouse is on this member's entry on the group panel, or on none any more (<see cref="Entity.Null"/>). The panel tells
+        /// it as the event system does, in Update, before the outline of the same frame is drawn.
+        /// </summary>
+        public void PointAtMember(Entity member)
+        {
+            HoveredMember = member;
         }
 
         /// <summary>

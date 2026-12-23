@@ -30,10 +30,10 @@ namespace Pit.Presentation.Units
             return false;
         }
 
-        /// <summary>The highest point of what it draws, in the sprite's own space.</summary>
-        public float TopOf(Sprite sprite)
+        /// <summary>What it draws takes up this much of the sprite's own space.</summary>
+        public Rect BoundsOf(Sprite sprite)
         {
-            return FigureOf(sprite).Top;
+            return FigureOf(sprite).Bounds;
         }
 
         private Figure FigureOf(Sprite sprite)
@@ -70,11 +70,15 @@ namespace Pit.Presentation.Units
             {
                 Vertices = vertices;
                 Triangles = triangles;
-                Top = float.MinValue;
+                var min = Vector2.positiveInfinity;
+                var max = Vector2.negativeInfinity;
                 foreach (var vertex in vertices)
                 {
-                    Top = Mathf.Max(Top, vertex.y);
+                    min = Vector2.Min(min, vertex);
+                    max = Vector2.Max(max, vertex);
                 }
+
+                Bounds = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
             }
 
             public Vector2[] Vertices { get; }
@@ -82,7 +86,7 @@ namespace Pit.Presentation.Units
             /// <summary>Three indices into <see cref="Vertices"/> for each.</summary>
             public ushort[] Triangles { get; }
 
-            public float Top { get; }
+            public Rect Bounds { get; }
         }
     }
 }
