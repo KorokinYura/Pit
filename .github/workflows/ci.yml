@@ -65,6 +65,10 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with: &edit-mode
           testMode: editmode
+          # Without the flag the editor runs managed code until Burst has compiled in the background. The two differ in a
+          # float's last bits, so a test that compares two runs of one seed fails when the switch comes between them
+          # (2026-12-23). The timed tests, which the flag would let run, stay out: a runner's times mean nothing.
+          customParameters: --burst-force-sync-compilation -testCategory "!Performance"
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: EditMode results
           # GameCI publishes the 6000.6 images as version 4 only.
