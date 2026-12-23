@@ -1,7 +1,9 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -75,8 +77,8 @@ namespace Pit.Sim.AI
                     context.MoveIntents.SetComponentEnabled(character, false);
                     if (context.CanUse(character, ref basicAttack, default))
                     {
-                        var enemy = context.HandTargets.NearestEnemy(character, context.ReachOf(character, ref basicAttack), out bool isCovered);
-                        if (isCovered)
+                        var enemy = context.HandTargets.NearestEnemy(character, context.ReachOf(character, ref basicAttack));
+                        if (enemy != Entity.Null)
                         {
                             context.Act(character, basicAttack.Id, enemy);
                         }
@@ -89,12 +91,12 @@ namespace Pit.Sim.AI
         /// <summary>
         /// The skill-bar slot used by hand that waits in the order: once the character is not swinging, its skill (an item's
         /// use skill) is used at the place the player pointed at (an aimed skill: SkillBlob.IsAimed; cut to its reach from where
-        /// the character stands now, with nobody needed there), else on the target HandUseTarget picks, the character itself for
-        /// every item but one that raises a dead member, and RaiseTargets.PickByHand picks whom that one and such a skill raise
-        /// (the member the player named or nobody, unlike a named enemy, which gives way to the usual target);
-        /// true when it is used in this tick. With its skill gone, not usable by then (HandUseRefusal), no target, a shot without a
-        /// clear line or a buff none of its targets would take (SkillHits.CollectStartTargets, as the swing start asks it in the
-        /// same tick), it is refused with the reason. Either way it waits no more; the order beside it stays.
+        /// the character stands now, with nobody needed there), on the living enemy or ally the player named (SkillBlob.TakesNamedUnit),
+        /// on the dead member it named, or, for a skill that goes at once, on the target HandUseTarget picks. Whoever the player
+        /// named is binding; a use that names nothing for a skill that needs it never waits here (HandUseRefusal.IsUnaimed).
+        /// True when it is used in this tick. With its skill gone, not usable by then (HandUseRefusal), no target, or refused by
+        /// SkillHits.CollectStartTargets (IsStartRefused), as the swing start asks it in the same tick, it is refused with the
+        /// reason. Either way it waits no more; the order beside it stays.
         /// </summary>
         private bool TryHandUse(Entity character, in ManualOrder order, Entity attackTarget, ref DecisionContext context)
         {
@@ -119,42 +121,18 @@ namespace Pit.Sim.AI
             }
 
             ref var skill = ref context.Content.Value.Skills[skillIndex];
-            var aim = default(SkillAim);
-            var target = Entity.Null;
-            if (order.UseAim.IsPlace && skill.IsAimed)
+            int level = context.Levels.LevelOfUse(character, ref skill, order.UseItemId, ref context.Content.Value);
+            bool isNamed = skill.TakesNamedUnit;
+            if (!TryFindTarget(character, order.UseAim, attackTarget, ref skill, ref context, out var target, out var aim, out reason))
             {
-                aim.Kind = AimKind.Place;
-                aim.Place = order.UseAim.Clamped(context.Body(character).Position, context.ReachOf(character, ref skill).Range);
-            }
-            else if (skill.Target == SkillTarget.FallenAlly)
-            {
-                target = default(RaiseTargets).PickByHand(character, order.UseAim, ref skill, ref context);
-            }
-            else
-            {
-                target = context.HandTargets.Pick(character, context.LocationIndex, AimedEnemy(character, order.UseAim, ref skill, ref context), attackTarget, ref skill);
-            }
-
-            if (target == Entity.Null && !aim.IsPlace)
-            {
-                if (skill.Target == SkillTarget.FallenAlly)
-                {
-                    RefuseRaise(character, order.UseAim, ref context);
-                }
-                else
-                {
-                    context.RefuseUse(character, "No target in range.");
-                }
-
+                context.RefuseUse(character, reason);
                 return false;
             }
 
-            // Only the blocked line and the exclusive buffs are worded here; any other refusal is left to the swing start.
-            int level = context.Levels.LevelOfUse(character, ref skill, order.UseItemId, ref context.Content.Value);
-            var start = context.Hits.CollectStartTargets(character, target, aim, ref skill, level, context.Content, context.Combat, context.Line, context.Sensor, ref context.HitTargets);
-            if (start == SkillUseResult.StrongerEffectActive || start == SkillUseResult.NoClearLine)
+            var start = isNamed ? CheckNamed(character, target, ref skill, level, ref context) : CheckStart(character, target, aim, ref skill, level, ref context);
+            if (IsStartRefused(start, isNamed, ref skill, out reason))
             {
-                context.RefuseUse(character, start == SkillUseResult.NoClearLine ? ShotLine.NotClear : HandUseRefusal.StrongerEffect);
+                context.RefuseUse(character, reason);
                 return false;
             }
 
@@ -170,33 +148,112 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Refuses a use that raises nobody: the member the player named lies too far or can't be raised any more, or with none named
-        /// nobody lies in range.
+        /// Whom or what place the use goes to: the one the player pointed at, for a skill that needs that, else HandUseTarget's.
+        /// False with the reason. That it named one was asked at the click (HandUseRefusal.IsUnaimed); a named living unit is
+        /// checked after this (CheckNamed).
         /// </summary>
-        private void RefuseRaise(Entity character, in SkillAim aim, ref DecisionContext context)
+        private bool TryFindTarget(Entity character, in SkillAim pointed, Entity attackTarget, ref SkillBlob skill, ref DecisionContext context, out Entity target, out SkillAim aim, out FixedString128Bytes reason)
         {
-            if (aim.Kind != AimKind.Unit)
+            target = Entity.Null;
+            aim = default;
+            reason = default;
+            if (skill.IsAimed)
             {
-                context.RefuseUse(character, HandUseRefusal.NobodyToRaise);
+                aim.Kind = AimKind.Place;
+                aim.Place = pointed.Clamped(context.Body(character).Position, context.ReachOf(character, ref skill).Range);
+                return true;
             }
-            else if (context.FallenReach.TryFindPlace(aim.Unit, context.LocationIndex, out _))
+
+            if (skill.Target == SkillTarget.FallenAlly)
             {
-                context.RefuseUse(character, HandUseRefusal.TooFarToRaise);
+                target = pointed.NamedUnit;
+                return CanRaise(character, target, ref skill, ref context, out reason);
             }
-            else
+
+            if (skill.TakesNamedUnit)
             {
-                context.RefuseUse(character, HandUseRefusal.NoLongerRaisable);
+                target = pointed.NamedUnit;
+                return true;
             }
+
+            target = context.HandTargets.Pick(character, attackTarget, ref skill);
+            reason = "No target in range.";
+            return target != Entity.Null;
+        }
+
+        /// <summary>What the swing start would say to this use, in the same tick.</summary>
+        private SkillUseResult CheckStart(Entity character, Entity target, in SkillAim aim, ref SkillBlob skill, int level, ref DecisionContext context)
+        {
+            return context.Hits.CollectStartTargets(character, target, aim, ref skill, level, context.Content, context.Combat, context.Line, context.Sensor, ref context.HitTargets);
+        }
+
+        /// <summary>The same for a unit the player named: the swing start asks only for its side, but by hand a heal stays in the group.</summary>
+        private SkillUseResult CheckNamed(Entity character, Entity unit, ref SkillBlob skill, int level, ref DecisionContext context)
+        {
+            return skill.TakesNamedAlly && !IsInGroupOf(character, unit, ref context)
+                ? SkillUseResult.InvalidTarget
+                : CheckStart(character, unit, default, ref skill, level, ref context);
         }
 
         /// <summary>
-        /// The living enemy here the player pointed at with a skill that takes one (SkillBlob.TakesNamedEnemy); Entity.Null for
-        /// any other skill and aim.
+        /// Whether the skill raises this dead member from where the character stands, raised by another already or not; false with
+        /// the reason.
         /// </summary>
-        private Entity AimedEnemy(Entity character, in SkillAim aim, ref SkillBlob skill, ref DecisionContext context)
+        private bool CanRaise(Entity character, Entity member, ref SkillBlob skill, ref DecisionContext context, out FixedString128Bytes reason)
         {
-            bool takesEnemy = aim.Kind == AimKind.Unit && skill.TakesNamedEnemy;
-            return takesEnemy && IsLivingEnemyHere(character, aim.Unit, ref context) ? aim.Unit : Entity.Null;
+            reason = default;
+            if (!IsInGroupOf(character, member, ref context) || !context.FallenReach.TryFindPlace(member, context.LocationIndex, out var place))
+            {
+                reason = HandUseRefusal.NoLongerRaisable;
+                return false;
+            }
+
+            if (!context.ReachOf(character, ref skill).IsInRange(context.Body(character), new UnitBody(place, 0f)))
+            {
+                reason = HandUseRefusal.TooFarToRaise;
+                return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// The words for what SkillHits.CollectStartTargets refuses: a blocked line, an exclusive buff, and whom the player named
+        /// (<paramref name="isNamed"/>) out of range or no enemy or ally here. Any other refusal is left to the swing start.
+        /// </summary>
+        private bool IsStartRefused(SkillUseResult start, bool isNamed, ref SkillBlob skill, out FixedString128Bytes reason)
+        {
+            switch (start)
+            {
+                case SkillUseResult.NoClearLine:
+                    reason = ShotLine.NotClear;
+                    return true;
+
+                case SkillUseResult.StrongerEffectActive:
+                    reason = HandUseRefusal.StrongerEffect;
+                    return true;
+
+                case SkillUseResult.OutOfRange when isNamed:
+                    reason = HandUseRefusal.OutOfRange;
+                    return true;
+
+                case SkillUseResult.InvalidTarget when isNamed && skill.TakesNamedEnemy:
+                    reason = HandUseRefusal.NoEnemyThere;
+                    return true;
+
+                case SkillUseResult.InvalidTarget when isNamed:
+                    reason = HandUseRefusal.NoAllyThere;
+                    return true;
+
+                default:
+                    reason = default;
+                    return false;
+            }
+        }
+
+        private bool IsInGroupOf(Entity character, Entity other, ref DecisionContext context)
+        {
+            return context.GroupMembers.TryGetComponent(other, out var member) && member.Group == context.GroupMembers[character].Group;
         }
 
         /// <summary>Walks to the ordered point; the order ends on arrival, when stuck covering it, or when no path leads there.</summary>

@@ -12,10 +12,10 @@ namespace Pit.Presentation.Input
     /// <summary>
     /// The player aims a skill with the mouse, one at a time: it waits here from its slot's use to the strike, and the
     /// simulation knows nothing of it until then. It is aimed at a place (SkillBlob.IsAimed), and the strike sends the ground
-    /// under the cursor as it is, which the simulation cuts to the skill's reach; or at a unit, for a skill or an item that raises
-    /// a dead member, and the strike sends that member or nobody. <see cref="AimedPlaceReader"/> and <see cref="AimedUnitReader"/>
-    /// read what is drawn meanwhile, and <see cref="AimedStrike"/> decides whether a click strikes. It also says which enemy
-    /// the cursor names for a skill on one enemy, which isn't aimed.
+    /// under the cursor as it is, which the simulation cuts to the skill's reach; or at a unit, for a skill used on one enemy or
+    /// one ally (SkillBlob.TakesNamedUnit) or one that raises a dead member, and the strike sends that one.
+    /// <see cref="AimedPlaceReader"/> and <see cref="AimedUnitReader"/> read what is drawn meanwhile, and
+    /// <see cref="AimedStrike"/> decides whether a click strikes.
     /// </summary>
     public sealed class Aiming
     {
@@ -25,10 +25,15 @@ namespace Pit.Presentation.Input
         private readonly CharacterOrders _orders;
         private readonly Controls _controls;
         private readonly WorldPointer _pointer;
+        private readonly PresentationConfig _config;
         private readonly EntityQuery _contentQuery;
         private SkillBarSlot _seen;
+        private float _now;
+        private float _heldUntil;
+        // The watched group as the aiming began.
+        private Entity _group;
 
-        public Aiming(World world, WatchedLocation watched, Selection selection, CharacterOrders orders, Controls controls, WorldPointer pointer)
+        public Aiming(World world, WatchedLocation watched, Selection selection, CharacterOrders orders, Controls controls, WorldPointer pointer, PresentationConfig config)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
@@ -36,6 +41,7 @@ namespace Pit.Presentation.Input
             _orders = orders;
             _controls = controls;
             _pointer = pointer;
+            _config = config;
             // Owned by the world and disposed with it.
             _contentQuery = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
         }
@@ -54,17 +60,32 @@ namespace Pit.Presentation.Input
         /// <summary>What it is aimed at, <see cref="AimKind.Place"/> or <see cref="AimKind.Unit"/>; read only while <see cref="IsOn"/>.</summary>
         public AimKind Kind { get; private set; }
 
+        /// <summary>Whom the aimed skill is for; read only while <see cref="IsOn"/>.</summary>
+        public SkillTarget Target { get; private set; }
+
         /// <summary>
-        /// Whether there is still something to aim at: for a unit, while a body lies here that can be raised; read only while
-        /// <see cref="IsOn"/>.
+        /// Whether there is still something to aim at: for a skill that raises, while a body lies here that can be raised; any other
+        /// is aimed with nobody near too, since units move. Read only while <see cref="IsOn"/>.
         /// </summary>
-        public bool HasTarget => Kind != AimKind.Unit || _pointer.HasBodyToRaise();
+        public bool HasTarget => Target != SkillTarget.FallenAlly || _pointer.HasBodyToRaise();
 
         /// <summary>Where the mouse was this frame, in screen pixels.</summary>
         public Vector2 Cursor { get; private set; }
 
         /// <summary>The mouse was over the UI this frame, so it points at nothing in the world.</summary>
         public bool IsOverUi { get; private set; }
+
+        /// <summary>
+        /// Whether left clicks on the world are held back: an aiming has just ended by a click or by itself, and what the player
+        /// clicks now was meant for it (a double click, a click on its way).
+        /// </summary>
+        public bool HoldsClicks => _now < _heldUntil;
+
+        /// <summary>The frame's time; call first in Update, before the frame's input. Real time: a hand is as fast at any game speed.</summary>
+        public void Observe(float unscaledNow)
+        {
+            _now = unscaledNow;
+        }
 
         /// <summary>The mouse is at a screen point this frame; both sampled in Update, where "over the UI" is valid.</summary>
         public void Point(Vector2 screenPosition, bool isOverUi)
@@ -75,7 +96,8 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// Whether using the slot waits for the player to point: at a place, for a skill that is aimed (an item never goes to one),
-        /// or at a dead member, for a skill or an item that raises one, while a body of the watched group lies here to point at.
+        /// at an enemy or an ally, for one used on one of them, whoever is near, or at a dead member, for a skill or an item that
+        /// raises one, while a body of the watched group lies here to point at.
         /// </summary>
         public bool IsAimed(in SkillBarSlot slot)
         {
@@ -84,10 +106,11 @@ namespace Pit.Presentation.Input
                 return false;
             }
 
-            return KindOf(ref content.Blob.Value.Skills[skill]) switch
+            ref var used = ref content.Blob.Value.Skills[skill];
+            return KindOf(ref used) switch
             {
                 AimKind.Place => slot.ItemId.IsNone,
-                AimKind.Unit => _pointer.HasBodyToRaise(),
+                AimKind.Unit => used.Target != SkillTarget.FallenAlly || _pointer.HasBodyToRaise(),
                 _ => false,
             };
         }
@@ -108,7 +131,11 @@ namespace Pit.Presentation.Input
             Slot = slot;
             SkillId = aimed.Id;
             Kind = KindOf(ref aimed);
+            Target = aimed.Target;
             _seen = seen;
+            _group = _watched.Group;
+            // From here on a click is this aiming's.
+            _heldUntil = 0f;
             IsOn = true;
         }
 
@@ -120,50 +147,41 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// Uses the aimed skill at the ground under a screen point and ends the aiming; nothing when nothing is aimed. The player's
-        /// clicks and keys go through <see cref="AimedStrike"/>, which keeps the aiming where the shot is blocked.
+        /// clicks go through <see cref="AimedStrike"/>, which keeps the aiming where the shot is blocked.
         /// </summary>
         public void StrikePlace(Vector2 screenPosition)
         {
-            if (TryCancel())
+            if (TryEnd())
             {
                 var place = _watched.Origin + _pointer.GroundAt(screenPosition);
                 _orders.UseSlot(Character, Slot, _seen, new SkillAim { Kind = AimKind.Place, Place = place });
             }
         }
 
-        /// <summary>
-        /// Uses the aimed skill on a unit, or with nobody named (<see cref="Entity.Null"/>), for the simulation to pick, and ends
-        /// the aiming; nothing when nothing is aimed. As above, through <see cref="AimedStrike"/>.
-        /// </summary>
+        /// <summary>Uses the aimed skill on a unit and ends the aiming; nothing when nothing is aimed. As above, through <see cref="AimedStrike"/>.</summary>
         public void StrikeUnit(Entity unit)
         {
-            if (TryCancel())
+            if (TryEnd())
             {
-                _orders.UseSlot(Character, Slot, _seen, unit == Entity.Null ? default : new SkillAim { Kind = AimKind.Unit, Unit = unit });
+                _orders.UseSlot(Character, Slot, _seen, new SkillAim { Kind = AimKind.Unit, Unit = unit });
             }
         }
 
-        /// <summary>Ends the aiming and sends nothing; false when nothing is aimed.</summary>
+        /// <summary>
+        /// Ends an aiming that can't go on, whatever the player did: a click may be on its way to it, so clicks are held back a
+        /// moment (<see cref="HoldsClicks"/>).
+        /// </summary>
+        public void Lose()
+        {
+            TryEnd();
+        }
+
+        /// <summary>The player calls the aiming off: ends it and sends nothing; false when nothing is aimed.</summary>
         public bool TryCancel()
         {
             bool wasOn = IsOn;
             IsOn = false;
             return wasOn;
-        }
-
-        /// <summary>
-        /// Whom the cursor names for a slot that is used at once, an item's skill included: the enemy under it, for a skill that
-        /// takes one (SkillBlob.TakesNamedEnemy); none over the UI, over anything else and for any other slot.
-        /// </summary>
-        public SkillAim AimAtUnit(in SkillBarSlot slot)
-        {
-            if (IsOverUi || !TryFind(slot, out var content, out int skill) || !content.Blob.Value.Skills[skill].TakesNamedEnemy)
-            {
-                return default;
-            }
-
-            var hit = _pointer.Pick(Cursor);
-            return hit.Kind == PointerHitKind.Enemy ? new SkillAim { Kind = AimKind.Unit, Unit = hit.Unit } : default;
         }
 
         /// <summary>
@@ -174,10 +192,33 @@ namespace Pit.Presentation.Input
         /// </summary>
         public void Sync()
         {
-            if (IsOn && (_controls.IsModal || _selection.Selected != Character || !_orders.TakesOrders(Character) || !IsInSlot()))
+            if (!IsOn)
             {
-                IsOn = false;
+                return;
             }
+
+            bool takesOrders = _orders.TakesOrders(Character);
+            if (_watched.Group != _group || (takesOrders && _selection.Selected != Character))
+            {
+                // The player went on to somebody else: the next click is for them.
+                TryCancel();
+            }
+            else if (!takesOrders || _controls.IsModal || !IsInSlot())
+            {
+                Lose();
+            }
+        }
+
+        /// <summary>Ends the aiming and holds back the clicks that follow; false when nothing is aimed.</summary>
+        private bool TryEnd()
+        {
+            bool wasOn = TryCancel();
+            if (wasOn)
+            {
+                _heldUntil = _now + _config.AimClickGuard;
+            }
+
+            return wasOn;
         }
 
         private bool IsInSlot()
@@ -194,7 +235,7 @@ namespace Pit.Presentation.Input
                 return AimKind.Place;
             }
 
-            return skill.Target == SkillTarget.FallenAlly ? AimKind.Unit : AimKind.None;
+            return skill.TakesNamedUnit || skill.Target == SkillTarget.FallenAlly ? AimKind.Unit : AimKind.None;
         }
 
         /// <summary>The skill the slot uses, its own or its item's, by its index in the content; false for an empty slot and without content.</summary>

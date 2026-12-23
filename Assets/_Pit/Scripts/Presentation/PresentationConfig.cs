@@ -258,12 +258,15 @@ namespace Pit.Presentation
         [Tooltip("Width of the range's ring, inward, in ground tiles; at least a pixel at MaxZoom on a 1080p screen, as AimEdgeWidth.")]
         [Min(0f)]
         public float AimRangeWidth;
+        [Tooltip("How long left clicks on the world do nothing after an aiming ended by a click or by itself, in seconds of real time, so that the second click of a double click, or one on its way, doesn't select, attack or walk.")]
+        [Min(0f)]
+        public float AimClickGuard;
         [Tooltip("The points of a circle, and of a cone with its tip: more are rounder.")]
         [Min(8)]
         public int AimSegments = 8;
         [Tooltip("Order on the ground layer of the aimed skill's shape and of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave): above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape is drawn with PathMaterial.")]
         public int AimOrder;
-        [Tooltip("The outline around whom a click would use the skill on that is aimed at a unit: the body and gear of the dead member a resurrection or its scroll would raise, while the cursor is on it (drawn with FlashShader; its alpha isn't used).")]
+        [Tooltip("The outline around whom a click would use the skill on that is aimed at a unit, while the cursor is on it: the body and gear of the enemy, the ally or the dead member (drawn with FlashShader; its alpha isn't used).")]
         public Color TargetOutlineColor;
         [Tooltip("Width of that outline, in art pixels of the unit's sheet; rounded up to whole screen pixels, so it is never thinner than that.")]
         [Min(1)]

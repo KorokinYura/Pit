@@ -44,7 +44,7 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// Uses a skill-bar slot once; <paramref name="seen"/> is what the player saw in it, <paramref name="aim"/> the enemy, the
-        /// dead member or the place pointed at (<see cref="Aiming"/>), if any.
+        /// ally, the dead member or the place pointed at (<see cref="Aiming"/>), if any.
         /// </summary>
         public void UseSlot(Entity character, int slot, in SkillBarSlot seen, in SkillAim aim)
         {
