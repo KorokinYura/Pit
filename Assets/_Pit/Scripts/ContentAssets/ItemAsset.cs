@@ -47,9 +47,9 @@ namespace Pit.ContentAssets
         public ScrollCategory ScrollCategory;
         public ScrollType ScrollType;
         [Header("Consumable")]
-        [Tooltip("The skill the consumable casts on its user.")]
+        [Tooltip("The skill the consumable casts on its user, or, one with Target FallenAlly, on a dead member's body.")]
         public SkillAsset? UseSkill;
-        [Tooltip("When autobattle uses it from a looped skill-bar slot.")]
+        [Tooltip("When autobattle uses it from a looped skill-bar slot; FallenMember goes with a FallenAlly use skill, and only with one.")]
         public ConsumableTrigger UseTrigger;
         [Min(1)]
         [Tooltip("The level the use skill's buff counts at against the exclusive buffs on a unit (a skill's buff counts at the skill's level). Above 1 only on a consumable whose use skill applies an effect.")]

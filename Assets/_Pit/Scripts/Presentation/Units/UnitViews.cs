@@ -24,7 +24,8 @@ namespace Pit.Presentation.Units
     /// Draws the living units of the watched location as pooled views, each drawn between its two newest tick positions,
     /// with its class's or enemy's look, facing where it moves and playing idle or walk, an attack clip per swing (facing
     /// its target), a shadow at its feet and, when <see cref="GameSettings.HealthBars"/> or
-    /// <see cref="FieldDetails.IsShown"/> asks for it, a health bar. A unit gets a view when it appears and loses it
+    /// <see cref="FieldDetails.IsShown"/> asks for it, a health bar, and the sign of an effect it holds
+    /// (<see cref="UnitMarks"/>). A unit gets a view when it appears and loses it
     /// when it leaves the query (dead, destroyed, moved away, or the watched location changed); views are keyed by <see cref="Entity"/>,
     /// so a reused entity index is a new view. A unit whose death a frame sees keeps its view as a corpse
     /// (<see cref="Corpses"/>); a character that leaves a body is drawn by <see cref="Bodies"/> instead, in views of their
@@ -33,8 +34,8 @@ namespace Pit.Presentation.Units
     /// (<see cref="UnitStyler"/>), re-read only for a view just taken or when its chunk's equipment or appearance may have
     /// changed since the last sync, or when the helmet setting changed (<see cref="UnitStyler.ShowsHelmets"/>).
     /// Reads the world only: one read-only query (each character's group, GroupMember, for picking, its class,
-    /// Character, or enemy definition, EnemyUnit, for its look, its Appearance, its EquipmentSlot buffer and its Swing
-    /// read from the same chunks) and the target's position at a swing's start.
+    /// Character, or enemy definition, EnemyUnit, for its look, its Appearance, its EquipmentSlot buffer, its ActiveEffect
+    /// buffer and its Swing read from the same chunks) and, at a swing's start, the target's position, a dead member's body's.
     /// </summary>
     public sealed class UnitViews : IDisposable
     {
@@ -46,6 +47,7 @@ namespace Pit.Presentation.Units
         private readonly UnitStyler _styler;
         private readonly UnitLooks _looks;
         private readonly UnitAnimator _animator;
+        private readonly UnitMarks _marks;
         private readonly Corpses _corpses;
         private readonly Bodies _bodies;
         private readonly PresentationConfig _config;
@@ -60,7 +62,7 @@ namespace Pit.Presentation.Units
         // The helmet setting the characters were styled under.
         private bool _showsHelmets;
 
-        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLooks looks, UnitAnimator animator, Corpses corpses, Bodies bodies, PresentationConfig config, GameSettings settings, FieldDetails details, ViewDestroyer destroyer)
+        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLooks looks, UnitAnimator animator, UnitMarks marks, Corpses corpses, Bodies bodies, PresentationConfig config, GameSettings settings, FieldDetails details, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
@@ -70,6 +72,7 @@ namespace Pit.Presentation.Units
             _styler = styler;
             _looks = looks;
             _animator = animator;
+            _marks = marks;
             _corpses = corpses;
             _bodies = bodies;
             _config = config;
@@ -130,6 +133,15 @@ namespace Pit.Presentation.Units
             return false;
         }
 
+        /// <summary>
+        /// The dead member of the watched group whose drawn body holds a point of the view root's space
+        /// (<see cref="Bodies.TryPick"/>); for a press, not for every frame.
+        /// </summary>
+        public bool TryPickBody(Vector2 viewPoint, out Entity character)
+        {
+            return _bodies.TryPick(viewPoint, out character);
+        }
+
         /// <summary>The view drawn for a unit this frame, if it has one.</summary>
         public bool TryGetView(Entity unit, [MaybeNullWhen(false)] out UnitView view)
         {
@@ -187,6 +199,7 @@ namespace Pit.Presentation.Units
             _entityManager.CompleteDependencyBeforeRO<Swing>();
             _entityManager.CompleteDependencyBeforeRO<EquipmentSlot>();
             _entityManager.CompleteDependencyBeforeRO<Appearance>();
+            _entityManager.CompleteDependencyBeforeRO<ActiveEffect>();
             var entityHandle = _entityManager.GetEntityTypeHandle();
             var transformHandle = _entityManager.GetComponentTypeHandle<LocalTransform>(true);
             var teamHandle = _entityManager.GetComponentTypeHandle<Team>(true);
@@ -199,6 +212,7 @@ namespace Pit.Presentation.Units
             var swingHandle = _entityManager.GetComponentTypeHandle<Swing>(true);
             var equipmentHandle = _entityManager.GetBufferTypeHandle<EquipmentSlot>(true);
             var appearanceHandle = _entityManager.GetComponentTypeHandle<Appearance>(true);
+            var effectHandle = _entityManager.GetBufferTypeHandle<ActiveEffect>(true);
             uint lastSyncVersion = _lastSyncVersion;
             _lastSyncVersion = _entityManager.GlobalSystemVersion;
             bool isHelmetSwitched = _showsHelmets != _styler.ShowsHelmets;
@@ -231,6 +245,8 @@ namespace Pit.Presentation.Units
                 // Whole-chunk granularity too: a look changed anywhere in the chunk restyles its views (only what changed is written).
                 bool isAppearanceChanged = hasAppearance && chunk.DidChange(ref appearanceHandle, lastSyncVersion);
                 var appearances = hasAppearance ? chunk.GetNativeArray(ref appearanceHandle) : default;
+                bool hasEffects = chunk.Has(ref effectHandle);
+                var effects = hasEffects ? chunk.GetBufferAccessorRO(ref effectHandle) : default;
                 bool isLookChanged = isEquipmentChanged || isAppearanceChanged || (isCharacter && isHelmetSwitched);
                 for (int i = 0; i < chunk.Count; i++)
                 {
@@ -265,7 +281,7 @@ namespace Pit.Presentation.Units
 
                     if (isNew)
                     {
-                        Start(view, entity.Index, position, now);
+                        Start(view, entity, position, now);
                     }
                     else if (isTick)
                     {
@@ -302,6 +318,12 @@ namespace Pit.Presentation.Units
                     // Also for a view just taken, which may still show the bar of the unit before.
                     _factory.ShowHealthBar(view, isEveryBarShown || (isWoundedBarShown && healthFraction < 1f));
 
+                    // Effects change only in ticks. A view just taken may still show the sign of the unit before.
+                    if (isTick)
+                    {
+                        _marks.Show(view, hasEffects ? effects[i] : default);
+                    }
+
                     var group = hasGroup ? groups[i].Group : Entity.Null;
                     _visible.Add(new VisibleUnit(entity, position, teams[i].Value, isCharacter, group, viewPosition, CalculatePickBounds(view, viewPosition)));
                 }
@@ -309,15 +331,16 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// A view just taken for a unit (styled): standing at the newest position, facing right, idle (its loop phase from
-        /// the entity index).
+        /// A view just taken for a unit (styled): standing at the newest position, facing right, or as its body did when it
+        /// just got up from it, idle (its loop phase from the entity index).
         /// </summary>
-        private void Start(UnitView view, int entityIndex, float2 position, float now)
+        private void Start(UnitView view, Entity unit, float2 position, float now)
         {
             view.Previous = position;
             view.Current = position;
             view.Tick = _clock.Tick;
-            _animator.Begin(view, entityIndex, now);
+            var facing = _bodies.TryGetStanding(unit, out var body) ? body.Facing : Facing.Right;
+            _animator.Begin(view, unit.Index, facing, now);
         }
 
         /// <summary>
@@ -339,13 +362,14 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// A swing seen for the first time: the attack clip from the swing's start (seconds of ticks already past), facing
-        /// the target's newest position (none for a swing without a target, or with one gone: the facing is kept), or along
-        /// the swing's direction (a cone's, wherever its target went between two hits, or toward the place it was aimed at).
+        /// the target's newest position, a dead member's body for a skill that raises it (none for a swing without a target, or
+        /// with one gone: the facing is kept), or along the swing's direction (a cone's, wherever its target went between two
+        /// hits, or toward the place it was aimed at).
         /// </summary>
         private void StartAttack(UnitView view, in Swing swing, float2 position, float now, ViewAxes axes)
         {
             var toTarget = Vector2.zero;
-            var target = swing.Target;
+            var target = PlacedAs(swing.Target);
             if (!swing.Direction.Equals(float2.zero))
             {
                 toTarget = axes.ToView(swing.Direction);
@@ -360,6 +384,13 @@ namespace Pit.Presentation.Units
             float secondsToImpact = _clock.SecondsOf(swing.ImpactTick - swing.StartTick);
             float elapsed = _clock.SecondsOf(_clock.Tick - swing.StartTick);
             _animator.Swing(view, swing.StartTick, swing.ImpactTick, toTarget, secondsToImpact, elapsed, now);
+        }
+
+        /// <summary>The entity that stands or lies where the target is: a fallen character's body, else the target itself.</summary>
+        private Entity PlacedAs(Entity target)
+        {
+            bool isFallen = _entityManager.HasComponent<Fallen>(target) && _entityManager.IsComponentEnabled<Fallen>(target);
+            return isFallen ? _entityManager.GetComponentData<Fallen>(target).Body : target;
         }
 
         /// <summary>

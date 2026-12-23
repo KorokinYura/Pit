@@ -313,6 +313,36 @@ namespace Pit.Tests.Effects
             Assert.That(exclusive.WouldGain(effects, new ContentId(BattleCry), 3, ref blob.Value), Is.False, "autobattle never casts an equal one");
         }
 
+        /// <summary>The buffer's order, which the sign over a head relies on: by when each place was taken.</summary>
+        [Test]
+        public void Order_KeptByRefreshAndEnd_ReplacementTakesThePlace()
+        {
+            using var sim = new SimTestWorld(new ExclusiveContent().Create());
+            var target = CreateTarget(sim);
+            foreach (var effect in new[] { Poison, ExclusiveContent.GuardEffect, BattleCry })
+            {
+                RequestEffect(sim, target, effect, level: 1);
+                sim.Tick();
+            }
+
+            RequestEffect(sim, target, Poison, level: 2);
+            sim.Tick();
+            Assert.That(EffectsOn(sim, target), Is.EqualTo(new[] { (Poison, 2), (ExclusiveContent.GuardEffect, 1), (BattleCry, 1) }), "applied again, it keeps its place");
+
+            var effects = sim.EntityManager.GetBuffer<ActiveEffect>(target);
+            var ending = effects[0];
+            ending.RemainingTicks = 1;
+            effects[0] = ending;
+            sim.Tick();
+            Assert.That(EffectsOn(sim, target), Is.EqualTo(new[] { (ExclusiveContent.GuardEffect, 1), (BattleCry, 1) }), "an end leaves the others' order");
+
+            RequestEffect(sim, target, Poison, level: 1);
+            sim.Tick();
+            RequestEffect(sim, target, Rage, level: 3);
+            sim.Tick();
+            Assert.That(EffectsOn(sim, target), Is.EqualTo(new[] { (ExclusiveContent.GuardEffect, 1), (Rage, 3), (Poison, 1) }), "a new one goes last, a replacement into the replaced one's place");
+        }
+
         /// <summary>An effect target like a unit: stats with Attack 10 and Defense 10, health 100, effect and modifier buffers, alive.</summary>
         private Entity CreateTarget(SimTestWorld sim)
         {

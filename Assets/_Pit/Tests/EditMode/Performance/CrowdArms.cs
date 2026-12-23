@@ -21,6 +21,18 @@ namespace Pit.Tests.Performance
         public string[] Upgrades = Array.Empty<string>();
         /// <summary>Every tank holds its basic attack back between those skills.</summary>
         public bool HoldsBackBasicAttack;
+        /// <summary>The looped skills' cooldown; 0: as shipped. A shooting crowd's looped shots have their own.</summary>
+        public int LoopedCooldownTicks;
+        /// <summary>
+        /// Above 0 members of every group die by schedule, so that up to this many bodies lie in each, and every tank has the
+        /// resurrection and its scroll on the bar (<see cref="CrowdFalls"/>); it needs the wand in its hand
+        /// (<see cref="ReviveContent.Wand"/>).
+        /// </summary>
+        public int BodiesPerGroup;
+        /// <summary>Whether those two slots are looped: false for the same crowd whose dead nobody raises.</summary>
+        public bool LoopsRaising = true;
+        /// <summary>Whether a taunt among <see cref="Looped"/> is used: false for the same crowd that has it on the bar and never taunts.</summary>
+        public bool LoopsTaunt = true;
         /// <summary>0: the crowd content's.</summary>
         public int RatMaxHp;
 
@@ -29,6 +41,12 @@ namespace Pit.Tests.Performance
         /// and faster, and the rats are slower and see a player only <see cref="CrowdRun.ArcherAggroRange"/> away.
         /// </summary>
         public bool IsShooting => Weapon == BowContent.ShortBow;
+
+        /// <summary>The tanks die by schedule and can raise their dead.</summary>
+        public bool IsFalling => BodiesPerGroup > 0;
+
+        /// <summary>The tanks have the shipped taunt on the bar, looped or not (<see cref="LoopsTaunt"/>).</summary>
+        public bool IsTaunting => Looped.Contains(TauntContent.Taunt);
 
         /// <summary>Every shipped skill the crowd's content needs.</summary>
         public IEnumerable<string> Skills => Looped.Concat(LoopedByEverySecond).Concat(Upgrades);

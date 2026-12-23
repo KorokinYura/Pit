@@ -24,7 +24,7 @@ namespace Pit.Sim.Roster
 
         /// <summary>
         /// The character falls at <paramref name="tick"/>, its body lying at <paramref name="position"/> in the location; a
-        /// member on its way back after a Rejoin is on its way no more. A death passes the current tick; a group sent right
+        /// member on its way back to its group is on its way no more. A death passes the current tick; a group sent right
         /// after a load passes its dead member's restored tick, so the wait for Rejoin goes on.
         /// </summary>
         public void Fall(Entity character, uint tick, int locationIndex, float2 position)

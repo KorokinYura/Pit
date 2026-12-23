@@ -89,7 +89,7 @@ namespace Pit.Sim.Combat
                 ref var projectile = ref projectiles.GetRefRW(entities[i]).ValueRW;
                 int locationIndex = state.EntityManager.GetSharedComponent<LocationId>(entities[i]).Index;
                 int skillIndex = content.Value.FindSkill(projectile.SkillId);
-                if (living.IsAliveIn(projectile.Target, locationIndex) && !HasTargetFallen(projectile, fallen))
+                if (living.IsStillAliveInLocationOf(projectile.Target, entities[i], projectile.LaunchTick, fallen))
                 {
                     projectile.TargetPlace = transforms[projectile.Target].Position.xy;
                 }
@@ -178,15 +178,6 @@ namespace Pit.Sim.Combat
                 origin.ShotWay = target == projectile.Target ? flightWay : math.normalizesafe(transforms[target].Position.xy - projectile.TargetPlace, flightWay);
                 _hits.Request(origin, target, ref skill, rules, ref random, ref commands);
             }
-        }
-
-        /// <summary>
-        /// Whether the target, alive now, fell after the launch: a Rejoin may raise it before the next step of the flight, so
-        /// it is never seen dead. An enemy never falls.
-        /// </summary>
-        private bool HasTargetFallen(in Projectile projectile, ComponentLookup<Fallen> fallen)
-        {
-            return fallen.TryGetComponent(projectile.Target, out var fall) && fall.HasFallenSince(projectile.LaunchTick);
         }
 
         /// <summary>

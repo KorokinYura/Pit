@@ -1,6 +1,7 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Effects;
+using Pit.Sim.Navigation;
 using Pit.Sim.Units;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -9,7 +10,8 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// The looped skill-bar slots of a character on autobattle: the first one worth using now, in slot order, and the target
-    /// its skill is used on; and, for a character that holds back its basic attack, the reach it waits for them at.
+    /// its skill is used on; for one that raises the dead, the body to walk to; and, for a character that holds back its basic
+    /// attack, the reach it waits for them at.
     /// </summary>
     internal struct LoopedSkills
     {
@@ -17,7 +19,8 @@ namespace Pit.Sim.AI
         /// The first looped skill-bar slot that is worth using now: a usable skill (a Self buff the character lacks, a Self
         /// heal or mana restore when the character is below its heal or mana threshold, a Group skill of these when any
         /// living member of the group lacks the effect or is below its threshold, an Ally one for a group member in range
-        /// that needs it, or a skill used on enemies on the target its reach covers, a shot's line included; one that hits
+        /// that needs it (for a heal, the most wounded), a FallenAlly one for a dead member it can raise from here
+        /// (RaiseTargets), or a skill used on enemies on the target its reach covers, a shot's line included; one that hits
         /// every enemy around or in front too, so a single enemy is enough for it) or a consumable whose trigger holds (see
         /// TryUseConsumable). A unit "lacks" a buff when it holds neither the effect nor one of its exclusive group at the
         /// level the use counts at or higher (DecisionContext.WantsEffect), so a buff the swing start would refuse is skipped
@@ -69,8 +72,44 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The reach all looped skills used on enemies that nothing refuses but their cooldown
-        /// (SkillUsability.CheckBesidesCooldown) can strike from: the shortest of their ranges, with a clear line when any of
+        /// The dead member's body the character walks to so as to raise it (RaiseTargets.TryFindToWalkTo) and how far from it the
+        /// walk stops (edge distance): the range of the first looped skill or consumable that raises the dead and can be used now
+        /// (SkillUsability), so nobody walks to a body it could then do nothing with. False without such a slot or body. Asked after
+        /// TryUseLoopedSkill, which has used the slot if a body to raise lies in its range.
+        /// </summary>
+        public bool TryFindBodyToWalkTo(Entity character, in NavGridView map, ref DecisionContext context, out float2 place, out float stopDistance)
+        {
+            place = default;
+            stopDistance = 0f;
+            var bar = context.SkillBars[character];
+            for (int slot = 0; slot < bar.Length; slot++)
+            {
+                if (!bar[slot].IsLooped)
+                {
+                    continue;
+                }
+
+                int skillIndex = context.Content.Value.FindSkill(context.Content.Value.UsedSkill(bar[slot].SkillId, bar[slot].ItemId));
+                if (skillIndex < 0)
+                {
+                    continue;
+                }
+
+                ref var skill = ref context.Content.Value.Skills[skillIndex];
+                if (skill.Target == SkillTarget.FallenAlly && context.CanUse(character, ref skill, bar[slot].ItemId))
+                {
+                    // The bodies to walk to are the same for every such slot, so the first one decides.
+                    stopDistance = context.ReachOf(character, ref skill).Range;
+                    return default(RaiseTargets).TryFindToWalkTo(character, map, ref context, out place);
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// The reach all looped skills that deal damage (a taunt is no attack to wait for) and that nothing refuses but their
+        /// cooldown (SkillUsability.CheckBesidesCooldown) can strike from: the shortest of their ranges, with a clear line when any of
         /// them needs one. False when there is none, so waiting would bring no strike.
         /// </summary>
         public bool TryFindAttackReach(Entity character, ref DecisionContext context, out SkillReach reach)
@@ -93,7 +132,8 @@ namespace Pit.Sim.AI
                 }
 
                 ref var skill = ref context.Content.Value.Skills[skillIndex];
-                if (!skill.IsUsedOnEnemies || context.Usability.CheckBesidesCooldown(character, ref skill, context.Content) != SkillUseResult.None)
+                bool isAttack = skill.IsUsedOnEnemies && skill.AtLevel(context.Levels.LevelOf(character, ref skill)).Damages;
+                if (!isAttack || context.Usability.CheckBesidesCooldown(character, ref skill, context.Content) != SkillUseResult.None)
                 {
                     continue;
                 }
@@ -126,7 +166,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Uses a consumable when its use skill can be used with it now (SkillUsability: ready, and the inventory holds one)
-        /// and its trigger holds (IsTriggered). With none left the slot is skipped, and used again as soon as the item is back.
+        /// and its trigger holds (TryChooseItemTarget). With none left the slot is skipped, and used again as soon as the item is back.
         /// </summary>
         private bool TryUseConsumable(Entity character, ContentId itemId, ref DecisionContext context)
         {
@@ -137,21 +177,23 @@ namespace Pit.Sim.AI
             }
 
             ref var skill = ref context.Content.Value.Skills[skillIndex];
-            if (!context.CanUse(character, ref skill, itemId) || !IsTriggered(character, itemId, ref skill, ref context))
+            if (!context.CanUse(character, ref skill, itemId) || !TryChooseItemTarget(character, itemId, ref skill, ref context, out var itemTarget))
             {
                 return false;
             }
 
-            context.Act(character, skill.Id, character, itemId);
+            context.Act(character, skill.Id, itemTarget, itemId);
             return true;
         }
 
         /// <summary>
-        /// The consumable's trigger: health below the character's HealThreshold, mana below its ManaThreshold, or a buff the
-        /// character lacks at the item's EffectPriority (DecisionContext.WantsEffect).
+        /// Whether the consumable's trigger holds: health below the character's HealThreshold, mana below its ManaThreshold, a dead
+        /// member it can raise from here (RaiseTargets), or a buff the character lacks at the item's EffectPriority
+        /// (DecisionContext.WantsEffect); and whom it is used on, that member or the character itself.
         /// </summary>
-        private bool IsTriggered(Entity character, ContentId itemId, ref SkillBlob skill, ref DecisionContext context)
+        private bool TryChooseItemTarget(Entity character, ContentId itemId, ref SkillBlob skill, ref DecisionContext context, out Entity itemTarget)
         {
+            itemTarget = character;
             switch (context.Content.Value.Items[context.Content.Value.FindItem(itemId)].UseTrigger)
             {
                 case ConsumableTrigger.LowHealth:
@@ -160,6 +202,9 @@ namespace Pit.Sim.AI
                 case ConsumableTrigger.LowMana:
                     return context.IsBelowManaThreshold(character);
 
+                case ConsumableTrigger.FallenMember:
+                    return default(RaiseTargets).TryFindInRange(character, ref skill, ref context, out itemTarget);
+
                 default:
                     return context.WantsEffect(character, skill.EffectId, context.Levels.LevelOfUse(character, ref skill, itemId, ref context.Content.Value));
             }
@@ -167,7 +212,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// A Self, Group or Ally skill asks the level the use counts at (the level its buff would land at); a skill used on
-        /// enemies needs none.
+        /// enemies or on the dead needs none.
         /// </summary>
         private bool TryChooseSkillTarget(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context, out Entity skillTarget)
         {
@@ -190,6 +235,9 @@ namespace Pit.Sim.AI
                 case SkillTarget.EnemiesInCone:
                     skillTarget = target;
                     return target != Entity.Null && context.ReachOf(character, ref skill).Covers(context.Body(character), context.Body(target), context.Line);
+
+                case SkillTarget.FallenAlly:
+                    return default(RaiseTargets).TryFindInRange(character, ref skill, ref context, out skillTarget);
 
                 default:
                     return false;
@@ -246,8 +294,9 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The first member of the character's group (itself included) in range and alive here (GroupReach) that the skill
-        /// is worth using on (IsWanted).
+        /// Of the members of the character's group (itself included) in range and alive here (GroupReach) that the skill is
+        /// worth using on (IsWanted, so a heal by each one's own threshold): the one with the lowest health share (HealthShares)
+        /// for a skill that heals, the first in the group's order for one that doesn't.
         /// </summary>
         private bool TryFindAllyInNeed(Entity character, ref SkillBlob skill, int level, ref DecisionContext context, out Entity ally)
         {
@@ -259,20 +308,24 @@ namespace Pit.Sim.AI
             }
 
             var reach = context.Reach;
+            var shares = context.HealthShares;
             float range = context.ReachOf(character, ref skill).Range;
             var body = context.Body(character);
             var members = context.GroupEntries[group];
-            for (int i = 0; i < members.Length; i++)
+            bool isSearching = true;
+            for (int i = 0; i < members.Length && isSearching; i++)
             {
                 var member = members[i].Character;
-                if (reach.Reaches(body, context.LocationIndex, member, range) && IsWanted(member, ref skill, level, ref context))
+                if (reach.Reaches(body, context.LocationIndex, member, range)
+                    && IsWanted(member, ref skill, level, ref context)
+                    && (ally == Entity.Null || shares.IsLower(member, ally)))
                 {
                     ally = member;
-                    return true;
+                    isSearching = skill.Heals;
                 }
             }
 
-            return false;
+            return ally != Entity.Null;
         }
     }
 }

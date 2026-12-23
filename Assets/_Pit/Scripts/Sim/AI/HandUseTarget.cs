@@ -1,6 +1,5 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
-using Pit.Sim.Core;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -21,10 +20,9 @@ namespace Pit.Sim.AI
         private ShotLine _line;
         private CombatRules _rules;
         private LivingUnits _living;
-        [ReadOnly] private ComponentLookup<PersistentId> _persistentIds;
+        private HealthShares _shares;
         [ReadOnly] private ComponentLookup<LocalTransform> _transforms;
         [ReadOnly] private ComponentLookup<BodyRadius> _radii;
-        [ReadOnly] private ComponentLookup<Health> _healths;
         [ReadOnly] private ComponentLookup<FinalStats> _stats;
         [ReadOnly] private ComponentLookup<GroupMember> _groupMembers;
         [ReadOnly] private BufferLookup<GroupMemberEntry> _groupEntries;
@@ -34,10 +32,9 @@ namespace Pit.Sim.AI
             in ShotLine line,
             in CombatRules rules,
             LivingUnits living,
-            ComponentLookup<PersistentId> persistentIds,
+            HealthShares shares,
             ComponentLookup<LocalTransform> transforms,
             ComponentLookup<BodyRadius> radii,
-            ComponentLookup<Health> healths,
             ComponentLookup<FinalStats> stats,
             ComponentLookup<GroupMember> groupMembers,
             BufferLookup<GroupMemberEntry> groupEntries)
@@ -46,10 +43,9 @@ namespace Pit.Sim.AI
             _line = line;
             _rules = rules;
             _living = living;
-            _persistentIds = persistentIds;
+            _shares = shares;
             _transforms = transforms;
             _radii = radii;
-            _healths = healths;
             _stats = stats;
             _groupMembers = groupMembers;
             _groupEntries = groupEntries;
@@ -61,7 +57,7 @@ namespace Pit.Sim.AI
         /// (the one its attack order names, Entity.Null without one) while the reach covers that, else the nearest enemy it
         /// covers, else, for a shot whose line to all of them is blocked, the nearest in range, which the swing start then
         /// refuses (NoClearLine). Ally: the living member of its group in this location and in range, itself included, with
-        /// the lowest health share (ties by PersistentId).
+        /// the lowest health share (HealthShares). Whom a skill raises: RaiseTargets.PickByHand.
         /// </summary>
         public Entity Pick(Entity character, int locationIndex, Entity aimedEnemy, Entity attackTarget, ref SkillBlob skill)
         {
@@ -148,21 +144,13 @@ namespace Pit.Sim.AI
                 var member = members[i].Character;
                 if (_living.IsAliveIn(member, locationIndex)
                     && reach.IsInRange(body, Body(member))
-                    && (lowest == Entity.Null || HasLowerShare(member, lowest)))
+                    && (lowest == Entity.Null || _shares.IsLower(member, lowest)))
                 {
                     lowest = member;
                 }
             }
 
             return lowest;
-        }
-
-        /// <summary>Whether the unit's share of its max health is lower than the other's, or equal with a lower PersistentId; integers only.</summary>
-        private bool HasLowerShare(Entity unit, Entity other)
-        {
-            long share = (long)_healths[unit].Current * _stats[other].Value.MaxHp;
-            long otherShare = (long)_healths[other].Current * _stats[unit].Value.MaxHp;
-            return share < otherShare || (share == otherShare && _persistentIds[unit].Value < _persistentIds[other].Value);
         }
 
         private UnitBody Body(Entity unit)

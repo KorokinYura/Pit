@@ -323,7 +323,7 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Effects.Length; i++)
             {
                 ref var effect = ref blob.Effects[i];
-                var values = new EffectValues(effect.Modifiers.ToArray(), effect.DamagePerSecond);
+                var values = new EffectValues(effect.Modifiers.ToArray(), effect.DamagePerSecond, effect.IsTaunt);
                 _effectValues[effect.Id] = values;
                 _text.Clear();
                 AppendEffect(values, "\n", FullPower);
@@ -504,7 +504,7 @@ namespace Pit.UI.Common
             return ((long)effect.Value << 32) | (uint)powerPercent;
         }
 
-        /// <param name="isUse">A consumable's use: no damage and no reach.</param>
+        /// <param name="isUse">A consumable's use: no damage, and no reach but of one that raises the dead.</param>
         /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
         /// <param name="bonus">Added to the skill's hits and area.</param>
@@ -533,10 +533,10 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// What a level gives, a line each: a shot's words (SkillAsset.ShotText), whom an area hits, damage (with how many hits
-        /// deal it), heal, mana restore, effect (at the level's strength), reach, that it is aimed by hand, then for
+        /// deal it), heal, mana restore, resurrection, effect (at the level's strength), reach, that it is aimed by hand, then for
         /// a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's modifiers.
         /// </summary>
-        /// <param name="isUse">A consumable's use: no damage and no reach.</param>
+        /// <param name="isUse">A consumable's use: no damage, and no reach but of one that raises the dead.</param>
         /// <param name="isWhole">
         /// With what no level changes: a shot's words, an area, several hits without damage, the range or radius, that it is
         /// aimed, that a toggle stays on, and an effect's duration and chance. False for a next level's lines.
@@ -578,13 +578,19 @@ namespace Pit.UI.Common
                 default(NumberText).AppendWhole(NewLine().Append("Restores "), level.ManaPercent).Append("% of maximum mana");
             }
 
+            if (level.Revives)
+            {
+                default(NumberText).AppendWhole(NewLine().Append("Raises a dead member of the group with "), level.RevivePercent).Append("% of health and mana");
+            }
+
             int effect = skill.EffectId.IsNone ? -1 : blob.FindEffect(skill.EffectId);
             if (effect >= 0)
             {
                 AppendEffectLine(ref blob.Effects[effect], skill.EffectChancePermille, level.EffectPowerPercent, isWhole);
             }
 
-            if (isWhole && !isUse)
+            // The user of what raises the dead goes to the body, so a consumable names that range too.
+            if (isWhole && (!isUse || skill.Target == SkillTarget.FallenAlly))
             {
                 AppendReach(ref skill, shotRange);
                 if (skill.IsAimed)
@@ -711,6 +717,7 @@ namespace Pit.UI.Common
             }
         }
 
+        /// <summary>"Restores 30% of maximum health and 5 health and 150% of magic attack as health": only the parts it has.</summary>
         private void AppendHeal(ref SkillLevelBlob level)
         {
             var number = default(NumberText);
@@ -728,6 +735,16 @@ namespace Pit.UI.Common
             if (level.HealAmount > 0)
             {
                 number.AppendWhole(_text, level.HealAmount).Append(" health");
+            }
+
+            if (level.HealMagicPercent > 0)
+            {
+                if (level.HealPercent > 0 || level.HealAmount > 0)
+                {
+                    _text.Append(" and ");
+                }
+
+                number.AppendWhole(_text, level.HealMagicPercent).Append("% of magic attack as health");
             }
         }
 
@@ -760,11 +777,19 @@ namespace Pit.UI.Common
             }
         }
 
-        /// <summary>Each modifier and the damage per second at a strength (EffectRules, as a unit has them), apart by a separator.</summary>
+        /// <summary>
+        /// That it taunts, each modifier and the damage per second at a strength (EffectRules, as a unit has them), apart by a
+        /// separator.
+        /// </summary>
         private void AppendEffect(in EffectValues effect, string separator, int powerPercent)
         {
             var rules = _rules;
             int start = _text.Length;
+            if (effect.IsTaunt)
+            {
+                _text.Append("Attacks only the taunter");
+            }
+
             for (int i = 0; i < effect.Modifiers.Length; i++)
             {
                 AppendModifier(rules.ScaleModifier(effect.Modifiers[i], powerPercent), separator, start);
@@ -897,11 +922,13 @@ namespace Pit.UI.Common
         {
             public readonly StatModifier[] Modifiers;
             public readonly int DamagePerSecond;
+            public readonly bool IsTaunt;
 
-            public EffectValues(StatModifier[] modifiers, int damagePerSecond)
+            public EffectValues(StatModifier[] modifiers, int damagePerSecond, bool isTaunt)
             {
                 Modifiers = modifiers;
                 DamagePerSecond = damagePerSecond;
+                IsTaunt = isTaunt;
             }
         }
 

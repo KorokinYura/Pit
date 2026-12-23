@@ -89,10 +89,11 @@ namespace Pit.Sim.AI
         /// <summary>
         /// The skill-bar slot used by hand that waits in the order: once the character is not swinging, its skill (an item's
         /// use skill) is used at the place the player pointed at (an aimed skill: SkillBlob.IsAimed; cut to its reach from where
-        /// the character stands now, with nobody needed there), else on the target HandUseTarget picks, an item on the character
-        /// itself; true when it is used in this tick. With its skill gone, not usable by then (HandUseRefusal), no target, a shot
-        /// without a clear line or a buff none of its targets would take (SkillHits.CollectStartTargets, as the swing start asks it
-        /// in the same tick), it is refused with the reason. Either way it waits no more; the order beside it stays.
+        /// the character stands now, with nobody needed there), else on the target HandUseTarget picks, the character itself for
+        /// every item but one that raises a dead member, and RaiseTargets.PickByHand picks whom that one and such a skill raise;
+        /// true when it is used in this tick. With its skill gone, not usable by then (HandUseRefusal), no target, a shot without a
+        /// clear line or a buff none of its targets would take (SkillHits.CollectStartTargets, as the swing start asks it in the
+        /// same tick), it is refused with the reason. Either way it waits no more; the order beside it stays.
         /// </summary>
         private bool TryHandUse(Entity character, in ManualOrder order, Entity attackTarget, ref DecisionContext context)
         {
@@ -101,7 +102,6 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            bool usesItem = !order.UseItemId.IsNone;
             var skillId = context.Content.Value.UsedSkill(order.UseSkillId, order.UseItemId);
             int skillIndex = context.Content.Value.FindSkill(skillId);
             if (skillIndex < 0)
@@ -119,21 +119,32 @@ namespace Pit.Sim.AI
 
             ref var skill = ref context.Content.Value.Skills[skillIndex];
             var aim = default(SkillAim);
-            var target = character;
-            if (!usesItem && order.UseAim.IsPlace && skill.IsAimed)
+            var target = Entity.Null;
+            if (order.UseAim.IsPlace && skill.IsAimed)
             {
                 aim.Kind = AimKind.Place;
                 aim.Place = order.UseAim.Clamped(context.Body(character).Position, context.ReachOf(character, ref skill).Range);
-                target = Entity.Null;
             }
-            else if (!usesItem)
+            else if (skill.Target == SkillTarget.FallenAlly)
+            {
+                target = default(RaiseTargets).PickByHand(character, order.UseAim, ref skill, ref context);
+            }
+            else
             {
                 target = context.HandTargets.Pick(character, context.LocationIndex, AimedEnemy(character, order.UseAim, ref skill, ref context), attackTarget, ref skill);
             }
 
             if (target == Entity.Null && !aim.IsPlace)
             {
-                context.RefuseUse(character, "No target in range.");
+                if (skill.Target == SkillTarget.FallenAlly)
+                {
+                    context.RefuseUse(character, HandUseRefusal.NobodyToRaise);
+                }
+                else
+                {
+                    context.RefuseUse(character, "No target in range.");
+                }
+
                 return false;
             }
 

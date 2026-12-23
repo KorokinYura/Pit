@@ -69,23 +69,49 @@ namespace Pit.Tests.Combat
             Assert.That(Combat().ApplyCrit(int.MaxValue, 200), Is.EqualTo(int.MaxValue));
         }
 
+        [TestCase(10, 0, 10)]
+        [TestCase(10, -50, 5)]
+        [TestCase(11, -50, 6, Description = "5.5, half up")]
+        [TestCase(10, 25, 13, Description = "12.5, half up")]
+        [TestCase(1, -50, 1)]
+        [TestCase(1, -60, 1, Description = "0.4 rounds to 0, but a hit takes at least MinDamage")]
+        [TestCase(1000, -100, 1)]
+        [TestCase(int.MaxValue, 100, int.MaxValue)]
+        [TestCase(int.MaxValue, 0, int.MaxValue)]
+        public void DamageDealt_PercentPoints_HalfUp_NeverBelowMinDamage(int damage, int damageDealt, int expected)
+        {
+            Assert.That(Combat().ApplyDamageDealt(damage, damageDealt), Is.EqualTo(expected));
+        }
+
         [Test]
         public void Heal_PercentOfMaxHpAtLeastOne()
         {
-            Assert.That(Combat().CalculateHeal(100, 40, 0), Is.EqualTo(40));
-            Assert.That(Combat().CalculateHeal(99, 40, 0), Is.EqualTo(39));
-            Assert.That(Combat().CalculateHeal(1, 1, 0), Is.EqualTo(1));
-            Assert.That(Combat().CalculateHeal(100, 0, 0), Is.EqualTo(0));
-            Assert.That(Combat().CalculateHeal(5, 10, 0), Is.EqualTo(1), "a tiny pool still heals 1");
+            Assert.That(Combat().CalculateHeal(100, 40, 0, 0, 0), Is.EqualTo(40));
+            Assert.That(Combat().CalculateHeal(99, 40, 0, 0, 0), Is.EqualTo(39));
+            Assert.That(Combat().CalculateHeal(1, 1, 0, 0, 0), Is.EqualTo(1));
+            Assert.That(Combat().CalculateHeal(100, 0, 0, 0, 0), Is.EqualTo(0));
+            Assert.That(Combat().CalculateHeal(5, 10, 0, 0, 0), Is.EqualTo(1), "a tiny pool still heals 1");
         }
 
         [Test]
         public void Heal_FlatAmountAddsToPercent()
         {
-            Assert.That(Combat().CalculateHeal(100, 0, 30), Is.EqualTo(30));
-            Assert.That(Combat().CalculateHeal(100, 10, 30), Is.EqualTo(40));
-            Assert.That(Combat().CalculateHeal(0, 0, 1), Is.EqualTo(1));
-            Assert.That(Combat().CalculateHeal(1000, 100, int.MaxValue), Is.EqualTo(int.MaxValue), "no overflow");
+            Assert.That(Combat().CalculateHeal(100, 0, 30, 0, 0), Is.EqualTo(30));
+            Assert.That(Combat().CalculateHeal(100, 10, 30, 0, 0), Is.EqualTo(40));
+            Assert.That(Combat().CalculateHeal(0, 0, 1, 0, 0), Is.EqualTo(1));
+            Assert.That(Combat().CalculateHeal(1000, 100, int.MaxValue, 0, 0), Is.EqualTo(int.MaxValue), "no overflow");
+        }
+
+        /// <summary>The flat amount, the share of the target's max health and the share of the healer's magic attack, each rounded down.</summary>
+        [Test]
+        public void Heal_AllThreePartsAddUp()
+        {
+            Assert.That(Combat().CalculateHeal(100, 0, 0, 20, 150), Is.EqualTo(30), "magic attack alone");
+            Assert.That(Combat().CalculateHeal(100, 10, 5, 20, 150), Is.EqualTo(45), "5 + 10 + 30");
+            Assert.That(Combat().CalculateHeal(99, 10, 5, 21, 150), Is.EqualTo(45), "5 + 9.9 + 31.5");
+            Assert.That(Combat().CalculateHeal(100, 0, 0, 0, 150), Is.EqualTo(1), "a healer without magic attack still heals 1");
+            Assert.That(Combat().CalculateHeal(100, 40, 0, 1000, 0), Is.EqualTo(40), "magic attack counts only by its percent");
+            Assert.That(Combat().CalculateHeal(100, 0, 0, int.MaxValue, 200), Is.EqualTo(int.MaxValue), "no overflow");
         }
 
         [Test]

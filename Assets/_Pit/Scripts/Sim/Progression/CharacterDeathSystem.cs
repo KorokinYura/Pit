@@ -1,7 +1,6 @@
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Roster;
-using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -14,11 +13,11 @@ namespace Pit.Sim.Progression
 {
     /// <summary>
     /// Turns dead characters into fallen members: they stop being units and lose effect modifiers, and their final stats
-    /// are recalculated at once and their toggles read as awake again (ActiveToggle), so they can be sent or rejoin on the
-    /// next tick with their real full health. Each stays in its group as fallen (Fallen, with this tick), its body lying
-    /// where it died (FallenMembers.Fall), whether or not another member is still alive: a group
-    /// whose last living member dies stays in its location, every member lying there, until Rejoin or Recall (Yura,
-    /// 2026-12-08). Level, experience and inventory are kept.
+    /// are recalculated at once, so they can be sent or rejoin on the next tick with their real full health. Their toggles stay
+    /// as they were, on, and asleep if they slept (ActiveToggle): how one raised by a skill goes on depends on it. Each stays
+    /// in its group as fallen (Fallen, with this tick), its body lying where it died (FallenMembers.Fall), whether or not
+    /// another member is still alive: a group whose last living member dies stays in its location, every member lying there,
+    /// until Rejoin, a resurrection or Recall (Yura, 2026-12-08). Level, experience and inventory are kept.
     /// </summary>
     [UpdateInGroup(typeof(SimRewardGroup))]
     [UpdateAfter(typeof(EnemyDeathSystem))]
@@ -29,7 +28,7 @@ namespace Pit.Sim.Progression
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
-            _deadCharacters = SystemAPI.QueryBuilder().WithAll<Character, GroupMember, Dead, StatModifier, ActiveToggle, LocalTransform, LocationId>().Build();
+            _deadCharacters = SystemAPI.QueryBuilder().WithAll<Character, GroupMember, Dead, StatModifier, LocalTransform, LocationId>().Build();
             state.RequireForUpdate(_deadCharacters);
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<StatRules>();
@@ -52,8 +51,6 @@ namespace Pit.Sim.Progression
             var baseStats = SystemAPI.GetComponentLookup<BaseStats>(true);
             var finalStats = SystemAPI.GetComponentLookup<FinalStats>();
             var modifiers = SystemAPI.GetBufferLookup<StatModifier>();
-            var seenToggles = SystemAPI.GetBufferLookup<ActiveToggle>(true);
-            var toggles = SystemAPI.GetBufferLookup<ActiveToggle>();
             var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
@@ -71,11 +68,6 @@ namespace Pit.Sim.Progression
                 var characterModifiers = modifiers[character];
                 new StatModifierEditor(characterModifiers).RemoveEffectModifiers();
                 finalStats[character] = new FinalStats { Value = rules.CalculateFinalStats(baseStats[character].Value, characterModifiers) };
-
-                if (new ActiveToggleEditor(seenToggles[character]).HasAsleep)
-                {
-                    new ActiveToggleEditor(toggles[character]).WakeAll();
-                }
 
                 if (groupEntries.HasBuffer(groupMembers[character].Group))
                 {

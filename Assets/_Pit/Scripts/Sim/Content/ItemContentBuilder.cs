@@ -55,8 +55,9 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// A consumable needs a use skill on its user (Self or Group) that fits its trigger: EffectMissing one with an
-        /// effect, LowHealth one that heals, LowMana one that restores mana. Other items have none.
+        /// A consumable needs an active use skill that fits its trigger: on its user (Self or Group) one with an effect for
+        /// EffectMissing, one that heals for LowHealth, one that restores mana for LowMana; and for FallenMember, and no other
+        /// trigger, one that raises a dead member (FallenAlly). Other items have none.
         /// <paramref name="useSkill"/> is its definition, null without one.
         /// </summary>
         private ContentId BuildUseSkill(ItemDefinition definition, List<SkillDefinition> skills, KnownIds ids, out SkillDefinition? useSkill)
@@ -74,17 +75,18 @@ namespace Pit.Sim.Content
 
             var skillId = _keys.ResolveRequired(definition.UseSkill!, ids.Skills, "skill", definition.Key);
             var skill = skills.Find(candidate => candidate.Key == definition.UseSkill);
-            bool isOnUser = !skill.IsPassive && (skill.Target == SkillTarget.Self || skill.Target == SkillTarget.Group);
+            bool isOnUser = skill.Target == SkillTarget.Self || skill.Target == SkillTarget.Group;
             bool fitsTrigger = definition.UseTrigger switch
             {
-                ConsumableTrigger.EffectMissing => !string.IsNullOrEmpty(skill.Effect),
-                ConsumableTrigger.LowHealth => skill.Heals,
-                ConsumableTrigger.LowMana => skill.RestoresMana,
+                ConsumableTrigger.EffectMissing => isOnUser && !string.IsNullOrEmpty(skill.Effect),
+                ConsumableTrigger.LowHealth => isOnUser && skill.Heals,
+                ConsumableTrigger.LowMana => isOnUser && skill.RestoresMana,
+                ConsumableTrigger.FallenMember => skill.Target == SkillTarget.FallenAlly,
                 _ => false,
             };
-            if (!isOnUser || !fitsTrigger)
+            if (skill.IsPassive || !fitsTrigger)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Consumable '{definition.Key}' needs a Self or Group use skill with an effect for EffectMissing, a heal for LowHealth or a mana restore (ManaPercent above 0) for LowMana.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Consumable '{definition.Key}' needs a Self or Group use skill with an effect for EffectMissing, a heal for LowHealth or a mana restore (ManaPercent above 0) for LowMana, or a FallenAlly one for FallenMember.");
             }
 
             useSkill = skill;

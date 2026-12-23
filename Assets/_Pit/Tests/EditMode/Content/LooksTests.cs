@@ -52,6 +52,24 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// The light over a dead member lasts as long as it takes to get up, and every body a character can have is up in that
+        /// time: its die clip, played backward, isn't longer.
+        /// </summary>
+        [Test]
+        public void Rise_LightAndDieClips_FitItsTime()
+        {
+            using var subscene = new SimulationSubscene();
+            var config = subscene.Find<SimConfigAuthoring>();
+            float riseSeconds = (float)config.RiseTicks / config.TicksPerSecond;
+            var appearance = ShippedAppearance();
+            var bodies = new List<BodyLook> { appearance.MaleBody, appearance.FemaleBody };
+            bodies.AddRange(new ShippedContent().LoadCatalog().Assets.OfType<ClassAsset>().Select(characterClass => characterClass.Look));
+
+            Assert.That(SecondsOf(new ShippedPresentation().LoadConfig().HitEffects.Rise), Is.EqualTo(riseSeconds).Within(1e-4f));
+            Assert.That(bodies.Select(body => SecondsOf(body.Die)), Is.All.LessThanOrEqualTo(riseSeconds));
+        }
+
         [Test]
         public void ShippedFallbackLook_IsComplete()
         {
@@ -561,11 +579,13 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The sheets of M5 and M6 are sliced into the frames their manifests name, in their places, with the pivot at the feet.</summary>
+        /// <summary>The sheets of M5, M6 and M7 are sliced into the frames their manifests name, in their places, with the pivot at the feet.</summary>
         [TestCase("short_bow", "units.manifest.json")]
         [TestCase("rune_bow", "units.manifest.json")]
         [TestCase("wooden_staff", "units.manifest.json")]
         [TestCase("wooden_staff_offhand", "units.manifest.json")]
+        [TestCase("wooden_wand", "units.manifest.json")]
+        [TestCase("wooden_wand_offhand", "units.manifest.json")]
         [TestCase("bandit_archer", "bandit_archer.manifest.json")]
         public void Sheets_CutAsTheirManifestsSay(string name, string manifestFile)
         {
@@ -1073,6 +1093,8 @@ namespace Pit.Tests.Content
                 }
             }
         }
+
+        private float SecondsOf(SpriteClip clip) => clip.Frames.Length / clip.FramesPerSecond;
 
         /// <summary>Each shipped class and enemy: its key, its look and its body radius.</summary>
         private List<(string Name, BodyLook Look, float Radius)> ShippedLooks()

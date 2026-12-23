@@ -22,7 +22,8 @@ namespace Pit.Sim.Combat
     /// location, on the side the skill wants, in range, a shot's clear line not asked for again; a Group skill reaches the
     /// members alive in the location) and requests damage, heals, mana restores and effects for each, then disables the
     /// Swing, or, with hits left and this one having reached somebody, restarts it for the next (NextHit). A target that
-    /// died, left or walked out of range meanwhile takes nothing; the cooldown stays spent. Damage, crits and heals use the
+    /// died, left or walked out of range meanwhile takes nothing, and neither does a dead one that got up and died again
+    /// (SkillHits.HasFallenSinceStart); the cooldown stays spent. Damage, crits and heals use the
     /// user's stats now, at the impact, a mana restore its target's maximum; a crit is rolled per damaged target with the
     /// user's crit stats for the attack (the basic attack pair for a basic attack, else the pair of the skill's Kind). The
     /// level's values are the swing's (Swing.Level, fixed at its start), so a raise mid-swing changes nothing until the next
@@ -172,6 +173,11 @@ namespace Pit.Sim.Combat
             {
                 Launch(OriginOf(user, swing, ref skill, rules), Entity.Null, swing.Aim.Place, skill.AreaRadiusWith(swing.ExtraAreaRadius), ref skill, tick, ref commands);
                 return true;
+            }
+
+            if (skill.Target == SkillTarget.FallenAlly && _hits.HasFallenSinceStart(swing))
+            {
+                return false;
             }
 
             var result = _hits.CollectTargets(user, swing.Target, swing.Aim, swing.Direction, swing.ExtraAreaRadius, ref skill, rules, sensor, ref targets);

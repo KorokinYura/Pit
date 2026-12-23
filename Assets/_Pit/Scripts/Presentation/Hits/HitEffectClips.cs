@@ -31,5 +31,7 @@ namespace Pit.Presentation.Hits
         public SpriteClip Dust = new SpriteClip();
         [Tooltip("The light of a heal that isn't regeneration, pivot at the feet of the one who is healed.")]
         public SpriteClip Heal = new SpriteClip();
+        [Tooltip("The light over a dead member's body as it starts to get up, pivot at the place the body lies at; about as long as SimConfig.RiseTicks.")]
+        public SpriteClip Rise = new SpriteClip();
     }
 }

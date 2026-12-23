@@ -983,6 +983,29 @@ namespace Pit.Tests.Presentation
             Assert.That(BodyOf(_hero).sprite, Is.SameAs(hit), "the second lands");
         }
 
+        /// <summary>A dead member has no place of its own: the one who raises it turns to its body.</summary>
+        [Test]
+        public void Raiser_TurnsToBody()
+        {
+            var member = _sim.Hire("member", "warrior");
+            var group = _sim.CreateGroup(member, _sim.Hire("third", "warrior"));
+            _sim.SendGroup(group, "field");
+            // Local +y goes left and up the screen.
+            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
+            _sim.Teleport(member, new float2(6.5f, 7.5f));
+            _sim.RequestDamage(member, 100000);
+            _sim.Tick();
+            DrawAt(_now + 1f);
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(member), Is.True, "precondition");
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Right), "precondition: a new view faces right");
+
+            StartSwing(_hero, member, impactTicks: 4);
+            DrawAt(_now + 1f);
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left));
+        }
+
         /// <summary>A cone lands where it pointed at its start, so its later hits face that way, not the target that walked behind.</summary>
         [Test]
         public void ConeSwing_FacesItsDirection()

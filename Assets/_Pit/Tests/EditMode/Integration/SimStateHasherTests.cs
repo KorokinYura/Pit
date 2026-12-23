@@ -44,6 +44,18 @@ namespace Pit.Tests.Integration
             Assert.That(new SimStateHasher().Hash(sim), Is.Not.EqualTo(before));
         }
 
+        /// <summary>When its character gets up, and with how much.</summary>
+        [Test]
+        public void FallenBody_Rise_ChangesHash()
+        {
+            using var sim = new SimTestWorld();
+            var body = FallenBodyOfTwo(sim);
+            var lying = sim.EntityManager.GetComponentData<FallenBody>(body);
+
+            AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(body, new FallenBody { Character = lying.Character, RiseTick = 7 }));
+            AssertChangesHash(sim, "percent", () => sim.EntityManager.SetComponentData(body, new FallenBody { Character = lying.Character, RiseTick = 7, RisePercent = 30 }));
+        }
+
         /// <summary>The tick of the last fall counts after the raise too: it decides whether a projectile still lands.</summary>
         [Test]
         public void FallenTick_NotFallen_ChangesHash()
@@ -126,13 +138,15 @@ namespace Pit.Tests.Integration
 
         /// <summary>
         /// What skill levels and toggles add (Plan 06 M3, M4): a known skill's level, a toggle's switch and sleep, an effect's
-        /// level and strength, a swing's level, and its direction, hits left, extra area and aim (M6).
+        /// level, strength and source (whom a taunted enemy attacks, M7), a swing's level, and its direction, hits left, extra
+        /// area and aim (M6).
         /// </summary>
         [Test]
-        public void Hash_ChangesWith_KnownLevel_Toggle_EffectLevelAndPower_SwingLevelDirectionHitsAreaAndAim()
+        public void Hash_ChangesWith_KnownLevel_Toggle_EffectLevelPowerAndSource_SwingLevelDirectionHitsAreaAndAim()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
+            var other = sim.Hire("b", "warrior");
             sim.SendGroup(sim.CreateGroup(hero), "arena");
             var entities = sim.EntityManager;
             Assert.That(entities.HasComponent<LocalTransform>(hero), Is.True, "precondition: in the arena");
@@ -143,6 +157,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "toggle asleep", () => entities.GetBuffer<ActiveToggle>(hero).ElementAt(0).IsAsleep = true);
             AssertChangesHash(sim, "effect level", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.Level = 2));
             AssertChangesHash(sim, "effect power", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.PowerPercent = 150));
+            AssertChangesHash(sim, "effect source", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.Source = other));
             AssertChangesHash(sim, "swing level", () =>
             {
                 var swing = entities.GetComponentData<Swing>(hero);

@@ -178,7 +178,10 @@ namespace Pit.Save
             }
         }
 
-        /// <summary>The switched-on toggles in their order, asleep or not: a loaded group arrives with full mana.</summary>
+        /// <summary>
+        /// The switched-on toggles in their order, without whether they sleep: the living arrive with full mana after a load, and
+        /// a dead character's that slept is awake then too, by the design's choice (skills.md, Toggles).
+        /// </summary>
         private void WriteToggles(DynamicBuffer<ActiveToggle> toggles, List<int> records)
         {
             foreach (var toggle in toggles)

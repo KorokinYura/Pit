@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and done (2026-12-21, PR #63). M3 detailed with Yura (2026-12-21) and done (2026-12-22, PR #66). M4 detailed with Yura and done (2026-12-22, PR #68). M5 detailed with Yura (2026-12-22) and done (2026-12-23, PR #75). M6 detailed with Yura and done (2026-12-23, PR #76). M7 and M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
+**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and done (2026-12-21, PR #63). M3 detailed with Yura (2026-12-21) and done (2026-12-22, PR #66). M4 detailed with Yura and done (2026-12-22, PR #68). M5 detailed with Yura (2026-12-22) and done (2026-12-23, PR #75). M6 detailed with Yura and done (2026-12-23, PR #76). M7 detailed with Yura and done (2026-12-23, PR #82). M8 is an outline, detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
 
 **Goal:** The combat mechanics the classes of Plan 07 need, each tried in play on first versions of classes or the existing content: weapon and armor types with the skills tied to them, magic attack and magic defense, armor sets, skill levels, exclusive buffs, mana with regeneration and toggles, projectiles and bows, area and multi-hit attacks with skill upgrades, taunt, resurrection, and stun, knockback and charge.
 
@@ -1071,18 +1071,199 @@ As M5's: the whole-PR review (architecture, design, performance, ui), its fixes 
 
 ---
 
-## M7 and M8 — outlines
+## M7 — taunt, resurrection, the healer (detailed)
 
-Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions below are asked then, the answers recorded in `docs/design/`, and the milestone's tasks written into this file. The task lists are a first cut.
+Branch `plan06-m7-taunt-resurrection`, its art on `plan06-m7-taunt-resurrection-art`. The code is written in `E:\MyProjects\Pit` once M6's follow-ups (`plan06-m6-follow-ups`) are merged and the PC is free; this branch then merges `main`. Yura's answers on 2026-12-23 (M7 thread):
 
-From M5, for the first buff that launches projectiles (the ice spikes, Plan 07): the launch (`Launch` and its archetype) is private to `SkillImpactSystem`. Move it to one shared struct, and let the tests that build a projectile by hand (`GameScenes`, `StressTests`, `ProjectileViewsTests`) use it.
+1. A heal may grow with the healer's magic attack (150% on level 1 of the healer's heal); potions and Second wind stay a share of max health.
+2. Autobattle heals the most wounded ally, not the first in the group's order.
+3. The healer has a weak ranged spell without a mana cost, and its new characters hold their basic attack back, as the mage's do.
+4. Taunt: every enemy within 4 tiles attacks only the taunter for 6 s; no damage; cooldown 15 s, 10 mana. **While it lasts the damage those enemies deal is halved** (Yura's addition).
+5. It lands by the debuff rule (chance, debuff resist). **The boss gets a base resistance of 30%** (Yura's addition).
+6. Taunted enemies follow the taunter wherever it goes; one that can't get at it picks its target as usual; with the taunter dead the taunt ends at once.
+7. **Autobattle uses it as any attack skill, also alone** (Yura refused the builder's "only when an enemy attacks another member").
+8. Learned by the warrior at level 3 for 500 gold, with any weapon; three levels, each with a shorter cooldown: 15, 13, 11 s.
+9. On the screen: a wave on the ground, and a red sign over a taunted enemy's head.
+10. A raised member has 30% of its health and the same share of its mana; the skill's levels: 30, 45, 60%; the scroll always 30%.
+11. The skill: from 5 tiles, a 2 s cast, cooldown 60 s, 40 mana. The scroll: at once, as every consumable, from 2 tiles, a cooldown of its own of 60 s; sold in the general store for 200 gold (drops come with Plan 08).
+12. The member takes 1 s to get up and can't be hit meanwhile; no protection after that.
+13. Autobattle raises by the group's order, the leader's place first; two never raise the same one.
+14. A body in range is raised in a fight too; autobattle walks to a farther one only while no enemy is near, as to loot. By hand: the body under the cursor, else the nearest.
+15. The healer's first version, in the tavern: a wooden wand and the cloth armor; from the hire it knows the heal, the resurrection and the spell, on its bar in this order.
 
-### M7 — taunt and resurrection
+Rejoin stays free, at once and at full health (Yura, 2026-12-20). **[builder]** An objection Yura saw: near the entry that makes a resurrection nearly worthless; it pays off far from it and on autobattle, and a Rejoin delay (`RejoinDelayTicks`) would be the balance pass's answer.
 
-- Tasks (first cut): (1) the taunt effect (combat, planned taunt): the enemy's target is the source while it lasts and the source is alive there; a taunt skill on the warrior (the tank comes in Plan 07). (2) Resurrection: a skill and a scroll that target a body (`FallenBody`) in range; the member rises in place with the skill's HP share, as a living group member; autobattle uses it when looped (which body first). (3) The healer's first version (class `healer`, in the tavern) with a heal and the resurrection.
-- For the first support skill that restores mana, here or in Plan 07 (from M4 Task 4's review): an Ally skill used by hand picks the member with the lowest health share (`HandUseTarget.PickAlly`), whatever the skill does; one that restores mana should pick by the mana share. No shipped skill restores an ally's mana yet.
-- Enemy chunk capacity: both M7 (taunt) and M8 (stun) add state to every enemy. Check that a chunk still holds 16 enemies; after M6 28 bytes are left. If they don't do, `ActionIntent.Aim` and `Swing.Aim` could keep only a place and a flag, since their `Unit` is never set: 16 bytes back.
-- To ask: taunt's range, duration, whether it always lands; what a taunted enemy does when the taunter is out of its aggro range or can't be reached (proposed: the usual nearest-target rule until the taunt ends); whether a taunt wakes a passive enemy once temperament exists; who autobattle raises first; whether a raised member keeps its Rejoin wait; whether enemies can attack a character during the rise; the scroll's price and source; how much mana a raised member has and whether its switched-on toggle works at once (from M4: today it would come back with full mana and its stance).
+**[builder]** calls:
+
+- **Halved damage** is a new stat, `DamageDealt` (percent points added to every hit's final damage; 0 without modifiers), not a cut of the attack stats: at half its attack a bandit would lose far more than half its damage against a level 5 warrior (15 attack, 8 defense: 7 damage; at half attack 1). Damage over time isn't changed by it (told to Yura).
+- **30% resistance** is a debuff resist of 43 on the rat king: 100 / 143, so a sure debuff lands 7 times of 10. A resist of 30 would let 77% through (`EffectRules.CalculateLandChancePermille`). It counts for every debuff.
+- A taunt is an ordinary debuff, exclusive with itself: a later one of the same or a higher level takes the enemy over, one of a lower level is refused. It makes no `LastAttacker`. A swing begun before it lands where it was aimed.
+- A looped taunt is no attack to wait for: a character that holds its basic attack back waits only for skills that deal damage.
+- A resurrection targets a fallen member of the user's own group; its range is measured from the user's edge to the body's place, walls don't matter. A cast whose target got up, rejoined or was recalled meanwhile is wasted, as any swing; Rejoin and Recall end a rise that has begun.
+- A raised member doesn't lead before it is near its group, by Rejoin's rule (`Rejoining`); standing near, it leads in the same tick. Enemies it had hit before its fall have forgotten it. A stance that was working at its fall works at once if the mana pays for one drain; one that slept wakes by its usual rule (`ToggleWakePercent`).
+- The heal, the resurrection and the spell need a wand. A heal shows no crit and no spread, as before.
+- The rise is not saved: a member saved while it gets up loads as dead.
+
+**Size:** six code tasks and the art.
+
+**Review Focus for M7:**
+
+1. The taunter dies, is recalled, or falls and is up again within the taunt's 6 s: no enemy stays on it, or halved. → `TauntTests.TaunterDies_TauntEnds`, `TaunterRecalled_TauntEnds`, `TaunterRejoinedAtOnce_TauntEnds`.
+2. Two raisers and one body, in one tick or one after the other. → `ReviveTests.TwoCasts_SameTick_OneRise_SecondWasted`, `Autobattle_TwoHealers_OneBody_OnlyOneCasts`.
+3. Rejoin, Recall or a wipe during the cast or the rise: no double unit, no body left behind. → `ReviveTests.RejoinDuringCast_Wasted`, `RejoinDuringRise_ArrivesAtEntryOnce`, `RecallDuringRise_NothingLeft`, `RaiserDiesDuringRise_StillRises`.
+4. A body under living units, or right beside a wall. → `ReviveTests.UnitsOnBody_PushedApart_NobodyInWall`.
+5. A healer or a scroll carrier on autobattle that can't do anything with a body: it must not stand by it for ever. → `Autobattle_BodyUnreachable_FightsOn`, `Autobattle_SkillCoolingDown_DoesNotWalk`, `Autobattle_NoScrollLeft_SlotSkipped`.
+
+Every code task's Step 3 is the same: the affected EditMode tests green in the open editor, the compile checks (PIT0001 to PIT0004) and `tools/format.ps1` clean.
+
+### Task 1: taunt in the simulation
+
+**Reviewers:** architecture, design, performance
+**Read:** design combat.md (Enemies, Buffs and debuffs, Autobattle), skills.md; guidelines systems, tick, content, testing
+
+**Files:**
+- Create: `Sim/Effects/TauntRule.cs`; `Tests/EditMode/Combat/TauntTests.cs`.
+- Import from Task 7: `taunt_wave`, the icons `taunt` and `taunted`.
+- Modify: `Sim/Stats/StatType.cs` (`DamageDealt = 190`), `StatBlock.cs`, `StatRules.cs`, `Sim/Combat/CombatRules.cs`, `SkillHits.cs`, `Sim/Content/UnitContentChecks.cs`, `ClassContentBuilder.cs`, `EnemyContentBuilder.cs`, `SkillContentBuilder.cs`, `ContentDefinitions.cs`, `ContentBlob.cs`, `ContentAssets/EffectAsset.cs`, `Authoring/ContentAssetConverter.cs`, `Sim/Effects/EffectTickSystem.cs`, `Sim/AI/EnemyDecisionSystem.cs`, `LoopedSkills.cs` (`TryFindAttackReach`), `UI/Common/ContentFacts.cs`, `StatLine.cs`, `UI/Stats/StatsView.cs`, `StatRowView.cs`, `Presentation/UiConfig.asset`, the tooltips of `ClassAsset`, `EnemyAsset` and `StatModifierEntry`.
+- Content: effect `taunted` (debuff, `IsTaunt`, 60 ticks, `DamageDealt` flat -50, its icon); skill `taunt` (`EnemiesAround`, `Range` 4, `AreaClip` `taunt_wave`, no damage, physical, category Debuffs, impact 4, cooldown 150, 10 mana, chance 1000, no weapon; `Raises` at character level 6 and 9 for 700 and 1400 gold with cooldowns 130 and 110, all else the same); the warrior's `Learnable` (level 3, 500 gold); `rat_king` `DebuffResist` 43; the catalog.
+- Test: also `Stats/`, `Combat/CombatRulesTests.cs`, `Content/ContentBlobTests.cs`, `Content/ContentUiFieldsTests.cs`, `AI/BasicAttackUseTests.cs`, `UI/ContentFactsTests.cs`, `UI/StatsControllerTests.cs`.
+
+**Interfaces:**
+- Produces: `StatBlock.DamageDealt` (percent points, base 0 on every class and enemy, refused otherwise as `ShotRange` is; final = the sum of flat times the percent rule, never below -100). `CombatRules.ApplyDamageDealt(int damage, int damageDealt)` = damage × (100 + damageDealt) / 100, rounded half up, never below `MinDamage`; `SkillHits.Request` applies it last, after the crit, from `HitOrigin.Stats` (so a shot keeps what its shooter had when it left).
+- `EffectAsset.IsTaunt` (bool), `EffectBlob.IsTaunt`; the bake refuses it on a buff and on an effect that any skill not used on enemies, or an enemy's skill, applies (a character has no AI to turn).
+- `struct TauntRule`, built on demand from `LivingUnits`, a read-only `Fallen` lookup, a read-only `ActiveEffect` buffer lookup and the content: `bool Holds(in ActiveEffect effect, ref EffectBlob blob, Entity taunted, uint tick)`: the source is alive in the taunted unit's location and `Fallen.HasFallenSince(appliedTick)` is false, with appliedTick = tick − 1 − (`FullTicks` − `RemainingTicks`), asked before this tick's decrement (an effect applied in tick T first counts down in T + 1, and a fall in T itself ends the taunt); `bool TryGetTaunter(Entity unit, uint tick, out Entity taunter)`. `EnemyDecisionSystem.TryFindTarget` asks it first: the taunter, at any distance, when the enemy `CanGetAt` it, else its usual choice. `EffectTickSystem` asks `Holds` before it counts the effect down and ends a taunt that no longer holds, with its modifiers.
+- `LoopedSkills.TryFindAttackReach` counts only looped skills whose level `Damages`.
+- `UiConfig.StatLines` gains `DamageDealt` ("Damage dealt", Percent, a description) with a new `StatLine.IsInTooltipsOnly`: the stats window makes no row for such a line (its list is full, and no shipped content changes this stat on a character).
+- Tooltip: the effect's lines "Attacks only the taunter" and "Damage dealt -50%"; the skill's as any area skill's.
+- The enemy's chunk still holds 16 (the stat takes 8 bytes of the 28 left after M6): a test asserts `Capacity`; if it fails, `ActionIntent.Aim` and `Swing.Aim` keep only a place and a flag (16 bytes back).
+
+- [ ] **Step 1: Write the failing tests:** `TauntTests.EnemiesInRadius_TurnToTaunter`, `OutsideRadius_Unchanged`, `NearerCharacter_Ignored`, `TaunterWalksAway_FollowedPastAggroRange`, `TaunterUnreachable_NearestInstead`, `TauntRunsOut_NearestAgain`, `SwingInProgress_LandsOnOldTarget`, `TaunterDies_TauntEnds`, `TaunterRecalled_TauntEnds`, `TaunterRejoinedAtOnce_TauntEnds`, `TaunterFallsInLandingTick_RejoinedNextTick_TauntEnds`, `Taunt_NoLastAttacker`, `HigherLevel_ShorterCooldown`, `StatsWindow_NoDamageDealtRow`, `SecondTaunter_SameOrHigherLevel_TakesOver`, `TwoTauntsInOneTick_HigherIdWins`, `SecondTaunter_LowerLevel_Refused`, `Taunted_DealsHalf` (after defense, spread and crit), `Taunted_NeverBelowMinDamage`, `Taunted_PoisonUnchanged`, `ArcherTauntedMidFlight_ArrowFull`, `RatKing_ResistsAboutThreeInTen` (1000 seeded rolls within 670 to 730), `DefendMode_TauntedEnemyCountsAsAttacker`, `Autobattle_Alone_Used`, `BasicAttackOff_OnlyTauntLooped_Attacks`, `Enemy_ChunkHoldsSixteen`, `Warrior_LearnsTaunt`, `SameSeed_SameResult`; the bake refusals; the tooltip.
+- [ ] **Step 2:** Implement as above.
+- [ ] **Step 3:** The affected tests and checks; the speed tests `WalledLocations_500Units*` once.
+- [ ] **Step 4:** `docs/design/combat.md` (the planned section becomes built), `skills.md`, `world-and-locations.md`, `interface-bars-and-panels.md` (the tooltip's lines); `guidelines/content.md`, `systems.md` (the shared rule structs), `tick.md` (beside "An enemy's attacker"). Commit `feat: taunt`.
+
+### Task 2: taunt on the screen
+
+**Reviewers:** architecture, performance
+**Read:** design interface-and-graphics.md (hit effects, health bars), character-graphics.md; architecture presentation-units-and-world.md; guidelines presentation-rules, performance-tests, testing
+
+**Files:**
+- Create: `Presentation/Units/UnitMarks.cs`; `Tests/EditMode/Presentation/UnitMarksTests.cs`.
+- Modify: `ContentAssets/EffectAsset.cs` (`Sprite? Mark`, presentation only), `Presentation/ContentAssetIndex.cs`, `UnitViews.cs`, `UnitView.cs`, `UnitViewFactory.cs`, `PresentationInstaller.cs`, `PresentationConfig` (`MarkOffset`, `MarkOrder`; `LootLabelOrder` and `NumberOrder` one higher), `Tests/PlayMode/ScreenshotTour.cs`.
+- Content: `taunted`'s `Mark`, `taunt_mark` from Task 7.
+
+**Interfaces:**
+- Produces: a unit that holds an effect with a `Mark` shows the sprite over its head, above the health bar when it has one, never mirrored; of several the oldest; none on corpses and bodies. Effects are read once a tick, only of units whose `ActiveEffect` buffer isn't empty; no allocation once warm. M8's stun uses the same field.
+
+- [ ] **Step 1: Write the failing tests:** `Taunted_ShowsMark`, `Ends_MarkGone`, `WoundedUnit_MarkAboveBar`, `EffectWithoutMark_None`, `UnitDies_MarkGone`, `PooledView_NoMarkLeft`, `OtherLocation_NotShown`.
+- [ ] **Step 2:** Implement as above; a tour stop with a taunted pack (the next free number).
+- [ ] **Step 3:** The affected tests and checks.
+- [ ] **Step 4:** `docs/design/interface-and-graphics.md`, `presentation-units-and-world.md`. Commit `feat: the taunt on the screen`.
+
+### Task 3: resurrection in the simulation (used through an order; by hand and autobattle: Task 4)
+
+**Reviewers:** architecture, design, performance
+**Read:** design characters-and-progression.md (Groups, Death), combat.md (Hit timing), interface-and-graphics.md (Controls); guidelines systems, tick, requests, locations-and-groups, content, testing
+
+**Files:**
+- Create: `Sim/Roster/ReviveRequest.cs`, `ReviveSystem.cs`, `RiseEvent.cs`, `FallenReach.cs`; `Tests/EditMode/Roster/ReviveTests.cs`.
+- Modify: `Sim/Content/SkillTarget.cs` (`FallenAlly = 60`), `ContentAssets/SkillAsset.cs`, `SkillLevelEntry.cs`, `ContentDefinitions.cs`, `ContentAssetConverter.cs`, `ContentBlob.cs`, `SkillContentBuilder.cs`, `Sim/Roster/FallenBody.cs`, `HealGroupSystem.cs` (its order), `Sim/Units/UnitFactory.cs`, `EntryFormation.cs`, `Sim/Core/SimConfig.cs`, `Authoring/SimConfigAuthoring.cs`, `Sim/Combat/SkillHits.cs`, `UI/Common/ContentFacts.cs`, `SlotLooks.cs`, `Tests/EditMode/Support/SimStateHasher.cs`, `TestConfig.cs` (`RiseTicks = 10`), `Core/SystemOrderTests.cs`. For a stance that sleeps through a fall also `Sim/Progression/CharacterDeathSystem.cs` (death wakes no toggle any more), `Sim/Roster/RejoinRaise.cs` with its two callers and `RecallGroupSystem.cs` (these wake them), `ActiveToggle.cs`, `ActiveToggleEditor.cs` (comments) and `Tests/EditMode/Skills/ToggleTests.cs`; `Sim/Combat/CombatRules.cs` (the share); `Tests/EditMode/Support/ReviveContent.cs` (the test skill and wand).
+- Content: skill `resurrection` (magic, `FallenAlly`, range 5, impact 20, cooldown 600, 40 mana, `RevivePercent` 30, wand; levels 2 and 3 at character level 5 and 8 for 800 and 2000 gold: 45 and 60; category Buffs). It is on no class until Task 6; the tests give it to a character.
+
+**Interfaces:**
+- Produces: `SkillTarget.FallenAlly`; `RevivePercent` (int, a value of each level, 1…100 on every level of a `FallenAlly` skill, 0 on any other; counts as a change in `RejectUnchanged` and is part of the shape a raise keeps); `SkillBlob.Revives`. Bake: such a skill is active, no toggle, has `Range` above 0, no damage, heal, mana restore, effect, projectile or area, and no enemy has it.
+- `ActionIntent.Target` and `Swing.Target` name the fallen **character**, not its body; `Fallen.Body` gives the place. `struct FallenReach`, the one test of whether a fallen member's body can be raised, built on demand from read-only lookups like `GroupReach`: `bool TryFindPlace(Entity member, int locationIndex, out float2 place)` (fallen, its body in that location and not rising); the range to the place is the caller's one comparison, `SkillReach.IsInRange`. `SkillHits` asks it, and so do Task 4's picks: `InvalidTarget` unless the target is a member of the user's group with such a place; `OutOfRange` past `Range` from the user's edge to it. The impact creates `ReviveRequest { Entity Character; int Percent; }`.
+- `FallenBody` gains `uint RiseTick` (0: it lies) and `int RisePercent`. `ReviveSystem` (`SimCommandGroup`, `[UpdateAfter(typeof(RejoinGroupSystem))]`, `[UpdateBefore(typeof(ObserveGroupSystem))]`; it never names `HealGroupSystem`, a test tool absent from a release build, which gets `[UpdateBefore(typeof(ReviveSystem))]` itself): requests by the character's `PersistentId`, then the higher percent; a body that still lies gets `RiseTick` = tick + `SimConfig.RiseTicks` (10) and raises a `RiseEvent { Character, LocationIndex, Position }` (`SimEvent`); a body whose `RiseTick` has come becomes the character's unit at its place, with home at the entry, through `FallenMembers.Raise` and `UnitFactory`, with `Rejoining` enabled. Until then it is fallen for every rule.
+- `UnitFactory.AddUnitComponents` takes the `health` and `mana` to start with instead of the maxima; `EntryFormation` and `CreateEnemy` pass the full ones, `ReviveSystem` max × percent / 100, at least 1 health. Placing one character (class, radius, collider, `AddUnitComponents`) becomes one method of `EntryFormation` that `Place` and `ReviveSystem` both call.
+- Tooltip: "Raises a dead member of the group with 30% of health and mana".
+
+- [ ] **Step 1: Write the failing tests:** `ReviveTests.RisesWhereItLay_AfterRiseTicks`, `HealthAndMana_ShareOfMax`, `HigherLevel_MoreHealth`, `WhileRising_NotAUnit_CantBeHit`, `BodyGone_GroupMemberAgain`, `OtherGroupsBody_InvalidTarget`, `OtherLocation_InvalidTarget`, `OutOfRange_NothingSpent`, `AcrossWall_Works`, `RaiserHitDuringCast_StillLands`, `MoveOrderDuringCast_Cancelled`, `TwoCasts_SameTick_OneRise_SecondWasted`, `RejoinDuringCast_Wasted`, `RejoinDuringRise_ArrivesAtEntryOnce`, `RecallDuringRise_NothingLeft`, `RaiserDiesDuringRise_StillRises`, `UnitsOnBody_PushedApart_NobodyInWall`, `RaisedNearGroup_FirstInOrder_LeadsAtOnce`, `RaisedFarFromGroup_WalksBackFirst`, `EnemyItHadHit_HasForgottenIt`, `WorkingStance_WorksWithManaForOneDrain`, `SleepingStance_SleepsOn`, `HigherLevel_OnlyReviveChanges_Bakes`, `Cooldowns_Kept`, `DiesAgain_RejoinDelayAnew`, `SavedWhileRising_LoadsDead`, `SameSeed_SameResult`; the bake refusals; the tooltip.
+- [ ] **Step 2:** Implement as above.
+- [ ] **Step 3:** The affected tests and checks (`SystemOrderTests` too).
+- [ ] **Step 4:** `docs/design/characters-and-progression.md` (Death: the ways back), `combat.md` (Hit timing: a target that is dead), `skills.md` (mana after a raise; the values a raise may change), `world-and-locations.md` (how long a body lies), `interface-bars-and-panels.md` (the tooltip's lines); `dots-guidelines.md` ("Order and tick": revive between heal group and observe), `guidelines/tick.md`, `requests.md`, `systems.md` (`FallenReach`), `content.md`, `locations-and-groups.md` (`RejoinRaise` is no longer the one way back to life in a location). Commit `feat: resurrection`.
+
+### Task 4: raising by hand and on autobattle, and the scroll
+
+**Reviewers:** architecture, design, performance
+**Read:** design combat.md (Autobattle), skills.md (The skill bar), items-and-enhancement.md, economy.md; guidelines systems, items, content, testing
+
+**Files:**
+- Modify: `Sim/Content/ConsumableTrigger.cs` (`FallenMember = 30`), `ItemContentBuilder.cs`, `Sim/AI/LoopedSkills.cs`, `CharacterDecisionSystem.cs`, `DecisionContext.cs`, `RaiseTargets.cs` (new), `ManualOrders.cs` (a skill's target and an item's), `HandUseRefusal.cs`, `UI/Common/ContentFacts.cs`.
+- Content: use skill `read_resurrection` (magic, `FallenAlly`, range 2, impact 0, cooldown 600, `RevivePercent` 30), consumable `resurrection_scroll` (200 gold, stack 20, trigger `FallenMember`), in `general_store`; the catalog.
+- Test: `Tests/EditMode/AI/AutobattleReviveTests.cs` (new), `Content/ItemContentTests.cs`, `AI/HandUseTests.cs`.
+
+**Interfaces:**
+- Consumes: Task 3's `FallenReach.TryFindPlace`; whether the place is in range is `SkillReach.IsInRange` of the user's body, as `SkillHits` asks it.
+- By hand: `RaiseTargets.PickByHand` takes the fallen member the aim names (`AimKind.Unit`) while it is valid and in range, also one being raised; else the nearest body of the group in range that nobody raises, and with every one being raised the nearest of them (ties by `PersistentId`); none: "Nobody to raise in range." Nobody walks to a body on a use by hand.
+- Produces: `LoopedSkills` raises, with a looped skill or scroll that can be used now, the first member in the group's order whose body lies in its range, isn't rising and isn't being raised: no living member of the group has an enabled swing or an enabled intent of this tick with a `Revives` skill on it (both keep their old values when disabled). `LoopedSkills.TryFindBodyToWalkTo(Entity character, …, out float2 place)`: with such a slot and no body in range, the first in order within the character's `SearchRadius` that it can walk to, skipping one that rises or is being raised by the same test as in range; asked by `Decide` before loot, and only while `IsEnemyNear` is false; the walk stops within the range of the slot. The scan is `Sim/AI/RaiseTargets.cs`. A body whose path search failed is dropped into `DroppedTarget` as an unreachable enemy is (its entries renamed `Entries`/`DroppedEntry.Target`; the drop moved from `AutobattleTargets` to `DecisionContext`).
+- A consumable's use skill may be `FallenAlly`, with the trigger `FallenMember` and no other; used by hand it picks its target as a skill does. A refused scroll is not used up.
+
+- [ ] **Step 1: Write the failing tests:** `Autobattle_BodyInRange_RaisedInFight`, `Autobattle_GroupOrder_LeaderFirst`, `Autobattle_TwoHealers_OneBody_OnlyOneCasts`, `Autobattle_TwoHealers_TwoBodies_OneEach`, `Autobattle_FarBodyBeingRaised_NobodyElseWalks`, `HandUse_NamedBody`, `HandUse_NearestBody`, `HandUse_NoBody_SaysSo`, `Autobattle_FarBody_NoEnemyNear_WalksAndRaises`, `Autobattle_FarBody_EnemyNear_Fights`, `Autobattle_BodyUnreachable_FightsOn`, `Autobattle_SkillCoolingDown_DoesNotWalk`, `Autobattle_NotLooped_NotUsed`, `Autobattle_NoScrollLeft_SlotSkipped`, `Scroll_AnyClass_RaisesAtOnce_OneUsedUp`, `Scroll_NoBody_KeptAndSaysSo`, `Scroll_OwnCooldown`, `Autobattle_FarBody_BeforeLoot`; the bake refusals (`Items/ConsumableTests.cs`).
+- [ ] **Step 2:** Implement as above.
+- [ ] **Step 3:** The affected tests and checks.
+- [ ] **Step 4:** `docs/design/combat.md` (Autobattle), `characters-and-progression.md` (Death: autobattle sees a body), `interface-and-graphics.md` (Controls: a consumable used on a body), `skills.md`, `items-and-enhancement.md`, `economy.md` if it lists the store. Commit `feat: raising by hand and on autobattle, the resurrection scroll`.
+
+### Task 5: rising on the screen, a body under the cursor, the taunt's wave on the ground
+
+**Reviewers:** architecture, performance, ui
+**Read:** design character-graphics.md (Dead characters' bodies), interface-and-graphics.md (Controls, hit effects); architecture presentation-units-and-world.md, presentation-input-and-settings.md; guidelines presentation-rules, testing
+
+**Files:**
+- Modify: `Presentation/Units/Bodies.cs`, `UnitAnimator.cs`, `ClipPlayer.cs`, `UnitViews.cs` (a raiser turns to the body), `Hits/CombatEvents.cs`, `Hits/HitEffects.cs`, `HitEffectClips.cs` (`Rise`, with the other lights in `PresentationConfig.HitEffects`), `ContentAssets/SkillAsset.cs` (`IsAreaOnGround`), `ContentAssetIndex.cs`, `Presentation/Input/WorldPointer.cs` (`TryPickBody`, apart from `Pick`, so `PointerHit` and `WorldInput` stay as they are), `Aiming.cs` (`AimAtEnemy` names bodies too, so it becomes `AimAtUnit`, and takes an item's skill through `ContentBlob.UsedSkill`), `UI/BottomBar/BottomBarController.cs` (its caller), `Tests/PlayMode/ScreenshotTour.cs`.
+- Content: `taunt` (`IsAreaOnGround`), the config's `Rise` clip.
+- Test: `Presentation/BodiesTests.cs`, `HitEffectsTests.cs`, `CombatEventsTests.cs`, `ClipPlayerTests.cs`, `UnitViewsTests.cs`, `AimingTests.cs`, `Content/HitArtImportTests.cs`, `ContentUiFieldsTests.cs`.
+
+**Interfaces:**
+- Consumes: `FallenBody.RiseTick`, `RiseEvent`, `AimKind.Unit` with a fallen member.
+- Produces: a rising body plays its die clip backward so that it stands when the unit appears, which then faces as the body did, without a blink between the two; the clip `Rise` plays once at the body's place on a `RiseEvent`. A press of a slot with a `FallenAlly` skill or scroll sends the body whose drawn bounds hold the cursor (the front one of several, the watched group's only, none that already gets up). Bodies still can't be selected or clicked otherwise.
+- The taunt's wave lies on the ground, under loot, shadows, units and bodies (Yura, 2026-12-23): a skill's area with the presentation field `IsAreaOnGround` (off by default) is drawn on `GroundLayer` at `AimOrder`; no order is added or renumbered. The other areas stay over the units.
+
+- [ ] **Step 1: Write the failing tests:** `RisingBody_PlaysDieBackward`, `RiseEnds_UnitStandsSameFacing`, `RejoinDuringRise_BodyGone`, `RiseClip_AtBody`, `FirstSeenRising_RightFrame`, `CursorOnBody_NamesMember`, `CursorOnBody_ScrollSlot_NamesMember`, `CursorOnOtherGroupsBody_None`, `Raiser_TurnsToBody`; `RaisedWhileFalling_FallsOn_ThenGetsUp`, `CursorOnRisingBody_NamesTheOneBehind`, `AreaOnGround_UnderLootAndUnits`, `PooledView_ItsOwnLayerEachTime`, `TauntWave_OnTheGround_NoOther`.
+- [ ] **Step 2:** Implement as above; a tour stop with a member getting up.
+- [ ] **Step 3:** The affected tests and checks.
+- [ ] **Step 4:** `docs/design/character-graphics.md`, `interface-and-graphics.md`, `combat.md`, `characters-and-progression.md`; `presentation-units-and-world.md`, `presentation-input-and-settings.md`, the guidelines. Commit `feat: rising on the screen`.
+
+### Task 6: the healer's first version
+
+**Reviewers:** architecture, design, ui
+**Read:** design characters-and-progression.md (Classes), combat.md (Heals, Autobattle), skills.md, items-and-enhancement.md; guidelines systems, content, testing
+
+**Files:**
+- Modify: the skill content chain with `SkillLevelEntry.cs` (`HealMagicPercent`), `CombatRules.cs` (`CalculateHeal`), `SkillHits.cs`, `LoopedSkills.cs` (`TryFindAllyInNeed`), `UI/Common/ContentFacts.cs`.
+- Content: class `healer` (not a starter; the mage's stats but 80 health +8; the warrior's body and look; basic attack `slash`, `HoldsBackBasicAttack`; `StartingGear` `wooden_wand`, `cloth_armor`; known from the hire, in this order: `heal`, `resurrection`, `holy_bolt`). `heal` (magic, `Ally`, range 5, 150/180/210% of magic attack, impact 8, cooldown 30, 15 mana; levels 2 and 3 at character level 4 and 7 for 400 and 1000 gold). `holy_bolt` (range 5, 70/80/90% magic, no mana, cooldown 15, impact 3, speed 10, "Shoots a bolt of light"; levels 2 and 3 at character level 3 and 6 for 200 and 600 gold). All three need a wand. Item `wooden_wand` (one-handed `Wand`, rank 0, 300 gold, +4 magic attack), in `general_store`. The catalog.
+- Test: `Integration/HealerTests.cs` (new), `Combat/CombatRulesTests.cs`, `AI/CharacterAITests.cs`, `Content/ItemContentTests.cs`, `Content/ContentUiFieldsTests.cs` (its fixed lists: the shot `holy_bolt`, the class `healer`), `UI/ContentFactsTests.cs`, `UI/Tavern/TavernControllerTests.cs`.
+
+**Interfaces:**
+- Produces: `HealMagicPercent` (int, a value of each level, at least 0; part of `Heals` and of the shape a raise keeps, a change in `RejectUnchanged`): the heal is `HealAmount` + max health × `HealPercent` / 100 + the user's magic attack at the impact × `HealMagicPercent` / 100, at least 1.
+- `TryFindAllyInNeed`: of the members in range that a healing skill is wanted on, the one with the lowest health share (ties by `PersistentId`, `HandUseTarget`'s comparison, shared); for an ally skill that doesn't heal, the first in the group's order as before.
+- Tooltip: "Restores 150% of magic attack as health".
+
+- [ ] **Step 1: Write the failing tests:** `Heal_GrowsWithMagicAttack`, `Heal_OnlyMagicPercentRaised_Bakes`, `Heal_AllThreePartsAddUp`, `Potion_Unchanged`, `Autobattle_HealsMostWounded_NotFirst`, `Autobattle_EachMembersOwnThreshold`, `HealerContent`, `Healer_NotAStarter`, `Hire_Healer_ThreeSkillsLooped_InOrder`, `Healer_HealsBeforeRaising`, `Healer_KeepsDistance`, `Healer_WithoutWand_AttacksByHand`, `Tavern_ListsHealer`, `Group_WithHealer_RaisesItsWarrior` (integration); the bake refusals; the tooltip.
+- [ ] **Step 2:** Implement as above; a tour stop with the healer.
+- [ ] **Step 3:** The affected tests and checks.
+- [ ] **Step 4:** `docs/design/characters-and-progression.md` (the mage is no longer the only one with a magic defense of its own), `combat.md` (Heals; which classes hold the basic attack back), `skills.md`, `items-and-enhancement.md`, `interface-bars-and-panels.md` (the tooltip's lines). Commit `feat: the healer's first version`.
+
+### Task 7: the art (cloud)
+
+**Reviewers:** none of its own; the imports are reviewed with Tasks 1 to 6.
+
+Runs first, on `plan06-m7-taunt-resurrection-art`, by the repo's scripts and the skill `pit-pixel-art`. Effects, sheets of frames in `Hits/`: `taunt_wave` (a ring that runs outward on the ground to 4.3 tiles from the center), `rise` (a soft light over a lying body, about 1 s), and the mark `taunt_mark` (one small red sprite). Projectile `holy_bolt`. Gear sheets `wooden_wand` and `wooden_wand_offhand`, all clips. Icons 32×32: `taunt`, `heal`, `resurrection`, `holy_bolt`, `wooden_wand`, `resurrection_scroll`; the effect icon `taunted` (10×10) and the class icon `healer` (16×16).
+
+### M7 end
+
+As M6's: the whole-PR review (architecture, design, performance, ui), its fixes as `fix: milestone review findings`; on the PC, once: the speed tests, the full PlayMode suite, the tour (the full EditMode suite runs on GitHub with each push); the Status line, `roadmap.md` and the design README last; Yura's go before merge.
+
+---
+
+## M8 — outline
+
+It is detailed with Yura before it starts (Yura, 2026-12-20): the questions below are asked then, the answers recorded in `docs/design/`, and the milestone's tasks written into this file. The task list is a first cut.
+
+From earlier milestones, for what comes later:
+
+- From M5, for the first buff that launches projectiles (the ice spikes, Plan 07): the launch (`Launch` and its archetype) is private to `SkillImpactSystem`. Move it to one shared struct, and let the tests that build a projectile by hand (`GameScenes`, `StressTests`, `ProjectileViewsTests`) use it.
+- From M4, for the first support skill that restores mana (Plan 07): an Ally skill used by hand picks the member with the lowest health share (`HandUseTarget.PickAlly`), whatever the skill does; one that restores mana should pick by the mana share. No shipped skill restores an ally's mana yet.
+- Enemy chunk capacity: M8's stun adds state to every enemy, as M7's `DamageDealt` does. A chunk must still hold 16 enemies (a test from M7 Task 1); if it doesn't, `ActionIntent.Aim` and `Swing.Aim` could keep only a place and a flag, since their `Unit` is never set: 16 bytes back.
 
 ### M8 — stun, knockback and charge
 

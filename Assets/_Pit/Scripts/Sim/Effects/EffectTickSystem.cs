@@ -2,6 +2,7 @@ using System;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -16,7 +17,8 @@ namespace Pit.Sim.Effects
     /// that source is a living unit in the ticking unit's location (otherwise the hit has no source, so its kill
     /// credits nobody); ActiveEffect.Source itself never changes, so a source that comes back is credited again. An
     /// effect that runs out is removed together with its stat modifiers; an endless one (ActiveEffect.Endless, a toggle's) is
-    /// never counted down. Runs on the main thread so the damage requests exist for ApplyDamageSystem later in the same tick.
+    /// never counted down; a taunt that no longer holds (TauntRule) is removed at once in the same way, before it is counted
+    /// down. Runs on the main thread so the damage requests exist for ApplyDamageSystem later in the same tick.
     /// </summary>
     [UpdateInGroup(typeof(SimActionGroup))]
     [UpdateAfter(typeof(SkillImpactSystem))]
@@ -46,6 +48,7 @@ namespace Pit.Sim.Effects
             var rules = SystemAPI.GetSingleton<EffectRules>();
             bool isSecondTick = rules.IsSecondTick(tick, SystemAPI.GetSingleton<SimConfig>().TicksPerSecond);
             var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
+            var taunts = new TauntRule(living, SystemAPI.GetComponentLookup<Fallen>(true), SystemAPI.GetBufferLookup<ActiveEffect>(true), content);
             var commands = new EntityCommandBuffer(Allocator.Temp);
 
             foreach (var (effects, modifiers, unit) in SystemAPI.Query<DynamicBuffer<ActiveEffect>, DynamicBuffer<StatModifier>>()
@@ -53,7 +56,7 @@ namespace Pit.Sim.Effects
                          .WithPresent<StatsDirty>()
                          .WithEntityAccess())
             {
-                if (TickEffects(unit, effects, modifiers, content, rules, isSecondTick, living, ref commands))
+                if (TickEffects(unit, effects, modifiers, content, rules, tick, isSecondTick, living, taunts, ref commands))
                 {
                     SystemAPI.SetComponentEnabled<StatsDirty>(unit, true);
                 }
@@ -63,15 +66,24 @@ namespace Pit.Sim.Effects
             commands.Dispose();
         }
 
-        /// <summary>Ticks every effect of one unit in order; returns true when one ran out.</summary>
-        private bool TickEffects(Entity unit, DynamicBuffer<ActiveEffect> effects, DynamicBuffer<StatModifier> modifiers, BlobAssetReference<ContentBlob> content, in EffectRules rules, bool isSecondTick, in LivingUnits living, ref EntityCommandBuffer commands)
+        /// <summary>Ticks every effect of one unit in order; returns true when one ran out or no longer holds.</summary>
+        private bool TickEffects(Entity unit, DynamicBuffer<ActiveEffect> effects, DynamicBuffer<StatModifier> modifiers, BlobAssetReference<ContentBlob> content, in EffectRules rules, uint tick, bool isSecondTick, in LivingUnits living, in TauntRule taunts, ref EntityCommandBuffer commands)
         {
-            bool expired = false;
+            bool hasEnded = false;
             int i = 0;
             while (i < effects.Length)
             {
                 var effect = effects[i];
-                int damagePerSecond = isSecondTick ? rules.ScaleByPower(DamagePerSecond(content, effect.EffectId), effect.PowerPercent) : 0;
+                // Below 0 for an effect missing from content (e.g. removed since a save): it does nothing, but still runs out.
+                int index = content.Value.FindEffect(effect.EffectId);
+                if (index >= 0 && content.Value.Effects[index].IsTaunt && !taunts.Holds(effect, ref content.Value.Effects[index], unit, tick))
+                {
+                    Remove(i, effects, modifiers);
+                    hasEnded = true;
+                    continue;
+                }
+
+                int damagePerSecond = isSecondTick && index >= 0 ? rules.ScaleByPower(content.Value.Effects[index].DamagePerSecond, effect.PowerPercent) : 0;
                 if (damagePerSecond > 0)
                 {
                     var request = commands.CreateEntity(_damageArchetype);
@@ -93,19 +105,19 @@ namespace Pit.Sim.Effects
                     continue;
                 }
 
-                effects.RemoveAt(i);
-                new StatModifierEditor(modifiers).RemoveModifiersOf(effect.EffectId);
-                expired = true;
+                Remove(i, effects, modifiers);
+                hasEnded = true;
             }
 
-            return expired;
+            return hasEnded;
         }
 
-        /// <summary>0 for an effect missing from content (e.g. removed since a save), so it still runs out.</summary>
-        private int DamagePerSecond(BlobAssetReference<ContentBlob> content, ContentId effectId)
+        /// <summary>The effect at the index leaves the unit together with its modifiers.</summary>
+        private void Remove(int index, DynamicBuffer<ActiveEffect> effects, DynamicBuffer<StatModifier> modifiers)
         {
-            int index = content.Value.FindEffect(effectId);
-            return index < 0 ? 0 : content.Value.Effects[index].DamagePerSecond;
+            var effectId = effects[index].EffectId;
+            effects.RemoveAt(index);
+            new StatModifierEditor(modifiers).RemoveModifiersOf(effectId);
         }
     }
 }

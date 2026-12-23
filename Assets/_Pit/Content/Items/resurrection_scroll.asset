@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
+  m_Name: resurrection_scroll
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Resurrection scroll
+  Description: Read beside a dead member of the group, it calls them back to life at once.
+  Icon: {fileID: 21300000, guid: 5df78d5dfe22cab43b2702469c774cca, type: 3}
+  Kind: 20
+  MaxStack: 20
+  Price: 200
+  IsSellable: 1
+  Rarity: 0
+  Equipment: 0
+  Weapon: 0
+  Armor: 0
+  Rank: 0
+  Modifiers: []
+  MaxEnhancementLevel: 0
+  EnhancementModifiers: []
+  ScrollCategory: 0
+  ScrollType: 0
+  UseSkill: {fileID: 11400000, guid: 1be4b961b5d24ff9b269759a7c888634, type: 2}
+  UseTrigger: 30
+  EffectPriority: 1

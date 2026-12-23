@@ -151,6 +151,11 @@ namespace Pit.Presentation
         public Vector2 HealthBarSize;
         [Tooltip("Gap between the top of the body and the bar, in screen tiles.")]
         public float HealthBarOffset;
+        [Tooltip("Gap under the sign of an effect (EffectAsset.Mark) over a unit's head, in screen tiles: from the top of the health bar while it is shown, else from the top of the body.")]
+        [Min(0f)]
+        public float MarkOffset;
+        [Tooltip("Order of those signs within the overlay layer: over the health bars, which are at order 0, and below LootLabelOrder.")]
+        public int MarkOrder;
         [Tooltip("Left Alt released within this time, with nothing else pressed meanwhile, is a tap: it switches the field's details (every health bar, the names of the loot) on or off; held longer it only shows them until it is released (seconds of real time).")]
         [Min(0f)]
         public float DetailsTapSeconds;
@@ -180,7 +185,7 @@ namespace Pit.Presentation
         public int LootLabelSpacing;
         [Tooltip("The plate behind a name; dark, so every rarity's color reads on it.")]
         public Color LootLabelPlateColor;
-        [Tooltip("Order of the plates within the overlay layer, their names one above: over the health bars, which are at order 0, and below NumberOrder.")]
+        [Tooltip("Order of the plates within the overlay layer, their names one above: over the effects' signs (MarkOrder) and below NumberOrder.")]
         public int LootLabelOrder;
 
         [Header("Paths")]
@@ -233,7 +238,7 @@ namespace Pit.Presentation
         [Tooltip("The points of a circle, and of a cone with its tip: more are rounder.")]
         [Min(8)]
         public int AimSegments = 8;
-        [Tooltip("Order of the aimed skill's shape on the ground layer: above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over it. It is drawn with PathMaterial.")]
+        [Tooltip("Order on the ground layer of the aimed skill's shape and of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave): above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape is drawn with PathMaterial.")]
         public int AimOrder;
 
         [Header("Texts on the field")]
@@ -305,9 +310,9 @@ namespace Pit.Presentation
         public float CritRecoilScale;
 
         [Header("Hit effects")]
-        [Tooltip("The trails, stars, blood, dust and the heal's light.")]
+        [Tooltip("The trails, stars, blood, dust and the lights of a heal and a rise.")]
         public HitEffectClips HitEffects = new HitEffectClips();
-        [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails and the heal's light one above, the stars two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it, orders 1 and 2) and the numbers (NumberOrder).")]
+        [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails, areas and the lights of a heal and a rise one above, the stars two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it) and the numbers (NumberOrder).")]
         public int HitEffectOrder;
         [Tooltip("Where on the one who is hit the star and the blood are: this share of the height of its look's first idle frame, from its feet.")]
         [Range(0f, 1f)]

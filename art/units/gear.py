@@ -275,6 +275,24 @@ def draw_staff(canvas, pose, clip, i, seed, off_hand=False):
         canvas.cut(ellipse(hand[0], hand[1] + 0.4, 2.3, 1.9))
 
 
+BIRCH = Material((226, 206, 174), (188, 162, 126), (142, 114, 86), (92, 70, 54), grain=0.08)
+GOLDEN_BEAD = Material((255, 246, 196), (244, 206, 112), (206, 150, 60), (150, 100, 44), grain=0.0)
+
+
+def draw_wand(canvas, pose, clip, i, seed, off_hand=False):
+    """The wooden wand: a short pale twig held at its end as a sword is, a golden bead at its tip in a curled shoot."""
+    dx, dy = _dir((OFF_ANGLE if off_hand else MAIN_ANGLE)[clip][i])
+    hand = pose.hand_f if off_hand else pose.hand_n
+    hx, hy = hand[0], hand[1] + 0.4
+    px, py = -dy, dx
+    at = lambda t, s=0.0: (hx + dx * t + px * s, hy + dy * t + py * s)
+    canvas.part(capsule([at(-3.0), at(1.6)], 0.9), GRIP, seed)
+    canvas.part(capsule([at(1.8), at(5.6, 0.5), at(9.4, -0.3)], 0.95, 0.75), BIRCH, seed + 1)
+    canvas.part(ellipse(*at(11.6), 1.7, 1.7), GOLDEN_BEAD, seed + 2)
+    canvas.part(capsule([at(9.4, -0.3), at(11.0, -2.2), at(13.4, -1.6)], 0.5), BIRCH, seed + 3, outline=False)
+    canvas.finish()
+
+
 def draw_shield(canvas, pose, clip, i, seed):
     """A round wooden shield on the far arm, in front of the body: planks, an iron rim and boss."""
     cx, cy = pose.hand_f[0] + 0.6, pose.hand_f[1] - 2.0

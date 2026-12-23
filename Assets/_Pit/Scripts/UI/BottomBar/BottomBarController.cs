@@ -136,8 +136,9 @@ namespace Pit.UI.BottomBar
         /// ready, which says how long it still cools down, also when it lacks only mana, which comes back meanwhile. One that
         /// can't be used anyway is sent, for the simulation to say why. A skill that goes to a place is aimed first
         /// (<see cref="Aiming"/>), and the same slot again strikes at the cursor, over the field only
-        /// (<see cref="AimedStrike"/>); any other goes at once, a skill used on enemies at the one under the cursor, and a skill
-        /// aimed meanwhile stays aimed. A toggle is switched instead, also on autobattle and in the hub.
+        /// (<see cref="AimedStrike"/>); any other goes at once, a skill used on enemies at the one under the cursor, one that
+        /// raises (a scroll's too) at the body under it, and a skill aimed meanwhile stays aimed. A toggle is
+        /// switched instead, also on autobattle and in the hub.
         /// </summary>
         public void UseSlot(int place)
         {
@@ -160,7 +161,7 @@ namespace Pit.UI.BottomBar
             }
             else if (slot.SecondsLeft == 0 || slot.Availability == SkillAvailability.Blocked)
             {
-                _orders.UseSlot(Shown.Character, index, slot.Content, _aiming.AimAtEnemy(slot.Content));
+                _orders.UseSlot(Shown.Character, index, slot.Content, _aiming.AimAtUnit(slot.Content));
             }
             else if (_orders.TakesOrders(Shown.Character))
             {

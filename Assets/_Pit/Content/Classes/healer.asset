@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de68149687796c94ca5ca64405685419, type: 3}
+  m_Name: healer
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ClassAsset
+  DisplayName: Healer
+  Icon: {fileID: 21300000, guid: 30d89c01c2909b24b9ae9028e5c3c6c7, type: 3}
+  IsStarter: 0
+  BaseStats:
+    MaxHp: 80
+    Attack: 8
+    Defense: 2
+    DebuffResist: 0
+    AttackSpeed: 100
+    MoveSpeed: 100
+    BasicCritChance: 50
+    BasicCritPower: 200
+    PhysicalCritChance: 50
+    PhysicalCritPower: 200
+    MagicCritChance: 50
+    MagicCritPower: 200
+    CastSpeed: 100
+    MagicAttack: 16
+    MagicDefense: 2
+    MaxMana: 120
+    HpRegen: 0
+    ManaRegen: 0
+    ShotRange: 0
+  GrowthPerLevel:
+    MaxHp: 8
+    Attack: 1
+    Defense: 1
+    DebuffResist: 0
+    AttackSpeed: 0
+    MoveSpeed: 0
+    BasicCritChance: 0
+    BasicCritPower: 0
+    PhysicalCritChance: 0
+    PhysicalCritPower: 0
+    MagicCritChance: 0
+    MagicCritPower: 0
+    CastSpeed: 0
+    MagicAttack: 2
+    MagicDefense: 1
+    MaxMana: 6
+    HpRegen: 0
+    ManaRegen: 0
+    ShotRange: 0
+  BodyRadius: 0.3
+  Look:
+    Idle:
+      Frames:
+      - {fileID: -1396468760, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1397312736, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1519443969, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1524265153, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      FramesPerSecond: 4
+    Walk:
+      Frames:
+      - {fileID: 1041517830, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1201600162, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1441803965, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 641280153, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -760679289, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -1571916438, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      FramesPerSecond: 10
+    Attack:
+      Frames:
+      - {fileID: 780766539, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 474327829, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -1355612569, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1612171706, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -825537039, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      FramesPerSecond: 10
+    Die:
+      Frames:
+      - {fileID: -1366632801, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -492928212, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: 1004867683, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      - {fileID: -1441826487, guid: 120389c1ebe8c944ebf0e8003dd2098b, type: 3}
+      FramesPerSecond: 8
+    AttackHitFrame: 2
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    ShadowWidth: 0.46875
+  BasicAttack: {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
+  HoldsBackBasicAttack: 1
+  Skills:
+  - {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
+  - {fileID: 11400000, guid: aa999fae55aa44d5ba60126c5c74f02c, type: 2}
+  - {fileID: 11400000, guid: dc84362b242d60e49918239e95d515fe, type: 2}
+  - {fileID: 11400000, guid: 46faf265a02443bd8c0c50e49b83c57c, type: 2}
+  Learnable: []
+  StartingGear:
+  - {fileID: 11400000, guid: 7fec406cc27c43cf8d7f6b2be1daec81, type: 2}
+  - {fileID: 11400000, guid: 71d61fafdaada1f4a91f6d64cc3ee873, type: 2}

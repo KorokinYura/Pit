@@ -2,14 +2,15 @@ using System.Collections.Generic;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
+using Pit.Sim.Roster;
 using Unity.Collections;
 using Unity.Entities;
 
 namespace Pit.Presentation.Hits
 {
     /// <summary>
-    /// The newest tick's hits, landed areas, heals and mana restores in the watched location, read once for everything that
-    /// shows them.
+    /// The newest tick's hits, landed areas, heals, mana restores and rises (dead members that start to get up) in the watched
+    /// location, read once for everything that shows them.
     /// They are there on the frame that first sees the tick and gone on the next; in the hub view there are none. An event
     /// lives one tick, so of a frame that ran several ticks only the last one's are seen. The lists are reused: walk them by
     /// index (a foreach over the interface allocates) and keep none of them past the frame. Reads the world only through
@@ -23,10 +24,12 @@ namespace Pit.Presentation.Hits
         private readonly EntityQuery _areaQuery;
         private readonly EntityQuery _healQuery;
         private readonly EntityQuery _manaQuery;
+        private readonly EntityQuery _riseQuery;
         private readonly List<HitEvent> _hits = new List<HitEvent>();
         private readonly List<AreaHitEvent> _areas = new List<AreaHitEvent>();
         private readonly List<HealEvent> _heals = new List<HealEvent>();
         private readonly List<ManaEvent> _restores = new List<ManaEvent>();
+        private readonly List<RiseEvent> _rises = new List<RiseEvent>();
 
         public CombatEvents(World world, WatchedLocation watched, TickClock clock)
         {
@@ -37,6 +40,7 @@ namespace Pit.Presentation.Hits
             _areaQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<AreaHitEvent>());
             _healQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HealEvent>());
             _manaQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ManaEvent>());
+            _riseQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<RiseEvent>());
         }
 
         /// <summary>The hits, damage over time included (<see cref="HitEvent.IsOverTime"/>).</summary>
@@ -51,6 +55,9 @@ namespace Pit.Presentation.Hits
         /// <summary>The mana that came back, regeneration included (<see cref="ManaEvent.IsRegeneration"/>).</summary>
         public IReadOnlyList<ManaEvent> Restores => _restores;
 
+        /// <summary>The dead members that start to get up.</summary>
+        public IReadOnlyList<RiseEvent> Rises => _rises;
+
         /// <summary>Every frame, after the watched location and the tick clock and before what shows the events.</summary>
         public void Sync()
         {
@@ -58,6 +65,7 @@ namespace Pit.Presentation.Hits
             _areas.Clear();
             _heals.Clear();
             _restores.Clear();
+            _rises.Clear();
             if (!_watched.IsLocation || !_clock.IsNewTick)
             {
                 return;
@@ -82,6 +90,11 @@ namespace Pit.Presentation.Hits
             if (!_manaQuery.IsEmptyIgnoreFilter)
             {
                 ReadRestores();
+            }
+
+            if (!_riseQuery.IsEmptyIgnoreFilter)
+            {
+                ReadRises();
             }
         }
 
@@ -129,6 +142,18 @@ namespace Pit.Presentation.Hits
                 if (restore.LocationIndex == _watched.Index)
                 {
                     _restores.Add(restore);
+                }
+            }
+        }
+
+        private void ReadRises()
+        {
+            using var rises = _riseQuery.ToComponentDataArray<RiseEvent>(Allocator.Temp);
+            foreach (var rise in rises)
+            {
+                if (rise.LocationIndex == _watched.Index)
+                {
+                    _rises.Add(rise);
                 }
             }
         }
