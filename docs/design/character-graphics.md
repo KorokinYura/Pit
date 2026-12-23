@@ -52,5 +52,5 @@ How characters and enemies are drawn (the layered sprites, appearance, animation
 
 ## Planned: glowing gear **[Yura, 2026-12-24]**
 
-- At high enhancement levels some items show it: the gear or the weapon glows, the character leaves glowing trails and particles float around it. **[Yura]** Which items, from which levels and how it looks are not decided. **[builder]** Each item glows by itself, so a character's gear is never baked into one sprite; what it costs is measured first (`docs/plans/2026-12-24-drawing-speed.md`, Task 6).
+- At high enhancement levels some items show it: the gear or the weapon glows, the character leaves glowing trails, and particles or a vapor rise around it. **[Yura]** Which items, from which levels and how it looks are not decided. **[builder]** Each item glows by itself, so a character's gear is never baked into one sprite; what it costs is measured first (`docs/plans/2026-12-24-drawing-speed.md`, Task 6).
 - Visual effects on the map are wanted too; which ones is not decided. **[Yura]**

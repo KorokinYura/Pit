@@ -4,13 +4,13 @@
 
 **Status:** Yura agreed to the order and to start (2026-12-24). M1 is detailed and next. M2 and M3 are outlines and wait for Plan 06 M8 and Living world M2 to merge: those were under way when this plan was made and change the same files.
 
-**Goal:** know how fast the built game is, and make the biggest brawl cheaper to draw before more content is laid on top: new classes, gear and locations, and later glowing gear, trails and particles.
+**Goal:** know how fast the built game is, and make the biggest brawl cheaper to draw before more content is laid on top: new classes, gear and locations, and later glowing gear, trails, particles and weather.
 
 **Architecture:** first a way to run the rendered speed tests in a player build, since every number so far comes from the editor's batchmode. Then changes to how the unit layers and the ground reach the renderer, each compared with the code before it and kept only if it is faster. Presentation and tests only, except M3 (movement).
 
 **Tech Stack:** Unity 6.6, URP 2D, Unity Test Framework (its locked version), VContainer.
 
-**Spec:** the roadmap's tech debt (Map tile atlas, Rendered frames with areas on the screen, Repeated path searches, Humanoid crowd draw cost, the prewarming of `HitNumbers` and `HitEffects`), which this plan takes over, and Fewer ground tiles drawn twice, which comes to `main` with Living world M2 (Task 5); `docs/architecture/measurements.md`; `docs/design/character-graphics.md`, Planned: glowing gear.
+**Spec:** the roadmap's tech debt (Map tile atlas, Rendered frames with areas on the screen, Repeated path searches, Humanoid crowd draw cost, the prewarming of `HitNumbers` and `HitEffects`), which this plan takes over, and Fewer ground tiles drawn twice, which comes to `main` with Living world M2 (Task 5); `docs/architecture/measurements.md`; `docs/design/character-graphics.md`, Planned: glowing gear; `docs/design/interface-and-graphics.md`, Planned: weather and night.
 
 ## Why the player comes first
 
@@ -19,7 +19,7 @@ The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreade
 ## Decisions
 
 - **[Yura, 2026-12-24]** Existing slowness is not left to pile up under new features. The order: measure the built game, cheaper drawing, the hitch of the first hits, fewer repeated path searches.
-- **[Yura, 2026-12-24]** Later effects to keep in mind: visual effects on the map; at high enhancement levels of some items glowing gear and weapons, glowing trails behind the character, particles around it.
+- **[Yura, 2026-12-24]** Later effects to keep in mind: visual effects on the map; at high enhancement levels of some items glowing gear and weapons, glowing trails behind the character, particles around it; weather with effects of its own (rain, snow, fog, cloud shadows, night with fireflies: `docs/design/interface-and-graphics.md`, Planned: weather and night). **[builder]** Weather lies over the whole screen and comes on top of a brawl, so the brawl's spare time has to hold both.
 - **[builder; agreed by Yura]** So a character's gear is **not** baked into one sprite: each item must be able to glow alone. The roadmap's last step of "Humanoid crowd draw cost" falls away.
 - **[builder; agreed by Yura]** The aim for the biggest brawl (`WallDenseMap_50Hitting`, tick frames on average, 1920×1080) is about **12 ms** (16.0 to 16.4 in `measurements.md` on 2026-12-23; about 15 in the living world thread's comparison that night, whose entry comes with its branch), to leave room for those effects. An aim, not a ceiling: no test holds it, and `FrameCeilingMs` stays.
 - **[builder]** A change that is not shown to be faster is reverted, and its numbers are written down.
@@ -41,7 +41,7 @@ The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreade
 | Milestone | Branch | What Yura sees |
 |---|---|---|
 | M1: the built game measured | `drawing-speed-m1-player` | The frame times of the built game (a development build, so a little slower than a release) beside the editor's, and no hitch at the first hits |
-| M2: cheaper drawing | `drawing-speed-m2-draws` | The same picture, the biggest brawl nearer to 12 ms; what glow and particles would cost |
+| M2: cheaper drawing | `drawing-speed-m2-draws` | The same picture, the biggest brawl nearer to 12 ms; what glow, particles and weather would cost |
 | M3: fewer path searches | `drawing-speed-m3-paths` | Large fights with archers without spikes. One task, a PR of its own because it changes movement and nothing that is drawn |
 
 ## Review focus
@@ -122,10 +122,12 @@ Starts after Plan 06 M8 (it changes `UnitView`, `UnitViews`, `UnitViewFactory`) 
 - The entry into the field stays under `EntryCeilingMs`.
 - With it comes a printed variant of the brawl whose hits also show area skills' clips, which no rendered test draws today.
 
-### Task 6: What glow and particles would cost (a probe, thrown away)
+### Task 6: What glow, particles and weather would cost (a probe, thrown away)
 
 - 50 characters in full gear in the brawl, each with glowing layers, a trail and particles, drawn in the ways worth comparing; particles for all of them from one system with one common cap, as `HitEffectMax` caps the effects.
 - Bloom over the whole screen beside a glow drawn into the sprites: the cost, and a picture of both for Yura, since bloom may blur the pixel art.
+- Weather, in the same brawl: heavy rain and a blizzard (the most particles), fog and cloud shadows (layers over the whole screen, so the graphics card's time is measured too), each alone, and the worst pair at night together with the glowing gear. Weather particles live around the camera, so their number depends on the screen and not on the map, and they have a cap of their own: a storm must not take the particles away from the gear, nor the other way round.
+- Night decides how glow is drawn: glowing gear and fireflies must shine through the darkness, while units, numbers and the health bars stay readable. So the probe compares a dark layer with the glow drawn above it with URP's 2D lights, and Yura sees a picture of both.
 - The result: numbers, one recommended way, and the design document updated with what Yura picks. The effects themselves are not built here.
 
 ## M3: fewer path searches (outline)
