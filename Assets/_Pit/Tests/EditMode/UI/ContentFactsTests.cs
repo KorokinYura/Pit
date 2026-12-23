@@ -502,8 +502,14 @@ namespace Pit.Tests.UI
             _facts.Skill(aimed, 1, lacksMana: true, shotRange: 10);
             _facts.SkillLevel(whirlwind, 2);
             _facts.NextLevel(whirlwind, 2);
-            _facts.Skill(whirlwind, 1, bonus: bonus);
-            _facts.NextLevel(whirlwind, 1, bonus);
+            // Twice: the first writes the text, the second is the first to compare its key, for which .NET makes each key part's
+            // comparer once per process (EqualityComparer<SkillBonus>.Default).
+            for (int i = 0; i < 2; i++)
+            {
+                _facts.Skill(whirlwind, 1, bonus: bonus);
+                _facts.NextLevel(whirlwind, 1, bonus);
+            }
+
             _facts.Use(item);
             _facts.Effect(effect);
             _facts.Effect(skillEffect, 150);
