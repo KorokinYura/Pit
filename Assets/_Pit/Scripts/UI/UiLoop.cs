@@ -31,6 +31,7 @@ namespace Pit.UI
         private readonly BottomBarController _bar;
         private readonly UiDrag _drag;
         private readonly ConfirmDialog _confirm;
+        private readonly Aiming _aiming;
         private readonly ItemCard _card;
         private readonly CharacterWindowKeys _windowKeys;
         private readonly ContentFacts _facts;
@@ -41,7 +42,7 @@ namespace Pit.UI
         private readonly SelectedSets _selectedSets;
         private readonly ItemTooltip _itemTooltip;
 
-        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, QuestsReader quests, WindowStack windows, GroupPanelController panel, TopBarController top, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, ItemCard card, CharacterWindowKeys windowKeys, ContentFacts facts, BuildingTip buildingTip, TavernOnNewGame newGame, MessageDialog message, SaveMessages messages, SelectedSets selectedSets, ItemTooltip itemTooltip)
+        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, QuestsReader quests, WindowStack windows, GroupPanelController panel, TopBarController top, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, Aiming aiming, ItemCard card, CharacterWindowKeys windowKeys, ContentFacts facts, BuildingTip buildingTip, TavernOnNewGame newGame, MessageDialog message, SaveMessages messages, SelectedSets selectedSets, ItemTooltip itemTooltip)
         {
             _scale = scale;
             _controls = controls;
@@ -53,6 +54,7 @@ namespace Pit.UI
             _bar = bar;
             _drag = drag;
             _confirm = confirm;
+            _aiming = aiming;
             _card = card;
             _windowKeys = windowKeys;
             _facts = facts;
@@ -105,10 +107,14 @@ namespace Pit.UI
             _drag.Sync();
         }
 
-        /// <summary>Esc goes to the first that takes it, the save message first; what is under that stays. When nothing takes it, it opens the settings window (decision 60).</summary>
+        /// <summary>
+        /// Esc goes to the first that takes it, the save message first; what is under that stays. A text field that is typed in
+        /// comes before an aimed skill and the item card: it loses the keyboard to that press whoever else takes it. When
+        /// nothing takes it, it opens the settings window (decision 60).
+        /// </summary>
         private void CloseOne()
         {
-            if (!_message.TryClose() && !_drag.TryCancel() && !_confirm.TryCancel() && !_card.TryClose() && !_controls.TryLeaveField() && !_windows.TryCloseFocused())
+            if (!_message.TryClose() && !_drag.TryCancel() && !_confirm.TryCancel() && !_controls.TryLeaveField() && !_aiming.TryCancel() && !_card.TryClose() && !_windows.TryCloseFocused())
             {
                 _windows.TryOpen(WindowId.Settings);
             }

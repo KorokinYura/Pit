@@ -400,6 +400,7 @@ namespace Pit.Tests.Presentation
         {
             var config = new ShippedPresentation().LoadConfig();
             Assert.That(config.PathOrder, Is.LessThan(config.LootOrder), "below the loot");
+            Assert.That(config.AimOrder, Is.GreaterThan(config.PathOrder).And.LessThan(config.LootOrder), "the aimed skill's shape between them");
             foreach (var asset in new ShippedContent().LoadCatalog().Assets)
             {
                 if (asset is LocationAsset { Map: { } map })
@@ -417,6 +418,23 @@ namespace Pit.Tests.Presentation
                     Assert.That(config.PathOrder, Is.GreaterThan(floor.sortingOrder + blendTiles.Count), $"paths sort above {map.name}'s floor and its blends");
                 }
             }
+        }
+
+        /// <summary>The shipped look of the aimed skill's shape: seen, its inside clearer than its edge, red when blocked, its lines thin.</summary>
+        [Test]
+        public void AimLook_FilledIn()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            Assert.That(config.AimFillColor.a, Is.GreaterThan(0f).And.LessThan(config.AimEdgeColor.a), "the ground shows through");
+            Assert.That(config.AimRangeColor.a, Is.GreaterThan(0f));
+            Assert.That(config.AimBlockedColor.a, Is.GreaterThan(0f));
+            Assert.That(config.AimBlockedColor.r, Is.GreaterThan(config.AimBlockedColor.g * 2f).And.GreaterThan(config.AimBlockedColor.b * 2f), "red");
+            Assert.That(config.AimEdgeWidth, Is.GreaterThan(0f).And.LessThan(0.25f));
+            Assert.That(config.AimRangeWidth, Is.GreaterThan(0f).And.LessThanOrEqualTo(config.AimEdgeWidth), "the thinnest line");
+            // A tile across the screen is 1 by 0.5 units: a line that runs flat is its ground width times sqrt(2) / 4.
+            float pixelsPerUnit = 1080f / (2f * config.MaxZoom);
+            Assert.That(config.AimRangeWidth * Mathf.Sqrt(2f) / 4f * pixelsPerUnit, Is.GreaterThanOrEqualTo(1f), "never less than a pixel at 1080p");
+            Assert.That(config.AimSegments, Is.GreaterThanOrEqualTo(32), "round");
         }
 
         /// <summary>

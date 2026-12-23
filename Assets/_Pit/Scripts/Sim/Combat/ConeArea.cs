@@ -28,6 +28,9 @@ namespace Pit.Sim.Combat
             _side = new float2(cos, sin);
         }
 
+        /// <summary>From its direction to each side, in radians.</summary>
+        public float HalfAngle => math.atan2(_side.y, _side.x);
+
         /// <summary>The body touches the sector: its center is inside, or its edge lies over the arc, a side or the tip.</summary>
         public bool Overlaps(in UnitBody body)
         {

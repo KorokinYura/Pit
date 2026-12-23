@@ -694,6 +694,35 @@ namespace Pit.Tests.PlayMode
             Shoot("59-mage-fireball");
         }
 
+        /// <summary>
+        /// The hero as a character of the content's first class with a cone, aiming it to the right with enemies around; nothing
+        /// is used. Staged as <see cref="Areas"/>.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AimCone()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, HasCone, "a class with a cone");
+            SetMana(hero, 100);
+            yield return StageFight(hero);
+            yield return Aim(hero, SkillWith(SkillTarget.EnemiesInCone), OnScreen(1.2f, 0.4f));
+            Shoot("60-aim-cone");
+        }
+
+        /// <summary>The hero of <see cref="MageFireball"/> aiming that shot at a place among enemies; nothing is used.</summary>
+        [UnityTest]
+        public IEnumerator AimCircle()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            SetMana(hero, 100);
+            yield return StageFight(hero);
+            yield return Aim(hero, BurstOf(hero), OnScreen(1.6f, 0f));
+            Shoot("61-aim-circle");
+        }
+
         /// <summary>A character with each weapon of the content that shoots (the bows) up from the hero, the camera as close as it goes; all is put back after.</summary>
         [UnityTest]
         public IEnumerator Bows()
@@ -1551,6 +1580,65 @@ namespace Pit.Tests.PlayMode
             }
 
             return false;
+        }
+
+        /// <summary>It knows a cone at the start or can learn one.</summary>
+        private bool HasCone(ref ContentBlob content, ref ClassBlob characterClass)
+        {
+            for (int i = 0; i < characterClass.SkillIds.Length; i++)
+            {
+                if (content.Skills[content.FindSkill(characterClass.SkillIds[i])].Target == SkillTarget.EnemiesInCone)
+                {
+                    return true;
+                }
+            }
+
+            for (int i = 0; i < characterClass.Learnable.Length; i++)
+            {
+                if (content.Skills[content.FindSkill(characterClass.Learnable[i].SkillId)].Target == SkillTarget.EnemiesInCone)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// The hero, on manual control among enemies, aims a skill of its bar at a place beside it. The picture is taken
+        /// before the next frame draws, in which the mouse, wherever it is, moves the aim.
+        /// </summary>
+        private IEnumerator Aim(Entity hero, ContentId skill, float2 offset)
+        {
+            var entityManager = _game.World.EntityManager;
+            var previous = entityManager.GetComponentData<Control>(hero);
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    entityManager.SetComponentData(hero, previous);
+                }
+            };
+            entityManager.SetComponentData(hero, new Control { Mode = ControlMode.Manual });
+            SpawnSturdyEnemies(hero, RingOfEnemies(1.7f));
+            // The new ones are drawn, and the physics knows them.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            yield return Frames(2);
+
+            var bar = entityManager.GetBuffer<SkillBarSlot>(hero, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            int place = Array.FindIndex(bar, slot => slot.SkillId == skill);
+            Assert.That(place, Is.GreaterThanOrEqualTo(0), "the skill is on the bar");
+            var container = _game.Container;
+            var aiming = container.Resolve<Aiming>();
+            aiming.Begin(hero, place, bar[place]);
+            var watched = container.Resolve<WatchedLocation>();
+            var local = entityManager.GetComponentData<LocalTransform>(hero).Position.xy - watched.Origin + offset;
+            var scene = container.Resolve<PresentationScene>();
+            aiming.Point(scene.Camera.WorldToScreenPoint(scene.ViewRoot.TransformPoint(container.Resolve<IsoProjection>().ToView(local))), isOverUi: false);
+            yield return null;
+            Assert.That(aiming.IsOn, Is.True, "still aimed: the skill can be used");
+            Assert.That(container.Resolve<AimShape>().IsShown, Is.True, "its shape");
         }
 
         /// <summary>A shot with an area of its own.</summary>

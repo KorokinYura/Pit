@@ -1,6 +1,7 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Skills;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Entities;
@@ -10,7 +11,8 @@ namespace Pit.Sim.AI
     /// <summary>
     /// Whether SkillUsability refuses a skill-bar slot used by hand, and the words the player reads for it: the one place
     /// of the words for the swing start's refusals (those for unmet requirements are SkillRequirements.NotMet, which a
-    /// toggle's switch says too), asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
+    /// toggle's switch says too, and those for too little mana Mana.NotEnough; the bottom bar says both when an aiming ends),
+    /// asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
     /// ManualOrders takes <see cref="Unusable"/>, <see cref="StrongerEffect"/> and <see cref="NoClearLine"/> from here too: the
     /// last two for what SkillHits.CollectStartTargets refuses once the target is picked and SkillUsability never returns.
     /// </summary>
@@ -69,7 +71,7 @@ namespace Pit.Sim.AI
                     return true;
 
                 case SkillUseResult.NoMana:
-                    reason = "Not enough mana.";
+                    reason = Mana.NotEnough;
                     return true;
 
                 case SkillUseResult.RequirementsNotMet:

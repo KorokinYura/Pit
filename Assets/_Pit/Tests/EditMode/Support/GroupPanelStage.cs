@@ -76,6 +76,8 @@ namespace Pit.Tests.Support
                 _rig = new PresentationRig(Settings);
                 var projection = new IsoProjection(_rig.Scene);
                 var units = _rig.CreateUnitViews(Sim, Watched, Clock, projection, out _bodies);
+                BarOrders = new CharacterOrders(Sim.World, Orders, Watched);
+                Aiming = new Aiming(Sim.World, Watched, Selection, BarOrders, Controls, new WorldPointer(_rig.Scene, projection, Watched, units));
                 Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units, Watched, projection, _rig.Assets);
                 Parts = new UiParts(Ui, Assets, Controls, Selection);
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
@@ -127,6 +129,11 @@ namespace Pit.Tests.Support
         public WatchedLocation Watched { get; } = null!;
 
         public Selection Selection { get; } = null!;
+
+        /// <summary>What a bottom bar over this stage orders through, sent to <see cref="Orders"/>.</summary>
+        public CharacterOrders BarOrders { get; } = null!;
+
+        public Aiming Aiming { get; } = null!;
 
         public CameraRig Camera { get; } = null!;
 
@@ -291,10 +298,10 @@ namespace Pit.Tests.Support
             Parts.Sync();
         }
 
-        /// <summary>The UI's frames, over this stage's windows and a bar.</summary>
-        public UiLoop CreateLoop(BottomBarController bar)
+        /// <summary>The UI's frames, over this stage's windows, a bar and its aiming.</summary>
+        public UiLoop CreateLoop(BottomBarController bar, Aiming aiming)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip);
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, aiming, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Parts.Message, Parts.Messages, Parts.SelectedSets, Parts.ItemTooltip);
         }
 
         /// <summary>The tavern opened by a new game, over this stage's load, roster, view, windows and save notices.</summary>

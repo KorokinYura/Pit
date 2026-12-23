@@ -1,5 +1,6 @@
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Physics;
 using Pit.Sim.Stats;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -9,6 +10,12 @@ namespace Pit.Sim.Combat
     /// <summary>Singleton with combat balance values and formulas.</summary>
     public struct CombatRules : IComponentData
     {
+        /// <summary>
+        /// Added to a cone's reach, so that rounding never leaves out a target that SkillReach.IsInRange, which sums the same
+        /// distance in another order, says is in range: a use would be refused again and again. Too small to see in play.
+        /// </summary>
+        private const float ReachRounding = 0.0001f;
+
         /// <summary>Lowest damage a hit deals when either of its damage percents (physical or magic) is above 0, however high the defenses.</summary>
         public int MinDamage;
 
@@ -129,6 +136,16 @@ namespace Pit.Sim.Combat
             return skill.IsShot
                 ? new SkillReach(skill.Range + (userStats.ShotRange / 10f), needsLine: true)
                 : new SkillReach(skill.Range, needsLine: false);
+        }
+
+        /// <summary>
+        /// The ground a cone skill of this user hits when it points along <paramref name="direction"/> (a unit vector): from the
+        /// user's center to the skill's reach past its body's edge.
+        /// </summary>
+        public ConeArea ConeOf(ref SkillBlob skill, in UnitBody user, float2 direction, in StatBlock userStats)
+        {
+            float reach = user.Radius + ReachOf(ref skill, userStats).Range + ReachRounding;
+            return new ConeArea(user.Position, direction, reach, math.radians(0.5f * skill.ConeAngle));
         }
 
         /// <summary>

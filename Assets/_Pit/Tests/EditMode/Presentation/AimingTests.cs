@@ -1,0 +1,507 @@
+using System.Linq;
+using NUnit.Framework;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
+using Pit.Sim.Roster;
+using Pit.Tests.Support;
+using Pit.UI.Common;
+using Pit.UI.Windowing;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+
+namespace Pit.Tests.Presentation
+{
+    /// <summary>Aiming skills with the mouse, over the bottom bar and the field (<see cref="AimingStage"/>).</summary>
+    public sealed class AimingTests
+    {
+        private const int EmptySlot = 7;
+
+        private AimingStage _stage = null!;
+
+        private float2 Place => _stage.Center + new float2(1.5f, 0.5f);
+
+        [SetUp]
+        public void CreateStage()
+        {
+            // A cone for whoever holds a one-handed sword, which every hero does.
+            _stage = new AimingStage(content => content.Skills.Find(skill => skill.Key == AreaContent.Sweep).Weapons = WeaponType.OneHandedSword);
+            foreach (var hero in _stage.Bar.Heroes)
+            {
+                Hold(hero, "iron_sword");
+            }
+
+            _stage.Draw();
+        }
+
+        [TearDown]
+        public void DisposeStage()
+        {
+            _stage.Dispose();
+        }
+
+        [Test]
+        public void Key_BeginsAiming_SendsNothing([Values(AimingStage.Cone, AimingStage.Circle, AimingStage.Shot)] int slot)
+        {
+            _stage.Press(slot);
+            _stage.Draw();
+
+            Assert.That(_stage.Aiming.IsAt(_stage.Hero, slot), Is.True);
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+        }
+
+        [Test]
+        public void SlotClick_BeginsAiming_SendsNothing()
+        {
+            _stage.Bar.OverUi.IsOver = true;
+
+            _stage.Bar.Click(_stage.Bar.View.Slots[AimingStage.Cone]);
+
+            Assert.That(_stage.Aiming.IsAt(_stage.Hero, AimingStage.Cone), Is.True);
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+        }
+
+        [Test]
+        public void Click_Strikes_OneRequest_NoMove()
+        {
+            _stage.Aim(AimingStage.Circle, Place);
+
+            _stage.Orders.Click(_stage.OnScreen(Place));
+
+            AssertStruck(AimingStage.Circle, AreaContent.Blast, Place);
+        }
+
+        /// <summary>A click on a unit strikes where it stands under the cursor: it neither attacks nor selects.</summary>
+        [Test]
+        public void Click_OnUnit_StrikesOnly()
+        {
+            _stage.Aim(AimingStage.Circle, Place);
+
+            _stage.Orders.Click(_stage.BodyOnScreen(_stage.Bar.Heroes[1]));
+
+            Assert.That(_stage.Bar.Orders.Sent.Single().Kind, Is.EqualTo(SentCommandKind.UseSlot));
+            Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(_stage.Hero));
+        }
+
+        /// <summary>The simulation cuts the place to the skill's reach when it handles the use, from where the hero stands then.</summary>
+        [Test]
+        public void Click_PastRange_SendsThePlaceAsClicked()
+        {
+            var far = _stage.Center + new float2(0f, 4.4f);
+            _stage.Aim(AimingStage.Circle, far);
+
+            _stage.Orders.Click(_stage.OnScreen(far));
+
+            AssertStruck(AimingStage.Circle, AreaContent.Blast, far);
+        }
+
+        [Test]
+        public void SecondPress_StrikesAtCursor()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Press(AimingStage.Cone);
+
+            AssertStruck(AimingStage.Cone, AreaContent.Sweep, Place);
+        }
+
+        /// <summary>A second click on the slot, or its key with the cursor over a window: nothing in the world is pointed at.</summary>
+        [Test]
+        public void SecondClickOnSlot_KeepsAiming_SendsNothing()
+        {
+            _stage.Bar.OverUi.IsOver = true;
+            _stage.PointAt(Place);
+            var slot = _stage.Bar.View.Slots[AimingStage.Cone];
+
+            _stage.Bar.Click(slot);
+            _stage.Bar.Click(slot);
+            _stage.Press(AimingStage.Cone);
+            _stage.Draw();
+
+            Assert.That(_stage.Aiming.IsAt(_stage.Hero, AimingStage.Cone), Is.True);
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+
+            _stage.Bar.OverUi.IsOver = false;
+            _stage.PointAt(Place);
+            _stage.Press(AimingStage.Cone);
+            AssertStruck(AimingStage.Cone, AreaContent.Sweep, Place);
+        }
+
+        [Test]
+        public void OtherSlot_Switches()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Press(AimingStage.Circle);
+            _stage.Draw();
+
+            Assert.That(_stage.Aiming.IsAt(_stage.Hero, AimingStage.Circle), Is.True);
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+        }
+
+        /// <summary>A skill that isn't aimed goes at once and the aimed one waits on.</summary>
+        [Test]
+        public void SkillWithoutAim_WhileAiming_GoesAtOnce_AimingStays()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Press(AimingStage.Cry);
+            _stage.Draw();
+
+            Assert.That(_stage.Bar.Orders.Sent.Single().Slot, Is.EqualTo(AimingStage.Cry));
+            Assert.That(_stage.Aiming.IsAt(_stage.Hero, AimingStage.Cone), Is.True);
+        }
+
+        [Test]
+        public void RightClick_Ends()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Orders.CancelAim();
+            _stage.Draw();
+
+            AssertEnded();
+        }
+
+        /// <summary>The aimed slot, another one or an empty one: the click ends the aiming and loops nothing; the next one loops as ever.</summary>
+        [Test]
+        public void RightClick_OnSlot_EndsAiming_LoopStays([Values(AimingStage.Cone, AimingStage.Cry, EmptySlot)] int slot)
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+            _stage.Bar.OverUi.IsOver = true;
+            _stage.PointAt(Place);
+
+            _stage.Orders.CancelAim();
+            _stage.Bar.Click(_stage.Bar.View.Slots[slot], PointerEventData.InputButton.Right);
+            _stage.Draw();
+
+            AssertEnded();
+            Assert.That(_stage.Bar.Bar.Sent, Is.Empty);
+
+            _stage.Bar.Click(_stage.Bar.View.Slots[AimingStage.Cone], PointerEventData.InputButton.Right);
+            Assert.That(_stage.Bar.Bar.Sent.Single().IsLooped, Is.True);
+        }
+
+        /// <summary>Over a window: the right button is the window's.</summary>
+        [Test]
+        public void RightClick_OverUi_KeepsAiming()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+            _stage.Bar.OverUi.IsOver = true;
+
+            _stage.Orders.CancelAim();
+
+            Assert.That(_stage.Aiming.IsOn, Is.True);
+        }
+
+        [Test]
+        public void Esc_Ends_WindowsStay()
+        {
+            using var input = new EditModeInput();
+            using var windows = new GroupsWindowStage();
+            var loop = windows.CreateLoop(_stage.Bar);
+            windows.Panel.Controls.Start();
+            windows.Open();
+            _stage.Aim(AimingStage.Cone, Place);
+            (bool, bool) State() => (_stage.Aiming.IsOn, windows.Panel.Windows.IsOpen(WindowId.Groups));
+
+            foreach (var expected in new[] { (false, true), (false, false) })
+            {
+                input.Press(Key.Escape);
+                loop.LateTick();
+                input.Release();
+                Assert.That(State(), Is.EqualTo(expected));
+                windows.Panel.Controls.Tick();
+            }
+
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+        }
+
+        [Test]
+        public void Esc_EndsAiming_AfterDragAndQuestion_BeforeCard()
+        {
+            using var input = new EditModeInput();
+            using var windows = new GroupsWindowStage();
+            var loop = windows.CreateLoop(_stage.Bar);
+            var parts = windows.Panel.Parts;
+            windows.Panel.Controls.Start();
+            windows.Open();
+            parts.Card.Open(new TestCardSlot(windows.View) { Item = new ShownItem(new ContentId("iron_sword")) });
+            parts.Confirm.Ask(windows.View, "Title", "Question?", () => Assert.Fail("not asked"));
+            parts.Drag.Start(new TestDragSource(), windows.View.gameObject, default, "name");
+            _stage.Aim(AimingStage.Cone, Place);
+            (bool, bool, bool, bool) State() => (parts.Drag.IsOn, parts.Confirm.IsOpen, _stage.Aiming.IsOn, parts.Card.IsOpen);
+
+            foreach (var expected in new[] { (false, true, true, true), (false, false, true, true), (false, false, false, true), (false, false, false, false) })
+            {
+                input.Press(Key.Escape);
+                loop.LateTick();
+                input.Release();
+                Assert.That(State(), Is.EqualTo(expected));
+                windows.Panel.Controls.Tick();
+            }
+        }
+
+        /// <summary>The field loses the keyboard to Esc by itself, so that press is its own and the aiming goes on.</summary>
+        [Test]
+        public void Esc_WhileTyping_LeavesTheField_AimingStays()
+        {
+            using var input = new EditModeInput();
+            using var windows = new GroupsWindowStage();
+            var loop = windows.CreateLoop(_stage.Bar);
+            windows.Panel.Controls.Start();
+            windows.OpenCreate();
+            var field = windows.View.Create.Name.Field;
+            _stage.Aim(AimingStage.Cone, Place);
+            input.Focus(field);
+            (bool, bool, bool) State() => (field.isFocused, _stage.Aiming.IsOn, windows.Panel.Windows.IsOpen(WindowId.Groups));
+            Assert.That(State(), Is.EqualTo((true, true, true)), "precondition");
+
+            foreach (var expected in new[] { (false, true, true), (false, false, true), (false, false, false) })
+            {
+                input.Press(Key.Escape);
+                loop.LateTick();
+                input.Release();
+                Assert.That(State(), Is.EqualTo(expected));
+                windows.Panel.Controls.Tick();
+            }
+        }
+
+        [Test]
+        public void Click_OverUi_KeepsAiming()
+        {
+            _stage.Aim(AimingStage.Circle, Place);
+            _stage.Bar.OverUi.IsOver = true;
+
+            _stage.Orders.Click(_stage.OnScreen(Place));
+            _stage.Draw();
+
+            Assert.That(_stage.Aiming.IsOn, Is.True);
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+        }
+
+        /// <summary>On cooldown the bar says so itself; without mana the use is sent without a place, for the simulation to say why.</summary>
+        [Test]
+        public void NotReady_SaysSo_NotBegun()
+        {
+            _stage.Cool(AimingStage.Cone, 25);
+            _stage.Sim.SetMana(_stage.Hero, 0);
+            _stage.Draw();
+
+            _stage.Press(AimingStage.Cone);
+            Assert.That(_stage.Aiming.IsOn, Is.False, "cooling down");
+            Assert.That(_stage.Bar.View.CooldownLine.activeSelf, Is.True);
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+
+            _stage.Press(AimingStage.Circle);
+            Assert.That(_stage.Aiming.IsOn, Is.False, "no mana");
+            var sent = _stage.Bar.Orders.Sent.Single();
+            Assert.That((sent.Slot, sent.Aim.Kind), Is.EqualTo((AimingStage.Circle, AimKind.None)));
+        }
+
+        [Test]
+        public void Autobattle_NotBegun()
+        {
+            _stage.Sim.SetControlMode(_stage.Hero, ControlMode.Auto);
+            _stage.Draw();
+
+            _stage.Press(AimingStage.Cone);
+
+            AssertEnded();
+        }
+
+        [Test]
+        public void BladeStorm_GoesAtOnce()
+        {
+            _stage.PointAt(Place);
+
+            _stage.Press(AimingStage.Around);
+
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+            var sent = _stage.Bar.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Slot, sent.Aim.Kind), Is.EqualTo((SentCommandKind.UseSlot, AimingStage.Around, AimKind.None)));
+        }
+
+        [Test]
+        public void PlainSkill_TakesEnemyUnderCursor()
+        {
+            var rat = _stage.Sim.SpawnEnemy("rat", "arena", _stage.Center + new float2(2f, 0f));
+            _stage.Sim.Tick();
+            _stage.Draw();
+            _stage.Draw();
+
+            _stage.Orders.Hover(_stage.BodyOnScreen(rat));
+            _stage.Press(AimingStage.Plain);
+            _stage.Press(AimingStage.Cry);
+            _stage.PointAt(_stage.Center + new float2(-2f, -2f));
+            _stage.Press(AimingStage.Plain);
+            _stage.Orders.Hover(_stage.BodyOnScreen(_stage.Bar.Heroes[1]));
+            _stage.Press(AimingStage.Plain);
+            // As a click on the slot: the cursor is on the bar.
+            _stage.Bar.OverUi.IsOver = true;
+            _stage.Orders.Hover(_stage.BodyOnScreen(rat));
+            _stage.Press(AimingStage.Plain);
+
+            Assert.That(
+                _stage.Bar.Orders.Sent.Select(sent => (sent.Slot, sent.Aim.Kind, sent.Aim.Unit)),
+                Is.EqualTo(new[]
+                {
+                    (AimingStage.Plain, AimKind.Unit, rat), (AimingStage.Cry, AimKind.None, Entity.Null), (AimingStage.Plain, AimKind.None, Entity.Null),
+                    (AimingStage.Plain, AimKind.None, Entity.Null), (AimingStage.Plain, AimKind.None, Entity.Null),
+                }));
+        }
+
+        [Test]
+        public void CharacterDies_Ends()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Sim.EntityManager.AddComponentData(_stage.Sim.EntityManager.CreateEntity(), new DamageRequest { Target = _stage.Hero, Amount = 100000 });
+            _stage.Sim.Tick(2);
+            _stage.Draw();
+
+            AssertEnded();
+        }
+
+        [Test]
+        public void Recalled_Ends()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Sim.Recall(_stage.Sim.EntityManager.GetComponentData<GroupMember>(_stage.Hero).Group);
+            _stage.Draw();
+
+            AssertEnded();
+        }
+
+        [Test]
+        public void Autobattle_Ends()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Sim.SetControlMode(_stage.Hero, ControlMode.Auto);
+            _stage.Draw();
+
+            AssertEnded();
+        }
+
+        [Test]
+        public void OtherSelected_Ends()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            Assert.That(_stage.Bar.Selection.TrySelect(_stage.Bar.Heroes[1]), Is.True, "precondition");
+            _stage.Draw();
+
+            AssertEnded();
+        }
+
+        [Test]
+        public void SlotChanged_Ends()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Bar.SetSlot(_stage.Hero, AimingStage.Cone, skillKey: AreaContent.Sweep, isLooped: true);
+            _stage.Draw();
+            Assert.That(_stage.Aiming.IsOn, Is.True, "looped: the same skill");
+            _stage.Bar.SetSlot(_stage.Hero, AimingStage.Cone, skillKey: AreaContent.Blast);
+            _stage.Draw();
+
+            AssertEnded();
+        }
+
+        [Test]
+        public void GearOff_Ends()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            Hold(_stage.Hero, "great_axe");
+            // The bar ends it after the shape is drawn.
+            _stage.Draw();
+            _stage.Draw();
+
+            AssertEnded("Requirements not met.");
+        }
+
+        [Test]
+        public void ManaGone_Ends()
+        {
+            _stage.Aim(AimingStage.Circle, Place);
+
+            _stage.Sim.SetMana(_stage.Hero, 0);
+            // The bar ends it after the shape is drawn.
+            _stage.Draw();
+            _stage.Draw();
+
+            AssertEnded("Not enough mana.");
+        }
+
+        /// <summary>A use that waited has gone off: its slot shows the cooldown, nothing is said.</summary>
+        [Test]
+        public void CoolsDown_Ends()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Cool(AimingStage.Cone, 25);
+            _stage.Draw();
+            _stage.Draw();
+
+            AssertEnded();
+        }
+
+        /// <summary>Said once: it goes after its time though the mana is still gone.</summary>
+        [Test]
+        public void ManaGone_ReasonGoesAfterItsTime()
+        {
+            _stage.Aim(AimingStage.Circle, Place);
+            _stage.Sim.SetMana(_stage.Hero, 0);
+            _stage.Draw();
+            Assert.That(_stage.Bar.View.Rejection.activeSelf, Is.True, "precondition");
+
+            // A frame is a second.
+            for (float shown = 0f; shown <= _stage.Bar.Ui.Config.RejectionSeconds; shown++)
+            {
+                _stage.Draw();
+            }
+
+            Assert.That(_stage.Bar.View.Rejection.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void ModalOpens_Ends()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Bar.Controls.OpenModal();
+            _stage.Draw();
+
+            AssertEnded();
+        }
+
+        private void Hold(Entity hero, string item)
+        {
+            _stage.Sim.Equip(hero, item, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+        }
+
+        /// <summary>One use of the slot at the place, nothing else, and the aiming over.</summary>
+        private void AssertStruck(int slot, string skill, float2 localPlace)
+        {
+            var sent = _stage.Bar.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Character, sent.Slot, sent.SkillId, sent.Aim.Kind), Is.EqualTo((SentCommandKind.UseSlot, _stage.Hero, slot, new ContentId(skill), AimKind.Place)));
+            Assert.That(math.distance(sent.Aim.Place, _stage.Bar.Watched.Origin + localPlace), Is.LessThan(1e-2f));
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+        }
+
+        /// <param name="reason">What the line over the bar says; nothing by default.</param>
+        private void AssertEnded(string? reason = null)
+        {
+            var view = _stage.Bar.View;
+            Assert.That(view.Rejection.activeSelf ? view.RejectionText.text : null, Is.EqualTo(reason));
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+            Assert.That(_stage.Shape.IsShown, Is.False);
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+        }
+    }
+}

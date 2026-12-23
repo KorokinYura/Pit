@@ -163,6 +163,16 @@ namespace Pit.Presentation.Input
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""CancelAim"",
+                    ""type"": ""Button"",
+                    ""id"": ""d7e5ccbd-899c-4f79-8eb0-09ac2a07dbd3"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -251,6 +261,17 @@ namespace Pit.Presentation.Input
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""Details"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3ff404b8-588c-4ed4-8e7d-32da23355d4f"",
+                    ""path"": ""<Mouse>/rightButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""CancelAim"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -773,6 +794,7 @@ namespace Pit.Presentation.Input
             m_World_Pan = m_World.FindAction("Pan", throwIfNotFound: true);
             m_World_Follow = m_World.FindAction("Follow", throwIfNotFound: true);
             m_World_Details = m_World.FindAction("Details", throwIfNotFound: true);
+            m_World_CancelAim = m_World.FindAction("CancelAim", throwIfNotFound: true);
             // Ui
             m_Ui = asset.FindActionMap("Ui", throwIfNotFound: true);
             m_Ui_CloseWindow = m_Ui.FindAction("CloseWindow", throwIfNotFound: true);
@@ -883,6 +905,7 @@ namespace Pit.Presentation.Input
         private readonly InputAction m_World_Pan;
         private readonly InputAction m_World_Follow;
         private readonly InputAction m_World_Details;
+        private readonly InputAction m_World_CancelAim;
         /// <summary>
         /// Provides access to input actions defined in input action map "World".
         /// </summary>
@@ -922,6 +945,10 @@ namespace Pit.Presentation.Input
             /// Provides access to the underlying input action "World/Details".
             /// </summary>
             public InputAction @Details => m_Wrapper.m_World_Details;
+            /// <summary>
+            /// Provides access to the underlying input action "World/CancelAim".
+            /// </summary>
+            public InputAction @CancelAim => m_Wrapper.m_World_CancelAim;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -969,6 +996,9 @@ namespace Pit.Presentation.Input
                 @Details.started += instance.OnDetails;
                 @Details.performed += instance.OnDetails;
                 @Details.canceled += instance.OnDetails;
+                @CancelAim.started += instance.OnCancelAim;
+                @CancelAim.performed += instance.OnCancelAim;
+                @CancelAim.canceled += instance.OnCancelAim;
             }
 
             /// <summary>
@@ -1001,6 +1031,9 @@ namespace Pit.Presentation.Input
                 @Details.started -= instance.OnDetails;
                 @Details.performed -= instance.OnDetails;
                 @Details.canceled -= instance.OnDetails;
+                @CancelAim.started -= instance.OnCancelAim;
+                @CancelAim.performed -= instance.OnCancelAim;
+                @CancelAim.canceled -= instance.OnCancelAim;
             }
 
             /// <summary>
@@ -1395,6 +1428,13 @@ namespace Pit.Presentation.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnDetails(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "CancelAim" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnCancelAim(InputAction.CallbackContext context);
         }
         /// <summary>
         /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Ui" which allows adding and removing callbacks.

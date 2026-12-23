@@ -155,7 +155,7 @@ namespace Pit.Presentation
         [Tooltip("With the goal ring shown, the line stops this far outside the ring's edge (world units).")]
         [Min(0f)]
         public float PathGoalClear;
-        [Tooltip("Order of the path lines and goal rings on the ground layer: above every map's Ground and blend orders, EdgeShadeOrder and EdgeWallsOrder, below LootOrder.")]
+        [Tooltip("Order of the path lines and goal rings on the ground layer: above every map's Ground and blend orders, EdgeShadeOrder and EdgeWallsOrder, below AimOrder.")]
         public int PathOrder;
         [Tooltip("The line and ring of a shown character's path.")]
         public Color PathColor;
@@ -163,10 +163,31 @@ namespace Pit.Presentation
         public Color PathSelectedColor;
         [Tooltip("The dashes' shadow.")]
         public Color PathShadowColor;
-        [Tooltip("An unlit sprite material drawing vertex colors; shared by every path line.")]
+        [Tooltip("An unlit sprite material drawing vertex colors; shared by every path line and the aimed skill's shape.")]
         public Material PathMaterial = null!;
         [Tooltip("The goal ring, white (tinted by PathColor or PathSelectedColor), pivot on the ring's center, its shadow row under it; its pixels per unit are the art grid the dashes snap to.")]
         public Sprite PathGoalSprite = null!;
+
+        [Header("Aiming")]
+        [Tooltip("The ground the aimed skill would hit, inside its edge.")]
+        public Color AimFillColor;
+        [Tooltip("The edge of the ground the aimed skill would hit.")]
+        public Color AimEdgeColor;
+        [Tooltip("The edge and, with AimFillColor's transparency, the inside while a wall stands in the aimed shot's way.")]
+        public Color AimBlockedColor;
+        [Tooltip("The thin ring as far as the aimed skill reaches.")]
+        public Color AimRangeColor;
+        [Tooltip("Width of the edge, inward, in ground tiles; on the screen it is thinnest where it runs flat, about a third: at least a pixel at MaxZoom.")]
+        [Min(0f)]
+        public float AimEdgeWidth;
+        [Tooltip("Width of the range's ring, inward, in ground tiles; at least a pixel on the screen, as AimEdgeWidth.")]
+        [Min(0f)]
+        public float AimRangeWidth;
+        [Tooltip("The points of a circle, and of a cone with its tip: more are rounder.")]
+        [Min(8)]
+        public int AimSegments = 8;
+        [Tooltip("Order of the aimed skill's shape on the ground layer: above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over it. It is drawn with PathMaterial.")]
+        public int AimOrder;
 
         [Header("Texts on the field")]
         [Tooltip("The font of every text on the field, the damage and heal numbers and the loot's names: the interface's pixel font (UiConfig.Font), without fallbacks; drawn on the overlay layer.")]

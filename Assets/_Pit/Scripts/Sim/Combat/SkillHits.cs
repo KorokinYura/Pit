@@ -26,12 +26,6 @@ namespace Pit.Sim.Combat
     /// </summary>
     public struct SkillHits
     {
-        /// <summary>
-        /// Added to a cone's reach, so that rounding never leaves out a target that SkillReach.IsInRange, which sums the same
-        /// distance in another order, says is in range: a use would be refused again and again. Too small to see in play.
-        /// </summary>
-        private const float ReachRounding = 0.0001f;
-
         private ComponentLookup<Team> _teams;
         private ComponentLookup<Dead> _dead;
         private ComponentLookup<LocalTransform> _transforms;
@@ -133,9 +127,7 @@ namespace Pit.Sim.Combat
                     return targets.Length > 0 ? SkillUseResult.Used : SkillUseResult.OutOfRange;
 
                 case SkillTarget.EnemiesInCone:
-                    var body = Body(user);
-                    float reach = body.Radius + rules.ReachOf(ref skill, _finalStats[user].Value).Range + ReachRounding;
-                    CollectCone(new ConeArea(body.Position, direction, reach, math.radians(0.5f * skill.ConeAngle)), _teams[user].Value, skill.MaxTargets, sensor, ref targets);
+                    CollectCone(rules.ConeOf(ref skill, Body(user), direction, _finalStats[user].Value), _teams[user].Value, skill.MaxTargets, sensor, ref targets);
                     return targets.Length > 0 ? SkillUseResult.Used : SkillUseResult.OutOfRange;
 
                 default:

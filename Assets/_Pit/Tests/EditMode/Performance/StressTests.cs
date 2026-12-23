@@ -8,6 +8,7 @@ using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
+using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.PixelFont;
@@ -1550,6 +1551,101 @@ namespace Pit.Tests.Performance
             Assert.That(average, Is.LessThan(PathLinesWholeCeilingMs));
         }
 
+        /// <summary>
+        /// The aimed skill's shape at its dearest: the shipped Fireball on the shipped field (<see cref="BigFieldRun"/>), its user
+        /// walking up and down beside a wall, so its drawn feet move in every frame, and the cursor before the wall in one frame
+        /// and on the open side in the next, so every frame casts a ray and lays the whole mesh again, half of them blocked. At
+        /// the game's cadence <see cref="AimShape.Sync"/> alone is timed, its average held under <see cref="ViewSyncCeilingMs"/>.
+        /// </summary>
+        [Test]
+        public void AimShape_ShotWhileWalking_SyncUnderCeiling()
+        {
+            const string shot = "fireball";
+            const int warmUpTicks = 5;
+            const int measuredTicks = 40;
+            // Half a walk up or down: so many ticks, this many cells each.
+            const int legTicks = 6;
+            const float step = 0.05f;
+            const float cursorDistance = 4f;
+            using var run = new BigFieldRun();
+            var sim = run.Sim;
+            var user = run.Walkers[0];
+            sim.SetKnownLevel(user, shot, 1);
+            sim.PutOnBar(user, 0, shot);
+            sim.DisableDecisions();
+            using var rig = new PresentationRig();
+            rig.Config.AimSegments = new ShippedPresentation().LoadConfig().AimSegments;
+            var watched = new WatchedLocation(sim.World);
+            var clock = new TickClock(sim.World);
+            var projection = new IsoProjection(rig.Scene);
+            using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
+            using var ownedBodies = bodies;
+            var selection = new Selection(sim.World, watched, new CharacterPlace(sim.World), new CharacterHealth(sim.World));
+            var pointer = new WorldPointer(rig.Scene, projection, watched, views);
+            var aiming = new Aiming(sim.World, watched, selection, new CharacterOrders(sim.World, new RecordingCommandSender(), watched), new Controls(), pointer);
+            var reader = new AimedPlaceReader(sim.World, watched, views, projection, pointer, aiming);
+            using var shape = new AimShape(reader, projection, rig.Scene, rig.Config, rig.Destroyer);
+            float frameSeconds = 1f / FramesPerSecond;
+            int framesPerTick = FramesPerSecond / sim.GetSingleton<SimConfig>().TicksPerSecond;
+            var frameMs = new List<double>();
+            int blocked = 0;
+            int rebuildsBefore = 0;
+            float now = 100f;
+            for (int tick = 0; tick < warmUpTicks + measuredTicks; tick++)
+            {
+                if (tick == warmUpTicks)
+                {
+                    rebuildsBefore = shape.Rebuilds;
+                }
+
+                int leg = tick % (2 * legTicks);
+                float along = step * (leg < legTicks ? leg : (2 * legTicks) - leg);
+                var place = run.BesideWall + new float2(0f, along - (0.5f * step * legTicks));
+                sim.Teleport(user, place);
+                sim.Tick();
+                for (int frame = 0; frame < framesPerTick; frame++, now += frameSeconds)
+                {
+                    watched.Refresh();
+                    clock.Observe(now);
+                    views.Sync(now);
+                    selection.Sync();
+                    if (!aiming.IsOn)
+                    {
+                        Assert.That(selection.TrySelect(user), Is.True, "precondition: the walker can be selected");
+                        aiming.Begin(user, 0, sim.EntityManager.GetBuffer<SkillBarSlot>(user, true)[0]);
+                    }
+
+                    aiming.Sync();
+                    PointAt(place, isWall: frame % 2 == 0);
+                    double ms = MeasureMs(shape.Sync);
+                    Assert.That(reader.TryRead(out var aimed), Is.True, "the shot is aimed in every frame");
+                    if (tick >= warmUpTicks)
+                    {
+                        frameMs.Add(ms);
+                        blocked += aimed.IsBlocked ? 1 : 0;
+                    }
+                }
+            }
+
+            int rebuilds = shape.Rebuilds - rebuildsBefore;
+            double average = frameMs.Average();
+            TestContext.WriteLine($"[Stress] an aimed {shot} on the shipped field, its user and the cursor moving, {shape.Mesh!.vertexCount} vertices: {frameMs.Count} frames at {FramesPerSecond} a second, {blocked} blocked: {average:F3} ms per AimShape.Sync, worst {frameMs.Max():F3} ms, {rebuilds} rebuilds");
+            Assert.That(rebuilds, Is.EqualTo(frameMs.Count), "every frame laid the shape again");
+            Assert.That(blocked, Is.EqualTo(frameMs.Count / 2), "blocked before the wall, clear on the open side");
+            Assert.That(average, Is.LessThan(ViewSyncCeilingMs));
+            foreach (bool isWall in new[] { true, false })
+            {
+                PointAt(run.BesideWall, isWall);
+                Assert.That(() => shape.Sync(), Is.Not.AllocatingGCMemory(), isWall ? "blocked" : "clear");
+            }
+
+            void PointAt(float2 from, bool isWall)
+            {
+                var target = from + new float2(isWall ? cursorDistance : -cursorDistance, 0f);
+                aiming.Point(rig.ToScreen(projection.ToView(target)), isOverUi: false);
+            }
+        }
+
         /// <summary>Times <see cref="PathLines.Sync"/> for <see cref="PathWalkers"/> walkers on long paths, every frame, and apart the first frame after each tick.</summary>
         /// <param name="isGoalMoved">Moves every walker's last waypoint before each tick, so its line is laid whole.</param>
         private PathLinesRun RunPathLines(bool isGoalMoved)
@@ -2307,6 +2403,7 @@ namespace Pit.Tests.Performance
                     };
                     var zoneCells = zones.Select(NearestMiddleFirst).ToArray();
                     _corners = Corners(field);
+                    BesideWall = OpenSideOfAWall(field);
                     _zoneNames = zones.Select(zone => zone.Enemy).ToArray();
 
                     var stopwatch = Stopwatch.StartNew();
@@ -2389,6 +2486,15 @@ namespace Pit.Tests.Performance
                     throw;
                 }
             }
+
+            /// <summary>For a test that measures something else on the field than its ticks.</summary>
+            public SimTestWorld Sim => _sim;
+
+            /// <summary>The watched group's characters, on manual control.</summary>
+            public IReadOnlyList<Entity> Walkers => _walkers;
+
+            /// <summary>The middle of a cell with a blocked one two cells along x and open ground the other way.</summary>
+            public float2 BesideWall { get; }
 
             public double SpawnTickMs { get; }
 
@@ -2752,6 +2858,23 @@ namespace Pit.Tests.Performance
                 return new[] { new int2(0, 0), new int2(last.x, 0), last, new int2(0, last.y) }
                     .Select(corner => (float2)walkable.OrderBy(cell => math.distancesq((float2)cell, (float2)corner)).First() + 0.5f)
                     .ToArray();
+            }
+
+            /// <summary>
+            /// The middle of the cell two before a blocked one along x, the nearest such place to the field's middle: free from five
+            /// cells before it to the one after it, and so are the rows beside it.
+            /// </summary>
+            private float2 OpenSideOfAWall(LocationDefinition field)
+            {
+                const int OpenCells = 5;
+                var blocked = new HashSet<int2>(field.BlockedCells);
+                bool IsFree(int2 cell) => math.all(cell >= 0) && math.all(cell < field.Size) && !blocked.Contains(cell);
+                bool IsOpen(int2 cell) => Enumerable.Range(-OpenCells, OpenCells + 2).All(x => Enumerable.Range(-1, 3).All(y => IsFree(cell + new int2(x, y))));
+                return (float2)field.BlockedCells
+                    .Select(wall => wall - new int2(2, 0))
+                    .Where(IsOpen)
+                    .OrderBy(cell => math.distancesq((float2)cell, (float2)field.Size / 2f))
+                    .First() + 0.5f;
             }
 
             /// <summary>A zone's cells, the one nearest the mean of its cells first (ties in the zone's order).</summary>

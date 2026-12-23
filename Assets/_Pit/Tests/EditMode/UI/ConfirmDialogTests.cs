@@ -124,7 +124,7 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void Esc_Order_Drag_Confirm_Card_Field_Window()
+        public void Esc_Order_Drag_Confirm_Field_Card_Window()
         {
             using var input = new EditModeInput();
             using var bar = new BottomBarStage();
@@ -140,7 +140,7 @@ namespace Pit.Tests.UI
             (bool, bool, bool, bool, bool) State() => (parts.Drag.IsOn, Confirm.IsOpen, parts.Card.IsOpen, field.isFocused, Panel.Windows.IsOpen(WindowId.Groups));
 
             Assert.That(State(), Is.EqualTo((true, true, true, true, true)), "precondition");
-            foreach (var expected in new[] { (false, true, true, true, true), (false, false, true, true, true), (false, false, false, true, true), (false, false, false, false, true), (false, false, false, false, false) })
+            foreach (var expected in new[] { (false, true, true, true, true), (false, false, true, true, true), (false, false, true, false, true), (false, false, false, false, true), (false, false, false, false, false) })
             {
                 input.Press(Key.Escape);
                 loop.LateTick();

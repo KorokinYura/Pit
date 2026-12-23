@@ -181,7 +181,7 @@ namespace Pit.Tests.Combat
 
         /// <summary>
         /// A target the reach check says is in range is never refused by the cone. At this very distance the two sums of the
-        /// same numbers round to different sides of the range (SkillHits.ReachRounding).
+        /// same numbers round to different sides of the range (CombatRules.ReachRounding).
         /// </summary>
         [Test]
         public void TargetAtTheEdgeOfRange_NotRefused()
