@@ -561,9 +561,11 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The M5 sheets are sliced into the frames their manifests name, in their places, with the pivot at the feet.</summary>
+        /// <summary>The sheets of M5 and M6 are sliced into the frames their manifests name, in their places, with the pivot at the feet.</summary>
         [TestCase("short_bow", "units.manifest.json")]
         [TestCase("rune_bow", "units.manifest.json")]
+        [TestCase("wooden_staff", "units.manifest.json")]
+        [TestCase("wooden_staff_offhand", "units.manifest.json")]
         [TestCase("bandit_archer", "bandit_archer.manifest.json")]
         public void Sheets_CutAsTheirManifestsSay(string name, string manifestFile)
         {

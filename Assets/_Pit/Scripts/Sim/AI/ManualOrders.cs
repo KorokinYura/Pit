@@ -1,3 +1,4 @@
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
@@ -87,10 +88,11 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The skill-bar slot used by hand that waits in the order: once the character is not swinging, its skill (an item's
-        /// use skill) is used on the target HandUseTarget picks, an item on the character itself; true when it is used in
-        /// this tick. With its skill gone, not usable by then (HandUseRefusal), no target, a shot without a clear line or
-        /// a buff none of its targets would take (SkillHits.CollectStartTargets, as the swing start asks it in the same tick),
-        /// it is refused with the reason. Either way it waits no more; the order beside it stays.
+        /// use skill) is used at the place the player pointed at (an aimed skill: SkillBlob.IsAimed; cut to its reach from where
+        /// the character stands now, with nobody needed there), else on the target HandUseTarget picks, an item on the character
+        /// itself; true when it is used in this tick. With its skill gone, not usable by then (HandUseRefusal), no target, a shot
+        /// without a clear line or a buff none of its targets would take (SkillHits.CollectStartTargets, as the swing start asks it
+        /// in the same tick), it is refused with the reason. Either way it waits no more; the order beside it stays.
         /// </summary>
         private bool TryHandUse(Entity character, in ManualOrder order, Entity attackTarget, ref DecisionContext context)
         {
@@ -116,8 +118,20 @@ namespace Pit.Sim.AI
             }
 
             ref var skill = ref context.Content.Value.Skills[skillIndex];
-            var target = usesItem ? character : context.HandTargets.Pick(character, context.LocationIndex, attackTarget, ref skill);
-            if (target == Entity.Null)
+            var aim = default(SkillAim);
+            var target = character;
+            if (!usesItem && order.UseAim.IsPlace && skill.IsAimed)
+            {
+                aim.Kind = AimKind.Place;
+                aim.Place = order.UseAim.Clamped(context.Body(character).Position, context.ReachOf(character, ref skill).Range);
+                target = Entity.Null;
+            }
+            else if (!usesItem)
+            {
+                target = context.HandTargets.Pick(character, context.LocationIndex, AimedEnemy(character, order.UseAim, ref skill, ref context), attackTarget, ref skill);
+            }
+
+            if (target == Entity.Null && !aim.IsPlace)
             {
                 context.RefuseUse(character, "No target in range.");
                 return false;
@@ -125,7 +139,7 @@ namespace Pit.Sim.AI
 
             // Only the blocked line and the exclusive buffs are worded here; any other refusal is left to the swing start.
             int level = context.Levels.LevelOfUse(character, ref skill, order.UseItemId, ref context.Content.Value);
-            var start = context.Hits.CollectStartTargets(character, target, ref skill, level, context.Content, context.Combat, context.Line, ref context.HitTargets);
+            var start = context.Hits.CollectStartTargets(character, target, aim, ref skill, level, context.Content, context.Combat, context.Line, context.Sensor, ref context.HitTargets);
             if (start == SkillUseResult.StrongerEffectActive || start == SkillUseResult.NoClearLine)
             {
                 context.RefuseUse(character, start == SkillUseResult.NoClearLine ? HandUseRefusal.NoClearLine : HandUseRefusal.StrongerEffect);
@@ -139,8 +153,18 @@ namespace Pit.Sim.AI
             }
 
             context.ClearUse(character);
-            context.Act(character, skill.Id, target, order.UseItemId);
+            context.Act(character, skill.Id, target, order.UseItemId, aim);
             return true;
+        }
+
+        /// <summary>
+        /// The living enemy here the player pointed at with a skill that takes one (SkillBlob.TakesNamedEnemy); Entity.Null for
+        /// any other skill and aim.
+        /// </summary>
+        private Entity AimedEnemy(Entity character, in SkillAim aim, ref SkillBlob skill, ref DecisionContext context)
+        {
+            bool takesEnemy = aim.Kind == AimKind.Unit && skill.TakesNamedEnemy;
+            return takesEnemy && IsLivingEnemyHere(character, aim.Unit, ref context) ? aim.Unit : Entity.Null;
         }
 
         /// <summary>Walks to the ordered point; the order ends on arrival, when stuck covering it, or when no path leads there.</summary>

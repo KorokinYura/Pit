@@ -82,6 +82,7 @@ namespace Pit.Tests.Content
                     case SkillAsset skill:
                         words.Add((skill.name, skill.DisplayName));
                         words.Add((skill.name, skill.Description));
+                        words.Add((skill.name, skill.ShotText));
                         break;
                     case EffectAsset effect:
                         words.Add((effect.name, effect.DisplayName));
@@ -133,6 +134,24 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// What a shot's tooltip starts with (Plan 06 M6 Task 8): each shipped shot says what it is, an enemy's too, and no other
+        /// skill has such words.
+        /// </summary>
+        [Test]
+        public void EveryShot_HasItsWords()
+        {
+            var words = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>()
+                .Where(skill => skill.ProjectileSpeed > 0f || skill.ShotText.Length > 0)
+                .Select(skill => (skill.name, skill.ShotText));
+
+            Assert.That(words, Is.EquivalentTo(new[]
+            {
+                ("bow_shot", "Shoots an arrow"), ("power_shot", "Shoots an arrow"), ("arcane_arrow", "Shoots an arrow"), ("bandit_shot", "Shoots an arrow"),
+                ("fireball", "Throws a ball of fire"), ("spark", "Shoots a spark"),
+            }));
+        }
+
         /// <summary>The skills window lists a class's skills but its basic attack under their category's header, in the tab of their kind.</summary>
         [Test]
         public void Content_ClassAndLearnableSkills_HaveCategoryOfTheirKind()
@@ -177,7 +196,7 @@ namespace Pit.Tests.Content
             var classes = assets.OfType<ClassAsset>().Select(characterClass => (characterClass.name, characterClass.DisplayName)).ToList();
 
             Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Hub"), ("field", "Field"), ("cellar", "Cellar") }));
-            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer") }));
+            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior"), ("archer", "Archer"), ("elemental_mage", "Elemental mage") }));
         }
 
         /// <summary>The item card names an armor piece's set (Plan 06 M2 Task 6).</summary>
@@ -354,6 +373,10 @@ namespace Pit.Tests.Content
                 skill.Description = "";
                 skill.Icon = null;
                 skill.Category = SkillCategory.None;
+                // The converter refuses a shot without words.
+                skill.ShotText = "Other words";
+                skill.AreaClip = new SpriteClip();
+                skill.ConeClips = Array.Empty<SpriteClip>();
             }
 
             foreach (var location in bare.OfType<LocationAsset>())

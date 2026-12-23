@@ -1,0 +1,110 @@
+using Pit.Presentation.Map;
+using Pit.Presentation.Units;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
+using Pit.Sim.Physics;
+using Pit.Sim.Roster;
+using Pit.Sim.Skills;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Physics;
+
+namespace Pit.Presentation.Input
+{
+    /// <summary>
+    /// Says where the skill the player aims would go if it were used now, by the simulation's own rules (CombatRules, SkillAim,
+    /// ShotLine, KnownUpgrades), from where its user is drawn. Reads the world only.
+    /// </summary>
+    public sealed class AimedPlaceReader
+    {
+        private readonly EntityManager _entityManager;
+        private readonly WatchedLocation _watched;
+        private readonly UnitViews _units;
+        private readonly IsoProjection _projection;
+        private readonly WorldPointer _pointer;
+        private readonly Aiming _aiming;
+        private readonly EntityQuery _contentQuery;
+        private readonly EntityQuery _rulesQuery;
+        private readonly EntityQuery _physicsQuery;
+
+        public AimedPlaceReader(World world, WatchedLocation watched, UnitViews units, IsoProjection projection, WorldPointer pointer, Aiming aiming)
+        {
+            _entityManager = world.EntityManager;
+            _watched = watched;
+            _units = units;
+            _projection = projection;
+            _pointer = pointer;
+            _aiming = aiming;
+            // Owned by the world and disposed with it.
+            _contentQuery = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            _rulesQuery = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<CombatRules>());
+            _physicsQuery = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<PhysicsWorldSingleton>());
+        }
+
+        /// <summary>False when nothing is aimed or its user isn't drawn. Call after <see cref="UnitViews.Sync"/> and <see cref="Aiming.Sync"/> of the same frame.</summary>
+        public bool TryRead(out AimedPlace place)
+        {
+            place = default;
+            if (!_aiming.IsOn
+                || !_units.TryGetViewPosition(_aiming.Character, out var feet)
+                || !_contentQuery.TryGetSingleton<ContentDatabase>(out var content)
+                || !_rulesQuery.TryGetSingleton<CombatRules>(out var rules))
+            {
+                return false;
+            }
+
+            int index = content.Blob.Value.FindSkill(_aiming.SkillId);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            ref var skill = ref content.Blob.Value.Skills[index];
+            var user = _projection.ToLocal(feet);
+            var stats = _entityManager.GetComponentData<FinalStats>(_aiming.Character).Value;
+            // Local to the location, so that no float is lost to a far origin.
+            var aim = new SkillAim { Kind = AimKind.Place, Place = _pointer.GroundAt(_aiming.Cursor) };
+            if (skill.Target == SkillTarget.EnemiesInCone)
+            {
+                var body = new UnitBody(user, _entityManager.GetComponentData<BodyRadius>(_aiming.Character).Value);
+                place = new AimedPlace(rules.ConeOf(ref skill, body, aim.DirectionFrom(user, ref skill), stats));
+                return true;
+            }
+
+            float range = rules.ReachOf(ref skill, stats).Range;
+            aim.Place = aim.Clamped(user, range);
+            place = new AimedPlace(user, range, aim.Place, skill.AreaRadiusWith(ExtraRadius(ref content.Blob.Value)), IsBlocked(user, aim, ref skill));
+            return true;
+        }
+
+        /// <summary>What the user's upgrades, with the gear it wears, add to the skill's area.</summary>
+        private float ExtraRadius(ref ContentBlob content)
+        {
+            var gear = default(SkillRequirements).GearOf(_entityManager.GetBuffer<EquipmentSlot>(_aiming.Character, isReadOnly: true), ref content);
+            var known = _entityManager.GetBuffer<KnownSkill>(_aiming.Character, isReadOnly: true);
+            return default(KnownUpgrades).BonusOf(_aiming.SkillId, known, gear, ref content).AreaRadius;
+        }
+
+        /// <summary>Whether a wall stops the shot on its way to the local place; the walls as of the newest tick.</summary>
+        private bool IsBlocked(float2 user, in SkillAim aim, ref SkillBlob skill)
+        {
+            if (!skill.IsShot)
+            {
+                return false;
+            }
+
+            // The physics world is built in jobs: only a shot waits for them.
+            _physicsQuery.CompleteDependency();
+            if (!_physicsQuery.TryGetSingleton<PhysicsWorldSingleton>(out var physics))
+            {
+                return false;
+            }
+
+            var inWorld = new SkillAim { Kind = AimKind.Place, Place = _watched.Origin + aim.Place };
+            return !inWorld.IsLineClear(_watched.Origin + user, ref skill, new ShotLine(physics.CollisionWorld));
+        }
+    }
+}

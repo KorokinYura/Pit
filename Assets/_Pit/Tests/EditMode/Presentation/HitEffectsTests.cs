@@ -21,7 +21,8 @@ namespace Pit.Tests.Presentation
 {
     /// <summary>
     /// The trails, stars, blood, dust and heals drawn over the field: a hero with a one-handed sword and a rat to its right
-    /// on the screen, both standing still in the watched field. An effect is found by the clip its sprite is of.
+    /// on the screen, both standing still in the watched field. An effect is found by the clip its sprite is of. The areas'
+    /// clips are the shipped skills'.
     /// </summary>
     public sealed class HitEffectsTests
     {
@@ -31,6 +32,9 @@ namespace Pit.Tests.Presentation
         private readonly float2 _heroPlace = new float2(6.5f, 6.5f);
         private readonly float2 _ratPlace = new float2(8.5f, 6.5f);
         private readonly ContentId _poison = new ContentId("poison");
+        private readonly ContentId _bladeStorm = new ContentId("blade_storm");
+        private readonly ContentId _cleave = new ContentId("cleave");
+        private readonly ContentId _powerShot = new ContentId("power_shot");
 
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
@@ -366,6 +370,131 @@ namespace Pit.Tests.Presentation
             Assert.That(_effects.ActiveCount, Is.EqualTo(3), "star, blood and dust, no trail");
         }
 
+        /// <summary>The ring lies where the event says, whoever stands there, over the units as a trail does.</summary>
+        [Test]
+        public void Area_ClipAtItsPlace()
+        {
+            var place = new float2(7.5f, 9.5f);
+            _sim.Tick();
+            AddArea(_bladeStorm, place);
+            Draw(Step);
+
+            var ring = Single(_rig.Assets.AreaClip(_bladeStorm)!);
+            AssertAt(ring, (Vector2)_frame.Projection.ToView(place));
+            Assert.That(ring.flipX, Is.False);
+            Assert.That(ring.sortingLayerName, Is.EqualTo(_rig.Config.OverlayLayer));
+            AssertOrders();
+        }
+
+        /// <summary>A shot that bursts where its lost target last was, its shooter gone too: the burst is seen all the same.</summary>
+        [Test]
+        public void Area_NobodyHit_StillShown()
+        {
+            _sim.Tick();
+            AddArea(_powerShot, _ratPlace, Entity.Null);
+            Draw(Step);
+
+            Assert.That(_frame.Events.Hits, Is.Empty, "precondition");
+            Single(_rig.Assets.AreaClip(_powerShot)!);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1));
+
+            Draw(Step);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1), "once, on the frame that first sees the tick");
+        }
+
+        /// <summary>The ring is the trail; what the blow does to the one it hits stays.</summary>
+        [Test]
+        public void AreaAttacker_NoTrail()
+        {
+            _sim.RequestDamage(_rat, 1, source: _hero);
+            _sim.Tick();
+            var area = AddArea(_bladeStorm, _heroPlace);
+            Draw(Step);
+
+            Assert.That(Shown(_clips.Trail), Is.Empty);
+            Single(_rig.Assets.AreaClip(_bladeStorm)!);
+            Single(_clips.Impact);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(4), "ring, star, blood and dust");
+
+            _sim.EntityManager.DestroyEntity(area);
+            Draw(10f);
+            Hit(_rat, _hero);
+            Single(_clips.Trail);
+        }
+
+        /// <summary>A shot that bursts far off, while its shooter already swings a sword, takes nothing from that blow.</summary>
+        [Test]
+        public void BurstShooter_ItsBlowKeepsTheTrail()
+        {
+            _sim.RequestDamage(_rat, 1, source: _hero);
+            _sim.Tick();
+            AddArea(_powerShot, new float2(12.5f, 6.5f));
+            Draw(Step);
+
+            Single(_rig.Assets.AreaClip(_powerShot)!);
+            Single(_clips.Trail);
+        }
+
+        [TestCase("whirlwind")]
+        [TestCase("no_such_skill")]
+        public void Area_NoClip_TrailStays(string skill)
+        {
+            _sim.RequestDamage(_rat, 1, source: _hero);
+            _sim.Tick();
+            AddArea(new ContentId(skill), _heroPlace);
+            Draw(Step);
+
+            Single(_clips.Trail);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(4), "the blow's own effects alone");
+        }
+
+        [Test]
+        public void Area_OtherLocation_NotShown()
+        {
+            _sim.Tick();
+            AddArea(_bladeStorm, _heroPlace, _hero, locationIndex: _frame.Watched.Index + 1);
+            Draw(Step);
+
+            Assert.That(_effects.ActiveCount, Is.Zero);
+        }
+
+        /// <summary>Every way on the screen, clockwise from straight up, exactly and near the next one: the left side mirrors the right.</summary>
+        [TestCase(0f)]
+        [TestCase(-10f)]
+        [TestCase(10f)]
+        public void Cone_SixteenWays_RightClipAndMirror(float offDegrees)
+        {
+            const int ways = 16;
+            for (int way = 0; way < ways; way++)
+            {
+                _sim.Tick();
+                var cone = AddArea(_cleave, _heroPlace, _hero, OnTheGround(way * 360f / ways + offDegrees));
+                Draw(Step);
+
+                int drawn = way <= ways / 2 ? way : ways - way;
+                var sweep = Single(_rig.Assets.ConeClip(_cleave, drawn)!);
+                AssertAt(sweep, FeetOf(_hero));
+                Assert.That(sweep.flipX, Is.EqualTo(way > ways / 2), $"way {way}");
+                Assert.That(_effects.ActiveCount, Is.EqualTo(1), $"way {way}");
+
+                _sim.EntityManager.DestroyEntity(cone);
+                Draw(10f);
+            }
+        }
+
+        [Test]
+        public void Limits_AreaBeforeTheRest()
+        {
+            _rig.Config.HitEffectMax = 1;
+            _sim.RequestDamage(_rat, 1, source: _hero);
+            _sim.Tick();
+            AddArea(_bladeStorm, _heroPlace);
+            Draw(Step);
+
+            Single(_rig.Assets.AreaClip(_bladeStorm)!);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1), "nothing past the most");
+        }
+
         [Test]
         public void KilledTarget_EffectsAtItsPlace()
         {
@@ -697,6 +826,22 @@ namespace Pit.Tests.Presentation
             Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory(), "nobody was hit");
         }
 
+        [Test]
+        public void Areas_NoAllocation()
+        {
+            // The same tick once before: its views are in the pool.
+            QueueAreas();
+            Draw(Step);
+            Draw(10f);
+
+            QueueAreas();
+            _now += Step;
+            _frame.Observe(_now);
+            _frame.Sync(_now);
+            Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory());
+            Assert.That(_effects.ActiveCount, Is.EqualTo(6), "precondition: the ring, the cone, the burst and a hit's three");
+        }
+
         private HitEffects CreateEffects()
         {
             return new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, _rig.Assets, _frame.Projection, _rig.Scene, _rig.Config, _rig.Destroyer);
@@ -720,6 +865,21 @@ namespace Pit.Tests.Presentation
             _sim.RequestDamage(_rat, 1, isCritical: true, source: _hero);
         }
 
+        /// <summary>A new tick with one blow and one area of every kind; those of the tick before are gone.</summary>
+        private void QueueAreas()
+        {
+            using (var old = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<AreaHitEvent>()))
+            {
+                _sim.EntityManager.DestroyEntity(old);
+            }
+
+            _sim.RequestDamage(_rat, 1, source: _hero);
+            _sim.Tick();
+            AddArea(_bladeStorm, _heroPlace);
+            AddArea(_cleave, _heroPlace, _hero, new float2(-1f, 0f));
+            AddArea(_powerShot, _ratPlace);
+        }
+
         /// <summary>One blow in a new tick, drawn as the tick comes.</summary>
         private void Hit(Entity target, Entity source, int amount = 1, bool isCritical = false)
         {
@@ -733,6 +893,38 @@ namespace Pit.Tests.Presentation
         {
             hit.LocationIndex = _frame.Watched.Index;
             _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), hit);
+        }
+
+        /// <summary>The hero's area, as <see cref="AddHit"/> adds a hit.</summary>
+        private Entity AddArea(ContentId skill, float2 place)
+        {
+            return AddArea(skill, place, _hero);
+        }
+
+        /// <param name="direction">A cone's way along the ground; zero for a round area.</param>
+        /// <param name="locationIndex">The watched location when null.</param>
+        private Entity AddArea(ContentId skill, float2 place, Entity source, float2 direction = default, int? locationIndex = null)
+        {
+            var area = _sim.EntityManager.CreateEntity();
+            _sim.EntityManager.AddComponentData(area, new AreaHitEvent
+            {
+                Source = source,
+                SkillId = skill,
+                LocationIndex = locationIndex ?? _frame.Watched.Index,
+                Position = place + _frame.Watched.Origin,
+                Direction = direction,
+                IsShot = skill == _powerShot,
+            });
+            return area;
+        }
+
+        /// <summary>The way along the ground that goes this way on the screen, in degrees clockwise from straight up.</summary>
+        private float2 OnTheGround(float screenDegrees)
+        {
+            var axes = _frame.Projection.Axes();
+            math.sincos(math.radians(screenDegrees), out float right, out float up);
+            var toScreen = new float2x2(axes.AlongX, axes.AlongY);
+            return math.normalize(math.mul(math.inverse(toScreen), new float2(right, up)));
         }
 
         /// <summary>A frame <paramref name="seconds"/> after the last one, in the loop's order.</summary>
@@ -841,7 +1033,7 @@ namespace Pit.Tests.Presentation
             }
         }
 
-        /// <summary>The trails and heals over the blood and the dust, the stars over all.</summary>
+        /// <summary>The trails, areas and heals over the blood and the dust, the stars over all.</summary>
         private void AssertOrders()
         {
             var debris = _clips.Blood.Append(_clips.BloodCrit).Append(_clips.Dust).SelectMany(clip => clip.Frames).ToHashSet();

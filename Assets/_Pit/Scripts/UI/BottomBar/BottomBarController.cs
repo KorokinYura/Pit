@@ -5,6 +5,8 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
+using Pit.Sim.Stats;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using Unity.Entities;
@@ -27,6 +29,7 @@ namespace Pit.UI.BottomBar
         private readonly BottomBarView _view;
         private readonly BottomBarReader _reader;
         private readonly CharacterOrders _orders;
+        private readonly Aiming _aiming;
         private readonly ICharacterCommandSender _commands;
         private readonly ContentAssetIndex _assets;
         private readonly SlotLooks _looks;
@@ -47,11 +50,12 @@ namespace Pit.UI.BottomBar
         // Whose cooldown message shows.
         private Entity _cooling;
 
-        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, Rejections rejections, Controls controls, KeyNames keys, UiConfig config, UiDrag drag, TickClock clock)
+        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, Aiming aiming, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, Rejections rejections, Controls controls, KeyNames keys, UiConfig config, UiDrag drag, TickClock clock)
         {
             _view = view;
             _reader = reader;
             _orders = orders;
+            _aiming = aiming;
             _commands = commands;
             _assets = assets;
             _looks = looks;
@@ -116,6 +120,7 @@ namespace Pit.UI.BottomBar
             // Before the new reading: a key, like a click, acts on what the player saw.
             ReadKeys();
             _reader.Read();
+            StopLostAim();
             _view.Draw(_reader.Snapshot, Page, PageCount);
             _view.ShowWindowButtons(CanOpen(WindowId.Inventory), CanOpen(WindowId.Stats), CanOpen(WindowId.Skills));
             _view.Animate(unscaledTime);
@@ -126,8 +131,10 @@ namespace Pit.UI.BottomBar
         /// <summary>
         /// Uses a slot by hand: a left click or its key. An empty or missing slot sends nothing; nor does one that isn't
         /// ready, which says how long it still cools down, also when it lacks only mana, which comes back meanwhile. One that
-        /// can't be used anyway is sent, for the simulation to say why. A toggle is switched instead, also on autobattle and in
-        /// the hub.
+        /// can't be used anyway is sent, for the simulation to say why. A skill that goes to a place is aimed first
+        /// (<see cref="Aiming"/>), and the same slot again strikes at the cursor, over the field only; any other goes at
+        /// once, a skill used on enemies at the one under the cursor, and a skill aimed meanwhile stays aimed. A toggle is
+        /// switched instead, also on autobattle and in the hub.
         /// </summary>
         public void UseSlot(int place)
         {
@@ -140,9 +147,17 @@ namespace Pit.UI.BottomBar
             {
                 SwitchToggle(slot);
             }
+            else if (_aiming.IsAt(Shown.Character, index))
+            {
+                _aiming.StrikeAtCursor();
+            }
+            else if (IsReady(slot) && _aiming.IsAimed(slot.Content))
+            {
+                _aiming.Begin(Shown.Character, index, slot.Content);
+            }
             else if (slot.SecondsLeft == 0 || slot.Availability == SkillAvailability.Blocked)
             {
-                _orders.UseSlot(Shown.Character, index, slot.Content);
+                _orders.UseSlot(Shown.Character, index, slot.Content, _aiming.AimAtEnemy(slot.Content));
             }
             else if (_orders.TakesOrders(Shown.Character))
             {
@@ -161,6 +176,35 @@ namespace Pit.UI.BottomBar
             if (end == DragEnd.Elsewhere && payload.Slot < Shown.Slots.Count && Holds(payload.Slot, payload.BarSlot))
             {
                 _commands.SetSkillBarSlot(payload.Character, payload.Slot, default, default, false);
+            }
+        }
+
+        /// <summary>It would be used at once: cooled down, with what it needs in hand and the mana for it.</summary>
+        private bool IsReady(in BottomBarSlot slot)
+        {
+            return slot.SecondsLeft == 0 && slot.Availability == SkillAvailability.Usable;
+        }
+
+        /// <summary>
+        /// The aiming ends once its skill can't be used any more. Other gear or too little mana is said as a refusal is; a skill
+        /// that cools down, since a use that waited has gone off, shows it on its slot.
+        /// </summary>
+        private void StopLostAim()
+        {
+            if (!_aiming.IsOn || _aiming.Character != Shown.Character || _aiming.Slot >= Shown.Slots.Count || IsReady(Shown.Slots[_aiming.Slot]))
+            {
+                return;
+            }
+
+            var slot = Shown.Slots[_aiming.Slot];
+            _aiming.TryCancel();
+            if (slot.Availability == SkillAvailability.Blocked)
+            {
+                SayLine(SkillRequirements.NotMet);
+            }
+            else if (slot.SecondsLeft == 0)
+            {
+                SayLine(Mana.NotEnough);
             }
         }
 
@@ -190,8 +234,14 @@ namespace Pit.UI.BottomBar
             };
         }
 
+        /// <summary>A right click on a place; while a skill is aimed it only ends the aiming, whatever the slot holds.</summary>
         private void ToggleLoop(int place)
         {
+            if (_aiming.TryCancel())
+            {
+                return;
+            }
+
             if (!TryGetFilled(place, out int index, out var slot))
             {
                 return;

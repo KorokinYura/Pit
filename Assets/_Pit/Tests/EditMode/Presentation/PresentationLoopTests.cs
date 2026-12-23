@@ -22,6 +22,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using VContainer;
 using VContainer.Unity;
@@ -98,6 +99,71 @@ namespace Pit.Tests.Presentation
             foreach (var plate in sprites.Where(sprite => sprite.name == "Plate"))
             {
                 Assert.That(icons.Any(icon => icon.bounds.Intersects(plate.bounds)), Is.False, "a name covers an icon");
+            }
+        }
+
+        /// <summary>
+        /// The aiming is checked before its shape is drawn: one that ends in this loop (autobattle, death, another selected, a
+        /// modal popup) isn't drawn once more. The UI runs after it, so one that Esc or the bar ends (gear, mana, cooldown) is
+        /// drawn in that frame for the last time.
+        /// </summary>
+        [Test]
+        public void Loop_DrawsTheAimedSkill_UntilTheFrameItEnds()
+        {
+            using var sim = new SimTestWorld(new AreaContent().Add(new TestContent().Create()), decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
+            var shape = container.Resolve<AimShape>();
+            var (hero, _) = SendHeroToRat(sim);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            var slot = PutSweep(sim, hero);
+            loop.LateTick();
+            Assert.That(shape.IsShown, Is.False);
+
+            container.Resolve<Aiming>().Begin(hero, 0, slot);
+            loop.LateTick();
+            Assert.That(shape.IsShown, Is.True);
+
+            sim.SetControlMode(hero, ControlMode.Auto);
+            loop.LateTick();
+            Assert.That(shape.IsShown, Is.False);
+        }
+
+        [Test]
+        public void WorldInput_RightButton_EndsAiming()
+        {
+            using var sim = new SimTestWorld(new AreaContent().Add(new TestContent().Create()), decisions: false);
+            using var rig = new PresentationRig();
+            using var input = new EditModeInput();
+            // The generated Dispose, which the container calls, destroys its asset as in play mode.
+            LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
+            using var container = BuildContainer(sim, rig);
+            var (hero, _) = SendHeroToRat(sim);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            var slot = PutSweep(sim, hero);
+            LoopOf(container).LateTick();
+            container.Resolve<Controls>().Start();
+            var world = container.Resolve<IReadOnlyList<ITickable>>().OfType<WorldInput>().Single();
+            var aiming = container.Resolve<Aiming>();
+            aiming.Begin(hero, 0, slot);
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                var point = new Vector2(300f, 200f);
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
+                InputSystem.Update();
+                world.Tick();
+                Assert.That((aiming.IsOn, aiming.Cursor), Is.EqualTo((true, point)), "the mouse only moved");
+
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Right));
+                InputSystem.Update();
+                world.Tick();
+                Assert.That(aiming.IsOn, Is.False);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
             }
         }
 
@@ -321,6 +387,14 @@ namespace Pit.Tests.Presentation
         private PresentationLoop LoopOf(IObjectResolver container)
         {
             return container.Resolve<IReadOnlyList<ILateTickable>>().OfType<PresentationLoop>().Single();
+        }
+
+        /// <summary>The hero knows sweep, a cone, and has it in its first slot.</summary>
+        private SkillBarSlot PutSweep(SimTestWorld sim, Entity hero)
+        {
+            sim.SetKnownLevel(hero, AreaContent.Sweep, 1);
+            sim.PutOnBar(hero, 0, AreaContent.Sweep);
+            return new SkillBarSlot { SkillId = new ContentId(AreaContent.Sweep) };
         }
 
         /// <summary>A hero alone in the watched field and a rat, a tick after they came.</summary>

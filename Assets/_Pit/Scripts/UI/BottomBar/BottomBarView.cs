@@ -445,8 +445,11 @@ namespace Pit.UI.BottomBar
             };
         }
 
-        /// <summary>Another weapon or body armor turns a requirement line of the shown tooltip on or off, another shot range changes a shot's.</summary>
-        private void DrawUser(SkillUser user)
+        /// <summary>
+        /// Another weapon or body armor turns a requirement line of the shown tooltip on or off, another shot range changes a
+        /// shot's, an upgrade its skill's.
+        /// </summary>
+        private void DrawUser(in SkillUser user)
         {
             if (user.Equals(_user))
             {

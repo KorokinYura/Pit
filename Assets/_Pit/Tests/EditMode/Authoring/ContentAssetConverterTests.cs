@@ -44,6 +44,7 @@ namespace Pit.Tests.Authoring
             var warrior = Create<ClassAsset>("warrior");
             warrior.IsStarter = true;
             warrior.BasicAttack = slash;
+            warrior.HoldsBackBasicAttack = true;
             warrior.Skills.Add(slash);
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { slash, warrior });
@@ -52,6 +53,7 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Classes[0].Key, Is.EqualTo("warrior"));
             Assert.That(content.Classes[0].IsStarter, Is.True);
             Assert.That(content.Classes[0].BasicAttackSkill, Is.EqualTo("slash"));
+            Assert.That(content.Classes[0].HoldsBackBasicAttack, Is.True);
             Assert.That(content.Classes[0].Skills, Is.EqualTo(new[] { "slash" }));
         }
 
@@ -180,15 +182,51 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_SkillHits()
+        {
+            var twin = Create<SkillAsset>("twin");
+            (twin.HitCount, twin.HitIntervalTicks) = (2, 3);
+            var single = Create<SkillAsset>("single");
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { twin, single });
+
+            Assert.That(content.Skills.ConvertAll(skill => (skill.Key, skill.HitCount, skill.HitIntervalTicks)), Is.EquivalentTo(new[] { ("twin", 2, 3), ("single", 1, 0) }));
+        }
+
+        [Test]
+        public void Convert_SkillUpgrade()
+        {
+            var spin = Create<SkillAsset>("spin");
+            var secondSpin = Create<SkillAsset>("second_spin");
+            (secondSpin.IsPassive, secondSpin.UpgradedSkill, secondSpin.ExtraHits, secondSpin.ExtraAreaRadius) = (true, spin, 1, 0.5f);
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { spin, secondSpin });
+
+            Assert.That(content.Skills.ConvertAll(skill => (skill.Key, skill.UpgradedSkill, skill.ExtraHits, skill.ExtraAreaRadius)), Is.EquivalentTo(new[] { ("spin", (string?)null, 0, 0f), ("second_spin", "spin", 1, 0.5f) }));
+        }
+
+        [Test]
         public void Convert_SkillProjectileSpeed()
         {
             var shot = Create<SkillAsset>("shoot");
             shot.ProjectileSpeed = 12f;
             shot.ProjectileSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            shot.ShotText = "Shoots an arrow";
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot });
 
             Assert.That(content.Skills[0].ProjectileSpeed, Is.EqualTo(12f));
+        }
+
+        [Test]
+        public void Convert_SkillArea()
+        {
+            var blast = Create<SkillAsset>("blast");
+            (blast.AreaRadius, blast.ConeAngle, blast.MaxTargets) = (1.5f, 90, 5);
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { blast });
+
+            Assert.That((content.Skills[0].AreaRadius, content.Skills[0].ConeAngle, content.Skills[0].MaxTargets), Is.EqualTo((1.5f, 90, 5)));
         }
 
         /// <summary>It would fly unseen.</summary>
@@ -199,6 +237,18 @@ namespace Pit.Tests.Authoring
             shot.ProjectileSpeed = 12f;
 
             Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot }), Throws.ArgumentException.With.Message.Contains("'shoot'").And.Message.Contains("ProjectileSprite"));
+        }
+
+        /// <summary>Its tooltip wouldn't say that it shoots.</summary>
+        [Test]
+        public void Convert_ShotWithoutWords_Throws([Values("", " ")] string words)
+        {
+            var shot = Create<SkillAsset>("shoot");
+            shot.ProjectileSpeed = 12f;
+            shot.ProjectileSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            shot.ShotText = words;
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot }), Throws.ArgumentException.With.Message.Contains("'shoot'").And.Message.Contains("ShotText"));
         }
 
         [Test]
@@ -832,7 +882,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
                 Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(30));
-                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(7), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance");
+                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(11), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance, blade_storm, cleave, double_strike, second_spin");
                 int chanceTableLength = configObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille.Length;
                 for (int i = 0; i < content.Items.Length; i++)
                 {

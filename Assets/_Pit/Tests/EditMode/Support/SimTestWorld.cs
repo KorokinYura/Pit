@@ -389,6 +389,12 @@ namespace Pit.Tests.Support
             Request(new SetSearchRadiusRequest { Character = character, Value = radius });
         }
 
+        /// <summary>Requests whether a character's autobattle holds back its basic attack and runs one tick.</summary>
+        public void SetBasicAttackUse(Entity character, bool isHeldBack)
+        {
+            Request(new SetBasicAttackUseRequest { Character = character, IsHeldBack = isHeldBack });
+        }
+
         /// <summary>Requests learning a skill for a character and runs one tick.</summary>
         public void Learn(Entity character, string skillKey)
         {
@@ -451,6 +457,16 @@ namespace Pit.Tests.Support
             EntityManager.SetComponentEnabled<PermanentStatsChanged>(character, true);
         }
 
+        /// <summary>Whether what the character holds and wears is what the skill needs.</summary>
+        public bool AreRequirementsMet(Entity character, string skillKey)
+        {
+            var blob = GetSingleton<ContentDatabase>().Blob;
+            ref var content = ref blob.Value;
+            var requirements = default(SkillRequirements);
+            var gear = requirements.GearOf(EntityManager.GetBuffer<EquipmentSlot>(character, true), ref content);
+            return requirements.AreMet(ref content.Skills[content.FindSkill(new ContentId(skillKey))], gear);
+        }
+
         /// <summary>The level of a skill the character knows as its KnownSkill entry holds it; 0 when it doesn't know it.</summary>
         public int KnownLevel(Entity character, string skillKey)
         {
@@ -486,8 +502,8 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>
-        /// The skills the unit swings over so many ticks, in their order. A test failure when it tries one whose requirements
-        /// it doesn't meet.
+        /// The skills the unit swings over so many ticks, in their order; one of several hits once for each hit. A test failure
+        /// when it tries one whose requirements it doesn't meet.
         /// </summary>
         public List<ContentId> SkillsSwung(Entity unit, int ticks)
         {
@@ -792,6 +808,13 @@ namespace Pit.Tests.Support
             return FindCharacter(name);
         }
 
+        /// <summary>Hires a character of a class that is no starter, after "starter", the warrior a new game asks for first.</summary>
+        public Entity HireAfterStarter(string name, string classKey)
+        {
+            Hire("starter", "warrior");
+            return Hire(name, classKey);
+        }
+
         /// <summary>The character with this name, or Entity.Null.</summary>
         public Entity FindCharacter(string name)
         {
@@ -969,6 +992,14 @@ namespace Pit.Tests.Support
             {
                 buffer.Add(line);
             }
+        }
+
+        /// <summary>Every projectile in flight, in every location, in the order of their places in memory.</summary>
+        public Entity[] Projectiles()
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Projectile>());
+            using var projectiles = query.ToEntityArray(Allocator.Temp);
+            return projectiles.ToArray();
         }
 
         /// <summary>Every FallenBody entity, in every location.</summary>

@@ -871,6 +871,7 @@ namespace Pit.Tests.PlayMode
                 while (math.distance(place, entityManager.GetComponentData<LocalTransform>(projectile.Target).Position) < ArrowTurnDistance)
                 {
                     projectile.Target = _spawned[random.NextInt(_spawned.Count)];
+                    projectile.TargetId = entityManager.GetComponentData<PersistentId>(projectile.Target).Value;
                     // A flight that ends on the old target would land the hit on the new one, however far.
                     projectile.LastStep = false;
                 }

@@ -109,6 +109,8 @@ namespace Pit.Sim.Content
         public StatBlock GrowthPerLevel;
         public float BodyRadius;
         public ContentId BasicAttackSkillId;
+        /// <summary>What a new character's BasicAttackUse starts with.</summary>
+        public bool HoldsBackBasicAttack;
         public BlobArray<ContentId> SkillIds;
         public BlobArray<LearnableSkillBlob> Learnable;
         /// <summary>What a new character of the class starts wearing, in definition order.</summary>
@@ -332,8 +334,18 @@ namespace Pit.Sim.Content
         public SkillKind Kind;
         /// <summary>Ticks from a swing's start to its impact at a speed of 100; see SkillDefinition.ImpactTicks.</summary>
         public int ImpactTicks;
+        /// <summary>How many hits one use lands, at least 1; see SkillDefinition.HitCount.</summary>
+        public int HitCount;
+        /// <summary>Ticks between two hits at a speed of 100; see SkillDefinition.HitIntervalTicks.</summary>
+        public int HitIntervalTicks;
         /// <summary>Tiles a second its projectile flies at; 0: none, the hit lands at the impact.</summary>
         public float ProjectileSpeed;
+        /// <summary>On an Enemy skill: tiles from the point of the hit to a body's edge within which every enemy is hit; 0: no area.</summary>
+        public float AreaRadius;
+        /// <summary>On an EnemiesInCone skill: the whole opening of its cone, in degrees; else 0.</summary>
+        public int ConeAngle;
+        /// <summary>The most enemies one area hits, the nearest first; 0: no cap.</summary>
+        public int MaxTargets;
         public ContentId EffectId;
         public int EffectChancePermille;
         /// <summary>
@@ -349,6 +361,12 @@ namespace Pit.Sim.Content
         public int InventorySlotBonus;
         /// <summary>A passive: while it is known, a one-handed weapon fits the off hand.</summary>
         public bool AllowsDualWield;
+        /// <summary>A passive: the skill it upgrades while it is known and its requirements are met (SkillUpgrades); none for no upgrade.</summary>
+        public ContentId UpgradedSkillId;
+        /// <summary>An upgrade: hits added to each use of the upgraded skill.</summary>
+        public int ExtraHits;
+        /// <summary>An upgrade: tiles added to the upgraded skill's <see cref="AreaRadius"/>.</summary>
+        public float ExtraAreaRadius;
         /// <summary>Any of these held in either hand; None: no weapon needed (SkillRequirements).</summary>
         public WeaponType Weapons;
         /// <summary>A passive's: the body armor is one of these; None: any (SkillRequirements).</summary>
@@ -364,6 +382,39 @@ namespace Pit.Sim.Content
 
         /// <summary>Its hit flies to the target as a projectile (Pit.Sim.Combat.Projectile) instead of landing at the impact.</summary>
         public bool IsShot => ProjectileSpeed > 0f;
+
+        /// <summary><see cref="AreaRadius"/> with what a use's upgrades add (SkillBonus.AreaRadius, Swing.ExtraAreaRadius).</summary>
+        public float AreaRadiusWith(float extraAreaRadius)
+        {
+            return AreaRadius + extraAreaRadius;
+        }
+
+        /// <summary>
+        /// Tiles around its target within which a hit that lands at the impact hits every enemy, with what the use's upgrades add
+        /// (Swing.ExtraAreaRadius); 0 for no area, and for a shot, whose area is asked for when it arrives (ProjectileFlightSystem).
+        /// </summary>
+        public float RadiusAtImpact(float extraAreaRadius)
+        {
+            return IsShot ? 0f : AreaRadiusWith(extraAreaRadius);
+        }
+
+        /// <summary>An attack: its hit lands on enemies of the user, on one it names, on every one around it or in front of it.</summary>
+        public bool IsUsedOnEnemies => Target == SkillTarget.Enemy || IsAreaFromUser;
+
+        /// <summary>Its hit is an area that starts at the user, around it or a cone in front of it; it lands on whoever is there.</summary>
+        public bool IsAreaFromUser => Target == SkillTarget.EnemiesAround || Target == SkillTarget.EnemiesInCone;
+
+        /// <summary>
+        /// Used by hand it goes to a place the player points at (SkillAim): a cone, or an area of its own around a point. An area
+        /// an upgrade adds doesn't count: such a skill is still used on one enemy.
+        /// </summary>
+        public bool IsAimed => Target == SkillTarget.EnemiesInCone || (Target == SkillTarget.Enemy && AreaRadius > 0f);
+
+        /// <summary>
+        /// Used by hand it takes the enemy the player points at (SkillAim): it is used on one enemy and isn't aimed. One that
+        /// strikes all around goes at once.
+        /// </summary>
+        public bool TakesNamedEnemy => Target == SkillTarget.Enemy && !IsAimed;
 
         /// <summary>Restores HP on every level: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => Levels[0].Heals;

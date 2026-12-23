@@ -9,8 +9,8 @@ namespace Pit.UI.Tavern
     /// <summary>
     /// One row of the tavern's Looks list, on its prefab (manifest tavern.hub.list.row, decision 53): the character's head
     /// (a <see cref="CharacterPortrait"/> in a 40x40 mask, wearing what it wears, at the idle's first frame and never
-    /// animated), its name (cut with an ellipsis, whole in its tooltip) and "&lt;class&gt;, level N", the chosen row's look
-    /// and name color when chosen. Its head follows the helmet setting too (<see cref="FollowHelmets"/>).
+    /// animated), its name and "Level N, &lt;class&gt;" (each cut with an ellipsis, whole in its tooltip), the chosen row's
+    /// look and name color when chosen. Its head follows the helmet setting too (<see cref="FollowHelmets"/>).
     /// It draws only what changed, so a steady frame draws nothing.
     /// </summary>
     public sealed class HubRowView : MonoBehaviour, IViewReset
@@ -21,8 +21,9 @@ namespace Pit.UI.Tavern
         public CharacterPortrait Head = null!;
         public TMP_Text Name = null!;
         public FullNameTip NameTip = null!;
-        [Tooltip("'<class>, level N', cut with an ellipsis.")]
+        [Tooltip("'Level N, <class>', cut with an ellipsis.")]
         public TMP_Text Class = null!;
+        public FullNameTip ClassTip = null!;
 
         private UiConfig _config = null!;
         private PortraitLook _head = null!;
@@ -43,6 +44,7 @@ namespace Pit.UI.Tavern
             _config = config;
             _head = head;
             NameTip.Attach(tooltip);
+            ClassTip.Attach(tooltip);
             Class.color = config.DisabledTextColor;
             Forget();
         }
@@ -61,6 +63,7 @@ namespace Pit.UI.Tavern
                 {
                     _classLine = character.ClassLine;
                     Class.SetText(_classLine);
+                    ClassTip.Refresh();
                 }
 
                 _shown = character;

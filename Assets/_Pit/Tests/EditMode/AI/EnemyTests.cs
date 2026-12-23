@@ -89,6 +89,31 @@ namespace Pit.Tests.AI
             Assert.That(used, Is.True);
         }
 
+        /// <summary>An enemy uses an area skill as any skill used on enemies: on the target its reach covers (Plan 06 M6).</summary>
+        [TestCase(AreaContent.Spin)]
+        [TestCase(AreaContent.Sweep)]
+        public void Enemy_AreaSkill_UsedInReach(string skill)
+        {
+            var content = new AreaContent().Add(new TestContent().Create());
+            content.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add(skill);
+            using var sim = new SimTestWorld(content);
+            var hero = Solo(sim, "arena");
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(5.5f, 1.5f));
+            var id = new ContentId(skill);
+
+            bool isUsed = false;
+            for (int tick = 0; tick < 100 && !isUsed; tick++)
+            {
+                sim.Tick();
+                var result = sim.EntityManager.GetComponentData<LastSkillResult>(rat);
+                Assert.That(result.SkillId == id && result.Value != SkillUseResult.Used, Is.False, $"tried in vain in tick {tick}");
+                isUsed = result.SkillId == id;
+            }
+
+            Assert.That(isUsed, Is.True);
+            Assert.That(HealthOf(sim, hero), Is.LessThan(100));
+        }
+
         [Test]
         public void Enemy_ReturnsHomeWhenTargetLeaves()
         {
@@ -270,7 +295,7 @@ namespace Pit.Tests.AI
         [Test]
         public void BanditArcher_LessHealthThanBandit_LessDamageOverTimeWhenUnprotected()
         {
-            using var sim = new SimTestWorld(new ArcherContent().CreateShipped(), decisions: false);
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
             ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
             int archerIndex = content.FindEnemy(new ContentId(BanditArcher));
             Assert.That(archerIndex, Is.GreaterThanOrEqualTo(0), "it ships");
@@ -303,8 +328,7 @@ namespace Pit.Tests.AI
         public void BanditArcher_OutsideAggro_AnswersShot()
         {
             using var sim = new SimTestWorld(ShippedOnTestMaps());
-            sim.Hire("starter", "warrior");
-            var hero = sim.Hire("shooter", ArcherContent.Archer);
+            var hero = sim.HireAfterStarter("shooter", ArcherContent.Archer);
             sim.Gold = 500;
             sim.SetLevel(hero, 3);
             sim.Learn(hero, ArcherContent.EagleEye);
@@ -483,7 +507,7 @@ namespace Pit.Tests.AI
         /// <summary>Everything the game ships, on the test content's small maps.</summary>
         private ContentDefinitions ShippedOnTestMaps()
         {
-            var content = new ArcherContent().CreateShipped();
+            var content = new ShippedContent().Create();
             content.Locations = new TestContent().Create().Locations;
             return content;
         }

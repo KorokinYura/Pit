@@ -1,0 +1,166 @@
+using System;
+using Pit.Presentation.Follow;
+using Pit.Presentation.Input;
+using Pit.Presentation.Units;
+using Pit.Presentation.Village;
+using Pit.Sim.Content;
+using Pit.Sim.Roster;
+using Pit.Sim.Units;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace Pit.Tests.Support
+{
+    /// <summary>
+    /// The bottom bar (<see cref="BottomBarStage"/>) with the field under it: two warriors on manual control in the arena, the
+    /// first, who is selected, in its middle, their units drawn, the camera on them, the world's clicks and the aimed skill's
+    /// shape. Each has the test's skills in its first slots; the circle's costs mana.
+    /// </summary>
+    public sealed class AimingStage : IDisposable
+    {
+        /// <summary>Sweep: a cone.</summary>
+        public const int Cone = 0;
+        /// <summary>Blast: a circle, no shot.</summary>
+        public const int Circle = 1;
+        /// <summary>Spin: every enemy around its user, so not aimed.</summary>
+        public const int Around = 2;
+        /// <summary>A blow at one enemy, so not aimed.</summary>
+        public const int Plain = 3;
+        /// <summary>A shot that bursts: a circle a wall can stand in the way of.</summary>
+        public const int Shot = 4;
+        /// <summary>For the group, so nothing is pointed at.</summary>
+        public const int Cry = 5;
+        public const float ShotRange = 4f;
+
+        private readonly string[] _skills = { AreaContent.Sweep, AreaContent.Blast, AreaContent.Spin, "spark", ShootContent.Shoot, "battle_cry" };
+        private float _now = 100f;
+
+        /// <param name="change">Changes the content before the world is made.</param>
+        public AimingStage(Action<ContentDefinitions>? change = null)
+        {
+            var content = new ShootContent().Add(new AreaContent().Add(new TestContent().Create()), range: ShotRange);
+            Skill(content, ShootContent.Shoot).AreaRadius = 1f;
+            Skill(content, AreaContent.Blast).ManaCost = 10;
+            change?.Invoke(content);
+            Bar = new BottomBarStage(heroes: 2, content: content);
+            try
+            {
+                foreach (var hero in Bar.Heroes)
+                {
+                    Sim.SetControlMode(hero, ControlMode.Manual);
+                    for (int i = 0; i < _skills.Length; i++)
+                    {
+                        Sim.SetKnownLevel(hero, _skills[i], 1);
+                        Bar.SetSlot(hero, i, skillKey: _skills[i]);
+                    }
+                }
+
+                Sim.Teleport(Hero, Center);
+                Sim.Teleport(Bar.Heroes[1], new float2(1.5f, 8.5f));
+                // The walls join the physics world in the second tick.
+                Sim.Tick(3);
+                var projection = Bar.Projection;
+                var camera = new CameraRig(Rig.Scene, Rig.Config, Bar.Selection, Bar.Units, Bar.Watched, projection, Rig.Assets);
+                Orders = new PlayerOrders(Bar.Pointer, Rig.CreateHubPointer(Sim, Bar.Watched, Bar.Clock, projection), Bar.OverUi, Bar.Selection, Bar.CharacterOrders, camera, new BuildingOpeners(), new HoveredBuilding(), Aiming);
+                Shape = new AimShape(new AimedPlaceReader(Sim.World, Bar.Watched, Bar.Units, projection, Bar.Pointer, Aiming), projection, Rig.Scene, Rig.Config, Rig.Destroyer);
+                Rig.Scene.Camera.transform.position = Rig.Scene.ViewRoot.TransformPoint(projection.ToView(Center)) + new Vector3(0f, 0f, -10f);
+                Rig.Scene.Camera.orthographicSize = 6f;
+                Draw();
+                Draw();
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+        }
+
+        /// <summary>The middle of the arena, where the hero stands.</summary>
+        public float2 Center { get; } = new float2(5.5f, 5.5f);
+
+        public BottomBarStage Bar { get; }
+
+        public SimTestWorld Sim => Bar.Sim;
+
+        public PresentationRig Rig => Bar.Rig;
+
+        public Entity Hero => Bar.Hero;
+
+        public Aiming Aiming => Bar.Aiming;
+
+        /// <summary>The world's clicks.</summary>
+        public PlayerOrders Orders { get; } = null!;
+
+        public AimShape Shape { get; } = null!;
+
+        /// <summary>
+        /// One frame, a second after the last, so that units are drawn where they stand. As in the game the shape is drawn before
+        /// the bar: an aiming the bar ends is drawn for the last time in that frame.
+        /// </summary>
+        public void Draw()
+        {
+            _now += 1f;
+            Bar.Observe(_now);
+            Bar.Units.Sync(_now);
+            Shape.Sync();
+            Bar.DrawBar(_now);
+        }
+
+        /// <summary>The mouse goes to a point of the location's ground.</summary>
+        public void PointAt(float2 localPosition)
+        {
+            Orders.Hover(OnScreen(localPosition));
+        }
+
+        /// <summary>Presses a slot's key.</summary>
+        public void Press(int slot)
+        {
+            Bar.Controller.UseSlot(slot);
+        }
+
+        /// <summary>Aims a slot's skill at a point of the location's ground, and draws.</summary>
+        public void Aim(int slot, float2 localPosition)
+        {
+            Press(slot);
+            PointAt(localPosition);
+            Draw();
+        }
+
+        public Vector2 OnScreen(float2 localPosition)
+        {
+            return Rig.ToScreen(Bar.Projection.ToView(localPosition));
+        }
+
+        /// <summary>Where a unit's drawn body is on the screen.</summary>
+        public Vector2 BodyOnScreen(Entity unit)
+        {
+            foreach (var visible in Bar.Units.Visible)
+            {
+                if (visible.Entity == unit)
+                {
+                    return Rig.ToScreen(visible.PickBounds.center);
+                }
+            }
+
+            throw new InvalidOperationException($"{unit} is not drawn.");
+        }
+
+        /// <summary>The hero's skill can be used again only after this many ticks.</summary>
+        public void Cool(int slot, uint ticks)
+        {
+            new SkillCooldownEditor(Sim.EntityManager.GetBuffer<SkillCooldown>(Hero)).SetReadyTick(new ContentId(_skills[slot]), Sim.CurrentTick + ticks);
+        }
+
+        public void Dispose()
+        {
+            Shape?.Dispose();
+            Bar.Dispose();
+        }
+
+        private SkillDefinition Skill(ContentDefinitions content, string key)
+        {
+            return content.Skills.Find(skill => skill.Key == key);
+        }
+    }
+}

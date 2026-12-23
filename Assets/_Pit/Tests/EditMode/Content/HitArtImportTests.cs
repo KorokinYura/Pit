@@ -4,6 +4,7 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
+using Pit.Sim.Content;
 using Pit.Tests.Support;
 using UnityEditor;
 using UnityEditor.U2D;
@@ -14,7 +15,8 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The hit effects' art is imported and cut as its manifest says and packed into one atlas of its own, and the shipped
-    /// clips play whole sheets of it: the config's trails, stars, blood, dust and heal, and each damage over time's own.
+    /// clips play whole sheets of it: the config's trails, stars, blood, dust and heal, each damage over time's own and each
+    /// area skill's.
     /// </summary>
     public sealed class HitArtImportTests
     {
@@ -97,6 +99,38 @@ namespace Pit.Tests.Content
             foreach (var effect in effects.Where(effect => effect.DamagePerSecond > 0))
             {
                 Assert.That(effect.TickClip.IsComplete, Is.True, effect.name);
+            }
+        }
+
+        /// <summary>Every shipped skill that hits an area shows it, one that gets its area from an upgrade too; no other has a clip.</summary>
+        [Test]
+        public void EveryAreaSkill_HasAClip()
+        {
+            var skills = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().ToList();
+            var widened = skills.Where(skill => skill.ExtraAreaRadius > 0f).Select(skill => skill.UpgradedSkill).ToList();
+            var round = skills.Where(skill => skill.Target == SkillTarget.EnemiesAround || skill.AreaRadius > 0f || widened.Contains(skill)).ToList();
+            var cones = skills.Where(skill => skill.Target == SkillTarget.EnemiesInCone).ToList();
+
+            Assert.That(skills.Where(skill => skill.AreaClip.Frames.Length > 0), Is.EquivalentTo(round));
+            Assert.That(skills.Where(skill => skill.ConeClips.Length > 0), Is.EquivalentTo(cones));
+            foreach (var skill in round)
+            {
+                Assert.That(skill.AreaClip.IsComplete, Is.True, skill.name);
+            }
+
+            foreach (var skill in cones)
+            {
+                Assert.That(skill.ConeClips, Has.Length.EqualTo(SkillAsset.DrawnConeWays), skill.name);
+                Assert.That(skill.ConeClips.All(clip => clip.IsComplete), Is.True, skill.name);
+            }
+
+            AssertPlays(skills.Single(skill => skill.name == "blade_storm").AreaClip, "blade_storm_ring");
+            AssertPlays(skills.Single(skill => skill.name == "power_shot").AreaClip, "arrow_burst");
+            AssertPlays(skills.Single(skill => skill.name == "fireball").AreaClip, "fire_burst");
+            var cleave = skills.Single(skill => skill.name == "cleave").ConeClips;
+            for (int way = 0; way < cleave.Length; way++)
+            {
+                AssertPlays(cleave[way], $"cleave_{way}");
             }
         }
 

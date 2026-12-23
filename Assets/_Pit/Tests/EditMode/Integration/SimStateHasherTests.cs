@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
+using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Units;
@@ -91,7 +92,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(rat, new LastAttacker { Unit = hero, Tick = 7 }));
         }
 
-        /// <summary>What the interface's commands touch: a group's order and location, control, the skill bar and the manual order.</summary>
+        /// <summary>What the interface's commands touch: a group's order and location, control, the basic attack setting, the skill bar and the manual order.</summary>
         [Test]
         public void Hash_ChangesWith_GroupOrder_Control_SkillBar_ManualOrder()
         {
@@ -109,6 +110,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "group name", () => entities.SetComponentData(group, new GroupName { Value = "Wolves" }));
             AssertChangesHash(sim, "group location", () => entities.SetComponentData(group, new Group { Location = sim.GetLocation("field") }));
             AssertChangesHash(sim, "control", () => entities.SetComponentData(hero, new Control { Mode = ControlMode.Manual }));
+            AssertChangesHash(sim, "basic attack use", () => entities.SetComponentData(hero, new BasicAttackUse { IsHeldBack = true }));
             AssertChangesHash(sim, "bar skill", () => SetSlot(sim, hero, new SkillBarSlot { SkillId = new ContentId("drink_rage") }));
             AssertChangesHash(sim, "bar item", () => SetSlot(sim, hero, new SkillBarSlot { ItemId = new ContentId("rage_potion") }));
             AssertChangesHash(sim, "bar loop", () => SetSlot(sim, hero, new SkillBarSlot { ItemId = new ContentId("rage_potion"), IsLooped = true }));
@@ -117,14 +119,17 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "order target", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Target = hero));
             AssertChangesHash(sim, "waiting skill", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseSkillId = new ContentId("drink_rage")));
             AssertChangesHash(sim, "waiting item", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseItemId = new ContentId("rage_potion")));
+            AssertChangesHash(sim, "waiting aim kind", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Kind = AimKind.Place));
+            AssertChangesHash(sim, "waiting aim unit", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Unit = hero));
+            AssertChangesHash(sim, "waiting aim place", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Place = new float2(1f, 2f)));
         }
 
         /// <summary>
         /// What skill levels and toggles add (Plan 06 M3, M4): a known skill's level, a toggle's switch and sleep, an effect's
-        /// level and strength, a swing's level.
+        /// level and strength, a swing's level, and its direction, hits left, extra area and aim (M6).
         /// </summary>
         [Test]
-        public void Hash_ChangesWith_KnownLevel_Toggle_EffectLevelAndPower_SwingLevel()
+        public void Hash_ChangesWith_KnownLevel_Toggle_EffectLevelAndPower_SwingLevelDirectionHitsAreaAndAim()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
@@ -144,6 +149,30 @@ namespace Pit.Tests.Integration
                 swing.Level = 3;
                 entities.SetComponentData(hero, swing);
             });
+            AssertChangesHash(sim, "swing direction", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.Direction = new float2(1f, 0f);
+                entities.SetComponentData(hero, swing);
+            });
+            AssertChangesHash(sim, "swing hits left", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.HitsLeft = 1;
+                entities.SetComponentData(hero, swing);
+            });
+            AssertChangesHash(sim, "swing extra area", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.ExtraAreaRadius = 1f;
+                entities.SetComponentData(hero, swing);
+            });
+            AssertChangesHash(sim, "swing aim", () =>
+            {
+                var swing = entities.GetComponentData<Swing>(hero);
+                swing.Aim = new SkillAim { Kind = AimKind.Place, Place = new float2(1f, 2f) };
+                entities.SetComponentData(hero, swing);
+            });
         }
 
         /// <summary>A projectile in flight (Plan 06 M5): that it flies at all, where it is and what it carries.</summary>
@@ -160,7 +189,11 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "location", () => entities.SetSharedComponent(projectile, new LocationId { Index = 1 }));
             AssertChangesHash(sim, "position", () => entities.SetComponentData(projectile, LocalTransform.FromPosition(1f, 2f, 0f)));
             AssertChangesHash(sim, "target", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.Target = other));
+            AssertChangesHash(sim, "target id", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.TargetId = 1));
+            AssertChangesHash(sim, "target place", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.TargetPlace = new float2(3f, 4f)));
             AssertChangesHash(sim, "source", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.Source = hero));
+            AssertChangesHash(sim, "source team", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SourceTeam = TeamKind.Enemies));
+            AssertChangesHash(sim, "area", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.AreaRadius = 1f));
             AssertChangesHash(sim, "source id", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SourceId = 1));
             AssertChangesHash(sim, "launch tick", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.LaunchTick = 1));
             AssertChangesHash(sim, "skill", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SkillId = new ContentId("slash")));

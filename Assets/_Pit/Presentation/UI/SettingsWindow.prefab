@@ -2195,7 +2195,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 144e53b84385471e93dabd77534e05fb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Pit.UI::Pit.UI.Settings.SettingsSwitch
+  m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.CheckBox
   m_Navigation:
     m_Mode: 0
     m_WrapAround: 0
@@ -2295,7 +2295,7 @@ MonoBehaviour:
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_RaycastPadding: {x: -6, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:

@@ -1,6 +1,6 @@
 {
-  "version": 21,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5)",
+  "version": 23,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -4332,7 +4332,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12, Simple: a settings switch, off (normal); the pressed bevel, a light tick when on"
+      "note": "12x12, Simple: a check box, off (normal); the pressed bevel, a light tick when on"
     },
     {
       "name": "checkbox_hover",
@@ -4352,7 +4352,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12, Simple: a settings switch, off (hover); the pressed bevel, a light tick when on"
+      "note": "12x12, Simple: a check box, off (hover); the pressed bevel, a light tick when on"
     },
     {
       "name": "checkbox_disabled",
@@ -4372,7 +4372,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12, Simple: a settings switch, off (disabled); the pressed bevel, a light tick when on"
+      "note": "12x12, Simple: a check box, off (disabled); the pressed bevel, a light tick when on"
     },
     {
       "name": "checkbox_on",
@@ -4392,7 +4392,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12, Simple: a settings switch, on (normal); the pressed bevel, a light tick when on"
+      "note": "12x12, Simple: a check box, on (normal); the pressed bevel, a light tick when on"
     },
     {
       "name": "checkbox_on_hover",
@@ -4412,7 +4412,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12, Simple: a settings switch, on (hover); the pressed bevel, a light tick when on"
+      "note": "12x12, Simple: a check box, on (hover); the pressed bevel, a light tick when on"
     },
     {
       "name": "checkbox_on_disabled",
@@ -4432,7 +4432,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12, Simple: a settings switch, on (disabled); the pressed bevel, a light tick when on"
+      "note": "12x12, Simple: a check box, on (disabled); the pressed bevel, a light tick when on"
     },
     {
       "name": "category_pointer",
@@ -4882,7 +4882,7 @@
       "sprite": "row",
       "columns": 2,
       "gap": 2,
-      "note": "name, class, level; in the member list also bar_back_small + bar_health_small (60 px) and icon_dead"
+      "note": "name, then 'Level N, <class>', each cut with an ellipsis and whole in the row's tooltip; in the member list also bar_back_small + bar_health_small (60 px) and icon_dead"
     },
     "settings": {
       "name": "text_field (h 16)",
@@ -5250,9 +5250,9 @@
   },
   "stats": {
     "w": 260,
-    "h": 410,
+    "h": 426,
     "coords": "x and y in the content rect (window.content), w and h of the whole window",
-    "note": "410 tall since Plan 06 M5 Task 2 (one more stat line, 12 px); 398 since M4 Task 4 (the third slider, 30 px); 368 since M4 Task 1 (three more stat lines, 36 px; 332 since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, was 300): 8 px of room under the last slider",
+    "note": "426 tall since Plan 06 M6 Task 7 (the basic attack's check box, 16 px); 410 since M5 Task 2 (one more stat line, 12 px); 398 since M4 Task 4 (the third slider, 30 px); 368 since M4 Task 1 (three more stat lines, 36 px; 332 since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, was 300): 8 px of room under the check box",
     "level": {
       "x": 0,
       "y": 0,
@@ -5320,6 +5320,23 @@
         }
       },
       "note": "the heal threshold, the mana threshold, then the search distance; each a label row and, 14 below it, the slider"
+    },
+    "basicAttack": {
+      "y": 374,
+      "h": 12,
+      "box": 12,
+      "label": {
+        "x": 18
+      },
+      "sprites": [
+        "checkbox",
+        "checkbox_hover",
+        "checkbox_disabled",
+        "checkbox_on",
+        "checkbox_on_hover",
+        "checkbox_on_disabled"
+      ],
+      "note": "a check box under the sliders, a row of the content's width: the box and, 18 right of it, its label; checked while autobattle uses the basic attack between the looped skills"
     }
   },
   "enhancement": {
@@ -6708,8 +6725,8 @@
             "y": 22,
             "h": 12,
             "color": "disabled",
-            "format": "<class> <level>",
-            "note": "cut with an ellipsis"
+            "format": "Level N, <class>",
+            "note": "cut with an ellipsis, whole in a FullNameTip of its own"
           }
         },
         "scrollBar": {
@@ -8095,6 +8112,17 @@
           0.5,
           0.5
         ]
+      },
+      "wooden_staff": {
+        "file": "Icons/Items/wooden_staff.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
       }
     },
     "skills": {
@@ -8241,6 +8269,90 @@
           0.5
         ],
         "role": "passive"
+      },
+      "double_strike": {
+        "file": "Icons/Skills/double_strike.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "attack"
+      },
+      "second_spin": {
+        "file": "Icons/Skills/second_spin.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "passive"
+      },
+      "bursting_shot": {
+        "file": "Icons/Skills/bursting_shot.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "passive"
+      },
+      "fireball": {
+        "file": "Icons/Skills/fireball.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "attack"
+      },
+      "blade_storm": {
+        "file": "Icons/Skills/blade_storm.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "attack"
+      },
+      "cleave": {
+        "file": "Icons/Skills/cleave.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "attack"
+      },
+      "spark": {
+        "file": "Icons/Skills/spark.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "attack"
       }
     },
     "effects": {
@@ -8314,6 +8426,17 @@
       },
       "archer": {
         "file": "Icons/Classes/archer.png",
+        "size": [
+          16,
+          16
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "elemental_mage": {
+        "file": "Icons/Classes/elemental_mage.png",
         "size": [
           16,
           16

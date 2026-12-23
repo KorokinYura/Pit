@@ -5,10 +5,11 @@ using Unity.Physics;
 namespace Pit.Sim.Combat
 {
     /// <summary>
-    /// Whether a shot can fly straight from one point to another: a ray between two bodies' centers that only the static
-    /// bodies of the blocked cells stop (walls, trees, rocks, fences); units never do. Asked through
-    /// <see cref="SkillReach.Covers"/>. The collision world is the previous tick's, which for walls matters only in the
-    /// world's first tick: they are not in it yet, and every line is clear.
+    /// Whether a shot can fly straight from one point to another: a ray between two bodies' centers, or from one to a place,
+    /// that only the static bodies of the blocked cells stop (walls, trees, rocks, fences); units never do. Asked through
+    /// <see cref="SkillReach.Covers"/>, and for a shot at a place through <see cref="SkillAim.IsLineClear"/>. The collision world
+    /// is the previous tick's, which for walls matters only in the world's first tick: they are not in it yet, and every line is
+    /// clear.
     /// </summary>
     public readonly struct ShotLine
     {

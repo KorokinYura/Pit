@@ -8,6 +8,9 @@ namespace Pit.Sim.Stats
     /// </summary>
     public struct Mana : IComponentData
     {
+        /// <summary>The words of a refusal for too little mana: said for a slot used by hand, and by the bottom bar when an aiming ends for it.</summary>
+        public const string NotEnough = "Not enough mana.";
+
         public int Current;
         /// <summary>Hundredths of a point on top of <see cref="Current"/>, 0…99; 0 when it is empty or full.</summary>
         public int Fraction;

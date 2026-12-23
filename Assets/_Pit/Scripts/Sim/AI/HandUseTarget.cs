@@ -56,13 +56,14 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Self and Group: the character itself. Enemy: <paramref name="attackTarget"/> (the living enemy here its attack
-        /// order names, Entity.Null without one) while the skill's reach covers it, else the nearest enemy it covers, else, for
-        /// a shot whose line to all of them is blocked, the nearest in range, which the swing start then refuses
-        /// (NoClearLine). Ally: the living member of its group in this location and in range, itself included, with the lowest
-        /// health share (ties by PersistentId).
+        /// Self and Group: the character itself. A skill used on enemies: <paramref name="aimedEnemy"/> (the living enemy here the
+        /// player pointed at, Entity.Null without one) while the skill's reach covers it, else <paramref name="attackTarget"/>
+        /// (the one its attack order names, Entity.Null without one) while the reach covers that, else the nearest enemy it
+        /// covers, else, for a shot whose line to all of them is blocked, the nearest in range, which the swing start then
+        /// refuses (NoClearLine). Ally: the living member of its group in this location and in range, itself included, with
+        /// the lowest health share (ties by PersistentId).
         /// </summary>
-        public Entity Pick(Entity character, int locationIndex, Entity attackTarget, ref SkillBlob skill)
+        public Entity Pick(Entity character, int locationIndex, Entity aimedEnemy, Entity attackTarget, ref SkillBlob skill)
         {
             var reach = _rules.ReachOf(ref skill, _stats[character].Value);
             switch (skill.Target)
@@ -72,7 +73,9 @@ namespace Pit.Sim.AI
                     return character;
 
                 case SkillTarget.Enemy:
-                    return PickEnemy(character, attackTarget, reach);
+                case SkillTarget.EnemiesAround:
+                case SkillTarget.EnemiesInCone:
+                    return PickEnemy(character, aimedEnemy, attackTarget, reach);
 
                 case SkillTarget.Ally:
                     return PickAlly(character, locationIndex, reach);
@@ -113,11 +116,20 @@ namespace Pit.Sim.AI
             return nearest;
         }
 
-        private Entity PickEnemy(Entity character, Entity attackTarget, in SkillReach reach)
+        private Entity PickEnemy(Entity character, Entity aimedEnemy, Entity attackTarget, in SkillReach reach)
         {
-            return attackTarget != Entity.Null && reach.Covers(Body(character), Body(attackTarget), _line)
-                ? attackTarget
-                : NearestEnemy(character, reach, out _);
+            if (IsCovered(character, aimedEnemy, reach))
+            {
+                return aimedEnemy;
+            }
+
+            return IsCovered(character, attackTarget, reach) ? attackTarget : NearestEnemy(character, reach, out _);
+        }
+
+        /// <summary>There is such an enemy and the reach covers it.</summary>
+        private bool IsCovered(Entity character, Entity enemy, in SkillReach reach)
+        {
+            return enemy != Entity.Null && reach.Covers(Body(character), Body(enemy), _line);
         }
 
         private Entity PickAlly(Entity character, int locationIndex, in SkillReach reach)

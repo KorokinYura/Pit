@@ -28,7 +28,7 @@ namespace Pit.UI.Skills
             return isChanged;
         }
 
-        internal bool SetUser(SkillUser user)
+        internal bool SetUser(in SkillUser user)
         {
             bool isChanged = !user.Equals(User);
             User = user;

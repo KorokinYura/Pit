@@ -38,7 +38,7 @@ namespace Pit.Tests.UI
 
         /// <summary>Esc opens the settings only when nothing else takes it: the drag, the question, the card, a name field and every window go first.</summary>
         [Test]
-        public void Esc_NothingOpen_OpensSettings_AfterFieldCardQuestionDrag()
+        public void Esc_NothingOpen_OpensSettings_AfterCardFieldQuestionDrag()
         {
             using var input = new EditModeInput();
             using var bar = new BottomBarStage();
@@ -55,7 +55,7 @@ namespace Pit.Tests.UI
 
             var expected = new[]
             {
-                (false, true, true, true, true, false), (false, false, true, true, true, false), (false, false, false, true, true, false),
+                (false, true, true, true, true, false), (false, false, true, true, true, false), (false, false, true, false, true, false),
                 (false, false, false, false, true, false), (false, false, false, false, false, false), (false, false, false, false, false, true),
             };
             for (int press = 0; press < expected.Length; press++)
@@ -68,9 +68,9 @@ namespace Pit.Tests.UI
             }
         }
 
-        /// <summary>Decision 68: with the save message open, Esc answers it first; the drag, the question, the card, the field and the window wait for the next presses.</summary>
+        /// <summary>Decision 68: with the save message open, Esc answers it first; the drag, the question, the field, the card and the window wait for the next presses.</summary>
         [Test]
-        public void Esc_MessageOpen_AnsweredBeforeDragQuestionCardFieldWindow()
+        public void Esc_MessageOpen_AnsweredBeforeDragQuestionFieldCardWindow()
         {
             using var input = new EditModeInput();
             using var bar = new BottomBarStage();

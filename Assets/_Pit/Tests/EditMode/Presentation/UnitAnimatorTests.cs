@@ -128,6 +128,62 @@ namespace Pit.Tests.Presentation
             Assert.That(view.Facing, Is.EqualTo(Facing.Left));
         }
 
+        /// <summary>A swing that starts in the tick the one before it lands is the next hit of the same use.</summary>
+        [Test]
+        public void Swing_FromTheImpactBefore_HoldsTheHitFrame()
+        {
+            var view = CreateView(0);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now);
+            _now += 0.4f;
+
+            _animator.Swing(view, startTick: 5, impactTick: 8, toTarget: Vector2.right, secondsToImpact: 0.3f, elapsed: 0f, now: _now);
+
+            Assert.That(FrameAt(view, 0f), Is.EqualTo(HitFrame));
+            Assert.That(FrameAt(view, 0.15f), Is.Zero, "winds up again");
+            Assert.That(FrameAt(view, 0.31f), Is.EqualTo(HitFrame));
+        }
+
+        /// <summary>A push in the landing tick ends the first hit's clip, but not the use.</summary>
+        [Test]
+        public void Swing_FromTheImpactBefore_PushedThere_HoldsTheHitFrame()
+        {
+            var view = CreateView(0);
+            _animator.Swing(view, startTick: 1, impactTick: 2, toTarget: Vector2.right, secondsToImpact: 0.1f, elapsed: 0f, now: _now);
+            _now += 0.01f;
+            Move(view, new Vector2(0.4f, -0.2f));
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk), "precondition: pushed out of the clip");
+
+            _animator.Swing(view, startTick: 2, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.3f, elapsed: 0f, now: _now);
+
+            Assert.That(FrameAt(view, 0f), Is.EqualTo(HitFrame));
+        }
+
+        /// <summary>A cancelled swing never landed, so one that starts where it would have is a use of its own.</summary>
+        [Test]
+        public void Swing_FromACancelledImpact_WindsUpAtOnce()
+        {
+            var view = CreateView(0);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now);
+            _animator.Cancel(view, _now);
+
+            _animator.Swing(view, startTick: 5, impactTick: 8, toTarget: Vector2.right, secondsToImpact: 0.3f, elapsed: 0f, now: _now);
+
+            Assert.That(FrameAt(view, 0f), Is.Zero);
+        }
+
+        /// <summary>A new use of a skill starts a tick after the last one landed at the earliest: no next hit, nothing is held.</summary>
+        [Test]
+        public void Swing_ATickAfterTheImpactBefore_WindsUpAtOnce()
+        {
+            var view = CreateView(0);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now);
+            _now += 0.5f;
+
+            _animator.Swing(view, startTick: 6, impactTick: 10, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now);
+
+            Assert.That(FrameAt(view, 0f), Is.Zero);
+        }
+
         [Test]
         public void StopThresholdAboveMoveThreshold_LogsAnError()
         {
@@ -182,6 +238,15 @@ namespace Pit.Tests.Presentation
             _factory.Apply(view, _rig.Config.FallbackLook, _rig.Config.FallbackLook.Tint);
             _animator.Begin(view, index, _now);
             return view;
+        }
+
+        private int HitFrame => _rig.Config.FallbackLook.AttackHitFrame;
+
+        /// <summary>The frame the view shows so many seconds from now.</summary>
+        private int FrameAt(UnitView view, float seconds)
+        {
+            _animator.Animate(view, _now + seconds);
+            return view.Frame;
         }
 
         /// <summary>One new tick that moved the view by <paramref name="step"/>.</summary>

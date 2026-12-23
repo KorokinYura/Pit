@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Unity.Collections;
@@ -73,9 +74,9 @@ namespace Pit.Commands
             _writer.Write(new ManualAttackRequest { Character = character, Target = target });
         }
 
-        public void UseSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId)
+        public void UseSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId, in SkillAim aim)
         {
-            _writer.Write(new UseSkillBarSlotRequest { Character = character, Slot = slot, SkillId = skillId, ItemId = itemId });
+            _writer.Write(new UseSkillBarSlotRequest { Character = character, Slot = slot, SkillId = skillId, ItemId = itemId, Aim = aim });
         }
 
         public void SetControlMode(Entity character, ControlMode mode)

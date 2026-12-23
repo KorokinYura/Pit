@@ -70,9 +70,14 @@ namespace Pit.Tests.PlayMode
         private const float StagedFrameSeconds = 0.01f;
         // Where a blow's flash, trail, star and blood are all drawn.
         private const float BlowSeconds = 0.04f;
+        // Where an area's own clip shows best, with the stars of those it hits.
+        private const float AreaSeconds = 0.08f;
         // Longer than any effect or number lives.
         private const float ClearSeconds = 1.2f;
         private const int SwingTicks = 6;
+
+        /// <summary>Whether a stop's hero becomes a character of this class.</summary>
+        private delegate bool ClassChoice(ref ContentBlob content, ref ClassBlob characterClass);
 
         private readonly GameScenes _game = new GameScenes();
         private SimulatedKeyboard? _keyboard;
@@ -306,7 +311,7 @@ namespace Pit.Tests.PlayMode
             yield return Frames(2);
             Assert.That(card.IsOpen, Is.True, "the bow's card is open");
             card.Box.Description.ForceMeshUpdate();
-            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("Shoots arrows: "), "the shot it gives");
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("Shoots an arrow: "), "the shot it gives");
             Shoot("37-item-card-bow");
         }
 
@@ -616,7 +621,7 @@ namespace Pit.Tests.PlayMode
             yield return Step(ClearSeconds);
             entityManager.DestroyEntity(enemy);
             entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) });
-            var crowd = SpawnEnemies(hero, RingOfEnemies());
+            var crowd = SpawnEnemies(hero, RingOfEnemies(1.7f));
             var blows = new List<(Entity, Entity, int, bool)> { (hero, crowd[0], 9, false) };
             foreach (var one in crowd)
             {
@@ -627,6 +632,160 @@ namespace Pit.Tests.PlayMode
             Assert.That(FlashOf(views, hero), Is.EqualTo((FlashKind?)FlashKind.Character), "the hero flashes");
             Assert.That(effects.ActiveCount, Is.GreaterThan(crowd.Count), "a star for each blow and more");
             Shoot("36-crowd");
+        }
+
+        /// <summary>
+        /// The area skills of a swing, staged as <see cref="Hits"/>: the content's first skill around its user among a ring of
+        /// enemies of every kind, then its first cone, to the right. The swings are the simulation's own, so the numbers are
+        /// rolled and may differ from run to run.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Areas()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Wear(hero, EquipmentType.OneHandedWeapon);
+            yield return StageFight(hero);
+            var assets = _game.Container.Resolve<ContentAssetIndex>();
+            var around = SkillWith(SkillTarget.EnemiesAround);
+            var ring = SpawnSturdyEnemies(hero, RingOfEnemies(1.35f));
+            yield return LandArea(hero, new Swing { SkillId = around, Target = ring[0] });
+            Assert.That(IsDrawn(assets.AreaClip(around)), Is.True, "the ring");
+            Shoot("56-blade-storm");
+
+            yield return Step(ClearSeconds);
+            foreach (var enemy in ring)
+            {
+                _game.World.EntityManager.DestroyEntity(enemy);
+            }
+
+            var cone = SkillWith(SkillTarget.EnemiesInCone);
+            var crowd = SpawnSturdyEnemies(hero, RingOfEnemies(1.7f));
+            yield return LandArea(hero, new Swing { SkillId = cone, Target = crowd[0], Direction = math.normalize(OnScreen(1f, 0f)) });
+            Assert.That(IsDrawn(assets.ConeClip(cone, (SkillAsset.DrawnConeWays - 1) / 2)), Is.True, "the sweep to the right");
+            Shoot("57-cleave");
+        }
+
+        /// <summary>The shot that an upgrade of the content makes burst, just landed on an enemy with others around it; staged as <see cref="Areas"/>.</summary>
+        [UnityTest]
+        public IEnumerator Burst()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            HoldBow(hero);
+            yield return StageFight(hero);
+            var (shot, radius) = BurstingShot();
+            yield return LandBurst(hero, new Swing { SkillId = shot, ExtraAreaRadius = radius });
+            Shoot("58-burst");
+        }
+
+        /// <summary>
+        /// The hero as a character of the content's first class that starts with a shot of an area of its own (the elemental
+        /// mage's Fireball, Plan 06 M6 Task 8), the shot just landed; staged as <see cref="Burst"/>. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator MageFireball()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            yield return StageFight(hero);
+            yield return LandBurst(hero, new Swing { SkillId = BurstOf(hero) });
+            Shoot("59-mage-fireball");
+        }
+
+        /// <summary>
+        /// The hero as a character of the content's first class with a cone, aiming it to the right with enemies around; nothing
+        /// is used. Staged as <see cref="Areas"/>.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AimCone()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, HasCone, "a class with a cone");
+            var cone = SkillWith(SkillTarget.EnemiesInCone);
+            // The class may start without a weapon.
+            ArmFor(hero, cone);
+            yield return StageFight(hero);
+            yield return Aim(hero, cone, OnScreen(1.2f, 0.4f), RingOfEnemies(1.7f), isBlocked: false);
+            Shoot("60-aim-cone");
+        }
+
+        /// <summary>The hero of <see cref="MageFireball"/> aiming that shot at a place among enemies; nothing is used.</summary>
+        [UnityTest]
+        public IEnumerator AimCircle()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            yield return StageFight(hero);
+            yield return Aim(hero, BurstOf(hero), OnScreen(1.6f, 0f), RingOfEnemies(1.7f), isBlocked: false);
+            Shoot("61-aim-circle");
+        }
+
+        /// <summary>That hero aiming the shot at an enemy with a wall, a tree or a rock before it, so the shape is red; nothing is used.</summary>
+        [UnityTest]
+        public IEnumerator AimBlocked()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            yield return StageFight(hero, BeforeAWall);
+            // Three cells to the right on the screen, the blocked one between.
+            var behind = OnScreen(3f, 0f);
+            yield return Aim(hero, BurstOf(hero), behind, new[] { (0, behind) }, isBlocked: true);
+            Shoot("62-aim-blocked");
+        }
+
+        /// <summary>
+        /// The hero as an archer (<see cref="BecomeArcher"/>), who knows the upgrade that makes a shot burst: the shot's tooltip in
+        /// the skills window counts it. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator UpgradedSkill()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            BecomeArcher(hero);
+            var (shot, _) = BurstingShot();
+            yield return OpenByKey(Key.K);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
+            yield return Hover(SlotOf(view.ActiveGrid, shot));
+            Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain("Hits every enemy within "), "the upgrade is counted in");
+            Shoot("63-upgraded-skill-tip");
+        }
+
+        /// <summary>The hero of <see cref="MageFireball"/> in its group's page of the groups window: its level and class in the row. The hero is put back after.</summary>
+        [UnityTest]
+        public IEnumerator GroupsClass()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            yield return OpenByKey(Key.G);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Groups, Entity.Null), Is.True, "the groups window is open");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Groups.GroupsWindowView>();
+            Pit.UI.Groups.GroupTileView? tile = null;
+            foreach (var made in view.Tiles)
+            {
+                tile = made.gameObject.activeSelf && made.Group == _group ? made : tile;
+            }
+
+            Assert.That(tile, Is.Not.Null, "its group has a tile");
+            tile!.Control.onClick.Invoke();
+            yield return Frames(3);
+            string className = _game.Container.Resolve<ContentAssetIndex>().ClassName(_game.World.EntityManager.GetComponentData<Character>(hero).ClassId);
+            Assert.That(
+                view.Settings.Members.Rows,
+                Has.Some.Matches<Pit.UI.Groups.CharacterRowView>(row => row.gameObject.activeInHierarchy && row.Drawn.Character == hero && row.Class.text.EndsWith(className, StringComparison.Ordinal)),
+                "the hero's row says its class");
+            Shoot("64-groups-class");
         }
 
         /// <summary>A character with each weapon of the content that shoots (the bows) up from the hero, the camera as close as it goes; all is put back after.</summary>
@@ -896,12 +1055,34 @@ namespace Pit.Tests.PlayMode
             }
 
             yield return _game.Load();
+            // The hero is the last stop's, with the wounds it left there: it would die during this one.
+            HealWatchedGroup();
             yield return _game.StartFresh();
+            HealWatchedGroup();
             _group = _game.Container.Resolve<WatchedLocation>().Group;
             // A new game opens the tavern by itself.
             CloseWindows();
             ShowOnCamera();
             yield return Play(SettleSeconds);
+        }
+
+        /// <summary>A setup shortcut: full health for every living member of the watched group; nothing while none is watched in a location.</summary>
+        private void HealWatchedGroup()
+        {
+            var watched = _game.Container.Resolve<WatchedLocation>();
+            if (!watched.IsLocation)
+            {
+                return;
+            }
+
+            var entityManager = _game.World.EntityManager;
+            foreach (var member in entityManager.GetBuffer<GroupMemberEntry>(watched.Group, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray())
+            {
+                if (watched.IsLivingMember(member.Character))
+                {
+                    entityManager.SetComponentData(member.Character, new Health { Current = MaxHpOf(member.Character) });
+                }
+            }
         }
 
         /// <summary>The hub view, by the group panel's button, while the group stays in the field.</summary>
@@ -1362,25 +1543,31 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>
-        /// A setup shortcut: the hero turns into a character of the content's first class whose starting gear holds a weapon
-        /// that shoots, at its own level, in that gear, knowing every skill the class can learn, each active one looped on
-        /// the bar. The tear-down turns it back.
-        /// </summary>
+        /// <summary>The hero as a character of the first class that starts with a weapon that shoots (<see cref="Become"/>).</summary>
         private void BecomeArcher(Entity hero)
+        {
+            Become(hero, StartsWithBow, "a class that starts with a weapon that shoots");
+        }
+
+        /// <summary>
+        /// A setup shortcut: the hero turns into a character of the content's first class that the choice takes, at its own
+        /// level, in the class's starting gear, knowing every skill the class can learn, each active one looped on the bar.
+        /// The tear-down turns it back.
+        /// </summary>
+        private void Become(Entity hero, ClassChoice takes, string wanted)
         {
             var entityManager = _game.World.EntityManager;
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             using var levelingQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<LevelingRules>());
             ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
             int index = 0;
-            while (index < content.Classes.Length && !StartsWithBow(ref content, ref content.Classes[index]))
+            while (index < content.Classes.Length && !takes(ref content, ref content.Classes[index]))
             {
                 index++;
             }
 
-            Assert.That(index, Is.LessThan(content.Classes.Length), "a class that starts with a weapon that shoots");
-            ref var archer = ref content.Classes[index];
+            Assert.That(index, Is.LessThan(content.Classes.Length), wanted);
+            ref var chosen = ref content.Classes[index];
             var character = entityManager.GetComponentData<Character>(hero);
             var baseStats = entityManager.GetComponentData<BaseStats>(hero);
             var mana = entityManager.GetComponentData<Mana>(hero);
@@ -1409,21 +1596,21 @@ namespace Pit.Tests.PlayMode
                 }
             };
 
-            var stats = levelingQuery.GetSingleton<LevelingRules>().CalculateBaseStats(archer.BaseStats, archer.GrowthPerLevel, character.Level);
-            entityManager.SetComponentData(hero, new Character { ClassId = archer.Id, Level = character.Level, Xp = character.Xp });
+            var stats = levelingQuery.GetSingleton<LevelingRules>().CalculateBaseStats(chosen.BaseStats, chosen.GrowthPerLevel, character.Level);
+            entityManager.SetComponentData(hero, new Character { ClassId = chosen.Id, Level = character.Level, Xp = character.Xp });
             entityManager.SetComponentData(hero, new BaseStats { Value = stats });
             var skills = new List<ContentId>();
-            for (int i = 0; i < archer.SkillIds.Length; i++)
+            for (int i = 0; i < chosen.SkillIds.Length; i++)
             {
-                if (archer.SkillIds[i] != archer.BasicAttackSkillId)
+                if (chosen.SkillIds[i] != chosen.BasicAttackSkillId)
                 {
-                    skills.Add(archer.SkillIds[i]);
+                    skills.Add(chosen.SkillIds[i]);
                 }
             }
 
-            for (int i = 0; i < archer.Learnable.Length; i++)
+            for (int i = 0; i < chosen.Learnable.Length; i++)
             {
-                skills.Add(archer.Learnable[i].SkillId);
+                skills.Add(chosen.Learnable[i].SkillId);
             }
 
             known.Clear();
@@ -1447,9 +1634,9 @@ namespace Pit.Tests.PlayMode
                 equipment[i] = new EquipmentSlot { Kind = equipment[i].Kind };
             }
 
-            for (int i = 0; i < archer.StartingGear.Length; i++)
+            for (int i = 0; i < chosen.StartingGear.Length; i++)
             {
-                var gear = archer.StartingGear[i];
+                var gear = chosen.StartingGear[i];
                 equipment[gear.Slot] = new EquipmentSlot { Kind = equipment[gear.Slot].Kind, ItemId = gear.ItemId };
             }
 
@@ -1467,6 +1654,109 @@ namespace Pit.Tests.PlayMode
             }
 
             return false;
+        }
+
+        private bool StartsWithBurst(ref ContentBlob content, ref ClassBlob characterClass)
+        {
+            for (int i = 0; i < characterClass.SkillIds.Length; i++)
+            {
+                if (IsBurst(ref content, characterClass.SkillIds[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>It knows a cone at the start or can learn one.</summary>
+        private bool HasCone(ref ContentBlob content, ref ClassBlob characterClass)
+        {
+            for (int i = 0; i < characterClass.SkillIds.Length; i++)
+            {
+                if (content.Skills[content.FindSkill(characterClass.SkillIds[i])].Target == SkillTarget.EnemiesInCone)
+                {
+                    return true;
+                }
+            }
+
+            for (int i = 0; i < characterClass.Learnable.Length; i++)
+            {
+                if (content.Skills[content.FindSkill(characterClass.Learnable[i].SkillId)].Target == SkillTarget.EnemiesInCone)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// The hero, on manual control among these enemies, aims a skill of its bar, ready and paid for, at a place beside it.
+        /// The picture is taken before the next frame draws, in which the mouse, wherever it is, moves the aim.
+        /// </summary>
+        /// <param name="isBlocked">Whether a wall must stand in the way.</param>
+        private IEnumerator Aim(Entity hero, ContentId skill, float2 offset, (int Kind, float2 Offset)[] enemies, bool isBlocked)
+        {
+            var entityManager = _game.World.EntityManager;
+            var previous = entityManager.GetComponentData<Control>(hero);
+            _restore += () =>
+            {
+                if (entityManager.Exists(hero))
+                {
+                    entityManager.SetComponentData(hero, previous);
+                }
+            };
+            entityManager.SetComponentData(hero, new Control { Mode = ControlMode.Manual });
+            SetMana(hero, 100);
+            // An earlier stop may have used the skill.
+            entityManager.GetBuffer<SkillCooldown>(hero).Clear();
+            SpawnSturdyEnemies(hero, enemies);
+            // The new ones are drawn, and the physics knows them.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            yield return Frames(2);
+
+            var bar = entityManager.GetBuffer<SkillBarSlot>(hero, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            int place = Array.FindIndex(bar, slot => slot.SkillId == skill);
+            Assert.That(place, Is.GreaterThanOrEqualTo(0), "the skill is on the bar");
+            var container = _game.Container;
+            var aiming = container.Resolve<Aiming>();
+            aiming.Begin(hero, place, bar[place]);
+            var watched = container.Resolve<WatchedLocation>();
+            var local = entityManager.GetComponentData<LocalTransform>(hero).Position.xy - watched.Origin + offset;
+            var scene = container.Resolve<PresentationScene>();
+            aiming.Point(scene.Camera.WorldToScreenPoint(scene.ViewRoot.TransformPoint(container.Resolve<IsoProjection>().ToView(local))), isOverUi: false);
+            Assert.That(container.Resolve<AimedPlaceReader>().TryRead(out var aimed), Is.True, "aimed at a place");
+            Assert.That(aimed.IsBlocked, Is.EqualTo(isBlocked), "a wall in the way");
+            yield return null;
+            Assert.That(aiming.IsOn, Is.True, "still aimed: the skill can be used");
+            Assert.That(container.Resolve<AimShape>().IsShown, Is.True, "its shape");
+        }
+
+        /// <summary>A shot with an area of its own.</summary>
+        private bool IsBurst(ref ContentBlob content, ContentId id)
+        {
+            ref var skill = ref content.Skills[content.FindSkill(id)];
+            return skill.IsShot && skill.AreaRadius > 0f;
+        }
+
+        /// <summary>The first shot with an area of its own that the hero knows.</summary>
+        private ContentId BurstOf(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            foreach (var known in entityManager.GetBuffer<KnownSkill>(hero, true))
+            {
+                if (IsBurst(ref content, known.SkillId))
+                {
+                    return known.SkillId;
+                }
+            }
+
+            Assert.Fail("the hero knows a shot that bursts");
+            return default;
         }
 
         /// <summary>The first shot the hero knows that its gear allows, and the first that it doesn't.</summary>
@@ -1495,24 +1785,25 @@ namespace Pit.Tests.PlayMode
             return (usable, unusable);
         }
 
-        /// <summary>A setup shortcut: the first weapon that shoots and meets the skill's needs in the hero's hands; whoever changed the gear first puts it back.</summary>
+        /// <summary>A setup shortcut: the first weapon by rank that meets the skill's needs in the hero's hands; whoever changed the gear first puts it back.</summary>
         private void ArmFor(Entity hero, ContentId skill)
         {
             var entityManager = _game.World.EntityManager;
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
             var needed = content.Skills[content.FindSkill(skill)].Weapons;
-            foreach (var bow in BowsOf(ref content))
+            int best = -1;
+            for (int i = 0; i < content.Items.Length; i++)
             {
-                if ((content.Items[content.FindItem(bow)].Weapon & needed) != 0)
+                if ((content.Items[i].Weapon & needed) != 0 && (best < 0 || content.Items[i].Rank < content.Items[best].Rank))
                 {
-                    Arm(entityManager.GetBuffer<EquipmentSlot>(hero), bow);
-                    entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
-                    return;
+                    best = i;
                 }
             }
 
-            Assert.Fail("a bow that meets the skill's needs");
+            Assert.That(best, Is.GreaterThanOrEqualTo(0), "a weapon that meets the skill's needs");
+            Arm(entityManager.GetBuffer<EquipmentSlot>(hero), content.Items[best].Id);
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
         }
 
         /// <summary>The hero uses the skill from its bar with full mana, and the picture is taken with its arrow in the air.</summary>
@@ -1521,7 +1812,7 @@ namespace Pit.Tests.PlayMode
             SetMana(hero, 100);
             var bar = _game.World.EntityManager.GetBuffer<SkillBarSlot>(hero, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
             int place = Array.FindIndex(bar, slot => slot.SkillId == skill);
-            _game.Container.Resolve<ISimCommandSender>().UseSkillBarSlot(hero, place, skill, default);
+            _game.Container.Resolve<ISimCommandSender>().UseSkillBarSlot(hero, place, skill, default, default);
             yield return WaitUntil(() => IsInTheAir(hero, skill), "the shot is in the air");
             // Stopped as it leaves the hands, then one tick on its way: an arrow needs only a few to arrive.
             Time.timeScale = 0f;
@@ -1716,17 +2007,16 @@ namespace Pit.Tests.PlayMode
             return -1;
         }
 
-        /// <summary>Enemies of every kind in turn, evenly around the unit, the first at its right.</summary>
-        private (int Kind, float2 Offset)[] RingOfEnemies()
+        /// <summary>Enemies of every kind in turn, evenly around the unit at this distance, the first at its right.</summary>
+        private (int Kind, float2 Offset)[] RingOfEnemies(float radius)
         {
             const int Count = 8;
-            const float Radius = 1.7f;
             int kinds = EnemyKinds();
             var ring = new (int Kind, float2 Offset)[Count];
             for (int i = 0; i < Count; i++)
             {
                 math.sincos(math.PI * 2f * i / Count - math.PI / 4f, out float y, out float x);
-                ring[i] = (i % kinds, new float2(x, y) * Radius);
+                ring[i] = (i % kinds, new float2(x, y) * radius);
             }
 
             return ring;
@@ -1737,7 +2027,8 @@ namespace Pit.Tests.PlayMode
         /// steps, each frame as long as the others. The enemies and the loot are out of the world, nobody decides or spawns,
         /// and the canvas and the regeneration's numbers, which go by when the game started, aren't drawn. All of it is put back after.
         /// </summary>
-        private IEnumerator StageFight(Entity hero)
+        /// <param name="ground">Where the hero stands, in world positions; <see cref="WidestOpenGround"/> by default.</param>
+        private IEnumerator StageFight(Entity hero, Func<NavGridView, float2>? ground = null)
         {
             var entityManager = _game.World.EntityManager;
             int location = entityManager.GetSharedComponent<LocationId>(hero).Index;
@@ -1766,7 +2057,7 @@ namespace Pit.Tests.PlayMode
                     entityManager.SetComponentData(hero, health);
                 }
             };
-            _game.Stand(hero, WidestOpenGround(_game.NavGrid(_game.FindLocation(location))));
+            _game.Stand(hero, (ground ?? WidestOpenGround)(_game.NavGrid(_game.FindLocation(location))));
             entityManager.SetComponentData(hero, new Health { Current = MaxHpOf(hero) });
 
             Time.captureDeltaTime = StagedFrameSeconds;
@@ -2017,6 +2308,33 @@ namespace Pit.Tests.PlayMode
             return grid.ToWorld(middle);
         }
 
+        /// <summary>
+        /// The cell nearest the map's middle with open ground around it, a blocked cell two to the right on the screen and open
+        /// ground behind that one; in world positions.
+        /// </summary>
+        private float2 BeforeAWall(NavGridView grid)
+        {
+            var right = (int2)OnScreen(1f, 0f);
+            var best = new int2(-1);
+            float least = float.MaxValue;
+            for (int y = 0; y < grid.Size.y; y++)
+            {
+                for (int x = 0; x < grid.Size.x; x++)
+                {
+                    var cell = new int2(x, y);
+                    float distance = math.distance((float2)cell, (float2)grid.Size / 2f);
+                    if (distance < least && !grid.IsWalkable(cell + (2 * right)) && grid.IsWalkable(cell + (3 * right)) && IsOpenAround(grid, cell, 1))
+                    {
+                        least = distance;
+                        best = cell;
+                    }
+                }
+            }
+
+            Assert.That(least, Is.LessThan(float.MaxValue), "a blocked cell between open ones");
+            return grid.ToWorld(best);
+        }
+
         private bool IsOpenAround(NavGridView grid, int2 cell, int radius)
         {
             for (int y = -radius; y <= radius; y++)
@@ -2063,6 +2381,110 @@ namespace Pit.Tests.PlayMode
 
             yield return _game.NextTick();
             yield return Step(BlowSeconds);
+        }
+
+        /// <summary>
+        /// The user's swing starts, lands by the simulation's rules (a shot flies first) and its area is drawn, stopped where
+        /// that shows best.
+        /// </summary>
+        private IEnumerator LandArea(Entity user, Swing swing)
+        {
+            const int MostTicks = 3 * SwingTicks;
+            var entityManager = _game.World.EntityManager;
+            // The new ones are drawn, and the physics knows them.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            using var areas = entityManager.CreateEntityQuery(ComponentType.ReadOnly<AreaHitEvent>());
+            swing.Level = 1;
+            swing.StartTick = clock.GetSingleton<SimClock>().Tick + 1;
+            swing.ImpactTick = swing.StartTick + SwingTicks;
+            entityManager.SetComponentData(user, swing);
+            entityManager.SetComponentEnabled<Swing>(user, true);
+            for (int i = 0; i < MostTicks && areas.IsEmptyIgnoreFilter; i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            Assert.That(areas.IsEmptyIgnoreFilter, Is.False, "the area landed");
+            yield return Step(AreaSeconds);
+        }
+
+        /// <summary>The user's shot lands on an enemy to its right with others around it, and its burst is drawn.</summary>
+        private IEnumerator LandBurst(Entity user, Swing swing)
+        {
+            var middle = OnScreen(2.2f, 0f);
+            var places = new List<(int Kind, float2 Offset)> { (0, middle) };
+            foreach (var (kind, offset) in RingOfEnemies(1.1f))
+            {
+                places.Add((kind, middle + offset));
+            }
+
+            swing.Target = SpawnSturdyEnemies(user, places)[0];
+            yield return LandArea(user, swing);
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(swing.SkillId)), Is.True, "the burst");
+        }
+
+        /// <summary>As <see cref="SpawnEnemies"/>, with so much health that no blow kills one.</summary>
+        private List<Entity> SpawnSturdyEnemies(Entity beside, IReadOnlyList<(int Kind, float2 Offset)> places)
+        {
+            var enemies = SpawnEnemies(beside, places);
+            foreach (var enemy in enemies)
+            {
+                _game.World.EntityManager.SetComponentData(enemy, new Health { Current = 1_000_000 });
+            }
+
+            return enemies;
+        }
+
+        /// <summary>The content's first skill of this target.</summary>
+        private ContentId SkillWith(SkillTarget target)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var skills = ref query.GetSingleton<ContentDatabase>().Blob.Value.Skills;
+            for (int i = 0; i < skills.Length; i++)
+            {
+                if (skills[i].Target == target)
+                {
+                    return skills[i].Id;
+                }
+            }
+
+            Assert.Fail($"a skill with target {target}");
+            return default;
+        }
+
+        /// <summary>The first shot of the content that an upgrade makes burst, and how far that burst reaches.</summary>
+        private (ContentId Shot, float Radius) BurstingShot()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            for (int i = 0; i < content.Skills.Length; i++)
+            {
+                ref var upgrade = ref content.Skills[i];
+                if (upgrade.ExtraAreaRadius > 0f && content.Skills[content.FindSkill(upgrade.UpgradedSkillId)].IsShot)
+                {
+                    return (upgrade.UpgradedSkillId, upgrade.ExtraAreaRadius);
+                }
+            }
+
+            Assert.Fail("an upgrade that makes a shot burst");
+            return default;
+        }
+
+        /// <summary>Whether an effect shows a frame of the clip now.</summary>
+        private bool IsDrawn(SpriteClip? clip)
+        {
+            Assert.That(clip, Is.Not.Null, "the skill has a clip");
+            foreach (var renderer in _game.Container.Resolve<PresentationScene>().ViewRoot.GetComponentsInChildren<SpriteRenderer>())
+            {
+                if (Array.IndexOf(clip!.Frames, renderer.sprite) >= 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

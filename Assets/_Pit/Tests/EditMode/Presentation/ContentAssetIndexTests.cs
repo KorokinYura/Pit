@@ -317,6 +317,22 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void ContentAssetIndex_ShotText_ById()
+        {
+            var shot = Create<SkillAsset>("shot");
+            shot.ShotText = "Throws a stone";
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(shot);
+            catalog.Assets.Add(Create<SkillAsset>("slash"));
+
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.ShotText(new ContentId("shot")), Is.EqualTo("Throws a stone"));
+            Assert.That(index.ShotText(new ContentId("slash")), Is.Empty, "no shot");
+            Assert.That(index.ShotText(new ContentId("no_such_skill")), Is.Empty);
+        }
+
+        [Test]
         public void MissingDisplayName_FallsBackToKey_WarnsOnce()
         {
             var sword = Create<ItemAsset>("sword");
@@ -363,6 +379,53 @@ namespace Pit.Tests.Presentation
             LogAssert.Expect(LogType.Warning, new Regex("'bleeding'.*TickClip"));
             Assert.That(index.TickClip(new ContentId("bleeding")), Is.Null);
             Assert.That(index.TickClip(new ContentId("bleeding")), Is.Null);
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
+        public void AreaClip_HalfFilled_NoneWithOneWarning_EmptySilent()
+        {
+            var broken = Create<SkillAsset>("nova");
+            broken.AreaClip = new SpriteClip { Frames = new Sprite[] { null! } };
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(broken);
+            catalog.Assets.Add(Create<SkillAsset>("jab"));
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.AreaClip(new ContentId("jab")), Is.Null);
+            Assert.That(index.AreaClip(new ContentId("no_such_skill")), Is.Null);
+            LogAssert.NoUnexpectedReceived();
+
+            LogAssert.Expect(LogType.Warning, new Regex("'nova'.*AreaClip"));
+            Assert.That(index.AreaClip(new ContentId("nova")), Is.Null);
+            Assert.That(index.AreaClip(new ContentId("nova")), Is.Null);
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>A cone needs every one of its drawn ways: fewer clips, or a half-filled one among them, show nothing and are told of once.</summary>
+        [TestCase(SkillAsset.DrawnConeWays - 1)]
+        [TestCase(SkillAsset.DrawnConeWays)]
+        public void ConeClip_WaysMissingOrHalfFilled_NoneWithOneWarning_EmptySilent(int clips)
+        {
+            var broken = Create<SkillAsset>("arc");
+            broken.ConeClips = new SpriteClip[clips];
+            for (int i = 0; i < clips; i++)
+            {
+                broken.ConeClips[i] = new SpriteClip { Frames = new Sprite[] { null! } };
+            }
+
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(broken);
+            catalog.Assets.Add(Create<SkillAsset>("jab"));
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.ConeClip(new ContentId("jab"), 0), Is.Null);
+            Assert.That(index.ConeClip(new ContentId("no_such_skill"), 0), Is.Null);
+            LogAssert.NoUnexpectedReceived();
+
+            LogAssert.Expect(LogType.Warning, new Regex("'arc'.*ConeClips"));
+            Assert.That(index.ConeClip(new ContentId("arc"), 0), Is.Null);
+            Assert.That(index.ConeClip(new ContentId("arc"), 1), Is.Null);
             LogAssert.NoUnexpectedReceived();
         }
 

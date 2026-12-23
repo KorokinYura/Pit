@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Pit.Sim.Content;
 using UnityEngine;
@@ -9,6 +10,12 @@ namespace Pit.ContentAssets
     [CreateAssetMenu(menuName = "Pit/Content/Skill")]
     public sealed class SkillAsset : ScriptableObject
     {
+        /// <summary>
+        /// The ways a cone is drawn for: from straight up the screen over right to straight down, evenly; the ways to the left
+        /// are their mirror images, sixteen in all.
+        /// </summary>
+        public const int DrawnConeWays = 9;
+
         [Header("Interface")]
         [Tooltip("What the interface calls it; empty: its key. Presentation only, like the icon: no rule reads it.")]
         public string DisplayName = "";
@@ -21,17 +28,17 @@ namespace Pit.ContentAssets
         public SkillCategory Category;
         [Header("Rules")]
         public SkillTarget Target = SkillTarget.Enemy;
-        [Tooltip("Edge distance in world units. For a Group skill: the radius from the user's body within which its group's members are reached; above 0.")]
+        [Tooltip("Edge distance in world units. For a Group skill: the radius from the user's body within which its group's members are reached; above 0. For Enemies Around and Enemies In Cone: how far from the user's body enemies are hit; above 0.")]
         public float Range;
         public int CooldownTicks;
         [Min(0)]
         [Tooltip("Mana a use costs, taken when its swing starts and not given back when the hit is wasted; without enough mana it can't be used. Never on a passive, a basic attack, an enemy's skill or a consumable's use skill.")]
         public int ManaCost;
         [Min(0)]
-        [Tooltip("The physical part of a hit: percent of the user's physical attack, lowered by the target's physical defense; adds to Magic Damage Percent. Only on a skill whose Target is Enemy.")]
+        [Tooltip("The physical part of a hit: percent of the user's physical attack, lowered by the target's physical defense; adds to Magic Damage Percent. Only on a skill used on enemies (Target Enemy, Enemies Around or Enemies In Cone).")]
         public int DamagePercent;
         [Min(0)]
-        [Tooltip("The magic part of a hit: percent of the user's magic attack, lowered by the target's magic defense; adds to Damage Percent. Only on a skill whose Target is Enemy.")]
+        [Tooltip("The magic part of a hit: percent of the user's magic attack, lowered by the target's magic defense; adds to Damage Percent. Only on a skill used on enemies (Target Enemy, Enemies Around or Enemies In Cone).")]
         public int MagicDamagePercent;
         [Tooltip("Which crit stats the skill uses and which speed times its hit: AttackSpeed (Physical) or CastSpeed (Magic). The user's basic attack always uses the basic crit stats and AttackSpeed.")]
         [FormerlySerializedAs("DamageKind")]
@@ -39,11 +46,32 @@ namespace Pit.ContentAssets
         [Min(0)]
         [Tooltip("Ticks from the swing's start to its impact, where the hit lands, at a speed of 100; 0 lands at once. Shortened by AttackSpeed (basic attack, Physical) or CastSpeed (Magic). Using a consumable ignores it; a passive skill keeps 0.")]
         public int ImpactTicks;
+        [Range(1, ContentBlobBuilder.MaxHitCount)]
+        [Tooltip("How many hits one use lands, one after another, each with its own damage roll, crit and effect chance; mana and cooldown are spent once. A hit that reaches nobody ends the use. Above 1 only on an active skill used on enemies, never a toggle or a basic attack.")]
+        public int HitCount = 1;
+        [Min(0)]
+        [Tooltip("Ticks between two hits at a speed of 100, shortened as Impact Ticks is, never below one. At least 1 with a Hit Count above 1.")]
+        public int HitIntervalTicks;
         [Min(0f)]
         [Tooltip("Tiles a second its projectile flies at: the hit leaves at the impact, flies after the target and lands when it reaches it. Keep it well above walking speed, or a target that walks away is never hit. 0: no projectile, the hit lands at the impact. Only on an active skill whose Target is Enemy, never a toggle.")]
         public float ProjectileSpeed;
         [Tooltip("The flying projectile, drawn pointing right, pivot at its center; it is turned along its way on the screen. Presentation only, but required with a Projectile Speed.")]
         public Sprite? ProjectileSprite;
+        [Tooltip("What the shot does, in a few words without a full stop (\"Shoots an arrow\"): the first line of its tooltip and the start of the line on the card of a weapon that gives it. Presentation only, but required with a Projectile Speed.")]
+        public string ShotText = "";
+        [Min(0f)]
+        [Tooltip("The hit lands on every enemy of the user this close to its target, in tiles from the target's center to a body's edge, the target included; walls don't stop it. 0: only the target. Only on an active skill whose Target is Enemy, never a toggle or a basic attack.")]
+        public float AreaRadius;
+        [Range(0, ContentBlobBuilder.MaxConeAngle)]
+        [Tooltip("The whole opening, in degrees, of the cone the hit covers from the user toward its target; it keeps the way it had when the swing started. ContentBlobBuilder.MinConeAngle to MaxConeAngle with Target Enemies In Cone, 0 on any other skill.")]
+        public int ConeAngle;
+        [Min(0)]
+        [Tooltip("The most enemies one area hits, the nearest first; 0: all of them. Only on a skill with an Area Radius or with Target Enemies Around or Enemies In Cone.")]
+        public int MaxTargets;
+        [Tooltip("Played once on the ground at the middle of each round area that lands (around the user, around the target or a burst), pivot at that middle, drawn for the area's size. Presentation only. Empty: only its hits' own effects; every skill with an area, its own or from an upgrade, ships with one.")]
+        public SpriteClip AreaClip = new SpriteClip();
+        [Tooltip("The same for a cone, pivot at the user's feet, a clip for each of the nine ways on the screen: straight up first, then every 22.5 degrees clockwise to straight down; the ways to the left are mirrored. Empty on any other skill.")]
+        public SpriteClip[] ConeClips = Array.Empty<SpriteClip>();
         public EffectAsset? Effect;
         [Range(0, 1000)]
         public int EffectChancePermille = 1000;
@@ -64,6 +92,14 @@ namespace Pit.ContentAssets
         public int InventorySlotBonus;
         [Tooltip("A passive only: while the character knows it, a one-handed weapon fits the off hand.")]
         public bool AllowsDualWield;
+        [Tooltip("A passive only: the active skill it makes better while the character knows it and meets this passive's own requirements; several upgrades of one skill add up. An active skill used on enemies, never a basic attack or a toggle. An upgrade has no raises. None: no upgrade.")]
+        public SkillAsset? UpgradedSkill;
+        [Range(0, ContentBlobBuilder.MaxHitCount)]
+        [Tooltip("An upgrade only: how many more hits a use of the upgraded skill lands. That skill needs a Hit Interval Ticks of at least 1, and with all its upgrades it lands at most ContentBlobBuilder.MaxHitCount hits.")]
+        public int ExtraHits;
+        [Min(0f)]
+        [Tooltip("An upgrade only: tiles added to the upgraded skill's Area Radius; a skill without an area gets one around its target. Only when that skill's Target is Enemy.")]
+        public float ExtraAreaRadius;
         [Header("Toggle")]
         [Tooltip("Switched on and off instead of used: its effect works while it is on and its mana lasts. Active, with Target Self and an effect of its own that lasts 0 ticks and has no exclusive group; no damage, heal, mana restore, mana cost, cooldown or impact ticks. Never looped, and never a basic attack, an enemy's skill or a consumable's use skill.")]
         public bool IsToggle;

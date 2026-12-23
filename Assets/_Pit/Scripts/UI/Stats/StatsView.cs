@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using Pit.Presentation;
@@ -12,12 +13,13 @@ using UnityEngine.UI;
 namespace Pit.UI.Stats
 {
     /// <summary>
-    /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config and the three
-    /// sliders. It tells <see cref="StatsController"/> what the player did; it decides nothing.
+    /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config, the three
+    /// sliders and the basic attack's check box. It tells <see cref="StatsController"/> what the player did; it decides nothing.
     /// </summary>
     public sealed class StatsView : MonoBehaviour, IViewReset
     {
         private const string Kind = "Stats";
+        private const string BasicAttackDescription = "On autobattle, attacks with the weapon while looped attack skills cool down. Off: waits for them at their range. Attacks anyway when none of them can be used.";
 
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]
@@ -36,6 +38,10 @@ namespace Pit.UI.Stats
         public PixelSlider Mana = null!;
         public TMP_Text SearchName = null!;
         public PixelSlider Search = null!;
+        [Tooltip("Checked: autobattle uses the basic attack while the looped attack skills cool down. Its label is its child.")]
+        public CheckBox BasicAttack = null!;
+        public TMP_Text BasicAttackName = null!;
+        public HoverTip BasicAttackTip = null!;
 
         private readonly List<StatRowView> _rows = new List<StatRowView>();
         private readonly StringBuilder _text = new StringBuilder();
@@ -46,6 +52,8 @@ namespace Pit.UI.Stats
 
         /// <summary>One per stat line of the config, in its order.</summary>
         public IReadOnlyList<StatRowView> Rows => _rows;
+
+        public Action? BasicAttackClicked { get; set; }
 
         /// <summary>Once, when the view is made: it makes the rows.</summary>
         public void Attach(UiConfig config, ContentFacts facts, Tooltip tooltip)
@@ -59,6 +67,11 @@ namespace Pit.UI.Stats
             HealName.color = config.TextColor;
             ManaName.color = config.TextColor;
             SearchName.color = config.TextColor;
+            BasicAttackName.color = config.TextColor;
+            BasicAttackTip.Attach(tooltip, BasicAttackName.text, BasicAttackDescription);
+            // Its looks and its state agree from here on: ShowBasicAttack draws only a change.
+            BasicAttack.Set(true);
+            BasicAttack.onClick.AddListener(() => BasicAttackClicked?.Invoke());
             TitleTip.Attach(tooltip);
             Heal.Step = config.ThresholdStep;
             Mana.Step = config.ThresholdStep;
@@ -90,9 +103,19 @@ namespace Pit.UI.Stats
             Heal.Forget();
             Mana.Forget();
             Search.Forget();
+            BasicAttackClicked = null;
         }
 
-        /// <summary>Draws what changed since the last draw; not the sliders.</summary>
+        /// <summary>The check box: whether the basic attack is used between the skills.</summary>
+        public void ShowBasicAttack(bool isUsed)
+        {
+            if (isUsed != BasicAttack.IsOn)
+            {
+                BasicAttack.Set(isUsed);
+            }
+        }
+
+        /// <summary>Draws what changed since the last draw; not the sliders and the check box.</summary>
         public void Draw(ObservableData<StatsSnapshot> data)
         {
             if (data.Version == _version)

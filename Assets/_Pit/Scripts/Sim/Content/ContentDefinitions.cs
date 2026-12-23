@@ -61,6 +61,8 @@ namespace Pit.Sim.Content
         public StatBlock GrowthPerLevel;
         public float BodyRadius;
         public string BasicAttackSkill = string.Empty;
+        /// <summary>A new character's autobattle holds back its basic attack while its looped attack skills cool down.</summary>
+        public bool HoldsBackBasicAttack;
         /// <summary>Known from the hire; never passive.</summary>
         public List<string> Skills = new List<string>();
         /// <summary>Learned later; none of them is also in <see cref="Skills"/>.</summary>
@@ -102,7 +104,7 @@ namespace Pit.Sim.Content
         public int ManaDrain;
         /// <summary>Percent of the user's physical attack (Attack) in a hit, lowered by the target's Defense; ≥ 0.</summary>
         public int DamagePercent;
-        /// <summary>Percent of the user's MagicAttack in a hit, lowered by the target's MagicDefense; ≥ 0, only on an Enemy skill.</summary>
+        /// <summary>Percent of the user's MagicAttack in a hit, lowered by the target's MagicDefense; ≥ 0, only on a skill used on enemies.</summary>
         public int MagicDamagePercent;
         /// <summary>Which crit stats the skill uses and which speed times its hit (AttackSpeed for Physical, CastSpeed for Magic); the user's basic attack always uses the basic crit stats and AttackSpeed.</summary>
         public SkillKind Kind;
@@ -113,10 +115,37 @@ namespace Pit.Sim.Content
         /// </summary>
         public int ImpactTicks;
         /// <summary>
+        /// How many hits one use lands, each with rolls of its own; mana and cooldown are spent once.
+        /// 1…ContentBlobBuilder.MaxHitCount; above 1 only on an active skill used on enemies that is no toggle and
+        /// nobody's basic attack.
+        /// </summary>
+        public int HitCount = 1;
+        /// <summary>
+        /// Ticks between two hits at a speed of 100, scaled as <see cref="ImpactTicks"/> is, never below one tick.
+        /// 0…ContentBlobBuilder.MaxImpactTicks; at least 1 with a <see cref="HitCount"/> above 1.
+        /// </summary>
+        public int HitIntervalTicks;
+        /// <summary>
         /// Tiles a second its projectile flies at (ProjectileFlightSystem); 0: none, the hit lands at the impact. Finite and
         /// ≥ 0; above 0 only on an active Enemy skill that is no toggle.
         /// </summary>
         public float ProjectileSpeed;
+        /// <summary>
+        /// Tiles from the point of the hit to a body's edge: the hit lands on every enemy of the user around its target, the
+        /// target included; 0: no area. Finite and ≥ 0; above 0 only on an active Enemy skill that is no toggle and nobody's
+        /// basic attack.
+        /// </summary>
+        public float AreaRadius;
+        /// <summary>
+        /// The whole opening, in degrees, of the cone an EnemiesInCone skill hits; ContentBlobBuilder.MinConeAngle…MaxConeAngle
+        /// on such a skill, 0 on any other.
+        /// </summary>
+        public int ConeAngle;
+        /// <summary>
+        /// The most enemies one area hits, the nearest first (the target before all); 0: no cap. ≥ 0; above 0 only on a skill
+        /// with an area (AreaRadius, EnemiesAround or EnemiesInCone).
+        /// </summary>
+        public int MaxTargets;
         public string? Effect;
         public int EffectChancePermille = 1000;
         /// <summary>Percent of each target's MaxHp restored at once (0…100); adds to <see cref="HealAmount"/>.</summary>
@@ -135,6 +164,21 @@ namespace Pit.Sim.Content
         public int InventorySlotBonus;
         /// <summary>Only for passive skills: while it is known, a one-handed weapon fits the off hand (EquipmentFit.AreHandsValid).</summary>
         public bool AllowsDualWield;
+        /// <summary>
+        /// Only for passive skills: the skill this one upgrades (SkillUpgrades), an active one used on enemies that is no toggle
+        /// and nobody's basic attack; null for none. An upgrade gives extra hits, extra area or both, and has no raises.
+        /// </summary>
+        public string? UpgradedSkill;
+        /// <summary>
+        /// Only for upgrades: hits added to each use of <see cref="UpgradedSkill"/>; ≥ 0. The upgraded skill's
+        /// <see cref="HitCount"/> with all its upgrades' is at most ContentBlobBuilder.MaxHitCount.
+        /// </summary>
+        public int ExtraHits;
+        /// <summary>
+        /// Only for upgrades: tiles added to the <see cref="AreaRadius"/> of <see cref="UpgradedSkill"/>, an Enemy skill, which
+        /// may have none of its own; finite and ≥ 0.
+        /// </summary>
+        public float ExtraAreaRadius;
         /// <summary>
         /// The weapon types of which the user must hold one, in either hand (SkillRequirements); None: no weapon needed.
         /// Never on a basic attack, a consumable's use skill, an enemy's skill or a passive that changes slots.
@@ -163,6 +207,12 @@ namespace Pit.Sim.Content
             ManaPercent = ManaPercent,
             PassiveModifiers = PassiveModifiers,
         };
+
+        /// <summary>An attack: its hit lands on enemies of the user; see SkillBlob.IsUsedOnEnemies.</summary>
+        public bool IsUsedOnEnemies => Target == SkillTarget.Enemy || IsAreaFromUser;
+
+        /// <summary>Its hit is an area that starts at the user; see SkillBlob.IsAreaFromUser.</summary>
+        public bool IsAreaFromUser => Target == SkillTarget.EnemiesAround || Target == SkillTarget.EnemiesInCone;
 
         /// <summary>Restores HP on every level: see <see cref="SkillLevelDefinition.Heals"/>.</summary>
         public bool Heals => FirstLevel.Heals;

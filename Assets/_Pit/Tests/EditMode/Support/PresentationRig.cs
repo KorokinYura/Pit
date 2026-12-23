@@ -102,6 +102,7 @@ namespace Pit.Tests.Support
             Config.StopThreshold = 0.02f;
             Config.FacingDeadZone = 0.1f;
             Config.SnapDistance = 2f;
+            Config.HitHoldSeconds = 0.1f;
             Config.CorpseSeconds = 1f;
             Config.CorpseFadeSeconds = 0.5f;
             Config.ProjectileHeight = 0.4f;
@@ -129,7 +130,7 @@ namespace Pit.Tests.Support
             Config.LootSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
             Config.LootSize = 0.4f;
             Config.GroundLayer = "Ground";
-            Config.LootOrder = 1;
+            Config.LootOrder = 2;
             Config.LootLabelMax = 5;
             Config.LootLabelSize = 0.25f;
             Config.LootLabelOffset = 0.25f;
@@ -138,7 +139,7 @@ namespace Pit.Tests.Support
             Config.LootLabelPlateColor = new Color(0f, 0f, 0f, 0.7f);
             Config.LootLabelOrder = 1;
             Config.ShadowSprite = CreateSprite(Color.black, new Vector2(0.5f, 0.5f));
-            Config.ShadowOrder = 2;
+            Config.ShadowOrder = 3;
             // The shipped path look: art pixels at 64 per unit.
             Config.PathDashLength = 5f / 64f;
             Config.PathGapLength = 3f / 64f;
@@ -153,6 +154,14 @@ namespace Pit.Tests.Support
             Config.PathMaterial = Track(new Material(Shader.Find(PathShader)));
             // An asset, so not destroyed with the rig.
             Config.PathGoalSprite = AssetDatabase.LoadAssetAtPath<Sprite>(PathGoalPath);
+            Config.AimFillColor = new Color(1f, 0.8f, 0.4f, 0.2f);
+            Config.AimEdgeColor = new Color(1f, 0.8f, 0.4f, 0.9f);
+            Config.AimBlockedColor = new Color(0.9f, 0.1f, 0.1f, 0.9f);
+            Config.AimRangeColor = new Color(0.9f, 0.9f, 0.7f, 0.5f);
+            Config.AimEdgeWidth = 0.1f;
+            Config.AimRangeWidth = 0.05f;
+            Config.AimSegments = 32;
+            Config.AimOrder = 1;
             Config.InCombatSeconds = 2f;
             Config.DefaultZoom = 6f;
             Config.MinZoom = 3f;

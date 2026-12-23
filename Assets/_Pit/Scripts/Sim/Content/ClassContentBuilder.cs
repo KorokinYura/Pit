@@ -43,6 +43,7 @@ namespace Pit.Sim.Content
                 entry.GrowthPerLevel = definition.GrowthPerLevel;
                 entry.BodyRadius = definition.BodyRadius;
                 entry.BasicAttackSkillId = _keys.ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
+                entry.HoldsBackBasicAttack = definition.HoldsBackBasicAttack;
                 _keys.BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
                 _units.RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
                 BuildLearnable(ref builder, ref entry, definition, ids);

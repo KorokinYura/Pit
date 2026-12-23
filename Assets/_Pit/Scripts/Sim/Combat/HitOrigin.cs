@@ -21,7 +21,7 @@ namespace Pit.Sim.Combat
         public int2 Crit;
         /// <summary>A projectile lands it (HitEvent.IsShot), not a swing.</summary>
         public bool IsShot;
-        /// <summary>The way its projectile flew when it landed (HitEvent.ShotWay); zero for a swing's own hit.</summary>
+        /// <summary>The way the hit pushes when a projectile lands it (HitEvent.ShotWay); zero for a swing's own hit.</summary>
         public float2 ShotWay;
     }
 }

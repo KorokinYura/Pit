@@ -61,6 +61,34 @@ namespace Pit.Tests.Presentation
             Assert.That(Texts(), Is.EquivalentTo(new[] { "3", "4" }));
         }
 
+        /// <summary>An area strikes a whole ring of rats in one tick: each has a number of its own.</summary>
+        [Test]
+        public void AreaHit_ANumberOnEachTarget()
+        {
+            const int count = 8;
+            const float distance = 1.3f;
+            _stage.Dispose();
+            _stage = null!;
+            _stage = new HitNumbersStage(new AreaContent().Add(new TestContent().Create()));
+            var middle = new float2(6.5f, 6.5f);
+            _stage.Sim.Teleport(_stage.Hero, middle);
+            var rats = new Entity[count];
+            for (int i = 0; i < count; i++)
+            {
+                math.sincos(i * 2f * math.PI / count, out float y, out float x);
+                rats[i] = _stage.Sim.SpawnEnemy("rat", "field", middle + distance * new float2(x, y));
+            }
+
+            _stage.Sim.Tick();
+            _stage.Draw();
+            _stage.Sim.OrderSkill(_stage.Hero, AreaContent.Spin, rats[0]);
+            _stage.Sim.Tick();
+            _stage.Draw(0.01f);
+
+            Assert.That(_stage.Texts(), Is.EqualTo(Enumerable.Repeat("12", count)), "12 attack against no defense, on each");
+            Assert.That(_stage.ActiveNumbers().Select(number => (Vector2)number.transform.localPosition).Distinct().Count(), Is.EqualTo(count), "each over its own rat");
+        }
+
         [Test]
         public void HitInOtherLocation_NoNumber()
         {

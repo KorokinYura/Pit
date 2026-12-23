@@ -238,6 +238,43 @@ def draw_axe(canvas, pose, clip, i, seed):
     canvas.finish()
 
 
+ASH = Material((178, 138, 92), (142, 104, 64), (106, 76, 46), (72, 50, 32), grain=0.10)
+DULL_CRYSTAL = Material((190, 204, 208), (134, 152, 164), (92, 108, 124), (60, 72, 88), grain=0.0)
+# A staff stays upright in the hand, as a bow does: on the hit frame it is thrust out toward the target, its crystal ahead.
+STAFF_MAIN_ANGLE = {
+    "idle": [-12, -12, -12, -12],
+    "walk": [-12 + 6 * math.sin(i / 6 * 2 * math.pi) for i in range(6)],
+    "attack": [-6, 2, 20, 10, -14],
+    "die": [-14, 90, -90, -90],
+}
+STAFF_OFF_ANGLE = {
+    "idle": [12, 12, 12, 12],
+    "walk": [12 - 6 * math.sin(i / 6 * 2 * math.pi) for i in range(6)],
+    "attack": [12, 12, 8, 8, 12],
+    "die": [14, -30, -90, -90],
+}
+# Lying, the staff rests a little higher than the fist, so its crystal stays inside the frame.
+STAFF_LYING_LIFT = 2.4
+
+
+def draw_staff(canvas, pose, clip, i, seed, off_hand=False):
+    """The one-handed wooden staff: a slightly crooked ash stick held at its middle, a leather wrap in the fist, a small
+    dull crystal in a cleft at its top."""
+    dx, dy = _dir((STAFF_OFF_ANGLE if off_hand else STAFF_MAIN_ANGLE)[clip][i])
+    hand = pose.hand_f if off_hand else pose.hand_n
+    hx, hy = hand[0], hand[1] + 0.4 - (STAFF_LYING_LIFT if pose.lying > 0.9 else 0.0)
+    px, py = -dy, dx
+    at = lambda t, s=0.0: (hx + dx * t + px * s, hy + dy * t + py * s)
+    canvas.part(ellipse(*at(15.6), 1.9, 1.9) | capsule([at(14.6), at(17.4)], 1.7, 0.7), DULL_CRYSTAL, seed)
+    canvas.part(capsule([at(-9.4), at(-3.0, 0.5), at(4.0), at(9.0, -0.5), at(12.4)], 0.95, 1.25), ASH, seed + 1)
+    for side in (-1, 1):   # the cleft's two prongs
+        canvas.part(capsule([at(12.4, side * 0.8), at(15.0, side * 2.1)], 0.6), ASH, seed + 2, outline=False)
+    canvas.part(capsule([at(-3.0), at(3.0)], 1.1), GRIP, seed + 3, outline=False)
+    canvas.finish()
+    if pose.lying == 0:   # the fist (the body's, or its glove) closes over the staff: a gap lets it show
+        canvas.cut(ellipse(hand[0], hand[1] + 0.4, 2.3, 1.9))
+
+
 def draw_shield(canvas, pose, clip, i, seed):
     """A round wooden shield on the far arm, in front of the body: planks, an iron rim and boss."""
     cx, cy = pose.hand_f[0] + 0.6, pose.hand_f[1] - 2.0

@@ -1,3 +1,5 @@
+using Pit.Sim.Content;
+
 namespace Pit.Tests.Support
 {
     /// <summary>
@@ -6,9 +8,10 @@ namespace Pit.Tests.Support
     /// </summary>
     public sealed class ToggleBar
     {
-        public BottomBarStage Create()
+        /// <param name="content">The toggle content with more in it; that content alone by default.</param>
+        public BottomBarStage Create(ContentDefinitions? content = null)
         {
-            var stage = new BottomBarStage(content: new ToggleContent().Create());
+            var stage = new BottomBarStage(content: content ?? new ToggleContent().Create());
             try
             {
                 string[] stances = { ToggleContent.Berserker, ToggleContent.Guard };

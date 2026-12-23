@@ -8,6 +8,7 @@ using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Transforms;
 
 namespace Pit.Sim.AI
 {
@@ -152,9 +153,10 @@ namespace Pit.Sim.AI
         /// Skill-bar slots used by hand, by character PersistentId, then slot. An accepted use replaces one waiting from an
         /// earlier tick and keeps the move or attack order; whether it has a target is asked when it is used
         /// (ManualOrders.TryHandUse). One that can't be used now is refused (HandUseRefusal): nothing waits for a cooldown;
-        /// one whose skill is gone from content is accepted here and refused when it is used. A repeat of the same
-        /// request in one tick (a double click) counts once, silently; a second use by the same character in one tick is
-        /// refused.
+        /// one whose skill is gone from content is accepted here and refused when it is used. A place at no finite distance
+        /// (SkillAim.IsMeasurableFrom) is refused whatever the skill; any other aim is kept as it is and settled when the slot
+        /// is used. A repeat of the same request in one tick (a double click) counts once, silently; a second use by the same
+        /// character in one tick is refused.
         /// </summary>
         private void ApplySlotUses(ref SystemState state, Entity observedGroup, ComponentLookup<PersistentId> persistentIds, ref CommandRejections rejections)
         {
@@ -173,7 +175,8 @@ namespace Pit.Sim.AI
             for (int i = 0; i < requests.Length; i++)
             {
                 ulong characterId = persistentIds.HasComponent(requests[i].Character) ? persistentIds[requests[i].Character].Value : 0;
-                ordered[i] = new OrderedUse { CharacterId = characterId, Request = requests[i] };
+                ulong aimedId = persistentIds.HasComponent(requests[i].Aim.Unit) ? persistentIds[requests[i].Aim.Unit].Value : 0;
+                ordered[i] = new OrderedUse { CharacterId = characterId, AimedId = aimedId, Request = requests[i] };
             }
 
             ordered.Sort();
@@ -198,6 +201,12 @@ namespace Pit.Sim.AI
                     continue;
                 }
 
+                if (request.Aim.IsPlace && !request.Aim.IsMeasurableFrom(SystemAPI.GetComponent<LocalTransform>(request.Character).Position.xy))
+                {
+                    rejections.Reject(HandUseRefusal.NoPlace);
+                    continue;
+                }
+
                 var skillId = content.Value.UsedSkill(request.SkillId, request.ItemId);
                 if (default(HandUseRefusal).IsRefused(request.Character, skillId, request.ItemId, ref _usability, content, tick, out var reason))
                 {
@@ -215,6 +224,7 @@ namespace Pit.Sim.AI
                 var order = SystemAPI.GetComponent<ManualOrder>(user);
                 order.UseSkillId = request.SkillId;
                 order.UseItemId = request.ItemId;
+                order.UseAim = request.Aim;
                 SystemAPI.SetComponent(user, order);
             }
 
@@ -280,10 +290,12 @@ namespace Pit.Sim.AI
                 && SystemAPI.GetComponent<Team>(target).Value != SystemAPI.GetComponent<Team>(character).Value;
         }
 
-        /// <summary>A slot use in handling order: by its character's PersistentId, slot, then content. Equal ones are the same use asked for twice.</summary>
+        /// <summary>A slot use in handling order: by its character's PersistentId, slot, content, then aim. Equal ones are the same use asked for twice.</summary>
         private struct OrderedUse : IComparable<OrderedUse>
         {
             public ulong CharacterId;
+            /// <summary>The PersistentId of the unit it is aimed at; 0 for none.</summary>
+            public ulong AimedId;
             public UseSkillBarSlotRequest Request;
 
             public int CompareTo(OrderedUse other)
@@ -299,7 +311,29 @@ namespace Pit.Sim.AI
                     order = Request.SkillId.Value.CompareTo(other.Request.SkillId.Value);
                 }
 
-                return order != 0 ? order : Request.ItemId.Value.CompareTo(other.Request.ItemId.Value);
+                if (order == 0)
+                {
+                    order = Request.ItemId.Value.CompareTo(other.Request.ItemId.Value);
+                }
+
+                return order != 0 ? order : CompareAims(other);
+            }
+
+            /// <summary>A use at a place first, then on a named unit, then without an aim; then by the unit's PersistentId and the place.</summary>
+            private int CompareAims(in OrderedUse other)
+            {
+                int order = ((byte)other.Request.Aim.Kind).CompareTo((byte)Request.Aim.Kind);
+                if (order == 0)
+                {
+                    order = AimedId.CompareTo(other.AimedId);
+                }
+
+                if (order == 0)
+                {
+                    order = Request.Aim.Place.x.CompareTo(other.Request.Aim.Place.x);
+                }
+
+                return order != 0 ? order : Request.Aim.Place.y.CompareTo(other.Request.Aim.Place.y);
             }
         }
 

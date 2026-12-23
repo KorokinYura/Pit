@@ -1,4 +1,5 @@
-"""Projectiles in flight (Plan 06 M5): the plain arrow and the arcane arrow, each one sprite pointing right.
+"""Projectiles in flight: the plain arrow and the arcane arrow (Plan 06 M5), the ball of fire and a staff's spark (M6),
+each one sprite pointing right.
 
 The game turns a projectile toward where it flies, so every sprite is the same above and below its middle row and
 nothing on it is lit from one side; its pivot is the middle of the canvas.
@@ -21,6 +22,11 @@ COLORS = {
     "O": (44, 30, 110, 255),       # the arcane arrow's outline: deep violet
     "W": (255, 255, 255, 255), "L": (206, 204, 255, 255), "V": (140, 128, 255, 255), "D": (92, 70, 220, 255),
     "g": (122, 104, 255, 110), "h": (122, 104, 255, 52),      # its glow, two strengths
+    "E": (96, 24, 18, 255), "R": (186, 48, 26, 255), "A": (238, 118, 36, 255),        # fire, its dark edge inward
+    "Y": (255, 200, 82, 255), "H": (255, 248, 214, 255),
+    "e": (240, 104, 34, 110), "a": (240, 104, 34, 52),        # its glow
+    "k": (92, 104, 118, 255), "b": (168, 186, 196, 255), "P": (226, 234, 232, 255),   # the spark: pale, almost grey
+    "c": (190, 208, 214, 90),
 }
 # The upper half of each sprite down to its middle row; the lower half mirrors it.
 HALVES = {
@@ -38,6 +44,24 @@ oFfFfo............oso...
 ....gggVVggggVVVVVOVLLLVOOgh
 .ggg..ggggVVVLLLLLLLWWWWLVOg
 ..DDVVVVLLLLLLWWWWWWWWWWWWLO
+""",
+    "fireball": """
+...............aaaaaaaaa....
+..........a..aaeeEEEEeeeaa..
+...aRa..aaeaaeEERRRRREEeea..
+........aeRReERRAAAAARREeea.
+..aa..eeeeRRRRAAYYYYYAARREe.
+.RR.aRRReeRRAAAYYHHHYYYAAREe
+...eeRRAARRAAAYYHHHHHHYYARE.
+.aa...RRAAAAAYYYHHHHHHHYYARE
+aeRRRAAAYYYYYYYHHHHHHHHYYARE
+""",
+    "spark": """
+...........c....
+..c.......cbc...
+.....ckc.cbPbcc.
+.kcc...kbPPPPPbc
+c..kkbbbbPPPPPPb
 """,
 }
 

@@ -24,6 +24,7 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, SkillAsset> _skills = new Dictionary<ContentId, SkillAsset>();
         private readonly Dictionary<ContentId, EffectAsset> _effects = new Dictionary<ContentId, EffectAsset>();
         private readonly HashSet<ContentId> _brokenTickClips = new HashSet<ContentId>();
+        private readonly HashSet<ContentId> _brokenAreaClips = new HashSet<ContentId>();
         private readonly Dictionary<ContentId, LocationAsset> _locations = new Dictionary<ContentId, LocationAsset>();
         private readonly Dictionary<ContentId, QuestAsset> _quests = new Dictionary<ContentId, QuestAsset>();
         private readonly Dictionary<ContentId, RecipeAsset> _recipes = new Dictionary<ContentId, RecipeAsset>();
@@ -163,6 +164,9 @@ namespace Pit.Presentation
         /// <summary>What the skill's projectile looks like; null for a skill without one (it doesn't shoot) or an unknown id.</summary>
         public Sprite? ProjectileSprite(ContentId id) => TryGetSkill(id, out var skill) ? Assigned(skill.ProjectileSprite) : null;
 
+        /// <summary>What the skill's shot does, in words; empty for a skill without them (it doesn't shoot) or an unknown id.</summary>
+        public string ShotText(ContentId id) => TryGetSkill(id, out var skill) ? skill.ShotText : string.Empty;
+
         /// <summary>The class's icon; null (the caller draws none) for a class without one or an unknown id.</summary>
         public Sprite? ClassIcon(ContentId id) => TryGetClass(id, out var characterClass) ? Assigned(characterClass.Icon) : null;
 
@@ -188,6 +192,55 @@ namespace Pit.Presentation
             if (_brokenTickClips.Add(id))
             {
                 Debug.LogWarning($"Effect '{effect.name}' has an incomplete TickClip: a missing frame or no frame rate; its ticks show the number alone.");
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// The clip a round area of the skill plays; null for a skill without one, an unknown id and, with one warning per
+        /// skill, a clip that is only half filled in.
+        /// </summary>
+        public SpriteClip? AreaClip(ContentId id)
+        {
+            if (!_skills.TryGetValue(id, out var skill) || skill.AreaClip.Frames.Length == 0)
+            {
+                return null;
+            }
+
+            if (skill.AreaClip.IsComplete)
+            {
+                return skill.AreaClip;
+            }
+
+            if (_brokenAreaClips.Add(id))
+            {
+                Debug.LogWarning($"Skill '{skill.name}' has an incomplete AreaClip: a missing frame or no frame rate; its area shows only its hits.");
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// The clip a cone of the skill plays that points this way; null as for <see cref="AreaClip"/>, and for a skill with
+        /// clips for some of the ways only.
+        /// </summary>
+        /// <param name="way">0 (straight up the screen) to <see cref="SkillAsset.DrawnConeWays"/> - 1 (straight down), over right.</param>
+        public SpriteClip? ConeClip(ContentId id, int way)
+        {
+            if (!_skills.TryGetValue(id, out var skill) || skill.ConeClips.Length == 0)
+            {
+                return null;
+            }
+
+            if (skill.ConeClips.Length == SkillAsset.DrawnConeWays && skill.ConeClips[way].IsComplete)
+            {
+                return skill.ConeClips[way];
+            }
+
+            if (_brokenAreaClips.Add(id))
+            {
+                Debug.LogWarning($"Skill '{skill.name}' has incomplete ConeClips: not {SkillAsset.DrawnConeWays} of them, a missing frame or no frame rate; its area shows only its hits.");
             }
 
             return null;

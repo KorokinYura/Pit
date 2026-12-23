@@ -89,11 +89,11 @@ namespace Pit.UI.Skills
         }
 
         /// <param name="user">What the character brings to its skills, for the tooltip.</param>
-        public void Show(in SkillRow row, bool isDead, SkillUser user)
+        public void Show(in SkillRow row, bool isDead, in SkillUser user)
         {
             if (_isDrawn && row.Equals(_drawn) && isDead == _isDead)
             {
-                // Only the tooltip reads it: the requirement lines the gear, a shot's range the shot range.
+                // Only the tooltip reads it: the requirement lines the gear, a shot's range the shot range, an upgraded skill's hits and area the upgrades.
                 if (!user.Equals(_user))
                 {
                     _user = user;

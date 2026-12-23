@@ -80,6 +80,7 @@ namespace Pit.Save.Load
             _commands.SetComponent(character, new HealThreshold { Percent = HealThresholdOf(record) });
             _commands.SetComponent(character, new ManaThreshold { Percent = ManaThresholdOf(record) });
             _commands.SetComponent(character, new SearchRadius { Value = SearchRadiusOf(record) });
+            _commands.SetComponent(character, new BasicAttackUse { IsHeldBack = record.HoldsBackBasicAttack ?? characterClass.HoldsBackBasicAttack });
 
             var knownOrder = KnownSkillsOf(ref characterClass, record, out int slotBonus);
             var knownSkills = new HashSet<int>(knownOrder);

@@ -1,6 +1,7 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Skills;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Entities;
@@ -10,7 +11,8 @@ namespace Pit.Sim.AI
     /// <summary>
     /// Whether SkillUsability refuses a skill-bar slot used by hand, and the words the player reads for it: the one place
     /// of the words for the swing start's refusals (those for unmet requirements are SkillRequirements.NotMet, which a
-    /// toggle's switch says too), asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
+    /// toggle's switch says too, and those for too little mana Mana.NotEnough; the bottom bar says both when an aiming ends),
+    /// asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
     /// ManualOrders takes <see cref="Unusable"/>, <see cref="StrongerEffect"/> and <see cref="NoClearLine"/> from here too: the
     /// last two for what SkillHits.CollectStartTargets refuses once the target is picked and SkillUsability never returns.
     /// </summary>
@@ -22,8 +24,14 @@ namespace Pit.Sim.AI
         /// <summary>A buff, and nothing more, that none of its targets would take (StrongerEffectActive, exclusive buffs).</summary>
         public const string StrongerEffect = "A stronger or longer effect of this kind is active.";
 
-        /// <summary>A shot with enemies in range and a wall, a tree or another blocked cell before every one of them (NoClearLine).</summary>
+        /// <summary>
+        /// A shot with enemies in range and a wall, a tree or another blocked cell before every one of them, or before the place it
+        /// is aimed at (NoClearLine).
+        /// </summary>
         public const string NoClearLine = "No clear shot.";
+
+        /// <summary>A place to aim at that is no place on the ground (SkillAim.IsMeasurableFrom); asked at the click (ManualCommandSystem).</summary>
+        public const string NoPlace = "Nothing to aim at.";
 
         /// <summary>
         /// The item is asked for before everything else, unlike at the swing start: with none left, waiting for the cooldown
@@ -63,7 +71,7 @@ namespace Pit.Sim.AI
                     return true;
 
                 case SkillUseResult.NoMana:
-                    reason = "Not enough mana.";
+                    reason = Mana.NotEnough;
                     return true;
 
                 case SkillUseResult.RequirementsNotMet:
