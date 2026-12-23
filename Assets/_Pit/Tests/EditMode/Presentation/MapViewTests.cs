@@ -279,7 +279,8 @@ namespace Pit.Tests.Presentation
             }
 
             Assert.That(tufts.Kinds.SelectMany(kind => kind.Cells), Is.EquivalentTo(painted));
-            TestContext.WriteLine($"[Tufts] {locationKey}: {painted.Count} tufts, {tufts.Mesh!.vertexCount} vertices");
+            Assert.That(tufts.Mesh!.vertexCount, Is.EqualTo(4 * painted.Count), "a quad each, no more");
+            TestContext.WriteLine($"[Tufts] {locationKey}: {painted.Count} tufts, {tufts.Mesh.vertexCount} vertices");
         }
 
         /// <summary>Past the outline the shade lies over the tufts; Decor's tint there would darken them twice.</summary>

@@ -92,7 +92,7 @@ namespace Pit.Presentation
         public float MaxWindStep;
 
         [Header("Past the map")]
-        [Tooltip("The darkness every location's surroundings fade into, black; the main camera's background is the same color. A color near black but not black would come out coarse on the props (tile colors are a byte per channel in linear color).")]
+        [Tooltip("The darkness every location's surroundings fade into, black; the main camera's background is the same color. A color near black but not black would come out coarse on the props (a tile's color may reach the screen as a byte per channel in linear color).")]
         public Color EdgeDarkness;
         [Tooltip("The share of EdgeDarkness (in linear color) over the distance past the map's outline: 0 at the outline (time 0), 1 at the edge's depth (time 1) or before it. Ground and props darken alike; where it is 1 no prop is drawn.")]
         public AnimationCurve EdgeFade = null!;

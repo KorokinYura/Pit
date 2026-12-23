@@ -86,6 +86,7 @@ namespace Pit.Tests.Presentation
             Assert.That(renderer.shadowCastingMode, Is.EqualTo(ShadowCastingMode.Off));
             Assert.That(renderer.receiveShadows, Is.False);
             Assert.That(renderer.lightProbeUsage, Is.EqualTo(LightProbeUsage.Off));
+            Assert.That(drawn.Mesh!.isReadable, Is.False, "no second copy in memory");
         }
 
         /// <summary>Within a tile's tufts a later triangle covers an earlier one, so the nearer tuft must come later.</summary>
@@ -188,6 +189,25 @@ namespace Pit.Tests.Presentation
 
             Assert.That(new DrawnTufts(map).Renderer, Is.Null);
             Assert.That(CellsOf(map.Decor), Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void DrawAgain_WithoutClear_TheFirstGoes()
+        {
+            var first = _maps.Create(_size);
+            _maps.Paint(first.Decor, new int2(2, 1), _tuftA);
+            var second = _maps.Create(_size);
+            _maps.Paint(second.Decor, new int2(4, 5), _tuftB);
+            _tufts.Draw(first);
+            var before = new DrawnTufts(first);
+
+            _tufts.Draw(second);
+
+            Assert.That(before.Mesh == null, Is.True);
+            Assert.That(before.Kinds[0].Material == null, Is.True);
+            var drawn = new DrawnTufts(second);
+            Assert.That(drawn.Renderer!.sharedMaterials, Has.Length.EqualTo(1));
+            Assert.That(KindOf(drawn, _tuftB).Cells, Is.EqualTo(new[] { new Vector3Int(4, 5, 0) }));
         }
 
         [Test]

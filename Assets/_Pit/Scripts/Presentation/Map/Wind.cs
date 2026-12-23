@@ -67,8 +67,8 @@ namespace Pit.Presentation.Map
 
         /// <summary>
         /// A material for many quads of one sprite in one mesh: they share the mesh's matrix, so the shader finds each one's foot
-        /// from the sprite's size and pivot, and nobody but the material names the texture. The sprite is
-        /// upright and its whole texture. The wind writes to it until <see cref="Release"/>.
+        /// from the sprite's size and pivot, and nobody but the material names the texture. The sprite is upright and
+        /// its whole texture. The wind writes to it until <see cref="Release"/>.
         /// </summary>
         public Material CreateMaterial(Sprite sprite)
         {

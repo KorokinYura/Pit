@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
@@ -77,11 +78,12 @@ namespace Pit.Tests.PlayMode
                     }
                 }
 
-                yield return PrintDraws(wind.PlantMaterial, "one mesh");
+                var draws = new List<long>();
+                yield return CountDraws(wind.PlantMaterial, draws);
                 together.enabled = false;
-                yield return PrintDraws(wind.PlantMaterial, "nothing");
-                oneByOne.enabled = true;
-                yield return PrintDraws(wind.PlantMaterial, "one by one");
+                yield return CountDraws(wind.PlantMaterial, draws);
+                TestContext.WriteLine($"[Tufts] {draws[0]} draw calls with the mesh, {draws[1]} without");
+                Assert.That(draws[0] - draws[1], Is.GreaterThan(0).And.LessThanOrEqualTo(together.sharedMaterials.Length), "a draw call per kind at most");
             }
             finally
             {
@@ -126,14 +128,14 @@ namespace Pit.Tests.PlayMode
             return together;
         }
 
-        /// <summary>Prints the draw calls of a frame with one picture of the row; "nothing" is what the frame draws besides.</summary>
-        private IEnumerator PrintDraws(Material material, string what)
+        /// <summary>Adds the draw calls of a frame with one picture of the row, with whatever else the frame draws.</summary>
+        private IEnumerator CountDraws(Material material, List<long> counts)
         {
             yield return null;
             using var draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
             _tiles.Photograph(material, 1f);
             yield return null;
-            TestContext.WriteLine($"[Tufts] {what}: {draws.LastValue} draw calls");
+            counts.Add(draws.LastValue);
         }
 
         private int CountDifferent(TilePhotographs.Picture wanted, TilePhotographs.Picture drawn)

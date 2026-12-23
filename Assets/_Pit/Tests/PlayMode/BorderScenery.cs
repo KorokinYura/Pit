@@ -133,7 +133,7 @@ namespace Pit.Tests.PlayMode
 
             public override string ToString()
             {
-                return $"{Walls} wall and {Decor} decor tiles and {Tufts} tufts, {EdgeProps} props and {EdgeGround} ground tiles past the map";
+                return $"{Walls} wall and {Decor} decor tiles and {Tufts} painted tufts, {EdgeProps} props and {EdgeGround} ground tiles past the map";
             }
         }
     }

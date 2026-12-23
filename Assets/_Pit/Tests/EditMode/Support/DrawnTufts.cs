@@ -8,7 +8,8 @@ namespace Pit.Tests.Support
     /// <summary>
     /// The short tufts drawn over a map's ground, read back from their mesh as the shader reads it: each kind (a submesh) with
     /// its material and its tufts' cells and colors, in the order they are drawn. Reading it checks that every vertex belongs to
-    /// a tuft standing where the tilemap would draw it.
+    /// a tuft standing where the tilemap would draw it. For EditMode only: the graphics card alone keeps the mesh, and Unity gives
+    /// its vertices back only in an editor that isn't playing.
     /// </summary>
     public sealed class DrawnTufts
     {

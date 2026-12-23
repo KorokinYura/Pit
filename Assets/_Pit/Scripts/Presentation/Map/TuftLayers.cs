@@ -48,11 +48,12 @@ namespace Pit.Presentation.Map
 
         /// <summary>
         /// Takes the tufts of <paramref name="map"/>, a drawn instance (never a prefab), off its Decor: call once, before what
-        /// darkens Decor's tiles (<see cref="MapSurroundings"/>) and after <see cref="Clear"/> of the map before.
+        /// darkens Decor's tiles (<see cref="MapSurroundings"/>). The mesh of the map before goes.
         /// </summary>
         public void Draw(LocationMap map)
         {
             using var scope = _drawMarker.Auto();
+            Clear();
             var bounds = map.Decor.cellBounds;
             var block = new BoundsInt(new Vector3Int(bounds.xMin, bounds.yMin, 0), new Vector3Int(bounds.size.x, bounds.size.y, 1));
             int cellCount = block.size.x * block.size.y;
@@ -172,7 +173,8 @@ namespace Pit.Presentation.Map
                 var cell = CellAt(block, i);
                 cells[found++] = cell;
                 var foot = decor.CellToLocalInterpolated(cell + anchor);
-                // A mesh's colors reach the shader as they are; a tilemap's are made linear on the way, and not rounded to bytes.
+                // A mesh's colors reach the shader as they are; a tilemap's are made linear on the way. As floats: in Individual
+                // mode, as Decor is drawn, they aren't rounded to bytes (TuftPictureTests).
                 var color = decor.GetColor(cell).linear;
                 int first = _vertices.Count;
                 for (int corner = 0; corner < corners.Length; corner++)

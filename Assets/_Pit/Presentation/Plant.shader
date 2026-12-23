@@ -2,7 +2,8 @@
 // units and projectiles among them; and the short tufts, one mesh on the ground layer (TuftLayers). Drawn as the sprite's
 // default material draws it, but the pixels of a sprite with a sway mask (its secondary texture _SwayMask,
 // docs/architecture/maps.md) are moved by the wind, by whole texels along their row; without a mask nothing moves. Taken
-// from Sprite-Lit-Default.shader of URP 17.6.0, the maps' painted material, its Universal2D pass only, as SpriteFlash.shader. Other differences from it:
+// from Sprite-Lit-Default.shader of URP 17.6.0, the maps' painted material, its Universal2D pass only, as
+// SpriteFlash.shader. Other differences from it:
 // - left out: skinning, the debug views and the legacy properties (_RendererColor, _AlphaTex, _EnableExternalAlpha);
 // - ZWrite is always off, not a property (_ZWrite, off by default there): the sprites are sorted, not depth-tested;
 // - GPU instancing is left out: with it, tiles from an atlas were drawn with other tiles' sprites.
@@ -114,6 +115,7 @@ Shader "Pit/Plant"
             Varyings PlantVertex(Attributes input)
             {
                 SetUpSpriteInstanceProperties();
+                // A mesh that is no sprite (the tufts) gets a flip of 1 and a white unity_SpriteColor: TuftPictureTests.
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
 
                 Varyings o = CommonLitVertex(input);
