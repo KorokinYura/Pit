@@ -15,7 +15,8 @@ namespace Pit.Sim.Skills
         public ContentId SkillId;
         /// <summary>
         /// Switched on, but without its effect until it wakes: its drain could not be paid, or its requirements are not met.
-        /// Only in a location; leaving it and death wake every toggle, since the next arrival's mana is full.
+        /// Only in a location, there also while its character is dead: one a skill raises sleeps on (ReviveSystem). An arrival by
+        /// Rejoin and a Recall wake every toggle, since the mana is full then.
         /// </summary>
         public bool IsAsleep;
     }

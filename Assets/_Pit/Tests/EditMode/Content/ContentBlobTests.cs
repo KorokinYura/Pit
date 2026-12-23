@@ -2134,6 +2134,71 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
+        /// A skill that raises a dead member (Plan 06 M7) has a revive percent of 1…100 on every level and a reach, does nothing
+        /// else and is an ordinary active skill of a character; any other skill has no revive percent.
+        /// </summary>
+        [Test]
+        public void Build_BadRevive_Throws()
+        {
+            const string key = ReviveContent.Resurrection;
+            string quoted = $"'{key}'";
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, key).RevivePercent = 0, quoted),
+                (d => Skill(d, key).RevivePercent = -1, quoted),
+                (d => Skill(d, key).RevivePercent = 101, quoted),
+                (d => Skill(d, key).Raises[1].RevivePercent = 0, quoted),
+                (d => Skill(d, key).Raises[1].RevivePercent = 101, quoted),
+                (d => Skill(d, key).Raises[0].RevivePercent = ReviveContent.Percent, quoted),
+                (d => Skill(d, key).Range = 0f, quoted),
+                (d => Skill(d, key).IsPassive = true, quoted),
+                (d => Skill(d, key).IsToggle = true, quoted),
+                (d => SetAllLevels(Skill(d, key), level => level.DamagePercent = 10, skill => skill.DamagePercent = 10), quoted),
+                (d => SetAllLevels(Skill(d, key), level => level.HealPercent = 10, skill => skill.HealPercent = 10), quoted),
+                (d => SetAllLevels(Skill(d, key), level => level.HealAmount = 10, skill => skill.HealAmount = 10), quoted),
+                (d => SetAllLevels(Skill(d, key), level => level.ManaPercent = 10, skill => skill.ManaPercent = 10), quoted),
+                (d => Skill(d, key).Effect = "battle_cry_fx", quoted),
+                (d => Skill(d, key).ProjectileSpeed = 5f, quoted),
+                (d => Skill(d, key).AreaRadius = 2f, quoted),
+                (d => Skill(d, "whirlwind").RevivePercent = 30, "'whirlwind'"),
+                (d => Skill(d, "second_wind").RevivePercent = 30, "'second_wind'"),
+                (d => Skill(d, "toughness").RevivePercent = 30, "'toughness'"),
+                (d => Skill(d, "battle_cry").Raises.Add(new SkillLevelDefinition { Level = 2, CooldownTicks = 100, RevivePercent = 30 }), "'battle_cry'"),
+                (d =>
+                {
+                    MakePlain(Skill(d, key));
+                    d.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add(key);
+                }, "'rat'"),
+                (d =>
+                {
+                    MakePlain(Skill(d, key));
+                    d.Enemies.Find(enemy => enemy.Key == "rat").BasicAttackSkill = key;
+                }, "'rat'"),
+                (d =>
+                {
+                    MakePlain(Skill(d, key));
+                    d.Classes.Find(definition => definition.Key == "warrior").BasicAttackSkill = key;
+                }, "'warrior'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases, () => new ReviveContent().Add(new TestContent().Create()));
+
+            void SetAllLevels(SkillDefinition skill, Action<SkillLevelDefinition> setLevel, Action<SkillDefinition> setFirst)
+            {
+                setFirst(skill);
+                skill.Raises.ForEach(setLevel);
+            }
+
+            // Without what a skill in fixed hands may not have anyway: raises, a mana cost and a weapon type.
+            void MakePlain(SkillDefinition skill)
+            {
+                skill.Raises.Clear();
+                skill.ManaCost = 0;
+                skill.Weapons = WeaponType.None;
+            }
+        }
+
+        /// <summary>
         /// A skill's level 2 needs a character level at least the one every class's Learnable entry for it needs, so a skill
         /// is never raised below the level it is learned at; the error names the skill and the class. The warrior learns
         /// whirlwind from level 5, the cleric second_wind from 1 and the warrior from 3.

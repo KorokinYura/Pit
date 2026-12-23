@@ -15,7 +15,7 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// The bodies of the fallen characters (<see cref="FallenBody"/>) of the watched location, each a pooled unit view of
-    /// its own set and pool (never mixed with the living units' views), drawn until the body is gone (Rejoin, Recall, the
+    /// its own set and pool (never mixed with the living units' views), drawn until the body is gone (Rejoin, Recall, a raise, the
     /// group's return to the hub). A body's view shows its character's appearance (body, skin tone, hair, beard; its class
     /// look without one) and gear (the off hand not drawn, <see cref="UnitLayers.HideOffHand"/>), styled again when the
     /// character's look or the helmet setting (<see cref="UnitStyler.ShowsHelmets"/>) changes while it lies, plays die

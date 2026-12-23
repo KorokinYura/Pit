@@ -28,7 +28,7 @@ namespace Pit.Sim.AI
     /// A manually controlled character of the observed group follows its orders (ManualOrders); every other character runs
     /// autobattle (spec 5.3): looped skill-bar skills and consumables first (LoopedSkills), then ground loot while no enemy
     /// is near, then a reachable enemy of its location picked by the group's target mode (AutobattleTargets), else, idle,
-    /// it keeps to its group's leader (defend and focus) or stands (spread). A member on its way back after a Rejoin
+    /// it keeps to its group's leader (defend and focus) or stands (spread). A member on its way back to its group
     /// (Rejoining) decides as a member that is not the leader in defend mode, whatever its group's mode: GroupLeaders makes
     /// it the leader only when every living member is on its way, and RejoinArrivalSystem, earlier in the tick, has already
     /// ended the way of that one. With more unreachable enemies than DroppedTarget.Capacity, a walk toward a new target
@@ -258,7 +258,7 @@ namespace Pit.Sim.AI
             }
 
             var group = context.GroupMembers[character].Group;
-            // On its way back after a Rejoin it fights near the leader and walks to it, whatever the group's mode.
+            // On its way back to its group it fights near the leader and walks to it, whatever the group's mode.
             var mode = !context.Rejoining.IsComponentEnabled(character) && context.Tactics.TryGetComponent(group, out var tactics)
                 ? tactics.Mode
                 : GroupTargetMode.Defend;

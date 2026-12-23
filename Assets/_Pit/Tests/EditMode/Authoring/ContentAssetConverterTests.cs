@@ -269,9 +269,10 @@ namespace Pit.Tests.Authoring
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 var skill = AssetDatabase.LoadAssetAtPath<SkillAsset>(path);
-                // A skill whose only damage part is magic is a magic skill (Plan 06 M2 Task 4); every other shipped one is physical.
-                bool isMagicOnly = skill.MagicDamagePercent > 0 && skill.DamagePercent == 0;
-                Assert.That(skill.Kind, Is.EqualTo(isMagicOnly ? SkillKind.Magic : SkillKind.Physical), path);
+                // A skill whose only damage part is magic is a magic skill (Plan 06 M2 Task 4), and so is one that raises the dead
+                // (Plan 06 M7); every other shipped one is physical.
+                bool isMagic = (skill.MagicDamagePercent > 0 && skill.DamagePercent == 0) || skill.RevivePercent > 0;
+                Assert.That(skill.Kind, Is.EqualTo(isMagic ? SkillKind.Magic : SkillKind.Physical), path);
                 count++;
             }
             Assert.That(count, Is.GreaterThan(0));
@@ -567,7 +568,8 @@ namespace Pit.Tests.Authoring
             book.Kind = ItemKind.SkillBook;
             var whirlwind = Create<SkillAsset>("whirlwind");
             whirlwind.ManaCost = 8;
-            whirlwind.Raises.Add(new SkillLevelEntry { Level = 7, GoldCost = 400, CooldownTicks = 90, ManaCost = 9, DamagePercent = 175, MagicDamagePercent = 5, HealPercent = 1, HealAmount = 2, ManaPercent = 3, EffectPowerPercent = 120 });
+            whirlwind.RevivePercent = 5;
+            whirlwind.Raises.Add(new SkillLevelEntry { Level = 7, GoldCost = 400, CooldownTicks = 90, ManaCost = 9, DamagePercent = 175, MagicDamagePercent = 5, HealPercent = 1, HealAmount = 2, ManaPercent = 3, RevivePercent = 6, EffectPowerPercent = 120 });
             whirlwind.Raises.Add(new SkillLevelEntry { Level = 9, Book = book, PassiveModifiers = { new StatModifierEntry { Stat = StatType.MaxHp, Percent = 15 } } });
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { book, whirlwind });
@@ -579,6 +581,7 @@ namespace Pit.Tests.Authoring
             Assert.That((raises[1].Level, raises[1].Book, raises[1].EffectPowerPercent), Is.EqualTo((9, "whirlwind_book", 100)));
             Assert.That((content.Skills[0].ManaCost, raises[0].ManaCost, raises[1].ManaCost), Is.EqualTo((8, 9, 0)));
             Assert.That((raises[0].ManaPercent, raises[1].ManaPercent), Is.EqualTo((3, 0)));
+            Assert.That((content.Skills[0].RevivePercent, raises[0].RevivePercent, raises[1].RevivePercent), Is.EqualTo((5, 6, 0)));
             Assert.That((raises[1].PassiveModifiers.Count, raises[1].PassiveModifiers[0].Stat, raises[1].PassiveModifiers[0].Percent), Is.EqualTo((1, StatType.MaxHp, 15)));
         }
 
@@ -827,6 +830,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(config.Crystal.name, Is.EqualTo("crystal"));
                 Assert.That(config.EnhanceSuccessChancePermille, Is.EqualTo(defaultsObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille), "the default table is shipped");
                 Assert.That(config.RejoinDelayTicks, Is.EqualTo(0), "fallen characters may rejoin at once until the balance report tunes it");
+                Assert.That(config.RiseTicks, Is.EqualTo(10), "a raised one takes a second to get up");
                 foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Pit/Content" }))
                 {
                     var path = AssetDatabase.GUIDToAssetPath(guid);

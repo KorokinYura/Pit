@@ -11,5 +11,12 @@ namespace Pit.Sim.Roster
     public struct FallenBody : IComponentData
     {
         public Entity Character;
+        /// <summary>The tick its character stands up in, once a skill raised it (ReviveSystem); 0 while the body lies.</summary>
+        public uint RiseTick;
+        /// <summary>The percent of max health and mana it stands up with; 0 while the body lies.</summary>
+        public int RisePercent;
+
+        /// <summary>Whether its character already gets up; it is fallen until it stands.</summary>
+        public readonly bool IsRising => RiseTick != 0;
     }
 }

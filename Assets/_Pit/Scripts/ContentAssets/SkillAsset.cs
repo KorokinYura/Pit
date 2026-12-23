@@ -84,6 +84,9 @@ namespace Pit.ContentAssets
         [Range(0, 100)]
         [Tooltip("Percent of each target's MaxMana restored at once; only on an active Self, Ally or Group skill.")]
         public int ManaPercent;
+        [Range(0, 100)]
+        [Tooltip("Percent of its maximum health and mana a dead member of the group gets up with: 1 to 100 on a Fallen Ally skill, 0 on any other.")]
+        public int RevivePercent;
         [Header("Passive")]
         [Tooltip("Never used; it works through its passive data while the character knows it.")]
         public bool IsPassive;

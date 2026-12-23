@@ -425,6 +425,9 @@ namespace Pit.Sim.Content
         /// <summary>Restores mana on every level: a percent of max mana.</summary>
         public bool RestoresMana => Levels[0].RestoresMana;
 
+        /// <summary>Raises a fallen member on every level (SkillTarget.FallenAlly).</summary>
+        public bool Revives => Levels[0].Revives;
+
         /// <summary>
         /// Gives stat modifiers while known (a passive's, on every level, naming the same stats): learning or raising it
         /// rebuilds the character's permanent stats (LearnSkillSystem, RaiseSkillLevelSystem).
@@ -478,6 +481,8 @@ namespace Pit.Sim.Content
         public int HealAmount;
         /// <summary>Percent of each target's max mana restored at the impact (CombatRules.CalculateManaRestore).</summary>
         public int ManaPercent;
+        /// <summary>Percent of its max health and mana a fallen member gets up with (ReviveSystem); 0 for a skill that raises nobody.</summary>
+        public int RevivePercent;
         /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage per second; 100 on level 1.</summary>
         public int EffectPowerPercent;
         /// <summary>A passive's; tagged with SourceSkillId = the skill's id.</summary>
@@ -493,6 +498,9 @@ namespace Pit.Sim.Content
 
         /// <summary>Restores mana: a percent of max mana.</summary>
         public bool RestoresMana => ManaPercent > 0;
+
+        /// <summary>Raises a fallen member with a percent of its max health and mana.</summary>
+        public bool Revives => RevivePercent > 0;
 
         /// <summary>Whether this much mana (whole points) pays a use: the one comparison of the cost, for the simulation and the interface.</summary>
         public bool IsAffordable(int mana)

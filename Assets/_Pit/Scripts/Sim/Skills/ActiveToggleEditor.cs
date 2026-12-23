@@ -66,7 +66,7 @@ namespace Pit.Sim.Skills
             return -1;
         }
 
-        /// <summary>For a character that stops being a unit: every toggle reads as on until it is a unit again.</summary>
+        /// <summary>For a character that arrives with full mana or goes back to the hub: every toggle is on, none asleep.</summary>
         public void WakeAll()
         {
             for (int i = 0; i < _toggles.Length; i++)

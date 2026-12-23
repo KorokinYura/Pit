@@ -70,6 +70,15 @@ namespace Pit.Sim.Combat
             return heals ? (int)math.clamp(amount, 1L, int.MaxValue) : 0;
         }
 
+        /// <summary>
+        /// What a raised character stands up with (ReviveSystem): this percent of its max health or mana, never less than
+        /// <paramref name="atLeast"/> (1 for health, 0 for mana).
+        /// </summary>
+        public int CalculateRiseShare(int maximum, int percent, int atLeast)
+        {
+            return (int)math.max((long)maximum * percent / 100, atLeast);
+        }
+
         /// <summary>maxMana * manaPercent / 100, at least 1 for a skill that restores mana; 0 for one that doesn't.</summary>
         public int CalculateManaRestore(int maxMana, int manaPercent)
         {

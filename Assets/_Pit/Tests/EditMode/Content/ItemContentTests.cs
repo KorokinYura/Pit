@@ -452,7 +452,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm, cleave and double_strike need a sword or an axe,
-        /// one- or two-handed; toughness heavy armor. Nothing else ships bound yet but the archer's and the mage's shots.
+        /// one- or two-handed; toughness heavy armor. Nothing else ships bound yet but the archer's and the mage's shots and the resurrection
+        /// (Resurrection_ShippedValues).
         /// </summary>
         [Test]
         public void ShippedSkills_WhirlwindNeedsSwordOrAxe_ToughnessHeavyArmor()
@@ -474,7 +475,7 @@ namespace Pit.Tests.Content
             {
                 ref var skill = ref content.Skills[i];
                 bool isBound = skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
-                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack)), $"skill {i} bound: these and the shots (ArcherContent, MageContent)");
+                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack) || skill.Revives), $"skill {i} bound: these, the shots (ArcherContent, MageContent) and the resurrection");
             }
         }
 
@@ -853,6 +854,24 @@ namespace Pit.Tests.Content
             ref var taunted = ref content.Effects[content.FindEffect(taunt.EffectId)];
             Assert.That((taunted.IsDebuff, taunted.IsTaunt, taunted.DurationTicks, taunted.DamagePerSecond), Is.EqualTo((true, true, 60, 0)));
             Assert.That(taunted.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.DamageDealt, -50, 0) }));
+        }
+
+        /// <summary>Resurrection ships with no class yet: the healer learns it (Plan 06 M7 Task 6).</summary>
+        [Test]
+        public void Resurrection_ShippedValues()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindSkill(new ContentId("resurrection"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "resurrection ships");
+            ref var skill = ref content.Skills[index];
+            Assert.That((skill.Target, skill.Range, skill.Kind, skill.ImpactTicks, skill.Weapons, skill.MaxLevel), Is.EqualTo((SkillTarget.FallenAlly, 5f, SkillKind.Magic, 20, WeaponType.Wand, 3)));
+            for (int level = 1; level <= 3; level++)
+            {
+                Assert.That((skill.AtLevel(level).CooldownTicks, skill.AtLevel(level).ManaCost, skill.AtLevel(level).RevivePercent), Is.EqualTo((600, 40, 15 + 15 * level)), $"level {level}");
+            }
+
+            Assert.That((NeedsOf(skill.AtLevel(2).Needs), NeedsOf(skill.AtLevel(3).Needs)), Is.EqualTo(((5, 800, true), (8, 2000, true))));
         }
 
         /// <summary>The rat king resists a sure debuff 3 times of 10 (Yura, 2026-12-23): by the shipped config a resist of 43 lands 100 of 143.</summary>

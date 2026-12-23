@@ -36,7 +36,7 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Whether a member this far from its leader (edge distance) is with its group: an idle one farther away walks
-        /// back to it (KeepToLeader), and one on its way back after a Rejoin is back once within (RejoinArrivalSystem).
+        /// back to it (KeepToLeader), and one on its way back to its group (Rejoining) is back once within (RejoinArrivalSystem).
         /// </summary>
         public bool IsWithinRegroup(float edgeDistance)
         {

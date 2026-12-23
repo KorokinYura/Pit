@@ -40,6 +40,9 @@ namespace Pit.ContentAssets
         [Range(0, 100)]
         [Tooltip("Percent of each target's MaxMana restored at once; above 0 on every level or on none.")]
         public int ManaPercent;
+        [Range(0, 100)]
+        [Tooltip("Percent of its maximum health and mana a dead member of the group gets up with: 1 to 100 on a Fallen Ally skill, 0 on any other.")]
+        public int RevivePercent;
         [Min(0)]
         [Tooltip("The strength of the skill's effect on this level: a percent of its effect asset's modifiers and damage per second; above 0 on a skill with an effect, 100 on one without.")]
         public int EffectPowerPercent = 100;

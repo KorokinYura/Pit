@@ -44,6 +44,18 @@ namespace Pit.Tests.Integration
             Assert.That(new SimStateHasher().Hash(sim), Is.Not.EqualTo(before));
         }
 
+        /// <summary>When its character gets up, and with how much.</summary>
+        [Test]
+        public void FallenBody_Rise_ChangesHash()
+        {
+            using var sim = new SimTestWorld();
+            var body = FallenBodyOfTwo(sim);
+            var lying = sim.EntityManager.GetComponentData<FallenBody>(body);
+
+            AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(body, new FallenBody { Character = lying.Character, RiseTick = 7 }));
+            AssertChangesHash(sim, "percent", () => sim.EntityManager.SetComponentData(body, new FallenBody { Character = lying.Character, RiseTick = 7, RisePercent = 30 }));
+        }
+
         /// <summary>The tick of the last fall counts after the raise too: it decides whether a projectile still lands.</summary>
         [Test]
         public void FallenTick_NotFallen_ChangesHash()

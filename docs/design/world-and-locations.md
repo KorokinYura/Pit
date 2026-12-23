@@ -73,9 +73,9 @@ Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience,
 ## Groups in locations
 
 - A group is sent from the hub into a location and arrives instantly at the location's entry point, in formation, with full health and mana. **[builder]**
-- A group farms until the player recalls it. Recalling is instant and works from anywhere. Dead members come back with Rejoin, at the entry point like a sent group (see characters). **[builder; death and Rejoin: Yura, 2026-12-05]** A group whose every member died stays in its location too, its members lying there, until Rejoin or Recall. **[Yura, 2026-12-08]** Its location goes on being simulated like any location with a group in it. **[builder]**
+- A group farms until the player recalls it. Recalling is instant and works from anywhere. Dead members come back with Rejoin, at the entry point like a sent group, or with a resurrection, where they lie (see characters). **[builder; death and Rejoin: Yura, 2026-12-05]** A group whose every member died stays in its location too, its members lying there, until Rejoin or Recall. **[Yura, 2026-12-08]** Its location goes on being simulated like any location with a group in it. **[builder]**
 - Different groups can be in different locations at the same time, and several groups may share one location. **[Yura]**
-- A character that dies stays in its group's location, dead: its body lies where it died until Rejoin or Recall (see characters, Death). **[Yura, 2026-12-07]**
+- A character that dies stays in its group's location, dead: its body lies where it died until Rejoin, Recall or a resurrection (Plan 06 M7), which raises it there (see characters, Death). **[Yura, 2026-12-07]**
 
 ## The hub
 

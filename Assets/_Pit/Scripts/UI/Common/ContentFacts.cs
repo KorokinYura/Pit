@@ -533,7 +533,7 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// What a level gives, a line each: a shot's words (SkillAsset.ShotText), whom an area hits, damage (with how many hits
-        /// deal it), heal, mana restore, effect (at the level's strength), reach, that it is aimed by hand, then for
+        /// deal it), heal, mana restore, resurrection, effect (at the level's strength), reach, that it is aimed by hand, then for
         /// a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's modifiers.
         /// </summary>
         /// <param name="isUse">A consumable's use: no damage and no reach.</param>
@@ -576,6 +576,11 @@ namespace Pit.UI.Common
             if (level.RestoresMana)
             {
                 default(NumberText).AppendWhole(NewLine().Append("Restores "), level.ManaPercent).Append("% of maximum mana");
+            }
+
+            if (level.Revives)
+            {
+                default(NumberText).AppendWhole(NewLine().Append("Raises a dead member of the group with "), level.RevivePercent).Append("% of health and mana");
             }
 
             int effect = skill.EffectId.IsNone ? -1 : blob.FindEffect(skill.EffectId);

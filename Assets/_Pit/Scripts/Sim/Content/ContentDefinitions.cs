@@ -156,6 +156,8 @@ namespace Pit.Sim.Content
         /// Percent of each target's MaxMana restored at once (0…100); above 0 only on an active Self, Ally or Group skill.
         /// </summary>
         public int ManaPercent;
+        /// <summary>Percent of its max health and mana a fallen member gets up with: 1…100 on a FallenAlly skill, 0 on any other.</summary>
+        public int RevivePercent;
         /// <summary>Never used; it works through its passive data while the character knows it.</summary>
         public bool IsPassive;
         /// <summary>Only for passive skills: stat changes for as long as the skill is known.</summary>
@@ -205,6 +207,7 @@ namespace Pit.Sim.Content
             HealPercent = HealPercent,
             HealAmount = HealAmount,
             ManaPercent = ManaPercent,
+            RevivePercent = RevivePercent,
             PassiveModifiers = PassiveModifiers,
         };
 
@@ -222,6 +225,9 @@ namespace Pit.Sim.Content
 
         /// <summary>Restores mana on every level: see <see cref="SkillLevelDefinition.RestoresMana"/>.</summary>
         public bool RestoresMana => FirstLevel.RestoresMana;
+
+        /// <summary>Raises a fallen member on every level: see <see cref="SkillLevelDefinition.Revives"/>.</summary>
+        public bool Revives => FirstLevel.Revives;
     }
 
     /// <summary>A skill's level from 2 up: what raising the skill to it needs, and the values the skill has on it.</summary>
@@ -244,6 +250,8 @@ namespace Pit.Sim.Content
         public int HealAmount;
         /// <summary>0…100; above 0 on every level or on none.</summary>
         public int ManaPercent;
+        /// <summary>1…100 on every level of a FallenAlly skill, 0 on any other.</summary>
+        public int RevivePercent;
         /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage per second; above 0 with an effect, 100 without.</summary>
         public int EffectPowerPercent = 100;
         /// <summary>A passive's stat changes on this level: level 1's stats, in the same order.</summary>
@@ -257,6 +265,9 @@ namespace Pit.Sim.Content
 
         /// <summary>Restores mana: a percent of max mana.</summary>
         public bool RestoresMana => ManaPercent > 0;
+
+        /// <summary>Raises a fallen member with a percent of its max health and mana.</summary>
+        public bool Revives => RevivePercent > 0;
     }
 
     public sealed class EffectDefinition

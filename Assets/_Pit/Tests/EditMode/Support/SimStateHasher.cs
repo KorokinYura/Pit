@@ -23,7 +23,7 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
-    /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, the basic attack setting, appearance, fallen and the tick of its last fall, its body's location and position, on its way back after a Rejoin, health, mana, the fractions of both, position, swing, manual order),
+    /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, the basic attack setting, appearance, fallen and the tick of its last fall, its body's location, position and rise, on its way back to its group, health, mana, the fractions of both, position, swing, manual order),
     /// every group (target mode, location, members in order), every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
     /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit), every projectile in flight, spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
@@ -239,7 +239,8 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>
-        /// A fallen character's body: whether it has one, and where it lies (location, exact position). A body has no
+        /// A fallen character's body: whether it has one, and where it lies (location, exact position) and when it
+        /// gets up and with how much (0 while it lies). A body has no
         /// PersistentId, so it is reached through its character.
         /// </summary>
         private void AddBody(SimTestWorld sim, Entity character, bool isFallen)
@@ -255,6 +256,9 @@ namespace Pit.Tests.Support
 
             Add(entities.GetSharedComponent<LocationId>(body).Index);
             AddPosition(entities.GetComponentData<LocalTransform>(body).Position.xy);
+            var fallenBody = entities.GetComponentData<FallenBody>(body);
+            Add(fallenBody.RiseTick);
+            Add(fallenBody.RisePercent);
         }
 
         /// <summary>

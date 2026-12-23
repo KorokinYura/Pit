@@ -17,12 +17,12 @@ namespace Pit.Sim.Combat
     /// <summary>
     /// The skill rules that starting a swing and landing it share: which units a skill reaches (self, an enemy or ally
     /// alive in the user's location and in reach, with the enemies around it for a skill with an area, every enemy around the
-    /// user or in a cone in front of it, or the user's group in its location and in range), and the damage, heal, mana and
-    /// effect requests of one target. ProjectileFlightSystem lands its shots, bursts too, through the same rules.
-    /// A system creates it in OnCreate and updates it at the start of every OnUpdate.
-    /// Rules callers rely on: a Group skill always reaches its user, and of the user's group only the members alive in its
-    /// location whose bodies' edges are within the skill's Range of the user's (only the user for a unit without a group);
-    /// an Ally skill may target the user itself.
+    /// user or in a cone in front of it, the user's group in its location and in range, or a dead member of it whose body lies in
+    /// reach), and the damage, heal, mana, effect and revive requests of one target. ProjectileFlightSystem lands its shots,
+    /// bursts too, through the same rules. A system creates it in OnCreate and updates it at the start of every OnUpdate. Rules
+    /// callers rely on: a Group skill always reaches its user, and of the user's group only the members alive in its location
+    /// whose bodies' edges are within the skill's Range of the user's (only the user for a unit without a group); an Ally skill
+    /// may target the user itself.
     /// </summary>
     public struct SkillHits
     {
@@ -32,6 +32,8 @@ namespace Pit.Sim.Combat
         private ComponentLookup<BodyRadius> _radii;
         private ComponentLookup<FinalStats> _finalStats;
         private ComponentLookup<GroupMember> _groupMembers;
+        private ComponentLookup<Fallen> _fallen;
+        private ComponentLookup<FallenBody> _bodies;
         private BufferLookup<GroupMemberEntry> _groupEntries;
         private BufferLookup<ActiveEffect> _effects;
         private EntityManager _entities;
@@ -39,6 +41,7 @@ namespace Pit.Sim.Combat
         private EntityArchetype _healArchetype;
         private EntityArchetype _manaArchetype;
         private EntityArchetype _effectArchetype;
+        private EntityArchetype _reviveArchetype;
         private EntityArchetype _areaArchetype;
 
         /// <summary>Takes the read-only lookups and the request and event archetypes it needs; call in the system's OnCreate.</summary>
@@ -50,6 +53,8 @@ namespace Pit.Sim.Combat
             _radii = state.GetComponentLookup<BodyRadius>(true);
             _finalStats = state.GetComponentLookup<FinalStats>(true);
             _groupMembers = state.GetComponentLookup<GroupMember>(true);
+            _fallen = state.GetComponentLookup<Fallen>(true);
+            _bodies = state.GetComponentLookup<FallenBody>(true);
             _groupEntries = state.GetBufferLookup<GroupMemberEntry>(true);
             _effects = state.GetBufferLookup<ActiveEffect>(true);
             _entities = state.EntityManager;
@@ -63,6 +68,8 @@ namespace Pit.Sim.Combat
             _manaArchetype = state.EntityManager.CreateArchetype(request);
             request[0] = ComponentType.ReadWrite<ApplyEffectRequest>();
             _effectArchetype = state.EntityManager.CreateArchetype(request);
+            request[0] = ComponentType.ReadWrite<ReviveRequest>();
+            _reviveArchetype = state.EntityManager.CreateArchetype(request);
             Span<ComponentType> area = stackalloc ComponentType[] { ComponentType.ReadWrite<AreaHitEvent>(), ComponentType.ReadWrite<SimEvent>() };
             _areaArchetype = state.EntityManager.CreateArchetype(area);
         }
@@ -76,6 +83,8 @@ namespace Pit.Sim.Combat
             _radii.Update(ref state);
             _finalStats.Update(ref state);
             _groupMembers.Update(ref state);
+            _fallen.Update(ref state);
+            _bodies.Update(ref state);
             _groupEntries.Update(ref state);
             _effects.Update(ref state);
             _entities = state.EntityManager;
@@ -92,7 +101,8 @@ namespace Pit.Sim.Combat
         /// target is wider by <paramref name="extraAreaRadius"/>, what the use's upgrades add; the target itself must be in the
         /// skill's own range. A shot is launched at its target alone: who its burst hits is asked when it arrives. A use at a
         /// place (<paramref name="aim"/>) has no target: an area around it is collected there, OutOfRange with nobody in it, its
-        /// range not asked for again; a cone needs only its direction; a shot at a place is launched without asking here.
+        /// range not asked for again; a cone needs only its direction; a shot at a place is launched without asking here. A
+        /// FallenAlly skill's target is the dead character, not its body.
         /// </summary>
         public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, in SkillAim aim, float2 direction, float extraAreaRadius, ref SkillBlob skill, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
         {
@@ -129,6 +139,9 @@ namespace Pit.Sim.Combat
                 case SkillTarget.EnemiesInCone:
                     CollectCone(rules.ConeOf(ref skill, Body(user), direction, _finalStats[user].Value), _teams[user].Value, skill.MaxTargets, sensor, ref targets);
                     return targets.Length > 0 ? SkillUseResult.Used : SkillUseResult.OutOfRange;
+
+                case SkillTarget.FallenAlly:
+                    return CollectFallenMember(user, chosenTarget, rules.ReachOf(ref skill, _finalStats[user].Value), ref targets);
 
                 default:
                     return SkillUseResult.InvalidTarget;
@@ -260,11 +273,11 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Requests the skill's damage, heal, mana and effect for one target, with the stats, crit and level of
+        /// Requests the skill's damage, heal, mana, effect and rise for one target, with the stats, crit and level of
         /// <paramref name="origin"/> and the target's stats as they are now (the effect lands with that level and the level's
         /// power). A damaging hit sums its physical and magic parts (CombatRules.CalculateDamage), then varies by the damage
         /// spread (drawn first), then may crit, and last changes by the user's DamageDealt (CombatRules.ApplyDamageDealt);
-        /// heals, mana and effects never crit.
+        /// heals, mana, effects and rises never crit. A raised target is no unit: nothing of it but its fall is read.
         /// </summary>
         public void Request(in HitOrigin origin, Entity target, ref SkillBlob skill, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
         {
@@ -301,6 +314,12 @@ namespace Pit.Sim.Combat
                 commands.SetComponent(restore, new RestoreManaRequest { Target = target, Amount = amount });
             }
 
+            if (level.Revives)
+            {
+                var revive = commands.CreateEntity(_reviveArchetype);
+                commands.SetComponent(revive, new ReviveRequest { Character = target, Percent = level.RevivePercent });
+            }
+
             if (!skill.EffectId.IsNone)
             {
                 var effect = commands.CreateEntity(_effectArchetype);
@@ -333,6 +352,35 @@ namespace Pit.Sim.Combat
             return SkillUseResult.Used;
         }
 
+        /// <summary>
+        /// The chosen character when it is a dead member of the user's group whose body lies in the user's location, doesn't get
+        /// up yet (FallenReach) and is in range.
+        /// </summary>
+        private SkillUseResult CollectFallenMember(Entity user, Entity chosenTarget, in SkillReach reach, ref NativeList<Entity> targets)
+        {
+            var fallenReach = new FallenReach(_fallen, _bodies, _transforms, _entities);
+            if (!AreInOneGroup(user, chosenTarget) || !fallenReach.TryFindPlace(chosenTarget, LocationOf(user), out var place))
+            {
+                return SkillUseResult.InvalidTarget;
+            }
+
+            if (!reach.IsInRange(Body(user), new UnitBody(place, 0f)))
+            {
+                return SkillUseResult.OutOfRange;
+            }
+
+            targets.Add(chosenTarget);
+            return SkillUseResult.Used;
+        }
+
+        private bool AreInOneGroup(Entity user, Entity other)
+        {
+            return _groupMembers.TryGetComponent(user, out var own)
+                && _groupMembers.TryGetComponent(other, out var others)
+                && own.Group != Entity.Null
+                && own.Group == others.Group;
+        }
+
         /// <summary>The unit is alive in the user's location and its enemy, or on its side when no enemy is wanted.</summary>
         private bool IsAliveOnSide(Entity user, Entity unit, bool wantsEnemy)
         {
@@ -363,6 +411,16 @@ namespace Pit.Sim.Combat
                     targets.Add(member);
                 }
             }
+        }
+
+        /// <summary>
+        /// Whether the swing's target died after the swing began, so a use on the dead was at another fall: it got up meanwhile.
+        /// A use on the dead starts at the earliest in the tick after the fall (death comes last in a tick), so the fall it
+        /// was used on is always before StartTick, for an instant one too.
+        /// </summary>
+        public bool HasFallenSinceStart(in Swing swing)
+        {
+            return _fallen.TryGetComponent(swing.Target, out var fall) && fall.HasFallenSince(swing.StartTick);
         }
 
         /// <summary>The index of the location a unit is in.</summary>

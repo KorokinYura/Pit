@@ -354,6 +354,15 @@ namespace Pit.Tests.UI
             AssertLines(_facts.NextLevel(taunt, 1), "Next level:", "Cooldown 13 s");
         }
 
+        /// <summary>A skill that raises a dead member (Plan 06 M7); a level's raise names its own percent alone.</summary>
+        [Test]
+        public void Resurrection_Tooltip()
+        {
+            var resurrection = Id(ReviveContent.Resurrection);
+            AssertLines(_facts.Skill(resurrection), "Raises a dead member of the group with 30% of health and mana", "Range 5", "Costs 40 mana", "Cooldown 60 s");
+            AssertLines(_facts.NextLevel(resurrection, 1), "Next level:", "Raises a dead member of the group with 45% of health and mana");
+        }
+
         /// <summary>
         /// A known skill's tooltip by its level (Plan 06 M3 Task 4): "Level 2/3", what that level gives (its effect at the
         /// level's strength), and under "Next level:" only the next level's lines that differ from this level's (no reach, no
@@ -733,6 +742,7 @@ namespace Pit.Tests.UI
             });
             new AreaContent().Add(content);
             new TauntContent().Add(content);
+            new ReviveContent().Add(content);
             content.Skills.Add(new SkillDefinition
             {
                 Key = "great_spin",
