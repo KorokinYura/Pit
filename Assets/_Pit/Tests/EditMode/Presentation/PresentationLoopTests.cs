@@ -11,6 +11,7 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Projectiles;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
@@ -142,6 +143,89 @@ namespace Pit.Tests.Presentation
             sim.SetControlMode(hero, ControlMode.Auto);
             loop.LateTick();
             Assert.That(shape.IsShown, Is.False);
+        }
+
+        /// <summary>
+        /// The game's rules and its presentation together, frame by frame: an enemy and a dead member's body far out of the skill's
+        /// reach are outlined, and one click there ends in the use; a double click too, whose second one would order an attack or a
+        /// walk and so drop the use, were it not held back (<see cref="Aiming.HoldsClicks"/>).
+        /// </summary>
+        [Test]
+        public void Loop_ClickOnAFarOne_WalksUpAndUsesTheSkill([Values] bool isBody, [Values] bool isDoubleClick)
+        {
+            using var sim = new SimTestWorld(new ReviveContent().Add(new TestContent().Create()));
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            sim.DisableSystem<EnemyDecisionSystem>();
+            var loop = LoopOf(container);
+            var place = new float2(8.5f, 8.5f);
+            var (hero, member) = (sim.Hire("hero", "warrior"), sim.Hire("member", "warrior"));
+            var group = sim.CreateGroup(hero, member);
+            sim.SendGroup(group, "arena");
+            sim.Observe(group);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            sim.SetControlMode(member, ControlMode.Manual);
+            string skill = isBody ? ReviveContent.Resurrection : "spark";
+            var slot = new SkillBarSlot { SkillId = new ContentId(skill) };
+            sim.SetKnownLevel(hero, skill, 1);
+            sim.PutOnBar(hero, 0, skill);
+            sim.Equip(hero, ReviveContent.Wand, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            var target = isBody ? member : sim.SpawnEnemy("rat", "arena", place);
+            if (isBody)
+            {
+                sim.Teleport(member, place);
+                sim.RequestDamage(member, 100000);
+            }
+
+            sim.Tick(2);
+            rig.Scene.Camera.transform.position = rig.Scene.ViewRoot.TransformPoint(container.Resolve<IsoProjection>().ToView(place)) + new Vector3(0f, 0f, -10f);
+            loop.LateTick();
+            var from = sim.LocalPosition(hero);
+            var orders = container.Resolve<PlayerOrders>();
+            container.Resolve<Aiming>().Begin(hero, 0, slot);
+            var point = PointOn();
+            orders.Hover(point);
+            loop.LateTick();
+            Assert.That(container.Resolve<AimedUnitHighlight>().Shown, Is.EqualTo(target), "outlined from afar");
+
+            orders.Click(point);
+            Assert.That(container.Resolve<Aiming>().IsOn, Is.False, "one click");
+            if (isDoubleClick)
+            {
+                // The next frame, after a tick: no time has passed for the guard.
+                sim.Tick();
+                loop.LateTick();
+                orders.Click(point);
+            }
+
+            var swing = default(Swing);
+            for (int i = 0; i < 200 && swing.SkillId != slot.SkillId; i++)
+            {
+                sim.Tick();
+                Assert.That(sim.RejectionReasons(), Is.Empty);
+                loop.LateTick();
+                swing = sim.EntityManager.GetComponentData<Swing>(hero);
+            }
+
+            Assert.That((swing.SkillId, swing.Target), Is.EqualTo((slot.SkillId, target)), "used on that one");
+            Assert.That(math.distance(sim.LocalPosition(hero), from), Is.GreaterThan(1f), "it walked there");
+            if (isBody)
+            {
+                sim.Tick(ReviveContent.ImpactTicks + 12);
+                loop.LateTick();
+                Assert.That(container.Resolve<UnitViews>().TryGetView(member, out _), Is.True, "it stands again");
+            }
+
+            Vector2 PointOn()
+            {
+                if (isBody)
+                {
+                    Assert.That(container.Resolve<Bodies>().TryGetViewOf(member, out var lying), Is.True, "precondition: its body is drawn");
+                    return rig.ToScreen(rig.FigureMiddle(lying!));
+                }
+
+                return rig.ToScreen(container.Resolve<UnitViews>().Visible.Single(unit => unit.Entity == target).PickBounds.center);
+            }
         }
 
         [Test]

@@ -1541,7 +1541,6 @@ namespace Pit.Tests.Presentation
                     {
                         Assert.That(rings, Is.GreaterThan(0), "the reach was drawn");
                         Assert.That(outlines, Is.GreaterThan(0), "somebody was outlined");
-                        Assert.That(container.Resolve<AimedUnitReader>().Rays, unitSkill == Mend ? Is.Zero : Is.GreaterThan(0));
                     }
 
                     if (raisesMember)

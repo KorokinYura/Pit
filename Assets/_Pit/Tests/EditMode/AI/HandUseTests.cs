@@ -190,7 +190,7 @@ namespace Pit.Tests.AI
         [TestCase(AreaContent.Blast, "Not ready yet.")]
         [TestCase("whirlwind", "Not ready yet.")]
         [TestCase("mend", "Not ready yet.")]
-        [TestCase(ReviveContent.Resurrection, "Nobody to raise in range.")]
+        [TestCase(ReviveContent.Resurrection, "Nobody to raise here.")]
         public void UseSlot_NamesNothing_KeepsTheWaitingUse(string skill, string reason)
         {
             const int AimlessSlot = 0;
@@ -1291,7 +1291,7 @@ namespace Pit.Tests.AI
             Click(sim, raiser, Slot, new SkillAim { Kind = kind });
             sim.Tick();
 
-            AssertNamedRefused(sim, raiser, isScroll, mana, "Nobody to raise in range.");
+            AssertNamedRefused(sim, raiser, isScroll, mana, "Nobody to raise here.");
             Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(raiser), Is.False);
         }
 

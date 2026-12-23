@@ -851,6 +851,59 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// At the default zoom an enemy to the hero's right, past the reach of the healer's shot: the shot aimed and the cursor on
+        /// it, outlined beyond the ring; then after a click, the hero where the shot reaches it, shooting. Staged as
+        /// <see cref="Areas"/>, on manual control; the hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator EnemyPastTheRing()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
+            var container = _game.Container;
+            var rig = container.Resolve<CameraRig>();
+            var config = container.Resolve<PresentationConfig>();
+            // Its tear-down puts the zoom back.
+            ZoomIn();
+            rig.Zoom((config.DefaultZoom - rig.CurrentZoom) / config.ZoomStep);
+            yield return StageFight(hero);
+            var entityManager = _game.World.EntityManager;
+            TakeOrders(hero);
+            SetMana(hero, 100);
+            // An earlier stop may have used the skill.
+            entityManager.GetBuffer<SkillCooldown>(hero).Clear();
+            yield return _game.NextTick();
+            yield return Frames(2);
+            var (_, shot, _) = HealerSkillsOf(hero);
+            yield return BeginAim(hero, SlotOf(hero, shot));
+            Assert.That(container.Resolve<AimedPlaceReader>().TryRead(out var place), Is.True, "the ring's size");
+            float ring = place.Range;
+            var enemy = SpawnSturdyEnemies(hero, new[] { (0, PastTheRing(hero, ring)) })[0];
+            // The new one is drawn, and the physics knows it.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            yield return Frames(2);
+            float reach = ring + entityManager.GetComponentData<BodyRadius>(enemy).Value;
+            Assert.That(DistanceBetween(hero, enemy), Is.GreaterThan(reach), "past the ring");
+
+            yield return PointAtUnit(hero, shot, enemy);
+            Shoot("82-far-enemy-aimed-at");
+
+            // The hero alone acts, by the player's click.
+            _game.SetDecisions(true);
+            _game.SetEnemyDecisions(false);
+            Assert.That(container.Resolve<AimedStrike>().TryStrike(ScreenPointOf(enemy)), Is.True, "the click is the aiming's");
+            Assert.That(container.Resolve<Aiming>().IsOn, Is.False, "the click named the enemy");
+            yield return WaitUntil(() => entityManager.IsComponentEnabled<Swing>(hero) && entityManager.GetComponentData<Swing>(hero).SkillId == shot, "the hero walked up and shoots");
+            Time.timeScale = 0f;
+            yield return Frames(2);
+            // It may still have slid a little in the tick it stopped.
+            Assert.That(DistanceBetween(hero, enemy), Is.LessThanOrEqualTo(reach + 0.1f), "where the shot reaches it");
+            Shoot("83-walked-up-to-enemy");
+        }
+
+        /// <summary>
         /// The hero as a character of the content's first class that starts with a heal for an ally (the healer, Plan 06 M7
         /// Task 6), standing in its starting gear, the camera as close as it goes, its skills on the bar; staged as
         /// <see cref="Areas"/>, so no blow hides it, but with the interface drawn. The hero is put back after.
@@ -1909,12 +1962,57 @@ namespace Pit.Tests.PlayMode
         {
             yield return BeginAim(hero, SlotOf(hero, skill));
             var container = _game.Container;
-            var drawn = UnitsOnScreen().Find(visible => visible.Entity == unit);
-            Assert.That(drawn.Entity, Is.EqualTo(unit), "it is on the screen");
-            var scene = container.Resolve<PresentationScene>();
-            container.Resolve<Aiming>().Point(scene.Camera.WorldToScreenPoint(scene.ViewRoot.TransformPoint(drawn.PickBounds.center)), isOverUi: false);
+            container.Resolve<Aiming>().Point(ScreenPointOf(unit), isOverUi: false);
             yield return null;
             Assert.That(container.Resolve<AimedUnitHighlight>().Shown, Is.EqualTo(unit), "the one under the cursor is outlined");
+        }
+
+        /// <summary>The middle of a unit's drawn body, where a click hits it, in screen pixels; it must be on the screen.</summary>
+        private Vector2 ScreenPointOf(Entity unit)
+        {
+            var drawn = UnitsOnScreen().Find(visible => visible.Entity == unit);
+            Assert.That(drawn.Entity, Is.EqualTo(unit), "it is on the screen");
+            var scene = _game.Container.Resolve<PresentationScene>();
+            return scene.Camera.WorldToScreenPoint(scene.ViewRoot.TransformPoint(drawn.PickBounds.center));
+        }
+
+        /// <summary>Between the centers of two units, in tiles.</summary>
+        private float DistanceBetween(Entity one, Entity other)
+        {
+            var entityManager = _game.World.EntityManager;
+            return math.distance(entityManager.GetComponentData<LocalTransform>(one).Position.xy, entityManager.GetComponentData<LocalTransform>(other).Position.xy);
+        }
+
+        /// <summary>
+        /// The offset from the hero to open ground one to two and a half tiles past its ring that the hero can walk to, as nearly
+        /// straight to its right on the screen as there is.
+        /// </summary>
+        private float2 PastTheRing(Entity hero, float ring)
+        {
+            var entityManager = _game.World.EntityManager;
+            var grid = _game.NavGrid(_game.FindLocation(entityManager.GetSharedComponent<LocationId>(hero).Index));
+            var from = entityManager.GetComponentData<LocalTransform>(hero).Position.xy;
+            var right = math.normalize(OnScreen(1f, 0f));
+            var best = float2.zero;
+            float straightest = -1f;
+            for (int y = 0; y < grid.Size.y; y++)
+            {
+                for (int x = 0; x < grid.Size.x; x++)
+                {
+                    var cell = new int2(x, y);
+                    var offset = grid.ToWorld(cell) - from;
+                    float past = math.length(offset) - ring;
+                    float straightness = math.dot(math.normalizesafe(offset), right);
+                    if (past >= 1f && past <= 2.5f && straightness > straightest && IsOpenAround(grid, cell, 1) && grid.AreConnected(grid.ToCell(from), cell))
+                    {
+                        straightest = straightness;
+                        best = offset;
+                    }
+                }
+            }
+
+            Assert.That(straightest, Is.GreaterThan(0f), "open ground past the ring, to the hero's right");
+            return best;
         }
 
         /// <summary>

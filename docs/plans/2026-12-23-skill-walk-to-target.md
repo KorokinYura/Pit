@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`.
 
-**Status:** agreed with Yura (2026-12-23), in work on `skill-walk-to-target`, cut from `target-aiming` (PR #88), a PR of its own after that one.
+**Status:** agreed with Yura (2026-12-23), Tasks 1 and 2 of 5 built on `skill-walk-to-target`, not merged; order of work: Tasks 1, 2, 4, 3, 5; cut from `target-aiming` (PR #88), a PR of its own after that one.
 
 **Goal:** a skill used by hand on a target out of its reach makes the character walk up and use it there, as in Dota 2.
 
@@ -55,5 +55,66 @@
 - [ ] **Step 2:** implement; remove what only the reach and the line needed (the ray and its cache).
 - [ ] **Step 3:** the tour: an enemy outlined beyond the ring.
 - [ ] **Step 4:** docs: Controls, `interface-bars-and-panels.md`, `presentation-input-and-settings.md`, `presentation-units-and-world.md`, the roadmap row.
+
+### Task 3: The target from the group panel
+
+Yura, 2026-12-23 (21:20), yes to: "while you pick the heal's target, a click on a member in the panel heals it, a click on yourself heals yourself", as in Dota 2.
+
+**Decisions**
+
+- **While a skill on one ally is aimed [Yura],** a left click on a member's entry in the group panel uses the skill on that member, on the user's own entry on the user itself. **[builder]** It is the click on the figure in every way: the same answer (`AimedUnitReader`), the same strike (`AimedStrike`), the guard after it, a far member is walked up to, and nobody is selected.
+- **The resurrection and its scroll [builder]** take a dead member's entry the same way.
+- **An entry the skill can't be used on [builder]** (another group's member, a dead one for the heal, a living one for the raising, one that already gets up) says what a click on the figure says, and the aiming goes on; it selects nobody.
+- **Anything else aimed, an enemy or a place, or nothing [builder]:** the click selects as before, which ends the aiming when it is another character. So do a group's header and the rows of the groups window at all times. A right click on an entry stays the panel's.
+- **The outline [builder]:** while the cursor is on the entry of a member the skill can be used on, that member's figure has the yellow outline (a body its name as well), on the screen or off it.
+
+**Review focus:** the click guard (a double click on an entry must not select after the use); the entry of a member who is off the screen, hidden behind a wall or in another location; the panel redrawn under a resting cursor; a member that dies between hover and click; an entry hovered while the aiming starts; one frame of outline on both the entry's member and a figure under the panel.
+
+**Files:** `UI/GroupPanel/GroupPanelController.cs`, `MemberEntryView.cs`, `Presentation/Input/AimedUnitReader.cs`, `AimedStrike.cs`, `Aiming.cs`, `Presentation/Units/AimedUnitHighlight.cs`, their tests, the tour, the docs.
+
+- [ ] **Step 1: failing tests** for each decision and each line of the focus, through the panel's real view.
+- [ ] **Step 2:** implement: `AimedUnitReader` answers for a unit as it does for a screen point, by the same checks; the panel only says whose entry is clicked or hovered.
+- [ ] **Step 3:** the tour: a heal aimed with the cursor on a member's entry, the figure outlined.
+- [ ] **Step 4:** docs: Controls and the group panel in `docs/design/`, `presentation-input-and-settings.md`, the roadmap row.
+
+Reviewers: ui, design, architecture.
+
+### Task 4: A started use lands on the one the player named
+
+Yura, 2026-12-23 (21:21), yes to: "a started skill is lost only when the target died or left the location; basic attacks and autobattle as before."
+
+**Decisions**
+
+- **A use by hand on a named enemy or member [Yura],** once its swing has begun, lands at every impact though the target left the reach meanwhile; it is lost only when the target is dead or gone from the location. Basic attacks (an attack order's too) and autobattle's uses keep the check of the range at the impact.
+- **[builder]** The range is still asked when the swing starts. The side the skill wants is still asked at the impact. A clear line is not asked at the impact, as before. A resurrection keeps its own rules, as a body lies still.
+- **[builder]** A swing remembers that its target was named by hand; the state hash holds it, and the save if it holds swings.
+
+**Files:** the swing component and its start, `ManualOrders`, `SkillHits`, the impact system, a shot's arrow if it asks for the range again, the state hash, their tests; `docs/design/combat.md` (Hit timing, Bows), `interface-and-graphics.md` (Whom a waiting use takes).
+
+- [ ] **Step 1: failing tests:** a heal, a melee skill with two hits and a shot, each on a target that leaves the reach after the start: lands; the target dead or in another location: lost as today; the same skills by autobattle and a basic attack: lost out of reach, as today.
+- [ ] **Step 2:** implement. **Step 3:** docs.
+
+Reviewers: architecture and design.
+
+### Task 5: Walking up to a far place
+
+Yura, 2026-12-23 (21:33), yes to: "a click past the reach leads the character until the point is in reach, and it strikes there; a cone as now."
+
+**Decisions**
+
+- **An area skill aimed at a point (Fireball) [Yura]:** a click past the reach is no longer cut to the reach: the character walks until the point is in reach and uses the skill there. **[builder]** The walk is that of Tasks 1 and 2 in every way: what drops it, "No way there.", nothing spent before the use.
+- **A cone (Cleave) [Yura]** stays as it is: used at once, it points at the cursor.
+- **A red place [Yura]** stays refused at the click. **[builder]** Near or far, it is red while a wall stands on the straight line from where the character stands to the point. Is the line blocked only once it has walked there, it walks on until it is clear, as toward a unit.
+- **A later order [builder]:** a use that waits for a swing and lost its walk to one is refused out of reach ("Out of range."), not cut to the reach.
+- **The shape [builder]** follows the cursor past the ring instead of stopping at its edge; the ring still shows the reach. A cone's shape is as before.
+- **Autobattle** doesn't change.
+
+**Review focus:** a point on a tree, in a wall, outside the map; the point exactly on the ring; a point in a closed room; a looped or stale aim; the cone at any distance.
+
+**Files:** `ManualOrders`, `SkillAim` (`Clamped`), `ManualCommandSystem`, `AimedPlaceReader`, `AimShape`, their tests, the tour, the docs.
+
+- [ ] **Step 1: failing tests. Step 2:** implement; what only the cut to the reach needed goes, unless the cone needs it. **Step 3:** the tour: a Fireball's shape beyond the ring. **Step 4:** docs.
+
+Reviewers: architecture, design, ui.
 
 One commit per task. Reviewers: Task 1 architecture and design; Task 2 architecture, ui, design, performance.

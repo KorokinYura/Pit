@@ -12,7 +12,7 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// While a skill is aimed at a unit, shows whom a click would use it on: the enemy, the ally or the dead member's body under the
-    /// cursor is outlined (<see cref="UnitOutline"/>), and over a body stands its name; who stands is known. The same answer as
+    /// cursor is outlined (<see cref="UnitOutline"/>), and over a body stands its name, whole on the screen; who stands is known. The same answer as
     /// the click's (<see cref="AimedUnitReader"/>). Reads the world only.
     /// </summary>
     public sealed class AimedUnitHighlight : IDisposable
@@ -121,7 +121,8 @@ namespace Pit.Presentation.Units
             var screen = new ScreenPixels(_scene.Camera, _scene.ViewRoot);
             float pointSize = _config.FieldFont.faceInfo.pointSize;
             // Before the text is written, which builds its mesh. As the loot's names, a font pixel is whole screen pixels.
-            _label.Text.Resize(screen.Length(screen.PerFontPixel(_config.LootLabelSize * tile, pointSize)) * pointSize);
+            float fontPixel = screen.Length(screen.PerFontPixel(_config.LootLabelSize * tile, pointSize));
+            _label.Text.Resize(fontPixel * pointSize);
             var name = _entityManager.GetComponentData<CharacterName>(member).Value;
             if (name != _written)
             {
@@ -132,7 +133,13 @@ namespace Pit.Presentation.Units
             // Over the figure as it will lie, so the name keeps its place while the body still falls.
             var fall = view.Look!.Die.Frames;
             float top = view.Position.y + _figures.TopOf(fall[fall.Length - 1]) + (_config.RaiseNameOffset * tile);
-            var place = screen.Settle(new Vector3(view.Position.x, top, 0f));
+            // A body at the screen's edge has its name beside or over it, whole; a pixel is left for the settling.
+            var seen = _scene.ScreenRect();
+            float pixel = screen.Length(1f);
+            float half = (_label.Width / 2f * fontPixel) + pixel;
+            float middle = Mathf.Clamp(view.Position.x, seen.xMin + half, seen.xMax - half);
+            top = Mathf.Min(top, seen.yMax - (_labels.PlateHeight * fontPixel) - pixel);
+            var place = screen.Settle(new Vector3(middle, top, 0f));
             if (!_label.Position.Equals(place))
             {
                 _label.Position = place;

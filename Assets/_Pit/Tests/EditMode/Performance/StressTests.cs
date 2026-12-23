@@ -1895,32 +1895,60 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// Aiming at a unit at its dearest: the shipped field (<see cref="BigFieldRun"/>) with at least 500 drawn units, all of which
-        /// the pick looks at, a shot aimed and the cursor on another enemy in every frame, by turns behind a wall and on the open
-        /// side, so every frame casts a ray, and the outline moves to another view or goes. <see cref="AimedUnitHighlight.Sync"/>
-        /// alone is timed, its average and its worst frame held under <see cref="ViewSyncCeilingMs"/>.
+        /// the pick looks at, and the cursor on another target in every frame and on nobody in every fifth, so the outline moves to
+        /// another view, goes and comes back. It writes only a layer whose sprite differs, so no two targets that follow each other
+        /// share one: enemies of other kinds; members of another body, one with something in every slot that is drawn, the other two
+        /// with other weapons, armor and headwear and nothing in the slots the content has one item for (hiding a layer costs what
+        /// showing it does); their bodies, whose name, one of them long, is written anew too.
+        /// <see cref="AimedUnitHighlight.Sync"/> alone is timed, its average and its worst frame held under
+        /// <see cref="ViewSyncCeilingMs"/>.
         /// </summary>
-        [Test]
-        public void AimedUnitHighlight_ShotInACrowd_SyncUnderCeiling()
+        /// <param name="mostLayers">
+        /// The shown layers of the target with the most: an enemy's body; a member's body, both hands, headwear, armor, gloves, boots,
+        /// the cloak's two and the beard; without the off hand, which is hidden on a lying one.
+        /// </param>
+        [TestCase("holy_bolt", SkillTarget.Enemy, 1)]
+        [TestCase("heal", SkillTarget.Ally, 10)]
+        [TestCase("resurrection", SkillTarget.FallenAlly, 9)]
+        public void AimedUnitHighlight_AnotherTargetEveryFrame_SyncUnderCeiling(string skill, SkillTarget kind, int mostLayers)
         {
-            const string shot = "holy_bolt";
             const int unitCount = 500;
-            const int warmUpTicks = 5;
+            // Longer than a body falls.
+            const int warmUpTicks = 15;
             const int measuredTicks = 40;
+            // Drawn beyond the least, for units that leave the picture while it runs.
+            const int spareUnits = 10;
+            const int lethal = 100_000_000;
+            // The first target every other time; -1 is nobody.
+            int[] round = { 0, 1, 0, 2, -1 };
+            string[] enemies = { "bandit", "wolf", "rat" };
             using var run = new BigFieldRun();
             var sim = run.Sim;
             var user = run.Walkers[0];
-            sim.SetKnownLevel(user, shot, 1);
-            sim.PutOnBar(user, 0, shot);
+            sim.SetKnownLevel(user, skill, 1);
+            sim.PutOnBar(user, 0, skill);
             sim.DisableDecisions();
             sim.Teleport(user, run.BesideWall);
-            var open = new Entity[4];
-            var walled = new Entity[4];
-            for (int i = 0; i < open.Length; i++)
+            var targets = new List<Entity>();
+            // In a row on the open side of the wall, clear of each other's drawn bodies.
+            for (int i = 0; i < enemies.Length; i++)
             {
-                // Two by two beside the line to the wall's cell, within the shot's reach.
-                var offset = new float2(3f + (i / 2), (i % 2) * 0.8f - 0.4f);
-                open[i] = sim.SpawnEnemy("rat", "field", run.BesideWall + new float2(-offset.x, offset.y));
-                walled[i] = sim.SpawnEnemy("rat", "field", run.BesideWall + offset);
+                var place = run.BesideWall + new float2(-1.5f * (i + 1), 0f);
+                if (kind == SkillTarget.Enemy)
+                {
+                    targets.Add(sim.SpawnEnemy(enemies[i], "field", place));
+                    continue;
+                }
+
+                var member = run.Walkers[i + 1];
+                Dress(member, i);
+                sim.Teleport(member, place);
+                if (kind == SkillTarget.FallenAlly)
+                {
+                    sim.RequestDamage(member, lethal);
+                }
+
+                targets.Add(member);
             }
 
             using var rig = new PresentationRig();
@@ -1945,17 +1973,19 @@ namespace Pit.Tests.Performance
             watched.Refresh();
             clock.Observe(now);
             views.Sync(now);
-            // The rest of the crowd stands off to the open side, out of the shot's reach but drawn.
-            for (int missing = unitCount - views.Visible.Count; missing > 0; missing--)
+            // The rest of the crowd stands farther off on the open side, drawn too.
+            for (int missing = unitCount + spareUnits - views.Visible.Count; missing > 0; missing--)
             {
                 sim.SpawnEnemy("rat", "field", run.BesideWall + new float2(-7f - (missing % 20) * 0.7f, (missing / 20) * 0.7f));
             }
 
-            int outlined = 0;
-            int mostRays = 0;
-            int rays = 0;
+            int onTarget = 0;
+            int fewWrites = 0;
+            int mostWrites = 0;
+            int mostShown = 0;
             int fewestDrawn = int.MaxValue;
             int shownFrames = 0;
+            var nobodyThere = rig.ToScreen(projection.ToView(run.BesideWall + new float2(1000f, 1000f)));
             for (int tick = 0; tick < warmUpTicks + measuredTicks; tick++)
             {
                 sim.Tick();
@@ -1972,48 +2002,115 @@ namespace Pit.Tests.Performance
                     }
 
                     aiming.Sync();
-                    PointAt(shownFrames++);
-                    int raysBefore = reader.Rays;
+                    var target = PointAtNext();
+                    int shownLayers = target == Entity.Null ? 0 : ShownLayersOf(target);
+                    int writesBefore = outline.Writes;
                     double ms = MeasureMs(() => highlight.Sync());
+                    int writes = outline.Writes - writesBefore;
                     if (tick >= warmUpTicks)
                     {
                         frameMs.Add(ms);
-                        outlined += highlight.Shown != Entity.Null ? 1 : 0;
-                        rays += reader.Rays - raysBefore;
-                        mostRays = Math.Max(mostRays, reader.Rays - raysBefore);
+                        onTarget += highlight.Shown == target ? 1 : 0;
+                        fewWrites += writes < shownLayers ? 1 : 0;
+                        mostWrites = Math.Max(mostWrites, writes);
+                        mostShown = Math.Max(mostShown, shownLayers);
                         fewestDrawn = Math.Min(fewestDrawn, views.Visible.Count);
                     }
                 }
             }
 
             double average = frameMs.Average();
-            TestContext.WriteLine($"[Stress] {shot} aimed at another of {fewestDrawn} drawn units in every frame on the shipped field: {frameMs.Count} frames at {FramesPerSecond} a second, {outlined} with an outline: {average:F3} ms per AimedUnitHighlight.Sync, worst {frameMs.Max():F3} ms, {(double)rays / frameMs.Count:F2} rays a frame, at most {mostRays}");
+            TestContext.WriteLine($"[Stress] {skill} aimed at another target in every frame among {fewestDrawn} drawn units on the shipped field: {frameMs.Count} frames at {FramesPerSecond} a second: {average:F3} ms per AimedUnitHighlight.Sync, worst {frameMs.Max():F3} ms, at most {mostWrites} layers written in one");
             Assert.That(fewestDrawn, Is.GreaterThanOrEqualTo(unitCount), "the crowd is drawn");
-            Assert.That(outlined, Is.EqualTo(frameMs.Count / 2), "nobody behind the wall, somebody on the open side");
-            Assert.That(rays, Is.EqualTo(frameMs.Count), "a ray in every frame");
-            Assert.That(mostRays, Is.EqualTo(1));
+            Assert.That(onTarget, Is.EqualTo(frameMs.Count), "the one under the cursor, or nobody, is outlined in every frame");
+            Assert.That(mostShown, Is.EqualTo(mostLayers), "the layers of the target with the most");
+            Assert.That(fewWrites, Is.Zero, "frames that wrote fewer layers than their target shows");
+
             Assert.That(average, Is.LessThan(ViewSyncCeilingMs));
             Assert.That(frameMs.Max(), Is.LessThan(ViewSyncCeilingMs), "the worst frame");
-            for (int i = 0; i < 4; i++)
+            // Another body's name is a new string.
+            if (kind != SkillTarget.FallenAlly)
             {
-                PointAt(shownFrames++);
-                Assert.That(() => highlight.Sync(), Is.Not.AllocatingGCMemory(), i % 2 == 0 ? "one side" : "the other");
+                foreach (int _ in round)
+                {
+                    PointAtNext();
+                    Assert.That(() => highlight.Sync(), Is.Not.AllocatingGCMemory());
+                }
             }
 
-            void PointAt(int number)
+            Entity PointAtNext()
             {
-                var side = number % 2 == 0 ? walled : open;
-                var target = side[number / 2 % side.Length];
+                int next = round[shownFrames++ % round.Length];
+                if (next < 0)
+                {
+                    aiming.Point(nobodyThere, isOverUi: false);
+                    return Entity.Null;
+                }
+
+                var target = targets[next];
+                aiming.Point(rig.ToScreen(kind == SkillTarget.FallenAlly ? rig.FigureMiddle(ViewOf(target)) : PickMiddleOf(target)), isOverUi: false);
+                return target;
+            }
+
+            void Dress(Entity member, int number)
+            {
+                bool isFull = number == 0;
+                sim.EntityManager.SetComponentData(member, new Appearance
+                {
+                    Body = isFull ? BodyType.Male : BodyType.Female,
+                    Hair = new ContentId(isFull ? "hair_short" : "hair_long"),
+                    Beard = isFull ? new ContentId("beard_full") : default,
+                    Skin = new ContentId("skin_light"),
+                });
+                Wear(member, EquipmentSlotKind.MainHand, "rusty_sword", "iron_sword", "long_sword");
+                Wear(member, EquipmentSlotKind.Helmet, "leather_cap", "iron_helmet", "cloth_hood");
+                Wear(member, EquipmentSlotKind.Armor, "cloth_armor", "iron_armor", "leather_armor");
+                if (isFull)
+                {
+                    sim.EntityManager.SetComponentData(member, new CharacterName { Value = "Bartholomew Featherstonehaugh of the Northern Marches" });
+                    Wear(member, EquipmentSlotKind.OffHand, "wooden_shield");
+                    Wear(member, EquipmentSlotKind.Gloves, "cloth_gloves");
+                    Wear(member, EquipmentSlotKind.Boots, "cloth_boots");
+                    Wear(member, EquipmentSlotKind.Cloak, "cloth_cloak");
+                }
+
+                void Wear(Entity wearer, EquipmentSlotKind slot, params string[] items)
+                {
+                    sim.Equip(wearer, items[number], _layout.SlotOf(slot));
+                }
+            }
+
+            int ShownLayersOf(Entity unit)
+            {
+                int count = 0;
+                foreach (var layer in ViewOf(unit).Renderers)
+                {
+                    count += layer.enabled ? 1 : 0;
+                }
+
+                return count;
+            }
+
+            UnitView ViewOf(Entity unit)
+            {
+                UnitView? view;
+                Assert.That(kind == SkillTarget.FallenAlly ? bodies.TryGetViewOf(unit, out view) : views.TryGetView(unit, out view), Is.True, "precondition: the target is drawn");
+                return view!;
+            }
+
+            UnityEngine.Vector2 PickMiddleOf(Entity unit)
+            {
+                // No LINQ: its garbage in every frame would disturb the timing.
                 foreach (var visible in views.Visible)
                 {
-                    if (visible.Entity == target)
+                    if (visible.Entity == unit)
                     {
-                        aiming.Point(rig.ToScreen(visible.PickBounds.center), isOverUi: false);
-                        return;
+                        return visible.PickBounds.center;
                     }
                 }
 
                 Assert.Fail("precondition: the target is drawn");
+                return default;
             }
         }
 

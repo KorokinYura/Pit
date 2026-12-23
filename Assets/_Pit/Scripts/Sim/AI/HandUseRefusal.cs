@@ -14,9 +14,8 @@ namespace Pit.Sim.AI
     /// toggle's switch says too, and those for too little mana Mana.NotEnough: the bottom bar says both when an aiming ends;
     /// those for a shot's blocked line are ShotLine.NotClear, which a strike with an aimed shot says too),
     /// asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
-    /// Aiming with the mouse says <see cref="TooFarToRaise"/>, <see cref="NoLongerRaisable"/>, <see cref="OutOfRange"/>,
-    /// <see cref="NoEnemyThere"/> and <see cref="NoAllyThere"/> too, for a click it doesn't send,
-    /// and the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming ends.
+    /// Aiming with the mouse says <see cref="NoLongerRaisable"/>, <see cref="NoEnemyThere"/> and <see cref="NoAllyThere"/> too,
+    /// for a click it doesn't send, and the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming ends.
     /// ManualOrders takes <see cref="Unusable"/>, <see cref="TooFarToRaise"/>,
     /// <see cref="NoLongerRaisable"/>, <see cref="StrongerEffect"/>, <see cref="OutOfRange"/>, <see cref="NoEnemyThere"/>,
     /// <see cref="NoAllyThere"/> and <see cref="NoWayThere"/> from here too: all but the first and the last, as ShotLine.NotClear, for
@@ -32,7 +31,7 @@ namespace Pit.Sim.AI
         public const string StrongerEffect = "A stronger or longer effect of this kind is active.";
 
         /// <summary>The player named nobody for a skill or an item that raises a dead member: no body lay there to point at.</summary>
-        public const string NobodyToRaise = "Nobody to raise in range.";
+        public const string NobodyToRaise = "Nobody to raise here.";
 
         /// <summary>
         /// The dead member the player named lies out of range and the character doesn't walk there, since an order came after the

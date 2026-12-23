@@ -132,6 +132,28 @@ namespace Pit.Tests.Presentation
             Assert.That(Vector2.Distance(label, expected), Is.LessThan(0.02f));
         }
 
+        /// <summary>The body at the left, the right or the upper edge of the screen, so that its name over it would stick out.</summary>
+        [TestCase(-1, 0)]
+        [TestCase(1, 0)]
+        [TestCase(0, 1)]
+        public void Name_OfABodyAtTheEdge_WhollyOnTheScreen(int right, int up)
+        {
+            Sim.EntityManager.SetComponentData(Member, new CharacterName { Value = "A fairly long name" });
+            ShowMember();
+            var camera = Rig.Scene.Camera;
+            var root = Rig.Scene.ViewRoot;
+            var half = (Rig.Scene.ScreenRect().size / 2f) - new Vector2(0.1f, 0.1f);
+            camera.transform.position = root.TransformPoint(_stage.FallenView(Member).Position - new Vector3(right * half.x, up * half.y, 0f)) + new Vector3(0f, 0f, -10f);
+
+            HoverBody(Member);
+
+            Assert.That(_highlight.Shown, Is.EqualTo(Member), "precondition: named");
+            var plate = Names().Single().transform.parent.GetComponentInChildren<SpriteRenderer>().bounds;
+            var min = camera.WorldToViewportPoint(plate.min);
+            var max = camera.WorldToViewportPoint(plate.max);
+            Assert.That(new[] { min.x, min.y, max.x, max.y }, Is.All.InRange(0f, 1f));
+        }
+
         /// <summary>The name keeps its place while the body falls: over the figure as it will lie.</summary>
         [Test]
         public void Name_WhileTheBodyFalls_WhereItStaysOnceItLies()
@@ -247,32 +269,26 @@ namespace Pit.Tests.Presentation
             AssertNobody("the click ended the aiming");
         }
 
-        /// <summary>Only the aimed slot's reach counts, with both on the bar.</summary>
+        /// <summary>In the resurrection's reach and out of the scroll's: the one who reads the scroll walks there.</summary>
         [Test]
-        public void BetweenTheReaches_ShownForTheSkill_NotForTheScroll()
+        public void BetweenTheReaches_ShownForTheSkill_AndForTheScroll()
         {
             _stage.Fall((Member, _far));
 
-            _stage.Press(RaiseSlot);
-            HoverBody(Member);
-            AssertShown(Member);
-
-            _stage.Press(ScrollSlot);
-            Draw();
-            AssertNobody("the scroll reaches 2 tiles");
-
-            _stage.Press(RaiseSlot);
-            Draw();
-            AssertShown(Member);
+            foreach (int slot in new[] { RaiseSlot, ScrollSlot, RaiseSlot })
+            {
+                _stage.Press(slot);
+                HoverBody(Member);
+                AssertShown(Member);
+            }
         }
 
         /// <summary>
-        /// The highlight's rule against the simulation's own: just inside the slot's reach the shown one is raised by the click,
-        /// though another lies nearer; just outside nobody is shown, the click sends nothing, and in the simulation the character
-        /// has to walk before it raises that one.
+        /// On both sides of the reach's edge the shown one is raised by the click, though another lies nearer; in the simulation the
+        /// character walks first only from outside.
         /// </summary>
         [Test]
-        public void EdgeOfTheReach_ShownExactlyWhenTheClickRaisesIt([Values(RaiseSlot, ScrollSlot)] int slot, [Values] bool isInside)
+        public void EdgeOfTheReach_ShownAndRaisedByTheClick_OnBothSides([Values(RaiseSlot, ScrollSlot)] int slot, [Values] bool isInside)
         {
             float reach = Sim.EntityManager.GetComponentData<BodyRadius>(_stage.Hero).Value + (slot == RaiseSlot ? ReviveContent.Range : ReviveContent.ScrollRange);
             float distance = reach + (isInside ? -0.05f : 0.05f);
@@ -283,19 +299,12 @@ namespace Pit.Tests.Presentation
 
             _stage.Press(slot);
             HoverBody(Member);
-            if (isInside)
-            {
-                AssertShown(Member);
-            }
-            else
-            {
-                AssertNobody("out of the slot's reach");
-            }
+            AssertShown(Member);
 
             _stage.Orders.Click(_stage.FallenOnScreen(Member));
-            Assert.That(_stage.Bar.Orders.Sent.Select(sent => sent.Aim.Unit), Is.EqualTo(isInside ? new[] { Member } : new Entity[0]), "the click");
+            Assert.That(_stage.Bar.Orders.Sent.Select(sent => sent.Aim.Unit), Is.EqualTo(new[] { Member }), "the click");
             Draw(0.01f);
-            Assert.That(_stage.Reason, isInside ? Is.Null : Is.EqualTo("Too far to raise."));
+            Assert.That(_stage.Reason, Is.Null);
             Assert.That(RaisedByUse(slot, Member), Is.EqualTo(Member), "the simulation");
             float walked = math.distance(Sim.EntityManager.GetComponentData<LocalTransform>(_stage.Hero).Position.xy, from);
             Assert.That(walked, isInside ? Is.LessThan(0.001f) : Is.GreaterThan(0.01f), "it walks only from outside the reach");
@@ -317,30 +326,6 @@ namespace Pit.Tests.Presentation
 
             _stage.Press(ScrollSlot);
             Draw();
-            AssertShown(Member);
-        }
-
-        /// <summary>
-        /// The use is judged from where the simulation has the character, and what is drawn trails it by up to a tick: the
-        /// highlight goes by the first.
-        /// </summary>
-        [Test]
-        public void UserSteppedIntoReach_ShownBeforeItIsDrawnThere()
-        {
-            var place = new float2(1f, 9f);
-            _stage.Fall((Member, place));
-            _stage.Press(RaiseSlot);
-            HoverBody(Member);
-            AssertNobody("out of reach");
-
-            Sim.Teleport(_stage.Hero, new float2(4.8f, 6.2f));
-            Sim.Tick();
-            Draw(0f);
-
-            Assert.That(_stage.Bar.Units.TryGetViewPosition(_stage.Hero, out var feet), Is.True, "precondition: drawn");
-            float radius = Sim.EntityManager.GetComponentData<BodyRadius>(_stage.Hero).Value;
-            Assert.That(math.distance(_stage.Bar.Projection.ToLocal(feet), place) - radius, Is.GreaterThan(ReviveContent.Range), "precondition: still drawn out of reach");
-            Assert.That(math.distance(Sim.LocalPosition(_stage.Hero), place) - radius, Is.LessThan(ReviveContent.Range), "precondition: in reach");
             AssertShown(Member);
         }
 
@@ -480,9 +465,12 @@ namespace Pit.Tests.Presentation
             AssertShownStanding(_stage.Hero);
         }
 
-        /// <summary>A shot past the wall: the outline, the click and the simulation say the same on both sides of its shadow.</summary>
+        /// <summary>
+        /// A shot past the wall, on both sides of its shadow: the outline and the click take the one there, and the simulation shoots,
+        /// or walks to a clear line.
+        /// </summary>
         [Test]
-        public void ShotPastAWall_ShownExactlyWhenItIsClear([Values] bool isClear)
+        public void ShotPastAWall_ShownClearOrNot([Values] bool isClear)
         {
             DisposeStage();
             CreateStage(hasWall: true);
@@ -492,16 +480,15 @@ namespace Pit.Tests.Presentation
             _stage.Press(Arrow);
             HoverUnit(rat);
 
-            AssertAgreed(Arrow, rat, isClear, "No clear shot.");
+            AssertShownAndTaken(Arrow, rat, isWalkedTo: !isClear);
         }
 
         /// <summary>
-        /// The outline's rule against the simulation's own, at both edges of the reach: just inside the shown one is whom the use
-        /// goes to, though another is nearer or more wounded; just outside nobody is shown, the click says why, and in the simulation
-        /// the character walks up to that one first.
+        /// At both sides of the reach's edge the shown one is whom the use goes to, though another is nearer or more wounded; only
+        /// from outside the character walks up to it first.
         /// </summary>
         [Test]
-        public void EdgeOfTheReach_ShownExactlyWhenTheClickHits([Values(Plain, Arrow, Mend)] int slot, [Values] bool isInside)
+        public void EdgeOfTheReach_ShownAndTakenByTheClick_OnBothSides([Values(Plain, Arrow, Mend)] int slot, [Values] bool isInside)
         {
             float range = slot switch
             {
@@ -524,28 +511,26 @@ namespace Pit.Tests.Presentation
             _stage.Press(slot);
             HoverUnit(target);
 
-            AssertAgreed(slot, target, isInside, "Out of range.");
+            AssertShownAndTaken(slot, target, isWalkedTo: !isInside);
         }
 
         [Test]
-        public void WalkingTarget_OutlineFollows_GoneOutOfReach()
+        public void WalkingTarget_OutlineFollows_OutOfReachToo()
         {
             var rat = _stage.AddRat(_stage.Center + new float2(-3f, 0f));
             _stage.Press(Arrow);
             HoverUnit(rat);
             var view = ViewOf(rat);
 
-            _stage.Move(rat, _stage.Center + new float2(-3f, 1f));
-            HoverUnit(rat);
+            // The second place is out of the shot's reach.
+            foreach (var offset in new[] { new float2(-3f, 1f), new float2(-3f, 4.4f) })
+            {
+                _stage.Move(rat, _stage.Center + offset);
+                HoverUnit(rat);
 
-            Assert.That(ViewOf(rat), Is.SameAs(view), "precondition");
-            AssertShownStanding(rat);
-
-            _stage.Move(rat, _stage.Center + new float2(-3f, 4.4f));
-            HoverUnit(rat);
-
-            AssertNobody("out of reach");
-            Assert.That(IsOutlined(view), Is.False);
+                Assert.That(ViewOf(rat), Is.SameAs(view), "precondition");
+                AssertShownStanding(rat);
+            }
         }
 
         [Test]
@@ -581,42 +566,6 @@ namespace Pit.Tests.Presentation
             _stage.Press(RaiseSlot);
             HoverBody(Member);
             AssertShown(Member);
-        }
-
-        /// <summary>
-        /// One ray for a frame's outline and what else asks in it, a refused click too; a skill that doesn't fly casts none, and
-        /// neither does a shot with nobody under the cursor or with one out of its reach.
-        /// </summary>
-        [Test]
-        public void Rays_AtMostOneAFrame_ForAShotOnly([Values(Plain, Arrow, Mend)] int slot)
-        {
-            DisposeStage();
-            CreateStage(hasWall: true);
-            var target = AddTarget(slot, _stage.Center + (slot == Arrow ? new float2(2.6f, 0f) : new float2(-0.9f, 0f)));
-            var reader = _stage.Bar.AimedUnits;
-            _stage.Press(slot);
-            for (int frame = 0; frame < 3; frame++)
-            {
-                Sim.Tick();
-                int rays = reader.Rays;
-                HoverUnit(target);
-                _highlight.Sync();
-                if (slot == Arrow)
-                {
-                    _stage.Orders.Click(_stage.BodyOnScreen(target));
-                    Assert.That(_stage.Reason, Is.EqualTo("No clear shot.").Or.Null, "precondition: refused; said from the next frame on");
-                }
-
-                Assert.That(reader.Rays - rays, Is.EqualTo(slot == Arrow ? 1 : 0));
-            }
-
-            Assert.That(_stage.Aiming.IsOn, Is.True, "precondition");
-            int before = reader.Rays;
-            _stage.PointAt(_stage.Center + new float2(3f, -3f));
-            Draw();
-            var far = _stage.AddRat(_stage.Center + new float2(-3f, 4.4f));
-            HoverUnit(far);
-            Assert.That(reader.Rays, Is.EqualTo(before));
         }
 
         [Test]
@@ -751,24 +700,16 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The slot is aimed and the cursor on the target: the outline, the click and a real use of the simulation agree on whether
-        /// it can be taken from here; if not, the click says why and the simulation walks there.
+        /// The slot is aimed and the cursor on the target: it is outlined, the click names it, and a real use of the simulation takes
+        /// it, at once or after a walk.
         /// </summary>
-        private void AssertAgreed(int slot, Entity target, bool isTaken, string reason)
+        private void AssertShownAndTaken(int slot, Entity target, bool isWalkedTo)
         {
-            if (isTaken)
-            {
-                AssertShownStanding(target);
-            }
-            else
-            {
-                AssertNobody(reason);
-            }
-
+            AssertShownStanding(target);
             _stage.Orders.Click(_stage.BodyOnScreen(target));
-            Assert.That(_stage.Bar.Orders.Sent.Select(sent => sent.Aim.Unit), Is.EqualTo(isTaken ? new[] { target } : new Entity[0]), "the click");
+            Assert.That(_stage.Bar.Orders.Sent.Select(sent => sent.Aim.Unit), Is.EqualTo(new[] { target }), "the click");
             Draw(0.01f);
-            Assert.That(_stage.Reason, isTaken ? Is.Null : Is.EqualTo(reason));
+            Assert.That(_stage.Reason, Is.Null);
 
             var seen = Sim.EntityManager.GetBuffer<SkillBarSlot>(_stage.Hero, true)[slot];
             Sim.EnableSystem<CharacterDecisionSystem>();
@@ -776,8 +717,8 @@ namespace Pit.Tests.Presentation
             Sim.Tick();
             var swing = Sim.EntityManager.GetComponentData<Swing>(_stage.Hero);
             Assert.That(Sim.RejectionReasons(), Is.Empty, "the simulation");
-            Assert.That(Sim.EntityManager.GetComponentData<ManualOrder>(_stage.Hero).IsWalkingToUse, Is.EqualTo(!isTaken), "it walks there first");
-            Assert.That(swing.SkillId == seen.SkillId ? swing.Target : Entity.Null, Is.EqualTo(isTaken ? target : Entity.Null), "whom it takes");
+            Assert.That(Sim.EntityManager.GetComponentData<ManualOrder>(_stage.Hero).IsWalkingToUse, Is.EqualTo(isWalkedTo), "it walks there first");
+            Assert.That(swing.SkillId == seen.SkillId ? swing.Target : Entity.Null, Is.EqualTo(isWalkedTo ? Entity.Null : target), "whom it takes");
         }
 
         private UnitView ViewOf(Entity unit)
