@@ -119,6 +119,9 @@ if ($Screenshots) {
     $pictures = @(Get-ChildItem $screenshotsDir -Filter *.png | Sort-Object Name)
     Write-Host "Screenshots: $($pictures.Count)"
     $pictures | ForEach-Object { Write-Host "  $($_.FullName)" }
+    # The film's frames (FieldWind) are counted, not listed.
+    $windFrames = @(Get-ChildItem (Join-Path $screenshotsDir "wind") -Filter *.png -ErrorAction SilentlyContinue)
+    Write-Host "Wind frames: $($windFrames.Count) in $(Join-Path $screenshotsDir "wind")"
 }
 
 exit $exitCode

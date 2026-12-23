@@ -101,6 +101,20 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>That it moves, with the game paused too: PlantShaderTests (PlayMode), where frames have a length.</summary>
+        [Test]
+        public void Loop_SyncsTheWind()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            rig.Config.WindStrength = 0.3f;
+
+            LoopOf(container).LateTick();
+
+            Assert.That(container.Resolve<Wind>().PlantMaterial.GetFloat("_WindStrength"), Is.EqualTo(0.3f));
+        }
+
         [Test]
         public void Loop_DrawsAnArrowInFlight()
         {

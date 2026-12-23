@@ -383,7 +383,8 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// Renders the camera into a texture of its pixel size and returns the picture (the caller destroys it): a
-        /// batchmode editor has no Game view for ScreenCapture to read.
+        /// batchmode editor has no Game view for ScreenCapture to read. The picture is for reading and saving, not for drawing: its
+        /// pixels are never uploaded to the graphics card.
         /// </summary>
         public Texture2D Capture(Camera camera)
         {
@@ -398,7 +399,6 @@ namespace Pit.Tests.PlayMode
                 image = new Texture2D(width, height, TextureFormat.RGB24, false);
                 RenderTexture.active = target;
                 image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-                image.Apply();
                 var picture = image;
                 image = null;
                 return picture;

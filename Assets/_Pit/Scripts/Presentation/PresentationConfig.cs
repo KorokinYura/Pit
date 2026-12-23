@@ -11,7 +11,7 @@ namespace Pit.Presentation
 {
     /// <summary>
     /// Every look-and-feel value of the presentation but the maps (painted in each location's map prefab) and the looks of
-    /// classes, enemies and items (on their content assets): the fallback look, the layer order, the prop fade, sprites, the font of the field's texts, colors, sizes, sorting
+    /// classes, enemies and items (on their content assets): the fallback look, the layer order, the prop fade, the wind, sprites, the font of the field's texts, colors, sizes, sorting
     /// layers, the zoom range and panning. Two kinds of tile: a ground tile is one unit of the
     /// simulation's local positions (snap distance), a screen tile is the width of a grid cell on screen (move
     /// threshold, health bar, loot and number sizes). Bodies are drawn at their sprites' own size.
@@ -19,6 +19,9 @@ namespace Pit.Presentation
     [CreateAssetMenu(menuName = "Pit/Presentation Config")]
     public sealed class PresentationConfig : ScriptableObject
     {
+        // Tiles: far below any gust that can be seen.
+        private const float MinGustSize = 0.01f;
+
         [Header("Units")]
         [Tooltip("The look of a class or enemy without one, and the clip used in place of an incomplete one (no frames, a missing frame, the hit frame outside the attack clip). Must itself be complete.")]
         public BodyLook FallbackLook = new BodyLook();
@@ -66,8 +69,21 @@ namespace Pit.Presentation
         [Tooltip("Props fade only over units on the screen or this close to it (screen tiles), so they are faded when the unit comes into view.")]
         [Min(0f)]
         public float PropFadeScreenMargin;
-        [Tooltip("Draws every map's Walls and Decor in play, so the wind bends the plants on them (Plant.shader); a prop without a sway mask stands still. The units and projectiles among them are drawn with it too, without wind. GPU instancing stays off. Play uses copies (Wind, SortedSpriteMaterial).")]
+        [Tooltip("Draws every map's Walls and Decor in play, so the wind bends the plants on them (Plant.shader); a prop without a sway mask stands still. The units and projectiles among them are drawn with it too, without wind. GPU instancing stays off. Play uses copies (Wind, with the values below; SortedSpriteMaterial).")]
         public Material PlantMaterial = null!;
+
+        [Header("Wind")]
+        [Tooltip("How far the wind bends the plants: 0 none, 1 the strongest their sway masks have room for.")]
+        [Range(0f, 1f)]
+        public float WindStrength;
+        [Tooltip("How fast the gusts travel over the map, to the right (tiles, a cell's width on the screen, per second of unscaled time).")]
+        [Min(0f)]
+        public float GustSpeed;
+        [Tooltip("A gust's length along the screen (x) and up it (y), in tiles; lifted to 0.01 at least, since the wind divides by it. A change while playing moves the gusts at once.")]
+        public Vector2 GustSize;
+        [Tooltip("The most one frame moves the wind (seconds): a longer frame, or the window back after hours, moves it by this much, so the plants don't jump.")]
+        [Min(0f)]
+        public float MaxWindStep;
 
         [Header("Past the map")]
         [Tooltip("The darkness every location's surroundings fade into, black; the main camera's background is the same color. A color near black but not black would come out coarse on the props (tile colors are a byte per channel in linear color).")]
@@ -282,5 +298,12 @@ namespace Pit.Presentation
 
         /// <summary>The field art's pixel grid, in pixels per unit: the goal ring's, drawn on it.</summary>
         public float ArtPixelsPerUnit => PathGoalSprite.pixelsPerUnit;
+
+        private void OnValidate()
+        {
+            // Here, so the period the gusts wrap at and the size the shader divides by are the same value. A size typed over in play
+            // passes through 0, and the gusts' way would stay no number for good.
+            GustSize = Vector2.Max(GustSize, new Vector2(MinGustSize, MinGustSize));
+        }
     }
 }

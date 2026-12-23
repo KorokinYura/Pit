@@ -115,6 +115,10 @@ namespace Pit.Tests.Support
             Config.PropFadeScreenMargin = 1f;
             // An asset, so not destroyed with the rig.
             Config.PlantMaterial = AssetDatabase.LoadAssetAtPath<Material>(PlantMaterialPath);
+            Config.WindStrength = 0.4f;
+            Config.GustSpeed = 0.6f;
+            Config.GustSize = new Vector2(1.5f, 1f);
+            Config.MaxWindStep = 0.1f;
             // Not the shipped values: any fade from nothing to darkness.
             Config.EdgeDarkness = new Color(0.02f, 0.03f, 0.02f);
             Config.EdgeFade = AnimationCurve.Linear(0f, 0f, 1f, 1f);

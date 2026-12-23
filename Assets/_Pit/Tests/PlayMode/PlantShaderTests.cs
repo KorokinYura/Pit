@@ -18,7 +18,7 @@ namespace Pit.Tests.PlayMode
     /// <summary>
     /// What the plants' shader draws, read back from the screen's pixels (an EditMode run has no graphics): the field's own
     /// tiles side by side on a tilemap like the maps' <c>Walls</c>, alone before an empty background, with the wind's values
-    /// set by the test. Pictures are linear floats, so a pixel is compared as the shader wrote it.
+    /// set by the test, or by the game's own <see cref="Wind"/>. Pictures are linear floats, so a pixel is compared as the shader wrote it.
     /// </summary>
     public sealed class PlantShaderTests
     {
@@ -36,6 +36,9 @@ namespace Pit.Tests.PlayMode
         // The camera's last copy mixes 1/256 of the next texel into a pixel at a texel's edge.
         private const float EdgeMix = 0.005f;
         private const float Same = 0.0005f;
+        // How long before and after the wrap its two pictures are taken: a few steps of the clock's float there.
+        private const float WrapHair = 2e-5f;
+        private const float PausedSeconds = 1f;
 
         // Clock (seconds) and the way the gusts have come (tiles).
         private readonly (float Time, float Flow)[] _winds = { (0f, 0f), (7.3f, 1.1f), (21.4f, 4.2f), (48.6f, 9.7f), (60.1f, 23.3f) };
@@ -47,10 +50,18 @@ namespace Pit.Tests.PlayMode
         private Material _spriteLit = null!;
         private Tilemap _tilemap = null!;
         private Camera _camera = null!;
+        private float _timeScale;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _timeScale = Time.timeScale;
+        }
 
         [TearDown]
         public void TearDown()
         {
+            Time.timeScale = _timeScale;
             foreach (var created in _created)
             {
                 Object.Destroy(created);
@@ -291,6 +302,72 @@ namespace Pit.Tests.PlayMode
                 }
 
                 return wrong;
+            }
+        }
+
+        /// <summary>
+        /// Where <see cref="Wind"/> starts its clock or the gusts' way again, the picture goes on: its periods and the shader's
+        /// (WIND_TURN, WIND_CELLS) belong together, and this fails when the wrap would show. A few rows may move a texel in between, as in any moment.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator AtTheWrap_ThePictureIsTheSame([Values("_WindTime", "_WindFlow")] string wrapped)
+        {
+            yield return Stand("tree_tile", "birch_tile", "bush_tile");
+            var config = Track(Object.Instantiate(_game.Container.Resolve<PresentationConfig>()));
+            config.WindStrength = 1f;
+            config.MaxWindStep = 1000f;
+            using var wind = new Wind(config, new ViewDestroyer());
+            // One of the two at a time: the gusts stand, or come to their wrap before the clock comes to its own.
+            bool isClock = wrapped == "_WindTime";
+            float seconds = isClock ? (float)wind.ClockPeriod : 40f;
+            config.GustSpeed = isClock ? 0f : (float)(wind.FlowPeriod / seconds);
+            var still = Photograph(_spriteLit, CleanScale);
+
+            wind.Sync(seconds - WrapHair);
+            float last = wind.PlantMaterial.GetFloat(wrapped);
+            var before = Photograph(wind.PlantMaterial, CleanScale);
+            wind.Sync(2f * WrapHair);
+            float first = wind.PlantMaterial.GetFloat(wrapped);
+            var after = Photograph(wind.PlantMaterial, CleanScale);
+
+            Assert.That(last, Is.GreaterThan(1f), "precondition: far from its start before the wrap");
+            Assert.That(first, Is.LessThan(0.01f), "precondition: started again after it");
+            int bent = 0;
+            int jumped = 0;
+            for (int tile = 0; tile < _cells.Count; tile++)
+            {
+                int rows = SizeOf(tile).y;
+                bent += CountMoved(still, before, tile, 0, rows);
+                jumped += CountMoved(before, after, tile, 0, rows);
+            }
+
+            Assert.That(bent, Is.GreaterThan(1000), "the plants are bent");
+            Assert.That(jumped, Is.LessThan(bent / 20), $"texels that changed at the wrap, of {bent} the wind moves");
+        }
+
+        /// <summary>The game's own wind, driven by its presentation loop on unscaled time.</summary>
+        [UnityTest]
+        public IEnumerator Paused_TheWindGoesOn()
+        {
+            yield return Stand("tree_tile", "birch_tile");
+            var plant = _game.Container.Resolve<Wind>().PlantMaterial;
+            Time.timeScale = 0f;
+            yield return null;
+            yield return null;
+            float now = Time.time;
+            var before = Photograph(plant, CleanScale);
+            float end = Time.realtimeSinceStartup + PausedSeconds;
+            while (Time.realtimeSinceStartup < end)
+            {
+                yield return null;
+            }
+
+            var after = Photograph(plant, CleanScale);
+
+            Assert.That(Time.time, Is.EqualTo(now), "precondition: the game is paused");
+            for (int tile = 0; tile < _cells.Count; tile++)
+            {
+                Assert.That(CountMoved(before, after, tile, 0, SizeOf(tile).y), Is.GreaterThan(0), $"{NameOf(tile)} moved");
             }
         }
 

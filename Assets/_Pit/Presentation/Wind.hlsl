@@ -2,7 +2,8 @@
 // right, and how far they bend what stands at a place. A shader puts WIND_PROPERTIES into its UnityPerMaterial and declares
 // them in its Properties.
 // Every speed is a whole number of WIND_TURN, and the gusts repeat after WIND_CELLS of their cells, so the clock can start
-// again after 2 pi / WIND_TURN seconds, and the flow after WIND_CELLS * _WindGustSize.x tiles, without a jump.
+// again after 2 pi / WIND_TURN seconds, and the flow after WIND_CELLS * _WindGustSize.x tiles, without a jump. Wind.cs does
+// that, with the same two numbers (Turn, Cells): change them in both places.
 #ifndef PIT_WIND_INCLUDED
 #define PIT_WIND_INCLUDED
 

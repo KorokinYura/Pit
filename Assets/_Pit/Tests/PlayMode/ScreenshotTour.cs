@@ -73,6 +73,9 @@ namespace Pit.Tests.PlayMode
         // Longer than any effect or number lives.
         private const float ClearSeconds = 1.2f;
         private const int SwingTicks = 6;
+        // The wind's frames, for a GIF of four seconds at each zoom.
+        private const int WindFrames = 60;
+        private const float WindFrameSeconds = 1f / 15f;
 
         private readonly GameScenes _game = new GameScenes();
         private SimulatedKeyboard? _keyboard;
@@ -885,6 +888,24 @@ namespace Pit.Tests.PlayMode
             }
 
             Shoot("55-walled-location");
+        }
+
+        /// <summary>
+        /// The wind, which no still shows: numbered frames of the field's far left side, where trees, bushes, grass and flowers
+        /// stand together, at the default zoom and at MaxZoom, in screenshots/wind/. The game is paused, so nothing but the wind moves.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FieldWind()
+        {
+            yield return StartInField();
+            HideCanvas();
+            FreezeDecisions();
+            var config = _game.Container.Resolve<PresentationConfig>();
+            float2 size = _game.Container.Resolve<WatchedLocation>().Size;
+            // As the picture 51-field-far-left-side.
+            var place = new float2(size.x / 4f, size.y - 10f);
+            yield return RecordWind("default", config.DefaultZoom, place);
+            yield return RecordWind("max", config.MaxZoom, place);
         }
 
         /// <summary>The game at the tour's size: Quick start's group in the field, watched, and no window open.</summary>
@@ -1799,6 +1820,75 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// Numbered frames of the paused game, WindFrameSeconds apart in real time (Time.captureDeltaTime doesn't change unscaled
+        /// time, which the wind runs on). They become PNGs only after the last one, since encoding takes longer than a frame may;
+        /// a late one is taken when it comes, and the largest gap is printed, so the film can be judged. The gaps are the drawn wind's own
+        /// clock, not the captures' times: the game writes it after this coroutine has run, so a picture shows the frame before.
+        /// </summary>
+        private IEnumerator RecordWind(string name, float zoom, float2 place)
+        {
+            yield return LookAt(zoom, place);
+            AssertOpenWindows(0);
+            Time.timeScale = 0f;
+            yield return Frames(2);
+            var camera = _game.Container.Resolve<PresentationScene>().Camera;
+            var wind = _game.Container.Resolve<Wind>();
+            float period = (float)wind.ClockPeriod;
+            var pictures = new List<Texture2D>(WindFrames);
+            try
+            {
+                float start = Time.unscaledTime;
+                float last = 0f;
+                float length = 0f;
+                float largestGap = 0f;
+                for (int i = 0; i < WindFrames; i++)
+                {
+                    // At least one game frame between two pictures, also after a late one.
+                    do
+                    {
+                        yield return null;
+                    }
+                    while (Time.unscaledTime < start + i * WindFrameSeconds);
+
+                    pictures.Add(_game.Capture(camera));
+                    float clock = wind.PlantMaterial.GetFloat("_WindTime");
+                    if (i > 0)
+                    {
+                        // The clock may have started again in between.
+                        float gap = Mathf.Repeat(clock - last, period);
+                        length += gap;
+                        largestGap = Mathf.Max(largestGap, gap);
+                    }
+
+                    last = clock;
+                }
+
+                float recorded = Time.realtimeSinceStartup;
+                Assert.That((pictures[0].width, pictures[0].height), Is.EqualTo((Width, Height)));
+                Assert.That(IsSamePicture(pictures[0], pictures[^1]), Is.False, $"{name}: the plants moved");
+                for (int i = 0; i < WindFrames; i++)
+                {
+                    _game.Save(pictures[i], $"screenshots/wind/{name}-{i:00}.png");
+                    Object.Destroy(pictures[i]);
+                    yield return null;
+                }
+
+                TestContext.WriteLine($"[Wind] {name}: {WindFrames} frames over {length:F2} s of wind, wanted {WindFrameSeconds * 1000f:F0} ms apart, the largest gap {largestGap * 1000f:F0} ms; written in {Time.realtimeSinceStartup - recorded:F1} s");
+            }
+            finally
+            {
+                foreach (var picture in pictures)
+                {
+                    // Null: written and destroyed already.
+                    if (picture != null)
+                    {
+                        Object.Destroy(picture);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
         /// The camera at a zoom over a local position of the drawn map, at rest; it can't leave the map's outline. The tear-down
         /// puts the zoom back and lets it follow the hero.
         /// </summary>
@@ -2371,6 +2461,11 @@ namespace Pit.Tests.PlayMode
         {
             var pixels = picture.GetPixels32();
             return Array.TrueForAll(pixels, pixel => pixel.Equals(pixels[0]));
+        }
+
+        private bool IsSamePicture(Texture2D one, Texture2D other)
+        {
+            return one.GetRawTextureData().AsSpan().SequenceEqual(other.GetRawTextureData());
         }
 
         /// <summary>The camera and the canvas draw the tour's size from now on, so the windows are laid out for it too.</summary>

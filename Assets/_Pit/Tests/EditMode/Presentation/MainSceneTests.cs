@@ -528,6 +528,19 @@ namespace Pit.Tests.Presentation
             Assert.That(config.PlantMaterial.enableInstancing, Is.False);
         }
 
+        /// <summary>The shipped wind blows and is sane; the exact values are the designer's.</summary>
+        [Test]
+        public void Wind_ShippedValuesAreSane()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+
+            Assert.That(config.WindStrength, Is.GreaterThan(0f).And.LessThanOrEqualTo(1f), "the sway masks are drawn for 1 at most");
+            Assert.That(config.GustSpeed, Is.GreaterThan(0f));
+            Assert.That(config.GustSize.x, Is.GreaterThan(0f), "the shader divides by it");
+            Assert.That(config.GustSize.y, Is.GreaterThan(0f), "the shader divides by it");
+            Assert.That(config.MaxWindStep, Is.GreaterThan(1f / 30f).And.LessThan(1f), "an ordinary frame moves the wind by its whole length");
+        }
+
         /// <summary>
         /// On every shipped edge the darkness is whole a cell and a half before the depth, and the last row before that all but
         /// dark, so the ground ends in no line; the trees of the row before still show, so the strip isn't cut.
