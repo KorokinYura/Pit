@@ -478,7 +478,7 @@ namespace Pit.Sim.Content
         public int HealAmount;
         /// <summary>Percent of each target's max mana restored at the impact (CombatRules.CalculateManaRestore).</summary>
         public int ManaPercent;
-        /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage per second; 100 on level 1.</summary>
+        /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage over time; 100 on level 1.</summary>
         public int EffectPowerPercent;
         /// <summary>A passive's; tagged with SourceSkillId = the skill's id.</summary>
         public BlobArray<StatModifier> PassiveModifiers;
@@ -518,7 +518,10 @@ namespace Pit.Sim.Content
         /// <summary>As in the asset, for showing it; 0: endless. What a new application gets is <see cref="FullTicks"/>.</summary>
         public int DurationTicks;
         public BlobArray<StatModifier> Modifiers;
-        public int DamagePerSecond;
+        /// <summary>Damage over time: what each hit takes at the asset's own strength; 0: none.</summary>
+        public int DamagePerHit;
+        /// <summary>Ticks between two hits (EffectRules.IsHitTick); read only with <see cref="DamagePerHit"/>.</summary>
+        public int HitIntervalTicks;
         /// <summary>The exclusive group (the id of its name); none for an effect exclusive only with itself.</summary>
         public ContentId GroupId;
 

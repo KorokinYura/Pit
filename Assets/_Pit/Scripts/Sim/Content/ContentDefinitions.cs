@@ -244,7 +244,7 @@ namespace Pit.Sim.Content
         public int HealAmount;
         /// <summary>0…100; above 0 on every level or on none.</summary>
         public int ManaPercent;
-        /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage per second; above 0 with an effect, 100 without.</summary>
+        /// <summary>The strength of the skill's effect: a percent of its effect's modifiers and damage over time; above 0 with an effect, 100 without.</summary>
         public int EffectPowerPercent = 100;
         /// <summary>A passive's stat changes on this level: level 1's stats, in the same order.</summary>
         public List<StatModifier> PassiveModifiers = new List<StatModifier>();
@@ -266,7 +266,10 @@ namespace Pit.Sim.Content
         /// <summary>0: endless, which a toggle's effect is and no other.</summary>
         public int DurationTicks;
         public List<StatModifier> Modifiers = new List<StatModifier>();
-        public int DamagePerSecond;
+        /// <summary>Damage over time: what each hit takes; 0: none.</summary>
+        public int DamagePerHit;
+        /// <summary>Ticks between two hits; with damage at least 1, and the duration is a multiple of it.</summary>
+        public int HitIntervalTicks;
         /// <summary>
         /// The exclusive group's name, empty for none: a unit holds one effect of a group at a time (ExclusiveEffects).
         /// Buffs only.

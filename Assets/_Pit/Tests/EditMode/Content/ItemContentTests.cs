@@ -822,6 +822,17 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>Poison hits once in 3 seconds, not every second (Yura, 2026-12-23).</summary>
+        [Test]
+        public void Poison_HitsEveryThreeSeconds()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var poison = ref content.Effects[content.FindEffect(new ContentId("poison"))];
+            Assert.That(poison.DamagePerHit, Is.GreaterThan(0));
+            Assert.That(poison.HitIntervalTicks, Is.EqualTo(30), "at 10 ticks per second");
+        }
+
         /// <summary>
         /// Blade storm (Yura, 2026-12-23; placeholders): an area skill around the warrior, weaker on each enemy than Whirlwind,
         /// with Whirlwind's weapons, learned for gold.

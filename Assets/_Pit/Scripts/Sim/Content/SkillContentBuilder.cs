@@ -307,6 +307,8 @@ namespace Pit.Sim.Content
         /// <summary>
         /// Effects with their exclusive group baked as the id of its name (none for an empty one); only a buff may have a
         /// group (Yura, 2026-12-21, Plan 06 M3). A duration of 0 is an endless effect, whose use RejectBadToggles checks.
+        /// Damage over time has an interval of at least a tick and a duration that is a multiple of it: its hits come by the
+        /// clock (EffectRules.IsHitTick), and only so does every application make the same number of them.
         /// </summary>
         public void BuildEffects(ref BlobBuilder builder, ref ContentBlob root, List<EffectDefinition> definitions)
         {
@@ -320,6 +322,12 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' lasts {definition.DurationTicks} ticks; it must last at least one tick, or 0 for a toggle's endless effect.");
                 }
 
+                bool hasBadHits = definition.DamagePerHit > 0 && (definition.HitIntervalTicks < 1 || definition.DurationTicks % definition.HitIntervalTicks != 0);
+                if (definition.DamagePerHit < 0 || hasBadHits)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' takes {definition.DamagePerHit} every {definition.HitIntervalTicks} ticks for {definition.DurationTicks}; the damage must be ≥ 0, and with damage the interval at least 1 and the duration a multiple of it.");
+                }
+
                 bool hasGroup = !string.IsNullOrEmpty(definition.ExclusiveGroup);
                 if (hasGroup && definition.IsDebuff)
                 {
@@ -330,7 +338,8 @@ namespace Pit.Sim.Content
                 entry.Id = new ContentId(definition.Key);
                 entry.IsDebuff = definition.IsDebuff;
                 entry.DurationTicks = definition.DurationTicks;
-                entry.DamagePerSecond = definition.DamagePerSecond;
+                entry.DamagePerHit = definition.DamagePerHit;
+                entry.HitIntervalTicks = definition.HitIntervalTicks;
                 entry.GroupId = hasGroup ? new ContentId(definition.ExclusiveGroup) : default;
                 var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
                 for (int m = 0; m < definition.Modifiers.Count; m++)

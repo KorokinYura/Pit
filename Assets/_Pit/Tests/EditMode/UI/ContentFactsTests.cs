@@ -442,9 +442,17 @@ namespace Pit.Tests.UI
             AssertLines(_facts.NextLevel(Id("deep_breath"), 1), "Next level:", "Restores 25% of maximum mana");
         }
 
+        /// <summary>Damage over time that hits less often than every second says how often (Yura, 2026-12-23).</summary>
+        [Test]
+        public void Effect_HitsEveryThreeSeconds_SaysSo()
+        {
+            AssertLines(_facts.Effect(Id("venom")), "8 damage every 3 s");
+            AssertLines(_facts.Effect(Id("venom"), 150), "12 damage every 3 s");
+        }
+
         /// <summary>
         /// An effect on a unit at its strength (Plan 06 M3, the group panel's buff tooltip): each modifier part and the damage
-        /// per second scaled as the unit has them (EffectRules.ScaleModifier, rounded toward zero).
+        /// over time scaled as the unit has them (EffectRules.ScaleModifier, rounded toward zero).
         /// </summary>
         [Test]
         public void Effect_AtPower_ScaledAsOnTheUnit()
@@ -798,12 +806,14 @@ namespace Pit.Tests.UI
                 },
             });
             content.Skills.Add(new SkillDefinition { Key = "throw_flask", Target = SkillTarget.Group, Range = 3f, CooldownTicks = 10, Effect = "burn" });
+            content.Effects.Add(new EffectDefinition { Key = "venom", IsDebuff = true, DurationTicks = 60, DamagePerHit = 8, HitIntervalTicks = 30 });
             content.Effects.Add(new EffectDefinition
             {
                 Key = "burn",
                 IsDebuff = true,
                 DurationTicks = 30,
-                DamagePerSecond = 4,
+                DamagePerHit = 4,
+                HitIntervalTicks = 10,
                 Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Defense, Flat = -2 } },
             });
             content.Skills.Add(new SkillDefinition

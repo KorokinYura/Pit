@@ -455,6 +455,22 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("poison"));
         }
 
+        /// <summary>
+        /// Damage over time needs an interval, and a duration that is a multiple of it, so every application makes the same
+        /// number of hits.
+        /// </summary>
+        [TestCase(-1, 10, 50)]
+        [TestCase(3, 0, 50)]
+        [TestCase(3, -10, 50)]
+        [TestCase(3, 30, 50)]
+        public void Build_BadDamageOverTime_Throws(int damagePerHit, int hitIntervalTicks, int durationTicks)
+        {
+            var definitions = new TestContent().Create();
+            var poison = definitions.Effects.Find(effect => effect.Key == "poison");
+            (poison.DamagePerHit, poison.HitIntervalTicks, poison.DurationTicks) = (damagePerHit, hitIntervalTicks, durationTicks);
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'poison'"));
+        }
+
         [Test]
         public void Build_BadCritStats_Throws()
         {

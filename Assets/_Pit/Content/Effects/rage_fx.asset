@@ -21,5 +21,6 @@ MonoBehaviour:
   - Stat: 10
     Flat: 0
     Percent: 30
-  DamagePerSecond: 0
+  DamagePerHit: 0
+  HitIntervalTicks: 10
   ExclusiveGroup: attack

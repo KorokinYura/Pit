@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Combat;
@@ -18,6 +19,16 @@ namespace Pit.Tests.Effects
     {
         private const string BattleCry = "battle_cry_fx";
         private const string Poison = "poison";
+
+        [TestCase(0u, 30, true)]
+        [TestCase(10u, 30, false)]
+        [TestCase(29u, 30, false)]
+        [TestCase(60u, 30, true)]
+        [TestCase(7u, 1, true)]
+        public void IsHitTick_DivisibleByInterval(uint tick, int intervalTicks, bool expected)
+        {
+            Assert.That(new TestConfig().CreateEffectRules().IsHitTick(tick, intervalTicks), Is.EqualTo(expected));
+        }
 
         [Test]
         public void LandChance_ReducedByResist()
@@ -175,6 +186,43 @@ namespace Pit.Tests.Effects
         }
 
         /// <summary>
+        /// Damage over time hits once per its interval (Yura, 2026-12-23), by the clock and not counted from the tick it was
+        /// applied on, so an application makes the same number of hits whenever it lands.
+        /// </summary>
+        [TestCase(0)]
+        [TestCase(7)]
+        [TestCase(29)]
+        public void DamageOverTime_HitsOncePerInterval(int ticksBefore)
+        {
+            using var sim = new SimTestWorld(SlowPoison());
+            var target = CreateTarget(sim);
+            sim.Tick(ticksBefore);
+            RequestEffect(sim, target, Poison, 1000);
+
+            var hits = HitsWithin(sim, target, 70);
+
+            Assert.That(hits.Select(hit => hit.Damage), Is.EqualTo(new[] { 8, 8 }));
+            Assert.That(hits[1].Tick - hits[0].Tick, Is.EqualTo(30));
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(0), "it ran out");
+        }
+
+        /// <summary>A refresh more often than the interval never holds the hits back.</summary>
+        [Test]
+        public void DamageOverTime_RefreshedOften_KeepsHitting()
+        {
+            using var sim = new SimTestWorld(SlowPoison());
+            var target = CreateTarget(sim);
+            int hits = 0;
+            for (int i = 0; i < 9; i++)
+            {
+                RequestEffect(sim, target, Poison, 1000);
+                hits += HitsWithin(sim, target, 10).Count;
+            }
+
+            Assert.That(hits, Is.EqualTo(3), "90 ticks in a row hold three hits");
+        }
+
+        /// <summary>
         /// A buff's modifiers are its effect asset's scaled by the power of the level it was cast at: battle_cry at level 3
         /// (LevelledContent, power 150) turns battle_cry_fx's +20% attack into +30%.
         /// </summary>
@@ -206,9 +254,9 @@ namespace Pit.Tests.Effects
             Assert.That(rules.ScaleByPower(3, 125), Is.EqualTo(3));
         }
 
-        /// <summary>A debuff's damage per second scales with its power too: poison's 3 at 200% hits for 6.</summary>
+        /// <summary>A debuff's damage over time scales with its power too: poison's 3 at 200% hits for 6.</summary>
         [Test]
-        public void Debuff_PowerScalesDamagePerSecond()
+        public void Debuff_PowerScalesDamageOverTime()
         {
             using var sim = new SimTestWorld();
             var target = CreateTarget(sim);
@@ -470,6 +518,35 @@ namespace Pit.Tests.Effects
         {
             var request = sim.EntityManager.CreateEntity();
             sim.EntityManager.AddComponentData(request, new ApplyEffectRequest { Target = target, Source = source, EffectId = new ContentId(effectKey), ChancePermille = chancePermille, Level = level, PowerPercent = powerPercent });
+        }
+
+        /// <summary>The test content with a poison that takes 8 every 30 ticks for 60.</summary>
+        private ContentDefinitions SlowPoison()
+        {
+            var content = new TestContent().Create();
+            var poison = content.Effects.Find(effect => effect.Key == Poison);
+            (poison.DamagePerHit, poison.HitIntervalTicks, poison.DurationTicks) = (8, 30, 60);
+            return content;
+        }
+
+        /// <summary>Runs this many ticks; each drop of the target's health with how many of them had run.</summary>
+        private List<(int Tick, int Damage)> HitsWithin(SimTestWorld sim, Entity target, int ticks)
+        {
+            var hits = new List<(int Tick, int Damage)>();
+            int health = sim.EntityManager.GetComponentData<Health>(target).Current;
+            for (int tick = 1; tick <= ticks; tick++)
+            {
+                sim.Tick();
+                int left = sim.EntityManager.GetComponentData<Health>(target).Current;
+                if (left != health)
+                {
+                    hits.Add((tick, health - left));
+                }
+
+                health = left;
+            }
+
+            return hits;
         }
 
         private StatModifier[] ModifiersOf(SimTestWorld sim, Entity unit, string effectKey)
