@@ -15,7 +15,7 @@ namespace Pit.Sim.AI
     /// those for a shot's blocked line are ShotLine.NotClear, which a strike with an aimed shot says too),
     /// asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
     /// Aiming with the mouse says <see cref="TooFarToRaise"/>, <see cref="NoLongerRaisable"/>, <see cref="OutOfRange"/>,
-    /// <see cref="NoEnemyThere"/> and <see cref="NoAllyThere"/> too, for a click it doesn't send, and the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming ends.
+    /// <see cref="NoEnemyThere"/> and <see cref="NoAllyThere"/> too, for a click or a second press it doesn't send, and the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming ends.
     /// ManualOrders takes <see cref="Unusable"/>, <see cref="NobodyToRaise"/>, <see cref="TooFarToRaise"/>,
     /// <see cref="NoLongerRaisable"/>, <see cref="StrongerEffect"/>, <see cref="OutOfRange"/>, <see cref="NoEnemyThere"/> and
     /// <see cref="NoAllyThere"/> from here too: the last four, as ShotLine.NotClear, for what SkillHits.CollectStartTargets refuses
@@ -38,14 +38,14 @@ namespace Pit.Sim.AI
         /// <summary>The dead member the player named already gets up, or its body is gone; no other one is raised instead.</summary>
         public const string NoLongerRaisable = "This one can't be raised any more.";
 
-        /// <summary>The living enemy or ally the player clicked is out of the skill's reach; nobody else is taken instead.</summary>
+        /// <summary>The living enemy or ally the player named is out of the skill's reach; nobody else is taken instead.</summary>
         public const string OutOfRange = "Out of range.";
 
-        /// <summary>Whom the player clicked for a skill on one enemy is no living enemy here (any more); nobody else is struck instead.</summary>
+        /// <summary>Whom the player named for a skill on one enemy is no living enemy here (any more); nobody else is struck instead.</summary>
         public const string NoEnemyThere = "No enemy there.";
 
         /// <summary>
-        /// Whom the player clicked for a skill on one ally is no living member of the user's group here (any more); nobody else is
+        /// Whom the player named for a skill on one ally is no living member of the user's group here (any more); nobody else is
         /// taken instead.
         /// </summary>
         public const string NoAllyThere = "Only a living member of the group.";

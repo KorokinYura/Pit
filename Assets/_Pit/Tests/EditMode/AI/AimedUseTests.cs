@@ -325,7 +325,7 @@ namespace Pit.Tests.AI
         }
 
         [Test]
-        public void Unit_InReach_TakesIt_OverAttackOrder([Values] bool isPreferred)
+        public void Unit_InReach_TakesIt_OverAttackOrder()
         {
             using var sim = AimWorld();
             var hero = Aimer(sim, Bolt);
@@ -333,7 +333,7 @@ namespace Pit.Tests.AI
             sim.Tick();
 
             sim.Queue(new ManualAttackRequest { Character = hero, Target = rats[1] });
-            Press(sim, hero, isPreferred ? PreferredAim(rats[2]) : UnitAim(rats[2]));
+            Press(sim, hero, UnitAim(rats[2]));
             sim.Tick();
 
             AssertUsedOn(sim, hero, Bolt, rats[2]);
@@ -410,50 +410,6 @@ namespace Pit.Tests.AI
             }
 
             AssertNamedRefused(sim, hero, Fireball, mana, reason);
-        }
-
-        /// <summary>An enemy only preferred (a second press of the key), lost in the same ways, gives way to the usual target.</summary>
-        [Test]
-        public void PreferredUnit_LostMeanwhile_UsualTargetTaken([Values("dies", "walks off", "hides")] string change, [Values] bool isAttackOrdered)
-        {
-            var content = AimSkills();
-            Skill(content, Fireball).AreaRadius = 0f;
-            content.Locations.Find(location => location.Key == Arena).BlockedCells.Add(new int2(7, 5));
-            using var sim = AimWorld(content);
-            var hero = Aimer(sim, Fireball);
-            // The attack order's target is farther than the nearest.
-            var rats = Rats(sim, At(180f, 2f), At(120f, 1.5f), At(240f, 3f));
-            sim.Tick();
-            if (isAttackOrdered)
-            {
-                sim.Queue(new ManualAttackRequest { Character = hero, Target = rats[2] });
-            }
-
-            StartSwing(sim, hero);
-            Press(sim, hero, PreferredAim(rats[1]));
-            sim.Tick();
-            Assert.That(OrderOf(sim, hero).UseAim.Unit, Is.EqualTo(rats[1]), "precondition: it waits");
-
-            Lose(sim, rats[1], change);
-            TickUntilUsed(sim, hero, Fireball);
-
-            AssertUsedOn(sim, hero, Fireball, rats[isAttackOrdered ? 2 : 0]);
-        }
-
-        /// <summary>With nobody else to take either, the player reads the usual words, not those of a named target.</summary>
-        [Test]
-        public void PreferredUnit_OutOfReach_NobodyElse_UsualWords()
-        {
-            using var sim = AimWorld();
-            var hero = Aimer(sim, Bolt);
-            var rats = Rats(sim, At(240f, 4.2f));
-            sim.Tick();
-            int mana = ManaOf(sim, hero);
-
-            Press(sim, hero, PreferredAim(rats[0]));
-            sim.Tick();
-
-            AssertNamedRefused(sim, hero, Bolt, mana, "No target in range.");
         }
 
         /// <summary>One of the own group, the user, an enemy of another location and nobody at all are no enemy to strike here.</summary>
@@ -596,45 +552,6 @@ namespace Pit.Tests.AI
             Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Already using a slot." }));
         }
 
-        /// <summary>
-        /// Of a click and a second press on one enemy the click stays, whatever their order: out of reach it is refused, where the
-        /// press would strike another.
-        /// </summary>
-        [Test]
-        public void ClickedAndPreferred_SameTick_ClickedTaken([Values] bool isReversed)
-        {
-            using var sim = AimWorld();
-            var hero = Aimer(sim, Bolt);
-            var rats = Rats(sim, At(0f, 1.5f), At(240f, 4.2f));
-            sim.Tick();
-
-            Press(sim, hero, isReversed ? PreferredAim(rats[1]) : UnitAim(rats[1]));
-            Press(sim, hero, isReversed ? UnitAim(rats[1]) : PreferredAim(rats[1]));
-            sim.Tick();
-
-            Assert.That(sim.RejectionReasons(), Is.EquivalentTo(new[] { "Already using a slot.", "Out of range." }));
-            Assert.That(SwingOf(sim, hero).SkillId, Is.Not.EqualTo(new ContentId(Bolt)), "nobody else is struck");
-        }
-
-        /// <summary>So it is with two enemies, also when the clicked one has the higher id: neither the ids nor the order of the presses count.</summary>
-        [Test]
-        public void ClickedAndPreferred_OnTwoUnits_ClickedTaken([Values] bool isReversed, [Values] bool isClickedOlder)
-        {
-            using var sim = AimWorld();
-            var hero = Aimer(sim, Bolt);
-            var rats = Rats(sim, At(0f, 1.5f), At(180f, 2.5f));
-            var (clicked, preferred) = isClickedOlder ? (rats[0], rats[1]) : (rats[1], rats[0]);
-            sim.Tick();
-
-            Press(sim, hero, isReversed ? PreferredAim(preferred) : UnitAim(clicked));
-            Press(sim, hero, isReversed ? UnitAim(clicked) : PreferredAim(preferred));
-            sim.Tick();
-
-            AssertUsedNow(sim, hero, Bolt);
-            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(clicked));
-            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Already using a slot." }));
-        }
-
         /// <summary>The use that names something stays, whatever the order of the clicks.</summary>
         [Test]
         public void AimedAndPlain_SameTick_AimedTaken([Values] bool isReversed)
@@ -763,12 +680,6 @@ namespace Pit.Tests.AI
         private SkillAim UnitAim(Entity unit)
         {
             return new SkillAim { Kind = AimKind.Unit, Unit = unit };
-        }
-
-        /// <summary>The unit under the cursor at a second press of the key.</summary>
-        private SkillAim PreferredAim(Entity unit)
-        {
-            return new SkillAim { Kind = AimKind.Unit, Unit = unit, IsPreferred = true };
         }
 
         /// <summary>The rat dies, walks out of the fireball's reach or steps behind the wall on cell (7, 5).</summary>

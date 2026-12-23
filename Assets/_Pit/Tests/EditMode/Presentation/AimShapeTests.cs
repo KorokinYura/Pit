@@ -203,11 +203,12 @@ namespace Pit.Tests.Presentation
             }
         }
 
-        /// <summary>A slot pressed twice in a row, or in one frame, again and again: no aiming lasts, so no ring is ever drawn.</summary>
+        /// <summary>A slot pressed twice in a row over an enemy, or in one frame, again and again: no aiming lasts, so no ring is ever drawn.</summary>
         [Test]
         public void DoublePress_NoRing([Values(0, 1, 2)] int framesBetween)
         {
             const float Frame = 0.016f;
+            Stage.Orders.Hover(Stage.BodyOnScreen(Stage.AddRat(Stage.Center + new float2(-0.9f, 0f))));
             for (int i = 0; i < 20; i++)
             {
                 Stage.Press(AimingStage.Arrow);

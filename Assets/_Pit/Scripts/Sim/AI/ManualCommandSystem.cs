@@ -319,15 +319,10 @@ namespace Pit.Sim.AI
                 return order != 0 ? order : CompareAims(other);
             }
 
-            /// <summary>A use at a place first, then on a named unit, then without an aim; a clicked unit before one only preferred; then by the unit's PersistentId and by the place.</summary>
+            /// <summary>A use at a place first, then on a named unit, then without an aim; then by the unit's PersistentId and by the place.</summary>
             private int CompareAims(in OrderedUse other)
             {
                 int order = ((byte)other.Request.Aim.Kind).CompareTo((byte)Request.Aim.Kind);
-                if (order == 0)
-                {
-                    order = Request.Aim.IsPreferred.CompareTo(other.Request.Aim.IsPreferred);
-                }
-
                 if (order == 0)
                 {
                     order = AimedId.CompareTo(other.AimedId);

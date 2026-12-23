@@ -838,9 +838,9 @@ namespace Pit.Tests.Presentation
             AssertNamed(stage, (RaiseSlot, AimKind.Unit, member));
         }
 
-        /// <summary>A skill on an enemy names no body, and with nothing aimed a click on one selects nobody.</summary>
+        /// <summary>A skill on an enemy takes no body, and with nothing aimed a click on one selects nobody.</summary>
         [Test]
-        public void CursorOnBody_OtherSlotsAndClick_NameNobody()
+        public void CursorOnBody_AttackAndClick_NameNobody()
         {
             using var stage = RaisingStage();
             var member = stage.Bar.Heroes[1];
@@ -849,7 +849,8 @@ namespace Pit.Tests.Presentation
             stage.Orders.Hover(stage.FallenOnScreen(member));
             PressTwice(stage, AimingStage.Plain);
 
-            AssertNamed(stage, (AimingStage.Plain, AimKind.None, Entity.Null));
+            Assert.That(stage.Bar.Orders.Sent, Is.Empty);
+            Assert.That(stage.Aiming.TryCancel(), Is.True, "still aimed");
             stage.Orders.Click(stage.FallenOnScreen(member));
             Assert.That(stage.Bar.Selection.Selected, Is.EqualTo(stage.Hero));
         }

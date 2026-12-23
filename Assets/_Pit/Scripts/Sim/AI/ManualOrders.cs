@@ -92,11 +92,10 @@ namespace Pit.Sim.AI
         /// use skill) is used at the place the player pointed at (an aimed skill: SkillBlob.IsAimed; cut to its reach from where
         /// the character stands now, with nobody needed there), on the living enemy or ally the player named (SkillBlob.TakesNamedUnit)
         /// or, with none named, on the target HandUseTarget picks, the character itself for every item but one that raises a dead
-        /// member; RaiseTargets.PickByHand says whom that one and such a skill raise. Whoever the player clicked is binding: nobody
-        /// else is taken instead. A unit only preferred (SkillAim.IsPreferred) that is lost by now counts as nobody named. True when
-        /// it is used in this tick. With its skill gone, not usable by then (HandUseRefusal), no target, or refused by
-        /// SkillHits.CollectStartTargets (IsStartRefused), as the swing start asks it in the same tick, it is refused with the
-        /// reason. Either way it waits no more; the order beside it stays.
+        /// member; RaiseTargets.PickByHand says whom that one and such a skill raise. Whoever the player named is binding: nobody
+        /// else is taken instead. True when it is used in this tick. With its skill gone, not usable by then (HandUseRefusal), no
+        /// target, or refused by SkillHits.CollectStartTargets (IsStartRefused), as the swing start asks it in the same tick, it is
+        /// refused with the reason. Either way it waits no more; the order beside it stays.
         /// </summary>
         private bool TryHandUse(Entity character, in ManualOrder order, Entity attackTarget, ref DecisionContext context)
         {
@@ -124,8 +123,7 @@ namespace Pit.Sim.AI
             var aim = default(SkillAim);
             var target = Entity.Null;
             int level = context.Levels.LevelOfUse(character, ref skill, order.UseItemId, ref context.Content.Value);
-            bool isNamed = order.UseAim.Kind == AimKind.Unit && skill.TakesNamedUnit
-                && !(order.UseAim.IsPreferred && IsLost(CheckNamed(character, order.UseAim.Unit, ref skill, level, ref context)));
+            bool isNamed = order.UseAim.Kind == AimKind.Unit && skill.TakesNamedUnit;
             if (order.UseAim.IsPlace && skill.IsAimed)
             {
                 aim.Kind = AimKind.Place;
@@ -189,15 +187,6 @@ namespace Pit.Sim.AI
             return skill.TakesNamedAlly && !IsInGroupOf(character, unit, ref context)
                 ? SkillUseResult.InvalidTarget
                 : CheckStart(character, unit, default, ref skill, level, ref context);
-        }
-
-        /// <summary>
-        /// The skill can't reach whom the player named any more: dead, gone, too far or behind a wall. One that only wouldn't take
-        /// a buff, holding a stronger one, is not lost, so nobody else gets the buff unasked.
-        /// </summary>
-        private bool IsLost(SkillUseResult start)
-        {
-            return start == SkillUseResult.InvalidTarget || start == SkillUseResult.OutOfRange || start == SkillUseResult.NoClearLine;
         }
 
         /// <summary>

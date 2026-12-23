@@ -133,7 +133,6 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "waiting item", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseItemId = new ContentId("rage_potion")));
             AssertChangesHash(sim, "waiting aim kind", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Kind = AimKind.Place));
             AssertChangesHash(sim, "waiting aim unit", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Unit = hero));
-            AssertChangesHash(sim, "waiting aim preferred", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.IsPreferred = true));
             AssertChangesHash(sim, "waiting aim place", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Place = new float2(1f, 2f)));
         }
 

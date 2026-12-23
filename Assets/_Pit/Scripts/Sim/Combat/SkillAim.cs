@@ -13,22 +13,16 @@ namespace Pit.Sim.Combat
     }
 
     /// <summary>
-    /// What the player pointed at when using a skill by hand. As it was clicked it waits with the use (ManualOrder.UseAim);
+    /// What the player pointed at when using a skill by hand. As it was sent it waits with the use (ManualOrder.UseAim);
     /// ManualOrders then settles what counts: an intent and a swing carry a <see cref="Place"/>, within the skill's reach, only
     /// for an aimed skill (SkillBlob.IsAimed), and for any other use <see cref="AimKind.None"/>, a named enemy, ally or dead member
-    /// being their target. A clicked one is binding for a skill that takes one (SkillBlob.TakesNamedUnit): the use goes to it or
-    /// is refused with the reason. One that is only <see cref="IsPreferred"/> gives way to the skill's usual target once it is lost
-    /// (ManualOrders); but whom a skill raises is binding either way (RaiseTargets.PickByHand). Any other skill passes it over.
+    /// being their target. It is binding for a skill that takes one (SkillBlob.TakesNamedUnit) or raises (RaiseTargets.PickByHand):
+    /// the use goes to it or is refused with the reason. Any other skill passes it over.
     /// Its methods are the rules of a place, for the simulation and for whoever shows the player where a use would go.
     /// </summary>
     public struct SkillAim
     {
         public AimKind Kind;
-        /// <summary>
-        /// The unit wasn't clicked, only under the cursor as the player used the skill at once; read only for
-        /// <see cref="AimKind.Unit"/>.
-        /// </summary>
-        public bool IsPreferred;
         /// <summary>The unit pointed at; read only for <see cref="AimKind.Unit"/>.</summary>
         public Entity Unit;
         /// <summary>World position; read only for <see cref="AimKind.Place"/>.</summary>

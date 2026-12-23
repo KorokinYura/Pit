@@ -53,7 +53,7 @@ namespace Pit.Presentation.Input
         /// <summary>How many rays were cast at walls, for tests.</summary>
         public int Rays { get; private set; }
 
-        /// <summary>What a click says where nobody is whom the aimed skill is for.</summary>
+        /// <summary>What a click, or an attack's slot pressed again, says where nobody is whom the aimed skill is for.</summary>
         public string NobodyThere => _aiming.Target switch
         {
             SkillTarget.FallenAlly => "Nobody to raise there.",

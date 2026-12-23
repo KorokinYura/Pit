@@ -192,6 +192,7 @@ namespace Pit.Tests.Presentation
                     _stage.Orders.CancelAim();
                     break;
                 case Ending.SecondPress:
+                    _stage.Orders.Hover(PointFor(slot));
                     _stage.Press(slot);
                     break;
                 case Ending.OtherCharacter:

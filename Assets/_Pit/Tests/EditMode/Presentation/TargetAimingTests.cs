@@ -2,10 +2,12 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Presentation.Input;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -88,7 +90,7 @@ namespace Pit.Tests.Presentation
 
             Click(target);
 
-            AssertSent((slot, AimKind.Unit, target, false));
+            AssertSent((slot, AimKind.Unit, target));
             Assert.That(_stage.Aiming.IsOn, Is.False);
             Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(_stage.Hero));
         }
@@ -100,7 +102,7 @@ namespace Pit.Tests.Presentation
 
             Click(_stage.Hero);
 
-            AssertSent((Mend, AimKind.Unit, _stage.Hero, false));
+            AssertSent((Mend, AimKind.Unit, _stage.Hero));
         }
 
         /// <summary>Nothing is used, nobody walks, attacks or is selected, the reason is said, and the next click may still hit.</summary>
@@ -130,55 +132,130 @@ namespace Pit.Tests.Presentation
             Assert.That(_stage.Reason, Is.EqualTo(reason));
 
             Click(target);
-            AssertSent((slot, AimKind.Unit, target, false));
+            AssertSent((slot, AimKind.Unit, target));
         }
 
         /// <summary>
-        /// The same slot again is used at once: on the one under the cursor only where a click would be, preferred and not
-        /// binding, and anywhere else with nobody named, for the game to pick.
+        /// The same slot again where a click on an enemy would be refused, or on a member out of reach: nothing is used, the words
+        /// are the click's, and the next press may still hit.
         /// </summary>
-        [TestCase(Plain, Missed.Ground)]
-        [TestCase(Plain, Missed.TheOtherKind)]
-        [TestCase(Plain, Missed.OutOfReach)]
-        [TestCase(Arrow, Missed.Ground)]
-        [TestCase(Arrow, Missed.OutOfReach)]
-        [TestCase(Arrow, Missed.BehindTheWall)]
-        [TestCase(Mend, Missed.TheOtherKind)]
-        [TestCase(Mend, Missed.Stranger)]
-        [TestCase(Mend, Missed.Body)]
-        [TestCase(Mend, Missed.OutOfReach)]
-        public void SecondPress_TheOneAClickWouldTake_ElseNobody(int slot, Missed missed)
+        [TestCase(Plain, Missed.Ground, NoEnemy)]
+        [TestCase(Plain, Missed.TheOtherKind, NoEnemy)]
+        [TestCase(Plain, Missed.OutOfReach, "Out of range.")]
+        [TestCase(Arrow, Missed.Ground, NoEnemy)]
+        [TestCase(Arrow, Missed.TheOtherKind, NoEnemy)]
+        [TestCase(Arrow, Missed.OutOfReach, "Out of range.")]
+        [TestCase(Arrow, Missed.BehindTheWall, "No clear shot.")]
+        [TestCase(Mend, Missed.OutOfReach, "Out of range.")]
+        public void SecondPress_WhereItCantBeUsed_SaysWhy_AimingGoesOn(int slot, Missed missed, string reason)
         {
             var target = AddTarget(slot);
-            var point = PointOn(slot, missed);
+            _stage.Orders.Hover(PointOn(slot, missed));
 
             _stage.Press(slot);
-            Hover(target);
-            _stage.Press(slot);
-            _stage.Press(slot);
-            _stage.Orders.Hover(point);
             _stage.Press(slot);
             _stage.Draw();
 
-            AssertSent((slot, AimKind.Unit, target, true), (slot, AimKind.None, Entity.Null, false));
+            AssertGoesOn(slot, reason);
+
+            Hover(target);
+            _stage.Press(slot);
+            AssertSent((slot, AimKind.Unit, target));
             Assert.That(_stage.Aiming.IsOn, Is.False);
-            Assert.That(_stage.Reason, Is.Null);
         }
 
-        /// <summary>As two clicks on the slot: the cursor is on the bar, whoever stands behind it.</summary>
+        /// <summary>By the key or by a second click on the slot, over the bar nobody is under the cursor, whoever stands behind it.</summary>
         [Test]
-        public void SecondClickOnTheSlot_NobodyNamed([Values(Plain, Arrow, Mend)] int slot)
+        public void SecondPress_OverUi_NoEnemyThere([Values(Plain, Arrow)] int slot, [Values] bool isClick)
         {
             var target = AddTarget(slot);
             _stage.Bar.OverUi.IsOver = true;
             Hover(target);
 
-            _stage.Bar.Click(_stage.Bar.View.Slots[slot]);
-            Assert.That(_stage.Aiming.IsAt(_stage.Hero, slot), Is.True, "precondition");
-            _stage.Bar.Click(_stage.Bar.View.Slots[slot]);
+            PressTwice(slot, isClick);
+            _stage.Draw();
 
-            AssertSent((slot, AimKind.None, Entity.Null, false));
+            AssertGoesOn(slot, NoEnemy);
+        }
+
+        /// <summary>The member under the cursor, though the user itself is more wounded.</summary>
+        [Test]
+        public void SecondPress_Heal_OnMember([Values] bool isWounded)
+        {
+            var target = AddTarget(Mend);
+            SetHealth(_stage.Hero, 1);
+            if (isWounded)
+            {
+                SetHealth(target, 5);
+            }
+
+            _stage.Draw();
+            Hover(target);
+
+            PressTwice(Mend, isClick: false);
+
+            AssertSent((Mend, AimKind.Unit, target));
             Assert.That(_stage.Aiming.IsOn, Is.False);
+        }
+
+        /// <summary>With no living member under the cursor the heal goes to the user itself, though a member is more wounded.</summary>
+        [TestCase(Missed.Ground)]
+        [TestCase(Missed.TheOtherKind)]
+        [TestCase(Missed.Stranger)]
+        [TestCase(Missed.Body)]
+        public void SecondPress_Heal_OnNobody_TheUserItself(Missed missed)
+        {
+            SetHealth(AddTarget(Mend), 1);
+            _stage.Orders.Hover(PointOn(Mend, missed));
+
+            PressTwice(Mend, isClick: false);
+            _stage.Draw();
+
+            AssertSent((Mend, AimKind.Unit, _stage.Hero));
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+            Assert.That(_stage.Reason, Is.Null);
+        }
+
+        /// <summary>Also with a member behind the bar.</summary>
+        [Test]
+        public void SecondPress_Heal_OverUi_TheUserItself([Values] bool isClick)
+        {
+            var target = AddTarget(Mend);
+            _stage.Bar.OverUi.IsOver = true;
+            Hover(target);
+
+            PressTwice(Mend, isClick);
+
+            AssertSent((Mend, AimKind.Unit, _stage.Hero));
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+        }
+
+        /// <summary>
+        /// What the second press sends, played in the simulation: the use waits for a swing, the target leaves the reach, and the
+        /// use is refused, though somebody else could be taken.
+        /// </summary>
+        [Test]
+        public void SecondPress_TargetLostWhileItWaits_Refused([Values(Plain, Arrow, Mend)] int slot)
+        {
+            RecreateStage(content => content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = 20);
+            var target = AddTarget(slot);
+            _stage.AddRat(_stage.Center + new float2(0.9f, 0f));
+            _stage.Sim.EnableSystem<CharacterDecisionSystem>();
+            Hover(target);
+            _stage.Press(AimingStage.Cry);
+            PlaySent();
+            PressTwice(slot, isClick: false);
+            PlaySent();
+            Assert.That(OrderOfHero().UseAim.Unit, Is.EqualTo(target), "precondition: it waits");
+
+            _stage.Sim.Teleport(target, _stage.Center + new float2(-3.5f, 3.5f));
+            for (int i = 0; i < 40 && OrderOfHero().HasUse; i++)
+            {
+                _stage.Sim.Tick();
+            }
+
+            Assert.That(_stage.Sim.RejectionReasons(), Is.EqualTo(new[] { "Out of range." }));
+            Assert.That(OrderOfHero().HasUse, Is.False);
         }
 
         /// <summary>In one frame, or with one of a few milliseconds between: the use is sent in the second press, on the one under the cursor.</summary>
@@ -196,7 +273,7 @@ namespace Pit.Tests.Presentation
 
             _stage.Press(slot);
 
-            AssertSent((slot, AimKind.Unit, target, true));
+            AssertSent((slot, AimKind.Unit, target));
         }
 
         /// <summary>A skill on all around, one for the group and a potion point at nobody, whoever is under the cursor.</summary>
@@ -216,7 +293,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(_stage.Aiming.IsOn, Is.False);
             }
 
-            AssertSent(slots.Select(slot => (slot, AimKind.None, Entity.Null, false)).ToArray());
+            AssertSent(slots.Select(slot => (slot, AimKind.None, Entity.Null)).ToArray());
         }
 
         [Test]
@@ -268,7 +345,7 @@ namespace Pit.Tests.Presentation
 
             Click(target);
 
-            AssertSent((slot, AimKind.Unit, target, false));
+            AssertSent((slot, AimKind.Unit, target));
         }
 
         /// <summary>With no body left a raising ends; the aiming of another skill doesn't ask for one.</summary>
@@ -313,6 +390,24 @@ namespace Pit.Tests.Presentation
             AssertEndedFor("Not enough mana.");
         }
 
+        /// <summary>
+        /// A press without the mana doesn't aim: it is sent for the simulation to say why, naming nobody to be taken, so that mana
+        /// that comes back by then doesn't let the game pick somebody.
+        /// </summary>
+        [Test]
+        public void NoMana_Press_NeverPicksSomebody([Values(Plain, Arrow, Mend)] int slot)
+        {
+            RecreateStage(content => SkillIn(content, slot).ManaCost = 10);
+            AddTarget(slot);
+            _stage.Sim.SetMana(_stage.Hero, 0);
+            _stage.Draw();
+
+            _stage.Press(slot);
+
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+            AssertSent((slot, AimKind.Unit, Entity.Null));
+        }
+
         [Test]
         public void GearOff_Ends([Values(Plain, Arrow, Mend)] int slot)
         {
@@ -351,7 +446,7 @@ namespace Pit.Tests.Presentation
 
             _stage.Orders.Click(point);
 
-            AssertSent((slot, AimKind.Unit, front, false));
+            AssertSent((slot, AimKind.Unit, front));
         }
 
         /// <summary>It died after the frame was drawn: it is still on the screen, but no living enemy any more.</summary>
@@ -479,12 +574,53 @@ namespace Pit.Tests.Presentation
             _stage.Orders.Click(_stage.BodyOnScreen(unit));
         }
 
+        private void SetHealth(Entity unit, int current)
+        {
+            _stage.Sim.EntityManager.SetComponentData(unit, new Health { Current = current });
+        }
+
+        private void PressTwice(int slot, bool isClick)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                if (isClick)
+                {
+                    _stage.Bar.Click(_stage.Bar.View.Slots[slot]);
+                }
+                else
+                {
+                    _stage.Press(slot);
+                }
+            }
+        }
+
+        /// <summary>The last use sent reaches the simulation, in one tick.</summary>
+        private void PlaySent()
+        {
+            var use = _stage.Bar.Orders.Sent.Last();
+            _stage.Sim.Queue(new UseSkillBarSlotRequest { Character = use.Character, Slot = use.Slot, SkillId = use.SkillId, ItemId = use.ItemId, Aim = use.Aim });
+            _stage.Sim.Tick();
+        }
+
+        private ManualOrder OrderOfHero()
+        {
+            return _stage.Sim.EntityManager.GetComponentData<ManualOrder>(_stage.Hero);
+        }
+
+        /// <summary>Nothing was used and the reason is said; the slot is still aimed.</summary>
+        private void AssertGoesOn(int slot, string reason)
+        {
+            Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+            Assert.That(_stage.Aiming.IsAt(_stage.Hero, slot), Is.True);
+            Assert.That(_stage.Reason, Is.EqualTo(reason));
+        }
+
         /// <summary>These uses and no other order.</summary>
-        private void AssertSent(params (int Slot, AimKind Kind, Entity Unit, bool IsPreferred)[] uses)
+        private void AssertSent(params (int Slot, AimKind Kind, Entity Unit)[] uses)
         {
             var sent = _stage.Bar.Orders.Sent;
             Assert.That(sent.Select(command => command.Kind), Is.All.EqualTo(SentCommandKind.UseSlot));
-            Assert.That(sent.Select(command => (command.Slot, command.Aim.Kind, command.Aim.Unit, command.Aim.IsPreferred)), Is.EqualTo(uses));
+            Assert.That(sent.Select(command => (command.Slot, command.Aim.Kind, command.Aim.Unit)), Is.EqualTo(uses));
         }
     }
 }

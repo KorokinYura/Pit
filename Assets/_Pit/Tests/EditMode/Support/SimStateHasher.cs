@@ -402,7 +402,6 @@ namespace Pit.Tests.Support
         {
             Add((int)aim.Kind);
             Add(IdOf(sim, aim.Unit));
-            Add(aim.IsPreferred ? 1 : 0);
             AddPosition(aim.Place);
         }
 

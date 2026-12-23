@@ -1117,18 +1117,15 @@ namespace Pit.Tests.AI
             Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(named));
         }
 
-        /// <summary>
-        /// The named body is binding: out of range it doesn't give way to the one in range, nor does one only preferred (a second
-        /// press of the key).
-        /// </summary>
+        /// <summary>The named body is binding: out of range it doesn't give way to the one in range.</summary>
         [Test]
-        public void HandUse_NamedBody_OutOfRange_RefusedAndNothingSpent([Values] bool isScroll, [Values] bool isPreferred)
+        public void HandUse_NamedBody_OutOfRange_RefusedAndNothingSpent([Values] bool isScroll)
         {
             using var sim = HandUseWorld(RaisingContent());
             var (raiser, _, named) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(8.5f, 1.5f));
             int mana = PutRaising(sim, raiser, isScroll);
 
-            Click(sim, raiser, Slot, new SkillAim { Kind = AimKind.Unit, Unit = named, IsPreferred = isPreferred });
+            Click(sim, raiser, Slot, new SkillAim { Kind = AimKind.Unit, Unit = named });
             sim.Tick();
 
             AssertNamedRefused(sim, raiser, isScroll, mana, TooFar);
@@ -1391,21 +1388,6 @@ namespace Pit.Tests.AI
             AssertMendRefused(sim, healer, isDead ? OnlyMembers : "Out of range.");
         }
 
-        /// <summary>An ally only preferred (a second press of the key), lost in the same ways, gives way to the most wounded.</summary>
-        [Test]
-        public void WaitingUse_PreferredAllyLostMeanwhile_MostWoundedHealed([Values] bool isDead)
-        {
-            var content = CostlyMend();
-            content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = SwingTicks;
-            using var sim = HandUseWorld(content);
-            var (healer, mostWounded, named) = HealerAndTwo(sim);
-
-            LoseWhileWaiting(sim, healer, PreferredAim(named), isDead);
-
-            AssertUsedNow(sim, healer, "mend");
-            Assert.That(SwingOf(sim, healer).Target, Is.EqualTo(mostWounded));
-        }
-
         /// <summary>
         /// The use of <see cref="Slot"/> on this ally waits for a swing, and the ally dies or walks off meanwhile; until the swing is over.
         /// </summary>
@@ -1427,19 +1409,16 @@ namespace Pit.Tests.AI
             TickUntil(sim, landed);
         }
 
-        /// <summary>
-        /// A buff on one ally: a member of the group that holds a stronger one of its kind is refused with the words of that; the
-        /// second press of the key buffs nobody else in its place either, since the member can be reached.
-        /// </summary>
+        /// <summary>A buff on one ally: a member of the group that holds a stronger one of its kind is refused with the words of that.</summary>
         [Test]
-        public void HandUse_BuffOnNamedAlly_StrongerActive_SaysSo([Values] bool isPreferred)
+        public void HandUse_BuffOnNamedAlly_StrongerActive_SaysSo()
         {
             using var sim = HandUseWorld(WardContent());
             var (healer, _, named) = HealerAndTwo(sim);
             PutSkill(sim, healer, Slot, Ward);
             sim.EntityManager.GetBuffer<ActiveEffect>(named).Add(new ActiveEffect { EffectId = new ContentId(ExclusiveContent.GuardEffect), Source = named, Level = 5, PowerPercent = 200, RemainingTicks = 100 });
 
-            Click(sim, healer, Slot, isPreferred ? PreferredAim(named) : UnitAim(named));
+            Click(sim, healer, Slot, UnitAim(named));
             sim.Tick();
 
             AssertRefused(sim, healer, "A stronger or longer effect of this kind is active.");
@@ -1531,12 +1510,6 @@ namespace Pit.Tests.AI
         private SkillAim UnitAim(Entity unit)
         {
             return new SkillAim { Kind = AimKind.Unit, Unit = unit };
-        }
-
-        /// <summary>The unit under the cursor at a second press of the key.</summary>
-        private SkillAim PreferredAim(Entity unit)
-        {
-            return new SkillAim { Kind = AimKind.Unit, Unit = unit, IsPreferred = true };
         }
 
         /// <summary>The test content and "mend", a skill that heals an ally within 3.</summary>
