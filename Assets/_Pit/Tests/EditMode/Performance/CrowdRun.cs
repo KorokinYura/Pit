@@ -330,7 +330,7 @@ namespace Pit.Tests.Performance
         /// <summary>The shipped skills the tanks use join the content, a shooting crowd's made longer and faster, and the tanks get mana for them.</summary>
         private void GiveSkills(ContentDefinitions content)
         {
-            var shipped = new ArcherContent().CreateShipped().Skills;
+            var shipped = new ShippedContent().Create().Skills;
             foreach (string key in _arms.Skills)
             {
                 content.Skills.Add(shipped.Find(skill => skill.Key == key));

@@ -398,6 +398,7 @@ namespace Pit.Tests.Content
                 ("rusty_sword", WeaponType.OneHandedSword), ("iron_sword", WeaponType.OneHandedSword), ("long_sword", WeaponType.OneHandedSword),
                 ("great_axe", WeaponType.TwoHandedAxe), ("wooden_shield", WeaponType.Shield),
                 ("short_bow", WeaponType.PhysicalBow), ("rune_bow", WeaponType.MagicBow),
+                ("wooden_staff", WeaponType.OneHandedStaff),
             };
             var armor = new (string Key, ArmorType Type)[]
             {
@@ -449,7 +450,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm, cleave and double_strike need a sword or an axe,
-        /// one- or two-handed; toughness heavy armor. Nothing else ships bound yet but the bow skills.
+        /// one- or two-handed; toughness heavy armor. Nothing else ships bound yet but the archer's and the mage's shots.
         /// </summary>
         [Test]
         public void ShippedSkills_WhirlwindNeedsSwordOrAxe_ToughnessHeavyArmor()
@@ -471,7 +472,7 @@ namespace Pit.Tests.Content
             {
                 ref var skill = ref content.Skills[i];
                 bool isBound = skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
-                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack)), $"skill {i} bound: these and the bow skills (ArcherContent)");
+                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack)), $"skill {i} bound: these and the shots (ArcherContent, MageContent)");
             }
         }
 
@@ -965,6 +966,65 @@ namespace Pit.Tests.Content
             Assert.That((eye.IsPassive, eye.MaxLevel, eye.Weapons, eye.Armors), Is.EqualTo((true, 1, WeaponType.None, ArmorType.None)));
             var modifiers = eye.AtLevel(1).PassiveModifiers.ToArray();
             Assert.That(modifiers.Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.ShotRange, 10, 0) }));
+        }
+
+        /// <summary>
+        /// The elemental mage's first version (Yura, 2026-12-23; every number a placeholder): no starter class, it starts with the
+        /// Wooden staff and the Cloth armor and holds its basic attack, the warrior's slash, back between its skills. Both are
+        /// known from the hire, need a staff of either kind and hit harder on each of their three levels: Fireball flies 6 tiles
+        /// and bursts, Spark flies 5 at one enemy, often and for no mana.
+        /// </summary>
+        [Test]
+        public void MageContent()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindClass(new ContentId("elemental_mage"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "elemental_mage ships");
+            ref var mage = ref content.Classes[index];
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            Assert.That((mage.IsStarter, mage.HoldsBackBasicAttack), Is.EqualTo((false, true)));
+            var stats = warrior.BaseStats;
+            (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MagicDefense, stats.MaxMana) = (70, 8, 16, 2, 2, 120);
+            Assert.That(mage.BaseStats, Is.EqualTo(stats), "the rest, the crits among it, is the warrior's");
+            Assert.That(mage.GrowthPerLevel, Is.EqualTo(new StatBlock { MaxHp = 7, Attack = 1, MagicAttack = 2, Defense = 1, MagicDefense = 1, MaxMana = 6 }));
+            Assert.That(mage.BodyRadius, Is.EqualTo(warrior.BodyRadius));
+            Assert.That(mage.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
+            Assert.That(mage.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EquivalentTo(new[] { new ContentId("wooden_staff"), new ContentId("cloth_armor") }));
+            Assert.That(mage.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), new ContentId("fireball"), new ContentId("spark") }));
+            Assert.That(mage.Learnable.Length, Is.Zero);
+
+            var shots = new (string Key, float Range, float Speed, float Area, int Impact, int Mana, int Cooldown, int[] Percents, (int Level, int Gold)[] Needs)[]
+            {
+                ("fireball", 6f, 9f, 1.5f, 5, 15, 80, new[] { 200, 230, 260 }, new[] { (4, 400), (7, 1000) }),
+                ("spark", 5f, 10f, 0f, 3, 0, 15, new[] { 70, 80, 90 }, new[] { (3, 200), (6, 600) }),
+            };
+            foreach (var expected in shots)
+            {
+                string key = expected.Key;
+                ref var shot = ref content.Skills[content.FindSkill(new ContentId(key))];
+                Assert.That((shot.IsShot, shot.Target, shot.Range, shot.ProjectileSpeed, shot.ImpactTicks), Is.EqualTo((true, SkillTarget.Enemy, expected.Range, expected.Speed, expected.Impact)), key);
+                Assert.That((shot.AreaRadius, shot.MaxTargets, shot.HitCount), Is.EqualTo((expected.Area, 0, 1)), key);
+                Assert.That((shot.Kind, shot.Weapons, shot.Armors, shot.EffectId.IsNone, shot.MaxLevel), Is.EqualTo((SkillKind.Magic, WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff, ArmorType.None, true, 3)), key);
+                for (int level = 1; level <= 3; level++)
+                {
+                    ref var values = ref shot.AtLevel(level);
+                    Assert.That((values.DamagePercent, values.MagicDamagePercent), Is.EqualTo((0, expected.Percents[level - 1])), $"{key} level {level}");
+                    Assert.That((values.ManaCost, values.CooldownTicks), Is.EqualTo((expected.Mana, expected.Cooldown)), $"{key} level {level}");
+                }
+
+                for (int raise = 0; raise < expected.Needs.Length; raise++)
+                {
+                    var (level, gold) = expected.Needs[raise];
+                    Assert.That(NeedsOf(shot.AtLevel(raise + 2).Needs), Is.EqualTo((level, gold, true)), $"{key} level {raise + 2}");
+                }
+            }
+
+            ref var staff = ref content.Items[ItemIndex(ref content, "wooden_staff")];
+            Assert.That((staff.Weapon, staff.Equipment, staff.Rank, staff.Price), Is.EqualTo((WeaponType.OneHandedStaff, EquipmentType.OneHandedWeapon, 0, 300)));
+            Assert.That(staff.BasicAttackSkillId.IsNone, Is.True, "a staff doesn't shoot");
+            Assert.That(staff.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.MagicAttack, 4, 0) }));
+            Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(staff.Id), Is.True, "the general store sells it");
         }
 
         /// <summary>

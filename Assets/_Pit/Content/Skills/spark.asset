@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
+  m_Name: spark
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
+  DisplayName: Spark
+  Description: A weak spell that costs no mana, to fill the time between stronger ones.
+  Icon: {fileID: 21300000, guid: 917f3a1db324e924d818fcd1cb33e3d7, type: 3}
+  Category: 20
+  Target: 10
+  Range: 5
+  CooldownTicks: 15
+  ManaCost: 0
+  DamagePercent: 0
+  MagicDamagePercent: 70
+  Kind: 10
+  ImpactTicks: 3
+  ProjectileSpeed: 10
+  ProjectileSprite: {fileID: 21300000, guid: 3f43fae0388d204488d70e9f21317445, type: 3}
+  ShotText: Shoots a spark
+  Effect: {fileID: 0}
+  EffectChancePermille: 1000
+  HealPercent: 0
+  HealAmount: 0
+  ManaPercent: 0
+  IsPassive: 0
+  PassiveModifiers: []
+  InventorySlotBonus: 0
+  AllowsDualWield: 0
+  IsToggle: 0
+  ToggleGroup: 
+  ManaDrain: 0
+  Weapons: 768
+  Armors: 0
+  Raises:
+  - Level: 3
+    GoldCost: 200
+    Book: {fileID: 0}
+    CooldownTicks: 15
+    ManaCost: 0
+    ManaDrain: 0
+    DamagePercent: 0
+    MagicDamagePercent: 80
+    HealPercent: 0
+    HealAmount: 0
+    ManaPercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []
+  - Level: 6
+    GoldCost: 600
+    Book: {fileID: 0}
+    CooldownTicks: 15
+    ManaCost: 0
+    ManaDrain: 0
+    DamagePercent: 0
+    MagicDamagePercent: 90
+    HealPercent: 0
+    HealAmount: 0
+    ManaPercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []

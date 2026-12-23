@@ -1003,17 +1003,18 @@ Every code task's Step 3 is the same: the affected EditMode tests green in the o
 **Read:** design characters-and-progression.md (Classes, First versions of classes), combat.md (Bows and ranged attacks, Autobattle), items-and-enhancement.md, interface-village-windows.md (The tavern window), interface-bars-and-panels.md; guidelines systems, content, testing
 
 **Files:**
-- Modify: `SkillAsset.cs` (`string ShotText`, presentation only, required with a `ProjectileSpeed`), `ContentAssetIndex.cs`, `ContentFacts.cs`.
+- Modify: `SkillAsset.cs` (`string ShotText`, presentation only, required with a `ProjectileSpeed`), `ContentAssetConverter.cs` (refuses a shot without it, as without a sprite), `ContentAssetIndex.cs`, `ContentFacts.cs`.
 - Content: class `elemental_mage` (not a starter; 70 health +7, 8 attack +1, 16 magic attack +2, 2 defense +1, 2 magic defense +1, 120 mana +6, the warrior's crits, body and look; basic attack `slash`, `HoldsBackBasicAttack`; `StartingGear` `wooden_staff`, `cloth_armor`). Skills, both known from the start and for both staff types: `fireball` (range 6, 200/230/260% magic, speed 9, area 1.5, 15 mana, cooldown 80, impact 5; levels 2 and 3 at character level 4 and 7 for 400 and 1000 gold) and `spark` (range 5, 70/80/90% magic, no area, no mana, cooldown 15, impact 3, speed 10; levels 2 and 3 at character level 3 and 6 for 200 and 600 gold). Item `wooden_staff` (one-handed staff, rank 0, 300 gold, +4 magic attack, no `BasicAttack`), in `general_store`. The bows' and shots' `ShotText`. The catalog.
-- Test: `Integration/MageTests.cs` (new), `Content/ItemContentTests.cs`, `Content/ContentBlobTests.cs`, `UI/ContentFactsTests.cs`, `UI/Tavern/TavernControllerTests.cs`.
+- Test: `Integration/MageTests.cs` (new), `Support/FarmRun.cs` and `FarmResult.cs` (new: the farm run that `ArcherTests` and `MageTests` share), `Support/ShippedContent.cs` (`Create`, moved from `ArcherContent`), `Content/ItemContentTests.cs`, `Content/ContentUiFieldsTests.cs` (the shots' words are no part of the blob, so not `ContentBlobTests.cs`), `Authoring/ContentAssetConverterTests.cs`, `Presentation/ContentAssetIndexTests.cs`, `UI/ContentFactsTests.cs`, `UI/ItemCardTests.cs`, `UI/Tavern/TavernControllerTests.cs`.
 
 **Interfaces:**
 - Consumes: Tasks 1, 3, 6, 7.
-- `ShotText`: "Shoots an arrow", "Throws a ball of fire", "Shoots a spark": the first line of a shot's tooltip and the start of the weapon card's line, instead of the arrow words in `ContentFacts`.
+- `ShotText`: "Shoots an arrow", "Throws a ball of fire", "Shoots a spark": the first line of a shot's tooltip and the start of the weapon card's line, instead of the arrow words in `ContentFacts` (so the card's "Shoots arrows: 250%…" is "Shoots an arrow: 250%…").
 - The staff's basic attack stays the class's melee `slash`, physical.
+- A character's row in the groups window and on the tavern's Appearance tab says "Level N, <class>" (`RosterCharacter.DescribeLevelFirst`), whole in a tooltip: "Elemental mage, level N" doesn't fit them, and the cut took the level.
 
 - [ ] **Step 1: Write the failing tests:** `MageContent` (gear, skills, needs), `Mage_NotAStarter`, `Hire_Mage_BothSkillsLooped`, `Autobattle_Mage_FireballThenSparks_KeepsDistance`, `Fireball_BurstsOnAPack`, `Fireball_WithoutStaff_Skipped`, `EveryShot_HasItsWords`, `Tavern_ListsMage`, `Mage_Farms` (integration), `Hire_Mage_HoldsBackBasicAttack`, `Mage_OutOfStaff_AttacksByHand`.
-- [ ] **Step 2:** Implement as above; the tour gains `50-mage-fireball`.
+- [ ] **Step 2:** Implement as above; the tour gains `59-mage-fireball`.
 - [ ] **Step 3:** The affected tests and checks.
 - [ ] **Step 4:** `docs/design/` (characters, items, skills, character-graphics). Commit `feat: the elemental mage's first version`.
 

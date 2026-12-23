@@ -76,6 +76,9 @@ namespace Pit.Tests.PlayMode
         private const float ClearSeconds = 1.2f;
         private const int SwingTicks = 6;
 
+        /// <summary>Whether a stop's hero becomes a character of this class.</summary>
+        private delegate bool ClassChoice(ref ContentBlob content, ref ClassBlob characterClass);
+
         private readonly GameScenes _game = new GameScenes();
         private SimulatedKeyboard? _keyboard;
         private float _timeScale;
@@ -308,7 +311,7 @@ namespace Pit.Tests.PlayMode
             yield return Frames(2);
             Assert.That(card.IsOpen, Is.True, "the bow's card is open");
             card.Box.Description.ForceMeshUpdate();
-            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("Shoots arrows: "), "the shot it gives");
+            Assert.That(card.Box.Description.GetParsedText(), Does.Contain("Shoots an arrow: "), "the shot it gives");
             Shoot("37-item-card-bow");
         }
 
@@ -672,17 +675,23 @@ namespace Pit.Tests.PlayMode
             HoldBow(hero);
             yield return StageFight(hero);
             var (shot, radius) = BurstingShot();
-            var middle = OnScreen(2.2f, 0f);
-            var places = new List<(int Kind, float2 Offset)> { (0, middle) };
-            foreach (var (kind, offset) in RingOfEnemies(1.1f))
-            {
-                places.Add((kind, middle + offset));
-            }
-
-            var enemies = SpawnSturdyEnemies(hero, places);
-            yield return LandArea(hero, new Swing { SkillId = shot, Target = enemies[0], ExtraAreaRadius = radius });
-            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(shot)), Is.True, "the burst");
+            yield return LandBurst(hero, new Swing { SkillId = shot, ExtraAreaRadius = radius });
             Shoot("58-burst");
+        }
+
+        /// <summary>
+        /// The hero as a character of the content's first class that starts with a shot of an area of its own (the elemental
+        /// mage's Fireball, Plan 06 M6 Task 8), the shot just landed; staged as <see cref="Burst"/>. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator MageFireball()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            yield return StageFight(hero);
+            yield return LandBurst(hero, new Swing { SkillId = BurstOf(hero) });
+            Shoot("59-mage-fireball");
         }
 
         /// <summary>A character with each weapon of the content that shoots (the bows) up from the hero, the camera as close as it goes; all is put back after.</summary>
@@ -1418,25 +1427,31 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>
-        /// A setup shortcut: the hero turns into a character of the content's first class whose starting gear holds a weapon
-        /// that shoots, at its own level, in that gear, knowing every skill the class can learn, each active one looped on
-        /// the bar. The tear-down turns it back.
-        /// </summary>
+        /// <summary>The hero as a character of the first class that starts with a weapon that shoots (<see cref="Become"/>).</summary>
         private void BecomeArcher(Entity hero)
+        {
+            Become(hero, StartsWithBow, "a class that starts with a weapon that shoots");
+        }
+
+        /// <summary>
+        /// A setup shortcut: the hero turns into a character of the content's first class that the choice takes, at its own
+        /// level, in the class's starting gear, knowing every skill the class can learn, each active one looped on the bar.
+        /// The tear-down turns it back.
+        /// </summary>
+        private void Become(Entity hero, ClassChoice takes, string wanted)
         {
             var entityManager = _game.World.EntityManager;
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             using var levelingQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<LevelingRules>());
             ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
             int index = 0;
-            while (index < content.Classes.Length && !StartsWithBow(ref content, ref content.Classes[index]))
+            while (index < content.Classes.Length && !takes(ref content, ref content.Classes[index]))
             {
                 index++;
             }
 
-            Assert.That(index, Is.LessThan(content.Classes.Length), "a class that starts with a weapon that shoots");
-            ref var archer = ref content.Classes[index];
+            Assert.That(index, Is.LessThan(content.Classes.Length), wanted);
+            ref var chosen = ref content.Classes[index];
             var character = entityManager.GetComponentData<Character>(hero);
             var baseStats = entityManager.GetComponentData<BaseStats>(hero);
             var mana = entityManager.GetComponentData<Mana>(hero);
@@ -1465,21 +1480,21 @@ namespace Pit.Tests.PlayMode
                 }
             };
 
-            var stats = levelingQuery.GetSingleton<LevelingRules>().CalculateBaseStats(archer.BaseStats, archer.GrowthPerLevel, character.Level);
-            entityManager.SetComponentData(hero, new Character { ClassId = archer.Id, Level = character.Level, Xp = character.Xp });
+            var stats = levelingQuery.GetSingleton<LevelingRules>().CalculateBaseStats(chosen.BaseStats, chosen.GrowthPerLevel, character.Level);
+            entityManager.SetComponentData(hero, new Character { ClassId = chosen.Id, Level = character.Level, Xp = character.Xp });
             entityManager.SetComponentData(hero, new BaseStats { Value = stats });
             var skills = new List<ContentId>();
-            for (int i = 0; i < archer.SkillIds.Length; i++)
+            for (int i = 0; i < chosen.SkillIds.Length; i++)
             {
-                if (archer.SkillIds[i] != archer.BasicAttackSkillId)
+                if (chosen.SkillIds[i] != chosen.BasicAttackSkillId)
                 {
-                    skills.Add(archer.SkillIds[i]);
+                    skills.Add(chosen.SkillIds[i]);
                 }
             }
 
-            for (int i = 0; i < archer.Learnable.Length; i++)
+            for (int i = 0; i < chosen.Learnable.Length; i++)
             {
-                skills.Add(archer.Learnable[i].SkillId);
+                skills.Add(chosen.Learnable[i].SkillId);
             }
 
             known.Clear();
@@ -1503,9 +1518,9 @@ namespace Pit.Tests.PlayMode
                 equipment[i] = new EquipmentSlot { Kind = equipment[i].Kind };
             }
 
-            for (int i = 0; i < archer.StartingGear.Length; i++)
+            for (int i = 0; i < chosen.StartingGear.Length; i++)
             {
-                var gear = archer.StartingGear[i];
+                var gear = chosen.StartingGear[i];
                 equipment[gear.Slot] = new EquipmentSlot { Kind = equipment[gear.Slot].Kind, ItemId = gear.ItemId };
             }
 
@@ -1523,6 +1538,44 @@ namespace Pit.Tests.PlayMode
             }
 
             return false;
+        }
+
+        private bool StartsWithBurst(ref ContentBlob content, ref ClassBlob characterClass)
+        {
+            for (int i = 0; i < characterClass.SkillIds.Length; i++)
+            {
+                if (IsBurst(ref content, characterClass.SkillIds[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>A shot with an area of its own.</summary>
+        private bool IsBurst(ref ContentBlob content, ContentId id)
+        {
+            ref var skill = ref content.Skills[content.FindSkill(id)];
+            return skill.IsShot && skill.AreaRadius > 0f;
+        }
+
+        /// <summary>The first shot with an area of its own that the hero knows.</summary>
+        private ContentId BurstOf(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            foreach (var known in entityManager.GetBuffer<KnownSkill>(hero, true))
+            {
+                if (IsBurst(ref content, known.SkillId))
+                {
+                    return known.SkillId;
+                }
+            }
+
+            Assert.Fail("the hero knows a shot that bursts");
+            return default;
         }
 
         /// <summary>The first shot the hero knows that its gear allows, and the first that it doesn't.</summary>
@@ -2145,6 +2198,21 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(areas.IsEmptyIgnoreFilter, Is.False, "the area landed");
             yield return Step(AreaSeconds);
+        }
+
+        /// <summary>The user's shot lands on an enemy to its right with others around it, and its burst is drawn.</summary>
+        private IEnumerator LandBurst(Entity user, Swing swing)
+        {
+            var middle = OnScreen(2.2f, 0f);
+            var places = new List<(int Kind, float2 Offset)> { (0, middle) };
+            foreach (var (kind, offset) in RingOfEnemies(1.1f))
+            {
+                places.Add((kind, middle + offset));
+            }
+
+            swing.Target = SpawnSturdyEnemies(user, places)[0];
+            yield return LandArea(user, swing);
+            Assert.That(IsDrawn(_game.Container.Resolve<ContentAssetIndex>().AreaClip(swing.SkillId)), Is.True, "the burst");
         }
 
         /// <summary>As <see cref="SpawnEnemies"/>, with so much health that no blow kills one.</summary>

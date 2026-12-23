@@ -171,7 +171,7 @@ Ideas for the final version of the game, recorded as planned rules in `docs/desi
 - Boss locations: boss keys (a new item kind from quests, crafting and drops), an instance per group per key, the run's end, auto re-entry (design: world, items).
 - Freezing a combat location that has no group in it (design: world). Also a performance gain, so it may come earlier, once locations grow.
 - A new game in the allied camp and the tutorial quest chain; a new craft objective (design: new-game-and-tutorial, quests).
-- Skills: the mage's ice spikes (projectiles are built, Plan 06 M5; they need a launch from a buff and the elemental mage, Plans 06 and 07), the warrior's charge with a minimum and a maximum range, a new skill field `MinRange` (design: skills).
+- Skills: the mage's ice spikes (projectiles and the elemental mage are built, Plan 06 M5 and M6; only the launch from a buff is missing, Plan 07), the warrior's charge with a minimum and a maximum range, a new skill field `MinRange` (design: skills).
 - Hub building upgrades, the tavern raising the active character limit (design: world, economy). This fills "other ways to raise the active character limit" of the second layer.
 - Tracking: the group report, the bestiary, the loot filter and the full inventory icon (design: tracking, items).
 

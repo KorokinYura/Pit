@@ -34,7 +34,7 @@ namespace Pit.UI.Common
         private const string NoBreakEnd = "</nobr>";
 
         private readonly UiConfig _config;
-        // Only for the name of the skill an upgrade upgrades.
+        // Only for the content's words: a shot's, and the name of the skill an upgrade upgrades.
         private readonly ContentAssetIndex _assets;
         private readonly EntityQuery _content;
         private readonly EntityQuery _simConfig;
@@ -370,15 +370,21 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// "Shoots arrows: 250% of physical attack, range 6, every 3 s": a bow's shot by the skill's own numbers, before the holder's
-        /// attack speed and shot range; the bake gives only bows one, and only a physical shot.
+        /// "Shoots an arrow: 250% of physical attack, range 6, every 3 s": a bow's shot in its own words and by the skill's own
+        /// numbers, before the holder's attack speed and shot range; the bake gives only bows one, and only a physical shot.
         /// </summary>
         private string ShotOf(ref SkillBlob shot)
         {
             ref var level = ref shot.AtLevel(1);
             var number = default(NumberText);
             _text.Clear();
-            number.AppendWhole(_text.Append("Shoots arrows: "), level.DamagePercent).Append("% of physical attack, range ");
+            string words = _assets.ShotText(shot.Id);
+            if (words.Length > 0)
+            {
+                default(RawText).AppendName(_text, words).Append(": ");
+            }
+
+            number.AppendWhole(_text, level.DamagePercent).Append("% of physical attack, range ");
             number.AppendTenths(_text, (long)math.round(shot.Range * 10f)).Append(", every ");
             AppendSeconds(_text, level.CooldownTicks);
             return _text.ToString();
@@ -526,13 +532,13 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// What a level gives, a line each: that it is a shot, whom an area hits, damage (with how many hits deal it), heal, mana
-        /// restore, effect (at the level's strength), reach, then for a toggle how it works and what it drains, else what a use
-        /// costs and its cooldown, then a passive's modifiers.
+        /// What a level gives, a line each: a shot's words (SkillAsset.ShotText), whom an area hits, damage (with how many hits
+        /// deal it), heal, mana restore, effect (at the level's strength), reach, then for a toggle how it works and what it
+        /// drains, else what a use costs and its cooldown, then a passive's modifiers.
         /// </summary>
         /// <param name="isUse">A consumable's use: no damage and no reach.</param>
         /// <param name="isWhole">
-        /// With what no level changes: that it is a shot, an area, several hits without damage, the range or radius, that a
+        /// With what no level changes: a shot's words, an area, several hits without damage, the range or radius, that a
         /// toggle stays on, and an effect's duration and chance. False for a next level's lines.
         /// </param>
         /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
@@ -542,9 +548,10 @@ namespace Pit.UI.Common
         {
             ref var level = ref skill.AtLevel(levelNumber);
             int hits = skill.HitCount + bonus.Hits;
-            if (isWhole && !isUse && skill.IsShot)
+            string shotWords = isWhole && !isUse && skill.IsShot ? _assets.ShotText(skill.Id) : string.Empty;
+            if (shotWords.Length > 0)
             {
-                NewLine().Append("Shoots an arrow");
+                default(RawText).AppendName(NewLine(), shotWords);
             }
 
             if (isWhole && !isUse)

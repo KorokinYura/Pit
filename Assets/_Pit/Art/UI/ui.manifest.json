@@ -4882,7 +4882,7 @@
       "sprite": "row",
       "columns": 2,
       "gap": 2,
-      "note": "name, class, level; in the member list also bar_back_small + bar_health_small (60 px) and icon_dead"
+      "note": "name, then 'Level N, <class>', each cut with an ellipsis and whole in the row's tooltip; in the member list also bar_back_small + bar_health_small (60 px) and icon_dead"
     },
     "settings": {
       "name": "text_field (h 16)",
@@ -6725,8 +6725,8 @@
             "y": 22,
             "h": 12,
             "color": "disabled",
-            "format": "<class> <level>",
-            "note": "cut with an ellipsis"
+            "format": "Level N, <class>",
+            "note": "cut with an ellipsis, whole in a FullNameTip of its own"
           }
         },
         "scrollBar": {

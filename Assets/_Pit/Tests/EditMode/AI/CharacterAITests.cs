@@ -940,8 +940,7 @@ namespace Pit.Tests.AI
             var sim = new SimTestWorld(content, enemyDecisions: false);
             try
             {
-                sim.Hire("starter", "warrior");
-                archer = sim.Hire("archer", ArcherContent.Archer);
+                archer = sim.HireAfterStarter("archer", ArcherContent.Archer);
                 sim.SendGroup(sim.CreateGroup(archer), "arena");
                 return sim;
             }
@@ -955,7 +954,7 @@ namespace Pit.Tests.AI
         /// <summary>A warrior with a sword that knows the shipped skill and loops it swings it at the one rat near it.</summary>
         private void AssertUsedOnOneRat(string skill)
         {
-            var content = new ArcherContent().CreateShipped();
+            var content = new ShippedContent().Create();
             content.Locations = new TestContent().Create().Locations;
             content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = TargetHealth;
             using var sim = new SimTestWorld(content, enemyDecisions: false);

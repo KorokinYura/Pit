@@ -93,12 +93,11 @@ namespace Pit.Tests.Save
         [Test]
         public void Archer_RoundTrip()
         {
-            var content = new ArcherContent().CreateShipped();
+            var content = new ShippedContent().Create();
             string json = _serializer.Serialize(SaveOf(
                 world =>
                 {
-                    world.Hire("starter", "warrior");
-                    var hired = world.Hire("a", ArcherContent.Archer);
+                    var hired = world.HireAfterStarter("a", ArcherContent.Archer);
                     world.SetLevel(hired, 4);
                     world.Gold = 1400;
                     world.Learn(hired, ArcherContent.ArcaneArrow);
@@ -128,10 +127,10 @@ namespace Pit.Tests.Save
         [Test]
         public void OldSave_WithoutArcher_Loads()
         {
-            var old = new ArcherContent().CreateShipped();
+            var old = new ShippedContent().Create();
             Assert.That(old.Classes.RemoveAll(characterClass => characterClass.Key == ArcherContent.Archer), Is.EqualTo(1), "precondition");
             string json = _serializer.Serialize(SaveOf(world => world.Hire("a", "warrior"), old));
-            var content = new ArcherContent().CreateShipped();
+            var content = new ShippedContent().Create();
             content.Classes.Reverse();
 
             using var sim = LoadedWorld(json, content, out var report);

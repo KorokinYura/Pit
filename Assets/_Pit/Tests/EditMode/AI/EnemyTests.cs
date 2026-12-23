@@ -295,7 +295,7 @@ namespace Pit.Tests.AI
         [Test]
         public void BanditArcher_LessHealthThanBandit_LessDamageOverTimeWhenUnprotected()
         {
-            using var sim = new SimTestWorld(new ArcherContent().CreateShipped(), decisions: false);
+            using var sim = new SimTestWorld(new ShippedContent().Create(), decisions: false);
             ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
             int archerIndex = content.FindEnemy(new ContentId(BanditArcher));
             Assert.That(archerIndex, Is.GreaterThanOrEqualTo(0), "it ships");
@@ -328,8 +328,7 @@ namespace Pit.Tests.AI
         public void BanditArcher_OutsideAggro_AnswersShot()
         {
             using var sim = new SimTestWorld(ShippedOnTestMaps());
-            sim.Hire("starter", "warrior");
-            var hero = sim.Hire("shooter", ArcherContent.Archer);
+            var hero = sim.HireAfterStarter("shooter", ArcherContent.Archer);
             sim.Gold = 500;
             sim.SetLevel(hero, 3);
             sim.Learn(hero, ArcherContent.EagleEye);
@@ -508,7 +507,7 @@ namespace Pit.Tests.AI
         /// <summary>Everything the game ships, on the test content's small maps.</summary>
         private ContentDefinitions ShippedOnTestMaps()
         {
-            var content = new ArcherContent().CreateShipped();
+            var content = new ShippedContent().Create();
             content.Locations = new TestContent().Create().Locations;
             return content;
         }

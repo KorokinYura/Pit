@@ -317,6 +317,22 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void ContentAssetIndex_ShotText_ById()
+        {
+            var shot = Create<SkillAsset>("shot");
+            shot.ShotText = "Throws a stone";
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(shot);
+            catalog.Assets.Add(Create<SkillAsset>("slash"));
+
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.ShotText(new ContentId("shot")), Is.EqualTo("Throws a stone"));
+            Assert.That(index.ShotText(new ContentId("slash")), Is.Empty, "no shot");
+            Assert.That(index.ShotText(new ContentId("no_such_skill")), Is.Empty);
+        }
+
+        [Test]
         public void MissingDisplayName_FallsBackToKey_WarnsOnce()
         {
             var sword = Create<ItemAsset>("sword");

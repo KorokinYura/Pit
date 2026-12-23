@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
+  m_Name: fireball
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
+  DisplayName: Fireball
+  Description: Bursts even with its target gone, at the place where the target last was.
+  Icon: {fileID: 21300000, guid: e947fb92b9d9bdb4e99ddfcbb7bb318f, type: 3}
+  Category: 20
+  Target: 10
+  Range: 6
+  CooldownTicks: 80
+  ManaCost: 15
+  DamagePercent: 0
+  MagicDamagePercent: 200
+  Kind: 10
+  ImpactTicks: 5
+  ProjectileSpeed: 9
+  ProjectileSprite: {fileID: 21300000, guid: bb5a09ed37e5c5e43afb6fc49e31fd31, type: 3}
+  ShotText: Throws a ball of fire
+  AreaRadius: 1.5
+  AreaClip:
+    Frames:
+    - {fileID: 5433013081170834529, guid: 7651008775f327b44a5c99220d671d8e, type: 3}
+    - {fileID: 572989932629443894, guid: 7651008775f327b44a5c99220d671d8e, type: 3}
+    - {fileID: 1856162610732660268, guid: 7651008775f327b44a5c99220d671d8e, type: 3}
+    - {fileID: 4636763031983190122, guid: 7651008775f327b44a5c99220d671d8e, type: 3}
+    - {fileID: 9121950790240846023, guid: 7651008775f327b44a5c99220d671d8e, type: 3}
+    - {fileID: -748064418398410122, guid: 7651008775f327b44a5c99220d671d8e, type: 3}
+    FramesPerSecond: 20
+  ConeClips: []
+  Effect: {fileID: 0}
+  EffectChancePermille: 1000
+  HealPercent: 0
+  HealAmount: 0
+  ManaPercent: 0
+  IsPassive: 0
+  PassiveModifiers: []
+  InventorySlotBonus: 0
+  AllowsDualWield: 0
+  IsToggle: 0
+  ToggleGroup: 
+  ManaDrain: 0
+  Weapons: 768
+  Armors: 0
+  Raises:
+  - Level: 4
+    GoldCost: 400
+    Book: {fileID: 0}
+    CooldownTicks: 80
+    ManaCost: 15
+    ManaDrain: 0
+    DamagePercent: 0
+    MagicDamagePercent: 230
+    HealPercent: 0
+    HealAmount: 0
+    ManaPercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []
+  - Level: 7
+    GoldCost: 1000
+    Book: {fileID: 0}
+    CooldownTicks: 80
+    ManaCost: 15
+    ManaDrain: 0
+    DamagePercent: 0
+    MagicDamagePercent: 260
+    HealPercent: 0
+    HealAmount: 0
+    ManaPercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []

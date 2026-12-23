@@ -8,7 +8,7 @@ namespace Pit.UI.Tavern
 {
     /// <summary>
     /// A living character in the hub as the tavern's Looks list shows it (decision 53), kept by <see cref="TavernReader"/>
-    /// while it is listed and changed in place: its name and "&lt;class&gt;, level N" as the groups window writes them, its
+    /// while it is listed and changed in place: its name and "Level N, &lt;class&gt;" as the groups window writes them, its
     /// look and what it wears. <see cref="Version"/> grows with every change, so a row draws it again only then.
     /// </summary>
     public sealed class HubCharacter
@@ -25,7 +25,7 @@ namespace Pit.UI.Tavern
 
         public string Name { get; internal set; } = "";
 
-        /// <summary>"&lt;class&gt;, level N".</summary>
+        /// <summary>"Level N, &lt;class&gt;".</summary>
         public string ClassLine { get; internal set; } = "";
 
         public ContentId ClassId { get; internal set; }

@@ -149,10 +149,15 @@ namespace Pit.Authoring
 
         private SkillDefinition ToDefinition(SkillAsset asset)
         {
-            // The content blob knows no sprites, so nothing after this could tell that the shot flies unseen.
+            // The content blob knows no sprites and no words, so nothing after this could tell that the shot lacks them.
             if (asset.ProjectileSpeed > 0f && asset.ProjectileSprite == null)
             {
                 throw new ArgumentException($"Skill '{asset.name}' has a ProjectileSpeed but no ProjectileSprite: its projectile would fly unseen.", nameof(asset));
+            }
+
+            if (asset.ProjectileSpeed > 0f && string.IsNullOrWhiteSpace(asset.ShotText))
+            {
+                throw new ArgumentException($"Skill '{asset.name}' has a ProjectileSpeed but no ShotText: its tooltip wouldn't say that it shoots.", nameof(asset));
             }
 
             return new SkillDefinition

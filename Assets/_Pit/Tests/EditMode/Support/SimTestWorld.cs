@@ -457,6 +457,16 @@ namespace Pit.Tests.Support
             EntityManager.SetComponentEnabled<PermanentStatsChanged>(character, true);
         }
 
+        /// <summary>Whether what the character holds and wears is what the skill needs.</summary>
+        public bool AreRequirementsMet(Entity character, string skillKey)
+        {
+            var blob = GetSingleton<ContentDatabase>().Blob;
+            ref var content = ref blob.Value;
+            var requirements = default(SkillRequirements);
+            var gear = requirements.GearOf(EntityManager.GetBuffer<EquipmentSlot>(character, true), ref content);
+            return requirements.AreMet(ref content.Skills[content.FindSkill(new ContentId(skillKey))], gear);
+        }
+
         /// <summary>The level of a skill the character knows as its KnownSkill entry holds it; 0 when it doesn't know it.</summary>
         public int KnownLevel(Entity character, string skillKey)
         {
@@ -796,6 +806,13 @@ namespace Pit.Tests.Support
             Queue(new HireCharacterRequest { Name = name, ClassId = new ContentId(classKey), IsLookChosen = true, Look = look });
             Tick();
             return FindCharacter(name);
+        }
+
+        /// <summary>Hires a character of a class that is no starter, after "starter", the warrior a new game asks for first.</summary>
+        public Entity HireAfterStarter(string name, string classKey)
+        {
+            Hire("starter", "warrior");
+            return Hire(name, classKey);
         }
 
         /// <summary>The character with this name, or Entity.Null.</summary>

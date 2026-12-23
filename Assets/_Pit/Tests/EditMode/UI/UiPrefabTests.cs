@@ -1002,6 +1002,8 @@ namespace Pit.Tests.UI
             Assert.That(hubTemplate.Name.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
             Assert.That(hubTemplate.Class.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
             Assert.That(hubTemplate.NameTip.Name, Is.SameAs(hubTemplate.Name));
+            Assert.That(hubTemplate.ClassTip.Name, Is.SameAs(hubTemplate.Class));
+            Assert.That(hubTemplate.Class.raycastTarget, Is.True, "the pointer finds its tooltip");
             Assert.That(hubTemplate.Head.transform.parent.GetComponent<RectMask2D>(), Is.Not.Null, "the head in a mask");
             Assert.That(hubTemplate.Head.transform.localScale, Is.EqualTo(Vector3.one));
             Assert.That(hubTemplate.Head.Template, Is.Not.Null);
@@ -1714,8 +1716,8 @@ namespace Pit.Tests.UI
             {
                 // The frame and its title, the class list (the wheel scrolls it) and its scrollbar's track, a row's name, the
                 // beard's box and the line, which have tooltips.
-                // Looks' hub list and its scrollbar's track, a row's name and its line.
-                return new[] { "TavernWindow", "TitleBand", "ClassList", "Scrollbar", "Name", "BeardBox", "Message", "HubList", "Scrollbar", "Name", "LooksMessage" };
+                // Looks' hub list and its scrollbar's track, a row's name and its class line, and the line below.
+                return new[] { "TavernWindow", "TitleBand", "ClassList", "Scrollbar", "Name", "BeardBox", "Message", "HubList", "Scrollbar", "Name", "Class", "LooksMessage" };
             }
 
             if (prefab.GetComponent<SettingsView>() != null)

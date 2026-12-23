@@ -15,12 +15,12 @@ using Object = UnityEngine.Object;
 namespace Pit.Tests.Support
 {
     /// <summary>
-    /// The interface's shared parts with a rare one-handed sword (+6 attack, +1 attack and +2 health an upgrade, up to 10), a common
-    /// ring (+10% attack, 5 permille of basic crit chance), another (+10 and
-    /// +10% attack speed), a potion, a scroll and a trophy (the rat tail), the four robe pieces of the cloth set (two steps:
-    /// 2 pieces defense +1, 4 pieces magic defense +1 and health +10), a light leather cap of no set and a short bow; and
-    /// the test content's healing and rage potions, over a world of the test content with the cloth set
-    /// (<see cref="ClothSetContent"/>) and the bows (<see cref="BowContent"/>).
+    /// The interface's shared parts with a rare one-handed sword (+6 attack, +1 attack and +2 health an upgrade, up to 10), a
+    /// common ring (+10% attack, 5 permille of basic crit chance), another (+10 and +10% attack speed), a potion, a scroll and
+    /// a trophy (the rat tail), the four robe pieces of the cloth set (two steps: 2 pieces defense +1, 4 pieces magic defense
+    /// +1 and health +10), a light leather cap of no set and a short bow with its shot; and the test content's healing and
+    /// rage potions, over a world of the test content with the cloth set (<see cref="ClothSetContent"/>) and the bows
+    /// (<see cref="BowContent"/>).
     /// </summary>
     public sealed class ItemStage : IDisposable
     {
@@ -82,6 +82,10 @@ namespace Pit.Tests.Support
                 bow.Equipment = EquipmentType.TwoHandedWeapon;
                 bow.Weapon = WeaponType.PhysicalBow;
                 bow.Modifiers.Add(new StatModifierEntry { Stat = StatType.Attack, Flat = 3 });
+                var shot = Track(ScriptableObject.CreateInstance<SkillAsset>());
+                shot.name = BowContent.Shot;
+                shot.ShotText = "Shoots an arrow";
+                catalog.Assets.Add(shot);
                 Assets = new ContentAssetIndex(catalog);
                 Parts = new UiParts(Ui, Assets, new Controls());
             }

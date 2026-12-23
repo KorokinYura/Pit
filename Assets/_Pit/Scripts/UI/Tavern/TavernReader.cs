@@ -241,7 +241,7 @@ namespace Pit.UI.Tavern
                 listed.ReadClassName = member.ClassName;
                 listed.ReadLevel = member.Level;
                 listed.ClassId = member.ClassId;
-                listed.ClassLine = member.DescribeClass();
+                listed.ClassLine = member.DescribeLevelFirst();
                 isChanged = true;
             }
 

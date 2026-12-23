@@ -118,7 +118,7 @@ Decided on an interactive mock (`docs/plans/2026-12-22-living-world.md`). Everyt
 - **[builder]** The effects lie over the units, and over trees and walls too, under the health bars and the numbers. Only so many play at once (`HitEffectMax`, and `HitDebrisMax` for blood, dust and clouds, which stop first). The star lies over the trail and over an area's clip. Buffs, debuffs and stances have no such look.
 - **[builder]** An effect stays where it started. The trail points the way the attacker faces, even if the one who is hit is behind it. The effects stand still while the game is paused, and a change of the watched location clears them.
 - **[builder]** When the game runs several ticks in one frame, the flash, the effects and the shake follow the numbers' rule (see Damage and heal numbers): only the newest tick's hits show. They don't depend on the number switches.
-- **[builder]** An arrow's hit has the star, blood, dust, flash and recoil of a blow; the frame that shows them no longer shows the arrow. **Planned [builder]:** arrows and spells get their own effects together with their skills; until then their hits look like any other.
+- **[builder]** An arrow's hit has the star, blood, dust, flash and recoil of a blow; the frame that shows them no longer shows the arrow. A shot that bursts also shows its burst (see the area skills' clips above). **Planned [builder]:** the other arrows and spells get their own effects together with their skills; until then their hits look like any other.
 
 ## Health bars on the field **[Yura, 2026-12-21]**
 

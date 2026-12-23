@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -23,12 +24,20 @@ namespace Pit.Tests.UI
     /// <summary>What a skill, an effect or a consumable gives, written from the test content at 10 ticks a second.</summary>
     public sealed class ContentFactsTests
     {
+        // The words of the test content's aimed_shot.
+        private const string Lob = "Lobs a stone";
+
         private SimTestWorld _sim = null!;
         private UiConfig _config = null!;
+        private ContentCatalog _catalog = null!;
+        private SkillAsset _aimedShot = null!;
         private ContentAssetIndex _assets = null!;
         private ContentFacts _facts = null!;
 
-        /// <summary>The shipped config without the move speed's stat line.</summary>
+        /// <summary>
+        /// The shipped config without the move speed's stat line, and the shipped catalog with an asset for the test content's
+        /// aimed_shot.
+        /// </summary>
         [SetUp]
         public void SetUp()
         {
@@ -37,7 +46,12 @@ namespace Pit.Tests.UI
             {
                 _config.StatLines = _config.StatLines.Where(line => line.Stat != StatType.MoveSpeed).ToArray();
                 _sim = new SimTestWorld(Content(), decisions: false);
-                _assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
+                _aimedShot = ScriptableObject.CreateInstance<SkillAsset>();
+                _aimedShot.name = "aimed_shot";
+                _aimedShot.ShotText = Lob;
+                _catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+                _catalog.Assets = new List<ScriptableObject>(new ShippedContent().LoadCatalog().Assets) { _aimedShot };
+                _assets = new ContentAssetIndex(_catalog);
                 _facts = new ContentFacts(_sim.World, _config, _assets);
                 _facts.Read();
             }
@@ -55,6 +69,8 @@ namespace Pit.Tests.UI
             _sim?.Dispose();
             _sim = null!;
             Object.DestroyImmediate(_config);
+            Object.DestroyImmediate(_catalog);
+            Object.DestroyImmediate(_aimedShot);
         }
 
         /// <summary>
@@ -88,9 +104,9 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// A shot says so, and its range is the character's where the tooltip knows one: the skill's own and the character's
-        /// ShotRange (in tenths of a tile), as the simulation adds them (CombatRules.ReachOf). A blow's range has no such bonus,
-        /// and the next level's lines say neither, as no level changes them.
+        /// A shot says so in its own words, and its range is the character's where the tooltip knows one: the skill's own and
+        /// the character's ShotRange (in tenths of a tile), as the simulation adds them (CombatRules.ReachOf). A blow's range
+        /// has no such bonus, and the next level's lines say neither, as no level changes them.
         /// </summary>
         [Test]
         public void Shot_Tooltip_RangeWithBonus()
@@ -98,14 +114,26 @@ namespace Pit.Tests.UI
             var aimed = Id("aimed_shot");
             string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_config.WarningColor)}>";
 
-            AssertLines(_facts.Skill(aimed), "Shoots an arrow", "Damage 400% of physical attack", "Range 6", "Costs 10 mana", "Cooldown 8 s");
-            AssertLines(_facts.Skill(aimed, 1, shotRange: 10), "Shoots an arrow", "Damage 400% of physical attack", "Range 7", "Costs 10 mana", "Cooldown 8 s");
-            AssertLines(_facts.Skill(aimed, 2, lacksMana: true, shotRange: 15), "Shoots an arrow", "Damage 440% of physical attack", "Range 7.5", $"{warning}Costs 10 mana</color>", "Cooldown 8 s");
+            AssertLines(_facts.Skill(aimed), Lob, "Damage 400% of physical attack", "Range 6", "Costs 10 mana", "Cooldown 8 s");
+            AssertLines(_facts.Skill(aimed, 1, shotRange: 10), Lob, "Damage 400% of physical attack", "Range 7", "Costs 10 mana", "Cooldown 8 s");
+            AssertLines(_facts.Skill(aimed, 2, lacksMana: true, shotRange: 15), Lob, "Damage 440% of physical attack", "Range 7.5", $"{warning}Costs 10 mana</color>", "Cooldown 8 s");
             Assert.That(_facts.Skill(aimed, 9, shotRange: 10), Is.EqualTo(_facts.Skill(aimed, 2, shotRange: 10)), "cut to the maximum");
             AssertLines(_facts.NextLevel(aimed, 1), "Next level:", "Damage 440% of physical attack");
 
             Assert.That(_facts.Skill(Id("whirlwind"), 1, shotRange: 10), Is.SameAs(_facts.Skill(Id("whirlwind"))), "a blow reaches as far");
             Assert.That(_facts.Skill(Id("nothing"), 1, shotRange: 10), Is.Empty);
+        }
+
+        /// <summary>The words are the content's: shown as written, markup too, and with none the text starts with what the shot does.</summary>
+        [Test]
+        public void Shot_Tooltip_WordsAsWritten()
+        {
+            const string bold = "<b>Lobs";
+            _aimedShot.ShotText = bold;
+            Assert.That(FirstLineOfAimedShot(), Is.EqualTo(default(RawText).AppendName(new StringBuilder(), bold).ToString()));
+
+            _aimedShot.ShotText = "";
+            Assert.That(FirstLineOfAimedShot(), Is.EqualTo("Damage 400% of physical attack"));
         }
 
         /// <summary>An area skill says whom it hits, how far and, with a cap, how many; the next level's lines don't, as no level changes them.</summary>
@@ -288,7 +316,7 @@ namespace Pit.Tests.UI
         [Test]
         public void BasicAttack_Bow_PercentRangeCooldown()
         {
-            Assert.That(_facts.BasicAttack(Id(BowContent.ShortBow)), Is.EqualTo("Shoots arrows: 180% of physical attack, range 5.5, every 2.5 s"));
+            Assert.That(_facts.BasicAttack(Id(BowContent.ShortBow)), Is.EqualTo("Shoots an arrow: 180% of physical attack, range 5.5, every 2.5 s"));
             Assert.That(_facts.BasicAttack(Id("iron_sword")), Is.Empty);
             Assert.That(_facts.BasicAttack(Id("no_such_item")), Is.Empty);
         }
@@ -805,6 +833,13 @@ namespace Pit.Tests.UI
         {
             new StatLine { Format = format }.Append(text.Clear(), value, _facts.PerInterval);
             return text.ToString();
+        }
+
+        private string FirstLineOfAimedShot()
+        {
+            var facts = new ContentFacts(_sim.World, _config, _assets);
+            facts.Read();
+            return facts.Skill(Id("aimed_shot")).Split('\n')[0];
         }
 
         private void AssertLines(string text, params string[] lines)

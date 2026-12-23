@@ -1,4 +1,6 @@
+using Pit.Authoring;
 using Pit.ContentAssets;
+using Pit.Sim.Content;
 using UnityEditor;
 
 namespace Pit.Tests.Support
@@ -12,6 +14,12 @@ namespace Pit.Tests.Support
         public ContentCatalog LoadCatalog()
         {
             return AssetDatabase.LoadAssetAtPath<ContentCatalog>(CatalogPath);
+        }
+
+        /// <summary>Everything the game ships, as the simulation reads it.</summary>
+        public ContentDefinitions Create()
+        {
+            return new ContentAssetConverter(new MapReader()).Convert(LoadCatalog().Assets);
         }
     }
 }

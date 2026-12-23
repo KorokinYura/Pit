@@ -1,13 +1,12 @@
 using System;
 using System.Collections.Generic;
-using Pit.Authoring;
 using Pit.Sim.Content;
 
 namespace Pit.Tests.Support
 {
     /// <summary>
     /// The shipped archer (Plan 06 M5 Task 6) for the tests: its class, skills, gear and both bows as the catalog has them,
-    /// nothing copied by hand, on the test content and its maps, or the whole shipped content.
+    /// nothing copied by hand, on the test content and its maps.
     /// </summary>
     public sealed class ArcherContent
     {
@@ -22,17 +21,11 @@ namespace Pit.Tests.Support
         public ContentDefinitions Create()
         {
             var content = new TestContent().Create();
-            var shipped = CreateShipped();
+            var shipped = new ShippedContent().Create();
             Take(content.Skills, shipped.Skills, skill => skill.Key, BowContent.Shot, PowerShot, ArcaneArrow, EagleEye, BurstingShot);
             Take(content.Items, shipped.Items, item => item.Key, LeatherArmor, BowContent.ShortBow, BowContent.RuneBow);
             Take(content.Classes, shipped.Classes, characterClass => characterClass.Key, Archer);
             return content;
-        }
-
-        /// <summary>Everything the game ships.</summary>
-        public ContentDefinitions CreateShipped()
-        {
-            return new ContentAssetConverter(new MapReader()).Convert(new ShippedContent().LoadCatalog().Assets);
         }
 
         private void Take<T>(List<T> into, List<T> from, Func<T, string> keyOf, params string[] keys)

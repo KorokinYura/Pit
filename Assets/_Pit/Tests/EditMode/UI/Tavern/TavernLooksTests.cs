@@ -82,7 +82,7 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.LooksPage.activeSelf, Is.True);
             Assert.That(view.HirePage.activeSelf, Is.False);
             Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Cy", "Ada", "Bo" }), "the hub's groups' living members, then the pool");
-            Assert.That(Shown(view).Select(row => row.Class.text), Has.All.EqualTo("Warrior, level 1"), "as the groups window writes it");
+            Assert.That(Shown(view).Select(row => row.Class.text), Has.All.EqualTo("Level 1, Warrior"), "as the groups window writes it");
             Assert.That(Looks().Chosen, Is.EqualTo(cy), "the first row chosen");
             Assert.That(Shown(view)[0].Button.IsChosen, Is.True);
             Assert.That(Shown(view)[0].Name.color, Is.EqualTo(Config.TitleColor));

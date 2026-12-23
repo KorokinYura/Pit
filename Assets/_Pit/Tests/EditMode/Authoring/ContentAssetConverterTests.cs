@@ -211,6 +211,7 @@ namespace Pit.Tests.Authoring
             var shot = Create<SkillAsset>("shoot");
             shot.ProjectileSpeed = 12f;
             shot.ProjectileSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            shot.ShotText = "Shoots an arrow";
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot });
 
@@ -236,6 +237,18 @@ namespace Pit.Tests.Authoring
             shot.ProjectileSpeed = 12f;
 
             Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot }), Throws.ArgumentException.With.Message.Contains("'shoot'").And.Message.Contains("ProjectileSprite"));
+        }
+
+        /// <summary>Its tooltip wouldn't say that it shoots.</summary>
+        [Test]
+        public void Convert_ShotWithoutWords_Throws([Values("", " ")] string words)
+        {
+            var shot = Create<SkillAsset>("shoot");
+            shot.ProjectileSpeed = 12f;
+            shot.ProjectileSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            shot.ShotText = words;
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot }), Throws.ArgumentException.With.Message.Contains("'shoot'").And.Message.Contains("ShotText"));
         }
 
         [Test]

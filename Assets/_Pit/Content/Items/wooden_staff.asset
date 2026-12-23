@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
+  m_Name: wooden_staff
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Wooden staff
+  Description: A plain one-handed staff that adds magic attack.
+  Icon: {fileID: 21300000, guid: 12e93c8ff7767974ca139d39c08b6cfa, type: 3}
+  Kind: 10
+  MaxStack: 1
+  Price: 300
+  IsSellable: 1
+  Rarity: 0
+  Equipment: 10
+  Weapon: 256
+  Armor: 0
+  Rank: 0
+  Modifiers:
+  - Stat: 130
+    Flat: 4
+    Percent: 0
+  MaxEnhancementLevel: 0
+  EnhancementModifiers: []
+  Look:
+    Worn:
+      Idle:
+        Frames:
+        - {fileID: -1462633127, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: -312642134, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: 1604316379, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: 1929204776, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        FramesPerSecond: 4
+      Walk:
+        Frames:
+        - {fileID: 1906674693, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: 574819611, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: 1510150579, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: -1171973583, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: -1740497692, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: 835811032, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        FramesPerSecond: 10
+      Attack:
+        Frames:
+        - {fileID: -1609090453, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: -942526975, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: -1052330550, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: -1379285206, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: 557013393, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        FramesPerSecond: 10
+      Die:
+        Frames:
+        - {fileID: 1991337870, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: -369276678, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: 169918436, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        - {fileID: 1074591017, guid: af5319e7c35cd7749acb12934d5b30d6, type: 3}
+        FramesPerSecond: 8
+    OffHand:
+      Idle:
+        Frames:
+        - {fileID: 804641251, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: -1609048121, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: -509181223, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: -1105319884, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        FramesPerSecond: 4
+      Walk:
+        Frames:
+        - {fileID: 1199529029, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: 400705880, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: 1460718561, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: -103335263, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: 989833047, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: 753383430, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        FramesPerSecond: 10
+      Attack:
+        Frames:
+        - {fileID: 1243715081, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: -108265063, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: 515943772, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: -1800384294, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: 850542829, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        FramesPerSecond: 10
+      Die:
+        Frames:
+        - {fileID: -131225089, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: 1050896223, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: -1674011612, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        - {fileID: 432856141, guid: c3de7e89625851846a11c581c1386c5a, type: 3}
+        FramesPerSecond: 8
+    Over:
+      Idle:
+        Frames: []
+        FramesPerSecond: 8
+      Walk:
+        Frames: []
+        FramesPerSecond: 8
+      Attack:
+        Frames: []
+        FramesPerSecond: 8
+      Die:
+        Frames: []
+        FramesPerSecond: 8
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+    Trail: 10
+  ScrollCategory: 0
+  ScrollType: 0
+  UseSkill: {fileID: 0}
+  UseTrigger: 0
