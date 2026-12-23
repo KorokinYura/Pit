@@ -124,7 +124,7 @@ namespace Pit.Presentation.Units
         /// front of several (the lower feet, then the smaller entity index of the body). The figure is the body layer's
         /// (<see cref="SpriteFigures"/>), as it is drawn now, and gear doesn't count: a lying one fills about the lower third of its
         /// frame. One that already gets up is passed over: nothing can raise it. The one pick for the key and for the
-        /// light (<see cref="RaiseHighlight"/>), which asks every frame: with no body drawn it costs one comparison.
+        /// outline (<see cref="RaiseHighlight"/>), which asks every frame: with no body drawn it costs one comparison.
         /// </summary>
         public bool TryPick(Vector2 viewPoint, out Entity character)
         {

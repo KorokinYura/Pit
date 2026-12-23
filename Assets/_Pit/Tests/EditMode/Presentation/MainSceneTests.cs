@@ -459,15 +459,14 @@ namespace Pit.Tests.Presentation
             Assert.That(config.AimSegments, Is.GreaterThanOrEqualTo(32), "round");
         }
 
-        /// <summary>The shipped light on the body a press would raise: a warm mix that leaves the body's own colors seen, its name just over it.</summary>
+        /// <summary>The shipped outline of the body a press would raise: yellow and thin, its name just over the body.</summary>
         [Test]
         public void RaiseLook_FilledIn()
         {
             var config = new ShippedPresentation().LoadConfig();
-            var light = config.RaiseHighlightColor;
-            Assert.That(light.r, Is.GreaterThanOrEqualTo(light.g).And.GreaterThan(light.b), "warm");
-            Assert.That(light.b, Is.GreaterThan(0.5f), "light");
-            Assert.That(config.RaiseHighlightShare, Is.GreaterThan(0.1f).And.LessThan(0.6f));
+            var outline = config.TargetOutlineColor;
+            Assert.That(Mathf.Min(outline.r, outline.g), Is.GreaterThan(0.7f).And.GreaterThan(outline.b * 2f), "yellow");
+            Assert.That(config.TargetOutlineWidth, Is.InRange(1, 2));
             Assert.That(config.RaiseNameOffset, Is.GreaterThan(0f).And.LessThan(0.5f));
             Assert.That(config.RaiseNameOrder, Is.GreaterThan(config.LootLabelOrder + 1), "above the loot's plates and names");
             Assert.That(config.RaiseNameOrder + 1, Is.LessThan(config.NumberOrder), "plate and name below the damage numbers");

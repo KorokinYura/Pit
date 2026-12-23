@@ -237,8 +237,8 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// Ends a view's flash and recoil at once: its own material and place back. The one place that does it, for every view
-        /// that goes to its pool or becomes a corpse, so whoever takes it next starts clean.
+        /// Ends a view's flash and recoil at once, its own material and place back, and takes its outline. The one place that
+        /// does it, for every view that goes to its pool or becomes a corpse, so whoever takes it next starts clean.
         /// </summary>
         public void ResetReaction(UnitView view)
         {
@@ -247,6 +247,7 @@ namespace Pit.Presentation.Units
             view.RecoilPlace = Vector2.zero;
             ShowMaterial(view, view.OwnMaterial);
             ShowOffset(view, Vector2.zero);
+            view.Outline?.Hide();
         }
 
         /// <summary>

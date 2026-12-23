@@ -25,7 +25,7 @@ using Is = UnityEngine.TestTools.Constraints.Is;
 namespace Pit.Tests.Presentation
 {
     /// <summary>
-    /// The light and the name on the body a press would raise: three heroes in the arena, the selected one in its middle on
+    /// The outline and the name on the body a press would raise: three heroes in the arena, the selected one in its middle on
     /// manual control with a resurrection (within 5 tiles) and its scroll (within 2) on its bar.
     /// </summary>
     public sealed class RaiseHighlightTests
@@ -42,6 +42,7 @@ namespace Pit.Tests.Presentation
         private FlashMaterials _flashes = null!;
         private HitReactions _reactions = null!;
         private FieldLabelFactory _labels = null!;
+        private UnitOutline _outline = null!;
         private RaiseHighlight _highlight = null!;
 
         private SimTestWorld Sim => _stage.Sim;
@@ -63,7 +64,8 @@ namespace Pit.Tests.Presentation
             _flashes = new FlashMaterials(Rig.Config, Rig.Destroyer);
             _reactions = new HitReactions(_events, bar.Units, new HitWays(bar.Units, bar.Projection), factory, _flashes, Rig.Scene, Rig.Config);
             _labels = new FieldLabelFactory(Rig.Scene, Rig.Config, new PixelTextFactory(Rig.Config), Rig.Destroyer);
-            _highlight = new RaiseHighlight(Sim.World, _stage.Aiming, bar.Selection, new RaiseReach(Sim.World, bar.CharacterOrders), bar.Bodies, new SpriteFigures(), factory, _labels, Rig.Scene, Rig.Config, Rig.NameColors, Rig.Destroyer);
+            _outline = new UnitOutline(Rig.Scene, Rig.Config, Rig.Destroyer);
+            _highlight = new RaiseHighlight(Sim.World, _stage.Aiming, bar.Selection, new RaiseReach(Sim.World, bar.CharacterOrders), bar.Bodies, new SpriteFigures(), _outline, _labels, Rig.Scene, Rig.Config, Rig.NameColors, Rig.Destroyer);
         }
 
         [TearDown]
@@ -71,10 +73,12 @@ namespace Pit.Tests.Presentation
         {
             // In reverse, and only what SetUp got to build before a throw.
             _highlight?.Dispose();
+            _outline?.Dispose();
             _labels?.Dispose();
             _flashes?.Dispose();
             _stage?.Dispose();
             _highlight = null!;
+            _outline = null!;
             _labels = null!;
             _flashes = null!;
             _stage = null!;
@@ -82,20 +86,16 @@ namespace Pit.Tests.Presentation
 
         [TestCase(RaiseSlot)]
         [TestCase(ScrollSlot)]
-        public void CursorOnBody_LitAndNamed(int onlySlot)
+        public void CursorOnBody_OutlinedAndNamed(int onlySlot)
         {
             Clear(onlySlot == RaiseSlot ? ScrollSlot : RaiseSlot);
             _stage.Fall((Member, _near));
 
             Draw();
-            AssertDark("the cursor is elsewhere");
+            AssertNobody("the cursor is elsewhere");
             HoverBody(Member);
 
-            AssertLit(Member);
-            var material = _stage.FallenView(Member).Material;
-            var color = material.GetColor("_FlashColor");
-            Assert.That(Vector4.Distance(color, Rig.Config.RaiseHighlightColor), Is.LessThan(1e-3f), "the config's color");
-            Assert.That(material.GetFloat("_FlashShare"), Is.EqualTo(Rig.Config.RaiseHighlightShare).Within(1e-4f));
+            AssertShown(Member);
             Assert.That(Names().Single().color, Is.EqualTo(Rig.NameColors.NameColorOf(ItemRarity.Common)));
         }
 
@@ -135,7 +135,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void Name_OverTheLootNames_UnderTheNumbers()
         {
-            LightUp();
+            ShowMember();
 
             var name = Names().Single();
             var plate = name.transform.parent.GetComponentInChildren<SpriteRenderer>();
@@ -143,7 +143,7 @@ namespace Pit.Tests.Presentation
             Assert.That(new[] { Rig.Config.LootLabelOrder + 1, plate.sortingOrder, name.renderer.sortingOrder, Rig.Config.NumberOrder }, Is.Ordered.Ascending.And.Unique, "the loot's names, plate, name, damage numbers");
         }
 
-        /// <summary>Two side by side: whichever the cursor is on is lit, and the same one goes with the key.</summary>
+        /// <summary>Two side by side: whichever the cursor is on is outlined, and the same one goes with the key.</summary>
         [Test]
         public void TwoBodies_ShownIsWhomThePressNames()
         {
@@ -153,54 +153,53 @@ namespace Pit.Tests.Presentation
             {
                 HoverBody(member);
 
-                AssertLit(member);
+                AssertShown(member);
                 var slot = Sim.EntityManager.GetBuffer<SkillBarSlot>(_stage.Hero, true)[RaiseSlot];
                 Assert.That(_stage.Aiming.AimAtUnit(slot).Unit, Is.EqualTo(member), "whom the key names");
-                var dark = _stage.FallenView(member == Member ? Other : Member);
-                Assert.That(dark.Material, Is.SameAs(dark.OwnMaterial), "only one is lit");
+                Assert.That(IsOutlined(_stage.FallenView(member == Member ? Other : Member)), Is.False, "only one is outlined");
             }
         }
 
         [Test]
-        public void OnAutobattle_Dark()
+        public void OnAutobattle_NobodyShown()
         {
-            LightUp();
+            ShowMember();
 
             Sim.SetControlMode(_stage.Hero, ControlMode.Auto);
             Draw();
 
-            AssertDark("it takes no orders");
+            AssertNobody("it takes no orders");
         }
 
         [Test]
-        public void CursorOverUi_Dark()
+        public void CursorOverUi_NobodyShown()
         {
-            LightUp();
+            ShowMember();
 
             _stage.Bar.OverUi.IsOver = true;
             HoverBody(Member);
 
-            AssertDark("the cursor is on the interface");
+            AssertNobody("the cursor is on the interface");
         }
 
         [Test]
-        public void NoSlotRaises_Dark()
+        public void NoSlotRaises_NobodyShown()
         {
-            LightUp();
+            ShowMember();
 
             Clear(RaiseSlot);
             Clear(ScrollSlot);
             Draw();
 
             Assert.That(Sim.CountOf(_stage.Hero, ReviveContent.Scroll), Is.EqualTo(1), "precondition: the scroll is still in the bag");
-            AssertDark("no slot raises");
+            AssertNobody("no slot raises");
         }
 
         [Test]
-        public void LastScrollUsed_Dark()
+        public void LastScrollUsed_NobodyShown()
         {
             Clear(RaiseSlot);
-            LightUp();
+            ShowMember();
 
             var bag = Sim.EntityManager.GetBuffer<InventorySlot>(_stage.Hero);
             for (int i = 0; i < bag.Length; i++)
@@ -210,44 +209,44 @@ namespace Pit.Tests.Presentation
 
             Draw();
 
-            AssertDark("the slot has nothing to use");
+            AssertNobody("the slot has nothing to use");
         }
 
         /// <summary>The reach is the longest on the bar: here only the resurrection's reaches the body.</summary>
         [Test]
-        public void OutOfEverySlotsReach_Dark()
+        public void OutOfEverySlotsReach_NobodyShown()
         {
             _stage.Fall((Member, _far));
             HoverBody(Member);
-            AssertLit(Member);
+            AssertShown(Member);
 
             Clear(RaiseSlot);
             Draw();
 
-            AssertDark("the scroll reaches 2 tiles");
+            AssertNobody("the scroll reaches 2 tiles");
         }
 
         /// <summary>
-        /// With both on the bar the longer reach decides, so on a body between the two the light is the resurrection's: the
+        /// With both on the bar the longer reach decides, so on a body between the two the outline is the resurrection's: the
         /// scroll's key raises the nearest in its own reach.
         /// </summary>
         [Test]
-        public void BetweenTheReaches_Lit_TheScrollRaisesTheNearest()
+        public void BetweenTheReaches_Shown_TheScrollRaisesTheNearest()
         {
             _stage.Fall((Member, _far), (Other, _near));
 
             HoverBody(Member);
 
-            AssertLit(Member);
+            AssertShown(Member);
             Assert.That(RaisedBy(ScrollSlot), Is.EqualTo(Other));
         }
 
         /// <summary>
-        /// The light's rule against the simulation's own: just inside the slot's reach the lit one is raised, though another lies
-        /// nearer; just outside nobody is lit, and the key raises that other one.
+        /// The highlight's rule against the simulation's own: just inside the slot's reach the shown one is raised, though another
+        /// lies nearer; just outside nobody is shown, and the key raises that other one.
         /// </summary>
         [Test]
-        public void EdgeOfTheReach_LitExactlyWhenTheKeyRaisesIt([Values(RaiseSlot, ScrollSlot)] int slot, [Values] bool isInside)
+        public void EdgeOfTheReach_ShownExactlyWhenTheKeyRaisesIt([Values(RaiseSlot, ScrollSlot)] int slot, [Values] bool isInside)
         {
             Clear(slot == RaiseSlot ? ScrollSlot : RaiseSlot);
             float reach = Sim.EntityManager.GetComponentData<BodyRadius>(_stage.Hero).Value + (slot == RaiseSlot ? ReviveContent.Range : ReviveContent.ScrollRange);
@@ -261,55 +260,55 @@ namespace Pit.Tests.Presentation
 
             if (isInside)
             {
-                AssertLit(Member);
+                AssertShown(Member);
             }
             else
             {
-                AssertDark("out of the slot's reach");
+                AssertNobody("out of the slot's reach");
             }
 
             Assert.That(RaisedBy(slot), Is.EqualTo(isInside ? Member : Other), "whom the key raises");
         }
 
-        /// <summary>Waiting doesn't cure a wrong weapon and the key refuses, so the resurrection lights nobody.</summary>
+        /// <summary>Waiting doesn't cure a wrong weapon and the key refuses, so the resurrection shows nobody.</summary>
         [Test]
-        public void WrongWeapon_Dark()
+        public void WrongWeapon_NobodyShown()
         {
             Clear(ScrollSlot);
-            LightUp();
+            ShowMember();
 
             HoldSword();
             Draw();
 
-            AssertDark("the resurrection needs a wand");
+            AssertNobody("the resurrection needs a wand");
             Assert.That(RaisedBy(RaiseSlot), Is.EqualTo(Entity.Null), "and its key raises nobody");
         }
 
         /// <summary>The scroll needs no weapon: its own reach alone decides then.</summary>
         [Test]
-        public void WrongWeapon_OnlyTheScrollsReachIsLit()
+        public void WrongWeapon_OnlyTheScrollsReachIsShown()
         {
             HoldSword();
             _stage.Fall((Member, _far), (Other, _near));
 
             HoverBody(Member);
-            AssertDark("in the resurrection's reach only");
+            AssertNobody("in the resurrection's reach only");
 
             HoverBody(Other);
-            AssertLit(Other);
+            AssertShown(Other);
         }
 
         /// <summary>
-        /// The key is judged from where the simulation has the character, and what is drawn trails it by up to a tick: the light
-        /// goes by the first.
+        /// The key is judged from where the simulation has the character, and what is drawn trails it by up to a tick: the
+        /// highlight goes by the first.
         /// </summary>
         [Test]
-        public void UserSteppedIntoReach_LitBeforeItIsDrawnThere()
+        public void UserSteppedIntoReach_ShownBeforeItIsDrawnThere()
         {
             var place = new float2(1f, 9f);
             _stage.Fall((Member, place));
             HoverBody(Member);
-            AssertDark("out of reach");
+            AssertNobody("out of reach");
 
             Sim.Teleport(_stage.Hero, new float2(4.8f, 6.2f));
             Sim.Tick();
@@ -319,33 +318,33 @@ namespace Pit.Tests.Presentation
             float radius = Sim.EntityManager.GetComponentData<BodyRadius>(_stage.Hero).Value;
             Assert.That(math.distance(_stage.Bar.Projection.ToLocal(feet), place) - radius, Is.GreaterThan(ReviveContent.Range), "precondition: still drawn out of reach");
             Assert.That(math.distance(Sim.LocalPosition(_stage.Hero), place) - radius, Is.LessThan(ReviveContent.Range), "precondition: in reach");
-            AssertLit(Member);
+            AssertShown(Member);
         }
 
         [Test]
-        public void SkillOnCooldown_Lit()
+        public void SkillOnCooldown_Shown()
         {
             Clear(ScrollSlot);
             _stage.Cool(RaiseSlot, 1000);
 
-            LightUp();
+            ShowMember();
         }
 
         [Test]
-        public void NoMana_Lit()
+        public void NoMana_Shown()
         {
             Clear(ScrollSlot);
             Sim.SetMana(_stage.Hero, 0);
 
-            LightUp();
+            ShowMember();
 
             Assert.That(Sim.EntityManager.GetComponentData<Mana>(_stage.Hero).Current, Is.LessThan(ReviveContent.ManaCost), "precondition: still too little");
         }
 
         [Test]
-        public void GettingUp_Dark()
+        public void GettingUp_NobodyShown()
         {
-            LightUp();
+            ShowMember();
             var view = _stage.FallenView(Member);
 
             Sim.Queue(new ReviveRequest { Character = Member, Percent = 30 });
@@ -353,56 +352,60 @@ namespace Pit.Tests.Presentation
             Draw();
 
             Assert.That(_stage.FallenView(Member), Is.SameAs(view), "precondition: its body still lies");
-            AssertDark("nothing can raise it any more");
-            Assert.That(view.Material, Is.SameAs(view.OwnMaterial));
+            AssertNobody("nothing can raise it any more");
+            Assert.That(IsOutlined(view), Is.False);
         }
 
         [Test]
-        public void CursorLeaves_OwnMaterialBack()
+        public void CursorLeaves_OutlineGone()
         {
-            LightUp();
+            ShowMember();
             var view = _stage.FallenView(Member);
 
             _stage.PointAt(_stage.Center + new float2(3f, -3f));
             Draw();
 
-            AssertDark("the cursor left");
-            Assert.That(view.Renderers.Select(renderer => renderer.sharedMaterial), Is.All.SameAs(view.OwnMaterial));
+            AssertNobody("the cursor left");
+            Assert.That(IsOutlined(view), Is.False);
         }
 
         [Test]
-        public void BodyGone_OwnMaterialBack()
+        public void BodyGone_OutlineGone()
         {
-            LightUp();
+            ShowMember();
             var view = _stage.FallenView(Member);
 
             Sim.Rejoin(Sim.EntityManager.GetComponentData<GroupMember>(Member).Group);
-            Draw();
+            // The views alone: the outline goes with the view, before the highlight hears of it.
+            _stage.Draw();
 
             Assert.That(_stage.Bar.Bodies.Count, Is.Zero, "precondition: no body lies");
-            AssertDark("the body is gone");
-            Assert.That(view.Material, Is.SameAs(view.OwnMaterial), "in the pool");
+            Assert.That(IsOutlined(view), Is.False, "in the pool");
+            _highlight.Sync();
+            AssertNobody("the body is gone");
         }
 
         [Test]
-        public void AnotherGroupWatched_OwnMaterialBack()
+        public void AnotherGroupWatched_OutlineGone()
         {
-            LightUp();
+            ShowMember();
             var view = _stage.FallenView(Member);
             var strangers = Sim.CreateGroup(Sim.Hire("stranger", "warrior"));
             Sim.SendGroup(strangers, "cellar");
 
             Sim.Observe(strangers);
-            Draw();
+            // The views alone: the outline goes with the view, before the highlight hears of it.
+            _stage.Draw();
 
             Assert.That(_stage.Bar.Bodies.Count, Is.Zero, "precondition: the body lies in another location");
-            AssertDark("nobody watches it");
-            Assert.That(view.Material, Is.SameAs(view.OwnMaterial), "in the pool");
+            Assert.That(IsOutlined(view), Is.False, "in the pool");
+            _highlight.Sync();
+            AssertNobody("nobody watches it");
         }
 
-        /// <summary>It fell under the cursor in this very tick: the blow's flash first, then the light.</summary>
+        /// <summary>It fell under the cursor in this very tick: the blow's flash and the outline don't touch each other.</summary>
         [Test]
-        public void Flash_Wins_ThenTheLightIsBack()
+        public void Flash_PlaysInsideTheOutline()
         {
             var view = FallUnderCursor();
             Assert.That(view.Flash, Is.EqualTo(FlashKind.Character), "precondition: it flashes");
@@ -410,34 +413,35 @@ namespace Pit.Tests.Presentation
             Draw(0.01f);
 
             Assert.That(_highlight.Shown, Is.EqualTo(Member), "named already");
-            Assert.That(view.Material, Is.SameAs(_flashes.Of(FlashKind.Character, 0)), "the flash wins");
+            Assert.That(view.Renderers.Select(renderer => renderer.sharedMaterial), Is.All.SameAs(_flashes.Of(FlashKind.Character, 0)), "it flashes");
+            Assert.That(IsOutlined(view), Is.True);
 
             Draw();
             Assert.That(view.Flash, Is.Null, "precondition: the flash is over");
-            AssertLit(Member);
+            AssertShown(Member);
         }
 
         [Test]
-        public void Sync_BodyLit_NoAllocation()
+        public void Sync_BodyShown_NoAllocation()
         {
-            LightUp();
+            ShowMember();
 
             Assert.That(() => _highlight.Sync(), Is.Not.AllocatingGCMemory());
 
-            AssertLit(Member);
+            AssertShown(Member);
         }
 
         [Test]
         public void Sync_CursorOnNoBody_NoAllocation()
         {
-            LightUp();
+            ShowMember();
             _stage.PointAt(_stage.Center + new float2(3f, -3f));
             Draw();
             Assert.That(_stage.Bar.Bodies.Count, Is.EqualTo(1), "precondition: a body is drawn");
 
             Assert.That(() => _highlight.Sync(), Is.Not.AllocatingGCMemory());
 
-            AssertDark("the cursor is elsewhere");
+            AssertNobody("the cursor is elsewhere");
         }
 
         [Test]
@@ -448,12 +452,12 @@ namespace Pit.Tests.Presentation
             Assert.That(() => _highlight.Sync(), Is.Not.AllocatingGCMemory());
         }
 
-        /// <summary>The member lies near under the cursor, lit.</summary>
-        private void LightUp()
+        /// <summary>The member lies near under the cursor, outlined and named.</summary>
+        private void ShowMember()
         {
             _stage.Fall((Member, _near));
             HoverBody(Member);
-            AssertLit(Member);
+            AssertShown(Member);
         }
 
         /// <summary>The member falls near and a frame is drawn, the first of its fall; the cursor is on it from the next one on.</summary>
@@ -525,20 +529,27 @@ namespace Pit.Tests.Presentation
             _highlight.Sync();
         }
 
-        private void AssertLit(Entity member)
+        private void AssertShown(Entity member)
         {
-            Assert.That(_highlight.Shown, Is.EqualTo(member), "lit");
+            Assert.That(_highlight.Shown, Is.EqualTo(member), "shown");
             var view = _stage.FallenView(member);
-            Assert.That(view.Material, Is.Not.SameAs(view.OwnMaterial), "in the light's material");
-            Assert.That(view.Renderers.Select(renderer => renderer.sharedMaterial), Is.All.SameAs(view.Material), "with its gear");
+            Assert.That(IsOutlined(view), Is.True);
+            Assert.That(view.Renderers.Select(renderer => renderer.sharedMaterial), Is.All.SameAs(view.OwnMaterial), "in its own colors");
             string name = Sim.EntityManager.GetComponentData<CharacterName>(member).Value.ToString();
             Assert.That(Names().Select(text => text.text), Is.EqualTo(new[] { name }));
         }
 
-        private void AssertDark(string why)
+        private void AssertNobody(string why)
         {
             Assert.That(_highlight.Shown, Is.EqualTo(Entity.Null), why);
             Assert.That(Names(), Is.Empty, "no name");
+        }
+
+        /// <summary>Whether the view has the outline's copies among its layers; how they look: <see cref="UnitOutlineTests"/>.</summary>
+        private bool IsOutlined(UnitView view)
+        {
+            // Hidden layers are disabled renderers of active objects, so they count on both sides.
+            return view.Layers.GetComponentsInChildren<SpriteRenderer>(true).Length > view.Renderers.Length;
         }
 
         /// <summary>The names on the field; nothing else in the stage writes text there.</summary>

@@ -240,12 +240,12 @@ namespace Pit.Presentation
         public int AimSegments = 8;
         [Tooltip("Order on the ground layer of the aimed skill's shape and of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave): above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape is drawn with PathMaterial.")]
         public int AimOrder;
-        [Tooltip("The light on the dead member's body that the key of a resurrection or its scroll would raise, while the cursor is on it: the color the body and its gear are mixed toward (drawn with FlashShader).")]
-        public Color RaiseHighlightColor;
-        [Tooltip("How much of RaiseHighlightColor the lit body shows (1 is that color alone).")]
-        [Range(0f, 1f)]
-        public float RaiseHighlightShare;
-        [Tooltip("How far above the lit body's lying figure the plate with its name stands, in screen tiles; the name is drawn as the loot's names (LootLabelSize, LootLabelPadding, LootLabelPlateColor).")]
+        [Tooltip("The outline around the body and gear of the dead member that the key of a resurrection or its scroll would raise, while the cursor is on it (drawn with FlashShader; its alpha isn't used).")]
+        public Color TargetOutlineColor;
+        [Tooltip("Width of that outline, in art pixels of the unit's sheet; drawn as the nearest whole number of screen pixels, at least one.")]
+        [Min(1)]
+        public int TargetOutlineWidth = 1;
+        [Tooltip("How far above the outlined body's lying figure the plate with its name stands, in screen tiles; the name is drawn as the loot's names (LootLabelSize, LootLabelPadding, LootLabelPlateColor).")]
         public float RaiseNameOffset;
         [Tooltip("Order of that plate within the overlay layer, its name one above: over the loot's names (LootLabelOrder and the one after it) and below NumberOrder.")]
         public int RaiseNameOrder;

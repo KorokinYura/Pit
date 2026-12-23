@@ -1283,7 +1283,7 @@ namespace Pit.Tests.Presentation
                 int mostNames = 0;
                 int mostRising = 0;
                 int picks = 0;
-                int lights = 0;
+                int outlines = 0;
                 var handOvers = new List<HandOver>();
                 for (int tick = 0; tick < Ticks; tick++)
                 {
@@ -1376,7 +1376,7 @@ namespace Pit.Tests.Presentation
                             picks += container.Resolve<WorldPointer>().TryPickBody(cursor, out _) ? 1 : 0;
                             // For the next frame.
                             container.Resolve<Aiming>().Point(cursor, isOverUi: false);
-                            lights += container.Resolve<RaiseHighlight>().Shown == member ? 1 : 0;
+                            outlines += container.Resolve<RaiseHighlight>().Shown == member ? 1 : 0;
                         }
 
                         mostPaths = Mathf.Max(mostPaths, container.Resolve<PathLines>().Count);
@@ -1481,7 +1481,7 @@ namespace Pit.Tests.Presentation
                     if (raisesMember)
                     {
                         Assert.That(picks, Is.GreaterThan(0), "the body was under the cursor");
-                        Assert.That(lights, Is.GreaterThan(0), "and lit");
+                        Assert.That(outlines, Is.GreaterThan(0), "and outlined");
                         Assert.That(mostRising, Is.EqualTo(1), "and got up");
                     }
                     else if (killsMember)

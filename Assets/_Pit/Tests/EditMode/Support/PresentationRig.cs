@@ -182,8 +182,8 @@ namespace Pit.Tests.Support
             Config.AimRangeWidth = 0.05f;
             Config.AimSegments = 32;
             Config.AimOrder = 1;
-            Config.RaiseHighlightColor = new Color(1f, 0.9f, 0.6f);
-            Config.RaiseHighlightShare = 0.4f;
+            Config.TargetOutlineColor = new Color(1f, 0.8f, 0.2f);
+            Config.TargetOutlineWidth = 1;
             Config.RaiseNameOffset = 0.1f;
             Config.RaiseNameOrder = 4;
             Config.InCombatSeconds = 2f;

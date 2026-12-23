@@ -118,6 +118,7 @@ namespace Pit.Presentation
             builder.Register<AimedPlaceReader>(Lifetime.Singleton);
             builder.Register<AimedStrike>(Lifetime.Singleton);
             builder.Register<RaiseReach>(Lifetime.Singleton);
+            builder.Register<UnitOutline>(Lifetime.Singleton);
             builder.Register<RaiseHighlight>(Lifetime.Singleton);
             builder.Register<PlayerOrders>(Lifetime.Singleton);
             builder.Register<BuildingHover>(Lifetime.Singleton);

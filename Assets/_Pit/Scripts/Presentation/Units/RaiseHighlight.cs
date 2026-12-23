@@ -1,6 +1,5 @@
 using System;
 using Pit.Presentation.Follow;
-using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.PixelFont;
@@ -13,11 +12,9 @@ using UnityEngine;
 namespace Pit.Presentation.Units
 {
     /// <summary>
-    /// Shows whom the key of a slot that raises would raise: the dead member's body under the cursor is drawn mixed toward a
-    /// warm light and its name stands over it, while the selected character could raise it (<see cref="RaiseReach"/>). The
-    /// body is the one the key itself names (<see cref="Aiming.TryPickFallen"/>). The light is one material for the whole
-    /// view, gear too; a hit's flash wins while it plays, since only a view without one gets the light, in every frame.
-    /// A view that goes back to its pool has its own material again already (<see cref="UnitViewFactory.ResetReaction"/>).
+    /// Shows whom the key of a slot that raises would raise: the dead member's body under the cursor is outlined
+    /// (<see cref="UnitOutline"/>) and its name stands over it, while the selected character could raise it
+    /// (<see cref="RaiseReach"/>). The body is the one the key itself names (<see cref="Aiming.TryPickFallen"/>).
     /// Reads the world only.
     /// </summary>
     public sealed class RaiseHighlight : IDisposable
@@ -28,21 +25,18 @@ namespace Pit.Presentation.Units
         private readonly RaiseReach _reach;
         private readonly Bodies _bodies;
         private readonly SpriteFigures _figures;
-        private readonly UnitViewFactory _factory;
+        private readonly UnitOutline _outline;
         private readonly FieldLabelFactory _labels;
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
         private readonly IItemNameColors _colors;
         private readonly ViewDestroyer _destroyer;
-        private readonly Material _material;
-        // The view shown last; it may be in its pool or another body's by now.
-        private UnitView? _view;
         // Made when the first body is shown.
         private FieldLabelView? _label;
         // The name the label's text was written for.
         private FixedString64Bytes _written;
 
-        public RaiseHighlight(World world, Aiming aiming, Selection selection, RaiseReach reach, Bodies bodies, SpriteFigures figures, UnitViewFactory factory, FieldLabelFactory labels, PresentationScene scene, PresentationConfig config, IItemNameColors colors, ViewDestroyer destroyer)
+        public RaiseHighlight(World world, Aiming aiming, Selection selection, RaiseReach reach, Bodies bodies, SpriteFigures figures, UnitOutline outline, FieldLabelFactory labels, PresentationScene scene, PresentationConfig config, IItemNameColors colors, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _aiming = aiming;
@@ -50,21 +44,18 @@ namespace Pit.Presentation.Units
             _reach = reach;
             _bodies = bodies;
             _figures = figures;
-            _factory = factory;
+            _outline = outline;
             _labels = labels;
             _scene = scene;
             _config = config;
             _colors = colors;
             _destroyer = destroyer;
-            _material = new Material(config.FlashShader) { name = "RaiseHighlight" };
-            _material.SetColor(FlashMaterials.ColorProperty, config.RaiseHighlightColor);
-            _material.SetFloat(FlashMaterials.ShareProperty, config.RaiseHighlightShare);
         }
 
-        /// <summary>The dead member whose body is lit and named; <see cref="Entity.Null"/> for none.</summary>
+        /// <summary>The dead member whose body is outlined and named; <see cref="Entity.Null"/> for none.</summary>
         public Entity Shown { get; private set; }
 
-        /// <summary>Call after <see cref="UnitViews.Sync"/>, <see cref="HitReactions.Sync"/> and <see cref="Selection.Sync"/> of the same frame.</summary>
+        /// <summary>Call after <see cref="UnitViews.Sync"/> and <see cref="Selection.Sync"/> of the same frame.</summary>
         public void Sync()
         {
             // Most of the game no body is drawn.
@@ -85,10 +76,9 @@ namespace Pit.Presentation.Units
             }
         }
 
-        /// <summary>Destroys the light's material and the label; the container calls it when the scope goes.</summary>
+        /// <summary>Destroys the label; the container calls it when the scope goes.</summary>
         public void Dispose()
         {
-            _destroyer.Destroy(_material);
             if (_label != null)
             {
                 _destroyer.Destroy(_label.Root);
@@ -97,18 +87,8 @@ namespace Pit.Presentation.Units
 
         private void Show(Entity member, UnitView view)
         {
-            if (!ReferenceEquals(_view, view))
-            {
-                TakeLight();
-                _view = view;
-            }
-
             Shown = member;
-            if (view.Flash == null)
-            {
-                _factory.ShowMaterial(view, _material);
-            }
-
+            _outline.Show(view);
             ShowName(member, view);
         }
 
@@ -119,19 +99,9 @@ namespace Pit.Presentation.Units
                 return;
             }
 
-            TakeLight();
-            _view = null;
+            _outline.Hide();
             Shown = Entity.Null;
             _label!.Root.SetActive(false);
-        }
-
-        /// <summary>The last view's own material back, unless a flash or its way to the pool took the light already.</summary>
-        private void TakeLight()
-        {
-            if (_view != null && ReferenceEquals(_view.Material, _material))
-            {
-                _factory.ShowMaterial(_view, _view.OwnMaterial);
-            }
         }
 
         private void ShowName(Entity member, UnitView view)

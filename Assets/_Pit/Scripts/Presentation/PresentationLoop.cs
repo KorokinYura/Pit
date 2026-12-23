@@ -119,7 +119,7 @@ namespace Pit.Presentation
             _selection.Sync();
             // Off once its character isn't the selected one, before it is drawn and before the bottom bar reads its keys.
             _aiming.Sync();
-            // By the selected character, and after the reactions: a flash over in this frame gives way to the light at once.
+            // By the selected character, and after the unit views: the outline copies the frames they just got.
             _raiseHighlight.Sync();
             // After the unit views (their drawn feet) and the selection (whose line stands out).
             _paths.Sync();

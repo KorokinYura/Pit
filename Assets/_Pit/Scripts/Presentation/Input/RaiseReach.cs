@@ -13,7 +13,7 @@ using Unity.Transforms;
 namespace Pit.Presentation.Input
 {
     /// <summary>
-    /// Whether the key of a slot that raises would raise a dead member with the cursor on its body: what the light on it goes by.
+    /// Whether the key of a slot that raises would raise a dead member with the cursor on its body: what its outline goes by.
     /// Judged as the simulation judges the key (RaiseTargets.PickByHand): CombatRules.ReachOf from where the user stands in the
     /// newest tick, not from its drawn feet, which trail it. Reads the world only.
     /// </summary>

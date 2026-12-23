@@ -67,7 +67,7 @@ Reviewers: architecture, ui, performance; design for the doc.
 
 Decisions **[builder]**:
 
-- **The outline** is copies of the view's visible layers in one flat color, moved one art pixel each way, under all the layers of the view. Copies, not a shader over the figure: the tight mesh has no room for an outline, and copies of all layers together give the gear and the body one common outline. The figure keeps its own colors, and a hit's flash and the outline don't touch each other.
+- **The outline** is copies of the view's visible layers in one flat color, moved one art pixel each way (rounded to whole screen pixels, at least one: at the default zoom an art pixel is 0.7 of one, and the line dropped out), under all the layers of the view. Copies, not a shader over the figure: the tight mesh has no room for an outline, and copies of all layers together give the gear and the body one common outline. The figure keeps its own colors, and a hit's flash and the outline don't touch each other.
 - **One aiming, two kinds.** A skill on a place is aimed as before. A skill on a unit goes through the same `Aiming`: one at a time, the slot's frame, the right click, `Esc` and every ending are the same.
 - **Only the pressed slot counts**: its reach, not the longest on the bar. `RaiseReach`'s walk over the bar goes.
 - **A named target is binding.** A use by hand waits for the swing to end. If the named member can't be raised or reached by then, the use is refused with a reason and spends no mana, cooldown or item; no other body is taken in its place. A use that names nobody takes the nearest, as before.
@@ -80,12 +80,12 @@ Decisions **[builder]**:
 **Files:**
 - Create `Assets/_Pit/Scripts/Presentation/Units/UnitOutline.cs`: `public void Show(UnitView view)` (called every frame while shown, after the views' sync), `public void Hide()`, `Dispose()`. It outlines one view at a time and reuses its renderers. It knows nothing of bodies: a lying body, a layered character and an enemy's single sheet all work.
 - Modify `RaiseHighlight.cs`: the outline replaces the material, `TakeLight` and the flash rule. The name and the pick stay.
-- Modify `PresentationConfig.cs` and its asset: `RaiseHighlightColor` and `RaiseHighlightShare` become `TargetOutlineColor` (255, 214, 64) and `TargetOutlineWidth` (art pixels, 1), with tooltips; `PresentationInstaller.cs`. `FlashMaterials.cs`: what only the light needed goes back to private.
+- Modify `PresentationConfig.cs` and its asset: `RaiseHighlightColor` and `RaiseHighlightShare` become `TargetOutlineColor` (255, 214, 64) and `TargetOutlineWidth` (art pixels, 1), with tooltips; `PresentationInstaller.cs`. `FlashMaterials.cs`: its two property names stay public, the outline's material sets them too.
 - Docs: `docs/design/interface-and-graphics.md`, `docs/architecture/presentation-units-and-world.md`, and every other mention of the light.
 
 **Requirements:** the copies follow the frame, the mirroring, the hidden layers, the alpha and the recoil of the layers they copy; they sort inside the view's own sorting group under the body, so a prop in front covers them too; they are gone before the view goes to its pool or is destroyed; a frame in which nothing changed writes nothing and allocates nothing. Four directions; eight only if the picture shows broken corners.
 
-- [ ] **Step 1: failing tests**, `UnitOutlineTests`: one copy per direction and visible layer, one art pixel out; one flat color whatever the layer's tint; under every layer; the next frame's sprite and a mirrored view followed; a gear layer shown or hidden meanwhile; a view with only a body layer; another view shown takes the copies over; `Hide` leaves the view as it was; the view destroyed while outlined; an unchanged frame allocates nothing. `RaiseHighlightTests` changes to the outline: the body keeps its own material, also during a flash.
+- [ ] **Step 1: failing tests**, `UnitOutlineTests`: one copy per direction and visible layer, one art pixel out in whole screen pixels, at least one, at zooms 3, 6 and 12; one flat color whatever the layer's tint; under every layer; the next frame's sprite and a mirrored view followed; a gear layer shown or hidden meanwhile; a view with only a body layer; another view shown takes the copies over; `Hide` leaves the view as it was; the view destroyed while outlined; an unchanged frame allocates nothing. `RaiseHighlightTests` changes to the outline: the body keeps its own material, also during a flash.
 - [ ] **Step 2:** implement; green when Unity is free; `tools/format.ps1`; no analyzer warnings.
 - [ ] **Step 3:** docs, then one commit.
 

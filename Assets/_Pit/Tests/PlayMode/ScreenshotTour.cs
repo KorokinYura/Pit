@@ -744,8 +744,9 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// Two dead members side by side, the front one's frame over the other's figure, and the cursor on the one behind, then
-        /// on the front one: each is lit and named, since the hero, a healer on manual control, could raise it. Then the one
-        /// behind again at the default zoom, an item beside it, with Alt held: its name among the loot's. Staged as
+        /// on the front one: each is outlined and named, since the hero, a healer on manual control, could raise it. Then the one
+        /// behind again at the default zoom, an item beside it, with Alt held: its name among the loot's; and from as far as the
+        /// camera goes. The front one lies mirrored. Staged as
         /// <see cref="Areas"/>, the camera as close as it goes before; the hero is put back after, the two and the item are
         /// taken away.
         /// </summary>
@@ -771,9 +772,11 @@ namespace Pit.Tests.PlayMode
             var behind = LayDeadMember(hero, "Behind", OnScreen(1.1f, 0.4f));
             yield return _game.NextTick();
             yield return Frames(2);
+            Assert.That(_game.Container.Resolve<Bodies>().TryGetViewOf(front, out var frontView), Is.True, "its body is drawn");
+            _game.Container.Resolve<UnitAnimator>().Lie(frontView!, Facing.Left, isFalling: false, Time.time);
 
             yield return PointAtBody(behind);
-            Shoot("76-body-raise-light");
+            Shoot("76-body-raise-behind");
             yield return PointAtBody(front);
             Shoot("77-body-raise-front");
 
@@ -798,6 +801,11 @@ namespace Pit.Tests.PlayMode
             Shoot("78-body-raise-loot-names");
             InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState());
             yield return Frames(3);
+
+            rig.Zoom((config.MaxZoom - rig.CurrentZoom) / config.ZoomStep);
+            yield return Step(SettleSeconds);
+            yield return PointAtBody(behind);
+            Shoot("79-body-raise-far");
         }
 
         /// <summary>
@@ -1816,7 +1824,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The cursor on a dead member's drawn body, which is lit. As in <see cref="Aim"/> the picture is taken before the next
+        /// The cursor on a dead member's drawn body, which is outlined. As in <see cref="Aim"/> the picture is taken before the next
         /// frame draws, in which the mouse, wherever it is, moves the cursor.
         /// </summary>
         private IEnumerator PointAtBody(Entity member)
@@ -1828,7 +1836,7 @@ namespace Pit.Tests.PlayMode
             var middle = view!.Position + new Vector3(0f, 20f / 128f, 0f);
             container.Resolve<Aiming>().Point(scene.Camera.WorldToScreenPoint(scene.ViewRoot.TransformPoint(middle)), isOverUi: false);
             yield return null;
-            Assert.That(container.Resolve<RaiseHighlight>().Shown, Is.EqualTo(member), "the one under the cursor is lit");
+            Assert.That(container.Resolve<RaiseHighlight>().Shown, Is.EqualTo(member), "the one under the cursor is outlined");
         }
 
         /// <summary>

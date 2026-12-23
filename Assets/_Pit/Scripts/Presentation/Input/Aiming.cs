@@ -146,7 +146,7 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// The dead member of the watched group whose body is under the cursor, whom a slot that raises names; none over the UI.
-        /// The one answer for the key and for the light that shows it beforehand (<see cref="RaiseHighlight"/>).
+        /// The one answer for the key and for the outline that shows it beforehand (<see cref="RaiseHighlight"/>).
         /// </summary>
         public bool TryPickFallen(out Entity member)
         {
