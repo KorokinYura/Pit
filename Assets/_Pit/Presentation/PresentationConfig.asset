@@ -301,6 +301,29 @@ MonoBehaviour:
       - {fileID: -1017813029, guid: 54ea0b4b462d5994a89ba416f3d98ab9, type: 3}
       - {fileID: -879929414, guid: 54ea0b4b462d5994a89ba416f3d98ab9, type: 3}
       FramesPerSecond: 20
+    Rise:
+      Frames:
+      - {fileID: 5142264139618278623, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -7330889280805228606, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: 223361319637407430, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -628914164942991329, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -5415322397511665085, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -1147131411492956239, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -174652034499620246, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -4120266601461959339, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -2919238604063686988, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -7713142617402404292, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: 947176201724836330, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -8149256652677653032, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: 700711008387699921, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -3307284401516338052, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -2544365201104156643, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -6789909631327346805, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -7735542627265944910, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -3861553851901096891, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: 5773043806338316286, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: 4767932787206450561, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      FramesPerSecond: 20
   HitEffectOrder: -3
   HitHeightShare: 0.45
   HitDebrisMax: 100

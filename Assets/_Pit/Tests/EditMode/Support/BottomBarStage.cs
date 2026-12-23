@@ -29,7 +29,6 @@ namespace Pit.Tests.Support
     {
         public const int SlotCount = 30;
 
-        private readonly Bodies? _bodies;
         // The roster's own: the tests write the world between ticks.
         private readonly WrittenWorldClock _rosterClock = null!;
 
@@ -60,7 +59,8 @@ namespace Pit.Tests.Support
                 CharacterOrders = new CharacterOrders(Sim.World, Orders, Watched);
                 Rig = new PresentationRig();
                 Projection = new IsoProjection(Rig.Scene);
-                Units = Rig.CreateUnitViews(Sim, Watched, Clock, Projection, out _bodies);
+                Units = Rig.CreateUnitViews(Sim, Watched, Clock, Projection, out var bodies);
+                Bodies = bodies;
                 Pointer = new WorldPointer(Rig.Scene, Projection, Watched, Units);
                 Aiming = new Aiming(Sim.World, Watched, Selection, CharacterOrders, Controls, Pointer);
                 AimedPlaces = new AimedPlaceReader(Sim.World, Watched, Units, Projection, Pointer, Aiming);
@@ -104,6 +104,9 @@ namespace Pit.Tests.Support
 
         /// <summary>Drawn only by a test that syncs them (<see cref="AimingStage"/>).</summary>
         public UnitViews Units { get; } = null!;
+
+        /// <summary>The dead characters' bodies, drawn with <see cref="Units"/>.</summary>
+        public Bodies Bodies { get; } = null!;
 
         public WorldPointer Pointer { get; } = null!;
 
@@ -256,7 +259,7 @@ namespace Pit.Tests.Support
 
             Ui?.Dispose();
             Units?.Dispose();
-            _bodies?.Dispose();
+            Bodies?.Dispose();
             Rig?.Dispose();
             Sim.Dispose();
         }

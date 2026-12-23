@@ -72,6 +72,8 @@ namespace Pit.ContentAssets
         public SpriteClip AreaClip = new SpriteClip();
         [Tooltip("The same for a cone, pivot at the user's feet, a clip for each of the nine ways on the screen: straight up first, then every 22.5 degrees clockwise to straight down; the ways to the left are mirrored. Empty on any other skill.")]
         public SpriteClip[] ConeClips = Array.Empty<SpriteClip>();
+        [Tooltip("Its area's clip lies on the ground, under loot, shadows, units and bodies, as a wave that runs over the floor does. Off: over the units, as a blow's trail. Presentation only.")]
+        public bool IsAreaOnGround;
         public EffectAsset? Effect;
         [Range(0, 1000)]
         public int EffectChancePermille = 1000;

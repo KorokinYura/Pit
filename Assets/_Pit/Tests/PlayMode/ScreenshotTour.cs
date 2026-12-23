@@ -74,6 +74,8 @@ namespace Pit.Tests.PlayMode
         private const float AreaSeconds = 0.08f;
         // Longer than any effect or number lives.
         private const float ClearSeconds = 1.2f;
+        // Into a rise: half up, the light still over the body.
+        private const float RisingSeconds = 0.7f;
         private const int SwingTicks = 6;
 
         /// <summary>Whether a stop's hero becomes a character of this class.</summary>
@@ -692,6 +694,36 @@ namespace Pit.Tests.PlayMode
             yield return Step(ClearSeconds);
             Assert.That(MarksOver(pack), Is.GreaterThan(pack.Count / 2), "signs over the pack");
             Shoot("66-taunted-pack");
+        }
+
+        /// <summary>
+        /// The hero dead on the ground and raised, on its way up in the light: the request is the one a resurrection's impact
+        /// makes. Staged as <see cref="Areas"/>; the hero stands again after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator RisingMember()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            var entityManager = _game.World.EntityManager;
+            var bodies = _game.Container.Resolve<Bodies>();
+            entityManager.AddComponentData(entityManager.CreateEntity(), new DamageRequest { Target = hero, Source = hero, Amount = 1_000_000 });
+            yield return _game.NextTick();
+            // The blow's own effects are gone and the body lies.
+            yield return Step(ClearSeconds);
+            Assert.That(bodies.Count, Is.EqualTo(1), "the body lies");
+
+            entityManager.AddComponentData(entityManager.CreateEntity(), new ReviveRequest { Character = hero, Percent = 100 });
+            yield return _game.NextTick();
+            yield return Step(RisingSeconds);
+            Assert.That(bodies.RisingCount, Is.EqualTo(1), "it gets up");
+            Assert.That(IsDrawn(_game.Container.Resolve<PresentationConfig>().HitEffects.Rise), Is.True, "in the light");
+            Shoot("67-member-rising");
+
+            yield return Step(ClearSeconds);
+            Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(hero, out _), Is.True, "the hero stands");
+            Assert.That(bodies.Count, Is.Zero, "where its body lay");
         }
 
         /// <summary>The shot that an upgrade of the content makes burst, just landed on an enemy with others around it; staged as <see cref="Areas"/>.</summary>
@@ -2082,7 +2114,8 @@ namespace Pit.Tests.PlayMode
             var health = entityManager.GetComponentData<Health>(hero);
             _restore += () =>
             {
-                if (entityManager.Exists(hero))
+                // No unit when a stop that kills it failed halfway.
+                if (entityManager.HasComponent<LocalTransform>(hero))
                 {
                     entityManager.SetComponentData(hero, transform);
                     entityManager.SetComponentData(hero, health);

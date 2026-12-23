@@ -443,7 +443,7 @@ namespace Pit.Presentation.Village
             walker.Target = -1;
             walker.Position = walker.Spot >= 0 ? _spots.CenterOf(walker.Spot) : _watched.Entry;
             walker.IdleLeft = isStart ? RollIdle() : 0f;
-            _animator.Begin(walker.View, walker.Index, now);
+            _animator.Begin(walker.View, walker.Index, Facing.Right, now);
             Place(walker, isNew: true, axes);
         }
 

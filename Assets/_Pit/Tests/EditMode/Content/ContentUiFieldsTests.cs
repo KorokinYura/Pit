@@ -393,6 +393,7 @@ namespace Pit.Tests.Content
                 skill.UpgradedName = "";
                 skill.AreaClip = new SpriteClip();
                 skill.ConeClips = Array.Empty<SpriteClip>();
+                skill.IsAreaOnGround = false;
             }
 
             foreach (var location in bare.OfType<LocationAsset>())

@@ -110,6 +110,9 @@ namespace Pit.Presentation.Units
         /// <summary>When <see cref="Clip"/> started, in the presentation's (scaled) seconds.</summary>
         public float ClipStart { get; set; }
 
+        /// <summary>When a body that gets up stands, in the presentation's (scaled) seconds; null while it only lies or falls.</summary>
+        public float? StandsAt { get; set; }
+
         /// <summary>The start tick of the swing whose attack clip it played last; null when none since it was taken, or when it was cancelled.</summary>
         public uint? SwingStart { get; set; }
 

@@ -10,7 +10,7 @@ namespace Pit.Presentation.Units
     /// (idle, walk) run at a phase taken from the entity index, so units that start together don't animate in step;
     /// clips played once (attack, die) start at their first frame and a new tick's move neither turns them nor switches
     /// them to walk or idle: attack plays out facing its target (then the view stands) unless its swing is cancelled or,
-    /// after its impact, the unit walks on; die holds its last frame.
+    /// after its impact, the unit walks on; die holds its last frame, and is played backward by a body that gets up.
     /// </summary>
     public sealed class UnitAnimator
     {
@@ -26,12 +26,12 @@ namespace Pit.Presentation.Units
             CheckThresholds();
         }
 
-        /// <summary>A view just taken for a unit (its look applied): facing right, idle, at the index's phase.</summary>
-        public void Begin(UnitView view, int entityIndex, float now)
+        /// <summary>A view just taken for a unit (its look applied): facing <paramref name="facing"/>, idle, at the index's phase.</summary>
+        public void Begin(UnitView view, int entityIndex, Facing facing, float now)
         {
             view.Phase = Phase(entityIndex);
             view.SwingStart = null;
-            Turn(view, Facing.Right, isNew: true);
+            Turn(view, facing, isNew: true);
             Play(view, UnitClip.Idle, now, isNew: true);
         }
 
@@ -101,8 +101,18 @@ namespace Pit.Presentation.Units
         public void Lie(UnitView view, Facing facing, bool isFalling, float now)
         {
             view.SwingStart = null;
+            view.StandsAt = null;
             Turn(view, facing, isNew: true);
             Play(view, UnitClip.Die, isFalling ? now : now - DieSeconds(view), isNew: true);
+        }
+
+        /// <summary>
+        /// The character of a lying body stands at <paramref name="standsAt"/>: the die clip plays backward and ends there,
+        /// after the body has fallen whole if it still falls.
+        /// </summary>
+        public void Rise(UnitView view, float standsAt)
+        {
+            view.StandsAt = standsAt;
         }
 
         /// <summary>How long the view's die clip plays before it holds its last frame.</summary>
@@ -156,7 +166,15 @@ namespace Pit.Presentation.Units
                         ? _player.NextHitFrame(clip.Frames.Length, look.AttackHitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact, _config.HitHoldSeconds)
                         : _player.AttackFrame(clip.Frames.Length, look.AttackHitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact);
                 case UnitClip.Die:
-                    return _player.OnceFrame(clip.Frames.Length, clip.FramesPerSecond, elapsed);
+                    int fallen = _player.OnceFrame(clip.Frames.Length, clip.FramesPerSecond, elapsed);
+                    if (view.StandsAt is not { } standsAt)
+                    {
+                        return fallen;
+                    }
+
+                    // The way up holds the last frame until its start, so a fall not over yet plays on first.
+                    float risen = now - (standsAt - DieSeconds(view));
+                    return Mathf.Min(fallen, _player.BackwardFrame(clip.Frames.Length, clip.FramesPerSecond, risen));
                 default:
                     return _player.LoopFrame(clip.Frames.Length, clip.FramesPerSecond, elapsed);
             }

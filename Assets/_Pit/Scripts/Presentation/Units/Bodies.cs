@@ -10,6 +10,7 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
+using UnityEngine;
 
 namespace Pit.Presentation.Units
 {
@@ -20,14 +21,17 @@ namespace Pit.Presentation.Units
     /// look without one) and gear (the off hand not drawn, <see cref="UnitLayers.HideOffHand"/>), styled again when the
     /// character's look or the helmet setting (<see cref="UnitStyler.ShowsHelmets"/>) changes while it lies, plays die
     /// from its first frame when its character's death is in the newest tick, facing as the unit's view faced, and
-    /// otherwise lies on the die clip's last frame at once; it has no health bar and no shadow, is never in
-    /// <see cref="UnitViews.Visible"/> (so it can't be picked) and doesn't fade. A body gone gives its view back whole (its
-    /// shadow back, no gear shown). Walks the bodies only on a new tick, a change of the watched location or of the helmet
-    /// setting (the game may be paused then), and not at all while no body lies anywhere and none is drawn.
+    /// otherwise lies on the die clip's last frame at once. One that gets up (<see cref="FallenBody.IsRising"/>) plays die
+    /// backward so that it is upright in the tick its unit appears, which takes its facing
+    /// (<see cref="TryGetStanding"/>). A body has no health bar and no shadow, is never in
+    /// <see cref="UnitViews.Visible"/> (so it can't be picked; only a skill that raises finds it, <see cref="TryPick"/>) and
+    /// doesn't fade. A body gone gives its view back whole (its shadow back, no gear shown). Walks the bodies only on a new
+    /// tick, a change of the watched location or of the helmet setting (the game may be paused then), and not at all while
+    /// no body lies anywhere and none is drawn.
     /// Reads the world only: one read-only query of the bodies, the newest tick's death events, each drawn body's
     /// character's <see cref="Appearance"/> on a walk, and for a view just taken (or restyled) its character's
-    /// <see cref="Character"/> and <see cref="EquipmentSlot"/> buffer; when asked for a group's body, its members'
-    /// <see cref="Fallen"/>.
+    /// <see cref="Character"/> and <see cref="EquipmentSlot"/> buffer; when asked for a group's body or for the one at a
+    /// point, the members' <see cref="Fallen"/>.
     /// </summary>
     public sealed class Bodies : IDisposable
     {
@@ -43,6 +47,8 @@ namespace Pit.Presentation.Units
         private readonly EntityViewSet<UnitView> _views;
         // The bodies whose die clip still plays: animated every frame until it holds its last frame.
         private readonly List<UnitView> _falling = new List<UnitView>();
+        // The bodies that get up, with the tick their characters stand in: animated every frame until they are gone.
+        private readonly List<(Entity Character, uint StandsIn, UnitView View)> _rising = new List<(Entity, uint, UnitView)>();
         // The characters that died in the newest tick, filled for a walk of a tick with deaths.
         private readonly HashSet<Entity> _victims = new HashSet<Entity>();
         // The views of the characters that fell in the tick this frame first sees.
@@ -74,6 +80,9 @@ namespace Pit.Presentation.Units
         /// <summary>The bodies whose die clip still plays, animated every frame (for tests).</summary>
         public int FallingCount => _falling.Count;
 
+        /// <summary>The bodies that get up, animated every frame (for tests).</summary>
+        public int RisingCount => _rising.Count;
+
         /// <summary>How many syncs walked the bodies; one with no body anywhere and none drawn walks nothing (for tests).</summary>
         public int Walks { get; private set; }
 
@@ -89,6 +98,59 @@ namespace Pit.Presentation.Units
             return _fallen.TryGetValue(character, out view);
         }
 
+        /// <summary>
+        /// The view of the body a character got up from, in the frame that first sees its unit: ask before <see cref="Sync"/>,
+        /// which gives that view back. None for one whose rise something else ended (Rejoin).
+        /// </summary>
+        public bool TryGetStanding(Entity character, [MaybeNullWhen(false)] out UnitView view)
+        {
+            foreach (var rising in _rising)
+            {
+                if (rising.Character == character && rising.StandsIn <= _clock.Tick)
+                {
+                    view = rising.View;
+                    return true;
+                }
+            }
+
+            view = null;
+            return false;
+        }
+
+        /// <summary>
+        /// The dead member of the watched group whose drawn body holds a point of the view root's space, the one drawn in
+        /// front of several (the lower feet, then the smaller entity index of the body). One that already gets up is passed over:
+        /// nothing can raise it. Walks the group's members, so ask on a press, not every frame.
+        /// </summary>
+        public bool TryPick(Vector2 viewPoint, out Entity character)
+        {
+            character = Entity.Null;
+            if (!_entityManager.HasBuffer<GroupMemberEntry>(_watched.Group))
+            {
+                return false;
+            }
+
+            var front = Entity.Null;
+            float frontFeet = float.MaxValue;
+            foreach (var member in _entityManager.GetBuffer<GroupMemberEntry>(_watched.Group, isReadOnly: true))
+            {
+                if (!TryGetBodyOf(member.Character, out var body, out var view) || view.StandsAt.HasValue || !BoundsOf(view).Contains(viewPoint))
+                {
+                    continue;
+                }
+
+                float feet = view.Position.y;
+                if (feet < frontFeet || (feet == frontFeet && body.Index < front.Index))
+                {
+                    character = member.Character;
+                    front = body;
+                    frontFeet = feet;
+                }
+            }
+
+            return character != Entity.Null;
+        }
+
         /// <summary>The view of the body of a group's first member, in the group's order, whose body is drawn (none in the hub view).</summary>
         public bool TryGetFirstOf(Entity group, [MaybeNullWhen(false)] out UnitView view)
         {
@@ -100,8 +162,7 @@ namespace Pit.Presentation.Units
 
             foreach (var member in _entityManager.GetBuffer<GroupMemberEntry>(group, isReadOnly: true))
             {
-                if (_entityManager.HasComponent<Fallen>(member.Character)
-                    && _views.TryGet(_entityManager.GetComponentData<Fallen>(member.Character).Body, out view))
+                if (TryGetBodyOf(member.Character, out _, out view))
                 {
                     return true;
                 }
@@ -132,8 +193,17 @@ namespace Pit.Presentation.Units
         public void Dispose()
         {
             _falling.Clear();
+            _rising.Clear();
             _fallen.Clear();
             _views.Dispose();
+        }
+
+        /// <summary>A group member's body and its view, while it is fallen and its body is drawn.</summary>
+        private bool TryGetBodyOf(Entity member, out Entity body, [MaybeNullWhen(false)] out UnitView view)
+        {
+            // Entity.Null for one that lives.
+            body = _entityManager.HasComponent<Fallen>(member) ? _entityManager.GetComponentData<Fallen>(member).Body : Entity.Null;
+            return _views.TryGet(body, out view);
         }
 
         private void Walk(EntityViewSet<UnitView> unitViews, bool isHelmetSwitched, float now)
@@ -189,6 +259,11 @@ namespace Pit.Presentation.Units
                         Style(view, character);
                         _animator.Animate(view, now);
                     }
+
+                    if (bodies[i].IsRising && !view.StandsAt.HasValue)
+                    {
+                        Raise(view, character, bodies[i].RiseTick, now);
+                    }
                 }
             }
         }
@@ -241,6 +316,27 @@ namespace Pit.Presentation.Units
             }
         }
 
+        /// <summary>
+        /// A body first seen getting up, its character standing in <paramref name="standsIn"/>: it takes the time left from now,
+        /// which is less than the ticks left when the newest one was seen a while ago (the watched location just changed).
+        /// </summary>
+        private void Raise(UnitView view, Entity character, uint standsIn, float now)
+        {
+            uint ticks = standsIn > _clock.Tick ? standsIn - _clock.Tick : 0u;
+            _animator.Rise(view, now + _clock.SecondsOf(ticks) - _clock.Alpha(now) * _clock.SecondsOf(1u));
+            _rising.Add((character, standsIn, view));
+        }
+
+        /// <summary>What the drawn frame of the body takes up in the view root's space, mirrored as it is drawn.</summary>
+        private Rect BoundsOf(UnitView view)
+        {
+            var bounds = view.Body.sprite.bounds;
+            var scale = view.Layers.localScale;
+            var first = view.Position + Vector3.Scale(bounds.min, scale);
+            var second = view.Position + Vector3.Scale(bounds.max, scale);
+            return Rect.MinMaxRect(Mathf.Min(first.x, second.x), first.y, Mathf.Max(first.x, second.x), second.y);
+        }
+
         /// <summary>Styled as its character (no off hand): see <see cref="UnitStyler"/>.</summary>
         private void Style(UnitView view, Entity character)
         {
@@ -275,7 +371,10 @@ namespace Pit.Presentation.Units
             return !drawn.Equals(look);
         }
 
-        /// <summary>Plays the falling bodies' die clips; a body that reached the last frame lies still from then on.</summary>
+        /// <summary>
+        /// Plays the die clips of the bodies that fall, one that reached the last frame lying still from then on, and of those that
+        /// get up.
+        /// </summary>
         private void Animate(float now)
         {
             for (int i = _falling.Count - 1; i >= 0; i--)
@@ -286,6 +385,11 @@ namespace Pit.Presentation.Units
                 {
                     RemoveFallingAt(i);
                 }
+            }
+
+            foreach (var rising in _rising)
+            {
+                _animator.Animate(rising.View, now);
             }
         }
 
@@ -302,6 +406,14 @@ namespace Pit.Presentation.Units
             if (falling >= 0)
             {
                 RemoveFallingAt(falling);
+            }
+
+            for (int i = _rising.Count - 1; i >= 0; i--)
+            {
+                if (_rising[i].View == view)
+                {
+                    _rising.RemoveAt(i);
+                }
             }
         }
 

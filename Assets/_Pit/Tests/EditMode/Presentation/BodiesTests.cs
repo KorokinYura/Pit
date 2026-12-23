@@ -26,6 +26,7 @@ namespace Pit.Tests.Presentation
     {
         // TestConfig runs 10 ticks per second.
         private const float TickSeconds = 0.1f;
+        private const int RiseTicks = 10;
         private readonly EquipmentLayout _layout = default;
 
         private SimTestWorld _sim = null!;
@@ -366,6 +367,157 @@ namespace Pit.Tests.Presentation
             Assert.That(Vector3.Distance(_rig.Scene.CameraTarget.position, cameraPosition), Is.GreaterThan(0.5f), "the camera moved to the entry");
         }
 
+        /// <summary>
+        /// The fall played backward at its own speed, ending as the unit appears: the body lies on until then, passes every
+        /// frame and is upright (the first one) when it stands.
+        /// </summary>
+        [Test]
+        public void RisingBody_PlaysDieBackward()
+        {
+            Kill(_hero);
+            float start = Raise(_hero);
+            var view = BodyView(BodyOf(_hero));
+            var die = HeroBody().Die;
+            float frame = 1f / die.FramesPerSecond;
+            float stands = start + RiseTicks * TickSeconds;
+            float dieSeconds = die.Frames.Length * frame;
+            Assert.That(dieSeconds, Is.LessThan(stands - start), "precondition: the fall is shorter than the rise");
+            int last = die.Frames.Length - 1;
+
+            Assert.That(view.Body.sprite, Is.SameAs(die.Frames[last]), "it lies");
+            DrawAt(stands - dieSeconds - 0.01f);
+            Assert.That(view.Body.sprite, Is.SameAs(die.Frames[last]), "still");
+            for (int i = last; i >= 0; i--)
+            {
+                DrawAt(stands - (i + 0.5f) * frame);
+                Assert.That(view.Body.sprite, Is.SameAs(die.Frames[i]), $"frame {i}");
+            }
+
+            DrawAt(stands + 0.5f);
+            Assert.That(view.Body.sprite, Is.SameAs(die.Frames[0]), "a late tick: it holds the first");
+            Assert.That(view.Shadow.enabled, Is.False);
+            Assert.That(_frame.Bodies.Count, Is.EqualTo(1));
+        }
+
+        /// <summary>One raised while it still falls (a scroll at once): the fall ends first.</summary>
+        [Test]
+        public void RaisedWhileFalling_FallsOn_ThenGetsUp()
+        {
+            float diedAt = Kill(_hero);
+            var view = BodyView(BodyOf(_hero));
+            var die = HeroBody().Die;
+            float frame = 1f / die.FramesPerSecond;
+
+            _sim.Queue(new ReviveRequest { Character = _hero, Percent = 30 });
+            _sim.Tick();
+            float raisedAt = diedAt + 0.5f * frame;
+            DrawAt(raisedAt);
+            Assert.That(_frame.Bodies.RisingCount, Is.EqualTo(1), "precondition: raised");
+            Assert.That(view.Body.sprite, Is.SameAs(die.Frames[0]), "falling on");
+            DrawAt(diedAt + 1.5f * frame);
+            Assert.That(view.Body.sprite, Is.SameAs(die.Frames[1]));
+
+            DrawAt(raisedAt + RiseTicks * TickSeconds - 0.5f * frame);
+            Assert.That(view.Body.sprite, Is.SameAs(die.Frames[0]), "up again");
+            Assert.That(_frame.Bodies.FallingCount, Is.Zero);
+        }
+
+        /// <summary>In the frame of its tick the unit takes the body's place: neither both nor none, and it looks the same way.</summary>
+        [Test]
+        public void RiseEnds_UnitStandsSameFacing()
+        {
+            StepHero(new float2(-0.5f, 0f), 3);
+            Kill(_hero);
+            float start = Raise(_hero);
+            var body = BodyView(BodyOf(_hero));
+            var place = body.Position;
+            Assert.That(body.Facing, Is.EqualTo(Facing.Left), "precondition: it fell facing left");
+
+            StandUp(start);
+
+            var unit = UnitView(_hero);
+            Assert.That(unit.Facing, Is.EqualTo(Facing.Left));
+            Assert.That(unit.Layers.localScale.x, Is.EqualTo(-1f));
+            Assert.That(unit.Clip, Is.EqualTo(UnitClip.Idle));
+            Assert.That(Vector3.Distance(unit.Position, place), Is.LessThan(1e-3f), "where the body lay");
+            Assert.That(unit.Shadow.enabled, Is.True);
+            Assert.That((_frame.Bodies.Count, _frame.Bodies.RisingCount), Is.EqualTo((0, 0)));
+            Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count), "drawn once");
+        }
+
+        /// <summary>Its unit comes in at the entry, as any that rejoins.</summary>
+        [Test]
+        public void RejoinDuringRise_BodyGone()
+        {
+            StepHero(new float2(-0.5f, 0f), 3);
+            Kill(_hero);
+            float start = Raise(_hero);
+            var view = BodyView(BodyOf(_hero));
+            DrawAt(start + 0.8f * RiseTicks * TickSeconds);
+
+            _sim.Rejoin(_group);
+            DrawAt(start + 0.9f * RiseTicks * TickSeconds);
+
+            Assert.That((_frame.Bodies.Count, _frame.Bodies.RisingCount), Is.EqualTo((0, 0)));
+            Assert.That(view.Root.activeSelf, Is.False);
+            Assert.That(view.Shadow.enabled, Is.True, "whole again in the pool");
+            Assert.That(UnitView(_hero).Facing, Is.EqualTo(Facing.Right));
+
+            // The next body, in the same view, lies still.
+            Kill(_other);
+            DrawAtAlpha(1f);
+            Assert.That(BodyView(BodyOf(_other)), Is.SameAs(view), "precondition: the same view");
+            var frames = _rig.ShippedBodyOf(_sim, _other).Die.Frames;
+            Assert.That(view.Body.sprite, Is.SameAs(frames[frames.Length - 1]));
+        }
+
+        /// <summary>The player looks at the location only as the member gets up, some time after the newest tick.</summary>
+        [TestCase(0f)]
+        [TestCase(0.6f)]
+        public void FirstSeenRising_RightFrame(float alpha)
+        {
+            var strangers = _sim.CreateGroup(_sim.Hire("stranger", "warrior"));
+            _sim.SendGroup(strangers, "cellar");
+            _sim.Observe(strangers);
+            DrawAtAlpha(1f);
+            Kill(_hero);
+            _sim.Queue(new ReviveRequest { Character = _hero, Percent = 30 });
+            const int left = 3;
+            // Handled in the first of them.
+            _sim.Tick(1 + RiseTicks - left);
+            // A frame of the other location sees the tick first.
+            _now += 1f;
+            _frame.Observe(_now);
+            float seenAt = _now;
+            _sim.SetSingleton(new ObservedGroup { Group = _group });
+
+            DrawAt(seenAt + alpha * TickSeconds);
+
+            var view = BodyView(BodyOf(_hero));
+            var die = HeroBody().Die;
+            Assert.That(_sim.EntityManager.GetComponentData<FallenBody>(BodyOf(_hero)).RiseTick, Is.EqualTo(_sim.CurrentTick + left), "precondition");
+            float secondsLeft = (left - alpha) * TickSeconds;
+            Assert.That(view.Body.sprite, Is.SameAs(die.Frames[Mathf.FloorToInt(secondsLeft * die.FramesPerSecond)]));
+        }
+
+        [Test]
+        public void Sync_BodyRising_NoAllocation()
+        {
+            Kill(_hero);
+            float start = Raise(_hero);
+            Assert.That(_frame.Bodies.RisingCount, Is.EqualTo(1), "precondition");
+
+            for (int i = 1; i < RiseTicks; i++)
+            {
+                _sim.Tick();
+                _now = start + i * TickSeconds;
+                _frame.Observe(_now);
+                Assert.That(() => _frame.Sync(_now), Is.Not.AllocatingGCMemory());
+            }
+
+            Assert.That(_frame.Bodies.RisingCount, Is.EqualTo(1), "it was getting up all the while");
+        }
+
         [Test]
         public void Sync_BodiesLying_NoAllocation()
         {
@@ -421,6 +573,28 @@ namespace Pit.Tests.Presentation
             float diedAt = _now + 1f;
             DrawAt(diedAt);
             return diedAt;
+        }
+
+        /// <summary>A dead character, lying still, starts to get up in the next tick; that tick's first frame, its time.</summary>
+        private float Raise(Entity character)
+        {
+            DrawAt(_now + 10f);
+            _sim.Queue(new ReviveRequest { Character = character, Percent = 30 });
+            _sim.Tick();
+            float start = _now + 1f;
+            DrawAt(start);
+            Assert.That(_sim.EntityManager.GetComponentData<FallenBody>(BodyOf(character)).IsRising, Is.True, "precondition: it gets up");
+            return start;
+        }
+
+        /// <summary>The rest of a rise, a frame a tick, to the one its unit stands in.</summary>
+        private void StandUp(float start)
+        {
+            for (int i = 1; i <= RiseTicks; i++)
+            {
+                _sim.Tick();
+                DrawAt(start + i * TickSeconds);
+            }
         }
 
         /// <summary>The selection and the camera after the frame's views, in the loop's order.</summary>

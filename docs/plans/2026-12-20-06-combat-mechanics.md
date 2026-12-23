@@ -1203,23 +1203,25 @@ Every code task's Step 3 is the same: the affected EditMode tests green in the o
 - [ ] **Step 3:** The affected tests and checks.
 - [ ] **Step 4:** `docs/design/combat.md` (Autobattle), `characters-and-progression.md` (Death: autobattle sees a body), `interface-and-graphics.md` (Controls: a consumable used on a body), `skills.md`, `items-and-enhancement.md`, `economy.md` if it lists the store. Commit `feat: raising by hand and on autobattle, the resurrection scroll`.
 
-### Task 5: rising on the screen, a body under the cursor
+### Task 5: rising on the screen, a body under the cursor, the taunt's wave on the ground
 
 **Reviewers:** architecture, performance, ui
 **Read:** design character-graphics.md (Dead characters' bodies), interface-and-graphics.md (Controls, hit effects); architecture presentation-units-and-world.md, presentation-input-and-settings.md; guidelines presentation-rules, testing
 
 **Files:**
-- Modify: `Presentation/Units/Bodies.cs`, `UnitAnimator.cs`, `ClipPlayer.cs`, `UnitViews.cs` (a raiser turns to the body), `Hits/CombatEvents.cs`, `Hits/HitEffects.cs`, `PresentationConfig` (`RiseClip`), `Presentation/Input/WorldInput.cs`, `WorldPointer.cs`, `PointerHit.cs`, `Aiming.cs` (`AimAtEnemy` names bodies too, so it becomes `AimAtUnit`, and takes an item's skill through `ContentBlob.UsedSkill`), `UI/BottomBar/BottomBarController.cs` (its caller), `Tests/PlayMode/ScreenshotTour.cs`.
-- Test: `Presentation/BodiesTests.cs`, `HitEffectsTests.cs`, the input tests.
+- Modify: `Presentation/Units/Bodies.cs`, `UnitAnimator.cs`, `ClipPlayer.cs`, `UnitViews.cs` (a raiser turns to the body), `Hits/CombatEvents.cs`, `Hits/HitEffects.cs`, `HitEffectClips.cs` (`Rise`, with the other lights in `PresentationConfig.HitEffects`), `ContentAssets/SkillAsset.cs` (`IsAreaOnGround`), `ContentAssetIndex.cs`, `Presentation/Input/WorldPointer.cs` (`TryPickBody`, apart from `Pick`, so `PointerHit` and `WorldInput` stay as they are), `Aiming.cs` (`AimAtEnemy` names bodies too, so it becomes `AimAtUnit`, and takes an item's skill through `ContentBlob.UsedSkill`), `UI/BottomBar/BottomBarController.cs` (its caller), `Tests/PlayMode/ScreenshotTour.cs`.
+- Content: `taunt` (`IsAreaOnGround`), the config's `Rise` clip.
+- Test: `Presentation/BodiesTests.cs`, `HitEffectsTests.cs`, `CombatEventsTests.cs`, `ClipPlayerTests.cs`, `UnitViewsTests.cs`, `AimingTests.cs`, `Content/HitArtImportTests.cs`, `ContentUiFieldsTests.cs`.
 
 **Interfaces:**
 - Consumes: `FallenBody.RiseTick`, `RiseEvent`, `AimKind.Unit` with a fallen member.
-- Produces: a rising body plays its die clip backward so that it stands when the unit appears, which then faces as the body did, without a blink between the two; `RiseClip` plays once at the body's place on a `RiseEvent`. A press of a slot with a `FallenAlly` skill or scroll sends the body whose drawn bounds hold the cursor (the front one of several, the watched group's only). Bodies still can't be selected or clicked otherwise.
+- Produces: a rising body plays its die clip backward so that it stands when the unit appears, which then faces as the body did, without a blink between the two; the clip `Rise` plays once at the body's place on a `RiseEvent`. A press of a slot with a `FallenAlly` skill or scroll sends the body whose drawn bounds hold the cursor (the front one of several, the watched group's only, none that already gets up). Bodies still can't be selected or clicked otherwise.
+- The taunt's wave lies on the ground, under loot, shadows, units and bodies (Yura, 2026-12-23): a skill's area with the presentation field `IsAreaOnGround` (off by default) is drawn on `GroundLayer` at `AimOrder`; no order is added or renumbered. The other areas stay over the units.
 
-- [ ] **Step 1: Write the failing tests:** `RisingBody_PlaysDieBackward`, `RiseEnds_UnitStandsSameFacing`, `RejoinDuringRise_BodyGone`, `RiseClip_AtBody`, `FirstSeenRising_RightFrame`, `CursorOnBody_NamesMember`, `CursorOnBody_ScrollSlot_NamesMember`, `CursorOnOtherGroupsBody_None`, `Raiser_TurnsToBody`.
+- [ ] **Step 1: Write the failing tests:** `RisingBody_PlaysDieBackward`, `RiseEnds_UnitStandsSameFacing`, `RejoinDuringRise_BodyGone`, `RiseClip_AtBody`, `FirstSeenRising_RightFrame`, `CursorOnBody_NamesMember`, `CursorOnBody_ScrollSlot_NamesMember`, `CursorOnOtherGroupsBody_None`, `Raiser_TurnsToBody`; `RaisedWhileFalling_FallsOn_ThenGetsUp`, `CursorOnRisingBody_NamesTheOneBehind`, `AreaOnGround_UnderLootAndUnits`, `PooledView_ItsOwnLayerEachTime`, `TauntWave_OnTheGround_NoOther`.
 - [ ] **Step 2:** Implement as above; a tour stop with a member getting up.
 - [ ] **Step 3:** The affected tests and checks.
-- [ ] **Step 4:** `docs/design/character-graphics.md`, `interface-and-graphics.md`; `presentation-units-and-world.md`. Commit `feat: rising on the screen`.
+- [ ] **Step 4:** `docs/design/character-graphics.md`, `interface-and-graphics.md`, `combat.md`, `characters-and-progression.md`; `presentation-units-and-world.md`, `presentation-input-and-settings.md`, the guidelines. Commit `feat: rising on the screen`.
 
 ### Task 6: the healer's first version
 

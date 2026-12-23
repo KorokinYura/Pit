@@ -44,6 +44,7 @@ MonoBehaviour:
     - {fileID: 2625971845111044573, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
     FramesPerSecond: 20
   ConeClips: []
+  IsAreaOnGround: 1
   Effect: {fileID: 11400000, guid: 623e661b37f2a7545928944e0e1a05f3, type: 2}
   EffectChancePermille: 1000
   HealPercent: 0

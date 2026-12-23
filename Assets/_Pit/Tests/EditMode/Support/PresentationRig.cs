@@ -218,6 +218,7 @@ namespace Pit.Tests.Support
                 BloodCrit = CreateClip(10, HitFramesPerSecond),
                 Dust = CreateClip(8, HitFramesPerSecond),
                 Heal = CreateClip(18, HitFramesPerSecond),
+                Rise = CreateClip(20, HitFramesPerSecond),
             };
             Config.HitEffectOrder = -3;
             Config.HitHeightShare = 0.45f;

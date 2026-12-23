@@ -227,6 +227,9 @@ namespace Pit.Presentation
             return null;
         }
 
+        /// <summary>Whether the clip of the skill's area lies on the ground, under the units (<see cref="SkillAsset.IsAreaOnGround"/>); false for an unknown id.</summary>
+        public bool IsAreaOnGround(ContentId id) => _skills.TryGetValue(id, out var skill) && skill.IsAreaOnGround;
+
         /// <summary>
         /// The clip a cone of the skill plays that points this way; null as for <see cref="AreaClip"/>, and for a skill with
         /// clips for some of the ways only.

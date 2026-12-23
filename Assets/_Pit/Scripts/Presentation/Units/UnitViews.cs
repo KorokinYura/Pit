@@ -35,7 +35,7 @@ namespace Pit.Presentation.Units
     /// changed since the last sync, or when the helmet setting changed (<see cref="UnitStyler.ShowsHelmets"/>).
     /// Reads the world only: one read-only query (each character's group, GroupMember, for picking, its class,
     /// Character, or enemy definition, EnemyUnit, for its look, its Appearance, its EquipmentSlot buffer, its ActiveEffect
-    /// buffer and its Swing read from the same chunks) and the target's position at a swing's start.
+    /// buffer and its Swing read from the same chunks) and, at a swing's start, the target's position, a dead member's body's.
     /// </summary>
     public sealed class UnitViews : IDisposable
     {
@@ -131,6 +131,15 @@ namespace Pit.Presentation.Units
 
             viewPosition = default;
             return false;
+        }
+
+        /// <summary>
+        /// The dead member of the watched group whose drawn body holds a point of the view root's space
+        /// (<see cref="Bodies.TryPick"/>); for a press, not for every frame.
+        /// </summary>
+        public bool TryPickBody(Vector2 viewPoint, out Entity character)
+        {
+            return _bodies.TryPick(viewPoint, out character);
         }
 
         /// <summary>The view drawn for a unit this frame, if it has one.</summary>
@@ -272,7 +281,7 @@ namespace Pit.Presentation.Units
 
                     if (isNew)
                     {
-                        Start(view, entity.Index, position, now);
+                        Start(view, entity, position, now);
                     }
                     else if (isTick)
                     {
@@ -322,15 +331,16 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// A view just taken for a unit (styled): standing at the newest position, facing right, idle (its loop phase from
-        /// the entity index).
+        /// A view just taken for a unit (styled): standing at the newest position, facing right, or as its body did when it
+        /// just got up from it, idle (its loop phase from the entity index).
         /// </summary>
-        private void Start(UnitView view, int entityIndex, float2 position, float now)
+        private void Start(UnitView view, Entity unit, float2 position, float now)
         {
             view.Previous = position;
             view.Current = position;
             view.Tick = _clock.Tick;
-            _animator.Begin(view, entityIndex, now);
+            var facing = _bodies.TryGetStanding(unit, out var body) ? body.Facing : Facing.Right;
+            _animator.Begin(view, unit.Index, facing, now);
         }
 
         /// <summary>
@@ -352,13 +362,14 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// A swing seen for the first time: the attack clip from the swing's start (seconds of ticks already past), facing
-        /// the target's newest position (none for a swing without a target, or with one gone: the facing is kept), or along
-        /// the swing's direction (a cone's, wherever its target went between two hits, or toward the place it was aimed at).
+        /// the target's newest position, a dead member's body for a skill that raises it (none for a swing without a target, or
+        /// with one gone: the facing is kept), or along the swing's direction (a cone's, wherever its target went between two
+        /// hits, or toward the place it was aimed at).
         /// </summary>
         private void StartAttack(UnitView view, in Swing swing, float2 position, float now, ViewAxes axes)
         {
             var toTarget = Vector2.zero;
-            var target = swing.Target;
+            var target = PlacedAs(swing.Target);
             if (!swing.Direction.Equals(float2.zero))
             {
                 toTarget = axes.ToView(swing.Direction);
@@ -373,6 +384,13 @@ namespace Pit.Presentation.Units
             float secondsToImpact = _clock.SecondsOf(swing.ImpactTick - swing.StartTick);
             float elapsed = _clock.SecondsOf(_clock.Tick - swing.StartTick);
             _animator.Swing(view, swing.StartTick, swing.ImpactTick, toTarget, secondsToImpact, elapsed, now);
+        }
+
+        /// <summary>The entity that stands or lies where the target is: a fallen character's body, else the target itself.</summary>
+        private Entity PlacedAs(Entity target)
+        {
+            bool isFallen = _entityManager.HasComponent<Fallen>(target) && _entityManager.IsComponentEnabled<Fallen>(target);
+            return isFallen ? _entityManager.GetComponentData<Fallen>(target).Body : target;
         }
 
         /// <summary>
