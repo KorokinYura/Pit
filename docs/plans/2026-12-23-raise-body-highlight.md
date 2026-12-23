@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`.
 
-**Status:** agreed with Yura (2026-12-23), built the same day on `raise-body-highlight`; the PR waits for Yura.
+**Status:** agreed with Yura (2026-12-23). Task 1 is built (PR #86, not merged). Yura saw its pictures and changed it the same day: a yellow outline instead of the light (Task 2), and the skill or the scroll is pressed first, the body picked after it (Task 3). Where they differ, Tasks 2 and 3 replace what Task 1 and the Decisions say. The same choice of a target for skills on one enemy and for the heal is a PR of its own after this one.
 
 **Goal:** before the player presses the key of a resurrection or its scroll, the game shows whom the press raises, and two bodies side by side can be told apart by the cursor.
 
@@ -58,3 +58,58 @@
 - [ ] **Step 5:** docs, then one commit.
 
 Reviewers: architecture, ui, performance; design for the doc.
+
+---
+
+## Yura's change (2026-12-23)
+
+**[Yura]** A yellow outline, not a glow of the body itself. First the skill or the scroll is pressed, and only then does the body under the cursor light up. The same key pressed again uses the skill at once.
+
+Decisions **[builder]**:
+
+- **The outline** is copies of the view's visible layers in one flat color, moved one art pixel each way, under all the layers of the view. Copies, not a shader over the figure: the tight mesh has no room for an outline, and copies of all layers together give the gear and the body one common outline. The figure keeps its own colors, and a hit's flash and the outline don't touch each other.
+- **One aiming, two kinds.** A skill on a place is aimed as before. A skill on a unit goes through the same `Aiming`: one at a time, the slot's frame, the right click, `Esc` and every ending are the same.
+- **Only the pressed slot counts**: its reach, not the longest on the bar. `RaiseReach`'s walk over the bar goes.
+- **A named target is binding.** A use by hand waits for the swing to end. If the named member can't be raised or reached by then, the use is refused with a reason and spends no mana, cooldown or item; no other body is taken in its place. A use that names nobody takes the nearest, as before.
+- **A click that names nobody in reach** (the ground, another unit, a body out of range) sends nothing, says why, and the aiming goes on, as on a red place.
+- **The same slot again** names the body under the cursor if this slot can reach it, else nobody, and is used at once. Over the UI it names nobody, so a second click on the slot works too.
+- **With no body of the group lying here** the press doesn't aim: it is sent, and the simulation says that there is nobody to raise.
+
+### Task 2: The yellow outline
+
+**Files:**
+- Create `Assets/_Pit/Scripts/Presentation/Units/UnitOutline.cs`: `public void Show(UnitView view)` (called every frame while shown, after the views' sync), `public void Hide()`, `Dispose()`. It outlines one view at a time and reuses its renderers. It knows nothing of bodies: a lying body, a layered character and an enemy's single sheet all work.
+- Modify `RaiseHighlight.cs`: the outline replaces the material, `TakeLight` and the flash rule. The name and the pick stay.
+- Modify `PresentationConfig.cs` and its asset: `RaiseHighlightColor` and `RaiseHighlightShare` become `TargetOutlineColor` (255, 214, 64) and `TargetOutlineWidth` (art pixels, 1), with tooltips; `PresentationInstaller.cs`. `FlashMaterials.cs`: what only the light needed goes back to private.
+- Docs: `docs/design/interface-and-graphics.md`, `docs/architecture/presentation-units-and-world.md`, and every other mention of the light.
+
+**Requirements:** the copies follow the frame, the mirroring, the hidden layers, the alpha and the recoil of the layers they copy; they sort inside the view's own sorting group under the body, so a prop in front covers them too; they are gone before the view goes to its pool or is destroyed; a frame in which nothing changed writes nothing and allocates nothing. Four directions; eight only if the picture shows broken corners.
+
+- [ ] **Step 1: failing tests**, `UnitOutlineTests`: one copy per direction and visible layer, one art pixel out; one flat color whatever the layer's tint; under every layer; the next frame's sprite and a mirrored view followed; a gear layer shown or hidden meanwhile; a view with only a body layer; another view shown takes the copies over; `Hide` leaves the view as it was; the view destroyed while outlined; an unchanged frame allocates nothing. `RaiseHighlightTests` changes to the outline: the body keeps its own material, also during a flash.
+- [ ] **Step 2:** implement; green when Unity is free; `tools/format.ps1`; no analyzer warnings.
+- [ ] **Step 3:** docs, then one commit.
+
+Reviewers: architecture, ui, performance.
+
+### Task 3: The skill first, then the body
+
+**Files:**
+- Modify `Presentation/Input/Aiming.cs`: `IsAimed(slot)` is true also for a slot, a skill's or an item's, that raises; what is aimed is a place or a unit; the strike on a unit sends `AimKind.Unit`, or `AimKind.None` for the second press with nobody named.
+- Create `Presentation/Input/AimedUnitReader.cs`, the twin of `AimedPlaceReader`: whom the aimed slot names at a screen point, and why nobody (nothing there, out of range). It takes over what is left of `RaiseReach.cs`, which goes: the reach of the aimed slot by `CombatRules.ReachOf` from the simulated positions.
+- Modify `AimedStrike.cs` (a click and the second press on a unit, the reasons through `Rejections`), `AimedPlaceReader.cs` (for a unit only the ring of the reach, no area; the drawing with it), `UI/BottomBar/BottomBarController.cs` (`UseSlot`; the aiming ends also when the item is gone), `PlayerOrders.cs` only where its comments need it.
+- Rename `RaiseHighlight` to `AimedUnitHighlight` (`git mv`, with its tests): it shows whom `AimedUnitReader` names while a unit is aimed, and nothing without aiming.
+- Modify `Pit.Sim`: `RaiseTargets.PickByHand` and `ManualOrders.TryHandUse`: a named member is binding; a refusal reason of its own beside `HandUseRefusal.NobodyToRaise`. `SkillAim`'s summary.
+- Modify the screenshot tour's stop: the slot is pressed first.
+- Docs: `docs/design/interface-and-graphics.md` (Controls: Aimed by hand; a skill on a dead member's body; the rule of the longer reach goes), `characters-and-progression.md`, `character-graphics.md`, `docs/architecture/presentation-input-and-settings.md`, `presentation-units-and-world.md`, the row in `docs/plans/roadmap.md`. Yura's decisions as **[Yura, 2026-12-23]**, ours as **[builder]**.
+
+- [ ] **Step 1: failing tests**
+  - Simulation: a named member that got up, was raised by another use or left the range during the swing: refused with the reason, no mana, cooldown or item spent, and the nearer body beside it not raised; a named member in range raised although another is nearer; nobody named: the nearest, as before.
+  - Aiming and bar: the first press of the skill and of the scroll starts the aiming and sends nothing; a left click on a body in reach raises that one and ends the aiming; a click on the ground, on a living unit and on a body out of range sends nothing, gives no walk, attack or selection, says why and keeps the aiming; the right click and `Esc` call it off; the second press takes the body under the cursor, else nobody, also over the UI; with no body lying here the first press is sent; the last scroll used up elsewhere ends the aiming; a place skill pressed meanwhile takes the aiming over, and back; Fireball and Cleave as before.
+  - Highlight: nothing before the press; the outline and the name on the body this slot reaches; with the skill and the scroll on the bar a body between the reaches is outlined for the skill and not for the scroll; gone when the aiming ends.
+  - The outlined member is the one a real click raises, at both edges of each reach.
+  - `ReadOnlyPresentationTests`: the reader joins.
+- [ ] **Step 2:** implement; the affected EditMode tests green, no analyzer warnings, `tools/format.ps1`.
+- [ ] **Step 3:** the tour's pictures: aiming on, the outline and the name on one of two bodies, behind and in front; the default zoom.
+- [ ] **Step 4:** docs, then one commit.
+
+Reviewers: architecture, ui, design.
