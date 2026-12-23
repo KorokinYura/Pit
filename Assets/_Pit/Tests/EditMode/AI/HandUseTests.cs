@@ -1100,12 +1100,142 @@ namespace Pit.Tests.AI
             return new SimStateHasher().Hash(sim);
         }
 
+        /// <summary>The body the player pointed at is raised, though another lies nearer; one out of range gives way to the nearest.</summary>
+        [TestCase(5.5f, true)]
+        [TestCase(8.5f, false)]
+        public void HandUse_NamedBody(float x, bool isNamedRaised)
+        {
+            using var sim = HandUseWorld(RaisingContent());
+            var (raiser, near, named) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(x, 1.5f));
+
+            Click(sim, raiser, Slot, new SkillAim { Kind = AimKind.Unit, Unit = named });
+            sim.Tick();
+
+            AssertUsedNow(sim, raiser, ReviveContent.Resurrection);
+            Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(isNamedRaised ? named : near));
+        }
+
+        /// <summary>Without a body named the nearest one is raised, neither the group's first nor the lowest id.</summary>
+        [Test]
+        public void HandUse_NearestBody()
+        {
+            using var sim = HandUseWorld(RaisingContent());
+            var (raiser, _, nearest) = RaiserAndTwoDead(sim, new float2(5.5f, 1.5f), new float2(2.5f, 1.5f));
+
+            Click(sim, raiser, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, raiser, ReviveContent.Resurrection);
+            Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(nearest));
+        }
+
+        /// <summary>Another member raises the nearest body: the farther free one is taken.</summary>
+        [Test]
+        public void HandUse_NearestBeingRaised_FreeOneTaken()
+        {
+            using var sim = HandUseWorld(RaisingContent());
+            var (raiser, near, free) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(5.5f, 1.5f));
+            StartRaising(sim, "friend", near);
+
+            Click(sim, raiser, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, raiser, ReviveContent.Resurrection);
+            Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(free));
+        }
+
+        /// <summary>Every body in range is being raised: the nearest of them, neither the first nor the lowest id.</summary>
+        [Test]
+        public void HandUse_AllBeingRaised_NearestTaken()
+        {
+            using var sim = HandUseWorld(RaisingContent());
+            var (raiser, farther, nearest) = RaiserAndTwoDead(sim, new float2(5.5f, 1.5f), new float2(2.5f, 1.5f));
+            StartRaising(sim, "friend", farther);
+            StartRaising(sim, "other friend", nearest);
+
+            Click(sim, raiser, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, raiser, ReviveContent.Resurrection);
+            Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(nearest));
+        }
+
+        /// <summary>The body the player names is taken though another member raises it and a free one lies there.</summary>
+        [Test]
+        public void HandUse_NamedBodyBeingRaised_StillTaken()
+        {
+            using var sim = HandUseWorld(RaisingContent());
+            var (raiser, _, named) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(5.5f, 1.5f));
+            StartRaising(sim, "friend", named);
+
+            Click(sim, raiser, Slot, new SkillAim { Kind = AimKind.Unit, Unit = named });
+            sim.Tick();
+
+            AssertUsedNow(sim, raiser, ReviveContent.Resurrection);
+            Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(named));
+        }
+
+        /// <summary>The bodies lie out of range: refused with the reason, nothing spent, and nobody walks there.</summary>
+        [Test]
+        public void HandUse_NoBody_SaysSo()
+        {
+            using var sim = HandUseWorld(RaisingContent());
+            var (raiser, _, _) = RaiserAndTwoDead(sim, new float2(8.5f, 1.5f), new float2(8.5f, 8.5f));
+            int mana = sim.EntityManager.GetComponentData<Mana>(raiser).Current;
+
+            Click(sim, raiser, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, raiser, "Nobody to raise in range.");
+            AssertNotUsed(sim, raiser, ReviveContent.Resurrection);
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(raiser).Current, Is.EqualTo(mana));
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(raiser), Is.False);
+        }
+
+        /// <summary>A scroll picks its target as the skill does: the named body, and one scroll goes.</summary>
+        [Test]
+        public void HandUse_Scroll_NamedBody_OneUsedUp()
+        {
+            using var sim = HandUseWorld(RaisingContent());
+            var (raiser, _, named) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(3.5f, 1.5f));
+            PutItem(sim, raiser, Slot, ReviveContent.Scroll);
+            sim.Give(raiser, ReviveContent.Scroll, 2);
+
+            Click(sim, raiser, Slot, new SkillAim { Kind = AimKind.Unit, Unit = named });
+            sim.Tick();
+
+            AssertUsedNow(sim, raiser, ReviveContent.ReadScroll);
+            Assert.That((SwingOf(sim, raiser).Target, sim.CountOf(raiser, ReviveContent.Scroll)), Is.EqualTo((named, 1)));
+        }
+
+        [Test]
+        public void Scroll_NoBody_KeptAndSaysSo()
+        {
+            using var sim = HandUseWorld(RaisingContent());
+            // Within the skill's 5 tiles, not within the scroll's 2.
+            var (raiser, _, _) = RaiserAndTwoDead(sim, new float2(4.5f, 1.5f), new float2(5.5f, 1.5f));
+            PutItem(sim, raiser, Slot, ReviveContent.Scroll);
+            sim.Give(raiser, ReviveContent.Scroll, 1);
+
+            Click(sim, raiser, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, raiser, "Nobody to raise in range.");
+            AssertNotUsed(sim, raiser, ReviveContent.ReadScroll);
+            Assert.That(sim.CountOf(raiser, ReviveContent.Scroll), Is.EqualTo(1));
+        }
+
         /// <summary>The test content and "mend", a skill that heals an ally within 3.</summary>
         private ContentDefinitions Content()
         {
             var content = new TestContent().Create();
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Ally, Range = 3f, CooldownTicks = 30, HealPercent = 10 });
             return content;
+        }
+
+        private ContentDefinitions RaisingContent()
+        {
+            return new ReviveContent().Add(Content());
         }
 
         /// <summary>The content with a battle cry that swings for SwingTicks.</summary>
@@ -1142,6 +1272,50 @@ namespace Pit.Tests.AI
             var hero = sim.Hire("hero", "warrior");
             Send(sim, "arena", hero, sim.Hire("friend", "warrior"));
             return hero;
+        }
+
+        /// <summary>
+        /// A hero at the arena's entry with the resurrection in <see cref="Slot"/>, and two dead members of its group whose bodies
+        /// lie at these places; the first has the lower id and the earlier place in the group. Two friends beside the hero know the
+        /// skill too and do nothing by themselves.
+        /// </summary>
+        private (Entity Raiser, Entity First, Entity Second) RaiserAndTwoDead(SimTestWorld sim, float2 firstPlace, float2 secondPlace)
+        {
+            var first = sim.Hire("first", "warrior");
+            var second = sim.Hire("second", "warrior");
+            var raiser = sim.Hire("raiser", "warrior");
+            var friends = new[] { sim.Hire("friend", "warrior"), sim.Hire("other friend", "warrior") };
+            // The test config allows 4.
+            sim.ActiveCharacterLimit = 5;
+            Send(sim, "arena", first, second, raiser, friends[0], friends[1]);
+            Assert.That(GroupOf(sim, raiser), Is.Not.EqualTo(Entity.Null), "precondition: the five are a group");
+            foreach (var hero in new[] { raiser, friends[0], friends[1] })
+            {
+                sim.SetKnownLevel(hero, ReviveContent.Resurrection, 1);
+                sim.Equip(hero, ReviveContent.Wand, 0);
+                PutSkill(sim, hero, Slot, ReviveContent.Resurrection);
+            }
+
+            sim.Teleport(first, firstPlace);
+            sim.Teleport(second, secondPlace);
+            sim.RequestDamage(first, 100000);
+            sim.RequestDamage(second, 100000);
+            sim.Tick();
+            sim.Teleport(raiser, new float2(1.5f, 1.5f));
+            sim.Teleport(friends[0], new float2(1.5f, 2.5f));
+            sim.Teleport(friends[1], new float2(1.5f, 3.5f));
+            Assert.That(new[] { first, second }.All(hero => sim.EntityManager.IsComponentEnabled<Fallen>(hero)), Is.True, "precondition: both dead");
+            return (raiser, first, second);
+        }
+
+        /// <summary>One of <see cref="RaiserAndTwoDead"/>'s friends starts to raise the dead member.</summary>
+        private void StartRaising(SimTestWorld sim, string friend, Entity dead)
+        {
+            var hero = sim.FindCharacter(friend);
+            Click(sim, hero, Slot, new SkillAim { Kind = AimKind.Unit, Unit = dead });
+            sim.Tick();
+            AssertUsedNow(sim, hero, ReviveContent.Resurrection);
+            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(dead), "precondition: it raises that one");
         }
 
         /// <summary>
@@ -1203,10 +1377,10 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>Queues the use of the slot as the player sees it now.</summary>
-        private void Click(SimTestWorld sim, Entity character, int slot)
+        private void Click(SimTestWorld sim, Entity character, int slot, SkillAim aim = default)
         {
             var seen = sim.EntityManager.GetBuffer<SkillBarSlot>(character)[slot];
-            sim.Queue(new UseSkillBarSlotRequest { Character = character, Slot = slot, SkillId = seen.SkillId, ItemId = seen.ItemId });
+            sim.Queue(new UseSkillBarSlotRequest { Character = character, Slot = slot, SkillId = seen.SkillId, ItemId = seen.ItemId, Aim = aim });
         }
 
         /// <summary>

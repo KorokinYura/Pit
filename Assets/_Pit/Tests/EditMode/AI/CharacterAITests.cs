@@ -728,7 +728,7 @@ namespace Pit.Tests.AI
 
             sim.Tick();
 
-            Assert.That(sim.EntityManager.GetComponentData<DroppedTarget>(hero).Enemies.Length, Is.EqualTo(DroppedTarget.Capacity), "precondition: four dropped");
+            Assert.That(sim.EntityManager.GetComponentData<DroppedTarget>(hero).Entries.Length, Is.EqualTo(DroppedTarget.Capacity), "precondition: four dropped");
             Assert.That(MoveTarget(sim, hero), Is.EqualTo(Position(sim, reachable)));
         }
 
@@ -755,9 +755,9 @@ namespace Pit.Tests.AI
 
             sim.Tick();
 
-            var dropped = sim.EntityManager.GetComponentData<DroppedTarget>(hero).Enemies;
+            var dropped = sim.EntityManager.GetComponentData<DroppedTarget>(hero).Entries;
             Assert.That(dropped.Length, Is.EqualTo(1));
-            Assert.That(dropped[0].Enemy, Is.EqualTo(rat));
+            Assert.That(dropped[0].Target, Is.EqualTo(rat));
         }
 
         /// <summary>A dropped rat that comes within basic attack range is still fought (it hits back in melee).</summary>

@@ -504,7 +504,7 @@ namespace Pit.UI.Common
             return ((long)effect.Value << 32) | (uint)powerPercent;
         }
 
-        /// <param name="isUse">A consumable's use: no damage and no reach.</param>
+        /// <param name="isUse">A consumable's use: no damage, and no reach but of one that raises the dead.</param>
         /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
         /// <param name="bonus">Added to the skill's hits and area.</param>
@@ -536,7 +536,7 @@ namespace Pit.UI.Common
         /// deal it), heal, mana restore, resurrection, effect (at the level's strength), reach, that it is aimed by hand, then for
         /// a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's modifiers.
         /// </summary>
-        /// <param name="isUse">A consumable's use: no damage and no reach.</param>
+        /// <param name="isUse">A consumable's use: no damage, and no reach but of one that raises the dead.</param>
         /// <param name="isWhole">
         /// With what no level changes: a shot's words, an area, several hits without damage, the range or radius, that it is
         /// aimed, that a toggle stays on, and an effect's duration and chance. False for a next level's lines.
@@ -589,7 +589,8 @@ namespace Pit.UI.Common
                 AppendEffectLine(ref blob.Effects[effect], skill.EffectChancePermille, level.EffectPowerPercent, isWhole);
             }
 
-            if (isWhole && !isUse)
+            // The user of what raises the dead goes to the body, so a consumable names that range too.
+            if (isWhole && (!isUse || skill.Target == SkillTarget.FallenAlly))
             {
                 AppendReach(ref skill, shotRange);
                 if (skill.IsAimed)

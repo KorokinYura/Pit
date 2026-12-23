@@ -142,7 +142,7 @@ namespace Pit.Authoring
         [Tooltip("A member walking back to its leader stops this far from it (edge distance). At most RegroupDistance.")]
         public float RegroupStopDistance = 2f;
         [Min(1)]
-        [Tooltip("A character on autobattle whose path to its target failed does not pick that enemy again for this many ticks (it remembers up to DroppedTarget.Capacity such enemies; with more, it starts no walk toward a new target before RepathIntervalTicks have passed since its failed search). Long enough to fight the reachable enemies meanwhile, so each unreachable one costs one failed search per wait instead of one every RepathIntervalTicks; short enough that a target that moved away from the obstacle is tried again soon.")]
+        [Tooltip("A character on autobattle whose path to its target (an enemy, or a dead member's body it walks to so as to raise it) failed does not walk to that one again for this many ticks (it remembers up to DroppedTarget.Capacity such targets; with more, it starts no walk toward a new target before RepathIntervalTicks have passed since its failed search). Long enough to fight the reachable enemies meanwhile, so each unreachable one costs one failed search per wait instead of one every RepathIntervalTicks; short enough that a target that moved away from the obstacle is tried again soon.")]
         public int UnreachableRetryTicks = 100;
 
         [Header("Economy")]

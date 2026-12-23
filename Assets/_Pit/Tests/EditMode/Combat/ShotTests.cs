@@ -305,7 +305,7 @@ namespace Pit.Tests.Combat
 
             Assert.That(IsHurt(sim, far), Is.True);
             Assert.That(IsWalking(sim, hero), Is.False);
-            Assert.That(sim.EntityManager.GetComponentData<DroppedTarget>(hero).Enemies[0].RetryTick, Is.GreaterThan(sim.CurrentTick + 20), "precondition: still dropped");
+            Assert.That(sim.EntityManager.GetComponentData<DroppedTarget>(hero).Entries[0].RetryTick, Is.GreaterThan(sim.CurrentTick + 20), "precondition: still dropped");
             sim.Teleport(near, new float2(3.5f, 3.5f));
             sim.Tick(20);
             Assert.That(IsHurt(sim, near), Is.True);

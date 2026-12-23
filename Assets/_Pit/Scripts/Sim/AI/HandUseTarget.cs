@@ -61,7 +61,7 @@ namespace Pit.Sim.AI
         /// (the one its attack order names, Entity.Null without one) while the reach covers that, else the nearest enemy it
         /// covers, else, for a shot whose line to all of them is blocked, the nearest in range, which the swing start then
         /// refuses (NoClearLine). Ally: the living member of its group in this location and in range, itself included, with
-        /// the lowest health share (ties by PersistentId).
+        /// the lowest health share (ties by PersistentId). Whom a skill raises: RaiseTargets.PickByHand.
         /// </summary>
         public Entity Pick(Entity character, int locationIndex, Entity aimedEnemy, Entity attackTarget, ref SkillBlob skill)
         {

@@ -475,7 +475,7 @@ namespace Pit.Tests.Content
             {
                 ref var skill = ref content.Skills[i];
                 bool isBound = skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
-                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack) || skill.Revives), $"skill {i} bound: these, the shots (ArcherContent, MageContent) and the resurrection");
+                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack) || skill.Id == new ContentId("resurrection")), $"skill {i} bound: these, the shots (ArcherContent, MageContent) and the resurrection (its scroll needs nothing)");
             }
         }
 
@@ -655,6 +655,27 @@ namespace Pit.Tests.Content
             Assert.That((drink.Heals, drink.Damages, drink.EffectId.IsNone), Is.EqualTo((false, false, true)), "mana only");
             Assert.That(potion.UseSkillId, Is.Not.EqualTo(healing.UseSkillId), "a cooldown of its own");
             Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(potion.Id), Is.True, "the general store sells it");
+        }
+
+        /// <summary>
+        /// The resurrection scroll (Yura's decisions 10 and 11 of Plan 06 M7): anybody raises a dead member within 2 tiles at once,
+        /// with 30% of health and mana, every 60 seconds; 200 gold in the general store.
+        /// </summary>
+        [Test]
+        public void ShippedResurrectionScroll()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindItem(new ContentId("resurrection_scroll"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "resurrection_scroll ships");
+            ref var scroll = ref content.Items[index];
+            Assert.That((scroll.Kind, scroll.MaxStack, scroll.Price, scroll.IsSellable), Is.EqualTo((ItemKind.Consumable, 20, 200, true)));
+            Assert.That((scroll.UseSkillId, scroll.UseTrigger), Is.EqualTo((new ContentId("read_resurrection"), ConsumableTrigger.FallenMember)));
+            ref var read = ref content.Skills[content.FindSkill(scroll.UseSkillId)];
+            Assert.That((read.Target, read.Range, read.ImpactTicks), Is.EqualTo((SkillTarget.FallenAlly, 2f, 0)));
+            Assert.That((read.AtLevel(1).RevivePercent, read.AtLevel(1).CooldownTicks, read.AtLevel(1).ManaCost), Is.EqualTo((30, 600, 0)));
+            Assert.That((read.MaxLevel, read.Weapons, read.Armors), Is.EqualTo((1, WeaponType.None, ArmorType.None)), "one strength, for any class");
+            Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(scroll.Id), Is.True, "the general store sells it");
         }
 
         /// <summary>The sapphire ring worn: 20 more max mana and 2 more mana a regeneration step (and the 1% share of those 20).</summary>

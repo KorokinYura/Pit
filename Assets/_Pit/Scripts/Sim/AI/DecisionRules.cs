@@ -29,8 +29,8 @@ namespace Pit.Sim.AI
         /// <summary>A member walking back to its leader stops this far from it (edge distance); at most RegroupDistance.</summary>
         public float RegroupStopDistance;
         /// <summary>
-        /// A character on autobattle whose path to its target failed does not pick that enemy again for this many ticks
-        /// (DroppedTarget); at least 1.
+        /// A character on autobattle whose path to its target (an enemy, or the body of a dead member to raise) failed does
+        /// not walk to that one again for this many ticks (DroppedTarget); at least 1.
         /// </summary>
         public int UnreachableRetryTicks;
 
