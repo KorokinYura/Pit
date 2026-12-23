@@ -176,7 +176,7 @@ namespace Pit.UI.Skills
             Scroll.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, unit * Pitch);
             bool isUserChanged = !user.Equals(_user);
             _user = user;
-            // Another weapon or body armor turns a requirement line on or off, another shot range changes a shot's, an upgrade its skill's; another level, need or too little mana changes the rest.
+            // Another weapon or body armor turns a requirement line on or off, another shot range changes a shot's, an upgrade its skill's lines and name; another level, need or too little mana changes the rest.
             if (_hovered >= 0 && _hovered < _shown.Count && (isUserChanged || !hovered.Equals(_shown[_hovered])))
             {
                 ShowTooltip(_hovered);

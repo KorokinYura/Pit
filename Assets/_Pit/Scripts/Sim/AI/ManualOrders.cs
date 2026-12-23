@@ -142,7 +142,7 @@ namespace Pit.Sim.AI
             var start = context.Hits.CollectStartTargets(character, target, aim, ref skill, level, context.Content, context.Combat, context.Line, context.Sensor, ref context.HitTargets);
             if (start == SkillUseResult.StrongerEffectActive || start == SkillUseResult.NoClearLine)
             {
-                context.RefuseUse(character, start == SkillUseResult.NoClearLine ? HandUseRefusal.NoClearLine : HandUseRefusal.StrongerEffect);
+                context.RefuseUse(character, start == SkillUseResult.NoClearLine ? ShotLine.NotClear : HandUseRefusal.StrongerEffect);
                 return false;
             }
 

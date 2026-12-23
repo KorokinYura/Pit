@@ -11,6 +11,9 @@ using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.TestTools.Constraints;
+// Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Pit.Tests.Presentation
 {
@@ -139,6 +142,93 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_stage.Aiming.IsAt(_stage.Hero, AimingStage.Circle), Is.True);
             Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+            Assert.That(Framed(), Is.EqualTo(new[] { AimingStage.Circle }));
+        }
+
+        /// <summary>From the frame of the key to the strike.</summary>
+        [Test]
+        public void AimedSlot_FramedWhileAiming()
+        {
+            Assert.That(Framed(), Is.Empty, "nothing is aimed");
+
+            _stage.Aim(AimingStage.Circle, Place);
+            Assert.That(Framed(), Is.EqualTo(new[] { AimingStage.Circle }));
+            _stage.Draw();
+            Assert.That(Framed(), Is.EqualTo(new[] { AimingStage.Circle }), "it stays");
+
+            _stage.Orders.Click(_stage.OnScreen(Place));
+            _stage.Draw();
+            Assert.That(_stage.Bar.Orders.Sent, Has.Count.EqualTo(1), "precondition: struck");
+            Assert.That(Framed(), Is.Empty);
+        }
+
+        /// <summary>The frame is the slot's, not the place's: another page hides it, and a slot of that page is framed at its own place.</summary>
+        [Test]
+        public void AimedSlot_FramedOnItsPageOnly()
+        {
+            const int OnSecondPage = 2;
+            _stage.Bar.SetSlot(_stage.Hero, _stage.Bar.Ui.Config.SlotsPerPage + OnSecondPage, skillKey: AreaContent.Sweep);
+            _stage.Aim(AimingStage.Circle, Place);
+
+            _stage.Bar.Click(_stage.Bar.View.PageUp);
+            _stage.Draw();
+            Assert.That(Framed(), Is.Empty, "another page");
+            Assert.That(_stage.Aiming.IsOn, Is.True, "still aimed");
+            _stage.Bar.Click(_stage.Bar.View.PageDown);
+            _stage.Draw();
+            Assert.That(Framed(), Is.EqualTo(new[] { AimingStage.Circle }), "back");
+
+            _stage.Bar.Click(_stage.Bar.View.PageUp);
+            _stage.Draw();
+            _stage.Press(OnSecondPage);
+            _stage.Draw();
+            Assert.That(Framed(), Is.EqualTo(new[] { OnSecondPage }));
+        }
+
+        [Test]
+        public void AimedSlot_Looped_LightRunsOnUnderTheFrame()
+        {
+            _stage.Bar.SetSlot(_stage.Hero, AimingStage.Cone, skillKey: AreaContent.Sweep, isLooped: true);
+            _stage.Draw();
+            var light = _stage.Bar.View.Slots[AimingStage.Cone].Light;
+            Assert.That(light.enabled, Is.True, "precondition");
+
+            _stage.Aim(AimingStage.Cone, Place);
+            Assert.That((light.enabled, Framed().Single()), Is.EqualTo((true, AimingStage.Cone)));
+
+            _stage.Orders.CancelAim();
+            _stage.Draw();
+            Assert.That(light.enabled, Is.True);
+            Assert.That(Framed(), Is.Empty);
+        }
+
+        /// <summary>A drag lights every slot that would take it, and takes only its own light back.</summary>
+        [Test]
+        public void AimedSlot_FramedAfterADrag()
+        {
+            _stage.Bar.Unlock();
+            _stage.Aim(AimingStage.Cone, Place);
+            var dragged = _stage.Bar.View.Slots[AimingStage.Cry];
+
+            _stage.Bar.BeginDrag(dragged);
+            _stage.Draw();
+            Assert.That(Framed(), Has.Member(AimingStage.Cone).And.Member(EmptySlot).And.No.Member(AimingStage.Cry), "the targets");
+            _stage.Bar.EndDrag(dragged, _stage.Bar.View.gameObject);
+            _stage.Draw();
+
+            Assert.That(Framed(), Is.EqualTo(new[] { AimingStage.Cone }));
+        }
+
+        [Test]
+        public void AimedSlot_SteadyBar_NoAllocation()
+        {
+            const float Now = 1000f;
+            _stage.Aim(AimingStage.Cone, Place);
+            _stage.Bar.Controller.Refresh(Now);
+            _stage.Bar.Controller.Refresh(Now);
+            Assert.That(Framed(), Is.EqualTo(new[] { AimingStage.Cone }), "precondition");
+
+            Assert.That(() => _stage.Bar.Controller.Refresh(Now), Is.Not.AllocatingGCMemory());
         }
 
         /// <summary>A skill that isn't aimed goes at once and the aimed one waits on.</summary>
@@ -213,6 +303,7 @@ namespace Pit.Tests.Presentation
                 loop.LateTick();
                 input.Release();
                 Assert.That(State(), Is.EqualTo(expected));
+                Assert.That(Framed(), Is.Empty, "gone in the frame of the key");
                 windows.Panel.Controls.Tick();
             }
 
@@ -421,6 +512,7 @@ namespace Pit.Tests.Presentation
             Hold(_stage.Hero, "great_axe");
             // The bar ends it after the shape is drawn.
             _stage.Draw();
+            Assert.That(Framed(), Is.Empty, "gone in the frame it ends");
             _stage.Draw();
 
             AssertEnded("Requirements not met.");
@@ -434,6 +526,7 @@ namespace Pit.Tests.Presentation
             _stage.Sim.SetMana(_stage.Hero, 0);
             // The bar ends it after the shape is drawn.
             _stage.Draw();
+            Assert.That(Framed(), Is.Empty, "gone in the frame it ends");
             _stage.Draw();
 
             AssertEnded("Not enough mana.");
@@ -447,6 +540,7 @@ namespace Pit.Tests.Presentation
 
             _stage.Cool(AimingStage.Cone, 25);
             _stage.Draw();
+            Assert.That(Framed(), Is.Empty, "gone in the frame it ends");
             _stage.Draw();
 
             AssertEnded();
@@ -481,6 +575,13 @@ namespace Pit.Tests.Presentation
             AssertEnded();
         }
 
+        /// <summary>The places of the visible page whose slots have the frame.</summary>
+        private int[] Framed()
+        {
+            var slots = _stage.Bar.View.Slots;
+            return Enumerable.Range(0, slots.Count).Where(place => slots[place].Lit.enabled).ToArray();
+        }
+
         private void Hold(Entity hero, string item)
         {
             _stage.Sim.Equip(hero, item, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
@@ -502,6 +603,7 @@ namespace Pit.Tests.Presentation
             Assert.That(view.Rejection.activeSelf ? view.RejectionText.text : null, Is.EqualTo(reason));
             Assert.That(_stage.Aiming.IsOn, Is.False);
             Assert.That(_stage.Shape.IsShown, Is.False);
+            Assert.That(Framed(), Is.Empty);
             Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
         }
     }

@@ -25,7 +25,7 @@ namespace Pit.UI.Common
         public Image Light = null!;
         [Tooltip("The padlock of a locked slot.")]
         public Image Lock = null!;
-        [Tooltip("Over the frame of a slot that would take what is dragged.")]
+        [Tooltip("Over the frame of a slot that would take what is dragged, or whose skill is being aimed.")]
         public Image Lit = null!;
         [Tooltip("A stack's count, at the top left.")]
         public TMP_Text Count = null!;
@@ -43,6 +43,9 @@ namespace Pit.UI.Common
         // The look of a dimmed slot's icon and background, and whether they have it.
         private DimmedLook _dimmed;
         private bool _isIconGrey;
+        // The two reasons to be lit, each with its own beginning and end.
+        private bool _isDropTarget;
+        private bool _isAimed;
 
         public Action<PointerEventData.InputButton>? Clicked { get; set; }
 
@@ -138,6 +141,7 @@ namespace Pit.UI.Common
             _level = 0;
             _skillLevel = 0;
             ShowLit(false);
+            ShowAimed(false);
         }
 
         /// <summary>One frame of the running light, or a toggle's ring; null for none.</summary>
@@ -153,7 +157,15 @@ namespace Pit.UI.Common
         /// <summary>Whether it would take what is dragged.</summary>
         public void ShowLit(bool isLit)
         {
-            SetShown(Lit, isLit);
+            _isDropTarget = isLit;
+            DrawLit();
+        }
+
+        /// <summary>Whether its skill is being aimed: the same frame as a drop target's, whichever of the two lasts longer.</summary>
+        public void ShowAimed(bool isAimed)
+        {
+            _isAimed = isAimed;
+            DrawLit();
         }
 
         public void OnPointerClick(PointerEventData pointer)
@@ -218,6 +230,11 @@ namespace Pit.UI.Common
             {
                 Dropped?.Invoke();
             }
+        }
+
+        private void DrawLit()
+        {
+            SetShown(Lit, _isDropTarget || _isAimed);
         }
 
         /// <summary>A dimmed slot's look, one for every slot: its icon and its background (tinted by role) grey under the dark overlay.</summary>

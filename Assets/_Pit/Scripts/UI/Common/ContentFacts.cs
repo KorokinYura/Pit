@@ -34,7 +34,7 @@ namespace Pit.UI.Common
         private const string NoBreakEnd = "</nobr>";
 
         private readonly UiConfig _config;
-        // Only for the content's words: a shot's, and the name of the skill an upgrade upgrades.
+        // Only for the content's words: a shot's, and an upgraded skill's name, its own and the one an upgrade gives it.
         private readonly ContentAssetIndex _assets;
         private readonly EntityQuery _content;
         private readonly EntityQuery _simConfig;
@@ -684,7 +684,8 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// "Blade storm: 1 more hit", "Power shot: also hits enemies within 1 of the target" or, for a skill with an area of its
-        /// own, "Fireball: its area reaches 0.5 farther", a line each; the skill named as the windows name it.
+        /// own, "Fireball: its area reaches 0.5 farther", then "Blade storm: becomes Double blade storm" for one that renames it, a
+        /// line each; the skill by its own name, whoever reads it, since the lines say what is changed.
         /// </summary>
         private void AppendUpgrade(ref SkillBlob upgrade, ref SkillBlob upgraded)
         {
@@ -701,6 +702,12 @@ namespace Pit.UI.Common
                 bool hasArea = upgraded.AreaRadius > 0f;
                 raw.AppendName(NewLine(), name).Append(hasArea ? ": its area reaches " : ": also hits enemies within ");
                 number.AppendTenths(_text, (long)math.round(upgrade.ExtraAreaRadius * 10f)).Append(hasArea ? " farther" : " of the target");
+            }
+
+            string newName = _assets.UpgradedName(upgrade.Id);
+            if (newName.Length > 0)
+            {
+                raw.AppendName(raw.AppendName(NewLine(), name).Append(": becomes "), newName);
             }
         }
 

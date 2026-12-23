@@ -1693,6 +1693,7 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The hero, on manual control among these enemies, aims a skill of its bar, ready and paid for, at a place beside it.
+        /// The interface is drawn again after <see cref="StageFight"/>: the aimed slot has a frame.
         /// The picture is taken before the next frame draws, in which the mouse, wherever it is, moves the aim.
         /// </summary>
         /// <param name="isBlocked">Whether a wall must stand in the way.</param>
@@ -1732,6 +1733,8 @@ namespace Pit.Tests.PlayMode
             yield return null;
             Assert.That(aiming.IsOn, Is.True, "still aimed: the skill can be used");
             Assert.That(container.Resolve<AimShape>().IsShown, Is.True, "its shape");
+            container.Resolve<Canvas>().enabled = true;
+            Assert.That(Object.FindAnyObjectByType<BottomBarView>().Slots[place].Lit.enabled, Is.True, "the frame of its slot");
         }
 
         /// <summary>A shot with an area of its own.</summary>

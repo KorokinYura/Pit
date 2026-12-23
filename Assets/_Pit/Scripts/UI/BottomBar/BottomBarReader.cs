@@ -26,6 +26,8 @@ namespace Pit.UI.BottomBar
         private readonly EntityManager _entityManager;
         private readonly Selection _selection;
         private readonly SlotLooks _looks;
+        // Only for the names upgrades give.
+        private readonly ContentAssetIndex _assets;
         private readonly RosterReader _roster;
         private readonly CharacterHealth _health;
         private readonly CharacterMana _mana;
@@ -39,11 +41,12 @@ namespace Pit.UI.BottomBar
         // Filled at every walk; changes places with the shown one when it differs.
         private BottomBarSnapshot _next = new BottomBarSnapshot();
 
-        public BottomBarReader(World world, Selection selection, SlotLooks looks, RosterReader roster, CharacterHealth health, CharacterMana mana)
+        public BottomBarReader(World world, Selection selection, SlotLooks looks, ContentAssetIndex assets, RosterReader roster, CharacterHealth health, CharacterMana mana)
         {
             _entityManager = world.EntityManager;
             _selection = selection;
             _looks = looks;
+            _assets = assets;
             _roster = roster;
             _health = health;
             _mana = mana;
@@ -123,7 +126,7 @@ namespace Pit.UI.BottomBar
             }
 
             _next.Mode = _entityManager.GetComponentData<Control>(character).Mode;
-            var user = default(SkillUseCheck).UserOf(_entityManager, character, ref content.Value);
+            var user = default(SkillUseCheck).UserOf(_entityManager, character, _assets, ref content.Value);
             var gear = user.Gear;
             _next.User = user;
 

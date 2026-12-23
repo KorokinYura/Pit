@@ -1032,6 +1032,36 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
+        /// The hire card's column, one line under another from its header to the window's line: each stat, "Starts wearing:"
+        /// and its items keep clear of the next, and the shipped classes' starting gear needs no "…".
+        /// </summary>
+        [Test]
+        public void TavernWindow_HireCardLinesApart_ShippedGearFits()
+        {
+            // A line's own rect is 2 above and 2 below its 12 px.
+            const float over = 2f;
+            var view = Config().WindowPrefabs.Single(window => window.Id == WindowId.Tavern).Prefab.GetComponent<TavernView>();
+            var lines = view.StatLabels.Append(view.WearLabel).Concat(view.WearLines).ToArray();
+            float bottom = Place((RectTransform)view.Headers[1].transform.parent).yMax;
+            foreach (var line in lines)
+            {
+                var place = Place(line.rectTransform);
+                Assert.That(place.yMin + over, Is.GreaterThanOrEqualTo(bottom), line.name);
+                bottom = place.yMax - over;
+            }
+
+            Assert.That(Place(view.Message.rectTransform).yMin, Is.GreaterThanOrEqualTo(bottom), "over the window's line");
+            for (int i = 0; i < view.StatLabels.Length; i++)
+            {
+                Assert.That(Place(view.StatValues[i].rectTransform), Is.EqualTo(Place(view.StatLabels[i].rectTransform)), "a number beside its name");
+            }
+
+            var classes = new ShippedContent().Create().Classes;
+            Assert.That(classes, Is.Not.Empty);
+            Assert.That(classes.Select(shipped => shipped.StartingGear.Count), Has.All.LessThanOrEqualTo(view.WearLines.Length));
+        }
+
+        /// <summary>
         /// Every part of the tavern window sits where the manifest's v17 tavern block puts it: the content's parts in the
         /// content rect (each page and the editor hold the content rect), the list's in the list, the drawing's on the wall;
         /// the editor's rows at Hire's rows (the view moves them up on Looks); Looks' parts, its hub list's and a row's.

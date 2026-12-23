@@ -5,6 +5,7 @@ using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Presentation.Roster;
 using Pit.Sim.AI;
+using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
@@ -113,25 +114,85 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// The longest shipped class name at level 99 in each of the four lists: the level is seen, the class may be cut and is
-        /// whole in the row's tooltip.
+        /// "Level 1, Elemental mage" is not cut (Yura, 2026-12-23); the builder's: neither is any shipped class at a two-digit
+        /// level, in each of the four lists, beside any name from the content's lists, the leader's too.
         /// </summary>
         [Test]
-        public void Rows_LongestClass_LevelSeen_WholeInTooltip()
+        public void Rows_EveryShippedClassWhole_AtTwoDigitLevel()
         {
             var group = _stage.Panel.CreateGroup(1);
             _stage.HirePool("lone");
             _stage.Open();
-            AssertLongestClass(_stage.View.Pool);
+            AssertClassesWhole(_stage.View.Pool);
 
             _stage.OpenCreate();
             _stage.Click(_stage.Shown(_stage.View.Create.Candidates)[0]);
             _stage.Panel.Refresh();
-            AssertLongestClass(_stage.View.Create.Candidates);
-            AssertLongestClass(_stage.View.Create.Members);
+            AssertClassesWhole(_stage.View.Create.Candidates);
+            AssertClassesWhole(_stage.View.Create.Members);
 
             _stage.OpenSettings(group);
-            AssertLongestClass(_stage.View.Settings.Members);
+            AssertClassesWhole(_stage.View.Settings.Members);
+        }
+
+        /// <summary>The name takes the room a short class leaves: an 11-letter leader's name beside "Level 50, Warrior" is whole.</summary>
+        [Test]
+        public void Rows_LeaderNameWhole_BesideShortClass()
+        {
+            const string name = "Christopher";
+            _stage.OpenSettings(_stage.Panel.CreateGroup(1));
+            var row = _stage.Shown(_stage.View.Settings.Members)[0];
+
+            row.Show(Described(row, name, _stage.Panel.Assets.ClassName(new ContentId("warrior")), 50, isLeader: true), isChosen: false);
+            LayOut();
+
+            Assert.That(row.GetComponent<LeaderName>().Crown.enabled, Is.True, "precondition: the crown takes its room");
+            Assert.That(row.Name.text, Is.EqualTo(name));
+            Assert.That(row.Name.preferredWidth, Is.LessThanOrEqualTo(row.Name.rectTransform.rect.width));
+            Assert.That(row.Name.isTextTruncated, Is.False);
+            Assert.That(row.Class.isTextTruncated, Is.False);
+            Assert.That(Bounds(row.Name).xMax, Is.LessThan(ClassStart(row)));
+        }
+
+        /// <summary>A row reused for another class: the name's end follows the class drawn now, whatever was drawn before.</summary>
+        [Test]
+        public void Row_ReusedForAnotherClass_NameEndsAtItsText()
+        {
+            var assets = _stage.Panel.Assets;
+            string mage = assets.ClassName(new ContentId(MageContent.Mage));
+            string warrior = assets.ClassName(new ContentId("warrior"));
+            _stage.HirePool("lone");
+            _stage.Open();
+            var row = _stage.Shown(_stage.View.Pool)[0];
+
+            float besideMage = NameEnd(row, mage);
+            float besideWarrior = NameEnd(row, warrior);
+            float besideMageAgain = NameEnd(row, mage);
+
+            Assert.That(besideWarrior, Is.GreaterThan(besideMage), "a shorter text leaves the name more");
+            Assert.That(besideMageAgain, Is.EqualTo(besideMage).Within(0.01f));
+        }
+
+        /// <summary>
+        /// A class name too long for the row at level 99 in each of the four lists: the level is seen, the class is cut and
+        /// whole in the row's tooltip.
+        /// </summary>
+        [Test]
+        public void Rows_TooLongClass_LevelSeen_WholeInTooltip()
+        {
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.HirePool("lone");
+            _stage.Open();
+            AssertTooLongClass(_stage.View.Pool);
+
+            _stage.OpenCreate();
+            _stage.Click(_stage.Shown(_stage.View.Create.Candidates)[0]);
+            _stage.Panel.Refresh();
+            AssertTooLongClass(_stage.View.Create.Candidates);
+            AssertTooLongClass(_stage.View.Create.Members);
+
+            _stage.OpenSettings(group);
+            AssertTooLongClass(_stage.View.Settings.Members);
         }
 
         [Test]
@@ -248,7 +309,7 @@ namespace Pit.Tests.UI
 
             AssertTextsInside(tile, tile.Name, tile.Place, tile.Count);
             AssertTextsInside(row, row.Name, row.Class);
-            Assert.That(Bounds(row.Name).xMax, Is.LessThan(Bounds(row.Class).xMin));
+            Assert.That(Bounds(row.Name).xMax, Is.LessThan(ClassStart(row)));
             Assert.That(Bounds(tile.Count).Overlaps(Bounds(tile.Combat)), Is.False);
             Assert.That(Bounds(tile.Combat).Overlaps(Bounds(tile.Dead)), Is.False);
             foreach (var text in new[] { tile.Name, tile.Place, row.Name, row.Class, _stage.Panel.Parts.DragIcon.Name })
@@ -777,7 +838,10 @@ namespace Pit.Tests.UI
             var health = row.GetComponent<CharacterHealthView>();
             var inRow = new Component[] { row.Name, row.Class, health.Fill, health.Dead };
             AssertInside(Bounds(row), inRow);
-            AssertApart(inRow);
+            // The name reaches into the class's column, up to its text.
+            AssertApart(new Component[] { row.Name, health.Fill, health.Dead });
+            AssertApart(new Component[] { row.Class, health.Fill, health.Dead });
+            Assert.That(Bounds(row.Name).xMax, Is.LessThan(ClassStart(row)));
             foreach (var button in new[] { settings.BackButton, settings.SendButton, settings.RecallButton, settings.RejoinButton, settings.DisbandButton })
             {
                 AssertLabelFits(button);
@@ -854,10 +918,58 @@ namespace Pit.Tests.UI
             }
         }
 
-        private void AssertLongestClass(CharacterListView list)
+        /// <summary>Measured by the texts' preferred widths against the columns the shipped prefab gives them.</summary>
+        private void AssertClassesWhole(CharacterListView list)
         {
             var assets = _stage.Panel.Assets;
-            string longest = assets.ClassIds.Select(assets.ClassName).OrderByDescending(name => name.Length).First();
+            var names = assets.MaleNames.Concat(assets.FemaleNames).ToArray();
+            Assert.That(assets.ClassIds, Is.Not.Empty);
+            Assert.That(names, Is.Not.Empty);
+            var row = _stage.Shown(list)[0];
+            bool hasCrown = row.GetComponent<LeaderName>() != null;
+            foreach (string className in assets.ClassIds.Select(assets.ClassName))
+            {
+                row.Show(Described(row, "hero", className, 50, hasCrown), isChosen: false);
+                LayOut();
+                Assert.That(row.Class.text, Is.EqualTo($"Level 50, {className}"));
+                Assert.That(row.Class.preferredWidth, Is.LessThanOrEqualTo(row.Class.rectTransform.rect.width), $"{list.name}: {row.Class.text}");
+                Assert.That(row.Class.isTextTruncated, Is.False, $"{list.name}: {row.Class.text}");
+                Assert.That(Bounds(row.Name).xMax, Is.LessThan(ClassStart(row)), $"{list.name}: the name clear of {row.Class.text}");
+                foreach (string name in names)
+                {
+                    row.Name.SetText(name);
+                    row.Name.ForceMeshUpdate();
+                    Assert.That(row.Name.preferredWidth, Is.LessThanOrEqualTo(row.Name.rectTransform.rect.width), $"{list.name}: {name} beside {row.Class.text}");
+                }
+            }
+        }
+
+        /// <summary>Where the row's level and class begin: right aligned in their column, cut at its width.</summary>
+        private float ClassStart(CharacterRowView row)
+        {
+            return Bounds(row.Class).xMax - Mathf.Min(row.Class.preferredWidth, row.Class.rectTransform.rect.width);
+        }
+
+        /// <summary>The right end of the row's name once it shows this class at level 50.</summary>
+        private float NameEnd(CharacterRowView row, string className)
+        {
+            row.Show(Described(row, "hero", className, 50, isLeader: false), isChosen: false);
+            LayOut();
+            float end = Bounds(row.Name).xMax;
+            Assert.That(end, Is.LessThan(ClassStart(row)), className);
+            Assert.That(ClassStart(row) - end, Is.LessThan(6f), $"{className}: no more than the gap between them");
+            return end;
+        }
+
+        /// <summary>The row's character described otherwise.</summary>
+        private RosterCharacter Described(CharacterRowView row, string name, string className, int level, bool isLeader)
+        {
+            return new RosterCharacter(row.Drawn.Character, row.Drawn.Id, name, default, className, level, 0, 1, 1, 1, 1, 1, isDead: false, isLeader, 0, 0);
+        }
+
+        private void AssertTooLongClass(CharacterListView list)
+        {
+            const string longest = "Stormcaller of the Northern Wastes";
             var row = _stage.Shown(list)[0];
             LayOut();
             float width = row.Class.rectTransform.rect.width;
@@ -865,10 +977,11 @@ namespace Pit.Tests.UI
             row.Class.ForceMeshUpdate();
             Assert.That(row.Class.preferredWidth, Is.LessThanOrEqualTo(width), $"{list.name}: the level is seen");
 
-            row.Show(new RosterCharacter(row.Drawn.Character, row.Drawn.Id, "hero", default, longest, 99, 0, 1, 1, 1, 1, 1, isDead: false, isLeader: false, 0, 0), isChosen: false);
+            row.Show(Described(row, "hero", longest, 99, isLeader: false), isChosen: false);
             LayOut();
             Assert.That(row.Class.text, Is.EqualTo($"Level 99, {longest}"), list.name);
-            Assert.That(row.Class.preferredWidth, Is.GreaterThan(width), $"precondition: {list.name} cuts the longest class");
+            Assert.That(row.Class.preferredWidth, Is.GreaterThan(width), $"precondition: {list.name} cuts the class");
+            Assert.That(ClassStart(row) - Bounds(row.Name).xMax, Is.GreaterThan(0f).And.LessThan(6f), $"{list.name}: the name ends at the column, not at the whole text");
             _stage.Panel.Hover(row);
             Assert.That(default(DrawnText).Of(_stage.Panel.Tooltip.Description), Is.EqualTo($"Level 99, {longest}\nRight click: inventory"), list.name);
             _stage.Panel.Leave(row);

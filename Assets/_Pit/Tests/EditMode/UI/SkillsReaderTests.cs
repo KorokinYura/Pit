@@ -33,7 +33,7 @@ namespace Pit.Tests.UI
             try
             {
                 _content = Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-                _reader = new SkillsReader(Sim.World, _stage.Panel.Roster, new StashCounts(Sim.World), _content, _stage.Hero);
+                _reader = new SkillsReader(Sim.World, _stage.Panel.Roster, new StashCounts(Sim.World), _stage.Panel.Assets, _content, _stage.Hero);
             }
             catch
             {

@@ -37,12 +37,22 @@ MonoBehaviour:
   HealAmount: 0
   ManaPercent: 0
   IsPassive: 1
-  PassiveModifiers: []
+  PassiveModifiers:
+  - Stat: 60
+    Flat: 20
+    Percent: 0
+  - Stat: 80
+    Flat: 20
+    Percent: 0
+  - Stat: 100
+    Flat: 20
+    Percent: 0
   InventorySlotBonus: 0
   AllowsDualWield: 0
   UpgradedSkill: {fileID: 11400000, guid: 0d7ddc3732e14c749896c47a556506ac, type: 2}
   ExtraHits: 0
   ExtraAreaRadius: 1
+  UpgradedName: Bursting power shot
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0

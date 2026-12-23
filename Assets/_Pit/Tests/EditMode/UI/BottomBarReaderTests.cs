@@ -576,17 +576,19 @@ namespace Pit.Tests.UI
 
         /// <summary>
         /// With levels, toggles and an upgrade (Plan 06 M3, M4 and M6, ToggleContent): a raised looped skill's known level, its
-        /// level's cooldown, a switched-on stance and what a working upgrade adds are read each frame, without allocation once
+        /// level's cooldown, a switched-on stance and what a working upgrade adds and names are read each frame, without allocation once
         /// warm.
         /// </summary>
         [Test]
         public void BottomBarReader_Levelled_NoAllocationSteadyState()
         {
             var content = new ToggleContent().Create();
-            content.Skills.Add(new SkillDefinition { Key = "wide_whirl", IsPassive = true, UpgradedSkill = "whirlwind", ExtraAreaRadius = 1f });
+            // Under a shipped upgrade's key, so that it also gives a new name.
+            const string wideWhirl = "bursting_shot";
+            content.Skills.Add(new SkillDefinition { Key = wideWhirl, IsPassive = true, UpgradedSkill = "whirlwind", ExtraAreaRadius = 1f });
             using var stage = new ToggleBar().Create(content);
             stage.Sim.SetControlMode(stage.Hero, ControlMode.Manual);
-            stage.Sim.SetKnownLevel(stage.Hero, "wide_whirl", 1);
+            stage.Sim.SetKnownLevel(stage.Hero, wideWhirl, 1);
             stage.Sim.SetKnownLevel(stage.Hero, "battle_cry", 3);
             stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
             stage.Sim.Give(stage.Hero, "rage_potion", 3);
@@ -601,6 +603,7 @@ namespace Pit.Tests.UI
             Assert.That(stage.Snapshot.Slots[2].SkillLevel, Is.EqualTo(3), "precondition: the known level");
             Assert.That(stage.Snapshot.Slots[0].Toggle, Is.EqualTo(ToggleState.On), "precondition: the stance works");
             Assert.That(stage.Snapshot.User.BonusOf(new ContentId("whirlwind")).IsNone, Is.False, "precondition: the upgrade works");
+            Assert.That(stage.Snapshot.User.NameOf(new ContentId("whirlwind"), stage.Assets), Is.EqualTo("Bursting power shot"), "precondition: and names its skill");
             uint version = stage.Reader.Snapshot.Version;
 
             Assert.That(() => ReadFrames(stage, clock, now), Is.Not.AllocatingGCMemory());

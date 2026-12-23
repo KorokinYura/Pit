@@ -160,6 +160,11 @@ namespace Pit.Authoring
                 throw new ArgumentException($"Skill '{asset.name}' has a ProjectileSpeed but no ShotText: its tooltip wouldn't say that it shoots.", nameof(asset));
             }
 
+            if (asset.UpgradedSkill == null && !string.IsNullOrWhiteSpace(asset.UpgradedName))
+            {
+                throw new ArgumentException($"Skill '{asset.name}' has an UpgradedName but no UpgradedSkill: the name would show nowhere.", nameof(asset));
+            }
+
             return new SkillDefinition
             {
                 Key = asset.name,

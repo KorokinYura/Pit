@@ -97,7 +97,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void Blocked_Red()
         {
-            _made = new AimingStage(content => content.Locations.Find(location => location.Key == "arena").BlockedCells.Add(new int2(7, 5)));
+            _made = new AimingStage(hasWall: true);
             var config = Stage.Rig.Config;
 
             Stage.Aim(AimingStage.Shot, Stage.Center + new float2(3f, 0f));
@@ -113,7 +113,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void NoShot_BehindWall_NotRed()
         {
-            _made = new AimingStage(content => content.Locations.Find(location => location.Key == "arena").BlockedCells.Add(new int2(7, 5)));
+            _made = new AimingStage(hasWall: true);
 
             Stage.Aim(AimingStage.Circle, Stage.Center + new float2(3f, 0f));
 
