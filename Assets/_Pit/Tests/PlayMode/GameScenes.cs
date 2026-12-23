@@ -10,6 +10,7 @@ using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -376,9 +377,20 @@ namespace Pit.Tests.PlayMode
         /// <summary>How the watched location, or the hub, ends past its map.</summary>
         public LocationEdges Edges()
         {
+            return DrawnLocation().Edges;
+        }
+
+        /// <summary>The short tufts of the watched location's map, or the hub's.</summary>
+        public PaintedTufts Tufts()
+        {
+            return new PaintedTufts(DrawnLocation().Map!);
+        }
+
+        private LocationAsset DrawnLocation()
+        {
             var watched = Container.Resolve<WatchedLocation>();
             Assert.That(Container.Resolve<ContentAssetIndex>().TryGetLocation(watched.Id, out var asset), Is.True, "the drawn location has an asset");
-            return asset!.Edges;
+            return asset!;
         }
 
         /// <summary>
@@ -394,8 +406,21 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// Chooses the wind and returns the choice there was, for the tear-down. What is compared from run to run, pictures or
+        /// frame times, is taken in the light wind: by itself the wind changes.
+        /// </summary>
+        public WindChoice SetWind(WindChoice choice)
+        {
+            var settings = Container.Resolve<GameSettings>();
+            var previous = settings.Wind;
+            settings.Wind = choice;
+            return previous;
+        }
+
+        /// <summary>
         /// Renders the camera into a texture of its pixel size and returns the picture (the caller destroys it): a
-        /// batchmode editor has no Game view for ScreenCapture to read.
+        /// batchmode editor has no Game view for ScreenCapture to read. The picture is for reading and saving, not for drawing: its
+        /// pixels are never uploaded to the graphics card.
         /// </summary>
         public Texture2D Capture(Camera camera)
         {
@@ -410,7 +435,6 @@ namespace Pit.Tests.PlayMode
                 image = new Texture2D(width, height, TextureFormat.RGB24, false);
                 RenderTexture.active = target;
                 image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-                image.Apply();
                 var picture = image;
                 image = null;
                 return picture;

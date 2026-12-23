@@ -9,6 +9,7 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.Content;
@@ -89,6 +90,8 @@ namespace Pit.Tests.PlayMode
         private Camera? _camera;
         // The zoom a test found, put back in the tear-down; null when it set none.
         private float? _zoomBefore;
+        // The wind a test found, as the zoom.
+        private WindChoice? _windBefore;
         private Entity _heroGroup;
         private int _fieldIndex;
         private Mouse? _mouse;
@@ -121,6 +124,12 @@ namespace Pit.Tests.PlayMode
         public IEnumerator TearDown()
         {
             Time.timeScale = _timeScale;
+            if (_windBefore is { } windBefore)
+            {
+                _game.SetWind(windBefore);
+                _windBefore = null;
+            }
+
             if (_zoomBefore is { } zoomBefore)
             {
                 _game.SetZoom(zoomBefore);
@@ -184,6 +193,7 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
             yield return _game.StartFresh();
+            _windBefore = _game.SetWind(WindChoice.Light);
             Time.timeScale = 1f;
             int fieldIndex = watched.Index;
             _heroGroup = watched.Group;
@@ -218,6 +228,7 @@ namespace Pit.Tests.PlayMode
             var screen = OnScreenCells(scene, projection, watched.Size);
             int walls = screen.Count(cell => map.Walls.HasTile(new Vector3Int(cell.x, cell.y, 0)));
             int decor = screen.Count(cell => map.Decor.HasTile(new Vector3Int(cell.x, cell.y, 0)));
+            int tufts = _game.Tufts().CountOn(screen);
             var building = BuildingOnScreen(map, scene);
             yield return UseMouse();
             var hovered = container.Resolve<HoveredBuilding>();
@@ -248,7 +259,7 @@ namespace Pit.Tests.PlayMode
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] village rendered at {frames.Width}x{frames.Height} pixels, zoomed out to {rig.CurrentZoom} (MaxZoom) over the square {square}: {screen.Count} cells on screen with {walls} wall and {decor} decor tiles; {characters} characters and {villagers} villagers walking ({drawn} drawn, {onScreen} on screen at the end, {walkers.PositionWrites - positionWrites} position writes since the warm-up began, {walkers.Restyles} restyles), the hero fighting in the field; the pointer swaying over {building.Kind} (hovered in {hoveredFrames} of {measured} measured frames, the mouse at {_mouse!.position.ReadValue()}, the pointer action at {Pointer.current?.position.ReadValue()}, over the UI {container.Resolve<EventSystemPointer>().IsPointerOverUi()}: {UiUnder(building.Point)}); {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("canvas markers", name => name.Contains("Canvas"))}; {frames.MarkerTimes("Pit.HubWalkers.Sync", name => name == "Pit.HubWalkers.Sync")}; {frames.MarkerTimes("Pit.BuildingHover", name => name.StartsWith("Pit.BuildingHover"))}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] village rendered at {frames.Width}x{frames.Height} pixels, zoomed out to {rig.CurrentZoom} (MaxZoom) over the square {square}: {screen.Count} cells on screen with {walls} wall and {decor} decor tiles and {tufts} painted tufts; {characters} characters and {villagers} villagers walking ({drawn} drawn, {onScreen} on screen at the end, {walkers.PositionWrites - positionWrites} position writes since the warm-up began, {walkers.Restyles} restyles), the hero fighting in the field; the pointer swaying over {building.Kind} (hovered in {hoveredFrames} of {measured} measured frames, the mouse at {_mouse!.position.ReadValue()}, the pointer action at {Pointer.current?.position.ReadValue()}, over the UI {container.Resolve<EventSystemPointer>().IsPointerOverUi()}: {UiUnder(building.Point)}); {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("canvas markers", name => name.Contains("Canvas"))}; {frames.MarkerTimes("Pit.HubWalkers.Sync", name => name == "Pit.HubWalkers.Sync")}; {frames.MarkerTimes("Pit.BuildingHover", name => name.StartsWith("Pit.BuildingHover"))}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
             SaveScreenshot(scene.Camera);
             Assert.That(characters, Is.EqualTo(HubCharacters), "a walker for every character in the hub");
             Assert.That(villagers, Is.EqualTo(10), "and for the ten villagers");
@@ -452,6 +463,7 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
             yield return _game.StartFresh();
+            _windBefore = _game.SetWind(WindChoice.Light);
             Time.timeScale = 1f;
             int fieldIndex = watched.Index;
             _heroGroup = watched.Group;
@@ -604,6 +616,7 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
             yield return _game.StartFresh();
+            _windBefore = _game.SetWind(WindChoice.Light);
             Time.timeScale = 1f;
             _fieldIndex = watched.Index;
             _heroGroup = watched.Group;

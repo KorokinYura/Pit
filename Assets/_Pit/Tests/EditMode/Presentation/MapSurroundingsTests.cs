@@ -608,9 +608,9 @@ namespace Pit.Tests.Presentation
             }
         }
 
-        /// <summary>One order for the shade, over every shipped map's floor with its blends and its edges', under the paths.</summary>
+        /// <summary>One order for the shade, over every shipped map's floor with its blends and its edges'.</summary>
         [Test]
-        public void ShadeOrder_AboveBlendsBelowPath()
+        public void ShadeOrder_AboveBlends()
         {
             var map = _maps.Create(_size);
             _surroundings.Draw(map, Location(Edge()));
@@ -624,8 +624,7 @@ namespace Pit.Tests.Presentation
             Assert.That(renderer.transform.localToWorldMatrix, Is.EqualTo(map.transform.localToWorldMatrix));
 
             var shipped = new ShippedPresentation().LoadConfig();
-            // A hall's walls (EdgeWallsTests), paths, loot and shadows (MainSceneTests) follow on this layer in that order; props, decor and units have a layer above it.
-            Assert.That(shipped.EdgeShadeOrder, Is.LessThan(shipped.PathOrder));
+            // What else lies on this layer, in which order: MainSceneTests. Props, decor and units have a layer above it.
             Assert.That(shipped.GroundLayer, Is.EqualTo("Ground"));
             Assert.That(SortingLayer.GetLayerValueFromName("Ground"), Is.LessThan(SortingLayer.GetLayerValueFromName("Units")));
             // In one render queue, or the queue would decide before the order does.
@@ -652,6 +651,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(ground.sortingLayerName, Is.EqualTo(shipped.GroundLayer), location.name);
                 Assert.That(ground.sharedMaterial.renderQueue, Is.EqualTo(shipped.EdgeShadeMaterial.renderQueue), location.name);
                 Assert.That(shipped.EdgeShadeOrder, Is.GreaterThan(ground.sortingOrder + blending.Count), location.name);
+                Assert.That(shipped.TuftOrder, Is.GreaterThan(ground.sortingOrder + blending.Count), $"{location.name}: the tufts are over the blends");
             }
         }
 

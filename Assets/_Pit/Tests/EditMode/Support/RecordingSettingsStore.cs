@@ -22,6 +22,7 @@ namespace Pit.Tests.Support
                 HealthBars = settings.HealthBars,
                 ShowHelmets = settings.ShowHelmets,
                 ShakeOnCrit = settings.ShakeOnCrit,
+                Wind = settings.Wind,
                 Window = settings.Window,
             });
         }

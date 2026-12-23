@@ -18,7 +18,7 @@ namespace Pit.Tests.Presentation
         /// shadows (<see cref="MainSceneTests"/>), and the units have a layer above: no wall, near or far, hides any of them.
         /// </summary>
         [Test]
-        public void ShippedOrder_UnderPathsLootAndUnits()
+        public void ShippedOrder_UnderTheUnits()
         {
             var config = new ShippedPresentation().LoadConfig();
             var assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
@@ -33,8 +33,6 @@ namespace Pit.Tests.Presentation
                 var floor = map.Ground.GetComponent<TilemapRenderer>();
                 Assert.That(walls.sortingLayerName, Is.EqualTo(config.GroundLayer));
                 Assert.That(walls.sortingOrder, Is.EqualTo(config.EdgeWallsOrder));
-                Assert.That(config.EdgeWallsOrder, Is.GreaterThan(config.EdgeShadeOrder), "above the darkness");
-                Assert.That(config.EdgeWallsOrder, Is.LessThan(config.PathOrder), "below the paths");
                 Assert.That(SortingLayer.GetLayerValueFromName(config.GroundLayer), Is.LessThan(SortingLayer.GetLayerValueFromName(config.UnitLayer)));
                 Assert.That(walls.sharedMaterial, Is.SameAs(floor.sharedMaterial), "the floor's: what stands on Walls may sway");
                 Assert.That(walls.mode, Is.EqualTo(TilemapRenderer.Mode.Individual), "batched by the SRP Batcher");

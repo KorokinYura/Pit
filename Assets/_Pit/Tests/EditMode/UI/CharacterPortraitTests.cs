@@ -37,7 +37,7 @@ namespace Pit.Tests.UI
             _sim = new SimTestWorld(decisions: false);
             _rig = new PresentationRig();
             _ui = new UiStage();
-            _factory = new UnitViewFactory(_rig.Scene, _rig.Config, new IsoProjection(_rig.Scene));
+            _factory = new UnitViewFactory(_rig.Scene, _rig.Config, new IsoProjection(_rig.Scene), _rig.SortedSpriteMaterial);
             _styler = new UnitStyler(_rig.Assets, _factory, _rig.Looks, _rig.Layers);
             _portrait = CreatePortrait();
             _look = new PortraitLook(_styler, _rig.Config, _ui.Config, _portrait);

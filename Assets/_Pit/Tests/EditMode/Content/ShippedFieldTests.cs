@@ -46,6 +46,7 @@ namespace Pit.Tests.Content
         private readonly ContentId _wolf = new ContentId("wolf");
         private readonly ContentId _bandit = new ContentId("bandit");
         private readonly ContentId _banditArcher = new ContentId("bandit_archer");
+        private readonly PlaceholderTiles _placeholders = new PlaceholderTiles();
 
         private BlobAssetReference<ContentBlob> _blob;
         private DecisionRules _rules;
@@ -319,10 +320,13 @@ namespace Pit.Tests.Content
                 }
             }
 
-            Assert.That(painted, Is.SupersetOf(new PlaceholderTiles().Outdoor()));
+            Assert.That(painted, Is.SupersetOf(_placeholders.Outdoor()));
         }
 
-        /// <summary>Yura, 2026-12-08: the field looks less flat, so decor stands on a good share of its walkable cells, about an eighth.</summary>
+        /// <summary>
+        /// Yura, 2026-12-08: the field looks less flat, so decor stands on a good share of its walkable cells, about an eighth.
+        /// The short tufts of grass have their own share (<see cref="ShippedField_TuftsOnTheFlatGrass"/>).
+        /// </summary>
         [Test]
         public void ShippedField_DecorShareInRange()
         {
@@ -336,11 +340,27 @@ namespace Pit.Tests.Content
                 if (field.Walkable[cell])
                 {
                     walkable++;
-                    decorated += decor.HasTile(new Vector3Int(cell % field.Size.x, cell / field.Size.x, 0)) ? 1 : 0;
+                    var tile = decor.GetTile(new Vector3Int(cell % field.Size.x, cell / field.Size.x, 0));
+                    decorated += tile != null && !_placeholders.IsTuft(tile) ? 1 : 0;
                 }
             }
 
             Assert.That((float)decorated / walkable, Is.InRange(LeastDecorShare, MostDecorShare));
+        }
+
+        /// <summary>
+        /// Yura, 2026-12-22: the wind shows on the flat grass by short tufts that sway. The builder's part: they are sparse, a share
+        /// of its cells, and stand on plain grass only, neither beside bare ground nor where a group arrives.
+        /// </summary>
+        [Test]
+        public void ShippedField_TuftsOnTheFlatGrass()
+        {
+            var (tufts, misplaced, plainCells) = _placeholders.TuftsOn(_fieldAsset.Map!);
+            var entry = (int2)math.floor(_fieldAsset.EntryPosition);
+
+            Assert.That((float)tufts.Count / plainCells, Is.InRange(PlaceholderTiles.LeastTuftShare, PlaceholderTiles.MostTuftShare), "tufts per cell of walkable plain grass");
+            Assert.That(misplaced, Is.Empty, "tufts on other ground, beside bare ground or under a wall");
+            Assert.That(tufts, Has.No.Member(new Vector3Int(entry.x, entry.y, 0)), "a tuft on the entry");
         }
 
         /// <summary>

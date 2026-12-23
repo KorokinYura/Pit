@@ -32,6 +32,7 @@ namespace Pit.Presentation
         private readonly HitReactions _reactions;
         private readonly HitEffects _effects;
         private readonly PropFade _fade;
+        private readonly Wind _wind;
         private readonly HitNumbers _numbers;
         private readonly LootViews _loot;
         private readonly LootLabels _lootLabels;
@@ -47,7 +48,7 @@ namespace Pit.Presentation
         private readonly CameraRig _camera;
         private readonly CameraShake _shake;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, PropFade fade, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, CameraRig camera, CameraShake shake)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, CameraRig camera, CameraShake shake)
         {
             _screen = screen;
             _watched = watched;
@@ -62,6 +63,7 @@ namespace Pit.Presentation
             _reactions = reactions;
             _effects = effects;
             _fade = fade;
+            _wind = wind;
             _numbers = numbers;
             _loot = loot;
             _lootLabels = lootLabels;
@@ -103,6 +105,8 @@ namespace Pit.Presentation
             _effects.Sync(now);
             // Unscaled: a fade is a view effect, so it finishes while the game is paused or sped up.
             _fade.Sync(Time.unscaledDeltaTime);
+            // Unscaled too: the wind blows on in a paused game.
+            _wind.Sync(Time.unscaledDeltaTime);
             _numbers.Sync(now);
             _loot.Sync();
             _lootLabels.Sync();

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
@@ -27,7 +28,11 @@ namespace Pit.Tests.Content
         private const int ZoneTileCount = 16;
         private const string RoadTile = "road_tile";
         private const string GardenTile = "garden_row_tile";
+        private const string FlowerBedTile = "flower_bed_tile";
         private const string TilesFolder = PlaceholderTiles.Folder;
+        private const string VillageTilesFolder = "Assets/_Pit/Art/Village/Tiles/";
+        private const string ArtFolder = "Assets/_Pit/Art";
+        private const string SwayMask = "_SwayMask";
         private const string GrassMixPath = "Assets/_Pit/Art/Palettes/GrassMix.asset";
         private const string RendererPath = "Assets/Settings/Renderer2D.asset";
         private const string PresentationConfigPath = ShippedPresentation.ConfigPath;
@@ -244,6 +249,69 @@ namespace Pit.Tests.Content
                 var tile = AssetDatabase.LoadAssetAtPath<MapTile>(TilesFolder + name + ".asset");
                 Assert.That(tile, Is.Not.Null, name);
                 Assert.That(tile.Layer, Is.EqualTo(layer), name);
+            }
+        }
+
+        /// <summary>
+        /// How far the wind moves each pixel of a plant is a mask that comes with its sprite, over the same canvas, since the shader
+        /// reads both at one uv. The sprite is its whole texture: the shader takes the texture's edge for the sprite's.
+        /// </summary>
+        [Test]
+        public void Plants_HaveASwayMaskOfTheirSize()
+        {
+            foreach (var tile in PlantTiles())
+            {
+                var masks = SecondaryTexturesOf(tile.sprite);
+                Assert.That(masks.Select(mask => mask.name), Is.EqualTo(new[] { SwayMask }), tile.name);
+                var texture = masks[0].texture;
+                Assert.That(texture, Is.Not.Null, tile.name);
+                Assert.That(texture.name, Is.EqualTo(tile.sprite.texture.name + "_sway"), $"{tile.name}: its own mask");
+                Assert.That(new Vector2(texture.width, texture.height), Is.EqualTo(tile.sprite.rect.size), tile.name);
+                Assert.That(tile.sprite.rect.size, Is.EqualTo(new Vector2(tile.sprite.texture.width, tile.sprite.texture.height)), $"{tile.name}: the sprite is its whole texture");
+            }
+        }
+
+        /// <summary>Whatever is no plant (a boulder, a fence, a building's strip and its lit copy, the ground and its blends) has no mask, so the wind leaves it.</summary>
+        [Test]
+        public void ThingsThatStandStill_HaveNoSwayMask()
+        {
+            var plants = PlantTiles();
+            int checkedSprites = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder }))
+            {
+                var tile = AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid));
+                if (plants.Contains(tile))
+                {
+                    continue;
+                }
+
+                foreach (var sprite in tile.Blend.Append(tile.sprite).Append(tile.HoverSprite).Where(sprite => sprite != null))
+                {
+                    checkedSprites++;
+                    Assert.That(SecondaryTexturesOf(sprite!), Is.Empty, $"{tile.name}: {sprite!.name}");
+                }
+            }
+
+            Assert.That(checkedSprites, Is.GreaterThan(0), "precondition: there are tiles that stand still");
+        }
+
+        /// <summary>A mask holds numbers, not a picture: its bytes reach the shader as they were drawn. Every mask is a plant's.</summary>
+        [Test]
+        public void SwayMasks_AreImportedAsData()
+        {
+            var masks = Directory.GetFiles(ArtFolder, "*_sway.png", SearchOption.AllDirectories).Select(path => path.Replace('\\', '/')).ToList();
+            Assert.That(masks.Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(PlantTiles().Select(tile => tile.sprite.texture.name + "_sway")));
+            foreach (var path in masks)
+            {
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Default), path);
+                Assert.That(importer.sRGBTexture, Is.False, path);
+                Assert.That(importer.alphaIsTransparency, Is.False, path);
+                Assert.That(importer.npotScale, Is.EqualTo(TextureImporterNPOTScale.None), path);
+                Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point), path);
+                Assert.That(importer.wrapMode, Is.EqualTo(TextureWrapMode.Clamp), path);
+                Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed), path);
+                Assert.That(importer.mipmapEnabled, Is.False, path);
             }
         }
 
@@ -612,6 +680,61 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>The short tufts that sway stand on the village's plain grass too, and not where a walker stands or the camera starts.</summary>
+        [Test]
+        public void Hub_TuftsOnTheFlatGrass()
+        {
+            var hub = HubAsset();
+            var (tufts, misplaced, plainCells) = _placeholders.TuftsOn(hub.Map!);
+            var entry = (int2)math.floor(hub.EntryPosition);
+
+            Assert.That((float)tufts.Count / plainCells, Is.InRange(PlaceholderTiles.LeastTuftShare, PlaceholderTiles.MostTuftShare), "tufts per cell of walkable plain grass");
+            Assert.That(misplaced, Is.Empty, "tufts on other ground, beside bare ground or under a wall");
+            Assert.That(tufts.Where(cell => hub.Map!.Zones.HasTile(cell)), Is.Empty, "tufts on a walk spot");
+            Assert.That(tufts, Has.No.Member(new Vector3Int(entry.x, entry.y, 0)), "a tuft on the entry");
+        }
+
+        /// <summary>What the two maps' tuft tests go by: a tuft put beside a road, at a side or only at a corner, is found.</summary>
+        [Test]
+        public void TuftBesideARoad_IsMisplaced([Values("road_tile", "dirt_tile", "worn_grass_tile", "cobble_tile")] string bare, [Values(0, 1)] int up)
+        {
+            using var maps = new TestMaps();
+            var map = maps.CreateEmpty();
+            var grass = maps.CreateTile("grass_a_tile", MapLayer.Ground);
+            for (int i = 0; i < 25; i++)
+            {
+                maps.Paint(map.Ground, new int2(i % 5, i / 5), grass);
+            }
+
+            var tuft = maps.CreateTile("grass_tuft_a_tile", MapLayer.Decor);
+            maps.Paint(map.Decor, new int2(1, 1), tuft);
+            maps.Paint(map.Decor, new int2(4, 4), tuft);
+            Assert.That(_placeholders.TuftsOn(map).Misplaced, Is.Empty, "precondition: on plain grass");
+
+            maps.Paint(map.Ground, new int2(2, 1 + up), maps.CreateTile(bare, MapLayer.Ground));
+
+            Assert.That(_placeholders.TuftsOn(map).Misplaced, Is.EqualTo(new[] { new Vector3Int(1, 1, 0) }));
+        }
+
+        /// <summary>Play draws the flagged tiles together (TuftMesh), which works only for a sprite that is a whole, unturned texture with a full rectangle's mesh.</summary>
+        [Test]
+        public void TuftTiles_Flagged_AndDrawableTogether()
+        {
+            var flagged = AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(tile => tile.IsTuft).ToList();
+
+            Assert.That(flagged.Select(tile => tile.name), Is.EquivalentTo(_placeholders.Tufts));
+            foreach (var tile in flagged)
+            {
+                Assert.That(tile.Layer, Is.EqualTo(MapLayer.Decor), tile.name);
+                Assert.That(tile.transform, Is.EqualTo(Matrix4x4.identity), tile.name);
+                Assert.That(tile.sprite.packed, Is.False, $"{tile.name}: in no atlas");
+                Assert.That(tile.sprite.vertices, Has.Length.EqualTo(4), $"{tile.name}: a full rectangle");
+                Assert.That((Vector2)tile.sprite.bounds.size, Is.EqualTo(tile.sprite.rect.size / tile.sprite.pixelsPerUnit), tile.name);
+            }
+        }
+
         /// <summary>
         /// Each building of the Village palette, laid out whole (a group of touching Walls cells): a strip on every cell of
         /// its two front edges (from its lowest cell along x and along y), a sprite-less block on every other cell of its
@@ -768,6 +891,29 @@ namespace Pit.Tests.Content
         private int2 SizeOf(Dictionary<Vector3Int, TileBase> ground)
         {
             return new int2(ground.Keys.Max(cell => cell.x), ground.Keys.Max(cell => cell.y)) + 1;
+        }
+
+        /// <summary>The tiles of everything that grows: the field's plants and the village's two beds.</summary>
+        private List<MapTile> PlantTiles()
+        {
+            var paths = _placeholders.Plants.Select(name => TilesFolder + name)
+                .Concat(new[] { VillageTilesFolder + FlowerBedTile, VillageTilesFolder + GardenTile });
+            var tiles = new List<MapTile>();
+            foreach (var path in paths)
+            {
+                var tile = AssetDatabase.LoadAssetAtPath<MapTile>(path + ".asset");
+                Assert.That(tile, Is.Not.Null, path);
+                tiles.Add(tile);
+            }
+
+            return tiles;
+        }
+
+        private SecondarySpriteTexture[] SecondaryTexturesOf(Sprite sprite)
+        {
+            var textures = new SecondarySpriteTexture[sprite.GetSecondaryTextureCount()];
+            sprite.GetSecondaryTextures(textures);
+            return textures;
         }
 
         private LocationAsset HubAsset()

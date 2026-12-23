@@ -38,5 +38,8 @@ namespace Pit.ContentAssets
 
         [Tooltip("A walk spot (a Zones tile): the hub's walkers stand and walk between these. Only the hub's map may hold one, on a walkable cell.")]
         public bool IsWalkSpot;
+
+        [Tooltip("A short tuft of grass (a Decor tile): a map holds thousands, so play draws them together, flat on the ground under everything that stands there. Its sprite must be its whole texture, with a sway mask.")]
+        public bool IsTuft;
     }
 }
