@@ -861,17 +861,20 @@ namespace Pit.Tests.Content
             Assert.That(others, Is.EquivalentTo(tiles), "no other tile is a meadow");
         }
 
-        /// <summary>A meadow frays onto every grass and onto nothing bare: a new blending ground has to choose.</summary>
+        /// <summary>A meadow frays onto every grass and onto nothing bare, so every ground says which it is.</summary>
         [Test]
-        public void BlendingGroundTiles_BareButTheGrasses()
+        public void GroundTiles_BareButTheGrasses()
         {
-            var blending = AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder })
+            const string advice = "a new ground: set IsBare if nothing grows on it, then list it here";
+            var bare = new[] { "floor_tile", "floor_dark_tile", "floor_light_tile", "road_tile", "dirt_tile", "cobble_tile", "wheat_soil_tile" };
+            var grasses = new[] { "grass_a_tile", "grass_b_tile", "grass_c_tile", "grass_leaves_tile", "grass_twigs_tile", "grass_clover_tile", "worn_grass_tile", "grass_dark_tile", "grass_dry_tile" };
+            var grounds = AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))
-                .Where(tile => tile.Layer == MapLayer.Ground && tile.Blend.Length > 0)
+                .Where(tile => tile.Layer == MapLayer.Ground)
                 .ToList();
 
-            Assert.That(blending.Where(tile => tile.IsBare).Select(tile => tile.name), Is.EquivalentTo(new[] { "road_tile", "dirt_tile", "cobble_tile", "wheat_soil_tile" }));
-            Assert.That(blending.Where(tile => !tile.IsBare).Select(tile => tile.name), Is.EquivalentTo(new[] { "worn_grass_tile", "grass_dark_tile", "grass_dry_tile" }));
+            Assert.That(grounds.Where(tile => tile.IsBare).Select(tile => tile.name), Is.EquivalentTo(bare), advice);
+            Assert.That(grounds.Where(tile => !tile.IsBare).Select(tile => tile.name), Is.EquivalentTo(grasses), advice);
         }
 
         /// <summary>

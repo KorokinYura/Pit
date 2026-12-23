@@ -181,7 +181,7 @@ namespace Pit.Presentation.Map
             }
         }
 
-        /// <summary>Onto every grass; not onto a road or dirt, where nothing grows, nor off the map.</summary>
+        /// <summary>Onto every grass; not onto bare ground (a road, dirt, a floor), nor off the map.</summary>
         private bool MayFrayOnto(TileBase? ground)
         {
             return ground is MapTile { IsBare: false };

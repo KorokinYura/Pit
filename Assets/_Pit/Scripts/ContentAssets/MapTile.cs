@@ -31,7 +31,7 @@ namespace Pit.ContentAssets
         [Tooltip("Blend tiles draw in this order, low first (ties by name), so a higher one covers a lower one where they meet.")]
         public int BlendOrder;
 
-        [Tooltip("A blending ground nothing grows on (a road, dirt, cobbles, a sown field's soil): the edge of a meadow beside it never frays onto it. Leave it off for every kind of grass.")]
+        [Tooltip("A ground nothing grows on (a road, dirt, cobbles, a stone floor, a sown field's soil): the edge of a meadow beside it never frays onto it. Leave it off for every kind of grass.")]
         public bool IsBare;
 
         [Tooltip("The hub's building with a window this strip or block belongs to; None for a plain building or any other tile. Only the hub's map may hold one.")]
