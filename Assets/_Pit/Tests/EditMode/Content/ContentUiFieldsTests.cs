@@ -83,6 +83,7 @@ namespace Pit.Tests.Content
                         words.Add((skill.name, skill.DisplayName));
                         words.Add((skill.name, skill.Description));
                         words.Add((skill.name, skill.ShotText));
+                        words.Add((skill.name, skill.UpgradedName));
                         break;
                     case EffectAsset effect:
                         words.Add((effect.name, effect.DisplayName));
@@ -150,6 +151,17 @@ namespace Pit.Tests.Content
                 ("bow_shot", "Shoots an arrow"), ("power_shot", "Shoots an arrow"), ("arcane_arrow", "Shoots an arrow"), ("bandit_shot", "Shoots an arrow"),
                 ("fireball", "Throws a ball of fire"), ("spark", "Shoots a spark"),
             }));
+        }
+
+        /// <summary>What the shipped upgrades make their skills be called (Yura, 2026-12-23), written as a display name is.</summary>
+        [Test]
+        public void EveryUpgradedName_Shipped()
+        {
+            var names = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>()
+                .Where(skill => skill.UpgradedSkill != null || skill.UpgradedName.Length > 0)
+                .Select(skill => (skill.name, skill.UpgradedName));
+
+            Assert.That(names, Is.EquivalentTo(new[] { ("second_spin", "Double blade storm"), ("bursting_shot", "Bursting power shot") }));
         }
 
         /// <summary>The skills window lists a class's skills but its basic attack under their category's header, in the tab of their kind.</summary>
@@ -375,6 +387,7 @@ namespace Pit.Tests.Content
                 skill.Category = SkillCategory.None;
                 // The converter refuses a shot without words.
                 skill.ShotText = "Other words";
+                skill.UpgradedName = "";
                 skill.AreaClip = new SpriteClip();
                 skill.ConeClips = Array.Empty<SpriteClip>();
             }

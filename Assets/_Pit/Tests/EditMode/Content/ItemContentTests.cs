@@ -1029,25 +1029,26 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The two upgrade passives (Yura, 2026-12-23; placeholder needs): the warrior's Second spin gives Blade storm one more
-        /// hit, the archer's Bursting shot gives Power shot, which has no area of its own, a tile of it. Each has one level, needs
-        /// no gear and is learned for gold.
+        /// hit, the archer's Bursting shot gives Power shot, which has no area of its own, a tile of it. Each also gives a small
+        /// bonus of its own, has one level, needs no gear and is learned for gold.
         /// </summary>
         [Test]
         public void ShippedUpgrades()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
-            var expected = new (string Key, string Class, string Upgraded, int Hits, float Area, int Level, int Gold)[]
+            var expected = new (string Key, string Class, string Upgraded, int Hits, float Area, (StatType, int, int)[] Bonus, int Level, int Gold)[]
             {
-                ("second_spin", "warrior", "blade_storm", 1, 0f, 8, 1500),
-                ("bursting_shot", "archer", "power_shot", 0, 1f, 6, 1000),
+                ("second_spin", "warrior", "blade_storm", 1, 0f, new[] { (StatType.Attack, 2, 0) }, 8, 1500),
+                ("bursting_shot", "archer", "power_shot", 0, 1f, new[] { (StatType.BasicCritChance, 20, 0), (StatType.PhysicalCritChance, 20, 0), (StatType.MagicCritChance, 20, 0) }, 6, 1000),
             };
-            foreach (var (key, classKey, upgraded, hits, area, level, gold) in expected)
+            foreach (var (key, classKey, upgraded, hits, area, bonus, level, gold) in expected)
             {
                 int index = content.FindSkill(new ContentId(key));
                 Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
                 ref var skill = ref content.Skills[index];
-                Assert.That((skill.IsPassive, skill.MaxLevel, skill.Weapons, skill.Armors, skill.ChangesStats), Is.EqualTo((true, 1, WeaponType.None, ArmorType.None, false)), key);
+                Assert.That((skill.IsPassive, skill.MaxLevel, skill.Weapons, skill.Armors, skill.ChangesStats), Is.EqualTo((true, 1, WeaponType.None, ArmorType.None, true)), key);
+                Assert.That(skill.AtLevel(1).PassiveModifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(bonus), key);
                 Assert.That((skill.UpgradedSkillId, skill.ExtraHits, skill.ExtraAreaRadius), Is.EqualTo((new ContentId(upgraded), hits, area)), key);
                 ref var characterClass = ref content.Classes[content.FindClass(new ContentId(classKey))];
                 int learnable = characterClass.FindLearnable(skill.Id);

@@ -30,6 +30,7 @@ namespace Pit.UI.BottomBar
         private readonly BottomBarReader _reader;
         private readonly CharacterOrders _orders;
         private readonly Aiming _aiming;
+        private readonly AimedStrike _strike;
         private readonly ICharacterCommandSender _commands;
         private readonly ContentAssetIndex _assets;
         private readonly SlotLooks _looks;
@@ -50,12 +51,13 @@ namespace Pit.UI.BottomBar
         // Whose cooldown message shows.
         private Entity _cooling;
 
-        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, Aiming aiming, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, Rejections rejections, Controls controls, KeyNames keys, UiConfig config, UiDrag drag, TickClock clock)
+        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, Aiming aiming, AimedStrike strike, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, Rejections rejections, Controls controls, KeyNames keys, UiConfig config, UiDrag drag, TickClock clock)
         {
             _view = view;
             _reader = reader;
             _orders = orders;
             _aiming = aiming;
+            _strike = strike;
             _commands = commands;
             _assets = assets;
             _looks = looks;
@@ -122,6 +124,7 @@ namespace Pit.UI.BottomBar
             _reader.Read();
             StopLostAim();
             _view.Draw(_reader.Snapshot, Page, PageCount);
+            _view.ShowAimed(FindAimed());
             _view.ShowWindowButtons(CanOpen(WindowId.Inventory), CanOpen(WindowId.Stats), CanOpen(WindowId.Skills));
             _view.Animate(unscaledTime);
             ShowRejection();
@@ -132,9 +135,9 @@ namespace Pit.UI.BottomBar
         /// Uses a slot by hand: a left click or its key. An empty or missing slot sends nothing; nor does one that isn't
         /// ready, which says how long it still cools down, also when it lacks only mana, which comes back meanwhile. One that
         /// can't be used anyway is sent, for the simulation to say why. A skill that goes to a place is aimed first
-        /// (<see cref="Aiming"/>), and the same slot again strikes at the cursor, over the field only; any other goes at
-        /// once, a skill used on enemies at the one under the cursor, and a skill aimed meanwhile stays aimed. A toggle is
-        /// switched instead, also on autobattle and in the hub.
+        /// (<see cref="Aiming"/>), and the same slot again strikes at the cursor, over the field only
+        /// (<see cref="AimedStrike"/>); any other goes at once, a skill used on enemies at the one under the cursor, and a skill
+        /// aimed meanwhile stays aimed. A toggle is switched instead, also on autobattle and in the hub.
         /// </summary>
         public void UseSlot(int place)
         {
@@ -149,7 +152,7 @@ namespace Pit.UI.BottomBar
             }
             else if (_aiming.IsAt(Shown.Character, index))
             {
-                _aiming.StrikeAtCursor();
+                _strike.StrikeAtCursor();
             }
             else if (IsReady(slot) && _aiming.IsAimed(slot.Content))
             {
@@ -206,6 +209,14 @@ namespace Pit.UI.BottomBar
             {
                 SayLine(Mana.NotEnough);
             }
+        }
+
+        /// <summary>The place of the aimed slot; null when nothing is aimed or its slot is on another page.</summary>
+        private int? FindAimed()
+        {
+            int place = _aiming.Slot - _view.SlotIndex(Page, 0);
+            bool isOnPage = place >= 0 && place < SlotsPerPage;
+            return isOnPage && _aiming.IsAt(Shown.Character, _aiming.Slot) ? place : null;
         }
 
         private void ReadKeys()
@@ -424,7 +435,7 @@ namespace Pit.UI.BottomBar
         {
             _cooling = Shown.Character;
             _cooldownEnd = _now + _config.CooldownMessageSeconds;
-            _view.ShowCooldown(slot.ItemId.IsNone ? _assets.SkillName(slot.SkillId) : _assets.ItemName(slot.ItemId), slot.SecondsLeft);
+            _view.ShowCooldown(slot.ItemId.IsNone ? Shown.User.NameOf(slot.SkillId, _assets) : _assets.ItemName(slot.ItemId), slot.SecondsLeft);
         }
 
         /// <summary>The seconds left go after their time, or with the character they are for.</summary>

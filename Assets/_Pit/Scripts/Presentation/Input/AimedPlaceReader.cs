@@ -11,6 +11,7 @@ using Pit.Sim.Units;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
+using UnityEngine;
 
 namespace Pit.Presentation.Input
 {
@@ -47,6 +48,17 @@ namespace Pit.Presentation.Input
         /// <summary>False when nothing is aimed or its user isn't drawn. Call after <see cref="UnitViews.Sync"/> and <see cref="Aiming.Sync"/> of the same frame.</summary>
         public bool TryRead(out AimedPlace place)
         {
+            return TryRead(_aiming.Cursor, out place);
+        }
+
+        /// <summary>
+        /// Where the skill would go with the cursor at a screen point: what a strike there is judged by. Callable at any time of
+        /// the frame, before its syncs too: it reads the user's feet as they were last drawn. A tick since then may have taken the
+        /// user away, so the caller asks <see cref="CharacterOrders.TakesOrders"/> first. False as for
+        /// <see cref="TryRead(out AimedPlace)"/>.
+        /// </summary>
+        public bool TryRead(Vector2 cursor, out AimedPlace place)
+        {
             place = default;
             if (!_aiming.IsOn
                 || !_units.TryGetViewPosition(_aiming.Character, out var feet)
@@ -66,7 +78,7 @@ namespace Pit.Presentation.Input
             var user = _projection.ToLocal(feet);
             var stats = _entityManager.GetComponentData<FinalStats>(_aiming.Character).Value;
             // Local to the location, so that no float is lost to a far origin.
-            var aim = new SkillAim { Kind = AimKind.Place, Place = _pointer.GroundAt(_aiming.Cursor) };
+            var aim = new SkillAim { Kind = AimKind.Place, Place = _pointer.GroundAt(cursor) };
             if (skill.Target == SkillTarget.EnemiesInCone)
             {
                 var body = new UnitBody(user, _entityManager.GetComponentData<BodyRadius>(_aiming.Character).Value);

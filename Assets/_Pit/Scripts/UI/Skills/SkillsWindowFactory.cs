@@ -55,7 +55,7 @@ namespace Pit.UI.Skills
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             var content = view.GetComponent<SkillsView>();
-            return new SkillsController(content, character, new SkillsReader(_world, _roster, _stash, _content, character), _clock, _commands, _assets, _drag);
+            return new SkillsController(content, character, new SkillsReader(_world, _roster, _stash, _assets, _content, character), _clock, _commands, _assets, _drag);
         }
     }
 }

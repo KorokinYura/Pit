@@ -2015,7 +2015,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -4, y: -1}
-  m_SizeDelta: {x: 92, y: 16}
+  m_SizeDelta: {x: 122, y: 16}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &2708926471866441482
 CanvasRenderer:
@@ -3417,7 +3417,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 4, y: -1}
-  m_SizeDelta: {x: -104, y: 16}
+  m_SizeDelta: {x: -134, y: 16}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &3699463611996069156
 CanvasRenderer:
@@ -4271,7 +4271,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -4, y: -1}
-  m_SizeDelta: {x: 92, y: 16}
+  m_SizeDelta: {x: 122, y: 16}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &6660924818988253606
 CanvasRenderer:
@@ -4950,7 +4950,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 4, y: -1}
-  m_SizeDelta: {x: -104, y: 16}
+  m_SizeDelta: {x: -134, y: 16}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &3497717089270075902
 CanvasRenderer:
@@ -8305,7 +8305,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -86, y: -1}
-  m_SizeDelta: {x: 92, y: 16}
+  m_SizeDelta: {x: 122, y: 16}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &5612629133146122014
 CanvasRenderer:
@@ -10022,7 +10022,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 4, y: -1}
-  m_SizeDelta: {x: -104, y: 16}
+  m_SizeDelta: {x: -134, y: 16}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &4529239560977070734
 CanvasRenderer:
@@ -10317,7 +10317,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 4, y: -1}
-  m_SizeDelta: {x: -186, y: 16}
+  m_SizeDelta: {x: -216, y: 16}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &1672479307579326995
 CanvasRenderer:
@@ -14089,7 +14089,7 @@ RectTransform:
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: -4, y: -1}
-  m_SizeDelta: {x: 92, y: 16}
+  m_SizeDelta: {x: 122, y: 16}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &4083419798195437509
 CanvasRenderer:

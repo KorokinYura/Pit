@@ -77,7 +77,10 @@ namespace Pit.Tests.Support
                 var projection = new IsoProjection(_rig.Scene);
                 var units = _rig.CreateUnitViews(Sim, Watched, Clock, projection, out _bodies);
                 BarOrders = new CharacterOrders(Sim.World, Orders, Watched);
-                Aiming = new Aiming(Sim.World, Watched, Selection, BarOrders, Controls, new WorldPointer(_rig.Scene, projection, Watched, units));
+                var pointer = new WorldPointer(_rig.Scene, projection, Watched, units);
+                Aiming = new Aiming(Sim.World, Watched, Selection, BarOrders, Controls, pointer);
+                Rejections = new Rejections(Sim.World, Clock);
+                Strike = new AimedStrike(Aiming, new AimedPlaceReader(Sim.World, Watched, units, projection, pointer, Aiming), BarOrders, Rejections);
                 Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units, Watched, projection, _rig.Assets);
                 Parts = new UiParts(Ui, Assets, Controls, Selection);
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
@@ -90,7 +93,6 @@ namespace Pit.Tests.Support
                 SearchEdits = new SearchRadiusEdits(CharacterOrders);
                 Reorders = new GroupReorders(GroupOrders, Roster, Clock);
                 Stash = new StashReader(Sim.World);
-                Rejections = new Rejections(Sim.World, Clock);
                 ItemCategories = new ItemCategories(Assets);
                 StashOrder = new StashOrder(Assets, ItemCategories);
                 ItemOrders = new ItemOrders(Sim.World, Clock, Items);
@@ -134,6 +136,8 @@ namespace Pit.Tests.Support
         public CharacterOrders BarOrders { get; } = null!;
 
         public Aiming Aiming { get; } = null!;
+
+        public AimedStrike Strike { get; } = null!;
 
         public CameraRig Camera { get; } = null!;
 

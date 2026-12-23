@@ -366,7 +366,7 @@ namespace Pit.UI.Tavern
                 }
 
                 string name = _assets.ClassName(id);
-                classes.Add(new ClassFacts(id, name, _assets.ClassIcon(id), entry.IsStarter, name + LevelOne, stats.MaxHp, stats.Attack, stats.Defense, wearing, equipment));
+                classes.Add(new ClassFacts(id, name, _assets.ClassIcon(id), entry.IsStarter, name + LevelOne, stats, wearing, equipment));
             }
         }
 

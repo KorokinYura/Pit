@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
@@ -7,6 +8,9 @@ using Pit.UI.Common;
 using Pit.UI.Skills;
 using Pit.UI.Windowing;
 using UnityEngine;
+using UnityEngine.TestTools.Constraints;
+// Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Pit.Tests.UI
 {
@@ -16,6 +20,9 @@ namespace Pit.Tests.UI
     /// </summary>
     public sealed class SkillsWindowRequirementsTests
     {
+        // What the shipped Bursting shot makes Power shot be called.
+        private const string NewName = "Bursting power shot";
+
         private InventoryStage _stage = null!;
 
         private SimTestWorld Sim => _stage.Sim;
@@ -178,6 +185,93 @@ namespace Pit.Tests.UI
             Assert.That(Drawn(), Does.Contain("\nHits every enemy within 1.5 of the target\n"), "of a skill to learn too");
         }
 
+        /// <summary>
+        /// A renamed skill has its new name in the window while its upgrade works: on the icon's tooltip, on the row that raises
+        /// it and that row's tooltip, each redrawn when the gear changes; the other character's window keeps the old one.
+        /// </summary>
+        [Test]
+        public void UpgradedName_IconAndRaiseRow_FollowTheGear()
+        {
+            RestageNaming(warrior => warrior.Skills.Add(ArcherContent.PowerShot));
+            var other = Sim.Hire("Mira", "warrior");
+            var view = Open();
+            var shot = SlotOf(view.ActiveGrid, ArcherContent.PowerShot);
+            _stage.Panel.Hover(shot);
+            var row = RowOf(view, ArcherContent.PowerShot);
+            string own = _stage.Panel.Assets.SkillName(new ContentId(ArcherContent.PowerShot));
+            Assert.That((Tooltip.Name.text, row.Name.text), Is.EqualTo((own, $"{own} \u2192 level 2")), "no sword");
+
+            Sim.Equip(_stage.Hero, "rusty_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            _stage.Refresh();
+            Assert.That((Tooltip.Name.text, row.Name.text), Is.EqualTo((NewName, $"{NewName} \u2192 level 2")), "both follow");
+
+            _stage.Panel.Leave(shot);
+            _stage.Click(view.Tabs[(int)SkillTab.Learn]);
+            _stage.Refresh();
+            _stage.Panel.Hover(row);
+            Assert.That(Tooltip.Name.text, Is.EqualTo(NewName), "the row's tooltip");
+            _stage.Panel.Leave(row);
+            _stage.Panel.Windows.TryCloseFocused();
+
+            var hers = _stage.Panel.Open<SkillsView>(WindowId.Skills, other);
+            Assert.That(RowOf(hers, ArcherContent.PowerShot).Name.text, Is.EqualTo($"{own} \u2192 level 2"));
+        }
+
+        /// <summary>Upgrades are learned before their skill too, so the skill still to learn has the new name already.</summary>
+        [Test]
+        public void UpgradedName_SkillToLearn()
+        {
+            RestageNaming(warrior => warrior.Learnable.Add(new LearnableSkillDefinition { Skill = ArcherContent.PowerShot }));
+            Sim.Equip(_stage.Hero, "rusty_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            var view = Open();
+            _stage.Click(view.Tabs[(int)SkillTab.Learn]);
+            _stage.Refresh();
+            var row = RowOf(view, ArcherContent.PowerShot);
+
+            _stage.Panel.Hover(row);
+
+            Assert.That((row.Name.text, Tooltip.Name.text), Is.EqualTo((NewName, NewName)));
+        }
+
+        /// <summary>Another weapon that changes no name writes none; with an upgrade working, a frame allocates nothing.</summary>
+        [Test]
+        public void UpgradedName_SteadyFrame_WritesNothing()
+        {
+            RestageNaming(warrior => warrior.Skills.Add(ArcherContent.PowerShot));
+            Sim.Equip(_stage.Hero, "rusty_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            var view = Open();
+            var window = _stage.Panel.Windows.Open(WindowId.Skills, _stage.Hero);
+            var row = RowOf(view, ArcherContent.PowerShot);
+            Assert.That(row.Name.text, Does.StartWith(NewName), "precondition");
+            row.Name.SetText("?");
+
+            Sim.Equip(_stage.Hero, "wooden_shield", default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand));
+            RefreshFrames(window, 10);
+            Assert.That(row.Name.text, Is.EqualTo("?"));
+
+            Assert.That(() => RefreshFrames(window, 60), Is.Not.AllocatingGCMemory());
+        }
+
+        /// <summary>
+        /// The stage again, with the shipped Bursting shot, which renames Power shot, tied to a sword and known to the hero.
+        /// </summary>
+        private void RestageNaming(Action<ClassDefinition> change)
+        {
+            var content = new ArcherContent().Create();
+            change(content.Classes.Find(characterClass => characterClass.Key == "warrior"));
+            content.Skills.Find(skill => skill.Key == ArcherContent.BurstingShot).Weapons = WeaponType.OneHandedSword;
+            Restage(content);
+            Sim.SetKnownLevel(_stage.Hero, ArcherContent.BurstingShot, 1);
+        }
+
+        private void RefreshFrames(IWindow window, int frames)
+        {
+            for (int i = 0; i < frames; i++)
+            {
+                window.Refresh(i);
+            }
+        }
+
         /// <summary>The stage again, with a warrior who knows Power shot and can learn Arcane arrow.</summary>
         private void UseShots()
         {
@@ -202,7 +296,12 @@ namespace Pit.Tests.UI
 
         private SkillRowView ArcaneArrowRow(SkillsView view)
         {
-            return view.Rows.Single(shown => shown.gameObject.activeSelf && shown.Drawn.Skill == new ContentId(ArcherContent.ArcaneArrow));
+            return RowOf(view, ArcherContent.ArcaneArrow);
+        }
+
+        private SkillRowView RowOf(SkillsView view, string skillKey)
+        {
+            return view.Rows.Single(shown => shown.gameObject.activeSelf && shown.Drawn.Skill == new ContentId(skillKey));
         }
 
         /// <summary>The description's text as drawn, its markup read.</summary>
