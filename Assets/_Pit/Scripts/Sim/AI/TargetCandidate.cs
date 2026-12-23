@@ -8,7 +8,8 @@ namespace Pit.Sim.AI
     {
         public SensedUnit Enemy;
         /// <summary>
-        /// Too far from the character or its leader to go for, or dropped as unreachable, but within basic attack range: a
+        /// Too far from the character or its leader to go for, or dropped as unreachable, but within the range of its attack
+        /// reach (the basic attack's, or the looped attack skills' while that is held back; AutobattleTargets): a
         /// target only while the character can attack it from where it stands, never one to walk to.
         /// </summary>
         public bool OnlyFromHere;

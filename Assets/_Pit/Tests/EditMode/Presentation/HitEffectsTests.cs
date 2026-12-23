@@ -913,6 +913,7 @@ namespace Pit.Tests.Presentation
                 LocationIndex = locationIndex ?? _frame.Watched.Index,
                 Position = place + _frame.Watched.Origin,
                 Direction = direction,
+                IsShot = skill == _powerShot,
             });
             return area;
         }

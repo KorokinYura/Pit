@@ -429,7 +429,7 @@ namespace Pit.Tests.Combat
             int arena = sim.EntityManager.GetComponentData<Location>(sim.GetLocation(Arena)).Index;
             Assert.That((areas[0].Source, areas[0].SkillId, areas[0].LocationIndex), Is.EqualTo((source, new ContentId(Shoot), arena)));
             Assert.That(math.distance(areas[0].Position, sim.ToWorld(Arena, place)), Is.LessThan(0.01f), $"its middle: {areas[0].Position}");
-            Assert.That(areas[0].Direction, Is.EqualTo(float2.zero));
+            Assert.That((areas[0].Direction, areas[0].IsShot), Is.EqualTo((float2.zero, true)));
         }
 
         private void AssertWay(HitEvent[] hits, Entity target, float2 way, string because)

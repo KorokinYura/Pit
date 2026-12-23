@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: fireball
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Fireball
-  Description: Bursts even with its target gone, at the place where the target last was.
+  Description: A burning spell that bursts where it comes down, even if nobody is left there.
   Icon: {fileID: 21300000, guid: e947fb92b9d9bdb4e99ddfcbb7bb318f, type: 3}
   Category: 20
   Target: 10

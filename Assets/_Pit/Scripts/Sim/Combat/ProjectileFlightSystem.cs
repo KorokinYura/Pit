@@ -160,7 +160,7 @@ namespace Pit.Sim.Combat
             }
 
             _hits.CollectArea(projectile.TargetPlace, projectile.SourceTeam, projectile.AreaRadius, maxTargets, projectile.Target, sensor, ref targets);
-            var burst = new AreaHitEvent { Source = projectile.Source, SkillId = projectile.SkillId, LocationIndex = locationIndex, Position = projectile.TargetPlace };
+            var burst = new AreaHitEvent { Source = projectile.Source, SkillId = projectile.SkillId, LocationIndex = locationIndex, Position = projectile.TargetPlace, IsShot = true };
             _hits.RaiseArea(burst, ref commands);
         }
 

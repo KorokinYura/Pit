@@ -259,6 +259,35 @@ namespace Pit.Tests.AI
             Assert.That(places[0], Is.EqualTo(places[1]));
         }
 
+        /// <summary>Upgrades count for a use at a place too: the wider area and one more hit, both around the same place.</summary>
+        [Test]
+        public void AtPlace_Upgraded_WiderAndOnceMore([Values(Blast, Fireball)] string skill)
+        {
+            const string upgrade = "wider";
+            var content = AimSkills();
+            Skill(content, skill).HitIntervalTicks = HitInterval;
+            content.Skills.Add(new SkillDefinition { Key = upgrade, IsPassive = true, UpgradedSkill = skill, ExtraHits = 1, ExtraAreaRadius = 0.5f });
+            using var sim = AimWorld(content);
+            var hero = Aimer(sim, skill);
+            sim.SetKnownLevel(hero, upgrade, 1);
+            var place = At(0f, 2.5f);
+            // The skill alone reaches centers within 1.3 of the place, the upgraded one within 1.8.
+            var rats = Rats(sim, place + new float2(0f, 1.6f), place + new float2(0f, -2f));
+            sim.Tick();
+
+            Press(sim, hero, PlaceAim(sim, place));
+            sim.Tick();
+            AssertUsedNow(sim, hero, skill);
+            TickUntilLanded(sim);
+            AssertLandedAt(sim, hero, skill, place);
+            Assert.That(rats.Select(rat => Lost(sim, rat)), Is.EqualTo(new[] { Damage, 0 }));
+
+            sim.Tick();
+            TickUntilLanded(sim);
+            AssertLandedAt(sim, hero, skill, place);
+            Assert.That(rats.Select(rat => Lost(sim, rat)), Is.EqualTo(new[] { 2 * Damage, 0 }));
+        }
+
         /// <summary>The place is fixed when the swing starts: the hero, moved out of range before the impact, still strikes there.</summary>
         [Test]
         public void MovedDuringWindUp_LandsAtSamePlace([Values(Blast, Fireball)] string skill)
@@ -725,7 +754,7 @@ namespace Pit.Tests.AI
             Assert.That(areas, Has.Length.EqualTo(1));
             Assert.That((areas[0].Source, areas[0].SkillId), Is.EqualTo((source, new ContentId(skill))));
             Assert.That(math.distance(areas[0].Position, sim.ToWorld(Arena, place)), Is.LessThan(0.01f), $"its middle: {areas[0].Position}");
-            Assert.That(areas[0].Direction, Is.EqualTo(float2.zero));
+            Assert.That((areas[0].Direction, areas[0].IsShot), Is.EqualTo((float2.zero, skill == Fireball)));
         }
     }
 }

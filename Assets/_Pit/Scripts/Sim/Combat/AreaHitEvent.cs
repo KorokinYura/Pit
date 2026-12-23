@@ -21,5 +21,7 @@ namespace Pit.Sim.Combat
         public float2 Position;
         /// <summary>The way a cone points, a unit vector along the ground; zero for a round area.</summary>
         public float2 Direction;
+        /// <summary>A projectile burst there, as HitEvent.IsShot; else a swing landed it.</summary>
+        public bool IsShot;
     }
 }

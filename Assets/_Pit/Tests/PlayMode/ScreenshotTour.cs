@@ -738,6 +738,56 @@ namespace Pit.Tests.PlayMode
             Shoot("62-aim-blocked");
         }
 
+        /// <summary>
+        /// The hero as an archer (<see cref="BecomeArcher"/>), who knows the upgrade that makes a shot burst: the shot's tooltip in
+        /// the skills window counts it. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator UpgradedSkill()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            BecomeArcher(hero);
+            var (shot, _) = BurstingShot();
+            yield return OpenByKey(Key.K);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
+            yield return Hover(SlotOf(view.ActiveGrid, shot));
+            Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain("Hits every enemy within "), "the upgrade is counted in");
+            Shoot("63-upgraded-skill-tip");
+        }
+
+        /// <summary>The hero of <see cref="MageFireball"/> in its group's page of the groups window: its level and class in the row. The hero is put back after.</summary>
+        [UnityTest]
+        public IEnumerator GroupsClass()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            yield return OpenByKey(Key.G);
+            yield return _game.NextTick();
+            yield return Frames(3);
+            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Groups, Entity.Null), Is.True, "the groups window is open");
+            var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<Pit.UI.Groups.GroupsWindowView>();
+            Pit.UI.Groups.GroupTileView? tile = null;
+            foreach (var made in view.Tiles)
+            {
+                tile = made.gameObject.activeSelf && made.Group == _group ? made : tile;
+            }
+
+            Assert.That(tile, Is.Not.Null, "its group has a tile");
+            tile!.Control.onClick.Invoke();
+            yield return Frames(3);
+            string className = _game.Container.Resolve<ContentAssetIndex>().ClassName(_game.World.EntityManager.GetComponentData<Character>(hero).ClassId);
+            Assert.That(
+                view.Settings.Members.Rows,
+                Has.Some.Matches<Pit.UI.Groups.CharacterRowView>(row => row.gameObject.activeInHierarchy && row.Drawn.Character == hero && row.Class.text.EndsWith(className, StringComparison.Ordinal)),
+                "the hero's row says its class");
+            Shoot("64-groups-class");
+        }
+
         /// <summary>A character with each weapon of the content that shoots (the bows) up from the hero, the camera as close as it goes; all is put back after.</summary>
         [UnityTest]
         public IEnumerator Bows()

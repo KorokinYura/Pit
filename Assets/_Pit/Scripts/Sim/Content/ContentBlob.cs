@@ -410,6 +410,12 @@ namespace Pit.Sim.Content
         /// </summary>
         public bool IsAimed => Target == SkillTarget.EnemiesInCone || (Target == SkillTarget.Enemy && AreaRadius > 0f);
 
+        /// <summary>
+        /// Used by hand it takes the enemy the player points at (SkillAim): it is used on one enemy and isn't aimed. One that
+        /// strikes all around goes at once.
+        /// </summary>
+        public bool TakesNamedEnemy => Target == SkillTarget.Enemy && !IsAimed;
+
         /// <summary>Restores HP on every level: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => Levels[0].Heals;
 

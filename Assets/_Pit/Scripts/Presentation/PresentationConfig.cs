@@ -177,10 +177,10 @@ namespace Pit.Presentation
         public Color AimBlockedColor;
         [Tooltip("The thin ring as far as the aimed skill reaches.")]
         public Color AimRangeColor;
-        [Tooltip("Width of the edge, inward, in ground tiles; on the screen it is thinnest where it runs flat, about a third: at least a pixel at MaxZoom.")]
+        [Tooltip("Width of the edge, inward, in ground tiles; on the screen it is thinnest where it runs flat, about a third: at least a pixel at MaxZoom on a 1080p screen.")]
         [Min(0f)]
         public float AimEdgeWidth;
-        [Tooltip("Width of the range's ring, inward, in ground tiles; at least a pixel on the screen, as AimEdgeWidth.")]
+        [Tooltip("Width of the range's ring, inward, in ground tiles; at least a pixel at MaxZoom on a 1080p screen, as AimEdgeWidth.")]
         [Min(0f)]
         public float AimRangeWidth;
         [Tooltip("The points of a circle, and of a cone with its tip: more are rounder.")]

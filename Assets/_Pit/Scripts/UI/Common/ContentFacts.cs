@@ -150,8 +150,8 @@ namespace Pit.UI.Common
         public string SkillLevel(ContentId skill, int level) => _levels.TryGetValue(skill, out var texts) ? texts.Titles[texts.IndexOf(level)] : string.Empty;
 
         /// <summary>
-        /// "Next level:" and the next level's lines that differ from this level's (no reach, an effect without its duration
-        /// and chance, a cooldown only when it changes); "Maximum level" on the last; empty for a skill of one level and an
+        /// "Next level:" and the next level's lines that differ from this level's (no reach or aiming, an effect without its
+        /// duration and chance, a cooldown only when it changes); "Maximum level" on the last; empty for a skill of one level and an
         /// unknown one.
         /// </summary>
         /// <param name="bonus">As <see cref="Skill"/> takes it: its extra hits stand in the damage line.</param>
@@ -533,13 +533,13 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// What a level gives, a line each: a shot's words (SkillAsset.ShotText), whom an area hits, damage (with how many hits
-        /// deal it), heal, mana restore, effect (at the level's strength), reach, then for a toggle how it works and what it
-        /// drains, else what a use costs and its cooldown, then a passive's modifiers.
+        /// deal it), heal, mana restore, effect (at the level's strength), reach, that it is aimed by hand, then for
+        /// a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's modifiers.
         /// </summary>
         /// <param name="isUse">A consumable's use: no damage and no reach.</param>
         /// <param name="isWhole">
-        /// With what no level changes: a shot's words, an area, several hits without damage, the range or radius, that a
-        /// toggle stays on, and an effect's duration and chance. False for a next level's lines.
+        /// With what no level changes: a shot's words, an area, several hits without damage, the range or radius, that it is
+        /// aimed, that a toggle stays on, and an effect's duration and chance. False for a next level's lines.
         /// </param>
         /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
@@ -587,6 +587,10 @@ namespace Pit.UI.Common
             if (isWhole && !isUse)
             {
                 AppendReach(ref skill, shotRange);
+                if (skill.IsAimed)
+                {
+                    NewLine().Append("Aimed with the mouse");
+                }
             }
 
             if (isWhole && skill.IsToggle)

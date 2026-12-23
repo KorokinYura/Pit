@@ -48,6 +48,12 @@ namespace Pit.Tests.Performance
         /// <summary>How many enemies an area hit on average.</summary>
         public double TargetsPerArea => (double)Targets.Sum() / Math.Max(1, Areas.Sum());
 
+        /// <summary>
+        /// How many enemies the areas hit beyond one each: nothing for skills that hit one enemy a use, and an area that hits
+        /// nobody takes one away.
+        /// </summary>
+        public int HitsBeyondOne => Targets.Sum() - Areas.Sum();
+
         public int SecondHitsOf(string skill) => SecondHits.TryGetValue(new ContentId(skill), out int count) ? count : 0;
 
         /// <summary>Call it after every tick, first after one that isn't counted.</summary>
@@ -74,7 +80,7 @@ namespace Pit.Tests.Performance
 
         public string Describe()
         {
-            return $"areas {Areas.Sum()}, per tick {Areas.Average():F2} (most {Areas.Max()}), enemies hit by them {Targets.Sum()}, per area {TargetsPerArea:F2}; " +
+            return $"areas {Areas.Sum()}, per tick {Areas.Average():F2} (most {Areas.Max()}), enemies hit by them {Targets.Sum()}, per area {TargetsPerArea:F2}, beyond one each {HitsBeyondOne}; " +
                 $"second hits that landed {SecondHits.Values.Sum()}; damage requests per tick {Damages.Average():F2} (most {Damages.Max()})";
         }
 
@@ -102,14 +108,13 @@ namespace Pit.Tests.Performance
 
         private void Count(SimTestWorld sim)
         {
-            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
             var hits = Events<HitEvent>(sim);
             var areas = Events<AreaHitEvent>(sim);
             // A unit lands one swing a tick, so its blows in the tick of its area are the area's.
             var strikers = new HashSet<(Entity Source, bool IsShot)>();
             foreach (var area in areas)
             {
-                strikers.Add((area.Source, content.Skills[content.FindSkill(area.SkillId)].IsShot));
+                strikers.Add((area.Source, area.IsShot));
             }
 
             Areas.Add(areas.Length);

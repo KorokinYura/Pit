@@ -91,17 +91,27 @@ namespace Pit.Tests.Performance
         private const double FewestCrowdArrows = 50.0;
         private const double FewestFarChasers = 130.0;
 
-        // What makes the area crowds the cases they are: about a quarter of what the skills' cooldowns allow 48 tanks in the
-        // measured ticks (1200 areas, 360 second spins, 240 second strikes, 1440 bursts); set again from the first counts.
-        private const int FewestAreas = 300;
-        private const int FewestSecondSpins = 90;
-        private const int FewestSecondStrikes = 60;
-        private const int FewestBursts = 360;
-        // More than the one enemy a burst always counts, or an area skill is used on; set again from the first counts.
-        private const double FewestTargetsPerArea = 1.5;
-        // The bursting crowd must be no lighter than the one with bows: that crowd's floors, set again from its own first counts.
-        private const double FewestBurstingCrowdArrows = 50.0;
-        private const double FewestBurstingFarChasers = 130.0;
+        // What makes the area crowds the cases they are, about half of what was counted (measurements.md, 2026-12-23).
+        private const int FewestAreas = 520;
+        private const int FewestSecondSpins = 120;
+        private const int FewestSecondStrikes = 54;
+        private const int FewestBursts = 680;
+        private const double FewestBurstingCrowdArrows = 56.0;
+        private const double FewestBurstingFarChasers = 139.0;
+        private const int FewestDenseAreas = 100;
+        private const int FewestDenseSecondSpins = 27;
+        private const int FewestDenseSecondStrikes = 8;
+        // The bursting crowd of many tanks that hold their basic attack back.
+        private const int FewestHeldBackBursts = 2550;
+        private const int FewestHeldBackHitsBeyondOne = 970;
+        private const double FewestHeldBackArrows = 27.0;
+        private const double FewestHeldBackFarChasers = 61.0;
+        // The enemies the areas hit beyond one each, half of the count too. Not a floor on the enemies an area hits on
+        // average: in the spread crowd that is 1.37, whose half a skill that hits a single enemy passes. Beyond one each such
+        // a skill counts nothing, so half of the count still tells the two apart.
+        private const int FewestHitsBeyondOne = 190;
+        private const int FewestBurstHitsBeyondOne = 610;
+        private const int FewestDenseHitsBeyondOne = 235;
 
         private readonly int2 _locationSize = new int2(30, 30);
         private readonly EquipmentLayout _layout = default;
@@ -216,29 +226,34 @@ namespace Pit.Tests.Performance
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
             Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestAreas), "areas landed");
-            Assert.That(run.AreaHits.TargetsPerArea, Is.GreaterThan(FewestTargetsPerArea), "enemies hit by an area");
+            Assert.That(run.AreaHits.HitsBeyondOne, Is.GreaterThan(FewestHitsBeyondOne), "enemies hit by the areas beyond one each");
             Assert.That(run.SecondSpins, Is.GreaterThan(FewestSecondSpins), "second spins hit somebody");
             Assert.That(run.SecondStrikes, Is.GreaterThan(FewestSecondStrikes), "second blows of Double strike landed");
             run.AssertTanksFoughtThroughout();
         }
 
         /// <summary>
-        /// The area crowd whose tanks all hold their basic attack back, so each decision also looks for the reach they wait at
-        /// (Plan 06 M6 Task 7).
+        /// The bursting crowd with as many units, nearly half of them tanks, that all hold their basic attack back (Plan 06 M6
+        /// Task 7): each of their decisions also looks for the reach they wait at, and with bows for a clear line. Few tanks
+        /// would hide that cost behind the rats'.
         /// </summary>
         [Test]
-        public void WalledLocations_500Units_AreaSkillsHeldBack_TickUnderCeiling()
+        public void WalledLocations_500Units_BurstingShotsHeldBack_TickUnderCeiling()
         {
-            var run = AreaCrowd(holdsBack: true);
+            var run = BurstingCrowd(ArchersPerLocation, holdsBack: true, EnemiesPerArcherLocation);
 
             double millisecondsPerTick = run.Measure();
 
-            Print("12 walled locations with area skills, basic attacks held back", run, millisecondsPerTick);
+            Print($"12 walled locations with bursting shots, {ArchersPerLocation} tanks each, basic attacks held back", run, millisecondsPerTick);
             PrintAreaHits(run);
+            PrintRequests(run);
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
-            Assert.That(run.BasicAttacks, Is.Zero, "no tank swung its basic attack");
-            Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestAreas), "areas landed");
+            Assert.That(run.BasicAttacks, Is.Zero, "no tank shot its basic attack");
+            Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestHeldBackBursts), "shots burst");
+            Assert.That(run.AreaHits.HitsBeyondOne, Is.GreaterThan(FewestHeldBackHitsBeyondOne), "enemies hit by the bursts beyond one each");
+            Assert.That(run.Flying.Average(), Is.GreaterThan(FewestHeldBackArrows), "arrows in the air");
+            Assert.That(run.FarChasers.Average(), Is.GreaterThan(FewestHeldBackFarChasers), "enemies walking after an attacker beyond their aggro range");
             run.AssertTanksFoughtThroughout();
         }
 
@@ -285,7 +300,7 @@ namespace Pit.Tests.Performance
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
             Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestBursts), "shots burst");
-            Assert.That(run.AreaHits.TargetsPerArea, Is.GreaterThan(FewestTargetsPerArea), "enemies hit by a burst");
+            Assert.That(run.AreaHits.HitsBeyondOne, Is.GreaterThan(FewestBurstHitsBeyondOne), "enemies hit by the bursts beyond one each");
             Assert.That(run.Flying.Average(), Is.GreaterThan(FewestBurstingCrowdArrows), "arrows in the air");
             Assert.That(run.FarChasers.Average(), Is.GreaterThan(FewestBurstingFarChasers), "enemies walking after an attacker beyond their aggro range");
             run.AssertTanksFoughtThroughout();
@@ -339,9 +354,10 @@ namespace Pit.Tests.Performance
             Print("1 crowded location with area skills", run, millisecondsPerTick);
             PrintAreaHits(run);
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
-            Assert.That(run.AreaHits.TargetsPerArea, Is.GreaterThan(FewestTargetsPerArea), "enemies hit by an area");
-            Assert.That(run.SecondSpins, Is.GreaterThan(0), "second spins hit somebody");
-            Assert.That(run.SecondStrikes, Is.GreaterThan(0), "second blows of Double strike landed");
+            Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestDenseAreas), "areas landed");
+            Assert.That(run.AreaHits.HitsBeyondOne, Is.GreaterThan(FewestDenseHitsBeyondOne), "enemies hit by the areas beyond one each");
+            Assert.That(run.SecondSpins, Is.GreaterThan(FewestDenseSecondSpins), "second spins hit somebody");
+            Assert.That(run.SecondStrikes, Is.GreaterThan(FewestDenseSecondStrikes), "second blows of Double strike landed");
             run.AssertTanksFoughtThroughout();
         }
 
@@ -1510,6 +1526,7 @@ namespace Pit.Tests.Performance
                 {
                     Source = warrior,
                     SkillId = new ContentId(skill),
+                    IsShot = skill == "power_shot",
                     LocationIndex = watched.Index,
                     Position = sim.EntityManager.GetComponentData<LocalTransform>(warrior).Position.xy,
                     Direction = skill == "cleave" ? new float2(x, y) : float2.zero,
@@ -2185,9 +2202,9 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>The provoked shooting crowd whose tanks loop Power shot that bursts.</summary>
-        private CrowdRun BurstingCrowd(int tanks = TanksPerSpreadLocation, bool holdsBack = false)
+        private CrowdRun BurstingCrowd(int tanks = TanksPerSpreadLocation, bool holdsBack = false, int enemies = EnemiesPerSpreadLocation)
         {
-            return new CrowdRun(12, EnemiesPerSpreadLocation, tanks, _locationSize, walled: true, provoked: true, arms: BurstingBows(holdsBack));
+            return new CrowdRun(12, enemies, tanks, _locationSize, walled: true, provoked: true, arms: BurstingBows(holdsBack));
         }
 
         /// <summary>The one crowded location whose tanks loop the area skills in melee.</summary>
@@ -2216,7 +2233,7 @@ namespace Pit.Tests.Performance
             return new CrowdArms { Weapon = BowContent.ShortBow, RatMaxHp = 1000 };
         }
 
-        /// <summary>The bow with a Power shot that bursts; the rats survive as much longer as the tanks hit harder (an estimate).</summary>
+        /// <summary>The bow with a Power shot that bursts; the rats survive so much longer that as many still chase as with plain bows.</summary>
         private CrowdArms BurstingBows(bool holdsBack)
         {
             return new CrowdArms

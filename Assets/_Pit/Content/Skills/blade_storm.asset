@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: blade_storm
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Blade storm
-  Description: Spins and strikes every enemy around.
+  Description: A full spin with the weapon held out, best in the thick of a fight.
   Icon: {fileID: 21300000, guid: e060e64dbef5cff499aa9a8f6581ff07, type: 3}
   Category: 10
   Target: 40

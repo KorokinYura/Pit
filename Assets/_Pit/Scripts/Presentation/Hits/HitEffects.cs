@@ -139,7 +139,7 @@ namespace Pit.Presentation.Hits
 
                 ShowLight(clip, _projection.ToView(area.Position - _watched.Origin), isMirrored, LightStep, now);
                 // A shot bursts far from its shooter, who may land a blow in the same tick.
-                if (_assets.ProjectileSprite(area.SkillId) == null)
+                if (!area.IsShot)
                 {
                     _areaAttackers.Add(area.Source);
                 }

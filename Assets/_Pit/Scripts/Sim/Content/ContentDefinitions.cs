@@ -116,7 +116,8 @@ namespace Pit.Sim.Content
         public int ImpactTicks;
         /// <summary>
         /// How many hits one use lands, each with rolls of its own; mana and cooldown are spent once.
-        /// 1…ContentBlobBuilder.MaxHitCount; above 1 only on an active skill used on enemies that is nobody's basic attack.
+        /// 1…ContentBlobBuilder.MaxHitCount; above 1 only on an active skill used on enemies that is no toggle and
+        /// nobody's basic attack.
         /// </summary>
         public int HitCount = 1;
         /// <summary>

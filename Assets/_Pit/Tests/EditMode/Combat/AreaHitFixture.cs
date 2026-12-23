@@ -161,6 +161,7 @@ namespace Pit.Tests.Combat
             Assert.That((areas[0].Source, areas[0].SkillId, areas[0].LocationIndex), Is.EqualTo((source, new ContentId(skill), arena)));
             Assert.That(math.distance(areas[0].Position, sim.ToWorld(Arena, sim.LocalPosition(middle))), Is.LessThan(0.01f), "its middle");
             Assert.That(math.distance(areas[0].Direction, direction), Is.LessThan(0.001f), $"its way: {areas[0].Direction}");
+            Assert.That(areas[0].IsShot, Is.EqualTo(skill == ShootContent.Shoot), "a projectile's burst");
         }
     }
 }

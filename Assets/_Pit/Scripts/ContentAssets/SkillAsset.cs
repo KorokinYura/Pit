@@ -47,7 +47,7 @@ namespace Pit.ContentAssets
         [Tooltip("Ticks from the swing's start to its impact, where the hit lands, at a speed of 100; 0 lands at once. Shortened by AttackSpeed (basic attack, Physical) or CastSpeed (Magic). Using a consumable ignores it; a passive skill keeps 0.")]
         public int ImpactTicks;
         [Range(1, ContentBlobBuilder.MaxHitCount)]
-        [Tooltip("How many hits one use lands, one after another, each with its own damage roll, crit and effect chance; mana and cooldown are spent once. A hit that reaches nobody ends the use. Above 1 only on an active skill used on enemies, never a basic attack.")]
+        [Tooltip("How many hits one use lands, one after another, each with its own damage roll, crit and effect chance; mana and cooldown are spent once. A hit that reaches nobody ends the use. Above 1 only on an active skill used on enemies, never a toggle or a basic attack.")]
         public int HitCount = 1;
         [Min(0)]
         [Tooltip("Ticks between two hits at a speed of 100, shortened as Impact Ticks is, never below one. At least 1 with a Hit Count above 1.")]
@@ -62,8 +62,8 @@ namespace Pit.ContentAssets
         [Min(0f)]
         [Tooltip("The hit lands on every enemy of the user this close to its target, in tiles from the target's center to a body's edge, the target included; walls don't stop it. 0: only the target. Only on an active skill whose Target is Enemy, never a toggle or a basic attack.")]
         public float AreaRadius;
-        [Range(0, 180)]
-        [Tooltip("The whole opening, in degrees, of the cone the hit covers from the user toward its target; it keeps the way it had when the swing started. 10 to 180 with Target Enemies In Cone, 0 on any other skill.")]
+        [Range(0, ContentBlobBuilder.MaxConeAngle)]
+        [Tooltip("The whole opening, in degrees, of the cone the hit covers from the user toward its target; it keeps the way it had when the swing started. ContentBlobBuilder.MinConeAngle to MaxConeAngle with Target Enemies In Cone, 0 on any other skill.")]
         public int ConeAngle;
         [Min(0)]
         [Tooltip("The most enemies one area hits, the nearest first; 0: all of them. Only on a skill with an Area Radius or with Target Enemies Around or Enemies In Cone.")]
@@ -95,7 +95,7 @@ namespace Pit.ContentAssets
         [Tooltip("A passive only: the active skill it makes better while the character knows it and meets this passive's own requirements; several upgrades of one skill add up. An active skill used on enemies, never a basic attack or a toggle. An upgrade has no raises. None: no upgrade.")]
         public SkillAsset? UpgradedSkill;
         [Range(0, ContentBlobBuilder.MaxHitCount)]
-        [Tooltip("An upgrade only: how many more hits a use of the upgraded skill lands. That skill needs a Hit Interval Ticks of at least 1, and with all its upgrades it lands at most 10 hits.")]
+        [Tooltip("An upgrade only: how many more hits a use of the upgraded skill lands. That skill needs a Hit Interval Ticks of at least 1, and with all its upgrades it lands at most ContentBlobBuilder.MaxHitCount hits.")]
         public int ExtraHits;
         [Min(0f)]
         [Tooltip("An upgrade only: tiles added to the upgraded skill's Area Radius; a skill without an area gets one around its target. Only when that skill's Target is Enemy.")]

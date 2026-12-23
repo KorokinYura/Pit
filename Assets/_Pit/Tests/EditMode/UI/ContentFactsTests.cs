@@ -136,15 +136,19 @@ namespace Pit.Tests.UI
             Assert.That(FirstLineOfAimedShot(), Is.EqualTo("Damage 400% of physical attack"));
         }
 
-        /// <summary>An area skill says whom it hits, how far and, with a cap, how many; the next level's lines don't, as no level changes them.</summary>
+        /// <summary>
+        /// An area skill says whom it hits, how far and, with a cap, how many, and that it is aimed when it goes to a place: not one
+        /// around its user (nor one whose area is an upgrade's, <see cref="UpgradedSkill_ShowsWorkingUpgrades"/>); the
+        /// next level's lines don't, as no level changes them.
+        /// </summary>
         [Test]
         public void Area_Tooltip()
         {
             AssertLines(_facts.Skill(Id(AreaContent.Spin)), "Hits every enemy around", "Damage 100% of physical attack", "Radius 1", "Cooldown 1 s");
-            AssertLines(_facts.Skill(Id(AreaContent.Blast)), "Hits every enemy within 1 of the target", "Damage 100% of physical attack", "Range 3", "Cooldown 1 s");
-            AssertLines(_facts.Skill(Id(AreaContent.Sweep)), "Hits every enemy in front", "Damage 100% of physical attack", "Range 2, 90 degrees wide", "Cooldown 1 s");
+            AssertLines(_facts.Skill(Id(AreaContent.Blast)), "Hits every enemy within 1 of the target", "Damage 100% of physical attack", "Range 3", "Aimed with the mouse", "Cooldown 1 s");
+            AssertLines(_facts.Skill(Id(AreaContent.Sweep)), "Hits every enemy in front", "Damage 100% of physical attack", "Range 2, 90 degrees wide", "Aimed with the mouse", "Cooldown 1 s");
             AssertLines(_facts.Skill(Id("great_spin")), "Hits every enemy around", "Up to 5 targets", "Damage 80% of physical attack", "Radius 1.5", "Cooldown 8 s");
-            AssertLines(_facts.Skill(Id("great_blast")), "Hits every enemy within 1.5 of the target", "Up to 5 targets", "Damage 80% of physical attack", "Range 3", "Cooldown 8 s");
+            AssertLines(_facts.Skill(Id("great_blast")), "Hits every enemy within 1.5 of the target", "Up to 5 targets", "Damage 80% of physical attack", "Range 3", "Aimed with the mouse", "Cooldown 8 s");
             AssertLines(_facts.NextLevel(Id("great_spin"), 1), "Next level:", "Damage 95% of physical attack");
         }
 
@@ -187,7 +191,7 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(storm, lacksMana: true, bonus: twice), "Hits every enemy around", "2 hits, each 80% of physical attack", "Radius 1", $"{warning}Costs 12 mana</color>", "Cooldown 8 s");
             AssertLines(_facts.Skill(shot, bonus: burst), "Shoots an arrow", "Hits every enemy within 1 of the target", "Damage 400% of physical attack", "Range 6", "Cooldown 8 s");
             AssertLines(_facts.Skill(shot, shotRange: 10, bonus: burst), "Shoots an arrow", "Hits every enemy within 1 of the target", "Damage 400% of physical attack", "Range 7", "Cooldown 8 s");
-            AssertLines(_facts.Skill(Id("double_strike"), bonus: new SkillBonus { Hits = 2, AreaRadius = 0.5f }), "Hits every enemy within 1.5 of the target", "4 hits, each 100% of physical attack", "Range 0.5", "Cooldown 6 s");
+            AssertLines(_facts.Skill(Id("double_strike"), bonus: new SkillBonus { Hits = 2, AreaRadius = 0.5f }), "Hits every enemy within 1.5 of the target", "4 hits, each 100% of physical attack", "Range 0.5", "Aimed with the mouse", "Cooldown 6 s");
             Assert.That(_facts.Skill(Id("nothing"), bonus: twice), Is.Empty);
             Assert.That(_facts.NextLevel(Id("nothing"), 1, twice), Is.Empty);
         }

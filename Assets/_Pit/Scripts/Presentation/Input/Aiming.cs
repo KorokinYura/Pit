@@ -12,7 +12,7 @@ namespace Pit.Presentation.Input
     /// The player aims a skill with the mouse: a skill that goes to a place (SkillBlob.IsAimed) waits here from its slot's use
     /// to the strike, one at a time, and the simulation knows nothing of it until then. A strike sends the ground under the
     /// cursor as it is: the simulation cuts it to the skill's reach. <see cref="AimedPlaceReader"/> reads what is drawn
-    /// meanwhile. It also says which enemy the cursor names for a skill that isn't aimed.
+    /// meanwhile. It also says which enemy the cursor names for a skill that takes one.
     /// </summary>
     public sealed class Aiming
     {
@@ -125,7 +125,7 @@ namespace Pit.Presentation.Input
         }
 
         /// <summary>
-        /// The enemy under the cursor, for a slot whose skill is used on enemies and isn't aimed; none over the UI, over no
+        /// The enemy under the cursor, for a slot whose skill takes one (SkillBlob.TakesNamedEnemy); none over the UI, over no
         /// enemy and for any other slot.
         /// </summary>
         public SkillAim AimAtEnemy(in SkillBarSlot slot)
@@ -136,7 +136,7 @@ namespace Pit.Presentation.Input
             }
 
             ref var skill = ref content.Blob.Value.Skills[index];
-            if (!skill.IsUsedOnEnemies || skill.IsAimed || IsOverUi)
+            if (!skill.TakesNamedEnemy || IsOverUi)
             {
                 return default;
             }

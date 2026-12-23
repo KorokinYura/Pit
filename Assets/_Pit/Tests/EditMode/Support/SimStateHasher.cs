@@ -23,11 +23,12 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
-    /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, appearance, fallen and the tick of its last fall, its body's location and position, on its way back after a Rejoin, health, mana, the fractions of both, position, swing, manual order),
+    /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, the basic attack setting, appearance, fallen and the tick of its last fall, its body's location and position, on its way back after a Rejoin, health, mana, the fractions of both, position, swing, manual order),
     /// every group (target mode, location, members in order), every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
     /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit), every projectile in flight, spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
-    /// compared bit for bit; a unit's effects count with their level and strength, its swing with its level and direction.
+    /// compared bit for bit; a unit's effects count with their level and strength, its swing with its level, aim,
+    /// direction, hits left and extra area, its manual order with the use that waits and its aim.
     /// Two runs with equal hashes played out the same.
     /// </summary>
     public sealed class SimStateHasher
@@ -326,7 +327,8 @@ namespace Pit.Tests.Support
         /// Skill cooldowns of any unit or character (a character keeps them in the hub), then health, death, a character's mana
         /// and the fractions its regeneration keeps, exact
         /// position, effects (with their level and strength), swing (enabled, skill, target's PersistentId, start and impact
-        /// ticks, level, direction) and manual order of a unit in a location.
+        /// ticks, level, direction, hits left, extra area, aim) and manual order, with the aim of its waiting use, of
+        /// a unit in a location.
         /// </summary>
         private void AddUnitState(SimTestWorld sim, Entity unit)
         {

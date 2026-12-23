@@ -334,6 +334,7 @@ namespace Pit.Tests.Presentation
 
             _stage.Orders.Hover(_stage.BodyOnScreen(rat));
             _stage.Press(AimingStage.Plain);
+            _stage.Press(AimingStage.Around);
             _stage.Press(AimingStage.Cry);
             _stage.PointAt(_stage.Center + new float2(-2f, -2f));
             _stage.Press(AimingStage.Plain);
@@ -348,8 +349,8 @@ namespace Pit.Tests.Presentation
                 _stage.Bar.Orders.Sent.Select(sent => (sent.Slot, sent.Aim.Kind, sent.Aim.Unit)),
                 Is.EqualTo(new[]
                 {
-                    (AimingStage.Plain, AimKind.Unit, rat), (AimingStage.Cry, AimKind.None, Entity.Null), (AimingStage.Plain, AimKind.None, Entity.Null),
-                    (AimingStage.Plain, AimKind.None, Entity.Null), (AimingStage.Plain, AimKind.None, Entity.Null),
+                    (AimingStage.Plain, AimKind.Unit, rat), (AimingStage.Around, AimKind.None, Entity.Null), (AimingStage.Cry, AimKind.None, Entity.Null),
+                    (AimingStage.Plain, AimKind.None, Entity.Null), (AimingStage.Plain, AimKind.None, Entity.Null), (AimingStage.Plain, AimKind.None, Entity.Null),
                 }));
         }
 

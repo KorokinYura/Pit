@@ -158,12 +158,12 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The living enemy here the player pointed at with a skill used on one enemy; Entity.Null for any other aim, and for an
-        /// aimed skill, which takes only a place, and one that strikes all around, which goes at once.
+        /// The living enemy here the player pointed at with a skill that takes one (SkillBlob.TakesNamedEnemy); Entity.Null for
+        /// any other skill and aim.
         /// </summary>
         private Entity AimedEnemy(Entity character, in SkillAim aim, ref SkillBlob skill, ref DecisionContext context)
         {
-            bool takesEnemy = aim.Kind == AimKind.Unit && skill.Target == SkillTarget.Enemy && !skill.IsAimed;
+            bool takesEnemy = aim.Kind == AimKind.Unit && skill.TakesNamedEnemy;
             return takesEnemy && IsLivingEnemyHere(character, aim.Unit, ref context) ? aim.Unit : Entity.Null;
         }
 
