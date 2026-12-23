@@ -21,17 +21,30 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using VContainer;
+using Object = UnityEngine.Object;
 
 namespace Pit.Tests.PlayMode
 {
     /// <summary>
-    /// The units' shadows and health bars stay drawn merged (<see cref="UnitViewFactory"/>) whatever hid them in between:
-    /// counts the draw calls they add to a paused picture of the field, so no time is measured and a busy PC changes nothing.
+    /// The units' shadows and health bars stay drawn merged (<see cref="UnitViewFactory"/>) whatever hid them in between, and so do
+    /// the copies in a unit's outline (<see cref="UnitOutline"/>), each still with its own texture: counts the
+    /// draw calls they add to a paused picture of the field, so no time is measured and a busy PC changes nothing.
     /// Drawn one by one every unit on screen adds a call for its shadow and two for its bar, merged a few all together. Run it
     /// through tools/run-editmode-tests.ps1 -Platform PlayMode.
     /// </summary>
     public sealed class MergedDrawTests
     {
+        /// <summary>What <see cref="Take"/> saw.</summary>
+        private sealed class Picture
+        {
+            public long Draws;
+            public long Vertices;
+            public Color32[] Pixels = System.Array.Empty<Color32>();
+        }
+
+        private const int StudioSize = 512;
+        // No object of the game is on it.
+        private const int StudioLayer = 31;
         private const int Width = 640;
         private const int Height = 480;
         private const string EnemyKey = "rat";
@@ -57,6 +70,10 @@ namespace Pit.Tests.PlayMode
         private float? _zoomBefore;
         private GameSettings? _settings;
         private HealthBarDisplay _healthBarsBefore;
+        private Camera? _studio;
+        private RenderTexture? _studioTarget;
+        // Undoes what a case changed in the scene.
+        private System.Action? _restore;
 
         [SetUp]
         public void SetUp()
@@ -69,6 +86,21 @@ namespace Pit.Tests.PlayMode
         public void TearDown()
         {
             Time.timeScale = _timeScale;
+            _restore?.Invoke();
+            _restore = null;
+            if (_studio != null)
+            {
+                Object.Destroy(_studio.gameObject);
+                _studio = null;
+            }
+
+            if (_studioTarget != null)
+            {
+                _studioTarget.Release();
+                Object.Destroy(_studioTarget);
+                _studioTarget = null;
+            }
+
             _keyboard?.Dispose();
             _keyboard = null;
             _frames?.Dispose();
@@ -136,6 +168,116 @@ namespace Pit.Tests.PlayMode
             yield return CountDraws("on pooled views");
 
             Assert.That(_wrong, Is.Empty);
+        }
+
+        /// <summary>
+        /// The outline of the hero in its gear, with one layer of another texture between the others: its copies are drawn as few
+        /// times as their textures follow each other, and not a pixel differs from the same copies drawn one by one, so none is
+        /// drawn with another's texture; also after the outline was on an enemy.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator OutlineCopies_Merged_SamePictureAsOneByOne()
+        {
+            yield return StartWithUnits();
+            // The last frame of the clip before the pause is drawn.
+            yield return Settle();
+            var units = _game.Container.Resolve<UnitViews>();
+            Assert.That(units.TryGetView(units.Visible.First(unit => unit.IsCharacter).Entity, out var hero), Is.True);
+            Assert.That(units.TryGetView(_spawned[0], out var enemy), Is.True);
+            var outline = _game.Container.Resolve<UnitOutline>();
+            var other = hero!.Renderers[(int)UnitLayer.Cloak];
+            Assert.That(other.enabled, Is.False, "precondition: a layer to spare");
+            CreateStudio(hero);
+            using var frames = new RenderedFrames(_game, _studio!, StudioSize, StudioSize, MeasuredFrames);
+            _restore = () =>
+            {
+                outline.Hide();
+                other.enabled = false;
+                other.sprite = null;
+            };
+            other.sprite = _game.Container.Resolve<PresentationConfig>().HealthBarFrame;
+            other.enabled = true;
+
+            outline.Show(hero);
+            yield return Compare("first shown");
+            outline.Show(enemy!);
+            yield return Settle();
+            outline.Hide();
+            yield return Settle();
+            outline.Show(hero);
+            yield return Compare("after an enemy");
+
+            IEnumerator Compare(string state)
+            {
+                var copies = hero.Layers.GetComponentsInChildren<SpriteRenderer>().Where(copy => copy.enabled && !hero.Renderers.Contains(copy)).OrderBy(copy => copy.sortingOrder).ToList();
+                var textures = copies.Select(copy => copy.sprite.texture).ToList();
+                int runs = 1 + Enumerable.Range(1, textures.Count - 1).Count(i => textures[i] != textures[i - 1]);
+                Assert.That(runs, Is.EqualTo(3), "precondition: another texture between two layers of the units' atlas");
+                var merged = new Picture();
+                yield return Take(frames, copies, merged);
+                var clones = copies.Select(Clone).ToList();
+                var single = new Picture();
+                yield return Take(frames, clones, single);
+                clones.ForEach(clone => Object.Destroy(clone.gameObject));
+
+                int different = Enumerable.Range(0, merged.Pixels.Length).Count(i => !merged.Pixels[i].Equals(single.Pixels[i]));
+                int drawn = merged.Pixels.Count(pixel => !pixel.Equals(merged.Pixels[0]));
+                TestContext.WriteLine($"{state}: {copies.Count} copies of {string.Join(", ", copies.Select(copy => copy.sprite.name).Distinct())} took {merged.Draws} draws, {merged.Vertices} vertices; one by one {single.Draws} draws, {single.Vertices} vertices; {different} of {drawn} drawn pixels differ");
+                Assert.That(single.Draws, Is.EqualTo(copies.Count), "one by one");
+                Assert.That(merged.Draws, Is.EqualTo(runs), "a draw for each texture that follows another");
+                Assert.That(merged.Vertices, Is.EqualTo(copies.Sum(copy => copy.sprite.vertices.Length)), "every copy is drawn");
+                Assert.That(drawn, Is.GreaterThan(0), "something is in the picture");
+                Assert.That(different, Is.Zero, "the same picture");
+            }
+        }
+
+        /// <summary>A camera that sees only what is put on its layer, before a plain background, with the view in its middle.</summary>
+        private void CreateStudio(UnitView view)
+        {
+            _studio = new GameObject("Studio").AddComponent<Camera>();
+            _studio.enabled = false;
+            _studio.orthographic = true;
+            // World units: a sheet's pixel is two of the picture's.
+            _studio.orthographicSize = 1f;
+            _studio.clearFlags = CameraClearFlags.SolidColor;
+            _studio.backgroundColor = Color.blue;
+            _studio.cullingMask = 1 << StudioLayer;
+            _studioTarget = new RenderTexture(StudioSize, StudioSize, 24);
+            _studio.targetTexture = _studioTarget;
+            var middle = view.Body.bounds.center;
+            _studio.transform.position = new Vector3(middle.x, middle.y, -10f);
+        }
+
+        /// <summary>The same sprite in the same place, without the property block that has it merged.</summary>
+        private SpriteRenderer Clone(SpriteRenderer copy)
+        {
+            var clone = new GameObject("Clone").AddComponent<SpriteRenderer>();
+            clone.transform.SetParent(copy.transform.parent, false);
+            clone.transform.localPosition = copy.transform.localPosition;
+            clone.sprite = copy.sprite;
+            clone.color = copy.color;
+            clone.sharedMaterial = copy.sharedMaterial;
+            clone.sortingLayerID = copy.sortingLayerID;
+            clone.sortingOrder = copy.sortingOrder;
+            clone.spriteSortPoint = copy.spriteSortPoint;
+            return clone;
+        }
+
+        /// <summary>The studio's picture of these renderers alone, and what they add to the draws and vertices of the empty one.</summary>
+        private IEnumerator Take(RenderedFrames frames, List<SpriteRenderer> renderers, Picture picture)
+        {
+            yield return Settle(frames);
+            long emptyDraws = frames.DrawCalls.Last();
+            long emptyVertices = frames.Vertices.Last();
+            int layer = renderers[0].gameObject.layer;
+            renderers.ForEach(renderer => renderer.gameObject.layer = StudioLayer);
+            yield return Settle(frames);
+            picture.Draws = frames.DrawCalls.Last() - emptyDraws;
+            picture.Vertices = frames.Vertices.Last() - emptyVertices;
+            var image = _game.Capture(_studio!);
+            picture.Pixels = image.GetPixels32();
+            Object.Destroy(image);
+            renderers.ForEach(renderer => renderer.gameObject.layer = layer);
         }
 
         /// <summary>The field around the hero with units that stand still, the game paused.</summary>
@@ -229,12 +371,17 @@ namespace Pit.Tests.PlayMode
         /// <summary>Draws until the counters show what was changed; the last frame is a measured one.</summary>
         private IEnumerator Settle()
         {
+            return Settle(_frames!);
+        }
+
+        private IEnumerator Settle(RenderedFrames frames)
+        {
             for (int frame = 0; frame < SettleFrames; frame++)
             {
-                yield return _frames!.Next(false);
+                yield return frames.Next(false);
             }
 
-            yield return _frames!.Next(true);
+            yield return frames.Next(true);
         }
 
         private List<UnitView> DrawnViews()

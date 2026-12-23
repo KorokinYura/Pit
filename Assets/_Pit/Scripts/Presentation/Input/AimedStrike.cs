@@ -1,16 +1,14 @@
 using Pit.Sim.Combat;
-using Unity.Entities;
 using UnityEngine;
 
 namespace Pit.Presentation.Input
 {
     /// <summary>
-    /// The player strikes with the aimed skill: a click in the world or its slot again. A click that can't be a use sends nothing,
-    /// so nothing can come of it later: the reason is said, and the aiming goes on. Aimed at a place that is where a wall stands
-    /// in a shot's way (<see cref="AimedPlace.IsBlocked"/>, the red shape, said in the simulation's words), for its slot too;
-    /// aimed at a unit, where the slot names nobody (<see cref="AimedUnitReader"/>), for its slot too over a body it can't raise,
-    /// while elsewhere the slot leaves the choice to the simulation. Otherwise the skill is used and the aiming ends, whatever the
-    /// simulation then says.
+    /// The player strikes with the aimed skill: by a click in the world, and nothing else. A click that can't be a use sends
+    /// nothing, so nothing can come of it later: the reason is said, and the aiming goes on. Aimed at a place that is where a wall
+    /// stands in a shot's way (<see cref="AimedPlace.IsBlocked"/>, the red shape, said in the simulation's words); aimed at a unit,
+    /// where the click names nobody (<see cref="AimedUnitReader"/>): the player picks the target, never the game. Otherwise the
+    /// skill is used and the aiming ends, whatever the simulation then says.
     /// </summary>
     public sealed class AimedStrike
     {
@@ -30,7 +28,7 @@ namespace Pit.Presentation.Input
         }
 
         /// <summary>
-        /// Strikes at a screen point: the ground there, or the unit there that the slot names. False when nothing is aimed; true
+        /// A click at a screen point strikes the ground there, or the unit there that the slot names. False when nothing is aimed; true
         /// also when it only said why not, so the click does nothing else.
         /// </summary>
         public bool TryStrike(Vector2 screenPosition)
@@ -40,9 +38,10 @@ namespace Pit.Presentation.Input
                 return false;
             }
 
-            if (!TakesOrders())
+            // A tick may have taken the character away since the aiming was last synced; then nothing of it is read.
+            if (!_orders.TakesOrders(_aiming.Character))
             {
-                _aiming.TryCancel();
+                _aiming.Lose();
             }
             else if (_aiming.Kind == AimKind.Unit)
             {
@@ -54,23 +53,6 @@ namespace Pit.Presentation.Input
             }
 
             return true;
-        }
-
-        /// <summary>
-        /// The aimed slot again: strikes the ground under the cursor, and over the UI does nothing and the aiming goes on; or uses
-        /// the slot on the unit it names there, over a body it can't raise only says why, and else, also over the UI, is used with
-        /// nobody named.
-        /// </summary>
-        public void StrikeAtCursor()
-        {
-            if (_aiming.IsOn && _aiming.Kind == AimKind.Unit)
-            {
-                StrikeUnitAtCursor();
-            }
-            else if (!_aiming.IsOverUi)
-            {
-                TryStrike(_aiming.Cursor);
-            }
         }
 
         /// <summary>
@@ -89,25 +71,6 @@ namespace Pit.Presentation.Input
             }
         }
 
-        private void StrikeUnitAtCursor()
-        {
-            var named = Entity.Null;
-            string? refusal = null;
-            if (!_aiming.IsOverUi && TakesOrders())
-            {
-                _units.TryRead(_aiming.Cursor, out named, out refusal);
-            }
-
-            if (refusal == null)
-            {
-                _aiming.StrikeUnit(named);
-            }
-            else
-            {
-                _rejections.Say(refusal);
-            }
-        }
-
         private void StrikeUnit(Vector2 screenPosition)
         {
             if (_units.TryRead(screenPosition, out var unit, out string? refusal))
@@ -116,14 +79,8 @@ namespace Pit.Presentation.Input
             }
             else
             {
-                _rejections.Say(refusal ?? AimedUnitReader.NobodyThere);
+                _rejections.Say(refusal ?? _units.NobodyThere);
             }
-        }
-
-        /// <summary>A tick may have taken the character away since the aiming was last synced; then nothing of it is read.</summary>
-        private bool TakesOrders()
-        {
-            return _orders.TakesOrders(_aiming.Character);
         }
     }
 }

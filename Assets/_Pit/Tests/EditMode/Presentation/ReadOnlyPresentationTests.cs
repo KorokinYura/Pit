@@ -21,6 +21,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
+using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
@@ -62,6 +63,7 @@ namespace Pit.Tests.Presentation
         private const int RaiseTick = 200;
         // Before the last one runs out.
         private const int EffectTicks = 50;
+        private const string Mend = "mend";
 
         [Test]
         public void PresentationAndDebugReads_DoNotChangeSimulation()
@@ -195,6 +197,16 @@ namespace Pit.Tests.Presentation
         public void PathLinesFrame_LeavesStateHash()
         {
             Assert.That(RunWatchedField(withReads: true, killsMember: true, readsPaths: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
+        }
+
+        /// <summary>
+        /// A plain shot aimed at a rat, whose line is asked for, or a heal aimed at the hero itself: the cursor stays on that one,
+        /// which is read, outlined and ringed.
+        /// </summary>
+        [Test]
+        public void AimedAtAUnitFrame_LeavesStateHash([Values] bool isShot)
+        {
+            Assert.That(RunWatchedField(withReads: true, isManual: true, unitSkill: isShot ? ShootContent.Shoot : Mend), Is.EqualTo(RunWatchedField(withReads: false, isManual: true, unitSkill: isShot ? ShootContent.Shoot : Mend)));
         }
 
         /// <summary>A shot with an area aimed all the time: its place, its upgrades, its line and its shape read every frame.</summary>
@@ -1180,13 +1192,21 @@ namespace Pit.Tests.Presentation
             return content;
         }
 
+        /// <summary>The test content with a plain shot at one enemy, and a heal for one ally.</summary>
+        private ContentDefinitions UnitSkills()
+        {
+            var content = new ShootContent().Add(new TestContent().Create(), range: 100f);
+            content.Skills.Add(new SkillDefinition { Key = Mend, Target = SkillTarget.Ally, Range = 3f, CooldownTicks = 30, HealPercent = 10 });
+            return content;
+        }
+
         /// <summary>
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the dev tools with
         /// the open Debug window run around every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false, bool showsDetails = false, bool aims = false, bool raisesMember = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false, bool showsDetails = false, bool aims = false, bool raisesMember = false, string? unitSkill = null)
         {
-            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : null, seed: 3);
+            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : unitSkill != null ? UnitSkills() : null, seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
             if (readsWindow || readsSettings || readsInventory || readsSkillsAndStats || readsEnhancement)
@@ -1247,6 +1267,12 @@ namespace Pit.Tests.Presentation
                 {
                     sim.SetKnownLevel(hero, ShootContent.Shoot, 1);
                     sim.PutOnBar(hero, 0, ShootContent.Shoot);
+                }
+
+                if (unitSkill != null)
+                {
+                    sim.SetKnownLevel(hero, unitSkill, 1);
+                    sim.PutOnBar(hero, 0, unitSkill);
                 }
 
                 if (raisesMember)
@@ -1389,6 +1415,29 @@ namespace Pit.Tests.Presentation
                             outlines += container.Resolve<AimedUnitHighlight>().Shown == member ? 1 : 0;
                         }
 
+                        if (unitSkill != null)
+                        {
+                            var aiming = container.Resolve<Aiming>();
+                            var wanted = unitSkill == Mend ? TeamKind.Players : TeamKind.Enemies;
+                            foreach (var unit in container.Resolve<UnitViews>().Visible)
+                            {
+                                if (unit.Team == wanted)
+                                {
+                                    // For the next frame.
+                                    aiming.Point(rig.ToScreen(unit.PickBounds.center), isOverUi: false);
+                                    break;
+                                }
+                            }
+
+                            if (!aiming.IsOn)
+                            {
+                                aiming.Begin(hero, 0, new SkillBarSlot { SkillId = new ContentId(unitSkill) });
+                            }
+
+                            rings += container.Resolve<AimShape>().IsShown ? 1 : 0;
+                            outlines += container.Resolve<AimedUnitHighlight>().Shown != Entity.Null ? 1 : 0;
+                        }
+
                         mostPaths = Mathf.Max(mostPaths, container.Resolve<PathLines>().Count);
                         mostNames = Mathf.Max(mostNames, container.Resolve<LootLabels>().Count);
                     }
@@ -1488,6 +1537,13 @@ namespace Pit.Tests.Presentation
                     Assert.That(debug.Bag.Rows.Where(row => row.gameObject.activeSelf).Select(row => row.Text.text), Has.Member(carriedLine), "and its bag");
                     Assert.That(container.Resolve<RosterReader>().Snapshot.Value.TryFindCharacter(hero, out var heroRow), Is.True);
                     Assert.That(isManual || heroRow.Xp > 0 || heroRow.Level > 1, Is.True, "the hero fought while read");
+                    if (unitSkill != null)
+                    {
+                        Assert.That(rings, Is.GreaterThan(0), "the reach was drawn");
+                        Assert.That(outlines, Is.GreaterThan(0), "somebody was outlined");
+                        Assert.That(container.Resolve<AimedUnitReader>().Rays, unitSkill == Mend ? Is.Zero : Is.GreaterThan(0));
+                    }
+
                     if (raisesMember)
                     {
                         Assert.That(picks, Is.GreaterThan(0), "the body was under the cursor");

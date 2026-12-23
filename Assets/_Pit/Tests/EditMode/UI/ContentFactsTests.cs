@@ -25,6 +25,7 @@ namespace Pit.Tests.UI
     public sealed class ContentFactsTests
     {
         // The words of the test content's aimed_shot.
+        private const string Aimed = "Aimed with the mouse";
         private const string Lob = "Lobs a stone";
 
         private SimTestWorld _sim = null!;
@@ -87,8 +88,8 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_Attack_DamagePercentKindRangeCooldown()
         {
-            AssertLines(_facts.Skill(Id("whirlwind")), "Damage 150% of physical attack", "Range 0.5", "Cooldown 10 s");
-            AssertLines(_facts.Skill(Id("spark")), "Damage 100% of physical attack (magic)", "Range 0.5", "Cooldown 2 s");
+            AssertLines(_facts.Skill(Id("whirlwind")), "Damage 150% of physical attack", "Range 0.5", Aimed, "Cooldown 10 s");
+            AssertLines(_facts.Skill(Id("spark")), "Damage 100% of physical attack (magic)", "Range 0.5", Aimed, "Cooldown 2 s");
         }
 
         /// <summary>
@@ -98,9 +99,9 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_MagicDamage_NamesMagicAttack_KindOnlyWhereItSaysMore()
         {
-            AssertLines(_facts.Skill(Id("bolt")), "Damage 100% of magic attack", "Range 0.5", "Cooldown 2 s");
-            AssertLines(_facts.Skill(Id("hybrid_strike")), "Damage 100% of physical attack + 50% of magic attack (magic)", "Range 0.5", "Cooldown 2 s");
-            AssertLines(_facts.Skill(Id("spark")), "Damage 100% of physical attack (magic)", "Range 0.5", "Cooldown 2 s");
+            AssertLines(_facts.Skill(Id("bolt")), "Damage 100% of magic attack", "Range 0.5", Aimed, "Cooldown 2 s");
+            AssertLines(_facts.Skill(Id("hybrid_strike")), "Damage 100% of physical attack + 50% of magic attack (magic)", "Range 0.5", Aimed, "Cooldown 2 s");
+            AssertLines(_facts.Skill(Id("spark")), "Damage 100% of physical attack (magic)", "Range 0.5", Aimed, "Cooldown 2 s");
         }
 
         /// <summary>
@@ -114,9 +115,9 @@ namespace Pit.Tests.UI
             var aimed = Id("aimed_shot");
             string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_config.WarningColor)}>";
 
-            AssertLines(_facts.Skill(aimed), Lob, "Damage 400% of physical attack", "Range 6", "Costs 10 mana", "Cooldown 8 s");
-            AssertLines(_facts.Skill(aimed, 1, shotRange: 10), Lob, "Damage 400% of physical attack", "Range 7", "Costs 10 mana", "Cooldown 8 s");
-            AssertLines(_facts.Skill(aimed, 2, lacksMana: true, shotRange: 15), Lob, "Damage 440% of physical attack", "Range 7.5", $"{warning}Costs 10 mana</color>", "Cooldown 8 s");
+            AssertLines(_facts.Skill(aimed), Lob, "Damage 400% of physical attack", "Range 6", Aimed, "Costs 10 mana", "Cooldown 8 s");
+            AssertLines(_facts.Skill(aimed, 1, shotRange: 10), Lob, "Damage 400% of physical attack", "Range 7", Aimed, "Costs 10 mana", "Cooldown 8 s");
+            AssertLines(_facts.Skill(aimed, 2, lacksMana: true, shotRange: 15), Lob, "Damage 440% of physical attack", "Range 7.5", Aimed, $"{warning}Costs 10 mana</color>", "Cooldown 8 s");
             Assert.That(_facts.Skill(aimed, 9, shotRange: 10), Is.EqualTo(_facts.Skill(aimed, 2, shotRange: 10)), "cut to the maximum");
             AssertLines(_facts.NextLevel(aimed, 1), "Next level:", "Damage 440% of physical attack");
 
@@ -145,10 +146,10 @@ namespace Pit.Tests.UI
         public void Area_Tooltip()
         {
             AssertLines(_facts.Skill(Id(AreaContent.Spin)), "Hits every enemy around", "Damage 100% of physical attack", "Radius 1", "Cooldown 1 s");
-            AssertLines(_facts.Skill(Id(AreaContent.Blast)), "Hits every enemy within 1 of the target", "Damage 100% of physical attack", "Range 3", "Aimed with the mouse", "Cooldown 1 s");
-            AssertLines(_facts.Skill(Id(AreaContent.Sweep)), "Hits every enemy in front", "Damage 100% of physical attack", "Range 2, 90 degrees wide", "Aimed with the mouse", "Cooldown 1 s");
+            AssertLines(_facts.Skill(Id(AreaContent.Blast)), "Hits every enemy within 1 of the target", "Damage 100% of physical attack", "Range 3", Aimed, "Cooldown 1 s");
+            AssertLines(_facts.Skill(Id(AreaContent.Sweep)), "Hits every enemy in front", "Damage 100% of physical attack", "Range 2, 90 degrees wide", Aimed, "Cooldown 1 s");
             AssertLines(_facts.Skill(Id("great_spin")), "Hits every enemy around", "Up to 5 targets", "Damage 80% of physical attack", "Radius 1.5", "Cooldown 8 s");
-            AssertLines(_facts.Skill(Id("great_blast")), "Hits every enemy within 1.5 of the target", "Up to 5 targets", "Damage 80% of physical attack", "Range 3", "Aimed with the mouse", "Cooldown 8 s");
+            AssertLines(_facts.Skill(Id("great_blast")), "Hits every enemy within 1.5 of the target", "Up to 5 targets", "Damage 80% of physical attack", "Range 3", Aimed, "Cooldown 8 s");
             AssertLines(_facts.NextLevel(Id("great_spin"), 1), "Next level:", "Damage 95% of physical attack");
         }
 
@@ -156,10 +157,10 @@ namespace Pit.Tests.UI
         [Test]
         public void Hits_Tooltip()
         {
-            AssertLines(_facts.Skill(Id("twin_strike")), "2 hits, each 100% of physical attack", "Range 0.5", "Cooldown 6 s");
+            AssertLines(_facts.Skill(Id("twin_strike")), "2 hits, each 100% of physical attack", "Range 0.5", Aimed, "Cooldown 6 s");
             AssertLines(_facts.NextLevel(Id("twin_strike"), 1), "Next level:", "2 hits, each 120% of physical attack");
             AssertLines(_facts.Skill(Id("triple_spin")), "Hits every enemy around", "3 hits, each 100% of physical attack + 50% of magic attack (magic)", "Radius 1", "Cooldown 6 s");
-            AssertLines(_facts.Skill(Id("twin_poison")), "2 hits", "3 damage per second for 5 s", "Range 0.5", "Cooldown 6 s");
+            AssertLines(_facts.Skill(Id("twin_poison")), "2 hits", "3 damage per second for 5 s", "Range 0.5", Aimed, "Cooldown 6 s");
         }
 
         /// <summary>
@@ -192,9 +193,9 @@ namespace Pit.Tests.UI
             AssertLines(_facts.NextLevel(storm, 1, twice), "Next level:", "2 hits, each 95% of physical attack");
             AssertLines(_facts.NextLevel(storm, 2, twice), "Maximum level");
             AssertLines(_facts.Skill(storm, lacksMana: true, bonus: twice), "Hits every enemy around", "2 hits, each 80% of physical attack", "Radius 1", $"{warning}Costs 12 mana</color>", "Cooldown 8 s");
-            AssertLines(_facts.Skill(shot, bonus: burst), "Shoots an arrow", "Hits every enemy within 1 of the target", "Damage 400% of physical attack", "Range 6", "Cooldown 8 s");
-            AssertLines(_facts.Skill(shot, shotRange: 10, bonus: burst), "Shoots an arrow", "Hits every enemy within 1 of the target", "Damage 400% of physical attack", "Range 7", "Cooldown 8 s");
-            AssertLines(_facts.Skill(Id("double_strike"), bonus: new SkillBonus { Hits = 2, AreaRadius = 0.5f }), "Hits every enemy within 1.5 of the target", "4 hits, each 100% of physical attack", "Range 0.5", "Aimed with the mouse", "Cooldown 6 s");
+            AssertLines(_facts.Skill(shot, bonus: burst), "Shoots an arrow", "Hits every enemy within 1 of the target", "Damage 400% of physical attack", "Range 6", Aimed, "Cooldown 8 s");
+            AssertLines(_facts.Skill(shot, shotRange: 10, bonus: burst), "Shoots an arrow", "Hits every enemy within 1 of the target", "Damage 400% of physical attack", "Range 7", Aimed, "Cooldown 8 s");
+            AssertLines(_facts.Skill(Id("double_strike"), bonus: new SkillBonus { Hits = 2, AreaRadius = 0.5f }), "Hits every enemy within 1.5 of the target", "4 hits, each 100% of physical attack", "Range 0.5", Aimed, "Cooldown 6 s");
             Assert.That(_facts.Skill(Id("nothing"), bonus: twice), Is.Empty);
             Assert.That(_facts.NextLevel(Id("nothing"), 1, twice), Is.Empty);
         }
@@ -285,7 +286,7 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_Heal_PercentOfMagicAttack()
         {
-            AssertLines(_facts.Skill(Id("magic_heal"), 1), "Restores 150% of magic attack as health", "Range 5", "Costs 15 mana", "Cooldown 3 s");
+            AssertLines(_facts.Skill(Id("magic_heal"), 1), "Restores 150% of magic attack as health", "Range 5", Aimed, "Costs 15 mana", "Cooldown 3 s");
             AssertLines(_facts.NextLevel(Id("magic_heal"), 1), "Next level:", "Restores 180% of magic attack as health");
             AssertLines(_facts.Skill(Id("full_heal")), "Restores 10% of maximum health and 5 health and 150% of magic attack as health", "Cooldown 30 s");
         }
@@ -293,7 +294,7 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_DebuffWithChance_DamagePerSecondAndChance()
         {
-            AssertLines(_facts.Skill(Id("poison_bite")), "Damage 50% of physical attack", "3 damage per second for 5 s (50% chance)", "Range 0.5", "Cooldown 5 s");
+            AssertLines(_facts.Skill(Id("poison_bite")), "Damage 50% of physical attack", "3 damage per second for 5 s (50% chance)", "Range 0.5", Aimed, "Cooldown 5 s");
         }
 
         [Test]
@@ -315,7 +316,7 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_CooldownNotWhole_OneDecimal()
         {
-            AssertLines(_facts.Skill(Id("jab")), "Damage 80% of physical attack", "Range 1.2", "Cooldown 2.5 s");
+            AssertLines(_facts.Skill(Id("jab")), "Damage 80% of physical attack", "Range 1.2", Aimed, "Cooldown 2.5 s");
         }
 
         [Test]
@@ -332,7 +333,7 @@ namespace Pit.Tests.UI
         [Test]
         public void Use_ResurrectionScroll_NamesItsRange()
         {
-            AssertLines(_facts.Use(Id(ReviveContent.Scroll)), "Raises a dead member of the group with 30% of health and mana", "Range 2", "Aimed with the mouse", "Cooldown 60 s");
+            AssertLines(_facts.Use(Id(ReviveContent.Scroll)), "Raises a dead member of the group with 30% of health and mana", "Range 2", Aimed, "Cooldown 60 s");
         }
 
         /// <summary>A bow's shot on one line, its numbers from the skill, rounded as everywhere; nothing for another item.</summary>
@@ -375,7 +376,7 @@ namespace Pit.Tests.UI
         public void Resurrection_Tooltip()
         {
             var resurrection = Id(ReviveContent.Resurrection);
-            AssertLines(_facts.Skill(resurrection), "Raises a dead member of the group with 30% of health and mana", "Range 5", "Aimed with the mouse", "Costs 40 mana", "Cooldown 60 s");
+            AssertLines(_facts.Skill(resurrection), "Raises a dead member of the group with 30% of health and mana", "Range 5", Aimed, "Costs 40 mana", "Cooldown 60 s");
             AssertLines(_facts.NextLevel(resurrection, 1), "Next level:", "Raises a dead member of the group with 45% of health and mana");
         }
 
@@ -389,9 +390,9 @@ namespace Pit.Tests.UI
         public void Skill_Tooltip_LevelAndNextLevel()
         {
             Assert.That(_facts.SkillLevel(Id("whirlwind"), 2), Is.EqualTo("Level 2/3"));
-            AssertLines(_facts.Skill(Id("whirlwind"), 2), "Damage 175% of physical attack", "Range 0.5", "Cooldown 10 s");
+            AssertLines(_facts.Skill(Id("whirlwind"), 2), "Damage 175% of physical attack", "Range 0.5", Aimed, "Cooldown 10 s");
             AssertLines(_facts.NextLevel(Id("whirlwind"), 2), "Next level:", "Damage 200% of physical attack");
-            AssertLines(_facts.Skill(Id("whirlwind"), 1), "Damage 150% of physical attack", "Range 0.5", "Cooldown 10 s");
+            AssertLines(_facts.Skill(Id("whirlwind"), 1), "Damage 150% of physical attack", "Range 0.5", Aimed, "Cooldown 10 s");
             Assert.That(_facts.Skill(Id("whirlwind"), 1), Is.EqualTo(_facts.Skill(Id("whirlwind"))), "a skill not known: its level 1");
 
             AssertLines(_facts.Skill(Id("battle_cry"), 2), "Physical attack +30% for 10 s", "Radius 6", "Cooldown 15 s");
@@ -409,7 +410,7 @@ namespace Pit.Tests.UI
         public void Skill_Tooltip_AtMax()
         {
             Assert.That(_facts.SkillLevel(Id("whirlwind"), 3), Is.EqualTo("Level 3/3"));
-            AssertLines(_facts.Skill(Id("whirlwind"), 3), "Damage 200% of physical attack", "Range 0.5", "Cooldown 10 s");
+            AssertLines(_facts.Skill(Id("whirlwind"), 3), "Damage 200% of physical attack", "Range 0.5", Aimed, "Cooldown 10 s");
             Assert.That(_facts.NextLevel(Id("whirlwind"), 3), Is.EqualTo("Maximum level"));
         }
 
@@ -420,11 +421,11 @@ namespace Pit.Tests.UI
         [Test]
         public void Skill_Tooltip_ManaCost()
         {
-            AssertLines(_facts.Skill(Id("mana_strike"), 1), "Damage 100% of physical attack", "Range 0.5", "Costs 8 mana", "Cooldown 5 s");
+            AssertLines(_facts.Skill(Id("mana_strike"), 1), "Damage 100% of physical attack", "Range 0.5", Aimed, "Costs 8 mana", "Cooldown 5 s");
             AssertLines(_facts.NextLevel(Id("mana_strike"), 1), "Next level:", "Damage 120% of physical attack", "Costs 9 mana");
             AssertLines(_facts.NextLevel(Id("mana_strike"), 2), "Next level:", "Damage 140% of physical attack", "Cooldown 4 s");
             AssertLines(_facts.NextLevel(Id("mana_strike"), 3), "Next level:", "Costs 0 mana", "Cooldown 3 s");
-            AssertLines(_facts.Skill(Id("mana_strike"), 4), "Damage 140% of physical attack", "Range 0.5", "Cooldown 3 s");
+            AssertLines(_facts.Skill(Id("mana_strike"), 4), "Damage 140% of physical attack", "Range 0.5", Aimed, "Cooldown 3 s");
         }
 
         /// <summary>
@@ -435,8 +436,8 @@ namespace Pit.Tests.UI
         public void Skill_LacksMana_CostInWarningColor()
         {
             string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_config.WarningColor)}>";
-            AssertLines(_facts.Skill(Id("mana_strike"), 1, lacksMana: true), "Damage 100% of physical attack", "Range 0.5", $"{warning}Costs 8 mana</color>", "Cooldown 5 s");
-            AssertLines(_facts.Skill(Id("mana_strike"), 2, lacksMana: true), "Damage 120% of physical attack", "Range 0.5", $"{warning}Costs 9 mana</color>", "Cooldown 5 s");
+            AssertLines(_facts.Skill(Id("mana_strike"), 1, lacksMana: true), "Damage 100% of physical attack", "Range 0.5", Aimed, $"{warning}Costs 8 mana</color>", "Cooldown 5 s");
+            AssertLines(_facts.Skill(Id("mana_strike"), 2, lacksMana: true), "Damage 120% of physical attack", "Range 0.5", Aimed, $"{warning}Costs 9 mana</color>", "Cooldown 5 s");
             AssertLines(_facts.NextLevel(Id("mana_strike"), 1), "Next level:", "Damage 120% of physical attack", "Costs 9 mana");
             Assert.That(_facts.Skill(Id("mana_strike"), 4, lacksMana: true), Is.SameAs(_facts.Skill(Id("mana_strike"), 4)), "free");
             Assert.That(_facts.Skill(Id("nothing"), 1, lacksMana: true), Is.Empty);

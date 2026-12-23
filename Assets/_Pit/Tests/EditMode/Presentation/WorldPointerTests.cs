@@ -3,6 +3,7 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
+using Pit.Sim.Physics;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -227,6 +228,59 @@ namespace Pit.Tests.Presentation
 
             Assert.That(hit.Kind, Is.EqualTo(PointerHitKind.Enemy));
             Assert.That(hit.Unit, Is.EqualTo(rat));
+        }
+
+        /// <summary>One of the kind asked for, whoever else stands in front of it at the same point.</summary>
+        [Test]
+        public void TryPickUnit_PassesOverTheOtherKind([Values] TeamKind wanted)
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(5.5f, 12.5f));
+            // Local -x goes down the screen, so to the front.
+            _sim.Teleport(_hero, new float2(wanted == TeamKind.Enemies ? 5.4f : 5.6f, 12.5f));
+            // No tick: physics would push the bodies apart.
+            Draw();
+            var (unit, other) = wanted == TeamKind.Enemies ? (rat, _hero) : (_hero, rat);
+            var shared = _rig.ToScreen(Overlap(FindVisible(_hero).PickBounds, FindVisible(rat).PickBounds));
+            Assert.That(_pointer.Pick(shared).Unit, Is.EqualTo(other), "precondition: the other one is drawn in front");
+
+            Assert.That(_pointer.TryPickUnit(shared, wanted, out var picked), Is.True);
+
+            Assert.That(picked, Is.EqualTo(unit));
+        }
+
+        [Test]
+        public void TryPickUnit_FrontOneOfAKind()
+        {
+            var back = _sim.SpawnEnemy("rat", "field", new float2(5.5f, 12.5f));
+            var front = _sim.SpawnEnemy("rat", "field", new float2(5.4f, 12.4f));
+            Draw();
+            var shared = _rig.ToScreen(Overlap(FindVisible(back).PickBounds, FindVisible(front).PickBounds));
+
+            Assert.That(_pointer.TryPickUnit(shared, TeamKind.Enemies, out var picked), Is.True);
+
+            Assert.That(picked, Is.EqualTo(front));
+        }
+
+        /// <summary>A character of another group, the ground, and the hub view.</summary>
+        [Test]
+        public void TryPickUnit_Nobody()
+        {
+            var stranger = _sim.Hire("stranger", "warrior");
+            _sim.SendGroup(_sim.CreateGroup(stranger), "field");
+            _sim.Teleport(stranger, new float2(5.5f, 12.5f));
+            Draw();
+            var point = BodyCenterOnScreen(stranger);
+            var hero = BodyCenterOnScreen(_hero);
+            Assert.That(_pointer.TryPickUnit(hero, TeamKind.Players, out _), Is.True, "precondition");
+
+            Assert.That(_pointer.TryPickUnit(point, TeamKind.Players, out var picked), Is.False, "a stranger");
+            Assert.That(picked, Is.EqualTo(Entity.Null));
+            Assert.That(_pointer.TryPickUnit(_rig.ToScreen(_projection.ToView(new float2(9.5f, 3.5f))), TeamKind.Players, out _), Is.False, "the ground");
+
+            _sim.Observe(Entity.Null);
+            _sim.Tick();
+            Draw();
+            Assert.That(_pointer.TryPickUnit(hero, TeamKind.Players, out _), Is.False, "the hub view");
         }
 
         [Test]

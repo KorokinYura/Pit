@@ -165,7 +165,7 @@ namespace Pit.Sim.AI
                 Swings = SystemAPI.GetComponentLookup<Swing>(true),
                 Tactics = SystemAPI.GetComponentLookup<GroupTactics>(true),
                 Picks = new TargetPick(SystemAPI.GetComponentLookup<EnemyTarget>(true), groupMembers),
-                HandTargets = new HandUseTarget(sensor, line, combat, living, new HealthShares(healths, stats, persistentIds), transforms, radii, stats, groupMembers, groupEntries),
+                HandTargets = new HandUseTarget(sensor, line, combat, transforms, radii, stats),
                 Candidates = new NativeList<TargetCandidate>(16, Allocator.Temp),
                 HitTargets = new NativeList<Entity>(8, Allocator.Temp),
             };

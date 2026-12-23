@@ -593,7 +593,7 @@ namespace Pit.UI.Common
             if (isWhole && (!isUse || skill.Target == SkillTarget.FallenAlly))
             {
                 AppendReach(ref skill, shotRange);
-                if (skill.IsAimed || skill.Target == SkillTarget.FallenAlly)
+                if (IsAimedByHand(ref skill))
                 {
                     NewLine().Append("Aimed with the mouse");
                 }
@@ -829,6 +829,15 @@ namespace Pit.UI.Common
                 stat.AppendAmount(_text.Append(isWhole ? NoBreak : "").Append(stat.Name).Append(' '), modifier.Percent, isPercent: true, PerInterval);
                 _text.Append(isWhole ? NoBreakEnd : "");
             }
+        }
+
+        /// <summary>
+        /// By hand its slot is pressed first and the player points then: at a place, an enemy, an ally or a body. Nobody has a basic
+        /// attack in a slot: it goes by an order.
+        /// </summary>
+        private bool IsAimedByHand(ref SkillBlob skill)
+        {
+            return !skill.IsPassive && !skill.IsBasicAttack && (skill.IsAimed || skill.TakesNamedUnit || skill.Target == SkillTarget.FallenAlly);
         }
 
         /// <summary>"Range 0.5" for an enemy or an ally, "Radius 20" for the group, nothing for oneself; how far, as the simulation reaches.</summary>

@@ -15,8 +15,8 @@ namespace Pit.Presentation.Units
     /// </summary>
     public sealed class UnitOutline : IDisposable
     {
-        // The layers sort from 0 up (UnitLayers.Order).
-        private const int UnderLayers = -1;
+        // Read by no shader, so it changes no pixel (UnitViewFactory).
+        private const string MergedProperty = "_DrawnMerged";
         // In screen pixels: a width that is whole but for the floats' noise doesn't get one more.
         private const float Noise = 0.01f;
 
@@ -24,6 +24,10 @@ namespace Pit.Presentation.Units
         private readonly PresentationConfig _config;
         private readonly ViewDestroyer _destroyer;
         private readonly Material _material;
+        // Has copies that follow each other with one texture drawn at once (UnitViewFactory says how): all of them while their
+        // sheets share the units' atlas, else the four of a layer.
+        private readonly MaterialPropertyBlock _merged = new MaterialPropertyBlock();
+        private readonly int _layerCount;
         private readonly Vector2[] _ways = { Vector2.right, Vector2.left, Vector2.up, Vector2.down };
         // A copy per way for each layer in turn, made when the layer is first outlined.
         private readonly SpriteRenderer?[] _copies;
@@ -42,6 +46,8 @@ namespace Pit.Presentation.Units
             _config = config;
             _destroyer = destroyer;
             int layers = Enum.GetValues(typeof(UnitLayer)).Length;
+            _layerCount = layers;
+            _merged.SetFloat(MergedProperty, 1f);
             _copies = new SpriteRenderer?[layers * _ways.Length];
             _sprites = new Sprite?[layers];
             _alphas = new float[layers];
@@ -220,9 +226,13 @@ namespace Pit.Presentation.Units
             var copy = new GameObject(layer.ToString()).AddComponent<SpriteRenderer>();
             copy.transform.SetParent(_root!.transform, false);
             copy.sortingLayerName = _config.UnitLayer;
-            copy.sortingOrder = UnderLayers;
+            // The view's layers sort from 0 up (UnitLayers.Order), so all copies are under them. A layer's own order keeps its four
+            // together, with no other sheet between them; which layer's come first doesn't show, all being of one flat color.
+            copy.sortingOrder = (int)layer - _layerCount;
             copy.spriteSortPoint = SpriteSortPoint.Pivot;
             copy.sharedMaterial = _material;
+            // Before it is first drawn.
+            copy.SetPropertyBlock(_merged);
             copy.enabled = false;
             return copy;
         }

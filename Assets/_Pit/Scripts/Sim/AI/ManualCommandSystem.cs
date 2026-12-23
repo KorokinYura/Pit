@@ -154,8 +154,9 @@ namespace Pit.Sim.AI
         /// earlier tick and keeps the move or attack order; whether it has a target is asked when it is used
         /// (ManualOrders.TryHandUse). One that can't be used now is refused (HandUseRefusal): nothing waits for a cooldown;
         /// one whose skill is gone from content is accepted here and refused when it is used. A place at no finite distance
-        /// (SkillAim.IsMeasurableFrom) is refused whatever the skill; any other aim is kept as it is and settled when the slot
-        /// is used. A repeat of the same request in one tick (a double click) counts once, silently; a second use by the same
+        /// (SkillAim.IsMeasurableFrom) is refused whatever the skill, and so is a use that names nothing for a skill that needs it
+        /// (HandUseRefusal.IsUnaimed); any other aim is kept as it is and settled when the slot is used. A refused use replaces
+        /// nothing. A repeat of the same request in one tick (a double click) counts once, silently; a second use by the same
         /// character in one tick is refused.
         /// </summary>
         private void ApplySlotUses(ref SystemState state, Entity observedGroup, ComponentLookup<PersistentId> persistentIds, ref CommandRejections rejections)
@@ -209,6 +210,13 @@ namespace Pit.Sim.AI
 
                 var skillId = content.Value.UsedSkill(request.SkillId, request.ItemId);
                 if (default(HandUseRefusal).IsRefused(request.Character, skillId, request.ItemId, ref _usability, content, tick, out var reason))
+                {
+                    rejections.Reject(reason);
+                    continue;
+                }
+
+                int skillIndex = content.Value.FindSkill(skillId);
+                if (skillIndex >= 0 && default(HandUseRefusal).IsUnaimed(request.Aim, ref content.Value.Skills[skillIndex], out reason))
                 {
                     rejections.Reject(reason);
                     continue;
@@ -319,7 +327,7 @@ namespace Pit.Sim.AI
                 return order != 0 ? order : CompareAims(other);
             }
 
-            /// <summary>A use at a place first, then on a named unit, then without an aim; then by the unit's PersistentId and the place.</summary>
+            /// <summary>A use at a place first, then on a named unit, then without an aim; then by the unit's PersistentId and by the place.</summary>
             private int CompareAims(in OrderedUse other)
             {
                 int order = ((byte)other.Request.Aim.Kind).CompareTo((byte)Request.Aim.Kind);

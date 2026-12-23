@@ -14,7 +14,7 @@ namespace Pit.Sim.AI
     /// order whose body can be raised (FallenReach) and that nobody raises already (IsBeingRaised). The characters of a location
     /// decide one after another in a fixed order (CharacterDecisionSystem), each seeing what those before it chose, so two never
     /// raise the same one. The caller asks first whether the skill can be used at all (SkillUsability), and for the walk whether
-    /// any body lies in the location (DecisionContext.HasBodies). And whom a use by hand raises (PickByHand).
+    /// any body lies in the location (DecisionContext.HasBodies). Whom a use by hand raises the player says (ManualOrders).
     /// </summary>
     internal struct RaiseTargets
     {
@@ -87,59 +87,6 @@ namespace Pit.Sim.AI
             }
 
             return false;
-        }
-
-        /// <summary>
-        /// Whom a use by hand raises. A unit the player named is binding: that member while its body can be raised and lies in the
-        /// skill's range, raised by another already or not, else nobody. With none named the nearest body in range that nobody
-        /// raises, and with each of them being raised the nearest of those (ties by PersistentId). Entity.Null for nobody.
-        /// </summary>
-        public Entity PickByHand(Entity character, in SkillAim aim, ref SkillBlob skill, ref DecisionContext context)
-        {
-            var group = context.GroupMembers[character].Group;
-            if (!context.GroupEntries.HasBuffer(group))
-            {
-                return Entity.Null;
-            }
-
-            bool isNamed = aim.Kind == AimKind.Unit;
-            var reach = context.ReachOf(character, ref skill);
-            var body = context.Body(character);
-            var members = context.GroupEntries[group];
-            var best = Entity.Null;
-            float bestDistance = float.MaxValue;
-            bool isBestRaised = false;
-            for (int i = 0; i < members.Length; i++)
-            {
-                var member = members[i].Character;
-                if (isNamed && member != aim.Unit)
-                {
-                    continue;
-                }
-
-                if (!context.FallenReach.TryFindPlace(member, context.LocationIndex, out var place) || !reach.IsInRange(body, new UnitBody(place, 0f)))
-                {
-                    continue;
-                }
-
-                if (isNamed)
-                {
-                    return member;
-                }
-
-                bool isRaised = IsBeingRaised(member, members, ref context);
-                float distance = math.distance(body.Position, place);
-                bool isBetter = best == Entity.Null
-                    || (isRaised == isBestRaised ? IsNearer(member, distance, best, bestDistance, ref context) : isBestRaised);
-                if (isBetter)
-                {
-                    best = member;
-                    bestDistance = distance;
-                    isBestRaised = isRaised;
-                }
-            }
-
-            return best;
         }
 
         /// <summary>

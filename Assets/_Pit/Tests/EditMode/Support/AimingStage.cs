@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Units;
@@ -26,19 +27,35 @@ namespace Pit.Tests.Support
         public const int Circle = 1;
         /// <summary>Spin: every enemy around its user, so not aimed.</summary>
         public const int Around = 2;
-        /// <summary>A blow at one enemy, so not aimed.</summary>
+        /// <summary>Spark: a blow at one enemy within 0.5.</summary>
         public const int Plain = 3;
         /// <summary>A shot that bursts: a circle a wall can stand in the way of.</summary>
         public const int Shot = 4;
         /// <summary>For the group, so nothing is pointed at.</summary>
         public const int Cry = 5;
+        /// <summary>A shot at one enemy within <see cref="ShotRange"/>, which a wall can stand in the way of.</summary>
+        public const int Arrow = 6;
+        /// <summary>A heal for one ally within <see cref="MendRange"/>.</summary>
+        public const int Mend = 7;
         /// <summary>The resurrection's slot, once <see cref="ArmToRaise"/> put it there.</summary>
         public const int RaiseSlot = 8;
         /// <summary>The resurrection scroll's.</summary>
         public const int ScrollSlot = 9;
+        public const float PlainRange = 0.5f;
         public const float ShotRange = 4f;
+        public const float MendRange = 3f;
 
-        private readonly string[] _skills = { AreaContent.Sweep, AreaContent.Blast, AreaContent.Spin, "spark", ShootContent.Shoot, "battle_cry" };
+        /// <summary>How the slot being aimed is pressed again.</summary>
+        public enum Again
+        {
+            KeyOnTarget = 0,
+            KeyOnGround = 10,
+            KeyOverUi = 20,
+            /// <summary>A left click on the slot, so the mouse is over the UI.</summary>
+            SlotClick = 30,
+        }
+
+        private readonly string[] _skills = { AreaContent.Sweep, AreaContent.Blast, AreaContent.Spin, "spark", ShootContent.Shoot, "battle_cry", "arrow", "mend" };
 
         /// <param name="change">Changes the content before the world is made.</param>
         /// <param name="hasWall">
@@ -51,6 +68,8 @@ namespace Pit.Tests.Support
             var content = new ShootContent().Add(new AreaContent().Add(new TestContent().Create()), range: ShotRange);
             Skill(content, ShootContent.Shoot).AreaRadius = 1f;
             Skill(content, AreaContent.Blast).ManaCost = 10;
+            content.Skills.Add(new SkillDefinition { Key = "arrow", Target = SkillTarget.Enemy, Range = ShotRange, CooldownTicks = 10, DamagePercent = 100, ProjectileSpeed = 12f });
+            content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Ally, Range = MendRange, CooldownTicks = 30, HealPercent = 10 });
             if (hasWall)
             {
                 content.Locations.Find(location => location.Key == "arena").BlockedCells.Add(new int2(7, 5));
@@ -118,6 +137,7 @@ namespace Pit.Tests.Support
         public void Draw(float seconds = 1f)
         {
             Now += seconds;
+            Aiming.Observe(Now);
             Bar.Observe(Now);
             Bar.Units.Sync(Now);
             Shape.Sync();
@@ -152,6 +172,28 @@ namespace Pit.Tests.Support
             Draw();
         }
 
+        /// <summary>An enemy at this place of the arena, drawn where it stands; nobody decides anything, so it stays there.</summary>
+        public Entity AddRat(float2 localPosition)
+        {
+            var rat = Sim.SpawnEnemy("rat", "arena", localPosition);
+            Sim.Tick();
+            Draw();
+            Draw();
+            return rat;
+        }
+
+        /// <summary>The unit goes to this place of the arena and is drawn there.</summary>
+        public void Move(Entity unit, float2 localPosition)
+        {
+            Sim.Teleport(unit, localPosition);
+            Sim.Tick();
+            Draw();
+            Draw();
+        }
+
+        /// <summary>What the line over the bar says; null when it is hidden.</summary>
+        public string? Reason => Bar.View.Rejection.activeSelf ? Bar.View.RejectionText.text : null;
+
         /// <summary>The mouse goes to a point of the location's ground.</summary>
         public void PointAt(float2 localPosition)
         {
@@ -162,6 +204,36 @@ namespace Pit.Tests.Support
         public void Press(int slot)
         {
             Bar.Controller.UseSlot(slot);
+        }
+
+        /// <summary>
+        /// The slot is pressed to aim and twice more, with a frame of a few milliseconds after each press or all in one; then a frame is
+        /// drawn and the mouse is off the UI.
+        /// </summary>
+        /// <param name="target">The screen point the slot could be used at.</param>
+        public void PressAgainAndAgain(int slot, Again again, Vector2 target, bool isOneFrame)
+        {
+            Bar.OverUi.IsOver = again == Again.KeyOverUi || again == Again.SlotClick;
+            Orders.Hover(again == Again.KeyOnGround ? OnScreen(Center + new float2(3f, -3f)) : target);
+            for (int i = 0; i < 3; i++)
+            {
+                if (again == Again.SlotClick)
+                {
+                    Bar.Click(Bar.View.Slots[slot]);
+                }
+                else
+                {
+                    Press(slot);
+                }
+
+                if (!isOneFrame)
+                {
+                    Draw(0.004f);
+                }
+            }
+
+            Draw(0.004f);
+            Bar.OverUi.IsOver = false;
         }
 
         /// <summary>Aims a slot's skill at a point of the location's ground, and draws.</summary>
@@ -189,6 +261,19 @@ namespace Pit.Tests.Support
             }
 
             throw new InvalidOperationException($"{unit} is not drawn.");
+        }
+
+        /// <summary>A screen point on the drawn bodies of all these units.</summary>
+        public Vector2 SharedOnScreen(params Entity[] units)
+        {
+            var bodies = Bar.Units.Visible.Where(visible => units.Contains(visible.Entity)).Select(visible => visible.PickBounds).ToArray();
+            var shared = Rect.MinMaxRect(bodies.Max(body => body.xMin), bodies.Max(body => body.yMin), bodies.Min(body => body.xMax), bodies.Min(body => body.yMax));
+            if (bodies.Length != units.Length || shared.width <= 0f || shared.height <= 0f)
+            {
+                throw new InvalidOperationException($"No point is on all of them: {shared}.");
+            }
+
+            return Rig.ToScreen(shared.center);
         }
 
         /// <summary>What a dead character's body, as it is drawn, takes up in the view root's space.</summary>
