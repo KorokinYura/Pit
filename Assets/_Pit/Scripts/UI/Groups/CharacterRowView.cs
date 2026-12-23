@@ -9,14 +9,15 @@ namespace Pit.UI.Groups
 {
     /// <summary>
     /// One character in a list of the groups window: its name, level and class, and its health and the leader's crown where
-    /// the list shows them. It is clicked and dragged; it writes only what changed, decides nothing and is reused for any character.
+    /// the list shows them. The name ends where the level and class begin, so it takes the room they leave. It is clicked
+    /// and dragged; it writes only what changed, decides nothing and is reused for any character.
     /// </summary>
     public sealed class CharacterRowView : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         [Tooltip("The whole row; no navigation, so no key presses it.")]
         public ChoiceButton Control = null!;
         public TMP_Text Name = null!;
-        [Tooltip("The level and the class, cut with an ellipsis.")]
+        [Tooltip("The level and the class, right aligned, at most as wide as here, cut with an ellipsis. The prefab's gap between it and the name is kept.")]
         public TMP_Text Class = null!;
         [Tooltip("Shows the name and the class, which may be cut, in full.")]
         public FullNameTip Tip = null!;
@@ -25,6 +26,8 @@ namespace Pit.UI.Groups
         // Only a row of a group's members has these.
         private CharacterHealthView? _health;
         private LeaderName? _leader;
+        // Between the name and the level and class, as the prefab has it.
+        private float _gap;
         private bool _isDragged;
 
         public Action<CharacterRowView>? Clicked { get; set; }
@@ -47,6 +50,7 @@ namespace Pit.UI.Groups
         {
             _health = GetComponent<CharacterHealthView>();
             _leader = GetComponent<LeaderName>();
+            _gap = Class.rectTransform.offsetMin.x - Name.rectTransform.offsetMax.x;
             Tip.Attach(tooltip, beside);
             Tip.Detail = Class;
             Tip.Hint = "Right click: inventory";
@@ -74,6 +78,7 @@ namespace Pit.UI.Groups
             if (character.ClassName != _drawn.ClassName || character.Level != _drawn.Level)
             {
                 Class.SetText(character.DescribeLevelFirst());
+                FitName();
                 Tip.Refresh();
             }
 
@@ -82,6 +87,15 @@ namespace Pit.UI.Groups
             {
                 _health.Show(character);
             }
+        }
+
+        /// <summary>The name's right end a gap left of where the level and class begin, on a whole unit; its left end is the crown's.</summary>
+        private void FitName()
+        {
+            var column = Class.rectTransform;
+            float drawn = Mathf.Min(Mathf.Ceil(Class.preferredWidth), column.rect.width);
+            var name = Name.rectTransform;
+            name.offsetMax = new Vector2(column.offsetMax.x - drawn - _gap, name.offsetMax.y);
         }
 
         /// <summary>For a pooled window's next opening: drawn anew at its next show.</summary>
