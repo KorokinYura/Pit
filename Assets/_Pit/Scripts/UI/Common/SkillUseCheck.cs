@@ -1,5 +1,7 @@
+using Pit.Presentation;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Unity.Collections;
@@ -19,18 +21,20 @@ namespace Pit.UI.Common
         /// <summary>
         /// What a character brings to its skills, read-only, for <see cref="Check"/> and the tooltips: what it holds and wears
         /// (nothing without equipment), how much farther it shoots (0 without stats) and what its working upgrades add to which
-        /// skills (KnownUpgrades, the rule its swings start by).
+        /// skills (KnownUpgrades, the rule its swings start by) and which of them names each.
         /// </summary>
-        public SkillUser UserOf(EntityManager entityManager, Entity character, ref ContentBlob content)
+        /// <param name="assets">Says which upgrades give a new name: the baked content has no names.</param>
+        public SkillUser UserOf(EntityManager entityManager, Entity character, ContentAssetIndex assets, ref ContentBlob content)
         {
             var gear = entityManager.HasBuffer<EquipmentSlot>(character)
                 ? default(SkillRequirements).GearOf(entityManager.GetBuffer<EquipmentSlot>(character, true), ref content)
                 : default;
             int shotRange = entityManager.HasComponent<FinalStats>(character) ? entityManager.GetComponentData<FinalStats>(character).Value.ShotRange : 0;
-            var upgraded = default(FixedList128Bytes<UpgradedSkill>);
+            var upgraded = default(FixedList512Bytes<UpgradedSkill>);
             if (entityManager.HasBuffer<KnownSkill>(character))
             {
-                AddUpgraded(entityManager.GetBuffer<KnownSkill>(character, true), gear, ref content, ref upgraded);
+                int classIndex = entityManager.HasComponent<Character>(character) ? content.FindClass(entityManager.GetComponentData<Character>(character).ClassId) : -1;
+                AddUpgraded(entityManager.GetBuffer<KnownSkill>(character, true), gear, classIndex, assets, ref content, ref upgraded);
             }
 
             return new SkillUser(gear, shotRange, upgraded);
@@ -66,11 +70,11 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// Each skill the known upgrades add to, once, in the order they were learned. The list holds ten: with more of a
-        /// character's skills upgraded, the tooltips of those past the tenth show the skill's own values, while the simulation
-        /// still counts the upgrade. Content that comes near that needs a bigger list here.
+        /// Each skill the known upgrades add to, once, in the order they were learned. The list holds 31: with more of a
+        /// character's skills upgraded, those past the 31st show their own values and names, while the simulation still counts
+        /// the upgrade. Content that comes near that needs a bigger list here.
         /// </summary>
-        private void AddUpgraded(DynamicBuffer<KnownSkill> known, GearTypes gear, ref ContentBlob content, ref FixedList128Bytes<UpgradedSkill> upgraded)
+        private void AddUpgraded(DynamicBuffer<KnownSkill> known, GearTypes gear, int classIndex, ContentAssetIndex assets, ref ContentBlob content, ref FixedList512Bytes<UpgradedSkill> upgraded)
         {
             for (int i = 0; i < known.Length && upgraded.Length < upgraded.Capacity; i++)
             {
@@ -84,12 +88,43 @@ namespace Pit.UI.Common
                 var bonus = default(KnownUpgrades).BonusOf(skill, known, gear, ref content);
                 if (!bonus.IsNone)
                 {
-                    upgraded.Add(new UpgradedSkill { Skill = skill, Bonus = bonus });
+                    upgraded.Add(new UpgradedSkill { Skill = skill, Bonus = bonus, NamedBy = NamingUpgradeOf(skill, known, gear, classIndex, assets, ref content) });
                 }
             }
         }
 
-        private bool IsListed(ContentId skill, in FixedList128Bytes<UpgradedSkill> upgraded)
+        /// <summary>
+        /// Of the working upgrades of a skill that have a name for it, the one latest on the class's Learnable list, whatever the
+        /// order they were learned in; one not on the list only without any that is (of two such, always the same one). None
+        /// when no working upgrade has a name.
+        /// </summary>
+        /// <param name="classIndex">The character's class in the content; -1 for none.</param>
+        private ContentId NamingUpgradeOf(ContentId skill, DynamicBuffer<KnownSkill> known, GearTypes gear, int classIndex, ContentAssetIndex assets, ref ContentBlob content)
+        {
+            var naming = default(ContentId);
+            int namingPlace = -1;
+            for (int i = 0; i < known.Length; i++)
+            {
+                var upgrade = known[i].SkillId;
+                int index = content.FindSkill(upgrade);
+                if (index < 0 || !default(KnownUpgrades).IsWorking(ref content.Skills[index], skill, gear) || assets.UpgradedName(upgrade).Length == 0)
+                {
+                    continue;
+                }
+
+                // -1 for one not on the list.
+                int place = classIndex >= 0 ? content.Classes[classIndex].FindLearnable(upgrade) : -1;
+                if (naming.IsNone || place > namingPlace || (place == namingPlace && upgrade.Value > naming.Value))
+                {
+                    naming = upgrade;
+                    namingPlace = place;
+                }
+            }
+
+            return naming;
+        }
+
+        private bool IsListed(ContentId skill, in FixedList512Bytes<UpgradedSkill> upgraded)
         {
             for (int i = 0; i < upgraded.Length; i++)
             {

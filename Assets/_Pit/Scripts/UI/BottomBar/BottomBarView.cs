@@ -447,7 +447,7 @@ namespace Pit.UI.BottomBar
 
         /// <summary>
         /// Another weapon or body armor turns a requirement line of the shown tooltip on or off, another shot range changes a
-        /// shot's, an upgrade its skill's.
+        /// shot's, an upgrade its skill's lines and name.
         /// </summary>
         private void DrawUser(in SkillUser user)
         {

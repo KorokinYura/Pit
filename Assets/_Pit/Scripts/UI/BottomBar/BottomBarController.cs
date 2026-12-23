@@ -424,7 +424,7 @@ namespace Pit.UI.BottomBar
         {
             _cooling = Shown.Character;
             _cooldownEnd = _now + _config.CooldownMessageSeconds;
-            _view.ShowCooldown(slot.ItemId.IsNone ? _assets.SkillName(slot.SkillId) : _assets.ItemName(slot.ItemId), slot.SecondsLeft);
+            _view.ShowCooldown(slot.ItemId.IsNone ? Shown.User.NameOf(slot.SkillId, _assets) : _assets.ItemName(slot.ItemId), slot.SecondsLeft);
         }
 
         /// <summary>The seconds left go after their time, or with the character they are for.</summary>

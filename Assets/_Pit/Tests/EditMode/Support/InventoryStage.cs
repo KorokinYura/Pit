@@ -37,7 +37,7 @@ namespace Pit.Tests.Support
                 BarView = Object.Instantiate(Panel.Ui.Config.BottomBarPrefab, Panel.Ui.Canvas.transform, false);
                 var parts = Panel.Parts;
                 BarView.Attach(Panel.Ui.Config, parts.Looks, parts.Tooltip, parts.ItemTooltip, parts.SkillTooltip, parts.Drag);
-                var reader = new CharacterReads(Sim.World).CreateBar(Panel.Selection, parts.Looks, Panel.Roster);
+                var reader = new CharacterReads(Sim.World).CreateBar(Panel.Selection, parts.Looks, Panel.Assets, Panel.Roster);
                 Bar = new BottomBarController(BarView, reader, Panel.BarOrders, Panel.Aiming, BarOrders, Panel.Assets, parts.Looks, Panel.Windows, Rejections, Panel.Controls, Panel.Keys, Panel.Ui.Config, parts.Drag, Panel.Clock);
                 Loop = Panel.CreateLoop(Bar, Panel.Aiming);
             }

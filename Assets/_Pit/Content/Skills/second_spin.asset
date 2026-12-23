@@ -37,12 +37,16 @@ MonoBehaviour:
   HealAmount: 0
   ManaPercent: 0
   IsPassive: 1
-  PassiveModifiers: []
+  PassiveModifiers:
+  - Stat: 10
+    Flat: 2
+    Percent: 0
   InventorySlotBonus: 0
   AllowsDualWield: 0
   UpgradedSkill: {fileID: 11400000, guid: cc0153d1eafd459f9d1844e6b767b42b, type: 2}
   ExtraHits: 1
   ExtraAreaRadius: 0
+  UpgradedName: Double blade storm
   IsToggle: 0
   ToggleGroup: 
   ManaDrain: 0

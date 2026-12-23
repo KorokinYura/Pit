@@ -4,6 +4,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Skills;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Combat;
 using Pit.Tests.Support;
@@ -229,6 +230,55 @@ namespace Pit.Tests.Skills
             Assert.That(Lost(sim, rats[1]), Is.Zero);
         }
 
+        /// <summary>An upgrade's own modifiers are a passive's: they work for one who doesn't know the skill it upgrades.</summary>
+        [Test]
+        public void Modifiers_WorkWithoutTheSkill()
+        {
+            var content = Upgrades();
+            Skill(content, SecondSpin).PassiveModifiers.Add(new StatModifier { Stat = StatType.Attack, Flat = 5 });
+            using var sim = NewSim(content);
+            var hero = Hero(sim);
+            sim.Tick(2);
+            int before = AttackOf(sim, hero);
+
+            sim.SetKnownLevel(hero, SecondSpin, 1);
+            sim.Tick(2);
+
+            Assert.That(sim.EntityManager.GetBuffer<KnownSkill>(hero).AsNativeArray().ToArray().Select(known => known.SkillId), Has.None.EqualTo(new ContentId(Spin)), "precondition");
+            Assert.That(AttackOf(sim, hero), Is.EqualTo(before + 5));
+        }
+
+        /// <summary>So every shipped upgrade gives something to one who doesn't know the skill it upgrades yet (Yura, 2026-12-23).</summary>
+        [Test]
+        public void ShippedUpgrades_BonusWithoutTheSkill()
+        {
+            var shipped = new ShippedContent().Create().Skills;
+            var upgrades = shipped.Where(skill => !string.IsNullOrEmpty(skill.UpgradedSkill)).ToArray();
+            Assert.That(upgrades, Is.Not.Empty, "precondition");
+            foreach (var upgrade in upgrades)
+            {
+                var content = new TestContent().Create();
+                content.Skills.RemoveAll(skill => skill.Key == upgrade.Key || skill.Key == upgrade.UpgradedSkill);
+                content.Skills.Add(upgrade);
+                content.Skills.Add(shipped.Find(skill => skill.Key == upgrade.UpgradedSkill));
+                using var sim = new SimTestWorld(content, decisions: false);
+                var hero = sim.Hire("hero", "warrior");
+                sim.Tick(2);
+                var before = sim.EntityManager.GetComponentData<FinalStats>(hero).Value;
+
+                sim.SetKnownLevel(hero, upgrade.Key, 1);
+                sim.Tick(2);
+
+                var after = sim.EntityManager.GetComponentData<FinalStats>(hero).Value;
+                Assert.That(sim.EntityManager.GetBuffer<KnownSkill>(hero).AsNativeArray().ToArray().Select(known => known.SkillId), Has.None.EqualTo(new ContentId(upgrade.UpgradedSkill)), $"precondition: {upgrade.Key}");
+                Assert.That(upgrade.PassiveModifiers, Is.Not.Empty.And.All.Matches<StatModifier>(modifier => modifier.Flat > 0 && modifier.Percent == 0), $"{upgrade.Key}: flat bonuses");
+                foreach (var modifier in upgrade.PassiveModifiers)
+                {
+                    Assert.That(after.Get(modifier.Stat), Is.EqualTo(before.Get(modifier.Stat) + modifier.Flat), $"{upgrade.Key}: {modifier.Stat}");
+                }
+            }
+        }
+
         /// <summary>An enemy knows no skills, so nothing upgrades one it uses.</summary>
         [Test]
         public void Enemy_NoBonus()
@@ -249,6 +299,11 @@ namespace Pit.Tests.Skills
             Upgrade(content, SecondSpin, Spin, hits: 1);
             Upgrade(content, BurstingShot, Shoot, area: 1f);
             return content;
+        }
+
+        private int AttackOf(SimTestWorld sim, Entity hero)
+        {
+            return sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Attack;
         }
 
         private void Upgrade(ContentDefinitions content, string key, string skill, int hits = 0, float area = 0f)

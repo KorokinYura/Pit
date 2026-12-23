@@ -469,6 +469,27 @@ namespace Pit.Tests.UI
             }
         }
 
+        /// <summary>The names upgrades give are longer than the skills' own; the raise row adds the level, up to the skill's last.</summary>
+        [Test]
+        public void ShippedUpgradedNames_FitTheRow()
+        {
+            var view = Open();
+            ShowTab(view, SkillTab.Learn);
+            _layout.LayOut();
+            var name = view.Rows[Toughness].Name;
+            var upgrades = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Where(skill => skill.UpgradedName.Length > 0).ToArray();
+            Assert.That(upgrades, Is.Not.Empty, "precondition");
+            foreach (var upgrade in upgrades)
+            {
+                int lastLevel = 1 + upgrade.UpgradedSkill!.Raises.Count;
+                foreach (string shown in new[] { upgrade.UpgradedName, $"{upgrade.UpgradedName} \u2192 level {lastLevel}" })
+                {
+                    name.SetText(shown);
+                    Assert.That(name.preferredWidth, Is.LessThanOrEqualTo(name.rectTransform.rect.width), shown);
+                }
+            }
+        }
+
         [TestCase("Strikes one nearby enemy with a powerful blow, and the next one too.", false)]
         [TestCase("Strikes one nearby enemy with a powerful blow, and the next one too, and then everyone else who stands anywhere near, one after another.", true)]
         public void Description_InTwoLines_ThenCut(string description, bool isCut)

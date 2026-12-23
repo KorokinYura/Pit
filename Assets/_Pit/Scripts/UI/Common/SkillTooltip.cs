@@ -12,7 +12,7 @@ namespace Pit.UI.Common
     /// toggle asleep for mana, on the bar), what it needs (the lines the shown character's gear doesn't meet in the warning
     /// color; Yura, 2026-12-21), then what the next level gives and what the caller adds, its needs. One not known: its
     /// description, what level 1 gives, what it needs, then what the caller adds. A shot's range is the shown character's, and
-    /// a skill's hits and area count its working upgrades.
+    /// a skill's hits, area and name (<see cref="SkillUser.NameOf"/>) are those its working upgrades give it.
     /// </summary>
     public sealed class SkillTooltip
     {
@@ -39,7 +39,7 @@ namespace Pit.UI.Common
             AddLine(_facts.Skill(skill, shotRange: user.ShotRange, bonus: user.BonusOf(skill)));
             AddLine(_facts.Requirements(skill, user.Gear));
             AddLine(more);
-            _tooltip.Show(hovered, over, _assets.SkillName(skill), _body);
+            _tooltip.Show(hovered, over, user.NameOf(skill, _assets), _body);
         }
 
         /// <summary>A known skill at its level, with what the next level gives.</summary>
@@ -58,7 +58,7 @@ namespace Pit.UI.Common
             AddLine(_facts.Requirements(skill, user.Gear));
             AddLine(_facts.NextLevel(skill, level, bonus));
             AddLine(nextNeeds);
-            _tooltip.Show(hovered, over, _assets.SkillName(skill), _body);
+            _tooltip.Show(hovered, over, user.NameOf(skill, _assets), _body);
         }
 
         private void AddDescription(ContentId skill)

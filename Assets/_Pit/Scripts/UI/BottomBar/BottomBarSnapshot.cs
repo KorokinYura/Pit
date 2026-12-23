@@ -39,7 +39,7 @@ namespace Pit.UI.BottomBar
 
         public ControlMode Mode { get; set; }
 
-        /// <summary>What the character brings to its skills, for their tooltips.</summary>
+        /// <summary>What the character brings to its skills, for their names and tooltips.</summary>
         public SkillUser User { get; set; }
 
         /// <summary>As many as the character's skill bar has.</summary>

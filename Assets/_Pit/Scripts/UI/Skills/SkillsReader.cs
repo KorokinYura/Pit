@@ -19,15 +19,18 @@ namespace Pit.UI.Skills
         private readonly EntityManager _entityManager;
         private readonly RosterReader _roster;
         private readonly StashCounts _stash;
+        // Only for the names upgrades give.
+        private readonly ContentAssetIndex _assets;
         private readonly EntityQuery _content;
         private readonly Entity _character;
 
         /// <param name="content">Of <see cref="ContentDatabase"/>.</param>
-        public SkillsReader(World world, RosterReader roster, StashCounts stash, EntityQuery content, Entity character)
+        public SkillsReader(World world, RosterReader roster, StashCounts stash, ContentAssetIndex assets, EntityQuery content, Entity character)
         {
             _entityManager = world.EntityManager;
             _roster = roster;
             _stash = stash;
+            _assets = assets;
             _content = content;
             _character = character;
         }
@@ -47,7 +50,7 @@ namespace Pit.UI.Skills
             }
 
             var skills = Snapshot.Value;
-            var user = default(SkillUseCheck).UserOf(_entityManager, _character, ref content.Blob.Value);
+            var user = default(SkillUseCheck).UserOf(_entityManager, _character, _assets, ref content.Blob.Value);
             // Taken once per read: every row asks it.
             var known = _entityManager.GetBuffer<KnownSkill>(_character, true);
             // No short circuit: each is read.

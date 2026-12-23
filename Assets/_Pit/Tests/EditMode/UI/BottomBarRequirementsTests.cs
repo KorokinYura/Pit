@@ -92,6 +92,30 @@ namespace Pit.Tests.UI
             Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.Contain("\nShoots an arrow\nHits every enemy within 1 of the target\nDamage "));
         }
 
+        /// <summary>Its name too: an upgrade that renames the skill, learned under the pointer, and the next character's own name.</summary>
+        [Test]
+        public void Slot_Tooltip_UpgradedName_FollowsTheHerosUpgrades()
+        {
+            using var stage = new BottomBarStage(heroes: 2, content: new ArcherContent().Create());
+            foreach (var hero in stage.Heroes)
+            {
+                stage.SetSlot(hero, 0, skillKey: ArcherContent.PowerShot);
+            }
+
+            stage.Refresh();
+            stage.Hover(stage.View.Slots[0]);
+            string own = stage.Assets.SkillName(new ContentId(ArcherContent.PowerShot));
+            Assert.That(stage.Tooltip.Name.text, Is.EqualTo(own));
+
+            stage.Sim.SetKnownLevel(stage.Hero, ArcherContent.BurstingShot, 1);
+            stage.Refresh();
+            Assert.That(stage.Tooltip.Name.text, Is.EqualTo("Bursting power shot"));
+
+            stage.Selection.TrySelect(stage.Heroes[1]);
+            stage.Refresh();
+            Assert.That(stage.Tooltip.Name.text, Is.EqualTo(own), "the other hero knows no upgrade");
+        }
+
         /// <summary>A skill's tooltip on the bar says its known level (Plan 06 M3), and says it again when the skill is raised under the pointer.</summary>
         [Test]
         public void Slot_Tooltip_KnownLevel_FollowsARaise()

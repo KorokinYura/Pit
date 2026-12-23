@@ -67,7 +67,7 @@ namespace Pit.Tests.Support
                 var reads = new CharacterReads(Sim.World);
                 Roster = reads.CreateRoster(Assets, _rosterClock.Clock, new ShippedPresentation().LoadConfig(), Load);
                 Parts = new UiParts(Ui, Assets, Controls, Selection);
-                Reader = reads.CreateBar(Selection, Parts.Looks, Roster);
+                Reader = reads.CreateBar(Selection, Parts.Looks, Assets, Roster);
                 View = Object.Instantiate(Ui.Config.BottomBarPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.SkillTooltip, Parts.Drag);
                 Controller = new BottomBarController(View, Reader, CharacterOrders, Aiming, Bar, Assets, Parts.Looks, Ui.CreateStack(), Rejections, Controls, Keys, Ui.Config, Parts.Drag, Clock);
