@@ -41,7 +41,7 @@ Every new mechanic of Plan 06 ships with at least one skill or item that uses it
 
 ### Plan 06 — combat mechanics
 
-Written on 2026-12-20: `2026-12-20-06-combat-mechanics.md` (Yura's answers in its Decisions). Milestones: M1 preparation (split `CharacterDecisionSystem` and `SaveLoader`, one skill usability check; done, PR #62); M2 weapon and armor types, magic attack and magic defense, armor sets (done, 2026-12-21, PR #63); M3 skill levels and exclusive buffs (done, 2026-12-22); M4 mana, regeneration and toggles (done, 2026-12-22); M5 projectiles and bows (done, 2026-12-23); M6 area and multi-hit attacks, skill upgrades; M7 taunt and resurrection; M8 stun, knockback and charge. M6 to M8 are outlines with their "To ask" lists, detailed with Yura before each starts. Block, parry and counter go to the tank in Plan 07 or later; damage types, accuracy and dodge, life steal stay later.
+Written on 2026-12-20: `2026-12-20-06-combat-mechanics.md` (Yura's answers in its Decisions). Milestones: M1 preparation (split `CharacterDecisionSystem` and `SaveLoader`, one skill usability check; done, PR #62); M2 weapon and armor types, magic attack and magic defense, armor sets (done, 2026-12-21, PR #63); M3 skill levels and exclusive buffs (done, 2026-12-22); M4 mana, regeneration and toggles (done, 2026-12-22); M5 projectiles and bows (done, 2026-12-23); M6 area and multi-hit attacks, skill upgrades; M7 taunt and resurrection; M8 stun, knockback and charge. M7 and M8 are outlines with their "To ask" lists, detailed with Yura before each starts. Block, parry and counter go to the tank in Plan 07 or later; damage types, accuracy and dodge, life steal stay later.
 
 ### Plan 07 — classes
 
