@@ -94,10 +94,11 @@ namespace Pit.Sim.Combat
         /// Fills <paramref name="targets"/> for the skill; returns Used when there is at least one valid target in range. The
         /// impact's check: it asks for no clear line, so a target that stepped behind a tree during the swing is still shot.
         /// EnemiesAround and EnemiesInCone ignore the chosen target and are OutOfRange with nobody around or in the cone, which
-        /// points along <paramref name="direction"/> (DirectionOf at the swing's start). A shot is launched at its target alone: who
-        /// its burst hits is asked when it arrives.
+        /// points along <paramref name="direction"/> (DirectionOf at the swing's start). An area around the
+        /// target is wider by <paramref name="extraAreaRadius"/>, what the use's upgrades add; the target itself must be in the
+        /// skill's own range. A shot is launched at its target alone: who its burst hits is asked when it arrives.
         /// </summary>
-        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, float2 direction, ref SkillBlob skill, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
+        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, float2 direction, float extraAreaRadius, ref SkillBlob skill, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
         {
             targets.Clear();
             switch (skill.Target)
@@ -113,9 +114,10 @@ namespace Pit.Sim.Combat
                 case SkillTarget.Enemy:
                 case SkillTarget.Ally:
                     var result = CollectChosenTarget(user, chosenTarget, ref skill, rules.ReachOf(ref skill, _finalStats[user].Value), ref targets);
-                    if (result == SkillUseResult.Used && skill.HitsAroundTarget)
+                    float areaRadius = skill.RadiusAtImpact(extraAreaRadius);
+                    if (result == SkillUseResult.Used && areaRadius > 0f)
                     {
-                        CollectArea(_transforms[chosenTarget].Position.xy, _teams[user].Value, skill.AreaRadius, skill.MaxTargets, chosenTarget, sensor, ref targets);
+                        CollectArea(_transforms[chosenTarget].Position.xy, _teams[user].Value, areaRadius, skill.MaxTargets, chosenTarget, sensor, ref targets);
                     }
 
                     return result;
@@ -151,7 +153,8 @@ namespace Pit.Sim.Combat
                 return SkillUseResult.InvalidTarget;
             }
 
-            var result = CollectTargets(user, chosenTarget, DirectionOf(user, chosenTarget, ref skill), ref skill, rules, sensor, ref targets);
+            // Whether a use may start never depends on upgrades: whoever an extra area adds stands beside a target in range.
+            var result = CollectTargets(user, chosenTarget, DirectionOf(user, chosenTarget, ref skill), 0f, ref skill, rules, sensor, ref targets);
             if (result == SkillUseResult.Used && skill.IsShot && !rules.ReachOf(ref skill, _finalStats[user].Value).Covers(Body(user), Body(chosenTarget), line))
             {
                 targets.Clear();

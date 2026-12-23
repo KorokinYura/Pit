@@ -27,7 +27,7 @@ namespace Pit.Tests.Support
             Tooltip = Object.Instantiate(ui.Config.TooltipPrefab, canvas, false);
             Tooltip.Attach(ui.Config);
             Looks = new SlotLooks(assets, ui.Config);
-            Facts = new ContentFacts(ui.World, ui.Config);
+            Facts = new ContentFacts(ui.World, ui.Config, assets);
             Facts.Read();
             ItemText = new ItemText(assets, ui.Config, Facts, new ItemSetText(assets, ui.Config, Facts), SelectedSets);
             ItemTooltip = new ItemTooltip(Tooltip, ItemText);

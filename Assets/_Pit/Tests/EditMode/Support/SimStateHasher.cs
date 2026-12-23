@@ -375,6 +375,7 @@ namespace Pit.Tests.Support
             Add(swing.Level);
             AddPosition(swing.Direction);
             Add(swing.HitsLeft);
+            Add((ulong)math.asuint(swing.ExtraAreaRadius));
 
             if (entities.HasComponent<ManualOrder>(unit))
             {

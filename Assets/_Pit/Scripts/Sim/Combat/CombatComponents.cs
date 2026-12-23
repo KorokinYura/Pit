@@ -56,10 +56,13 @@ namespace Pit.Sim.Combat
         /// </summary>
         public float2 Direction;
         /// <summary>
-        /// The hits after the next one (SkillBlob.HitCount - 1 at the start). Each hit that reaches somebody restarts the swing
-        /// for the next with its own <see cref="StartTick"/> and <see cref="ImpactTick"/>; one that reaches nobody ends it.
+        /// The hits after the next one (at the start SkillBlob.HitCount and the upgrades' extra hits, - 1). Each hit that
+        /// reaches somebody restarts the swing for the next with its own <see cref="StartTick"/> and
+        /// <see cref="ImpactTick"/>; one that reaches nobody ends it.
         /// </summary>
         public int HitsLeft;
+        /// <summary>Tiles the user's upgrades add to the skill's AreaRadius, fixed at the start (SkillUpgrades); 0 for none.</summary>
+        public float ExtraAreaRadius;
     }
 
     /// <summary>Event (with SimEvent) created when a unit's health reaches 0; the kill is credited to <see cref="Killer"/>.</summary>

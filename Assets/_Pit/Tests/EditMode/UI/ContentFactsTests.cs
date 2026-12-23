@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using NUnit.Framework;
+using Pit.Presentation;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
@@ -23,6 +25,7 @@ namespace Pit.Tests.UI
     {
         private SimTestWorld _sim = null!;
         private UiConfig _config = null!;
+        private ContentAssetIndex _assets = null!;
         private ContentFacts _facts = null!;
 
         /// <summary>The shipped config without the move speed's stat line.</summary>
@@ -34,7 +37,8 @@ namespace Pit.Tests.UI
             {
                 _config.StatLines = _config.StatLines.Where(line => line.Stat != StatType.MoveSpeed).ToArray();
                 _sim = new SimTestWorld(Content(), decisions: false);
-                _facts = new ContentFacts(_sim.World, _config);
+                _assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
+                _facts = new ContentFacts(_sim.World, _config, _assets);
                 _facts.Read();
             }
             catch
@@ -124,6 +128,69 @@ namespace Pit.Tests.UI
             AssertLines(_facts.NextLevel(Id("twin_strike"), 1), "Next level:", "2 hits, each 120% of physical attack");
             AssertLines(_facts.Skill(Id("triple_spin")), "Hits every enemy around", "3 hits, each 100% of physical attack + 50% of magic attack (magic)", "Radius 1", "Cooldown 6 s");
             AssertLines(_facts.Skill(Id("twin_poison")), "2 hits", "3 damage per second for 5 s", "Range 0.5", "Cooldown 6 s");
+        }
+
+        /// <summary>An upgrade says what it gives, naming its skill as the windows do (Plan 06 M6).</summary>
+        [Test]
+        public void Upgrade_NamesItsSkill()
+        {
+            AssertLines(_facts.Skill(Id("second_spin")), "Blade storm: 1 more hit");
+            AssertLines(_facts.Skill(Id("bursting_shot")), "Power shot: also hits enemies within 1 of the target");
+            AssertLines(_facts.Skill(Id("great_upgrade")), "Double strike: 2 more hits", "Double strike: its area reaches 0.5 farther");
+        }
+
+        /// <summary>
+        /// The upgraded skill's lines with what the character's working upgrades add, on every level and in the next level's
+        /// lines, beside the shot range and the missing mana.
+        /// </summary>
+        [Test]
+        public void UpgradedSkill_ShowsWorkingUpgrades()
+        {
+            var storm = Id("blade_storm");
+            var shot = Id("power_shot");
+            var twice = new SkillBonus { Hits = 1 };
+            var burst = new SkillBonus { AreaRadius = 1f };
+            string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_config.WarningColor)}>";
+
+            AssertLines(_facts.Skill(storm, bonus: twice), "Hits every enemy around", "2 hits, each 80% of physical attack", "Radius 1", "Costs 12 mana", "Cooldown 8 s");
+            AssertLines(_facts.Skill(storm, 2, bonus: twice), "Hits every enemy around", "2 hits, each 95% of physical attack", "Radius 1", "Costs 12 mana", "Cooldown 8 s");
+            AssertLines(_facts.NextLevel(storm, 1, twice), "Next level:", "2 hits, each 95% of physical attack");
+            AssertLines(_facts.NextLevel(storm, 2, twice), "Maximum level");
+            AssertLines(_facts.Skill(storm, lacksMana: true, bonus: twice), "Hits every enemy around", "2 hits, each 80% of physical attack", "Radius 1", $"{warning}Costs 12 mana</color>", "Cooldown 8 s");
+            AssertLines(_facts.Skill(shot, bonus: burst), "Shoots an arrow", "Hits every enemy within 1 of the target", "Damage 400% of physical attack", "Range 6", "Cooldown 8 s");
+            AssertLines(_facts.Skill(shot, shotRange: 10, bonus: burst), "Shoots an arrow", "Hits every enemy within 1 of the target", "Damage 400% of physical attack", "Range 7", "Cooldown 8 s");
+            AssertLines(_facts.Skill(Id("double_strike"), bonus: new SkillBonus { Hits = 2, AreaRadius = 0.5f }), "Hits every enemy within 1.5 of the target", "4 hits, each 100% of physical attack", "Range 0.5", "Cooldown 6 s");
+            Assert.That(_facts.Skill(Id("nothing"), bonus: twice), Is.Empty);
+            Assert.That(_facts.NextLevel(Id("nothing"), 1, twice), Is.Empty);
+        }
+
+        /// <summary>
+        /// What a character brings (SkillUser): an upgrade counts while its own requirements are met, every one of a skill
+        /// together, and one whose gear is off leaves the skill's own lines.
+        /// </summary>
+        [Test]
+        public void UpgradedSkill_GearOff_ShowsOwn()
+        {
+            var hero = _sim.Hire("hero", "warrior");
+            var storm = Id("blade_storm");
+            string own = _facts.Skill(storm);
+            _sim.SetKnownLevel(hero, "second_spin", 1);
+            _sim.SetKnownLevel(hero, "sword_spin", 1);
+            _sim.SetKnownLevel(hero, "bursting_shot", 1);
+
+            Assert.That(UserOf(hero).BonusOf(storm), Is.EqualTo(new SkillBonus { Hits = 1 }), "no sword");
+            Assert.That(UserOf(hero).BonusOf(Id("power_shot")), Is.EqualTo(new SkillBonus { AreaRadius = 1f }));
+            Assert.That(UserOf(hero).BonusOf(Id("whirlwind")).IsNone, Is.True, "not upgraded");
+            var withoutSword = UserOf(hero);
+            _sim.Equip(hero, "rusty_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+
+            Assert.That(UserOf(hero).BonusOf(storm), Is.EqualTo(new SkillBonus { Hits = 3 }), "both");
+            Assert.That(UserOf(hero).Equals(withoutSword), Is.False, "the tooltips are told");
+            Assert.That(UserOf(hero).Equals(UserOf(hero)), Is.True);
+
+            var other = _sim.Hire("other", "warrior");
+            _sim.SetKnownLevel(other, "sword_spin", 1);
+            Assert.That(_facts.Skill(storm, bonus: UserOf(other).BonusOf(storm)), Is.SameAs(own));
         }
 
         /// <summary>A range with a bonus is written from the content of the last read, and once; without the content the skill's own range is said.</summary>
@@ -358,7 +425,7 @@ namespace Pit.Tests.UI
         public void MissingContent_WritesNothing_NoException()
         {
             using var world = new World("NoContent");
-            var facts = new ContentFacts(world, _config);
+            var facts = new ContentFacts(world, _config, _assets);
 
             Assert.DoesNotThrow(() => facts.Read());
             Assert.That(facts.Skill(Id("battle_cry")), Is.Empty);
@@ -428,12 +495,15 @@ namespace Pit.Tests.UI
             var aimed = Id("aimed_shot");
             var skillEffect = Id("battle_cry_fx");
             var gloves = Id("cloth_gloves");
+            var bonus = new SkillBonus { Hits = 1, AreaRadius = 1f };
             _facts.Read();
             _facts.Skill(skill);
             _facts.Skill(whirlwind, 2);
             _facts.Skill(aimed, 1, lacksMana: true, shotRange: 10);
             _facts.SkillLevel(whirlwind, 2);
             _facts.NextLevel(whirlwind, 2);
+            _facts.Skill(whirlwind, 1, bonus: bonus);
+            _facts.NextLevel(whirlwind, 1, bonus);
             _facts.Use(item);
             _facts.Effect(effect);
             _facts.Effect(skillEffect, 150);
@@ -450,6 +520,8 @@ namespace Pit.Tests.UI
                 _facts.Skill(aimed, 1, lacksMana: true, shotRange: 10);
                 _facts.SkillLevel(whirlwind, 2);
                 _facts.NextLevel(whirlwind, 2);
+                _facts.Skill(whirlwind, 1, bonus: bonus);
+                _facts.NextLevel(whirlwind, 1, bonus);
                 _facts.Use(item);
                 _facts.Effect(effect);
                 _facts.Effect(skillEffect, 150);
@@ -632,6 +704,23 @@ namespace Pit.Tests.UI
             });
             content.Skills.Add(new SkillDefinition { Key = "triple_spin", Target = SkillTarget.EnemiesAround, Range = 1f, HitCount = 3, HitIntervalTicks = 3, CooldownTicks = 60, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "twin_poison", Target = SkillTarget.Enemy, Range = 0.5f, HitCount = 2, HitIntervalTicks = 3, CooldownTicks = 60, Effect = "poison" });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "blade_storm",
+                Target = SkillTarget.EnemiesAround,
+                Range = 1f,
+                HitIntervalTicks = 3,
+                CooldownTicks = 80,
+                ManaCost = 12,
+                DamagePercent = 80,
+                Raises = { new SkillLevelDefinition { CooldownTicks = 80, ManaCost = 12, DamagePercent = 95 } },
+            });
+            content.Skills.Add(new SkillDefinition { Key = "power_shot", Target = SkillTarget.Enemy, Range = 6f, ProjectileSpeed = 12f, CooldownTicks = 80, DamagePercent = 400 });
+            content.Skills.Add(new SkillDefinition { Key = "double_strike", Target = SkillTarget.Enemy, Range = 0.5f, AreaRadius = 1f, HitCount = 2, HitIntervalTicks = 3, CooldownTicks = 60, DamagePercent = 100 });
+            content.Skills.Add(new SkillDefinition { Key = "second_spin", IsPassive = true, UpgradedSkill = "blade_storm", ExtraHits = 1 });
+            content.Skills.Add(new SkillDefinition { Key = "sword_spin", IsPassive = true, UpgradedSkill = "blade_storm", ExtraHits = 2, Weapons = WeaponType.OneHandedSword });
+            content.Skills.Add(new SkillDefinition { Key = "bursting_shot", IsPassive = true, UpgradedSkill = "power_shot", ExtraAreaRadius = 1f });
+            content.Skills.Add(new SkillDefinition { Key = "great_upgrade", IsPassive = true, UpgradedSkill = "double_strike", ExtraHits = 2, ExtraAreaRadius = 0.5f });
             content.Skills.Add(new SkillDefinition { Key = "far_sight", IsPassive = true, PassiveModifiers = new List<StatModifier> { new StatModifier { Stat = StatType.ShotRange, Flat = 10 } } });
             content.Skills.Add(new SkillDefinition { Key = "bolt", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, MagicDamagePercent = 100, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "hybrid_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });
@@ -693,6 +782,11 @@ namespace Pit.Tests.UI
             content.Effects.Add(new EffectDefinition { Key = "war_stance_fx", Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Attack, Percent = 25 } } });
             content.Items.Add(new ItemDefinition { Key = "fire_flask", Kind = ItemKind.Consumable, MaxStack = 20, Price = 30, UseSkill = "throw_flask", UseTrigger = ConsumableTrigger.EffectMissing });
             return content;
+        }
+
+        private SkillUser UserOf(Entity character)
+        {
+            return default(SkillUseCheck).UserOf(_sim.EntityManager, character, ref _sim.GetSingleton<ContentDatabase>().Blob.Value);
         }
 
         private string Amount(StringBuilder text, StatFormat format, int amount, bool isPercent)

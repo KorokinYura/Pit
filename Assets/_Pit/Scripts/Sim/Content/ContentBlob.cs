@@ -359,6 +359,12 @@ namespace Pit.Sim.Content
         public int InventorySlotBonus;
         /// <summary>A passive: while it is known, a one-handed weapon fits the off hand.</summary>
         public bool AllowsDualWield;
+        /// <summary>A passive: the skill it upgrades while it is known and its requirements are met (SkillUpgrades); none for no upgrade.</summary>
+        public ContentId UpgradedSkillId;
+        /// <summary>An upgrade: hits added to each use of the upgraded skill.</summary>
+        public int ExtraHits;
+        /// <summary>An upgrade: tiles added to the upgraded skill's <see cref="AreaRadius"/>.</summary>
+        public float ExtraAreaRadius;
         /// <summary>Any of these held in either hand; None: no weapon needed (SkillRequirements).</summary>
         public WeaponType Weapons;
         /// <summary>A passive's: the body armor is one of these; None: any (SkillRequirements).</summary>
@@ -375,8 +381,20 @@ namespace Pit.Sim.Content
         /// <summary>Its hit flies to the target as a projectile (Pit.Sim.Combat.Projectile) instead of landing at the impact.</summary>
         public bool IsShot => ProjectileSpeed > 0f;
 
-        /// <summary>Its hit, landing at the impact, also lands on the enemies around its target; a shot's area is asked for when it arrives (ProjectileFlightSystem).</summary>
-        public bool HitsAroundTarget => AreaRadius > 0f && !IsShot;
+        /// <summary><see cref="AreaRadius"/> with what a use's upgrades add (SkillBonus.AreaRadius, Swing.ExtraAreaRadius).</summary>
+        public float AreaRadiusWith(float extraAreaRadius)
+        {
+            return AreaRadius + extraAreaRadius;
+        }
+
+        /// <summary>
+        /// Tiles around its target within which a hit that lands at the impact hits every enemy, with what the use's upgrades add
+        /// (Swing.ExtraAreaRadius); 0 for no area, and for a shot, whose area is asked for when it arrives (ProjectileFlightSystem).
+        /// </summary>
+        public float RadiusAtImpact(float extraAreaRadius)
+        {
+            return IsShot ? 0f : AreaRadiusWith(extraAreaRadius);
+        }
 
         /// <summary>An attack: its hit lands on enemies of the user, on one it names, on every one around it or in front of it.</summary>
         public bool IsUsedOnEnemies => Target == SkillTarget.Enemy || IsAreaFromUser;

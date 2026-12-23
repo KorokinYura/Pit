@@ -27,12 +27,12 @@ namespace Pit.Sim.Combat
     /// user's crit stats for the attack (the basic attack pair for a basic attack, else the pair of the skill's Kind). The
     /// level's values are the swing's (Swing.Level, fixed at its start), so a raise mid-swing changes nothing until the next
     /// swing. A swing of a dead or removed unit never lands: Dead units are skipped and Swing leaves with the unit.
-    /// An area hit (EnemiesAround, EnemiesInCone along Swing.Direction, or an AreaRadius around the target) lands on each of
-    /// its enemies with rolls of its own, in the order SkillHits gives them, and raises one AreaHitEvent; one that starts at
-    /// the user also when nobody is left there.
+    /// An area hit (EnemiesAround, EnemiesInCone along Swing.Direction, or a radius around the target, the skill's
+    /// AreaRadius and Swing.ExtraAreaRadius) lands on each of its enemies with rolls of its own, in the order SkillHits gives
+    /// them, and raises one AreaHitEvent; one that starts at the user also when nobody is left there.
     /// A shot (a skill with a ProjectileSpeed) requests nothing here: for each target a Projectile leaves from the user's
-    /// position with its stats, crit and side of now and the skill's AreaRadius, and ProjectileFlightSystem lands the hit, or
-    /// the burst, when it arrives.
+    /// position with its stats, crit and side of now and that same radius, and ProjectileFlightSystem lands the hit, or the
+    /// burst, when it arrives.
     /// </summary>
     [UpdateInGroup(typeof(SimActionGroup))]
     [UpdateAfter(typeof(SkillExecutionSystem))]
@@ -153,7 +153,7 @@ namespace Pit.Sim.Combat
 
         /// <summary>
         /// The swing of the hit after the one that landed in this tick: it starts now, at the speed the user has now, and keeps
-        /// everything the use started with (the target, the level, a cone's direction).
+        /// everything the use started with (the target, the level, a cone's direction, the extra area).
         /// </summary>
         private Swing NextHit(Entity user, Swing swing, ref SkillBlob skill, uint tick, in CombatRules rules)
         {
@@ -167,7 +167,7 @@ namespace Pit.Sim.Combat
         /// <summary>Lands one hit of the swing; whether it reached anybody (a shot: whether one was launched).</summary>
         private bool Land(Entity user, in Swing swing, ref SkillBlob skill, uint tick, in CombatRules rules, UnitSensor sensor, ref SimRandom random, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
         {
-            var result = _hits.CollectTargets(user, swing.Target, swing.Direction, ref skill, rules, sensor, ref targets);
+            var result = _hits.CollectTargets(user, swing.Target, swing.Direction, swing.ExtraAreaRadius, ref skill, rules, sensor, ref targets);
             if (skill.IsAreaFromUser)
             {
                 RaiseArea(user, user, swing.Direction, skill.Id, ref commands);
@@ -178,7 +178,7 @@ namespace Pit.Sim.Combat
                 return false;
             }
 
-            if (skill.HitsAroundTarget)
+            if (skill.RadiusAtImpact(swing.ExtraAreaRadius) > 0f)
             {
                 RaiseArea(user, swing.Target, float2.zero, skill.Id, ref commands);
             }
@@ -189,7 +189,7 @@ namespace Pit.Sim.Combat
             {
                 if (skill.IsShot)
                 {
-                    Launch(origin, targets[i], ref skill, tick, ref commands);
+                    Launch(origin, targets[i], skill.AreaRadiusWith(swing.ExtraAreaRadius), ref skill, tick, ref commands);
                 }
                 else
                 {
@@ -215,7 +215,8 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>A projectile from the user's position after one target, with what the use counts with now.</summary>
-        private void Launch(in HitOrigin origin, Entity target, ref SkillBlob skill, uint tick, ref EntityCommandBuffer commands)
+        /// <param name="areaRadius">How far its burst reaches; 0 for one that doesn't burst.</param>
+        private void Launch(in HitOrigin origin, Entity target, float areaRadius, ref SkillBlob skill, uint tick, ref EntityCommandBuffer commands)
         {
             var projectile = commands.CreateEntity(_projectileArchetype);
             commands.SetComponent(projectile, new Projectile
@@ -229,7 +230,7 @@ namespace Pit.Sim.Combat
                 Level = origin.Level,
                 SourceStats = origin.Stats,
                 Crit = origin.Crit,
-                AreaRadius = skill.AreaRadius,
+                AreaRadius = areaRadius,
                 LaunchTick = tick,
                 SourceId = _persistentIds[origin.User].Value,
             });

@@ -813,6 +813,90 @@ namespace Pit.Tests.Content
             }
         }
 
+        [Test]
+        public void Build_Upgrade_Copied()
+        {
+            var definitions = Upgraded(hits: 2, area: 1.5f);
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            ref var upgrade = ref content.Value.Skills[content.Value.FindSkill(new ContentId("upgrade"))];
+            Assert.That((upgrade.UpgradedSkillId, upgrade.ExtraHits, upgrade.ExtraAreaRadius), Is.EqualTo((new ContentId("whirlwind"), 2, 1.5f)));
+            ref var toughness = ref content.Value.Skills[content.Value.FindSkill(new ContentId("toughness"))];
+            Assert.That((toughness.UpgradedSkillId.IsNone, toughness.ExtraHits, toughness.ExtraAreaRadius), Is.EqualTo((true, 0, 0f)));
+        }
+
+        /// <summary>
+        /// An upgrade is a passive of one level that gives something, never less than nothing, to an active skill used on enemies
+        /// that is no toggle and nobody's basic attack: hits only with a time between them, area only around one target.
+        /// </summary>
+        [Test]
+        public void Build_BadUpgrade_Throws()
+        {
+            const string Bad = "'upgrade'";
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Skill(definitions, "upgrade").IsPassive = false, Bad),
+                (definitions => Skill(definitions, "toughness").ExtraHits = 1, "'toughness'"),
+                (definitions => Skill(definitions, "toughness").ExtraAreaRadius = 1f, "'toughness'"),
+                (definitions => Skill(definitions, "toughness").ExtraAreaRadius = float.NaN, "'toughness'"),
+                (definitions => (Skill(definitions, "upgrade").ExtraHits, Skill(definitions, "upgrade").ExtraAreaRadius) = (0, 0f), Bad),
+                (definitions => Skill(definitions, "upgrade").ExtraHits = -1, Bad),
+                (definitions => Skill(definitions, "upgrade").ExtraHits = int.MaxValue, Bad),
+                (definitions => Skill(definitions, "upgrade").ExtraAreaRadius = -1f, Bad),
+                (definitions => Skill(definitions, "upgrade").ExtraAreaRadius = float.NaN, Bad),
+                (definitions => Skill(definitions, "upgrade").ExtraAreaRadius = float.PositiveInfinity, Bad),
+                (definitions => RaiseUpgrade(definitions), Bad),
+                (definitions => Skill(definitions, "upgrade").UpgradedSkill = "upgrade", Bad),
+                (definitions => Skill(definitions, "upgrade").UpgradedSkill = "toughness", Bad),
+                (definitions => Skill(definitions, "upgrade").UpgradedSkill = "battle_cry", Bad),
+                (definitions => Skill(definitions, "upgrade").UpgradedSkill = "second_wind", Bad),
+                (definitions => Skill(definitions, "upgrade").UpgradedSkill = "slash", Bad),
+                (definitions => Skill(definitions, "whirlwind").HitIntervalTicks = 0, Bad),
+                (definitions => Skill(definitions, "whirlwind").Target = SkillTarget.EnemiesAround, Bad),
+                (definitions => Cone(definitions, "whirlwind"), Bad),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases, () => Upgraded(hits: 1, area: 1f));
+
+            var toggled = new ToggleContent().Create();
+            toggled.Skills.Add(new SkillDefinition { Key = "upgrade", IsPassive = true, UpgradedSkill = toggled.Skills.Find(skill => skill.IsToggle).Key, ExtraHits = 1 });
+            Assert.That(() => new ContentBlobBuilder().Build(toggled), Throws.InstanceOf<ArgumentOutOfRangeException>().With.Message.Contains(Bad), "a toggle");
+            var unknown = Upgraded(hits: 1, area: 0f);
+            Skill(unknown, "upgrade").UpgradedSkill = "nothing";
+            Assert.That(() => new ContentBlobBuilder().Build(unknown), Throws.InstanceOf<KeyNotFoundException>().With.Message.Contains("'nothing'"));
+        }
+
+        /// <summary>Extra hits fit every active attack, one with an area around the user or in a cone too; extra area alone needs no interval.</summary>
+        [Test]
+        public void Build_GoodUpgrades()
+        {
+            foreach (string area in new[] { AreaContent.Spin, AreaContent.Sweep })
+            {
+                var hits = Areas();
+                Skill(hits, area).HitIntervalTicks = 3;
+                hits.Skills.Add(new SkillDefinition { Key = "upgrade", IsPassive = true, UpgradedSkill = area, ExtraHits = 1 });
+                Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(hits).Dispose(), area);
+            }
+
+            var burst = Upgraded(hits: 0, area: 1f);
+            Skill(burst, "whirlwind").HitIntervalTicks = 0;
+            Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(burst).Dispose());
+        }
+
+        /// <summary>The most hits of one use count every upgrade of the skill, whoever learns them.</summary>
+        [Test]
+        public void Build_UpgradesOverMaxHits_Throws()
+        {
+            var definitions = Upgraded(hits: 4, area: 0f);
+            Skill(definitions, "whirlwind").HitCount = 2;
+            definitions.Skills.Add(new SkillDefinition { Key = "other_upgrade", IsPassive = true, UpgradedSkill = "whirlwind", ExtraHits = 4 });
+            Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(definitions).Dispose(), "ten in all");
+
+            Skill(definitions, "whirlwind").HitCount = 3;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.InstanceOf<ArgumentOutOfRangeException>().With.Message.Contains("'whirlwind'"));
+        }
+
         /// <summary>A projectile speed is finite and never negative, and only an active Enemy skill that is no toggle flies.</summary>
         [Test]
         public void Build_BadProjectileSpeed_Throws()
@@ -2216,11 +2300,11 @@ namespace Pit.Tests.Content
             return skill;
         }
 
-        private void AssertEachThrows<TException>((Action<ContentDefinitions> Break, string Key)[] cases) where TException : Exception
+        private void AssertEachThrows<TException>((Action<ContentDefinitions> Break, string Key)[] cases, Func<ContentDefinitions>? create = null) where TException : Exception
         {
             for (int i = 0; i < cases.Length; i++)
             {
-                var definitions = new TestContent().Create();
+                var definitions = create != null ? create() : new TestContent().Create();
                 cases[i].Break(definitions);
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<TException>().With.Message.Contains(cases[i].Key), $"case {i}");
             }
@@ -2250,6 +2334,23 @@ namespace Pit.Tests.Content
         private ClassDefinition Warrior(ContentDefinitions definitions)
         {
             return definitions.Classes.Find(characterClass => characterClass.Key == "warrior");
+        }
+
+        /// <summary>The test content with a passive that gives Whirlwind, whose hits may repeat, more hits and area.</summary>
+        private ContentDefinitions Upgraded(int hits, float area)
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "whirlwind").HitIntervalTicks = 3;
+            definitions.Skills.Add(new SkillDefinition { Key = "upgrade", IsPassive = true, UpgradedSkill = "whirlwind", ExtraHits = hits, ExtraAreaRadius = area });
+            return definitions;
+        }
+
+        /// <summary>A raise that is good but for the upgrade: it changes a modifier.</summary>
+        private void RaiseUpgrade(ContentDefinitions definitions)
+        {
+            var upgrade = Skill(definitions, "upgrade");
+            upgrade.PassiveModifiers.Add(new StatModifier { Stat = StatType.MaxHp, Flat = 1 });
+            upgrade.Raises.Add(new SkillLevelDefinition { PassiveModifiers = { new StatModifier { Stat = StatType.MaxHp, Flat = 2 } } });
         }
 
         /// <summary>The skill, made to land two hits.</summary>

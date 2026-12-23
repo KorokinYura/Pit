@@ -27,7 +27,8 @@ namespace Pit.Sim.Combat
     /// the user's AttackSpeed (basic attack, Physical) or CastSpeed (Magic), or at once for an intent with an item;
     /// SkillImpactSystem lands it. The swing counts at the level SkillLevels gives when it starts (the item's
     /// EffectPriority for an intent with an item, whose use skill has one level): the cooldown and the cost are that
-    /// level's, and Swing.Level keeps it for the impact.
+    /// level's, and Swing.Level keeps it for the impact. What the user's upgrades add to the skill is asked then too
+    /// (SkillUpgrades) and kept in Swing.HitsLeft and Swing.ExtraAreaRadius.
     /// The outcome goes to LastSkillResult; the intent is always disabled.
     /// Units are processed by PersistentId, so the result is deterministic.
     /// Rules callers rely on: an unknown skill gives InvalidTarget; whether the user owns the skill is not checked
@@ -48,6 +49,7 @@ namespace Pit.Sim.Combat
         private BufferLookup<InventorySlot> _inventories;
         private SkillUsability _usability;
         private SkillLevels _levels;
+        private SkillUpgrades _upgrades;
         private SkillHits _hits;
 
         [BurstCompile]
@@ -78,6 +80,7 @@ namespace Pit.Sim.Combat
             _inventories = state.GetBufferLookup<InventorySlot>();
             _usability = new SkillUsability(ref state);
             _levels = new SkillLevels(ref state);
+            _upgrades = new SkillUpgrades(ref state);
             _hits = new SkillHits(ref state);
         }
 
@@ -130,6 +133,7 @@ namespace Pit.Sim.Combat
             _inventories.Update(ref state);
             _usability.Update(ref state);
             _levels.Update(ref state);
+            _upgrades.Update(ref state);
             _hits.Update(ref state);
         }
 
@@ -173,6 +177,7 @@ namespace Pit.Sim.Combat
             // A consumable stays instant; an attack's swing is timed by attack speed, a magic skill's cast by cast speed.
             int speed = rules.SwingSpeedOf(userStats, skill.IsBasicAttack, skill.Kind);
             int impactTicks = usesItem ? 0 : rules.CalculateImpactTicks(skill.ImpactTicks, speed);
+            var bonus = _upgrades.Of(user, ref skill, content);
             _swings[user] = new Swing
             {
                 SkillId = skill.Id,
@@ -182,7 +187,8 @@ namespace Pit.Sim.Combat
                 ImpactTick = tick + (uint)impactTicks,
                 Level = level,
                 Direction = _hits.DirectionOf(user, intent.Target, ref skill),
-                HitsLeft = skill.HitCount - 1,
+                HitsLeft = skill.HitCount + bonus.Hits - 1,
+                ExtraAreaRadius = bonus.AreaRadius,
             };
             _swings.SetComponentEnabled(user, true);
             return SkillUseResult.Used;

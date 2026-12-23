@@ -10,7 +10,7 @@ namespace Pit.Sim.Content
 {
     /// <summary>
     /// Bakes the skills and the effects, and checks how other content uses them: a skill's weapon and armor
-    /// requirements, a toggle's effect, a buff's chance and an enemy skill's reach.
+    /// requirements, a toggle's effect, a buff's chance, an upgrade and an enemy skill's reach.
     /// </summary>
     internal sealed class SkillContentBuilder
     {
@@ -48,6 +48,9 @@ namespace Pit.Sim.Content
                 entry.ToggleGroupId = string.IsNullOrEmpty(definition.ToggleGroup) ? default : new ContentId(definition.ToggleGroup);
                 entry.InventorySlotBonus = definition.InventorySlotBonus;
                 entry.AllowsDualWield = definition.AllowsDualWield;
+                entry.UpgradedSkillId = _keys.ResolveOptional(definition.UpgradedSkill, ids.Skills, "skill", definition.Key);
+                entry.ExtraHits = definition.ExtraHits;
+                entry.ExtraAreaRadius = definition.ExtraAreaRadius;
                 entry.Weapons = definition.Weapons;
                 entry.Armors = definition.Armors;
                 RejectBadRequirements(definition);
@@ -449,6 +452,71 @@ namespace Pit.Sim.Content
                 {
                     RejectBadFixedSkill(definitions.Skills, skillKey, $"a skill of enemy '{enemy.Key}'");
                 }
+            }
+        }
+
+        /// <summary>
+        /// An upgrade (Plan 06 M6) is a passive of one level that names the skill it upgrades and gives it extra hits, extra area
+        /// or both, never less than nothing; any other skill gives neither. Runs after the skills are resolved, so every key is
+        /// known.
+        /// </summary>
+        public void RejectBadUpgrades(ContentDefinitions definitions, KnownIds ids)
+        {
+            foreach (var skill in definitions.Skills)
+            {
+                bool givesAnything = skill.ExtraHits != 0 || skill.ExtraAreaRadius != 0f;
+                if (string.IsNullOrEmpty(skill.UpgradedSkill))
+                {
+                    if (givesAnything)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' upgrades no skill, so it has no ExtraHits and no ExtraAreaRadius.");
+                    }
+
+                    continue;
+                }
+
+                bool badHits = skill.ExtraHits < 0 || skill.ExtraHits > ContentBlobBuilder.MaxHitCount;
+                bool badArea = !float.IsFinite(skill.ExtraAreaRadius) || skill.ExtraAreaRadius < 0f;
+                if (!skill.IsPassive || skill.Raises.Count > 0 || !givesAnything || badHits || badArea)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' upgrades '{skill.UpgradedSkill}' with ExtraHits {skill.ExtraHits} and ExtraAreaRadius {skill.ExtraAreaRadius.ToString(CultureInfo.InvariantCulture)}; an upgrade is a passive without raises, its hits are 0…{ContentBlobBuilder.MaxHitCount}, its area is finite and ≥ 0, and one of them is above 0.");
+                }
+
+                RejectBadUpgradedSkill(skill, definitions.Skills.Find(definition => definition.Key == skill.UpgradedSkill), definitions.Skills, ids);
+            }
+        }
+
+        /// <summary>
+        /// Only an active skill used on enemies that is no toggle and nobody's basic attack is upgraded: with extra hits only one
+        /// that has a time between them, and with every upgrade it has it lands at most MaxHitCount; with extra area only one
+        /// used on one enemy, since the size of an area from the user is the skill's Range.
+        /// </summary>
+        private void RejectBadUpgradedSkill(SkillDefinition upgrade, SkillDefinition upgraded, List<SkillDefinition> skills, KnownIds ids)
+        {
+            if (!upgraded.IsUsedOnEnemies || upgraded.IsPassive || upgraded.IsToggle || ids.BasicAttacks.Contains(new ContentId(upgraded.Key)))
+            {
+                throw new ArgumentOutOfRangeException(nameof(upgrade), $"Skill '{upgrade.Key}' upgrades '{upgraded.Key}'; only an active skill used on enemies that is no toggle and nobody's basic attack has upgrades.");
+            }
+
+            if (upgrade.ExtraHits > 0 && upgraded.HitIntervalTicks < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(upgrade), $"Skill '{upgrade.Key}' gives '{upgraded.Key}' extra hits, so that skill needs HitIntervalTicks of at least 1.");
+            }
+
+            if (upgrade.ExtraAreaRadius > 0f && upgraded.Target != SkillTarget.Enemy)
+            {
+                throw new ArgumentOutOfRangeException(nameof(upgrade), $"Skill '{upgrade.Key}' gives '{upgraded.Key}' extra area, but its Target is {upgraded.Target}; only an Enemy skill has an area around its target.");
+            }
+
+            long hits = upgraded.HitCount;
+            foreach (var other in skills)
+            {
+                hits += other.UpgradedSkill == upgraded.Key ? other.ExtraHits : 0;
+            }
+
+            if (hits > ContentBlobBuilder.MaxHitCount)
+            {
+                throw new ArgumentOutOfRangeException(nameof(upgrade), $"Skill '{upgraded.Key}' lands {hits} hits with all its upgrades ('{upgrade.Key}' is one); at most {ContentBlobBuilder.MaxHitCount}.");
             }
         }
 

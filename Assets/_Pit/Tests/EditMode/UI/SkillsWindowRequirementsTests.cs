@@ -146,6 +146,38 @@ namespace Pit.Tests.UI
             Assert.That(Drawn(), Does.Contain("\nRange 6\n"), "of a skill to learn too");
         }
 
+        /// <summary>
+        /// An upgraded skill's lines in the window count the upgrades that work for the character now, of a skill it knows and
+        /// of one still to learn, and follow the gear an upgrade needs under the pointer.
+        /// </summary>
+        [Test]
+        public void Tooltip_UpgradedSkill_FollowsWorkingUpgrades()
+        {
+            var content = new ArcherContent().Create();
+            var warrior = content.Classes.Find(characterClass => characterClass.Key == "warrior");
+            warrior.Skills.Add(ArcherContent.PowerShot);
+            warrior.Learnable.Add(new LearnableSkillDefinition { Skill = ArcherContent.ArcaneArrow });
+            content.Skills.Add(new SkillDefinition { Key = "sword_burst", IsPassive = true, UpgradedSkill = ArcherContent.PowerShot, ExtraAreaRadius = 1f, Weapons = WeaponType.OneHandedSword });
+            content.Skills.Add(new SkillDefinition { Key = "arcane_burst", IsPassive = true, UpgradedSkill = ArcherContent.ArcaneArrow, ExtraAreaRadius = 1.5f });
+            Restage(content);
+            Sim.SetKnownLevel(_stage.Hero, "sword_burst", 1);
+            Sim.SetKnownLevel(_stage.Hero, "arcane_burst", 1);
+            var view = Open();
+            var shot = SlotOf(view.ActiveGrid, ArcherContent.PowerShot);
+            _stage.Panel.Hover(shot);
+            Assert.That(Drawn(), Does.Not.Contain("Hits every enemy"), "no sword");
+
+            Sim.Equip(_stage.Hero, "rusty_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            _stage.Refresh();
+            Assert.That(Drawn(), Does.Contain("\nHits every enemy within 1 of the target\n"), "the shown tooltip follows");
+
+            _stage.Panel.Leave(shot);
+            _stage.Click(view.Tabs[(int)SkillTab.Learn]);
+            _stage.Refresh();
+            _stage.Panel.Hover(ArcaneArrowRow(view));
+            Assert.That(Drawn(), Does.Contain("\nHits every enemy within 1.5 of the target\n"), "of a skill to learn too");
+        }
+
         /// <summary>The stage again, with a warrior who knows Power shot and can learn Arcane arrow.</summary>
         private void UseShots()
         {
@@ -153,6 +185,11 @@ namespace Pit.Tests.UI
             var warrior = content.Classes.Find(characterClass => characterClass.Key == "warrior");
             warrior.Skills.Add(ArcherContent.PowerShot);
             warrior.Learnable.Add(new LearnableSkillDefinition { Skill = ArcherContent.ArcaneArrow });
+            Restage(content);
+        }
+
+        private void Restage(ContentDefinitions content)
+        {
             _stage.Dispose();
             _stage = null!;
             _stage = new InventoryStage(content: content);

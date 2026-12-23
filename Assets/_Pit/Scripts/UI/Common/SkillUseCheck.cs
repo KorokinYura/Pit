@@ -2,6 +2,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
+using Unity.Collections;
 using Unity.Entities;
 
 namespace Pit.UI.Common
@@ -17,7 +18,8 @@ namespace Pit.UI.Common
     {
         /// <summary>
         /// What a character brings to its skills, read-only, for <see cref="Check"/> and the tooltips: what it holds and wears
-        /// (nothing without equipment) and how much farther it shoots (0 without stats).
+        /// (nothing without equipment), how much farther it shoots (0 without stats) and what its working upgrades add to which
+        /// skills (KnownUpgrades, the rule its swings start by).
         /// </summary>
         public SkillUser UserOf(EntityManager entityManager, Entity character, ref ContentBlob content)
         {
@@ -25,7 +27,13 @@ namespace Pit.UI.Common
                 ? default(SkillRequirements).GearOf(entityManager.GetBuffer<EquipmentSlot>(character, true), ref content)
                 : default;
             int shotRange = entityManager.HasComponent<FinalStats>(character) ? entityManager.GetComponentData<FinalStats>(character).Value.ShotRange : 0;
-            return new SkillUser(gear, shotRange);
+            var upgraded = default(FixedList128Bytes<UpgradedSkill>);
+            if (entityManager.HasBuffer<KnownSkill>(character))
+            {
+                AddUpgraded(entityManager.GetBuffer<KnownSkill>(character, true), gear, ref content, ref upgraded);
+            }
+
+            return new SkillUser(gear, shotRange, upgraded);
         }
 
         /// <param name="skill">The skill used: a consumable's use skill for a bar slot that holds one.</param>
@@ -55,6 +63,43 @@ namespace Pit.UI.Common
             }
 
             return used.AtLevel(level).IsAffordable(mana) ? SkillAvailability.Usable : SkillAvailability.LacksMana;
+        }
+
+        /// <summary>
+        /// Each skill the known upgrades add to, once, in the order they were learned. The list holds ten: with more of a
+        /// character's skills upgraded, the tooltips of those past the tenth show the skill's own values, while the simulation
+        /// still counts the upgrade. Content that comes near that needs a bigger list here.
+        /// </summary>
+        private void AddUpgraded(DynamicBuffer<KnownSkill> known, GearTypes gear, ref ContentBlob content, ref FixedList128Bytes<UpgradedSkill> upgraded)
+        {
+            for (int i = 0; i < known.Length && upgraded.Length < upgraded.Capacity; i++)
+            {
+                int index = content.FindSkill(known[i].SkillId);
+                var skill = index >= 0 ? content.Skills[index].UpgradedSkillId : default;
+                if (skill.IsNone || IsListed(skill, upgraded))
+                {
+                    continue;
+                }
+
+                var bonus = default(KnownUpgrades).BonusOf(skill, known, gear, ref content);
+                if (!bonus.IsNone)
+                {
+                    upgraded.Add(new UpgradedSkill { Skill = skill, Bonus = bonus });
+                }
+            }
+        }
+
+        private bool IsListed(ContentId skill, in FixedList128Bytes<UpgradedSkill> upgraded)
+        {
+            for (int i = 0; i < upgraded.Length; i++)
+            {
+                if (upgraded[i].Skill == skill)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

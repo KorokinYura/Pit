@@ -31,7 +31,7 @@ namespace Pit.Sim.Content
         /// <summary>The longest skill swing in ticks: a guard against overflowing tick math, not a balance value.</summary>
         public const int MaxImpactTicks = 10000;
 
-        /// <summary>The most hits of one use of a skill: a guard against content typos, not a balance value.</summary>
+        /// <summary>The most hits of one use of a skill, its upgrades' extra ones counted: a guard against content typos, not a balance value.</summary>
         public const int MaxHitCount = 10;
 
         /// <summary>The narrowest cone of an EnemiesInCone skill, in degrees: a guard against content typos, not a balance value.</summary>
@@ -113,6 +113,7 @@ namespace Pit.Sim.Content
                 _skills.RejectRaisedEnemyShotRange(definitions);
                 _skills.RejectBadToggles(definitions);
                 _skills.RejectBadFixedSkills(definitions);
+                _skills.RejectBadUpgrades(definitions, ids);
                 _skills.RejectRaiseBelowLearning(definitions);
                 _enemies.BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
                 var setOfItem = _sets.CollectSetPieces(definitions.Sets, definitions.Items, ids);

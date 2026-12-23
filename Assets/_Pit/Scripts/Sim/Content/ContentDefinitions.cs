@@ -162,6 +162,21 @@ namespace Pit.Sim.Content
         /// <summary>Only for passive skills: while it is known, a one-handed weapon fits the off hand (EquipmentFit.AreHandsValid).</summary>
         public bool AllowsDualWield;
         /// <summary>
+        /// Only for passive skills: the skill this one upgrades (SkillUpgrades), an active one used on enemies that is no toggle
+        /// and nobody's basic attack; null for none. An upgrade gives extra hits, extra area or both, and has no raises.
+        /// </summary>
+        public string? UpgradedSkill;
+        /// <summary>
+        /// Only for upgrades: hits added to each use of <see cref="UpgradedSkill"/>; ≥ 0. The upgraded skill's
+        /// <see cref="HitCount"/> with all its upgrades' is at most ContentBlobBuilder.MaxHitCount.
+        /// </summary>
+        public int ExtraHits;
+        /// <summary>
+        /// Only for upgrades: tiles added to the <see cref="AreaRadius"/> of <see cref="UpgradedSkill"/>, an Enemy skill, which
+        /// may have none of its own; finite and ≥ 0.
+        /// </summary>
+        public float ExtraAreaRadius;
+        /// <summary>
         /// The weapon types of which the user must hold one, in either hand (SkillRequirements); None: no weapon needed.
         /// Never on a basic attack, a consumable's use skill, an enemy's skill or a passive that changes slots.
         /// </summary>

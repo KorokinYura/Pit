@@ -79,6 +79,14 @@ namespace Pit.ContentAssets
         public int InventorySlotBonus;
         [Tooltip("A passive only: while the character knows it, a one-handed weapon fits the off hand.")]
         public bool AllowsDualWield;
+        [Tooltip("A passive only: the active skill it makes better while the character knows it and meets this passive's own requirements; several upgrades of one skill add up. An active skill used on enemies, never a basic attack or a toggle. An upgrade has no raises. None: no upgrade.")]
+        public SkillAsset? UpgradedSkill;
+        [Range(0, ContentBlobBuilder.MaxHitCount)]
+        [Tooltip("An upgrade only: how many more hits a use of the upgraded skill lands. That skill needs a Hit Interval Ticks of at least 1, and with all its upgrades it lands at most 10 hits.")]
+        public int ExtraHits;
+        [Min(0f)]
+        [Tooltip("An upgrade only: tiles added to the upgraded skill's Area Radius; a skill without an area gets one around its target. Only when that skill's Target is Enemy.")]
+        public float ExtraAreaRadius;
         [Header("Toggle")]
         [Tooltip("Switched on and off instead of used: its effect works while it is on and its mana lasts. Active, with Target Self and an effect of its own that lasts 0 ticks and has no exclusive group; no damage, heal, mana restore, mana cost, cooldown or impact ticks. Never looped, and never a basic attack, an enemy's skill or a consumable's use skill.")]
         public bool IsToggle;

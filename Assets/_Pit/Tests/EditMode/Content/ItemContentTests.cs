@@ -935,7 +935,7 @@ namespace Pit.Tests.Content
             Assert.That(archer.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
             Assert.That(archer.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EquivalentTo(new[] { new ContentId("short_bow"), new ContentId("leather_armor") }));
             Assert.That(archer.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), new ContentId("power_shot") }));
-            Assert.That(archer.Learnable.Length, Is.EqualTo(2));
+            Assert.That(archer.Learnable.Length, Is.EqualTo(3), "arcane_arrow, eagle_eye, bursting_shot (ShippedUpgrades)");
 
             var shots = new (string Key, WeaponType Weapon, SkillKind Kind, int[] Percents)[]
             {
@@ -965,6 +965,38 @@ namespace Pit.Tests.Content
             Assert.That((eye.IsPassive, eye.MaxLevel, eye.Weapons, eye.Armors), Is.EqualTo((true, 1, WeaponType.None, ArmorType.None)));
             var modifiers = eye.AtLevel(1).PassiveModifiers.ToArray();
             Assert.That(modifiers.Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.ShotRange, 10, 0) }));
+        }
+
+        /// <summary>
+        /// The two upgrade passives (Yura, 2026-12-23; placeholder needs): the warrior's Second spin gives Blade storm one more
+        /// hit, the archer's Bursting shot gives Power shot, which has no area of its own, a tile of it. Each has one level, needs
+        /// no gear and is learned for gold.
+        /// </summary>
+        [Test]
+        public void ShippedUpgrades()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var expected = new (string Key, string Class, string Upgraded, int Hits, float Area, int Level, int Gold)[]
+            {
+                ("second_spin", "warrior", "blade_storm", 1, 0f, 8, 1500),
+                ("bursting_shot", "archer", "power_shot", 0, 1f, 6, 1000),
+            };
+            foreach (var (key, classKey, upgraded, hits, area, level, gold) in expected)
+            {
+                int index = content.FindSkill(new ContentId(key));
+                Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
+                ref var skill = ref content.Skills[index];
+                Assert.That((skill.IsPassive, skill.MaxLevel, skill.Weapons, skill.Armors, skill.ChangesStats), Is.EqualTo((true, 1, WeaponType.None, ArmorType.None, false)), key);
+                Assert.That((skill.UpgradedSkillId, skill.ExtraHits, skill.ExtraAreaRadius), Is.EqualTo((new ContentId(upgraded), hits, area)), key);
+                ref var characterClass = ref content.Classes[content.FindClass(new ContentId(classKey))];
+                int learnable = characterClass.FindLearnable(skill.Id);
+                Assert.That(learnable, Is.GreaterThanOrEqualTo(0), $"the {classKey} learns {key}");
+                Assert.That(NeedsOf(characterClass.Learnable[learnable].Needs), Is.EqualTo((level, gold, true)), key);
+            }
+
+            Assert.That(content.Skills[content.FindSkill(new ContentId("power_shot"))].AreaRadius, Is.Zero, "no area of its own");
+            Assert.That(Enumerable.Range(0, content.Skills.Length).Count(i => !blob.Value.Skills[i].UpgradedSkillId.IsNone), Is.EqualTo(expected.Length), "no other upgrade ships");
         }
 
         [Test]
