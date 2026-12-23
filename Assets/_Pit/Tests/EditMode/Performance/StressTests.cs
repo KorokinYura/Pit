@@ -113,6 +113,28 @@ namespace Pit.Tests.Performance
         private const int FewestBurstHitsBeyondOne = 610;
         private const int FewestDenseHitsBeyondOne = 235;
 
+        // The raisers (Plan 06 M7): 20 tanks a location in groups of 8, 8 and 4 keep 2, 2 and 1 bodies lying.
+        private const int BodiesPerGroup = 2;
+        private const int RaiserLocations = 12;
+        private const int OneGroupMembers = 50;
+        private const int OneGroupBodies = 10;
+        // Every how many ticks a chaser searches again (TestConfig's RepathIntervalTicks, as shipped).
+        private const int RepathIntervalTicks = 5;
+        // What makes the raisers' and the taunters' crowds the cases they are, about half of what was counted (2026-12-23).
+        private const int FewestNearRises = 380;
+        private const int FewestFarRises = 100;
+        private const double FewestWaitingRaisers = 12.0;
+        private const double FewestFarWalkers = 9.0;
+        private const double FewestGroupsWithBodies = 18.0;
+        private const double FewestTaunted = 160.0;
+        private const double FewestWalkingToTaunter = 125.0;
+        private const double FewestWalkingAfterWalker = 9.0;
+        private const int FewestTakenOver = 8900;
+        private const int FewestLongWayTaunted = 1800;
+        private const int FewestLongWayRaisers = 900;
+        // More cells in one path request than a walled crowd location has: a way around the camp.
+        private const int LongWayCells = 900;
+
         private readonly int2 _locationSize = new int2(30, 30);
         private readonly EquipmentLayout _layout = default;
 
@@ -328,6 +350,110 @@ namespace Pit.Tests.Performance
             }
         }
 
+        /// <summary>
+        /// The walled crowd of many tanks that all raise their dead, with the skill and with the scroll, while one or two of
+        /// every group lie dead most of the time (<see cref="CrowdFalls"/>): in half of the locations in the middle of the fight, in
+        /// the other half behind a wall with no rat near, so that the raisers walk there. Every decision of a ready raiser asks
+        /// for each member's body and who raises it already. Prints then the same crowd with nobody raising, to compare it
+        /// with, and one group of 50 with 10 bodies that loops the healer's heal too, the longest such searches (members by
+        /// bodies by raisers); no ceiling holds these two.
+        /// </summary>
+        [Test]
+        public void WalledLocations_500Units_Raisers_TickUnderCeiling()
+        {
+            var run = RaiserCrowd();
+
+            double millisecondsPerTick = run.Measure();
+
+            Print($"{RaiserLocations} walled locations of raisers", run, millisecondsPerTick);
+            PrintFalls(run);
+
+            var idle = RaiserCrowd(loopsRaising: false);
+            Print($"{RaiserLocations} walled locations of raisers whose raising slots are not looped", idle, idle.Measure());
+            PrintFalls(idle);
+
+            var one = OneGroupOfRaisers();
+            Print($"1 walled location, one group of {OneGroupMembers} raisers and healers with {OneGroupBodies} bodies", one, one.Measure());
+            PrintFalls(one);
+
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
+            AssertRaised(run);
+            Assert.That(run.Falls.NearRises.Sum(), Is.GreaterThan(FewestNearRises), "members raised in the fight");
+            Assert.That(run.Falls.FarRises.Sum(), Is.GreaterThan(FewestFarRises), "members raised behind the wall");
+            Assert.That(run.Falls.FarWalkers.Average(), Is.GreaterThan(FewestFarWalkers), "raisers walking to a body behind the wall");
+            Assert.That(run.Falls.Waiting.Average(), Is.GreaterThan(FewestWaitingRaisers), "raisers waiting while another raises");
+            Assert.That(run.Falls.GroupsWithBodies.Average(), Is.GreaterThan(FewestGroupsWithBodies), "groups with a body lying");
+            for (int location = 0; location < RaiserLocations; location++)
+            {
+                Assert.That(run.ExperienceGainedIn(location), run.Falls.IsFar(location) ? Is.Zero : Is.GreaterThan(0L), $"experience gained in location {location}");
+            }
+
+            AssertNobodyRaised(idle);
+            AssertRaised(one);
+            Assert.That(one.Falls.Lying.Max(), Is.EqualTo(OneGroupBodies), "bodies lying in the one group at once");
+            Assert.That(one.Falls.Heals.Sum(), Is.GreaterThan(0), "members healed in the one group");
+        }
+
+        /// <summary>
+        /// The provoked walled crowd whose tanks loop the taunt so often that they take the rats over from each other: all the
+        /// rats of a location press on its tanks, and many turn around at once, each asking a new path, then again together for as
+        /// long as the taunt lasts. In the first location two of the tanks walk up and down and taunt by hand
+        /// (<see cref="WalkingTaunters"/>). Prints the taunted, the path requests, the tick in which the most turned and the
+        /// ticks after the largest wave of taunts.
+        /// </summary>
+        [Test]
+        public void WalledLocations_500Units_Taunters_TickUnderCeiling()
+        {
+            var run = TauntingCrowd();
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("12 walled locations of taunters", run, millisecondsPerTick);
+            PrintTaunts(run);
+            PrintRequests(run);
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
+            Assert.That(run.Taunts.Taunted.Average(), Is.GreaterThan(FewestTaunted), "enemies taunted at a time");
+            Assert.That(run.Taunts.Walking.Average(), Is.GreaterThan(FewestWalkingToTaunter), "taunted enemies walking to their taunter");
+            Assert.That(run.Taunts.WalkingAfterWalker.Average(), Is.GreaterThan(FewestWalkingAfterWalker), "taunted enemies walking after a taunter that walks");
+            Assert.That(run.Taunts.TakenOver.Sum(), Is.GreaterThan(FewestTakenOver), "enemies one taunter took over from another");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The raisers', the same crowd's with nobody raising, the one large group's and the taunters' ticks system by system: the
+        /// average one, the slowest ones and, for the taunters, the one in which the most enemies turned.
+        /// </summary>
+        [Test]
+        public void RaisersAndTaunters_BySystem_Printed()
+        {
+            foreach (var (name, run) in new[] { ("raisers", RaiserCrowd()), ("raisers whose raising slots are not looped", RaiserCrowd(loopsRaising: false)), ($"one group of {OneGroupMembers} raisers and healers", OneGroupOfRaisers()), ("taunters", TauntingCrowd()) })
+            {
+                var splits = new List<Dictionary<string, double>>();
+
+                double millisecondsPerTick = run.Measure(splits);
+                var average = Sum(splits);
+                int[] slowest = run.SlowestFirst.Take(SlowestTicks).ToArray();
+                var slow = Sum(slowest.Select(tick => splits[tick]));
+
+                Print($"by system: walled locations, {name} (jobs completed after each system, so slower than a plain tick)", run, millisecondsPerTick);
+                TestContext.WriteLine($"[Stress]   average ms per tick: {Split(average, MeasuredTicks)}; of it {Raising(average, MeasuredTicks)}");
+                TestContext.WriteLine($"[Stress]   average ms per slow tick (the {slowest.Length} slowest): {Split(slow, slowest.Length)}; of it {Raising(slow, slowest.Length)}");
+                if (run.Taunts.Taunted.Count == 0)
+                {
+                    PrintFalls(run);
+                    Assert.That(run.Falls.Lying.Sum(), Is.GreaterThan(0), "bodies lay");
+                    continue;
+                }
+
+                PrintTaunts(run);
+                int turned = run.Taunts.MostTurnedTick;
+                TestContext.WriteLine($"[Stress]   the tick in which the most turned by system: {Split(splits[turned], 1)}; of it {Raising(splits[turned], 1)}");
+                Assert.That(run.Taunts.Walking.Sum(), Is.GreaterThan(0), "taunted enemies walked to their taunter");
+            }
+        }
+
         [Test]
         public void OneCrowdedLocation_200Units_TickUnderCeiling()
         {
@@ -481,6 +607,30 @@ namespace Pit.Tests.Performance
             Assert.That(run.StanceAsleepTicks, Is.GreaterThan(0), "a stance ran out of mana and slept");
             Assert.That(run.ManaSpent, Is.GreaterThan(0.0), "stances drained mana");
             run.AssertFightersFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The big field with the bandit camp's fence between those who want to get at each other
+        /// (<see cref="LongWaysRound"/>): bandits taunted from outside the camp, and three free raisers outside with their dead
+        /// member inside, all on ways around that close many times the cells of a walled crowd location's. The other three groups
+        /// fight on as in <see cref="BigField_FourGroups_TickUnderCeiling"/>; the walkers are the taunters. Printed only, with the
+        /// path requests, their closed cells and the slowest ticks; that the ways were long and walked is asserted.
+        /// </summary>
+        [Test]
+        public void BigField_LongWaysRound_Printed()
+        {
+            using var run = new BigFieldRun(longWaysRound: true);
+            run.Run(WarmUpTicks);
+
+            var ticks = run.Measure(MeasuredTicks);
+
+            var ways = run.LongWays!;
+            TestContext.WriteLine($"[Stress] big field, long ways round the bandit camp's fence ({run.SpawnedEnemies} enemies spawned): {ticks.Describe()}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all, most cells in a tick {ticks.Searches.Max(tick => tick.ClosedCells)}, partial paths {ticks.Searches.Sum(tick => tick.PartialPaths)}; {ways.Describe()}");
+            TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
+            TestContext.WriteLine($"[Stress]   in these ticks: {string.Join("; ", ticks.SlowestFirst.Take(SlowestTicks).Select(tick => $"{tick}: {ways.DescribeTick(tick)}"))}");
+            Assert.That(ticks.Searches.Max(tick => tick.MostClosedCells), Is.GreaterThan(LongWayCells), "a path request around the fence");
+            Assert.That(ways.WalkingTaunted, Is.GreaterThan(FewestLongWayTaunted), "taunted bandits on their way");
+            Assert.That(ways.WalkingRaisers, Is.GreaterThan(FewestLongWayRaisers), "raisers on their way to the body");
         }
 
         /// <summary>
@@ -738,10 +888,31 @@ namespace Pit.Tests.Performance
         [Test]
         public void SyncViews_FightingCrowd_UnderCeiling()
         {
+            SyncFightingCrowd(isTaunted: false);
+        }
+
+        /// <summary>
+        /// The same crowd with every living enemy taunted in every measured frame, so a sign over each of their heads
+        /// (asserted), under the same ceiling. They are all taunted at once in the middle of the warm-up: the first frame of that
+        /// tick makes every view's sign, printed and held under the worst frame's ceiling.
+        /// </summary>
+        [Test]
+        public void SyncViews_FightingCrowd_AllTaunted_UnderCeiling()
+        {
+            SyncFightingCrowd(isTaunted: true);
+        }
+
+        private void SyncFightingCrowd(bool isTaunted)
+        {
             const int characterCount = 8;
             const int enemyCount = 242;
             var content = new CrowdedContent().Create(1, enemyCount, _locationSize);
             content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats = content.Classes.Find(characterClass => characterClass.Key == "tank").BaseStats;
+            if (isTaunted)
+            {
+                new TauntContent().Add(content);
+            }
+
             using var sim = new SimTestWorld(content);
             using var rig = new PresentationRig();
             sim.Tick();
@@ -765,15 +936,31 @@ namespace Pit.Tests.Performance
             // The warm-up lets the fight start (the rats close in and the first ones fall).
             const int warmUpTicks = 60;
             const int measuredTicks = 100;
+            const int firstTauntedTick = warmUpTicks / 2;
             float frameSeconds = 1f / FramesPerSecond;
             var frameMs = new List<double>();
             int frame = 0;
             int attackViews = 0;
             int mostCorpses = 0;
             int fewestLiving = int.MaxValue;
+            double firstSignsMs = 0.0;
+            int firstSigns = 0;
+            int fewestSigns = int.MaxValue;
+            int mostUnsigned = 0;
             for (int tick = 0; tick < warmUpTicks + measuredTicks; tick++)
             {
                 sim.Tick();
+                if (isTaunted && tick >= firstTauntedTick)
+                {
+                    TauntEveryEnemy(sim, "crowd0", characters);
+                }
+
+                if (tick == firstTauntedTick)
+                {
+                    firstSignsMs = SyncAt(watched, clock, views, frame++ * frameSeconds);
+                    firstSigns = CountSigns(views);
+                }
+
                 for (; frame * ticksPerSecond < (tick + 1) * FramesPerSecond; frame++)
                 {
                     double ms = SyncAt(watched, clock, views, frame * frameSeconds);
@@ -783,6 +970,9 @@ namespace Pit.Tests.Performance
                         attackViews += CountPlaying(views, UnitClip.Attack);
                         mostCorpses = Math.Max(mostCorpses, views.CorpseCount);
                         fewestLiving = Math.Min(fewestLiving, views.Visible.Count);
+                        int signs = CountSigns(views);
+                        fewestSigns = Math.Min(fewestSigns, signs);
+                        mostUnsigned = Math.Max(mostUnsigned, views.Visible.Count - characterCount - signs);
                     }
                 }
             }
@@ -790,9 +980,21 @@ namespace Pit.Tests.Performance
             double millisecondsPerSync = frameMs.Average();
             double worstMs = frameMs.Max();
             double attackShare = (double)attackViews / frameMs.Count;
-            TestContext.WriteLine($"[Stress] fighting crowd, {characterCount} geared warriors and {enemyCount} rats, AI on ({FramesPerSecond} frames per second, {frameMs.Count} frames; {fewestLiving}+ living views, up to {mostCorpses} corpses on top, {attackShare:F1} views in the attack clip per frame on average): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms");
+            TestContext.WriteLine($"[Stress] fighting crowd, {characterCount} geared warriors and {enemyCount} rats, AI on ({FramesPerSecond} frames per second, {frameMs.Count} frames; {fewestLiving}+ living views, up to {mostCorpses} corpses on top, {attackShare:F1} views in the attack clip per frame on average, {fewestSigns}+ signs over heads): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms{(isTaunted ? $"; the frame that first showed the signs, {firstSigns} at once, {firstSignsMs:F3} ms (ceiling {ViewSyncWorstCeilingMs} ms)" : string.Empty)}");
             Assert.That(attackShare, Is.GreaterThan(1.0), "swings play in the measured frames");
             Assert.That(mostCorpses, Is.GreaterThan(0), "units die and lie as corpses in the measured frames");
+            if (isTaunted)
+            {
+                Assert.That(firstSigns, Is.GreaterThan(enemyCount / 2), "signs made in one frame");
+                Assert.That(mostUnsigned, Is.Zero, "living enemies drawn without the sign");
+                Assert.That(fewestSigns, Is.GreaterThan(enemyCount / 2), "signs over heads in every measured frame");
+                Assert.That(firstSignsMs, Is.LessThan(ViewSyncWorstCeilingMs), "the frame that first shows the signs");
+            }
+            else
+            {
+                Assert.That(fewestSigns, Is.Zero, "no sign without a taunt");
+            }
+
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
         }
 
@@ -1845,6 +2047,50 @@ namespace Pit.Tests.Performance
             return count;
         }
 
+        /// <summary>
+        /// Every living enemy of a location holds a taunt with its full time, each of one of the <paramref name="taunters"/>:
+        /// the effect alone, put there by hand after a tick, so that the next frame draws a sign over all of them.
+        /// </summary>
+        private void TauntEveryEnemy(SimTestWorld sim, string locationKey, Entity[] taunters)
+        {
+            var taunted = new ContentId(TauntContent.Taunted);
+            foreach (var unit in UnitsIn(sim, locationKey))
+            {
+                if (!sim.EntityManager.HasComponent<EnemyUnit>(unit) || sim.EntityManager.IsComponentEnabled<Dead>(unit))
+                {
+                    continue;
+                }
+
+                // Not the entity's index, which differs from run to run.
+                var taunter = taunters[(int)(sim.EntityManager.GetComponentData<PersistentId>(unit).Value % (ulong)taunters.Length)];
+                var effects = sim.EntityManager.GetBuffer<ActiveEffect>(unit);
+                for (int i = effects.Length - 1; i >= 0; i--)
+                {
+                    if (effects[i].EffectId == taunted)
+                    {
+                        effects.RemoveAt(i);
+                    }
+                }
+
+                effects.Add(new ActiveEffect { EffectId = taunted, Source = taunter, RemainingTicks = TauntContent.DurationTicks, Level = 1, PowerPercent = 100 });
+            }
+        }
+
+        /// <summary>The units drawn with a sign over their heads.</summary>
+        private int CountSigns(UnitViews views)
+        {
+            int count = 0;
+            foreach (var unit in views.Visible)
+            {
+                if (views.TryGetView(unit.Entity, out var view) && view.MarkRenderer != null && view.MarkRenderer.enabled)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
         private int CountPlaying(UnitViews views, UnitClip clip)
         {
             int count = 0;
@@ -2189,6 +2435,13 @@ namespace Pit.Tests.Performance
             return TimesOf(systems, msBySystem, ticks);
         }
 
+        /// <summary>The systems that raise the dead and taunt (Plan 06 M7), as <see cref="Split"/> prints them.</summary>
+        private string Raising(Dictionary<string, double> msBySystem, int ticks)
+        {
+            var systems = new[] { nameof(CharacterDecisionSystem), nameof(EnemyDecisionSystem), nameof(UnitMovementSystem), nameof(ReviveSystem), nameof(ApplyEffectSystem), nameof(EffectTickSystem), nameof(RecalculateStatsSystem) };
+            return TimesOf(systems, msBySystem, ticks);
+        }
+
         /// <summary>The systems of these names, in this order, as "name ms".</summary>
         private string TimesOf(string[] systems, Dictionary<string, double> msBySystem, int ticks)
         {
@@ -2211,6 +2464,41 @@ namespace Pit.Tests.Performance
         private CrowdRun DenseAreaCrowd()
         {
             return new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: Swords());
+        }
+
+        /// <summary>The walled crowd of many tanks that die and can raise each other.</summary>
+        private CrowdRun RaiserCrowd(bool loopsRaising = true)
+        {
+            return new CrowdRun(RaiserLocations, EnemiesPerArcherLocation, ManyTanks, _locationSize, walled: true, arms: Raisers(BodiesPerGroup, loopsRaising));
+        }
+
+        /// <summary>One location whose tanks are all one group, among its fight, and loop the shipped heal besides.</summary>
+        private CrowdRun OneGroupOfRaisers()
+        {
+            var arms = Raisers(OneGroupBodies);
+            arms.Looped = new[] { HealerContent.Heal };
+            return new CrowdRun(1, EnemiesPerArcherLocation, OneGroupMembers, _locationSize, walled: true, arms: arms, groupSize: OneGroupMembers);
+        }
+
+        /// <summary>The provoked walled crowd whose tanks loop the taunt.</summary>
+        private CrowdRun TauntingCrowd()
+        {
+            return new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true, provoked: true, arms: Taunters());
+        }
+
+        /// <summary>The rats survive several blows, so the fight goes on around the bodies.</summary>
+        private CrowdArms Raisers(int bodies, bool loopsRaising = true)
+        {
+            return new CrowdArms { Weapon = ReviveContent.Wand, BodiesPerGroup = bodies, LoopsRaising = loopsRaising, RatMaxHp = 300 };
+        }
+
+        /// <summary>
+        /// The shipped taunt every 30 ticks, half as long as it lasts, so that taunts always overlap; the rats survive long
+        /// enough to crowd around the tanks.
+        /// </summary>
+        private CrowdArms Taunters()
+        {
+            return new CrowdArms { Looped = new[] { TauntContent.Taunt }, LoopedCooldownTicks = 30, RatMaxHp = 1000 };
         }
 
         /// <summary>The shipped area skills in melee; the rats survive several blows, so one hit by a first spin is there for the second.</summary>
@@ -2249,6 +2537,31 @@ namespace Pit.Tests.Performance
         private void PrintAreaHits(CrowdRun run)
         {
             TestContext.WriteLine($"[Stress]   {run.DescribeAreaHits(SlowestTicks)}");
+        }
+
+        private void PrintFalls(CrowdRun run)
+        {
+            TestContext.WriteLine($"[Stress]   {run.DescribeFalls(SlowestTicks)}");
+        }
+
+        private void PrintTaunts(CrowdRun run)
+        {
+            TestContext.WriteLine($"[Stress]   {run.DescribeTaunts(RepathIntervalTicks)}");
+        }
+
+        /// <summary>Members rose in the measured ticks, others waited while one raised, and no group was ever wiped.</summary>
+        private void AssertRaised(CrowdRun run)
+        {
+            Assert.That(run.Falls.NearRises.Sum() + run.Falls.FarRises.Sum(), Is.GreaterThan(0), "members rose");
+            Assert.That(run.Falls.Waiting.Sum(), Is.GreaterThan(0), "raisers waited while another raised");
+            Assert.That(run.Falls.FewestLiving, Is.GreaterThan(0), "no group was wiped");
+        }
+
+        /// <summary>Bodies lay all the time and nobody raised one.</summary>
+        private void AssertNobodyRaised(CrowdRun run)
+        {
+            Assert.That(run.Falls.Lying.Min(), Is.GreaterThan(0), "bodies lay all the time");
+            Assert.That(run.Falls.NearRises.Sum() + run.Falls.FarRises.Sum(), Is.Zero, "nobody rose");
         }
 
         private Dictionary<string, double> Sum(IEnumerable<Dictionary<string, double>> splits)
@@ -2388,6 +2701,7 @@ namespace Pit.Tests.Performance
             };
             private readonly string[] _stances = { "berserker_stance", "guard_stance" };
             private readonly int _costlySkillMana;
+            private readonly LongWaysRound? _longWays;
             private long[] _xpBefore = Array.Empty<long>();
             private int _tick;
             private int _characterShots;
@@ -2402,7 +2716,11 @@ namespace Pit.Tests.Performance
             /// Gives every character one of <see cref="_stances"/>, in turn, at its highest level, switched on in the hub.
             /// </param>
             /// <param name="archers">Puts the shipped <see cref="Bow"/> into every character's hands.</param>
-            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false, bool archers = false)
+            /// <param name="longWaysRound">
+            /// The walkers taunt at the bandit camp's fence instead of walking, and the last group raises its dead member across it
+            /// instead of fighting (<see cref="LongWaysRound"/>).
+            /// </param>
+            public BigFieldRun(bool splitSpawnTick = false, bool fullLoopedBars = false, bool everyoneInAStance = false, bool archers = false, bool longWaysRound = false)
             {
                 ContentDefinitions content;
                 using (var subscene = new SimulationSubscene())
@@ -2498,6 +2816,14 @@ namespace Pit.Tests.Performance
                         _sim.Teleport(_walkers[g], (float2)zoneCells[g][GroupSize] + 0.5f);
                     }
 
+                    if (longWaysRound)
+                    {
+                        // The last group raises its dead there and fights no more.
+                        int fighting = (zones.Length - 1) * GroupSize;
+                        _longWays = new LongWaysRound(_sim, content, _walkers, _fighters.Skip(fighting).ToArray());
+                        _fighters = _fighters.Take(fighting).ToArray();
+                    }
+
                     _xp = new XpTotals(_sim.GetSingleton<LevelingRules>());
                     var rules = _sim.GetSingleton<MovementRules>();
                     MaxSearchNodes = rules.MaxSearchNodes;
@@ -2518,6 +2844,9 @@ namespace Pit.Tests.Performance
 
             /// <summary>The middle of a cell with a blocked one two cells along x and open ground the other way.</summary>
             public float2 BesideWall { get; }
+
+            /// <summary>What went on at the bandit camp's fence; null unless the run was made for it.</summary>
+            public LongWaysRound? LongWays => _longWays;
 
             public double SpawnTickMs { get; }
 
@@ -2589,6 +2918,7 @@ namespace Pit.Tests.Performance
                 {
                     Step();
                     _sim.Tick();
+                    _longWays?.Look(isCounted: false);
                 }
             }
 
@@ -2636,6 +2966,7 @@ namespace Pit.Tests.Performance
                     CountShots();
                     CountMana(mana);
                     CountStances();
+                    _longWays?.Look(isCounted: true);
                     if (split != null)
                     {
                         splits!.Add(split);
@@ -2838,6 +3169,12 @@ namespace Pit.Tests.Performance
 
             private void Step()
             {
+                if (_longWays != null)
+                {
+                    _longWays.Step();
+                    return;
+                }
+
                 if (_tick % OrderIntervalTicks == 0)
                 {
                     foreach (var walker in _walkers)

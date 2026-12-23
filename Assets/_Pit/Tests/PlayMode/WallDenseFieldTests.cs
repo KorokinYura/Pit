@@ -76,6 +76,7 @@ namespace Pit.Tests.PlayMode
         private const string EnemyKey = "rat";
         private const string BanditKey = "bandit";
         private const string ClassKey = "warrior";
+        private const string TauntedKey = "taunted";
         private const int UnitCount = 250;
         // Yura's limit (2026-12-09): at most 50 characters (units drawn with appearance and gear layers) are on one screen at
         // once, more enemies may be. The humanoid crowd spawns this many characters and bandits for the rest of its units.
@@ -134,6 +135,8 @@ namespace Pit.Tests.PlayMode
         private readonly List<Entity> _brawlers = new List<Entity>();
         private uint _brawlTick;
         private int _brawlHits;
+        // The tick the taunts under the signs are renewed in next.
+        private uint _nextTauntTick;
         // The humanoid case's gear: a sheet on every drawn equipment slot but the helmet, which would hide the hair.
         private readonly (EquipmentSlotKind Slot, string Item)[] _gear =
         {
@@ -250,6 +253,17 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// The brawl of <see cref="WallDenseMap_50Hitting_FrameUnderCeiling"/>, then the same brawl with every bandit taunted, so
+        /// a sign over 200 heads (Plan 06 M7). Prints both sets of frames, their draw calls and the time of each part, without a
+        /// ceiling; that every bandit has its sign in every measured frame is asserted.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator WallDenseMap_50Hitting_WithSigns_Printed()
+        {
+            return Measure(Crowd.Humanoids, null, isBrawl: true, hasSigns: true);
+        }
+
+        /// <summary>
         /// The humanoid crowd by the field's border, over the cell whose screen shows the most Walls, Decor and props past the
         /// map, of all the camera may stand over (<see cref="BorderScenery.FullestCell"/>; visual pass M3;
         /// <see cref="BigFieldTests"/> has the same place as it is played). The <see cref="ArrowCount"/> arrows fly here too.
@@ -273,7 +287,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <param name="tickFrameP99CeilingMs">Null: no ceiling holds the times, they are only printed.</param>
-        private IEnumerator Measure(Crowd crowd, double? tickFrameP99CeilingMs, bool isBrawl = false, bool isAtBorder = false)
+        /// <param name="hasSigns">Of a brawl: every bandit is taunted, after a set of frames in which none is.</param>
+        private IEnumerator Measure(Crowd crowd, double? tickFrameP99CeilingMs, bool isBrawl = false, bool isAtBorder = false, bool hasSigns = false)
         {
             if (!_game.UsesScratchSave())
             {
@@ -361,6 +376,14 @@ namespace Pit.Tests.PlayMode
                 yield return PrintFirstHits(cells, grid, reactions, effects);
             }
 
+            var units = container.Resolve<UnitViews>();
+            var bandits = _spawned.Where(unit => !entityManager.HasComponent<Character>(unit)).ToList();
+            int fewestSigns = int.MaxValue;
+            if (hasSigns)
+            {
+                yield return PrintWithoutSigns(cells, grid, units);
+            }
+
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 // Harness work inside the measured frames: new walk targets on screen for the units it spawned, then their (short) paths.
@@ -375,9 +398,15 @@ namespace Pit.Tests.PlayMode
                     HitInTurns(entityManager);
                 }
 
+                if (hasSigns)
+                {
+                    KeepTaunted(entityManager, bandits);
+                }
+
                 yield return frames.Next(frame >= WarmUpFrames);
                 if (frame >= WarmUpFrames)
                 {
+                    fewestSigns = hasSigns ? Mathf.Min(fewestSigns, CountSigns(units)) : 0;
                     fewestArrows = math.min(fewestArrows, projectiles.Count);
                     fewestReacting = Mathf.Min(fewestReacting, reactions.ActiveCount);
                     fewestEffects = Mathf.Min(fewestEffects, effects.ActiveCount);
@@ -390,7 +419,6 @@ namespace Pit.Tests.PlayMode
             var frameMs = frames.FrameMs;
             int living = _game.Living(watched.Index).Length;
             int onScreen = CountOnScreen(entityManager, location, view, 0f);
-            var units = container.Resolve<UnitViews>();
             int fullyDrawn = CountFullyDrawn(units, characters);
             int views = units.Visible.Count;
             int bars = CountHealthBars(units);
@@ -412,6 +440,11 @@ namespace Pit.Tests.PlayMode
             if (isBrawl)
             {
                 TestContext.WriteLine($"[Perf] the brawl of {BrawlUnits} units in it, each hit every {BrawlTicksBetweenHits} ticks: {fewestReacting}+ units flash or recoil and {fewestEffects}+ effects are drawn in every measured frame");
+            }
+
+            if (hasSigns)
+            {
+                TestContext.WriteLine($"[Perf] the brawl with a sign over {fewestSigns}+ heads at {_width}x{_height} pixels: {frames.TickSplit()}; {frames.Counters()}");
             }
 
             if (isBrawl || isAtBorder)
@@ -441,6 +474,11 @@ namespace Pit.Tests.PlayMode
             {
                 Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
                 Assert.That(tickP99, Is.LessThan(p99CeilingMs), "the p99 of the tick frames");
+            }
+
+            if (hasSigns)
+            {
+                Assert.That(fewestSigns, Is.EqualTo(bandits.Count), "every bandit has its sign in every measured frame");
             }
 
             if (isBrawl)
@@ -522,6 +560,65 @@ namespace Pit.Tests.PlayMode
             int shown = first.FrameMs.Count - 2;
             TestContext.WriteLine($"[Perf] the crowd before any hit at {_width}x{_height} pixels: {plain.TickSplit()}; {plain.Counters()}; {Parts(plain)}; the first hits, {_brawlers.Count} units at once ({reacting} flash, {drawn} effects): the frame that shows them {first.FrameMs[shown]:F2} ms, the next one, the first to render them, {first.FrameMs[shown + 1]:F2} ms (camera render {first.RenderMs[shown + 1]:F2} ms, SetPass calls {first.SetPassCalls[shown + 1]}); {first.FrameSplit("the frame that shows them", shown)}; {first.FrameSplit("the frame that renders them", shown + 1)}");
             Assert.That(reacting, Is.EqualTo(_brawlers.Count), "everyone flashes at once");
+        }
+
+        /// <summary>The brawl's frames without a sign, walking and hitting as it does with them, to compare those with.</summary>
+        private IEnumerator PrintWithoutSigns(List<int2> cells, NavGridView grid, UnitViews units)
+        {
+            var entityManager = _game.World.EntityManager;
+            var random = new Random(4);
+            using var plain = new RenderedFrames(_game, _camera!, _width, _height);
+            for (int frame = 0; frame < WarmUpFrames || plain.NeedsTickFrames(); frame++)
+            {
+                if (frame % OrderFrames == 0)
+                {
+                    OrderWalks(entityManager, cells, grid, ref random);
+                }
+
+                KeepArrowsFlying(entityManager, ref random);
+                HitInTurns(entityManager);
+                yield return plain.Next(frame >= WarmUpFrames);
+            }
+
+            TestContext.WriteLine($"[Perf] the brawl without signs at {_width}x{_height} pixels: {plain.TickSplit()}; {plain.Counters()}; {Parts(plain)}");
+            Assert.That(CountSigns(units), Is.Zero, "nobody is taunted yet");
+        }
+
+        /// <summary>
+        /// Every one of the units holds a taunt of the first brawler: the effect alone, renewed each time a third of its time is
+        /// over, so most frames have nothing to renew.
+        /// </summary>
+        private void KeepTaunted(EntityManager entityManager, List<Entity> units)
+        {
+            uint tick = Clock(entityManager).Tick;
+            if (tick < _nextTauntTick)
+            {
+                return;
+            }
+
+            var taunted = new ContentId(TauntedKey);
+            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref contentQuery.GetSingleton<ContentDatabase>().Blob.Value;
+            int ticks = content.Effects[content.FindEffect(taunted)].FullTicks;
+            _nextTauntTick = tick + (uint)(ticks / 3);
+            foreach (var unit in units)
+            {
+                var effects = entityManager.GetBuffer<ActiveEffect>(unit);
+                effects.Clear();
+                effects.Add(new ActiveEffect { EffectId = taunted, Source = _brawlers[0], RemainingTicks = ticks, Level = 1, PowerPercent = 100 });
+            }
+        }
+
+        /// <summary>The units drawn with a sign over their heads.</summary>
+        private int CountSigns(UnitViews units)
+        {
+            int count = 0;
+            foreach (var unit in units.Visible)
+            {
+                count += units.TryGetView(unit.Entity, out var view) && view.MarkRenderer != null && view.MarkRenderer.enabled ? 1 : 0;
+            }
+
+            return count;
         }
 
         /// <summary>In each new tick a tenth of the brawl's units is hit, each by the next one, which is of the other side.</summary>
@@ -911,6 +1008,7 @@ namespace Pit.Tests.PlayMode
             _spawned.Clear();
             _dropped.Clear();
             _brawlers.Clear();
+            _nextTauntTick = 0;
             StopAll(entityManager);
         }
 
