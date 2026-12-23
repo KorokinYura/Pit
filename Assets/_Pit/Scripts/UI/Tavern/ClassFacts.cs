@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Stats;
 using UnityEngine;
 
 namespace Pit.UI.Tavern
@@ -12,16 +13,14 @@ namespace Pit.UI.Tavern
     /// </summary>
     public sealed class ClassFacts
     {
-        public ClassFacts(ContentId id, string name, Sprite? icon, bool isStarter, string statsTitle, int health, int attack, int defense, IReadOnlyList<string> wearing, EquipmentSlot[] equipment)
+        public ClassFacts(ContentId id, string name, Sprite? icon, bool isStarter, string statsTitle, in StatBlock stats, IReadOnlyList<string> wearing, EquipmentSlot[] equipment)
         {
             Id = id;
             Name = name;
             Icon = icon;
             IsStarter = isStarter;
             StatsTitle = statsTitle;
-            Health = health;
-            Attack = attack;
-            Defense = defense;
+            Stats = stats;
             Wearing = wearing;
             Equipment = equipment;
         }
@@ -38,11 +37,8 @@ namespace Pit.UI.Tavern
         /// <summary>"&lt;class&gt;, level 1".</summary>
         public string StatsTitle { get; }
 
-        public int Health { get; }
-
-        public int Attack { get; }
-
-        public int Defense { get; }
+        /// <summary>At level 1, without gear.</summary>
+        public StatBlock Stats { get; }
 
         /// <summary>The starting items' names, in the class's order.</summary>
         public IReadOnlyList<string> Wearing { get; }
