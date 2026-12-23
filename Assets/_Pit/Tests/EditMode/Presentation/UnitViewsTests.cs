@@ -486,8 +486,9 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// The shadow and the bar carry a property block, which takes them out of the SRP Batcher, so the renderer merges the
-        /// shadows with each other and the bars with each other. Merging needs all of them alike: the block empty, one material
-        /// for every unit (not the layers', which sort among the plants). The layers stay in the batcher. The merged draws themselves show only in a rendered frame's count (measurements.md).
+        /// shadows with each other and the bars with each other. Merging needs all of them alike: the same block, one material
+        /// for every unit (not the layers', which sort among the plants). The block holds a value: with an empty one the merging is lost
+        /// once a drawn renderer's object is switched off and on again. The layers stay in the batcher. The merged draws themselves show only in a rendered frame's count (MergedDrawTests).
         /// </summary>
         [Test]
         public void ShadowAndBar_DrawnMerged_LayersBatched()
@@ -506,7 +507,7 @@ namespace Pit.Tests.Presentation
                 {
                     Assert.That(renderer.HasPropertyBlock(), Is.True, renderer.name);
                     renderer.GetPropertyBlock(block);
-                    Assert.That(block.isEmpty, Is.True, $"{renderer.name}: nothing of its own in the block");
+                    Assert.That(block.isEmpty, Is.False, $"{renderer.name}: a value in the block");
                     Assert.That(renderer.sharedMaterial, Is.SameAs(material), renderer.name);
                 }
 

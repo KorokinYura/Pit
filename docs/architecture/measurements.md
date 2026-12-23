@@ -112,7 +112,7 @@ Rendered numbers from before Plan 05 Task 25b (2026-12-18) include the old debug
   - Left out: `WallDenseFieldTests`' other cases (the rats and the two by the field's border), `BigFieldTests`' other cases and the village's window sets.
   - The +0.56 ms before any hit was partly noise: later the same night the other frames of the next commit (e30c0f85, the wind moving) took 11.48 and 11.37 ms there, against `main`'s 11.15 and the shared variant's 11.96 and 11.81 here.
   - The final comparison with `main`, with the moving wind and the tufts, is below (Living world M1 against `main`).
-- **Shadows and health bars drawn merged, 2026-12-23 (Plan 06 M5): 771 draws became 5 in an offscreen picture; in the field they merge only at first, and the merging is lost later in the same run, the cause not known.** The times are the harness's, not a player's: the batchmode editor draws without a render thread (`kGfxThreadingModeNonThreaded` in its log), so the main thread also pays for handing every draw to the driver.
+- **Shadows and health bars drawn merged, 2026-12-23 (Plan 06 M5): 771 draws became 5 in an offscreen picture; in the field they first merged only until a drawn bar's or view's object was switched off and on again; fixed the same day (below).** The times are the harness's, not a player's: the batchmode editor draws without a render thread (`kGfxThreadingModeNonThreaded` in its log), so the main thread also pays for handing every draw to the driver.
   - In the field, 01:32 to 01:58 on a quiet PC, `WallDenseMap_50Hitting` (1920×1080, then 640×480 in the same process) on three commits in turn, two runs each; the brawl's tick-frame average / p99, draw calls and camera render:
 
   | Commit | 1920×1080, run 1 | run 2 | 640×480, run 1 | run 2 |
@@ -122,7 +122,19 @@ Rendered numbers from before Plan 05 Task 25b (2026-12-18) include the old debug
   | M5 with it (9a4457a9) | 15.42 / 23.26 ms, **1872**, 7.52 ms | 15.38 / 24.89 ms, **1872**, 7.59 ms | 15.61 / 23.09 ms, 2487, 7.66 ms | 15.57 / 22.85 ms, 2488, 7.89 ms |
 
   - So where they merge, the brawl is about 0.9 ms faster than before it. Where the merging is lost, it draws about as many calls as before (12 fewer), with about 10 more SetPass calls, and its time is within the spread between runs. All six cases of the class, run after each other, are green too (the brawl 15.91 and 15.53 ms).
-  - When it is lost: in every case after the first of a process (each loads the scene again), from its first frames; and within the first case once the details are shown (left Alt; the humanoid crowd, 1768 draws before, 2374 with the names, where 90 more were expected). `ShadowAndBar_DrawnMerged_LayersBatched` can't see it (no graphics in EditMode), and no test bounds the draw calls: a bound would be red in every later case. The follow-up is in the roadmap (Humanoid crowd draw cost).
+  - Why it was lost (found and fixed 2026-12-23, living world M1): the property block was empty. With an empty block a renderer that had been drawn and whose object was then switched off and on again is drawn on its own again, most likely back in the SRP Batcher (only the counts were measured); with one value in the block (`_DrawnMerged`, which no shader reads) it stays merged. Left Alt and the health bar setting switch the bars' objects; a pooled view is switched whole, so the shadow and the bar of a unit that came later were lost too. Only the renderer's `enabled` (the shadow of a unit that lies) loses nothing. That was the loss in every case after the first of a process: the scenes stay loaded between the cases, which take the first one's pooled views. Opening a window loses nothing either.
+  - What a player gains: the bars stay merged after left Alt or a change of the health bar setting, and the shadow and the bar of every unit that takes a pooled view (after deaths and spawns, or a visit to the hub). How much time that is in a player build is not measured. What only the tests gain: the timed cases after the first of a process now draw merged too. The first brawl case did before (1872 draws), so the fix changes nothing in it, and the 0.9 ms above is the harness's, from before the fix.
+  - The draw calls the shadows and the bars add to a paused field at 640×480, 40 spawned rats among the field's own units (`MergedDrawTests`, counts only):
+
+  | State | Bars, empty block | Bars, fixed | Shadows, empty block | Shadows, fixed |
+  |---|---|---|---|---|
+  | first shown | 1 | 1 | 1 | 1 |
+  | after left Alt | 184 | 1 | 1 | 1 |
+  | after the setting | 184 | 1 | 1 | 1 |
+  | after lying down (the shadow's `enabled`) | 184 | 1 | 1 | 1 |
+  | on pooled views | 184 | 1 | 45 | 1 |
+
+  - The picture is the same: paused, without the tilemaps (the plants move in a paused game too), no pixel of 640×480 differs between 107 draws merged and 386 one by one. The timed cases have not run since the fix, so their times and counts above are from before it.
   - How: a throwaway EditMode test with graphics (`-batchmode` without `-nographics`), the project's 2D renderer, 257 views of `UnitViewFactory` with the shipped config at random places, six sprites of the units' atlas each, every bar shown, no map, 1920×1080. `UnityStats` counted two renders a frame, so its numbers are halved here, and the one draw of an empty picture is left out; the pictures were compared pixel by pixel.
 
   | Drawn | SRP Batcher, as before | With the property block |

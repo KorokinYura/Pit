@@ -15,6 +15,9 @@ namespace Pit.Presentation.Units
     /// </summary>
     public sealed class UnitViewFactory
     {
+        // Read by no shader, so it changes no pixel.
+        private const string MergedProperty = "_DrawnMerged";
+
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
         private readonly IsoProjection _projection;
@@ -22,10 +25,12 @@ namespace Pit.Presentation.Units
         // Read once: every view gets one renderer per layer, named after it.
         private readonly UnitLayer[] _kinds;
         private readonly string[] _names;
-        // Empty: having a block at all takes a renderer out of the SRP Batcher (Unity Manual, "Remove SRP Batcher compatibility
+        // Having a block at all takes a renderer out of the SRP Batcher (Unity Manual, "Remove SRP Batcher compatibility
         // for GameObjects in URP"), which draws every sprite on its own; outside it, sprites that follow each other with one
-        // material and one texture are drawn at once. A renderer needs its block before it is first drawn. Not a shader the
-        // batcher refuses: with one, sprites of different textures were merged too and drawn with the wrong one.
+        // material and one texture are drawn at once. A renderer needs its block before it is first drawn, and the block needs a
+        // value: with an empty one a drawn renderer whose object was switched off and on again (a bar, a pooled view) is drawn on
+        // its own again, most likely back in the batcher (MergedDrawTests). Not a shader the batcher refuses: with one, sprites of different textures were merged too and
+        // drawn with the wrong one.
         private readonly MaterialPropertyBlock _merged = new MaterialPropertyBlock();
 
         public UnitViewFactory(PresentationScene scene, PresentationConfig config, IsoProjection projection, SortedSpriteMaterial sortedMaterial)
@@ -34,6 +39,7 @@ namespace Pit.Presentation.Units
             _config = config;
             _projection = projection;
             _sortedMaterial = sortedMaterial;
+            _merged.SetFloat(MergedProperty, 1f);
             _kinds = (UnitLayer[])Enum.GetValues(typeof(UnitLayer));
             _names = Array.ConvertAll(_kinds, kind => kind.ToString());
         }
