@@ -18,8 +18,9 @@ namespace Pit.Sim.Combat
         /// <summary>A projectile landed it, not a swing or an effect.</summary>
         public bool IsShot;
         /// <summary>
-        /// The way the projectile that landed this flew, a unit vector along the ground; zero for what no projectile brought,
-        /// and for a shot whose shooter and target were at one point.
+        /// The way the projectile that landed this flew, a unit vector along the ground; for whom a burst hits beside its target,
+        /// the way from the burst's middle to it. Zero for what no projectile brought, and for a shot whose shooter and target
+        /// were at one point.
         /// </summary>
         public float2 ShotWay;
     }
@@ -81,8 +82,9 @@ namespace Pit.Sim.Combat
         /// <summary>A projectile landed it, not a swing or an effect.</summary>
         public bool IsShot;
         /// <summary>
-        /// The way the projectile that landed this flew, a unit vector along the ground; zero for what no projectile brought,
-        /// and for a shot whose shooter and target were at one point.
+        /// The way the projectile that landed this flew, a unit vector along the ground; for whom a burst hits beside its target,
+        /// the way from the burst's middle to it. Zero for what no projectile brought, and for a shot whose shooter and target
+        /// were at one point.
         /// </summary>
         public float2 ShotWay;
         public TeamKind TargetTeam;

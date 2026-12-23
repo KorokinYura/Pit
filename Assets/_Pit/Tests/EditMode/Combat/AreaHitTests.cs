@@ -352,7 +352,7 @@ namespace Pit.Tests.Combat
                 sim.GetLookup<LocalTransform>());
             var targets = new NativeList<Entity>(Allocator.Temp);
             targets.Add(Entity.Null);
-            hits.CollectArea(sim.ToWorld(Arena, Center), userTeam, radius, maxTargets, sensor, ref targets);
+            hits.CollectArea(sim.ToWorld(Arena, Center), userTeam, radius, maxTargets, Entity.Null, sensor, ref targets);
             var found = targets.AsArray().ToArray();
             targets.Dispose();
             return found;

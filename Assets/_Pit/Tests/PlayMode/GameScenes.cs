@@ -274,7 +274,18 @@ namespace Pit.Tests.PlayMode
             Assert.That(shot, Is.LessThan(content.Skills.Length), "a skill that shoots");
             var way = entityManager.GetComponentData<LocalTransform>(target).Position - from;
             var arrow = entityManager.CreateEntity(typeof(Projectile), typeof(LocalTransform), typeof(PhysicsVelocity), typeof(PhysicsWorldIndex), typeof(LocationId));
-            entityManager.SetComponentData(arrow, new Projectile { Source = shooter, Target = target, SkillId = content.Skills[shot].Id, Level = 1, LaunchTick = clockQuery.GetSingleton<SimClock>().Tick });
+            entityManager.SetComponentData(arrow, new Projectile
+            {
+                Target = target,
+                TargetId = entityManager.GetComponentData<PersistentId>(target).Value,
+                TargetPlace = entityManager.GetComponentData<LocalTransform>(target).Position.xy,
+                Source = shooter,
+                SourceTeam = entityManager.GetComponentData<Team>(shooter).Value,
+                SkillId = content.Skills[shot].Id,
+                Level = 1,
+                LaunchTick = clockQuery.GetSingleton<SimClock>().Tick,
+                SourceId = entityManager.GetComponentData<PersistentId>(shooter).Value,
+            });
             entityManager.SetComponentData(arrow, LocalTransform.FromPosition(from));
             entityManager.SetComponentData(arrow, new PhysicsVelocity { Linear = math.normalizesafe(way) * content.Skills[shot].ProjectileSpeed });
             entityManager.SetSharedComponent(arrow, entityManager.GetSharedComponent<LocationId>(shooter));

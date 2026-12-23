@@ -265,13 +265,16 @@ namespace Pit.Tests.Support
             using var query = entities.CreateEntityQuery(ComponentType.ReadOnly<Projectile>());
             using var flying = query.ToEntityArray(Allocator.Temp);
             Add(flying.Length);
-            foreach (var entity in flying.ToArray().OrderBy(e => entities.GetComponentData<Projectile>(e).LaunchTick).ThenBy(e => entities.GetComponentData<Projectile>(e).SourceId).ThenBy(e => IdOf(sim, entities.GetComponentData<Projectile>(e).Target)))
+            foreach (var entity in flying.ToArray().OrderBy(e => entities.GetComponentData<Projectile>(e).LaunchTick).ThenBy(e => entities.GetComponentData<Projectile>(e).SourceId).ThenBy(e => entities.GetComponentData<Projectile>(e).TargetId))
             {
                 var projectile = entities.GetComponentData<Projectile>(entity);
                 Add((ulong)projectile.LaunchTick);
                 Add(projectile.SourceId);
                 Add(IdOf(sim, projectile.Source));
+                Add((int)projectile.SourceTeam);
                 Add(IdOf(sim, projectile.Target));
+                Add(projectile.TargetId);
+                AddPosition(projectile.TargetPlace);
                 Add(projectile.SkillId.Value);
                 Add(projectile.Level);
                 foreach (StatType stat in Enum.GetValues(typeof(StatType)))
@@ -281,6 +284,7 @@ namespace Pit.Tests.Support
 
                 Add(projectile.Crit.x);
                 Add(projectile.Crit.y);
+                Add((ulong)math.asuint(projectile.AreaRadius));
                 Add(projectile.LastStep ? 1 : 0);
                 Add(entities.GetSharedComponent<LocationId>(entity).Index);
                 AddPosition(entities.GetComponentData<LocalTransform>(entity).Position.xy);

@@ -31,7 +31,8 @@ namespace Pit.Sim.Combat
     /// its enemies with rolls of its own, in the order SkillHits gives them, and raises one AreaHitEvent; one that starts at
     /// the user also when nobody is left there.
     /// A shot (a skill with a ProjectileSpeed) requests nothing here: for each target a Projectile leaves from the user's
-    /// position with its stats and crit of now, and ProjectileFlightSystem lands the hit when it arrives.
+    /// position with its stats, crit and side of now and the skill's AreaRadius, and ProjectileFlightSystem lands the hit, or
+    /// the burst, when it arrives.
     /// </summary>
     [UpdateInGroup(typeof(SimActionGroup))]
     [UpdateAfter(typeof(SkillExecutionSystem))]
@@ -42,9 +43,9 @@ namespace Pit.Sim.Combat
         private ComponentLookup<PersistentId> _persistentIds;
         private ComponentLookup<FinalStats> _finalStats;
         private ComponentLookup<LocalTransform> _transforms;
+        private ComponentLookup<Team> _teams;
         private ComponentLookup<Swing> _swings;
         private EntityArchetype _projectileArchetype;
-        private EntityArchetype _areaArchetype;
         private SkillHits _hits;
 
         [BurstCompile]
@@ -66,6 +67,7 @@ namespace Pit.Sim.Combat
             _persistentIds = state.GetComponentLookup<PersistentId>(true);
             _finalStats = state.GetComponentLookup<FinalStats>(true);
             _transforms = state.GetComponentLookup<LocalTransform>(true);
+            _teams = state.GetComponentLookup<Team>(true);
             _swings = state.GetComponentLookup<Swing>();
             // No collider and no mass: physics moves the body by its velocity and nothing touches it.
             Span<ComponentType> projectile = stackalloc ComponentType[]
@@ -77,8 +79,6 @@ namespace Pit.Sim.Combat
                 ComponentType.ReadWrite<LocationId>(),
             };
             _projectileArchetype = state.EntityManager.CreateArchetype(projectile);
-            Span<ComponentType> area = stackalloc ComponentType[] { ComponentType.ReadWrite<AreaHitEvent>(), ComponentType.ReadWrite<SimEvent>() };
-            _areaArchetype = state.EntityManager.CreateArchetype(area);
             _hits = new SkillHits(ref state);
         }
 
@@ -91,6 +91,7 @@ namespace Pit.Sim.Combat
             _persistentIds.Update(ref state);
             _finalStats.Update(ref state);
             _transforms.Update(ref state);
+            _teams.Update(ref state);
             _swings.Update(ref state);
             _hits.Update(ref state);
 
@@ -165,7 +166,7 @@ namespace Pit.Sim.Combat
             {
                 if (skill.IsShot)
                 {
-                    Launch(origin, targets[i], skill.Id, tick, ref commands);
+                    Launch(origin, targets[i], ref skill, tick, ref commands);
                 }
                 else
                 {
@@ -177,29 +178,33 @@ namespace Pit.Sim.Combat
         /// <summary>The event of one area with this unit in its middle; the direction is a cone's, zero for a round one.</summary>
         private void RaiseArea(Entity user, Entity middle, float2 direction, ContentId skillId, ref EntityCommandBuffer commands)
         {
-            var area = commands.CreateEntity(_areaArchetype);
-            commands.SetComponent(area, new AreaHitEvent
+            var area = new AreaHitEvent
             {
                 Source = user,
                 SkillId = skillId,
                 LocationIndex = _hits.LocationOf(user),
                 Position = _transforms[middle].Position.xy,
                 Direction = direction,
-            });
+            };
+            _hits.RaiseArea(area, ref commands);
         }
 
         /// <summary>A projectile from the user's position after one target, with what the use counts with now.</summary>
-        private void Launch(in HitOrigin origin, Entity target, ContentId skillId, uint tick, ref EntityCommandBuffer commands)
+        private void Launch(in HitOrigin origin, Entity target, ref SkillBlob skill, uint tick, ref EntityCommandBuffer commands)
         {
             var projectile = commands.CreateEntity(_projectileArchetype);
             commands.SetComponent(projectile, new Projectile
             {
                 Target = target,
+                TargetId = _persistentIds[target].Value,
+                TargetPlace = _transforms[target].Position.xy,
                 Source = origin.User,
-                SkillId = skillId,
+                SourceTeam = _teams[origin.User].Value,
+                SkillId = skill.Id,
                 Level = origin.Level,
                 SourceStats = origin.Stats,
                 Crit = origin.Crit,
+                AreaRadius = skill.AreaRadius,
                 LaunchTick = tick,
                 SourceId = _persistentIds[origin.User].Value,
             });

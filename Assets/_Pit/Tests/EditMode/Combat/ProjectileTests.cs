@@ -7,6 +7,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Effects;
 using Pit.Sim.Locations;
 using Pit.Sim.Movement;
+using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -41,9 +42,10 @@ namespace Pit.Tests.Combat
 
             Fire(sim, hero, rat);
 
-            var projectile = Projectiles(sim).Single();
+            var projectile = sim.Projectiles().Single();
             var flying = sim.EntityManager.GetComponentData<Projectile>(projectile);
             Assert.That((flying.Target, flying.Source, flying.SkillId, flying.Level, flying.LaunchTick), Is.EqualTo((rat, hero, new ContentId(Shoot), 1, sim.CurrentTick)));
+            Assert.That((flying.SourceTeam, flying.TargetId, flying.AreaRadius), Is.EqualTo((TeamKind.Players, sim.EntityManager.GetComponentData<PersistentId>(rat).Value, 0f)));
             Assert.That(flying.SourceStats.Attack, Is.EqualTo(12));
             Assert.That(sim.EntityManager.GetSharedComponent<LocationId>(projectile), Is.EqualTo(sim.EntityManager.GetSharedComponent<LocationId>(hero)));
             Assert.That(sim.LocalPosition(projectile).x, Is.EqualTo(Entry.x + 1.2f).Within(1e-3f), "one step from the shooter");
@@ -64,7 +66,7 @@ namespace Pit.Tests.Combat
             Assert.That(Hp(sim, rat), Is.EqualTo(30), "4.8 of 6 tiles flown when the 4th tick asks");
             sim.Tick();
             Assert.That(Hp(sim, rat), Is.EqualTo(18), "6 tiles at 12 a second: 5 ticks after the release");
-            Assert.That(Projectiles(sim), Is.Empty);
+            Assert.That(sim.Projectiles(), Is.Empty);
         }
 
         /// <summary>A target whose body the shooter's center is in is hit in the release tick; one that only touches it, a step later.</summary>
@@ -81,7 +83,7 @@ namespace Pit.Tests.Combat
             sim.Tick(ticksAfterRelease);
 
             Assert.That(Hp(sim, rat), Is.EqualTo(18));
-            Assert.That(Projectiles(sim), Is.Empty);
+            Assert.That(sim.Projectiles(), Is.Empty);
         }
 
         /// <summary>The last step ends on the target's center: a fast projectile never flies past it.</summary>
@@ -96,7 +98,7 @@ namespace Pit.Tests.Combat
 
             Fire(sim, hero, rat);
 
-            Assert.That(math.distance(sim.LocalPosition(Projectiles(sim).Single()), sim.LocalPosition(rat)), Is.LessThan(1e-3f));
+            Assert.That(math.distance(sim.LocalPosition(sim.Projectiles().Single()), sim.LocalPosition(rat)), Is.LessThan(1e-3f));
             sim.Tick();
             Assert.That(Hp(sim, rat), Is.EqualTo(18));
         }
@@ -137,7 +139,7 @@ namespace Pit.Tests.Combat
 
             Assert.That(sim.LocalPosition(rat).x, Is.InRange(5f, 9f), "precondition: walking all the time");
             Assert.That(Hp(sim, rat), Is.EqualTo(18), "2 tiles, closing in by 0.7 a tick: 2 steps, the last one, the hit");
-            Assert.That(Projectiles(sim), Is.Empty);
+            Assert.That(sim.Projectiles(), Is.Empty);
         }
 
         /// <summary>A velocity is no movement: a target pressed against a wall is hit where it stands, in the time its distance takes.</summary>
@@ -159,7 +161,7 @@ namespace Pit.Tests.Combat
 
             Assert.That(sim.LocalPosition(rat).x, Is.EqualTo(9.7f).Within(0.05f), "precondition: the wall held it");
             Assert.That(Hp(sim, rat), Is.EqualTo(18));
-            Assert.That(Projectiles(sim), Is.Empty);
+            Assert.That(sim.Projectiles(), Is.Empty);
         }
 
         [Test]
@@ -195,7 +197,7 @@ namespace Pit.Tests.Combat
             Assert.That(sim.EntityManager.Exists(rat), Is.False, "precondition: dead");
             sim.Tick();
 
-            Assert.That(Projectiles(sim), Is.Empty);
+            Assert.That(sim.Projectiles(), Is.Empty);
             AssertNoHits(sim, 6);
             Assert.That(Hp(sim, near), Is.EqualTo(30));
         }
@@ -221,7 +223,7 @@ namespace Pit.Tests.Combat
             sim.Rejoin(group);
 
             Assert.That(sim.EntityManager.IsComponentEnabled<Dead>(hero), Is.False, "precondition: back in the tick after");
-            Assert.That(Projectiles(sim), Is.Empty);
+            Assert.That(sim.Projectiles(), Is.Empty);
             AssertNoHits(sim, 10);
 
             Fire(sim, rat, hero);
@@ -241,7 +243,7 @@ namespace Pit.Tests.Combat
             Fire(sim, rat, hero);
             AssertInFlight(sim);
             sim.Recall(group);
-            Assert.That(Projectiles(sim), Is.Empty);
+            Assert.That(sim.Projectiles(), Is.Empty);
             sim.SendGroup(group, Arena);
 
             AssertNoHits(sim, 6);
@@ -261,7 +263,7 @@ namespace Pit.Tests.Combat
             sim.EntityManager.SetSharedComponent(rat, new LocationId { Index = elsewhere.Index });
             sim.Tick();
 
-            Assert.That(Projectiles(sim), Is.Empty);
+            Assert.That(sim.Projectiles(), Is.Empty);
             AssertNoHits(sim, 6);
         }
 
@@ -282,7 +284,7 @@ namespace Pit.Tests.Combat
 
             sim.OrderSkill(second, Shoot, rat);
             Fire(sim, first, rat);
-            Assert.That(Projectiles(sim).Length, Is.EqualTo(2), "precondition: both in the air");
+            Assert.That(sim.Projectiles().Length, Is.EqualTo(2), "precondition: both in the air");
             for (int i = 0; i < 10 && sim.CountEntitiesWith<HitEvent>() == 0; i++)
             {
                 sim.Tick();
@@ -291,7 +293,7 @@ namespace Pit.Tests.Combat
             var hit = Events<HitEvent>(sim).Single();
             Assert.That((hit.Source, hit.Amount), Is.EqualTo((first, 12)));
             Assert.That(Events<UnitDiedEvent>(sim).Single().Killer, Is.EqualTo(first));
-            Assert.That(Projectiles(sim), Is.Empty, "both arrived");
+            Assert.That(sim.Projectiles(), Is.Empty, "both arrived");
             Assert.That(sim.EntityManager.Exists(rat), Is.False);
             Assert.That(CountUnitsWithEffects(sim), Is.Zero);
             Assert.That(sim.CountEntitiesWith<ApplyEffectRequest>(), Is.Zero);
@@ -435,13 +437,13 @@ namespace Pit.Tests.Combat
             var rat = sim.SpawnEnemy("rat", Arena, Far);
 
             Fire(sim, hero, rat);
-            var projectile = Projectiles(sim).Single();
+            var projectile = sim.Projectiles().Single();
             var flying = sim.EntityManager.GetComponentData<Projectile>(projectile);
             flying.SkillId = new ContentId("gone");
             sim.EntityManager.SetComponentData(projectile, flying);
             sim.Tick();
 
-            Assert.That(Projectiles(sim), Is.Empty);
+            Assert.That(sim.Projectiles(), Is.Empty);
             AssertNoHits(sim, 6);
             Assert.That(Hp(sim, rat), Is.EqualTo(30));
         }
@@ -622,12 +624,12 @@ namespace Pit.Tests.Combat
             var second = sim.SpawnEnemy("rat_king", Arena, new float2(7.5f, 2f));
 
             Fire(sim, hero, first);
-            var original = Projectiles(sim).Single();
+            var original = sim.Projectiles().Single();
             var copy = sim.EntityManager.Instantiate(original);
             var flying = sim.EntityManager.GetComponentData<Projectile>(original);
-            flying.Target = second;
+            (flying.Target, flying.TargetId) = (second, sim.EntityManager.GetComponentData<PersistentId>(second).Value);
             sim.EntityManager.SetComponentData(isSwapped ? original : copy, flying);
-            Assert.That(sim.EntityManager.GetComponentData<Projectile>(Projectiles(sim)[0]).Target, Is.EqualTo(isSwapped ? second : first), "precondition: the order in the chunk");
+            Assert.That(sim.EntityManager.GetComponentData<Projectile>(sim.Projectiles()[0]).Target, Is.EqualTo(isSwapped ? second : first), "precondition: the order in the chunk");
             for (int i = 0; i < 10 && sim.CountEntitiesWith<HitEvent>() == 0; i++)
             {
                 sim.Tick();
@@ -656,16 +658,16 @@ namespace Pit.Tests.Combat
             }
 
             sim.Tick();
-            Assert.That(Projectiles(sim).Length, Is.EqualTo(3), "precondition: a volley");
+            Assert.That(sim.Projectiles().Length, Is.EqualTo(3), "precondition: a volley");
             if (isShuffled)
             {
                 // The copies go last in the chunk, and a destroyed entity's place is filled by the last one: b, a, c.
-                var original = Projectiles(sim);
+                var original = sim.Projectiles();
                 sim.EntityManager.Instantiate(original[0]);
                 sim.EntityManager.Instantiate(original[1]);
                 sim.EntityManager.DestroyEntity(original[0]);
                 sim.EntityManager.DestroyEntity(original[1]);
-                Assert.That(Projectiles(sim).Select(entity => sim.EntityManager.GetComponentData<Projectile>(entity).Source), Is.EqualTo(new[] { shooters[1], shooters[0], shooters[2] }), "precondition: another order");
+                Assert.That(sim.Projectiles().Select(entity => sim.EntityManager.GetComponentData<Projectile>(entity).Source), Is.EqualTo(new[] { shooters[1], shooters[0], shooters[2] }), "precondition: another order");
             }
 
             var hashes = new List<ulong>();
@@ -675,7 +677,7 @@ namespace Pit.Tests.Combat
                 sim.Tick();
             }
 
-            Assert.That(Projectiles(sim), Is.Empty, "all arrived");
+            Assert.That(sim.Projectiles(), Is.Empty, "all arrived");
             return hashes;
         }
 
@@ -723,13 +725,6 @@ namespace Pit.Tests.Combat
             sim.Tick();
         }
 
-        private Entity[] Projectiles(SimTestWorld sim)
-        {
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Projectile>());
-            using var projectiles = query.ToEntityArray(Allocator.Temp);
-            return projectiles.ToArray();
-        }
-
         private T[] Events<T>(SimTestWorld sim) where T : unmanaged, IComponentData
         {
             using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<T>());
@@ -746,7 +741,7 @@ namespace Pit.Tests.Combat
 
         private void AssertInFlight(SimTestWorld sim)
         {
-            Assert.That(Projectiles(sim).Length, Is.EqualTo(1), "precondition: the shot is in the air");
+            Assert.That(sim.Projectiles().Length, Is.EqualTo(1), "precondition: the shot is in the air");
         }
 
         private void AssertNoHits(SimTestWorld sim, int ticks)

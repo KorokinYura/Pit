@@ -18,7 +18,7 @@ namespace Pit.Sim.Combat
     /// The skill rules that starting a swing and landing it share: which units a skill reaches (self, an enemy or ally
     /// alive in the user's location and in reach, with the enemies around it for a skill with an area, every enemy around the
     /// user or in a cone in front of it, or the user's group in its location and in range), and the damage, heal, mana and
-    /// effect requests of one target.
+    /// effect requests of one target. ProjectileFlightSystem lands its shots, bursts too, through the same rules.
     /// A system creates it in OnCreate and updates it at the start of every OnUpdate.
     /// Rules callers rely on: a Group skill always reaches its user, and of the user's group only the members alive in its
     /// location whose bodies' edges are within the skill's Range of the user's (only the user for a unit without a group);
@@ -45,8 +45,9 @@ namespace Pit.Sim.Combat
         private EntityArchetype _healArchetype;
         private EntityArchetype _manaArchetype;
         private EntityArchetype _effectArchetype;
+        private EntityArchetype _areaArchetype;
 
-        /// <summary>Takes the read-only lookups and the request archetypes it needs; call in the system's OnCreate.</summary>
+        /// <summary>Takes the read-only lookups and the request and event archetypes it needs; call in the system's OnCreate.</summary>
         public SkillHits(ref SystemState state)
         {
             _teams = state.GetComponentLookup<Team>(true);
@@ -68,6 +69,8 @@ namespace Pit.Sim.Combat
             _manaArchetype = state.EntityManager.CreateArchetype(request);
             request[0] = ComponentType.ReadWrite<ApplyEffectRequest>();
             _effectArchetype = state.EntityManager.CreateArchetype(request);
+            Span<ComponentType> area = stackalloc ComponentType[] { ComponentType.ReadWrite<AreaHitEvent>(), ComponentType.ReadWrite<SimEvent>() };
+            _areaArchetype = state.EntityManager.CreateArchetype(area);
         }
 
         /// <summary>Brings the lookups up to date; call at the start of every OnUpdate before using it.</summary>
@@ -91,7 +94,8 @@ namespace Pit.Sim.Combat
         /// Fills <paramref name="targets"/> for the skill; returns Used when there is at least one valid target in range. The
         /// impact's check: it asks for no clear line, so a target that stepped behind a tree during the swing is still shot.
         /// EnemiesAround and EnemiesInCone ignore the chosen target and are OutOfRange with nobody around or in the cone, which
-        /// points along <paramref name="direction"/> (DirectionOf at the swing's start). A shot reaches its target alone.
+        /// points along <paramref name="direction"/> (DirectionOf at the swing's start). A shot is launched at its target alone: who
+        /// its burst hits is asked when it arrives.
         /// </summary>
         public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, float2 direction, ref SkillBlob skill, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
         {
@@ -111,8 +115,7 @@ namespace Pit.Sim.Combat
                     var result = CollectChosenTarget(user, chosenTarget, ref skill, rules.ReachOf(ref skill, _finalStats[user].Value), ref targets);
                     if (result == SkillUseResult.Used && skill.HitsAroundTarget)
                     {
-                        var center = new UnitBody(_transforms[chosenTarget].Position.xy, 0f);
-                        CollectOpponents(center, _teams[user].Value, skill.AreaRadius, skill.MaxTargets, chosenTarget, sensor, ref targets);
+                        CollectArea(_transforms[chosenTarget].Position.xy, _teams[user].Value, skill.AreaRadius, skill.MaxTargets, chosenTarget, sensor, ref targets);
                     }
 
                     return result;
@@ -185,12 +188,13 @@ namespace Pit.Sim.Combat
 
         /// <summary>
         /// Every living opponent of the team whose edge is within <paramref name="radius"/> of the point, nearest first (ties by
-        /// PersistentId), at most <paramref name="maxTargets"/> of them unless it is 0; walls don't matter. It asks for a team,
-        /// not for a user, who may be gone. Clears <paramref name="targets"/> first.
+        /// PersistentId), at most <paramref name="maxTargets"/> of them unless it is 0; walls don't matter. The living target the
+        /// area lands on, <paramref name="first"/>, is always hit and comes before all, under a cap too; Entity.Null for none.
+        /// It asks for a team, not for a user, who may be gone. Clears <paramref name="targets"/> first.
         /// </summary>
-        public void CollectArea(float2 center, TeamKind userTeam, float radius, int maxTargets, UnitSensor sensor, ref NativeList<Entity> targets)
+        public void CollectArea(float2 center, TeamKind userTeam, float radius, int maxTargets, Entity first, UnitSensor sensor, ref NativeList<Entity> targets)
         {
-            CollectOpponents(new UnitBody(center, 0f), userTeam, radius, maxTargets, Entity.Null, sensor, ref targets);
+            CollectOpponents(new UnitBody(center, 0f), userTeam, radius, maxTargets, first, sensor, ref targets);
         }
 
         /// <summary>
@@ -233,6 +237,12 @@ namespace Pit.Sim.Combat
             }
 
             found.Dispose();
+        }
+
+        /// <summary>Raises the event of one area that landed, whomever it hurt.</summary>
+        public void RaiseArea(in AreaHitEvent area, ref EntityCommandBuffer commands)
+        {
+            commands.SetComponent(commands.CreateEntity(_areaArchetype), area);
         }
 
         /// <summary>

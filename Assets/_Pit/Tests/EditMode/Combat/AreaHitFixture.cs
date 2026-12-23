@@ -44,9 +44,9 @@ namespace Pit.Tests.Combat
         }
 
         /// <summary>The same with hits that roll: a warrior's crits half the time, and every damage is spread.</summary>
-        protected SimTestWorld NewRollingSim()
+        protected SimTestWorld NewRollingSim(ContentDefinitions? content = null)
         {
-            var content = AreaSkills();
+            content ??= AreaSkills();
             var warrior = content.Classes.Find(definition => definition.Key == "warrior");
             (warrior.BaseStats.PhysicalCritChance, warrior.BaseStats.PhysicalCritPower) = (500, 200);
             var sim = NewSim(content);

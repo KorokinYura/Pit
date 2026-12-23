@@ -371,7 +371,7 @@ namespace Pit.Sim.Content
         /// <summary>Its hit flies to the target as a projectile (Pit.Sim.Combat.Projectile) instead of landing at the impact.</summary>
         public bool IsShot => ProjectileSpeed > 0f;
 
-        /// <summary>Its hit, landing at the impact, also lands on the enemies around its target; a shot's doesn't.</summary>
+        /// <summary>Its hit, landing at the impact, also lands on the enemies around its target; a shot's area is asked for when it arrives (ProjectileFlightSystem).</summary>
         public bool HitsAroundTarget => AreaRadius > 0f && !IsShot;
 
         /// <summary>An attack: its hit lands on enemies of the user, on one it names, on every one around it or in front of it.</summary>

@@ -971,6 +971,14 @@ namespace Pit.Tests.Support
             }
         }
 
+        /// <summary>Every projectile in flight, in every location, in the order of their places in memory.</summary>
+        public Entity[] Projectiles()
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Projectile>());
+            using var projectiles = query.ToEntityArray(Allocator.Temp);
+            return projectiles.ToArray();
+        }
+
         /// <summary>Every FallenBody entity, in every location.</summary>
         public Entity[] Bodies()
         {

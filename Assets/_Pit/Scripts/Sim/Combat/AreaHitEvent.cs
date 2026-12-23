@@ -10,11 +10,11 @@ namespace Pit.Sim.Combat
     /// </summary>
     public struct AreaHitEvent : IComponentData
     {
-        /// <summary>The unit whose skill it is.</summary>
+        /// <summary>The unit whose skill it is; a burst's may be dead, gone or destroyed by now.</summary>
         public Entity Source;
         public ContentId SkillId;
         public int LocationIndex;
-        /// <summary>World position of the area's middle: the user's for EnemiesAround and EnemiesInCone (the cone's tip), else the target's.</summary>
+        /// <summary>World position of the area's middle: the user's for EnemiesAround and EnemiesInCone (the cone's tip), else the target's, or the place where a burst's lost target last was.</summary>
         public float2 Position;
         /// <summary>The way a cone points, a unit vector along the ground; zero for a round area.</summary>
         public float2 Direction;

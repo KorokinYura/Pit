@@ -900,12 +900,12 @@ Every code task's Step 3 is the same: the affected EditMode tests green in the o
 **Read:** design combat.md (Bows and ranged attacks, Area hits); guidelines systems, tick, testing
 
 **Files:**
-- Modify: `Sim/Combat/Projectile.cs`, `SkillImpactSystem.cs`, `ProjectileFlightSystem.cs`, `SkillContentBuilder.cs`, `Tests/EditMode/Support/SimStateHasher.cs`.
+- Modify: `Sim/Combat/Projectile.cs`, `SkillImpactSystem.cs`, `ProjectileFlightSystem.cs`, `SkillHits.cs` (`CollectArea` takes the target to hit first; `RaiseArea`), `Tests/EditMode/Support/SimStateHasher.cs`. `SkillContentBuilder.cs` needs nothing: Task 1's checks already allow a shot with an area.
 - Test: `Tests/EditMode/Combat/BurstTests.cs` (new).
 
 **Interfaces:**
 - Consumes: Task 1's `CollectArea`, `AreaHitEvent`.
-- Produces: `Projectile.SourceTeam` (`TeamKind`), `AreaRadius` (float, fixed at the launch) and `TargetPlace` (`float2`, world: the target's center at the last look). A projectile with an area whose target is lost (dead, gone, fallen since) flies on to `TargetPlace` and bursts there; one without an area is destroyed as before. A burst is centered on the target (or the place) and hits by `CollectArea`; each hit's `ShotWay` points away from the center, the target's own along the flight.
+- Produces: `Projectile.SourceTeam` (`TeamKind`), `AreaRadius` (float, fixed at the launch) and `TargetPlace` (`float2`, world: the target's center at the last look). A projectile with an area whose target is lost (dead, gone, fallen since) flies on to `TargetPlace` and bursts there, and never turns back to the target (`Target` is `Entity.Null` from then on); one without an area is destroyed as before. A burst is centered on the target (or the place) and hits by `CollectArea`; each hit's `ShotWay` points away from the center, the target's own along the flight.
 - The order of handling stays launch tick, shooter, target; a lost target has no id any more, so `Projectile.TargetId` (its `PersistentId`, taken at the launch) replaces the lookup.
 - The burst's damage is credited per target as a shot's is; an effect keeps the shooter as its source.
 
