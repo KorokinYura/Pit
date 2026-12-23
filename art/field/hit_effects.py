@@ -501,7 +501,8 @@ oRRRRro
 
 def rise():
     """The light a dead member gets up in: a ring closes over the ground onto the body, a pillar of streaked light grows out
-    of it and thins to its middle until it is gone, and motes go up; one second, as long as the rise takes."""
+    of it and thins to its middle until it is gone, and motes go up. The light
+    is thin enough to see the member get up through it; one second, as long as the rise takes."""
     frames, reach = 20, 36
     sheet = Sheet(frames, 2 * 42, 112, (42, 21))
     x, y = sheet.ground()
@@ -512,7 +513,7 @@ def rise():
     grain = (np.array(((0, 2), (3, 1)))[y % 2, x % 2] + 0.5) / 4
     for i in range(frames):
         glow = min(1, (i + 1) / 5) * min(1, (frames - i) / 8)
-        for far, color, alpha in ((reach * 0.92, HOLY[2], 0.34), (reach * 0.66, HOLY[1], 0.42)):
+        for far, color, alpha in ((reach * 0.92, HOLY[2], 0.2), (reach * 0.66, HOLY[1], 0.2)):
             sheet.paint(i, r < far, color, alpha * glow)
         if i < 10:   # behind the pillar
             sheet.paint(i, np.abs(r - (reach + 3 - 2.1 * i)) < 1.4, HOLY[1] if i > 3 else HOLY[2], min(1, 0.45 + 0.08 * i))
@@ -523,7 +524,7 @@ def rise():
             foot = -11 * np.sqrt(np.clip(1 - side * side, 0, 1)) * (0.78 - 0.4 * gone)
             up = (y - foot) / (84 * grown)
             power = np.where((up >= 0) & (up <= 1) & (side <= 1), np.clip(1 - up, 0, 1) ** 0.75 * (1 - side ** 3) * (0.8 + 0.5 * streaks), 0)
-            for need, color, alpha in ((0.12, HOLY[1], 0.34), (0.38, HOLY[1], 0.55), (0.72, HOLY[0], 0.7)):
+            for need, color, alpha in ((0.12, HOLY[1], 0.13), (0.42, HOLY[1], 0.24), (0.78, HOLY[0], 0.36)):
                 sheet.paint(i, power * (1 - gone ** 1.5) > need + (grain - 0.5) * 0.24, color, alpha)
     for k in range(24):
         px, start, base, speed = int(rng.integers(-26, 27)), int(rng.integers(3, 13)), int(rng.integers(-9, 9)), rng.uniform(2.4, 4.6)
