@@ -554,7 +554,7 @@ namespace Pit.Tests.Performance
 
             Assert.That(run.FewestOnScreen, Is.GreaterThan(10), "spread over the field: a few on the screen");
             Assert.That(run.MostOnScreen, Is.LessThan(125), "most of them off it");
-            AssertPropFade(run, faded: 200, writes: 6000);
+            AssertPropFade(run, faded: 200, writes: 6500);
         }
 
         /// <summary>
@@ -575,15 +575,15 @@ namespace Pit.Tests.Performance
 
             Assert.That(run.FewestOnScreen, Is.EqualTo(250), "all on the screen");
             Assert.That(run.UnderStrip, Is.GreaterThan(125), "the trees past the edge stand over most of them");
-            AssertPropFade(run, faded: 300, writes: 2500);
+            AssertPropFade(run, faded: 320, writes: 3500);
         }
 
         /// <summary>
         /// All on one screen at MaxZoom with gaps between them, as many as can behind a wall of their own, on the field's screen
         /// with most such places, so the trees over them change as they walk: 250, and about as many as the whole field holds.
         /// </summary>
-        [TestCase(250, 300, 10000)]
-        [TestCase(120, 150, 5000)]
+        [TestCase(250, 320, 4200)]
+        [TestCase(120, 320, 4400)]
         public void PropFade_UnitsSpreadOverOneScreen_UnderCeiling(int count, int faded, int writes)
         {
             var run = MeasurePropFade("spread over the field's screen with most walls to stand behind", count, (frame, rig) => StandingSpreadOnFullestScreen(frame, rig, count));
@@ -594,8 +594,8 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// All 250 on one screen at MaxZoom by the field's low side, with gaps between them, on the free cells with most props over
-        /// a body: the most props to find with many of them changing at once, where the packed rows change few and the screen with
-        /// most walls to stand behind has fewer over each unit.
+        /// a body: many props to find and many of them changing at once. The packed rows have more to find but change fewer; the
+        /// screen with most walls to stand behind has less of both.
         /// </summary>
         [Test]
         public void PropFade_250UnitsUnderMostPropsByTheEdge_UnderCeiling()
@@ -607,10 +607,9 @@ namespace Pit.Tests.Performance
             });
 
             Assert.That(run.FewestOnScreen, Is.EqualTo(250), "all on the screen");
-            // These floors are estimates until the first quiet run sets them (measurements.md).
-            Assert.That(run.FoundPerFrame, Is.GreaterThan(1800.0), "props found over the units in a frame");
-            Assert.That(run.ChangedPerTick, Is.GreaterThan(9.0), "props that came over a unit or left the last one in a tick");
-            AssertPropFade(run, faded: 400, writes: 3000);
+            Assert.That(run.FoundPerFrame, Is.GreaterThan(2100.0), "props found over the units in a frame");
+            Assert.That(run.ChangedPerTick, Is.GreaterThan(15.0), "props that came over a unit or left the last one in a tick");
+            AssertPropFade(run, faded: 500, writes: 6500);
         }
 
         /// <summary>

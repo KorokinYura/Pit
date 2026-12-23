@@ -378,14 +378,19 @@ namespace Pit.Tests.PlayMode
             float drift = Vector3.Distance(cameraStart, scene.Camera.transform.position);
             if (isAtBorder)
             {
-                TestContext.WriteLine($"[Perf] that crowd stood by the field's border, over {border.CountOver(middle, offsets)}: printed only, no ceiling holds it; {Parts(frames)}");
+                TestContext.WriteLine($"[Perf] that crowd stood by the field's border, over {border.CountOver(middle, offsets)}: printed only, no ceiling holds it");
             }
 
             if (isBrawl)
             {
-                TestContext.WriteLine($"[Perf] the brawl of {BrawlUnits} units in it, each hit every {BrawlTicksBetweenHits} ticks: {fewestReacting}+ units flash or recoil and {fewestEffects}+ effects are drawn in every measured frame; {Parts(frames)}");
+                TestContext.WriteLine($"[Perf] the brawl of {BrawlUnits} units in it, each hit every {BrawlTicksBetweenHits} ticks: {fewestReacting}+ units flash or recoil and {fewestEffects}+ effects are drawn in every measured frame");
             }
-            else if (!isAtBorder)
+
+            if (isBrawl || isAtBorder)
+            {
+                TestContext.WriteLine($"[Perf] {Parts(frames)}");
+            }
+            else
             {
                 // Before the asserts on the times, so a slow run still shows it.
                 yield return PrintDetails(location, cells, characterCell, grid);

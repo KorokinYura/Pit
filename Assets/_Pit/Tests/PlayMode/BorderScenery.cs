@@ -16,7 +16,7 @@ namespace Pit.Tests.PlayMode
     {
         // The search looks at every so many cells first, then at each cell around the best of those.
         private const int CoarseStep = 4;
-        // The fewest sprites the fullest screen shows; the field's has about 1190 at 4:3 and 1370 at 16:9.
+        // The fewest sprites the fullest screen shows; the field's has about 1180 at 4:3 and 1380 at 16:9.
         private const int FewestSprites = 1000;
 
         private readonly LocationMap _map;
