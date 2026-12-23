@@ -10,6 +10,8 @@ namespace Pit.Tests.Support
     public sealed class PlaceholderTiles
     {
         public const string Folder = "Assets/_Pit/Art/Placeholders/Tiles/";
+        /// <summary>The waist-high one of <see cref="Meadow"/>.</summary>
+        public const string HighMeadow = "meadow_grass_high_tile";
         // The short tufts of grass (Living world Task 4) cover this share of a map's walkable plain grass.
         public const float LeastTuftShare = 0.12f;
         public const float MostTuftShare = 0.2f;
@@ -40,14 +42,23 @@ namespace Pit.Tests.Support
         /// <summary>The plain grass: the only ground the short tufts stand on.</summary>
         public IReadOnlyList<string> PlainGrass { get; } = new[] { "grass_a_tile", "grass_b_tile", "grass_c_tile" };
 
+        /// <summary>The ground a meadow grows on: plain grass, also with leaves, twigs or clover on it, and dark grass.</summary>
+        public IReadOnlyList<string> MeadowGround { get; } = new[]
+        {
+            "grass_a_tile", "grass_b_tile", "grass_c_tile", "grass_leaves_tile", "grass_twigs_tile", "grass_clover_tile", "grass_dark_tile",
+        };
+
+        /// <summary>What no meadow grows beside: its uneven edge would end there in a line.</summary>
+        public IReadOnlyList<string> Paths { get; } = new[] { "road_tile", "dirt_tile", "cobble_tile" };
+
         /// <summary>The bare ground: a short tuft stands neither on it nor on a cell beside it, where its blend may reach.</summary>
         public IReadOnlyList<string> BareGround { get; } = new[] { "road_tile", "dirt_tile", "worn_grass_tile", "cobble_tile" };
 
         /// <summary>The decor that keeps the plain grass from looking flat: short tufts that sway in the wind.</summary>
         public IReadOnlyList<string> Tufts { get; } = new[] { "grass_tuft_a_tile", "grass_tuft_b_tile", "grass_tuft_c_tile" };
 
-        /// <summary>The meadows' grass, knee-high and waist-high: decor drawn in play as clumps all over its cell; on no shipped map yet.</summary>
-        public IReadOnlyList<string> Meadow { get; } = new[] { "meadow_grass_tile", "meadow_grass_high_tile" };
+        /// <summary>The meadows' grass, knee-high and waist-high: decor drawn in play as clumps all over its cell.</summary>
+        public IReadOnlyList<string> Meadow { get; } = new[] { "meadow_grass_tile", HighMeadow };
 
         /// <summary>The walls and decor that grow, so the wind moves them: each one's sprite has a sway mask.</summary>
         public IReadOnlyList<string> Plants { get; } = new[]
@@ -63,7 +74,7 @@ namespace Pit.Tests.Support
         /// <summary>The tiles of the outdoors: every one is painted on the shipped field.</summary>
         public IEnumerable<string> Outdoor()
         {
-            return All().Select(tile => tile.Name).Except(Indoor);
+            return All().Select(tile => tile.Name).Except(Indoor).Concat(Meadow);
         }
 
         /// <summary>Whether a painted tile is one of the short tufts; none is not.</summary>
@@ -72,9 +83,39 @@ namespace Pit.Tests.Support
             return tile != null && Tufts.Contains(tile.name);
         }
 
+        /// <summary>Whether a painted tile is a meadow's grass; none is not.</summary>
+        public bool IsMeadow(TileBase? tile)
+        {
+            return tile != null && Meadow.Contains(tile.name);
+        }
+
+        /// <summary>
+        /// The cells of a map's meadows and those of them that stand on anything but walkable grass (<see cref="MeadowGround"/>) or
+        /// beside a road, dirt or cobbles (at a side or a corner).
+        /// </summary>
+        public (List<Vector3Int> Cells, List<Vector3Int> Misplaced) MeadowsOn(LocationMap map)
+        {
+            var cells = new List<Vector3Int>();
+            foreach (var cell in map.Decor.cellBounds.allPositionsWithin)
+            {
+                if (IsMeadow(map.Decor.GetTile(cell)))
+                {
+                    cells.Add(cell);
+                }
+            }
+
+            return (cells, cells.Where(cell => !IsOnMeadowGround(cell) || IsBeside(Paths, map.Ground, cell)).ToList());
+
+            bool IsOnMeadowGround(Vector3Int cell)
+            {
+                var ground = map.Ground.GetTile(cell);
+                return ground != null && MeadowGround.Contains(ground.name) && !map.Walls.HasTile(cell);
+            }
+        }
+
         /// <summary>
         /// The cells of a map's tufts, those of them that stand on anything but walkable plain grass or beside bare ground (at a
-        /// side or a corner), and how many cells of walkable plain grass the map has, those under other decor among them.
+        /// side or a corner), and how many cells of walkable plain grass the map has outside its meadows, those under other decor among them.
         /// </summary>
         public (List<Vector3Int> Tufts, List<Vector3Int> Misplaced, int PlainCells) TuftsOn(LocationMap map)
         {
@@ -82,7 +123,7 @@ namespace Pit.Tests.Support
             foreach (var cell in map.Ground.cellBounds.allPositionsWithin)
             {
                 var ground = map.Ground.GetTile(cell);
-                if (ground != null && PlainGrass.Contains(ground.name) && !map.Walls.HasTile(cell))
+                if (ground != null && PlainGrass.Contains(ground.name) && !map.Walls.HasTile(cell) && !IsMeadow(map.Decor.GetTile(cell)))
                 {
                     plain.Add(cell);
                 }
@@ -97,17 +138,17 @@ namespace Pit.Tests.Support
                 }
             }
 
-            return (tufts, tufts.Where(cell => !plain.Contains(cell) || IsBesideBareGround(map.Ground, cell)).ToList(), plain.Count);
+            return (tufts, tufts.Where(cell => !plain.Contains(cell) || IsBeside(BareGround, map.Ground, cell)).ToList(), plain.Count);
         }
 
-        private bool IsBesideBareGround(Tilemap ground, Vector3Int cell)
+        private bool IsBeside(IReadOnlyList<string> grounds, Tilemap ground, Vector3Int cell)
         {
             for (int y = -1; y <= 1; y++)
             {
                 for (int x = -1; x <= 1; x++)
                 {
                     var tile = ground.GetTile(cell + new Vector3Int(x, y, 0));
-                    if (tile != null && BareGround.Contains(tile.name))
+                    if (tile != null && grounds.Contains(tile.name))
                     {
                         return true;
                     }

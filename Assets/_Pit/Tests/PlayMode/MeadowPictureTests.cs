@@ -44,7 +44,7 @@ namespace Pit.Tests.PlayMode
             var map = CreateMap();
             var middle = new int2(6, -6);
             var painter = new MeadowPainter();
-            painter.PaintPatch(map, "meadow_grass_high_tile", middle, new int2(3, 3));
+            painter.PaintPatch(map, _tiles.FindTile("meadow_grass_high_tile"), middle, new int2(3, 3));
             var scene = painter.CreateScene(isWide ? config.MaxZoom : config.MinZoom);
             _tiles.Track(scene.gameObject);
             var meadows = painter.CreateStrips(config, scene, wind);

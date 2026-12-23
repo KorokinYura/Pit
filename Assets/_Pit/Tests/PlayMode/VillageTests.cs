@@ -39,7 +39,7 @@ namespace Pit.Tests.PlayMode
 {
     /// <summary>
     /// The village's rendered frame (Plan 05 Task 17): the hub view zoomed out as far as a player can (MaxZoom) and panned
-    /// over the village's square (the middle of its walk spots), with <see cref="HubCharacters"/> of the player's characters
+    /// over the village's square, a fixed cell so that times compare from one map to the next, with <see cref="HubCharacters"/> of the player's characters
     /// in the hub and the ten villagers walking, all of them asserted drawn, while Quick start's hero fights in the field
     /// with the AI on (as in <see cref="BigFieldTests"/>). While it measures, a simulated mouse moves over a building every
     /// frame, so the building stays lit and its tooltip follows the pointer, and the UI canvases' rebuild and batching
@@ -84,6 +84,8 @@ namespace Pit.Tests.PlayMode
         private const int OpenWindowsCapacity = 24000;
 
         private readonly GameScenes _game = new GameScenes();
+        // The middle of the village's walk spots before its meadow and wheat got some (living world M2).
+        private readonly int2 _square = new int2(31, 28);
         private readonly int _width;
         private readonly int _height;
         private float _timeScale;
@@ -222,8 +224,7 @@ namespace Pit.Tests.PlayMode
             using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
             SetZoom(config.MaxZoom);
             yield return SettleCamera(frames);
-            var square = Square(walkers.Spots);
-            PanTo(rig, scene, config, projection, square);
+            PanTo(rig, scene, config, projection, _square);
             yield return SettleCamera(frames);
             var screen = OnScreenCells(scene, projection, watched.Size);
             int walls = screen.Count(cell => map.Walls.HasTile(new Vector3Int(cell.x, cell.y, 0)));
@@ -259,7 +260,7 @@ namespace Pit.Tests.PlayMode
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] village rendered at {frames.Width}x{frames.Height} pixels, zoomed out to {rig.CurrentZoom} (MaxZoom) over the square {square}: {screen.Count} cells on screen with {walls} wall and {decor} decor tiles and {tufts} painted tufts; {characters} characters and {villagers} villagers walking ({drawn} drawn, {onScreen} on screen at the end, {walkers.PositionWrites - positionWrites} position writes since the warm-up began, {walkers.Restyles} restyles), the hero fighting in the field; the pointer swaying over {building.Kind} (hovered in {hoveredFrames} of {measured} measured frames, the mouse at {_mouse!.position.ReadValue()}, the pointer action at {Pointer.current?.position.ReadValue()}, over the UI {container.Resolve<EventSystemPointer>().IsPointerOverUi()}: {UiUnder(building.Point)}); {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("canvas markers", name => name.Contains("Canvas"))}; {frames.MarkerTimes("Pit.HubWalkers.Sync", name => name == "Pit.HubWalkers.Sync")}; {frames.MarkerTimes("Pit.BuildingHover", name => name.StartsWith("Pit.BuildingHover"))}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] village rendered at {frames.Width}x{frames.Height} pixels, zoomed out to {rig.CurrentZoom} (MaxZoom) over the square {_square}: {screen.Count} cells on screen with {walls} wall and {decor} decor tiles and {tufts} painted tufts; {characters} characters and {villagers} villagers walking ({drawn} drawn, {onScreen} on screen at the end, {walkers.PositionWrites - positionWrites} position writes since the warm-up began, {walkers.Restyles} restyles), the hero fighting in the field; the pointer swaying over {building.Kind} (hovered in {hoveredFrames} of {measured} measured frames, the mouse at {_mouse!.position.ReadValue()}, the pointer action at {Pointer.current?.position.ReadValue()}, over the UI {container.Resolve<EventSystemPointer>().IsPointerOverUi()}: {UiUnder(building.Point)}); {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("canvas markers", name => name.Contains("Canvas"))}; {frames.MarkerTimes("Pit.HubWalkers.Sync", name => name == "Pit.HubWalkers.Sync")}; {frames.MarkerTimes("Pit.BuildingHover", name => name.StartsWith("Pit.BuildingHover"))}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
             SaveScreenshot(scene.Camera);
             Assert.That(characters, Is.EqualTo(HubCharacters), "a walker for every character in the hub");
             Assert.That(villagers, Is.EqualTo(10), "and for the ten villagers");
@@ -841,19 +842,6 @@ namespace Pit.Tests.PlayMode
         {
             var body = walker.View.Renderers[(int)UnitLayer.Body];
             return walker.View.Root.activeInHierarchy && body.enabled && body.sprite != null;
-        }
-
-        /// <summary>The village's square: the cell under the middle of its walk spots.</summary>
-        private int2 Square(WalkSpots spots)
-        {
-            Assert.That(spots.Count, Is.GreaterThan(0), "the village has walk spots");
-            var sum = float2.zero;
-            for (int i = 0; i < spots.Count; i++)
-            {
-                sum += spots.CenterOf(i);
-            }
-
-            return (int2)math.floor(sum / spots.Count);
         }
 
         /// <summary>A screen point on the middle of the strip of a building with a window, the one nearest the screen's middle.</summary>

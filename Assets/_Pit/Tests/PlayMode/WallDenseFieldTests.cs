@@ -44,8 +44,8 @@ namespace Pit.Tests.PlayMode
     /// <summary>
     /// The drawing worst case of the shipped field: 250 units walking on screen among its walls and props, in a rendered
     /// play mode run. Walls and decor sort every tile as a sprite (Individual mode); the camera is zoomed out to MaxZoom
-    /// and panned (as a player can) to where the screen shows the most wall and decor tiles of the 200×200 field (all of
-    /// the screen on the map), and the units
+    /// and panned (as a player can) over a fixed cell, so that times compare from one map to the next, whose screen, all of it on
+    /// the map, shows nearly the most wall and decor tiles of the 200×200 field (<see cref="ManyProps"/> checks it), and the units
     /// it spawns and their walk targets are cells on screen (short paths: the frame measures drawing, not long searches,
     /// which <c>StressTests.BigField_PathSearchesPerTick_Printed</c> measures; since Large maps Task 11). Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Play mode, and so
@@ -100,6 +100,8 @@ namespace Pit.Tests.PlayMode
         private const int DropsPerName = 4;
         // No item lies this close (cells) to the hero, so its bag stays as it was.
         private const float DropsClearOfHero = 5f;
+        // The fixed cell's screen holds at least this share of the wall and decor tiles of the field's fullest one.
+        private const float LeastPropShare = 0.95f;
         // 60 frames a second, on average over the frames the simulation ticked in.
         private const double FrameCeilingMs = 1000.0 / 60.0;
         // A loose bound on the p99 of the tick frames, at both screen sizes: about 1.5 times the larger size's measured p99
@@ -163,6 +165,7 @@ namespace Pit.Tests.PlayMode
         };
         private readonly int _width;
         private readonly int _height;
+        private readonly int2 _middle;
         private float _timeScale;
         private bool _decisionsOff;
         private int _locationIndex = -1;
@@ -182,6 +185,8 @@ namespace Pit.Tests.PlayMode
         {
             _width = width;
             _height = height;
+            // The fullest screens of the field as it was before its meadows (living world M2), at 4:3 and at 16:9.
+            _middle = 3 * width == 4 * height ? new int2(64, 104) : new int2(60, 108);
         }
 
         [SetUp]
@@ -282,10 +287,11 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The brawl of <see cref="WallDenseMap_50Hitting_FrameUnderCeiling"/> in the field's largest meadow, twice, on the screen's
-        /// left and right: frames with their strips and without them, in turn, at MaxZoom, where the strips are wide, and at the farthest zoom
+        /// The brawl of <see cref="WallDenseMap_50Hitting_FrameUnderCeiling"/> in two planted meadows, each larger than any of the
+        /// field's, on the screen's left and right (<see cref="PlantedMeadows"/>): frames with all the grass on the screen, the field's
+        /// own too, and without any, in turn, at MaxZoom, where the strips are wide, and at the farthest zoom
         /// of the near ones, where the most of those are on the screen (some of the brawl is past it there); then the brawl's
-        /// frames with them at MaxZoom. Printed only.
+        /// frames with it at MaxZoom. Printed only.
         /// </summary>
         [UnityTest]
         public IEnumerator WallDenseMap_50Hitting_InGrass_Printed()
@@ -318,7 +324,7 @@ namespace Pit.Tests.PlayMode
 
         /// <param name="tickFrameP99CeilingMs">Null: no ceiling holds the times, they are only printed.</param>
         /// <param name="hasSigns">Of a brawl: every bandit is taunted, after a set of frames in which none is.</param>
-        /// <param name="isInGrass">Of a brawl: it is in two meadows, after frames with and without them in turn.</param>
+        /// <param name="isInGrass">Of a brawl: it is in two planted meadows, after frames with all the grass and without any in turn.</param>
         private IEnumerator Measure(Crowd crowd, double? tickFrameP99CeilingMs, bool isBrawl = false, bool isAtBorder = false, bool hasSigns = false, bool isInGrass = false)
         {
             if (!_game.UsesScratchSave())
@@ -350,7 +356,7 @@ namespace Pit.Tests.PlayMode
             var random = new Random(1);
             var characterCell = grid.ToCell(entityManager.GetComponentData<LocalTransform>(FindCharacter(entityManager, watched.Index)).Position.xy);
 
-            // Zoomed out as far as a player can, then panned to where the screen shows the most props.
+            // Zoomed out as far as a player can, then panned over the fixed cell among many props.
             _rig = container.Resolve<CameraRig>();
             var config = container.Resolve<PresentationConfig>();
             var scene = container.Resolve<PresentationScene>();
@@ -368,7 +374,7 @@ namespace Pit.Tests.PlayMode
             var reachable = WalkableCells(grid, characterCell);
             var offsets = view.CellOffsets();
             var border = new BorderScenery(map, _game.Outline(), grid.Size, _game.Tufts());
-            var middle = isAtBorder ? border.FullestCell(offsets) : MostProps(map, reachable, grid.Size, offsets);
+            var middle = isAtBorder ? border.FullestCell(offsets) : ManyProps(map, reachable, grid.Size, offsets);
             view.LookAt((float2)middle + 0.5f);
             yield return view.Settle(() => frames.Next(false));
 
@@ -394,6 +400,7 @@ namespace Pit.Tests.PlayMode
             int walls = CountTiles(map.Walls, screen);
             int decor = CountTiles(map.Decor, screen);
             int tufts = _game.Tufts().CountOn(screen);
+            var grass = new DrawnMeadows(map);
 
             var projectiles = container.Resolve<ProjectileViews>();
             int fewestArrows = int.MaxValue;
@@ -419,7 +426,7 @@ namespace Pit.Tests.PlayMode
 
             if (isInGrass)
             {
-                _meadows = new PlantedMeadows(map, middle, config, scene, container.Resolve<Wind>());
+                _meadows = new PlantedMeadows(map, _game.PaintedMap(), middle, config, scene, container.Resolve<Wind>());
                 yield return PrintGrassInTurns(cells, grid, _meadows);
                 _game.SetZoom(config.GrassWideZoom - config.ZoomStep);
                 yield return view.Settle(NextWithArrows);
@@ -491,7 +498,7 @@ namespace Pit.Tests.PlayMode
 
             if (isBrawl)
             {
-                TestContext.WriteLine($"[Perf] the brawl of {BrawlUnits} units in it, each hit every {BrawlTicksBetweenHits} ticks: {fewestReacting}+ units flash or recoil and {fewestEffects}+ effects are drawn in every measured frame");
+                TestContext.WriteLine($"[Perf] the brawl of {BrawlUnits} units in it, each hit every {BrawlTicksBetweenHits} ticks, with {grass.CountStripsSeen(scene.Camera)} strips of the field's own meadows on the screen: {fewestReacting}+ units flash or recoil and {fewestEffects}+ effects are drawn in every measured frame");
             }
 
             if (hasSigns)
@@ -637,7 +644,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The brawl's frames with the meadows' strips and without them, in turn, so whatever else the PC does meets both alike.
+        /// The brawl's frames with all the grass on the screen, planted and the field's own, and without any, in turn, so whatever
+        /// else the PC does meets both alike.
         /// </summary>
         private IEnumerator PrintGrassInTurns(List<int2> cells, NavGridView grid, PlantedMeadows meadows)
         {
@@ -648,6 +656,7 @@ namespace Pit.Tests.PlayMode
             meadows.Show(true);
             meadows.Sync();
             int strips = meadows.CountStripsSeen(_camera!);
+            int ownStrips = meadows.CountOwnStripsSeen(_camera!);
             Assert.That(strips, Is.GreaterThan(0), "the meadows are on the screen");
             for (int frame = 0; frame < WarmUpFrames || with.NeedsTickFrames() || without.NeedsTickFrames(); frame++)
             {
@@ -665,7 +674,7 @@ namespace Pit.Tests.PlayMode
             }
 
             meadows.Show(true);
-            TestContext.WriteLine($"[Perf] the brawl in two meadows of {meadows.CellCount} cells at {_width}x{_height} pixels and zoom {_camera!.orthographicSize}, {strips} of their strips on the screen, in turn with the grass: {with.TickSplit()}; {with.Counters()}; {Parts(with)}");
+            TestContext.WriteLine($"[Perf] the brawl in two meadows of {meadows.CellCount} cells at {_width}x{_height} pixels and zoom {_camera!.orthographicSize}, {strips} of their strips and {ownStrips} of the field's own meadows on the screen, in turn with all that grass: {with.TickSplit()}; {with.Counters()}; {Parts(with)}");
             TestContext.WriteLine($"[Perf] and without: {without.TickSplit()}; {without.Counters()}; {Parts(without)}");
             TestContext.WriteLine($"[Perf] the grass takes {with.TickFrameMs().Average() - without.TickFrameMs().Average():F2} ms of a tick frame, {with.OtherFrameMs().Average() - without.OtherFrameMs().Average():F2} ms of another, {with.RenderMs.Average() - without.RenderMs.Average():F2} ms of the camera render; draw calls {with.DrawCalls.Average():F0} with it and {without.DrawCalls.Average():F0} without, SetPass calls {with.SetPassCalls.Average():F0} and {without.SetPassCalls.Average():F0}");
         }
@@ -846,10 +855,11 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The reachable cell (every fourth on each axis) whose screen, all of it on the map, holds the most wall and decor tiles,
-        /// the sprites drawn one by one: the short tufts are not among them.
+        /// The fixed cell of this screen's aspect, checked: its screen, all of it on the map, holds nearly as many wall and decor tiles
+        /// (the sprites drawn one by one: the short tufts are not among them) as the fullest one over a reachable cell, every
+        /// fourth on each axis.
         /// </summary>
-        private int2 MostProps(LocationMap map, List<int2> reachable, int2 size, List<int2> offsets)
+        private int2 ManyProps(LocationMap map, List<int2> reachable, int2 size, List<int2> offsets)
         {
             var props = new bool[size.x, size.y];
             for (int y = 0; y < size.y; y++)
@@ -863,25 +873,22 @@ namespace Pit.Tests.PlayMode
 
             var low = new int2(offsets.Min(offset => offset.x), offsets.Min(offset => offset.y));
             var high = new int2(offsets.Max(offset => offset.x), offsets.Max(offset => offset.y));
-            var best = reachable[0];
-            int mostProps = -1;
-            foreach (var cell in reachable.Where(cell => cell.x % 4 == 0 && cell.y % 4 == 0))
-            {
-                if (math.any(cell + low < 0) || math.any(cell + high >= size))
-                {
-                    continue;
-                }
+            Assert.That(IsOnMap(_middle), Is.True, $"the whole screen over {_middle} is on the map");
+            int count = Count(_middle);
+            var fullest = reachable.Where(cell => cell.x % 4 == 0 && cell.y % 4 == 0 && IsOnMap(cell)).OrderByDescending(Count).First();
+            int most = Count(fullest);
+            Assert.That(count, Is.GreaterThanOrEqualTo(LeastPropShare * most), $"the screen over {_middle} is no longer among the field's fullest: it holds {count} wall and decor tiles, the one over {fullest} {most}. Put {fullest} into this fixture's constructor and measure what the times are compared with over that cell too");
+            return _middle;
 
-                int count = offsets.Count(offset => props[cell.x + offset.x, cell.y + offset.y]);
-                if (count > mostProps)
-                {
-                    mostProps = count;
-                    best = cell;
-                }
+            bool IsOnMap(int2 cell)
+            {
+                return math.all(cell + low >= 0) && math.all(cell + high < size);
             }
 
-            Assert.That(mostProps, Is.GreaterThanOrEqualTo(0), "a cell whose whole screen is on the map");
-            return best;
+            int Count(int2 cell)
+            {
+                return offsets.Count(offset => props[cell.x + offset.x, cell.y + offset.y]);
+            }
         }
 
         /// <summary>The living units of the location whose centers are on screen, at least <paramref name="margin"/> from its edges.</summary>

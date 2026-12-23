@@ -403,7 +403,13 @@ namespace Pit.Tests.PlayMode
         /// <summary>The short tufts of the watched location's map, or the hub's.</summary>
         public PaintedTufts Tufts()
         {
-            return new PaintedTufts(DrawnLocation().Map!);
+            return new PaintedTufts(PaintedMap());
+        }
+
+        /// <summary>The map of the watched location, or the hub's, as it is painted: the drawn one has lost its tufts and meadows.</summary>
+        public LocationMap PaintedMap()
+        {
+            return DrawnLocation().Map!;
         }
 
         private LocationAsset DrawnLocation()

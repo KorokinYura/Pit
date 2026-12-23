@@ -430,7 +430,7 @@ namespace Pit.Tests.PlayMode
         {
             _tiles.Tilemap.GetComponent<TilemapRenderer>().enabled = false;
             // One with another on each side of it on the sheet.
-            var clump = new MeadowPainter().FindTile("meadow_grass_high_tile").Clumps[3];
+            var clump = ((MapTile)_tiles.FindTile("meadow_grass_high_tile")).Clumps[3];
             var foot = (Vector3)(Vector2)_tiles.FootOf(0) / TilePhotographs.TexelsPerUnit;
             var asSprite = _tiles.Track(new GameObject("Sprite")).AddComponent<SpriteRenderer>();
             _tiles.Show(asSprite.gameObject);
