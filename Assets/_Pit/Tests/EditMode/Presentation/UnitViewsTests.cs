@@ -481,8 +481,8 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// The shadow and the bar carry a property block, which takes them out of the SRP Batcher, so the renderer merges the
-        /// shadows with each other and the bars with each other. Merging needs all of them alike: the block empty, the material
-        /// the sprites' own. The layers stay in the batcher. The merged draws themselves show only in a rendered frame's count (measurements.md).
+        /// shadows with each other and the bars with each other. Merging needs all of them alike: the block empty, one material
+        /// for every unit (not the layers', which sort among the plants). The layers stay in the batcher. The merged draws themselves show only in a rendered frame's count (measurements.md).
         /// </summary>
         [Test]
         public void ShadowAndBar_DrawnMerged_LayersBatched()
@@ -490,6 +490,8 @@ namespace Pit.Tests.Presentation
             var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
             DrawAtAlpha(1f);
             var block = new MaterialPropertyBlock();
+            var material = ViewFor(_hero).Shadow.sharedMaterial;
+            Assert.That(material, Is.Not.Null);
             foreach (var unit in new[] { _hero, rat })
             {
                 var view = ViewFor(unit);
@@ -500,7 +502,7 @@ namespace Pit.Tests.Presentation
                     Assert.That(renderer.HasPropertyBlock(), Is.True, renderer.name);
                     renderer.GetPropertyBlock(block);
                     Assert.That(block.isEmpty, Is.True, $"{renderer.name}: nothing of its own in the block");
-                    Assert.That(renderer.sharedMaterial, Is.SameAs(view.OwnMaterial), renderer.name);
+                    Assert.That(renderer.sharedMaterial, Is.SameAs(material), renderer.name);
                 }
 
                 foreach (var layer in view.Renderers)

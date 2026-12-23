@@ -56,6 +56,8 @@ namespace Pit.Presentation
             builder.Register<MapSurroundings>(Lifetime.Singleton);
             // The drawn map's props: built by MapView, read by the fade, the hub's pointer and the hover.
             builder.Register<PropIndex>(Lifetime.Singleton);
+            builder.Register<Wind>(Lifetime.Singleton);
+            builder.Register<SortedSpriteMaterial>(Lifetime.Singleton);
             builder.Register<MapView>(Lifetime.Singleton);
             builder.Register<TickClock>(Lifetime.Singleton);
             builder.Register<CombatEvents>(Lifetime.Singleton);

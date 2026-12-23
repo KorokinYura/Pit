@@ -69,6 +69,7 @@ namespace Pit.Tests.Presentation
             var arrow = OnlyArrow();
             AssertOver(arrow, Shooter, "the first frame: at the bow, not where the first step ended and not at the origin");
             Assert.That(arrow.GetComponentsInChildren<Renderer>(), Has.Length.EqualTo(1), "no shadow, bar or name");
+            Assert.That(SpriteOf(arrow).sharedMaterial, Is.SameAs(_stage.Rig.SortedSpriteMaterial.Material), "the units', with the tiles' shader");
             Assert.That(SpriteOf(arrow).transform.localPosition, Is.EqualTo(new Vector3(0f, _stage.Rig.Config.ProjectileHeight, 0f)), "a grid cell is one unit wide");
         }
 
@@ -347,7 +348,7 @@ namespace Pit.Tests.Presentation
             using var sim = new SimTestWorld(new BowContent().Create(), seed: 3);
             using var rig = new PresentationRig();
             using var frame = new PresentationFrame(sim, rig);
-            using var arrows = new ProjectileViews(sim.World, frame.Watched, frame.Projection, frame.Clock, rig.Scene, rig.Config, rig.Assets, rig.Destroyer);
+            using var arrows = new ProjectileViews(sim.World, frame.Watched, frame.Projection, frame.Clock, rig.Scene, rig.Config, rig.Assets, rig.SortedSpriteMaterial, rig.Destroyer);
             var hero = sim.Hire("hero", "warrior");
             sim.Equip(hero, BowContent.ShortBow, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
             var group = sim.CreateGroup(hero);
@@ -378,7 +379,7 @@ namespace Pit.Tests.Presentation
 
         private ProjectileViews NewViews(HitNumbersStage stage)
         {
-            return new ProjectileViews(stage.Sim.World, stage.Frame.Watched, stage.Frame.Projection, stage.Frame.Clock, stage.Rig.Scene, stage.Rig.Config, stage.Rig.Assets, stage.Rig.Destroyer);
+            return new ProjectileViews(stage.Sim.World, stage.Frame.Watched, stage.Frame.Projection, stage.Frame.Clock, stage.Rig.Scene, stage.Rig.Config, stage.Rig.Assets, stage.Rig.SortedSpriteMaterial, stage.Rig.Destroyer);
         }
 
         /// <summary>A frame <paramref name="seconds"/> after the last one, in the loop's order.</summary>

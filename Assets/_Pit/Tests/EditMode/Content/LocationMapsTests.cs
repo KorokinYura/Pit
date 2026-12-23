@@ -254,7 +254,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// How far the wind moves each pixel of a plant is a mask that comes with its sprite, over the same canvas, since the shader
-        /// reads both at one uv.
+        /// reads both at one uv. The sprite is its whole texture: the shader takes the texture's edge for the sprite's.
         /// </summary>
         [Test]
         public void Plants_HaveASwayMaskOfTheirSize()
@@ -267,6 +267,7 @@ namespace Pit.Tests.Content
                 Assert.That(texture, Is.Not.Null, tile.name);
                 Assert.That(texture.name, Is.EqualTo(tile.sprite.texture.name + "_sway"), $"{tile.name}: its own mask");
                 Assert.That(new Vector2(texture.width, texture.height), Is.EqualTo(tile.sprite.rect.size), tile.name);
+                Assert.That(tile.sprite.rect.size, Is.EqualTo(new Vector2(tile.sprite.texture.width, tile.sprite.texture.height)), $"{tile.name}: the sprite is its whole texture");
             }
         }
 

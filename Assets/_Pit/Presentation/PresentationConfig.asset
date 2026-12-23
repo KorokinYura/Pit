@@ -58,6 +58,7 @@ MonoBehaviour:
   PropFadeVisibleShare: 0.1
   PropFadeMinAlpha: 0.1
   PropFadeScreenMargin: 1
+  PlantMaterial: {fileID: 2100000, guid: ba9491a2ab578334da6ceb7dfd44f15f, type: 2}
   EdgeDarkness: {r: 0, g: 0, b: 0, a: 1}
   EdgeFade:
     serializedVersion: 2

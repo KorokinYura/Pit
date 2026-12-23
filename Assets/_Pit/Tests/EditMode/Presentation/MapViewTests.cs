@@ -39,7 +39,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _watched = new WatchedLocation(_sim.World);
             _props = new PropIndex();
-            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), _props);
+            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), _props, _rig.Wind);
         }
 
         [TearDown]
@@ -222,6 +222,71 @@ namespace Pit.Tests.Presentation
             Assert.That(drawn.enabled, Is.False);
             Assert.That(Asset("field").Map!.Zones.GetComponent<TilemapRenderer>().enabled, Is.True, "the prefab is left as painted");
             Assert.That(_map.Instance.Ground.GetComponent<TilemapRenderer>().enabled, Is.True, "the other layers are drawn");
+        }
+
+        [TestCase("hub")]
+        [TestCase("field")]
+        [TestCase("cellar")]
+        public void DrawnMap_WallsAndDecorUseThePlantMaterial(string locationKey)
+        {
+            DrawLocation(locationKey);
+
+            Assert.That(MaterialOf(_map.Instance!.Walls), Is.SameAs(_rig.Wind.PlantMaterial));
+            Assert.That(MaterialOf(_map.Instance.Decor), Is.SameAs(_rig.Wind.PlantMaterial));
+        }
+
+        [TestCase("hub")]
+        [TestCase("field")]
+        [TestCase("cellar")]
+        public void DrawnMap_GroundKeepsItsMaterial(string locationKey)
+        {
+            DrawLocation(locationKey);
+
+            var painted = MaterialOf(Asset(locationKey).Map!.Ground);
+            Assert.That(painted, Is.Not.SameAs(_rig.Wind.PlantMaterial));
+            foreach (var renderer in _map.Instance!.GetComponentsInChildren<TilemapRenderer>())
+            {
+                // The ground, its blends and a hall's walls: nothing but Walls and Decor sways.
+                if (renderer.gameObject != _map.Instance.Walls.gameObject && renderer.gameObject != _map.Instance.Decor.gameObject)
+                {
+                    Assert.That(renderer.sharedMaterial, Is.SameAs(painted), renderer.name);
+                }
+            }
+        }
+
+        [Test]
+        public void Prefab_KeepsItsMaterial()
+        {
+            DrawLocation("field");
+
+            var prefab = Asset("field").Map!;
+            Assert.That(MaterialOf(_map.Instance!.Walls), Is.Not.SameAs(MaterialOf(prefab.Walls)), "the drawn map has another");
+            Assert.That(MaterialOf(prefab.Walls), Is.SameAs(MaterialOf(prefab.Ground)));
+            Assert.That(MaterialOf(prefab.Decor), Is.SameAs(MaterialOf(prefab.Ground)));
+        }
+
+        [Test]
+        public void EdgePlants_UseThePlantMaterial()
+        {
+            DrawLocation("field");
+
+            var size = _watched.Size;
+            int past = 0;
+            foreach (var tilemap in _map.Instance!.GetComponentsInChildren<Tilemap>())
+            {
+                foreach (var cell in tilemap.cellBounds.allPositionsWithin)
+                {
+                    bool isPast = cell.x < 0 || cell.y < 0 || cell.x >= size.x || cell.y >= size.y;
+                    var sprite = isPast ? tilemap.GetSprite(cell) : null;
+                    if (sprite != null && sprite.GetSecondaryTextureCount() > 0)
+                    {
+                        past++;
+                        Assert.That(MaterialOf(tilemap), Is.SameAs(_rig.Wind.PlantMaterial), $"{sprite.name} at {cell} on {tilemap.name}");
+                    }
+                }
+            }
+
+            Assert.That(past, Is.GreaterThan(100), "a forest stands past the field");
         }
 
         [Test]
@@ -478,6 +543,27 @@ namespace Pit.Tests.Presentation
             _sim.Observe(group);
             _sim.Tick();
             return group;
+        }
+
+        /// <summary>Watches a location, or the hub without a group, and draws its map.</summary>
+        private void DrawLocation(string locationKey)
+        {
+            if (locationKey == "hub")
+            {
+                _sim.Tick();
+            }
+            else
+            {
+                SendAndWatch("a", locationKey);
+            }
+
+            Draw();
+            AssertDrawn(locationKey);
+        }
+
+        private Material MaterialOf(Tilemap tilemap)
+        {
+            return tilemap.GetComponent<TilemapRenderer>().sharedMaterial;
         }
 
         private void Draw()

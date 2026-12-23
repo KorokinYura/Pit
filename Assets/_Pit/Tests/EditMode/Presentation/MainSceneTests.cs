@@ -516,6 +516,18 @@ namespace Pit.Tests.Presentation
             Assert.That(config.EdgeShadeMaterial.color, Is.EqualTo(Color.white), "and nothing but those");
         }
 
+        /// <summary>The shipped wind's material: Pit's shader compiles, and instancing, which drew atlas tiles with other tiles' sprites, is off.</summary>
+        [Test]
+        public void PlantMaterial_DrawnByThePlantShader()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+
+            Assert.That(config.PlantMaterial, Is.SameAs(AssetDatabase.LoadAssetAtPath<Material>(PresentationRig.PlantMaterialPath)));
+            Assert.That(config.PlantMaterial.shader.name, Is.EqualTo("Pit/Plant"));
+            Assert.That(ShaderUtil.ShaderHasError(config.PlantMaterial.shader), Is.False);
+            Assert.That(config.PlantMaterial.enableInstancing, Is.False);
+        }
+
         /// <summary>
         /// On every shipped edge the darkness is whole a cell and a half before the depth, and the last row before that all but
         /// dark, so the ground ends in no line; the trees of the row before still show, so the strip isn't cut.

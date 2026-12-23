@@ -66,6 +66,8 @@ namespace Pit.Presentation
         [Tooltip("Props fade only over units on the screen or this close to it (screen tiles), so they are faded when the unit comes into view.")]
         [Min(0f)]
         public float PropFadeScreenMargin;
+        [Tooltip("Draws every map's Walls and Decor in play, so the wind bends the plants on them (Plant.shader); a prop without a sway mask stands still. The units and projectiles among them are drawn with it too, without wind. GPU instancing stays off. Play uses copies (Wind, SortedSpriteMaterial).")]
+        public Material PlantMaterial = null!;
 
         [Header("Past the map")]
         [Tooltip("The darkness every location's surroundings fade into, black; the main camera's background is the same color. A color near black but not black would come out coarse on the props (tile colors are a byte per channel in linear color).")]

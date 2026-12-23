@@ -18,6 +18,7 @@ namespace Pit.Presentation.Units
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
         private readonly IsoProjection _projection;
+        private readonly SortedSpriteMaterial _sortedMaterial;
         // Read once: every view gets one renderer per layer, named after it.
         private readonly UnitLayer[] _kinds;
         private readonly string[] _names;
@@ -27,11 +28,12 @@ namespace Pit.Presentation.Units
         // batcher refuses: with one, sprites of different textures were merged too and drawn with the wrong one.
         private readonly MaterialPropertyBlock _merged = new MaterialPropertyBlock();
 
-        public UnitViewFactory(PresentationScene scene, PresentationConfig config, IsoProjection projection)
+        public UnitViewFactory(PresentationScene scene, PresentationConfig config, IsoProjection projection, SortedSpriteMaterial sortedMaterial)
         {
             _scene = scene;
             _config = config;
             _projection = projection;
+            _sortedMaterial = sortedMaterial;
             _kinds = (UnitLayer[])Enum.GetValues(typeof(UnitLayer));
             _names = Array.ConvertAll(_kinds, kind => kind.ToString());
         }
@@ -62,6 +64,7 @@ namespace Pit.Presentation.Units
                 var renderer = CreateRenderer(_names[i], layers.transform, null, Color.white);
                 renderer.sortingLayerName = _config.UnitLayer;
                 renderer.spriteSortPoint = SpriteSortPoint.Pivot;
+                renderer.sharedMaterial = _sortedMaterial.Material;
                 renderer.enabled = layer == UnitLayer.Body;
                 renderers[(int)layer] = renderer;
             }
