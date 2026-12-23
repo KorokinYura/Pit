@@ -21,8 +21,8 @@ Content: `Assets/_Pit/Content/Locations/` (the map prefab in `Map`, the spawn zo
 
 ### Planned: meadows and wheat **[Yura, 2026-12-23]**
 
-- Tall grass grows in eight meadows on the field: four along the road, two in the wolves' clearings, two aside. **[Yura]** **[builder]** About 1,400 cells, only on grass and never beside a road or dirt. It is waist-high in patches in the middle of five of them; in the wolves' clearings it is knee-high only, so the wolves are seen.
-- The village gets one small meadow on its outskirts by the trees and a small wheat field. **[Yura]** **[builder]** The wheat grows in place of the garden beds by the mill, inside their fence; walk spots in both lead the walkers through, so they are trodden down here too.
+- Tall grass grows in eight meadows on the field: four along the road, two in the wolves' clearings, two aside. **[builder, Yura agreed 2026-12-23]** In some places it is waist-high, for variety. **[Yura]** **[builder]** About 1,400 cells, only on grass and never beside a road or dirt; neither the decor's share nor the short tufts' counts them. Five of the meadows have a waist-high patch; in the wolves' clearings the grass is knee-high only, so a fight there is easy to read.
+- The village gets one small meadow on its outskirts by the trees **[builder, Yura agreed 2026-12-23]** and a small wheat field **[Yura]**. **[builder]** The wheat grows in place of the garden beds by the mill, inside their fence; walk spots in both lead the walkers through, so they are trodden down here too.
 - Everybody walks through both freely; what the grass does is only a look (see interface and graphics, Planned: meadow grass and water).
 
 ### Planned: water **[Yura, 2026-12-22]**
