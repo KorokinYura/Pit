@@ -1,12 +1,13 @@
 """The hit effects (the visual pass, M2): weapon trails, the impact's star, blood, dust, the heal and a poison tick, in frames;
-the area effects (Plan 06 M6): the whirlwind's ring, the arrow that bursts and the burst of fire.
+the area effects (Plan 06 M6): Blade storm's ring, Cleave's sweep nine ways, the arrow that bursts and the burst of fire.
 
 Usage: python3 -I hit_effects.py <art root>   (writes into <art root>/Hits/ with hits.manifest.json; art/build.py runs
 every set)
 
 Each effect is one sheet, its frames left to right, drawn for a blow to the right (the game mirrors it). The pivot is the
-attacker's feet for a trail, the point that is hit for the star and the blood, the feet of the unit for dust, a heal and poison, and the center of
-the ground circle for an area.
+attacker's feet for a trail, the point that is hit for the star and the blood, the feet of the unit for dust, a heal and poison, the center of
+the ground circle for an area, and the feet of the one who sweeps for Cleave, which is drawn for the way it goes and not only
+to the right.
 """
 import json
 import os
@@ -27,7 +28,7 @@ HEAL_LIGHT, HEAL_DARK = (190, 255, 180), (90, 190, 90)
 POISON = ((218, 222, 92), (170, 178, 48), (114, 122, 36))
 # A ground circle of one tile's radius on the screen, half its width and half its height: a tile is a 64x32 diamond.
 TILE = (45.25, 22.6)
-KICKED = ((176, 158, 120), (139, 121, 87))   # the whirlwind's dust, over grass
+KICKED = ((176, 158, 120), (139, 121, 87))   # what a blade low over the ground kicks up, over grass
 WOOD = ((226, 188, 128), (168, 120, 72), (92, 60, 36))
 FEATHER = (228, 218, 194)
 # Fire from its hottest to its coolest, then the smoke it leaves.
@@ -51,6 +52,16 @@ class Sheet:
         if not (0 <= px < self.width and 0 <= py < self.height):
             raise ValueError(f"frame {frame}: a pixel at {x}, {y} falls outside {self.width}x{self.height}")
         self.frames[frame, py, px] = (*color, 255 * alpha)
+
+    def cropped(self):
+        """The same frames without the empty border they all share; the pivot stays inside, on its pixel."""
+        rows, cols = np.nonzero(self.frames[..., 3].any(axis=0))
+        foot = self.height - 1 - self.pivot[1]
+        top, bottom = min(rows.min(), foot), max(rows.max(), foot) + 1
+        first, last = min(cols.min(), self.pivot[0]), max(cols.max(), self.pivot[0]) + 1
+        sheet = Sheet(len(self.frames), int(last - first), int(bottom - top), (int(self.pivot[0] - first), int(bottom - 1 - foot)))
+        sheet.frames = self.frames[:, top:bottom, first:last]
+        return sheet
 
     def image(self):
         count = len(self.frames)
@@ -210,6 +221,57 @@ def ring():
     return sheet
 
 
+def sweep(way):
+    """Cleave: a blade swept clockwise through the quarter circle in front, low over the ground: the ring's bright front and
+    tail, with the lines the blade draws through the air nearer to the feet, and dust. The way is the middle of the quarter on
+    the screen: 0 straight up, then every 22.5 degrees clockwise, 4 to the right, 8 straight down. The quarter is one on the
+    ground, so on the screen it is wide and low upward and downward, narrow and tall to the side."""
+    reach, opening, behind_body = 2.3, 90, 9
+    screen = np.radians(90 - 22.5 * way)
+    middle = np.degrees(np.arctan2(np.sin(screen) / TILE[1], np.cos(screen) / TILE[0]))   # the same way on the ground
+    # Per frame: where the front stands (degrees from the quarter's first side), how long its tail is, how much of its width is
+    # left, and how much of its length tapers toward the front: nothing while the blade moves.
+    sweep_frames = ((48, 60, 1.0, 0.0), (90, 98, 1.0, 0.0), (90, 88, 0.8, 0.12), (90, 70, 0.55, 0.3), (90, 52, 0.36, 0.45),
+                    (90, 34, 0.22, 0.5))
+    # The lines behind the front: how far from the feet, how much of the tail they keep.
+    lines = ((1.62, 0.75), (1.22, 0.55), (0.84, 0.4))
+    left, right, down, up = 112, 112, 58, 62
+    sheet = Sheet(len(sweep_frames), left + right, down + up, (left, down))
+    rng = np.random.default_rng(80 + way)
+    for k in range(16):
+        angle, far = (k + rng.uniform(0.1, 0.9)) * opening / 16, reach * rng.uniform(0.84, 1.0)
+        start = 0 if angle < sweep_frames[0][0] else 1
+        turn = np.radians(middle + opening / 2 - angle)
+        color, side, rise = KICKED[k % 2], 2 if k % 3 else 1, rng.uniform(1.2, 2.4)
+        for age in range(start, start + 4):
+            x, y = np.cos(turn) * TILE[0] * far, np.sin(turn) * TILE[1] * far + rise * (age - start + 1)
+            if y > 0 and abs(x) < behind_body + 2:
+                continue
+            for ox in range(side):
+                for oy in range(side if age < start + 2 else 1):
+                    sheet.put(age, x + ox, y + oy, color)
+    for i, (front, length, wide, taper) in enumerate(sweep_frames):
+        fade = 1 if i < 4 else 0.75
+        for y in range(-down, up):
+            for x in range(-left, right):
+                gx, gy = (x + 0.5) / TILE[0], (y + 0.5) / TILE[1]
+                r = np.hypot(gx, gy)
+                angle = opening / 2 - (np.degrees(np.arctan2(gy, gx)) - middle + 180) % 360 + 180
+                t = 1 - (front - angle) / length
+                if r > reach or not 0 <= angle <= front or t < 0.06 or (y > 0 and abs(x) < behind_body):
+                    continue
+                swell = t ** 0.8 * (min(1.0, (1 - t) / taper) if taper else 1.0)
+                depth = (reach - r) / max(0.56 * wide * swell, 1e-6)
+                if depth < 1:
+                    is_core = depth < 0.45
+                    sheet.put(i, x, y, STEEL[0] if is_core else STEEL[1], (1.0 if is_core else 0.62) * fade)
+                elif i < 4:
+                    for far, kept in lines:
+                        if t > 1 - kept and 0 <= far - r < 0.07 * wide:
+                            sheet.put(i, x, y, STEEL[0], 0.5 * wide)
+    return sheet.cropped()
+
+
 def shock(sheet, frame, radius, thick, seed):
     """A ring that tears open over the ground: arcs with gaps between them, pointed at their ends (sizes in tiles)."""
     rng = np.random.default_rng(seed)
@@ -363,7 +425,8 @@ def sheets():
         "dust": burst(7, 14, DUST, 2.0, 8, (48, 24), (24, 6), back=0.5, fall=0.12),
         "heal": heal(),
         "poison": cloud(),
-        "whirlwind_ring": ring(),
+        "blade_storm_ring": ring(),
+        **{f"cleave_{way}": sweep(way) for way in range(9)},
         "arrow_burst": splinters(),
         "fire_burst": fire(),
     }
