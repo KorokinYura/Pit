@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and done (2026-12-21, PR #63). M3 detailed with Yura (2026-12-21) and done (2026-12-22, PR #66). M4 detailed with Yura and done (2026-12-22, PR #68). M5 detailed with Yura (2026-12-22), in progress. M6 to M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
+**Status:** approved by Yura (2026-12-20, plan PR #61, with M6 and M8). M1 done (2026-12-20, PR #62). M2 detailed with Yura (2026-12-20) and done (2026-12-21, PR #63). M3 detailed with Yura (2026-12-21) and done (2026-12-22, PR #66). M4 detailed with Yura and done (2026-12-22, PR #68). M5 detailed with Yura (2026-12-22), in progress (PR #75). M6 detailed (2026-12-23) on the builder's proposals, which wait for Yura's answer, in progress. M7 and M8 are outlines, each detailed with Yura before it starts (Yura, 2026-12-20). M6's skill upgrades and M8 (stun, knockback, charge) come from the roadmap's candidate list, not from this thread's answers: Yura's approval of the plan confirms them.
 
 **Goal:** The combat mechanics the classes of Plan 07 need, each tried in play on first versions of classes or the existing content: weapon and armor types with the skills tied to them, magic attack and magic defense, armor sets, skill levels, exclusive buffs, mana with regeneration and toggles, projectiles and bows, area and multi-hit attacks with skill upgrades, taunt, resurrection, and stun, knockback and charge.
 
@@ -810,24 +810,176 @@ The whole-PR review (architecture, design, performance, ui) on the milestone dif
 
 ---
 
-## M6 to M8 — outlines
+## M6 — area and multi-hit skills, skill upgrades, the elemental mage (detailed)
 
+Branch `plan06-m6-area`, on top of `plan06-m5-bows` until PR #75 merges (its later commits are merged in as they come). The builder's eleven proposals were put to Yura on 2026-12-23 (M6 thread); **until Yura answers they are the builder's**, and each task marks its rules **[builder, proposed to Yura 2026-12-23]** in `docs/design/`:
+
+1. Where it runs: both checkouts on Yura's PC are taken tonight, so the code of this milestone is written in a cloud session. It compiles the assemblies against the editor's own libraries, and its test run is the full EditMode suite on GitHub. Speed tests, PlayMode and the screenshot tour run on the PC at the milestone's end.
+2. Shapes: a circle around the user and a circle around the target. No cone.
+3. Walls don't stop an area, as they don't stop a melee hit or a group skill. It never hurts the user's own side. A skill may cap its targets; without a cap it hits all.
+4. Every enemy hit has its own damage roll, crit, effect chance and number.
+5. Whirlwind strikes everyone around the warrior; its damage percents stay. (Against three enemies 150% is 450% for the same mana: it becomes the warrior's strongest skill. Said to Yura; no balancing now.)
+6. Autobattle uses an area skill on one enemy too, as it does today. By hand it goes at the usual target; no aiming at the ground.
+7. Several hits: mana and cooldown are spent once, each hit rolls its own damage and crit. When the target is dead (out of range, gone) at a later hit, the rest is lost. New warrior skill: Double strike.
+8. Two upgrade passives: the warrior's gives Whirlwind a second spin, the archer's makes Power shot hurt the enemies near its target. Several upgrades of one skill add up.
+9. The elemental mage's first version (tavern, not a starter): a one-handed staff, cloth armor, Fireball: it flies to the target and bursts. When the target is gone on the way, it flies on to where the target last was and bursts there.
+10. **Against Yura's rule of 2026-12-20** ("only bows shoot"): the staff shoots a weak spark, physical damage as decided, since a mage on autobattle would walk into melee while Fireball cools down. Kept in one place (Task 6), so a "no" takes out one content field and one bake rule.
+11. Ice spikes stay with the mage in Plan 07.
+
+**[builder]** calls: enemies may have area skills by the rules, but no shipped one does. An area's hits come nearest first (ties by id), so a cap keeps the nearest. An upgrade works only while its passive's own requirements are met, counts from the swing's start like the skill's level, and has one level. The outline's third kind of upgrade, a damage percent, is left out until a class needs it. Upgrades of an area around the user (a wider Whirlwind) are refused for now, since its radius is its range. A basic attack has one hit and no area.
+
+**Review Focus for M6:**
+
+1. A target that dies, is recalled or falls between two hits of a swing, or while a bursting shot flies. → `MultiHitTests.TargetDiesAfterFirst_RestLost`, `BurstTests.TargetDies_BurstsWhereItLastWas`, `TargetRecalled_…`.
+2. A shooter dead or gone when its shot bursts: the burst must still know whose side it is on. → `BurstTests.ShooterDead_StillHurtsEnemiesOnly_NoReward`.
+3. A character that loops an area skill with nobody near, or whose nearest enemy leaves before the impact: it must not stand trying. → `CharacterAITests.Autobattle_AreaSkill_NobodyInRadius_WalksOn`, `AreaHitTests.NobodyLeftAtImpact_Wasted`.
+4. An upgrade's gear taken off, or the upgrade learned, in the middle of a swing. → `SkillUpgradeTests.LearnedMidSwing_CountsFromNext`, `RequirementUnmet_NoBonus`.
+5. A long multi-hit swing and orders: a move order or Recall between the hits. → `MultiHitTests.MoveOrderBetweenHits_CancelsRest`, `RecallBetweenHits_NoHit`.
+
+### Task 1: area hits in the simulation, and Whirlwind
+
+**Reviewers:** architecture, design, performance
+**Read:** design combat.md (Hits and damage, Hit timing, Autobattle), skills.md; guidelines systems, tick, movement, content, testing
+
+**Files:**
+- Create: `Sim/Combat/AreaHitEvent.cs`; `Tests/EditMode/Support/AreaContent.cs`, `Tests/EditMode/Combat/AreaHitTests.cs`.
+- Modify: `Sim/Content/SkillTarget.cs` (`EnemiesAround = 40`), `ContentAssets/SkillAsset.cs`, `ContentDefinitions.cs`, `ContentAssetConverter.cs`, `ContentBlob.cs`, `SkillContentBuilder.cs`, `Sim/Combat/SkillHits.cs`, `SkillExecutionSystem.cs`, `SkillImpactSystem.cs`, `Sim/AI/LoopedSkills.cs`, `EnemyDecisionSystem.cs`, `HandUseTarget.cs`, `UI/Common/ContentFacts.cs`, `SlotLooks.cs`, every other place that asks `Target == Enemy`.
+- Content: `whirlwind`: `Target` EnemiesAround, `Range` 1, its description ("Spins and strikes every enemy around.").
+- Test: also `Content/ContentBlobTests.cs`, `AI/CharacterAITests.cs`, `AI/EnemyTests.cs`, `AI/HandUseTests.cs`, `UI/ContentFactsTests.cs`.
+
+**Interfaces:**
+- Produces: `SkillTarget.EnemiesAround`: every living enemy of the user whose edge is within `Range` of the user's edge. `SkillAsset.AreaRadius` (float, tiles from the point of the hit to a body's edge, 0: no area) on a skill used on an `Enemy`: the hit lands on every enemy of the user around its target, the target included. `SkillAsset.MaxTargets` (int, 0: no cap) for both. Same names on `SkillDefinition` and `SkillBlob`; `SkillBlob.IsUsedOnEnemies` (Enemy or EnemiesAround) replaces the comparisons with `Enemy` that mean "an attack".
+- `SkillHits.CollectTargets` and `CollectStartTargets` take the `UnitSensor` (`Pit.Sim.Physics`); `SkillHits.CollectArea(float2 center, TeamKind userTeam, float radius, int maxTargets, UnitSensor sensor, ref NativeList<Entity> targets)`, nearest first. `EnemiesAround` with nobody in range gives `OutOfRange` at the start (nothing spent) and a wasted swing at the impact. The intent still names the target the AI or the hand picked: the view turns to it, the hit doesn't ask for it.
+- `AreaHitEvent : IComponentData { Entity Source; ContentId SkillId; int LocationIndex; float2 Position; }` with `SimEvent`: one for each area that lands, also when it hurts nobody (a burst on empty ground).
+- AI and hand use treat `EnemiesAround` as `Enemy`: the target is covered when it is within `Range`. `RejectLongEnemyReach` asks for `Range + AreaRadius`.
+- Bake: `AreaRadius` finite and ≥ 0, above 0 only on an active `Enemy` skill that is no toggle and nobody's basic attack; `MaxTargets` ≥ 0, above 0 only on a skill with an area; `EnemiesAround` needs `Range` > 0, no `ProjectileSpeed`, no heal and no mana restore, and may deal damage.
+- Tooltip: "Hits every enemy around" and "Radius 1" for `EnemiesAround`; "Hits every enemy within 1.5 of the target" for an area; "Up to 5 targets" with a cap.
+
+- [ ] **Step 1: Write the failing tests:** `AreaHitTests.Around_HitsEveryEnemyInRadius` (three in, one out), `Around_ReachIsEdgeToEdge`, `Around_NeverOwnSide`, `Around_AcrossWall_Hits`, `Around_OtherChosenTarget_StillHitsAll`, `NobodyInRadius_Refused_NothingSpent`, `NobodyLeftAtImpact_Wasted`, `AroundTarget_HitsTargetAndNeighbours`, `AroundTarget_FarFromUser_StillHit`, `EachTarget_RollsOwnDamageAndCrit`, `EachTarget_RollsOwnEffect`, `MaxTargets_KeepsNearest`, `Kills_AllCredited`, `AreaEvent_OncePerArea`, `EnemyAreaSkill_HitsCharacters`, `SameSeed_SameResult`; `Autobattle_AreaSkill_NobodyInRadius_WalksOn`, `Autobattle_Whirlwind_OneEnemy_Used`; `HandUse_AreaSkill_NobodyNear_SaysSo`; the bake refusals; the tooltip lines.
+- [ ] **Step 2:** Implement as above.
+- [ ] **Step 3:** The affected tests, the compile checks (PIT0001 to PIT0004) and `tools/format.ps1`'s rules clean.
+- [ ] **Step 4:** `docs/design/combat.md` (a new section, Area hits), `skills.md`, `interface-bars-and-panels.md`; `guidelines/content.md`, `systems.md`. Commit `feat: area hits`.
+
+### Task 2: shots that burst
+
+**Reviewers:** architecture, design, performance
+**Read:** design combat.md (Bows and ranged attacks, Area hits); guidelines systems, tick, testing
+
+**Files:**
+- Modify: `Sim/Combat/Projectile.cs`, `SkillImpactSystem.cs`, `ProjectileFlightSystem.cs`, `SkillContentBuilder.cs`, `Tests/EditMode/Support/SimStateHasher.cs`.
+- Test: `Tests/EditMode/Combat/BurstTests.cs` (new).
+
+**Interfaces:**
+- Consumes: Task 1's `CollectArea`, `AreaHitEvent`.
+- Produces: `Projectile.SourceTeam` (`TeamKind`), `AreaRadius` (float, fixed at the launch) and `TargetPlace` (`float2`, world: the target's center at the last look). A projectile with an area whose target is lost (dead, gone, fallen since) flies on to `TargetPlace` and bursts there; one without an area is destroyed as before. A burst is centered on the target (or the place) and hits by `CollectArea`; each hit's `ShotWay` points away from the center, the target's own along the flight.
+- The order of handling stays launch tick, shooter, target; a lost target has no id any more, so `Projectile.TargetId` (its `PersistentId`, taken at the launch) replaces the lookup.
+- The burst's damage is credited per target as a shot's is; an effect keeps the shooter as its source.
+
+- [ ] **Step 1: Write the failing tests:** `BurstTests.HitsEveryoneAroundTarget`, `NothingBeforeArrival`, `TargetDies_BurstsWhereItLastWas`, `TargetRecalled_BurstsWhereItLastWas`, `TargetRaisedSince_NotFollowed`, `LostTarget_NobodyThere_NoHit_EventStill`, `NoArea_TargetDies_StillGone`, `ShooterDead_StillHurtsEnemiesOnly_NoReward`, `TwoBurstsSameTick_Deterministic`, `ShotWay_AwayFromCenter`, `AreaOutsideShooterRange_StillHit`.
+- [ ] **Step 2:** Implement as above.
+- [ ] **Step 3:** As Task 1's Step 3.
+- [ ] **Step 4:** `docs/design/combat.md`; `guidelines/tick.md` if the order's words change. Commit `feat: shots that burst`.
+
+### Task 3: several hits in one use, and Double strike
+
+**Reviewers:** architecture, design, performance
+**Read:** design combat.md (Hit timing), skills.md (Skill levels), character-graphics.md (the attack clip); guidelines systems, content, testing
+
+**Files:**
+- Modify: `SkillAsset.cs`, `ContentDefinitions.cs`, `ContentAssetConverter.cs`, `ContentBlob.cs`, `SkillContentBuilder.cs`, `CombatComponents.cs` (`Swing.HitsLeft`), `SkillExecutionSystem.cs`, `SkillImpactSystem.cs`, `UI/Common/ContentFacts.cs`, `SimStateHasher.cs`.
+- Content: skill `double_strike`; `whirlwind`'s `HitIntervalTicks` 3 (for Task 4); the warrior's `Learnable`; the catalog.
+- Test: `Tests/EditMode/Combat/MultiHitTests.cs` (new), `Content/ContentBlobTests.cs`, `Presentation/` (the clip plays again), `UI/ContentFactsTests.cs`.
+
+**Interfaces:**
+- Produces: `SkillAsset.HitCount` (int, 1 by default, at most `ContentBlobBuilder.MaxHitCount` = 10) and `HitIntervalTicks` (ticks between two hits at a speed of 100, scaled as `ImpactTicks` is, never below 1 tick). `Swing.HitsLeft`: the hits after the next one. `SkillImpactSystem` lands a hit, and with hits left the swing goes on: `StartTick` = this tick, `ImpactTick` = this tick + the scaled interval, `HitsLeft` − 1, so the unit stands on and its attack clip plays again; a hit that reaches nobody ends the swing. Each hit uses the user's stats of its own tick, the level of the start. A shot with several hits launches one projectile a hit, each in its own tick, so the order key stays unique.
+- Bake: `HitCount` 1…`MaxHitCount`, above 1 only on an active skill used on enemies that is nobody's basic attack; `HitIntervalTicks` 0…`MaxImpactTicks`, at least 1 with a `HitCount` above 1.
+- `double_strike`: physical, `Enemy`, range 0.5, 2 hits of 100% (levels 2 and 3: 120%, 140%), interval 3, impact 4, cooldown 60, 8 mana, one- and two-handed swords and axes; learned at level 4 for 600 gold; levels 2 and 3 at character level 7 and 10 for 800 and 1600 gold. Placeholders.
+- Tooltip: "2 hits, each:" before the damage line's text, on one line: "2 hits, each 100% of physical attack".
+
+- [ ] **Step 1: Write the failing tests:** `MultiHitTests.TwoHits_IntervalApart`, `ManaAndCooldown_SpentOnce`, `EachHit_RollsOwn`, `TargetDiesAfterFirst_RestLost`, `TargetWalksOut_RestLost`, `MoveOrderBetweenHits_CancelsRest`, `RecallBetweenHits_NoHit`, `UserDiesBetweenHits_NoHit`, `Interval_ShortenedByAttackSpeed_AtLeastOneTick`, `AreaSkill_SecondHit_CollectsAgain`, `Shot_LaunchesOnePerHit`, `Unit_StandsAndStartsNothing_UntilLastHit`, `RaiseMidSwing_KeepsLevel`, `SameSeed_SameResult`; `UnitAnimatorTests.SecondHit_PlaysAttackAgain`; `ItemContentTests` or a class test: `Warrior_LearnsDoubleStrike`; the bake refusals; the tooltip.
+- [ ] **Step 2:** Implement as above.
+- [ ] **Step 3:** As Task 1's Step 3.
+- [ ] **Step 4:** `docs/design/combat.md` (Hit timing), `skills.md`; `guidelines/content.md`. Commit `feat: skills with several hits`.
+
+### Task 4: upgrade passives
+
+**Reviewers:** architecture, design, performance, ui
+**Read:** design skills.md (Kinds, Weapon skills, Planned: skill upgrades), interface-bars-and-panels.md (What a skill … gives), interface-character-windows.md (Skills); guidelines systems, content, presentation-rules, testing
+
+**Files:**
+- Create: `Sim/Skills/SkillUpgrades.cs`, `Sim/Skills/SkillBonus.cs`.
+- Modify: `SkillAsset.cs`, `ContentDefinitions.cs`, `ContentAssetConverter.cs`, `ContentBlob.cs`, `SkillContentBuilder.cs`, `CombatComponents.cs` (`Swing.ExtraAreaRadius`), `SkillExecutionSystem.cs`, `SkillImpactSystem.cs`, `UI/Common/ContentFacts.cs`, `SkillTooltip.cs`, `SkillUser.cs`, `SkillUseCheck.cs`.
+- Content: passives `second_spin` (warrior; Whirlwind +1 hit; level 8, 1500 gold) and `bursting_shot` (archer; Power shot +1 tile of area; level 6, 1000 gold), category Class; the catalog. `power_shot` gets no area of its own.
+- Test: `Tests/EditMode/Skills/SkillUpgradeTests.cs` (new), `Content/ContentBlobTests.cs`, `UI/ContentFactsTests.cs`, `UI/SkillsWindow…`.
+
+**Interfaces:**
+- Consumes: Task 1's `AreaRadius`, Task 2's `Projectile.AreaRadius`, Task 3's `HitCount`, `Swing.HitsLeft`.
+- Produces: `SkillAsset.UpgradedSkill` (a `SkillAsset`), `ExtraHits` (int), `ExtraAreaRadius` (float), a passive only; on `SkillBlob` `UpgradedSkillId`, `ExtraHits`, `ExtraAreaRadius`. `struct SkillBonus { int Hits; float AreaRadius; }`. `struct SkillUpgrades` (lookups in `OnCreate`, `Update` like `SkillLevels`): `SkillBonus Of(Entity user, ref SkillBlob skill, BlobAssetReference<ContentBlob> content)`, the sum over the user's `KnownSkill`s that upgrade the skill and whose `SkillRequirements` are met; an enemy has none. `SkillExecutionSystem` asks it once, when the swing starts: `Swing.HitsLeft` = `HitCount` + `Hits` − 1, `Swing.ExtraAreaRadius`.
+- Bake: an upgrade names a known active skill that is used on enemies, nobody's basic attack and no toggle; it gives extra hits, extra area or both, never below 0; at most `MaxHitCount` in all with every upgrade of the skill added; extra hits need the skill's `HitIntervalTicks` ≥ 1; extra area only on an `Enemy` skill. An upgrade passive has no `Raises`.
+- Tooltips: the passive's, "Whirlwind: 1 more hit", "Power shot: also hits enemies within 1 of the target". The upgraded skill's own lines count the character's working upgrades where the tooltip knows the character (`SkillUser`), as a shot's range does; the content's values elsewhere.
+
+- [ ] **Step 1: Write the failing tests:** `SkillUpgradeTests.ExtraHit_WhirlwindTwice`, `ExtraArea_PowerShotBursts`, `ExtraArea_TargetDies_FliesOn`, `TwoUpgrades_AddUp`, `RequirementUnmet_NoBonus`, `LearnedMidSwing_CountsFromNext`, `NotKnown_NoBonus`, `OtherSkill_Unchanged`, `Enemy_NoBonus`; `ShippedUpgrades` (content); the bake refusals; `ContentFactsTests.Upgrade_NamesItsSkill`, `UpgradedSkill_ShowsWorkingUpgrades`, `UpgradedSkill_GearOff_ShowsOwn`.
+- [ ] **Step 2:** Implement as above. The name in the passive's line is the skill's display name, from `ContentAssetIndex`, as the windows have it.
+- [ ] **Step 3:** As Task 1's Step 3.
+- [ ] **Step 4:** `docs/design/skills.md` (the planned section becomes built), the interface files; `guidelines/content.md`. Commit `feat: skill upgrades`.
+
+### Task 5: areas on the screen
+
+**Reviewers:** architecture, performance
+**Read:** design interface-and-graphics.md (effects), character-graphics.md; architecture presentation-units-and-world.md, art-pipeline.md; guidelines presentation-rules, performance-tests, testing
+
+**Files:**
+- Modify: `SkillAsset.cs` (`SpriteClip AreaClip`, presentation only), `Presentation/ContentAssetIndex.cs`, `Hits/CombatEvents.cs` (`Areas`), `Hits/HitEffects.cs`, `Hits/HitWays.cs` if the burst's way needs it, `Performance/StressTests.cs`, `Tests/PlayMode/ScreenshotTour.cs`.
+- Content: `whirlwind` and `power_shot` get their `AreaClip` from the art of Task 7 (its PNGs imported here).
+- Test: `Presentation/HitEffectsTests.cs`, `Content/HitArtImportTests.cs`.
+
+**Interfaces:**
+- Consumes: Task 1's `AreaHitEvent`.
+- Produces: `HitEffects` plays the skill's `AreaClip` once at each area event's place, on the ground, in the light layer below the stars, counted under `HitEffectMax`; an attacker with an area of its own clip this tick has no weapon trail (the ring is its trail). A skill without a clip shows none. No allocation once warm.
+- `StressTests`: `WalledLocations_500Units_Whirlwinds_TickUnderCeiling` (the crowd with an area skill looped on every tank) under `TickCeilingMs`, `HitEffects_50Areas_SyncUnderCeiling` under `ViewSyncCeilingMs`. Run on the PC at the milestone's end.
+
+- [ ] **Step 1: Write the failing tests:** `Area_ClipAtItsPlace`, `Area_NobodyHit_StillShown`, `AreaAttacker_NoTrail`, `Area_NoClip_TrailStays`, `Area_OtherLocation_NotShown`, `EveryAreaSkill_HasAClip` (shipped content, skills an upgrade gives an area included); the two stress cases.
+- [ ] **Step 2:** Implement as above; the tour gains `47-whirlwind` and `48-burst`.
+- [ ] **Step 3:** As Task 1's Step 3.
+- [ ] **Step 4:** `docs/design/interface-and-graphics.md`, `presentation-units-and-world.md`, `guidelines/testing.md`. Commit `feat: area effects on the screen`.
+
+### Task 6: the elemental mage's first version
+
+**Reviewers:** architecture, design, ui
+**Read:** design characters-and-progression.md (Classes, First versions of classes), combat.md (Bows and ranged attacks), items-and-enhancement.md, interface-village-windows.md (The tavern window), interface-bars-and-panels.md; guidelines content, testing
+
+**Files:**
+- Modify: `SkillAsset.cs` (`string ShotText`, presentation only, required with a `ProjectileSpeed`), `ContentAssetIndex.cs`, `ContentFacts.cs`, `ItemContentBuilder.cs`.
+- Content: class `elemental_mage` (not a starter; 70 health +7, 8 attack +1, 16 magic attack +2, 2 defense +1, 2 magic defense +1, 120 mana +6, the warrior's crits, body and look; basic attack `slash`; `StartingGear` `wooden_staff`, `cloth_armor`). Skills `fireball` (from the start; range 6, 200/230/260% magic, kind magic, speed 9, area 1.5, 15 mana, cooldown 80, impact 5, both staff types; levels 2 and 3 at character level 4 and 7 for 400 and 1000 gold) and `staff_spark` (range 5, 100% physical, cooldown 20, impact 4, speed 10). Item `wooden_staff` (one-handed staff, rank 0, 300 gold, +4 magic attack, `BasicAttack` `staff_spark`), in `general_store`. The bows' and shots' `ShotText`. The catalog.
+- Test: `Integration/MageTests.cs` (new), `Content/ItemContentTests.cs`, `Content/ContentBlobTests.cs`, `UI/ContentFactsTests.cs`, `UI/Tavern/TavernControllerTests.cs`.
+
+**Interfaces:**
+- Consumes: Tasks 1, 2, 5.
+- `ShotText`: "Shoots an arrow", "Throws a ball of fire", "Shoots a spark": the first line of a shot's tooltip and the start of the weapon card's line ("Shoots a spark: 100% of physical attack, range 5, every 2 s"), instead of the arrow words in `ContentFacts`.
+- Bake: a staff may name a `BasicAttack` and need not (a bow must); the rest as for a bow.
+
+- [ ] **Step 1: Write the failing tests:** `MageContent` (gear, skills, needs), `Mage_NotAStarter`, `Hire_Mage_FireballLooped`, `Autobattle_Mage_FireballThenSparks_KeepsDistance`, `Fireball_BurstsOnAPack`, `Fireball_WithoutStaff_Skipped`, `StaffWithoutBasicAttack_ClassAttack`, `EveryShot_HasItsWords`, `Tavern_ListsMage`, `Mage_Farms` (integration).
+- [ ] **Step 2:** Implement as above; the tour gains `49-mage-fireball`.
+- [ ] **Step 3:** As Task 1's Step 3.
+- [ ] **Step 4:** `docs/design/` (characters, combat's bows, items, skills, character-graphics). Commit `feat: the elemental mage's first version`.
+
+### Task 7: the art (cloud)
+
+**Reviewers:** none of its own; the imports are reviewed with Tasks 5 and 6.
+
+Runs first, on `plan06-m6-area-art`, by the repo's scripts and the skill `pit-pixel-art`. Projectiles (pivot in the middle, pointing right): `fireball`, `spark`. Effects, sheets of frames like `hits`: `whirlwind_ring` (a flat ring around the feet, for a radius of 1.3 tiles from the center), `arrow_burst` (1 tile), `fire_burst` (1.5 tiles), each an ellipse of the isometric ground. Gear sheet: `wooden_staff`, all clips. Icons 32×32: `wooden_staff`, `double_strike`, `second_spin`, `bursting_shot`, `fireball`, and the class icon `elemental_mage`.
+
+### M6 end
+
+As M5's: the whole-PR review (architecture, design, performance, ui), its fixes as `fix: milestone review findings`; on the PC, when it is free: the full EditMode and PlayMode suites, the speed tests, the tour; the Status line, `roadmap.md` and the design README last; Yura's go before merge, after M5's PR.
+
+---
+
+## M7 and M8 — outlines
 
 Each is detailed with Yura before it starts (Yura, 2026-12-20): the questions below are asked then, the answers recorded in `docs/design/`, and the milestone's tasks written into this file. The task lists are a first cut.
 
-### M6 — area and multi-hit attacks, skill upgrades
-
-- Tasks (first cut): (1) area targets in `SkillHits`: around the user or around the target, with a radius and an optional cap on targets, walls blocking as for group skills. (2) Multi-hit: a hit count with an interval, each hit rolled on its own. (3) Upgrade passives: a passive that names an active skill and adds hits, radius or damage percent to it. (4) The elemental mage's first version (in the tavern) with an area spell, or the ice spikes on projectiles.
-- Real content: Whirlwind made an area attack around the warrior (its description already promises it); a two-hit skill; one upgrade passive.
-- To ask: the area shapes needed (circle around the user, around the target; a cone?), whether area hits can crit and show one number each, whether the ice spikes come here or with the mage in Plan 07.
-
-From M5: projectiles are handled in the order launch tick, shooter, target; two hits of one swing on one target need one more key (the hit's index), else their rolls depend on chunk order.
-
-Also from M5, for the first projectile that is not a bow's arrow:
-
-- The skill tooltip says "Shoots an arrow" for every shot (`ContentFacts`): a spell needs its own words.
-- The launch (`Launch` and its archetype) is private to `SkillImpactSystem`. A buff that launches spikes needs the same code: move it to one shared struct, and let the tests that build a projectile by hand (`GameScenes`, `StressTests`, `ProjectileViewsTests`) use it.
-- A projectile hits only its target and is dropped when that target falls. One that hits an area has to collect by point, team and location, with the team fixed at the launch: `SkillHits.CollectTargets` reads a living user, and the shooter may be gone.
+From M5, for the first buff that launches projectiles (the ice spikes, Plan 07): the launch (`Launch` and its archetype) is private to `SkillImpactSystem`. Move it to one shared struct, and let the tests that build a projectile by hand (`GameScenes`, `StressTests`, `ProjectileViewsTests`) use it.
 
 ### M7 — taunt and resurrection
 
