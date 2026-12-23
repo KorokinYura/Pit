@@ -6,7 +6,7 @@ namespace Pit.Presentation.Loot
 {
     /// <summary>
     /// Builds the names on the field under the view root, the ground items' (<see cref="LootLabels"/>) and that of the body a
-    /// press would raise (<see cref="Units.RaiseHighlight"/>), each a text on its plate, and writes them. Everything in a label
+    /// click would raise (<see cref="Units.AimedUnitHighlight"/>), each a text on its plate, and writes them. Everything in a label
     /// is measured in font pixels; its root's scale is an em of the font. Owns the plates' one runtime sprite.
     /// </summary>
     public sealed class FieldLabelFactory : IDisposable

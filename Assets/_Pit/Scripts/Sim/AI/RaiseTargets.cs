@@ -90,9 +90,9 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Whom a use by hand raises: the member the player pointed at while its body can be raised and lies in the skill's range,
-        /// raised by another already or not; else the nearest body in range that nobody raises, and with each of them being raised
-        /// the nearest of those (ties by PersistentId). Entity.Null with none in range.
+        /// Whom a use by hand raises. A unit the player named is binding: that member while its body can be raised and lies in the
+        /// skill's range, raised by another already or not, else nobody. With none named the nearest body in range that nobody
+        /// raises, and with each of them being raised the nearest of those (ties by PersistentId). Entity.Null for nobody.
         /// </summary>
         public Entity PickByHand(Entity character, in SkillAim aim, ref SkillBlob skill, ref DecisionContext context)
         {
@@ -102,7 +102,7 @@ namespace Pit.Sim.AI
                 return Entity.Null;
             }
 
-            var aimedMember = aim.Kind == AimKind.Unit ? aim.Unit : Entity.Null;
+            bool isNamed = aim.Kind == AimKind.Unit;
             var reach = context.ReachOf(character, ref skill);
             var body = context.Body(character);
             var members = context.GroupEntries[group];
@@ -112,12 +112,17 @@ namespace Pit.Sim.AI
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
+                if (isNamed && member != aim.Unit)
+                {
+                    continue;
+                }
+
                 if (!context.FallenReach.TryFindPlace(member, context.LocationIndex, out var place) || !reach.IsInRange(body, new UnitBody(place, 0f)))
                 {
                     continue;
                 }
 
-                if (member == aimedMember)
+                if (isNamed)
                 {
                     return member;
                 }

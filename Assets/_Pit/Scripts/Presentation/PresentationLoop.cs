@@ -41,7 +41,7 @@ namespace Pit.Presentation
         private readonly SearchRadiusEdits _radiusEdits;
         private readonly Selection _selection;
         private readonly Aiming _aiming;
-        private readonly RaiseHighlight _raiseHighlight;
+        private readonly AimedUnitHighlight _unitHighlight;
         private readonly PathLines _paths;
         private readonly AimShape _aimShape;
         private readonly RosterReader _roster;
@@ -49,7 +49,7 @@ namespace Pit.Presentation
         private readonly CameraRig _camera;
         private readonly CameraShake _shake;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, RaiseHighlight raiseHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, CameraRig camera, CameraShake shake)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, CameraRig camera, CameraShake shake)
         {
             _screen = screen;
             _watched = watched;
@@ -73,7 +73,7 @@ namespace Pit.Presentation
             _radiusEdits = radiusEdits;
             _selection = selection;
             _aiming = aiming;
-            _raiseHighlight = raiseHighlight;
+            _unitHighlight = unitHighlight;
             _paths = paths;
             _aimShape = aimShape;
             _roster = roster;
@@ -119,8 +119,8 @@ namespace Pit.Presentation
             _selection.Sync();
             // Off once its character isn't the selected one, before it is drawn and before the bottom bar reads its keys.
             _aiming.Sync();
-            // By the selected character, and after the unit views: the outline copies the frames they just got.
-            _raiseHighlight.Sync();
+            // By the aiming just checked, and after the unit views: the outline copies the frames they just got.
+            _unitHighlight.Sync();
             // After the unit views (their drawn feet) and the selection (whose line stands out).
             _paths.Sync();
             // Under the cursor by the camera's last place: Cinemachine moves the camera only after this loop, in LateUpdate.

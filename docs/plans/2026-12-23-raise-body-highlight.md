@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`.
 
-**Status:** agreed with Yura (2026-12-23). Task 1 is built (PR #86, not merged). Yura saw its pictures and changed it the same day: a yellow outline instead of the light (Task 2), and the skill or the scroll is pressed first, the body picked after it (Task 3). Where they differ, Tasks 2 and 3 replace what Task 1 and the Decisions say. The same choice of a target for skills on one enemy and for the heal is a PR of its own after this one.
+**Status:** agreed with Yura (2026-12-23). Task 1 is built (PR #86, not merged). Yura saw its pictures and changed it the same day: a yellow outline instead of the light (Task 2), and the skill or the scroll is pressed first, the body picked after it (Task 3); both are built. Where they differ, Tasks 2 and 3 replace what Task 1 and the Decisions say. The same choice of a target for skills on one enemy and for the heal is a PR of its own after this one.
 
 **Goal:** before the player presses the key of a resurrection or its scroll, the game shows whom the press raises, and two bodies side by side can be told apart by the cursor.
 
@@ -67,13 +67,13 @@ Reviewers: architecture, ui, performance; design for the doc.
 
 Decisions **[builder]**:
 
-- **The outline** is copies of the view's visible layers in one flat color, moved one art pixel each way (rounded to whole screen pixels, at least one: at the default zoom an art pixel is 0.7 of one, and the line dropped out), under all the layers of the view. Copies, not a shader over the figure: the tight mesh has no room for an outline, and copies of all layers together give the gear and the body one common outline. The figure keeps its own colors, and a hit's flash and the outline don't touch each other.
+- **The outline** is copies of the view's visible layers in one flat color, moved one art pixel each way (rounded up to whole screen pixels: at the default zoom an art pixel is 0.7 of one, and the line dropped out; at the closest it is 1.4, and one screen pixel was thinner than the art's own), under all the layers of the view. Copies, not a shader over the figure: the tight mesh has no room for an outline, and copies of all layers together give the gear and the body one common outline. The figure keeps its own colors, and a hit's flash and the outline don't touch each other.
 - **One aiming, two kinds.** A skill on a place is aimed as before. A skill on a unit goes through the same `Aiming`: one at a time, the slot's frame, the right click, `Esc` and every ending are the same.
 - **Only the pressed slot counts**: its reach, not the longest on the bar. `RaiseReach`'s walk over the bar goes.
-- **A named target is binding.** A use by hand waits for the swing to end. If the named member can't be raised or reached by then, the use is refused with a reason and spends no mana, cooldown or item; no other body is taken in its place. A use that names nobody takes the nearest, as before.
+- **A named target is binding.** A use by hand waits for the swing to end. If the named member can't be raised or reached by then, the use is refused with a reason (one for too far, one for getting up or gone) and spends no mana, cooldown or item; no other body is taken in its place. A use that names nobody takes the nearest, as before.
 - **A click that names nobody in reach** (the ground, another unit, a body out of range) sends nothing, says why, and the aiming goes on, as on a red place.
-- **The same slot again** names the body under the cursor if this slot can reach it, else nobody, and is used at once. Over the UI it names nobody, so a second click on the slot works too.
-- **With no body of the group lying here** the press doesn't aim: it is sent, and the simulation says that there is nobody to raise.
+- **The same slot again** names the body under the cursor if this slot can reach it, and is used at once. On a body it can't raise it refuses as a click there does. Over the ground, anybody standing and the UI it names nobody and the nearest is raised, so a second click on the slot works too.
+- **With no body of the group lying here** the press doesn't aim: it is sent, and the simulation says that there is nobody to raise. When the last body gets up or is gone meanwhile, the aiming ends and the line above the bar says so.
 
 ### Task 2: The yellow outline
 
@@ -85,7 +85,7 @@ Decisions **[builder]**:
 
 **Requirements:** the copies follow the frame, the mirroring, the hidden layers, the alpha and the recoil of the layers they copy; they sort inside the view's own sorting group under the body, so a prop in front covers them too; they are gone before the view goes to its pool or is destroyed; a frame in which nothing changed writes nothing and allocates nothing. Four directions; eight only if the picture shows broken corners.
 
-- [ ] **Step 1: failing tests**, `UnitOutlineTests`: one copy per direction and visible layer, one art pixel out in whole screen pixels, at least one, at zooms 3, 6 and 12; one flat color whatever the layer's tint; under every layer; the next frame's sprite and a mirrored view followed; a gear layer shown or hidden meanwhile; a view with only a body layer; another view shown takes the copies over; `Hide` leaves the view as it was; the view destroyed while outlined; an unchanged frame allocates nothing. `RaiseHighlightTests` changes to the outline: the body keeps its own material, also during a flash.
+- [ ] **Step 1: failing tests**, `UnitOutlineTests`: one copy per direction and visible layer, one art pixel out, rounded up to whole screen pixels, at zooms 3, 6 and 12; one flat color whatever the layer's tint; under every layer; the next frame's sprite and a mirrored view followed; a gear layer shown or hidden meanwhile; a view with only a body layer; another view shown takes the copies over; `Hide` leaves the view as it was; the view destroyed while outlined; an unchanged frame allocates nothing. `RaiseHighlightTests` changes to the outline: the body keeps its own material, also during a flash.
 - [ ] **Step 2:** implement; green when Unity is free; `tools/format.ps1`; no analyzer warnings.
 - [ ] **Step 3:** docs, then one commit.
 
@@ -104,7 +104,7 @@ Reviewers: architecture, ui, performance.
 
 - [ ] **Step 1: failing tests**
   - Simulation: a named member that got up, was raised by another use or left the range during the swing: refused with the reason, no mana, cooldown or item spent, and the nearer body beside it not raised; a named member in range raised although another is nearer; nobody named: the nearest, as before.
-  - Aiming and bar: the first press of the skill and of the scroll starts the aiming and sends nothing; a left click on a body in reach raises that one and ends the aiming; a click on the ground, on a living unit and on a body out of range sends nothing, gives no walk, attack or selection, says why and keeps the aiming; the right click and `Esc` call it off; the second press takes the body under the cursor, else nobody, also over the UI; with no body lying here the first press is sent; the last scroll used up elsewhere ends the aiming; a place skill pressed meanwhile takes the aiming over, and back; Fireball and Cleave as before.
+  - Aiming and bar: the first press of the skill and of the scroll starts the aiming and sends nothing; a left click on a body in reach raises that one and ends the aiming; a click on the ground, on a living unit and on a body out of range sends nothing, gives no walk, attack or selection, says why and keeps the aiming; the right click and `Esc` call it off; the second press takes the body under the cursor, refuses on one it can't raise, and else names nobody, also over the UI; the last body gone ends the aiming; with no body lying here the first press is sent; the last scroll used up elsewhere ends the aiming; a place skill pressed meanwhile takes the aiming over, and back; Fireball and Cleave as before.
   - Highlight: nothing before the press; the outline and the name on the body this slot reaches; with the skill and the scroll on the bar a body between the reaches is outlined for the skill and not for the scroll; gone when the aiming ends.
   - The outlined member is the one a real click raises, at both edges of each reach.
   - `ReadOnlyPresentationTests`: the reader joins.

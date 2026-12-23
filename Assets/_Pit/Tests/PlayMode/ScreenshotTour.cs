@@ -744,7 +744,8 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// Two dead members side by side, the front one's frame over the other's figure, and the cursor on the one behind, then
-        /// on the front one: each is outlined and named, since the hero, a healer on manual control, could raise it. Then the one
+        /// on the front one: each is outlined and named, since the hero, a healer on manual control, aims its resurrection,
+        /// whose reach is a ring around it. Then the one
         /// behind again at the default zoom, an item beside it, with Alt held: its name among the loot's; and from as far as the
         /// camera goes. The front one lies mirrored. Staged as
         /// <see cref="Areas"/>, the camera as close as it goes before; the hero is put back after, the two and the item are
@@ -770,14 +771,18 @@ namespace Pit.Tests.PlayMode
             entityManager.SetComponentData(hero, new Control { Mode = ControlMode.Manual });
             var front = LayDeadMember(hero, "In front", OnScreen(0.9f, -0.2f));
             var behind = LayDeadMember(hero, "Behind", OnScreen(1.1f, 0.4f));
+            SetMana(hero, 100);
+            // An earlier stop may have used the skill.
+            entityManager.GetBuffer<SkillCooldown>(hero).Clear();
             yield return _game.NextTick();
             yield return Frames(2);
             Assert.That(_game.Container.Resolve<Bodies>().TryGetViewOf(front, out var frontView), Is.True, "its body is drawn");
             _game.Container.Resolve<UnitAnimator>().Lie(frontView!, Facing.Left, isFalling: false, Time.time);
+            int slot = AimToRaise(hero);
 
-            yield return PointAtBody(behind);
+            yield return PointAtBody(hero, slot, behind);
             Shoot("76-body-raise-behind");
-            yield return PointAtBody(front);
+            yield return PointAtBody(hero, slot, front);
             Shoot("77-body-raise-front");
 
             var rig = _game.Container.Resolve<CameraRig>();
@@ -796,7 +801,7 @@ namespace Pit.Tests.PlayMode
                 }
             };
             yield return HoldAlt();
-            yield return PointAtBody(behind);
+            yield return PointAtBody(hero, slot, behind);
             Assert.That(LootNames(), Is.GreaterThanOrEqualTo(2), "the item's name and the body's");
             Shoot("78-body-raise-loot-names");
             InputSystem.QueueStateEvent(_keyboard!.Device, new KeyboardState());
@@ -804,7 +809,7 @@ namespace Pit.Tests.PlayMode
 
             rig.Zoom((config.MaxZoom - rig.CurrentZoom) / config.ZoomStep);
             yield return Step(SettleSeconds);
-            yield return PointAtBody(behind);
+            yield return PointAtBody(hero, slot, behind);
             Shoot("79-body-raise-far");
         }
 
@@ -1823,20 +1828,35 @@ namespace Pit.Tests.PlayMode
             Assert.That(_game.Container.Resolve<FieldDetails>().IsShown, Is.True, "Alt shows the details");
         }
 
+        /// <summary>The hero aims its resurrection as the first press of its slot does; returns the slot. It must be ready and paid for.</summary>
+        private int AimToRaise(Entity hero)
+        {
+            var (_, _, resurrection) = HealerSkillsOf(hero);
+            var bar = _game.World.EntityManager.GetBuffer<SkillBarSlot>(hero, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
+            int slot = Array.FindIndex(bar, filled => filled.SkillId == resurrection);
+            Assert.That(slot, Is.GreaterThanOrEqualTo(0), "the skill is on the bar");
+            var aiming = _game.Container.Resolve<Aiming>();
+            Assert.That(aiming.IsAimed(bar[slot]), Is.True, "a body lies here to point at");
+            aiming.Begin(hero, slot, bar[slot]);
+            return slot;
+        }
+
         /// <summary>
         /// The cursor on a dead member's drawn body, which is outlined. As in <see cref="Aim"/> the picture is taken before the next
         /// frame draws, in which the mouse, wherever it is, moves the cursor.
         /// </summary>
-        private IEnumerator PointAtBody(Entity member)
+        /// <param name="slot">The aimed slot that raises (<see cref="AimToRaise"/>).</param>
+        private IEnumerator PointAtBody(Entity hero, int slot, Entity member)
         {
             var container = _game.Container;
+            Assert.That(container.Resolve<Aiming>().IsAt(hero, slot), Is.True, "still aimed");
             Assert.That(container.Resolve<Bodies>().TryGetViewOf(member, out var view), Is.True, "its body is drawn");
             var scene = container.Resolve<PresentationScene>();
             // The middle of the lying figure: 20 pixels up of its frame's 116.
             var middle = view!.Position + new Vector3(0f, 20f / 128f, 0f);
             container.Resolve<Aiming>().Point(scene.Camera.WorldToScreenPoint(scene.ViewRoot.TransformPoint(middle)), isOverUi: false);
             yield return null;
-            Assert.That(container.Resolve<RaiseHighlight>().Shown, Is.EqualTo(member), "the one under the cursor is outlined");
+            Assert.That(container.Resolve<AimedUnitHighlight>().Shown, Is.EqualTo(member), "the one under the cursor is outlined");
         }
 
         /// <summary>
@@ -3227,7 +3247,7 @@ namespace Pit.Tests.PlayMode
             return Entity.Null;
         }
 
-        /// <summary>The names on their plates drawn now: the ground items' and that of the body a press would raise.</summary>
+        /// <summary>The names on their plates drawn now: the ground items' and that of the body a click would raise.</summary>
         private int LootNames()
         {
             int count = 0;

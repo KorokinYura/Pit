@@ -17,7 +17,8 @@ namespace Pit.Presentation.Input
 {
     /// <summary>
     /// Says where the skill the player aims would go if it were used now, by the simulation's own rules (CombatRules, SkillAim,
-    /// ShotLine, KnownUpgrades), from where its user is drawn. Reads the world only.
+    /// ShotLine, KnownUpgrades), from where its user is drawn. For one aimed at a unit only how far it reaches: whom it names is
+    /// <see cref="AimedUnitReader"/>'s. Reads the world only.
     /// </summary>
     public sealed class AimedPlaceReader
     {
@@ -77,6 +78,13 @@ namespace Pit.Presentation.Input
             ref var skill = ref content.Blob.Value.Skills[index];
             var user = _projection.ToLocal(feet);
             var stats = _entityManager.GetComponentData<FinalStats>(_aiming.Character).Value;
+            if (_aiming.Kind == AimKind.Unit)
+            {
+                // The reach to a unit goes from the user's edge.
+                place = new AimedPlace(user, _entityManager.GetComponentData<BodyRadius>(_aiming.Character).Value + rules.ReachOf(ref skill, stats).Range);
+                return true;
+            }
+
             // Local to the location, so that no float is lost to a far origin.
             var aim = new SkillAim { Kind = AimKind.Place, Place = _pointer.GroundAt(cursor) };
             if (skill.Target == SkillTarget.EnemiesInCone)

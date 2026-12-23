@@ -477,7 +477,7 @@ namespace Pit.Tests.Presentation
 
         private AimedStrike CreateStrike(Aiming aiming, WorldPointer pointer, CharacterOrders characterOrders)
         {
-            return new AimedStrike(aiming, new AimedPlaceReader(_sim.World, _watched, _units, _projection, pointer, aiming), characterOrders, new Rejections(_sim.World, _clock));
+            return new AimedStrike(aiming, new AimedPlaceReader(_sim.World, _watched, _units, _projection, pointer, aiming), new AimedUnitReader(_sim.World, pointer, aiming), characterOrders, new Rejections(_sim.World, _clock));
         }
 
         /// <summary>One frame of the loop's order.</summary>

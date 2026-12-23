@@ -226,10 +226,21 @@ namespace Pit.Tests.Support
             return view;
         }
 
-        /// <summary>The hero's skill can be used again only after this many ticks.</summary>
+        /// <summary>The hero's slot, a skill's or the scroll's, can be used again only after this many ticks.</summary>
         public void Cool(int slot, uint ticks)
         {
-            new SkillCooldownEditor(Sim.EntityManager.GetBuffer<SkillCooldown>(Hero)).SetReadyTick(Sim.EntityManager.GetBuffer<SkillBarSlot>(Hero, true)[slot].SkillId, Sim.CurrentTick + ticks);
+            var skill = Sim.EntityManager.GetBuffer<SkillBarSlot>(Hero, true)[slot].SkillId;
+            new SkillCooldownEditor(Sim.EntityManager.GetBuffer<SkillCooldown>(Hero)).SetReadyTick(skill.IsNone ? new ContentId(ReviveContent.ReadScroll) : skill, Sim.CurrentTick + ticks);
+        }
+
+        /// <summary>The hero's bag loses its scrolls, as if used up; their slot stays.</summary>
+        public void TakeScrolls()
+        {
+            var bag = Sim.EntityManager.GetBuffer<InventorySlot>(Hero);
+            for (int i = 0; i < bag.Length; i++)
+            {
+                bag[i] = bag[i].ItemId == new ContentId(ReviveContent.Scroll) ? default : bag[i];
+            }
         }
 
         public void Dispose()

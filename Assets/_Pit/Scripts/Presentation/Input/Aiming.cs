@@ -10,11 +10,12 @@ using UnityEngine;
 namespace Pit.Presentation.Input
 {
     /// <summary>
-    /// The player aims a skill with the mouse: a skill that goes to a place (SkillBlob.IsAimed) waits here from its slot's use
-    /// to the strike, one at a time, and the simulation knows nothing of it until then. A strike sends the ground under the
-    /// cursor as it is: the simulation cuts it to the skill's reach. <see cref="AimedPlaceReader"/> reads what is drawn
-    /// meanwhile, and <see cref="AimedStrike"/> decides whether a click there strikes. It also says which enemy or
-    /// which dead member's body the cursor names for a skill that takes one.
+    /// The player aims a skill with the mouse, one at a time: it waits here from its slot's use to the strike, and the
+    /// simulation knows nothing of it until then. It is aimed at a place (SkillBlob.IsAimed), and the strike sends the ground
+    /// under the cursor as it is, which the simulation cuts to the skill's reach; or at a unit, for a skill or an item that raises
+    /// a dead member, and the strike sends that member or nobody. <see cref="AimedPlaceReader"/> and <see cref="AimedUnitReader"/>
+    /// read what is drawn meanwhile, and <see cref="AimedStrike"/> decides whether a click strikes. It also says which enemy
+    /// the cursor names for a skill on one enemy, which isn't aimed.
     /// </summary>
     public sealed class Aiming
     {
@@ -47,7 +48,17 @@ namespace Pit.Presentation.Input
         /// <summary>The skill-bar slot aimed, by its index in the whole bar.</summary>
         public int Slot { get; private set; }
 
-        public ContentId SkillId => _seen.SkillId;
+        /// <summary>The skill the slot uses: its own, or its item's.</summary>
+        public ContentId SkillId { get; private set; }
+
+        /// <summary>What it is aimed at, <see cref="AimKind.Place"/> or <see cref="AimKind.Unit"/>; read only while <see cref="IsOn"/>.</summary>
+        public AimKind Kind { get; private set; }
+
+        /// <summary>
+        /// Whether there is still something to aim at: for a unit, while a body lies here that can be raised; read only while
+        /// <see cref="IsOn"/>.
+        /// </summary>
+        public bool HasTarget => Kind != AimKind.Unit || _pointer.HasBodyToRaise();
 
         /// <summary>Where the mouse was this frame, in screen pixels.</summary>
         public Vector2 Cursor { get; private set; }
@@ -62,15 +73,23 @@ namespace Pit.Presentation.Input
             IsOverUi = isOverUi;
         }
 
-        /// <summary>Whether using the slot needs a place: its skill is aimed. An item never is.</summary>
+        /// <summary>
+        /// Whether using the slot waits for the player to point: at a place, for a skill that is aimed (an item never goes to one),
+        /// or at a dead member, for a skill or an item that raises one, while a body of the watched group lies here to point at.
+        /// </summary>
         public bool IsAimed(in SkillBarSlot slot)
         {
-            if (!slot.ItemId.IsNone || !TryFind(slot, out var content, out int skill))
+            if (!TryFind(slot, out var content, out int skill))
             {
                 return false;
             }
 
-            return content.Blob.Value.Skills[skill].IsAimed;
+            return KindOf(ref content.Blob.Value.Skills[skill]) switch
+            {
+                AimKind.Place => slot.ItemId.IsNone,
+                AimKind.Unit => _pointer.HasBodyToRaise(),
+                _ => false,
+            };
         }
 
         /// <summary>
@@ -79,13 +98,16 @@ namespace Pit.Presentation.Input
         /// </summary>
         public void Begin(Entity character, int slot, in SkillBarSlot seen)
         {
-            if (!_orders.TakesOrders(character))
+            if (!_orders.TakesOrders(character) || !TryFind(seen, out var content, out int skill))
             {
                 return;
             }
 
+            ref var aimed = ref content.Blob.Value.Skills[skill];
             Character = character;
             Slot = slot;
+            SkillId = aimed.Id;
+            Kind = KindOf(ref aimed);
             _seen = seen;
             IsOn = true;
         }
@@ -100,12 +122,24 @@ namespace Pit.Presentation.Input
         /// Uses the aimed skill at the ground under a screen point and ends the aiming; nothing when nothing is aimed. The player's
         /// clicks and keys go through <see cref="AimedStrike"/>, which keeps the aiming where the shot is blocked.
         /// </summary>
-        public void Strike(Vector2 screenPosition)
+        public void StrikePlace(Vector2 screenPosition)
         {
             if (TryCancel())
             {
                 var place = _watched.Origin + _pointer.GroundAt(screenPosition);
                 _orders.UseSlot(Character, Slot, _seen, new SkillAim { Kind = AimKind.Place, Place = place });
+            }
+        }
+
+        /// <summary>
+        /// Uses the aimed skill on a unit, or with nobody named (<see cref="Entity.Null"/>), for the simulation to pick, and ends
+        /// the aiming; nothing when nothing is aimed. As above, through <see cref="AimedStrike"/>.
+        /// </summary>
+        public void StrikeUnit(Entity unit)
+        {
+            if (TryCancel())
+            {
+                _orders.UseSlot(Character, Slot, _seen, unit == Entity.Null ? default : new SkillAim { Kind = AimKind.Unit, Unit = unit });
             }
         }
 
@@ -118,24 +152,12 @@ namespace Pit.Presentation.Input
         }
 
         /// <summary>
-        /// Whom the cursor names for a slot's skill, an item's included: the enemy under it, for one that takes an enemy
-        /// (SkillBlob.TakesNamedEnemy), or the dead member whose body is under it, for one that raises
-        /// (<see cref="SkillTarget.FallenAlly"/>); none over the UI, over nothing of that kind and for any other slot.
+        /// Whom the cursor names for a slot that is used at once, an item's skill included: the enemy under it, for a skill that
+        /// takes one (SkillBlob.TakesNamedEnemy); none over the UI, over anything else and for any other slot.
         /// </summary>
         public SkillAim AimAtUnit(in SkillBarSlot slot)
         {
-            if (IsOverUi || !TryFind(slot, out var content, out int index))
-            {
-                return default;
-            }
-
-            ref var skill = ref content.Blob.Value.Skills[index];
-            if (skill.Target == SkillTarget.FallenAlly)
-            {
-                return TryPickFallen(out var member) ? new SkillAim { Kind = AimKind.Unit, Unit = member } : default;
-            }
-
-            if (!skill.TakesNamedEnemy)
+            if (IsOverUi || !TryFind(slot, out var content, out int skill) || !content.Blob.Value.Skills[skill].TakesNamedEnemy)
             {
                 return default;
             }
@@ -145,19 +167,10 @@ namespace Pit.Presentation.Input
         }
 
         /// <summary>
-        /// The dead member of the watched group whose body is under the cursor, whom a slot that raises names; none over the UI.
-        /// The one answer for the key and for the outline that shows it beforehand (<see cref="RaiseHighlight"/>).
-        /// </summary>
-        public bool TryPickFallen(out Entity member)
-        {
-            member = Entity.Null;
-            return !IsOverUi && _pointer.TryPickBody(Cursor, out member);
-        }
-
-        /// <summary>
         /// Ends the aiming when the character takes no orders any more or isn't the selected one, its slot holds something else,
         /// or a modal popup is open. Call after <see cref="Selection.Sync"/> of the same frame. What the bottom bar knows, the
-        /// skill's cooldown, gear and mana, it ends itself.
+        /// skill's cooldown, gear and mana and whether its item is left, it ends itself, and so it does without
+        /// <see cref="HasTarget"/>.
         /// </summary>
         public void Sync()
         {
@@ -171,6 +184,17 @@ namespace Pit.Presentation.Input
         {
             var bar = _entityManager.GetBuffer<SkillBarSlot>(Character, isReadOnly: true);
             return Slot < bar.Length && bar[Slot].SkillId == _seen.SkillId && bar[Slot].ItemId == _seen.ItemId;
+        }
+
+        /// <summary>What a skill used by hand is aimed at; None for one that goes at once.</summary>
+        private AimKind KindOf(ref SkillBlob skill)
+        {
+            if (skill.IsAimed)
+            {
+                return AimKind.Place;
+            }
+
+            return skill.Target == SkillTarget.FallenAlly ? AimKind.Unit : AimKind.None;
         }
 
         /// <summary>The skill the slot uses, its own or its item's, by its index in the content; false for an empty slot and without content.</summary>

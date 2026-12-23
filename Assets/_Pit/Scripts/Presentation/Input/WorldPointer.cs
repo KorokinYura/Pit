@@ -67,6 +67,12 @@ namespace Pit.Presentation.Input
             return _watched.IsLocation && _units.TryPickBody(ViewPointAt(screenPosition), out character);
         }
 
+        /// <summary>Whether a body lies here that can still be raised, wherever the point is. False in the hub view.</summary>
+        public bool HasBodyToRaise()
+        {
+            return _watched.IsLocation && _units.HasBodyToRaise();
+        }
+
         /// <summary>The ground under a screen point, local to the watched location, whatever stands there; off the map it goes on past the edge.</summary>
         public float2 GroundAt(Vector2 screenPosition)
         {

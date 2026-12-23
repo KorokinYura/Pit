@@ -155,6 +155,26 @@ namespace Pit.Tests.Presentation
             AssertCircle(Outline(), Stage.Center, AreaContent.BlastRadius + Extra);
         }
 
+        /// <summary>A skill aimed at a unit hits no ground: only how far it reaches is drawn, from its user's edge.</summary>
+        [Test]
+        public void AimedAtAUnit_OnlyTheRing([Values(AimingStage.RaiseSlot, AimingStage.ScrollSlot)] int slot)
+        {
+            _made = new AimingStage(content => new ReviveContent().Add(content), heroes: 3);
+            Stage.ArmToRaise();
+            Stage.Fall((Stage.Bar.Heroes[1], new float2(4.3f, 5.5f)));
+
+            Stage.Aim(slot, Stage.Center + new float2(1f, 1f));
+
+            Assert.That(Stage.Shape.IsShown, Is.True);
+            float radius = Stage.Sim.EntityManager.GetComponentData<BodyRadius>(Stage.Hero).Value;
+            AssertCircle(Ring(), Stage.Center, radius + (slot == AimingStage.RaiseSlot ? ReviveContent.Range : ReviveContent.ScrollRange));
+            Assert.That(Outline().Select(point => math.distance(point, Stage.Center)), Is.All.LessThan(Tolerance), "no area");
+            int rebuilds = Stage.Shape.Rebuilds;
+            Stage.PointAt(Stage.Center + new float2(-1f, 1f));
+            Stage.Shape.Sync();
+            Assert.That(Stage.Shape.Rebuilds, Is.EqualTo(rebuilds), "it doesn't follow the cursor");
+        }
+
         private int EdgeStart => (3 * Segments) + 1;
 
         private void AssertCircle(float2[] points, float2 center, float radius)

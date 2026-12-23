@@ -7,15 +7,18 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// An outline around one drawn unit at a time: copies of its shown layers in one flat color,
-    /// <see cref="PresentationConfig.TargetOutlineWidth"/> art pixels to each side in whole screen pixels, under all of them, so
-    /// the gear and the body have one outline together. For opaque units: a half transparent one would show the color through. The copies hang under the view's <see cref="UnitView.Layers"/>, which mirrors
-    /// them, moves them in a recoil and sorts them with the unit; they are not in <see cref="UnitView.Renderers"/>, so a flash
+    /// <see cref="PresentationConfig.TargetOutlineWidth"/> art pixels to each side, rounded up to whole screen pixels, under all of
+    /// them, so the gear and the body have one outline together. For opaque units: a half transparent one would show the color
+    /// through. The copies hang under the view's <see cref="UnitView.Layers"/>, which mirrors them, moves them in a recoil and
+    /// sorts them with the unit; they are not in <see cref="UnitView.Renderers"/>, so a flash
     /// never reaches them. A view that is given back loses them at once (<see cref="UnitViewFactory.ResetReaction"/>).
     /// </summary>
     public sealed class UnitOutline : IDisposable
     {
         // The layers sort from 0 up (UnitLayers.Order).
         private const int UnderLayers = -1;
+        // In screen pixels: a width that is whole but for the floats' noise doesn't get one more.
+        private const float Noise = 0.01f;
 
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
@@ -144,13 +147,13 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// The config's art pixels (the sheet's) in the layers' space, as whole screen pixels and at least one: a thinner line would
-        /// drop out in places.
+        /// The config's art pixels (the sheet's) in the layers' space, rounded up to whole screen pixels: a part of one would drop out
+        /// in places, and the line is never thinner than the art's own.
         /// </summary>
         private float OffsetOf(Sprite sprite, float scale, in ScreenPixels screen)
         {
             float width = _config.TargetOutlineWidth / sprite.pixelsPerUnit * scale;
-            return screen.Length(Mathf.Max(1, Mathf.RoundToInt(screen.Count(width)))) / scale;
+            return screen.Length(Mathf.Max(1, Mathf.CeilToInt(screen.Count(width) - Noise))) / scale;
         }
 
         /// <summary>Shows a layer's copies with its sprite, or hides them for none.</summary>
@@ -161,7 +164,14 @@ namespace Pit.Presentation.Units
             _sprites[layer] = sprite;
             for (int i = 0; i < _ways.Length; i++)
             {
-                var copy = _copies[IndexOf(layer, i)] ??= CreateCopy((UnitLayer)layer);
+                int index = IndexOf(layer, i);
+                var copy = _copies[index];
+                if (copy == null)
+                {
+                    copy = CreateCopy((UnitLayer)layer);
+                    _copies[index] = copy;
+                }
+
                 copy.sprite = sprite;
                 if (isSwitched)
                 {

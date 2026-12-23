@@ -84,15 +84,17 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// At the default zoom (6) and farther an art pixel of the shipped sheets is less than a screen pixel, which would drop
-        /// out in places; the line is whole screen pixels, whatever the unit's scale.
+        /// The line is whole screen pixels, rounded up, whatever the unit's scale: at the default zoom (6) and farther an art pixel
+        /// of the shipped sheets is less than a screen pixel, which would drop out in places, and at the closest (3) it is 1.4. The
+        /// last is exactly 1 but for the floats' noise.
         /// </summary>
-        [TestCase(1080, 3f, 1f, 1)]
+        [TestCase(1080, 3f, 1f, 2)]
         [TestCase(1080, 6f, 1f, 1)]
         [TestCase(1080, 12f, 1f, 1)]
         [TestCase(1080, 3f, 2f, 3)]
         [TestCase(2160, 3f, 1f, 3)]
-        public void Show_WholeScreenPixels_AtLeastOne(int screenHeight, float zoom, float scale, int pixels)
+        [TestCase(1440, 12.15f, 2.16f, 1)]
+        public void Show_WholeScreenPixels_NeverThinnerThanTheArtPixel(int screenHeight, float zoom, float scale, int pixels)
         {
             SetScreen(screenHeight, zoom);
             var view = CreateShippedView();
@@ -437,7 +439,7 @@ namespace Pit.Tests.Presentation
             return view.Layers.GetComponentsInChildren<SpriteRenderer>().Where(renderer => renderer.enabled && !view.Renderers.Contains(renderer)).ToArray();
         }
 
-        /// <summary>Each shown layer has one copy each way, the config's art pixels out in whole screen pixels, with its sprite, scale and alpha; nothing else is copied.</summary>
+        /// <summary>Each shown layer has one copy each way, the config's art pixels out in whole screen pixels, rounded up, with its sprite, scale and alpha; nothing else is copied.</summary>
         private void AssertOutlined(UnitView view)
         {
             var copies = Copies(view);
@@ -449,7 +451,7 @@ namespace Pit.Tests.Presentation
             {
                 // Every generated frame is a sprite of its own.
                 var own = copies.Where(copy => copy.sprite == layer.sprite).ToArray();
-                float distance = Mathf.Max(1f, Mathf.Round(_rig.Config.TargetOutlineWidth / layer.sprite.pixelsPerUnit * perUnit)) / perUnit;
+                float distance = Mathf.Ceil((_rig.Config.TargetOutlineWidth / layer.sprite.pixelsPerUnit * perUnit) - 0.01f) / perUnit;
                 foreach (var way in _ways)
                 {
                     int there = own.Count(copy => Vector2.Distance(view.Layers.InverseTransformVector(copy.transform.position - layer.transform.position), way * distance) < 1e-4f);

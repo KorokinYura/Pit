@@ -80,7 +80,7 @@ namespace Pit.Tests.Support
                 var pointer = new WorldPointer(_rig.Scene, projection, Watched, units);
                 Aiming = new Aiming(Sim.World, Watched, Selection, BarOrders, Controls, pointer);
                 Rejections = new Rejections(Sim.World, Clock);
-                Strike = new AimedStrike(Aiming, new AimedPlaceReader(Sim.World, Watched, units, projection, pointer, Aiming), BarOrders, Rejections);
+                Strike = new AimedStrike(Aiming, new AimedPlaceReader(Sim.World, Watched, units, projection, pointer, Aiming), new AimedUnitReader(Sim.World, pointer, Aiming), BarOrders, Rejections);
                 Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units, Watched, projection, _rig.Assets);
                 Parts = new UiParts(Ui, Assets, Controls, Selection);
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);

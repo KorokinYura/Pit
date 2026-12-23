@@ -1,7 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
 using Pit.Presentation.Hits;
-using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.PixelFont;
 using Pit.Presentation.Units;
@@ -10,7 +9,6 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
-using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using TMPro;
@@ -25,10 +23,10 @@ using Is = UnityEngine.TestTools.Constraints.Is;
 namespace Pit.Tests.Presentation
 {
     /// <summary>
-    /// The outline and the name on the body a press would raise: three heroes in the arena, the selected one in its middle on
-    /// manual control with a resurrection (within 5 tiles) and its scroll (within 2) on its bar.
+    /// The outline and the name on the body a click would raise while a slot that raises is aimed: three heroes in the arena, the
+    /// selected one in its middle on manual control with a resurrection (within 5 tiles) and its scroll (within 2) on its bar.
     /// </summary>
-    public sealed class RaiseHighlightTests
+    public sealed class AimedUnitHighlightTests
     {
         private const int RaiseSlot = AimingStage.RaiseSlot;
         private const int ScrollSlot = AimingStage.ScrollSlot;
@@ -43,7 +41,7 @@ namespace Pit.Tests.Presentation
         private HitReactions _reactions = null!;
         private FieldLabelFactory _labels = null!;
         private UnitOutline _outline = null!;
-        private RaiseHighlight _highlight = null!;
+        private AimedUnitHighlight _highlight = null!;
 
         private SimTestWorld Sim => _stage.Sim;
 
@@ -65,7 +63,7 @@ namespace Pit.Tests.Presentation
             _reactions = new HitReactions(_events, bar.Units, new HitWays(bar.Units, bar.Projection), factory, _flashes, Rig.Scene, Rig.Config);
             _labels = new FieldLabelFactory(Rig.Scene, Rig.Config, new PixelTextFactory(Rig.Config), Rig.Destroyer);
             _outline = new UnitOutline(Rig.Scene, Rig.Config, Rig.Destroyer);
-            _highlight = new RaiseHighlight(Sim.World, _stage.Aiming, bar.Selection, new RaiseReach(Sim.World, bar.CharacterOrders), bar.Bodies, new SpriteFigures(), _outline, _labels, Rig.Scene, Rig.Config, Rig.NameColors, Rig.Destroyer);
+            _highlight = new AimedUnitHighlight(Sim.World, bar.AimedUnits, bar.Bodies, new SpriteFigures(), _outline, _labels, Rig.Scene, Rig.Config, Rig.NameColors, Rig.Destroyer);
         }
 
         [TearDown]
@@ -84,28 +82,37 @@ namespace Pit.Tests.Presentation
             _stage = null!;
         }
 
-        [TestCase(RaiseSlot)]
-        [TestCase(ScrollSlot)]
-        public void CursorOnBody_OutlinedAndNamed(int onlySlot)
+        [Test]
+        public void AimedOnBody_OutlinedAndNamed([Values(RaiseSlot, ScrollSlot)] int slot)
         {
-            Clear(onlySlot == RaiseSlot ? ScrollSlot : RaiseSlot);
             _stage.Fall((Member, _near));
-
-            Draw();
-            AssertNobody("the cursor is elsewhere");
             HoverBody(Member);
+            AssertNobody("nothing is aimed");
+
+            _stage.Press(slot);
+            Draw();
 
             AssertShown(Member);
             Assert.That(Names().Single().color, Is.EqualTo(Rig.NameColors.NameColorOf(ItemRarity.Common)));
+        }
+
+        [Test]
+        public void AimedAtAPlace_NobodyShown()
+        {
+            _stage.Fall((Member, _near));
+
+            _stage.Press(AimingStage.Circle);
+            HoverBody(Member);
+
+            Assert.That(_stage.Aiming.IsOn, Is.True, "precondition");
+            AssertNobody("the skill goes to the ground");
         }
 
         /// <summary>The label stands over the lying figure, not over its frame, which is as high as a standing one.</summary>
         [Test]
         public void Name_StandsOverTheFigure()
         {
-            _stage.Fall((Member, _near));
-
-            HoverBody(Member);
+            ShowMember();
 
             var view = _stage.FallenView(Member);
             float top = view.Body.sprite.vertices.Max(vertex => vertex.y);
@@ -143,20 +150,21 @@ namespace Pit.Tests.Presentation
             Assert.That(new[] { Rig.Config.LootLabelOrder + 1, plate.sortingOrder, name.renderer.sortingOrder, Rig.Config.NumberOrder }, Is.Ordered.Ascending.And.Unique, "the loot's names, plate, name, damage numbers");
         }
 
-        /// <summary>Two side by side: whichever the cursor is on is outlined, and the same one goes with the key.</summary>
+        /// <summary>Two side by side: whichever the cursor is on is outlined, and the same one goes with the click.</summary>
         [Test]
-        public void TwoBodies_ShownIsWhomThePressNames()
+        public void TwoBodies_ShownIsWhomTheClickNames()
         {
             _stage.Fall((Member, new float2(5f, 6.2f)), (Other, new float2(4.2f, 5.4f)));
 
             foreach (var member in new[] { Member, Other, Member })
             {
+                _stage.Press(RaiseSlot);
                 HoverBody(member);
 
                 AssertShown(member);
-                var slot = Sim.EntityManager.GetBuffer<SkillBarSlot>(_stage.Hero, true)[RaiseSlot];
-                Assert.That(_stage.Aiming.AimAtUnit(slot).Unit, Is.EqualTo(member), "whom the key names");
                 Assert.That(IsOutlined(_stage.FallenView(member == Member ? Other : Member)), Is.False, "only one is outlined");
+                _stage.Orders.Click(_stage.FallenOnScreen(member));
+                Assert.That(_stage.Bar.Orders.Sent.Last().Aim.Unit, Is.EqualTo(member), "whom the click names");
             }
         }
 
@@ -182,73 +190,80 @@ namespace Pit.Tests.Presentation
             AssertNobody("the cursor is on the interface");
         }
 
+        /// <summary>The scroll is still on the bar, but it isn't aimed.</summary>
         [Test]
-        public void NoSlotRaises_NobodyShown()
+        public void SlotCleared_NobodyShown()
         {
             ShowMember();
 
             Clear(RaiseSlot);
-            Clear(ScrollSlot);
             Draw();
 
-            Assert.That(Sim.CountOf(_stage.Hero, ReviveContent.Scroll), Is.EqualTo(1), "precondition: the scroll is still in the bag");
-            AssertNobody("no slot raises");
+            AssertNobody("the aimed slot holds nothing");
         }
 
         [Test]
         public void LastScrollUsed_NobodyShown()
         {
-            Clear(RaiseSlot);
-            ShowMember();
+            ShowMember(ScrollSlot);
 
-            var bag = Sim.EntityManager.GetBuffer<InventorySlot>(_stage.Hero);
-            for (int i = 0; i < bag.Length; i++)
-            {
-                bag[i] = bag[i].ItemId == new ContentId(ReviveContent.Scroll) ? default : bag[i];
-            }
-
+            _stage.TakeScrolls();
             Draw();
 
             AssertNobody("the slot has nothing to use");
         }
 
-        /// <summary>The reach is the longest on the bar: here only the resurrection's reaches the body.</summary>
         [Test]
-        public void OutOfEverySlotsReach_NobodyShown()
+        public void AimingCalledOff_NobodyShown()
         {
-            _stage.Fall((Member, _far));
-            HoverBody(Member);
-            AssertShown(Member);
+            ShowMember();
+            var view = _stage.FallenView(Member);
 
-            Clear(RaiseSlot);
+            _stage.Orders.CancelAim();
             Draw();
 
-            AssertNobody("the scroll reaches 2 tiles");
+            AssertNobody("nothing is aimed any more");
+            Assert.That(IsOutlined(view), Is.False);
         }
 
-        /// <summary>
-        /// With both on the bar the longer reach decides, so on a body between the two the outline is the resurrection's: the
-        /// scroll's key raises the nearest in its own reach.
-        /// </summary>
         [Test]
-        public void BetweenTheReaches_Shown_TheScrollRaisesTheNearest()
+        public void Clicked_NobodyShown()
         {
-            _stage.Fall((Member, _far), (Other, _near));
+            ShowMember();
 
+            _stage.Orders.Click(_stage.FallenOnScreen(Member));
+            Draw();
+
+            AssertNobody("the click ended the aiming");
+        }
+
+        /// <summary>Only the aimed slot's reach counts, with both on the bar.</summary>
+        [Test]
+        public void BetweenTheReaches_ShownForTheSkill_NotForTheScroll()
+        {
+            _stage.Fall((Member, _far));
+
+            _stage.Press(RaiseSlot);
             HoverBody(Member);
-
             AssertShown(Member);
-            Assert.That(RaisedBy(ScrollSlot), Is.EqualTo(Other));
+
+            _stage.Press(ScrollSlot);
+            Draw();
+            AssertNobody("the scroll reaches 2 tiles");
+
+            _stage.Press(RaiseSlot);
+            Draw();
+            AssertShown(Member);
         }
 
         /// <summary>
-        /// The highlight's rule against the simulation's own: just inside the slot's reach the shown one is raised, though another
-        /// lies nearer; just outside nobody is shown, and the key raises that other one.
+        /// The highlight's rule against the simulation's own: just inside the slot's reach the shown one is raised by the click,
+        /// though another lies nearer; just outside nobody is shown, neither the click nor the slot's second press there sends
+        /// anything, and the second press over the ground raises that other one.
         /// </summary>
         [Test]
-        public void EdgeOfTheReach_ShownExactlyWhenTheKeyRaisesIt([Values(RaiseSlot, ScrollSlot)] int slot, [Values] bool isInside)
+        public void EdgeOfTheReach_ShownExactlyWhenTheClickRaisesIt([Values(RaiseSlot, ScrollSlot)] int slot, [Values] bool isInside)
         {
-            Clear(slot == RaiseSlot ? ScrollSlot : RaiseSlot);
             float reach = Sim.EntityManager.GetComponentData<BodyRadius>(_stage.Hero).Value + (slot == RaiseSlot ? ReviveContent.Range : ReviveContent.ScrollRange);
             float distance = reach + (isInside ? -0.05f : 0.05f);
             _stage.Fall((Member, _stage.Center + distance * math.normalize(new float2(-1f, 1f))), (Other, _stage.Center + new float2(0.9f, -0.9f)));
@@ -256,8 +271,8 @@ namespace Pit.Tests.Presentation
             var from = Sim.EntityManager.GetComponentData<LocalTransform>(_stage.Hero).Position.xy;
             Assert.That(math.distance(place, from), Is.EqualTo(distance).Within(0.02f), "precondition: it lies where it was put");
 
+            _stage.Press(slot);
             HoverBody(Member);
-
             if (isInside)
             {
                 AssertShown(Member);
@@ -267,39 +282,40 @@ namespace Pit.Tests.Presentation
                 AssertNobody("out of the slot's reach");
             }
 
-            Assert.That(RaisedBy(slot), Is.EqualTo(isInside ? Member : Other), "whom the key raises");
+            _stage.Orders.Click(_stage.FallenOnScreen(Member));
+            Assert.That(_stage.Bar.Orders.Sent, Has.Count.EqualTo(isInside ? 1 : 0), "the click's use");
+            if (!isInside)
+            {
+                _stage.Press(slot);
+                Assert.That(_stage.Bar.Orders.Sent, Is.Empty, "the second press on it");
+                _stage.PointAt(_stage.Center + new float2(3f, -3f));
+                _stage.Press(slot);
+            }
+
+            Assert.That(RaisedBySent(), Is.EqualTo(isInside ? Member : Other));
         }
 
-        /// <summary>Waiting doesn't cure a wrong weapon and the key refuses, so the resurrection shows nobody.</summary>
+        /// <summary>Waiting doesn't cure a wrong weapon: the resurrection isn't aimed, or no longer; the scroll needs none.</summary>
         [Test]
-        public void WrongWeapon_NobodyShown()
+        public void WrongWeapon_OnlyTheScrollShows()
         {
-            Clear(ScrollSlot);
             ShowMember();
 
             HoldSword();
             Draw();
-
             AssertNobody("the resurrection needs a wand");
-            Assert.That(RaisedBy(RaiseSlot), Is.EqualTo(Entity.Null), "and its key raises nobody");
-        }
 
-        /// <summary>The scroll needs no weapon: its own reach alone decides then.</summary>
-        [Test]
-        public void WrongWeapon_OnlyTheScrollsReachIsShown()
-        {
-            HoldSword();
-            _stage.Fall((Member, _far), (Other, _near));
+            _stage.Press(RaiseSlot);
+            Draw();
+            AssertNobody("nor is it aimed again");
 
-            HoverBody(Member);
-            AssertNobody("in the resurrection's reach only");
-
-            HoverBody(Other);
-            AssertShown(Other);
+            _stage.Press(ScrollSlot);
+            Draw();
+            AssertShown(Member);
         }
 
         /// <summary>
-        /// The key is judged from where the simulation has the character, and what is drawn trails it by up to a tick: the
+        /// The use is judged from where the simulation has the character, and what is drawn trails it by up to a tick: the
         /// highlight goes by the first.
         /// </summary>
         [Test]
@@ -307,6 +323,7 @@ namespace Pit.Tests.Presentation
         {
             var place = new float2(1f, 9f);
             _stage.Fall((Member, place));
+            _stage.Press(RaiseSlot);
             HoverBody(Member);
             AssertNobody("out of reach");
 
@@ -322,23 +339,22 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void SkillOnCooldown_Shown()
+        public void NotReadyAnyMore_NobodyShown([Values] bool isCooling)
         {
-            Clear(ScrollSlot);
-            _stage.Cool(RaiseSlot, 1000);
-
-            ShowMember();
-        }
-
-        [Test]
-        public void NoMana_Shown()
-        {
-            Clear(ScrollSlot);
-            Sim.SetMana(_stage.Hero, 0);
-
             ShowMember();
 
-            Assert.That(Sim.EntityManager.GetComponentData<Mana>(_stage.Hero).Current, Is.LessThan(ReviveContent.ManaCost), "precondition: still too little");
+            if (isCooling)
+            {
+                _stage.Cool(RaiseSlot, 1000);
+            }
+            else
+            {
+                Sim.SetMana(_stage.Hero, 0);
+            }
+
+            Draw();
+
+            AssertNobody("the slot can't be used");
         }
 
         [Test]
@@ -452,15 +468,19 @@ namespace Pit.Tests.Presentation
             Assert.That(() => _highlight.Sync(), Is.Not.AllocatingGCMemory());
         }
 
-        /// <summary>The member lies near under the cursor, outlined and named.</summary>
-        private void ShowMember()
+        /// <summary>The member lies near under the cursor, outlined and named while the slot is aimed.</summary>
+        private void ShowMember(int slot = RaiseSlot)
         {
             _stage.Fall((Member, _near));
+            _stage.Press(slot);
             HoverBody(Member);
             AssertShown(Member);
         }
 
-        /// <summary>The member falls near and a frame is drawn, the first of its fall; the cursor is on it from the next one on.</summary>
+        /// <summary>
+        /// The member falls near and a frame is drawn, the first of its fall; the resurrection is aimed and the cursor on it from
+        /// the next one on.
+        /// </summary>
         private UnitView FallUnderCursor()
         {
             Sim.Teleport(Member, _near);
@@ -468,6 +488,7 @@ namespace Pit.Tests.Presentation
             Sim.Tick();
             Draw();
             var view = _stage.FallenView(Member);
+            _stage.Press(RaiseSlot);
             // 20 pixels up of the frame: on the figure while it still stands and once it lies.
             _stage.Orders.Hover(Rig.ToScreen(view.Position + new Vector3(0f, 20f / 128f, 0f)));
             return view;
@@ -479,14 +500,14 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// Whom a press of the slot's key raises, the cursor where it is: what the key sends goes through real ticks until a body
-        /// begins to get up; none when no cast could still land.
+        /// Whom the one use sent raises: it goes through real ticks until a body begins to get up; none when no cast could still
+        /// land.
         /// </summary>
-        private Entity RaisedBy(int slot)
+        private Entity RaisedBySent()
         {
-            var seen = Sim.EntityManager.GetBuffer<SkillBarSlot>(_stage.Hero, true)[slot];
+            var sent = _stage.Bar.Orders.Sent.Single();
             Sim.EnableSystem<CharacterDecisionSystem>();
-            Sim.Queue(new UseSkillBarSlotRequest { Character = _stage.Hero, Slot = slot, SkillId = seen.SkillId, ItemId = seen.ItemId, Aim = _stage.Aiming.AimAtUnit(seen) });
+            Sim.Queue(new UseSkillBarSlotRequest { Character = sent.Character, Slot = sent.Slot, SkillId = sent.SkillId, ItemId = sent.ItemId, Aim = sent.Aim });
             for (int i = 0; i < ReviveContent.ImpactTicks + 5; i++)
             {
                 Sim.Tick();

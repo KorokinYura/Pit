@@ -142,6 +142,12 @@ namespace Pit.Presentation.Units
             return _bodies.TryPick(viewPoint, out character);
         }
 
+        /// <summary>Whether a dead member of the watched group lies here that can still be raised.</summary>
+        public bool HasBodyToRaise()
+        {
+            return _bodies.HasOneToRaise();
+        }
+
         /// <summary>The view drawn for a unit this frame, if it has one.</summary>
         public bool TryGetView(Entity unit, [MaybeNullWhen(false)] out UnitView view)
         {

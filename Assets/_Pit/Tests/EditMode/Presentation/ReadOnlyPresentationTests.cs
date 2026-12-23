@@ -77,8 +77,8 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The dead member's body lies under the cursor, asked for every frame, lit and named since the hero, on manual control,
-        /// has a resurrection on its bar and its wand in hand, then gets up and its unit fights on.
+        /// The hero, on manual control with its wand in hand, aims its resurrection: the dead member's body lies under the cursor,
+        /// asked for every frame, with the ring of the reach, outlined and named, then gets up and its unit fights on.
         /// </summary>
         [Test]
         public void PresentationAndDebugReads_ABodyIsPickedAndGetsUp_DoNotChangeSimulation()
@@ -1253,7 +1253,7 @@ namespace Pit.Tests.Presentation
                 {
                     sim.SetKnownLevel(hero, ReviveContent.Resurrection, 1);
                     sim.PutOnBar(hero, 0, ReviveContent.Resurrection);
-                    // Without it nothing is lit.
+                    // Without it the aiming ends.
                     sim.Equip(hero, ReviveContent.Wand, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
                     // It dies where both came in, in the hero's reach.
                     sim.SetControlMode(member, ControlMode.Manual);
@@ -1284,6 +1284,8 @@ namespace Pit.Tests.Presentation
                 int mostRising = 0;
                 int picks = 0;
                 int outlines = 0;
+                int names = 0;
+                int rings = 0;
                 var handOvers = new List<HandOver>();
                 for (int tick = 0; tick < Ticks; tick++)
                 {
@@ -1373,10 +1375,18 @@ namespace Pit.Tests.Presentation
                         if (raisesMember && bodies.TryGetView(sim.EntityManager.GetComponentData<Fallen>(member).Body, out var lying))
                         {
                             var cursor = rig.ToScreen(rig.FigureMiddle(lying));
+                            var aiming = container.Resolve<Aiming>();
+                            if (!aiming.IsOn)
+                            {
+                                // For the next frame, as the cursor.
+                                aiming.Begin(hero, 0, new SkillBarSlot { SkillId = new ContentId(ReviveContent.Resurrection) });
+                            }
+
                             picks += container.Resolve<WorldPointer>().TryPickBody(cursor, out _) ? 1 : 0;
-                            // For the next frame.
-                            container.Resolve<Aiming>().Point(cursor, isOverUi: false);
-                            outlines += container.Resolve<RaiseHighlight>().Shown == member ? 1 : 0;
+                            names += container.Resolve<AimedUnitReader>().TryRead(cursor, out _, out _) ? 1 : 0;
+                            aiming.Point(cursor, isOverUi: false);
+                            rings += container.Resolve<AimShape>().IsShown ? 1 : 0;
+                            outlines += container.Resolve<AimedUnitHighlight>().Shown == member ? 1 : 0;
                         }
 
                         mostPaths = Mathf.Max(mostPaths, container.Resolve<PathLines>().Count);
@@ -1481,6 +1491,8 @@ namespace Pit.Tests.Presentation
                     if (raisesMember)
                     {
                         Assert.That(picks, Is.GreaterThan(0), "the body was under the cursor");
+                        Assert.That(names, Is.GreaterThan(0), "and named by the aimed slot");
+                        Assert.That(rings, Is.GreaterThan(0), "whose reach was drawn");
                         Assert.That(outlines, Is.GreaterThan(0), "and outlined");
                         Assert.That(mostRising, Is.EqualTo(1), "and got up");
                     }

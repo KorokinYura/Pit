@@ -123,8 +123,8 @@ namespace Pit.Presentation.Units
         /// The dead member of the watched group whose drawn figure holds a point of the view root's space, the one drawn in
         /// front of several (the lower feet, then the smaller entity index of the body). The figure is the body layer's
         /// (<see cref="SpriteFigures"/>), as it is drawn now, and gear doesn't count: a lying one fills about the lower third of its
-        /// frame. One that already gets up is passed over: nothing can raise it. The one pick for the key and for the
-        /// outline (<see cref="RaiseHighlight"/>), which asks every frame: with no body drawn it costs one comparison.
+        /// frame. One that already gets up is found only where none lies: nothing can raise it. Asked every frame
+        /// while a skill that raises is aimed (<see cref="Input.AimedUnitReader"/>).
         /// </summary>
         public bool TryPick(Vector2 viewPoint, out Entity character)
         {
@@ -136,23 +136,46 @@ namespace Pit.Presentation.Units
 
             var front = Entity.Null;
             float frontFeet = float.MaxValue;
+            bool isFrontRising = false;
             foreach (var member in _entityManager.GetBuffer<GroupMemberEntry>(_watched.Group, isReadOnly: true))
             {
-                if (!TryGetBodyOf(member.Character, out var body, out var view) || view.StandsAt.HasValue || !IsOnFigure(view, viewPoint))
+                if (!TryGetBodyOf(member.Character, out var body, out var view) || !IsOnFigure(view, viewPoint))
                 {
                     continue;
                 }
 
+                bool isRising = view.StandsAt.HasValue;
                 float feet = view.Position.y;
-                if (feet < frontFeet || (feet == frontFeet && body.Index < front.Index))
+                bool isInFront = feet < frontFeet || (feet == frontFeet && body.Index < front.Index);
+                if (front == Entity.Null || (isRising == isFrontRising ? isInFront : isFrontRising))
                 {
                     character = member.Character;
                     front = body;
                     frontFeet = feet;
+                    isFrontRising = isRising;
                 }
             }
 
             return character != Entity.Null;
+        }
+
+        /// <summary>Whether a body of the watched group is drawn that can still be raised: one that doesn't get up yet.</summary>
+        public bool HasOneToRaise()
+        {
+            if (_views.Count == 0 || !_entityManager.HasBuffer<GroupMemberEntry>(_watched.Group))
+            {
+                return false;
+            }
+
+            foreach (var member in _entityManager.GetBuffer<GroupMemberEntry>(_watched.Group, isReadOnly: true))
+            {
+                if (TryGetBodyOf(member.Character, out _, out var view) && !view.StandsAt.HasValue)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>The view of the body of a character that lies dead, if it is drawn.</summary>

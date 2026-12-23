@@ -593,7 +593,7 @@ namespace Pit.UI.Common
             if (isWhole && (!isUse || skill.Target == SkillTarget.FallenAlly))
             {
                 AppendReach(ref skill, shotRange);
-                if (skill.IsAimed)
+                if (skill.IsAimed || skill.Target == SkillTarget.FallenAlly)
                 {
                     NewLine().Append("Aimed with the mouse");
                 }

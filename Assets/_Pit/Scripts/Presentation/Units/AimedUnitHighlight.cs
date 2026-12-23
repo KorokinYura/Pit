@@ -1,5 +1,4 @@
 using System;
-using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.PixelFont;
@@ -12,17 +11,14 @@ using UnityEngine;
 namespace Pit.Presentation.Units
 {
     /// <summary>
-    /// Shows whom the key of a slot that raises would raise: the dead member's body under the cursor is outlined
-    /// (<see cref="UnitOutline"/>) and its name stands over it, while the selected character could raise it
-    /// (<see cref="RaiseReach"/>). The body is the one the key itself names (<see cref="Aiming.TryPickFallen"/>).
-    /// Reads the world only.
+    /// While a skill is aimed at a unit, shows whom a click would use it on: the dead member's body under the cursor that the
+    /// aimed slot reaches is outlined (<see cref="UnitOutline"/>) and its name stands over it. The same answer as the click's
+    /// (<see cref="AimedUnitReader"/>). Reads the world only.
     /// </summary>
-    public sealed class RaiseHighlight : IDisposable
+    public sealed class AimedUnitHighlight : IDisposable
     {
         private readonly EntityManager _entityManager;
-        private readonly Aiming _aiming;
-        private readonly Selection _selection;
-        private readonly RaiseReach _reach;
+        private readonly AimedUnitReader _reader;
         private readonly Bodies _bodies;
         private readonly SpriteFigures _figures;
         private readonly UnitOutline _outline;
@@ -36,12 +32,10 @@ namespace Pit.Presentation.Units
         // The name the label's text was written for.
         private FixedString64Bytes _written;
 
-        public RaiseHighlight(World world, Aiming aiming, Selection selection, RaiseReach reach, Bodies bodies, SpriteFigures figures, UnitOutline outline, FieldLabelFactory labels, PresentationScene scene, PresentationConfig config, IItemNameColors colors, ViewDestroyer destroyer)
+        public AimedUnitHighlight(World world, AimedUnitReader reader, Bodies bodies, SpriteFigures figures, UnitOutline outline, FieldLabelFactory labels, PresentationScene scene, PresentationConfig config, IItemNameColors colors, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
-            _aiming = aiming;
-            _selection = selection;
-            _reach = reach;
+            _reader = reader;
             _bodies = bodies;
             _figures = figures;
             _outline = outline;
@@ -55,18 +49,10 @@ namespace Pit.Presentation.Units
         /// <summary>The dead member whose body is outlined and named; <see cref="Entity.Null"/> for none.</summary>
         public Entity Shown { get; private set; }
 
-        /// <summary>Call after <see cref="UnitViews.Sync"/> and <see cref="Selection.Sync"/> of the same frame.</summary>
+        /// <summary>Call after <see cref="UnitViews.Sync"/> and <see cref="Aiming.Sync"/> of the same frame.</summary>
         public void Sync()
         {
-            // Most of the game no body is drawn.
-            if (_bodies.Count == 0 && Shown == Entity.Null)
-            {
-                return;
-            }
-
-            if (_aiming.TryPickFallen(out var member)
-                && _reach.WouldRaise(_selection.Selected, member)
-                && _bodies.TryGetViewOf(member, out var view))
+            if (_reader.TryRead(out var member) && _bodies.TryGetViewOf(member, out var view))
             {
                 Show(member, view);
             }

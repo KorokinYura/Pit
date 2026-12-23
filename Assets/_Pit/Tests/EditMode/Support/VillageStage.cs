@@ -42,7 +42,7 @@ namespace Pit.Tests.Support
                 var characterOrders = new CharacterOrders(Sim.World, Commands, Frame.Watched);
                 var aiming = new Aiming(Sim.World, Frame.Watched, Selection, characterOrders, new Controls(), worldPointer);
                 var places = new AimedPlaceReader(Sim.World, Frame.Watched, Frame.Units, Frame.Projection, worldPointer, aiming);
-                var strike = new AimedStrike(aiming, places, characterOrders, new Rejections(Sim.World, Frame.Clock));
+                var strike = new AimedStrike(aiming, places, new AimedUnitReader(Sim.World, worldPointer, aiming), characterOrders, new Rejections(Sim.World, Frame.Clock));
                 Orders = new PlayerOrders(worldPointer, Pointer, Ui, Selection, characterOrders, Camera, Openers, Hovered, aiming, strike);
                 Hover = new BuildingHover(Frame.Map, Frame.Props, Hovered, Rig.Destroyer);
                 // Looking at the village's square, so its buildings are on the screen.

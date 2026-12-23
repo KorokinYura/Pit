@@ -459,7 +459,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.AimSegments, Is.GreaterThanOrEqualTo(32), "round");
         }
 
-        /// <summary>The shipped outline of the body a press would raise: yellow and thin, its name just over the body.</summary>
+        /// <summary>The shipped outline of the body a click would raise: yellow and thin, its name just over the body.</summary>
         [Test]
         public void RaiseLook_FilledIn()
         {
