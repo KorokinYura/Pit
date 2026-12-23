@@ -41,14 +41,15 @@ RARITY_COLORS = {
 }
 # Skills by role (Yura, 2026-12-10): attack targets an enemy, buff the caster or the group, support an ally.
 SKILL_ROLE_COLORS = {"attack": [206, 72, 60], "buff": [226, 174, 64], "support": [92, 172, 104], "passive": [118, 134, 166]}
-# A skill's role comes from its target and passive flag (design, interface): Enemy or EnemiesAround -> attack, Self or Group -> buff,
-# Ally -> support, IsPassive -> passive. From the skill assets: slash (Enemy), battle_cry (Group), second_wind (Self,
-# heals the caster), whirlwind (EnemiesAround), toughness and pack_mule (passive).
+# A skill's role comes from its target and passive flag (design, interface): Enemy, EnemiesAround or EnemiesInCone -> attack,
+# Self or Group -> buff, Ally -> support, IsPassive -> passive. From the skill assets: slash (Enemy), battle_cry (Group),
+# second_wind (Self, heals the caster), whirlwind (Enemy), toughness and pack_mule (passive).
 SKILL_ROLES = {"slash": "attack", "battle_cry": "buff", "second_wind": "buff", "whirlwind": "attack",
                "toughness": "passive", "pack_mule": "passive", "dual_wield": "passive",
                "berserker_stance": "buff", "guard_stance": "buff",
                "power_shot": "attack", "arcane_arrow": "attack", "eagle_eye": "passive",
-               "double_strike": "attack", "second_spin": "passive", "bursting_shot": "passive", "fireball": "attack"}
+               "double_strike": "attack", "second_spin": "passive", "bursting_shot": "passive", "fireball": "attack",
+               "blade_storm": "attack", "cleave": "attack", "spark": "attack"}
 # EquipmentSlotKind -> its empty slot's silhouette (the two ring and the two earring slots share theirs).
 EQUIP_SLOTS = {"MainHand": "slot_equip_main_hand", "OffHand": "slot_equip_off_hand", "Helmet": "slot_equip_helmet",
                "Armor": "slot_equip_armor", "Gloves": "slot_equip_gloves", "Boots": "slot_equip_boots",
@@ -839,9 +840,9 @@ def write(out):
                 icon_map[group][key]["role"] = SKILL_ROLES[key]
 
     manifest = {
-        "version": 22,
+        "version": 23,
         "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds "
-                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6)",
+                "the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5); v22 the staff, the upgrades and the elemental mage (Plan 06 M6); v23 Blade storm, Cleave and Spark (Plan 06 M6)",
         "root": "Assets/_Pit/Art",
         "paths": "every file path is relative to root",
         "wear": kit.WEAR,

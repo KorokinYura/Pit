@@ -1,5 +1,5 @@
-"""Plan 06 M6 icons: the wooden staff, Double strike, the two upgrade passives, Fireball and the elemental mage's 16x16
-class roundel."""
+"""Plan 06 M6 icons: the wooden staff, Double strike, Blade storm, Cleave, the two upgrade passives, Fireball, Spark and
+the elemental mage's 16x16 class roundel."""
 import numpy as np
 
 from icons import DARK_LEATHER, GOLDM, N, OL, STEEL, WOOD, blade_lanes, paint, put
@@ -7,6 +7,8 @@ from icons_p06m5 import FLETCH, R2, head, shaft, tilted
 from kit import M, OUT
 from pix import Canvas, capsule, dilate, ellipse, grid, polygon, sk
 
+CLOTH = [(206, 92, 70), (158, 56, 46), (104, 34, 34), (66, 22, 28)]
+SPARK = [(255, 255, 255), (206, 234, 255), (124, 182, 246), (62, 110, 200)]
 FIRE = [(255, 250, 222), (255, 214, 98), (246, 142, 42), (206, 70, 28), (126, 32, 22)]
 DULL_CRYSTAL = [(206, 218, 220), (146, 164, 174), (100, 116, 132), (64, 76, 92)]
 WIND = [(255, 255, 255), (214, 232, 248), (150, 178, 210), (92, 116, 156)]
@@ -77,8 +79,71 @@ def double_strike():
     return c
 
 
+def blade_storm():
+    """Blade storm: a fighter in red in the middle of one broad ring of steel that lies flat round him: it runs from a thin
+    tail behind his shoulder round in front and ends in the point of a blade."""
+    c = Canvas(N, N)
+    yy, xx = grid(N, N)
+    cx, cy, rx, ry = 16.0, 18.5, 15.5, 11.0
+    t = ((np.degrees(np.arctan2((yy - cy) * rx / ry, xx - cx)) + 125) % 360) / 318      # clockwise from behind him
+    d = np.hypot((xx - cx) / rx, (yy - cy) / ry)
+    swell = np.clip(0.1 + 0.36 * t, 0, 0.36) * np.clip((1 - t) / 0.2, 0, 1)
+    band = (t <= 1) & (d <= 1) & (d > 1 - swell)
+
+    def ring(is_front):
+        arm = band & ((yy > cy) == is_front)
+        c.fill(dilate(arm) & ~band & c.mask, OL)
+        level = np.digitize(t + ((1 - d) > swell * 0.55) * -0.3, (0.12, 0.34, 0.5))
+        for i, col in enumerate(reversed(WIND)):
+            c.fill(arm & (level == i), col)
+
+    ring(False)
+    legs = capsule(N, N, [(14.6, 16), (13.0, 22.5)], 1.7, 1.5) | capsule(N, N, [(17.4, 16), (19.0, 22.5)], 1.7, 1.5)
+    arms = capsule(N, N, [(12.6, 9.6), (9.4, 14.5)], 1.7, 1.3) | capsule(N, N, [(19.4, 9.6), (22.6, 14.5)], 1.7, 1.3)
+    body = polygon(N, N, [(12, 8), (19, 8), (19, 13), (20, 18), (11, 18), (12, 13)])
+    helmet = ellipse(N, N, 16, 4.8, 3.3, 3.6)
+    for part, cols in ((legs, DARK_LEATHER), (arms, CLOTH), (body, CLOTH), (helmet, STEEL[1:])):
+        over(c, part)
+        paint(c, part, cols)
+    c.fill(body & (yy > 13) & (yy < 14), GOLDM[1])     # his belt
+    put(c, [(14, 5), (15, 5), (16, 5), (17, 5)], OL)    # the slit of his helmet
+    ring(True)
+    c.outline(OL)
+    return c
+
+
+def cleave():
+    """Cleave: the open fan a sword has just swept in front of the hand: a broad bright edge as wide as the square, streaks
+    of torn air behind it that darken toward where the sweep began, and the sword along its last side."""
+    c = Canvas(N, N)
+    yy, xx = grid(N, N)
+    ax, ay, reach = 12.5, 28.0, 25.4               # where the arm turns, how far the blade gets
+    d, way = np.hypot(xx - ax, yy - ay), np.degrees(np.arctan2(ay - yy, xx - ax))
+    t = (118 - way) / 73                           # 0 where the sweep began .. 1 at the sword
+    fan = (t > 0) & (t <= 1) & (d <= reach)
+    rim = fan & (d > reach - 1.6 - 5.4 * np.clip(t, 0, 1) ** 0.8)
+    c.fill(rim, WIND[1])
+    c.fill(rim & (d > reach - 1.0 - 2.6 * t), WIND[0])
+    c.fill(rim & (d < reach - 0.8 - 4.6 * t), WIND[2])
+    for near, far, start in ((14.2, 16.4, 0.16), (9.2, 11.0, 0.34)):
+        streak = fan & (d > near) & (d < far) & (t > start)
+        c.fill(streak, WIND[3])
+        c.fill(streak & (t > start + 0.3), WIND[2])
+    s, k = sk(N, N)
+    blade = (s >= -10) & (s <= 21) & (np.abs(k - 40) <= np.minimum(2, (21 - s) / 1.5))
+    over(c, blade)
+    blade_lanes(c, blade, k, 38, [STEEL[0], STEEL[1], STEEL[3], STEEL[2], STEEL[4]])
+    guard = capsule(N, N, [(12.4, 22.4), (17.6, 27.6)], 1.3)
+    grip = capsule(N, N, [(10.4, 29.6), (13.4, 26.6)], 1.2)
+    for part, cols in ((grip, DARK_LEATHER), (guard, GOLDM)):
+        over(c, part)
+        paint(c, part, cols)
+    c.outline(OL)
+    return c
+
+
 def second_spin():
-    """A second spin (passive: Whirlwind strikes once more): a sword on its point in two rings of wind, one over the
+    """A second spin (passive: Blade storm goes round once more): a sword on its point in two rings of wind, one over the
     other, both passing behind the blade and in front of it."""
     c = Canvas(N, N)
     yy, xx = grid(N, N)
@@ -160,6 +225,19 @@ def fireball():
     return c
 
 
+def spark():
+    """Spark: a small blue-white star of light and two motes off it, most of the square left empty: far less than Fireball."""
+    c = Canvas(N, N)
+    yy, xx = grid(N, N)
+    cx, cy = 17.5, 14.5
+    x, y = np.abs(xx - cx), np.abs(yy - cy)
+    for k, col in ((1.0, SPARK[3]), (0.78, SPARK[2]), (0.56, SPARK[1]), (0.34, SPARK[0])):
+        c.fill((x / (10.5 * k)) ** 0.62 + (y / (10.5 * k)) ** 0.62 <= 1, col)
+    put(c, [(10, 21), (24, 8)], SPARK[2])
+    c.outline(OL)
+    return c
+
+
 def class_icon_elemental_mage():
     """16x16: the elemental mage's roundel, the warrior's steel ring round a deep blue disc: a flame on a staff's top."""
     c = Canvas(16, 16)
@@ -181,4 +259,5 @@ def class_icon_elemental_mage():
 
 
 ITEMS = {"wooden_staff": wooden_staff}
-SKILLS = {"double_strike": double_strike, "second_spin": second_spin, "bursting_shot": bursting_shot, "fireball": fireball}
+SKILLS = {"double_strike": double_strike, "second_spin": second_spin, "bursting_shot": bursting_shot, "fireball": fireball,
+          "blade_storm": blade_storm, "cleave": cleave, "spark": spark}
