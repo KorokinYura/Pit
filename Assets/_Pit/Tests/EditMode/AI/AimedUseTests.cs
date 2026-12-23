@@ -730,7 +730,7 @@ namespace Pit.Tests.AI
             sim.SetKnownLevel(hero, Bolt, 1);
             sim.PutOnBar(hero, Slot, Bolt, isLooped: true);
             var rat = Rats(sim, At(0f, 1.5f))[0];
-            sim.SetControlMode(hero, ControlMode.Autobattle);
+            sim.SetControlMode(hero, ControlMode.Auto);
             TickUntilUsed(sim, hero, Bolt);
             int lost = Lost(sim, rat);
 
