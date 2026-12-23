@@ -15,11 +15,13 @@ namespace Pit.Sim.AI
     /// those for a shot's blocked line are ShotLine.NotClear, which a strike with an aimed shot says too),
     /// asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
     /// Aiming with the mouse says <see cref="TooFarToRaise"/>, <see cref="NoLongerRaisable"/>, <see cref="OutOfRange"/>,
-    /// <see cref="NoEnemyThere"/> and <see cref="NoAllyThere"/> too, for a click or a second press it doesn't send, and the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming ends.
-    /// ManualOrders takes <see cref="Unusable"/>, <see cref="NobodyToRaise"/>, <see cref="TooFarToRaise"/>,
+    /// <see cref="NoEnemyThere"/> and <see cref="NoAllyThere"/> too, for a click it doesn't send,
+    /// and the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming ends.
+    /// ManualOrders takes <see cref="Unusable"/>, <see cref="TooFarToRaise"/>,
     /// <see cref="NoLongerRaisable"/>, <see cref="StrongerEffect"/>, <see cref="OutOfRange"/>, <see cref="NoEnemyThere"/> and
     /// <see cref="NoAllyThere"/> from here too: the last four, as ShotLine.NotClear, for what SkillHits.CollectStartTargets refuses
-    /// once the target is settled and SkillUsability never returns.
+    /// once the target is settled and SkillUsability never returns. A use that names nothing for a skill that needs it is refused
+    /// at the click alone (IsUnaimed), so none ever waits.
     /// </summary>
     public struct HandUseRefusal
     {
@@ -29,7 +31,7 @@ namespace Pit.Sim.AI
         /// <summary>A buff, and nothing more, that none of its targets would take (StrongerEffectActive, exclusive buffs).</summary>
         public const string StrongerEffect = "A stronger or longer effect of this kind is active.";
 
-        /// <summary>No dead member of the group whose body can be raised lies in range of a skill or an item that raises one.</summary>
+        /// <summary>The player named nobody for a skill or an item that raises a dead member: no body lay there to point at.</summary>
         public const string NobodyToRaise = "Nobody to raise in range.";
 
         /// <summary>The dead member the player named lies out of range; no other one is raised instead.</summary>
@@ -56,6 +58,9 @@ namespace Pit.Sim.AI
         /// <summary>A place to aim at that is no place on the ground (SkillAim.IsMeasurableFrom); asked at the click (ManualCommandSystem).</summary>
         public const string NoPlace = "Nothing to aim at.";
 
+        /// <summary>The skill cools down, or an aimed one comes with nothing named: its slot was pressed while the bar showed it as not usable.</summary>
+        public const string NotReady = "Not ready yet.";
+
         /// <summary>
         /// The item is asked for before everything else, unlike at the swing start: with none left, waiting for the cooldown
         /// wouldn't help (the requirements come before the cooldown in Check itself). <paramref name="skillId"/> is the skill
@@ -71,6 +76,22 @@ namespace Pit.Sim.AI
             }
 
             return IsRefusal(refusal, out reason);
+        }
+
+        /// <summary>
+        /// Whether the skill needs a place, an enemy, an ally or a dead member and the player named none: the game never picks one.
+        /// Ask it at the click, after <see cref="IsRefused"/>, whose reasons are the better ones.
+        /// </summary>
+        public bool IsUnaimed(in SkillAim aim, ref SkillBlob skill, out FixedString128Bytes reason)
+        {
+            if (skill.Target == SkillTarget.FallenAlly)
+            {
+                reason = NobodyToRaise;
+                return aim.NamedUnit == Entity.Null;
+            }
+
+            reason = NotReady;
+            return skill.IsAimed ? !aim.IsPlace : skill.TakesNamedUnit && aim.NamedUnit == Entity.Null;
         }
 
         /// <summary>
@@ -90,7 +111,7 @@ namespace Pit.Sim.AI
                     return true;
 
                 case SkillUseResult.OnCooldown:
-                    reason = "Not ready yet.";
+                    reason = NotReady;
                     return true;
 
                 case SkillUseResult.NoMana:

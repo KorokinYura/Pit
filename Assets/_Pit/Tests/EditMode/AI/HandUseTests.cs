@@ -90,34 +90,11 @@ namespace Pit.Tests.AI
                 sim.OrderManualAttack(hero, rat);
             }
 
-            Click(sim, hero, Slot);
+            Click(sim, hero, Slot, UnitAim(rat));
             sim.Tick();
 
             AssertRefused(sim, hero, "No clear shot.");
             AssertNotUsed(sim, hero, ShootContent.Shoot);
-        }
-
-        /// <summary>A shot by hand goes to the nearest enemy with a clear line, past the attack order's target without one.</summary>
-        [Test]
-        public void HandUse_PicksNearestWithClearLine([Values] bool isAttackOrdered)
-        {
-            using var sim = HandUseWorld(ShotContent());
-            var hero = Hero(sim);
-            PutSkill(sim, hero, Slot, ShootContent.Shoot);
-            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 8.5f));
-            var nearest = sim.SpawnEnemy("rat", "arena", _inTheOpen);
-            var blocked = sim.SpawnEnemy("rat", "arena", _behindTree);
-            sim.Tick();
-            if (isAttackOrdered)
-            {
-                sim.OrderManualAttack(hero, blocked);
-            }
-
-            Click(sim, hero, Slot);
-            sim.Tick();
-
-            AssertUsedNow(sim, hero, ShootContent.Shoot);
-            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(nearest));
         }
 
         /// <summary>A rat 7.5 from the hero's edge is out of the shot's 7, and in reach with one tile of ShotRange.</summary>
@@ -134,7 +111,7 @@ namespace Pit.Tests.AI
 
             var rat = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 9.6f));
             sim.Tick();
-            Click(sim, hero, Slot);
+            Click(sim, hero, Slot, UnitAim(rat));
             sim.Tick();
 
             if (hasBonus)
@@ -144,7 +121,7 @@ namespace Pit.Tests.AI
             }
             else
             {
-                AssertRefused(sim, hero, "No target in range.");
+                AssertRefused(sim, hero, "Out of range.");
             }
         }
 
@@ -202,6 +179,38 @@ namespace Pit.Tests.AI
             AssertUsedNow(sim, hero, "drink_rage");
         }
 
+        /// <summary>
+        /// A use that names nothing, of a skill that needs a place, an enemy, an ally or a body, is refused at the click with a heal
+        /// waiting for a swing: the heal goes off as it was asked for. Bodies lie in range of the raising.
+        /// </summary>
+        [TestCase(AreaContent.Blast, "Not ready yet.")]
+        [TestCase("whirlwind", "Not ready yet.")]
+        [TestCase("mend", "Not ready yet.")]
+        [TestCase(ReviveContent.Resurrection, "Nobody to raise in range.")]
+        public void UseSlot_NamesNothing_KeepsTheWaitingUse(string skill, string reason)
+        {
+            const int AimlessSlot = 0;
+            var content = new AreaContent().Add(RaisingContent());
+            content.Skills.Find(cry => cry.Key == "battle_cry").ImpactTicks = SwingTicks;
+            using var sim = HandUseWorld(content);
+            var (raiser, _, _) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(3.5f, 1.5f));
+            PutSkill(sim, raiser, OtherSlot, "mend");
+            PutSkill(sim, raiser, AimlessSlot, skill);
+            uint landed = StartSwing(sim, raiser);
+            Click(sim, raiser, OtherSlot, UnitAim(raiser));
+            sim.Tick();
+            Assert.That(OrderOf(sim, raiser).UseAim.Unit, Is.EqualTo(raiser), "precondition: the heal waits");
+
+            Click(sim, raiser, AimlessSlot);
+            sim.Tick();
+
+            Assert.That(Rejections(sim), Is.EqualTo(new[] { reason }), "at the click");
+            Assert.That(sim.CurrentTick, Is.LessThan(landed), "precondition: it still swings");
+            TickUntil(sim, landed);
+            AssertUsedNow(sim, raiser, "mend");
+            Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(raiser));
+        }
+
         /// <summary>The skill cools down again while the use waits for the swing: it is refused, not kept for later.</summary>
         [Test]
         public void UseSlot_NotReadyWhenTheSwingEnds_Refused()
@@ -243,27 +252,27 @@ namespace Pit.Tests.AI
         }
 
         [Test]
-        public void UseSlot_EnemySkill_TargetsAttackOrderTarget()
+        public void HandUse_AreaSkill_TurnsToAttackOrderTarget()
         {
-            using var sim = HandUseWorld();
+            using var sim = HandUseWorld(AroundContent());
             var hero = Hero(sim);
-            PutSkill(sim, hero, Slot, "whirlwind");
+            PutSkill(sim, hero, Slot, AreaContent.Spin);
             var (_, farther) = TwoRatsInRange(sim);
 
             sim.Queue(new ManualAttackRequest { Character = hero, Target = farther });
             Click(sim, hero, Slot);
             sim.Tick();
 
-            AssertUsedNow(sim, hero, "whirlwind");
+            AssertUsedNow(sim, hero, AreaContent.Spin);
             Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(farther));
         }
 
         [Test]
-        public void UseSlot_EnemySkill_OrderTargetOutOfRange_NearestInRange()
+        public void HandUse_AreaSkill_OrderTargetOutOfRange_TurnsToNearest()
         {
-            using var sim = HandUseWorld();
+            using var sim = HandUseWorld(AroundContent());
             var hero = Hero(sim);
-            PutSkill(sim, hero, Slot, "whirlwind");
+            PutSkill(sim, hero, Slot, AreaContent.Spin);
             var (nearest, _) = TwoRatsInRange(sim);
             var outOfRange = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
 
@@ -271,31 +280,31 @@ namespace Pit.Tests.AI
             Click(sim, hero, Slot);
             sim.Tick();
 
-            AssertUsedNow(sim, hero, "whirlwind");
+            AssertUsedNow(sim, hero, AreaContent.Spin);
             Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(nearest));
         }
 
         [Test]
-        public void UseSlot_EnemySkill_NoOrder_NearestInRange()
+        public void HandUse_AreaSkill_NoOrder_TurnsToNearest()
         {
-            using var sim = HandUseWorld();
+            using var sim = HandUseWorld(AroundContent());
             var hero = Hero(sim);
-            PutSkill(sim, hero, Slot, "whirlwind");
+            PutSkill(sim, hero, Slot, AreaContent.Spin);
             var (nearest, _) = TwoRatsInRange(sim);
 
             Click(sim, hero, Slot);
             sim.Tick();
 
-            AssertUsedNow(sim, hero, "whirlwind");
+            AssertUsedNow(sim, hero, AreaContent.Spin);
             Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(nearest));
         }
 
-        /// <summary>An area skill that starts at its user (Plan 06 M6) is refused as a blow is, and used as soon as anybody is near.</summary>
-        [TestCase(AreaContent.Spin)]
-        [TestCase(AreaContent.Sweep)]
-        public void HandUse_AreaSkill_NobodyNear_SaysSo(string skill)
+        /// <summary>A skill on every enemy around its user (Plan 06 M6) needs somebody near, and is used as soon as anybody is.</summary>
+        [Test]
+        public void HandUse_AreaSkill_NobodyNear_SaysSo()
         {
-            using var sim = HandUseWorld(new AreaContent().Add(Content()));
+            const string skill = AreaContent.Spin;
+            using var sim = HandUseWorld(AroundContent());
             var hero = Hero(sim);
             PutSkill(sim, hero, Slot, skill);
             var rat = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
@@ -314,100 +323,6 @@ namespace Pit.Tests.AI
 
             AssertUsedNow(sim, hero, skill);
             Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(rat), "the view turns to it");
-        }
-
-        [Test]
-        public void UseSlot_EnemySkill_NoneInRange_RefusedWithReason()
-        {
-            using var sim = HandUseWorld();
-            var hero = Hero(sim);
-            PutSkill(sim, hero, Slot, "whirlwind");
-            sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
-            sim.Tick();
-
-            Click(sim, hero, Slot);
-            sim.Tick();
-
-            AssertRefused(sim, hero, "No target in range.");
-            AssertNotUsed(sim, hero, "whirlwind");
-        }
-
-        [Test]
-        public void UseSlot_AllySkill_LowestHealthShare()
-        {
-            using var sim = HandUseWorld(Content());
-            var caster = sim.Hire("caster", "warrior");
-            var lowHealth = sim.Hire("low health", "warrior");
-            var lowShare = sim.Hire("low share", "warrior");
-            var outOfRange = sim.Hire("out of range", "warrior");
-            Send(sim, "arena", caster, lowHealth, lowShare, outOfRange);
-            PutSkill(sim, caster, Slot, "mend");
-            SetHealth(sim, caster, 50, 100);
-            SetHealth(sim, lowHealth, 40, 100);
-            SetHealth(sim, lowShare, 60, 200);
-            SetHealth(sim, outOfRange, 1, 100);
-            sim.Teleport(outOfRange, new float2(8.5f, 8.5f));
-
-            Click(sim, caster, Slot);
-            sim.Tick();
-
-            AssertUsedNow(sim, caster, "mend");
-            Assert.That(SwingOf(sim, caster).Target, Is.EqualTo(lowShare), "60 of 200 is a lower share than 40 of 100");
-        }
-
-        [Test]
-        public void UseSlot_AllyTie_LowerIdWins()
-        {
-            using var sim = HandUseWorld(Content());
-            var lowerId = sim.Hire("lower id", "warrior");
-            var caster = sim.Hire("caster", "warrior");
-            // The caster is first in its group.
-            Send(sim, "arena", caster, lowerId);
-            PutSkill(sim, caster, Slot, "mend");
-            SetHealth(sim, caster, 50, 100);
-            SetHealth(sim, lowerId, 100, 200);
-
-            Click(sim, caster, Slot);
-            sim.Tick();
-
-            AssertUsedNow(sim, caster, "mend");
-            Assert.That(SwingOf(sim, caster).Target, Is.EqualTo(lowerId), "the same share");
-        }
-
-        /// <summary>The death outcomes are off, so the dead member is still a unit here, with the lowest share.</summary>
-        [Test]
-        public void UseSlot_AllySkill_DeadMember_NotPicked()
-        {
-            using var sim = HandUseWorld(Content());
-            var caster = sim.Hire("caster", "warrior");
-            var hurt = sim.Hire("hurt", "warrior");
-            var dead = sim.Hire("dead", "warrior");
-            Send(sim, "arena", caster, hurt, dead);
-            PutSkill(sim, caster, Slot, "mend");
-            sim.DisableSystem<CharacterDeathSystem>();
-            SetHealth(sim, hurt, 40, 100);
-            SetHealth(sim, dead, 0, 100);
-            sim.EntityManager.SetComponentEnabled<Dead>(dead, true);
-
-            Click(sim, caster, Slot);
-            sim.Tick();
-
-            AssertUsedNow(sim, caster, "mend");
-            Assert.That(SwingOf(sim, caster).Target, Is.EqualTo(hurt));
-        }
-
-        [Test]
-        public void UseSlot_AllySkill_Alone_OnItself()
-        {
-            using var sim = HandUseWorld(Content());
-            var hero = Hero(sim);
-            PutSkill(sim, hero, Slot, "mend");
-
-            Click(sim, hero, Slot);
-            sim.Tick();
-
-            AssertUsedNow(sim, hero, "mend");
-            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(hero));
         }
 
         /// <summary>A group skill targets its user, so a hand use needs nobody within its Range (battle_cry: 6).</summary>
@@ -775,7 +690,7 @@ namespace Pit.Tests.AI
             content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = SwingTicks;
             using var sim = HandUseWorld(CostlyWhirlwind(content));
             var hero = Hero(sim);
-            TwoRatsInRange(sim);
+            var (rat, _) = TwoRatsInRange(sim);
             PutSkill(sim, hero, Slot, "whirlwind");
             sim.SetKnownLevel(hero, ToggleContent.Berserker, 1);
             PutSkill(sim, hero, OtherSlot, ToggleContent.Berserker);
@@ -790,7 +705,7 @@ namespace Pit.Tests.AI
             sim.SetMana(hero, 8);
             uint landed = StartSwing(sim, hero);
 
-            Click(sim, hero, Slot);
+            Click(sim, hero, Slot, UnitAim(rat));
             sim.Tick();
             Assert.That(IsWaiting(sim, hero), Is.True, "precondition: enough mana, so the use waits");
             Assert.That(sim.EntityManager.GetComponentData<Mana>(hero), Is.EqualTo(new Mana { Current = 8 }), "precondition: nothing taken yet");
@@ -1080,13 +995,13 @@ namespace Pit.Tests.AI
         /// <summary>A hero on manual control and one on autobattle in the field for 400 ticks; the state hash at the end.</summary>
         private ulong RunField(bool usesSlots)
         {
-            using var sim = new SimTestWorld(Content(), seed: 5);
+            using var sim = new SimTestWorld(AroundContent(), seed: 5);
             var hero = sim.Hire("hero", "warrior");
             var other = sim.Hire("other", "warrior");
             Send(sim, "field", hero, other);
             sim.SetControlMode(other, ControlMode.Auto);
             PutSkill(sim, hero, 0, "battle_cry");
-            PutSkill(sim, hero, 1, "whirlwind");
+            PutSkill(sim, hero, 1, AreaContent.Spin);
             PutSkill(sim, hero, 2, "mend");
             PutItem(sim, hero, 3, "rage_potion");
             sim.Give(hero, "rage_potion", 5);
@@ -1095,7 +1010,8 @@ namespace Pit.Tests.AI
             {
                 if (usesSlots && tick % 15 == 0)
                 {
-                    Click(sim, hero, tick / 15 % 4);
+                    int slot = tick / 15 % 4;
+                    Click(sim, hero, slot, slot == 2 ? UnitAim(hero) : default);
                 }
 
                 sim.Tick();
@@ -1129,6 +1045,26 @@ namespace Pit.Tests.AI
             sim.Tick();
 
             AssertNamedRefused(sim, raiser, isScroll, mana, TooFar);
+        }
+
+        /// <summary>A dead member of another group in range can't be raised, and nobody of the own group is in its place.</summary>
+        [Test]
+        public void HandUse_NamedBody_OfAnotherGroup_RefusedAndNothingSpent([Values] bool isScroll)
+        {
+            using var sim = HandUseWorld(RaisingContent());
+            var stranger = sim.Hire("stranger", "warrior");
+            Send(sim, "arena", stranger);
+            var (raiser, _, _) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(3.5f, 1.5f));
+            sim.Teleport(stranger, new float2(2.5f, 2.5f));
+            sim.RequestDamage(stranger, 100000);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(stranger), Is.True, "precondition: it lies there");
+            int mana = PutRaising(sim, raiser, isScroll);
+
+            Click(sim, raiser, Slot, UnitAim(stranger));
+            sim.Tick();
+
+            AssertNamedRefused(sim, raiser, isScroll, mana, NoLonger);
         }
 
         /// <summary>
@@ -1179,51 +1115,6 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(near), Is.True);
         }
 
-        /// <summary>Without a body named the nearest one is raised, neither the group's first nor the lowest id.</summary>
-        [Test]
-        public void HandUse_NearestBody()
-        {
-            using var sim = HandUseWorld(RaisingContent());
-            var (raiser, _, nearest) = RaiserAndTwoDead(sim, new float2(5.5f, 1.5f), new float2(2.5f, 1.5f));
-
-            Click(sim, raiser, Slot);
-            sim.Tick();
-
-            AssertUsedNow(sim, raiser, ReviveContent.Resurrection);
-            Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(nearest));
-        }
-
-        /// <summary>Another member raises the nearest body: the farther free one is taken.</summary>
-        [Test]
-        public void HandUse_NearestBeingRaised_FreeOneTaken()
-        {
-            using var sim = HandUseWorld(RaisingContent());
-            var (raiser, near, free) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(5.5f, 1.5f));
-            StartRaising(sim, "friend", near);
-
-            Click(sim, raiser, Slot);
-            sim.Tick();
-
-            AssertUsedNow(sim, raiser, ReviveContent.Resurrection);
-            Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(free));
-        }
-
-        /// <summary>Every body in range is being raised: the nearest of them, neither the first nor the lowest id.</summary>
-        [Test]
-        public void HandUse_AllBeingRaised_NearestTaken()
-        {
-            using var sim = HandUseWorld(RaisingContent());
-            var (raiser, farther, nearest) = RaiserAndTwoDead(sim, new float2(5.5f, 1.5f), new float2(2.5f, 1.5f));
-            StartRaising(sim, "friend", farther);
-            StartRaising(sim, "other friend", nearest);
-
-            Click(sim, raiser, Slot);
-            sim.Tick();
-
-            AssertUsedNow(sim, raiser, ReviveContent.Resurrection);
-            Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(nearest));
-        }
-
         /// <summary>The body the player names is taken though another member raises it and a free one lies there.</summary>
         [Test]
         public void HandUse_NamedBodyBeingRaised_StillTaken()
@@ -1239,20 +1130,18 @@ namespace Pit.Tests.AI
             Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(named));
         }
 
-        /// <summary>The bodies lie out of range: refused with the reason, nothing spent, and nobody walks there.</summary>
+        /// <summary>A use that names nobody raises nobody, though bodies lie in range: the reason is said, nothing is spent, nobody walks.</summary>
         [Test]
-        public void HandUse_NoBody_SaysSo()
+        public void Raising_NamesNobody_RefusedAndNothingSpent([Values] bool isScroll, [Values(AimKind.None, AimKind.Unit)] AimKind kind)
         {
             using var sim = HandUseWorld(RaisingContent());
-            var (raiser, _, _) = RaiserAndTwoDead(sim, new float2(8.5f, 1.5f), new float2(8.5f, 8.5f));
-            int mana = sim.EntityManager.GetComponentData<Mana>(raiser).Current;
+            var (raiser, _, _) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(3.2f, 1.5f));
+            int mana = PutRaising(sim, raiser, isScroll);
 
-            Click(sim, raiser, Slot);
+            Click(sim, raiser, Slot, new SkillAim { Kind = kind });
             sim.Tick();
 
-            AssertRefused(sim, raiser, "Nobody to raise in range.");
-            AssertNotUsed(sim, raiser, ReviveContent.Resurrection);
-            Assert.That(sim.EntityManager.GetComponentData<Mana>(raiser).Current, Is.EqualTo(mana));
+            AssertNamedRefused(sim, raiser, isScroll, mana, "Nobody to raise in range.");
             Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(raiser), Is.False);
         }
 
@@ -1270,23 +1159,6 @@ namespace Pit.Tests.AI
 
             AssertUsedNow(sim, raiser, ReviveContent.ReadScroll);
             Assert.That((SwingOf(sim, raiser).Target, sim.CountOf(raiser, ReviveContent.Scroll)), Is.EqualTo((named, 1)));
-        }
-
-        [Test]
-        public void Scroll_NoBody_KeptAndSaysSo()
-        {
-            using var sim = HandUseWorld(RaisingContent());
-            // Within the skill's 5 tiles, not within the scroll's 2.
-            var (raiser, _, _) = RaiserAndTwoDead(sim, new float2(4.5f, 1.5f), new float2(5.5f, 1.5f));
-            PutItem(sim, raiser, Slot, ReviveContent.Scroll);
-            sim.Give(raiser, ReviveContent.Scroll, 1);
-
-            Click(sim, raiser, Slot);
-            sim.Tick();
-
-            AssertRefused(sim, raiser, "Nobody to raise in range.");
-            AssertNotUsed(sim, raiser, ReviveContent.ReadScroll);
-            Assert.That(sim.CountOf(raiser, ReviveContent.Scroll), Is.EqualTo(1));
         }
 
         /// <summary>The ally the player names is healed though another one in range is more wounded, also when it needs no healing.</summary>
@@ -1352,10 +1224,6 @@ namespace Pit.Tests.AI
                     sim.Tick();
                     break;
 
-                case Unhealable.Nobody:
-                    named = Entity.Null;
-                    break;
-
                 default:
                     named = stranger;
                     break;
@@ -1372,6 +1240,19 @@ namespace Pit.Tests.AI
 
             AssertMendRefused(sim, healer, reason == Unhealable.OutOfReach ? "Out of range." : OnlyMembers);
             Assert.That((OrderOf(sim, healer).Kind, OrderOf(sim, healer).Target), Is.EqualTo((ManualOrderKind.Attack, ordered)), "the order stays");
+        }
+
+        /// <summary>With no ally named the game picks none, neither the most wounded nor the user.</summary>
+        [Test]
+        public void HandUse_NoAllyNamed_RefusedAndNothingSpent([Values(AimKind.None, AimKind.Unit, AimKind.Place)] AimKind kind)
+        {
+            using var sim = HandUseWorld(CostlyMend());
+            var (healer, _, _) = HealerAndTwo(sim);
+
+            Click(sim, healer, Slot, new SkillAim { Kind = kind });
+            sim.Tick();
+
+            AssertMendRefused(sim, healer, "Not ready yet.");
         }
 
         /// <summary>The use waits for a swing and the named ally dies or walks off meanwhile: nobody else is healed.</summary>
@@ -1451,7 +1332,7 @@ namespace Pit.Tests.AI
             return content;
         }
 
-        /// <summary>Two named allies are told apart by their PersistentId, and a use that names one comes before one that names nobody.</summary>
+        /// <summary>Two named allies are told apart by their PersistentId, and a use that names nobody is refused beside one that names one.</summary>
         [Test]
         public void HandUse_NamedAllies_SameTick_OrderedByAim([Values] bool isOtherNamed, [Values] bool isReversed)
         {
@@ -1465,7 +1346,7 @@ namespace Pit.Tests.AI
 
             AssertUsedNow(sim, healer, "mend");
             Assert.That(SwingOf(sim, healer).Target, Is.EqualTo(named));
-            Assert.That(Rejections(sim), Is.EqualTo(new[] { "Already using a slot." }));
+            Assert.That(Rejections(sim), Is.EqualTo(new[] { isOtherNamed ? "Already using a slot." : "Not ready yet." }));
         }
 
         /// <summary>Why the skill can't heal the unit the player named.</summary>
@@ -1476,7 +1357,6 @@ namespace Pit.Tests.AI
             OfAnotherGroup,
             OfAnotherGroupElsewhere,
             AnEnemy,
-            Nobody,
         }
 
         /// <summary>
@@ -1518,6 +1398,12 @@ namespace Pit.Tests.AI
             var content = new TestContent().Create();
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Ally, Range = 3f, CooldownTicks = 30, HealPercent = 10 });
             return content;
+        }
+
+        /// <summary>The content and the area skills, of which <see cref="AreaContent.Spin"/> strikes all around its user.</summary>
+        private ContentDefinitions AroundContent()
+        {
+            return new AreaContent().Add(Content());
         }
 
         private ContentDefinitions RaisingContent()
@@ -1580,8 +1466,8 @@ namespace Pit.Tests.AI
             var second = sim.Hire("second", "warrior");
             var raiser = sim.Hire("raiser", "warrior");
             var friends = new[] { sim.Hire("friend", "warrior"), sim.Hire("other friend", "warrior") };
-            // The test config allows 4.
-            sim.ActiveCharacterLimit = 5;
+            // The test config allows 4; a test may have sent one more.
+            sim.ActiveCharacterLimit = 6;
             Send(sim, "arena", first, second, raiser, friends[0], friends[1]);
             Assert.That(GroupOf(sim, raiser), Is.Not.EqualTo(Entity.Null), "precondition: the five are a group");
             foreach (var hero in new[] { raiser, friends[0], friends[1] })

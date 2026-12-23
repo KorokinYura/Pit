@@ -1156,11 +1156,11 @@ namespace Pit.Tests.PlayMode
             };
             yield return _game.NextTick();
             sender.OrderAttack(hero, target);
-            yield return ShootOnItsWay(hero, usable, "42-field-archer");
+            yield return ShootOnItsWay(hero, usable, target, "42-field-archer");
 
             ArmFor(hero, unusable);
             yield return _game.NextTick();
-            yield return ShootOnItsWay(hero, unusable, "43-field-archer-other-bow");
+            yield return ShootOnItsWay(hero, unusable, target, "43-field-archer-other-bow");
         }
 
         /// <summary>
@@ -1890,7 +1890,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The hero aims a slot's skill at a unit as the first press of the slot does, until its ring shows. The skill must be ready
+        /// The hero aims a slot's skill at a unit as the press of the slot does, and its ring shows. The skill must be ready
         /// and paid for.
         /// </summary>
         private IEnumerator BeginAim(Entity hero, int slot)
@@ -1899,14 +1899,6 @@ namespace Pit.Tests.PlayMode
             var filled = _game.World.EntityManager.GetBuffer<SkillBarSlot>(hero, true)[slot];
             Assert.That(aiming.IsAimed(filled), Is.True, "it is pressed first, then the unit is picked");
             aiming.Begin(hero, slot, filled);
-            // The next frame is the first that sees it.
-            yield return null;
-            float shown = Time.unscaledTime + _game.Container.Resolve<PresentationConfig>().AimRingDelay;
-            while (Time.unscaledTime < shown)
-            {
-                yield return null;
-            }
-
             yield return Frames(2);
             Assert.That(aiming.IsAt(hero, slot), Is.True, "still aimed: the skill can be used");
             Assert.That(_game.Container.Resolve<AimShape>().IsShown, Is.True, "the ring");
@@ -2283,13 +2275,13 @@ namespace Pit.Tests.PlayMode
             entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
         }
 
-        /// <summary>The hero uses the skill from its bar with full mana, and the picture is taken with its arrow in the air.</summary>
-        private IEnumerator ShootOnItsWay(Entity hero, ContentId skill, string name)
+        /// <summary>The hero uses the skill from its bar on the target with full mana, and the picture is taken with its arrow in the air.</summary>
+        private IEnumerator ShootOnItsWay(Entity hero, ContentId skill, Entity target, string name)
         {
             SetMana(hero, 100);
             var bar = _game.World.EntityManager.GetBuffer<SkillBarSlot>(hero, true).ToNativeArray(Unity.Collections.Allocator.Temp).ToArray();
             int place = Array.FindIndex(bar, slot => slot.SkillId == skill);
-            _game.Container.Resolve<ISimCommandSender>().UseSkillBarSlot(hero, place, skill, default, default);
+            _game.Container.Resolve<ISimCommandSender>().UseSkillBarSlot(hero, place, skill, default, new SkillAim { Kind = AimKind.Unit, Unit = target });
             yield return WaitUntil(() => IsInTheAir(hero, skill), "the shot is in the air");
             // Stopped as it leaves the hands, then one tick on its way: an arrow needs only a few to arrive.
             Time.timeScale = 0f;

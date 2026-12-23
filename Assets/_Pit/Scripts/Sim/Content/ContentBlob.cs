@@ -420,7 +420,7 @@ namespace Pit.Sim.Content
         public bool TakesNamedAlly => Target == SkillTarget.Ally;
 
         /// <summary>
-        /// Used by hand on one living unit, which the player may name (SkillAim): one named is binding. A dead member to raise
+        /// Used by hand on one living unit, which the player names (SkillAim); without one it is refused. A dead member to raise
         /// (SkillTarget.FallenAlly) is no unit.
         /// </summary>
         public bool TakesNamedUnit => TakesNamedEnemy || TakesNamedAlly;

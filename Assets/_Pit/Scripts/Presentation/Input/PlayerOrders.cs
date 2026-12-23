@@ -67,7 +67,7 @@ namespace Pit.Presentation.Input
                 return;
             }
 
-            // The aiming's own click comes first: a slot pressed again aims at once.
+            // The aiming's own click comes first: a slot pressed after an aiming ended aims at once.
             if (_strike.TryStrike(screenPosition) || _aiming.HoldsClicks)
             {
                 return;

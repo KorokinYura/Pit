@@ -7,8 +7,8 @@ using Unity.Entities;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// Which of two units is the more wounded, the one an ally skill goes to: shared by a use by hand (HandUseTarget) and by a
-    /// looped heal (LoopedSkills). Built in OnUpdate from up-to-date read-only lookups.
+    /// Which of two units is the more wounded, the one a looped heal goes to (LoopedSkills).
+    /// Built in OnUpdate from up-to-date read-only lookups.
     /// </summary>
     public struct HealthShares
     {

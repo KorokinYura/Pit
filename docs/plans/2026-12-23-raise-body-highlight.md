@@ -63,16 +63,16 @@ Reviewers: architecture, ui, performance; design for the doc.
 
 ## Yura's change (2026-12-23)
 
-**[Yura]** A yellow outline, not a glow of the body itself. First the skill or the scroll is pressed, and only then does the body under the cursor light up. The same key pressed again uses the skill at once.
+**[Yura]** A yellow outline, not a glow of the body itself. First the skill or the scroll is pressed, and only then does the body under the cursor light up. The same key pressed again uses the skill at once. *(The second press and the nearest body: replaced by Task 4 of `2026-12-23-target-aiming.md`.)*
 
 Decisions **[builder]**:
 
 - **The outline** is copies of the view's visible layers in one flat color, moved one art pixel each way (rounded up to whole screen pixels: at the default zoom an art pixel is 0.7 of one, and the line dropped out; at the closest it is 1.4, and one screen pixel was thinner than the art's own), under all the layers of the view. Copies, not a shader over the figure: the tight mesh has no room for an outline, and copies of all layers together give the gear and the body one common outline. The figure keeps its own colors, and a hit's flash and the outline don't touch each other.
 - **One aiming, two kinds.** A skill on a place is aimed as before. A skill on a unit goes through the same `Aiming`: one at a time, the slot's frame, the right click, `Esc` and every ending are the same.
 - **Only the pressed slot counts**: its reach, not the longest on the bar. `RaiseReach`'s walk over the bar goes.
-- **A named target is binding.** A use by hand waits for the swing to end. If the named member can't be raised or reached by then, the use is refused with a reason (one for too far, one for getting up or gone) and spends no mana, cooldown or item; no other body is taken in its place. A use that names nobody takes the nearest, as before.
+- **A named target is binding.** A use by hand waits for the swing to end. If the named member can't be raised or reached by then, the use is refused with a reason (one for too far, one for getting up or gone) and spends no mana, cooldown or item; no other body is taken in its place. A use that names nobody takes the nearest, as before. *(The second press and the nearest body: replaced by Task 4 of `2026-12-23-target-aiming.md`.)*
 - **A click that names nobody in reach** (the ground, another unit, a body out of range) sends nothing, says why, and the aiming goes on, as on a red place.
-- **The same slot again** names the body under the cursor if this slot can reach it, and is used at once. On a body it can't raise it refuses as a click there does. Over the ground, anybody standing and the UI it names nobody and the nearest is raised, so a second click on the slot works too.
+- **The same slot again** names the body under the cursor if this slot can reach it, and is used at once. On a body it can't raise it refuses as a click there does. Over the ground, anybody standing and the UI it names nobody and the nearest is raised, so a second click on the slot works too. *(The second press and the nearest body: replaced by Task 4 of `2026-12-23-target-aiming.md`.)*
 - **With no body of the group lying here** the press doesn't aim: it is sent, and the simulation says that there is nobody to raise. When the last body gets up or is gone meanwhile, the aiming ends and the line above the bar says so.
 
 ### Task 2: The yellow outline
@@ -94,9 +94,9 @@ Reviewers: architecture, ui, performance.
 ### Task 3: The skill first, then the body
 
 **Files:**
-- Modify `Presentation/Input/Aiming.cs`: `IsAimed(slot)` is true also for a slot, a skill's or an item's, that raises; what is aimed is a place or a unit; the strike on a unit sends `AimKind.Unit`, or `AimKind.None` for the second press with nobody named.
+- Modify `Presentation/Input/Aiming.cs`: `IsAimed(slot)` is true also for a slot, a skill's or an item's, that raises; what is aimed is a place or a unit; the strike on a unit sends `AimKind.Unit`, or `AimKind.None` for the second press with nobody named. *(The second press and the nearest body: replaced by Task 4 of `2026-12-23-target-aiming.md`.)*
 - Create `Presentation/Input/AimedUnitReader.cs`, the twin of `AimedPlaceReader`: whom the aimed slot names at a screen point, and why nobody (nothing there, out of range). It takes over what is left of `RaiseReach.cs`, which goes: the reach of the aimed slot by `CombatRules.ReachOf` from the simulated positions.
-- Modify `AimedStrike.cs` (a click and the second press on a unit, the reasons through `Rejections`), `AimedPlaceReader.cs` (for a unit only the ring of the reach, no area; the drawing with it), `UI/BottomBar/BottomBarController.cs` (`UseSlot`; the aiming ends also when the item is gone), `PlayerOrders.cs` only where its comments need it.
+- Modify `AimedStrike.cs` (a click and the second press on a unit, the reasons through `Rejections`), `AimedPlaceReader.cs` (for a unit only the ring of the reach, no area; the drawing with it), `UI/BottomBar/BottomBarController.cs` (`UseSlot`; the aiming ends also when the item is gone), `PlayerOrders.cs` only where its comments need it. *(The second press and the nearest body: replaced by Task 4 of `2026-12-23-target-aiming.md`.)*
 - Rename `RaiseHighlight` to `AimedUnitHighlight` (`git mv`, with its tests): it shows whom `AimedUnitReader` names while a unit is aimed, and nothing without aiming.
 - Modify `Pit.Sim`: `RaiseTargets.PickByHand` and `ManualOrders.TryHandUse`: a named member is binding; a refusal reason of its own beside `HandUseRefusal.NobodyToRaise`. `SkillAim`'s summary.
 - Modify the screenshot tour's stop: the slot is pressed first.
@@ -104,7 +104,7 @@ Reviewers: architecture, ui, performance.
 
 - [ ] **Step 1: failing tests**
   - Simulation: a named member that got up, was raised by another use or left the range during the swing: refused with the reason, no mana, cooldown or item spent, and the nearer body beside it not raised; a named member in range raised although another is nearer; nobody named: the nearest, as before.
-  - Aiming and bar: the first press of the skill and of the scroll starts the aiming and sends nothing; a left click on a body in reach raises that one and ends the aiming; a click on the ground, on a living unit and on a body out of range sends nothing, gives no walk, attack or selection, says why and keeps the aiming; the right click and `Esc` call it off; the second press takes the body under the cursor, refuses on one it can't raise, and else names nobody, also over the UI; the last body gone ends the aiming; with no body lying here the first press is sent; the last scroll used up elsewhere ends the aiming; a place skill pressed meanwhile takes the aiming over, and back; Fireball and Cleave as before.
+  - Aiming and bar: the first press of the skill and of the scroll starts the aiming and sends nothing; a left click on a body in reach raises that one and ends the aiming; a click on the ground, on a living unit and on a body out of range sends nothing, gives no walk, attack or selection, says why and keeps the aiming; the right click and `Esc` call it off; the second press takes the body under the cursor, refuses on one it can't raise, and else names nobody, also over the UI; the last body gone ends the aiming; with no body lying here the first press is sent; the last scroll used up elsewhere ends the aiming; a place skill pressed meanwhile takes the aiming over, and back; Fireball and Cleave as before. *(The second press and the nearest body: replaced by Task 4 of `2026-12-23-target-aiming.md`.)*
   - Highlight: nothing before the press; the outline and the name on the body this slot reaches; with the skill and the scroll on the bar a body between the reaches is outlined for the skill and not for the scroll; gone when the aiming ends.
   - The outlined member is the one a real click raises, at both edges of each reach.
   - `ReadOnlyPresentationTests`: the reader joins.

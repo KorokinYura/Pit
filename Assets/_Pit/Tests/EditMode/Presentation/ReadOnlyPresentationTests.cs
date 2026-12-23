@@ -1208,8 +1208,6 @@ namespace Pit.Tests.Presentation
         {
             using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : unitSkill != null ? UnitSkills() : null, seed: 3);
             using var rig = new PresentationRig();
-            // Time stands still while a test runs.
-            rig.Config.AimRingDelay = 0f;
             using var stage = new UiStage();
             if (readsWindow || readsSettings || readsInventory || readsSkillsAndStats || readsEnhancement)
             {

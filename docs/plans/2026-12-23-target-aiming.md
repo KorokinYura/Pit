@@ -2,17 +2,17 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`.
 
-**Status:** agreed with Yura (2026-12-23), Tasks 1 to 3 built on `target-aiming` (PR #88, not merged), Task 4 in work there, a PR of its own after PR #86, which is merged.
+**Status:** agreed with Yura (2026-12-23), Tasks 1 to 4 built on `target-aiming` (PR #88, not merged), a PR of its own after PR #86, which is merged.
 
-**Goal:** a skill used by hand on one enemy, and the heal, is pressed first; then the player points at the target, which gets the yellow outline, and clicks. The same key again uses it at once.
+**Goal:** a skill used by hand on one enemy, and the heal, is pressed first; then the player points at the target, which gets the yellow outline, and clicks. (The same key again used it at once until Task 4.)
 
-**Spec:** `docs/design/interface-and-graphics.md`, Controls (Aimed by hand, At a unit). Yura, 2026-12-23: "the same system for buffs and skills on a target", and, on how skills on one enemy are used by hand, "choosing the target, a second press at once": press, point, click; the second press of the same key strikes at once, the enemy under the cursor or whom the game picks. Later the same day he chose the target by hand only, as in Dota 2: Task 3.
+**Spec:** `docs/design/interface-and-graphics.md`, Controls (Aimed by hand, At a unit). Yura, 2026-12-23: "the same system for buffs and skills on a target", and, on how skills on one enemy are used by hand, "choosing the target, a second press at once": press, point, click; the second press of the same key strikes at once, the enemy under the cursor or whom the game picks. Later the same day he chose the target by hand only, as in Dota 2: Task 3; and then that the slot pressed again does nothing: Task 4.
 
 **Architecture:** PR #86 made `Aiming`, `AimedUnitReader`, `AimedStrike` and `UnitOutline` for a dead member's body. This adds two more kinds of target to them, a living enemy and a living ally, and the rules in `Pit.Sim` for a named ally and a binding target.
 
 ## Global constraints
 
-- One answer for the click, the second press and the outline: `AimedUnitReader`.
+- One answer for the click and the outline: `AimedUnitReader`.
 - Reach and line are judged by the simulation's own rules (`CombatRules.ReachOf`, `SkillReach`, `ShotLine`) from simulated positions.
 - Autobattle doesn't change. Skills on oneself, the group and all around, toggles, potions and place skills work as before.
 - An unchanged frame allocates nothing. While a shot is aimed at an enemy one ray is cast for each tick the answer is asked in, and none otherwise: so at most one a frame, but for a refused click with a new tick before the same frame's outline, where the fresh answer is worth a second.
@@ -25,17 +25,17 @@
 - **Whom the cursor finds [builder]:** aimed at an enemy only enemies, aimed at an ally only living members of the watched group, the user included; whoever else stands in front is passed over. Where they are hit is where a click hits them today.
 - **The outline [Yura]** is the same yellow one, only while a click would use the skill on that unit. **[builder]** No name: the figure stands and is known.
 - **A click [Yura]** on the target uses the skill on it. **[builder]** It gives no attack order, selects nobody and walks nowhere. A click on nobody of the kind ("No enemy there.", for the heal "Only a living member of the group."), out of reach ("Out of range.") or behind a wall for a shot ("No clear shot.") uses nothing, says why, and the aiming goes on.
-- *(Replaced by Task 3.)* **The second press [Yura]** strikes at once: the unit under the cursor if a click would, else whom the game picks as before (attack order's target, nearest; the most wounded). **[builder]** So over a target out of reach the game picks. Only the raising refuses there, as it costs a scroll or a long cast.
-- **Two quick presses [builder]:** skills with a short cooldown (Spark, Holy bolt) are used often, so the second press works from the very next frame, or later in the same one, and nothing waits for the drawing. The ring of the reach appears only once a unit has been aimed at for `AimRingDelay` (`PresentationConfig`), so a double press doesn't flash it; the outline shows at once, since it marks who is hit. A place skill's shape shows at once, as before.
+- *(Replaced by Tasks 3 and 4.)* **The second press [Yura]** strikes at once: the unit under the cursor if a click would, else whom the game picks as before (attack order's target, nearest; the most wounded). **[builder]** So over a target out of reach the game picks. Only the raising refuses there, as it costs a scroll or a long cast.
+- *(Replaced by Task 4.)* **Two quick presses [builder]:** skills with a short cooldown (Spark, Holy bolt) are used often, so the second press works from the very next frame, or later in the same one, and nothing waits for the drawing. The ring of the reach appears only once a unit has been aimed at for `AimRingDelay` (`PresentationConfig`), so a double press doesn't flash it; the outline shows at once, since it marks who is hit. A place skill's shape shows at once, as before.
 - **A clicked target is binding [builder]**, as for a body: gone, dead, out of reach or out of line when the use goes off (it may wait for a swing), it is refused with the reason, nothing is spent and nobody else is taken. Once the skill's own swing has started, a target lost by the impact wastes it, as for any use (combat).
-- *(Replaced by Task 3.)* **A second press only prefers its target [builder]**, since Yura's second press strikes at once, the enemy under the cursor or whom the game picks: when the unit it named can't be taken any more as the use goes off, the game picks as with nobody named. So `SkillAim` tells a preferred unit from a clicked one. Raising stays binding in both.
-- **The clicks after an aiming [builder]:** for `AimClickGuard` (`PresentationConfig`) after an aiming of any kind ended by a click's use or by itself, left clicks on the world do nothing, so a double click doesn't also select, attack or walk. Not after `Esc`, a right click, another character or group, or the slot's second press; a slot pressed meanwhile aims, and its clicks are its own.
+- *(Replaced by Tasks 3 and 4.)* **A second press only prefers its target [builder]**, since Yura's second press strikes at once, the enemy under the cursor or whom the game picks: when the unit it named can't be taken any more as the use goes off, the game picks as with nobody named. So `SkillAim` tells a preferred unit from a clicked one. Raising stays binding in both.
+- **The clicks after an aiming [builder]:** for `AimClickGuard` (`PresentationConfig`) after an aiming of any kind ended by a click's use or by itself, left clicks on the world do nothing, so a double click doesn't also select, attack or walk. Not after `Esc`, a right click, another character or group (or, *until Task 4*, the slot's second press); a slot pressed meanwhile aims, and its clicks are its own.
 - **Slots used at once name nobody any more [builder]:** the enemy under the cursor counted at the first press; now that press aims. `Aiming.AimAtUnit` goes.
 
 ## Review focus
 
 - A crowd: the front unit of the wanted kind under the cursor, not one of the other kind before it.
-- The target dies or leaves while the use waits for a swing: after a click, and after a second press.
+- The target dies or leaves while the use waits for a swing.
 - The heal on oneself, at full health, and on a member of another group.
 - A shot past a tree: the outline, the click and the simulation agree.
 - The character's attack order goes on during and after the aiming.
@@ -67,10 +67,10 @@
 
 Yura, 2026-12-23, after seeing Task 2: "the idea is choosing the target by hand, as in Dota 2". It replaces what the Decisions and Tasks 1 and 2 say of the second press: the game picks no target for an aimed use by hand any more. Where they differ, this task holds.
 
-- **A second press on one enemy [Yura]** uses the skill on the enemy under the cursor if a click there would. Else it uses nothing, says what that click would say, and the aiming goes on; over the UI there is nobody under the cursor ("No enemy there.").
-- **A second press of the heal** (any skill on one ally) goes to the member under the cursor, at full health too **[Yura]**; with none there, also over the UI, to the user itself, as Dota's double press does **[builder]**. A member under the cursor out of reach is refused, as for a click.
+- *(Replaced by Task 4.)* **A second press on one enemy [Yura]** uses the skill on the enemy under the cursor if a click there would. Else it uses nothing, says what that click would say, and the aiming goes on; over the UI there is nobody under the cursor ("No enemy there.").
+- *(Replaced by Task 4.)* **A second press of the heal** (any skill on one ally) goes to the member under the cursor, at full health too **[Yura]**; with none there, also over the UI, to the user itself, as Dota's double press does **[builder]**. A member under the cursor out of reach is refused, as for a click.
 - **It is as binding as a click [builder]:** lost before the use goes off, it is refused with the reason and nothing is spent. `SkillAim.IsPreferred`, its order within a tick, its place in the state hash and the fallback in `ManualOrders` go.
-- Raising, place skills, the ring's delay, `AimClickGuard` (not after a second press that used the skill), autobattle, and what a use without a named unit picks in the simulation (a request with no aim) stay.
+- *(Replaced by Task 4 but for `AimClickGuard` and autobattle.)* Raising, place skills, the ring's delay, `AimClickGuard` (not after a second press that used the skill), autobattle, and what a use without a named unit picks in the simulation (a request with no aim) stay.
 
 **Files:** `Sim/Combat/SkillAim.cs`, `Sim/AI/ManualOrders.cs`, `ManualCommandSystem.cs`, `Presentation/Input/AimedStrike.cs`, `Aiming.cs`, `AimedUnitReader.cs`, `UI/BottomBar/BottomBarController.cs`, the tests of Tasks 1 and 2, `SimStateHasher`.
 

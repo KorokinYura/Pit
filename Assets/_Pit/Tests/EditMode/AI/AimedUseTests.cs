@@ -412,9 +412,9 @@ namespace Pit.Tests.AI
             AssertNamedRefused(sim, hero, Fireball, mana, reason);
         }
 
-        /// <summary>One of the own group, the user, an enemy of another location and nobody at all are no enemy to strike here.</summary>
+        /// <summary>One of the own group, the user, and an enemy of another location are no enemy to strike here.</summary>
         [Test]
-        public void Unit_NoEnemyHere_Refused([Values("friend", "user", "far enemy", "nobody")] string named)
+        public void Unit_NoEnemyHere_Refused([Values("friend", "user", "far enemy")] string named)
         {
             using var sim = AimWorld();
             var hero = sim.Hire("hero", "warrior");
@@ -430,8 +430,7 @@ namespace Pit.Tests.AI
             {
                 "friend" => friend,
                 "user" => hero,
-                "far enemy" => farEnemy,
-                _ => Entity.Null,
+                _ => farEnemy,
             };
 
             Press(sim, hero, UnitAim(unit));
@@ -440,33 +439,40 @@ namespace Pit.Tests.AI
             AssertNamedRefused(sim, hero, Bolt, mana, "No enemy there.");
         }
 
-        /// <summary>An aimed skill takes only a place: an enemy named for it changes nothing.</summary>
+        /// <summary>An aimed skill takes only a place: without one it goes nowhere, whoever is named or near.</summary>
         [Test]
-        public void Unit_OnAimedSkill_UsualTarget([Values(Sweep, Blast, Fireball)] string skill)
+        public void AimedSkill_NoPlace_RefusedAndNothingSpent([Values(Sweep, Blast, Fireball)] string skill, [Values(AimKind.None, AimKind.Unit)] AimKind kind)
         {
             using var sim = AimWorld();
             var hero = Aimer(sim, skill);
             var rats = Rats(sim, At(0f, 1.5f), At(180f, 1.8f));
             sim.Tick();
+            int mana = ManaOf(sim, hero);
 
-            Press(sim, hero, UnitAim(rats[1]));
+            Press(sim, hero, new SkillAim { Kind = kind, Unit = rats[1] });
             sim.Tick();
 
-            AssertUsedOn(sim, hero, skill, rats[0]);
+            AssertNamedRefused(sim, hero, skill, mana, "Not ready yet.");
         }
 
+        /// <summary>A skill on one enemy takes only the one named: with none, or a place, the game picks nobody.</summary>
         [Test]
-        public void Place_OnPlainSkill_UsualTarget()
+        public void PlainSkill_NobodyNamed_RefusedAndNothingSpent([Values] AimKind kind, [Values] bool isAttackOrdered)
         {
             using var sim = AimWorld();
             var hero = Aimer(sim, Bolt);
             var rats = Rats(sim, At(0f, 1.5f), At(180f, 2.5f));
             sim.Tick();
+            int mana = ManaOf(sim, hero);
+            if (isAttackOrdered)
+            {
+                sim.Queue(new ManualAttackRequest { Character = hero, Target = rats[0] });
+            }
 
-            Press(sim, hero, PlaceAim(sim, At(180f, 2.5f)));
+            Press(sim, hero, new SkillAim { Kind = kind, Place = sim.ToWorld(Arena, At(180f, 2.5f)) });
             sim.Tick();
 
-            AssertUsedOn(sim, hero, Bolt, rats[0]);
+            AssertNamedRefused(sim, hero, Bolt, mana, "Not ready yet.");
         }
 
         [Test]
@@ -567,7 +573,7 @@ namespace Pit.Tests.AI
 
             AssertUsedNow(sim, hero, Bolt);
             Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(rats[1]));
-            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Already using a slot." }));
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Not ready yet." }));
         }
 
         [Test]

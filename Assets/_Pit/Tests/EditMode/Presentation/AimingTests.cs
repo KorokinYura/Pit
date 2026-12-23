@@ -119,36 +119,20 @@ namespace Pit.Tests.Presentation
             AssertStruck(AimingStage.Circle, AreaContent.Blast, far);
         }
 
+        /// <summary>By its key, wherever the cursor is, or by a click on it: nothing is used or said, and a click then strikes.</summary>
         [Test]
-        public void SecondPress_StrikesAtCursor()
+        public void PressedAgain_DoesNothing_ClickStrikes([Values(AimingStage.Cone, AimingStage.Circle, AimingStage.Shot)] int slot, [Values] AimingStage.Again again, [Values] bool isOneFrame)
         {
-            _stage.Aim(AimingStage.Cone, Place);
+            _stage.PressAgainAndAgain(slot, again, _stage.OnScreen(Place), isOneFrame);
 
-            _stage.Press(AimingStage.Cone);
-
-            AssertStruck(AimingStage.Cone, AreaContent.Sweep, Place);
-        }
-
-        /// <summary>A second click on the slot, or its key with the cursor over a window: nothing in the world is pointed at.</summary>
-        [Test]
-        public void SecondClickOnSlot_KeepsAiming_SendsNothing()
-        {
-            _stage.Bar.OverUi.IsOver = true;
-            _stage.PointAt(Place);
-            var slot = _stage.Bar.View.Slots[AimingStage.Cone];
-
-            _stage.Bar.Click(slot);
-            _stage.Bar.Click(slot);
-            _stage.Press(AimingStage.Cone);
-            _stage.Draw();
-
-            Assert.That(_stage.Aiming.IsAt(_stage.Hero, AimingStage.Cone), Is.True);
+            Assert.That(_stage.Aiming.IsAt(_stage.Hero, slot), Is.True);
             Assert.That(_stage.Bar.Orders.Sent, Is.Empty);
+            Assert.That(_stage.Reason, Is.Null);
+            Assert.That(Framed(), Is.EqualTo(new[] { slot }));
 
-            _stage.Bar.OverUi.IsOver = false;
-            _stage.PointAt(Place);
-            _stage.Press(AimingStage.Cone);
-            AssertStruck(AimingStage.Cone, AreaContent.Sweep, Place);
+            _stage.Orders.Click(_stage.OnScreen(Place));
+            string skill = slot == AimingStage.Cone ? AreaContent.Sweep : slot == AimingStage.Circle ? AreaContent.Blast : ShootContent.Shoot;
+            AssertStruck(slot, skill, Place);
         }
 
         [Test]
@@ -498,75 +482,38 @@ namespace Pit.Tests.Presentation
             AssertNamed(stage, (ScrollSlot, AimKind.Unit, near));
         }
 
-        /// <summary>
-        /// The same slot again is used at once: on the body under the cursor in its reach, and over the ground, somebody who stands
-        /// and the UI, whatever is under it, with nobody named.
-        /// </summary>
+        /// <summary>By its key, wherever the cursor is, or by a click on it: nothing is used or said, and a click then raises.</summary>
         [Test]
-        public void Raise_SecondPress_NamesTheBodyUnderTheCursor_ElseNobody()
+        public void Raise_PressedAgain_DoesNothing_ClickRaises([Values(RaiseSlot, ScrollSlot)] int slot, [Values] AimingStage.Again again, [Values] bool isOneFrame)
         {
             using var stage = RaisingStage();
-            var (near, standing) = (stage.Bar.Heroes[1], stage.Bar.Heroes[2]);
-            stage.Fall((near, _near));
+            var member = stage.Bar.Heroes[1];
+            stage.Fall((member, _near));
 
-            stage.Orders.Hover(stage.FallenOnScreen(near));
-            PressTwice(stage, ScrollSlot);
-            stage.Orders.Hover(stage.BodyOnScreen(standing));
-            PressTwice(stage, ScrollSlot);
-            stage.PointAt(stage.Center + new float2(3f, -3f));
-            PressTwice(stage, ScrollSlot);
-            stage.Bar.OverUi.IsOver = true;
-            stage.Orders.Hover(stage.FallenOnScreen(near));
-            stage.Bar.Click(stage.Bar.View.Slots[ScrollSlot]);
-            stage.Bar.Click(stage.Bar.View.Slots[ScrollSlot]);
+            stage.PressAgainAndAgain(slot, again, stage.FallenOnScreen(member), isOneFrame);
 
-            AssertNamed(stage, (ScrollSlot, AimKind.Unit, near), (ScrollSlot, AimKind.None, Entity.Null), (ScrollSlot, AimKind.None, Entity.Null), (ScrollSlot, AimKind.None, Entity.Null));
+            Assert.That(stage.Aiming.IsAt(stage.Hero, slot), Is.True);
+            Assert.That(stage.Bar.Orders.Sent, Is.Empty);
+            Assert.That(stage.Reason, Is.Null);
+
+            stage.Orders.Click(stage.FallenOnScreen(member));
+            AssertNamed(stage, (slot, AimKind.Unit, member));
             Assert.That(stage.Aiming.IsOn, Is.False);
         }
 
-        /// <summary>Over a body out of its reach the same slot again refuses as a click there does: the nearer one is not raised instead.</summary>
+        /// <summary>Another use raised it: a click doesn't take the other body for it.</summary>
         [Test]
-        public void Raise_SecondPressOnAFarBody_SaysWhy_AimingGoesOn()
-        {
-            using var stage = RaisingStage();
-            var (near, far) = (stage.Bar.Heroes[1], stage.Bar.Heroes[2]);
-            stage.Fall((near, _near), (far, _far));
-            stage.Orders.Hover(stage.FallenOnScreen(far));
-
-            PressTwice(stage, ScrollSlot);
-            stage.Draw();
-
-            Assert.That(stage.Bar.Orders.Sent, Is.Empty);
-            Assert.That(stage.Aiming.IsAt(stage.Hero, ScrollSlot), Is.True);
-            Assert.That(stage.Reason, Is.EqualTo("Too far to raise."));
-
-            stage.PointAt(stage.Center + new float2(3f, -3f));
-            stage.Press(ScrollSlot);
-            AssertNamed(stage, (ScrollSlot, AimKind.None, Entity.Null));
-        }
-
-        /// <summary>Another use raised it: neither a click nor the same slot again takes the other body for it.</summary>
-        [Test]
-        public void Raise_OnOneGettingUp_SaysWhy_AimingGoesOn([Values] bool isClick)
+        public void Raise_OnOneGettingUp_SaysWhy_AimingGoesOn()
         {
             using var stage = RaisingStage();
             var (lying, rising) = (stage.Bar.Heroes[1], stage.Bar.Heroes[2]);
             stage.Fall((lying, _near), (rising, _far));
             stage.Press(RaiseSlot);
             Raise(stage, rising, 1);
-            var point = stage.FallenOnScreen(rising);
-            stage.Orders.Hover(point);
 
-            if (isClick)
-            {
-                stage.Orders.Click(point);
-            }
-            else
-            {
-                stage.Press(RaiseSlot);
-            }
-
+            stage.Orders.Click(stage.FallenOnScreen(rising));
             stage.Draw();
+
             Assert.That(stage.Bar.Orders.Sent, Is.Empty);
             Assert.That(stage.Aiming.IsAt(stage.Hero, RaiseSlot), Is.True);
             Assert.That(stage.Reason, Is.EqualTo("This one can't be raised any more."));
@@ -587,6 +534,28 @@ namespace Pit.Tests.Presentation
             Raise(stage, member, standsAlready ? 12 : 1);
 
             Assert.That(stage.Bar.Bodies.Count, Is.EqualTo(standsAlready ? 0 : 1), "precondition: whether its body is gone");
+            Assert.That(stage.Aiming.IsOn, Is.False);
+            Assert.That(stage.Reason, Is.EqualTo("Nobody to raise in range."));
+            Assert.That(stage.Bar.Orders.Sent, Is.Empty);
+            stage.Draw(stage.Bar.Ui.Config.RejectionSeconds + 1f);
+            Assert.That(stage.Reason, Is.Null, "said once");
+        }
+
+        /// <summary>The slot is pressed again before the frame sees that the last body is gone: the press does nothing, the aiming ends.</summary>
+        [Test]
+        public void Raise_LastBodyGone_PressedAgainInThatFrame_Ends([Values(RaiseSlot, ScrollSlot)] int slot)
+        {
+            using var stage = RaisingStage();
+            var member = stage.Bar.Heroes[1];
+            stage.Fall((member, _near));
+            stage.Press(slot);
+            stage.Sim.Queue(new ReviveRequest { Character = member, Percent = 30 });
+            stage.Sim.Tick();
+            Assert.That(stage.Aiming.IsOn, Is.True, "precondition: no frame saw it yet");
+
+            stage.Press(slot);
+            stage.Draw();
+
             Assert.That(stage.Aiming.IsOn, Is.False);
             Assert.That(stage.Reason, Is.EqualTo("Nobody to raise in range."));
             Assert.That(stage.Bar.Orders.Sent, Is.Empty);
@@ -751,7 +720,10 @@ namespace Pit.Tests.Presentation
             Assert.That(stage.Bar.Orders.Sent.Single().Aim.Kind, Is.EqualTo(AimKind.Place), "the ground under the body");
         }
 
-        /// <summary>A tick took the character away after the frame was drawn: nothing of it is read, and the aiming ends silently.</summary>
+        /// <summary>
+        /// A tick took the character away after the frame was drawn: nothing of it is read, and the aiming ends silently, for a press
+        /// of the slot with the next frame.
+        /// </summary>
         [Test]
         public void Raise_CharacterJustRecalled_EndsSilently([Values] bool isClick)
         {
@@ -770,9 +742,11 @@ namespace Pit.Tests.Presentation
             else
             {
                 stage.Press(RaiseSlot);
+                stage.Draw();
             }
 
             Assert.That(stage.Aiming.IsOn, Is.False);
+            Assert.That(stage.Reason, Is.Null);
             Assert.That(stage.Bar.Orders.Sent, Is.Empty);
         }
 
@@ -804,10 +778,10 @@ namespace Pit.Tests.Presentation
                 float feet = view.Position.x;
                 Assert.That(drawn.center.x, Is.LessThan(feet), "precondition: drawn to the left of its feet");
 
-                stage.Orders.Hover(stage.Rig.ToScreen(drawn.center));
-                PressTwice(stage, RaiseSlot);
-                stage.Orders.Hover(stage.Rig.ToScreen(new Vector2((2f * feet) - drawn.center.x, drawn.center.y)));
-                PressTwice(stage, RaiseSlot);
+                stage.Press(RaiseSlot);
+                stage.Orders.Click(stage.Rig.ToScreen(new Vector2((2f * feet) - drawn.center.x, drawn.center.y)));
+                Assert.That(stage.Bar.Orders.Sent, Is.Empty, "where it would lie facing right");
+                stage.Orders.Click(stage.Rig.ToScreen(drawn.center));
             }
             finally
             {
@@ -815,7 +789,7 @@ namespace Pit.Tests.Presentation
                 Object.DestroyImmediate(lopsided);
             }
 
-            AssertNamed(stage, (RaiseSlot, AimKind.Unit, member), (RaiseSlot, AimKind.None, Entity.Null));
+            AssertNamed(stage, (RaiseSlot, AimKind.Unit, member));
         }
 
         /// <summary>Whoever stands on a body is in front of it, but a skill that raises looks for bodies only.</summary>
@@ -832,8 +806,8 @@ namespace Pit.Tests.Presentation
             var cursor = stage.FallenOnScreen(member);
             Assert.That(stage.Bar.Pointer.Pick(cursor).Unit, Is.EqualTo(standing), "precondition: the cursor is on the one who stands");
 
-            stage.Orders.Hover(cursor);
-            PressTwice(stage, RaiseSlot);
+            stage.Press(RaiseSlot);
+            stage.Orders.Click(cursor);
 
             AssertNamed(stage, (RaiseSlot, AimKind.Unit, member));
         }
@@ -846,8 +820,8 @@ namespace Pit.Tests.Presentation
             var member = stage.Bar.Heroes[1];
             stage.Fall((member, _near));
 
-            stage.Orders.Hover(stage.FallenOnScreen(member));
-            PressTwice(stage, AimingStage.Plain);
+            stage.Press(AimingStage.Plain);
+            stage.Orders.Click(stage.FallenOnScreen(member));
 
             Assert.That(stage.Bar.Orders.Sent, Is.Empty);
             Assert.That(stage.Aiming.TryCancel(), Is.True, "still aimed");
@@ -867,8 +841,8 @@ namespace Pit.Tests.Presentation
             stage.Sim.Tick();
             stage.Draw();
 
-            stage.Orders.Hover(shared);
-            PressTwice(stage, RaiseSlot);
+            stage.Press(RaiseSlot);
+            stage.Orders.Click(shared);
 
             AssertNamed(stage, (RaiseSlot, AimKind.Unit, isFrontRising ? back : front));
         }
@@ -1051,13 +1025,6 @@ namespace Pit.Tests.Presentation
             stage.Sim.Queue(new ReviveRequest { Character = character, Percent = 30 });
             stage.Sim.Tick(ticks);
             stage.Draw();
-        }
-
-        /// <summary>The slot's key begins the aiming and, again, uses it at the cursor.</summary>
-        private void PressTwice(AimingStage stage, int slot)
-        {
-            stage.Press(slot);
-            stage.Press(slot);
         }
 
         private void AssertNamed(AimingStage stage, params (int, AimKind, Entity)[] uses)

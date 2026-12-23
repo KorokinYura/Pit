@@ -31,9 +31,8 @@ namespace Pit.Tests.Presentation
         {
             Esc = 0,
             RightClick = 10,
-            SecondPress = 20,
-            OtherCharacter = 30,
-            OtherGroup = 40,
+            OtherCharacter = 20,
+            OtherGroup = 30,
         }
 
         private Entity Member => _stage.Bar.Heroes[1];
@@ -141,7 +140,7 @@ namespace Pit.Tests.Presentation
             _stage.Press(slot);
             Assert.That(_stage.Aiming.IsOn, Is.True, "precondition");
 
-            End(ending, slot, others);
+            End(ending, others);
             Assert.That(_stage.Aiming.IsOn, Is.False, "precondition: ended");
             _stage.Orders.Click(_stage.OnScreen(_ground));
 
@@ -180,7 +179,7 @@ namespace Pit.Tests.Presentation
             AssertOnlyUses(1);
         }
 
-        private void End(Ending ending, int slot, Entity others)
+        private void End(Ending ending, Entity others)
         {
             switch (ending)
             {
@@ -190,10 +189,6 @@ namespace Pit.Tests.Presentation
                     break;
                 case Ending.RightClick:
                     _stage.Orders.CancelAim();
-                    break;
-                case Ending.SecondPress:
-                    _stage.Orders.Hover(PointFor(slot));
-                    _stage.Press(slot);
                     break;
                 case Ending.OtherCharacter:
                     Assert.That(_stage.Bar.Selection.TrySelect(Member), Is.True);

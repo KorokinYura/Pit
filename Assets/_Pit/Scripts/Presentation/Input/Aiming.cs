@@ -13,7 +13,7 @@ namespace Pit.Presentation.Input
     /// The player aims a skill with the mouse, one at a time: it waits here from its slot's use to the strike, and the
     /// simulation knows nothing of it until then. It is aimed at a place (SkillBlob.IsAimed), and the strike sends the ground
     /// under the cursor as it is, which the simulation cuts to the skill's reach; or at a unit, for a skill used on one enemy or
-    /// one ally (SkillBlob.TakesNamedUnit) or one that raises a dead member, and the strike sends that one (for a raising also nobody).
+    /// one ally (SkillBlob.TakesNamedUnit) or one that raises a dead member, and the strike sends that one.
     /// <see cref="AimedPlaceReader"/> and <see cref="AimedUnitReader"/> read what is drawn meanwhile, and
     /// <see cref="AimedStrike"/> decides whether a click strikes.
     /// </summary>
@@ -69,9 +69,6 @@ namespace Pit.Presentation.Input
         /// </summary>
         public bool HasTarget => Target != SkillTarget.FallenAlly || _pointer.HasBodyToRaise();
 
-        /// <summary>How many aimings have begun: another number is another aiming, also of the same slot.</summary>
-        public int Count { get; private set; }
-
         /// <summary>Where the mouse was this frame, in screen pixels.</summary>
         public Vector2 Cursor { get; private set; }
 
@@ -119,17 +116,6 @@ namespace Pit.Presentation.Input
         }
 
         /// <summary>
-        /// What a slot that can't be used now is sent with, for the simulation to say why: a skill on one enemy or one ally names
-        /// nobody to be taken, so it is refused also if it can be used by then, and the game picks nobody.
-        /// </summary>
-        public SkillAim WithoutTarget(in SkillBarSlot slot)
-        {
-            return TryFind(slot, out var content, out int skill) && content.Blob.Value.Skills[skill].TakesNamedUnit
-                ? new SkillAim { Kind = AimKind.Unit }
-                : default;
-        }
-
-        /// <summary>
         /// Starts aiming a slot's skill, in place of the one aimed so far; <paramref name="seen"/> is what the player saw in the
         /// slot. Whoever asks has checked that the skill is aimed and can be used now; a character that takes no orders doesn't aim.
         /// </summary>
@@ -151,7 +137,6 @@ namespace Pit.Presentation.Input
             // From here on a click is this aiming's.
             _heldUntil = 0f;
             IsOn = true;
-            Count++;
         }
 
         /// <summary>This very slot is being aimed.</summary>
@@ -162,28 +147,23 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// Uses the aimed skill at the ground under a screen point and ends the aiming; nothing when nothing is aimed. The player's
-        /// clicks and keys go through <see cref="AimedStrike"/>, which keeps the aiming where the shot is blocked.
+        /// clicks go through <see cref="AimedStrike"/>, which keeps the aiming where the shot is blocked.
         /// </summary>
-        /// <param name="isClick">By a click and not by the slot's key: the clicks after it are held back (<see cref="HoldsClicks"/>).</param>
-        public void StrikePlace(Vector2 screenPosition, bool isClick)
+        public void StrikePlace(Vector2 screenPosition)
         {
-            if (TryEnd(isClick))
+            if (TryEnd())
             {
                 var place = _watched.Origin + _pointer.GroundAt(screenPosition);
                 _orders.UseSlot(Character, Slot, _seen, new SkillAim { Kind = AimKind.Place, Place = place });
             }
         }
 
-        /// <summary>
-        /// Uses the aimed skill on a unit, or, for one that raises, with nobody named (<see cref="Entity.Null"/>), for the
-        /// simulation to pick, and ends the aiming; nothing when nothing is aimed. As above, through <see cref="AimedStrike"/>.
-        /// </summary>
-        /// <param name="isClick">As for <see cref="StrikePlace"/>.</param>
-        public void StrikeUnit(Entity unit, bool isClick)
+        /// <summary>Uses the aimed skill on a unit and ends the aiming; nothing when nothing is aimed. As above, through <see cref="AimedStrike"/>.</summary>
+        public void StrikeUnit(Entity unit)
         {
-            if (TryEnd(isClick))
+            if (TryEnd())
             {
-                _orders.UseSlot(Character, Slot, _seen, unit == Entity.Null ? default : new SkillAim { Kind = AimKind.Unit, Unit = unit });
+                _orders.UseSlot(Character, Slot, _seen, new SkillAim { Kind = AimKind.Unit, Unit = unit });
             }
         }
 
@@ -193,7 +173,7 @@ namespace Pit.Presentation.Input
         /// </summary>
         public void Lose()
         {
-            TryEnd(isClick: true);
+            TryEnd();
         }
 
         /// <summary>The player calls the aiming off: ends it and sends nothing; false when nothing is aimed.</summary>
@@ -229,11 +209,11 @@ namespace Pit.Presentation.Input
             }
         }
 
-        /// <param name="isClick">Holds back the clicks that follow.</param>
-        private bool TryEnd(bool isClick)
+        /// <summary>Ends the aiming and holds back the clicks that follow; false when nothing is aimed.</summary>
+        private bool TryEnd()
         {
             bool wasOn = TryCancel();
-            if (wasOn && isClick)
+            if (wasOn)
             {
                 _heldUntil = _now + _config.AimClickGuard;
             }

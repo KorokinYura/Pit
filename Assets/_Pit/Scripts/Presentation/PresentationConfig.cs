@@ -227,7 +227,7 @@ namespace Pit.Presentation
         public Color AimEdgeColor;
         [Tooltip("The edge and, with AimFillColor's transparency, the inside while a wall stands in the aimed shot's way.")]
         public Color AimBlockedColor;
-        [Tooltip("The thin ring as far as the aimed skill reaches; for one aimed at a unit only after AimRingDelay.")]
+        [Tooltip("The thin ring as far as the aimed skill reaches.")]
         public Color AimRangeColor;
         [Tooltip("Width of the edge, inward, in ground tiles; on the screen it is thinnest where it runs flat, about a third: at least a pixel at MaxZoom on a 1080p screen.")]
         [Min(0f)]
@@ -235,9 +235,6 @@ namespace Pit.Presentation
         [Tooltip("Width of the range's ring, inward, in ground tiles; at least a pixel at MaxZoom on a 1080p screen, as AimEdgeWidth.")]
         [Min(0f)]
         public float AimRangeWidth;
-        [Tooltip("How long a unit is aimed at, in seconds of real time, before that ring appears, so that two quick presses of a slot don't flash it. A place's shape shows at once.")]
-        [Min(0f)]
-        public float AimRingDelay;
         [Tooltip("How long left clicks on the world do nothing after an aiming ended by a click or by itself, in seconds of real time, so that the second click of a double click, or one on its way, doesn't select, attack or walk.")]
         [Min(0f)]
         public float AimClickGuard;

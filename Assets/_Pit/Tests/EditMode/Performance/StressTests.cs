@@ -1831,7 +1831,7 @@ namespace Pit.Tests.Performance
             var pointer = new WorldPointer(rig.Scene, projection, watched, views);
             var aiming = new Aiming(sim.World, watched, selection, new CharacterOrders(sim.World, new RecordingCommandSender(), watched), new Controls(), pointer, rig.Config);
             var reader = new AimedPlaceReader(sim.World, watched, views, projection, pointer, aiming);
-            using var shape = new AimShape(aiming, reader, projection, rig.Scene, rig.Config, rig.Destroyer);
+            using var shape = new AimShape(reader, projection, rig.Scene, rig.Config, rig.Destroyer);
             float frameSeconds = 1f / FramesPerSecond;
             int framesPerTick = FramesPerSecond / sim.GetSingleton<SimConfig>().TicksPerSecond;
             var frameMs = new List<double>();
@@ -1864,7 +1864,7 @@ namespace Pit.Tests.Performance
 
                     aiming.Sync();
                     PointAt(place, isWall: frame % 2 == 0);
-                    double ms = MeasureMs(() => shape.Sync(now));
+                    double ms = MeasureMs(() => shape.Sync());
                     Assert.That(reader.TryRead(out var aimed), Is.True, "the shot is aimed in every frame");
                     if (tick >= warmUpTicks)
                     {
@@ -1883,7 +1883,7 @@ namespace Pit.Tests.Performance
             foreach (bool isWall in new[] { true, false })
             {
                 PointAt(run.BesideWall, isWall);
-                Assert.That(() => shape.Sync(now), Is.Not.AllocatingGCMemory(), isWall ? "blocked" : "clear");
+                Assert.That(() => shape.Sync(), Is.Not.AllocatingGCMemory(), isWall ? "blocked" : "clear");
             }
 
             void PointAt(float2 from, bool isWall)
