@@ -486,9 +486,9 @@ namespace Pit.Tests.Performance
         /// <summary>
         /// The same field, measured system by system: the path searches per tick (searches, closed cells, partial and failed
         /// paths; average and most), where the tick's time goes (average and the worst tick), and what partial paths do to a
-        /// long order: each walker put on a corner of the field (the walkable cell nearest it) and ordered once to the
-        /// opposite one, then ticked until every order ended or <see cref="BigFieldRun.LongOrderTicks"/> passed. Every walker
-        /// must arrive within that limit: a walker left short fails the test instead of only being printed.
+        /// long order: each walker put on one of the walkers' cells by the field's corners and ordered once to the one
+        /// farthest from it, then ticked until every order ended or <see cref="BigFieldRun.LongOrderTicks"/> passed. Every
+        /// walker must arrive within that limit: a walker left short fails the test instead of only being printed.
         /// </summary>
         [Test]
         public void BigField_PathSearchesPerTick_Printed()
@@ -2345,9 +2345,9 @@ namespace Pit.Tests.Performance
         /// Four groups of four warriors fight in four zones (the first rat zone, the first and last wolf zones and the first
         /// bandit zone in content order), each teleported onto its zone's cells nearest the zone's middle. Four walkers form
         /// the watched group in manual control (only the watched group keeps manual orders), one starting in each of those
-        /// zones; every <see cref="OrderIntervalTicks"/> ticks each is ordered to the field's corner farthest from it (the
-        /// walkable cell nearest that corner), so its paths are as long as the field allows and replanned every
-        /// RepathIntervalTicks.
+        /// zones; every <see cref="OrderIntervalTicks"/> ticks each is ordered to the one of four cells by the field's
+        /// corners that is farthest from it, so its paths are nearly as long as the field allows and replanned every
+        /// RepathIntervalTicks. The cells are fixed, so a repainted border doesn't send the walkers another way.
         /// </summary>
         private sealed class BigFieldRun : IDisposable
         {
@@ -2366,6 +2366,12 @@ namespace Pit.Tests.Performance
             private const string Bow = "short_bow";
 
             private readonly SimTestWorld _sim;
+            /// <summary>
+            /// Where the walkers are sent, by the field's near, right, top and left corner: the walkable cells nearest them
+            /// when visual pass M3 painted the forest (2026-12-23). Moving one changes the case: which cell is farthest, and so
+            /// how often the walkers search the long way around the bandit camp's fence to the top one.
+            /// </summary>
+            private readonly int2[] _cornerCells = { new int2(0, 0), new int2(187, 10), new int2(193, 194), new int2(11, 188) };
             private readonly float2[] _corners;
             private readonly string[] _zoneNames;
             private readonly Entity[] _fighters;
@@ -2551,7 +2557,7 @@ namespace Pit.Tests.Performance
 
             public string Describe()
             {
-                return $"200×200 shipped field, {SpawnedEnemies} enemies spawned in the field, {_fighters.Length} warriors fighting in zones of {string.Join("/", _zoneNames)}, {_walkers.Length} walkers ordered to the farthest corner every {OrderIntervalTicks} ticks, {UnitCount()} units in the field";
+                return $"200×200 shipped field, {SpawnedEnemies} enemies spawned in the field, {_fighters.Length} warriors fighting in zones of {string.Join("/", _zoneNames)}, {_walkers.Length} walkers ordered to the farthest of {_corners.Length} cells by the corners every {OrderIntervalTicks} ticks, {UnitCount()} units in the field";
             }
 
             /// <summary>
@@ -2640,9 +2646,9 @@ namespace Pit.Tests.Performance
             }
 
             /// <summary>
-            /// Puts walker i on corner i and orders it once to the opposite corner, then ticks until every order has ended
-            /// (arrived, or given up as unreachable) or <paramref name="maxTicks"/> passed; describes each walk and whether
-            /// it arrived (its order ended within <see cref="ArrivalDistance"/> of the corner).
+            /// Puts walker i on cell i of <see cref="_cornerCells"/> and orders it once to the one farthest from it, then ticks
+            /// until every order has ended (arrived, or given up as unreachable) or <paramref name="maxTicks"/> passed; describes
+            /// each walk and whether it arrived (its order ended within <see cref="ArrivalDistance"/> of the cell).
             /// </summary>
             public IEnumerable<(string Description, bool Arrived)> OrderCornerToCorner(int maxTicks)
             {
@@ -2855,26 +2861,11 @@ namespace Pit.Tests.Performance
                 return _corners.OrderByDescending(corner => math.distance(corner, from)).First();
             }
 
-            /// <summary>The centers of the walkable cells nearest the field's four corners: (0, 0), (max, 0), (max, max), (0, max).</summary>
+            /// <summary>The centers of <see cref="_cornerCells"/>, each checked to be walkable on the shipped field.</summary>
             private float2[] Corners(LocationDefinition field)
             {
-                var blocked = new HashSet<int2>(field.BlockedCells);
-                var walkable = new List<int2>();
-                for (int y = 0; y < field.Size.y; y++)
-                {
-                    for (int x = 0; x < field.Size.x; x++)
-                    {
-                        if (!blocked.Contains(new int2(x, y)))
-                        {
-                            walkable.Add(new int2(x, y));
-                        }
-                    }
-                }
-
-                var last = field.Size - 1;
-                return new[] { new int2(0, 0), new int2(last.x, 0), last, new int2(0, last.y) }
-                    .Select(corner => (float2)walkable.OrderBy(cell => math.distancesq((float2)cell, (float2)corner)).First() + 0.5f)
-                    .ToArray();
+                Assert.That(field.BlockedCells.Intersect(_cornerCells), Is.Empty, "precondition: the walkers' cells are walkable; a repainted field that blocks one needs another cell there");
+                return _cornerCells.Select(cell => (float2)cell + 0.5f).ToArray();
             }
 
             /// <summary>
