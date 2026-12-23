@@ -500,6 +500,75 @@ namespace Pit.Tests.Presentation
             Assert.That(view.Body.sprite, Is.SameAs(die.Frames[Mathf.FloorToInt(secondsLeft * die.FramesPerSecond)]));
         }
 
+        /// <summary>The frames overlap, since a lying body's is as high as a standing one's; the figures don't.</summary>
+        [Test]
+        public void TryPick_TwoBodiesSideBySide_TheOneUnderTheCursor()
+        {
+            var (front, back) = LayDown(new float2(6.5f, 6.5f), new float2(7.3f, 7.3f));
+            var onBack = _rig.FigureMiddle(back);
+            Assert.That(FrameOf(front).Contains(onBack), Is.True, "precondition: the front one's frame is over it");
+
+            AssertPicked(onBack, _other);
+            AssertPicked(_rig.FigureMiddle(front), _hero);
+        }
+
+        [Test]
+        public void TryPick_FiguresOverlap_TheFrontOne()
+        {
+            var (front, back) = LayDown(new float2(6.5f, 6.5f), new float2(6.6f, 6.6f));
+            var shared = _rig.FigureMiddle(front);
+            Assert.That(new SpriteFigures().Contains(back.Body.sprite, shared - (Vector2)back.Position), Is.True, "precondition: the cursor is on both");
+
+            AssertPicked(shared, _hero);
+        }
+
+        [Test]
+        public void TryPick_AboveTheLyingFigure_Nobody()
+        {
+            var (front, _) = LayDown(new float2(6.5f, 6.5f), new float2(12.5f, 12.5f));
+            // Where the head of a standing one is.
+            var above = (Vector2)front.Position + new Vector2(0f, 90f / 128f);
+            Assert.That(FrameOf(front).Contains(above), Is.True, "precondition: in its frame");
+
+            Assert.That(_frame.Bodies.TryPick(above, out var picked), Is.False);
+            Assert.That(picked, Is.EqualTo(Entity.Null));
+        }
+
+        [Test]
+        public void TryPick_FacingLeft_TheMirroredFigure()
+        {
+            StepHero(new float2(-0.5f, 0f), 3);
+            Kill(_hero);
+            DrawAt(_now + 10f);
+            var view = BodyView(BodyOf(_hero));
+            Assert.That(view.Facing, Is.EqualTo(Facing.Left), "precondition: it fell facing left");
+            var side = OnOneSideOnly(view.Body.sprite);
+
+            AssertPicked((Vector2)view.Position + new Vector2(-side.x, side.y), _hero);
+            Assert.That(_frame.Bodies.TryPick((Vector2)view.Position + side, out _), Is.False, "where it would lie facing right");
+        }
+
+        [Test]
+        public void TryPick_NoBodies_NoAllocation()
+        {
+            Assert.That(_frame.Bodies.Count, Is.Zero, "precondition: no body is drawn");
+            var place = (Vector2)UnitView(_hero).Position;
+
+            Assert.That(() => { _frame.Bodies.TryPick(place, out _); }, Is.Not.AllocatingGCMemory());
+            Assert.That(_frame.Bodies.TryPick(place, out _), Is.False);
+        }
+
+        [Test]
+        public void TryPick_BodyDrawn_NoAllocation()
+        {
+            var (front, _) = LayDown(new float2(6.5f, 6.5f), new float2(12.5f, 12.5f));
+            var place = _rig.FigureMiddle(front);
+            // The figure is read once.
+            AssertPicked(place, _hero);
+
+            Assert.That(() => { _frame.Bodies.TryPick(place, out _); }, Is.Not.AllocatingGCMemory());
+        }
+
         [Test]
         public void Sync_BodyRising_NoAllocation()
         {
@@ -573,6 +642,53 @@ namespace Pit.Tests.Presentation
             float diedAt = _now + 1f;
             DrawAt(diedAt);
             return diedAt;
+        }
+
+        /// <summary>The hero and the other die at these places and lie still; the hero's place is the one drawn in front.</summary>
+        private (UnitView Hero, UnitView Other) LayDown(float2 heroPlace, float2 otherPlace)
+        {
+            _sim.Teleport(_hero, heroPlace);
+            _sim.Teleport(_other, otherPlace);
+            _sim.RequestDamage(_hero, 100000);
+            _sim.RequestDamage(_other, 100000);
+            _sim.Tick();
+            DrawAt(_now + 1f);
+            DrawAt(_now + 10f);
+            return (BodyView(BodyOf(_hero)), BodyView(BodyOf(_other)));
+        }
+
+        private void AssertPicked(Vector2 viewPoint, Entity expected)
+        {
+            Assert.That(_frame.Bodies.TryPick(viewPoint, out var picked), Is.True, "on a body");
+            Assert.That(picked, Is.EqualTo(expected));
+        }
+
+        /// <summary>The whole art frame of a body that faces right, in the view root's space.</summary>
+        private Rect FrameOf(UnitView view)
+        {
+            var sprite = view.Body.sprite;
+            return new Rect((Vector2)view.Position - sprite.pivot / sprite.pixelsPerUnit, sprite.rect.size / sprite.pixelsPerUnit);
+        }
+
+        /// <summary>A point of the sprite's figure, in the sprite's space, whose mirror image is off it.</summary>
+        private Vector2 OnOneSideOnly(Sprite sprite)
+        {
+            var figures = new SpriteFigures();
+            var bounds = sprite.bounds;
+            const int Steps = 40;
+            for (int y = 1; y < Steps; y++)
+            {
+                for (int x = 1; x < Steps; x++)
+                {
+                    var point = new Vector2(Mathf.Lerp(bounds.min.x, bounds.max.x, x / (float)Steps), Mathf.Lerp(bounds.min.y, bounds.max.y, y / (float)Steps));
+                    if (figures.Contains(sprite, point) && !figures.Contains(sprite, new Vector2(-point.x, point.y)))
+                    {
+                        return point;
+                    }
+                }
+            }
+
+            throw new AssertionException($"{sprite.name} is the same on both sides.");
         }
 
         /// <summary>A dead character, lying still, starts to get up in the next tick; that tick's first frame, its time.</summary>

@@ -459,6 +459,20 @@ namespace Pit.Tests.Presentation
             Assert.That(config.AimSegments, Is.GreaterThanOrEqualTo(32), "round");
         }
 
+        /// <summary>The shipped light on the body a press would raise: a warm mix that leaves the body's own colors seen, its name just over it.</summary>
+        [Test]
+        public void RaiseLook_FilledIn()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            var light = config.RaiseHighlightColor;
+            Assert.That(light.r, Is.GreaterThanOrEqualTo(light.g).And.GreaterThan(light.b), "warm");
+            Assert.That(light.b, Is.GreaterThan(0.5f), "light");
+            Assert.That(config.RaiseHighlightShare, Is.GreaterThan(0.1f).And.LessThan(0.6f));
+            Assert.That(config.RaiseNameOffset, Is.GreaterThan(0f).And.LessThan(0.5f));
+            Assert.That(config.RaiseNameOrder, Is.GreaterThan(config.LootLabelOrder + 1), "above the loot's plates and names");
+            Assert.That(config.RaiseNameOrder + 1, Is.LessThan(config.NumberOrder), "plate and name below the damage numbers");
+        }
+
         /// <summary>
         /// The shipped path look is the art manifest's pathLine (art px at 64 per unit), drawn with an unlit sprite material,
         /// and its goal ring is the manifest's path_goal, imported as a map sprite: 64 pixels per unit, point filter, no

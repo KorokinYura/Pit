@@ -1,5 +1,6 @@
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
+using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
@@ -131,7 +132,7 @@ namespace Pit.Presentation.Input
             ref var skill = ref content.Blob.Value.Skills[index];
             if (skill.Target == SkillTarget.FallenAlly)
             {
-                return _pointer.TryPickBody(Cursor, out var member) ? new SkillAim { Kind = AimKind.Unit, Unit = member } : default;
+                return TryPickFallen(out var member) ? new SkillAim { Kind = AimKind.Unit, Unit = member } : default;
             }
 
             if (!skill.TakesNamedEnemy)
@@ -141,6 +142,16 @@ namespace Pit.Presentation.Input
 
             var hit = _pointer.Pick(Cursor);
             return hit.Kind == PointerHitKind.Enemy ? new SkillAim { Kind = AimKind.Unit, Unit = hit.Unit } : default;
+        }
+
+        /// <summary>
+        /// The dead member of the watched group whose body is under the cursor, whom a slot that raises names; none over the UI.
+        /// The one answer for the key and for the light that shows it beforehand (<see cref="RaiseHighlight"/>).
+        /// </summary>
+        public bool TryPickFallen(out Entity member)
+        {
+            member = Entity.Null;
+            return !IsOverUi && _pointer.TryPickBody(Cursor, out member);
         }
 
         /// <summary>

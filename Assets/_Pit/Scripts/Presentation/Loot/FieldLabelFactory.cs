@@ -5,10 +5,11 @@ using UnityEngine;
 namespace Pit.Presentation.Loot
 {
     /// <summary>
-    /// Builds the ground items' names under the view root, each a text on its plate, and writes them. Everything in a label
+    /// Builds the names on the field under the view root, the ground items' (<see cref="LootLabels"/>) and that of the body a
+    /// press would raise (<see cref="Units.RaiseHighlight"/>), each a text on its plate, and writes them. Everything in a label
     /// is measured in font pixels; its root's scale is an em of the font. Owns the plates' one runtime sprite.
     /// </summary>
-    public sealed class LootLabelFactory : IDisposable
+    public sealed class FieldLabelFactory : IDisposable
     {
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
@@ -16,7 +17,7 @@ namespace Pit.Presentation.Loot
         private readonly ViewDestroyer _destroyer;
         private readonly Sprite _plate;
 
-        public LootLabelFactory(PresentationScene scene, PresentationConfig config, PixelTextFactory texts, ViewDestroyer destroyer)
+        public FieldLabelFactory(PresentationScene scene, PresentationConfig config, PixelTextFactory texts, ViewDestroyer destroyer)
         {
             _scene = scene;
             _config = config;
@@ -37,29 +38,29 @@ namespace Pit.Presentation.Loot
             }
         }
 
-        /// <summary>A label without its name yet, on the overlay layer: the plate at the labels' order, the text one above.</summary>
-        public LootLabelView Create()
+        /// <summary>A label without its name yet, on the overlay layer: the plate at <paramref name="order"/>, the text one above.</summary>
+        public FieldLabelView Create(int order)
         {
-            var root = new GameObject("LootLabel");
+            var root = new GameObject("FieldLabel");
             root.transform.SetParent(_scene.ViewRoot, false);
             var plate = new GameObject("Plate").AddComponent<SpriteRenderer>();
             plate.transform.SetParent(root.transform, false);
             plate.sprite = _plate;
             plate.color = _config.LootLabelPlateColor;
             plate.sortingLayerName = _config.OverlayLayer;
-            plate.sortingOrder = _config.LootLabelOrder;
+            plate.sortingOrder = order;
 
             var name = new GameObject("Name");
             name.transform.SetParent(root.transform, false);
-            var text = _texts.Create(name, root, _config.LootLabelOrder + 1);
-            // An item's name is shown as written.
+            var text = _texts.Create(name, root, order + 1);
+            // A name is shown as written.
             text.Mesh.richText = false;
             text.Mesh.rectTransform.localPosition = new Vector3(0f, _config.LootLabelPadding.y / (float)_config.FieldFont.faceInfo.pointSize, 0f);
-            return new LootLabelView(root, text, plate);
+            return new FieldLabelView(root, text, plate);
         }
 
         /// <summary>Lays the text out and fits the plate to it; the label has its size already (<see cref="PixelText.Resize"/>).</summary>
-        public void Write(LootLabelView view, string name, Color color)
+        public void Write(FieldLabelView view, string name, Color color)
         {
             var mesh = view.Text.Mesh;
             mesh.text = name;

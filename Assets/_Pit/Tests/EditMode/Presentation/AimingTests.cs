@@ -25,8 +25,8 @@ namespace Pit.Tests.Presentation
     {
         private const int EmptySlot = 7;
         // A stage of its own fills these (RaisingStage).
-        private const int RaiseSlot = 8;
-        private const int ScrollSlot = 9;
+        private const int RaiseSlot = AimingStage.RaiseSlot;
+        private const int ScrollSlot = AimingStage.ScrollSlot;
 
         private AimingStage _stage = null!;
 
@@ -458,9 +458,9 @@ namespace Pit.Tests.Presentation
             using var stage = RaisingStage();
             var (back, front) = (stage.Bar.Heroes[1], stage.Bar.Heroes[2]);
             // Local -x and -y both go down the screen.
-            Fall(stage, (back, new float2(4.3f, 5.5f)), (front, new float2(4.2f, 5.4f)));
+            stage.Fall((back, new float2(4.3f, 5.5f)), (front, new float2(4.2f, 5.4f)));
             var shared = stage.FallenOnScreen(front);
-            Assert.That(stage.FallenBounds(back).Contains(stage.FallenBounds(front).center), Is.True, "precondition: the cursor is on both");
+            Assert.That(stage.IsOnFigure(back, shared) && stage.IsOnFigure(front, shared), Is.True, "precondition: the cursor is on both");
 
             stage.Orders.Hover(shared);
             stage.Press(RaiseSlot);
@@ -486,14 +486,14 @@ namespace Pit.Tests.Presentation
             stage.Sim.Teleport(member, new float2(4.3f, 5.5f));
             stage.Sim.Tick();
             stage.Draw();
-            Fall(stage, (member, new float2(4.3f, 5.5f)));
+            stage.Fall((member, new float2(4.3f, 5.5f)));
             var body = stage.Sim.EntityManager.GetComponentData<Fallen>(member).Body;
             Assert.That(stage.Bar.Bodies.TryGetView(body, out var view), Is.True, "precondition: drawn");
             Assert.That(view!.Facing, Is.EqualTo(Facing.Left), "precondition: it fell facing left");
             // The shipped frames reach as far to both sides of the feet; this one lies wholly to one side of them. A lying body
             // is not animated, so it keeps it.
             var shipped = view.Body.sprite;
-            var lopsided = Sprite.Create(shipped.texture, new Rect(0f, 0f, 64f, 64f), Vector2.zero, shipped.pixelsPerUnit);
+            var lopsided = Sprite.Create(shipped.texture, new Rect(0f, 0f, 64f, 64f), Vector2.zero, shipped.pixelsPerUnit, 0, SpriteMeshType.FullRect);
             try
             {
                 view.Body.sprite = lopsided;
@@ -522,7 +522,7 @@ namespace Pit.Tests.Presentation
             using var stage = RaisingStage();
             var (member, standing) = (stage.Bar.Heroes[1], stage.Bar.Heroes[2]);
             var place = new float2(4.3f, 5.5f);
-            Fall(stage, (member, place));
+            stage.Fall((member, place));
             stage.Sim.Teleport(standing, place);
             stage.Sim.Tick();
             stage.Draw();
@@ -541,7 +541,7 @@ namespace Pit.Tests.Presentation
         {
             using var stage = RaisingStage();
             var member = stage.Bar.Heroes[1];
-            Fall(stage, (member, new float2(4.3f, 5.5f)));
+            stage.Fall((member, new float2(4.3f, 5.5f)));
 
             stage.Orders.Hover(stage.FallenOnScreen(member));
             stage.Press(ScrollSlot);
@@ -558,7 +558,7 @@ namespace Pit.Tests.Presentation
         {
             using var stage = RaisingStage();
             var (back, front) = (stage.Bar.Heroes[1], stage.Bar.Heroes[2]);
-            Fall(stage, (back, new float2(4.3f, 5.5f)), (front, new float2(4.2f, 5.4f)));
+            stage.Fall((back, new float2(4.3f, 5.5f)), (front, new float2(4.2f, 5.4f)));
             var shared = stage.FallenOnScreen(front);
             stage.Sim.Queue(new ReviveRequest { Character = front, Percent = 30 });
             stage.Sim.Tick();
@@ -576,7 +576,7 @@ namespace Pit.Tests.Presentation
             using var stage = RaisingStage();
             var stranger = stage.Sim.Hire("stranger", "warrior");
             stage.Sim.SendGroup(stage.Sim.CreateGroup(stranger), "arena");
-            Fall(stage, (stranger, new float2(4.3f, 5.5f)));
+            stage.Fall((stranger, new float2(4.3f, 5.5f)));
 
             stage.Orders.Hover(stage.FallenOnScreen(stranger));
             stage.Press(RaiseSlot);
@@ -721,12 +721,7 @@ namespace Pit.Tests.Presentation
             try
             {
                 Assert.That(stage.Bar.Ui.Config.SlotsPerPage, Is.GreaterThan(ScrollSlot), "precondition: both are on the page");
-                stage.Sim.Equip(stage.Hero, ReviveContent.Wand, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
-                stage.Sim.Give(stage.Hero, ReviveContent.Scroll, 1);
-                stage.Sim.SetKnownLevel(stage.Hero, ReviveContent.Resurrection, 1);
-                stage.Bar.SetSlot(stage.Hero, RaiseSlot, skillKey: ReviveContent.Resurrection);
-                stage.Bar.SetSlot(stage.Hero, ScrollSlot, itemKey: ReviveContent.Scroll);
-                stage.Draw();
+                stage.ArmToRaise();
                 return stage;
             }
             catch
@@ -734,20 +729,6 @@ namespace Pit.Tests.Presentation
                 stage.Dispose();
                 throw;
             }
-        }
-
-        /// <summary>The characters die at these places and lie still.</summary>
-        private void Fall(AimingStage stage, params (Entity Character, float2 Place)[] dead)
-        {
-            foreach (var (character, place) in dead)
-            {
-                stage.Sim.Teleport(character, place);
-                stage.Sim.RequestDamage(character, 100000);
-            }
-
-            stage.Sim.Tick();
-            stage.Draw();
-            stage.Draw();
         }
 
         private void AssertNamed(AimingStage stage, params (int, AimKind, Entity)[] uses)

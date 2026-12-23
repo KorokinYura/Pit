@@ -11,8 +11,10 @@ namespace Pit.Presentation.Hits
     /// </summary>
     public sealed class FlashMaterials : IDisposable
     {
-        private const string ColorProperty = "_FlashColor";
-        private const string ShareProperty = "_FlashShare";
+        /// <summary>The color SpriteFlash.shader mixes a sprite toward.</summary>
+        public const string ColorProperty = "_FlashColor";
+        /// <summary>How much of that color it shows (0..1).</summary>
+        public const string ShareProperty = "_FlashShare";
 
         private readonly ViewDestroyer _destroyer;
         // By FlashKind value, then by step.

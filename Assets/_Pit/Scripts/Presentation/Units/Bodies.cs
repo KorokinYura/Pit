@@ -24,7 +24,7 @@ namespace Pit.Presentation.Units
     /// otherwise lies on the die clip's last frame at once. One that gets up (<see cref="FallenBody.IsRising"/>) plays die
     /// backward so that it is upright in the tick its unit appears, which takes its facing
     /// (<see cref="TryGetStanding"/>). A body has no health bar and no shadow, is never in
-    /// <see cref="UnitViews.Visible"/> (so it can't be picked; only a skill that raises finds it, <see cref="TryPick"/>) and
+    /// <see cref="UnitViews.Visible"/> (so it can't be picked; only what raises finds it, <see cref="TryPick"/>) and
     /// doesn't fade. A body gone gives its view back whole (its shadow back, no gear shown). Walks the bodies only on a new
     /// tick, a change of the watched location or of the helmet setting (the game may be paused then), and not at all while
     /// no body lies anywhere and none is drawn.
@@ -42,6 +42,7 @@ namespace Pit.Presentation.Units
         private readonly UnitStyler _styler;
         private readonly UnitLayers _layers;
         private readonly UnitAnimator _animator;
+        private readonly SpriteFigures _figures;
         private readonly EntityQuery _query;
         private readonly EntityQuery _deathQuery;
         private readonly EntityViewSet<UnitView> _views;
@@ -56,7 +57,7 @@ namespace Pit.Presentation.Units
         // The helmet setting the bodies were styled under.
         private bool _showsHelmets;
 
-        public Bodies(World world, WatchedLocation watched, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLayers layers, UnitAnimator animator, ViewDestroyer destroyer)
+        public Bodies(World world, WatchedLocation watched, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLayers layers, UnitAnimator animator, SpriteFigures figures, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
@@ -65,6 +66,7 @@ namespace Pit.Presentation.Units
             _styler = styler;
             _layers = layers;
             _animator = animator;
+            _figures = figures;
             // Owned by the world and disposed with it.
             _query = _entityManager.CreateEntityQuery(
                 ComponentType.ReadOnly<FallenBody>(),
@@ -118,14 +120,16 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// The dead member of the watched group whose drawn body holds a point of the view root's space, the one drawn in
-        /// front of several (the lower feet, then the smaller entity index of the body). One that already gets up is passed over:
-        /// nothing can raise it. Walks the group's members, so ask on a press, not every frame.
+        /// The dead member of the watched group whose drawn figure holds a point of the view root's space, the one drawn in
+        /// front of several (the lower feet, then the smaller entity index of the body). The figure is the body layer's
+        /// (<see cref="SpriteFigures"/>), as it is drawn now, and gear doesn't count: a lying one fills about the lower third of its
+        /// frame. One that already gets up is passed over: nothing can raise it. The one pick for the key and for the
+        /// light (<see cref="RaiseHighlight"/>), which asks every frame: with no body drawn it costs one comparison.
         /// </summary>
         public bool TryPick(Vector2 viewPoint, out Entity character)
         {
             character = Entity.Null;
-            if (!_entityManager.HasBuffer<GroupMemberEntry>(_watched.Group))
+            if (_views.Count == 0 || !_entityManager.HasBuffer<GroupMemberEntry>(_watched.Group))
             {
                 return false;
             }
@@ -134,7 +138,7 @@ namespace Pit.Presentation.Units
             float frontFeet = float.MaxValue;
             foreach (var member in _entityManager.GetBuffer<GroupMemberEntry>(_watched.Group, isReadOnly: true))
             {
-                if (!TryGetBodyOf(member.Character, out var body, out var view) || view.StandsAt.HasValue || !BoundsOf(view).Contains(viewPoint))
+                if (!TryGetBodyOf(member.Character, out var body, out var view) || view.StandsAt.HasValue || !IsOnFigure(view, viewPoint))
                 {
                     continue;
                 }
@@ -149,6 +153,12 @@ namespace Pit.Presentation.Units
             }
 
             return character != Entity.Null;
+        }
+
+        /// <summary>The view of the body of a character that lies dead, if it is drawn.</summary>
+        public bool TryGetViewOf(Entity character, [MaybeNullWhen(false)] out UnitView view)
+        {
+            return TryGetBodyOf(character, out _, out view);
         }
 
         /// <summary>The view of the body of a group's first member, in the group's order, whose body is drawn (none in the hub view).</summary>
@@ -327,14 +337,17 @@ namespace Pit.Presentation.Units
             _rising.Add((character, standsIn, view));
         }
 
-        /// <summary>What the drawn frame of the body takes up in the view root's space, mirrored as it is drawn.</summary>
-        private Rect BoundsOf(UnitView view)
+        /// <summary>Whether a point of the view root's space is on the body's figure, mirrored as it is drawn; its bounds first, which are cheaper.</summary>
+        private bool IsOnFigure(UnitView view, Vector2 viewPoint)
         {
-            var bounds = view.Body.sprite.bounds;
-            var scale = view.Layers.localScale;
-            var first = view.Position + Vector3.Scale(bounds.min, scale);
-            var second = view.Position + Vector3.Scale(bounds.max, scale);
-            return Rect.MinMaxRect(Mathf.Min(first.x, second.x), first.y, Mathf.Max(first.x, second.x), second.y);
+            var sprite = view.Body.sprite;
+            var offset = viewPoint - (Vector2)view.Position;
+            // The layers' x scale is 1 or, mirrored, -1.
+            var point = new Vector2(offset.x * view.Layers.localScale.x, offset.y);
+            var bounds = sprite.bounds;
+            return point.x >= bounds.min.x && point.x <= bounds.max.x
+                && point.y >= bounds.min.y && point.y <= bounds.max.y
+                && _figures.Contains(sprite, point);
         }
 
         /// <summary>Styled as its character (no off hand): see <see cref="UnitStyler"/>.</summary>
