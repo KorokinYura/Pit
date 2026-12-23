@@ -395,6 +395,7 @@ namespace Pit.Tests.Support
                 Add(order.UseSkillId.Value);
                 Add(order.UseItemId.Value);
                 AddAim(sim, order.UseAim);
+                Add((int)order.UseWalk);
             }
         }
 

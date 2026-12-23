@@ -83,6 +83,12 @@ namespace Pit.Presentation.Input
             return _watched.IsLocation && _units.TryPickBody(ViewPointAt(screenPosition), out character);
         }
 
+        /// <summary>Whether <see cref="TryPickBody"/> would find this character with the point on its body. False in the hub view.</summary>
+        public bool HasBodyOf(Entity character)
+        {
+            return _watched.IsLocation && _units.HasBodyOf(character);
+        }
+
         /// <summary>Whether a body lies here that can still be raised, wherever the point is. False in the hub view.</summary>
         public bool HasBodyToRaise()
         {

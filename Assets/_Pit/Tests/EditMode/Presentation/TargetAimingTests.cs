@@ -28,7 +28,7 @@ namespace Pit.Tests.Presentation
         private const int Mend = AimingStage.Mend;
         private const string NoEnemy = "No enemy there.";
         private const string OnlyMembers = "Only a living member of the group.";
-        private const string NoBody = "Nobody to raise in range.";
+        private const string NoBody = "Nobody to raise here.";
         private const string NotReady = "Not ready yet.";
 
         private AimingStage _stage = null!;
@@ -39,11 +39,16 @@ namespace Pit.Tests.Presentation
             Ground = 0,
             /// <summary>A living member for an attack, an enemy for the heal.</summary>
             TheOtherKind = 10,
-            /// <summary>One of the kind the skill is for, too far off.</summary>
-            OutOfReach = 20,
-            BehindTheWall = 30,
             Body = 40,
             Stranger = 50,
+        }
+
+        /// <summary>Why one of the kind the skill is for has to be walked up to.</summary>
+        public enum Far
+        {
+            OutOfReach = 0,
+            /// <summary>In a shot's reach, with no clear line; out of a blow's.</summary>
+            BehindTheWall = 10,
         }
 
         private Entity Member => _stage.Bar.Heroes[1];
@@ -97,6 +102,28 @@ namespace Pit.Tests.Presentation
             Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(_stage.Hero));
         }
 
+        /// <summary>
+        /// The same for one the skill doesn't reach from here: the character walks up to it (ManualOrders), so the click says nothing.
+        /// </summary>
+        [TestCase(Plain, Far.OutOfReach)]
+        [TestCase(Plain, Far.BehindTheWall)]
+        [TestCase(Arrow, Far.OutOfReach)]
+        [TestCase(Arrow, Far.BehindTheWall)]
+        [TestCase(Mend, Far.OutOfReach)]
+        public void Click_OnFarTarget_UsesItOnThatOne_AndEnds(int slot, Far far)
+        {
+            var target = AddFarTarget(slot, far);
+            _stage.Press(slot);
+
+            Click(target);
+            _stage.Draw();
+
+            AssertSent((slot, AimKind.Unit, target));
+            Assert.That(_stage.Aiming.IsOn, Is.False);
+            Assert.That(_stage.Reason, Is.Null);
+            Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(_stage.Hero));
+        }
+
         [Test]
         public void Heal_ClickOnOneselfAtFullHealth_Sent()
         {
@@ -110,15 +137,12 @@ namespace Pit.Tests.Presentation
         /// <summary>Nothing is used, nobody walks, attacks or is selected, the reason is said, and the next click may still hit.</summary>
         [TestCase(Plain, Missed.Ground, NoEnemy)]
         [TestCase(Plain, Missed.TheOtherKind, NoEnemy)]
-        [TestCase(Plain, Missed.OutOfReach, "Out of range.")]
         [TestCase(Arrow, Missed.Ground, NoEnemy)]
-        [TestCase(Arrow, Missed.OutOfReach, "Out of range.")]
-        [TestCase(Arrow, Missed.BehindTheWall, "No clear shot.")]
+        [TestCase(Arrow, Missed.TheOtherKind, NoEnemy)]
         [TestCase(Mend, Missed.Ground, OnlyMembers)]
         [TestCase(Mend, Missed.TheOtherKind, OnlyMembers)]
         [TestCase(Mend, Missed.Stranger, OnlyMembers)]
         [TestCase(Mend, Missed.Body, OnlyMembers)]
-        [TestCase(Mend, Missed.OutOfReach, "Out of range.")]
         public void Click_WhereItCantBeUsed_SaysWhy_AimingGoesOn(int slot, Missed missed, string reason)
         {
             var target = AddTarget(slot);
@@ -152,22 +176,20 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>Nor does it say what a click there would.</summary>
-        [TestCase(Plain, Missed.OutOfReach)]
-        [TestCase(Arrow, Missed.BehindTheWall)]
-        [TestCase(Mend, Missed.OutOfReach)]
-        public void PressedAgain_WhereItCantBeUsed_SaysNothing(int slot, Missed missed)
+        [Test]
+        public void PressedAgain_WhereItCantBeUsed_SaysNothing([Values(Plain, Arrow, Mend)] int slot)
         {
-            _stage.PressAgainAndAgain(slot, AimingStage.Again.KeyOnTarget, PointOn(slot, missed), isOneFrame: false);
+            _stage.PressAgainAndAgain(slot, AimingStage.Again.KeyOnTarget, PointOn(slot, Missed.TheOtherKind), isOneFrame: false);
 
             AssertGoesOn(slot, null);
         }
 
         /// <summary>
         /// What the click sends, played in the simulation: the use waits for a swing, the target leaves the reach, and the
-        /// use is refused, though somebody else could be taken.
+        /// character walks up to it and uses the skill on it, though somebody else could be taken.
         /// </summary>
         [Test]
-        public void Click_TargetLostWhileItWaits_Refused([Values(Plain, Arrow, Mend)] int slot)
+        public void Click_TargetLeavesWhileItWaits_StillTaken([Values(Plain, Arrow, Mend)] int slot)
         {
             RecreateStage(content => content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = 20);
             var target = AddTarget(slot);
@@ -180,13 +202,57 @@ namespace Pit.Tests.Presentation
             PlaySent();
             Assert.That(OrderOfHero().UseAim.Unit, Is.EqualTo(target), "precondition: it waits");
 
-            _stage.Sim.Teleport(target, _stage.Center + new float2(-3.5f, 3.5f));
+            // Away from the other hero, which strikes whatever comes near it.
+            _stage.Sim.Teleport(target, _stage.Center + new float2(-3.5f, -3.5f));
             for (int i = 0; i < 40 && OrderOfHero().HasUse; i++)
             {
                 _stage.Sim.Tick();
             }
 
-            Assert.That(_stage.Sim.RejectionReasons(), Is.EqualTo(new[] { "Out of range." }));
+            Assert.That(_stage.Sim.RejectionReasons(), Is.Empty);
+            Assert.That(OrderOfHero().HasUse, Is.False);
+            Assert.That(_stage.Sim.EntityManager.GetComponentData<Swing>(_stage.Hero).Target, Is.EqualTo(target));
+        }
+
+        /// <summary>The click ended the aiming before the simulation knew: the line over the bar still says why nothing came of it.</summary>
+        [Test]
+        public void Click_NoWayToTheTarget_TheBarSaysSo([Values(Plain, Arrow)] int slot)
+        {
+            // The arena's corner cell, walled off.
+            RecreateStage(content => content.Locations.Find(location => location.Key == "arena").BlockedCells.AddRange(new[] { new int2(8, 8), new int2(8, 9), new int2(9, 8) }));
+            var target = _stage.AddRat(new float2(9.5f, 9.5f));
+            _stage.Sim.EnableSystem<CharacterDecisionSystem>();
+            _stage.Press(slot);
+            Click(target);
+            Assert.That(_stage.Aiming.IsOn, Is.False, "precondition: the click was taken");
+
+            PlaySent();
+            _stage.Draw();
+
+            Assert.That(_stage.Reason, Is.EqualTo("No way there."));
+            Assert.That(OrderOfHero().HasUse, Is.False);
+        }
+
+        [Test]
+        public void Click_TargetDiesOnTheWay_TheBarSaysSo([Values(Plain, Arrow)] int slot)
+        {
+            // Far from the other heroes, which strike whatever comes near them, and more than a few steps out of the shot's reach.
+            var target = _stage.AddRat(new float2(9.5f, 1.5f));
+            _stage.Sim.EnableSystem<CharacterDecisionSystem>();
+            _stage.Press(slot);
+            Click(target);
+            PlaySent();
+            _stage.Draw();
+            Assert.That((OrderOfHero().IsWalkingToUse, _stage.Aiming.IsOn, _stage.Reason), Is.EqualTo((true, false, (string?)null)), "precondition: on its way");
+
+            _stage.Sim.RequestDamage(target, 100000);
+            for (int i = 0; i < 3 && OrderOfHero().HasUse; i++)
+            {
+                _stage.Sim.Tick();
+                _stage.Draw();
+            }
+
+            Assert.That(_stage.Reason, Is.EqualTo(NoEnemy));
             Assert.That(OrderOfHero().HasUse, Is.False);
         }
 
@@ -545,6 +611,18 @@ namespace Pit.Tests.Presentation
             return Member;
         }
 
+        /// <summary>One the slot's skill is for, that it doesn't reach from where the hero stands.</summary>
+        private Entity AddFarTarget(int slot, Far far)
+        {
+            if (slot != Mend)
+            {
+                return _stage.AddRat(_stage.Center + (far == Far.BehindTheWall ? new float2(2.8f, 0f) : new float2(-3.5f, 3.5f)));
+            }
+
+            _stage.Move(Member, _stage.Center + new float2(0f, 4.2f));
+            return Member;
+        }
+
         /// <summary>Somebody or something is put where the slot can't be used; the screen point on it.</summary>
         private Vector2 PointOn(int slot, Missed missed)
         {
@@ -558,16 +636,6 @@ namespace Pit.Tests.Presentation
                 case Missed.TheOtherKind:
                     _stage.Move(third, center + new float2(0f, 0.9f));
                     return _stage.BodyOnScreen(third);
-
-                case Missed.OutOfReach when slot == Mend:
-                    _stage.Move(third, center + new float2(0f, 4.2f));
-                    return _stage.BodyOnScreen(third);
-
-                case Missed.OutOfReach:
-                    return _stage.BodyOnScreen(_stage.AddRat(center + new float2(-3.5f, 3.5f)));
-
-                case Missed.BehindTheWall:
-                    return _stage.BodyOnScreen(_stage.AddRat(center + new float2(2.8f, 0f)));
 
                 case Missed.Body:
                     _stage.Fall((third, center + new float2(0f, 2f)));

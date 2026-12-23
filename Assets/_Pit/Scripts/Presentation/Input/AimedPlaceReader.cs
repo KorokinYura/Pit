@@ -16,9 +16,9 @@ using UnityEngine;
 namespace Pit.Presentation.Input
 {
     /// <summary>
-    /// Says where the skill the player aims would go if it were used now, by the simulation's own rules (CombatRules, SkillAim,
-    /// ShotLine, KnownUpgrades), from where its user is drawn. For one aimed at a unit only how far it reaches: whom it names is
-    /// <see cref="AimedUnitReader"/>'s. Reads the world only.
+    /// Says where the skill the player aims would go, past its reach too, where its user walks up first, by the simulation's own
+    /// rules (CombatRules, SkillAim, ShotLine, KnownUpgrades), from where its user is drawn. For one aimed at a unit only how far
+    /// it reaches: whom it names is <see cref="AimedUnitReader"/>'s. Reads the world only.
     /// </summary>
     public sealed class AimedPlaceReader
     {
@@ -77,11 +77,13 @@ namespace Pit.Presentation.Input
 
             ref var skill = ref content.Blob.Value.Skills[index];
             var user = _projection.ToLocal(feet);
+            var body = new UnitBody(user, _entityManager.GetComponentData<BodyRadius>(_aiming.Character).Value);
             var stats = _entityManager.GetComponentData<FinalStats>(_aiming.Character).Value;
+            var reach = rules.ReachOf(ref skill, stats);
             if (_aiming.Kind == AimKind.Unit)
             {
                 // The reach to a unit goes from the user's edge.
-                place = new AimedPlace(user, _entityManager.GetComponentData<BodyRadius>(_aiming.Character).Value + rules.ReachOf(ref skill, stats).Range);
+                place = new AimedPlace(user, body.Radius + reach.Range);
                 return true;
             }
 
@@ -89,14 +91,13 @@ namespace Pit.Presentation.Input
             var aim = new SkillAim { Kind = AimKind.Place, Place = _pointer.GroundAt(cursor) };
             if (skill.Target == SkillTarget.EnemiesInCone)
             {
-                var body = new UnitBody(user, _entityManager.GetComponentData<BodyRadius>(_aiming.Character).Value);
                 place = new AimedPlace(rules.ConeOf(ref skill, body, aim.DirectionFrom(user, ref skill), stats));
                 return true;
             }
 
-            float range = rules.ReachOf(ref skill, stats).Range;
-            aim.Place = aim.Clamped(user, range);
-            place = new AimedPlace(user, range, aim.Place, skill.AreaRadiusWith(ExtraRadius(ref content.Blob.Value)), IsBlocked(user, aim, ref skill));
+            // Past the range the user walks up to where the line is clear, so what stands in the way from here says nothing.
+            bool isBlocked = reach.IsPointInRange(body, aim.Place) && IsBlocked(user, aim, ref skill);
+            place = new AimedPlace(user, reach.Range, aim.Place, skill.AreaRadiusWith(ExtraRadius(ref content.Blob.Value)), isBlocked);
             return true;
         }
 

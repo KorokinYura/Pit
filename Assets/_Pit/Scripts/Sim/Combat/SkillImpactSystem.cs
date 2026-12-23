@@ -20,14 +20,15 @@ namespace Pit.Sim.Combat
     /// Lands every due swing (enabled Swing with ImpactTick at or before this tick) of a living unit, by PersistentId:
     /// collects the skill's targets again with the same rules SkillExecutionSystem checked at the start (alive in the user's
     /// location, on the side the skill wants, in range, a shot's clear line not asked for again; a Group skill reaches the
-    /// members alive in the location) and requests damage, heals, mana restores and effects for each, then disables the
-    /// Swing, or, with hits left and this one having reached somebody, restarts it for the next (NextHit). A target that
-    /// died, left or walked out of range meanwhile takes nothing, and neither does a dead one that got up and died again
-    /// (SkillHits.HasFallenSinceStart); the cooldown stays spent. Damage, crits and heals use the
-    /// user's stats now, at the impact, a mana restore its target's maximum; a crit is rolled per damaged target with the
-    /// user's crit stats for the attack (the basic attack pair for a basic attack, else the pair of the skill's Kind). The
-    /// level's values are the swing's (Swing.Level, fixed at its start), so a raise mid-swing changes nothing until the next
-    /// swing. A swing of a dead or removed unit never lands: Dead units are skipped and Swing leaves with the unit.
+    /// members alive in the location; a target the player named by hand, Swing.Aim, not asked for its range) and requests
+    /// damage, heals, mana restores and effects for each, then disables the Swing, or, with hits left and this one having
+    /// reached somebody, restarts it for the next (NextHit). A target that died, left or, unless named by hand, walked out of
+    /// range meanwhile takes nothing, and neither does a dead one that got up and died again or a named one that died and is
+    /// back (SkillHits.HasFallenSinceStart); the cooldown stays spent. Damage, crits and heals use the user's stats now, at the
+    /// impact, a mana restore its target's maximum; a crit is rolled per damaged target with the user's crit stats
+    /// for the attack (the basic attack pair for a basic attack, else the pair of the skill's Kind). The level's values are the
+    /// swing's (Swing.Level, fixed at its start), so a raise mid-swing changes nothing until the next swing. A swing of a dead or
+    /// removed unit never lands: Dead units are skipped and Swing leaves with the unit.
     /// An area hit (EnemiesAround, EnemiesInCone along Swing.Direction, or a radius around the target, the skill's
     /// AreaRadius and Swing.ExtraAreaRadius) lands on each of its enemies with rolls of its own, in the order SkillHits gives
     /// them, and raises one AreaHitEvent; one that starts at the user, or lands at a place the player aimed at (Swing.Aim), also
@@ -175,7 +176,8 @@ namespace Pit.Sim.Combat
                 return true;
             }
 
-            if (skill.Target == SkillTarget.FallenAlly && _hits.HasFallenSinceStart(swing))
+            bool isAtOneLife = skill.Target == SkillTarget.FallenAlly || swing.Aim.NamedUnit != Entity.Null;
+            if (isAtOneLife && _hits.HasFallenSinceStart(swing))
             {
                 return false;
             }

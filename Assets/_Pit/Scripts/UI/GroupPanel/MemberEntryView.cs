@@ -34,7 +34,7 @@ namespace Pit.UI.GroupPanel
 
         public Action<MemberEntryView>? RightClicked { get; set; }
 
-        /// <summary>The pointer came over it or what it or its tooltip says changed under the pointer (true), or the pointer left it (false).</summary>
+        /// <summary>The pointer came over it, or whom it shows or what its tooltip says changed under the pointer (true), or the pointer left it (false).</summary>
         public Action<MemberEntryView, bool>? Hovered { get; set; }
 
         /// <summary>The member as drawn.</summary>
@@ -125,10 +125,11 @@ namespace Pit.UI.GroupPanel
             SetHovered(false);
         }
 
-        /// <summary>Whether two members have the same tooltip, in the same place: their effects push it away.</summary>
+        /// <summary>Whether it is the same member with the same tooltip, in the same place: its effects push it away.</summary>
         private bool ShowsSame(in RosterCharacter a, in RosterCharacter b)
         {
-            return a.Name == b.Name
+            return a.Character == b.Character
+                && a.Name == b.Name
                 && a.ClassName == b.ClassName
                 && a.Level == b.Level
                 && a.Xp == b.Xp

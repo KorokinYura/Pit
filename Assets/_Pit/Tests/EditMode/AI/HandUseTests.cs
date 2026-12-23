@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Combat;
@@ -28,6 +29,7 @@ namespace Pit.Tests.AI
         private const int SwingTicks = 6;
         private const string Ward = "ward";
         private const string TooFar = "Too far to raise.";
+        private const string TooWeak = "A stronger or longer effect of this kind is active.";
         private const string OnlyMembers = "Only a living member of the group.";
         private const string NoLonger = "This one can't be raised any more.";
         private readonly float2 _behindTree = new float2(5.5f, 1.5f);
@@ -77,8 +79,9 @@ namespace Pit.Tests.AI
             AssertUsedNow(sim, hero, "drink_rage");
         }
 
+        /// <summary>The hero walks around the tree, also with an attack order on the same rat, and shoots as soon as it can.</summary>
         [Test]
-        public void HandUse_NoClearLine_SaysSo([Values] bool isAttackOrdered)
+        public void HandUse_NoClearLine_WalksUntilClear([Values] bool isAttackOrdered)
         {
             using var sim = HandUseWorld(ShotContent());
             var hero = Hero(sim);
@@ -91,10 +94,10 @@ namespace Pit.Tests.AI
             }
 
             Click(sim, hero, Slot, UnitAim(rat));
-            sim.Tick();
+            WalkUntilUsed(sim, hero, ShootContent.Shoot, sim.EntityManager.GetComponentData<Mana>(hero).Current);
 
-            AssertRefused(sim, hero, "No clear shot.");
-            AssertNotUsed(sim, hero, ShootContent.Shoot);
+            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(rat));
+            Assert.That(math.distance(sim.LocalPosition(hero), _behindTree), Is.GreaterThan(1.5f), "from afar, not at the rat's side");
         }
 
         /// <summary>A rat 7.5 from the hero's edge is out of the shot's 7, and in reach with one tile of ShotRange.</summary>
@@ -121,7 +124,8 @@ namespace Pit.Tests.AI
             }
             else
             {
-                AssertRefused(sim, hero, "Out of range.");
+                AssertNotUsed(sim, hero, ShootContent.Shoot);
+                Assert.That((IsWaiting(sim, hero), sim.EntityManager.IsComponentEnabled<MoveIntent>(hero)), Is.EqualTo((true, true)), "it walks up first");
             }
         }
 
@@ -186,7 +190,7 @@ namespace Pit.Tests.AI
         [TestCase(AreaContent.Blast, "Not ready yet.")]
         [TestCase("whirlwind", "Not ready yet.")]
         [TestCase("mend", "Not ready yet.")]
-        [TestCase(ReviveContent.Resurrection, "Nobody to raise in range.")]
+        [TestCase(ReviveContent.Resurrection, "Nobody to raise here.")]
         public void UseSlot_NamesNothing_KeepsTheWaitingUse(string skill, string reason)
         {
             const int AimlessSlot = 0;
@@ -964,6 +968,79 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.GetComponentData<MoveIntent>(member).TargetPosition, Is.EqualTo(sim.EntityManager.GetComponentData<LocalTransform>(ordered).Position.xy));
         }
 
+        /// <summary>
+        /// A leader that walks to use a slot on somebody else keeps its attack order, and with it its focus group's target in every
+        /// tick; its group goes for that one without a pause.
+        /// </summary>
+        [Test]
+        public void WalkingLeader_FocusGroupKeepsItsTarget()
+        {
+            using var sim = HandUseWorld(CostlyMend());
+            var leader = sim.Hire("leader", "warrior");
+            var named = sim.Hire("named", "warrior");
+            var member = sim.Hire("member", "warrior");
+            Send(sim, "arena", leader, named, member);
+            sim.SetGroupTargetMode(GroupOf(sim, leader), GroupTargetMode.Focus);
+            PutSkill(sim, leader, Slot, "mend");
+            sim.Teleport(leader, new float2(1.5f, 1.5f));
+            sim.Teleport(named, new float2(8.5f, 1.5f));
+            sim.Teleport(member, new float2(1.5f, 3.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(3.5f, 4.5f));
+            var ordered = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 9.5f));
+            sim.SetControlMode(member, ControlMode.Auto);
+            sim.OrderManualAttack(leader, ordered);
+            var target = sim.EntityManager.GetComponentData<LocalTransform>(ordered).Position.xy;
+
+            Click(sim, leader, Slot, UnitAim(named));
+            int mana = sim.EntityManager.GetComponentData<Mana>(leader).Current;
+            WalkUntilUsed(sim, leader, "mend", mana, eachTick: () =>
+            {
+                Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(member), Is.True);
+                Assert.That(sim.EntityManager.GetComponentData<MoveIntent>(member).TargetPosition, Is.EqualTo(target));
+            });
+
+            Assert.That((OrderOf(sim, leader).Kind, OrderOf(sim, leader).Target), Is.EqualTo((ManualOrderKind.Attack, ordered)));
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<MoveIntent>(leader).TargetPosition, Is.EqualTo(target), "the order goes on");
+        }
+
+        /// <summary>A member that keeps to its leader sets out once while the leader walks to use a slot, and stops once.</summary>
+        [Test]
+        public void WalkingLeader_FollowerDoesNotJitter()
+        {
+            using var sim = HandUseWorld(CostlyMend());
+            var named = sim.Hire("named", "warrior");
+            var leader = sim.Hire("leader", "warrior");
+            var follower = sim.Hire("follower", "warrior");
+            Send(sim, "field", leader, named, follower);
+            PutSkill(sim, leader, Slot, "mend");
+            sim.Teleport(leader, new float2(3.5f, 1.5f));
+            sim.Teleport(follower, new float2(1.5f, 1.5f));
+            sim.Teleport(named, new float2(18.5f, 1.5f));
+            sim.SetSearchRadius(follower, 1f);
+            sim.SetControlMode(follower, ControlMode.Auto);
+            int mana = sim.EntityManager.GetComponentData<Mana>(leader).Current;
+            bool wasWalking = false;
+            int changes = 0;
+
+            Click(sim, leader, Slot, UnitAim(named));
+            WalkUntilUsed(sim, leader, "mend", mana, eachTick: CountChange);
+            for (int i = 0; i < 40; i++)
+            {
+                sim.Tick();
+                CountChange();
+            }
+
+            Assert.That(changes, Is.EqualTo(2), "it set out and stopped");
+
+            void CountChange()
+            {
+                bool isWalking = sim.EntityManager.IsComponentEnabled<MoveIntent>(follower);
+                changes += isWalking != wasWalking ? 1 : 0;
+                wasWalking = isWalking;
+            }
+        }
+
         /// <summary>The walk autobattle left behind ends in the very tick the player takes over with a slot.</summary>
         [Test]
         public void UseSlot_TakenOverSameTick_StandsStill()
@@ -1011,7 +1088,8 @@ namespace Pit.Tests.AI
                 if (usesSlots && tick % 15 == 0)
                 {
                     int slot = tick / 15 % 4;
-                    Click(sim, hero, slot, slot == 2 ? UnitAim(hero) : default);
+                    // The heal names the other one: out of reach the hero walks to it.
+                    Click(sim, hero, slot, slot == 2 ? UnitAim(other) : default);
                 }
 
                 sim.Tick();
@@ -1033,18 +1111,71 @@ namespace Pit.Tests.AI
             Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(named));
         }
 
-        /// <summary>The named body is binding: out of range it doesn't give way to the one in range.</summary>
+        /// <summary>
+        /// The named body is binding: out of range the hero walks up to it, past the one in range, and the mana or the scroll goes
+        /// only when the raising starts.
+        /// </summary>
         [Test]
-        public void HandUse_NamedBody_OutOfRange_RefusedAndNothingSpent([Values] bool isScroll)
+        public void HandUse_NamedBody_OutOfRange_WalksUpAndRaises([Values] bool isScroll)
         {
             using var sim = HandUseWorld(RaisingContent());
             var (raiser, _, named) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(8.5f, 1.5f));
             int mana = PutRaising(sim, raiser, isScroll);
 
-            Click(sim, raiser, Slot, new SkillAim { Kind = AimKind.Unit, Unit = named });
+            Click(sim, raiser, Slot, UnitAim(named));
+            WalkUntilUsed(sim, raiser, isScroll ? ReviveContent.ReadScroll : ReviveContent.Resurrection, mana, isScroll ? 1 : 0);
+
+            Assert.That((SwingOf(sim, raiser).Target, sim.CountOf(raiser, ReviveContent.Scroll)), Is.EqualTo((named, 0)));
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(raiser).Current, Is.EqualTo(isScroll ? mana : mana - ReviveContent.ManaCost));
+        }
+
+        /// <summary>Two walk to one body: the nearer reads its scroll, and the other one stops with the reason as the body gets up.</summary>
+        [Test]
+        public void HandUse_TwoWalkToOneBody_SecondKeepsItsScroll()
+        {
+            using var sim = HandUseWorld(RaisingContent());
+            var (farther, _, named) = RaiserAndTwoDead(sim, new float2(1.5f, 8.5f), new float2(8.5f, 1.5f));
+            var nearer = sim.FindCharacter("friend");
+            sim.Teleport(nearer, new float2(4.5f, 2.5f));
+            foreach (var raiser in new[] { farther, nearer })
+            {
+                PutRaising(sim, raiser, isScroll: true);
+                Click(sim, raiser, Slot, UnitAim(named));
+            }
+
+            sim.Tick();
+            Assert.That((IsWaiting(sim, nearer), IsWaiting(sim, farther)), Is.EqualTo((true, true)), "precondition: both walk");
+            for (int i = 0; i < 40 && IsWaiting(sim, farther); i++)
+            {
+                sim.Tick();
+            }
+
+            AssertRefused(sim, farther, NoLonger);
+            Assert.That((sim.CountOf(nearer, ReviveContent.Scroll), sim.CountOf(farther, ReviveContent.Scroll)), Is.EqualTo((0, 1)));
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(farther), Is.False, "it stands");
+        }
+
+        [Test]
+        public void WalkToBody_ScrollGone_NoneLeft()
+        {
+            using var sim = HandUseWorld(RaisingContent());
+            var (raiser, _, named) = RaiserAndTwoDead(sim, new float2(2.5f, 1.5f), new float2(8.5f, 1.5f));
+            PutRaising(sim, raiser, isScroll: true);
+            Click(sim, raiser, Slot, UnitAim(named));
+            sim.Tick(3);
+            Assert.That(IsWaiting(sim, raiser), Is.True, "precondition: on its way");
+
+            var inventory = sim.EntityManager.GetBuffer<InventorySlot>(raiser);
+            for (int i = 0; i < inventory.Length; i++)
+            {
+                inventory[i] = default;
+            }
+
             sim.Tick();
 
-            AssertNamedRefused(sim, raiser, isScroll, mana, TooFar);
+            AssertRefused(sim, raiser, "None left.");
+            AssertNotUsed(sim, raiser, ReviveContent.ReadScroll);
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(raiser), Is.False, "it stands");
         }
 
         /// <summary>A dead member of another group in range can't be raised, and nobody of the own group is in its place.</summary>
@@ -1093,8 +1224,12 @@ namespace Pit.Tests.AI
             AssertNamedRefused(sim, raiser, isScroll, mana, NoLonger);
         }
 
+        /// <summary>
+        /// The raiser is out of the named body's range once its swing is over: it walks there, or, with an order given meanwhile,
+        /// is refused, and the other body in range is not raised instead.
+        /// </summary>
         [Test]
-        public void WaitingUse_NamedBodyOutOfRangeMeanwhile_RefusedAndNothingSpent()
+        public void WaitingUse_NamedBodyOutOfRangeMeanwhile_WalksUnlessOrdered([Values] bool isOrdered)
         {
             var content = RaisingContent();
             content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = SwingTicks;
@@ -1109,9 +1244,24 @@ namespace Pit.Tests.AI
             Assert.That(math.distance(place, new float2(2.5f, 1.5f)), Is.LessThan(ReviveContent.Range), "precondition: the other body stays in range");
             Assert.That(math.distance(place, new float2(5.5f, 1.5f)), Is.GreaterThan(ReviveContent.Range + 0.3f), "precondition: the named one doesn't");
 
+            if (isOrdered)
+            {
+                sim.OrderManualAttack(raiser, sim.SpawnEnemy("rat", "arena", new float2(1.5f, 6.4f)));
+            }
+
             TickUntil(sim, landed);
 
-            AssertNamedRefused(sim, raiser, isScroll: false, mana, TooFar);
+            if (isOrdered)
+            {
+                AssertNamedRefused(sim, raiser, isScroll: false, mana, TooFar);
+            }
+            else
+            {
+                Assert.That(IsWaiting(sim, raiser), Is.True, "precondition: it walks");
+                WalkUntilUsed(sim, raiser, ReviveContent.Resurrection, mana);
+                Assert.That(SwingOf(sim, raiser).Target, Is.EqualTo(named));
+            }
+
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(near), Is.True);
         }
 
@@ -1141,7 +1291,7 @@ namespace Pit.Tests.AI
             Click(sim, raiser, Slot, new SkillAim { Kind = kind });
             sim.Tick();
 
-            AssertNamedRefused(sim, raiser, isScroll, mana, "Nobody to raise in range.");
+            AssertNamedRefused(sim, raiser, isScroll, mana, "Nobody to raise here.");
             Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(raiser), Is.False);
         }
 
@@ -1176,7 +1326,45 @@ namespace Pit.Tests.AI
             sim.Tick();
 
             AssertUsedNow(sim, healer, "mend");
-            Assert.That((SwingOf(sim, healer).Target, SwingOf(sim, healer).Aim.Kind), Is.EqualTo((named, AimKind.None)));
+            Assert.That((SwingOf(sim, healer).Target, SwingOf(sim, healer).Aim.Kind), Is.EqualTo((named, AimKind.Unit)));
+        }
+
+        /// <summary>
+        /// Once the cast has begun the heal lands on the named ally though it left the reach; one that died meanwhile is lost to it,
+        /// also when a Rejoin has it back, alive and in reach, by the impact.
+        /// </summary>
+        [Test]
+        public void HandUse_NamedAlly_LostDuringCast_HealedUnlessItDied([Values] bool isDead)
+        {
+            var content = CostlyMend();
+            content.Skills.Find(skill => skill.Key == "mend").ImpactTicks = SwingTicks;
+            using var sim = HandUseWorld(content);
+            var (healer, mostWounded, named) = HealerAndTwo(sim);
+            Click(sim, healer, Slot, UnitAim(named));
+            sim.Tick();
+            AssertUsedNow(sim, healer, "mend");
+            uint impact = SwingOf(sim, healer).ImpactTick;
+
+            if (isDead)
+            {
+                sim.RequestDamage(named, 100000);
+                sim.Tick();
+                sim.Rejoin(GroupOf(sim, named));
+                Assert.That(sim.EntityManager.IsComponentEnabled<Dead>(named), Is.False, "precondition: it is back");
+                sim.Teleport(named, new float2(2.5f, 1.5f));
+                SetHealth(sim, named, 50, 100);
+            }
+            else
+            {
+                sim.Teleport(named, new float2(8.5f, 8.5f));
+            }
+
+            Assert.That(sim.CurrentTick, Is.LessThan(impact), "precondition: still casting");
+            int before = HealthOf(sim, named);
+            TickUntil(sim, impact + 1);
+
+            Assert.That(HealthOf(sim, named) > before, Is.EqualTo(!isDead));
+            Assert.That(HealthOf(sim, mostWounded), Is.EqualTo(20), "nobody else");
         }
 
         [Test]
@@ -1192,7 +1380,53 @@ namespace Pit.Tests.AI
             Assert.That(SwingOf(sim, healer).Target, Is.EqualTo(healer));
         }
 
-        /// <summary>A named ally is binding: whatever keeps the skill from it, the wounded one in range is not healed in its place.</summary>
+        /// <summary>Out of reach the healer walks to the named ally, past the more wounded one, also while that one walks away.</summary>
+        [Test]
+        public void HandUse_NamedAlly_OutOfReach_WalksUpAndHeals([Values] bool isLeaving)
+        {
+            using var sim = HandUseWorld(CostlyMend());
+            var (healer, _, named) = HealerAndTwo(sim);
+            sim.Teleport(named, new float2(6.5f, 1.5f));
+            if (isLeaving)
+            {
+                sim.AddModifier(named, StatType.MoveSpeed, -60);
+                sim.OrderManualMove(named, new float2(9.4f, 1.5f));
+            }
+
+            int mana = sim.EntityManager.GetComponentData<Mana>(healer).Current;
+            Click(sim, healer, Slot, UnitAim(named));
+            WalkUntilUsed(sim, healer, "mend", mana);
+
+            Assert.That(SwingOf(sim, healer).Target, Is.EqualTo(named));
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(named), Is.EqualTo(isLeaving), "precondition: whether it still walks");
+            Assert.That(sim.EntityManager.GetComponentData<Mana>(healer).Current, Is.EqualTo(mana - 8));
+        }
+
+        /// <summary>The named ally dies on the way: the healer stops, and the wounded one in range is not healed in its place.</summary>
+        [Test]
+        public void WalkToAlly_DiesOnTheWay_RefusedAndNothingSpent()
+        {
+            using var sim = HandUseWorld(CostlyMend());
+            var (healer, _, named) = HealerAndTwo(sim);
+            sim.Teleport(named, new float2(8.5f, 1.5f));
+            Click(sim, healer, Slot, UnitAim(named));
+            sim.Tick(2);
+            Assert.That((IsWaiting(sim, healer), sim.EntityManager.IsComponentEnabled<MoveIntent>(healer)), Is.EqualTo((true, true)), "precondition: on its way");
+
+            sim.RequestDamage(named, 100000);
+            sim.Tick();
+            var place = sim.LocalPosition(healer);
+            sim.Tick();
+
+            AssertMendRefused(sim, healer, OnlyMembers);
+            sim.Tick(3);
+            Assert.That(math.distance(sim.LocalPosition(healer), place), Is.LessThan(0.01f), "it stands");
+        }
+
+        /// <summary>
+        /// A named ally is binding: whatever keeps the skill from it, the wounded one in range is not healed in its place. The attack
+        /// order of the same tick is the later one, so nobody walks to the one out of reach.
+        /// </summary>
         [Test]
         public void HandUse_NamedAlly_NotToBeHealed_RefusedAndNothingSpent([Values] Unhealable reason)
         {
@@ -1255,9 +1489,12 @@ namespace Pit.Tests.AI
             AssertMendRefused(sim, healer, "Not ready yet.");
         }
 
-        /// <summary>The use waits for a swing and the named ally dies or walks off meanwhile: nobody else is healed.</summary>
+        /// <summary>
+        /// The use waits for a swing and the named ally dies or walks off meanwhile: refused, or the healer walks after it; nobody else
+        /// is healed.
+        /// </summary>
         [Test]
-        public void WaitingUse_NamedAllyLostMeanwhile_RefusedAndNothingSpent([Values] bool isDead)
+        public void WaitingUse_NamedAllyLostMeanwhile_WalksOnlyToTheLiving([Values] bool isDead)
         {
             var content = CostlyMend();
             content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = SwingTicks;
@@ -1266,7 +1503,15 @@ namespace Pit.Tests.AI
 
             LoseWhileWaiting(sim, healer, UnitAim(named), isDead);
 
-            AssertMendRefused(sim, healer, isDead ? OnlyMembers : "Out of range.");
+            if (isDead)
+            {
+                AssertMendRefused(sim, healer, OnlyMembers);
+                return;
+            }
+
+            Assert.That(IsWaiting(sim, healer), Is.True, "precondition: it walks");
+            WalkUntilUsed(sim, healer, "mend", sim.EntityManager.GetComponentData<Mana>(healer).Current);
+            Assert.That(SwingOf(sim, healer).Target, Is.EqualTo(named));
         }
 
         /// <summary>
@@ -1290,20 +1535,28 @@ namespace Pit.Tests.AI
             TickUntil(sim, landed);
         }
 
-        /// <summary>A buff on one ally: a member of the group that holds a stronger one of its kind is refused with the words of that.</summary>
+        /// <summary>
+        /// A buff on one ally: a member of the group that holds a stronger one of its kind is refused with the words of that, out of
+        /// reach at once too, without a step.
+        /// </summary>
         [Test]
-        public void HandUse_BuffOnNamedAlly_StrongerActive_SaysSo()
+        public void HandUse_BuffOnNamedAlly_StrongerActive_SaysSo([Values] bool isInReach)
         {
             using var sim = HandUseWorld(WardContent());
             var (healer, _, named) = HealerAndTwo(sim);
             PutSkill(sim, healer, Slot, Ward);
             sim.EntityManager.GetBuffer<ActiveEffect>(named).Add(new ActiveEffect { EffectId = new ContentId(ExclusiveContent.GuardEffect), Source = named, Level = 5, PowerPercent = 200, RemainingTicks = 100 });
+            if (!isInReach)
+            {
+                sim.Teleport(named, new float2(8.5f, 1.5f));
+            }
 
             Click(sim, healer, Slot, UnitAim(named));
             sim.Tick();
 
-            AssertRefused(sim, healer, "A stronger or longer effect of this kind is active.");
+            AssertRefused(sim, healer, TooWeak);
             AssertNotUsed(sim, healer, Ward);
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(healer), Is.False);
         }
 
         /// <summary>One of another group is no ally for a buff either; it would take this one.</summary>
@@ -1600,6 +1853,34 @@ namespace Pit.Tests.AI
             return SwingOf(sim, character).ImpactTick + 1;
         }
 
+        /// <summary>
+        /// Ticks until the character uses the skill: it walks in every tick before, with nothing said and the mana, the cooldown and
+        /// the scrolls of a resurrection kept.
+        /// </summary>
+        private void WalkUntilUsed(SimTestWorld sim, Entity character, string skillKey, int mana, int scrolls = 0, Action? eachTick = null)
+        {
+            var skill = new ContentId(skillKey);
+            int walked = 0;
+            for (; walked < 100; walked++)
+            {
+                sim.Tick();
+                eachTick?.Invoke();
+                if (SwingOf(sim, character).SkillId == skill)
+                {
+                    break;
+                }
+
+                Assert.That(Rejections(sim), Is.Empty, $"tick {walked}");
+                Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(character), Is.True, $"it walks, tick {walked}");
+                Assert.That((sim.EntityManager.GetComponentData<Mana>(character).Current, sim.CountOf(character, ReviveContent.Scroll)), Is.EqualTo((mana, scrolls)));
+                Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(character)).IsReady(skill, sim.CurrentTick), Is.True, "no cooldown yet");
+            }
+
+            Assert.That(walked, Is.GreaterThan(0), "it had to walk");
+            AssertUsedNow(sim, character, skillKey);
+            Assert.That(IsWaiting(sim, character), Is.False, "used once");
+        }
+
         private void TickUntil(SimTestWorld sim, uint tick)
         {
             while (sim.CurrentTick < tick)
@@ -1626,6 +1907,11 @@ namespace Pit.Tests.AI
             stats.Value.MaxHp = max;
             sim.EntityManager.SetComponentData(character, stats);
             sim.EntityManager.SetComponentData(character, new Health { Current = current });
+        }
+
+        private int HealthOf(SimTestWorld sim, Entity character)
+        {
+            return sim.EntityManager.GetComponentData<Health>(character).Current;
         }
 
         private Entity GroupOf(SimTestWorld sim, Entity character)

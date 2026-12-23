@@ -40,7 +40,6 @@ namespace Pit.Tests.Presentation
             Ground = 0,
             Member = 10,
             Enemy = 20,
-            FarBody = 30,
         }
 
         private float2 Place => _stage.Center + new float2(1.5f, 0.5f);
@@ -107,7 +106,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_stage.Bar.Selection.Selected, Is.EqualTo(_stage.Hero));
         }
 
-        /// <summary>The simulation cuts the place to the skill's reach when it handles the use, from where the hero stands then.</summary>
+        /// <summary>The simulation walks the hero up to it.</summary>
         [Test]
         public void Click_PastRange_SendsThePlaceAsClicked()
         {
@@ -450,22 +449,38 @@ namespace Pit.Tests.Presentation
             Assert.That(stage.Bar.Selection.Selected, Is.EqualTo(stage.Hero));
         }
 
+        /// <summary>Out of the scroll's reach, with another in it: the clicked one is named all the same, and the character walks there.</summary>
+        [Test]
+        public void Raise_ClickOnFarBody_NamesIt_AndEnds()
+        {
+            using var stage = RaisingStage();
+            var (near, far) = (stage.Bar.Heroes[1], stage.Bar.Heroes[2]);
+            stage.Fall((near, _near), (far, _far));
+
+            stage.Press(ScrollSlot);
+            stage.Orders.Click(stage.FallenOnScreen(far));
+            stage.Draw();
+
+            AssertNamed(stage, (ScrollSlot, AimKind.Unit, far));
+            Assert.That(stage.Aiming.IsOn, Is.False);
+            Assert.That(stage.Reason, Is.Null);
+        }
+
         /// <summary>
-        /// The ground, a unit that stands there and a body out of the scroll's reach: nothing is sent, so nobody walks, attacks or
-        /// is selected, the reason is said, and the next click may still raise one.
+        /// The ground and a unit that stands there: nothing is sent, so nobody walks, attacks or is selected, the reason is said, and
+        /// the next click may still raise one.
         /// </summary>
         [Test]
         public void Raise_ClickNamesNobody_SaysWhy_AimingGoesOn([Values] NotRaised clicked)
         {
             using var stage = RaisingStage();
-            var (near, far) = (stage.Bar.Heroes[1], stage.Bar.Heroes[2]);
+            var (near, standing) = (stage.Bar.Heroes[1], stage.Bar.Heroes[2]);
             var rat = stage.Sim.SpawnEnemy("rat", "arena", stage.Center + new float2(2f, 0f));
-            stage.Fall(clicked == NotRaised.FarBody ? new[] { (near, _near), (far, _far) } : new[] { (near, _near) });
+            stage.Fall((near, _near));
             var point = clicked switch
             {
-                NotRaised.Member => stage.BodyOnScreen(far),
+                NotRaised.Member => stage.BodyOnScreen(standing),
                 NotRaised.Enemy => stage.BodyOnScreen(rat),
-                NotRaised.FarBody => stage.FallenOnScreen(far),
                 _ => stage.OnScreen(stage.Center + new float2(3f, -3f)),
             };
             stage.Press(ScrollSlot);
@@ -476,7 +491,7 @@ namespace Pit.Tests.Presentation
             Assert.That(stage.Bar.Orders.Sent, Is.Empty);
             Assert.That(stage.Bar.Selection.Selected, Is.EqualTo(stage.Hero));
             Assert.That(stage.Aiming.IsAt(stage.Hero, ScrollSlot), Is.True);
-            Assert.That(stage.Reason, Is.EqualTo(clicked == NotRaised.FarBody ? "Too far to raise." : "Nobody to raise there."));
+            Assert.That(stage.Reason, Is.EqualTo("Nobody to raise there."));
 
             stage.Orders.Click(stage.FallenOnScreen(near));
             AssertNamed(stage, (ScrollSlot, AimKind.Unit, near));
@@ -535,7 +550,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(stage.Bar.Bodies.Count, Is.EqualTo(standsAlready ? 0 : 1), "precondition: whether its body is gone");
             Assert.That(stage.Aiming.IsOn, Is.False);
-            Assert.That(stage.Reason, Is.EqualTo("Nobody to raise in range."));
+            Assert.That(stage.Reason, Is.EqualTo("Nobody to raise here."));
             Assert.That(stage.Bar.Orders.Sent, Is.Empty);
             stage.Draw(stage.Bar.Ui.Config.RejectionSeconds + 1f);
             Assert.That(stage.Reason, Is.Null, "said once");
@@ -557,7 +572,7 @@ namespace Pit.Tests.Presentation
             stage.Draw();
 
             Assert.That(stage.Aiming.IsOn, Is.False);
-            Assert.That(stage.Reason, Is.EqualTo("Nobody to raise in range."));
+            Assert.That(stage.Reason, Is.EqualTo("Nobody to raise here."));
             Assert.That(stage.Bar.Orders.Sent, Is.Empty);
             stage.Draw(stage.Bar.Ui.Config.RejectionSeconds + 1f);
             Assert.That(stage.Reason, Is.Null, "said once");
@@ -578,7 +593,7 @@ namespace Pit.Tests.Presentation
             Raise(stage, member, 1);
 
             Assert.That(stage.Aiming.IsOn, Is.False);
-            Assert.That(stage.Reason, Is.EqualTo("Nobody to raise in range."));
+            Assert.That(stage.Reason, Is.EqualTo("Nobody to raise here."));
         }
 
         [Test]

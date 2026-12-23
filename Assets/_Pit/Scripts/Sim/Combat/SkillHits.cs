@@ -102,7 +102,8 @@ namespace Pit.Sim.Combat
         /// skill's own range. A shot is launched at its target alone: who its burst hits is asked when it arrives. A use at a
         /// place (<paramref name="aim"/>) has no target: an area around it is collected there, OutOfRange with nobody in it, its
         /// range not asked for again; a cone needs only its direction; a shot at a place is launched without asking here. A
-        /// FallenAlly skill's target is the dead character, not its body.
+        /// FallenAlly skill's target is the dead character, not its body. A target the player named by hand
+        /// (<paramref name="aim"/> names a unit) is not asked for its range: the use lands on it wherever in the location it went.
         /// </summary>
         public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, in SkillAim aim, float2 direction, float extraAreaRadius, ref SkillBlob skill, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
         {
@@ -123,7 +124,7 @@ namespace Pit.Sim.Combat
 
                 case SkillTarget.Enemy:
                 case SkillTarget.Ally:
-                    var result = CollectChosenTarget(user, chosenTarget, ref skill, rules.ReachOf(ref skill, _finalStats[user].Value), ref targets);
+                    var result = CollectChosenTarget(user, chosenTarget, aim.NamedUnit != Entity.Null, ref skill, rules.ReachOf(ref skill, _finalStats[user].Value), ref targets);
                     float areaRadius = skill.RadiusAtImpact(extraAreaRadius);
                     if (result == SkillUseResult.Used && areaRadius > 0f)
                     {
@@ -171,29 +172,39 @@ namespace Pit.Sim.Combat
                 return SkillUseResult.InvalidTarget;
             }
 
-            // Whether a use may start never depends on upgrades: whoever an extra area adds stands beside a target in range.
-            var result = CollectTargets(user, chosenTarget, aim, DirectionOf(user, chosenTarget, aim, ref skill), 0f, ref skill, rules, sensor, ref targets);
+            // Whether a use may start never depends on upgrades: whoever an extra area adds stands beside a target in range. Without
+            // the aim, since one the player named must be in range at the start too.
+            var result = CollectTargets(user, chosenTarget, default, DirectionOf(user, chosenTarget, aim, ref skill), 0f, ref skill, rules, sensor, ref targets);
             if (result == SkillUseResult.Used && skill.IsShot && !rules.ReachOf(ref skill, _finalStats[user].Value).Covers(Body(user), Body(chosenTarget), line))
             {
                 targets.Clear();
                 return SkillUseResult.NoClearLine;
             }
 
-            var exclusive = default(ExclusiveEffects);
-            if (result != SkillUseResult.Used || !exclusive.IsBuffOnly(ref skill, ref skill.AtLevel(level), ref content.Value))
+            if (result != SkillUseResult.Used || !default(ExclusiveEffects).IsBuffOnly(ref skill, ref skill.AtLevel(level), ref content.Value))
             {
                 return result;
             }
 
             for (int i = 0; i < targets.Length; i++)
             {
-                if (!_effects.TryGetBuffer(targets[i], out var effects) || exclusive.WouldTake(effects, skill.EffectId, level, ref content.Value))
+                if (WouldTakeEffect(targets[i], ref skill, level, ref content.Value))
                 {
                     return SkillUseResult.Used;
                 }
             }
 
             return SkillUseResult.StrongerEffectActive;
+        }
+
+        /// <summary>
+        /// Whether a use at <paramref name="level"/> on this unit alone would be StrongerEffectActive, wherever it stands: a buff and
+        /// nothing more that it would not take. Asked before a character walks up to it (ManualOrders).
+        /// </summary>
+        public bool IsBuffRefused(Entity target, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content)
+        {
+            return default(ExclusiveEffects).IsBuffOnly(ref skill, ref skill.AtLevel(level), ref content.Value)
+                && !WouldTakeEffect(target, ref skill, level, ref content.Value);
         }
 
         /// <summary>
@@ -335,15 +346,22 @@ namespace Pit.Sim.Combat
             }
         }
 
-        /// <summary>The chosen unit when it is alive in the user's location, on the side the skill wants and in range.</summary>
-        private SkillUseResult CollectChosenTarget(Entity user, Entity chosenTarget, ref SkillBlob skill, in SkillReach reach, ref NativeList<Entity> targets)
+        private bool WouldTakeEffect(Entity target, ref SkillBlob skill, int level, ref ContentBlob content)
+        {
+            return !_effects.TryGetBuffer(target, out var effects) || default(ExclusiveEffects).WouldTake(effects, skill.EffectId, level, ref content);
+        }
+
+        /// <summary>
+        /// The chosen unit when it is alive in the user's location, on the side the skill wants and in range, or at any distance.
+        /// </summary>
+        private SkillUseResult CollectChosenTarget(Entity user, Entity chosenTarget, bool isAnyDistance, ref SkillBlob skill, in SkillReach reach, ref NativeList<Entity> targets)
         {
             if (!IsAliveOnSide(user, chosenTarget, wantsEnemy: skill.Target == SkillTarget.Enemy))
             {
                 return SkillUseResult.InvalidTarget;
             }
 
-            if (!reach.IsInRange(Body(user), Body(chosenTarget)))
+            if (!isAnyDistance && !reach.IsInRange(Body(user), Body(chosenTarget)))
             {
                 return SkillUseResult.OutOfRange;
             }
@@ -414,7 +432,8 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Whether the swing's target died after the swing began, so a use on the dead was at another fall: it got up meanwhile.
+        /// Whether the swing's target died after the swing began (for a later hit, after the hit before), though it may be up again: a
+        /// use on the dead was at another fall, one on a unit named by hand at its last life.
         /// A use on the dead starts at the earliest in the tick after the fall (death comes last in a tick), so the fall it
         /// was used on is always before StartTick, for an instant one too.
         /// </summary>

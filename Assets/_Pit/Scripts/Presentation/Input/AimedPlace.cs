@@ -13,9 +13,9 @@ namespace Pit.Presentation.Input
     {
         /// <summary>The user's center.</summary>
         public readonly float2 User;
-        /// <summary>From the user's center to the farthest place, or to a cone's arc.</summary>
+        /// <summary>From the user's center to the farthest place it reaches without a step, or to a cone's arc.</summary>
         public readonly float Range;
-        /// <summary>The circle's center, within the range; a cone's tip, the user's center.</summary>
+        /// <summary>The circle's center, past the range too: the user walks up first; a cone's tip, the user's center.</summary>
         public readonly float2 Center;
         /// <summary>The circle's radius; a cone's, from its tip to its arc.</summary>
         public readonly float Radius;
@@ -23,7 +23,10 @@ namespace Pit.Presentation.Input
         public readonly float2 Direction;
         /// <summary>From a cone's direction to each side, in radians; 0 for a circle.</summary>
         public readonly float HalfAngle;
-        /// <summary>A wall stands in a shot's way to the place, so the simulation would refuse the use.</summary>
+        /// <summary>
+        /// The place is within the range and a wall stands in a shot's way there: a click on it is refused (AimedStrike). Never
+        /// past the range, where the user walks up to where its line is clear.
+        /// </summary>
         public readonly bool IsBlocked;
 
         /// <summary>Only how far it reaches: a circle of no size at the user's center, which shows nothing.</summary>

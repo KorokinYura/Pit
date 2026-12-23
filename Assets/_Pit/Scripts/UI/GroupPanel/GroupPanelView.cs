@@ -72,6 +72,9 @@ namespace Pit.UI.GroupPanel
 
         public Action<Entity>? MemberRightClicked { get; set; }
 
+        /// <summary>The pointer is over this member's entry, also when the entry shows it instead of another; <see cref="Entity.Null"/>: it left.</summary>
+        public Action<Entity>? MemberHovered { get; set; }
+
         public Action<Entity>? SettingsAsked { get; set; }
 
         /// <summary>The player hides or shows the effects of the group with this PersistentId.</summary>
@@ -203,6 +206,7 @@ namespace Pit.UI.GroupPanel
 
         private void OnMemberHovered(MemberEntryView member, EffectsRowView effects, bool isOver)
         {
+            MemberHovered?.Invoke(isOver ? member.Drawn.Character : Entity.Null);
             if (isOver)
             {
                 _tooltip.ShowBeside(member.Rect, effects.HasIcons ? effects.Rect : (RectTransform)transform, member.Name.text, Describe(member.Drawn));

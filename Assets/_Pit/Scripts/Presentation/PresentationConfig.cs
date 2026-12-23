@@ -248,7 +248,7 @@ namespace Pit.Presentation
         public Color AimFillColor;
         [Tooltip("The edge of the ground the aimed skill would hit.")]
         public Color AimEdgeColor;
-        [Tooltip("The edge and, with AimFillColor's transparency, the inside while a wall stands in the aimed shot's way.")]
+        [Tooltip("The edge and, with AimFillColor's transparency, the inside while a wall stands in the way of a shot aimed at a place within its range.")]
         public Color AimBlockedColor;
         [Tooltip("The thin ring as far as the aimed skill reaches.")]
         public Color AimRangeColor;
@@ -258,7 +258,7 @@ namespace Pit.Presentation
         [Tooltip("Width of the range's ring, inward, in ground tiles; at least a pixel at MaxZoom on a 1080p screen, as AimEdgeWidth.")]
         [Min(0f)]
         public float AimRangeWidth;
-        [Tooltip("How long left clicks on the world do nothing after an aiming ended by a click or by itself, in seconds of real time, so that the second click of a double click, or one on its way, doesn't select, attack or walk.")]
+        [Tooltip("How long left clicks do nothing once an aiming ended by a click or by itself, in seconds of real time, so that the second click of a double click, or one on its way, doesn't select, attack or walk. It holds for clicks on the world, and after an aiming at an ally or a dead member also for those on the members' entries of the group panel.")]
         [Min(0f)]
         public float AimClickGuard;
         [Tooltip("The points of a circle, and of a cone with its tip: more are rounder.")]

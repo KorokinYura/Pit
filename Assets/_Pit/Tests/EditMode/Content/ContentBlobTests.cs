@@ -807,12 +807,24 @@ namespace Pit.Tests.Content
                 (definitions => (Skill(definitions, "whirlwind").Target, Skill(definitions, "whirlwind").AreaRadius) = (SkillTarget.EnemiesAround, 1f), "'whirlwind' has AreaRadius"),
                 (definitions => Skill(definitions, "slash").AreaRadius = 1f, "'slash' has AreaRadius"),
                 (definitions => Skill(definitions, "bite").AreaRadius = 1f, "'bite' has AreaRadius"),
+                (definitions => (Skill(definitions, "whirlwind").AreaRadius, Skill(definitions, "whirlwind").Range) = (1f, 0.49f), "'whirlwind' has Range"),
                 (definitions => (Skill(definitions, "whirlwind").AreaRadius, Skill(definitions, "whirlwind").MaxTargets) = (1f, -1), "'whirlwind' has MaxTargets"),
                 (definitions => Skill(definitions, "whirlwind").MaxTargets = 3, "'whirlwind' has MaxTargets"),
                 (definitions => Skill(definitions, "battle_cry").MaxTargets = 3, "'battle_cry' has MaxTargets"),
             };
 
             AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>The shortest range of a skill aimed at a point holds the widest body of a character; a skill at one unit needs none.</summary>
+        [TestCase(1f, 0.5f)]
+        [TestCase(0f, 0f)]
+        public void Build_ShortestRange_Accepted(float areaRadius, float range)
+        {
+            var definitions = new TestContent().Create();
+            (Skill(definitions, "whirlwind").AreaRadius, Skill(definitions, "whirlwind").Range) = (areaRadius, range);
+
+            Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(definitions).Dispose());
         }
 
         /// <summary>A skill around its user needs a radius, flies nowhere, restores nothing, and is no passive and nobody's basic attack.</summary>

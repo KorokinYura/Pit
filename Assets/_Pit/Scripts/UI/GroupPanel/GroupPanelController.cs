@@ -11,7 +11,8 @@ namespace Pit.UI.GroupPanel
 {
     /// <summary>
     /// The group panel: every frame it redraws what changed in the roster and the Quests button's mark (from the shared
-    /// quests read, which runs while the quests window is closed too), and it passes the player's clicks and keys on.
+    /// quests read, which runs while the quests window is closed too), and it passes the player's clicks and keys on. A click on a
+    /// member is first the aimed skill's (<see cref="AimedStrike.TryStrikeMember"/>), which also hears whose entry the pointer is on.
     /// </summary>
     public sealed class GroupPanelController
     {
@@ -24,7 +25,7 @@ namespace Pit.UI.GroupPanel
         private readonly KeyNames _keys;
         private readonly HiddenEffects _hiddenEffects = new HiddenEffects();
 
-        public GroupPanelController(GroupPanelView view, RosterReader roster, QuestsReader quests, WatchedLocation watched, RosterFocus focus, ISimCommandSender commands, WindowStack windows, Controls controls, KeyNames keys)
+        public GroupPanelController(GroupPanelView view, RosterReader roster, QuestsReader quests, WatchedLocation watched, RosterFocus focus, ISimCommandSender commands, WindowStack windows, Controls controls, KeyNames keys, Aiming aiming, AimedStrike strike)
         {
             _view = view;
             _roster = roster;
@@ -37,7 +38,14 @@ namespace Pit.UI.GroupPanel
             view.GroupsAsked = ToggleGroups;
             view.QuestsAsked = ToggleQuests;
             view.GroupClicked = focus.ShowGroup;
-            view.MemberClicked = focus.ShowCharacter;
+            view.MemberClicked = member =>
+            {
+                if (!strike.TryStrikeMember(member))
+                {
+                    focus.ShowCharacter(member);
+                }
+            };
+            view.MemberHovered = aiming.PointAtMember;
             view.MemberRightClicked = OpenInventory;
             view.SettingsAsked = OpenSettings;
             view.EffectsToggled = _hiddenEffects.Toggle;

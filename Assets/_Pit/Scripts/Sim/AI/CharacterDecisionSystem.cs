@@ -253,7 +253,7 @@ namespace Pit.Sim.AI
             ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(basicAttackId)];
             if (context.IsFollowingOrders(character))
             {
-                _manualOrders.FollowManualOrder(character, ref basicAttack, ref context);
+                _manualOrders.FollowManualOrder(character, map, ref basicAttack, ref context);
                 return;
             }
 
