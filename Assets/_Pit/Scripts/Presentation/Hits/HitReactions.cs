@@ -9,10 +9,10 @@ namespace Pit.Presentation.Hits
 {
     /// <summary>
     /// What a hit or a heal does to the drawn unit: it flashes (an enemy that is hit, a character that is hit and a healed
-    /// unit each in their own color), and a standing enemy that is hit slides away from its attacker's drawn feet and back,
-    /// farther for a crit. Damage over time and regeneration show nothing here. Of one tick's events on a unit a hit wins
-    /// over a heal and a crit over a plain hit; a new one starts the flash again and the recoil anew from where the unit is, but
-    /// one that has no recoil of its own (a heal, a hit without a drawn attacker) lets the one playing finish.
+    /// unit each in their own color), and a standing enemy that is hit slides the way the hit drives it
+    /// (<see cref="HitWays"/>) and back, farther for a crit. Damage over time and regeneration show nothing here. Of one
+    /// tick's events on a unit a hit wins over a heal and a crit over a plain hit; a new one starts the flash again and
+    /// the recoil anew from where the unit is, but one that has no recoil of its own (a heal, a blow without a drawn attacker) lets the one playing finish.
     /// Drawing only: it moves the sprite layers and changes their material (<see cref="UnitViewFactory"/>). The state is on
     /// the <see cref="UnitView"/>, and whoever gives a view back clears it (<see cref="UnitViewFactory.ResetReaction"/>);
     /// this class only walks the views it started.
@@ -21,6 +21,7 @@ namespace Pit.Presentation.Hits
     {
         private readonly CombatEvents _events;
         private readonly UnitViews _units;
+        private readonly HitWays _ways;
         private readonly UnitViewFactory _factory;
         private readonly FlashMaterials _materials;
         private readonly PresentationScene _scene;
@@ -28,10 +29,11 @@ namespace Pit.Presentation.Hits
         private readonly List<UnitView> _active = new List<UnitView>();
         private readonly ProfilerMarker _syncMarker = new ProfilerMarker("Pit.HitReactions.Sync");
 
-        public HitReactions(CombatEvents events, UnitViews units, UnitViewFactory factory, FlashMaterials materials, PresentationScene scene, PresentationConfig config)
+        public HitReactions(CombatEvents events, UnitViews units, HitWays ways, UnitViewFactory factory, FlashMaterials materials, PresentationScene scene, PresentationConfig config)
         {
             _events = events;
             _units = units;
+            _ways = ways;
             _factory = factory;
             _materials = materials;
             _scene = scene;
@@ -99,19 +101,13 @@ namespace Pit.Presentation.Hits
         }
 
         /// <summary>
-        /// On from where the enemy is now, away from where the attacker is drawn, no farther than a crit alone goes; none when
-        /// the attacker isn't drawn, or stands at the same spot.
+        /// On from where the enemy is now, the way the hit drives it, no farther than a crit alone goes; none when there is no
+        /// such way.
         /// </summary>
         private void Recoil(UnitView view, in HitEvent hit, float now)
         {
-            if (!_units.TryGetDrawn(hit.Source, out var attacker))
-            {
-                return;
-            }
-
-            // Zero for two at one spot.
-            var away = ((Vector2)(view.Position - attacker.Position)).normalized;
-            if (away == Vector2.zero)
+            var way = _ways.Of(hit, view.Position);
+            if (way == Vector2.zero)
             {
                 return;
             }
@@ -121,7 +117,7 @@ namespace Pit.Presentation.Hits
             view.IsRecoiling = true;
             view.RecoilStart = now;
             view.RecoilFrom = view.RecoilPlace;
-            view.RecoilPeak = Vector2.ClampMagnitude(view.RecoilPlace + (away * (hit.IsCritical ? critDistance : distance)), critDistance);
+            view.RecoilPeak = Vector2.ClampMagnitude(view.RecoilPlace + (way * (hit.IsCritical ? critDistance : distance)), critDistance);
         }
 
         private void Animate(float now)

@@ -1,6 +1,6 @@
 {
-  "version": 20,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4)",
+  "version": 21,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a); v20 mana, the third slider and the toggles (Plan 06 M4); v21 the bows, the archer's skills and class (Plan 06 M5)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -5250,9 +5250,9 @@
   },
   "stats": {
     "w": 260,
-    "h": 398,
+    "h": 410,
     "coords": "x and y in the content rect (window.content), w and h of the whole window",
-    "note": "398 tall since Plan 06 M4 Task 4 (the third slider, 30 px); 368 since Task 1 (three more stat lines, 36 px; 332 since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, was 300): 8 px of room under the last slider",
+    "note": "410 tall since Plan 06 M5 Task 2 (one more stat line, 12 px); 398 since M4 Task 4 (the third slider, 30 px); 368 since M4 Task 1 (three more stat lines, 36 px; 332 since Plan 06 M2 Task 4, 308 since Yura's note of 2026-12-12, was 300): 8 px of room under the last slider",
     "level": {
       "x": 0,
       "y": 0,
@@ -5277,17 +5277,17 @@
       "x": 0,
       "y": 44,
       "w": 246,
-      "h": 224,
+      "h": 236,
       "sprite": "panel",
       "inset": 6,
       "lineH": 12,
-      "note": "one line per UiConfig.StatLines entry: the name left (colors.text.text), the value right (colors.text.digits); 18 stats fill it; the stat's description is its tooltip"
+      "note": "one line per UiConfig.StatLines entry: the name left (colors.text.text), the value right (colors.text.digits); 19 stats fill it; the stat's description is its tooltip"
     },
     "sliders": {
       "y": [
-        272,
-        302,
-        332
+        284,
+        314,
+        344
       ],
       "label": {
         "h": 12,
@@ -8073,6 +8073,28 @@
           0.5,
           0.5
         ]
+      },
+      "short_bow": {
+        "file": "Icons/Items/short_bow.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "rune_bow": {
+        "file": "Icons/Items/rune_bow.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
       }
     },
     "skills": {
@@ -8183,6 +8205,42 @@
           0.5
         ],
         "role": "buff"
+      },
+      "power_shot": {
+        "file": "Icons/Skills/power_shot.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "attack"
+      },
+      "arcane_arrow": {
+        "file": "Icons/Skills/arcane_arrow.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "attack"
+      },
+      "eagle_eye": {
+        "file": "Icons/Skills/eagle_eye.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "passive"
       }
     },
     "effects": {
@@ -8245,6 +8303,17 @@
     "classes": {
       "warrior": {
         "file": "Icons/Classes/warrior.png",
+        "size": [
+          16,
+          16
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "archer": {
+        "file": "Icons/Classes/archer.png",
         "size": [
           16,
           16

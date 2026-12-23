@@ -185,18 +185,7 @@ namespace Pit.Tests.AI
         /// <summary>A test world in which enemies don't decide.</summary>
         private SimTestWorld FocusWorld(ContentDefinitions? content = null)
         {
-            var sim = new SimTestWorld(content);
-            try
-            {
-                sim.DisableSystem<EnemyDecisionSystem>();
-            }
-            catch
-            {
-                sim.Dispose();
-                throw;
-            }
-
-            return sim;
+            return new SimTestWorld(content, enemyDecisions: false);
         }
 
         /// <summary>A leader and a member (hired in that order) sent to the location in focus mode.</summary>

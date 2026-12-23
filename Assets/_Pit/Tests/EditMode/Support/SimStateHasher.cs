@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Core;
@@ -21,9 +23,9 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
-    /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, appearance, fallen and its tick, its body's location and position, on its way back after a Rejoin, health, mana, the fractions of both, position, swing, manual order),
+    /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills with their levels, switched-on toggles with their sleep, heal and mana thresholds, search distance, appearance, fallen and the tick of its last fall, its body's location and position, on its way back after a Rejoin, health, mana, the fractions of both, position, swing, manual order),
     /// every group (target mode, location, members in order), every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
-    /// every enemy (location, health, position, effects, cooldowns, swing), spawn slot timers, every ground item, the random
+    /// every enemy (location, health, position, effects, cooldowns, swing, last attacker with the tick of its hit), every projectile in flight, spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
     /// compared bit for bit; a unit's effects count with their level and strength, its swing with its level.
     /// Two runs with equal hashes played out the same.
@@ -95,7 +97,7 @@ namespace Pit.Tests.Support
                 Add(look.Skin.Value);
                 bool isFallen = sim.EntityManager.IsComponentEnabled<Fallen>(character);
                 Add(isFallen ? 1 : 0);
-                Add((ulong)(isFallen ? sim.EntityManager.GetComponentData<Fallen>(character).Tick : 0));
+                Add((ulong)sim.EntityManager.GetComponentData<Fallen>(character).Tick);
                 AddBody(sim, character, isFallen);
                 Add(sim.EntityManager.IsComponentEnabled<Rejoining>(character) ? 1 : 0);
                 AddUnitState(sim, character);
@@ -133,8 +135,12 @@ namespace Pit.Tests.Support
             {
                 Add(sim.EntityManager.GetSharedComponent<LocationId>(enemy).Index);
                 AddUnitState(sim, enemy);
+                var attacker = sim.EntityManager.GetComponentData<LastAttacker>(enemy);
+                Add(IdOf(sim, attacker.Unit));
+                Add((ulong)attacker.Tick);
             }
 
+            AddProjectiles(sim);
             foreach (var location in SortedByLocationIndex(sim))
             {
                 foreach (var slot in sim.EntityManager.GetBuffer<SpawnSlotState>(location))
@@ -247,6 +253,38 @@ namespace Pit.Tests.Support
 
             Add(entities.GetSharedComponent<LocationId>(body).Index);
             AddPosition(entities.GetComponentData<LocalTransform>(body).Position.xy);
+        }
+
+        /// <summary>
+        /// The projectiles in flight, in the order the simulation handles them (launch tick, the shooter's id, the target's): where
+        /// each is and everything it carries. A projectile has no PersistentId; its number is hashed first.
+        /// </summary>
+        private void AddProjectiles(SimTestWorld sim)
+        {
+            var entities = sim.EntityManager;
+            using var query = entities.CreateEntityQuery(ComponentType.ReadOnly<Projectile>());
+            using var flying = query.ToEntityArray(Allocator.Temp);
+            Add(flying.Length);
+            foreach (var entity in flying.ToArray().OrderBy(e => entities.GetComponentData<Projectile>(e).LaunchTick).ThenBy(e => entities.GetComponentData<Projectile>(e).SourceId).ThenBy(e => IdOf(sim, entities.GetComponentData<Projectile>(e).Target)))
+            {
+                var projectile = entities.GetComponentData<Projectile>(entity);
+                Add((ulong)projectile.LaunchTick);
+                Add(projectile.SourceId);
+                Add(IdOf(sim, projectile.Source));
+                Add(IdOf(sim, projectile.Target));
+                Add(projectile.SkillId.Value);
+                Add(projectile.Level);
+                foreach (StatType stat in Enum.GetValues(typeof(StatType)))
+                {
+                    Add(projectile.SourceStats.Get(stat));
+                }
+
+                Add(projectile.Crit.x);
+                Add(projectile.Crit.y);
+                Add(projectile.LastStep ? 1 : 0);
+                Add(entities.GetSharedComponent<LocationId>(entity).Index);
+                AddPosition(entities.GetComponentData<LocalTransform>(entity).Position.xy);
+            }
         }
 
         /// <summary>The PersistentId of the watched group; 0 for the hub view or before the first tick.</summary>

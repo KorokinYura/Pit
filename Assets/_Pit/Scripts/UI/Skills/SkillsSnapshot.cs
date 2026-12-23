@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Pit.Sim.Skills;
+using Pit.UI.Common;
 using Unity.Collections;
 
 namespace Pit.UI.Skills
@@ -13,8 +13,8 @@ namespace Pit.UI.Skills
 
         public bool IsDead { get; private set; }
 
-        /// <summary>What the character holds and wears, for the requirement lines of a skill's tooltip.</summary>
-        public GearTypes Gear { get; private set; }
+        /// <summary>What the character brings to its skills, for their tooltips.</summary>
+        public SkillUser User { get; private set; }
 
         /// <summary>The starting skills, then those to learn, in the class's order.</summary>
         public IReadOnlyList<SkillRow> Rows => _rows;
@@ -28,10 +28,10 @@ namespace Pit.UI.Skills
             return isChanged;
         }
 
-        internal bool SetGear(GearTypes gear)
+        internal bool SetUser(SkillUser user)
         {
-            bool isChanged = !gear.Equals(Gear);
-            Gear = gear;
+            bool isChanged = !user.Equals(User);
+            User = user;
             return isChanged;
         }
 

@@ -173,6 +173,17 @@ namespace Pit.Tests.UI
             AssertBody("Consumable", "Physical attack +30% for 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
         }
 
+        /// <summary>A bow says the shot it gives its holder after its stats, in their color, from the content's skill (Plan 06 M5).</summary>
+        [Test]
+        public void Card_Bow_ItsShotAfterTheStats()
+        {
+            const string shot = "Shoots arrows: 250% of physical attack, range 6, every 3 s";
+            Open(new ShownItem(_stage.ShortBow, place: ItemPlace.Inventory));
+
+            AssertBody("Physical bow · Rank 0", "Physical attack 3", shot, "About the Short bow.", "Price 120", "Right click: equip");
+            AssertLineColor(shot, _stage.Ui.Config.ItemStatColor);
+        }
+
         /// <summary>
         /// Yura (2026-12-21): each part of the card in its own color, the enhancement and its bonus in one; no rarity word,
         /// no Enhancement line (Yura, 2026-12-21).

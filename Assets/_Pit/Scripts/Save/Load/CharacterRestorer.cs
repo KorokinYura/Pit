@@ -89,7 +89,7 @@ namespace Pit.Save.Load
             RestoreEquipment(character, record, knownSkills);
             var skillBar = RestoreSkillBar(character, record, knownSkills);
             RestoreToggles(character, record, knownSkills, skillBar);
-            RestoreCooldowns(character, record, characterClass.BasicAttackSkillId, levels);
+            RestoreCooldowns(character, record, levels);
             _commands.SetComponentEnabled<StatsDirty>(character, true);
             _commands.SetComponentEnabled<PermanentStatsChanged>(character, true);
             _context.AddCharacter(record.Id, character);
@@ -174,8 +174,9 @@ namespace Pit.Save.Load
         }
 
         /// <summary>
-        /// 0 (a save written before the distance was kept) or not a number loads as the default, silently; any other
-        /// value outside MinSearchRadius…MaxSearchRadius is clamped into it, with a warning.
+        /// 0 (a save written before the distance was kept) or not a number loads as the default, silently. One above 0 and
+        /// below MinSearchRadius loads as that minimum, silently too: it was valid before the minimum was raised. A negative
+        /// one or one above MaxSearchRadius is clamped into the range, with a warning.
         /// </summary>
         private float SearchRadiusOf(CharacterRecord record)
         {
@@ -185,7 +186,7 @@ namespace Pit.Save.Load
             }
 
             float radius = Math.Clamp(record.SearchRadius, _decisions.MinSearchRadius, _decisions.MaxSearchRadius);
-            if (radius != record.SearchRadius)
+            if (record.SearchRadius < 0f || record.SearchRadius > radius)
             {
                 _context.Warn($"Character '{record.Name}' has a search distance of {record.SearchRadius.ToString(CultureInfo.InvariantCulture)}; it is loaded as {radius.ToString(CultureInfo.InvariantCulture)}.");
             }
@@ -218,8 +219,10 @@ namespace Pit.Save.Load
         }
 
         /// <summary>
-        /// Every skill the character knows (the basic attack aside) in the order it knows them: the class skills, as the
-        /// factory adds them, then the learned skills that still exist; and the inventory slots the learned passives give.
+        /// Every skill the character knows (basic attacks aside) in the order it knows them: the class skills, as the
+        /// factory adds them, then the learned skills that still exist and are nobody's basic attack now (each other one is
+        /// forgotten with a warning, but for the class's own basic attack, which was never learned); and the inventory slots
+        /// the learned passives give.
         /// </summary>
         private List<int> KnownSkillsOf(ref ClassBlob characterClass, CharacterRecord record, out int slotBonus)
         {
@@ -244,7 +247,14 @@ namespace Pit.Save.Load
                     continue;
                 }
 
-                if (skillId == characterClass.BasicAttackSkillId.Value || !known.Add(skillId))
+                bool isOwnAttack = skillId == characterClass.BasicAttackSkillId.Value;
+                if (_content.Value.Skills[skillIndex].IsBasicAttack && !isOwnAttack)
+                {
+                    _context.Warn($"Character '{record.Name}' knew skill {skillId}, which is a basic attack now; it is forgotten.");
+                    continue;
+                }
+
+                if (isOwnAttack || !known.Add(skillId))
                 {
                     continue;
                 }
@@ -267,8 +277,8 @@ namespace Pit.Save.Load
             var levels = new Dictionary<int, int>();
             foreach (var saved in record.SkillLevels ?? new List<SkillLevelRecord>())
             {
-                // A learned skill gone from content was warned about with the learned skills.
-                if (saved != null && _content.Value.FindSkill(new ContentId(saved.Skill)) < 0 && record.LearnedSkills.Contains(saved.Skill))
+                // A learned skill that was forgotten was warned about with the learned skills.
+                if (saved != null && !knownSkills.Contains(saved.Skill) && record.LearnedSkills.Contains(saved.Skill))
                 {
                     continue;
                 }
@@ -498,7 +508,7 @@ namespace Pit.Save.Load
         /// longest, with a warning.
         /// </summary>
         /// <param name="levels">The known skills' levels, as LevelsOf returns them; a skill missing from them is at level 1.</param>
-        private void RestoreCooldowns(Entity character, CharacterRecord record, ContentId basicAttackId, Dictionary<int, int> levels)
+        private void RestoreCooldowns(Entity character, CharacterRecord record, Dictionary<int, int> levels)
         {
             var editor = new SkillCooldownEditor(_commands.SetBuffer<SkillCooldown>(character));
             var restored = new HashSet<int>();
@@ -513,7 +523,7 @@ namespace Pit.Save.Load
 
                 var skillId = new ContentId(cooldown.SkillId);
                 int level = levels.TryGetValue(cooldown.SkillId, out int known) ? known : 1;
-                uint longest = LongestCooldownOf(ref _content.Value.Skills[skillIndex], level, skillId == basicAttackId);
+                uint longest = LongestCooldownOf(ref _content.Value.Skills[skillIndex], level);
                 uint remaining = Math.Min(cooldown.RemainingTicks, longest);
                 if (remaining != cooldown.RemainingTicks)
                 {
@@ -526,14 +536,14 @@ namespace Pit.Save.Load
 
         /// <summary>
         /// The skill's longest cooldown on levels 1 up to <paramref name="knownLevel"/> (a cooldown started before a raise
-        /// keeps its level's length) at the slowest attack speed (only the basic attack's depends on it).
+        /// keeps its level's length) at the slowest attack speed (only a basic attack's depends on it).
         /// </summary>
-        private uint LongestCooldownOf(ref SkillBlob skill, int knownLevel, bool isBasicAttack)
+        private uint LongestCooldownOf(ref SkillBlob skill, int knownLevel)
         {
             int longest = 0;
             for (int level = 1; level <= skill.ClampLevel(knownLevel); level++)
             {
-                longest = Math.Max(longest, _combat.CalculateCooldownTicks(skill.AtLevel(level).CooldownTicks, isBasicAttack, _stats.MinSpeedPercent));
+                longest = Math.Max(longest, _combat.CalculateCooldownTicks(skill.AtLevel(level).CooldownTicks, skill.IsBasicAttack, _stats.MinSpeedPercent));
             }
 
             return (uint)longest;

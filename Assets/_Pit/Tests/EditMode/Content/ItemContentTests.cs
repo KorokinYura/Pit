@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Sim.Content;
@@ -396,6 +397,7 @@ namespace Pit.Tests.Content
             {
                 ("rusty_sword", WeaponType.OneHandedSword), ("iron_sword", WeaponType.OneHandedSword), ("long_sword", WeaponType.OneHandedSword),
                 ("great_axe", WeaponType.TwoHandedAxe), ("wooden_shield", WeaponType.Shield),
+                ("short_bow", WeaponType.PhysicalBow), ("rune_bow", WeaponType.MagicBow),
             };
             var armor = new (string Key, ArmorType Type)[]
             {
@@ -464,7 +466,7 @@ namespace Pit.Tests.Content
             {
                 ref var skill = ref content.Skills[i];
                 bool isBound = skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
-                Assert.That(isBound, Is.EqualTo(skill.Id == whirlwind.Id || skill.Id == toughness.Id), $"skill {i} bound");
+                Assert.That(isBound, Is.EqualTo(skill.Id == whirlwind.Id || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack)), $"skill {i} bound: these two and the bow skills (ArcherContent)");
             }
         }
 
@@ -540,6 +542,50 @@ namespace Pit.Tests.Content
             Assert.That(FlatOf(ref necklace, StatType.MagicDefense), Is.GreaterThan(0), "a magic defense bonus");
             Assert.That(necklace.Price, Is.EqualTo(ring.Price), "priced as copper_ring");
             Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(necklace.Id), Is.True, "the general store sells it");
+        }
+
+        /// <summary>
+        /// The first two bows (Plan 06 M5, placeholders): both shoot bow_shot, one arrow that hits harder than a slash and
+        /// leaves more seldom, from the 6 tiles of the design; the physical one is of the starting rank, the magic one a rank
+        /// above it, dearer, stronger, with the first magic attack of any item, and enhanced as the other rank 1 weapons.
+        /// </summary>
+        [Test]
+        public void ShippedBows()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int shotIndex = content.FindSkill(new ContentId("bow_shot"));
+            Assert.That(shotIndex, Is.GreaterThanOrEqualTo(0), "bow_shot ships");
+            ref var shot = ref content.Skills[shotIndex];
+            ref var slash = ref content.Skills[content.FindSkill(new ContentId("slash"))];
+            Assert.That((shot.IsBasicAttack, shot.IsShot, shot.Target, shot.Kind, shot.Range), Is.EqualTo((true, true, SkillTarget.Enemy, SkillKind.Physical, 6f)));
+            Assert.That((shot.EffectId.IsNone, shot.AtLevel(1).MagicDamagePercent), Is.EqualTo((true, 0)), "a plain physical arrow");
+            Assert.That(shot.AtLevel(1).DamagePercent, Is.GreaterThan(slash.AtLevel(1).DamagePercent));
+            Assert.That(shot.AtLevel(1).CooldownTicks, Is.GreaterThan(slash.AtLevel(1).CooldownTicks));
+            Assert.That(shot.ImpactTicks, Is.InRange(1, shot.AtLevel(1).CooldownTicks), "the bow is drawn first");
+
+            ref var physical = ref content.Items[ItemIndex(ref content, "short_bow")];
+            ref var magic = ref content.Items[ItemIndex(ref content, "rune_bow")];
+            ref var sword = ref content.Items[ItemIndex(ref content, "iron_sword")];
+            Assert.That((physical.Weapon, physical.Equipment, physical.Rank), Is.EqualTo((WeaponType.PhysicalBow, EquipmentType.TwoHandedWeapon, 0)));
+            Assert.That((magic.Weapon, magic.Equipment, magic.Rank), Is.EqualTo((WeaponType.MagicBow, EquipmentType.TwoHandedWeapon, 1)));
+            Assert.That((physical.BasicAttackSkillId, magic.BasicAttackSkillId), Is.EqualTo((shot.Id, shot.Id)));
+            Assert.That(FlatOf(ref physical, StatType.Attack), Is.GreaterThan(0).And.LessThan(FlatOf(ref magic, StatType.Attack)));
+            Assert.That(FlatOf(ref physical, StatType.MagicAttack), Is.Zero);
+            Assert.That(FlatOf(ref magic, StatType.MagicAttack), Is.GreaterThan(FlatOf(ref magic, StatType.Attack)), "its strength is its skills'");
+            Assert.That(magic.Price, Is.GreaterThan(physical.Price));
+            Assert.That((physical.MaxEnhancementLevel, magic.MaxEnhancementLevel), Is.EqualTo((0, sword.MaxEnhancementLevel)));
+            Assert.That(magic.EnhancementModifiers.ToArray().Select(modifier => modifier.Stat), Is.EquivalentTo(new[] { StatType.Attack, StatType.MagicAttack }));
+        }
+
+        [Test]
+        public void Store_SellsBows()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var store = ref content.Shops[content.FindShop(new ContentId("general_store"))];
+
+            Assert.That((store.Sells(new ContentId("short_bow")), store.Sells(new ContentId("rune_bow"))), Is.EqualTo((true, true)));
         }
 
         /// <summary>The warrior's mana: 100 and 5 more a level; every class has some.</summary>
@@ -769,6 +815,63 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// The archer's first version (Yura, 2026-12-22; every number a placeholder): no starter class, it starts with the
+        /// Short bow and the leather armor and strikes as the warrior without a bow. Power shot is known from the hire and
+        /// needs a physical bow, Arcane arrow is learned at level 2 and needs a magic one; both fly 6 tiles, cost 10 mana, cool
+        /// down for 8 seconds and hit harder on each of their three levels. Eagle eye, learned at level 3, lets every shot
+        /// reach a tile farther.
+        /// </summary>
+        [Test]
+        public void ArcherContent()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindClass(new ContentId("archer"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "archer ships");
+            ref var archer = ref content.Classes[index];
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            Assert.That(archer.IsStarter, Is.False);
+            var stats = warrior.BaseStats;
+            (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MaxMana) = (80, 12, 8, 3, 100);
+            Assert.That(archer.BaseStats, Is.EqualTo(stats), "the rest, the crits among it, is the warrior's");
+            Assert.That(archer.GrowthPerLevel, Is.EqualTo(new StatBlock { MaxHp = 8, Attack = 2, MagicAttack = 1, Defense = 1, MaxMana = 5 }));
+            Assert.That(archer.BodyRadius, Is.EqualTo(warrior.BodyRadius));
+            Assert.That(archer.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
+            Assert.That(archer.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EquivalentTo(new[] { new ContentId("short_bow"), new ContentId("leather_armor") }));
+            Assert.That(archer.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), new ContentId("power_shot") }));
+            Assert.That(archer.Learnable.Length, Is.EqualTo(2));
+
+            var shots = new (string Key, WeaponType Weapon, SkillKind Kind, int[] Percents)[]
+            {
+                ("power_shot", WeaponType.PhysicalBow, SkillKind.Physical, new[] { 400, 440, 480 }),
+                ("arcane_arrow", WeaponType.MagicBow, SkillKind.Magic, new[] { 300, 330, 360 }),
+            };
+            foreach (var (key, weapon, kind, percents) in shots)
+            {
+                ref var shot = ref content.Skills[content.FindSkill(new ContentId(key))];
+                Assert.That((shot.IsShot, shot.Target, shot.Range, shot.ProjectileSpeed, shot.ImpactTicks), Is.EqualTo((true, SkillTarget.Enemy, 6f, 12f, 4)), key);
+                Assert.That((shot.Kind, shot.Weapons, shot.Armors, shot.EffectId.IsNone, shot.MaxLevel), Is.EqualTo((kind, weapon, ArmorType.None, true, 3)), key);
+                for (int level = 1; level <= 3; level++)
+                {
+                    ref var values = ref shot.AtLevel(level);
+                    var damage = kind == SkillKind.Magic ? (0, percents[level - 1]) : (percents[level - 1], 0);
+                    Assert.That((values.DamagePercent, values.MagicDamagePercent), Is.EqualTo(damage), $"{key} level {level}");
+                    Assert.That((values.ManaCost, values.CooldownTicks), Is.EqualTo((10, 80)), $"{key} level {level}");
+                }
+
+                Assert.That(NeedsOf(shot.AtLevel(2).Needs), Is.EqualTo((4, 400, true)), key);
+                Assert.That(NeedsOf(shot.AtLevel(3).Needs), Is.EqualTo((7, 1000, true)), key);
+            }
+
+            Assert.That(NeedsOf(archer.Learnable[archer.FindLearnable(new ContentId("arcane_arrow"))].Needs), Is.EqualTo((2, 500, true)));
+            Assert.That(NeedsOf(archer.Learnable[archer.FindLearnable(new ContentId("eagle_eye"))].Needs), Is.EqualTo((3, 500, true)));
+            ref var eye = ref content.Skills[content.FindSkill(new ContentId("eagle_eye"))];
+            Assert.That((eye.IsPassive, eye.MaxLevel, eye.Weapons, eye.Armors), Is.EqualTo((true, 1, WeaponType.None, ArmorType.None)));
+            var modifiers = eye.AtLevel(1).PassiveModifiers.ToArray();
+            Assert.That(modifiers.Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.ShotRange, 10, 0) }));
+        }
+
         [Test]
         public void EquipmentFit_IsMain()
         {
@@ -785,6 +888,18 @@ namespace Pit.Tests.Content
             Assert.That(fit.IsMain(EquipmentType.Earring), Is.False);
             Assert.That(fit.IsMain(EquipmentType.Necklace), Is.False);
             Assert.That(fit.IsMain(EquipmentType.None), Is.False);
+        }
+
+        private (int Level, int GoldCost, bool HasNoBook) NeedsOf(SkillNeedsBlob needs)
+        {
+            return (needs.Level, needs.GoldCost, needs.BookItemId.IsNone);
+        }
+
+        private int ItemIndex(ref ContentBlob content, string key)
+        {
+            int index = content.FindItem(new ContentId(key));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), $"{key} ships");
+            return index;
         }
 
         private int FlatOf(ref ItemBlob item, StatType stat)

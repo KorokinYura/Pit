@@ -35,6 +35,16 @@ namespace Pit.Sim.Units
             return IsAlive(unit) && _entities.GetSharedComponent<LocationId>(unit).Index == _entities.GetSharedComponent<LocationId>(other).Index;
         }
 
+        /// <summary>
+        /// Who damage to <paramref name="target"/> that outlives the moment it was caused in is credited to: its source while
+        /// that is a living unit in the target's location, else Entity.Null (a source that died, is in the hub, is in another
+        /// location or was destroyed gets no credit).
+        /// </summary>
+        public Entity CreditedSource(Entity source, Entity target)
+        {
+            return IsAliveInLocationOf(source, target) ? source : Entity.Null;
+        }
+
         /// <summary>A living unit in the location with <paramref name="locationIndex"/>.</summary>
         public bool IsAliveIn(Entity unit, int locationIndex)
         {

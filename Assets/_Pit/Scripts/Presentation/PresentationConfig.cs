@@ -46,6 +46,10 @@ namespace Pit.Presentation
         [Tooltip("Order of the shadows on the ground layer (GroundLayer): above LootOrder, so above every map's floor, its blends and the paths too.")]
         public int ShadowOrder;
 
+        [Header("Projectiles")]
+        [Tooltip("How high above the ground a projectile flies, in screen tiles: the hands of a character that shoots.")]
+        public float ProjectileHeight;
+
         [Header("Map")]
         [Tooltip("The alpha a Walls prop (a tree crown, a wall) fades to while it alone is drawn over a unit behind it, and the most any prop over a unit keeps. At most 1 - PropFadeVisibleShare, or that share decides for a lone prop too.")]
         [Range(0f, 1f)]

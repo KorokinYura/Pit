@@ -332,8 +332,15 @@ namespace Pit.Sim.Content
         public SkillKind Kind;
         /// <summary>Ticks from a swing's start to its impact at a speed of 100; see SkillDefinition.ImpactTicks.</summary>
         public int ImpactTicks;
+        /// <summary>Tiles a second its projectile flies at; 0: none, the hit lands at the impact.</summary>
+        public float ProjectileSpeed;
         public ContentId EffectId;
         public int EffectChancePermille;
+        /// <summary>
+        /// A class, an enemy or an item names it as its basic attack, so it is nobody's ordinary skill: the basic crit pair,
+        /// a cooldown and a swing by attack speed, and one cooldown shared by all of a unit's basic attacks (SkillUsability).
+        /// </summary>
+        public bool IsBasicAttack;
         public bool IsPassive;
         /// <summary>Switched on and off, never used or looped; see SkillDefinition.IsToggle.</summary>
         public bool IsToggle;
@@ -354,6 +361,9 @@ namespace Pit.Sim.Content
 
         /// <summary>The highest level: the length of its level list.</summary>
         public int MaxLevel => Levels.Length;
+
+        /// <summary>Its hit flies to the target as a projectile (Pit.Sim.Combat.Projectile) instead of landing at the impact.</summary>
+        public bool IsShot => ProjectileSpeed > 0f;
 
         /// <summary>Restores HP on every level: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => Levels[0].Heals;
@@ -493,6 +503,11 @@ namespace Pit.Sim.Content
         public EquipmentType Equipment;
         /// <summary>One type on a weapon or a shield (it decides <see cref="Equipment"/>), None on anything else.</summary>
         public WeaponType Weapon;
+        /// <summary>
+        /// The basic attack of whoever holds it in the main hand, in place of its class's (WeaponAttack): a bow's shot; none
+        /// on anything else.
+        /// </summary>
+        public ContentId BasicAttackSkillId;
         /// <summary>One type on a helmet, an armor, gloves or boots; None on anything else.</summary>
         public ArmorType Armor;
         public int Rank;

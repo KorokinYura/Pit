@@ -87,6 +87,7 @@ namespace Pit.Sim.Content
                 PassiveSkills = new HashSet<ContentId>(definitions.Skills.FindAll(skill => skill.IsPassive).ConvertAll(skill => new ContentId(skill.Key))),
                 SkillBooks = new HashSet<ContentId>(definitions.Items.FindAll(item => item.Kind == ItemKind.SkillBook).ConvertAll(item => new ContentId(item.Key))),
             };
+            CollectBasicAttacks(definitions, ids.BasicAttacks);
             _keys.CollectIds(definitions.Classes, characterClass => characterClass.Key, "class");
             _keys.CollectIds(definitions.Shops, shop => shop.Key, "shop");
             _keys.CollectIds(definitions.Recipes, recipe => recipe.Key, "recipe");
@@ -100,12 +101,15 @@ namespace Pit.Sim.Content
                 _skills.BuildSkills(ref builder, ref root, definitions.Skills, ids);
                 _skills.BuildEffects(ref builder, ref root, definitions.Effects);
                 _skills.RejectChancyBuffs(definitions);
+                _skills.RejectRaisedEnemyShotRange(definitions);
                 _skills.RejectBadToggles(definitions);
                 _skills.RejectBadFixedSkills(definitions);
                 _skills.RejectRaiseBelowLearning(definitions);
                 _enemies.BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
                 var setOfItem = _sets.CollectSetPieces(definitions.Sets, definitions.Items, ids);
                 _items.BuildItems(ref builder, ref root, definitions.Items, definitions.Skills, setOfItem, ids);
+                // After whoever names a basic attack is checked itself, so a bad name is reported as such.
+                _skills.RejectOrdinaryBasicAttacks(definitions, ids);
                 _sets.BuildSets(ref builder, ref root, definitions.Sets, definitions.Items);
                 _enemies.BuildLootTables(ref builder, ref root, definitions.LootTables, ids);
                 _locations.BuildLocations(ref builder, ref root, definitions.Locations, ids);
@@ -121,6 +125,22 @@ namespace Pit.Sim.Content
             finally
             {
                 builder.Dispose();
+            }
+        }
+
+        private void CollectBasicAttacks(ContentDefinitions definitions, HashSet<ContentId> basicAttacks)
+        {
+            definitions.Classes.ForEach(characterClass => Add(characterClass.BasicAttackSkill));
+            definitions.Enemies.ForEach(enemy => Add(enemy.BasicAttackSkill));
+            definitions.Items.ForEach(item => Add(item.BasicAttackSkill));
+
+            // A missing one is for the class's, the enemy's and the item's own checks to refuse.
+            void Add(string? skillKey)
+            {
+                if (!string.IsNullOrEmpty(skillKey))
+                {
+                    basicAttacks.Add(new ContentId(skillKey!));
+                }
             }
         }
     }

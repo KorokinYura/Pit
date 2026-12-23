@@ -53,15 +53,27 @@ MonoBehaviour:
     RespawnTicks: 150
   - Tile: {fileID: 11400000, guid: 8a581cb52908b1f46ad3812ba7ce4c28, type: 2}
     Enemy: {fileID: 11400000, guid: b8c470873b277a84da3248173ca1d5e8, type: 2}
-    Count: 8
+    Count: 6
     RespawnTicks: 300
   - Tile: {fileID: 11400000, guid: ecd38df02a2dab742832d086ac8fde72, type: 2}
     Enemy: {fileID: 11400000, guid: b8c470873b277a84da3248173ca1d5e8, type: 2}
-    Count: 7
+    Count: 5
     RespawnTicks: 300
   - Tile: {fileID: 11400000, guid: e6056221f256a974482d75161666d47a, type: 2}
     Enemy: {fileID: 11400000, guid: b8c470873b277a84da3248173ca1d5e8, type: 2}
-    Count: 8
+    Count: 6
+    RespawnTicks: 300
+  - Tile: {fileID: 11400000, guid: 9f6acb6bebd8ec249bc5d6b28e13409a, type: 2}
+    Enemy: {fileID: 11400000, guid: 0eb982083df142845a658ac2a8662dc9, type: 2}
+    Count: 2
+    RespawnTicks: 300
+  - Tile: {fileID: 11400000, guid: bad3bac97e1c2514187090fbfa6264bf, type: 2}
+    Enemy: {fileID: 11400000, guid: 0eb982083df142845a658ac2a8662dc9, type: 2}
+    Count: 2
+    RespawnTicks: 300
+  - Tile: {fileID: 11400000, guid: 812c8fea86cc62b46aae6aa4312ced8a, type: 2}
+    Enemy: {fileID: 11400000, guid: 0eb982083df142845a658ac2a8662dc9, type: 2}
+    Count: 2
     RespawnTicks: 300
   EntryPosition:
     x: 8.5

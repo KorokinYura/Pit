@@ -43,6 +43,17 @@ namespace Pit.Tests.Integration
             Assert.That(new SimStateHasher().Hash(sim), Is.Not.EqualTo(before));
         }
 
+        /// <summary>The tick of the last fall counts after the raise too: it decides whether a projectile still lands.</summary>
+        [Test]
+        public void FallenTick_NotFallen_ChangesHash()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.False, "precondition: not fallen");
+
+            AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(hero, new Fallen { Tick = 7 }));
+        }
+
         [Test]
         public void Appearance_ChangesHash()
         {
@@ -67,6 +78,17 @@ namespace Pit.Tests.Integration
             sim.EntityManager.SetComponentEnabled<Rejoining>(hero, true);
 
             Assert.That(new SimStateHasher().Hash(sim), Is.Not.EqualTo(before));
+        }
+
+        [Test]
+        public void LastAttacker_ChangesHash()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            var rat = sim.TickUntilEnemyIn("field");
+
+            AssertChangesHash(sim, "unit", () => sim.EntityManager.SetComponentData(rat, new LastAttacker { Unit = hero }));
+            AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(rat, new LastAttacker { Unit = hero, Tick = 7 }));
         }
 
         /// <summary>What the interface's commands touch: a group's order and location, control, the skill bar and the manual order.</summary>
@@ -122,6 +144,39 @@ namespace Pit.Tests.Integration
                 swing.Level = 3;
                 entities.SetComponentData(hero, swing);
             });
+        }
+
+        /// <summary>A projectile in flight (Plan 06 M5): that it flies at all, where it is and what it carries.</summary>
+        [Test]
+        public void Hash_ChangesWith_Projectile()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            var other = sim.Hire("b", "warrior");
+            var entities = sim.EntityManager;
+            var projectile = Entity.Null;
+
+            AssertChangesHash(sim, "launch", () => projectile = entities.CreateEntity(typeof(Projectile), typeof(LocalTransform), typeof(LocationId)));
+            AssertChangesHash(sim, "location", () => entities.SetSharedComponent(projectile, new LocationId { Index = 1 }));
+            AssertChangesHash(sim, "position", () => entities.SetComponentData(projectile, LocalTransform.FromPosition(1f, 2f, 0f)));
+            AssertChangesHash(sim, "target", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.Target = other));
+            AssertChangesHash(sim, "source", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.Source = hero));
+            AssertChangesHash(sim, "source id", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SourceId = 1));
+            AssertChangesHash(sim, "launch tick", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.LaunchTick = 1));
+            AssertChangesHash(sim, "skill", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SkillId = new ContentId("slash")));
+            AssertChangesHash(sim, "level", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.Level = 2));
+            AssertChangesHash(sim, "stats", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.SourceStats.Attack = 12));
+            AssertChangesHash(sim, "crit", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.Crit = new int2(100, 200)));
+            AssertChangesHash(sim, "last step", () => EditProjectile(sim, projectile, (ref Projectile flying) => flying.LastStep = true));
+        }
+
+        private delegate void ProjectileEdit(ref Projectile projectile);
+
+        private void EditProjectile(SimTestWorld sim, Entity entity, ProjectileEdit edit)
+        {
+            var projectile = sim.EntityManager.GetComponentData<Projectile>(entity);
+            edit(ref projectile);
+            sim.EntityManager.SetComponentData(entity, projectile);
         }
 
         private delegate void EffectEdit(ref ActiveEffect effect);

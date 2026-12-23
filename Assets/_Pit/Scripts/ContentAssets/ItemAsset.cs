@@ -29,6 +29,8 @@ namespace Pit.ContentAssets
         public EquipmentType Equipment;
         [Tooltip("A weapon's or shield's type, exactly one: it decides the hands, so Equipment must match it. None on anything else.")]
         public WeaponType Weapon;
+        [Tooltip("A bow's shot: the basic attack of whoever holds it, in place of its class's. Required on a physical or magic bow; empty on anything else.")]
+        public SkillAsset? BasicAttack;
         [Tooltip("A helmet's, armor's, gloves' or boots' type, exactly one. None on anything else.")]
         public ArmorType Armor;
         [Min(0)]

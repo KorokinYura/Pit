@@ -47,6 +47,19 @@ namespace Pit.Sim.Content
             }
         }
 
+        /// <summary>
+        /// ShotRange comes from modifiers only: a class shoots as far as its weapon's skill says, and an enemy's reach is
+        /// checked at the bake on its skills' Range alone (SkillContentBuilder.RejectLongEnemyReach), so no skill used on an
+        /// enemy may raise it either (RejectRaisedEnemyShotRange).
+        /// </summary>
+        public void RejectBaseShotRange(in StatBlock stats, string key)
+        {
+            if (stats.ShotRange != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' has a base ShotRange of {stats.ShotRange}; it comes from modifiers only, on top of a shot's Range.");
+            }
+        }
+
         /// <summary>For a class's stats and for its growth per level, which could take the maximum below 0 on some level.</summary>
         public void RejectNegativeMana(in StatBlock stats, string key)
         {

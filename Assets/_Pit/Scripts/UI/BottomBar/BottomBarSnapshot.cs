@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using Pit.Sim.Roster;
-using Pit.Sim.Skills;
+using Pit.UI.Common;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -39,8 +39,8 @@ namespace Pit.UI.BottomBar
 
         public ControlMode Mode { get; set; }
 
-        /// <summary>What the character holds and wears, for the requirement lines of a skill's tooltip.</summary>
-        public GearTypes Gear { get; set; }
+        /// <summary>What the character brings to its skills, for their tooltips.</summary>
+        public SkillUser User { get; set; }
 
         /// <summary>As many as the character's skill bar has.</summary>
         public List<BottomBarSlot> Slots { get; } = new List<BottomBarSlot>();
@@ -62,7 +62,7 @@ namespace Pit.UI.BottomBar
             Xp = 0;
             XpToNext = 0;
             Mode = default;
-            Gear = default;
+            User = default;
             Slots.Clear();
         }
 
@@ -79,7 +79,7 @@ namespace Pit.UI.BottomBar
                 || Xp != other.Xp
                 || XpToNext != other.XpToNext
                 || Mode != other.Mode
-                || !Gear.Equals(other.Gear)
+                || !User.Equals(other.User)
                 || Slots.Count != other.Slots.Count)
             {
                 return false;

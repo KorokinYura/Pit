@@ -148,6 +148,12 @@ namespace Pit.Authoring
 
         private SkillDefinition ToDefinition(SkillAsset asset)
         {
+            // The content blob knows no sprites, so nothing after this could tell that the shot flies unseen.
+            if (asset.ProjectileSpeed > 0f && asset.ProjectileSprite == null)
+            {
+                throw new ArgumentException($"Skill '{asset.name}' has a ProjectileSpeed but no ProjectileSprite: its projectile would fly unseen.", nameof(asset));
+            }
+
             return new SkillDefinition
             {
                 Key = asset.name,
@@ -162,6 +168,7 @@ namespace Pit.Authoring
                 MagicDamagePercent = asset.MagicDamagePercent,
                 Kind = asset.Kind,
                 ImpactTicks = asset.ImpactTicks,
+                ProjectileSpeed = asset.ProjectileSpeed,
                 Effect = asset.Effect != null ? asset.Effect.name : null,
                 EffectChancePermille = asset.EffectChancePermille,
                 HealPercent = asset.HealPercent,
@@ -214,6 +221,7 @@ namespace Pit.Authoring
                 MaxStack = asset.MaxStack,
                 Equipment = asset.Equipment,
                 Weapon = asset.Weapon,
+                BasicAttackSkill = asset.BasicAttack != null ? asset.BasicAttack.name : null,
                 Armor = asset.Armor,
                 Rank = asset.Rank,
                 Modifiers = ToModifiers(asset.Modifiers),

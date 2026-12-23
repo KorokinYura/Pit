@@ -1,5 +1,4 @@
 using Pit.Sim.Content;
-using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Unity.Entities;
@@ -71,12 +70,15 @@ namespace Pit.Sim.AI
                     return;
 
                 default:
-                    // No order: never move, but hit an enemy that is already in reach.
+                    // No order: never move, but hit the nearest enemy its attack covers from here.
                     context.MoveIntents.SetComponentEnabled(character, false);
-                    if (context.CanUse(character, ref basicAttack, default)
-                        && context.Sensor.TryFindNearest(context.Body(character), basicAttack.Range, CollisionLayers.Enemy, character, out var enemy))
+                    if (context.CanUse(character, ref basicAttack, default))
                     {
-                        context.Act(character, basicAttack.Id, enemy);
+                        var enemy = context.HandTargets.NearestEnemy(character, context.ReachOf(character, ref basicAttack), out bool isCovered);
+                        if (isCovered)
+                        {
+                            context.Act(character, basicAttack.Id, enemy);
+                        }
                     }
 
                     return;
@@ -86,9 +88,9 @@ namespace Pit.Sim.AI
         /// <summary>
         /// The skill-bar slot used by hand that waits in the order: once the character is not swinging, its skill (an item's
         /// use skill) is used on the target HandUseTarget picks, an item on the character itself; true when it is used in
-        /// this tick. With its skill gone, not usable by then (HandUseRefusal), no target, or a buff none of its targets
-        /// would take (SkillHits.CollectStartTargets, as the swing start asks it in the same tick), it is refused with the
-        /// reason. Either way it waits no more; the order beside it stays.
+        /// this tick. With its skill gone, not usable by then (HandUseRefusal), no target, a shot without a clear line or
+        /// a buff none of its targets would take (SkillHits.CollectStartTargets, as the swing start asks it in the same tick),
+        /// it is refused with the reason. Either way it waits no more; the order beside it stays.
         /// </summary>
         private bool TryHandUse(Entity character, in ManualOrder order, Entity attackTarget, ref DecisionContext context)
         {
@@ -121,12 +123,12 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            // Only the exclusive buffs' refusal is worded here; a target out of range is left to the swing start, as before.
+            // Only the blocked line and the exclusive buffs are worded here; any other refusal is left to the swing start.
             int level = context.Levels.LevelOfUse(character, ref skill, order.UseItemId, ref context.Content.Value);
-            var start = context.Hits.CollectStartTargets(character, target, ref skill, level, context.Content, ref context.HitTargets);
-            if (start == SkillUseResult.StrongerEffectActive)
+            var start = context.Hits.CollectStartTargets(character, target, ref skill, level, context.Content, context.Combat, context.Line, ref context.HitTargets);
+            if (start == SkillUseResult.StrongerEffectActive || start == SkillUseResult.NoClearLine)
             {
-                context.RefuseUse(character, HandUseRefusal.StrongerEffect);
+                context.RefuseUse(character, start == SkillUseResult.NoClearLine ? HandUseRefusal.NoClearLine : HandUseRefusal.StrongerEffect);
                 return false;
             }
 

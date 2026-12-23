@@ -31,5 +31,7 @@ namespace Pit.Sim.Stats
         HpRegen = 160,
         /// <summary>Mana regained at every regeneration step, in the units of <see cref="HpRegen"/>.</summary>
         ManaRegen = 170,
+        /// <summary>Added to the range of every skill that flies (CombatRules.ReachOf), in tenths of a tile; from modifiers only.</summary>
+        ShotRange = 180,
     }
 }

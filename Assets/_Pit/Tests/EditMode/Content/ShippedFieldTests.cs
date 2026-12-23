@@ -15,7 +15,8 @@ namespace Pit.Tests.Content
     /// <summary>
     /// The shipped field as built (Large maps Task 10; Yura repaints it freely, so these check the rules of its layout,
     /// not its cells): a 200×200 map in one walkable region, about a seventh of it blocked, rats by the entry, wolves
-    /// farther, bandits farthest, and zones of different enemies far enough apart that autobattle doesn't wander over.
+    /// farther, bandits with their archers farthest, and zones of different enemies far enough apart that autobattle doesn't
+    /// wander over.
     /// </summary>
     public sealed class ShippedFieldTests
     {
@@ -25,10 +26,13 @@ namespace Pit.Tests.Content
         private const float RatReach = 40f;
         private const float WolfNearest = 60f;
         private const float WolfFarthest = 120f;
-        // The built total of every zone's count is checked to lie in [FewestEnemies, MostEnemies]: the plan aimed at about
-        // 150 enemies when every slot is filled; the exact number is still open with Yura.
+        // The total of every zone's count is checked to lie in [FewestEnemies, MostEnemies]: the plan aimed at about 150
+        // enemies when every slot is filled. The exact number is not checked: it changes with the zones.
         private const int FewestEnemies = 120;
         private const int MostEnemies = 180;
+        private const int ArchersPerBanditZone = 2;
+        // An archer's cell is at most this far from the nearest cell of its camp's bandits.
+        private const float CampReach = 3f;
         private const float LeastBlockedShare = 0.05f;
         private const float MostBlockedShare = 0.15f;
         // A group arriving at the entry doesn't land among the enemies.
@@ -41,6 +45,7 @@ namespace Pit.Tests.Content
         private readonly ContentId _rat = new ContentId("rat");
         private readonly ContentId _wolf = new ContentId("wolf");
         private readonly ContentId _bandit = new ContentId("bandit");
+        private readonly ContentId _banditArcher = new ContentId("bandit_archer");
 
         private BlobAssetReference<ContentBlob> _blob;
         private DecisionRules _rules;
@@ -159,7 +164,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// A character on autobattle searches DefaultSearchRadius around itself and its group regroups within
-        /// RegroupDistance, so the nearest cells of zones with different enemies lie farther apart than both together.
+        /// RegroupDistance, so the nearest cells of zones with different enemies lie farther apart than both together. The
+        /// bandits and their archers are one camp and stand together.
         /// </summary>
         [Test]
         public void ShippedField_ZonesOfDifferentEnemiesApartByMoreThanDefaultSearch()
@@ -173,7 +179,7 @@ namespace Pit.Tests.Content
                 {
                     ref var first = ref field.SpawnZones[a];
                     ref var second = ref field.SpawnZones[b];
-                    if (first.EnemyId == second.EnemyId)
+                    if (first.EnemyId == second.EnemyId || (IsOfTheCamps(first.EnemyId) && IsOfTheCamps(second.EnemyId)))
                     {
                         continue;
                     }
@@ -215,12 +221,12 @@ namespace Pit.Tests.Content
                 }
                 else
                 {
-                    Assert.That(zone.EnemyId, Is.EqualTo(_bandit), $"zone {z}: the field holds rats, wolves and bandits");
+                    Assert.That(IsOfTheCamps(zone.EnemyId), Is.True, $"zone {z}: the field holds rats, wolves, bandits and their archers");
                     nearestBandit = math.min(nearestBandit, nearest);
                 }
             }
 
-            Assert.That(zonesOf.Keys, Is.EquivalentTo(new[] { _rat, _wolf, _bandit }));
+            Assert.That(zonesOf.Keys, Is.EquivalentTo(new[] { _rat, _wolf, _bandit, _banditArcher }));
             Assert.That(nearestBandit, Is.GreaterThan(farthestWolf), "bandits farthest");
         }
 
@@ -236,6 +242,49 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(enemies, Is.InRange(FewestEnemies, MostEnemies));
+        }
+
+        /// <summary>
+        /// Every bandit zone has a zone of two archers (Yura, 2026-12-22) that touches it and lies within its camp, a cell for
+        /// each, on the same respawn time.
+        /// </summary>
+        [Test]
+        public void ShippedField_TwoArchersInEachBanditZone()
+        {
+            ref var field = ref Field();
+            int camps = 0;
+            int archerZones = 0;
+
+            for (int z = 0; z < field.SpawnZones.Length; z++)
+            {
+                archerZones += field.SpawnZones[z].EnemyId == _banditArcher ? 1 : 0;
+                if (field.SpawnZones[z].EnemyId != _bandit)
+                {
+                    continue;
+                }
+
+                camps++;
+                ref var bandits = ref field.SpawnZones[z];
+                int zonesInCamp = 0;
+                for (int a = 0; a < field.SpawnZones.Length; a++)
+                {
+                    ref var archers = ref field.SpawnZones[a];
+                    if (archers.EnemyId != _banditArcher || !LiesWithin(ref archers, ref bandits))
+                    {
+                        continue;
+                    }
+
+                    zonesInCamp++;
+                    Assert.That(archers.Count, Is.EqualTo(ArchersPerBanditZone), $"zone {a}");
+                    Assert.That(archers.Cells.Length, Is.GreaterThanOrEqualTo(archers.Count), $"zone {a}: a cell per archer");
+                    Assert.That(archers.RespawnTicks, Is.EqualTo(bandits.RespawnTicks), $"zone {a}");
+                }
+
+                Assert.That(zonesInCamp, Is.EqualTo(1), $"archer zones in the camp of bandit zone {z}");
+            }
+
+            Assert.That(camps, Is.GreaterThan(0), "the field has bandits");
+            Assert.That(archerZones, Is.EqualTo(camps), "no archers outside a camp");
         }
 
         [Test]
@@ -331,6 +380,25 @@ namespace Pit.Tests.Content
 
             Assert.That(roads, Is.GreaterThan(0), "the field has a road");
             Assert.That(narrow, Is.Empty, "road cells in no 2x2 block of road");
+        }
+
+        private bool IsOfTheCamps(ContentId enemy)
+        {
+            return enemy == _bandit || enemy == _banditArcher;
+        }
+
+        private bool LiesWithin(ref SpawnZoneBlob archers, ref SpawnZoneBlob bandits)
+        {
+            float nearest = float.MaxValue;
+            float farthest = 0f;
+            for (int c = 0; c < archers.Cells.Length; c++)
+            {
+                float distance = NearestCell(ref bandits, (float2)archers.Cells[c] + 0.5f);
+                nearest = math.min(nearest, distance);
+                farthest = math.max(farthest, distance);
+            }
+
+            return nearest <= 1f && farthest <= CampReach;
         }
 
         private bool IsRoad(Tilemap ground, Vector3Int cell)

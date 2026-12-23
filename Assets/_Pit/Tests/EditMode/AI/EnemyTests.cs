@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
@@ -20,6 +21,9 @@ namespace Pit.Tests.AI
 {
     public sealed class EnemyTests
     {
+        private const string BanditArcher = "bandit_archer";
+        private const int Sturdy = 100_000;
+
         private readonly float2 _ratHome = new float2(10.5f, 10.5f);
 
         [Test]
@@ -126,7 +130,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Enemy_IgnoresHeroItCannotReach()
         {
-            using var sim = new SimTestWorld(FieldWithWall());
+            using var sim = new SimTestWorld(new TestContent().CreateFieldWithWall());
             var hero = Solo(sim, "field");
             sim.Teleport(hero, new float2(6.5f, 10.5f));
             sim.Tick();
@@ -146,7 +150,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Enemy_ReturnsHomeWhenTargetEndsUpBehindWall()
         {
-            using var sim = new SimTestWorld(FieldWithWall());
+            using var sim = new SimTestWorld(new TestContent().CreateFieldWithWall());
             var hero = Solo(sim, "field");
             sim.Teleport(hero, new float2(10.5f, 14.5f));
             sim.Tick(15);
@@ -166,7 +170,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Enemy_HitsHeroBehindWallWithRangedSkill_WithoutMoving()
         {
-            var content = FieldWithWall();
+            var content = new TestContent().CreateFieldWithWall();
             content.Skills.Add(new SkillDefinition { Key = "spit", Target = SkillTarget.Enemy, Range = 4f, CooldownTicks = 50, DamagePercent = 100 });
             content.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add("spit");
             using var sim = new SimTestWorld(content);
@@ -184,6 +188,204 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.LessThan(100), "spit reaches across the wall");
             Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.LessThan(0.05f));
             Assert.That(sim.EntityManager.GetComponentData<PathState>(rat).PathFailed, Is.False, "no path search toward the unreachable hero");
+        }
+
+        /// <summary>A rat whose bite flies 4 tiles bites from there: it takes no step toward the hero.</summary>
+        [Test]
+        public void Enemy_Shoots_FromItsRange()
+        {
+            using var sim = new SimTestWorld(WithShootingRats(new TestContent().Create()));
+            var hero = Solo(sim, "field");
+            sim.DisableSystem<CharacterDecisionSystem>();
+            // 3.4 from the rat, edge to edge.
+            sim.Teleport(hero, new float2(6.5f, 10.5f));
+            sim.Tick();
+            var rat = SingleEnemy(sim, "rat");
+
+            for (int tick = 0; tick < 30; tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(rat), Is.False, $"tick {tick}");
+            }
+
+            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.LessThan(100));
+            Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.LessThan(0.05f));
+        }
+
+        /// <summary>In range behind a tree the enemy walks until its line opens, then stands and shoots: it never walks again.</summary>
+        [Test]
+        public void Enemy_BlockedLine_Approaches()
+        {
+            var content = WithShootingRats(new TestContent().Create());
+            content.Locations.Find(location => location.Key == "field").BlockedCells.Add(new int2(8, 10));
+            using var sim = new SimTestWorld(content);
+            var hero = Solo(sim, "field");
+            sim.DisableSystem<CharacterDecisionSystem>();
+            sim.Teleport(hero, new float2(6.5f, 10.5f));
+            sim.Tick(2);
+            var rat = SingleEnemy(sim, "rat");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(rat), Is.True, "it has no line from its home");
+
+            bool hasStood = false;
+            for (int tick = 0; tick < 100; tick++)
+            {
+                sim.Tick();
+                bool isWalking = sim.EntityManager.IsComponentEnabled<MoveIntent>(rat);
+                Assert.That(hasStood && isWalking, Is.False, $"it walks again at tick {tick}");
+                hasStood |= !isWalking;
+                Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(rat).Value, Is.Not.EqualTo(SkillUseResult.NoClearLine));
+            }
+
+            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.LessThan(100));
+            Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.GreaterThan(0.2f));
+        }
+
+        /// <summary>A shot, unlike the ranged skill above, makes no target of a hero across a wall it can't walk around.</summary>
+        [Test]
+        public void Enemy_ShotAcrossWall_IgnoresHero()
+        {
+            using var sim = new SimTestWorld(WithShootingRats(new TestContent().CreateFieldWithWall()));
+            var hero = Solo(sim, "field");
+            sim.DisableSystem<CharacterDecisionSystem>();
+            sim.Teleport(hero, new float2(6.5f, 10.5f));
+            sim.Tick();
+            var rat = SingleEnemy(sim, "rat");
+
+            for (int tick = 0; tick < 30; tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.EntityManager.GetComponentData<EnemyTarget>(rat).Value, Is.EqualTo(Entity.Null), $"tick {tick}");
+                Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(rat), Is.False, $"tick {tick}");
+            }
+
+            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(100));
+        }
+
+        /// <summary>
+        /// The shipped bandit archer against the shipped bandit: less health, defense and attack, and less damage over time
+        /// against an unprotected target, its hits rarer and harder, so against a protected one it may deal more (Yura,
+        /// 2026-12-22: the numbers are balanced later); the same experience and gold. Its arrow leaves after a draw that is
+        /// over before it may shoot again.
+        /// </summary>
+        [Test]
+        public void BanditArcher_LessHealthThanBandit_LessDamageOverTimeWhenUnprotected()
+        {
+            using var sim = new SimTestWorld(new ArcherContent().CreateShipped(), decisions: false);
+            ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+            int archerIndex = content.FindEnemy(new ContentId(BanditArcher));
+            Assert.That(archerIndex, Is.GreaterThanOrEqualTo(0), "it ships");
+            ref var archer = ref content.Enemies[archerIndex];
+            ref var bandit = ref content.Enemies[content.FindEnemy(new ContentId("bandit"))];
+            ref var shot = ref content.Skills[content.FindSkill(archer.BasicAttackSkillId)];
+            ref var slash = ref content.Skills[content.FindSkill(bandit.BasicAttackSkillId)];
+
+            Assert.That(archer.Stats.MaxHp, Is.LessThan(bandit.Stats.MaxHp), "less health");
+            Assert.That(archer.Stats.Attack, Is.LessThan(bandit.Stats.Attack));
+            Assert.That(archer.Stats.Defense, Is.LessThan(bandit.Stats.Defense));
+            Assert.That((archer.XpReward, archer.GoldMin, archer.GoldMax), Is.EqualTo((bandit.XpReward, bandit.GoldMin, bandit.GoldMax)));
+
+            Assert.That((shot.IsShot, slash.IsShot), Is.EqualTo((true, false)));
+            var rules = sim.GetSingleton<CombatRules>();
+            ref var shotLevel = ref shot.AtLevel(1);
+            ref var slashLevel = ref slash.AtLevel(1);
+            int shotDamage = rules.CalculateDamage(archer.Stats.Attack, shotLevel.DamagePercent, 0, 0, shotLevel.MagicDamagePercent, 0);
+            int slashDamage = rules.CalculateDamage(bandit.Stats.Attack, slashLevel.DamagePercent, 0, 0, slashLevel.MagicDamagePercent, 0);
+            Assert.That(shotDamage, Is.GreaterThan(slashDamage), "a harder hit on an unprotected target");
+            Assert.That((float)shotDamage / shotLevel.CooldownTicks, Is.LessThan((float)slashDamage / slashLevel.CooldownTicks), "less damage over time against an unprotected target");
+            Assert.That(shot.ImpactTicks, Is.InRange(1, shotLevel.CooldownTicks), "the bow is drawn first");
+        }
+
+        /// <summary>
+        /// The shipped bandit archer, shot from 6.5 tiles by an archer with Eagle eye, half a tile beyond what it sees: it goes
+        /// for the shooter only once it is hit, walks up to its own range and shoots back from there.
+        /// </summary>
+        [Test]
+        public void BanditArcher_OutsideAggro_AnswersShot()
+        {
+            using var sim = new SimTestWorld(ShippedOnTestMaps());
+            sim.Hire("starter", "warrior");
+            var hero = sim.Hire("shooter", ArcherContent.Archer);
+            sim.Gold = 500;
+            sim.SetLevel(hero, 3);
+            sim.Learn(hero, ArcherContent.EagleEye);
+            sim.SendGroup(sim.CreateGroup(hero), "arena");
+            sim.DisableSystem<CharacterDecisionSystem>();
+            sim.Teleport(hero, new float2(1.5f, 5.5f));
+            var archer = sim.SpawnEnemy(BanditArcher, "arena", new float2(8.6f, 5.5f));
+            sim.Tick(5);
+            Assert.That(TargetOf(sim, archer), Is.EqualTo(Entity.Null), "precondition: beyond its aggro range");
+            int full = HealthOf(sim, archer);
+            int heroFull = HealthOf(sim, hero);
+
+            sim.OrderSkill(hero, BowContent.Shot, archer);
+            for (int tick = 0; tick < 20 && HealthOf(sim, archer) == full; tick++)
+            {
+                Assert.That(TargetOf(sim, archer), Is.EqualTo(Entity.Null), "not hit yet");
+                sim.Tick();
+            }
+
+            Assert.That(HealthOf(sim, archer), Is.LessThan(full), "precondition: hit");
+            sim.Tick();
+            Assert.That(TargetOf(sim, archer), Is.EqualTo(hero));
+            for (int tick = 0; tick < 40 && HealthOf(sim, hero) == heroFull; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(HealthOf(sim, hero), Is.LessThan(heroFull));
+            Assert.That(EdgeDistance(sim, archer, hero), Is.InRange(4.5f, 5f), "from its own range, no nearer");
+        }
+
+        /// <summary>Reached by its target it neither runs nor stops: it stands and goes on shooting.</summary>
+        [Test]
+        public void BanditArcher_Reached_ShootsPointBlank()
+        {
+            var content = ShippedOnTestMaps();
+            content.Classes.Find(definition => definition.Key == "warrior").BaseStats.MaxHp = Sturdy;
+            using var sim = new SimTestWorld(content);
+            var hero = Solo(sim, "arena");
+            sim.DisableSystem<CharacterDecisionSystem>();
+            sim.Teleport(hero, new float2(4.5f, 5.5f));
+            var place = new float2(5.2f, 5.5f);
+            var archer = sim.SpawnEnemy(BanditArcher, "arena", place);
+
+            int hits = 0;
+            int health = HealthOf(sim, hero);
+            for (int tick = 0; tick < 100; tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(archer), Is.False, $"tick {tick}");
+                hits += HealthOf(sim, hero) < health ? 1 : 0;
+                health = HealthOf(sim, hero);
+            }
+
+            Assert.That(hits, Is.GreaterThanOrEqualTo(3), "one every 30 ticks");
+            Assert.That(math.distance(sim.LocalPosition(archer), place), Is.LessThan(0.1f));
+        }
+
+        /// <summary>Two bandits in front of an archer: on autobattle a warrior kills them and walks on to the archer, which has shot it over their heads.</summary>
+        [Test]
+        public void BanditArcher_BehindBandits_WarriorGetsToIt()
+        {
+            var content = ShippedOnTestMaps();
+            content.Classes.Find(definition => definition.Key == "warrior").BaseStats.MaxHp = Sturdy;
+            using var sim = new SimTestWorld(content);
+            var hero = sim.Hire("hero", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), "arena");
+            sim.Teleport(hero, new float2(3.5f, 5.5f));
+            sim.SpawnEnemy("bandit", "arena", new float2(5.5f, 5f));
+            sim.SpawnEnemy("bandit", "arena", new float2(5.5f, 6f));
+            var archer = sim.SpawnEnemy(BanditArcher, "arena", new float2(8.5f, 5.5f));
+
+            bool hasShot = false;
+            for (int tick = 0; tick < 600 && CountEnemies(sim, BanditArcher) > 0; tick++)
+            {
+                sim.Tick();
+                hasShot |= CountEnemies(sim, BanditArcher) > 0 && CountEnemies(sim, "bandit") > 0 && sim.EntityManager.GetComponentData<LastSkillResult>(archer).Value == SkillUseResult.Used;
+            }
+
+            Assert.That(hasShot, Is.True, "it shot while the bandits stood");
+            Assert.That((CountEnemies(sim, "bandit"), CountEnemies(sim, BanditArcher)), Is.EqualTo((0, 0)));
         }
 
         [Test]
@@ -278,17 +480,34 @@ namespace Pit.Tests.AI
             return hero;
         }
 
-        /// <summary>Test content whose field has a wall along column 8, splitting the rat's home (10.5, 10.5) from the entry side.</summary>
-        private ContentDefinitions FieldWithWall()
+        /// <summary>Everything the game ships, on the test content's small maps.</summary>
+        private ContentDefinitions ShippedOnTestMaps()
         {
-            var content = new TestContent().Create();
-            var field = content.Locations.Find(location => location.Key == "field");
-            for (int y = 0; y < 20; y++)
-            {
-                field.BlockedCells.Add(new int2(8, y));
-            }
-
+            var content = new ArcherContent().CreateShipped();
+            content.Locations = new TestContent().Create().Locations;
             return content;
+        }
+
+        private Entity TargetOf(SimTestWorld sim, Entity enemy)
+        {
+            return sim.EntityManager.GetComponentData<EnemyTarget>(enemy).Value;
+        }
+
+        private int HealthOf(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+        }
+
+        private float EdgeDistance(SimTestWorld sim, Entity a, Entity b)
+        {
+            return math.distance(sim.LocalPosition(a), sim.LocalPosition(b)) - sim.EntityManager.GetComponentData<BodyRadius>(a).Value - sim.EntityManager.GetComponentData<BodyRadius>(b).Value;
+        }
+
+        /// <summary>The content with a rat whose basic attack flies 4 tiles.</summary>
+        private ContentDefinitions WithShootingRats(ContentDefinitions content)
+        {
+            content.Enemies.Find(enemy => enemy.Key == "rat").BasicAttackSkill = ShootContent.Shoot;
+            return new ShootContent().Add(content, range: 4f);
         }
 
         private Entity SingleEnemy(SimTestWorld sim, string enemyKey)

@@ -58,8 +58,8 @@ namespace Pit.UI.Skills
         private SkillCategories _categories = null!;
         private SkillNeedsText _needsText = null!;
         private bool _isPassive;
-        // What the skills' tooltips are told the character holds and wears.
-        private GearTypes _gear;
+        // What the skills' tooltips are told the character brings to them.
+        private SkillUser _user;
         // The slot under the pointer; -1 for none.
         private int _hovered = -1;
 
@@ -100,7 +100,7 @@ namespace Pit.UI.Skills
         {
             _skills.Clear();
             _shown.Clear();
-            _gear = default;
+            _user = default;
             _hovered = -1;
             for (int i = 0; i < _slots.Count; i++)
             {
@@ -125,8 +125,8 @@ namespace Pit.UI.Skills
 
         /// <param name="rows">The window's snapshot rows; the known ones of the tab's kind are shown, one that can't be used now dimmed.</param>
         /// <param name="isPassive">The tab's kind: its categories in order; a skill of none of them goes under Other, last.</param>
-        /// <param name="gear">What the character holds and wears, for the tooltips' requirement lines.</param>
-        public void Show(IReadOnlyList<SkillRow> rows, bool isPassive, GearTypes gear)
+        /// <param name="user">What the character brings to its skills, for the tooltips.</param>
+        public void Show(IReadOnlyList<SkillRow> rows, bool isPassive, SkillUser user)
         {
             _isPassive = isPassive;
             var order = _categories.Of(isPassive);
@@ -174,10 +174,10 @@ namespace Pit.UI.Skills
 
             HideFrom(headers, _skills.Count);
             Scroll.content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, unit * Pitch);
-            bool isGearChanged = !gear.Equals(_gear);
-            _gear = gear;
-            // Another weapon or body armor turns a requirement line on or off; another level, need or too little mana changes the rest.
-            if (_hovered >= 0 && _hovered < _shown.Count && (isGearChanged || !hovered.Equals(_shown[_hovered])))
+            bool isUserChanged = !user.Equals(_user);
+            _user = user;
+            // Another weapon or body armor turns a requirement line on or off, another shot range changes a shot's; another level, need or too little mana changes the rest.
+            if (_hovered >= 0 && _hovered < _shown.Count && (isUserChanged || !hovered.Equals(_shown[_hovered])))
             {
                 ShowTooltip(_hovered);
             }
@@ -259,7 +259,7 @@ namespace Pit.UI.Skills
         {
             var row = _shown[index];
             var slot = _slots[index];
-            _skillTooltip.ShowKnown(slot.Rect, slot.Rect, row.Skill, row.SkillLevel, _gear, row.Availability, _needsText.Of(row));
+            _skillTooltip.ShowKnown(slot.Rect, slot.Rect, row.Skill, row.SkillLevel, _user, row.Availability, _needsText.Of(row));
         }
 
         private void HideFrom(int headers, int slots)
