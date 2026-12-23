@@ -974,7 +974,7 @@ namespace Pit.Tests.UI
             Assert.That(swatch.Tip.gameObject, Is.SameAs(swatch.gameObject));
             Assert.That(view.SwatchPitch, Is.EqualTo((float)editor["skin"]!["pitch"]!));
             Assert.That(view.RandomLook.Label.text, Is.EqualTo((string)editor["random"]!["label"]!));
-            Assert.That(view.EditorLabels.Select(label => label.text), Is.EqualTo(new[] { "Name", "Body", "Hair", "Beard", "Skin" }));
+            Assert.That(view.EditorLabels.Select(label => label.text), Is.EqualTo(new[] { "Name", "Gender", "Hair", "Beard", "Skin" }));
 
             var price = tavern["price"]!;
             Assert.That(view.PriceLabel.text, Is.EqualTo((string)price["label"]!["text"]!));
