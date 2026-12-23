@@ -42,12 +42,13 @@ namespace Pit.Tests.Presentation
             _config.EdgeDarkness = new Color(0.1f, 0.2f, 0.1f);
             _config.EdgeFade = AnimationCurve.Linear(0f, 0f, 1f, 1f);
             _config.EdgeShadeOrder = 7;
+            _config.EdgeWallsOrder = 8;
             _config.RoadGapDepth = 7;
             _config.RoadGapAside = 2;
             _config.RoadGapOnMap = 8;
             _config.EdgeShadeMaterial = new Material(Shader.Find(PresentationRig.PathShader));
             _created.Add(_config.EdgeShadeMaterial);
-            _surroundings = new MapSurroundings(_config, new EdgeShade(_config, new ViewDestroyer()), new EdgeWalls());
+            _surroundings = new MapSurroundings(_config, new EdgeShade(_config, new ViewDestroyer()), new EdgeWalls(_config));
             _ground = _maps.CreateTile("edge_ground_tile", MapLayer.Ground);
             _tree = _maps.CreateTile("tree_tile", MapLayer.Walls, 144);
             _tree.flags = TileFlags.LockColor;
@@ -623,7 +624,7 @@ namespace Pit.Tests.Presentation
             Assert.That(renderer.transform.localToWorldMatrix, Is.EqualTo(map.transform.localToWorldMatrix));
 
             var shipped = new ShippedPresentation().LoadConfig();
-            // Paths, loot and shadows follow on this layer in that order (MainSceneTests); props, decor and units have a layer above it.
+            // A hall's walls (EdgeWallsTests), paths, loot and shadows (MainSceneTests) follow on this layer in that order; props, decor and units have a layer above it.
             Assert.That(shipped.EdgeShadeOrder, Is.LessThan(shipped.PathOrder));
             Assert.That(shipped.GroundLayer, Is.EqualTo("Ground"));
             Assert.That(SortingLayer.GetLayerValueFromName("Ground"), Is.LessThan(SortingLayer.GetLayerValueFromName("Units")));

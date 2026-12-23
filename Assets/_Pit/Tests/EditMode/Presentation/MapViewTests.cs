@@ -39,7 +39,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _watched = new WatchedLocation(_sim.World);
             _props = new PropIndex();
-            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls()), new GroundBlend(_rig.Destroyer), _props);
+            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), _props);
         }
 
         [TearDown]
@@ -279,7 +279,7 @@ namespace Pit.Tests.Presentation
             var shade = new DrawnShade(fieldMap).Mesh;
             Assert.That(shade != null, Is.True, "precondition: the field's surroundings are shaded");
 
-            SendAndWatch("b", "cellar");
+            var cellar = SendAndWatch("b", "cellar");
             Draw();
 
             Assert.That(fieldMap == null, Is.True);
@@ -307,6 +307,10 @@ namespace Pit.Tests.Presentation
                 tiles = runtimeTiles;
                 meshes = runtimeMeshes;
                 propCount = _props.Count;
+                Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(1));
+                _sim.Observe(cellar);
+                Draw();
+                Assert.That(_map.Instance!.transform.Find("EdgeWalls") != null, Is.True, $"visit {visit}: walls");
                 Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(1));
                 _sim.Observe(Entity.Null);
                 Draw();

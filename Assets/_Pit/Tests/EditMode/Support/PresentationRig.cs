@@ -113,7 +113,8 @@ namespace Pit.Tests.Support
             Config.EdgeDarkness = new Color(0.02f, 0.03f, 0.02f);
             Config.EdgeFade = AnimationCurve.Linear(0f, 0f, 1f, 1f);
             Config.EdgeShadeMaterial = Track(new Material(Shader.Find(PathShader)));
-            Config.EdgeShadeOrder = -1;
+            Config.EdgeShadeOrder = -2;
+            Config.EdgeWallsOrder = -1;
             Config.RoadGapDepth = 7;
             Config.RoadGapAside = 2;
             Config.RoadGapOnMap = 8;
@@ -294,7 +295,7 @@ namespace Pit.Tests.Support
         public HubPointer CreateHubPointer(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection)
         {
             var props = new PropIndex();
-            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls()), new GroundBlend(Destroyer), props);
+            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls(Config)), new GroundBlend(Destroyer), props);
             return new HubPointer(Scene, watched, props, Looks, CreateHubWalkers(sim, watched, map, CreateRoster(sim, clock), projection));
         }
 

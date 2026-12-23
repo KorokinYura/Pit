@@ -62,7 +62,7 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>A near wall is cut low, so that it stands in front of nobody.</summary>
+        /// <summary>A near wall is cut low, so that the floor behind it stays in sight.</summary>
         [Test]
         public void NearWalls_Low()
         {
@@ -74,6 +74,7 @@ namespace Pit.Tests.Content
                 near.AddRange(edge!.Row);
             }
 
+            // Not BottomLeft's corner, the left one: it joins the far wall beside it at full height.
             near.Add(edges.BottomRight!.Corner!);
             Assert.That(near, Has.Count.GreaterThanOrEqualTo(3));
             foreach (var tile in near)
@@ -92,6 +93,30 @@ namespace Pit.Tests.Content
                 Assert.That(edge.Row.Count > 0, Is.Not.EqualTo(edge.Props.Count > 0), edge.name);
                 Assert.That(edge.Corner == null || edge.Row.Count > 0, Is.True, $"{edge.name}: a corner without a wall");
             }
+        }
+
+        /// <summary>A row runs straight along the map's side to the corner cell: a rounded outline would leave it.</summary>
+        [Test]
+        public void LocationWithARow_SharpCorners()
+        {
+            int halls = 0;
+            foreach (var asset in new ShippedContent().LoadCatalog().Assets)
+            {
+                if (asset is not LocationAsset { Edges: { } edges })
+                {
+                    continue;
+                }
+
+                var sides = new[] { edges.TopLeft, edges.TopRight, edges.BottomRight, edges.BottomLeft };
+                if (sides.Any(edge => edge != null && edge.Row.Count > 0))
+                {
+                    halls++;
+                    Assert.That(edges.SideRadius, Is.EqualTo(0f), $"{asset.name}: side radius");
+                    Assert.That(edges.EndRadius, Is.EqualTo(0f), $"{asset.name}: end radius");
+                }
+            }
+
+            Assert.That(halls, Is.GreaterThan(0));
         }
 
         [Test]
