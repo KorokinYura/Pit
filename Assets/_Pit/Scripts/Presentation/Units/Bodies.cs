@@ -26,7 +26,8 @@ namespace Pit.Presentation.Units
     /// setting (the game may be paused then), and not at all while no body lies anywhere and none is drawn.
     /// Reads the world only: one read-only query of the bodies, the newest tick's death events, each drawn body's
     /// character's <see cref="Appearance"/> on a walk, and for a view just taken (or restyled) its character's
-    /// <see cref="Character"/> and <see cref="EquipmentSlot"/> buffer.
+    /// <see cref="Character"/> and <see cref="EquipmentSlot"/> buffer; when asked for a group's body, its members'
+    /// <see cref="Fallen"/>.
     /// </summary>
     public sealed class Bodies : IDisposable
     {
@@ -86,6 +87,27 @@ namespace Pit.Presentation.Units
         public bool TryGetFallen(Entity character, [MaybeNullWhen(false)] out UnitView view)
         {
             return _fallen.TryGetValue(character, out view);
+        }
+
+        /// <summary>The view of the body of a group's first member, in the group's order, whose body is drawn (none in the hub view).</summary>
+        public bool TryGetFirstOf(Entity group, [MaybeNullWhen(false)] out UnitView view)
+        {
+            view = null;
+            if (!_entityManager.HasBuffer<GroupMemberEntry>(group))
+            {
+                return false;
+            }
+
+            foreach (var member in _entityManager.GetBuffer<GroupMemberEntry>(group, isReadOnly: true))
+            {
+                if (_entityManager.HasComponent<Fallen>(member.Character)
+                    && _views.TryGet(_entityManager.GetComponentData<Fallen>(member.Character).Body, out view))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
