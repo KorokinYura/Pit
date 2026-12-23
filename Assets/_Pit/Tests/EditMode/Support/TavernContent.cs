@@ -8,7 +8,7 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// The tavern's test content: the test content's classes with starting gear (the warrior a sword, armor and a leather
-    /// cap; the cleric, not a starter class, six pieces, one more than the window's lines) and a copy of the shipped catalog
+    /// cap; the cleric, not a starter class, six pieces, more than the window's lines) and a copy of the shipped catalog
     /// with a cleric asset (a copy of the warrior's) listed before the warrior, so the first class is not a starter class.
     /// </summary>
     public sealed class TavernContent

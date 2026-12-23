@@ -100,6 +100,8 @@ namespace Pit.ContentAssets
         [Min(0f)]
         [Tooltip("An upgrade only: tiles added to the upgraded skill's Area Radius; a skill without an area gets one around its target. Only when that skill's Target is Enemy.")]
         public float ExtraAreaRadius;
+        [Tooltip("An upgrade only: what the interface calls the upgraded skill for a character this upgrade works for; of several such upgrades the one latest on the class's Learnable list names it. Empty: the skill keeps its name. Presentation only, like Display Name: no rule reads it.")]
+        public string UpgradedName = "";
         [Header("Toggle")]
         [Tooltip("Switched on and off instead of used: its effect works while it is on and its mana lasts. Active, with Target Self and an effect of its own that lasts 0 ticks and has no exclusive group; no damage, heal, mana restore, mana cost, cooldown or impact ticks. Never looped, and never a basic attack, an enemy's skill or a consumable's use skill.")]
         public bool IsToggle;

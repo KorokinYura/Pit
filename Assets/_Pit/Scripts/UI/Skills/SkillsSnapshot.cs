@@ -13,7 +13,7 @@ namespace Pit.UI.Skills
 
         public bool IsDead { get; private set; }
 
-        /// <summary>What the character brings to its skills, for their tooltips.</summary>
+        /// <summary>What the character brings to its skills, for their names and tooltips.</summary>
         public SkillUser User { get; private set; }
 
         /// <summary>The starting skills, then those to learn, in the class's order.</summary>

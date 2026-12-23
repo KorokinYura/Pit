@@ -332,6 +332,26 @@ namespace Pit.Tests.Presentation
             Assert.That(index.ShotText(new ContentId("no_such_skill")), Is.Empty);
         }
 
+        /// <summary>The upgrade's words, by the upgrade's id; a blank one names nothing. Every read of a character's skills asks.</summary>
+        [Test]
+        public void ContentAssetIndex_UpgradedName_ByUpgrade_AllocatesNothing()
+        {
+            var upgrade = Create<SkillAsset>("second_spin");
+            upgrade.UpgradedName = "Double spin";
+            var blank = Create<SkillAsset>("blank");
+            blank.UpgradedName = " ";
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.AddRange(new ScriptableObject[] { upgrade, blank, Create<SkillAsset>("slash") });
+            var index = new ContentAssetIndex(catalog);
+            var id = new ContentId("second_spin");
+
+            Assert.That(index.UpgradedName(id), Is.EqualTo("Double spin"));
+            Assert.That(index.UpgradedName(new ContentId("blank")), Is.Empty);
+            Assert.That(index.UpgradedName(new ContentId("slash")), Is.Empty, "no upgrade");
+            Assert.That(index.UpgradedName(new ContentId("no_such_skill")), Is.Empty);
+            Assert.That(() => { index.UpgradedName(id); }, Is.Not.AllocatingGCMemory());
+        }
+
         [Test]
         public void MissingDisplayName_FallsBackToKey_WarnsOnce()
         {

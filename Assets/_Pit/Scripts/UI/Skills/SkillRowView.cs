@@ -44,8 +44,10 @@ namespace Pit.UI.Skills
         private SkillNeedsText _needsText = null!;
         private SkillRow _drawn;
         private bool _isDead;
-        // What the character brings to its skills, for the tooltip.
+        // What the character brings to its skills, for the skill's name and the tooltip.
         private SkillUser _user;
+        // The skill's name as written, for this character.
+        private string _name = "";
         private bool _isDrawn;
         // What the tooltips say of it.
         private string _needs = "";
@@ -83,20 +85,26 @@ namespace Pit.UI.Skills
             _drawn = default;
             _isDead = false;
             _user = default;
+            _name = "";
             _needs = "";
             _missing = "";
             Slot.Forget();
         }
 
-        /// <param name="user">What the character brings to its skills, for the tooltip.</param>
+        /// <param name="user">What the character brings to its skills, for the skill's name and the tooltip.</param>
         public void Show(in SkillRow row, bool isDead, in SkillUser user)
         {
             if (_isDrawn && row.Equals(_drawn) && isDead == _isDead)
             {
-                // Only the tooltip reads it: the requirement lines the gear, a shot's range the shot range, an upgraded skill's hits and area the upgrades.
+                // The name reads it, and the tooltip: the requirement lines the gear, a shot's range the shot range, an upgraded skill's name, hits and area the upgrades.
                 if (!user.Equals(_user))
                 {
                     _user = user;
+                    if (_user.NameOf(row.Skill, _assets) != _name)
+                    {
+                        DrawName();
+                    }
+
                     DrawTooltip();
                 }
 
@@ -108,7 +116,7 @@ namespace Pit.UI.Skills
             _isDead = isDead;
             _user = user;
             Slot.Show(_looks.LookOf(row.Skill, default));
-            Name.SetText(row.IsRaisable ? $"{_assets.SkillName(row.Skill)} \u2192 level {row.SkillLevel + 1}" : _assets.SkillName(row.Skill));
+            DrawName();
             Learn.Label.SetText(row.IsRaisable ? "Raise" : "Learn");
             Description.SetText(_assets.SkillDescription(row.Skill));
             SetWidth(Name, Rect.rect.width - SmallGap - Name.rectTransform.anchoredPosition.x);
@@ -138,6 +146,13 @@ namespace Pit.UI.Skills
         {
             _isLearnHovered = isOver;
             DrawTooltip();
+        }
+
+        /// <summary>The skill's name for this character; of a raise with the level it reaches.</summary>
+        private void DrawName()
+        {
+            _name = _user.NameOf(_drawn.Skill, _assets);
+            Name.SetText(_drawn.IsRaisable ? $"{_name} \u2192 level {_drawn.SkillLevel + 1}" : _name);
         }
 
         private void DrawNeeds()

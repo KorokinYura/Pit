@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -35,7 +36,7 @@ namespace Pit.Tests.UI
         [TearDown]
         public void DisposeStage()
         {
-            _stage.Dispose();
+            _stage?.Dispose();
         }
 
         [Test]
@@ -221,6 +222,25 @@ namespace Pit.Tests.UI
 
             AssertCooldown($"{_stage.Assets.SkillName(new ContentId("second_wind"))}: 3 s");
             Assert.That(_stage.Orders.Sent, Is.Empty);
+        }
+
+        /// <summary>The cooldown line names the skill as its tooltip does: by the name a working upgrade gives it.</summary>
+        [Test]
+        public void CoolingSlot_UpgradedSkill_SaysItsNewName()
+        {
+            _stage.Dispose();
+            _stage = null!;
+            _stage = new BottomBarStage(content: new ArcherContent().Create());
+            TakeControl();
+            _stage.SetSlot(_stage.Hero, 0, skillKey: ArcherContent.PowerShot);
+            _stage.Sim.Equip(_stage.Hero, BowContent.ShortBow, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            _stage.Sim.SetKnownLevel(_stage.Hero, ArcherContent.BurstingShot, 1);
+            SetReady(ArcherContent.PowerShot, 25);
+            _stage.Refresh();
+
+            _stage.Click(_stage.View.Slots[0]);
+
+            AssertCooldown("Bursting power shot: 3 s");
         }
 
         /// <summary>Mana missing too changes nothing: waiting doesn't bring the weapon, so the simulation is asked.</summary>

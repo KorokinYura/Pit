@@ -11,10 +11,11 @@ namespace Pit.Sim.AI
     /// <summary>
     /// Whether SkillUsability refuses a skill-bar slot used by hand, and the words the player reads for it: the one place
     /// of the words for the swing start's refusals (those for unmet requirements are SkillRequirements.NotMet, which a
-    /// toggle's switch says too, and those for too little mana Mana.NotEnough; the bottom bar says both when an aiming ends),
+    /// toggle's switch says too, and those for too little mana Mana.NotEnough: the bottom bar says both when an aiming ends;
+    /// those for a shot's blocked line are ShotLine.NotClear, which a strike with an aimed shot says too),
     /// asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
-    /// ManualOrders takes <see cref="Unusable"/>, <see cref="StrongerEffect"/> and <see cref="NoClearLine"/> from here too: the
-    /// last two for what SkillHits.CollectStartTargets refuses once the target is picked and SkillUsability never returns.
+    /// ManualOrders takes <see cref="Unusable"/> and <see cref="StrongerEffect"/> from here too: the last, as ShotLine.NotClear,
+    /// for what SkillHits.CollectStartTargets refuses once the target is picked and SkillUsability never returns.
     /// </summary>
     internal struct HandUseRefusal
     {
@@ -23,12 +24,6 @@ namespace Pit.Sim.AI
 
         /// <summary>A buff, and nothing more, that none of its targets would take (StrongerEffectActive, exclusive buffs).</summary>
         public const string StrongerEffect = "A stronger or longer effect of this kind is active.";
-
-        /// <summary>
-        /// A shot with enemies in range and a wall, a tree or another blocked cell before every one of them, or before the place it
-        /// is aimed at (NoClearLine).
-        /// </summary>
-        public const string NoClearLine = "No clear shot.";
 
         /// <summary>A place to aim at that is no place on the ground (SkillAim.IsMeasurableFrom); asked at the click (ManualCommandSystem).</summary>
         public const string NoPlace = "Nothing to aim at.";

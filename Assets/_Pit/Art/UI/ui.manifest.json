@@ -6636,30 +6636,32 @@
       },
       "stats": {
         "x": 10,
-        "y": 159,
+        "y": 157,
         "w": 138,
         "pitch": 13,
         "h": 12,
         "parts": [
           "MaxHealth",
           "PhysicalAttack",
-          "PhysicalDefense"
+          "PhysicalDefense",
+          "MagicAttack",
+          "MagicDefense"
         ],
         "label": "text",
         "value": "digits",
-        "note": "LevelingRules.CalculateBaseStats(..., 1) without gear; the value right aligned. The labels name MaxHp, Attack and Defense as UiConfig.StatLines does (the stats window's names), written by TavernView; the prefab's text is a placeholder. parts: the lines' objects' names, <part>Label and <part>Value"
+        "note": "LevelingRules.CalculateBaseStats(..., 1) without gear; the value right aligned. The labels name MaxHp, Attack, Defense, MagicAttack and MagicDefense as UiConfig.StatLines does (the stats window's names), written by TavernView; the prefab's text is a placeholder. parts: the lines' objects' names, <part>Label and <part>Value"
       },
       "startsWearing": {
         "x": 10,
-        "y": 202,
+        "y": 224,
         "h": 12,
         "text": "Starts wearing:",
         "color": "hotkey",
         "items": {
           "x": 16,
-          "y": 215,
+          "y": 237,
           "pitch": 13,
-          "maxLines": 5,
+          "maxLines": 4,
           "w": 132,
           "color": "text",
           "note": "decision 46: one starting item per line, each cut with an ellipsis; more than maxLines: the last line says '...' [builder]"

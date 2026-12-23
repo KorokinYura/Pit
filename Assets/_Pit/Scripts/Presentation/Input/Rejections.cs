@@ -8,15 +8,15 @@ namespace Pit.Presentation.Input
 {
     /// <summary>
     /// Why the simulation refused the player's commands: the newest tick's reasons, read once per new tick. A rejection
-    /// lives one tick, so of a frame that ran several ticks only the last one's are seen. The UI adds its own reason for
-    /// what it didn't send (<see cref="Say"/>), shown as one of them.
+    /// lives one tick, so of a frame that ran several ticks only the last one's are seen. The UI and the aiming add their own
+    /// reason for what they didn't send (<see cref="Say"/>), shown as one of them.
     /// </summary>
     public sealed class Rejections
     {
         private readonly TickClock _clock;
         private readonly EntityQuery _events;
         private readonly List<string> _reasons = new List<string>();
-        // The UI's reason since the last sync.
+        // The reason of what wasn't sent since the last sync.
         private string? _said;
 
         public Rejections(World world, TickClock clock)
@@ -35,7 +35,7 @@ namespace Pit.Presentation.Input
         /// <summary>Grows with every frame that read new <see cref="Reasons"/>: a window tells the ones read since it opened.</summary>
         public uint Version { get; private set; }
 
-        /// <summary>A reason the UI refused an action itself, without sending it: read at the next sync, after the tick's.</summary>
+        /// <summary>A reason the UI or the aiming refused an action itself, without sending it: read at the next sync, after the tick's.</summary>
         public void Say(string reason)
         {
             _said = reason;

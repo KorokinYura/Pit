@@ -100,6 +100,7 @@ namespace Pit.UI.BottomBar
         private long _xpToNext = -1;
         private int _frame;
         private int _hovered = -1;
+        private int? _aimed;
         private bool _isLockHovered;
         // What the skills' tooltips were told the character brings to them.
         private SkillUser _user;
@@ -217,6 +218,26 @@ namespace Pit.UI.BottomBar
             InventoryButton.interactable = inventory;
             StatsButton.interactable = stats;
             SkillsButton.interactable = skills;
+        }
+
+        /// <summary>Frames the slot at the place whose skill is being aimed, and no other; null for none on the page.</summary>
+        public void ShowAimed(int? place)
+        {
+            if (place == _aimed)
+            {
+                return;
+            }
+
+            if (_aimed is { } old)
+            {
+                _slots[old].ShowAimed(false);
+            }
+
+            _aimed = place;
+            if (place is { } aimed)
+            {
+                _slots[aimed].ShowAimed(true);
+            }
         }
 
         /// <summary>Every frame: moves the running lights on, all in phase.</summary>
@@ -447,7 +468,7 @@ namespace Pit.UI.BottomBar
 
         /// <summary>
         /// Another weapon or body armor turns a requirement line of the shown tooltip on or off, another shot range changes a
-        /// shot's, an upgrade its skill's.
+        /// shot's, an upgrade its skill's lines and name.
         /// </summary>
         private void DrawUser(in SkillUser user)
         {

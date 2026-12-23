@@ -205,6 +205,16 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Skills.ConvertAll(skill => (skill.Key, skill.UpgradedSkill, skill.ExtraHits, skill.ExtraAreaRadius)), Is.EquivalentTo(new[] { ("spin", (string?)null, 0, 0f), ("second_spin", "spin", 1, 0.5f) }));
         }
 
+        /// <summary>It would name nothing.</summary>
+        [Test]
+        public void Convert_UpgradedNameWithoutUpgradedSkill_Throws()
+        {
+            var toughness = Create<SkillAsset>("toughness");
+            (toughness.IsPassive, toughness.UpgradedName) = (true, "Double spin");
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { toughness }), Throws.ArgumentException.With.Message.Contains("'toughness'").And.Message.Contains("UpgradedName"));
+        }
+
         [Test]
         public void Convert_SkillProjectileSpeed()
         {

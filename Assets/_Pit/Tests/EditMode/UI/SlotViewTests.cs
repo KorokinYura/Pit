@@ -61,6 +61,27 @@ namespace Pit.Tests.UI
             Assert.That(shiftRight, Is.EqualTo(1));
         }
 
+        /// <summary>One frame shows both that the slot would take what is dragged and that its skill is aimed: neither end takes the other's away.</summary>
+        [Test]
+        public void Lit_WhileADropTargetOrAimed()
+        {
+            _slot.ShowAimed(true);
+            Assert.That(_slot.Lit.enabled, Is.True, "aimed");
+            _slot.ShowLit(true);
+            _slot.ShowLit(false);
+            Assert.That(_slot.Lit.enabled, Is.True, "the drag is over, the aiming isn't");
+
+            _slot.ShowLit(true);
+            _slot.ShowAimed(false);
+            Assert.That(_slot.Lit.enabled, Is.True, "the aiming is over, the drag isn't");
+            _slot.ShowLit(false);
+            Assert.That(_slot.Lit.enabled, Is.False, "neither");
+
+            _slot.ShowAimed(true);
+            _slot.Forget();
+            Assert.That(_slot.Lit.enabled, Is.False, "forgotten");
+        }
+
         private void Click(PointerEventData.InputButton button)
         {
             ExecuteEvents.Execute(_slot.gameObject, new PointerEventData(null) { button = button }, ExecuteEvents.pointerClickHandler);

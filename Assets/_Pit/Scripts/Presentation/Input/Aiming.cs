@@ -12,7 +12,8 @@ namespace Pit.Presentation.Input
     /// The player aims a skill with the mouse: a skill that goes to a place (SkillBlob.IsAimed) waits here from its slot's use
     /// to the strike, one at a time, and the simulation knows nothing of it until then. A strike sends the ground under the
     /// cursor as it is: the simulation cuts it to the skill's reach. <see cref="AimedPlaceReader"/> reads what is drawn
-    /// meanwhile. It also says which enemy the cursor names for a skill that takes one.
+    /// meanwhile, and <see cref="AimedStrike"/> decides whether a click there strikes. It also says which enemy the cursor names
+    /// for a skill that takes one.
     /// </summary>
     public sealed class Aiming
     {
@@ -94,25 +95,16 @@ namespace Pit.Presentation.Input
             return IsOn && Character == character && Slot == slot;
         }
 
-        /// <summary>Uses the aimed skill at the ground under a screen point and ends the aiming; false when nothing is aimed.</summary>
-        public bool TryStrike(Vector2 screenPosition)
+        /// <summary>
+        /// Uses the aimed skill at the ground under a screen point and ends the aiming; nothing when nothing is aimed. The player's
+        /// clicks and keys go through <see cref="AimedStrike"/>, which keeps the aiming where the shot is blocked.
+        /// </summary>
+        public void Strike(Vector2 screenPosition)
         {
-            if (!TryCancel())
+            if (TryCancel())
             {
-                return false;
-            }
-
-            var place = _watched.Origin + _pointer.GroundAt(screenPosition);
-            _orders.UseSlot(Character, Slot, _seen, new SkillAim { Kind = AimKind.Place, Place = place });
-            return true;
-        }
-
-        /// <summary>Strikes under the cursor; over the UI it does nothing and the aiming goes on.</summary>
-        public void StrikeAtCursor()
-        {
-            if (!IsOverUi)
-            {
-                TryStrike(Cursor);
+                var place = _watched.Origin + _pointer.GroundAt(screenPosition);
+                _orders.UseSlot(Character, Slot, _seen, new SkillAim { Kind = AimKind.Place, Place = place });
             }
         }
 
