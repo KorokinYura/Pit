@@ -9,9 +9,7 @@ A mask has its sprite's size and is read by the plants' shader where the moved p
 canvas. Its channels are data, not color:
   R  how far the pixel moves to the right at bend 1: 255 = REACH art pixels; 0 at the foot, growing with the height
   G  the leaves' flutter: 255 = FLUTTER art pixels; 0 on trunks and bare branches
-  B  the pixel's height above the plant's foot (the sprite's pivot) in art pixels, plus UP
-  A  its distance to the right of the foot in art pixels, plus RIGHT
-B and A give every pixel of a plant the same foot, so the whole plant bends in one gust.
+B is 0 and A is 255, both unread: the shader knows where a plant stands from its tile, so the whole plant bends in one gust.
 """
 import os
 import sys
@@ -23,7 +21,7 @@ from PIL import Image  # noqa: E402
 
 SHIPPED = os.path.join(HERE, "../../Assets/_Pit/Art")
 REACH, FLUTTER = 8.0, 2.0
-UP, RIGHT = 16, 128
+FOOT = 16  # a plant's foot, its pivot, above its sprite's bottom
 # The farthest the shader bends a plant at full wind strength (1), to the right and to the left, and the most its flutter
 # reaches, in shares of G. The light wind is about 0.4 of it.
 BEND_RIGHT, BEND_LEFT, FLUTTER_PEAK = 2.0, 0.6, 1.5
@@ -117,7 +115,7 @@ def bed_sway(rgba, sway, leaf):
     return np.where(grows, sway, 0.0), np.where(grows, leaf, 0.0)
 
 
-def mask(name, rgba, pivot, sway, flutter):
+def mask(name, rgba, sway, flutter):
     """The mask's image; stops if a full wind would push a pixel of the plant off the canvas."""
     h, w = sway.shape
     ys, xs = np.nonzero(rgba[..., 3] > 0)
@@ -127,12 +125,11 @@ def mask(name, rgba, pivot, sway, flutter):
     if right.max() > w - 1 or left.min() < 0:
         sys.exit(f"{name}: a full wind pushes it off its canvas ({left.min():.0f} to {right.max():.0f} of {w})")
     out = np.zeros((h, w, 4))
+    out[..., 3] = 255
     out[..., 0] = np.round(sway / REACH * 255)
     out[..., 1] = np.round(flutter / FLUTTER * 255)
-    out[..., 2] = (h - 1 - np.arange(h))[:, None] - pivot[1] + UP
-    out[..., 3] = np.arange(w)[None, :] - pivot[0] + RIGHT
-    if out.min() < 0 or out.max() > 255:
-        sys.exit(f"{name}: too large for its mask's channels")
+    if out.max() > 255:
+        sys.exit(f"{name}: sways farther than its mask can hold")
     return Image.fromarray(out.astype(np.uint8), "RGBA")
 
 
@@ -172,24 +169,22 @@ def write(art_root):
     for folder in (FIELD, VILLAGE):
         os.makedirs(f"{art_root}/{folder}", exist_ok=True)
 
-    def save(folder, name, rgba, pivot, sway, flutter):
-        mask(name, rgba, pivot, sway, flutter).save(f"{art_root}/{folder}/{name}_sway.png")
+    def save(folder, name, rgba, sway, flutter):
+        mask(name, rgba, sway, flutter).save(f"{art_root}/{folder}/{name}_sway.png")
 
     for name, (sway, leaf, leaves_from) in TREES.items():
         rgba = read(art_root, FIELD, name)
-        h, w = rgba.shape[:2]
         # The shadow on the ground is see-through; it lies at the foot, where nothing moves.
-        save(FIELD, name, rgba, (w // 2, 16), *tree_sway(rgba[..., 3] > 250, h - 17, sway, leaf, leaves_from))
+        save(FIELD, name, rgba, *tree_sway(rgba[..., 3] > 250, rgba.shape[0] - FOOT - 1, sway, leaf, leaves_from))
     for name, (sway, leaf) in STALKS.items():
         rgba = read(art_root, FIELD, name)
-        save(FIELD, name, rgba, (rgba.shape[1] // 2, 16), *stalk_sway(rgba[..., 3] > 250, sway, leaf))
+        save(FIELD, name, rgba, *stalk_sway(rgba[..., 3] > 250, sway, leaf))
     for name, rgba in tufts().items():
         Image.fromarray(rgba, "RGBA").save(f"{art_root}/{FIELD}/{name}.png")
-        save(FIELD, name, rgba, (TUFT_W // 2, 16), *stalk_sway(rgba[..., 3] > 0, TUFT_SWAY, 0.0))
+        save(FIELD, name, rgba, *stalk_sway(rgba[..., 3] > 0, TUFT_SWAY, 0.0))
     for name, (sway, leaf) in BEDS.items():
         rgba = read(art_root, VILLAGE, name)
-        pivot = {"flower_bed": (25, 15), "garden_row": (32, 16)}[name]
-        save(VILLAGE, name, rgba, pivot, *bed_sway(rgba, sway, leaf))
+        save(VILLAGE, name, rgba, *bed_sway(rgba, sway, leaf))
 
 
 if __name__ == "__main__":
