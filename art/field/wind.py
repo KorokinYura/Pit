@@ -39,8 +39,10 @@ STALKS = {"fern": (2.5, 0.6), "tall_grass": (3.0, 0.0), "flowers_red": (2.2, 0.0
 BEDS = {"flower_bed": (1.3, 0.6), "garden_row": (0.8, 0.6)}
 # From the root to the tip, the flat grass's own greens.
 BLADE = [tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
-         for c in ("26301b", "32401f", "3f5228", "4e6431", "5f783a", "738c45", "8ba354", "a0b563")]
-TUFT_W, TUFT_H, TUFT_SWAY = 64, 44, 4.0
+         for c in ("26301b", "32401f", "3f5228", "4e6431", "5f783a", "738c45", "8ba354", "a3b862")]
+# The short tufts on the flat grass: the sprite's size, the tufts on one, the tallest tip's sway, and a seed for each sprite.
+TUFT_W, TUFT_H, TUFTS, TUFT_SWAY = 64, 44, 9, 4.0
+TUFT_SEEDS = {"grass_tuft_a": 121, "grass_tuft_b": 134, "grass_tuft_c": 142}
 
 
 def tree_sway(solid, foot_y, sway, leaf, leaves_from):
@@ -133,29 +135,34 @@ def mask(name, rgba, sway, flutter):
     return Image.fromarray(out.astype(np.uint8), "RGBA")
 
 
-def grass_tuft(seed, spots):
-    """Short tufts of a few curved blades on the flat grass, dark at the root and light at the tip."""
+def grass_tuft(seed):
+    """Short tufts of a few curved blades on the flat grass, dark at the root and light at the tip, spread over the cell's
+    diamond; and each pixel's height above its own tuft's root, for the mask."""
     rng = np.random.default_rng(seed)
-    image = np.zeros((TUFT_H, TUFT_W, 4), np.uint8)
-    for x, y in spots:
-        height = int(rng.integers(9, 14))
-        for _ in range(int(rng.integers(3, 6))):
+    image, up = np.zeros((TUFT_H, TUFT_W, 4), np.uint8), np.zeros((TUFT_H, TUFT_W))
+    spots = []
+    while len(spots) < TUFTS:
+        x, y = rng.uniform(-1, 1, 2)
+        if abs(x) + abs(y) < 1 and all(abs(x - sx) * 20 > 6 or abs(y - sy) * 13 > 4 for sx, sy in spots):
+            spots.append((x, y))
+    # From the back to the front, so a nearer tuft covers the one behind it.
+    for x, y in sorted(((TUFT_W / 2 + x * 20, round(TUFT_H - 1 - FOOT + y * 13)) for x, y in spots), key=lambda spot: spot[1]):
+        height = int(rng.integers(10, 15))
+        for _ in range(int(rng.integers(4, 7))):
             root, reach = x + rng.uniform(-2.5, 2.5), rng.uniform(0.55, 1) * height
-            lean, tone = rng.uniform(-3, 3), rng.uniform(-0.8, 0.4)
+            lean, tone = rng.uniform(-3.5, 3.5), rng.uniform(-0.6, 0.6)
             for k in range(int(reach)):
-                up = k / reach
-                shade = int(np.clip(round(2.2 + up * 4.5 + tone), 0, len(BLADE) - 1))
-                image[y - k, int(round(root + lean * up ** 1.6))] = (*BLADE[shade], 255)
-    return image
+                share = k / reach
+                shade = int(np.clip(round(0.6 + share * 6.6 + tone), 0, len(BLADE) - 1))
+                column = int(round(root + lean * share ** 1.6))
+                image[y - k, column], up[y - k, column] = (*BLADE[shade], 255), k
+    return image, up
 
 
-def tufts():
-    """Three groups of five tufts, apart from one another, so each bends on its own."""
-    return {
-        "grass_tuft_a": grass_tuft(121, [(17, 28), (31, 22), (44, 27), (25, 39), (39, 36)]),
-        "grass_tuft_b": grass_tuft(134, [(20, 24), (36, 19), (14, 35), (31, 34), (46, 32)]),
-        "grass_tuft_c": grass_tuft(142, [(15, 30), (28, 26), (45, 22), (37, 38), (23, 41)]),
-    }
+def tuft_sway(solid, up):
+    """Sway by the height above each tuft's own root, no flutter."""
+    sway = spread((TUFT_SWAY * (up / up.max()) ** 1.5)[..., None], solid)[..., 0]
+    return sway, np.zeros(solid.shape)
 
 
 def read(art_root, folder, name):
@@ -179,9 +186,10 @@ def write(art_root):
     for name, (sway, leaf) in STALKS.items():
         rgba = read(art_root, FIELD, name)
         save(FIELD, name, rgba, *stalk_sway(rgba[..., 3] > 250, sway, leaf))
-    for name, rgba in tufts().items():
+    for name, seed in TUFT_SEEDS.items():
+        rgba, up = grass_tuft(seed)
         Image.fromarray(rgba, "RGBA").save(f"{art_root}/{FIELD}/{name}.png")
-        save(FIELD, name, rgba, *stalk_sway(rgba[..., 3] > 0, TUFT_SWAY, 0.0))
+        save(FIELD, name, rgba, *tuft_sway(rgba[..., 3] > 0, up))
     for name, (sway, leaf) in BEDS.items():
         rgba = read(art_root, VILLAGE, name)
         save(VILLAGE, name, rgba, *bed_sway(rgba, sway, leaf))
