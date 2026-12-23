@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura 2026-12-22 (PR #71); started right after the visual pass (Yura). M1 (wind) is built, PR open (2026-12-23). Next M2 (meadow grass), then M3 (water): both are outlines, each detailed with Yura before it starts.
+**Status:** approved by Yura 2026-12-22 (PR #71); started right after the visual pass (Yura). M1 (wind) is built and measured, PR open (2026-12-23; the final runs on d724ac93: PlayMode 58 of 58, the tour 42 of 42, EditMode 4850 of 4851 and one skipped). Next M2 (meadow grass), then M3 (water): both are outlines, each detailed with Yura before it starts.
 
 **Goal:** Grass, trees and water move: a light wind sways every plant, meadow grass parts under whoever walks through it, and ponds ripple.
 
@@ -133,7 +133,7 @@ At strength 1 (`bend` = 2, room for the windy weather) the shift must fit the sp
 
 **Files:** `Content/Locations/Maps/field_map.prefab`, `hub_map.prefab`; tests `Tests/EditMode/Content/ShippedFieldTests.cs`, `LocationMapsTests.cs`.
 
-**Built differently (2026-12-23):** the tufts were to be ordinary `Decor` sprites. Measured so, they were too dear: the brawl's tick frames at 1920×1080 went from 16.19 to 17.07 ms on average, over `FrameCeilingMs` (16.67 ms). They are still painted on `Decor`, but `MapView` takes them off the drawn map and draws them together, in one mesh (`TuftMesh`; `maps.md`, Drawing a map; numbers in `measurements.md`). **Open:** at the milestone's end the brawl at 1920×1080 is still over that ceiling in one of two runs.
+**Built differently (2026-12-23):** the tufts were to be ordinary `Decor` sprites. Measured so, they were too dear: the brawl's tick frames at 1920×1080 went from 16.19 to 17.07 ms on average, over `FrameCeilingMs` (16.67 ms). They are still painted on `Decor`, but `MapView` takes them off the drawn map and draws them together, in one mesh (`TuftMesh`; `maps.md`, Drawing a map; numbers in `measurements.md`). At the milestone's end the brawl at 1920×1080 is under that ceiling, 16.05 and 16.00 ms, since the shadows and health bars stay merged.
 
 - [ ] **Step 1: failing tests:** `ShippedFieldTests.ShippedField_TuftsOnTheFlatGrass`: tufts stand on 12 to 20% of the walkable cells whose ground is plain grass (`grass_a_tile`, `grass_b_tile`, `grass_c_tile`), none on any other ground or on the entry; `ShippedField_DecorShareInRange` counts the decor without the tufts, its bounds unchanged. For the village only the tufts' check: it has no rule for its decor's share.
 - [ ] **Step 2:** Paint them once with a throwaway batchmode script (editor closed, a fixed seed, in loose groups, only on cells without decor), as the field art pass did. No other tile of the maps changes: the test run compares ground, walls and zones with `main`.
@@ -163,11 +163,12 @@ At strength 1 (`bend` = 2, room for the windy weather) the shift must fit the sp
 ## M2: meadow grass (outline)
 
 - First step: `PresentationRig` gets the factories `CreateMapView` and `CreateUnitViewFactory` (deferred by M1's review), so a new constructor parameter changes one place in the tests.
+- Small item: the spawning of enemies stands three times in the PlayMode tests (`MergedDrawTests.Spawn`, `WallDenseFieldTests.SpawnOnScreen`, `ScreenshotTour.SpawnEnemies`); it becomes one method in `GameScenes`.
 - A new `Decor` tile `meadow_grass` is painted for a meadow's cells (in place of the tufts there; neither the decor's nor the tufts' share counts it, and `world-and-locations.md`, the big field, says so). When a map is drawn, each meadow cell becomes a few rows of blades, one behind another (runtime tilemaps, as `GroundBlend` makes them), so a unit stands between the rows: the blades nearer to the viewer cover its feet.
 - What presses the grass is a small texture over the visible part of the map, written once a frame from the feet of the drawn units: which way the blades lean and how far. Pressed grass waits `GrassHoldSeconds`, then rises over `GrassRiseSeconds` (`PresentationConfig`; the mock's values are the start). The shader reads it together with `Wind.hlsl`. Nothing of it reaches the simulation.
 - The blades sort on the units' layer, so they use this same shader and variant (`Pit/Plant`), not one of their own: another shader there breaks the units' batches (M1 Task 2).
 - Loot and lying bodies press the grass down too, so neither is hidden (**[builder]**, to be agreed with Yura).
-- Measured first: the meadow's rows are the most sprites this plan adds; a ceiling for the number of meadow cells on one screen comes out of that measurement. From M1: a sprite among the units' costs about 2 µs of a tick frame (measured at 640×480 only), and the brawl at M1's end stood at 16.61 of 16.67 ms at 1920×1080, so a few dozen blade rows fit on the fullest screen at most (an estimate, from before the shadows and health bars stayed merged on pooled views; the brawl after it is still to be measured, `measurements.md`).
+- Measured first: the meadow's rows are the most sprites this plan adds; a ceiling for the number of meadow cells on one screen comes out of that measurement. From M1: a sprite among the units' costs about 2 µs of a tick frame (measured at 640×480 only), and at M1's end the brawl on the fullest screen stood at 16.02 of 16.67 ms at 1920×1080 against `main` and at 16.43 in the whole suite. So there is room for 0.6 ms at best, about 300 blade rows, and 0.2 ms at worst, about 100 (an estimate). By the field's border take none for granted: the brawl took 16.79 ms there in the whole suite (printed only, no ceiling; `measurements.md`).
 - **To ask before it starts:** where the meadows lie on the field and how large they are; whether loot and bodies press the grass; whether the village gets a small one.
 
 ## M3: water (outline)
