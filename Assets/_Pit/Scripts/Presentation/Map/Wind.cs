@@ -1,12 +1,14 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Pit.Presentation.Map
 {
     /// <summary>
     /// The wind: runs the clock and the gusts' way over the map, and writes them with the config's strength and gust size to
-    /// every material it moves, now the one the plants are drawn with, a copy of the config's
-    /// (<see cref="PresentationConfig.PlantMaterial"/>), so play never changes the asset.
+    /// every material it moves: the one the plants on Walls and Decor share, and one for each sprite drawn many at a time
+    /// (<see cref="CreateMaterial"/>). All are copies of the config's (<see cref="PresentationConfig.PlantMaterial"/>), so play
+    /// never changes the asset.
     /// </summary>
     public sealed class Wind : IDisposable
     {
@@ -14,11 +16,16 @@ namespace Pit.Presentation.Map
         // here and there. PlantShaderTests.AtTheWrap_ThePictureIsTheSame fails when the wrap would show.
         private const double Turn = 0.1;
         private const int Cells = 256;
+        private const string MaskName = "_SwayMask";
 
         private readonly int _strengthId = Shader.PropertyToID("_WindStrength");
         private readonly int _timeId = Shader.PropertyToID("_WindTime");
         private readonly int _flowId = Shader.PropertyToID("_WindFlow");
         private readonly int _gustSizeId = Shader.PropertyToID("_WindGustSize");
+        private readonly int _maskId = Shader.PropertyToID(MaskName);
+        private readonly int _frameId = Shader.PropertyToID("_SpriteFrame");
+        // PlantMaterial first, then what CreateMaterial made and nobody has released.
+        private readonly List<Material> _materials = new List<Material>();
         private readonly PresentationConfig _config;
         private readonly ViewDestroyer _destroyer;
         // Seconds, and tiles to the right; each within its period, so the floats the shader gets stay fine after days.
@@ -30,9 +37,10 @@ namespace Pit.Presentation.Map
             _config = config;
             _destroyer = destroyer;
             PlantMaterial = new Material(config.PlantMaterial);
+            _materials.Add(PlantMaterial);
         }
 
-        /// <summary>What every tilemap with plants on it is drawn with.</summary>
+        /// <summary>What the drawn <c>Walls</c> and <c>Decor</c> share.</summary>
         public Material PlantMaterial { get; }
 
         /// <summary>The seconds after which every sway and flutter is where it was, and the clock starts again.</summary>
@@ -51,13 +59,56 @@ namespace Pit.Presentation.Map
             double step = Math.Min(deltaTime, _config.MaxWindStep);
             _clock = (_clock + step) % ClockPeriod;
             _flow = (_flow + step * _config.GustSpeed) % FlowPeriod;
-            Write(PlantMaterial);
+            foreach (var material in _materials)
+            {
+                Write(material);
+            }
         }
 
-        /// <summary>Destroys the material; the container calls it when the scope goes.</summary>
+        /// <summary>
+        /// A material for a tilemap that holds one sprite only and is drawn in chunks: its tiles share the tilemap's matrix, so
+        /// the shader finds each one's foot from the sprite's size and pivot. The sprite is upright and its whole texture. The
+        /// wind writes to it until <see cref="Release"/>.
+        /// </summary>
+        public Material CreateMaterial(Sprite sprite)
+        {
+            var material = new Material(_config.PlantMaterial) { name = sprite.name };
+            var size = sprite.rect.size / sprite.pixelsPerUnit;
+            var pivot = sprite.pivot / sprite.pixelsPerUnit;
+            material.SetVector(_frameId, new Vector4(size.x, size.y, pivot.x, pivot.y));
+            var textures = new SecondarySpriteTexture[sprite.GetSecondaryTextureCount()];
+            sprite.GetSecondaryTextures(textures);
+            foreach (var texture in textures)
+            {
+                if (texture.name == MaskName)
+                {
+                    material.SetTexture(_maskId, texture.texture);
+                }
+            }
+
+            Write(material);
+            _materials.Add(material);
+            return material;
+        }
+
+        /// <summary>Destroys a material of <see cref="CreateMaterial"/>; nothing when the wind went first.</summary>
+        public void Release(Material material)
+        {
+            if (_materials.Remove(material))
+            {
+                _destroyer.Destroy(material);
+            }
+        }
+
+        /// <summary>Destroys the materials that are left; the container calls it when the scope goes.</summary>
         public void Dispose()
         {
-            _destroyer.Destroy(PlantMaterial);
+            foreach (var material in _materials)
+            {
+                _destroyer.Destroy(material);
+            }
+
+            _materials.Clear();
         }
 
         private void Write(Material material)

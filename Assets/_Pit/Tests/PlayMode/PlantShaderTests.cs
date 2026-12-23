@@ -27,6 +27,8 @@ namespace Pit.Tests.PlayMode
         private const int TexelsPerUnit = 64;
         // Cells between two tiles: their pictures never overlap.
         private const int Apart = 3;
+        // Cells on both axes past any chunk of a tilemap (TilemapRenderer.chunkSize is 32).
+        private const int ChunkApart = 33;
         // Whole screen pixels per texel, with one in the texel's middle that shares no edge with another texel.
         private const float CleanScale = 5f;
         // Texels of the picture around the tiles' feet.
@@ -313,9 +315,7 @@ namespace Pit.Tests.PlayMode
         public IEnumerator AtTheWrap_ThePictureIsTheSame([Values("_WindTime", "_WindFlow")] string wrapped)
         {
             yield return Stand("tree_tile", "birch_tile", "bush_tile");
-            var config = Track(Object.Instantiate(_game.Container.Resolve<PresentationConfig>()));
-            config.WindStrength = 1f;
-            config.MaxWindStep = 1000f;
+            var config = CreateStrongWind();
             using var wind = new Wind(config, new ViewDestroyer());
             // One of the two at a time: the gusts stand, or come to their wrap before the clock comes to its own.
             bool isClock = wrapped == "_WindTime";
@@ -371,6 +371,117 @@ namespace Pit.Tests.PlayMode
             }
         }
 
+        /// <summary>
+        /// The short tufts are drawn many at a time (<see cref="TuftLayers"/>), so the shader finds each one's foot without a
+        /// matrix of its own: tufts of one tile, two side by side and one far off in another chunk, on a map far from the
+        /// origin, look as they do one sprite each, to the pixel.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TuftsDrawnTogether_LookAsOneByOne()
+        {
+            yield return StandTufts();
+            var oneByOne = _tilemap.GetComponent<TilemapRenderer>();
+            var config = CreateStrongWind();
+            using var wind = new Wind(config, new ViewDestroyer());
+            var tufts = new TuftLayers(config, wind);
+            var moved = new int[_cells.Count];
+            try
+            {
+                var together = DrawTogether(tufts);
+                foreach (float scale in new[] { 1f, 1.4f })
+                {
+                    Show(together, false);
+                    oneByOne.enabled = true;
+                    yield return null;
+                    var still = Photograph(_spriteLit, scale);
+                    for (int step = 0; step < 4; step++)
+                    {
+                        wind.Sync(7.3f);
+                        Show(together, false);
+                        oneByOne.enabled = true;
+                        yield return null;
+                        var wanted = Photograph(wind.PlantMaterial, scale);
+                        oneByOne.enabled = false;
+                        Show(together, true);
+                        yield return null;
+                        var drawn = Photograph(wind.PlantMaterial, scale);
+
+                        Assert.That(CountDifferent(wanted, drawn), Is.Zero, $"pixels that differ at {scale}, step {step}");
+                        for (int tile = 0; tile < _cells.Count; tile++)
+                        {
+                            moved[tile] += CountMoved(still, wanted, tile, 0, SizeOf(tile).y);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                tufts.Clear();
+            }
+
+            Assert.That(moved, Has.All.GreaterThan(50), "the wind bends the tufts");
+        }
+
+        /// <summary>Three tufts of one tile on a map far from the origin: one, one far off in another chunk, and one nearer than the first and over it in part.</summary>
+        private IEnumerator StandTufts()
+        {
+            yield return Stand();
+            var tuft = FindTile("grass_tuft_a_tile");
+            Place(tuft);
+            Place(tuft, ChunkApart);
+            _tilemap.SetTile(_cells[0] + Vector3Int.down, tuft);
+            _tilemap.transform.parent.position = new Vector3(-90.25f, 80.5f, 0f);
+            Assert.That(_tilemap.GetComponent<TilemapRenderer>().mode, Is.EqualTo(TilemapRenderer.Mode.Individual), "precondition: as the maps' Decor");
+        }
+
+        /// <summary>The game's config with a full wind that may go any step at once.</summary>
+        private PresentationConfig CreateStrongWind()
+        {
+            var config = Track(Object.Instantiate(_game.Container.Resolve<PresentationConfig>()));
+            config.WindStrength = 1f;
+            config.MaxWindStep = 1000f;
+            return config;
+        }
+
+        /// <summary>A copy of the row's grid whose tufts are drawn together, for the row's camera.</summary>
+        private List<TilemapRenderer> DrawTogether(TuftLayers tufts)
+        {
+            var copy = Track(Object.Instantiate(_tilemap.transform.parent.gameObject));
+            var map = copy.AddComponent<LocationMap>();
+            map.Decor = copy.GetComponentInChildren<Tilemap>();
+            tufts.Draw(map);
+            var layers = ShowToCamera(map);
+            Assert.That(layers, Is.Not.Empty);
+            Assert.That(map.Decor.GetUsedTilesCount(), Is.Zero, "every tuft left Decor");
+            return layers;
+        }
+
+        /// <summary>The map's tilemaps with tufts, seen by the row's camera from here on.</summary>
+        private List<TilemapRenderer> ShowToCamera(LocationMap map)
+        {
+            var layers = new DrawnTufts(map).Tilemaps.Select(tilemap => tilemap.GetComponent<TilemapRenderer>()).ToList();
+            layers.ForEach(layer => layer.gameObject.layer = EmptyLayer);
+            return layers;
+        }
+
+        private void Show(List<TilemapRenderer> layers, bool isShown)
+        {
+            layers.ForEach(layer => layer.enabled = isShown);
+        }
+
+        private int CountDifferent(Picture wanted, Picture drawn)
+        {
+            // Equals: Color's == lets small differences pass.
+            return wanted.Pixels.Where((pixel, i) => !pixel.Equals(drawn.Pixels[i])).Count();
+        }
+
+        private TileBase[] UsedTiles(Tilemap tilemap)
+        {
+            var used = new TileBase[tilemap.GetUsedTilesCount()];
+            tilemap.GetUsedTilesNonAlloc(used);
+            return used;
+        }
+
         /// <summary>The field's tiles of these names in a row, on a tilemap set up as the maps' <c>Walls</c>, and a camera for them.</summary>
         private IEnumerator Stand(params string[] tiles)
         {
@@ -413,11 +524,11 @@ namespace Pit.Tests.PlayMode
             yield return null;
         }
 
-        /// <summary>The tile on the next place of the row.</summary>
-        private void Place(TileBase tile)
+        /// <summary>The tile on the next place of the row, so many cells on each axis from the one before.</summary>
+        private void Place(TileBase tile, int apart = Apart)
         {
             // Along the screen's x: one cell forward on one axis and back on the other.
-            var cell = new Vector3Int(Apart * _cells.Count, -Apart * _cells.Count, 0);
+            var cell = _cells.Count == 0 ? Vector3Int.zero : _cells[^1] + new Vector3Int(apart, -apart, 0);
             _cells.Add(cell);
             _tilemap.SetTile(cell, tile);
         }
@@ -426,9 +537,7 @@ namespace Pit.Tests.PlayMode
         {
             foreach (var tilemap in new[] { _field.Walls, _field.Decor })
             {
-                var used = new TileBase[tilemap.GetUsedTilesCount()];
-                tilemap.GetUsedTilesNonAlloc(used);
-                var found = used.FirstOrDefault(tile => tile.name == name);
+                var found = UsedTiles(tilemap).FirstOrDefault(tile => tile.name == name);
                 if (found != null)
                 {
                     return found;
@@ -518,7 +627,8 @@ namespace Pit.Tests.PlayMode
         {
             for (int i = 0; i < wanted.Pixels.Length; i++)
             {
-                if (drawn.Pixels[i] != wanted.Pixels[i])
+                // Equals: Color's == lets small differences pass.
+                if (!drawn.Pixels[i].Equals(wanted.Pixels[i]))
                 {
                     Assert.Fail($"{what}: pixel {i % wanted.Width}, {i / wanted.Width} is {drawn.Pixels[i]}, wanted {wanted.Pixels[i]}");
                 }

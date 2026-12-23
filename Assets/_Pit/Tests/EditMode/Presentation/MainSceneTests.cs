@@ -391,14 +391,47 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The path line and its goal ring sort on the ground layer above every shipped map's floor and its blends, as the
-        /// loot does, and below the loot, so an item on a path stays seen.
+        /// What lies on the ground layer over a map's floor and its blends, the lowest first, each with the first and the last
+        /// order it uses: the darkness covers the tufts, and a hall's walls hide no path, an item on a path stays seen, and a
+        /// unit's shadow falls on all of it. What gets an order on this layer goes into this list.
         /// </summary>
         [Test]
-        public void PathOrder_AboveBlends_BelowLoot()
+        public void GroundLayerOrders_InSequence_NoneShared()
         {
             var config = new ShippedPresentation().LoadConfig();
-            Assert.That(config.PathOrder, Is.LessThan(config.LootOrder), "below the loot");
+            int tuftTiles = 0;
+            foreach (var asset in new ShippedContent().LoadCatalog().Assets)
+            {
+                if (asset is LocationAsset { Map: { } map })
+                {
+                    var used = new TileBase[map.Decor.GetUsedTilesCount()];
+                    map.Decor.GetUsedTilesNonAlloc(used);
+                    tuftTiles = Math.Max(tuftTiles, used.Count(tile => tile is MapTile { IsTuft: true }));
+                }
+            }
+
+            Assert.That(tuftTiles, Is.GreaterThan(0), "precondition: a shipped map has tufts");
+            var orders = new (string Name, int First, int Last)[]
+            {
+                // One order per tuft tile of the map (TuftLayers).
+                ("tufts", config.TuftOrder, config.TuftOrder + tuftTiles - 1),
+                ("darkness past the map", config.EdgeShadeOrder, config.EdgeShadeOrder),
+                ("a hall's walls", config.EdgeWallsOrder, config.EdgeWallsOrder),
+                ("paths", config.PathOrder, config.PathOrder),
+                ("loot", config.LootOrder, config.LootOrder),
+                ("shadows", config.ShadowOrder, config.ShadowOrder),
+            };
+            for (int i = 1; i < orders.Length; i++)
+            {
+                Assert.That(orders[i].First, Is.GreaterThan(orders[i - 1].Last), $"{orders[i].Name} above {orders[i - 1].Name}");
+            }
+        }
+
+        /// <summary>The path line and its goal ring sort on the ground layer above every shipped map's floor and its blends, as the loot does.</summary>
+        [Test]
+        public void PathOrder_AboveBlends()
+        {
+            var config = new ShippedPresentation().LoadConfig();
             foreach (var asset in new ShippedContent().LoadCatalog().Assets)
             {
                 if (asset is LocationAsset { Map: { } map })
@@ -460,16 +493,13 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The shipped shadow lies on the ground layer above the loot (so above the floor, its blends and the paths too); its
-        /// sprite is the art manifest's, imported as a map sprite: 64 pixels per unit, point filter, no compression, no
-        /// mipmaps, its pivot where the manifest has it.
+        /// The shipped shadow's sprite is the art manifest's, imported as a map sprite: 64 pixels per unit, point filter, no
+        /// compression, no mipmaps, its pivot where the manifest has it.
         /// </summary>
         [Test]
-        public void ShadowLook_AboveLoot_SpriteImported()
+        public void ShadowLook_SpriteImported()
         {
             var config = new ShippedPresentation().LoadConfig();
-            Assert.That(config.ShadowOrder, Is.GreaterThan(config.LootOrder), "above the loot");
-
             AssertManifestSprite(config.ShadowSprite);
             Assert.That(config.ShadowSprite, Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Placeholders/unit_shadow.png")), "the manifest's shadow");
         }

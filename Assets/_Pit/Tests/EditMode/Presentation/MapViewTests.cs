@@ -39,7 +39,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _watched = new WatchedLocation(_sim.World);
             _props = new PropIndex();
-            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), _props, _rig.Wind);
+            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), new TuftLayers(_rig.Config, _rig.Wind), _props, _rig.Wind);
         }
 
         [TearDown]
@@ -244,13 +244,114 @@ namespace Pit.Tests.Presentation
 
             var painted = MaterialOf(Asset(locationKey).Map!.Ground);
             Assert.That(painted, Is.Not.SameAs(_rig.Wind.PlantMaterial));
-            foreach (var renderer in _map.Instance!.GetComponentsInChildren<TilemapRenderer>())
+            var swaying = TuftLayersOf(_map.Instance!);
+            swaying.Add(_map.Instance!.Walls);
+            swaying.Add(_map.Instance.Decor);
+            foreach (var renderer in _map.Instance.GetComponentsInChildren<TilemapRenderer>())
             {
-                // The ground, its blends and a hall's walls: nothing but Walls and Decor sways.
-                if (renderer.gameObject != _map.Instance.Walls.gameObject && renderer.gameObject != _map.Instance.Decor.gameObject)
+                // The ground, its blends and a hall's walls: nothing but Walls, Decor and the tufts taken off it sways.
+                if (!swaying.Contains(renderer.GetComponent<Tilemap>()))
                 {
                     Assert.That(renderer.sharedMaterial, Is.SameAs(painted), renderer.name);
                 }
+            }
+        }
+
+        /// <summary>The thousands of tufts are drawn together, not as a sprite each, on the cells they are painted on.</summary>
+        [TestCase("hub")]
+        [TestCase("field")]
+        public void DrawnMap_TuftsOffDecor_OnTheirCells(string locationKey)
+        {
+            DrawLocation(locationKey);
+
+            var placeholders = new PlaceholderTiles();
+            var prefab = Asset(locationKey).Map!;
+            var painted = placeholders.TuftsOn(prefab).Tufts;
+            Assert.That(painted, Is.Not.Empty, "precondition: tufts are painted");
+            Assert.That(placeholders.TuftsOn(_map.Instance!).Tufts, Is.Empty, "none left on Decor");
+            var layers = TuftLayersOf(_map.Instance!);
+            Assert.That(layers, Has.Count.EqualTo(placeholders.Tufts.Count));
+            int drawn = 0;
+            foreach (var layer in layers)
+            {
+                foreach (var cell in layer.cellBounds.allPositionsWithin)
+                {
+                    var tile = layer.GetTile(cell);
+                    if (tile != null)
+                    {
+                        drawn++;
+                        Assert.That(prefab.Decor.GetTile(cell), Is.SameAs(tile), $"{layer.name} at {cell}");
+                    }
+                }
+            }
+
+            Assert.That(drawn, Is.EqualTo(painted.Count));
+        }
+
+        /// <summary>Past the outline the shade lies over the tufts; Decor's tint there would darken them twice.</summary>
+        [Test]
+        public void DrawnMap_TuftPastTheOutline_NotTinted()
+        {
+            var size = new int2(40, 40);
+            using var maps = new TestMaps();
+            var painted = maps.Create(size);
+            var tuft = maps.CreateTile("tuft_tile", MapLayer.Decor, 64);
+            tuft.IsTuft = true;
+            // The corner cell lies past the field's rounded outline.
+            var corner = Vector3Int.zero;
+            painted.Decor.SetTile(corner, tuft);
+            var location = ScriptableObject.CreateInstance<LocationAsset>();
+            location.name = "field";
+            location.Map = painted;
+            location.Edges = Asset("field").Edges;
+            Assert.That(location.Edges.OutlineOf(size).Distance(new float2(0.5f)), Is.GreaterThan(0f), "precondition");
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            catalog.Assets.Add(location);
+            var view = new MapView(_sim.World, _watched, _rig.Scene, new ContentAssetIndex(catalog), _rig.Destroyer, new MapSurroundings(_rig.Config, new EdgeShade(_rig.Config, _rig.Destroyer), new EdgeWalls(_rig.Config)), new GroundBlend(_rig.Destroyer), new TuftLayers(_rig.Config, _rig.Wind), _props, _rig.Wind);
+            try
+            {
+                SendAndWatch("a", "field");
+                _watched.Refresh();
+                view.Sync();
+
+                var layers = TuftLayersOf(view.Instance!);
+                Assert.That(layers, Has.Count.EqualTo(1));
+                Assert.That(layers[0].GetTile(corner), Is.SameAs(tuft));
+                Assert.That(layers[0].GetColor(corner), Is.EqualTo(Color.white));
+            }
+            finally
+            {
+                view.Dispose();
+                Object.DestroyImmediate(catalog);
+                Object.DestroyImmediate(location);
+            }
+        }
+
+        [Test]
+        public void LocationSwitch_TuftsGo()
+        {
+            var field = SendAndWatch("a", "field");
+            Draw();
+            var first = TuftLayersOf(_map.Instance!);
+            var firstMaterials = first.ConvertAll(MaterialOf);
+            Assert.That(firstMaterials, Is.Not.Empty);
+
+            int materials = 0;
+            for (int visit = 0; visit < 3; visit++)
+            {
+                _sim.Observe(Entity.Null);
+                Draw();
+                if (visit == 0)
+                {
+                    Assert.That(first.TrueForAll(layer => layer == null), Is.True, "the field's tilemaps are destroyed");
+                    Assert.That(firstMaterials.TrueForAll(material => material == null), Is.True, "and their materials");
+                }
+
+                _sim.Observe(field);
+                Draw();
+                int living = Resources.FindObjectsOfTypeAll<Material>().Length;
+                Assert.That(visit == 0 || living == materials, Is.True, $"visit {visit}: {living} materials, {materials} before");
+                materials = living;
             }
         }
 
@@ -270,13 +371,14 @@ namespace Pit.Tests.Presentation
         {
             DrawLocation("field");
 
-            var size = _watched.Size;
+            // The painted map's own: the test content's field is smaller.
+            var painted = Asset("field").Map!.Ground.cellBounds;
             int past = 0;
             foreach (var tilemap in _map.Instance!.GetComponentsInChildren<Tilemap>())
             {
                 foreach (var cell in tilemap.cellBounds.allPositionsWithin)
                 {
-                    bool isPast = cell.x < 0 || cell.y < 0 || cell.x >= size.x || cell.y >= size.y;
+                    bool isPast = cell.x < painted.xMin || cell.y < painted.yMin || cell.x >= painted.xMax || cell.y >= painted.yMax;
                     var sprite = isPast ? tilemap.GetSprite(cell) : null;
                     if (sprite != null && sprite.GetSecondaryTextureCount() > 0)
                     {
@@ -559,6 +661,18 @@ namespace Pit.Tests.Presentation
 
             Draw();
             AssertDrawn(locationKey);
+        }
+
+        private List<Tilemap> TuftLayersOf(LocationMap map)
+        {
+            var layers = new List<Tilemap>(map.GetComponentsInChildren<Tilemap>());
+            layers.RemoveAll(layer =>
+            {
+                var tiles = new TileBase[layer.GetUsedTilesCount()];
+                layer.GetUsedTilesNonAlloc(tiles);
+                return !System.Array.Exists(tiles, tile => tile is MapTile { IsTuft: true });
+            });
+            return layers;
         }
 
         private Material MaterialOf(Tilemap tilemap)

@@ -115,6 +115,7 @@ namespace Pit.Tests.Support
             Config.PropFadeScreenMargin = 1f;
             // An asset, so not destroyed with the rig.
             Config.PlantMaterial = AssetDatabase.LoadAssetAtPath<Material>(PlantMaterialPath);
+            Config.TuftOrder = -5;
             Config.WindStrength = 0.4f;
             Config.GustSpeed = 0.6f;
             Config.GustSize = new Vector2(1.5f, 1f);
@@ -313,7 +314,7 @@ namespace Pit.Tests.Support
         public HubPointer CreateHubPointer(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection)
         {
             var props = new PropIndex();
-            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls(Config)), new GroundBlend(Destroyer), props, Wind);
+            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls(Config)), new GroundBlend(Destroyer), new TuftLayers(Config, Wind), props, Wind);
             return new HubPointer(Scene, watched, props, Looks, CreateHubWalkers(sim, watched, map, CreateRoster(sim, clock), projection));
         }
 

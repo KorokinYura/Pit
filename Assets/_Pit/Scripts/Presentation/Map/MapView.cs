@@ -17,7 +17,8 @@ namespace Pit.Presentation.Map
     /// the shared <see cref="PropIndex"/> (in the view root's space), which the fade, the hover and the pointer read.
     /// The drawn instance's Zones tilemap renderer is disabled, so spawn zones are never drawn in play, and its blending ground
     /// tiles (those with a blend set, see maps.md) blend into the grass (<see cref="GroundBlend"/>, built once per drawn map, its runtime tiles destroyed with the map).
-    /// Its Walls and Decor are drawn with the <see cref="Wind"/>'s material, so their plants sway.
+    /// Its Walls and Decor are drawn with the <see cref="Wind"/>'s material, so their plants sway; Decor's short tufts of grass are
+    /// drawn together, on tilemaps of their own (<see cref="TuftLayers"/>).
     /// Without the content singleton the watched location freezes and the map stays as drawn.
     /// </summary>
     public sealed class MapView : IDisposable
@@ -28,11 +29,12 @@ namespace Pit.Presentation.Map
         private readonly ViewDestroyer _destroyer;
         private readonly MapSurroundings _surroundings;
         private readonly GroundBlend _blend;
+        private readonly TuftLayers _tufts;
         private readonly PropIndex _props;
         private readonly Wind _wind;
         private readonly EntityQuery _contentQuery;
 
-        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer, MapSurroundings surroundings, GroundBlend blend, PropIndex props, Wind wind)
+        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer, MapSurroundings surroundings, GroundBlend blend, TuftLayers tufts, PropIndex props, Wind wind)
         {
             _watched = watched;
             _scene = scene;
@@ -40,6 +42,7 @@ namespace Pit.Presentation.Map
             _destroyer = destroyer;
             _surroundings = surroundings;
             _blend = blend;
+            _tufts = tufts;
             _props = props;
             _wind = wind;
             // Owned by the world and disposed with it.
@@ -69,6 +72,8 @@ namespace Pit.Presentation.Map
                 HideZones(Instance);
                 Sway(Instance.Walls);
                 Sway(Instance.Decor);
+                // Before the surroundings: the tufts lie under the shade past the outline, which darkens them already, so they must not get Decor's tint too.
+                _tufts.Draw(Instance);
                 // Before the blend, so the ground past the map blends into the map's.
                 _surroundings.Draw(Instance, asset);
                 _blend.Draw(Instance);
@@ -112,6 +117,7 @@ namespace Pit.Presentation.Map
             Instance = null;
             _surroundings.Clear();
             _blend.Clear();
+            _tufts.Clear();
             _props.Clear();
         }
     }

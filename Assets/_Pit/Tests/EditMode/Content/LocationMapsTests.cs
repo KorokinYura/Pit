@@ -680,6 +680,61 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>The short tufts that sway stand on the village's plain grass too, and not where a walker stands or the camera starts.</summary>
+        [Test]
+        public void Hub_TuftsOnTheFlatGrass()
+        {
+            var hub = HubAsset();
+            var (tufts, misplaced, plainCells) = _placeholders.TuftsOn(hub.Map!);
+            var entry = (int2)math.floor(hub.EntryPosition);
+
+            Assert.That((float)tufts.Count / plainCells, Is.InRange(PlaceholderTiles.LeastTuftShare, PlaceholderTiles.MostTuftShare), "tufts per cell of walkable plain grass");
+            Assert.That(misplaced, Is.Empty, "tufts on other ground, beside bare ground or under a wall");
+            Assert.That(tufts.Where(cell => hub.Map!.Zones.HasTile(cell)), Is.Empty, "tufts on a walk spot");
+            Assert.That(tufts, Has.No.Member(new Vector3Int(entry.x, entry.y, 0)), "a tuft on the entry");
+        }
+
+        /// <summary>What the two maps' tuft tests go by: a tuft put beside a road, at a side or only at a corner, is found.</summary>
+        [Test]
+        public void TuftBesideARoad_IsMisplaced([Values("road_tile", "dirt_tile", "worn_grass_tile", "cobble_tile")] string bare, [Values(0, 1)] int up)
+        {
+            using var maps = new TestMaps();
+            var map = maps.CreateEmpty();
+            var grass = maps.CreateTile("grass_a_tile", MapLayer.Ground);
+            for (int i = 0; i < 25; i++)
+            {
+                maps.Paint(map.Ground, new int2(i % 5, i / 5), grass);
+            }
+
+            var tuft = maps.CreateTile("grass_tuft_a_tile", MapLayer.Decor);
+            maps.Paint(map.Decor, new int2(1, 1), tuft);
+            maps.Paint(map.Decor, new int2(4, 4), tuft);
+            Assert.That(_placeholders.TuftsOn(map).Misplaced, Is.Empty, "precondition: on plain grass");
+
+            maps.Paint(map.Ground, new int2(2, 1 + up), maps.CreateTile(bare, MapLayer.Ground));
+
+            Assert.That(_placeholders.TuftsOn(map).Misplaced, Is.EqualTo(new[] { new Vector3Int(1, 1, 0) }));
+        }
+
+        /// <summary>Play draws the flagged tiles together (TuftLayers), which works only for a sprite that is a whole, unturned texture with a full rectangle's mesh.</summary>
+        [Test]
+        public void TuftTiles_Flagged_AndDrawableTogether()
+        {
+            var flagged = AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(tile => tile.IsTuft).ToList();
+
+            Assert.That(flagged.Select(tile => tile.name), Is.EquivalentTo(_placeholders.Tufts));
+            foreach (var tile in flagged)
+            {
+                Assert.That(tile.Layer, Is.EqualTo(MapLayer.Decor), tile.name);
+                Assert.That(tile.transform, Is.EqualTo(Matrix4x4.identity), tile.name);
+                Assert.That(tile.sprite.packed, Is.False, $"{tile.name}: in no atlas");
+                Assert.That(tile.sprite.vertices, Has.Length.EqualTo(4), $"{tile.name}: a full rectangle");
+                Assert.That((Vector2)tile.sprite.bounds.size, Is.EqualTo(tile.sprite.rect.size / tile.sprite.pixelsPerUnit), tile.name);
+            }
+        }
+
         /// <summary>
         /// Each building of the Village palette, laid out whole (a group of touching Walls cells): a strip on every cell of
         /// its two front edges (from its lowest cell along x and along y), a sprite-less block on every other cell of its

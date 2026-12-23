@@ -1,8 +1,10 @@
 using System.Reflection;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
 using Pit.Tests.Support;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools.Constraints;
 // Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
@@ -141,18 +143,61 @@ namespace Pit.Tests.Presentation
         [Test]
         public void SteadyFrame_NoAllocation()
         {
+            var material = _wind.CreateMaterial(AssetDatabase.LoadAssetAtPath<MapTile>(PlaceholderTiles.Folder + "grass_tuft_a_tile.asset").sprite);
             _wind.Sync(FrameSeconds);
 
             Assert.That(() => _wind.Sync(FrameSeconds), Is.Not.AllocatingGCMemory());
+            Assert.That(material.GetFloat("_WindTime"), Is.EqualTo(Clock), "with a second material");
         }
 
         [Test]
         public void Dispose_DestroysIt()
         {
+            var material = _wind.CreateMaterial(AssetDatabase.LoadAssetAtPath<MapTile>(PlaceholderTiles.Folder + "grass_tuft_a_tile.asset").sprite);
+
             _wind.Dispose();
 
             Assert.That(_wind.PlantMaterial == null, Is.True);
+            Assert.That(material == null, Is.True, "what nobody released goes too");
+            Assert.DoesNotThrow(() => _wind.Release(material), "the map view may go after the wind");
             Assert.That(_config.PlantMaterial != null, Is.True, "the asset stays");
+        }
+
+        /// <summary>For a tilemap of one sprite, drawn in chunks: the shader needs the sprite's mask, size and pivot from the material.</summary>
+        [Test]
+        public void CreateMaterial_KnowsItsSprite()
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<MapTile>(PlaceholderTiles.Folder + "grass_tuft_a_tile.asset").sprite;
+            var material = _wind.CreateMaterial(sprite);
+
+            Assert.That(material.shader, Is.SameAs(_config.PlantMaterial.shader));
+            Assert.That(material.GetTexture("_SwayMask"), Is.Not.Null);
+            Assert.That(material.GetTexture("_SwayMask").name, Is.EqualTo("grass_tuft_a_sway"));
+            // 64×44 pixels at 64 per unit, the pivot in the middle, 16 above the bottom.
+            Assert.That(Vector4.Distance(material.GetVector("_SpriteFrame"), new Vector4(1f, 0.6875f, 0.5f, 0.25f)), Is.LessThan(Tolerance));
+            Assert.That(_wind.PlantMaterial.GetVector("_SpriteFrame"), Is.EqualTo(Vector4.zero), "the plants on Walls and Decor have a matrix each");
+        }
+
+        [Test]
+        public void CreatedMaterial_BlownAsThePlants_UntilReleased()
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<MapTile>(PlaceholderTiles.Folder + "grass_tuft_a_tile.asset").sprite;
+            _wind.Sync(0.05f);
+            var material = _wind.CreateMaterial(sprite);
+            foreach (string value in new[] { "_WindStrength", "_WindTime", "_WindFlow" })
+            {
+                Assert.That(material.GetFloat(value), Is.EqualTo(_wind.PlantMaterial.GetFloat(value)), $"{value} at once");
+            }
+
+            _wind.Sync(0.03f);
+            Assert.That(material.GetFloat("_WindTime"), Is.EqualTo(0.08f).Within(Tolerance));
+            Assert.That(material.GetFloat("_WindFlow"), Is.EqualTo(Flow));
+            Assert.That(material.GetVector("_WindGustSize"), Is.EqualTo(_wind.PlantMaterial.GetVector("_WindGustSize")));
+
+            _wind.Release(material);
+            Assert.That(material == null, Is.True, "destroyed");
+            Assert.DoesNotThrow(() => _wind.Sync(0.03f), "no longer written to");
+            Assert.That(_wind.PlantMaterial != null, Is.True);
         }
 
         private void Validate()

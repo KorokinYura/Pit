@@ -41,3 +41,4 @@ MonoBehaviour:
   Building: 0
   HoverSprite: {fileID: 0}
   IsWalkSpot: 0
+  IsTuft: 1
