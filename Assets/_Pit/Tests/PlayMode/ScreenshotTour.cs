@@ -201,11 +201,7 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             var hero = Selected();
             var (active, passive) = TeachUnusableSkills(hero);
-            yield return OpenByKey(Key.K);
-            // The window reads the gear when it opens, the bar only when the roster walks (a tick), so wait for one.
-            yield return _game.NextTick();
-            yield return Frames(3);
-            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+            yield return OpenSkills(hero);
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
             var bar = Object.FindAnyObjectByType<BottomBarView>();
 
@@ -235,10 +231,7 @@ namespace Pit.Tests.PlayMode
             yield return StartInField();
             var hero = Selected();
             var (skill, isPassive) = RaiseFirstLevelledSkill(hero);
-            yield return OpenByKey(Key.K);
-            yield return _game.NextTick();
-            yield return Frames(3);
-            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+            yield return OpenSkills(hero);
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
 
             Click(view.Tabs[(int)SkillTab.Learn]);
@@ -928,10 +921,7 @@ namespace Pit.Tests.PlayMode
             var hero = Selected();
             BecomeArcher(hero);
             var (shot, _) = BurstingShot();
-            yield return OpenByKey(Key.K);
-            yield return _game.NextTick();
-            yield return Frames(3);
-            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+            yield return OpenSkills(hero);
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
             yield return Hover(SlotOf(view.ActiveGrid, shot));
             Assert.That(_game.Container.Resolve<Tooltip>().Description.GetParsedText(), Does.Contain("Hits every enemy within "), "the upgrade is counted in");
@@ -1024,10 +1014,7 @@ namespace Pit.Tests.PlayMode
             var hero = Selected();
             BecomeArcher(hero);
             var (usable, unusable) = ShotsOf(hero);
-            yield return OpenByKey(Key.K);
-            yield return _game.NextTick();
-            yield return Frames(3);
-            Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
+            yield return OpenSkills(hero);
             var view = _game.Container.Resolve<WindowStack>().Layer.GetComponentInChildren<SkillsView>();
             var lit = SlotOf(view.ActiveGrid, usable);
             var dimmed = SlotOf(view.ActiveGrid, unusable);
@@ -2813,6 +2800,7 @@ namespace Pit.Tests.PlayMode
         private IEnumerator OpenSkills(Entity hero)
         {
             yield return OpenByKey(Key.K);
+            // The window reads the gear when it opens, the bar only when the roster walks (a tick), so wait for one.
             yield return _game.NextTick();
             yield return Frames(3);
             Assert.That(_game.Container.Resolve<WindowStack>().IsOpen(WindowId.Skills, hero), Is.True, "the skills window is open");
