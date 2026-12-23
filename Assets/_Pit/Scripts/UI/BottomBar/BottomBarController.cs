@@ -122,6 +122,7 @@ namespace Pit.UI.BottomBar
             _reader.Read();
             StopLostAim();
             _view.Draw(_reader.Snapshot, Page, PageCount);
+            _view.ShowAimed(FindAimed());
             _view.ShowWindowButtons(CanOpen(WindowId.Inventory), CanOpen(WindowId.Stats), CanOpen(WindowId.Skills));
             _view.Animate(unscaledTime);
             ShowRejection();
@@ -206,6 +207,14 @@ namespace Pit.UI.BottomBar
             {
                 SayLine(Mana.NotEnough);
             }
+        }
+
+        /// <summary>The place of the aimed slot; null when nothing is aimed or its slot is on another page.</summary>
+        private int? FindAimed()
+        {
+            int place = _aiming.Slot - _view.SlotIndex(Page, 0);
+            bool isOnPage = place >= 0 && place < SlotsPerPage;
+            return isOnPage && _aiming.IsAt(Shown.Character, _aiming.Slot) ? place : null;
         }
 
         private void ReadKeys()
