@@ -33,7 +33,7 @@ namespace Pit.Sim.Combat
     public struct Swing : IComponentData, IEnableableComponent
     {
         public ContentId SkillId;
-        /// <summary>The chosen target of the intent; Self and Group skills ignore it.</summary>
+        /// <summary>The chosen target of the intent; Self and Group skills ignore it, and EnemiesAround only turns the user to it.</summary>
         public Entity Target;
         /// <summary>The consumable used up at the start; none for a plain skill.</summary>
         public ContentId ItemId;

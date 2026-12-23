@@ -474,13 +474,14 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// What a level gives, a line each: that it is a shot, damage, heal, mana restore, effect (at the level's strength), reach,
-        /// then for a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's modifiers.
+        /// What a level gives, a line each: that it is a shot, whom an area hits, damage, heal, mana restore, effect (at the
+        /// level's strength), reach, then for a toggle how it works and what it drains, else what a use costs and its cooldown,
+        /// then a passive's modifiers.
         /// </summary>
         /// <param name="isUse">A consumable's use: no damage and no reach.</param>
         /// <param name="isWhole">
-        /// With what no level changes: that it is a shot, the range or radius, that a toggle stays on, and an effect's duration
-        /// and chance. False for a next level's lines.
+        /// With what no level changes: that it is a shot, an area, the range or radius, that a toggle stays on, and an effect's
+        /// duration and chance. False for a next level's lines.
         /// </param>
         /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
@@ -490,6 +491,11 @@ namespace Pit.UI.Common
             if (isWhole && !isUse && skill.IsShot)
             {
                 NewLine().Append("Shoots an arrow");
+            }
+
+            if (isWhole && !isUse)
+            {
+                AppendArea(ref skill);
             }
 
             if (!isUse && level.Damages)
@@ -688,9 +694,30 @@ namespace Pit.UI.Common
                 return;
             }
 
-            NewLine().Append(skill.Target == SkillTarget.Group ? "Radius " : "Range ");
+            NewLine().Append(skill.Target == SkillTarget.Group || skill.Target == SkillTarget.EnemiesAround ? "Radius " : "Range ");
             float range = _combat.ReachOf(ref skill, new StatBlock { ShotRange = shotRange }).Range;
             default(NumberText).AppendTenths(_text, (long)math.round(range * 10f));
+        }
+
+        /// <summary>
+        /// "Hits every enemy around" or "Hits every enemy within 1.5 of the target", and "Up to 5 targets" with a cap; nothing
+        /// for a skill without an area.
+        /// </summary>
+        private void AppendArea(ref SkillBlob skill)
+        {
+            if (skill.Target == SkillTarget.EnemiesAround)
+            {
+                NewLine().Append("Hits every enemy around");
+            }
+            else if (skill.AreaRadius > 0f)
+            {
+                default(NumberText).AppendTenths(NewLine().Append("Hits every enemy within "), (long)math.round(skill.AreaRadius * 10f)).Append(" of the target");
+            }
+
+            if (skill.MaxTargets > 0)
+            {
+                default(NumberText).AppendWhole(NewLine().Append("Up to "), skill.MaxTargets).Append(" targets");
+            }
         }
 
         /// <summary>Ticks as seconds with at most one decimal: "15 s", "2.5 s".</summary>

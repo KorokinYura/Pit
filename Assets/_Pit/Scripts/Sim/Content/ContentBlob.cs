@@ -334,6 +334,10 @@ namespace Pit.Sim.Content
         public int ImpactTicks;
         /// <summary>Tiles a second its projectile flies at; 0: none, the hit lands at the impact.</summary>
         public float ProjectileSpeed;
+        /// <summary>On an Enemy skill: tiles from the point of the hit to a body's edge within which every enemy is hit; 0: no area.</summary>
+        public float AreaRadius;
+        /// <summary>The most enemies one area hits, the nearest first; 0: no cap.</summary>
+        public int MaxTargets;
         public ContentId EffectId;
         public int EffectChancePermille;
         /// <summary>
@@ -364,6 +368,12 @@ namespace Pit.Sim.Content
 
         /// <summary>Its hit flies to the target as a projectile (Pit.Sim.Combat.Projectile) instead of landing at the impact.</summary>
         public bool IsShot => ProjectileSpeed > 0f;
+
+        /// <summary>Its hit, landing at the impact, also lands on the enemies around its target; a shot's doesn't.</summary>
+        public bool HitsAroundTarget => AreaRadius > 0f && !IsShot;
+
+        /// <summary>An attack: its hit lands on enemies of the user, on one it names or on every one around it.</summary>
+        public bool IsUsedOnEnemies => Target == SkillTarget.Enemy || Target == SkillTarget.EnemiesAround;
 
         /// <summary>Restores HP on every level: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => Levels[0].Heals;

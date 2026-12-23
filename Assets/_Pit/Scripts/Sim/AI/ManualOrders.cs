@@ -125,7 +125,7 @@ namespace Pit.Sim.AI
 
             // Only the blocked line and the exclusive buffs are worded here; any other refusal is left to the swing start.
             int level = context.Levels.LevelOfUse(character, ref skill, order.UseItemId, ref context.Content.Value);
-            var start = context.Hits.CollectStartTargets(character, target, ref skill, level, context.Content, context.Combat, context.Line, ref context.HitTargets);
+            var start = context.Hits.CollectStartTargets(character, target, ref skill, level, context.Content, context.Combat, context.Line, context.Sensor, ref context.HitTargets);
             if (start == SkillUseResult.StrongerEffectActive || start == SkillUseResult.NoClearLine)
             {
                 context.RefuseUse(character, start == SkillUseResult.NoClearLine ? HandUseRefusal.NoClearLine : HandUseRefusal.StrongerEffect);

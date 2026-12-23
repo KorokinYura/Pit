@@ -3,11 +3,14 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
 using Pit.Sim.Locations;
+using Pit.Sim.Movement;
+using Pit.Sim.Physics;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 using Unity.Physics;
 using Unity.Transforms;
 
@@ -24,6 +27,8 @@ namespace Pit.Sim.Combat
     /// of the skill's Kind). The level's values are the swing's (Swing.Level, fixed at its start), so a raise mid-swing
     /// changes nothing until the next swing. A swing of a dead or removed unit never lands: Dead units are skipped and Swing
     /// leaves with the unit.
+    /// An area hit (EnemiesAround, or an AreaRadius around the target) lands on each of its enemies with rolls of its own, in
+    /// the order SkillHits gives them, and raises one AreaHitEvent, around the user also when nobody is left there.
     /// A shot (a skill with a ProjectileSpeed) requests nothing here: for each target a Projectile leaves from the user's
     /// position with its stats and crit of now, and ProjectileFlightSystem lands the hit when it arrives.
     /// </summary>
@@ -38,6 +43,7 @@ namespace Pit.Sim.Combat
         private ComponentLookup<LocalTransform> _transforms;
         private ComponentLookup<Swing> _swings;
         private EntityArchetype _projectileArchetype;
+        private EntityArchetype _areaArchetype;
         private SkillHits _hits;
 
         [BurstCompile]
@@ -53,6 +59,8 @@ namespace Pit.Sim.Combat
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<SimRandom>();
+            state.RequireForUpdate<PhysicsWorldSingleton>();
+            state.RequireForUpdate<MovementRules>();
 
             _persistentIds = state.GetComponentLookup<PersistentId>(true);
             _finalStats = state.GetComponentLookup<FinalStats>(true);
@@ -68,13 +76,16 @@ namespace Pit.Sim.Combat
                 ComponentType.ReadWrite<LocationId>(),
             };
             _projectileArchetype = state.EntityManager.CreateArchetype(projectile);
+            Span<ComponentType> area = stackalloc ComponentType[] { ComponentType.ReadWrite<AreaHitEvent>(), ComponentType.ReadWrite<SimEvent>() };
+            _areaArchetype = state.EntityManager.CreateArchetype(area);
             _hits = new SkillHits(ref state);
         }
 
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            // Main-thread reads of stats and bodies; the previous tick's stat recalculation job must be done.
+            // Main-thread reads of stats, bodies and the previous tick's physics world; the previous tick's stat recalculation
+            // job must be done.
             state.CompleteDependency();
             _persistentIds.Update(ref state);
             _finalStats.Update(ref state);
@@ -86,6 +97,13 @@ namespace Pit.Sim.Combat
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             ref var random = ref SystemAPI.GetSingletonRW<SimRandom>().ValueRW;
+            var sensor = new UnitSensor(
+                SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld,
+                SystemAPI.GetSingleton<MovementRules>().SensorMargin,
+                _persistentIds,
+                SystemAPI.GetComponentLookup<Dead>(true),
+                SystemAPI.GetComponentLookup<BodyRadius>(true),
+                _transforms);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var targets = new NativeList<Entity>(8, Allocator.Temp);
 
@@ -104,7 +122,7 @@ namespace Pit.Sim.Combat
             for (int i = 0; i < due.Length; i++)
             {
                 var user = due[i];
-                Land(user, _swings[user], tick, content, rules, ref random, ref targets, ref commands);
+                Land(user, _swings[user], tick, content, rules, sensor, ref random, ref targets, ref commands);
                 _swings.SetComponentEnabled(user, false);
             }
 
@@ -115,7 +133,7 @@ namespace Pit.Sim.Combat
             commands.Dispose();
         }
 
-        private void Land(Entity user, in Swing swing, uint tick, BlobAssetReference<ContentBlob> content, in CombatRules rules, ref SimRandom random, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
+        private void Land(Entity user, in Swing swing, uint tick, BlobAssetReference<ContentBlob> content, in CombatRules rules, UnitSensor sensor, ref SimRandom random, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
         {
             int skillIndex = content.Value.FindSkill(swing.SkillId);
             if (skillIndex < 0)
@@ -124,9 +142,20 @@ namespace Pit.Sim.Combat
             }
 
             ref var skill = ref content.Value.Skills[skillIndex];
-            if (_hits.CollectTargets(user, swing.Target, ref skill, rules, ref targets) != SkillUseResult.Used)
+            var result = _hits.CollectTargets(user, swing.Target, ref skill, rules, sensor, ref targets);
+            if (skill.Target == SkillTarget.EnemiesAround)
+            {
+                RaiseArea(user, user, skill.Id, ref commands);
+            }
+
+            if (result != SkillUseResult.Used)
             {
                 return;
+            }
+
+            if (skill.HitsAroundTarget)
+            {
+                RaiseArea(user, swing.Target, skill.Id, ref commands);
             }
 
             var origin = new HitOrigin { User = user, Credited = user, Level = swing.Level, Stats = _finalStats[user].Value };
@@ -142,6 +171,20 @@ namespace Pit.Sim.Combat
                     _hits.Request(origin, targets[i], ref skill, rules, ref random, ref commands);
                 }
             }
+        }
+
+        /// <summary>The event of one round area with this unit in its middle.</summary>
+        private void RaiseArea(Entity user, Entity middle, ContentId skillId, ref EntityCommandBuffer commands)
+        {
+            var area = commands.CreateEntity(_areaArchetype);
+            commands.SetComponent(area, new AreaHitEvent
+            {
+                Source = user,
+                SkillId = skillId,
+                LocationIndex = _hits.LocationOf(user),
+                Position = _transforms[middle].Position.xy,
+                Direction = float2.zero,
+            });
         }
 
         /// <summary>A projectile from the user's position after one target, with what the use counts with now.</summary>

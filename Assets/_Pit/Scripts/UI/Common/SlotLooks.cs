@@ -31,7 +31,7 @@ namespace Pit.UI.Common
 
             return asset.Target switch
             {
-                SkillTarget.Enemy => SkillRole.Attack,
+                SkillTarget.Enemy or SkillTarget.EnemiesAround => SkillRole.Attack,
                 SkillTarget.Ally => SkillRole.Support,
                 _ => SkillRole.Buff,
             };

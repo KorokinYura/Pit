@@ -16,8 +16,9 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// The skill rules that starting a swing and landing it share: which units a skill reaches (self, an enemy or ally
-    /// alive in the user's location and in reach, or the user's group in its location and in range), and the damage, heal,
-    /// mana and effect requests of one target. A system creates it in OnCreate and updates it at the start of every OnUpdate.
+    /// alive in the user's location and in reach, with the enemies around it for a skill with an area, every enemy around the
+    /// user, or the user's group in its location and in range), and the damage, heal, mana and effect requests of one target.
+    /// A system creates it in OnCreate and updates it at the start of every OnUpdate.
     /// Rules callers rely on: a Group skill always reaches its user, and of the user's group only the members alive in its
     /// location whose bodies' edges are within the skill's Range of the user's (only the user for a unit without a group);
     /// an Ally skill may target the user itself.
@@ -82,8 +83,9 @@ namespace Pit.Sim.Combat
         /// <summary>
         /// Fills <paramref name="targets"/> for the skill; returns Used when there is at least one valid target in range. The
         /// impact's check: it asks for no clear line, so a target that stepped behind a tree during the swing is still shot.
+        /// EnemiesAround ignores the chosen target and is OutOfRange with nobody around. A shot reaches its target alone.
         /// </summary>
-        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, ref SkillBlob skill, in CombatRules rules, ref NativeList<Entity> targets)
+        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, ref SkillBlob skill, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
         {
             targets.Clear();
             switch (skill.Target)
@@ -98,7 +100,18 @@ namespace Pit.Sim.Combat
 
                 case SkillTarget.Enemy:
                 case SkillTarget.Ally:
-                    return CollectChosenTarget(user, chosenTarget, ref skill, rules.ReachOf(ref skill, _finalStats[user].Value), ref targets);
+                    var result = CollectChosenTarget(user, chosenTarget, ref skill, rules.ReachOf(ref skill, _finalStats[user].Value), ref targets);
+                    if (result == SkillUseResult.Used && skill.HitsAroundTarget)
+                    {
+                        var center = new UnitBody(_transforms[chosenTarget].Position.xy, 0f);
+                        CollectOpponents(center, _teams[user].Value, skill.AreaRadius, skill.MaxTargets, chosenTarget, sensor, ref targets);
+                    }
+
+                    return result;
+
+                case SkillTarget.EnemiesAround:
+                    CollectOpponents(Body(user), _teams[user].Value, rules.ReachOf(ref skill, _finalStats[user].Value).Range, skill.MaxTargets, Entity.Null, sensor, ref targets);
+                    return targets.Length > 0 ? SkillUseResult.Used : SkillUseResult.OutOfRange;
 
                 default:
                     return SkillUseResult.InvalidTarget;
@@ -112,9 +125,9 @@ namespace Pit.Sim.Combat
         /// take it, each holding a higher level of its effect or of the effect's group. Used when at least one would: the
         /// others keep theirs (ApplyEffectSystem drops theirs).
         /// </summary>
-        public SkillUseResult CollectStartTargets(Entity user, Entity chosenTarget, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content, in CombatRules rules, in ShotLine line, ref NativeList<Entity> targets)
+        public SkillUseResult CollectStartTargets(Entity user, Entity chosenTarget, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content, in CombatRules rules, in ShotLine line, UnitSensor sensor, ref NativeList<Entity> targets)
         {
-            var result = CollectTargets(user, chosenTarget, ref skill, rules, ref targets);
+            var result = CollectTargets(user, chosenTarget, ref skill, rules, sensor, ref targets);
             if (result == SkillUseResult.Used && skill.IsShot && !rules.ReachOf(ref skill, _finalStats[user].Value).Covers(Body(user), Body(chosenTarget), line))
             {
                 targets.Clear();
@@ -136,6 +149,38 @@ namespace Pit.Sim.Combat
             }
 
             return SkillUseResult.StrongerEffectActive;
+        }
+
+        /// <summary>
+        /// Every living opponent of the team whose edge is within <paramref name="radius"/> of the point, nearest first (ties by
+        /// PersistentId), at most <paramref name="maxTargets"/> of them unless it is 0; walls don't matter. It asks for a team,
+        /// not for a user, who may be gone. Clears <paramref name="targets"/> first.
+        /// </summary>
+        public void CollectArea(float2 center, TeamKind userTeam, float radius, int maxTargets, UnitSensor sensor, ref NativeList<Entity> targets)
+        {
+            CollectOpponents(new UnitBody(center, 0f), userTeam, radius, maxTargets, Entity.Null, sensor, ref targets);
+        }
+
+        /// <summary>
+        /// The opponents within an edge distance of the body, nearest first, after <paramref name="first"/> (the target of an
+        /// area around it, always hit; Entity.Null for none), cut at the cap when it is above 0.
+        /// </summary>
+        private void CollectOpponents(in UnitBody origin, TeamKind userTeam, float maxEdgeDistance, int maxTargets, Entity first, UnitSensor sensor, ref NativeList<Entity> targets)
+        {
+            targets.Clear();
+            if (first != Entity.Null)
+            {
+                targets.Add(first);
+            }
+
+            var found = new NativeList<SensedUnit>(16, Allocator.Temp);
+            sensor.CollectNearestFirst(origin, maxEdgeDistance, default(CollisionLayers).OpponentsOf(userTeam), first, ref found);
+            for (int i = 0; i < found.Length && (maxTargets == 0 || targets.Length < maxTargets); i++)
+            {
+                targets.Add(found[i].Unit);
+            }
+
+            found.Dispose();
         }
 
         /// <summary>

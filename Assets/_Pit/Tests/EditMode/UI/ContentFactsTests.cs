@@ -104,6 +104,17 @@ namespace Pit.Tests.UI
             Assert.That(_facts.Skill(Id("nothing"), 1, shotRange: 10), Is.Empty);
         }
 
+        /// <summary>An area skill says whom it hits, how far and, with a cap, how many; the next level's lines don't, as no level changes them.</summary>
+        [Test]
+        public void Area_Tooltip()
+        {
+            AssertLines(_facts.Skill(Id(AreaContent.Spin)), "Hits every enemy around", "Damage 100% of physical attack", "Radius 1", "Cooldown 1 s");
+            AssertLines(_facts.Skill(Id(AreaContent.Blast)), "Hits every enemy within 1 of the target", "Damage 100% of physical attack", "Range 3", "Cooldown 1 s");
+            AssertLines(_facts.Skill(Id("great_spin")), "Hits every enemy around", "Up to 5 targets", "Damage 80% of physical attack", "Radius 1.5", "Cooldown 8 s");
+            AssertLines(_facts.Skill(Id("great_blast")), "Hits every enemy within 1.5 of the target", "Up to 5 targets", "Damage 80% of physical attack", "Range 3", "Cooldown 8 s");
+            AssertLines(_facts.NextLevel(Id("great_spin"), 1), "Next level:", "Damage 95% of physical attack");
+        }
+
         /// <summary>A range with a bonus is written from the content of the last read, and once; without the content the skill's own range is said.</summary>
         [Test]
         public void Shot_RangeWithBonus_FollowsTheContent()
@@ -585,6 +596,18 @@ namespace Pit.Tests.UI
                 ProjectileSpeed = 12f,
                 Raises = { new SkillLevelDefinition { CooldownTicks = 80, ManaCost = 10, DamagePercent = 440 } },
             });
+            new AreaContent().Add(content);
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "great_spin",
+                Target = SkillTarget.EnemiesAround,
+                Range = 1.5f,
+                MaxTargets = 5,
+                CooldownTicks = 80,
+                DamagePercent = 80,
+                Raises = { new SkillLevelDefinition { CooldownTicks = 80, DamagePercent = 95 } },
+            });
+            content.Skills.Add(new SkillDefinition { Key = "great_blast", Target = SkillTarget.Enemy, Range = 3f, AreaRadius = 1.5f, MaxTargets = 5, CooldownTicks = 80, DamagePercent = 80 });
             content.Skills.Add(new SkillDefinition { Key = "far_sight", IsPassive = true, PassiveModifiers = new List<StatModifier> { new StatModifier { Stat = StatType.ShotRange, Flat = 10 } } });
             content.Skills.Add(new SkillDefinition { Key = "bolt", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, MagicDamagePercent = 100, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "hybrid_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, MagicDamagePercent = 50, Kind = SkillKind.Magic });

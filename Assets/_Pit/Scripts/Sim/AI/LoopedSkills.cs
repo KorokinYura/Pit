@@ -15,7 +15,8 @@ namespace Pit.Sim.AI
         /// The first looped skill-bar slot that is worth using now: a usable skill (a Self buff the character lacks, a Self
         /// heal or mana restore when the character is below its heal or mana threshold, a Group skill of these when any
         /// living member of the group lacks the effect or is below its threshold, an Ally one for a group member in range
-        /// that needs it, or an Enemy skill on the target its reach covers, a shot's line included) or a consumable whose trigger holds (see
+        /// that needs it, or a skill used on enemies on the target its reach covers, a shot's line included; one that hits
+        /// every enemy around too, so a single enemy is enough for it) or a consumable whose trigger holds (see
         /// TryUseConsumable). A unit "lacks" a buff when it holds neither the effect nor one of its exclusive group at the
         /// level the use counts at or higher (DecisionContext.WantsEffect), so a buff the swing start would refuse is skipped
         /// for the next slot. So is a buff that costs mana while there is nothing to fight (IsWorthItsMana).
@@ -123,8 +124,8 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// A Self, Group or Ally skill asks the level the use counts at (the level its buff would land at); an Enemy skill
-        /// needs none.
+        /// A Self, Group or Ally skill asks the level the use counts at (the level its buff would land at); a skill used on
+        /// enemies needs none.
         /// </summary>
         private bool TryChooseSkillTarget(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context, out Entity skillTarget)
         {
@@ -143,6 +144,7 @@ namespace Pit.Sim.AI
                     return TryFindAllyInNeed(character, ref skill, context.Levels.LevelOf(character, ref skill), ref context, out skillTarget);
 
                 case SkillTarget.Enemy:
+                case SkillTarget.EnemiesAround:
                     skillTarget = target;
                     return target != Entity.Null && context.ReachOf(character, ref skill).Covers(context.Body(character), context.Body(target), context.Line);
 

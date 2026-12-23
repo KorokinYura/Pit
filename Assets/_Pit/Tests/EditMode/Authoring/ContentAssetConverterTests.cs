@@ -191,6 +191,17 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Skills[0].ProjectileSpeed, Is.EqualTo(12f));
         }
 
+        [Test]
+        public void Convert_SkillArea()
+        {
+            var blast = Create<SkillAsset>("blast");
+            (blast.AreaRadius, blast.MaxTargets) = (1.5f, 5);
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { blast });
+
+            Assert.That((content.Skills[0].AreaRadius, content.Skills[0].MaxTargets), Is.EqualTo((1.5f, 5)));
+        }
+
         /// <summary>It would fly unseen.</summary>
         [Test]
         public void Convert_ShotWithoutASprite_Throws()
@@ -832,7 +843,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
                 Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(30));
-                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(7), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance");
+                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(8), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance, blade_storm");
                 int chanceTableLength = configObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille.Length;
                 for (int i = 0; i < content.Items.Length; i++)
                 {

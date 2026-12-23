@@ -102,7 +102,7 @@ namespace Pit.Sim.Content
         public int ManaDrain;
         /// <summary>Percent of the user's physical attack (Attack) in a hit, lowered by the target's Defense; ≥ 0.</summary>
         public int DamagePercent;
-        /// <summary>Percent of the user's MagicAttack in a hit, lowered by the target's MagicDefense; ≥ 0, only on an Enemy skill.</summary>
+        /// <summary>Percent of the user's MagicAttack in a hit, lowered by the target's MagicDefense; ≥ 0, only on a skill used on enemies.</summary>
         public int MagicDamagePercent;
         /// <summary>Which crit stats the skill uses and which speed times its hit (AttackSpeed for Physical, CastSpeed for Magic); the user's basic attack always uses the basic crit stats and AttackSpeed.</summary>
         public SkillKind Kind;
@@ -117,6 +117,17 @@ namespace Pit.Sim.Content
         /// ≥ 0; above 0 only on an active Enemy skill that is no toggle.
         /// </summary>
         public float ProjectileSpeed;
+        /// <summary>
+        /// Tiles from the point of the hit to a body's edge: the hit lands on every enemy of the user around its target, the
+        /// target included; 0: no area. Finite and ≥ 0; above 0 only on an active Enemy skill that is no toggle and nobody's
+        /// basic attack.
+        /// </summary>
+        public float AreaRadius;
+        /// <summary>
+        /// The most enemies one area hits, the nearest first (the target before all); 0: no cap. ≥ 0; above 0 only on a skill
+        /// with an area (AreaRadius or EnemiesAround).
+        /// </summary>
+        public int MaxTargets;
         public string? Effect;
         public int EffectChancePermille = 1000;
         /// <summary>Percent of each target's MaxHp restored at once (0…100); adds to <see cref="HealAmount"/>.</summary>
@@ -163,6 +174,9 @@ namespace Pit.Sim.Content
             ManaPercent = ManaPercent,
             PassiveModifiers = PassiveModifiers,
         };
+
+        /// <summary>An attack: its hit lands on enemies of the user; see SkillBlob.IsUsedOnEnemies.</summary>
+        public bool IsUsedOnEnemies => Target == SkillTarget.Enemy || Target == SkillTarget.EnemiesAround;
 
         /// <summary>Restores HP on every level: see <see cref="SkillLevelDefinition.Heals"/>.</summary>
         public bool Heals => FirstLevel.Heals;

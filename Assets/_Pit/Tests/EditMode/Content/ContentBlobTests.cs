@@ -422,6 +422,30 @@ namespace Pit.Tests.Content
             Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(longPoison).Dispose(), "default rules skip the check");
         }
 
+        /// <summary>
+        /// An enemy's area counts with its range (Plan 06 M6), and so does the body between them, up to 0.5 of a character: the
+        /// range ends at the target's edge, the area starts at its center.
+        /// </summary>
+        [Test]
+        public void Build_EnemyAreaAboveMinSearchRadius_Throws()
+        {
+            var rules = new DecisionRules { DefaultSearchRadius = 8f, MinSearchRadius = 3f, MaxSearchRadius = 20f };
+            foreach (var (key, range, radius, isRefused) in new[] { (AreaContent.Blast, 2f, 0.5f, false), (AreaContent.Blast, 2f, 1f, true), (AreaContent.Spin, 3f, 0f, false), (AreaContent.Spin, 3.5f, 0f, true) })
+            {
+                var definitions = Areas();
+                (Skill(definitions, key).Range, Skill(definitions, key).AreaRadius) = (range, radius);
+                definitions.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add(key);
+                if (isRefused)
+                {
+                    Assert.That(() => new ContentBlobBuilder().Build(definitions, default, rules), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("MinSearchRadius"), $"{key} {range} + {radius}");
+                }
+                else
+                {
+                    Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(definitions, default, rules).Dispose(), $"{key} {range} + {radius}");
+                }
+            }
+        }
+
         [Test]
         public void Build_EffectWithoutDuration_Throws()
         {
@@ -466,7 +490,7 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>An enemy's reach is checked on its skills' Range alone (RejectLongEnemyReach), so no unit has a base of it.</summary>
+        /// <summary>An enemy's reach is checked on its skills' Range and AreaRadius alone (RejectLongEnemyReach), so no unit has a base of it.</summary>
         [Test]
         public void Build_BaseShotRange_Throws()
         {
@@ -640,6 +664,71 @@ namespace Pit.Tests.Content
             ref var slash = ref content.Value.Skills[content.Value.FindSkill(new ContentId("slash"))];
             ref var bite = ref content.Value.Skills[content.Value.FindSkill(new ContentId("bite"))];
             Assert.That((slash.ProjectileSpeed, slash.IsShot, bite.ProjectileSpeed, bite.IsShot), Is.EqualTo((12f, true, 0f, false)));
+        }
+
+        /// <summary>An area hit's fields (Plan 06 M6), and the question every other rule asks: is the skill an attack.</summary>
+        [Test]
+        public void Build_AreaSkills_Copied()
+        {
+            var definitions = Areas();
+            Skill(definitions, AreaContent.Spin).MaxTargets = 5;
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            ref var spin = ref content.Value.Skills[content.Value.FindSkill(new ContentId(AreaContent.Spin))];
+            ref var blast = ref content.Value.Skills[content.Value.FindSkill(new ContentId(AreaContent.Blast))];
+            ref var slash = ref content.Value.Skills[content.Value.FindSkill(new ContentId("slash"))];
+            ref var cry = ref content.Value.Skills[content.Value.FindSkill(new ContentId("battle_cry"))];
+            Assert.That((spin.AreaRadius, spin.MaxTargets, spin.IsUsedOnEnemies), Is.EqualTo((0f, 5, true)));
+            Assert.That((blast.AreaRadius, blast.MaxTargets, blast.IsUsedOnEnemies), Is.EqualTo((AreaContent.BlastRadius, 0, true)));
+            Assert.That((slash.AreaRadius, slash.IsUsedOnEnemies, cry.IsUsedOnEnemies), Is.EqualTo((0f, true, false)));
+        }
+
+        /// <summary>
+        /// An area radius is finite and never negative, and only an active Enemy skill that is no toggle and nobody's basic
+        /// attack has one; a cap needs an area to cap.
+        /// </summary>
+        [Test]
+        public void Build_BadArea_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Skill(definitions, "whirlwind").AreaRadius = -1f, "'whirlwind' has AreaRadius"),
+                (definitions => Skill(definitions, "whirlwind").AreaRadius = float.NaN, "'whirlwind' has AreaRadius"),
+                (definitions => Skill(definitions, "whirlwind").AreaRadius = float.PositiveInfinity, "'whirlwind' has AreaRadius"),
+                (definitions => (Skill(definitions, "toughness").Target, Skill(definitions, "toughness").AreaRadius) = (SkillTarget.Enemy, 1f), "'toughness' has AreaRadius"),
+                (definitions => (Skill(definitions, "whirlwind").IsToggle, Skill(definitions, "whirlwind").AreaRadius) = (true, 1f), "'whirlwind' has AreaRadius"),
+                (definitions => Skill(definitions, "battle_cry").AreaRadius = 1f, "'battle_cry' has AreaRadius"),
+                (definitions => (Skill(definitions, "whirlwind").Target, Skill(definitions, "whirlwind").AreaRadius) = (SkillTarget.EnemiesAround, 1f), "'whirlwind' has AreaRadius"),
+                (definitions => Skill(definitions, "slash").AreaRadius = 1f, "'slash' has AreaRadius"),
+                (definitions => Skill(definitions, "bite").AreaRadius = 1f, "'bite' has AreaRadius"),
+                (definitions => (Skill(definitions, "whirlwind").AreaRadius, Skill(definitions, "whirlwind").MaxTargets) = (1f, -1), "'whirlwind' has MaxTargets"),
+                (definitions => Skill(definitions, "whirlwind").MaxTargets = 3, "'whirlwind' has MaxTargets"),
+                (definitions => Skill(definitions, "battle_cry").MaxTargets = 3, "'battle_cry' has MaxTargets"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>A skill around its user needs a radius, flies nowhere, restores nothing, and is no passive and nobody's basic attack.</summary>
+        [Test]
+        public void Build_BadEnemiesAround_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Around(definitions, "whirlwind").Range = 0f, "'whirlwind'"),
+                (definitions => Around(definitions, "whirlwind").ProjectileSpeed = 12f, "'whirlwind' has ProjectileSpeed"),
+                (definitions => (Around(definitions, "whirlwind").DamagePercent, Skill(definitions, "whirlwind").HealPercent) = (0, 10), "'whirlwind' heals"),
+                (definitions => (Around(definitions, "whirlwind").DamagePercent, Skill(definitions, "whirlwind").ManaPercent) = (0, 10), "'whirlwind' restores"),
+                (definitions => Around(definitions, "slash"), "'slash'"),
+                (definitions => Around(definitions, "toughness").Range = 1f, "'toughness'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+
+            var harmless = new TestContent().Create();
+            Around(harmless, "whirlwind").DamagePercent = 0;
+            Skill(harmless, "whirlwind").Effect = "poison";
+            Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(harmless).Dispose(), "it may deal damage, it needn't");
         }
 
         /// <summary>A projectile speed is finite and never negative, and only an active Enemy skill that is no toggle flies.</summary>
@@ -2022,6 +2111,19 @@ namespace Pit.Tests.Content
         private void AssertItemThrows(ContentDefinitions definitions, string key)
         {
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
+        }
+
+        private ContentDefinitions Areas()
+        {
+            return new AreaContent().Add(new TestContent().Create());
+        }
+
+        /// <summary>The skill, made one that hits every enemy around its user.</summary>
+        private SkillDefinition Around(ContentDefinitions definitions, string key)
+        {
+            var skill = Skill(definitions, key);
+            skill.Target = SkillTarget.EnemiesAround;
+            return skill;
         }
 
         private void AssertEachThrows<TException>((Action<ContentDefinitions> Break, string Key)[] cases) where TException : Exception

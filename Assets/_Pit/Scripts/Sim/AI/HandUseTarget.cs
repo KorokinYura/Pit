@@ -56,11 +56,11 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// Self and Group: the character itself. Enemy: <paramref name="attackTarget"/> (the living enemy here its attack
-        /// order names, Entity.Null without one) while the skill's reach covers it, else the nearest enemy it covers, else, for
-        /// a shot whose line to all of them is blocked, the nearest in range, which the swing start then refuses
-        /// (NoClearLine). Ally: the living member of its group in this location and in range, itself included, with the lowest
-        /// health share (ties by PersistentId).
+        /// Self and Group: the character itself. Enemy and EnemiesAround: <paramref name="attackTarget"/> (the living enemy
+        /// here its attack order names, Entity.Null without one) while the skill's reach covers it, else the nearest enemy it
+        /// covers, else, for a shot whose line to all of them is blocked, the nearest in range, which the swing start then
+        /// refuses (NoClearLine). Ally: the living member of its group in this location and in range, itself included, with
+        /// the lowest health share (ties by PersistentId).
         /// </summary>
         public Entity Pick(Entity character, int locationIndex, Entity attackTarget, ref SkillBlob skill)
         {
@@ -72,6 +72,7 @@ namespace Pit.Sim.AI
                     return character;
 
                 case SkillTarget.Enemy:
+                case SkillTarget.EnemiesAround:
                     return PickEnemy(character, attackTarget, reach);
 
                 case SkillTarget.Ally:

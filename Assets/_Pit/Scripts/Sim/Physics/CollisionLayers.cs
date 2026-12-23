@@ -25,6 +25,12 @@ namespace Pit.Sim.Physics
             return new CollisionFilter { BelongsTo = layer, CollidesWith = Wall | Units };
         }
 
+        /// <summary>The layer of the units a team fights.</summary>
+        public uint OpponentsOf(TeamKind team)
+        {
+            return team == TeamKind.Players ? Enemy : Player;
+        }
+
         /// <summary>A filter for spatial queries that hit only the given layers.</summary>
         public CollisionFilter ForQuery(uint layers)
         {

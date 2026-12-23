@@ -213,6 +213,42 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.Exists(rat), Is.False, "the rat is fought to death");
         }
 
+        /// <summary>A looped area skill (Plan 06 M6) waits until the target is within its reach: it isn't swung at nobody on the way.</summary>
+        [Test]
+        public void Autobattle_AreaSkill_NobodyInRadius_WalksOn()
+        {
+            var content = new AreaContent().Add(new TestContent().Create());
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = TargetHealth;
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            var hero = Solo(sim, "arena");
+            sim.PutOnBar(hero, 0, AreaContent.Spin, isLooped: true);
+            sim.SpawnEnemy("rat", "arena", new float2(8.5f, 1.5f));
+            sim.Tick();
+            float2 start = sim.LocalPosition(hero);
+
+            Assert.That(sim.SkillsSwung(hero, 10), Has.No.Member(Id(AreaContent.Spin)), "nobody around");
+            Assert.That(sim.EntityManager.GetComponentData<LastSkillResult>(hero).SkillId, Is.Not.EqualTo(Id(AreaContent.Spin)), "not even tried");
+            Assert.That(sim.LocalPosition(hero).x, Is.GreaterThan(start.x + 0.5f), "it walks to the rat");
+            Assert.That(sim.SkillsSwung(hero, 100), Does.Contain(Id(AreaContent.Spin)), "used once the rat is around it");
+        }
+
+        /// <summary>The shipped Blade storm is worth its use on a single enemy too: autobattle doesn't wait for a crowd.</summary>
+        [Test]
+        public void Autobattle_BladeStorm_OneEnemy_Used()
+        {
+            var content = new ArcherContent().CreateShipped();
+            content.Locations = new TestContent().Create().Locations;
+            content.Enemies.Find(enemy => enemy.Key == "rat").Stats.MaxHp = TargetHealth;
+            using var sim = new SimTestWorld(content, enemyDecisions: false);
+            var hero = Solo(sim, "arena");
+            sim.Equip(hero, "rusty_sword", 0);
+            sim.SetKnownLevel(hero, "blade_storm", 1);
+            sim.PutOnBar(hero, 0, "blade_storm", isLooped: true);
+            sim.SpawnEnemy("rat", "arena", new float2(3.5f, 1.5f));
+
+            Assert.That(sim.SkillsSwung(hero, 50), Does.Contain(Id("blade_storm")));
+        }
+
         /// <summary>
         /// The same for a skill tied to a kind of bow (M5): with the Short bow the archer passes over Arcane arrow, looped before
         /// Power shot, and shoots on; with the Rune bow in its hands it is the other way round.

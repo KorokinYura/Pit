@@ -21,17 +21,17 @@ namespace Pit.ContentAssets
         public SkillCategory Category;
         [Header("Rules")]
         public SkillTarget Target = SkillTarget.Enemy;
-        [Tooltip("Edge distance in world units. For a Group skill: the radius from the user's body within which its group's members are reached; above 0.")]
+        [Tooltip("Edge distance in world units. For a Group skill: the radius from the user's body within which its group's members are reached; above 0. For Enemies Around: the radius within which every enemy is hit; above 0.")]
         public float Range;
         public int CooldownTicks;
         [Min(0)]
         [Tooltip("Mana a use costs, taken when its swing starts and not given back when the hit is wasted; without enough mana it can't be used. Never on a passive, a basic attack, an enemy's skill or a consumable's use skill.")]
         public int ManaCost;
         [Min(0)]
-        [Tooltip("The physical part of a hit: percent of the user's physical attack, lowered by the target's physical defense; adds to Magic Damage Percent. Only on a skill whose Target is Enemy.")]
+        [Tooltip("The physical part of a hit: percent of the user's physical attack, lowered by the target's physical defense; adds to Magic Damage Percent. Only on a skill used on enemies (Target Enemy or Enemies Around).")]
         public int DamagePercent;
         [Min(0)]
-        [Tooltip("The magic part of a hit: percent of the user's magic attack, lowered by the target's magic defense; adds to Damage Percent. Only on a skill whose Target is Enemy.")]
+        [Tooltip("The magic part of a hit: percent of the user's magic attack, lowered by the target's magic defense; adds to Damage Percent. Only on a skill used on enemies (Target Enemy or Enemies Around).")]
         public int MagicDamagePercent;
         [Tooltip("Which crit stats the skill uses and which speed times its hit: AttackSpeed (Physical) or CastSpeed (Magic). The user's basic attack always uses the basic crit stats and AttackSpeed.")]
         [FormerlySerializedAs("DamageKind")]
@@ -44,6 +44,12 @@ namespace Pit.ContentAssets
         public float ProjectileSpeed;
         [Tooltip("The flying projectile, drawn pointing right, pivot at its center; it is turned along its way on the screen. Presentation only, but required with a Projectile Speed.")]
         public Sprite? ProjectileSprite;
+        [Min(0f)]
+        [Tooltip("The hit lands on every enemy of the user this close to its target, in tiles from the target's center to a body's edge, the target included; walls don't stop it. 0: only the target. Only on an active skill whose Target is Enemy, never a toggle or a basic attack.")]
+        public float AreaRadius;
+        [Min(0)]
+        [Tooltip("The most enemies one area hits, the nearest first; 0: all of them. Only on a skill with an Area Radius or with Target Enemies Around.")]
+        public int MaxTargets;
         public EffectAsset? Effect;
         [Range(0, 1000)]
         public int EffectChancePermille = 1000;

@@ -35,6 +35,8 @@ namespace Pit.Sim.Content
                 entry.Kind = definition.Kind;
                 entry.ImpactTicks = definition.ImpactTicks;
                 entry.ProjectileSpeed = definition.ProjectileSpeed;
+                entry.AreaRadius = definition.AreaRadius;
+                entry.MaxTargets = definition.MaxTargets;
                 entry.EffectId = _keys.ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key);
                 entry.EffectChancePermille = definition.EffectChancePermille;
                 entry.IsBasicAttack = ids.BasicAttacks.Contains(entry.Id);
@@ -55,21 +57,21 @@ namespace Pit.Sim.Content
                 var first = definition.FirstLevel;
                 RejectBadLevelNumbers(definition.Key, first, 1, 1);
                 RejectBadManaCost(definition, first, 1);
-                if (first.Heals && definition.Target == SkillTarget.Enemy)
+                if (first.Heals && definition.IsUsedOnEnemies)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' heals {definition.HealPercent}% + {definition.HealAmount}, but an Enemy skill heals nobody.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' heals {definition.HealPercent}% + {definition.HealAmount}, but a skill used on enemies heals nobody.");
                 }
 
-                if (first.RestoresMana && (definition.IsPassive || definition.Target == SkillTarget.Enemy))
+                if (first.RestoresMana && (definition.IsPassive || definition.IsUsedOnEnemies))
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' restores {definition.ManaPercent}% of max mana, but only an active Self, Ally or Group skill restores mana.");
                 }
 
                 // Damage is requested for every target, so a Self, Ally or Group skill with damage would hurt friends.
-                bool damagesFriends = first.Damages && definition.Target != SkillTarget.Enemy;
+                bool damagesFriends = first.Damages && !definition.IsUsedOnEnemies;
                 if (!(definition.Range >= 0f) || damagesFriends)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' needs Range ≥ 0, and only an Enemy skill deals damage.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' needs Range ≥ 0, and only a skill used on enemies deals damage.");
                 }
 
                 // A Group skill reaches the members within its Range, so without one it would reach only its user.
@@ -85,6 +87,7 @@ namespace Pit.Sim.Content
                 }
 
                 RejectBadProjectileSpeed(definition);
+                RejectBadArea(definition, entry.IsBasicAttack);
                 BuildLevels(ref builder, ref entry, definition, first, ids);
             }
         }
@@ -100,6 +103,32 @@ namespace Pit.Sim.Content
             if (!float.IsFinite(speed) || speed < 0f || (speed > 0f && !isUsedOnEnemy))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has ProjectileSpeed {speed.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle and a skill whose Target is not Enemy.");
+            }
+        }
+
+        /// <summary>
+        /// An area radius is finite and ≥ 0, and above 0 only on a skill used on one enemy, around which it reaches; a cap
+        /// needs an area to cap. A skill on every enemy around reaches them within its Range, so it needs one. A basic attack
+        /// has one hit and no area, and a passive is never used.
+        /// </summary>
+        private void RejectBadArea(SkillDefinition definition, bool isBasicAttack)
+        {
+            float radius = definition.AreaRadius;
+            bool isUsed = !definition.IsPassive && !definition.IsToggle && !isBasicAttack;
+            if (!float.IsFinite(radius) || radius < 0f || (radius > 0f && !(isUsed && definition.Target == SkillTarget.Enemy)))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has AreaRadius {radius.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle, a basic attack and a skill whose Target is not Enemy.");
+            }
+
+            bool isAround = definition.Target == SkillTarget.EnemiesAround;
+            if (isAround && !(isUsed && definition.Range > 0f))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}': an EnemiesAround skill needs Range > 0, the radius it hits in, and is no passive skill, toggle or basic attack.");
+            }
+
+            if (definition.MaxTargets < 0 || (definition.MaxTargets > 0 && !isAround && radius <= 0f))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has MaxTargets {definition.MaxTargets}; it must be ≥ 0, and 0 on a skill without an area.");
             }
         }
 
@@ -501,7 +530,7 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// No skill used on an enemy has an effect that raises ShotRange, flat or percent: an enemy that shoots would reach
+        /// No skill used on enemies has an effect that raises ShotRange, flat or percent: an enemy that shoots would reach
         /// farther than <see cref="RejectLongEnemyReach"/> checked. Runs after the effects are resolved, so every effect key is
         /// known.
         /// </summary>
@@ -509,7 +538,7 @@ namespace Pit.Sim.Content
         {
             foreach (var skill in definitions.Skills)
             {
-                if (skill.Target != SkillTarget.Enemy || string.IsNullOrEmpty(skill.Effect))
+                if (!skill.IsUsedOnEnemies || string.IsNullOrEmpty(skill.Effect))
                 {
                     continue;
                 }
@@ -517,16 +546,16 @@ namespace Pit.Sim.Content
                 var effect = definitions.Effects.Find(definition => definition.Key == skill.Effect);
                 if (effect.Modifiers.Exists(modifier => modifier.Stat == StatType.ShotRange && (modifier.Flat > 0 || modifier.Percent > 0)))
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' is used on an enemy and its effect '{effect.Key}' raises ShotRange: the enemy would shoot from beyond the reach the bake checks.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' is used on enemies and its effect '{effect.Key}' raises ShotRange: the enemy would shoot from beyond the reach the bake checks.");
                 }
             }
         }
 
         /// <summary>
         /// No enemy's basic attack or enemy-targeted skill may reach beyond <see cref="DecisionRules.MinSearchRadius"/>, so
-        /// nothing hits a character from outside its search distance. It reads a skill's Range alone, which holds because no
-        /// enemy gets a ShotRange (UnitContentChecks.RejectBaseShotRange, <see cref="RejectRaisedEnemyShotRange"/>). Skipped
-        /// without a search range (the default rules).
+        /// nothing hits a character from outside its search distance. It reads a skill's Range and AreaRadius alone, which
+        /// holds because no enemy gets a ShotRange (UnitContentChecks.RejectBaseShotRange,
+        /// <see cref="RejectRaisedEnemyShotRange"/>). Skipped without a search range (the default rules).
         /// Runs after the skills are resolved, so every key is known.
         /// </summary>
         public void RejectLongEnemyReach(ContentDefinitions definitions, DecisionRules decisions)
@@ -549,9 +578,11 @@ namespace Pit.Sim.Content
         private void RejectLongReach(string enemyKey, string skillKey, List<SkillDefinition> skills, float minSearchRadius)
         {
             var skill = skills.Find(definition => definition.Key == skillKey);
-            if (skill.Target == SkillTarget.Enemy && skill.Range > minSearchRadius)
+            // Range ends at the target's edge and the area starts at its center, so the target's body lies between the two.
+            float reach = skill.AreaRadius > 0f ? skill.Range + ContentBlobBuilder.MaxNarrowBodyRadius + skill.AreaRadius : skill.Range;
+            if (skill.IsUsedOnEnemies && reach > minSearchRadius)
             {
-                throw new ArgumentOutOfRangeException(nameof(skills), $"Enemy '{enemyKey}' uses '{skillKey}' with Range {skill.Range.ToString(CultureInfo.InvariantCulture)}, beyond MinSearchRadius {minSearchRadius.ToString(CultureInfo.InvariantCulture)}: it would hit characters from outside their search distance.");
+                throw new ArgumentOutOfRangeException(nameof(skills), $"Enemy '{enemyKey}' uses '{skillKey}' with Range {skill.Range.ToString(CultureInfo.InvariantCulture)} and AreaRadius {skill.AreaRadius.ToString(CultureInfo.InvariantCulture)}, a reach of {reach.ToString(CultureInfo.InvariantCulture)}, beyond MinSearchRadius {minSearchRadius.ToString(CultureInfo.InvariantCulture)}: it would hit characters from outside their search distance.");
             }
         }
     }

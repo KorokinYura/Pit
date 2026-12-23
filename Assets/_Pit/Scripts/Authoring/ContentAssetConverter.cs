@@ -169,6 +169,8 @@ namespace Pit.Authoring
                 Kind = asset.Kind,
                 ImpactTicks = asset.ImpactTicks,
                 ProjectileSpeed = asset.ProjectileSpeed,
+                AreaRadius = asset.AreaRadius,
+                MaxTargets = asset.MaxTargets,
                 Effect = asset.Effect != null ? asset.Effect.name : null,
                 EffectChancePermille = asset.EffectChancePermille,
                 HealPercent = asset.HealPercent,
