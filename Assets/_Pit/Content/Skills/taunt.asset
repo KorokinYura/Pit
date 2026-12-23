@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
+  m_Name: taunt
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
+  DisplayName: Taunt
+  Description: A bellow that turns the enemies around on the warrior.
+  Icon: {fileID: 21300000, guid: b072a5afa4b0ca641b785d528cf3d171, type: 3}
+  Category: 40
+  Target: 40
+  Range: 4
+  CooldownTicks: 150
+  ManaCost: 10
+  DamagePercent: 0
+  MagicDamagePercent: 0
+  Kind: 0
+  ImpactTicks: 4
+  HitCount: 1
+  HitIntervalTicks: 0
+  ProjectileSpeed: 0
+  ProjectileSprite: {fileID: 0}
+  ShotText: 
+  AreaRadius: 0
+  ConeAngle: 0
+  MaxTargets: 0
+  AreaClip:
+    Frames:
+    - {fileID: 796766532905436861, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
+    - {fileID: -7958400749975926469, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
+    - {fileID: -7270395682152722075, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
+    - {fileID: 5288612633609640041, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
+    - {fileID: 5984516851805087077, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
+    - {fileID: -2237432543484138017, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
+    - {fileID: -5653619459012616295, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
+    - {fileID: 2625971845111044573, guid: ace164340490f8a4c92cb4fd83529585, type: 3}
+    FramesPerSecond: 20
+  ConeClips: []
+  IsAreaOnGround: 1
+  Effect: {fileID: 11400000, guid: 623e661b37f2a7545928944e0e1a05f3, type: 2}
+  EffectChancePermille: 1000
+  HealPercent: 0
+  HealAmount: 0
+  ManaPercent: 0
+  IsPassive: 0
+  PassiveModifiers: []
+  InventorySlotBonus: 0
+  AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  UpgradedName: 
+  IsToggle: 0
+  ToggleGroup: 
+  ManaDrain: 0
+  Weapons: 0
+  Armors: 0
+  Raises:
+  - Level: 6
+    GoldCost: 700
+    Book: {fileID: 0}
+    CooldownTicks: 130
+    ManaCost: 10
+    ManaDrain: 0
+    DamagePercent: 0
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    ManaPercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []
+  - Level: 9
+    GoldCost: 1400
+    Book: {fileID: 0}
+    CooldownTicks: 110
+    ManaCost: 10
+    ManaDrain: 0
+    DamagePercent: 0
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    ManaPercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []

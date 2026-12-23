@@ -14,6 +14,8 @@ namespace Pit.UI.Common
         [Tooltip("One line: the stat's tooltip.")]
         public string Description;
         public StatFormat Format;
+        [Tooltip("Named only where something changes the stat (tooltips, item cards): the stats window has no row for it.")]
+        public bool IsInTooltipsOnly;
 
         /// <summary>Writes a number of this stat as a character has it, allocating nothing once the builder is big enough.</summary>
         /// <param name="perInterval">How a regeneration ends: <see cref="ContentFacts.PerInterval"/>.</param>

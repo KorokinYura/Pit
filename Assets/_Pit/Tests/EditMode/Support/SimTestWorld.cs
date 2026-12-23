@@ -198,6 +198,14 @@ namespace Pit.Tests.Support
             return query.CalculateEntityCount();
         }
 
+        /// <summary>Every event of this kind the last tick left.</summary>
+        public T[] Events<T>() where T : unmanaged, IComponentData
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<T>());
+            using var events = query.ToComponentDataArray<T>(Allocator.Temp);
+            return events.ToArray();
+        }
+
         /// <summary>The location entity created from the content definition with this key.</summary>
         public Entity GetLocation(string key)
         {

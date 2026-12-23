@@ -62,12 +62,24 @@ namespace Pit.Sim.Combat
             return (int)math.clamp(spread, MinDamage, int.MaxValue);
         }
 
-        /// <summary>healAmount + maxHp * healPercent / 100, at least 1 for a skill that heals; 0 for one that doesn't.</summary>
-        public int CalculateHeal(int maxHp, int healPercent, int healAmount)
+        /// <summary>
+        /// healAmount + maxHp * healPercent / 100 + magicAttack * healMagicPercent / 100, at least 1 for a skill that heals; 0 for
+        /// one that doesn't. The max HP is the target's, the magic attack the user's.
+        /// </summary>
+        public int CalculateHeal(int maxHp, int healPercent, int healAmount, int magicAttack, int healMagicPercent)
         {
-            bool heals = healPercent > 0 || healAmount > 0;
-            long amount = healAmount + (long)maxHp * healPercent / 100;
+            bool heals = healPercent > 0 || healAmount > 0 || healMagicPercent > 0;
+            long amount = healAmount + (long)maxHp * healPercent / 100 + (long)magicAttack * healMagicPercent / 100;
             return heals ? (int)math.clamp(amount, 1L, int.MaxValue) : 0;
+        }
+
+        /// <summary>
+        /// What a raised character stands up with (ReviveSystem): this percent of its max health or mana, never less than
+        /// <paramref name="atLeast"/> (1 for health, 0 for mana).
+        /// </summary>
+        public int CalculateRiseShare(int maximum, int percent, int atLeast)
+        {
+            return (int)math.max((long)maximum * percent / 100, atLeast);
         }
 
         /// <summary>maxMana * manaPercent / 100, at least 1 for a skill that restores mana; 0 for one that doesn't.</summary>
@@ -94,6 +106,16 @@ namespace Pit.Sim.Combat
         public int ApplyCrit(int damage, int critPower)
         {
             return (int)math.min((long)damage * critPower / 100, int.MaxValue);
+        }
+
+        /// <summary>
+        /// A hit's damage changed by its user's DamageDealt (percent points, 0 = as it is), rounded half up, never below
+        /// MinDamage and at most int.MaxValue.
+        /// </summary>
+        public int ApplyDamageDealt(int damage, int damageDealt)
+        {
+            long dealt = ((long)damage * (100 + damageDealt) + 50) / 100;
+            return (int)math.clamp(dealt, MinDamage, int.MaxValue);
         }
 
         /// <summary>

@@ -12,7 +12,7 @@ using UnityEngine;
 namespace Pit.Presentation.Hits
 {
     /// <summary>
-    /// The drawn effects of the tick's hits, areas and heals (<see cref="CombatEvents"/>), clips of
+    /// The drawn effects of the tick's hits, areas, heals and rises (<see cref="CombatEvents"/>), clips of
     /// <see cref="PresentationConfig.HitEffects"/> and of the content that play once where they started, on scaled time. A
     /// hit: a star and blood on the one who is hit, <see cref="PresentationConfig.HitHeightShare"/> up its body, and dust at
     /// its feet, all the way the hit drives them (<see cref="HitWays"/>); with a blow's the attacker's trail
@@ -23,11 +23,13 @@ namespace Pit.Presentation.Hits
     /// crit has its own star and blood, and one crit makes the whole trail a crit's. A hit of a damage over time: only its
     /// effect's clip (<see cref="EffectAsset.TickClip"/>) at the feet. A heal that isn't regeneration: its light at the feet
     /// of the living unit; one that fell in the same tick has none. One who is hit and isn't drawn has the hit's where the
-    /// event says, on a body of the fallback look's height.
-    /// All are on the overlay layer below the health bars: the debris (blood, dust, damage over time) undermost, over it the
-    /// trails, areas and heals, over them the stars, so a trail never hides where the blow lands. A clip that isn't filled
-    /// in, checked once at the start, is not shown. New debris stops at <see cref="PresentationConfig.HitDebrisMax"/>
-    /// effects in the watched location, on the screen or not, everything at <see cref="PresentationConfig.HitEffectMax"/>.
+    /// event says, on a body of the fallback look's height. A dead member that starts to get up: a light where its body lies.
+    /// All but an area that lies on the ground are on the overlay layer below the health bars: the debris (blood, dust, damage
+    /// over time) undermost, over it the trails, areas, heals and rises, over them the stars, so a trail never hides where the
+    /// blow lands. An area whose skill says so (<see cref="SkillAsset.IsAreaOnGround"/>) is on the ground layer at
+    /// <see cref="PresentationConfig.AimOrder"/>, under loot, shadows, units and bodies. A clip that isn't filled in, checked
+    /// once at the start, is not shown. New debris stops at <see cref="PresentationConfig.HitDebrisMax"/> effects in the
+    /// watched location, on the screen or not, everything at <see cref="PresentationConfig.HitEffectMax"/>.
     /// The objects are pooled; a change of the watched location releases all.
     /// </summary>
     public sealed class HitEffects : IDisposable
@@ -66,7 +68,11 @@ namespace Pit.Presentation.Hits
         private readonly SpriteClip? _bloodCrit;
         private readonly SpriteClip? _dust;
         private readonly SpriteClip? _heal;
+        private readonly SpriteClip? _rise;
         private readonly SpriteClip[] _blood;
+        // The config's sorting layers by id: a renderer's layer name is a new string at every read.
+        private readonly int _overlayLayer;
+        private readonly int _groundLayer;
         // Which blood clip the last hit showed.
         private int _bloodTurn;
 
@@ -92,7 +98,10 @@ namespace Pit.Presentation.Hits
             _bloodCrit = Filled(clips.BloodCrit);
             _dust = Filled(clips.Dust);
             _heal = Filled(clips.Heal);
+            _rise = Filled(clips.Rise);
             _blood = Array.FindAll(clips.Blood, blood => blood.IsComplete);
+            _overlayLayer = SortingLayer.NameToID(config.OverlayLayer);
+            _groundLayer = SortingLayer.NameToID(config.GroundLayer);
         }
 
         /// <summary>The effects drawn now in the watched location, on the screen or not (for tests).</summary>
@@ -114,6 +123,7 @@ namespace Pit.Presentation.Hits
             ShowTrails(now);
             ShowStars(now);
             ShowHeals(now);
+            ShowRises(now);
             ShowDebris(now);
         }
 
@@ -137,7 +147,16 @@ namespace Pit.Presentation.Hits
                     continue;
                 }
 
-                ShowLight(clip, _projection.ToView(area.Position - _watched.Origin), isMirrored, LightStep, now);
+                var place = _projection.ToView(area.Position - _watched.Origin);
+                if (_assets.IsAreaOnGround(area.SkillId))
+                {
+                    Show(clip, place, isMirrored, _groundLayer, _config.AimOrder, _config.HitEffectMax, now);
+                }
+                else
+                {
+                    ShowLight(clip, place, isMirrored, LightStep, now);
+                }
+
                 // A shot bursts far from its shooter, who may land a blow in the same tick.
                 if (!area.IsShot)
                 {
@@ -223,6 +242,15 @@ namespace Pit.Presentation.Hits
             }
         }
 
+        private void ShowRises(float now)
+        {
+            var rises = _events.Rises;
+            for (int i = 0; i < rises.Count; i++)
+            {
+                ShowLight(_rise, _projection.ToView(rises[i].Position - _watched.Origin), false, LightStep, now);
+            }
+        }
+
         private void ShowDebris(float now)
         {
             var hits = _events.Hits;
@@ -286,16 +314,16 @@ namespace Pit.Presentation.Hits
         /// <param name="step">How far above the debris it is drawn.</param>
         private void ShowLight(SpriteClip? clip, Vector3 place, bool isMirrored, int step, float now)
         {
-            Show(clip, place, isMirrored, _config.HitEffectOrder + step, _config.HitEffectMax, now);
+            Show(clip, place, isMirrored, _overlayLayer, _config.HitEffectOrder + step, _config.HitEffectMax, now);
         }
 
         private void ShowDebris(SpriteClip? clip, Vector3 place, bool isMirrored, float now)
         {
-            Show(clip, place, isMirrored, _config.HitEffectOrder, Mathf.Min(_config.HitDebrisMax, _config.HitEffectMax), now);
+            Show(clip, place, isMirrored, _overlayLayer, _config.HitEffectOrder, Mathf.Min(_config.HitDebrisMax, _config.HitEffectMax), now);
         }
 
         /// <summary>Starts a clip, unless there is none or as many effects as <paramref name="limit"/> are drawn.</summary>
-        private void Show(SpriteClip? clip, Vector3 place, bool isMirrored, int order, int limit, float now)
+        private void Show(SpriteClip? clip, Vector3 place, bool isMirrored, int layer, int order, int limit, float now)
         {
             if (_active.Count >= limit || clip == null)
             {
@@ -311,6 +339,12 @@ namespace Pit.Presentation.Hits
             if (view.Renderer.flipX != isMirrored)
             {
                 view.Renderer.flipX = isMirrored;
+            }
+
+            // The view may have shown an effect of the other layer before.
+            if (view.Renderer.sortingLayerID != layer)
+            {
+                view.Renderer.sortingLayerID = layer;
             }
 
             if (view.Renderer.sortingOrder != order)
@@ -370,7 +404,7 @@ namespace Pit.Presentation.Hits
             var root = new GameObject("HitEffect");
             root.transform.SetParent(_scene.ViewRoot, false);
             var renderer = root.AddComponent<SpriteRenderer>();
-            renderer.sortingLayerName = _config.OverlayLayer;
+            renderer.sortingLayerID = _overlayLayer;
             return new HitEffectView(root, renderer);
         }
     }

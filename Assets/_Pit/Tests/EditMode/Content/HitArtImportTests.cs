@@ -15,7 +15,7 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The hit effects' art is imported and cut as its manifest says and packed into one atlas of its own, and the shipped
-    /// clips play whole sheets of it: the config's trails, stars, blood, dust and heal, each damage over time's own and each
+    /// clips play whole sheets of it: the config's trails, stars, blood, dust, heal and rise, each damage over time's own and each
     /// area skill's.
     /// </summary>
     public sealed class HitArtImportTests
@@ -87,6 +87,7 @@ namespace Pit.Tests.Content
             AssertPlays(clips.BloodCrit, "blood_crit");
             AssertPlays(clips.Dust, "dust");
             AssertPlays(clips.Heal, "heal");
+            AssertPlays(clips.Rise, "rise");
         }
 
         /// <summary>Every shipped damage over time shows itself; only it has a clip, for only it ticks.</summary>
@@ -99,6 +100,21 @@ namespace Pit.Tests.Content
             foreach (var effect in effects.Where(effect => effect.DamagePerSecond > 0))
             {
                 Assert.That(effect.TickClip.IsComplete, Is.True, effect.name);
+            }
+        }
+
+        /// <summary>The shipped taunt stands as a sign over the heads of those it holds.</summary>
+        [Test]
+        public void Taunt_HasItsMark()
+        {
+            var effects = new ShippedContent().LoadCatalog().Assets.OfType<EffectAsset>().ToList();
+            var taunts = effects.Where(effect => effect.IsTaunt).ToList();
+
+            Assert.That(taunts, Is.Not.Empty);
+            foreach (var taunt in taunts)
+            {
+                Assert.That(taunt.Mark, Is.Not.Null, taunt.name);
+                Assert.That(AssetDatabase.GetAssetPath(taunt.Mark), Is.EqualTo($"{Folder}/taunt_mark.png"), taunt.name);
             }
         }
 
@@ -127,11 +143,20 @@ namespace Pit.Tests.Content
             AssertPlays(skills.Single(skill => skill.name == "blade_storm").AreaClip, "blade_storm_ring");
             AssertPlays(skills.Single(skill => skill.name == "power_shot").AreaClip, "arrow_burst");
             AssertPlays(skills.Single(skill => skill.name == "fireball").AreaClip, "fire_burst");
+            AssertPlays(skills.Single(skill => skill.name == "taunt").AreaClip, "taunt_wave");
             var cleave = skills.Single(skill => skill.name == "cleave").ConeClips;
             for (int way = 0; way < cleave.Length; way++)
             {
                 AssertPlays(cleave[way], $"cleave_{way}");
             }
+        }
+
+        /// <summary>The taunt's wave runs over the floor; the rings, sweeps and bursts of blows stay over the units.</summary>
+        [Test]
+        public void TauntWave_OnTheGround_NoOther()
+        {
+            var skills = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>();
+            Assert.That(skills.Where(skill => skill.IsAreaOnGround).Select(skill => skill.name), Is.EqualTo(new[] { "taunt" }));
         }
 
         private void AssertPlays(SpriteClip clip, string name)

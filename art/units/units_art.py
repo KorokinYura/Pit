@@ -46,6 +46,10 @@ def _staff(seed, off_hand=False):
     return lambda c, p, cut, clip, i: gear.draw_staff(c, p, clip, i, seed, off_hand)
 
 
+def _wand(seed, off_hand=False):
+    return lambda c, p, cut, clip, i: gear.draw_wand(c, p, clip, i, seed, off_hand)
+
+
 def _bow(key, seed):
     return lambda c, p, cut, clip, i: bows.draw_held(c, p, clip, i, seed, key)
 
@@ -91,6 +95,9 @@ SHEETS = {
     # Plan 06 M6: the elemental mage's one-handed staff.
     "wooden_staff": ("MainHand", _staff(67)),
     "wooden_staff_offhand": ("OffHand", _staff(67, True)),
+    # Plan 06 M7: the healer's one-handed wand.
+    "wooden_wand": ("MainHand", _wand(68)),
+    "wooden_wand_offhand": ("OffHand", _wand(68, True)),
     "wooden_shield": ("OffHand", lambda c, p, cut, clip, i: gear.draw_shield(c, p, clip, i, 71)),
 }
 
@@ -107,6 +114,7 @@ ITEMS = {
     "short_bow": {"Worn": "short_bow"},
     "rune_bow": {"Worn": "rune_bow"},
     "wooden_staff": {"Worn": "wooden_staff", "OffHand": "wooden_staff_offhand"},
+    "wooden_wand": {"Worn": "wooden_wand", "OffHand": "wooden_wand_offhand"},
     "wooden_shield": {"Worn": "wooden_shield"},
     "leather_cap": {"Worn": "leather_cap"},
     "iron_helmet": {"Worn": "iron_helmet"},

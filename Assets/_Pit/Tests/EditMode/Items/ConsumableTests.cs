@@ -86,6 +86,30 @@ namespace Pit.Tests.Items
             Assert.That(() => new ContentBlobBuilder().Build(onAlly), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("mana_potion"));
         }
 
+        /// <summary>A use skill that raises a dead member and the trigger FallenMember go only with each other.</summary>
+        [TestCase(ReviveContent.Scroll, ConsumableTrigger.EffectMissing)]
+        [TestCase(ReviveContent.Scroll, ConsumableTrigger.LowHealth)]
+        [TestCase(ReviveContent.Scroll, ConsumableTrigger.LowMana)]
+        [TestCase("rage_potion", ConsumableTrigger.FallenMember)]
+        [TestCase("heal_potion", ConsumableTrigger.FallenMember)]
+        [TestCase("mana_potion", ConsumableTrigger.FallenMember)]
+        public void Build_RaisingSkillAndFallenMember_OnlyTogether(string key, ConsumableTrigger trigger)
+        {
+            var definitions = new ReviveContent().Add(new TestContent().Create());
+            Item(definitions, key).UseTrigger = trigger;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(key).And.Message.Contains("FallenMember"));
+        }
+
+        [Test]
+        public void Build_RaisingScroll_Baked()
+        {
+            using var blob = new ContentBlobBuilder().Build(new ReviveContent().Add(new TestContent().Create()));
+            ref var scroll = ref blob.Value.Items[blob.Value.FindItem(new ContentId(ReviveContent.Scroll))];
+
+            Assert.That((scroll.UseSkillId, scroll.UseTrigger), Is.EqualTo((new ContentId(ReviveContent.ReadScroll), ConsumableTrigger.FallenMember)));
+        }
+
         [Test]
         public void Build_ConsumableData()
         {

@@ -36,6 +36,17 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void BackwardFrame_LastToFirst_HoldsBoth()
+        {
+            // 3 frames at 8 fps last 0.375 s.
+            Assert.That(_player.BackwardFrame(3, 8f, -1f), Is.EqualTo(2), "before the start");
+            Assert.That(_player.BackwardFrame(3, 8f, 0f), Is.EqualTo(2));
+            Assert.That(_player.BackwardFrame(3, 8f, 0.2f), Is.EqualTo(1));
+            Assert.That(_player.BackwardFrame(3, 8f, 0.3f), Is.EqualTo(0));
+            Assert.That(_player.BackwardFrame(3, 8f, 100f), Is.EqualTo(0));
+        }
+
+        [Test]
         public void PassingFrame_EndsAfterTheLast()
         {
             // 3 frames at 8 fps last 0.375 s.

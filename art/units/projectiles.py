@@ -1,5 +1,5 @@
-"""Projectiles in flight: the plain arrow and the arcane arrow (Plan 06 M5), the ball of fire and a staff's spark (M6),
-each one sprite pointing right.
+"""Projectiles in flight: the plain arrow and the arcane arrow (Plan 06 M5), a staff's spark (M6), the
+healer's bolt of light (M7), each one sprite pointing right.
 
 The game turns a projectile toward where it flies, so every sprite is the same above and below its middle row and
 nothing on it is lit from one side; its pivot is the middle of the canvas.
@@ -27,6 +27,8 @@ COLORS = {
     "e": (240, 104, 34, 110), "a": (240, 104, 34, 52),        # its glow
     "k": (92, 104, 118, 255), "b": (168, 186, 196, 255), "P": (226, 234, 232, 255),   # the spark: pale, almost grey
     "c": (190, 208, 214, 90),
+    "1": (168, 118, 46, 255), "2": (238, 194, 92, 255), "3": (255, 238, 166, 255),    # light: gold, white in the middle
+    "4": (255, 222, 130, 96), "5": (255, 222, 130, 46),       # its glow
 }
 # The upper half of each sprite down to its middle row; the lower half mirrors it.
 HALVES = {
@@ -62,6 +64,15 @@ aeRRRAAAYYYYYYYHHHHHHHHYYARE
 .....ckc.cbPbcc.
 .kcc...kbPPPPPbc
 c..kkbbbbPPPPPPb
+""",
+    "holy_bolt": """
+...............5......
+.............554......
+..........555542455...
+......5.5544444234455.
+.5..55444444112332145.
+..4.1.111222223WWW3214
+4.112222333333WWWWWW32
 """,
 }
 

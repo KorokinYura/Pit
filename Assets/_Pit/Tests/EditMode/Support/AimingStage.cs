@@ -41,7 +41,8 @@ namespace Pit.Tests.Support
         /// One blocked cell of the arena, two to the right of the middle one: it stands in the way of a shot from
         /// <see cref="Center"/> along the x axis.
         /// </param>
-        public AimingStage(Action<ContentDefinitions>? change = null, bool hasWall = false)
+        /// <param name="heroes">At least two; those past the second stand at the entry.</param>
+        public AimingStage(Action<ContentDefinitions>? change = null, bool hasWall = false, int heroes = 2)
         {
             var content = new ShootContent().Add(new AreaContent().Add(new TestContent().Create()), range: ShotRange);
             Skill(content, ShootContent.Shoot).AreaRadius = 1f;
@@ -52,7 +53,7 @@ namespace Pit.Tests.Support
             }
 
             change?.Invoke(content);
-            Bar = new BottomBarStage(heroes: 2, content: content);
+            Bar = new BottomBarStage(heroes: heroes, content: content);
             try
             {
                 foreach (var hero in Bar.Heroes)
@@ -153,6 +154,27 @@ namespace Pit.Tests.Support
             }
 
             throw new InvalidOperationException($"{unit} is not drawn.");
+        }
+
+        /// <summary>What a dead character's body, as it is drawn, takes up in the view root's space.</summary>
+        public Rect FallenBounds(Entity character)
+        {
+            if (!Bar.Bodies.TryGetView(Sim.EntityManager.GetComponentData<Fallen>(character).Body, out var view))
+            {
+                throw new InvalidOperationException($"The body of {character} is not drawn.");
+            }
+
+            var bounds = view.Body.bounds;
+            var root = Rig.Scene.ViewRoot;
+            var min = root.InverseTransformPoint(bounds.min);
+            var max = root.InverseTransformPoint(bounds.max);
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+        }
+
+        /// <summary>The middle of a dead character's drawn body on the screen.</summary>
+        public Vector2 FallenOnScreen(Entity character)
+        {
+            return Rig.ToScreen(FallenBounds(character).center);
         }
 
         /// <summary>The hero's skill can be used again only after this many ticks.</summary>

@@ -45,7 +45,7 @@ namespace Pit.Sim.AI
         {
             context.Candidates.Clear();
             float searchRadius = context.SearchRadii[character].Value;
-            var dropped = context.DroppedTargets[character].Enemies;
+            var dropped = context.DroppedTargets[character].Entries;
             context.NearestEnemyDistance = float.MaxValue;
             bool keepsToLeader = leader != Entity.Null;
             var leaderBody = keepsToLeader ? context.Body(leader) : default;
@@ -55,7 +55,7 @@ namespace Pit.Sim.AI
                 var enemyBody = context.Body(enemies[i]);
                 float distance = body.EdgeDistanceTo(enemyBody);
                 context.NearestEnemyDistance = math.min(context.NearestEnemyDistance, distance);
-                bool isOnlyFromHere = distance > searchRadius || (keepsToLeader && leaderBody.EdgeDistanceTo(enemyBody) > leash) || IsDropped(dropped, enemies[i], context.Tick);
+                bool isOnlyFromHere = distance > searchRadius || (keepsToLeader && leaderBody.EdgeDistanceTo(enemyBody) > leash) || context.IsDropped(dropped, enemies[i]);
                 if (isOnlyFromHere && !attackReach.IsInRange(body, enemyBody))
                 {
                     continue;
@@ -69,33 +69,17 @@ namespace Pit.Sim.AI
             }
         }
 
-        /// <summary>Whether the enemy is among the dropped ones and its RetryTick has not come yet.</summary>
-        private bool IsDropped(in FixedList64Bytes<DroppedEnemy> dropped, Entity enemy, uint tick)
-        {
-            for (int i = 0; i < dropped.Length; i++)
-            {
-                if (dropped[i].Enemy == enemy && tick < dropped[i].RetryTick)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
         /// <summary>
         /// Unreachable target: when the character's path search of the previous tick failed (PathState.SearchTick, so a
         /// failure counts once), the living enemy of the location the attack reach does not cover (out of range, or a shot's
         /// line blocked) nearest the point it searched for, within RetargetDistance of it (ties by PersistentId), joins the
-        /// character's DroppedTarget until UnreachableRetryTicks have passed (Remember); a drop that pushes out an entry
-        /// still waiting sets DroppedTarget.HoldTick to the failed search's RepathTick. Runs before the candidates are
-        /// collected, so the new drop and an entry it replaced count already in this decision, and no spread claim or focus
+        /// character's DroppedTarget until UnreachableRetryTicks have passed (DecisionContext.Drop). Runs before the
+        /// candidates are collected, so the new drop and an entry it replaced count already in this decision, and no spread claim or focus
         /// target names a dropped enemy.
         /// </summary>
         private void DropUnreachable(Entity character, in UnitBody body, NativeArray<Entity> enemies, in SkillReach attackReach, ref DecisionContext context)
         {
-            var path = context.Paths[character];
-            if (!path.PathFailed || path.SearchTick + 1 != context.Tick)
+            if (!context.HasWalkJustFailed(character, out var searchedFor))
             {
                 return;
             }
@@ -106,7 +90,7 @@ namespace Pit.Sim.AI
             for (int i = 0; i < enemies.Length; i++)
             {
                 var enemyBody = context.Body(enemies[i]);
-                float distance = math.distance(enemyBody.Position, path.PlannedTarget);
+                float distance = math.distance(enemyBody.Position, searchedFor);
                 ulong id = context.PersistentIds[enemies[i]].Value;
                 bool isNearer = nearest == Entity.Null
                     ? distance <= nearestDistance
@@ -120,56 +104,10 @@ namespace Pit.Sim.AI
                 }
             }
 
-            if (nearest == Entity.Null)
+            if (nearest != Entity.Null)
             {
-                return;
+                context.Drop(character, nearest);
             }
-
-            var dropped = context.DroppedTargets[character];
-            bool isWaitingPushedOut = Remember(ref dropped.Enemies, new DroppedEnemy
-            {
-                Enemy = nearest,
-                RetryTick = context.Tick + (uint)context.Rules.UnreachableRetryTicks,
-            }, context.Tick);
-            if (isWaitingPushedOut)
-            {
-                dropped.HoldTick = path.RepathTick;
-            }
-
-            context.DroppedTargets[character] = dropped;
-        }
-
-        /// <summary>
-        /// Adds the drop, or renews the enemy's entry if it has one; when all DroppedTarget.Capacity entries are taken, it
-        /// replaces the one with the smallest RetryTick (the oldest drop, or one whose wait is over; ties: the first).
-        /// True when the replaced entry was still waiting for its RetryTick.
-        /// </summary>
-        private bool Remember(ref FixedList64Bytes<DroppedEnemy> dropped, DroppedEnemy drop, uint tick)
-        {
-            int slot = -1;
-            for (int i = 0; i < dropped.Length; i++)
-            {
-                if (dropped[i].Enemy == drop.Enemy)
-                {
-                    dropped[i] = drop;
-                    return false;
-                }
-
-                if (slot < 0 || dropped[i].RetryTick < dropped[slot].RetryTick)
-                {
-                    slot = i;
-                }
-            }
-
-            if (dropped.Length < DroppedTarget.Capacity)
-            {
-                dropped.Add(drop);
-                return false;
-            }
-
-            bool isWaiting = tick < dropped[slot].RetryTick;
-            dropped[slot] = drop;
-            return isWaiting;
         }
     }
 }

@@ -14,7 +14,8 @@ namespace Pit.Sim.Roster
     /// Records, into a command buffer, characters arriving in a location the way a group arrives: each becomes a unit in
     /// formation around the location's entry point (its home), with full health. Sending a group and raising its
     /// fallen members (RejoinRaise) both place characters through it; a group sent with dead members (only right after a
-    /// load) gets their body spots in the same formation.
+    /// load) gets their body spots in the same formation. One character a skill raised is placed alone where it lay
+    /// (<see cref="PlaceOne"/>).
     /// </summary>
     public struct EntryFormation
     {
@@ -53,9 +54,8 @@ namespace Pit.Sim.Roster
         /// </summary>
         public void Place(NativeArray<Entity> arriving, in Location location, NativeArray<Entity> lying, NativeList<float2> lyingSpots)
         {
-            ref var definition = ref _content.Value.Locations[location.ContentIndex];
             var map = new NavGridView(_content, location.ContentIndex, location.Origin);
-            var entry = location.Origin + definition.EntryPosition;
+            var entry = EntryOf(location);
             float spacing = 2f * math.max(LargestRadius(arriving), LargestRadius(lying)) + _formationGap;
             // Spots on walls or off the map are skipped; eight spots per ring and as many rings as characters leave room
             // for everyone unless the entry is boxed in.
@@ -64,17 +64,31 @@ namespace Pit.Sim.Roster
             for (int i = 0; i < arriving.Length; i++)
             {
                 var character = arriving[i];
-                ref var characterClass = ref _content.Value.Classes[_content.Value.FindClass(_characters[character].ClassId)];
-                var position = NextFormationSpot(map, entry, spacing, ref spot, lastSpot);
-                var collider = _colliders.GetUnitSphere(characterClass.BodyRadius, TeamKind.Players);
                 var stats = _finalStats[character].Value;
-                _units.AddUnitComponents(character, location.Index, position, entry, TeamKind.Players, characterClass.BodyRadius, collider, stats.MaxHp, stats.MaxMana);
+                PlaceOne(character, location, NextFormationSpot(map, entry, spacing, ref spot, lastSpot), stats.MaxHp, stats.MaxMana);
             }
 
             for (int i = 0; i < lying.Length; i++)
             {
                 lyingSpots.Add(NextFormationSpot(map, entry, spacing, ref spot, lastSpot));
             }
+        }
+
+        /// <summary>
+        /// Makes one character a unit at the world position with this health and mana, its home at the location's entry point:
+        /// a spot of the formation, or the place its body lay at (ReviveSystem).
+        /// </summary>
+        public void PlaceOne(Entity character, in Location location, float2 position, int health, int mana)
+        {
+            ref var characterClass = ref _content.Value.Classes[_content.Value.FindClass(_characters[character].ClassId)];
+            var collider = _colliders.GetUnitSphere(characterClass.BodyRadius, TeamKind.Players);
+            _units.AddUnitComponents(character, location.Index, position, EntryOf(location), TeamKind.Players, characterClass.BodyRadius, collider, health, mana);
+        }
+
+        /// <summary>The location's entry point in the world.</summary>
+        private float2 EntryOf(in Location location)
+        {
+            return location.Origin + _content.Value.Locations[location.ContentIndex].EntryPosition;
         }
 
         /// <summary>The largest body radius among the characters' classes; 0 for none.</summary>

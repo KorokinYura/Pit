@@ -26,13 +26,13 @@ namespace Pit.Sim.AI
     /// of this tick (GroupLeaders); before any of them, the attack targets of the manually controlled characters are
     /// claimed for their spread groups (ManualOrders.ReserveManualTarget).
     /// A manually controlled character of the observed group follows its orders (ManualOrders); every other character runs
-    /// autobattle (spec 5.3): looped skill-bar skills and consumables first (LoopedSkills), then ground loot while no enemy
-    /// is near, then a reachable enemy of its location picked by the group's target mode (AutobattleTargets), else, idle,
-    /// it keeps to its group's leader (defend and focus) or stands (spread). A member on its way back after a Rejoin
+    /// autobattle (spec 5.3): looped skill-bar skills and consumables first (LoopedSkills), then, while no enemy is near, the
+    /// walk to a dead member of its group it could raise (LoopedSkills.TryFindBodyToWalkTo) and ground loot, then a reachable
+    /// enemy of its location picked by the group's target mode (AutobattleTargets), else, idle, it keeps to its group's leader (defend and focus) or stands (spread). A member on its way back to its group
     /// (Rejoining) decides as a member that is not the leader in defend mode, whatever its group's mode: GroupLeaders makes
     /// it the leader only when every living member is on its way, and RejoinArrivalSystem, earlier in the tick, has already
-    /// ended the way of that one. With more unreachable enemies than DroppedTarget.Capacity, a walk toward a new target
-    /// waits for the failed search's RepathTick (IsWalkHeld).
+    /// ended the way of that one. With more unreachable targets than DroppedTarget.Capacity, a walk toward a new target
+    /// waits for the failed search's RepathTick (DecisionContext.IsWalkHeld).
     /// A character that holds back its basic attack (BasicAttackUse) fights at the reach of its looped attack skills instead
     /// and only waits there between them, as long as one of them could strike once ready (LoopedSkills.TryFindAttackReach).
     /// Autobattle looks for enemies and loot only within the character's own SearchRadius (edge distance from its body).
@@ -46,6 +46,7 @@ namespace Pit.Sim.AI
     {
         private EntityQuery _characters;
         private EntityQuery _enemies;
+        private EntityQuery _bodies;
         private EntityQuery _groundItems;
         private EntityQuery _groups;
         private SkillUsability _usability;
@@ -71,6 +72,7 @@ namespace Pit.Sim.AI
                 .WithAll<EnemyUnit, PersistentId, LocalTransform, BodyRadius, LocationId>()
                 .WithDisabled<Dead>()
                 .Build();
+            _bodies = SystemAPI.QueryBuilder().WithAll<FallenBody, LocationId>().Build();
             _groundItems = SystemAPI.QueryBuilder().WithAll<GroundItem, PersistentId, LocalTransform, LocationId>().Build();
             _groups = SystemAPI.QueryBuilder().WithAll<Group, GroupMemberEntry>().Build();
             _usability = new SkillUsability(ref state);
@@ -114,6 +116,7 @@ namespace Pit.Sim.AI
             var line = new ShotLine(collisionWorld);
             var sensor = new UnitSensor(collisionWorld, movement.SensorMargin, persistentIds, dead, radii, transforms);
             var living = new LivingUnits(teams, dead, state.EntityManager);
+            var fallenReach = new FallenReach(SystemAPI.GetComponentLookup<Fallen>(true), SystemAPI.GetComponentLookup<FallenBody>(true), transforms, state.EntityManager);
             var context = new DecisionContext
             {
                 Entities = state.EntityManager,
@@ -134,6 +137,7 @@ namespace Pit.Sim.AI
                 Transforms = transforms,
                 Radii = radii,
                 Dead = dead,
+                FallenReach = fallenReach,
                 Teams = teams,
                 Characters = SystemAPI.GetComponentLookup<Character>(true),
                 Controls = SystemAPI.GetComponentLookup<Control>(true),
@@ -161,7 +165,7 @@ namespace Pit.Sim.AI
                 Swings = SystemAPI.GetComponentLookup<Swing>(true),
                 Tactics = SystemAPI.GetComponentLookup<GroupTactics>(true),
                 Picks = new TargetPick(SystemAPI.GetComponentLookup<EnemyTarget>(true), groupMembers),
-                HandTargets = new HandUseTarget(sensor, line, combat, living, persistentIds, transforms, radii, healths, stats, groupMembers, groupEntries),
+                HandTargets = new HandUseTarget(sensor, line, combat, living, new HealthShares(healths, stats, persistentIds), transforms, radii, stats, groupMembers, groupEntries),
                 Candidates = new NativeList<TargetCandidate>(16, Allocator.Temp),
                 HitTargets = new NativeList<Entity>(8, Allocator.Temp),
             };
@@ -184,6 +188,7 @@ namespace Pit.Sim.AI
                 }
 
                 _enemies.SetSharedComponentFilter(filter);
+                _bodies.SetSharedComponentFilter(filter);
                 _groundItems.SetSharedComponentFilter(filter);
                 var enemies = _enemies.ToEntityArray(Allocator.Temp);
                 var items = _groundItems.ToEntityArray(Allocator.Temp);
@@ -191,6 +196,7 @@ namespace Pit.Sim.AI
                 characters.Sort(comparer);
                 var map = new NavGridView(context.Content, location.ContentIndex, location.Origin);
                 context.LocationIndex = location.Index;
+                context.HasBodies = !_bodies.IsEmpty;
                 context.Leaders.Fill(locationEntity, location.Index, groups, groupData, context.GroupEntries, living, context.Rejoining);
                 for (int i = 0; i < characters.Length; i++)
                 {
@@ -221,6 +227,7 @@ namespace Pit.Sim.AI
 
             _characters.ResetFilter();
             _enemies.ResetFilter();
+            _bodies.ResetFilter();
             _groundItems.ResetFilter();
             context.Candidates.Dispose();
             context.HitTargets.Dispose();
@@ -258,7 +265,7 @@ namespace Pit.Sim.AI
             }
 
             var group = context.GroupMembers[character].Group;
-            // On its way back after a Rejoin it fights near the leader and walks to it, whatever the group's mode.
+            // On its way back to its group it fights near the leader and walks to it, whatever the group's mode.
             var mode = !context.Rejoining.IsComponentEnabled(character) && context.Tactics.TryGetComponent(group, out var tactics)
                 ? tactics.Mode
                 : GroupTargetMode.Defend;
@@ -285,6 +292,12 @@ namespace Pit.Sim.AI
                 return;
             }
 
+            if (context.HasBodies && !context.IsEnemyNear && _loopedSkills.TryFindBodyToWalkTo(character, map, ref context, out var place, out float stopDistance))
+            {
+                context.Move(character, place, stopDistance);
+                return;
+            }
+
             if (TryFindLoot(character, map, items, ref context, out var loot))
             {
                 context.Move(character, context.Transforms[loot].Position.xy, 0f);
@@ -297,7 +310,7 @@ namespace Pit.Sim.AI
                 return;
             }
 
-            bool mayWalk = !IsWalkHeld(character, ref context);
+            bool mayWalk = !context.IsWalkHeld(character);
             if (isHoldingBack)
             {
                 context.Approach(character, target, attackReach, mayWalk);
@@ -322,15 +335,6 @@ namespace Pit.Sim.AI
 
             var start = map.ToCell(context.Transforms[character].Position.xy);
             return map.AreConnected(start, map.ToCell(context.Transforms[leader].Position.xy)) ? leader : Entity.Null;
-        }
-
-        /// <summary>
-        /// More unreachable enemies than DroppedTarget.Capacity: the last search failed and its drop pushed out an enemy
-        /// still waiting (DroppedTarget.HoldTick), so no walk toward a new target starts before that search's RepathTick.
-        /// </summary>
-        private bool IsWalkHeld(Entity character, ref DecisionContext context)
-        {
-            return context.Paths[character].PathFailed && context.Tick < context.DroppedTargets[character].HoldTick;
         }
 
         /// <summary>

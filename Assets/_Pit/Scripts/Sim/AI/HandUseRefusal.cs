@@ -14,8 +14,8 @@ namespace Pit.Sim.AI
     /// toggle's switch says too, and those for too little mana Mana.NotEnough: the bottom bar says both when an aiming ends;
     /// those for a shot's blocked line are ShotLine.NotClear, which a strike with an aimed shot says too),
     /// asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
-    /// ManualOrders takes <see cref="Unusable"/> and <see cref="StrongerEffect"/> from here too: the last, as ShotLine.NotClear,
-    /// for what SkillHits.CollectStartTargets refuses once the target is picked and SkillUsability never returns.
+    /// ManualOrders takes <see cref="Unusable"/>, <see cref="NobodyToRaise"/> and <see cref="StrongerEffect"/> from here
+    /// too: the last, as ShotLine.NotClear, for what SkillHits.CollectStartTargets refuses once the target is picked and SkillUsability never returns.
     /// </summary>
     internal struct HandUseRefusal
     {
@@ -24,6 +24,9 @@ namespace Pit.Sim.AI
 
         /// <summary>A buff, and nothing more, that none of its targets would take (StrongerEffectActive, exclusive buffs).</summary>
         public const string StrongerEffect = "A stronger or longer effect of this kind is active.";
+
+        /// <summary>No dead member of the group whose body can be raised lies in range of a skill or an item that raises one.</summary>
+        public const string NobodyToRaise = "Nobody to raise in range.";
 
         /// <summary>A place to aim at that is no place on the ground (SkillAim.IsMeasurableFrom); asked at the click (ManualCommandSystem).</summary>
         public const string NoPlace = "Nothing to aim at.";

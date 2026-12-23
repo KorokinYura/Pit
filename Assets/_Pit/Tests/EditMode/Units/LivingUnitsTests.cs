@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Pit.Sim.Locations;
+using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -99,6 +100,27 @@ namespace Pit.Tests.Units
             Assert.That(living.CreditedSource(stranger, target), Is.EqualTo(Entity.Null));
             Assert.That(living.CreditedSource(dead, target), Is.EqualTo(Entity.Null));
             Assert.That(living.CreditedSource(Entity.Null, target), Is.EqualTo(Entity.Null));
+        }
+
+        [Test]
+        public void IsStillAliveInLocationOf_FallenSince_False()
+        {
+            using var sim = NewSim();
+            var hero = sim.Hire("hero", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), Arena);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
+            var stranger = sim.SpawnEnemy("rat", "field", new float2(2.5f, 1.5f));
+            var fall = sim.EntityManager.GetComponentData<Fallen>(hero);
+            fall.Tick = 10;
+            sim.EntityManager.SetComponentData(hero, fall);
+            var living = Living(sim);
+            var fallen = sim.GetLookup<Fallen>();
+
+            Assert.That(living.IsStillAliveInLocationOf(hero, rat, 11, fallen), Is.True, "it fell before");
+            Assert.That(living.IsStillAliveInLocationOf(hero, rat, 10, fallen), Is.False, "in that tick");
+            Assert.That(living.IsStillAliveInLocationOf(hero, rat, 9, fallen), Is.False, "later");
+            Assert.That(living.IsStillAliveInLocationOf(hero, stranger, 11, fallen), Is.False, "in another location");
+            Assert.That(living.IsStillAliveInLocationOf(rat, hero, 0, fallen), Is.True, "an enemy never falls");
         }
 
         private SimTestWorld NewSim()

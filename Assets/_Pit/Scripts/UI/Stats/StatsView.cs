@@ -13,13 +13,14 @@ using UnityEngine.UI;
 namespace Pit.UI.Stats
 {
     /// <summary>
-    /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config, the three
+    /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config but those for
+    /// tooltips only (StatLine.IsInTooltipsOnly), the three
     /// sliders and the basic attack's check box. It tells <see cref="StatsController"/> what the player did; it decides nothing.
     /// </summary>
     public sealed class StatsView : MonoBehaviour, IViewReset
     {
         private const string Kind = "Stats";
-        private const string BasicAttackDescription = "On autobattle, attacks with the weapon while looped attack skills cool down. Off: waits for them at their range. Attacks anyway when none of them can be used.";
+        private const string BasicAttackDescription = "On autobattle, attacks with the weapon while looped skills that deal damage cool down. Off: waits for them at their range. Attacks anyway when none of them can be used.";
 
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]
@@ -45,12 +46,11 @@ namespace Pit.UI.Stats
 
         private readonly List<StatRowView> _rows = new List<StatRowView>();
         private readonly StringBuilder _text = new StringBuilder();
-        private UiConfig _config = null!;
         private ContentFacts _facts = null!;
         private RosterCharacter _drawn;
         private uint _version;
 
-        /// <summary>One per stat line of the config, in its order.</summary>
+        /// <summary>One per stat line of the config that is not for tooltips only, in its order.</summary>
         public IReadOnlyList<StatRowView> Rows => _rows;
 
         public Action? BasicAttackClicked { get; set; }
@@ -58,7 +58,6 @@ namespace Pit.UI.Stats
         /// <summary>Once, when the view is made: it makes the rows.</summary>
         public void Attach(UiConfig config, ContentFacts facts, Tooltip tooltip)
         {
-            _config = config;
             _facts = facts;
             Level.color = config.TitleColor;
             Class.color = config.TextColor;
@@ -81,6 +80,11 @@ namespace Pit.UI.Stats
             Search.Attach(config);
             foreach (var line in config.StatLines)
             {
+                if (line.IsInTooltipsOnly)
+                {
+                    continue;
+                }
+
                 var row = Instantiate(Template, Template.transform.parent, false);
                 row.Attach(config, tooltip, line);
                 row.gameObject.SetActive(true);
@@ -127,9 +131,9 @@ namespace Pit.UI.Stats
             _version = data.Version;
             var stats = data.Value;
             DrawCharacter(stats.Character, isFirst);
-            for (int i = 0; i < _rows.Count; i++)
+            foreach (var row in _rows)
             {
-                _rows[i].Show(stats.Stats.Get(_config.StatLines[i].Stat), _text, _facts.PerInterval);
+                row.Show(stats.Stats.Get(row.Stat), _text, _facts.PerInterval);
             }
         }
 

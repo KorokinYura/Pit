@@ -508,6 +508,75 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>A unit whose every hit is stronger or weaker is what its attack is for: DamageDealt comes from modifiers.</summary>
+        [Test]
+        public void Build_BaseDamageDealt_Throws()
+        {
+            var onClass = new TestContent().Create();
+            onClass.Classes.Find(c => c.Key == "warrior").BaseStats.DamageDealt = -10;
+            var onGrowth = new TestContent().Create();
+            onGrowth.Classes.Find(c => c.Key == "warrior").GrowthPerLevel.DamageDealt = 1;
+            var onEnemy = new TestContent().Create();
+            onEnemy.Enemies.Find(e => e.Key == "rat").Stats.DamageDealt = 10;
+
+            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onGrowth, "warrior"), (onEnemy, "rat") })
+            {
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("DamageDealt"), key);
+            }
+        }
+
+        [Test]
+        public void Build_Taunt_InTheBlob()
+        {
+            using var blob = new ContentBlobBuilder().Build(new TauntContent().Add(new TestContent().Create()));
+            ref var content = ref blob.Value;
+
+            for (int i = 0; i < content.Effects.Length; i++)
+            {
+                Assert.That(content.Effects[i].IsTaunt, Is.EqualTo(content.Effects[i].Id == new ContentId(TauntContent.Taunted)), $"effect {i}");
+            }
+        }
+
+        [Test]
+        public void Build_TauntingBuff_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Effects.Find(effect => effect.Key == "battle_cry_fx").IsTaunt = true;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'battle_cry_fx'").And.Message.Contains("taunt"));
+        }
+
+        /// <summary>A character has no AI to turn: its own side's skill, an enemy's skill and an enemy's basic attack may not taunt.</summary>
+        [TestCase(SkillTarget.Self)]
+        [TestCase(SkillTarget.Ally)]
+        [TestCase(SkillTarget.Group)]
+        public void Build_TauntOnOwnSide_Throws(SkillTarget target)
+        {
+            var definitions = new TauntContent().Add(new TestContent().Create());
+            definitions.Skills.Add(new SkillDefinition { Key = "odd", Target = target, Range = 3f, CooldownTicks = 10, Effect = TauntContent.Taunted });
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'odd'").And.Message.Contains($"'{TauntContent.Taunted}'"));
+        }
+
+        [Test]
+        public void Build_EnemyTaunts_Throws([Values] bool isBasicAttack)
+        {
+            var definitions = new TauntContent().Add(new TestContent().Create());
+            var rat = definitions.Enemies.Find(enemy => enemy.Key == "rat");
+            if (isBasicAttack)
+            {
+                Skill(definitions, "bite").Effect = TauntContent.Taunted;
+            }
+            else
+            {
+                // An enemy's skill has one level.
+                Skill(definitions, TauntContent.Taunt).Raises.Clear();
+                rat.Skills.Add(TauntContent.Taunt);
+            }
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'rat'").And.Message.Contains($"'{TauntContent.Taunted}'"));
+        }
+
         /// <summary>
         /// An enemy with more ShotRange would shoot from beyond the reach the bake checked, so no skill used on an enemy may
         /// carry it; one that lowers it, or a buff of the user's own side, may.
@@ -2062,6 +2131,71 @@ namespace Pit.Tests.Content
             };
 
             AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>
+        /// A skill that raises a dead member (Plan 06 M7) has a revive percent of 1…100 on every level and a reach, does nothing
+        /// else and is an ordinary active skill of a character; any other skill has no revive percent.
+        /// </summary>
+        [Test]
+        public void Build_BadRevive_Throws()
+        {
+            const string key = ReviveContent.Resurrection;
+            string quoted = $"'{key}'";
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, key).RevivePercent = 0, quoted),
+                (d => Skill(d, key).RevivePercent = -1, quoted),
+                (d => Skill(d, key).RevivePercent = 101, quoted),
+                (d => Skill(d, key).Raises[1].RevivePercent = 0, quoted),
+                (d => Skill(d, key).Raises[1].RevivePercent = 101, quoted),
+                (d => Skill(d, key).Raises[0].RevivePercent = ReviveContent.Percent, quoted),
+                (d => Skill(d, key).Range = 0f, quoted),
+                (d => Skill(d, key).IsPassive = true, quoted),
+                (d => Skill(d, key).IsToggle = true, quoted),
+                (d => SetAllLevels(Skill(d, key), level => level.DamagePercent = 10, skill => skill.DamagePercent = 10), quoted),
+                (d => SetAllLevels(Skill(d, key), level => level.HealPercent = 10, skill => skill.HealPercent = 10), quoted),
+                (d => SetAllLevels(Skill(d, key), level => level.HealAmount = 10, skill => skill.HealAmount = 10), quoted),
+                (d => SetAllLevels(Skill(d, key), level => level.ManaPercent = 10, skill => skill.ManaPercent = 10), quoted),
+                (d => Skill(d, key).Effect = "battle_cry_fx", quoted),
+                (d => Skill(d, key).ProjectileSpeed = 5f, quoted),
+                (d => Skill(d, key).AreaRadius = 2f, quoted),
+                (d => Skill(d, "whirlwind").RevivePercent = 30, "'whirlwind'"),
+                (d => Skill(d, "second_wind").RevivePercent = 30, "'second_wind'"),
+                (d => Skill(d, "toughness").RevivePercent = 30, "'toughness'"),
+                (d => Skill(d, "battle_cry").Raises.Add(new SkillLevelDefinition { Level = 2, CooldownTicks = 100, RevivePercent = 30 }), "'battle_cry'"),
+                (d =>
+                {
+                    MakePlain(Skill(d, key));
+                    d.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add(key);
+                }, "'rat'"),
+                (d =>
+                {
+                    MakePlain(Skill(d, key));
+                    d.Enemies.Find(enemy => enemy.Key == "rat").BasicAttackSkill = key;
+                }, "'rat'"),
+                (d =>
+                {
+                    MakePlain(Skill(d, key));
+                    d.Classes.Find(definition => definition.Key == "warrior").BasicAttackSkill = key;
+                }, "'warrior'"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases, () => new ReviveContent().Add(new TestContent().Create()));
+
+            void SetAllLevels(SkillDefinition skill, Action<SkillLevelDefinition> setLevel, Action<SkillDefinition> setFirst)
+            {
+                setFirst(skill);
+                skill.Raises.ForEach(setLevel);
+            }
+
+            // Without what a skill in fixed hands may not have anyway: raises, a mana cost and a weapon type.
+            void MakePlain(SkillDefinition skill)
+            {
+                skill.Raises.Clear();
+                skill.ManaCost = 0;
+                skill.Weapons = WeaponType.None;
+            }
         }
 
         /// <summary>

@@ -6,8 +6,10 @@ using Pit.Presentation.Hits;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Physics;
+using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -35,6 +37,7 @@ namespace Pit.Tests.Presentation
         private readonly ContentId _bladeStorm = new ContentId("blade_storm");
         private readonly ContentId _cleave = new ContentId("cleave");
         private readonly ContentId _powerShot = new ContentId("power_shot");
+        private readonly ContentId _taunt = new ContentId("taunt");
 
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
@@ -386,6 +389,31 @@ namespace Pit.Tests.Presentation
             AssertOrders();
         }
 
+        /// <summary>The taunt's wave runs over the floor: under loot, shadows, units and bodies.</summary>
+        [Test]
+        public void AreaOnGround_UnderLootAndUnits()
+        {
+            _sim.Tick();
+            AddArea(_taunt, _heroPlace);
+            Draw(Step);
+
+            var wave = Single(_rig.Assets.AreaClip(_taunt)!);
+            AssertAt(wave, FeetOf(_hero));
+            AssertOnGround(wave);
+        }
+
+        /// <summary>The same object draws a wave on the ground and a ring over the units, whichever came first.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void PooledView_ItsOwnLayerEachTime(bool isGroundFirst)
+        {
+            var first = ShowArea(isGroundFirst ? _taunt : _bladeStorm);
+            var second = ShowArea(isGroundFirst ? _bladeStorm : _taunt);
+            Assert.That(second.View, Is.SameAs(first.View), "precondition: the same view");
+            Assert.That((first.Layer, first.Order), Is.EqualTo(PlaceOf(isGroundFirst)));
+            Assert.That((second.Layer, second.Order), Is.EqualTo(PlaceOf(!isGroundFirst)));
+        }
+
         /// <summary>A shot that bursts where its lost target last was, its shooter gone too: the burst is seen all the same.</summary>
         [Test]
         public void Area_NobodyHit_StillShown()
@@ -618,6 +646,39 @@ namespace Pit.Tests.Presentation
             Single(_clips.Dust);
         }
 
+        /// <summary>The light over a dead member's body, once, on the frame that first sees it start to get up.</summary>
+        [Test]
+        public void RiseClip_AtBody()
+        {
+            var member = _sim.Hire("member", "warrior");
+            var group = _sim.CreateGroup(_sim.Hire("other", "warrior"), member);
+            _sim.SendGroup(group, "field");
+            _sim.Teleport(member, _ratPlace + new float2(0f, 3f));
+            _sim.Tick();
+            _sim.RequestDamage(member, 100000);
+            _sim.Tick();
+            Draw(10f);
+            Draw(10f);
+            Assert.That(_effects.ActiveCount, Is.Zero, "precondition: nothing of its death");
+
+            _sim.Queue(new ReviveRequest { Character = member, Percent = 30 });
+            _sim.Tick();
+            Draw(Step);
+
+            var light = Single(_clips.Rise);
+            var body = _sim.EntityManager.GetComponentData<Fallen>(member).Body;
+            Assert.That(_frame.Bodies.TryGetView(body, out var view), Is.True, "precondition: its body is drawn");
+            AssertAt(light, view!.Position);
+            Assert.That(light.flipX, Is.False);
+            Assert.That(light.sprite, Is.SameAs(_clips.Rise.Frames[0]));
+            Assert.That(light.sortingLayerName, Is.EqualTo(_rig.Config.OverlayLayer), "over the body");
+            AssertOrders();
+
+            _sim.Tick();
+            Draw(Step);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(1), "once");
+        }
+
         /// <summary>Each frame of the clip in its turn, then hidden, and the next hit takes the same objects.</summary>
         [Test]
         public void ClipOver_BackToPool()
@@ -803,20 +864,24 @@ namespace Pit.Tests.Presentation
         [Test]
         public void SteadyFrame_NoAllocation()
         {
-            // The same tick once before: its views are in the pool.
+            // The same tick once before: its views are in the pool, all of the overlay layer, so the wave's changes its own.
             QueueFullTick();
             _sim.Tick();
+            AddAreaAndRise(_bladeStorm);
             Draw(Step);
             Draw(10f);
 
             QueueFullTick();
             _sim.Tick();
+            AddAreaAndRise(_taunt);
             _now += Step;
             _frame.Observe(_now);
             _frame.Sync(_now);
             Assert.That((_frame.Events.Hits.Count, _frame.Events.Heals.Count), Is.EqualTo((3, 1)), "precondition: a bite, a blow, a poison tick and a heal");
+            Assert.That((_frame.Events.Areas.Count, _frame.Events.Rises.Count), Is.EqualTo((1, 1)), "precondition: a wave and a rise");
             Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory(), "every kind shown");
-            Assert.That(_effects.ActiveCount, Is.EqualTo(9), "precondition: they were");
+            Assert.That(_effects.ActiveCount, Is.EqualTo(11), "precondition: they were");
+            AssertOnGround(Single(_rig.Assets.AreaClip(_taunt)!));
             _now += 1f / _clips.Impact.FramesPerSecond;
             _frame.Observe(_now);
             Assert.That(() => _effects.Sync(_now), Is.Not.AllocatingGCMemory(), "the next frames of the clips");
@@ -842,6 +907,30 @@ namespace Pit.Tests.Presentation
             Assert.That(_effects.ActiveCount, Is.EqualTo(6), "precondition: the ring, the cone, the burst and a hit's three");
         }
 
+        /// <summary>The area landed in a new tick, how it was drawn, and gone again: its view is back in the pool.</summary>
+        private (SpriteRenderer View, string Layer, int Order) ShowArea(ContentId skill)
+        {
+            _sim.Tick();
+            var area = AddArea(skill, _heroPlace);
+            Draw(Step);
+            var view = Single(_rig.Assets.AreaClip(skill)!);
+            var shown = (view, view.sortingLayerName, view.sortingOrder);
+            _sim.EntityManager.DestroyEntity(area);
+            Draw(10f);
+            Assert.That(_effects.ActiveCount, Is.Zero, "precondition: over");
+            return shown;
+        }
+
+        private (string Layer, int Order) PlaceOf(bool isOnGround)
+        {
+            return isOnGround ? (_rig.Config.GroundLayer, _rig.Config.AimOrder) : (_rig.Config.OverlayLayer, _rig.Config.HitEffectOrder + 1);
+        }
+
+        private void AssertOnGround(SpriteRenderer effect)
+        {
+            Assert.That((effect.sortingLayerName, effect.sortingOrder), Is.EqualTo(PlaceOf(true)));
+        }
+
         private HitEffects CreateEffects()
         {
             return new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, _rig.Assets, _frame.Projection, _rig.Scene, _rig.Config, _rig.Destroyer);
@@ -863,6 +952,18 @@ namespace Pit.Tests.Presentation
             _sim.RequestDamage(_hero, 1, source: _rat, effectId: _poison);
             _sim.RequestDamage(_hero, 1, source: _rat);
             _sim.RequestDamage(_rat, 1, isCritical: true, source: _hero);
+        }
+
+        /// <summary>
+        /// An area, nobody's, so that no attacker loses its trail to it, and a dead member that starts to get up, in the tick just
+        /// run; gone with the next.
+        /// </summary>
+        private void AddAreaAndRise(ContentId skill)
+        {
+            var entityManager = _sim.EntityManager;
+            entityManager.AddComponent<SimEvent>(AddArea(skill, _heroPlace, Entity.Null));
+            var rise = entityManager.CreateEntity(typeof(RiseEvent), typeof(SimEvent));
+            entityManager.SetComponentData(rise, new RiseEvent { LocationIndex = _frame.Watched.Index, Position = _ratPlace + _frame.Watched.Origin });
         }
 
         /// <summary>A new tick with one blow and one area of every kind; those of the tick before are gone.</summary>

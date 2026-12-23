@@ -54,6 +54,9 @@ namespace Pit.Authoring
         [Min(0)]
         [Tooltip("How many ticks a character stays fallen before Rejoin can bring it back into its group's location.")]
         public int RejoinDelayTicks = 0;
+        [Min(1)]
+        [Tooltip("How many ticks a character raised by a skill takes to get up from where it lay; until then it counts as dead.")]
+        public int RiseTicks = 10;
         [Min(0.001f)]
         [Tooltip("How far apart (edge to edge) two living characters in one location may stand for one to hand the other an item. Above 0.")]
         public float HandOverDistance = 2f;
@@ -139,7 +142,7 @@ namespace Pit.Authoring
         [Tooltip("A member walking back to its leader stops this far from it (edge distance). At most RegroupDistance.")]
         public float RegroupStopDistance = 2f;
         [Min(1)]
-        [Tooltip("A character on autobattle whose path to its target failed does not pick that enemy again for this many ticks (it remembers up to DroppedTarget.Capacity such enemies; with more, it starts no walk toward a new target before RepathIntervalTicks have passed since its failed search). Long enough to fight the reachable enemies meanwhile, so each unreachable one costs one failed search per wait instead of one every RepathIntervalTicks; short enough that a target that moved away from the obstacle is tried again soon.")]
+        [Tooltip("A character on autobattle whose path to its target (an enemy, or a dead member's body it walks to so as to raise it) failed does not walk to that one again for this many ticks (it remembers up to DroppedTarget.Capacity such targets; with more, it starts no walk toward a new target before RepathIntervalTicks have passed since its failed search). Long enough to fight the reachable enemies meanwhile, so each unreachable one costs one failed search per wait instead of one every RepathIntervalTicks; short enough that a target that moved away from the obstacle is tried again soon.")]
         public int UnreachableRetryTicks = 100;
 
         [Header("Economy")]
@@ -179,7 +182,7 @@ namespace Pit.Authoring
             }
         }
 
-        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0 and 0 ≤ DefaultManaThresholdPercent ≤ 100.</summary>
+        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0, 0 ≤ DefaultManaThresholdPercent ≤ 100 and RiseTicks ≥ 1.</summary>
         public SimConfig CreateSimConfig()
         {
             if (!(HandOverDistance > 0f))
@@ -190,6 +193,11 @@ namespace Pit.Authoring
             if (DefaultManaThresholdPercent < 0 || DefaultManaThresholdPercent > 100)
             {
                 throw new ArgumentException($"SimConfigAuthoring needs 0 <= DefaultManaThresholdPercent ({DefaultManaThresholdPercent}) <= 100.");
+            }
+
+            if (RiseTicks < 1)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs RiseTicks ({RiseTicks}) >= 1.");
             }
 
             return new SimConfig
@@ -209,6 +217,7 @@ namespace Pit.Authoring
                 DefaultManaThresholdPercent = DefaultManaThresholdPercent,
                 MaxActiveQuests = MaxActiveQuests,
                 RejoinDelayTicks = RejoinDelayTicks,
+                RiseTicks = RiseTicks,
                 HandOverDistance = HandOverDistance,
             };
         }

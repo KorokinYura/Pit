@@ -1,13 +1,15 @@
 """The hit effects (the visual pass, M2): weapon trails, the impact's star, blood, dust, the heal and a poison tick, in frames;
-the area effects (Plan 06 M6): Blade storm's ring, Cleave's sweep nine ways, the arrow that bursts and the burst of fire.
+the area effects (Plan 06 M6): Blade storm's ring, Cleave's sweep nine ways, the arrow that bursts and the burst of fire;
+the taunt's wave and the mark over whom it holds, the light a dead member rises in (Plan 06 M7).
 
 Usage: python3 -I hit_effects.py <art root>   (writes into <art root>/Hits/ with hits.manifest.json; art/build.py runs
 every set)
 
-Each effect is one sheet, its frames left to right, drawn for a blow to the right (the game mirrors it). The pivot is the
+Each effect is one sheet, its frames left to right (and in rows from the top where one row would be too wide for a texture),
+drawn for a blow to the right (the game mirrors it). The pivot is the
 attacker's feet for a trail, the point that is hit for the star and the blood, the feet of the unit for dust, a heal and poison, the center of
-the ground circle for an area, and the feet of the one who sweeps for Cleave, which is drawn for the way it goes and not only
-to the right.
+the ground circle for an area, the feet of the one who sweeps for Cleave, which is drawn for the way it goes and not only
+to the right, the place of the body for the light, and the lowest point of the mark.
 """
 import json
 import os
@@ -35,6 +37,11 @@ FEATHER = (228, 218, 194)
 AMBER = ((255, 206, 84), (232, 134, 30), (112, 56, 20))
 # Fire from its hottest to its coolest, then the smoke it leaves.
 FIRE = ((255, 250, 222), (255, 214, 98), (246, 142, 42), (206, 70, 28), (126, 32, 22))
+# The taunt's wave: a hot rim, an angry red, dark toward the center.
+ANGER = ((255, 188, 140), (214, 58, 40), (104, 22, 24))
+# The light of a resurrection, from its brightest to its dullest.
+HOLY = ((255, 255, 240), (255, 240, 176), (240, 202, 104), (176, 130, 58))
+OUTLINE = (26, 14, 16)
 SMOKE = ((104, 88, 76), (76, 62, 54), (52, 42, 38))
 # Where the blade's arc stands at each frame (degrees, clockwise from the right; -90 is up) and how much of its width is left.
 SWEEP = ((-85, 45, 1.0), (-30, 62, 0.7), (18, 66, 0.4))
@@ -42,11 +49,11 @@ WIDE_SWEEP = ((-130, 20, 1.0), (-70, 66, 0.82), (-5, 72, 0.6), (40, 76, 0.34))
 
 
 class Sheet:
-    """Frames of one size around one pivot (pixels from the left, from the bottom)."""
+    """Frames of one size around one pivot (pixels from the left, from the bottom), `columns` of them in a row (None: all)."""
 
-    def __init__(self, count, width, height, pivot):
+    def __init__(self, count, width, height, pivot, columns=None):
         self.frames = np.zeros((count, height, width, 4), np.float32)
-        self.width, self.height, self.pivot = width, height, pivot
+        self.width, self.height, self.pivot, self.columns = width, height, pivot, columns or count
 
     def put(self, frame, x, y, color, alpha=1.0):
         """x to the right and y up from the pivot."""
@@ -54,6 +61,15 @@ class Sheet:
         if not (0 <= px < self.width and 0 <= py < self.height):
             raise ValueError(f"frame {frame}: a pixel at {x}, {y} falls outside {self.width}x{self.height}")
         self.frames[frame, py, px] = (*color, 255 * alpha)
+
+    def paint(self, frame, mask, color, alpha=1.0):
+        """Fills a mask of the frame's size, its rows from the top."""
+        self.frames[frame, mask] = (*color, 255 * alpha)
+
+    def ground(self):
+        """Each pixel's place, x to the right and y up from the pivot, as two arrays of the frame's size."""
+        rows, cols = np.mgrid[0:self.height, 0:self.width]
+        return cols - self.pivot[0], self.height - 1 - self.pivot[1] - rows
 
     def cropped(self):
         """The same frames without the empty border they all share; the pivot stays inside, on its pixel."""
@@ -66,12 +82,18 @@ class Sheet:
         return sheet
 
     def image(self):
-        count = len(self.frames)
-        out = np.zeros((self.height, count * (self.width + PAD) - PAD, 4), np.uint8)
+        rows = -(-len(self.frames) // self.columns)
+        out = np.zeros((rows * (self.height + PAD) - PAD, self.columns * (self.width + PAD) - PAD, 4), np.uint8)
         for i, frame in enumerate(self.frames):
-            x = i * (self.width + PAD)
-            out[:, x:x + self.width] = frame.round().astype(np.uint8)
+            x, y = self.place(i)
+            top = out.shape[0] - y - self.height
+            out[top:top + self.height, x:x + self.width] = frame.round().astype(np.uint8)
         return Image.fromarray(out)
+
+    def place(self, frame):
+        """The frame's left and bottom edges on the sheet, from its bottom left corner."""
+        rows = -(-len(self.frames) // self.columns)
+        return frame % self.columns * (self.width + PAD), (rows - 1 - frame // self.columns) * (self.height + PAD)
 
 
 def trail(radius, width, sweep, colors):
@@ -280,16 +302,14 @@ def shock(sheet, frame, radius, thick, seed, fade=1.0):
     rng = np.random.default_rng(seed)
     edges = np.cumsum(rng.uniform(0.6, 1.4, 9))
     edges = np.append(0, edges / edges[-1])
-    for y in range(-sheet.pivot[1], sheet.height - sheet.pivot[1]):
-        for x in range(-sheet.pivot[0], sheet.width - sheet.pivot[0]):
-            gx, gy = x / TILE[0], y / TILE[1]
-            turn = np.arctan2(gy, gx) / (2 * np.pi) % 1
-            k = np.searchsorted(edges, turn, side="right") - 1
-            along = (turn - edges[k]) / (edges[k + 1] - edges[k])   # 0 .. 1 along its arc
-            depth = (radius - np.hypot(gx, gy)) / (thick * np.clip(2.4 * np.sin(np.pi * along) - 0.35, 1e-6, 1))
-            if 0 <= depth < 1:
-                part = 0 if depth < 0.45 else 1 if depth < 0.75 else 2
-                sheet.put(frame, x, y, AMBER[part], fade * (1 if part < 2 else 0.8))
+    x, y = sheet.ground()
+    gx, gy = x / TILE[0], y / TILE[1]
+    turn = np.arctan2(gy, gx) / (2 * np.pi) % 1
+    k = np.clip(np.searchsorted(edges, turn, side="right") - 1, 0, 8)
+    along = (turn - edges[k]) / (edges[k + 1] - edges[k])   # 0 .. 1 along its arc
+    depth = (radius - np.hypot(gx, gy)) / (thick * np.clip(2.4 * np.sin(np.pi * along) - 0.35, 1e-6, 1))
+    for low, high, color, alpha in ((0, 0.45, AMBER[0], 1), (0.45, 0.75, AMBER[1], 1), (0.75, 1, AMBER[2], 0.8)):
+        sheet.paint(frame, (depth >= low) & (depth < high), color, fade * alpha)
 
 
 def stroke(sheet, frame, start, way, length, colors):
@@ -416,6 +436,106 @@ def fire():
     return sheet
 
 
+def turns(rng, waves, angle):
+    """A smooth uneven value around a circle, -1 .. 1: a few sines of whole turns."""
+    return sum(np.sin(angle * n + rng.uniform(0, 2 * np.pi)) for n in waves) / len(waves)
+
+
+def wave():
+    """The taunt's shout running outward over the ground: one ragged red front, thick here and thin there, that tears apart
+    toward the edge of the circle, a red shade on the grass behind it, and dust and grit thrown up where it has just passed."""
+    fronts = (0.8, 1.7, 2.5, 3.2, 3.7, 4.05, 4.25, 4.3)
+    sheet = Sheet(len(fronts), 2 * 197, 2 * 101, (197, 101), columns=2)
+    x, y = sheet.ground()
+    gx, gy = (x + 0.5) / TILE[0], (y + 0.5) / TILE[1]
+    r, angle = np.hypot(gx, gy), np.arctan2(gy, gx)
+    rng = np.random.default_rng(91)
+    ragged, swell = turns(rng, (11, 17, 29), angle), turns(rng, (3, 5, 8), angle)
+    dither = (x + y) % 2 == 0
+    for i, front in enumerate(fronts):
+        torn = i / (len(fronts) - 1)
+        fade = (1, 1, 1, 1, 1, 0.9, 0.7, 0.45)[i]
+        edge = front - 0.05 * min(front, 2) * (1 + ragged)
+        shade = (r < edge) & (r > edge - 0.9 * (1 - 0.6 * torn))
+        sheet.paint(i, shade & (dither | (r > edge - 0.5 * (1 - 0.6 * torn))), ANGER[1], 0.22 * fade)
+        thick = (0.42 - 0.2 * torn) * np.clip(1 + 0.8 * swell - 0.6 * torn ** 2, 0, 1.4)
+        depth = (edge - r) / np.maximum(thick, 1e-6)
+        for low, high, color, alpha in ((0, 0.28, ANGER[0], 1), (0.28, 0.72, ANGER[1], 1), (0.72, 1, ANGER[2], 0.85)):
+            sheet.paint(i, (depth >= low) & (depth < high) & (thick > 0.03), color, fade * alpha)
+    for k in range(190):
+        way, far = rng.uniform(0, 2 * np.pi), np.sqrt(rng.uniform(0.04, 0.94)) * fronts[-1]
+        start = next(i for i, front in enumerate(fronts) if front >= far)
+        color, side, lift = KICKED[k % 2], 2 if k % 3 else 1, rng.uniform(1.6, 3.2)
+        for age in range(start, min(start + 3, len(fronts))):
+            px, py = np.cos(way) * TILE[0] * far, np.sin(way) * TILE[1] * far + lift * (age - start)
+            for ox in range(side):
+                for oy in range(side if age < start + 2 else 1):
+                    sheet.put(age, px + ox, py + oy, color)
+    return sheet
+
+
+def mark():
+    """The taunt's mark over an enemy's head: a red exclamation, thick at its top and lit from the top left."""
+    rows = """
+.ooooo.
+oWRRRro
+oWRRRro
+oWRRRro
+oRRRRro
+.oRRro.
+.oRRro.
+.oRRro.
+..ooo..
+.oWRro.
+.oRRro.
+..ooo..
+""".strip().split("\n")
+    colors = {"o": OUTLINE, "W": (255, 176, 140), "R": (230, 52, 38), "r": (158, 26, 28)}
+    sheet = Sheet(1, len(rows[0]), len(rows), (len(rows[0]) // 2, 0))
+    for y, row in enumerate(rows):
+        for x, key in enumerate(row):
+            if key in colors:
+                sheet.put(0, x - sheet.pivot[0], len(rows) - 1 - y, colors[key])
+    return sheet
+
+
+def rise():
+    """The light a dead member gets up in: a ring closes over the ground onto the body, a pillar of streaked light grows out
+    of it and thins to its middle until it is gone, and motes go up. The light
+    is thin enough to see the member get up through it; one second, as long as the rise takes."""
+    frames, reach = 20, 36
+    sheet = Sheet(frames, 2 * 42, 112, (42, 21))
+    x, y = sheet.ground()
+    r = np.hypot(x + 0.5, (y + 0.5) * 2)
+    rng = np.random.default_rng(95)
+    streaks = turns(rng, (3, 5, 9), (x + 0.5) / reach * np.pi)
+    # Four steps of a 2x2 pattern, so the light thins out in pixels and not in a smooth blur.
+    grain = (np.array(((0, 2), (3, 1)))[y % 2, x % 2] + 0.5) / 4
+    for i in range(frames):
+        glow = min(1, (i + 1) / 5) * min(1, (frames - i) / 8)
+        for far, color, alpha in ((reach * 0.92, HOLY[2], 0.2), (reach * 0.66, HOLY[1], 0.2)):
+            sheet.paint(i, r < far, color, alpha * glow)
+        if i < 10:   # behind the pillar
+            sheet.paint(i, np.abs(r - (reach + 3 - 2.1 * i)) < 1.4, HOLY[1] if i > 3 else HOLY[2], min(1, 0.45 + 0.08 * i))
+        grown, gone = np.clip((i - 2) / 6, 0, 1), np.clip((i - 10) / 9, 0, 1)
+        if 0 < grown and gone < 1:
+            wide = reach * (0.78 - 0.62 * gone ** 1.5)
+            side = np.abs(x + 0.5) / wide
+            foot = -11 * np.sqrt(np.clip(1 - side * side, 0, 1)) * (0.78 - 0.4 * gone)
+            up = (y - foot) / (84 * grown)
+            power = np.where((up >= 0) & (up <= 1) & (side <= 1), np.clip(1 - up, 0, 1) ** 0.75 * (1 - side ** 3) * (0.8 + 0.5 * streaks), 0)
+            for need, color, alpha in ((0.12, HOLY[1], 0.13), (0.42, HOLY[1], 0.24), (0.78, HOLY[0], 0.36)):
+                sheet.paint(i, power * (1 - gone ** 1.5) > need + (grain - 0.5) * 0.24, color, alpha)
+    for k in range(24):
+        px, start, base, speed = int(rng.integers(-26, 27)), int(rng.integers(3, 13)), int(rng.integers(-9, 9)), rng.uniform(2.4, 4.6)
+        for age in range(min(9, frames - start)):
+            cx, cy = px + round(np.sin(age * 0.9 + k)), base + round(age * speed)
+            color = HOLY[0] if age < 5 else HOLY[2]
+            for ox, oy in (((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)) if k % 3 == 0 and age < 6 else ((0, 0), (0, 1))):
+                sheet.put(start + age, cx + ox, cy + oy, color)
+    return sheet
+
+
 def sheets():
     return {
         "trail": trail(38, 8, SWEEP, STEEL),
@@ -434,6 +554,9 @@ def sheets():
         **{f"cleave_{way}": sweep(way) for way in range(9)},
         "arrow_burst": splinters(),
         "fire_burst": fire(),
+        "taunt_wave": wave(),
+        "taunt_mark": mark(),
+        "rise": rise(),
     }
 
 
@@ -445,7 +568,7 @@ def write(art_root):
         sheet.image().save(f"{out}/{name}.png")
         manifest["sheets"][name] = {
             "pivot": [sheet.pivot[0] / sheet.width, sheet.pivot[1] / sheet.height],
-            "frames": [{"name": f"{name}_{i}", "x": i * (sheet.width + PAD), "y": 0, "width": sheet.width,
+            "frames": [{"name": f"{name}_{i}", "x": sheet.place(i)[0], "y": sheet.place(i)[1], "width": sheet.width,
                         "height": sheet.height} for i in range(len(sheet.frames))]}
     with open(f"{out}/hits.manifest.json", "w", newline="\n") as f:
         json.dump(manifest, f, indent=1)

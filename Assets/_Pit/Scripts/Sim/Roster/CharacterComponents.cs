@@ -52,7 +52,8 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// Enabled while the character is fallen: it died in its group's location and is dead there, its body lying where it
     /// died, still a member of its group, whether or not other members are alive there (a wiped group lies in its
-    /// location until Recall). A fallen character is not a unit; Rejoin or Recall brings it back. Added disabled at hire
+    /// location until Recall). A fallen character is not a unit; Rejoin, Recall or a resurrection brings it back, and one that is
+    /// getting up (FallenBody.IsRising) is fallen until it stands. Added disabled at hire
     /// (CharacterFactory); from then on enabled and disabled only through <see cref="FallenMembers"/>, except
     /// GroupRestorer.RestoreFallen, which after a load restores it with no body.
     /// </summary>
@@ -70,16 +71,18 @@ namespace Pit.Sim.Roster
 
         /// <summary>
         /// Whether its last fall was in <paramref name="tick"/> or later, so what was at its life then is over, although a
-        /// Rejoin may have raised it since, before anyone saw it dead: a projectile launched at it (ProjectileFlightSystem), an
-        /// enemy it hit (EnemyDecisionSystem). A character that never fell has the tick 0, before every launch and hit.
+        /// Rejoin or a resurrection may have raised it since, before anyone saw it dead: a projectile launched at it
+        /// (ProjectileFlightSystem), an enemy it hit (EnemyDecisionSystem) or taunted (TauntRule), a
+        /// resurrection cast at its fall before (SkillHits.HasFallenSinceStart). A character that never fell
+        /// has the tick 0, before every launch, hit and taunt. Of a living unit asked through LivingUnits.IsStillAliveInLocationOf.
         /// </summary>
         public readonly bool HasFallenSince(uint tick) => Tick >= tick;
     }
 
     /// <summary>
-    /// Enabled while the character, back from a Rejoin, is on its way to its group: it leads only when every living
+    /// Enabled while the character, back from a Rejoin or a resurrection, is on its way to its group: it leads only when every living
     /// member of its group is on its way (GroupLeaders) and, on autobattle, decides as a member in defend mode.
-    /// RejoinRaise enables it on each arriving member; RejoinArrivalSystem disables it once the member is back with
+    /// RejoinRaise and ReviveSystem enable it on each member they raise; RejoinArrivalSystem disables it once the member is back with
     /// its group; FallenMembers.Fall and RecallGroupSystem disable it when the member stops being a unit. Added disabled
     /// at hire (CharacterFactory). Not saved: after a load nobody is on the way.
     /// </summary>

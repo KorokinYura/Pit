@@ -12,8 +12,8 @@ namespace Pit.Presentation.Input
     /// The player aims a skill with the mouse: a skill that goes to a place (SkillBlob.IsAimed) waits here from its slot's use
     /// to the strike, one at a time, and the simulation knows nothing of it until then. A strike sends the ground under the
     /// cursor as it is: the simulation cuts it to the skill's reach. <see cref="AimedPlaceReader"/> reads what is drawn
-    /// meanwhile, and <see cref="AimedStrike"/> decides whether a click there strikes. It also says which enemy the cursor names
-    /// for a skill that takes one.
+    /// meanwhile, and <see cref="AimedStrike"/> decides whether a click there strikes. It also says which enemy or
+    /// which dead member's body the cursor names for a skill that takes one.
     /// </summary>
     public sealed class Aiming
     {
@@ -64,7 +64,7 @@ namespace Pit.Presentation.Input
         /// <summary>Whether using the slot needs a place: its skill is aimed. An item never is.</summary>
         public bool IsAimed(in SkillBarSlot slot)
         {
-            if (!TryFind(slot, out var content, out int skill))
+            if (!slot.ItemId.IsNone || !TryFind(slot, out var content, out int skill))
             {
                 return false;
             }
@@ -117,18 +117,24 @@ namespace Pit.Presentation.Input
         }
 
         /// <summary>
-        /// The enemy under the cursor, for a slot whose skill takes one (SkillBlob.TakesNamedEnemy); none over the UI, over no
-        /// enemy and for any other slot.
+        /// Whom the cursor names for a slot's skill, an item's included: the enemy under it, for one that takes an enemy
+        /// (SkillBlob.TakesNamedEnemy), or the dead member whose body is under it, for one that raises
+        /// (<see cref="SkillTarget.FallenAlly"/>); none over the UI, over nothing of that kind and for any other slot.
         /// </summary>
-        public SkillAim AimAtEnemy(in SkillBarSlot slot)
+        public SkillAim AimAtUnit(in SkillBarSlot slot)
         {
-            if (!TryFind(slot, out var content, out int index))
+            if (IsOverUi || !TryFind(slot, out var content, out int index))
             {
                 return default;
             }
 
             ref var skill = ref content.Blob.Value.Skills[index];
-            if (!skill.TakesNamedEnemy || IsOverUi)
+            if (skill.Target == SkillTarget.FallenAlly)
+            {
+                return _pointer.TryPickBody(Cursor, out var member) ? new SkillAim { Kind = AimKind.Unit, Unit = member } : default;
+            }
+
+            if (!skill.TakesNamedEnemy)
             {
                 return default;
             }
@@ -156,13 +162,20 @@ namespace Pit.Presentation.Input
             return Slot < bar.Length && bar[Slot].SkillId == _seen.SkillId && bar[Slot].ItemId == _seen.ItemId;
         }
 
-        /// <summary>The slot's skill by its index in the content; false for an item, an empty slot and without content.</summary>
+        /// <summary>The skill the slot uses, its own or its item's, by its index in the content; false for an empty slot and without content.</summary>
         private bool TryFind(in SkillBarSlot slot, out ContentDatabase content, out int skill)
         {
             skill = -1;
-            if (_contentQuery.TryGetSingleton(out content) && slot.ItemId.IsNone && !slot.SkillId.IsNone)
+            if (!_contentQuery.TryGetSingleton(out content))
             {
-                skill = content.Blob.Value.FindSkill(slot.SkillId);
+                return false;
+            }
+
+            ref var blob = ref content.Blob.Value;
+            var skillId = blob.UsedSkill(slot.SkillId, slot.ItemId);
+            if (!skillId.IsNone)
+            {
+                skill = blob.FindSkill(skillId);
             }
 
             return skill >= 0;

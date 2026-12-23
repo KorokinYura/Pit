@@ -111,6 +111,7 @@ namespace Pit.Sim.Content
                 _skills.BuildEffects(ref builder, ref root, definitions.Effects);
                 _skills.RejectChancyBuffs(definitions);
                 _skills.RejectRaisedEnemyShotRange(definitions);
+                _skills.RejectBadTaunts(definitions);
                 _skills.RejectBadToggles(definitions);
                 _skills.RejectBadFixedSkills(definitions);
                 _skills.RejectBadUpgrades(definitions, ids);

@@ -151,6 +151,19 @@ namespace Pit.Tests.Core
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
         }
 
+        /// <summary>
+        /// A Rejoin, a Recall or the debug panel's heal of a tick wins over a resurrection: it runs first, so the body is gone;
+        /// and whoever stands up is placed before every later command of the tick.
+        /// </summary>
+        [TestCase(typeof(ReviveSystem), typeof(RejoinGroupSystem))]
+        [TestCase(typeof(ReviveSystem), typeof(RecallGroupSystem))]
+        [TestCase(typeof(ReviveSystem), typeof(HealGroupSystem))]
+        [TestCase(typeof(ObserveGroupSystem), typeof(ReviveSystem))]
+        public void CommandGroup_ReviveAfterHealBeforeObserve(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
         /// <summary>Reentering a location comes after the death outcomes and level-ups of the tick.</summary>
         [TestCase(typeof(ReenterLocationSystem), typeof(CharacterDeathSystem))]
         [TestCase(typeof(ReenterLocationSystem), typeof(LevelUpSystem))]

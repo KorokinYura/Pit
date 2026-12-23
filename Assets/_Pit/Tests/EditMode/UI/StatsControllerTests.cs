@@ -51,7 +51,7 @@ namespace Pit.Tests.UI
             Assert.That(view.XpFill.fillAmount, Is.Zero);
 
             var lines = _stage.Ui.Config.StatLines;
-            Assert.That(view.Rows.Select(row => row.Name.text), Is.EqualTo(lines.Select(line => line.Name)), "in the table's order");
+            Assert.That(view.Rows.Select(row => row.Name.text), Is.EqualTo(lines.Where(line => !line.IsInTooltipsOnly).Select(line => line.Name)), "in the table's order");
             Assert.That(ValueOf(view, StatType.MaxHp), Is.EqualTo("120"));
             Assert.That(ValueOf(view, StatType.Attack), Is.EqualTo("16"));
             Assert.That(ValueOf(view, StatType.AttackSpeed), Is.EqualTo("100%"));
@@ -64,6 +64,23 @@ namespace Pit.Tests.UI
             Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
             _stage.Refresh();
             Assert.That(ValueOf(view, StatType.Attack), Is.EqualTo("33"));
+        }
+
+        /// <summary>A line for tooltips only has no row (Plan 06 M7), and the rows after it keep their own stats.</summary>
+        [Test]
+        public void StatsWindow_NoDamageDealtRow()
+        {
+            var lines = _stage.Ui.Config.StatLines;
+            Assert.That(lines.Count(line => line.Stat == StatType.DamageDealt && line.IsInTooltipsOnly), Is.EqualTo(1), "precondition: shipped so");
+            _stage.Ui.Config.StatLines = lines.OrderBy(line => !line.IsInTooltipsOnly).ToArray();
+
+            var view = Open(_hero);
+
+            Assert.That(view.Rows.Select(row => row.Name.text), Has.No.Member(lines.Single(line => line.IsInTooltipsOnly).Name));
+            Assert.That(view.Rows, Has.Count.EqualTo(lines.Length - 1));
+            var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
+            Assert.That(ValueOf(view, StatType.MaxHp), Is.EqualTo(stats.MaxHp.ToString()));
+            Assert.That(ValueOf(view, StatType.AttackSpeed), Is.EqualTo($"{stats.AttackSpeed}%"));
         }
 
         [Test]
@@ -119,7 +136,7 @@ namespace Pit.Tests.UI
             AssertBox(view, true);
             _stage.Hover(view.BasicAttack);
             Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Basic attack between skills"));
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("On autobattle, attacks with the weapon while looped attack skills cool down. Off: waits for them at their range. Attacks anyway when none of them can be used."));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("On autobattle, attacks with the weapon while looped skills that deal damage cool down. Off: waits for them at their range. Attacks anyway when none of them can be used."));
             Assert.That(sent, Is.Empty);
 
             _stage.Click(view.BasicAttack);
@@ -290,7 +307,7 @@ namespace Pit.Tests.UI
             var again = Open(_hero);
 
             Assert.That(again, Is.SameAs(hers));
-            Assert.That(again.Rows, Has.Count.EqualTo(_stage.Ui.Config.StatLines.Length));
+            Assert.That(again.Rows, Has.Count.EqualTo(_stage.Ui.Config.StatLines.Count(line => !line.IsInTooltipsOnly)));
             Assert.That(again.Template.transform.parent.childCount, Is.EqualTo(children));
         }
 
@@ -309,7 +326,7 @@ namespace Pit.Tests.UI
 
         private string ValueOf(StatsView view, StatType stat)
         {
-            int index = _stage.Ui.Config.StatLines.ToList().FindIndex(line => line.Stat == stat);
+            int index = _stage.Ui.Config.StatLines.Where(line => !line.IsInTooltipsOnly).ToList().FindIndex(line => line.Stat == stat);
             return view.Rows[index].Value.text;
         }
     }

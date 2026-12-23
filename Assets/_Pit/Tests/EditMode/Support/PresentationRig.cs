@@ -143,6 +143,8 @@ namespace Pit.Tests.Support
             Config.HealthBarFill = AssetDatabase.LoadAssetAtPath<Sprite>(HealthBarFillPath);
             Config.HealthBarSize = new Vector2(29f / 64f, 5f / 64f);
             Config.HealthBarOffset = 0.15f;
+            Config.MarkOffset = 0.05f;
+            Config.MarkOrder = 1;
             Config.DetailsTapSeconds = 0.25f;
             Config.OverlayLayer = "Overlay";
             Config.LootSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
@@ -155,7 +157,7 @@ namespace Pit.Tests.Support
             Config.LootLabelPadding = new Vector2Int(2, 1);
             Config.LootLabelSpacing = 1;
             Config.LootLabelPlateColor = new Color(0f, 0f, 0f, 0.7f);
-            Config.LootLabelOrder = 1;
+            Config.LootLabelOrder = 2;
             Config.ShadowSprite = CreateSprite(Color.black, new Vector2(0.5f, 0.5f));
             Config.ShadowOrder = 3;
             // The shipped path look: art pixels at 64 per unit.
@@ -191,7 +193,7 @@ namespace Pit.Tests.Support
             Config.ShakeTurns = 3f;
             // An asset, so not destroyed with the rig.
             Config.FieldFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FieldFontPath);
-            Config.NumberOrder = 3;
+            Config.NumberOrder = 4;
             // An asset, so not destroyed with the rig.
             Config.NumberShader = AssetDatabase.LoadAssetAtPath<Shader>(NumberShaderPath);
             Config.NumberOutlineColor = new Color(0.1f, 0.1f, 0.1f, 1f);
@@ -234,6 +236,7 @@ namespace Pit.Tests.Support
                 BloodCrit = CreateClip(10, HitFramesPerSecond),
                 Dust = CreateClip(8, HitFramesPerSecond),
                 Heal = CreateClip(18, HitFramesPerSecond),
+                Rise = CreateClip(20, HitFramesPerSecond),
             };
             Config.HitEffectOrder = -3;
             Config.HitHeightShare = 0.45f;
@@ -304,7 +307,7 @@ namespace Pit.Tests.Support
             var styler = new UnitStyler(assets, factory, looks, layers);
             var corpses = new Corpses(sim.World, watched, factory, clock, animator, new CharacterHealth(sim.World), Config);
             bodies = new Bodies(sim.World, watched, clock, factory, styler, layers, animator, Destroyer);
-            return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, corpses, bodies, Config, settings, details, Destroyer);
+            return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, new UnitMarks(assets, factory), corpses, bodies, Config, settings, details, Destroyer);
         }
 
         /// <summary>

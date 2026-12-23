@@ -136,6 +136,8 @@ MonoBehaviour:
   HealthBarFill: {fileID: 21300000, guid: d3cea14fcc7771f47890e7f6784a6f3a, type: 3}
   HealthBarSize: {x: 0.453125, y: 0.078125}
   HealthBarOffset: 0.15
+  MarkOffset: 0.03125
+  MarkOrder: 1
   DetailsTapSeconds: 0.25
   OverlayLayer: Overlay
   LootSprite: {fileID: 21300000, guid: e6dd3fc8df359b945b0ef0f39fef8faa, type: 3}
@@ -148,7 +150,7 @@ MonoBehaviour:
   LootLabelPadding: {x: 3, y: 1}
   LootLabelSpacing: 1
   LootLabelPlateColor: {r: 0.06, g: 0.05, b: 0.04, a: 0.78}
-  LootLabelOrder: 1
+  LootLabelOrder: 2
   PathDashLength: 0.078125
   PathGapLength: 0.046875
   PathThickness: 0.03125
@@ -170,7 +172,7 @@ MonoBehaviour:
   AimSegments: 64
   AimOrder: 13
   FieldFont: {fileID: 11400000, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
-  NumberOrder: 3
+  NumberOrder: 4
   NumberShader: {fileID: 4800000, guid: 91c064f701d7469b9d6e5f5b570bd115, type: 3}
   NumberOutlineColor: {r: 0.05, g: 0.05, b: 0.03, a: 1}
   NumberOutlineWidth: 0.4
@@ -312,6 +314,29 @@ MonoBehaviour:
       - {fileID: 2121209455, guid: 54ea0b4b462d5994a89ba416f3d98ab9, type: 3}
       - {fileID: -1017813029, guid: 54ea0b4b462d5994a89ba416f3d98ab9, type: 3}
       - {fileID: -879929414, guid: 54ea0b4b462d5994a89ba416f3d98ab9, type: 3}
+      FramesPerSecond: 20
+    Rise:
+      Frames:
+      - {fileID: 5142264139618278623, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -7330889280805228606, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: 223361319637407430, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -628914164942991329, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -5415322397511665085, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -1147131411492956239, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -174652034499620246, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -4120266601461959339, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -2919238604063686988, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -7713142617402404292, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: 947176201724836330, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -8149256652677653032, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: 700711008387699921, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -3307284401516338052, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -2544365201104156643, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -6789909631327346805, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -7735542627265944910, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: -3861553851901096891, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: 5773043806338316286, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
+      - {fileID: 4767932787206450561, guid: 4fde594163a7cfe48be1436cc0f677a0, type: 3}
       FramesPerSecond: 20
   HitEffectOrder: -3
   HitHeightShare: 0.45

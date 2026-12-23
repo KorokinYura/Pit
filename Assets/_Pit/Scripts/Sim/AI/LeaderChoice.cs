@@ -4,7 +4,7 @@ namespace Pit.Sim.AI
 {
     /// <summary>
     /// Who leads a group in its location, found by taking its members in order: the first one alive there and not on its
-    /// way back after a Rejoin (Rejoining), or, when every living member is on its way, the first living one. The one
+    /// way back to its group (Rejoining), or, when every living member is on its way, the first living one. The one
     /// place this rule lives.
     /// </summary>
     public struct LeaderChoice
