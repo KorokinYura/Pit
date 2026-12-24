@@ -214,6 +214,13 @@ namespace Pit.Tests.Presentation
             Assert.That(RunSettings(withReads: true), Is.EqualTo(RunSettings(withReads: false)));
         }
 
+        /// <summary>The statistics in the corner, all of them, while a group fights in the field: the units are counted, the world stays.</summary>
+        [Test]
+        public void StatisticsFrame_LeavesStateHash()
+        {
+            Assert.That(RunStatistics(withReads: true), Is.EqualTo(RunStatistics(withReads: false)));
+        }
+
         /// <summary>Every character's path drawn (All) while a group of two fights in the field and loses a member.</summary>
         [Test]
         public void PathLinesFrame_LeavesStateHash()
@@ -707,6 +714,38 @@ namespace Pit.Tests.Presentation
                 Assert.That(isListScrolled, Is.True, "a list longer than its shown slots, scrolled");
             }
 
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private ulong RunStatistics(bool withReads)
+        {
+            using var sim = new SimTestWorld(seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            var game = new GameContainer(sim, rig, stage);
+            using var container = game.Builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var statistics = container.Resolve<Pit.UI.Statistics.StatisticsController>();
+            game.Settings.Statistics = StatisticsDisplay.Details;
+            var view = container.Resolve<Pit.UI.Statistics.StatisticsView>();
+            bool hasCounted = false;
+            var group = sim.CreateGroup(sim.Hire("hero", "warrior"));
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (withReads)
+                {
+                    loop.LateTick();
+                    // Longer than a refresh takes, so every frame reads.
+                    statistics.Refresh(1f);
+                    hasCounted |= view.Units.text.StartsWith("Characters 1, enemies ");
+                }
+            }
+
+            Assert.That(hasCounted, Is.EqualTo(withReads), "the units were counted");
             return new SimStateHasher().Hash(sim);
         }
 

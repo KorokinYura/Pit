@@ -63,6 +63,7 @@ namespace Pit.Tests.App
                 s.ShowHelmets = false;
                 s.ShakeOnCrit = true;
                 s.Window = WindowMode.Windowed;
+                s.Statistics = StatisticsDisplay.Details;
                 s.AutosaveMinutes = 2;
             }));
 
@@ -75,6 +76,7 @@ namespace Pit.Tests.App
             Assert.That(loaded.ShowHelmets, Is.False);
             Assert.That(loaded.ShakeOnCrit, Is.True);
             Assert.That(loaded.Window, Is.EqualTo(WindowMode.Windowed));
+            Assert.That(loaded.Statistics, Is.EqualTo(StatisticsDisplay.Details));
             Assert.That(loaded.AutosaveMinutes, Is.EqualTo(2));
 
             store.Save(Settings(s =>
@@ -91,7 +93,7 @@ namespace Pit.Tests.App
 
         /// <summary>A settings.json from before the visual pass.</summary>
         [Test]
-        public void OldFile_HealthBarsWounded_HelmetsShown_NoShake_WindChanging()
+        public void OldFile_HealthBarsWounded_HelmetsShown_NoShake_WindChanging_StatisticsOff()
         {
             File.WriteAllText(_path, "{\"ShowDamageNumbers\":false,\"ShowHealNumbers\":true,\"Paths\":1,\"Window\":1,\"AutosaveMinutes\":2}");
             var settings = TestSettings.Make();
@@ -103,6 +105,7 @@ namespace Pit.Tests.App
             Assert.That(settings.ShowHelmets, Is.True);
             Assert.That(settings.ShakeOnCrit, Is.False);
             Assert.That(settings.Wind, Is.EqualTo(WindChoice.Changing));
+            Assert.That(settings.Statistics, Is.EqualTo(StatisticsDisplay.Off));
             LogAssert.NoUnexpectedReceived();
         }
 
@@ -120,6 +123,7 @@ namespace Pit.Tests.App
                 s.ShowHelmets = false;
                 s.ShakeOnCrit = true;
                 s.Window = WindowMode.Windowed;
+                s.Statistics = StatisticsDisplay.Fps;
                 s.AutosaveMinutes = 2;
             });
 
@@ -132,6 +136,7 @@ namespace Pit.Tests.App
             Assert.That(settings.ShowHelmets, Is.False);
             Assert.That(settings.ShakeOnCrit, Is.True);
             Assert.That(settings.Window, Is.EqualTo(WindowMode.Windowed));
+            Assert.That(settings.Statistics, Is.EqualTo(StatisticsDisplay.Fps));
             Assert.That(settings.AutosaveMinutes, Is.EqualTo(2));
             LogAssert.NoUnexpectedReceived();
         }
@@ -139,10 +144,10 @@ namespace Pit.Tests.App
         [Test]
         public void UnknownEnumOrAutosaveNotAChoice_Default_OneWarning()
         {
-            File.WriteAllText(_path, "{\"ShowDamageNumbers\":false,\"Paths\":7,\"HealthBars\":3,\"Wind\":4,\"Window\":-1,\"AutosaveMinutes\":3}");
+            File.WriteAllText(_path, "{\"ShowDamageNumbers\":false,\"Paths\":7,\"HealthBars\":3,\"Wind\":4,\"Window\":-1,\"Statistics\":3,\"AutosaveMinutes\":3}");
             var settings = TestSettings.Make();
 
-            LogAssert.Expect(LogType.Warning, new Regex("Paths.*HealthBars.*Wind 4.*Window.*AutosaveMinutes"));
+            LogAssert.Expect(LogType.Warning, new Regex("Paths.*HealthBars.*Wind 4.*Window.*Statistics 3.*AutosaveMinutes"));
             new SettingsStore(_path, new AtomicFile()).Load(settings);
             LogAssert.NoUnexpectedReceived();
 
@@ -151,6 +156,7 @@ namespace Pit.Tests.App
             Assert.That(settings.HealthBars, Is.EqualTo(HealthBarDisplay.Wounded));
             Assert.That(settings.Wind, Is.EqualTo(WindChoice.Changing));
             Assert.That(settings.Window, Is.EqualTo(WindowMode.Fullscreen));
+            Assert.That(settings.Statistics, Is.EqualTo(StatisticsDisplay.Off));
             Assert.That(settings.AutosaveMinutes, Is.EqualTo(TestSettings.DefaultAutosaveMinutes));
 
             File.WriteAllText(_path, "{\"Paths\":1,\"AutosaveMinutes\":-5}");

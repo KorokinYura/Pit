@@ -24,6 +24,7 @@ namespace Pit.Tests.Support
                 ShakeOnCrit = settings.ShakeOnCrit,
                 Wind = settings.Wind,
                 Window = settings.Window,
+                Statistics = settings.Statistics,
             });
         }
     }

@@ -97,6 +97,24 @@ namespace Pit.Tests.UI
             Assert.That((parts.Drag.IsOn, parts.Confirm.IsOpen), Is.EqualTo((false, true)), "then the drag, as without the message");
         }
 
+        /// <summary>The loop's frame drives the counter in the corner, which follows its setting.</summary>
+        [Test]
+        public void Frame_ShowsAndHidesTheStatistics_AsTheSettingSays()
+        {
+            using var bar = new BottomBarStage();
+            var loop = _stage.CreateLoop(bar);
+            loop.LateTick();
+            Assert.That(Panel.Statistics.gameObject.activeSelf, Is.False, "off at first");
+
+            Panel.Settings.Statistics = Pit.Presentation.Settings.StatisticsDisplay.Fps;
+            loop.LateTick();
+            Assert.That(Panel.Statistics.gameObject.activeSelf, Is.True);
+
+            Panel.Settings.Statistics = Pit.Presentation.Settings.StatisticsDisplay.Off;
+            loop.LateTick();
+            Assert.That(Panel.Statistics.gameObject.activeSelf, Is.False);
+        }
+
         /// <summary>The settings window is closed by Esc as any window, in focus order; once nothing is open Esc opens it again.</summary>
         [Test]
         public void Esc_SettingsOpen_ClosesItInFocusOrder()
