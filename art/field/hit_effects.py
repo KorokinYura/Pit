@@ -753,7 +753,8 @@ SHOWER = {"o": OUTLINE, "F": FEATHER, "f": (176, 160, 132), "w": WOOD[1]}
 
 def volley():
     """The rain of arrows: a flight of arrows that comes down steeply on the whole circle, wave after wave, each kicking up
-    dust where it goes in; they stand in the ground a moment and vanish."""
+    dust where it goes in; they stand in the ground a moment and vanish. The damage comes with the first frame, so nearly half of them
+    are in the ground by then."""
     frames, radius, count = 15, 1.5, 30
     way = np.array((0.34, -1.0)) / np.hypot(0.34, 1.0)   # where they fly: down and a little to the right, off the bow
     sheet = Sheet(frames, 2 * 84, 164, (84, 42), columns=5)
@@ -761,7 +762,7 @@ def volley():
     arrows = []
     for k in range(count):   # spread evenly over the circle by the golden angle
         far, turn = radius * 0.95 * np.sqrt((k + 0.5) / count), k * 2.39996 + rng.uniform(-0.2, 0.2)
-        arrows.append((np.cos(turn) * far * TILE[0], np.sin(turn) * far * TILE[1], int(rng.permutation(8)[0])))
+        arrows.append((np.cos(turn) * far * TILE[0], np.sin(turn) * far * TILE[1], int(rng.choice(4, p=(0.45, 0.3, 0.15, 0.1)))))
     arrows.sort(key=lambda arrow: -arrow[1])   # the far ones first
     for i in range(frames):
         for x, y, landing in arrows:
