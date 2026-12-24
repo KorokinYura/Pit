@@ -49,7 +49,7 @@ Written on 2026-12-20: `2026-12-20-06-combat-mechanics.md` (Yura's answers in it
 
 ### Plan 07 — classes
 
-Written on 2026-12-24: `2026-12-24-07-classes.md` (Yura's answers in its Decisions; the classes in `docs/design/classes.md`). Milestones, each an outline with its "To ask" list, detailed with Yura before it starts:
+Written on 2026-12-24: `2026-12-24-07-classes.md` (Yura's answers in its Decisions; the classes in `docs/design/classes.md`). Milestones, each detailed with Yura before it starts (M1 is, the others are outlines with a "To ask" list):
 
 1. M1 ranged: the archer, the arcane archer, damage over time from the attack, the shooting and casting motions.
 2. M2 magic: the elemental mage (with ice spikes), the shaman.
