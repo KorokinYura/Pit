@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** Yura agreed to the order and to start (2026-12-24). M1 is done (2026-12-24, PR #93, not merged yet). M2 and M3 are outlines and wait for Yura's choice of what remains of them (under M2) and for Plan 06 M8 and Living world M2 to merge: those were under way when this plan was made and change the same files.
+**Status:** Yura agreed to the order and to start (2026-12-24). M1 is done (2026-12-24, PR #93). M2 and M3 are outlines and wait for Yura's choice of what remains of them (under M2) and for Plan 06 M8 and Living world M2 to merge: those were under way when this plan was made and change the same files.
 
 **Goal:** know how fast the built game is, and make the biggest brawl cheaper to draw before more content is laid on top: new classes, gear and locations, and later glowing gear, trails, particles and weather.
 
