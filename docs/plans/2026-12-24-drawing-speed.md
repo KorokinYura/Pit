@@ -135,15 +135,51 @@ Before its first measurement `WallDenseFieldTests` gives its walk orders by tick
 - The result: numbers, one recommended way, and the design document updated with what Yura picks. The effects themselves are not built here.
 - If the chosen way changes the render target's format or its anti-aliasing, `HitPipelines` must be recorded again (`docs/architecture/presentation-units-and-world.md`).
 
-## M3: fewer path searches (outline)
+## M3: fewer path searches
 
-Starts after Plan 06 M8, which changes `UnitMovementSystem` in three tasks.
+Starts after Plan 06 M8, which changes `UnitMovementSystem` in three tasks. Written against M8's branch (89e92a5a).
 
 ### Task 7: Search again only when needed
 
-- Today a unit searches its whole path again at every `RepathTick`, although its target stands. Proposed in the roadmap: only when the target moved or the unit makes no progress, the check partial paths already use.
-- It changes movement, so: tests for a target that moves a little and far, a unit pushed off its path, a unit stuck in a crowd, a path another unit blocks, and the two things the timer does today besides: a failed search is tried again (`PathFailed`; `DroppedTarget.HoldTick` counts on it), and the last waypoint follows a target that moved less than `RetargetDistance`, which must not lead it through a wall. `design` reviews it; `docs/design/world-and-locations.md` and `guidelines/movement.md` name the rule.
-- Measured by `WalledLocations_500Units_WithBows` (its p99 is about 19 ms) and `BigField_Archers`, with the requests by reason.
+**Files:**
+- Modify: `Assets/_Pit/Scripts/Sim/Movement/UnitMovementSystem.cs`, `MoveComponents.cs` (`PathState`), `MovementRules.cs` (the comments of `RepathIntervalTicks` and `StuckDistance`)
+- Test: `Assets/_Pit/Tests/EditMode/Movement/MovementTests.cs`, `Tests/EditMode/Performance/PathRequestReasons.cs`, `CrowdRun.cs` and `StressTests.cs`
+- Docs: `docs/design/world-and-locations.md` (the paragraph on path searches), `guidelines/movement.md`, `measurements.md`, `roadmap.md`
+
+**Reviewers:** architecture, design, performance
+
+**The rule.** Today a unit on a complete path searches the whole path again at every `RepathTick` (every `RepathIntervalTicks`), although its target stands. In the walled crowd with bows 92 % of the requests are such repeats, and the ticks where they land together make its p99 of about 19 ms. The walls of a location never change, so a search toward a standing target finds nothing new. At `RepathTick` a complete path is searched again only when:
+
+1. the target is farther than `WaypointReachDistance` from `PlannedTarget`. It moved, though less than `RetargetDistance`: the last waypoint follows it, and without a new search the last leg could end up behind a corner. This stays as often as it is today;
+2. or the unit is stuck: `MovementRules.IsStuck`, the way left shrank by less than `StuckDistance` since the last check, as on a partial path. That covers a push off the path, a wall in the way and bodies in the way.
+
+Otherwise only the check moves on (`RepathTick`, `ProgressRemaining`), without a search.
+
+**What must stay as it is:**
+- A failed search (`PathFailed`) is tried again at `RepathTick`: `DroppedTarget.HoldTick`, `AutobattleTargets` and `ManualOrders` count on it.
+- A target farther than `RetargetDistance` from the planned one is searched at once, before `RepathTick`.
+- Partial paths: `CheckPartialLeg` with its middle, its end and the same-end guard.
+- A held unit (a swing, a stun, a push, a charge) returns before all of this. After it, a unit that got no nearer counts as stuck and searches once.
+- The order of the units and one write of `PathState` a tick, so the result stays deterministic.
+
+**Interfaces:** `PathState.ProgressRemaining` now belongs to complete paths too, set after every search that found a path. No new config field: `StuckDistance` and `WaypointReachDistance` have the meaning needed. `PathRequestReasons.Requests.Interval` splits into `IntervalStuck` (no progress) and `IntervalTargetShifted` (the target moved, but less than `RetargetDistance`).
+
+- [ ] **Step 1: count first.** Before the change, split the interval requests of `WalledLocations_500Units_WithBows`, the melee crowd and `BigField_Archers` into: progressing with a standing target (these go), a shifted target, a stuck unit. If fewer than half of the first crowd's requests would go, stop and write to the main session.
+- [ ] **Step 2: failing tests** in `MovementTests`, on a complete path:
+  - `CompletePath_StandingTarget_NoTimerSearch`: a free walk over three intervals makes no search after the first and arrives, in as many ticks as before the change.
+  - `CompletePath_Stuck_SearchesAgainOnTimer`: a unit held in place by `Teleport` searches at each `RepathTick`.
+  - `CompletePath_TargetShifted_SearchesAtRepathTick`: a target moved by more than `WaypointReachDistance` and less than `RetargetDistance` is searched at `RepathTick`, not sooner.
+  - `CompletePath_TargetShiftedBehindCorner_Arrives`: the same around the end of a wall; the unit gets there.
+  - `CompletePath_PushedBehindWall_FindsItsWay`: a unit put on the other side of a wall in the middle of its walk arrives.
+  - `CompletePath_BlockedByStandingUnit_KeepsSearching`: no arrival is needed, but the unit is never left without a path or an intent.
+  - `NoPath_NotSearchedAgainBeforeRepathInterval` gains the retry at `RepathTick`, if no test holds it yet.
+- [ ] **Step 3:** implement. The way left is measured only at `RepathTick`, as `CheckPartialLeg` does.
+- [ ] **Step 4: a stuck unit that hasn't moved, only if Step 1's count of stuck requests is worth it.** A search from the same spot toward the same target gives the same path, so a unit that queues in a doorway need not repeat it: `PathState.SearchPosition`, and at `RepathTick` a stuck unit within `WaypointReachDistance` of it whose target stands only moves its check on. Test: `CompletePath_StuckOnTheSpot_NoRepeatedSearch`, and one where the unit is pushed aside afterwards and searches again. Failed searches are never left out. If this makes a crowd wedge anywhere (`Crowd_PassesDoorwayWithoutTunneling`, the walled stress cases), it goes again.
+- [ ] **Step 5: the affected EditMode tests:** Movement, AI, Combat, Performance's counters, and `Balance` and `Integration` (a change to every unit's walk changes what they play). A test that expects exact ticks or positions is changed only after its new value is understood and written into the report.
+- [ ] **Step 6: measure**, before and after in turn, in a quiet window: `WalledLocations_500Units_WithBows`, `WalledLocations_500Units`, `OneCrowdedLocation_200Units`, `BigField_Archers`, with requests and closed cells a tick, the requests by reason and the p99. Also the ticks a long walk takes and how many enemies reach their target in the first 100 ticks, so that a saving isn't units standing about. In the built game: the brawl's p99 of the tick frames.
+- [ ] **Step 7: commit** `perf: a path is searched again only when its target moves or the unit is stuck`.
+
+**Review focus:** a unit that stands for good where today's timer would have freed it; a target that creeps (many small moves, none over `RetargetDistance` from the planned point); a slowed unit whose progress in one interval is less than `StuckDistance`; the last waypoint of a shifted target behind a wall; ticks where many searches still land together after a group order.
 
 ## Out of this plan
 
