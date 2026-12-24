@@ -160,6 +160,7 @@ namespace Pit.Tests.PlayMode
                 _game.Container.Resolve<ISimCommandSender>().ObserveGroup(_group);
                 _group = Entity.Null;
                 yield return _game.NextTick();
+                yield return _game.FadeEnd();
             }
         }
 
@@ -1651,6 +1652,7 @@ namespace Pit.Tests.PlayMode
             yield return WaitUntil(() => watched.IsHub, "the group is recalled");
             sender.SendGroup(_group, walled);
             yield return WaitUntil(() => watched.IsLocation && watched.Id == walled, "the group is in the walled location");
+            yield return _game.FadeEnd();
             yield return WaitUntil(() => HasEnemies(watched.Index), "its enemies stand in it");
             yield return _game.NextTick();
             float2 size = watched.Size;
@@ -1875,6 +1877,7 @@ namespace Pit.Tests.PlayMode
             var watched = _game.Container.Resolve<WatchedLocation>();
             _game.Container.Resolve<GroupPanelView>().HubButton.onClick.Invoke();
             yield return WaitUntil(() => watched.IsHub, "the hub view is watched");
+            yield return _game.FadeEnd();
             yield return Play(SettleSeconds);
         }
 

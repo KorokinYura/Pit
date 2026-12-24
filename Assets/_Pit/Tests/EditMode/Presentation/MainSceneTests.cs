@@ -7,6 +7,7 @@ using NUnit.Framework;
 using Pit.App;
 using Pit.ContentAssets;
 using Pit.Presentation;
+using Pit.Presentation.Map;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Pit.Tests.UI;
@@ -116,6 +117,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(canvas, Is.EqualTo(FindInScene<Canvas>(scene)), "the scene's one canvas");
                 Assert.That(canvas!.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
                 Assert.That(canvas.pixelPerfect, Is.True);
+                Assert.That(canvas.sortingOrder, Is.GreaterThan(FieldCurtain.Order), "a fade darkens the field, never the interface");
                 var scaler = canvas.GetComponent<CanvasScaler>();
                 Assert.That(scaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ConstantPixelSize));
                 Assert.That(scaler.referencePixelsPerUnit, Is.EqualTo(UiArtImportTests.PixelsPerUnit), "a UI sprite is drawn at its own pixel size");
@@ -739,6 +741,21 @@ namespace Pit.Tests.Presentation
         private Color32 ManifestColor(JToken rgba)
         {
             return new Color32((byte)(int)rgba[0]!, (byte)(int)rgba[1]!, (byte)(int)rgba[2]!, (byte)(int)rgba[3]!);
+        }
+
+        /// <summary>The shipped fades are short enough not to be in the way, and an ordinary frame moves them by its whole length.</summary>
+        [Test]
+        public void SwitchFade_ShippedValuesAreSane()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+
+            foreach (var times in new[] { config.VillageFade, config.LocationFade })
+            {
+                Assert.That(times.IsCut, Is.False);
+                Assert.That(times.OutSeconds + times.InSeconds, Is.LessThan(1f));
+            }
+
+            Assert.That(config.MaxFadeStep, Is.GreaterThan(1f / 30f).And.LessThan(0.05f));
         }
 
         [Test]

@@ -19,7 +19,8 @@ namespace Pit.Presentation.Map
     /// tiles (those with a blend set, see maps.md) blend into the grass (<see cref="GroundBlend"/>, built once per drawn map, its runtime tiles destroyed with the map).
     /// Its Walls and Decor are drawn with the <see cref="Wind"/>'s material, so their plants sway; Decor's short tufts of grass are
     /// drawn together, in one mesh (<see cref="TuftMesh"/>), its tall grass and wheat in strips (<see cref="MeadowStrips"/>).
-    /// Without the content singleton the watched location freezes and the map stays as drawn.
+    /// Without the content singleton the watched location freezes and the map stays as drawn. While <see cref="SwitchFade"/> still
+    /// shows the last place's picture, the last map goes at once and the new one waits (<see cref="IsAwaited"/>).
     /// </summary>
     public sealed class MapView : IDisposable
     {
@@ -54,14 +55,24 @@ namespace Pit.Presentation.Map
         /// <summary>The drawn map; null when none is drawn.</summary>
         public LocationMap? Instance { get; private set; }
 
-        public void Sync()
+        /// <summary>The watched place's map is still to be drawn: none is there, though the place may have one.</summary>
+        public bool IsAwaited { get; private set; }
+
+        /// <param name="isHeld">Not to draw a new map in this frame (<see cref="SwitchFade.HoldsMap"/>); the first call without it draws it.</param>
+        public void Sync(bool isHeld = false)
         {
-            if (!_watched.Changed)
+            if (_watched.Changed)
+            {
+                Clear();
+                IsAwaited = true;
+            }
+
+            if (!IsAwaited || isHeld)
             {
                 return;
             }
 
-            Clear();
+            IsAwaited = false;
             if ((!_watched.IsLocation && !_watched.IsHub) || !_contentQuery.TryGetSingleton<ContentDatabase>(out var content))
             {
                 return;

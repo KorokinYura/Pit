@@ -55,6 +55,7 @@ namespace Pit.Tests.PlayMode
         private const float EntrySeconds = 30f;
         private const float EntryTimeScale = 4f;
         private const float TickSeconds = 5f;
+        private const float FadeSeconds = 5f;
 
         private DevToolsLifetimeScope? _scope;
 
@@ -177,6 +178,24 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(watched.IsLocation, Is.True, $"Quick start got the hero into the field within {EntrySeconds} s");
             Assert.That(HasLivingMember(watched.Group), Is.True, "the hero in the field is alive");
+            yield return FadeEnd();
+        }
+
+        /// <summary>
+        /// Until the fade into the place watched now is over: its map is drawn, and nothing lies over the field. A frame first: a
+        /// switch of the last tick starts its fade only when that frame is drawn.
+        /// </summary>
+        public IEnumerator FadeEnd()
+        {
+            var fade = Container.Resolve<SwitchFade>();
+            yield return null;
+            float deadline = Time.realtimeSinceStartup + FadeSeconds;
+            while (fade.IsRunning && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.That(fade.IsRunning, Is.False, $"the fade ended within {FadeSeconds} s");
         }
 
         /// <summary>

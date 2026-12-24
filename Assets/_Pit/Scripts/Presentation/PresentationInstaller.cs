@@ -65,6 +65,9 @@ namespace Pit.Presentation
             builder.Register<MeadowFinder>(Lifetime.Singleton);
             builder.Register<MeadowStrips>(Lifetime.Singleton);
             builder.Register<MapView>(Lifetime.Singleton);
+            builder.Register<ICameraRenderer, CameraRenderer>(Lifetime.Singleton);
+            builder.Register<FieldCurtain>(Lifetime.Singleton);
+            builder.Register<SwitchFade>(Lifetime.Singleton);
             builder.Register<TickClock>(Lifetime.Singleton);
             builder.Register<CombatEvents>(Lifetime.Singleton);
             builder.Register<IScreen, UnityScreen>(Lifetime.Singleton);

@@ -212,6 +212,7 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(watched.IsHub, Is.True, "the hub view is watched");
+            yield return _game.FadeEnd();
             var rig = container.Resolve<CameraRig>();
             var config = container.Resolve<PresentationConfig>();
             var scene = container.Resolve<PresentationScene>();
@@ -484,6 +485,7 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(watched.IsHub, Is.True, "the hub view is watched");
+            yield return _game.FadeEnd();
             Assert.That(IsQuestActive(BringQuest), Is.True, "the Bring quest is taken");
             // Another first kind than the other sets: the opening orders anew.
             FillStash(2, hasEnhanced: true);
@@ -630,6 +632,7 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(watched.IsHub, Is.True, "the hub view is watched");
+            yield return _game.FadeEnd();
         }
 
         /// <summary>The frame <paramref name="open"/> draws in, printed on its own, then the steady tick frames after a warm-up, added to <paramref name="tickSets"/>.</summary>

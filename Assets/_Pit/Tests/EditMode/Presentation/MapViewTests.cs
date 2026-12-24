@@ -601,7 +601,7 @@ namespace Pit.Tests.Presentation
 
             // ObservedGroup still names the destroyed entity: a stale reference must read as the hub view.
             _sim.EntityManager.DestroyEntity(group);
-            Assert.DoesNotThrow(Draw);
+            Assert.DoesNotThrow(() => Draw());
 
             Assert.That(_watched.Changed, Is.True);
             Assert.That(_watched.IsLocation, Is.False);
@@ -656,6 +656,50 @@ namespace Pit.Tests.Presentation
             AssertNoMap();
             // Warned on the change only, not on the frames after it.
             LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
+        public void Held_LastMapGone_NewOneDrawnOnceLetGo()
+        {
+            _sim.Tick();
+            Draw();
+            var village = _map.Instance;
+            SendAndWatch("a", "field");
+
+            Draw(isHeld: true);
+
+            Assert.That(village == null, Is.True, "the village's map is destroyed");
+            AssertNoMap();
+            Assert.That(_props.Count, Is.Zero, "nor its props left for the pointer");
+            Assert.That(_map.IsAwaited, Is.True);
+
+            Draw(isHeld: true);
+            AssertNoMap();
+
+            Draw();
+            Assert.That(_watched.Changed, Is.False, "precondition: frames after the change");
+            Assert.That(_map.IsAwaited, Is.False);
+            AssertDrawn("field");
+            var drawn = _map.Instance;
+
+            Draw();
+            Assert.That(_map.Instance, Is.SameAs(drawn), "drawn once");
+        }
+
+        [Test]
+        public void Held_WatchedElsewhereMeanwhile_OnlyTheNewestDrawn()
+        {
+            _sim.Tick();
+            Draw();
+            SendAndWatch("a", "field");
+            Draw(isHeld: true);
+
+            SendAndWatch("b", "cellar");
+            Draw(isHeld: true);
+            AssertNoMap();
+            Draw();
+
+            AssertDrawn("cellar");
         }
 
         [Test]
@@ -730,10 +774,10 @@ namespace Pit.Tests.Presentation
             return tilemap.GetComponent<TilemapRenderer>().sharedMaterial;
         }
 
-        private void Draw()
+        private void Draw(bool isHeld = false)
         {
             _watched.Refresh();
-            _map.Sync();
+            _map.Sync(isHeld);
         }
 
         private LocationAsset Asset(string locationKey)

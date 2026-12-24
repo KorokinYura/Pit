@@ -14,7 +14,7 @@ namespace Pit.Presentation
     /// <summary>
     /// Every look-and-feel value of the presentation but the maps (painted in each location's map prefab) and the looks of
     /// classes, enemies and items (on their content assets): the fallback look, the layer order, the prop fade, the wind, sprites, the font of the field's texts, colors, sizes, sorting
-    /// layers, the zoom range and panning. Two kinds of tile: a ground tile is one unit of the
+    /// layers, the zoom range and panning, the fade between two places. Two kinds of tile: a ground tile is one unit of the
     /// simulation's local positions (snap distance), a screen tile is the width of a grid cell on screen (move
     /// threshold, health bar, loot and number sizes). Bodies are drawn at their sprites' own size.
     /// </summary>
@@ -440,6 +440,15 @@ namespace Pit.Presentation
         [Tooltip("How many times the shake goes round (right, up, left, down) in that time.")]
         [Min(0f)]
         public float ShakeTurns;
+
+        [Header("Going to another place")]
+        [Tooltip("The fade between the village and a location, either way, and into the first place after the game's start. Both times 0: no fade.")]
+        public FadeTimes VillageFade;
+        [Tooltip("The fade between two locations (a group watched elsewhere). Both times 0: no fade.")]
+        public FadeTimes LocationFade;
+        [Tooltip("The most one frame moves a fade (seconds): a longer frame, as the one a new map is built in, moves it by this much, so the fade is seen. While all frames are longer, a fade takes longer.")]
+        [Min(0.001f)]
+        public float MaxFadeStep = 0.034f;
 
         [Header("Window")]
         [Tooltip("Size of the built game's window in Windowed mode (screen pixels), clamped to the display; the player can resize it by its edges.")]

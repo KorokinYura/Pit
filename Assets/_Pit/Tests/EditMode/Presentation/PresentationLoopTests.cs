@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Pit.App;
 using Pit.ContentAssets;
 using Pit.Presentation;
+using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
@@ -102,6 +103,41 @@ namespace Pit.Tests.Presentation
             {
                 Assert.That(icons.Any(icon => icon.bounds.Intersects(plate.bounds)), Is.False, "a name covers an icon");
             }
+        }
+
+        /// <summary>
+        /// Everything but the drawn map is at the new place in the frame of the switch: the units, the selection, the camera's target. The
+        /// map waits for the black frame. Dark at once, so the frames' real lengths don't matter.
+        /// </summary>
+        [Test]
+        public void Loop_Switch_OnlyTheMapWaitsForTheDark()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
+            var fade = container.Resolve<SwitchFade>();
+            var map = container.Resolve<MapView>();
+            sim.Tick();
+            loop.LateTick();
+            Assert.That(map.Instance != null, Is.True, "precondition: the village is drawn");
+            rig.Config.VillageFade = new FadeTimes { OutSeconds = 0f, InSeconds = 100f };
+            // Away from both entries, which lie on the same spot of these maps.
+            rig.Scene.CameraTarget.position = new Vector3(3f, 3f, 0f);
+
+            var (hero, _) = SendHeroToRat(sim);
+            loop.LateTick();
+
+            Assert.That(fade.HoldsMap, Is.True, "precondition: the first black frame");
+            Assert.That(map.Instance == null, Is.True);
+            Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(hero));
+            Assert.That(container.Resolve<UnitViews>().TryGetViewPosition(hero, out var heroView), Is.True);
+            Assert.That(rig.Scene.CameraTarget.position, Is.EqualTo(rig.Scene.ViewRoot.TransformPoint(heroView)), "the camera goes to the hero");
+
+            loop.LateTick();
+
+            Assert.That(map.Instance != null, Is.True, "in the next one");
+            Assert.That(fade.Darkness, Is.EqualTo(1f), "which is still black");
         }
 
         /// <summary>Before the first frame, not at the entry into a location: that frame is long enough.</summary>
