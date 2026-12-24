@@ -403,6 +403,101 @@ namespace Pit.Tests.PlayMode
             Assert.That(farthest, Is.GreaterThan(3), "a gust bends the tip to the right");
         }
 
+        /// <summary>Under feet a clump is as much lower as they press it, all of it, still in whole texels of its own colors, and the wind hardly moves it.</summary>
+        [UnityTest]
+        public IEnumerator Clump_Pressed_IsLower_InItsOwnColors()
+        {
+            const int height = 38;
+            yield return _tiles.Stand("bush_tile");
+            using var wind = _tiles.CreateStrongWind(out var config);
+            var clump = StandClump(wind, height, out var sprite);
+            SetWind(clump, 1f, 21.4f, 4.2f);
+            using var pressed = new PressedByHand(config);
+            // So wide that both ends of the clump are under it, and its lean stays small.
+            pressed.Press((Vector2)_tiles.FootOf(0) / TilePhotographs.TexelsPerUnit, 0.9f, 0.5f);
+
+            var drawn = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
+
+            const int low = height / 2;
+            var own = sprite.Cast<Color>().ToArray();
+            int seen = 0;
+            for (int y = 0; y < height + 3; y++)
+            {
+                for (int x = -ClumpReach; x < ClumpReach; x++)
+                {
+                    var color = AtFoot(drawn, x, y);
+                    if (color.a < 0.5f)
+                    {
+                        continue;
+                    }
+
+                    seen++;
+                    Assert.That(y, Is.LessThan(low), $"nothing over half its height, but at {x}");
+                    Assert.That(own.Any(known => _tiles.IsNear(color, known, EdgeMix)), Is.True, $"{color} at {x}, {y}");
+                }
+            }
+
+            Assert.That(seen, Is.GreaterThan(own.Count(color => color.a > 0.5f) / 4), "it is there");
+        }
+
+        /// <summary>Flat blades show their tips, not the dark of their roots: a dent is no hole.</summary>
+        [UnityTest]
+        public IEnumerator Clump_PressedFlat_ShowsItsTips()
+        {
+            const int height = 38;
+            yield return _tiles.Stand("bush_tile");
+            using var wind = _tiles.CreateStrongWind(out var config);
+            var clump = StandClump(wind, height, out var sprite);
+            SetWind(clump, 0f, 0f, 0f);
+            var own = sprite.Cast<Color>().ToArray();
+            int width = own.Length / height;
+            using var pressed = new PressedByHand(config);
+            pressed.Press((Vector2)_tiles.FootOf(0) / TilePhotographs.TexelsPerUnit, 0.9f, 0.86f);
+
+            var drawn = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
+
+            var lower = own.Take(width * height * 2 / 5).Where(color => color.a > 0.5f).ToList();
+            var upper = own.Skip(width * height * 2 / 5).Where(color => color.a > 0.5f).ToList();
+            var row = Enumerable.Range(-ClumpReach, 2 * ClumpReach).Select(x => AtFoot(drawn, x, 0)).Where(color => color.a > 0.5f).ToList();
+            Assert.That(upper.Average(color => color.g), Is.GreaterThan(lower.Average(color => color.g)), "precondition: dark roots");
+            Assert.That(row, Is.Not.Empty);
+            foreach (var color in row)
+            {
+                Assert.That(upper.Any(known => _tiles.IsNear(color, known, EdgeMix)), Is.True, $"{color} is of its upper part");
+            }
+        }
+
+        /// <summary>At a dent's edge a clump goes from low to high from one of its ends to the other, so no clump stands there like a wall.</summary>
+        [UnityTest]
+        public IEnumerator Clump_AtTheEdgeOfAPatch_SlopesUpFromIt()
+        {
+            const int height = 38;
+            yield return _tiles.Stand("bush_tile");
+            using var wind = _tiles.CreateStrongWind(out var config);
+            var clump = StandClump(wind, height, out _);
+            SetWind(clump, 0f, 0f, 0f);
+            config.GrassPressLean = 0f;
+            var still = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
+            using var pressed = new PressedByHand(config);
+            // Its left end is under the patch, its right end past it.
+            pressed.Press((_tiles.FootOf(0) + new Vector2(-20f, 0f)) / TilePhotographs.TexelsPerUnit, 0.36f, 0.8f);
+
+            var drawn = _tiles.Photograph(_tiles.SpriteLit, CleanScale);
+
+            var losses = Enumerable.Range(-10, 20).Where(x => TopAt(still, x) > height / 2).Select(x => (X: x, Loss: 1f - (float)TopAt(drawn, x) / TopAt(still, x))).ToList();
+            var left = losses.Where(column => column.X < -5).ToList();
+            var right = losses.Where(column => column.X > 5).ToList();
+            Assert.That(left, Is.Not.Empty);
+            Assert.That(right, Is.Not.Empty);
+            Assert.That(left.Average(column => column.Loss), Is.GreaterThan(right.Average(column => column.Loss) + 0.25f));
+            Assert.That(right.Average(column => column.Loss), Is.LessThan(0.35f));
+
+            int TopAt(TilePhotographs.Picture picture, int x)
+            {
+                return Enumerable.Range(0, height + 1).LastOrDefault(y => AtFoot(picture, x, y).a > 0.5f);
+            }
+        }
+
         /// <summary>The field's tiles of these names in a row, and the plants' material for the test to set the wind in.</summary>
         private IEnumerator Stand(params string[] tiles)
         {

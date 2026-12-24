@@ -7,7 +7,7 @@ namespace Pit.Presentation.Map
     /// <summary>A group of touching cells of tall grass, or of a sown field, on the drawn map, and its strips once they are built.</summary>
     internal sealed class Meadow
     {
-        public Meadow(int2 first, int2 end, int margin, Rect view, MeadowEdge edge, MapTile low, MapTile? high)
+        public Meadow(int2 first, int2 end, int margin, Rect view, float highest, MeadowEdge edge, MapTile low, MapTile? high)
         {
             First = first;
             End = end;
@@ -15,6 +15,7 @@ namespace Pit.Presentation.Map
             Size = end - first + 2 * margin;
             Cells = new MeadowCell[Size.x * Size.y];
             View = view;
+            Highest = highest;
             Edge = edge;
             Low = low;
             High = high;
@@ -37,6 +38,9 @@ namespace Pit.Presentation.Map
 
         /// <summary>What it covers in the view root's space.</summary>
         public Rect View { get; }
+
+        /// <summary>The height of its highest blades, in units.</summary>
+        public float Highest { get; }
 
         public MeadowEdge Edge { get; }
 

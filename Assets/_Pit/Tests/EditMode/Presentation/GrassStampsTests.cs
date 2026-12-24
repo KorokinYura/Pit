@@ -1,0 +1,347 @@
+using System.Linq;
+using NUnit.Framework;
+using Pit.Presentation;
+using Pit.Presentation.Map;
+using Pit.Tests.Support;
+using Unity.Collections;
+using Unity.Jobs;
+using Unity.Mathematics;
+
+namespace Pit.Tests.Presentation
+{
+    /// <summary>
+    /// The life of the stamps in tall grass (<see cref="AgeStamps"/>) and what the shader gets of them (<see cref="BinStamps"/>).
+    /// Who presses, and when anything runs: <see cref="GrassPressTests"/>.
+    /// </summary>
+    public sealed class GrassStampsTests
+    {
+        private const float Blade = 22f / 64f;
+        private const float HighBlade = 38f / 64f;
+        private const float Loss = 0.6f;
+        private const float Frame = 0.02f;
+        private const int Plenty = 1 << 14;
+
+        private readonly StampKey _walker = new StampKey(StampSource.Unit, 1);
+        private readonly StampKey _other = new StampKey(StampSource.Unit, 2);
+        private readonly PressWindow _around = new PressWindow(-5f, 5f);
+        private PresentationRig _rig = null!;
+        private NativeHashMap<StampKey, LiveStamp> _live;
+        private NativeList<PressedStamp> _trail;
+        private NativeList<PressedStamp> _stamps;
+        private NativeList<uint> _numbers;
+        private PressWindow _before;
+        private PressWindow _window;
+        private uint _step;
+
+        [SetUp]
+        public void CreateMemory()
+        {
+            _rig = new PresentationRig();
+            _live = new NativeHashMap<StampKey, LiveStamp>(16, Allocator.Persistent);
+            _trail = new NativeList<PressedStamp>(16, Allocator.Persistent);
+            _stamps = new NativeList<PressedStamp>(16, Allocator.Persistent);
+            _numbers = new NativeList<uint>(16, Allocator.Persistent);
+            _before = _around;
+            _window = _around;
+            _step = 0;
+        }
+
+        [TearDown]
+        public void FreeMemory()
+        {
+            _numbers.Dispose();
+            _stamps.Dispose();
+            _trail.Dispose();
+            _live.Dispose();
+            _rig.Dispose();
+        }
+
+        [Test]
+        public void Feet_PressTheGrassAtThem_NotFartherAway()
+        {
+            Stand(1f, At(_walker, 0f));
+
+            Assert.That(LossAt(0f), Is.EqualTo(Loss).Within(0.01f));
+            Assert.That(LossAt(new float2(0.5f, 0f)), Is.Zero, "beside it");
+            Assert.That(LossAt(new float2(0f, 0.4f)), Is.Zero, "behind it");
+            Assert.That(LossAt(new float2(0f, -0.4f)), Is.Zero, "before it");
+        }
+
+        [Test]
+        public void Blades_LeanAwayFromTheFeet()
+        {
+            Stand(1f, At(_walker, 0f));
+
+            var grass = Read();
+            Assert.That(grass.LeanAt(new float2(0.2f, 0f), Blade), Is.GreaterThan(0.2f), "to the right of them");
+            Assert.That(grass.LeanAt(new float2(-0.2f, 0f), Blade), Is.LessThan(-0.2f), "to the left");
+            Assert.That(grass.LeanAt(0f, Blade), Is.Zero.Within(0.05f), "under them");
+        }
+
+        /// <summary>A dent with a hard edge reads as a hole.</summary>
+        [Test]
+        public void Edge_GoesOverSoftly()
+        {
+            Stand(1f, At(_walker, 0f));
+
+            var losses = Enumerable.Range(0, 27).Select(pixel => LossAt(new float2(pixel / 64f, 0f))).ToList();
+
+            Assert.That(losses, Is.Ordered.Descending);
+            Assert.That(losses[0], Is.EqualTo(Loss).Within(0.01f));
+            Assert.That(losses[26], Is.Zero);
+            Assert.That(losses.Zip(losses.Skip(1), (near, far) => near - far).Max(), Is.LessThan(0.1f), "from one pixel to the next");
+        }
+
+        [Test]
+        public void Standing_KeepsItPressed()
+        {
+            Stand(1f, At(_walker, 0f));
+            Stand(5f, At(_walker, 0f));
+
+            Assert.That(LossAt(0f), Is.EqualTo(Loss).Within(0.01f));
+            Assert.That(_trail.Length, Is.Zero, "nothing left behind by one who stands");
+        }
+
+        [Test]
+        public void Gone_HoldsThenRisesWithinItsTime()
+        {
+            var config = _rig.Config;
+            Stand(1f, At(_walker, 0f));
+            Stand(0f);
+            Stand(config.GrassHoldSeconds - Frame);
+            Assert.That(LossAt(0f), Is.EqualTo(Loss).Within(0.01f), "still down");
+
+            Stand(Frame + config.GrassRiseSeconds / 2f);
+            Assert.That(LossAt(0f), Is.EqualTo(Loss / 2f).Within(0.05f), "half way up");
+
+            Stand(config.GrassRiseSeconds / 2f + Frame);
+            Assert.That(LossAt(0f), Is.Zero);
+            Assert.That(_stamps.Length, Is.Zero, "the stamp is gone");
+        }
+
+        /// <summary>However the frames cut the time.</summary>
+        [TestCase(0.01f)]
+        [TestCase(0.09f)]
+        public void Rising_TakesTheSameTimeInLongFrames(float frame)
+        {
+            Stand(1f, At(_walker, 0f));
+            Stand(0f);
+            const float seconds = 0.36f;
+
+            for (int i = 0; i < math.round(seconds / frame); i++)
+            {
+                Step(frame);
+            }
+
+            float wanted = Loss * (1f - (seconds - _rig.Config.GrassHoldSeconds) / _rig.Config.GrassRiseSeconds);
+            Assert.That(LossAt(0f), Is.EqualTo(wanted).Within(0.01f));
+        }
+
+        [Test]
+        public void Way_RisesInTheOrderItWasTrodden()
+        {
+            const float speed = 3f;
+            const float end = 4f;
+            Step(Frame, At(_walker, 0f));
+            for (float x = 0f; x < end; x += speed * Frame)
+            {
+                Step(Frame, At(_walker, new float2(x, 0f)));
+            }
+
+            var losses = Enumerable.Range(0, 7).Select(i => LossAt(new float2(end - 0.45f * i, 0f))).ToList();
+
+            Assert.That(losses[0], Is.EqualTo(Loss).Within(0.02f), "at the feet");
+            Assert.That(losses[1], Is.GreaterThan(0.5f * Loss), "just behind them");
+            Assert.That(losses, Is.Ordered.Descending, "the farther back the higher");
+            Assert.That(losses[6], Is.Zero, "and long ago it has risen");
+        }
+
+        [Test]
+        public void Way_HasNoGaps()
+        {
+            _rig.Config.GrassHoldSeconds = 10f;
+            Stand(1f, At(_walker, 0f));
+            for (float x = 0f; x < 2f; x += 0.05f)
+            {
+                Step(Frame, At(_walker, new float2(x, 0f)));
+            }
+
+            for (int pixel = 0; pixel < 128; pixel += 4)
+            {
+                Assert.That(LossAt(new float2(pixel / 64f, 0f)), Is.GreaterThan(0.5f * Loss), $"at {pixel}");
+            }
+        }
+
+        /// <summary>Somebody new on the screen steps down into the grass; one the screen comes to has stood there before.</summary>
+        [Test]
+        public void New_InTheWindow_GoesDownInAMoment_FromOutside_IsDownAtOnce()
+        {
+            Step(Frame, At(_walker, 0f));
+            Assert.That(LossAt(0f), Is.InRange(0.01f, 0.5f * Loss), "going down");
+
+            _before = _around;
+            _window = new PressWindow(0f, 10f);
+            Step(Frame, At(_other, 8f));
+            Assert.That(LossAt(8f), Is.EqualTo(Loss).Within(0.01f), "there before");
+        }
+
+        [Test]
+        public void LeftBehind_OutOfTheWindow_Forgotten()
+        {
+            Stand(1f, At(_walker, -4f));
+            Stand(0f);
+            Assert.That(_trail.Length, Is.EqualTo(1), "precondition");
+
+            _window = new PressWindow(0f, 10f);
+            Step(0f);
+            _window = _around;
+            Step(0f);
+
+            Assert.That(LossAt(-4f), Is.Zero);
+        }
+
+        [Test]
+        public void ReachByTheBlades_IsAsFarAsTheyAreHigh()
+        {
+            var low = At(_walker, 0f);
+            low.Blades = 1f;
+            Stand(1f, low);
+
+            var knee = new float2(0f, -Blade * 0.7f);
+            var waist = new float2(0f, -HighBlade * 0.95f);
+            Assert.That(Read().LossAt(knee, Blade), Is.GreaterThan(0.5f * Loss));
+            Assert.That(Read().LossAt(waist, HighBlade), Is.GreaterThan(0.5f * Loss));
+            Assert.That(Read().LossAt(waist, Blade), Is.LessThan(0.1f), "low blades there don't cover it");
+        }
+
+        /// <summary>As wide as a skill's area.</summary>
+        [Test]
+        public void WidePatch_KeepsItsReach()
+        {
+            var wide = At(_walker, 0f);
+            wide.HalfWidth = 1.2f;
+            wide.Behind = 1.2f;
+            Stand(1f, wide);
+
+            // The edge is the outer half here.
+            Assert.That(LossAt(new float2(0.59f, 0f)), Is.EqualTo(Loss).Within(0.02f));
+            Assert.That(LossAt(new float2(0.9f, 0f)), Is.EqualTo(Loss / 2f).Within(0.02f));
+            Assert.That(LossAt(new float2(0f, 0.9f)), Is.EqualTo(Loss / 2f).Within(0.02f));
+        }
+
+        [Test]
+        public void TwoOnOnePlace_TheFlatterOneCounts()
+        {
+            var body = At(_other, 0f);
+            body.Loss = 0.9f;
+            Stand(1f, At(_walker, 0f), body);
+
+            Assert.That(LossAt(0f), Is.EqualTo(0.9f).Within(0.01f));
+        }
+
+        /// <summary>Each clump looks into one bin only.</summary>
+        [Test]
+        public void Patch_IsWholeAcrossTheBins()
+        {
+            foreach (var foot in new[] { new float2(0f, 0f), new float2(0.98f, 0.49f), new float2(-0.02f, 0.26f) })
+            {
+                _live.Clear();
+                _trail.Clear();
+                Stand(1f, At(_walker, foot));
+                foreach (var way in new[] { new float2(0.15f, 0f), new float2(-0.15f, 0f), new float2(0f, 0.08f), new float2(0f, -0.06f) })
+                {
+                    Assert.That(LossAt(foot + way), Is.GreaterThan(0.5f * Loss), $"{way} from {foot}");
+                }
+            }
+        }
+
+        [Test]
+        public void OutsideTheWindow_GrassStands()
+        {
+            Stand(1f, At(_walker, 4.9f));
+
+            Assert.That(LossAt(4.9f), Is.EqualTo(Loss).Within(0.01f));
+            Assert.That(LossAt(5.05f), Is.Zero);
+        }
+
+        [Test]
+        public void MoreThanTheBufferHolds_TheFarthestFromTheMiddleGo()
+        {
+            var crowd = Enumerable.Range(0, 81).Select(i => At(new StampKey(StampSource.Unit, 10 + i), new float2(i % 9 - 4, i / 9 - 4))).ToArray();
+            Stand(1f, crowd);
+            int whole = _numbers.Length;
+            int header = _around.Bins.x * _around.Bins.y + 1;
+            int most = header + (whole - header) / 2;
+
+            Bin(most);
+
+            Assert.That(_numbers.Length, Is.InRange(most - 30, most), "the buffer is used");
+            Assert.That(LossAt(0f), Is.EqualTo(Loss).Within(0.01f), "the middle");
+            Assert.That(LossAt(new float2(1f, 1f)), Is.EqualTo(Loss).Within(0.01f));
+            Assert.That(LossAt(new float2(4f, 4f)), Is.Zero, "the corner");
+            Assert.That(LossAt(new float2(-4f, 4f)), Is.Zero, "another one");
+        }
+
+        /// <summary>A patch 0.4 units to each side, 0.2 up and down, that takes 0.6 of the height.</summary>
+        private PressStamp At(StampKey key, float2 foot)
+        {
+            return new PressStamp { Key = key, Foot = foot, HalfWidth = 0.4f, Behind = 0.2f, Before = 0.2f, Loss = Loss };
+        }
+
+        /// <summary>So many seconds of short frames with the same who press; one frame of no time for 0.</summary>
+        private void Stand(float seconds, params PressStamp[] pressing)
+        {
+            int frames = math.max((int)math.round(seconds / Frame), 1);
+            for (int i = 0; i < frames; i++)
+            {
+                Step(seconds > 0f ? Frame : 0f, pressing);
+            }
+        }
+
+        private void Step(float seconds, params PressStamp[] pressing)
+        {
+            using var stamps = new NativeArray<PressStamp>(pressing, Allocator.TempJob);
+            new AgeStamps
+            {
+                Pressing = stamps,
+                Live = _live,
+                Trail = _trail,
+                Stamps = _stamps,
+                Before = _before,
+                Window = _window,
+                Step = ++_step,
+                Seconds = seconds,
+                Speed = _rig.Config.GrassPressSpeed,
+                HoldSeconds = _rig.Config.GrassHoldSeconds,
+                RiseSeconds = _rig.Config.GrassRiseSeconds,
+            }.Run();
+            _before = _window;
+            Bin(Plenty);
+        }
+
+        private void Bin(int mostNumbers)
+        {
+            new BinStamps
+            {
+                Stamps = _stamps.AsArray(),
+                Window = _window,
+                Middle = (_window.Low + _window.High) / 2f,
+                Highest = HighBlade,
+                PixelsPerUnit = _rig.Config.ArtPixelsPerUnit,
+                MostNumbers = mostNumbers,
+                Numbers = _numbers,
+            }.Run();
+        }
+
+        private float LossAt(float2 root)
+        {
+            return Read().LossAt(root, Blade);
+        }
+
+        private PressedGrass Read()
+        {
+            Assert.That(_numbers.Length, Is.GreaterThan(_window.Bins.x * _window.Bins.y), "every bin says where its stamps are");
+            return new PressedGrass(_numbers.AsArray(), _window, _rig.Config);
+        }
+    }
+}

@@ -119,7 +119,7 @@ namespace Pit.Presentation
         public float MaxWindStep;
 
         [Header("Grass")]
-        [Tooltip("Tall grass and wheat (MapTile.Clumps) are drawn in strips across the screen, sorted among the units: from this orthographic size on in half as many, twice as high ones. Fewer cost less, but a strip covers whoever stands in it also with the grass of up to half a strip behind: in the high ones a person in waist-high grass nearly vanishes until the grass is pressed.")]
+        [Tooltip("Tall grass and wheat (MapTile.Clumps) are drawn in strips across the screen, sorted among the units: from this orthographic size on in half as many, twice as high ones. Fewer cost less, but a strip covers whoever stands in it also with some of the grass behind, in the high ones more (GrassPressBehind presses it down).")]
         [Min(0f)]
         public float GrassWideZoom;
         [Tooltip("How far the wind moves a clump's tip at a bend of 1, as a share of its height; the strong wind's gusts bend it by up to 2.")]
@@ -139,6 +139,45 @@ namespace Pit.Presentation
         [Tooltip("How much of its height a knee-high clump has right beside the waist-high grass: above 1, so the two meet halfway.")]
         [Range(1f, 2f)]
         public float GrassBesideHigh;
+        [Tooltip("How fast tall grass goes down under who steps into it: higher is faster; after 1 / this many seconds about a third of the way is left. The seconds here and below are unscaled.")]
+        [Min(0.1f)]
+        public float GrassPressSpeed;
+        [Tooltip("How long trodden grass stays down once nobody is on it (seconds).")]
+        [Min(0f)]
+        public float GrassHoldSeconds;
+        [Tooltip("How long it then takes to rise (seconds).")]
+        [Min(0.01f)]
+        public float GrassRiseSeconds;
+        [Tooltip("The share of its height a blade loses under someone taller than GrassTallUnit: the grass covers their legs.")]
+        [Range(0f, 0.95f)]
+        public float GrassPressed;
+        [Tooltip("The same under a lower one, a body and loot: so much that the blades don't cover it.")]
+        [Range(0f, 0.95f)]
+        public float GrassFlat;
+        [Tooltip("Whoever is drawn at least this high (units, the pixels of the first idle frame) is seen over the grass and presses it to GrassPressed; for lower ones, bodies and loot it lies flat, and also as far toward the viewer as its blades are high. Between the beasts and the humans.")]
+        [Min(0f)]
+        public float GrassTallUnit;
+        [Tooltip("How far the pressed patch reaches past the drawn body on each side (units).")]
+        [Min(0f)]
+        public float GrassPressAside;
+        [Tooltip("How far it reaches up the screen from the feet (units): the grass there too may be drawn over who stands before it (GrassWideZoom).")]
+        [Min(0.01f)]
+        public float GrassPressBehind;
+        [Tooltip("How far it reaches down the screen, toward the viewer (units).")]
+        [Min(0.01f)]
+        public float GrassPressBefore;
+        [Tooltip("The outer share of the patch, in which the grass goes over from all the way down to standing.")]
+        [Range(0.05f, 1f)]
+        public float GrassPressEdge;
+        [Tooltip("How far the tips of pressed blades lean away from who presses them, as a share of their height.")]
+        [Range(0f, 1f)]
+        public float GrassPressLean;
+        [Tooltip("The share of a clump's picture, from its dark roots up, that blades all the way down don't show, or a dent would look like a hole.")]
+        [Range(0f, 0.9f)]
+        public float GrassPressRoots;
+        [Tooltip("Over an item's icon and so far (units) past its corners, a little more past its sides, nothing of a blade is drawn: the icon lies under all grass.")]
+        [Range(0f, 0.2f)]
+        public float GrassBareAround;
 
         [Header("Past the map")]
         [Tooltip("The darkness every location's surroundings fade into, black; the main camera's background is the same color. A color near black but not black would come out coarse on the props (a tile's color may reach the screen as a byte per channel in linear color).")]

@@ -137,6 +137,19 @@ namespace Pit.Tests.Support
             Config.SownEdge = new MeadowEdge { Reach = 0.75f, PatchNoise = 0.08f, OwnNoise = 0.04f, EdgeHeight = 0.85f };
             Config.HighGrassShare = 0.9f;
             Config.GrassBesideHigh = 1.1f;
+            Config.GrassPressSpeed = 10f;
+            Config.GrassHoldSeconds = 0.2f;
+            Config.GrassRiseSeconds = 0.4f;
+            Config.GrassPressed = 0.6f;
+            Config.GrassFlat = 0.8f;
+            Config.GrassTallUnit = 0.7f;
+            Config.GrassPressAside = 0.2f;
+            Config.GrassPressBehind = 0.2f;
+            Config.GrassPressBefore = 0.15f;
+            Config.GrassPressEdge = 0.5f;
+            Config.GrassPressLean = 0.4f;
+            Config.GrassPressRoots = 0.5f;
+            Config.GrassBareAround = 0.01f;
             // Not the shipped values: any fade from nothing to darkness.
             Config.EdgeDarkness = new Color(0.02f, 0.03f, 0.02f);
             Config.EdgeFade = AnimationCurve.Linear(0f, 0f, 1f, 1f);

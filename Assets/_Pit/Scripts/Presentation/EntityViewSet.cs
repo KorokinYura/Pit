@@ -40,6 +40,12 @@ namespace Pit.Presentation
         /// <summary>The views keyed by an entity now.</summary>
         public int Count => _views.Count;
 
+        /// <summary>The entities with their views, for a foreach that allocates nothing.</summary>
+        public Dictionary<Entity, TView>.Enumerator GetEnumerator()
+        {
+            return _views.GetEnumerator();
+        }
+
         public void BeginFrame()
         {
             _present.Clear();
