@@ -190,7 +190,6 @@ MonoBehaviour:
   StatisticsRefreshSeconds: 0.5
   StatisticsWorstSeconds: 3
   StatisticsGroundColor: {r: 0.03529412, g: 0.02745098, b: 0.078431375, a: 0.6}
-  StatisticsColumnColor: {r: 0.1764706, g: 0.27450982, b: 0.15686275, a: 0.75}
   TooltipTextWidth: 148
   ItemCardTextWidth: 192
   TooltipGap: 2

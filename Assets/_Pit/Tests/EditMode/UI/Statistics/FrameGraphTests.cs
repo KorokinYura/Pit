@@ -44,18 +44,51 @@ namespace Pit.Tests.UI.Statistics
         {
             Assert.That((_graph.Columns, _graph.Rows), Is.EqualTo((Columns, Rows)));
             Assert.That((_image.texture.width, _image.texture.height, _image.texture.filterMode), Is.EqualTo((Columns, Rows, FilterMode.Point)));
-            Assert.That(Heights(), Has.All.Zero);
+            Assert.That(Line(), Is.EqualTo("- - - - - - - -"));
         }
 
-        /// <summary>One column a frame, a unit a millisecond, the newest at the right.</summary>
+        /// <summary>A unit a millisecond, the newest at the right; the first frame comes from nowhere, and equal frames are one pixel each.</summary>
         [Test]
-        public void Frames_AColumnEach_NewestRight()
+        public void EqualFrames_OnePixelEach_NewestRight()
         {
-            _graph.Add(0.005f);
-            _graph.Add(0.010f);
-            _graph.Add(0.030f);
+            _graph.Add(1f / 60f);
+            _graph.Add(1f / 60f);
+            _graph.Add(1f / 60f);
 
-            Assert.That(Heights(), Is.EqualTo(new[] { 0, 0, 0, 0, 0, 5, 10, 30 }));
+            Assert.That(Line(), Is.EqualTo("- - - - - 17 17 17"));
+        }
+
+        /// <summary>A slow frame is a spike: its column joins the last frame's row to its own, and the next one comes back down.</summary>
+        [Test]
+        public void Spike_JoinedUpAndDown()
+        {
+            _graph.Add(0.007f);
+            _graph.Add(0.030f);
+            _graph.Add(0.007f);
+            _graph.Add(0.007f);
+
+            Assert.That(Line(), Is.EqualTo("- - - - 7 7..30 7..30 7"));
+        }
+
+        /// <summary>Longer than the graph is high: the line runs along the top row and comes back from there.</summary>
+        [Test]
+        public void HigherThanTheGraph_CutAtTheTop()
+        {
+            _graph.Add(0.010f);
+            _graph.Add(2f);
+            _graph.Add(3f);
+            _graph.Add(0.010f);
+
+            Assert.That(Line(), Is.EqualTo("- - - - 10 10..49 49 10..49"));
+        }
+
+        /// <summary>A frame of no height still draws: at a thousand frames a second and more the line lies on the bottom.</summary>
+        [Test]
+        public void ShorterThanAPixel_OnTheBottom()
+        {
+            _graph.Add(0.0003f);
+
+            Assert.That(Line(), Is.EqualTo("- - - - - - - 0"));
         }
 
         [Test]
@@ -66,75 +99,21 @@ namespace Pit.Tests.UI.Statistics
                 _graph.Add(ms / 1000f);
             }
 
-            Assert.That(Heights(), Is.EqualTo(Enumerable.Range(4, Columns)));
+            Assert.That(Line(), Is.EqualTo("3..4 4..5 5..6 6..7 7..8 8..9 9..10 10..11"));
         }
 
-        /// <summary>Dark and translucent, only its top bright: many columns side by side make a line, not a block.</summary>
+        /// <summary>After a restart nothing joins the new line to the old one.</summary>
         [Test]
-        public void Column_DarkBody_BrightTop()
-        {
-            _graph.Add(0.007f);
-
-            Assert.That(Colors(Columns - 1, 0, 6), Has.All.EqualTo((Color32)Config.StatisticsColumnColor));
-            Assert.That(PixelAt(Columns - 1, 6), Is.EqualTo((Color32)Config.SuccessColor));
-            Assert.That(PixelAt(Columns - 1, 7), Is.EqualTo((Color32)Config.StatisticsGroundColor));
-            Assert.That(Config.StatisticsColumnColor.a, Is.LessThan(1f), "the field shows through");
-        }
-
-        /// <summary>A steady 60 a second: the columns end right under the mark, which stays whole over them and their bright tops.</summary>
-        [Test]
-        public void SixtyFrames_MarkSeenOverTheColumns()
-        {
-            for (int i = 0; i < Columns; i++)
-            {
-                _graph.Add(1f / 60f);
-            }
-
-            int mark = FrameGraph.MarkRows;
-            Assert.That(Row(mark), Has.All.EqualTo((Color32)Config.HotkeyColor));
-            Assert.That(Row(mark - 1), Has.All.EqualTo((Color32)Config.SuccessColor));
-            Assert.That(Row(mark + 1), Has.All.EqualTo((Color32)Config.StatisticsGroundColor));
-        }
-
-        /// <summary>A frame that reaches the mark is slow: one color over its whole height, through the mark, and the mark on both sides of it.</summary>
-        [Test]
-        public void OverTheMark_WarningOverTheWholeHeight()
-        {
-            _graph.Add(1f / 60f);
-            _graph.Add(0.018f);
-            _graph.Add(0.040f);
-            _graph.Add(1f / 60f);
-
-            Assert.That(Colors(Columns - 3, 0, 18), Has.All.EqualTo((Color32)Config.WarningColor));
-            Assert.That(PixelAt(Columns - 3, 18), Is.EqualTo((Color32)Config.StatisticsGroundColor));
-            Assert.That(Colors(Columns - 2, 0, 40), Has.All.EqualTo((Color32)Config.WarningColor));
-            Assert.That(PixelAt(Columns - 4, FrameGraph.MarkRows), Is.EqualTo((Color32)Config.HotkeyColor));
-            Assert.That(PixelAt(Columns - 1, FrameGraph.MarkRows), Is.EqualTo((Color32)Config.HotkeyColor));
-        }
-
-        /// <summary>A frame of just the graph's height is whole; a longer one is cut there, its top in a color of its own.</summary>
-        [Test]
-        public void HigherThanTheGraph_CutAtTheTop_InItsOwnColor()
-        {
-            _graph.Add(Rows / 1000f);
-            _graph.Add(2f);
-
-            Assert.That(PixelAt(Columns - 2, Rows - 1), Is.EqualTo((Color32)Config.WarningColor));
-            Assert.That(PixelAt(Columns - 1, Rows - 1), Is.EqualTo((Color32)Config.DigitColor));
-            Assert.That(PixelAt(Columns - 1, Rows - FrameGraph.CutRows), Is.EqualTo((Color32)Config.DigitColor));
-            Assert.That(PixelAt(Columns - 1, Rows - FrameGraph.CutRows - 1), Is.EqualTo((Color32)Config.WarningColor));
-        }
-
-        [Test]
-        public void Clear_EmptiesIt_AndItStartsAtTheRight()
+        public void Clear_EmptiesIt_NextFrameStartsANewLine()
         {
             _graph.Add(0.030f);
             _graph.Add(0.030f);
             _graph.Clear();
-            Assert.That(Heights(), Has.All.Zero);
+            Assert.That(Line(), Is.EqualTo("- - - - - - - -"));
 
             _graph.Add(0.004f);
-            Assert.That(Heights(), Is.EqualTo(new[] { 0, 0, 0, 0, 0, 0, 0, 4 }));
+            _graph.Add(0.006f);
+            Assert.That(Line(), Is.EqualTo("- - - - - - 4 4..6"));
         }
 
         [Test]
@@ -146,23 +125,25 @@ namespace Pit.Tests.UI.Statistics
             Assert.That(texture == null, Is.True);
         }
 
-        /// <summary>A column ends at its uppermost pixel of a frame's colors.</summary>
-        private int[] Heights()
+        /// <summary>The line's rows in each column from the left: "7", "7..30", or "-" for none. Every other pixel must be the ground.</summary>
+        private string Line()
         {
-            var top = (Color32)Config.SuccessColor;
-            var slow = (Color32)Config.WarningColor;
-            return Enumerable.Range(0, Columns).Select(x =>
-                Enumerable.Range(0, Rows).Where(row => PixelAt(x, row).Equals(top) || PixelAt(x, row).Equals(slow)).Select(row => row + 1).DefaultIfEmpty(0).Max()).ToArray();
+            return string.Join(" ", Enumerable.Range(0, Columns).Select(LineIn));
         }
 
-        private Color32[] Colors(int x, int fromRow, int count)
+        private string LineIn(int x)
         {
-            return Enumerable.Range(fromRow, count).Select(row => PixelAt(x, row)).ToArray();
-        }
+            var line = (Color32)Config.SuccessColor;
+            var rows = Enumerable.Range(0, Rows).Where(row => PixelAt(x, row).Equals(line)).ToArray();
+            var others = Enumerable.Range(0, Rows).Except(rows).Select(row => PixelAt(x, row));
+            Assert.That(others, Has.All.EqualTo((Color32)Config.StatisticsGroundColor), $"column {x} has no third color");
+            if (rows.Length == 0)
+            {
+                return "-";
+            }
 
-        private Color32[] Row(int row)
-        {
-            return Enumerable.Range(0, Columns).Select(x => PixelAt(x, row)).ToArray();
+            Assert.That(rows, Is.EqualTo(Enumerable.Range(rows[0], rows.Length)), $"column {x} has no gap");
+            return rows.Length == 1 ? $"{rows[0]}" : $"{rows[0]}..{rows[rows.Length - 1]}";
         }
 
         /// <summary>A pixel of the picture on the screen, from its bottom left.</summary>

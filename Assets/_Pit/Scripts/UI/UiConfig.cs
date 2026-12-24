@@ -169,8 +169,6 @@ namespace Pit.UI
         public float StatisticsWorstSeconds = 3f;
         [Tooltip("Behind the graph of the frame times; translucent.")]
         public Color StatisticsGroundColor = new Color(0.03529412f, 0.02745098f, 0.078431375f, 0.6f);
-        [Tooltip("A column of that graph under its bright top (SuccessColor): dark and translucent, so a slow one (WarningColor) stands out.")]
-        public Color StatisticsColumnColor = new Color(0.1764706f, 0.27450982f, 0.15686275f, 0.75f);
 
         [Header("Tooltip")]
         [Tooltip("A longer text wraps.")]
