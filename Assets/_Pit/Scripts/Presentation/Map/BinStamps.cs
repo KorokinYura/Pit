@@ -10,6 +10,8 @@ namespace Pit.Presentation.Map
     /// Packs the stamps for the vertex shader (Plant.shader's PressAt reads them), sorted into the window's bins: first the number
     /// each bin's stamps start at, row by row, and where the last one's end; then <see cref="PlaceNumbers"/> numbers for each stamp
     /// in each bin it touches. When the buffer can't hold all, the stamps farthest from the middle of the screen are left out.
+    /// How a stamp is packed is written down three times and changed in all of them together: here, in PressAt, and in the EditMode
+    /// tests' PressedGrass, which check only this one; the shader's is checked by the PlayMode pictures alone.
     /// </summary>
     [BurstCompile]
     internal struct BinStamps : IJob

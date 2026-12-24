@@ -125,10 +125,9 @@ namespace Pit.Tests.PlayMode
         private const int PlainTickFrames = 60;
         // The most frames until the first hits show: they land in the next tick.
         private const int FirstHitFrames = 600;
-        // How long the grass is shown, then hidden, in turn: a few ticks each.
-        private const int GrassTurnFrames = 50;
-        // The first frames of a turn, not measured.
-        private const int GrassSettleFrames = 5;
+        // The measured frames of a turn with the grass, then of one without it. Before them a turn waits until the ways trodden in
+        // the grass are whole again: hidden, it forgets them.
+        private const int GrassTurnFrames = 90;
         // Of each side, at each of the two zooms: fewer than usual, or the case takes too long.
         private const int GrassTickFrames = 200;
         // The case has two sets of frames more than the others and may outlast the default three minutes on a busy PC.
@@ -293,8 +292,8 @@ namespace Pit.Tests.PlayMode
         /// field's, on the screen's left and right (<see cref="PlantedMeadows"/>): frames with all the grass on the screen, the field's
         /// own too, and without any, in turn, at MaxZoom, where the strips are wide, and at the farthest zoom
         /// of the near ones, where the most of those are on the screen (some of the brawl is past it there); then the brawl's
-        /// frames with it at MaxZoom. The grass gives way under the brawl (<see cref="GrassPress"/>), and its cost is in the frames
-        /// with grass. Printed only.
+        /// frames with it at MaxZoom. The game's own press works on all that grass (<see cref="GrassPress"/>) and rests while there is
+        /// none, both asserted, so the difference is what the grass costs with its giving way. The times are only printed.
         /// </summary>
         [UnityTest, Timeout(InGrassTimeoutMs)]
         public IEnumerator WallDenseMap_50Hitting_InGrass_Printed()
@@ -403,7 +402,6 @@ namespace Pit.Tests.PlayMode
             int walls = CountTiles(map.Walls, screen);
             int decor = CountTiles(map.Decor, screen);
             int tufts = _game.Tufts().CountOn(screen);
-            var grass = new DrawnMeadows(map);
 
             var projectiles = container.Resolve<ProjectileViews>();
             int fewestArrows = int.MaxValue;
@@ -429,14 +427,13 @@ namespace Pit.Tests.PlayMode
 
             if (isInGrass)
             {
-                _meadows = new PlantedMeadows(map, _game.PaintedMap(), middle, config, scene, container.Resolve<Wind>());
-                yield return PrintGrassInTurns(cells, grid, _meadows);
+                _meadows = new PlantedMeadows(map, _game.PaintedMap(), middle, container.Resolve<MeadowStrips>());
+                yield return PrintGrassInTurns(cells, grid, _meadows, map);
                 _game.SetZoom(config.GrassWideZoom - config.ZoomStep);
                 yield return view.Settle(NextWithArrows);
-                yield return PrintGrassInTurns(cells, grid, _meadows);
+                yield return PrintGrassInTurns(cells, grid, _meadows, map);
                 _game.SetZoom(config.MaxZoom);
                 yield return view.Settle(NextWithArrows);
-                _meadows.Sync();
 
                 // Left alone they would land while the camera settles.
                 IEnumerator NextWithArrows()
@@ -501,7 +498,7 @@ namespace Pit.Tests.PlayMode
 
             if (isBrawl)
             {
-                TestContext.WriteLine($"[Perf] the brawl of {BrawlUnits} units in it, each hit every {BrawlTicksBetweenHits} ticks, with {grass.CountStripsSeen(scene.Camera)} strips of the field's own meadows on the screen: {fewestReacting}+ units flash or recoil and {fewestEffects}+ effects are drawn in every measured frame");
+                TestContext.WriteLine($"[Perf] the brawl of {BrawlUnits} units in it, each hit every {BrawlTicksBetweenHits} ticks, with {new DrawnMeadows(map).CountStripsSeen(scene.Camera)} strips of meadows on the screen: {fewestReacting}+ units flash or recoil and {fewestEffects}+ effects are drawn in every measured frame");
             }
 
             if (hasSigns)
@@ -559,7 +556,7 @@ namespace Pit.Tests.PlayMode
 
             string PartsOf(List<int> measured)
             {
-                var markers = new[] { "Pit.UnitViews.Sync", "Pit.ProjectileViews.Sync", "Pit.HitReactions.Sync", "Pit.HitEffects.Sync", "Pit.HitNumbers.Sync", "Default World Unity.Entities.FixedStepSimulationSystemGroup" };
+                var markers = new[] { "Pit.UnitViews.Sync", "Pit.ProjectileViews.Sync", "Pit.HitReactions.Sync", "Pit.HitEffects.Sync", "Pit.HitNumbers.Sync", "Pit.GrassPress.Sync", "Default World Unity.Entities.FixedStepSimulationSystemGroup" };
                 var times = markers.Select(name => $"{name} {measured.Average(i => frames.MarkerMsAt(i, name)):F3} ms (worst {measured.Max(i => frames.MarkerMsAt(i, name)):F3})");
                 return $"{string.Join(", ", times)}, the camera render {measured.Average(i => frames.RenderMs[i]):F2} ms (worst {measured.Max(i => frames.RenderMs[i]):F2})";
             }
@@ -648,19 +645,29 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The brawl's frames with all the grass on the screen, planted and the field's own, and without any, in turn, so whatever
-        /// else the PC does meets both alike.
+        /// else the PC does meets both alike. Asserts that the grass is pressed in the turns with it and nothing is worked out for
+        /// it in the others.
         /// </summary>
-        private IEnumerator PrintGrassInTurns(List<int2> cells, NavGridView grid, PlantedMeadows meadows)
+        private IEnumerator PrintGrassInTurns(List<int2> cells, NavGridView grid, PlantedMeadows meadows, LocationMap map)
         {
             var entityManager = _game.World.EntityManager;
             var random = new Random(5);
             using var with = new RenderedFrames(_game, _camera!, _width, _height, tickFrames: GrassTickFrames);
             using var without = new RenderedFrames(_game, _camera!, _width, _height, tickFrames: GrassTickFrames);
+            var config = _game.Container.Resolve<PresentationConfig>();
+            float settleSeconds = config.GrassHoldSeconds + config.GrassRiseSeconds;
+            var press = _game.Container.Resolve<GrassPress>();
+            var pressed = new PressedPlaces(press);
+            int framesWith = 0;
+            int stepsWith = 0;
+            int stepsWithout = 0;
+            int mostPressed = 0;
             meadows.Show(true);
-            meadows.Sync();
-            int strips = meadows.CountStripsSeen(_camera!);
-            int ownStrips = meadows.CountOwnStripsSeen(_camera!);
+            int strips = new DrawnMeadows(map).CountStripsSeen(_camera!);
             Assert.That(strips, Is.GreaterThan(0), "the meadows are on the screen");
+            bool isShown = true;
+            int turnFrames = 0;
+            float settled = Time.realtimeSinceStartup + settleSeconds;
             for (int frame = 0; frame < WarmUpFrames || with.NeedsTickFrames() || without.NeedsTickFrames(); frame++)
             {
                 if (frame % OrderFrames == 0)
@@ -668,18 +675,41 @@ namespace Pit.Tests.PlayMode
                     OrderWalks(entityManager, cells, grid, ref random);
                 }
 
-                // A walk order's frame falls to each side as often: a turn is not a whole part of the orders' time.
-                bool isShown = frame / GrassTurnFrames % 2 == 0;
-                meadows.Show(isShown);
+                if (turnFrames == GrassTurnFrames)
+                {
+                    isShown = !isShown;
+                    meadows.Show(isShown);
+                    turnFrames = 0;
+                    settled = Time.realtimeSinceStartup + settleSeconds;
+                }
+
+                bool isMeasured = frame >= WarmUpFrames && Time.realtimeSinceStartup >= settled;
+                turnFrames += isMeasured ? 1 : 0;
                 KeepArrowsFlying(entityManager, ref random);
                 HitInTurns(entityManager);
-                yield return (isShown ? with : without).Next(frame >= WarmUpFrames && frame % GrassTurnFrames >= GrassSettleFrames);
+                int steps = press.Steps;
+                yield return (isShown ? with : without).Next(isMeasured);
+                steps = press.Steps - steps;
+                if (isShown)
+                {
+                    framesWith++;
+                    stepsWith += steps;
+                    mostPressed = Mathf.Max(mostPressed, pressed.Count());
+                }
+                else
+                {
+                    stepsWithout += steps;
+                }
             }
 
             meadows.Show(true);
-            TestContext.WriteLine($"[Perf] the brawl in two meadows of {meadows.CellCount} cells at {_width}x{_height} pixels and zoom {_camera!.orthographicSize}, {strips} of their strips and {ownStrips} of the field's own meadows on the screen, in turn with all that grass: {with.TickSplit()}; {with.Counters()}; {Parts(with)}");
+            TestContext.WriteLine($"[Perf] the brawl in two meadows of {meadows.CellCount} cells at {_width}x{_height} pixels and zoom {_camera!.orthographicSize}, {strips} strips on the screen, those of the field's own meadows among them, pressed in {stepsWith} of {framesWith} frames, by up to {mostPressed} stamps in the bins, in turn with all that grass: {with.TickSplit()}; {with.Counters()}; {Parts(with)}");
             TestContext.WriteLine($"[Perf] and without: {without.TickSplit()}; {without.Counters()}; {Parts(without)}");
             TestContext.WriteLine($"[Perf] the grass takes {with.TickFrameMs().Average() - without.TickFrameMs().Average():F2} ms of a tick frame, {with.OtherFrameMs().Average() - without.OtherFrameMs().Average():F2} ms of another, {with.RenderMs.Average() - without.RenderMs.Average():F2} ms of the camera render; draw calls {with.DrawCalls.Average():F0} with it and {without.DrawCalls.Average():F0} without, SetPass calls {with.SetPassCalls.Average():F0} and {without.SetPassCalls.Average():F0}");
+            // It rests in frames with a tick, but never twice in a row; a third leaves room for the frames around a turn.
+            Assert.That(3 * stepsWith, Is.GreaterThanOrEqualTo(framesWith), "the grass is pressed anew in the turns with it");
+            Assert.That(mostPressed, Is.GreaterThan(0), "somebody stands in it");
+            Assert.That(stepsWithout, Is.Zero, "without the grass nothing is worked out for it");
         }
 
         /// <summary>

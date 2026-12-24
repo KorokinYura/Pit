@@ -11,7 +11,7 @@ namespace Pit.Tests.Support
     /// Reading checks that every clump is one upright quad within its strip's bounds. For EditMode only, as
     /// <see cref="DrawnTufts"/>.
     /// </summary>
-    public sealed class DrawnMeadows
+    public sealed class MeadowMeshes
     {
         private const float PixelsPerUnit = 64f;
         // The wind may move a clump's row out of its place by a part of a pixel more than its quad leans.
@@ -20,7 +20,7 @@ namespace Pit.Tests.Support
         private readonly List<Strip> _near = new List<Strip>();
         private readonly List<Strip> _wide = new List<Strip>();
 
-        public DrawnMeadows(LocationMap map)
+        public MeadowMeshes(LocationMap map)
         {
             var root = map.transform.Find("Meadows");
             Root = root != null ? root.gameObject : null;

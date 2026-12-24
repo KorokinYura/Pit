@@ -68,9 +68,9 @@ namespace Pit.Tests.Presentation
 
             _meadows.Draw(map);
             LookAt(new float2(1f, 1f), NearZoom);
-            _meadows.Sync();
+            _meadows.Sync(false);
 
-            Assert.That(new DrawnMeadows(map).Root, Is.Null);
+            Assert.That(new MeadowMeshes(map).Root, Is.Null);
             Assert.That(CellsOf(map.Decor), Has.Count.EqualTo(1));
         }
 
@@ -129,11 +129,11 @@ namespace Pit.Tests.Presentation
         {
             var map = DrawMeadow(_grass, Block(new int2(50, 50), new int2(4, 4)));
             Build(new float2(2f, 2f));
-            Assert.That(new DrawnMeadows(map).Count, Is.Zero, "far away");
+            Assert.That(new MeadowMeshes(map).Count, Is.Zero, "far away");
 
             Build(new float2(26f, 26f));
 
-            var built = new DrawnMeadows(map);
+            var built = new MeadowMeshes(map);
             Assert.That(built.Count, Is.EqualTo(1), "within a screen of the view");
             Assert.That(built.Near, Is.Not.Empty);
             Assert.That(built.Wide, Is.Not.Empty);
@@ -142,7 +142,7 @@ namespace Pit.Tests.Presentation
             Build(new float2(2f, 2f));
             Build(new float2(50f, 50f));
 
-            var later = new DrawnMeadows(map);
+            var later = new MeadowMeshes(map);
             Assert.That(later.Count, Is.EqualTo(1));
             Assert.That(later.Near.Select(strip => strip.Mesh), Is.EqualTo(meshes), "the same meshes");
         }
@@ -161,9 +161,9 @@ namespace Pit.Tests.Presentation
             LookAt(new float2(6f, 6f), NearZoom);
             _rig.Scene.CameraTarget.position = WorldOf(new float2(50f, 50f));
 
-            _meadows.Sync();
+            _meadows.Sync(false);
 
-            AssertBuilt(new DrawnMeadows(map).Near, new int2(48, 48));
+            AssertBuilt(new MeadowMeshes(map).Near, new int2(48, 48));
         }
 
         /// <summary>Whoever sees a meadow sees its grass; nobody sees the other band height yet, nor what lies beside the screen.</summary>
@@ -176,9 +176,9 @@ namespace Pit.Tests.Presentation
             _meadows.Draw(map);
             LookAt(new float2(28f, 28f), NearZoom);
 
-            _meadows.Sync();
+            _meadows.Sync(false);
 
-            var drawn = new DrawnMeadows(map);
+            var drawn = new MeadowMeshes(map);
             AssertBuilt(drawn.Near, new int2(26, 26), new int2(31, 26));
             Assert.That(drawn.Wide, Is.Empty);
         }
@@ -192,13 +192,56 @@ namespace Pit.Tests.Presentation
             LookAt(new float2(28f, 28f), NearZoom);
             for (int frame = 1; frame <= 2 * _around.Length; frame++)
             {
-                _meadows.Sync();
+                _meadows.Sync(false);
 
-                var drawn = new DrawnMeadows(map);
+                var drawn = new MeadowMeshes(map);
                 AssertBuilt(drawn.Near, _around.Take(frame).ToArray());
                 AssertBuilt(drawn.Wide, _around.Take(frame - _around.Length).ToArray());
                 Assert.That(drawn.Wide.Select(strip => strip.Renderer.gameObject.activeInHierarchy), Has.None.True, "the height that isn't seen");
             }
+        }
+
+        /// <summary>The frames with a tick are the longest ones; but at a low frame rate every frame has one.</summary>
+        [Test]
+        public void TickFrame_NothingBuiltAhead_NeverTwiceInARow()
+        {
+            var map = PaintMeadowsAround();
+            _meadows.Draw(map);
+            LookAt(new float2(28f, 28f), NearZoom);
+            foreach (var (isTickFrame, built) in new[] { (true, 0), (true, 1), (true, 1), (false, 2), (false, 3), (true, 3), (true, 4) })
+            {
+                _meadows.Sync(isTickFrame);
+
+                AssertBuilt(new MeadowMeshes(map).Near, _around.Take(built).ToArray());
+            }
+        }
+
+        [Test]
+        public void TickFrame_OnANewMap_WaitsThoughTheLastMapsDid()
+        {
+            _meadows.Draw(PaintMeadowsAround());
+            LookAt(new float2(28f, 28f), NearZoom);
+            _meadows.Sync(true);
+            var map = PaintMeadowsAround();
+            _meadows.Draw(map);
+
+            _meadows.Sync(true);
+
+            Assert.That(new MeadowMeshes(map).Count, Is.Zero);
+        }
+
+        /// <summary>What is seen can't wait.</summary>
+        [Test]
+        public void TickFrame_MeadowOnTheScreen_BuiltAtOnce()
+        {
+            var map = PaintMeadowsAround();
+            Paint(map, _grass, Block(new int2(26, 26), new int2(3, 3)));
+            _meadows.Draw(map);
+            LookAt(new float2(28f, 28f), NearZoom);
+
+            _meadows.Sync(true);
+
+            AssertBuilt(new MeadowMeshes(map).Near, new int2(26, 26));
         }
 
         [Test]
@@ -212,9 +255,9 @@ namespace Pit.Tests.Presentation
             foreach (float zoom in new[] { NearZoom, WideZoom, WideZoom, WideZoom, NearZoom, WideZoom, NearZoom, NearZoom, WideZoom })
             {
                 LookAt(new float2(28f, 28f), zoom);
-                _meadows.Sync();
+                _meadows.Sync(false);
 
-                var drawn = new DrawnMeadows(map);
+                var drawn = new MeadowMeshes(map);
                 foreach (var start in new[] { new int2(26, 26), new int2(31, 26) })
                 {
                     Assert.That(IsShown(drawn.Near, start), Is.EqualTo(zoom == NearZoom), $"the near strips of {start} at {zoom}");
@@ -231,17 +274,17 @@ namespace Pit.Tests.Presentation
         {
             var map = DrawMeadow(_grass, Block(new int2(10, 10), new int2(6, 6)));
             Build(new float2(12f, 12f));
-            var built = new DrawnMeadows(map);
+            var built = new MeadowMeshes(map);
             AssertShown(built, isWide: false);
 
             LookAt(new float2(12f, 12f), WideZoom);
-            _meadows.Sync();
+            _meadows.Sync(false);
             AssertShown(built, isWide: true);
 
             LookAt(new float2(12f, 12f), NearZoom);
-            _meadows.Sync();
+            _meadows.Sync(false);
             AssertShown(built, isWide: false);
-            Assert.That(new DrawnMeadows(map).Near.Select(strip => strip.Mesh), Is.EqualTo(built.Near.Select(strip => strip.Mesh)), "built once");
+            Assert.That(new MeadowMeshes(map).Near.Select(strip => strip.Mesh), Is.EqualTo(built.Near.Select(strip => strip.Mesh)), "built once");
             Assert.That(Sorted(built.Near), Is.EqualTo(Sorted(built.Wide)), "the same clumps in both");
         }
 
@@ -251,9 +294,9 @@ namespace Pit.Tests.Presentation
             var map = DrawMeadow(_grass, Block(new int2(10, 10), new int2(6, 6)));
             LookAt(new float2(12f, 12f), WideZoom);
 
-            _meadows.Sync();
+            _meadows.Sync(false);
 
-            var drawn = new DrawnMeadows(map);
+            var drawn = new MeadowMeshes(map);
             Assert.That(drawn.Near, Is.Empty);
             Assert.That(drawn.Wide, Is.Not.Empty);
             Assert.That(drawn.Wide.Select(strip => strip.Renderer.gameObject.activeInHierarchy), Has.All.True);
@@ -266,7 +309,7 @@ namespace Pit.Tests.Presentation
             var map = DrawMeadow(_grass, Block(new int2(9, 11), new int2(7, 5)));
             Build(new float2(12f, 13f));
 
-            var drawn = new DrawnMeadows(map);
+            var drawn = new MeadowMeshes(map);
             foreach (var (strips, height) in new[] { (drawn.Near, 16), (drawn.Wide, 32) })
             {
                 Assert.That(strips, Is.Not.Empty);
@@ -295,7 +338,7 @@ namespace Pit.Tests.Presentation
             _meadows.Draw(map);
             Build(new float2(14f, 13f));
 
-            var drawn = new DrawnMeadows(map);
+            var drawn = new MeadowMeshes(map);
             Assert.That(drawn.Count, Is.EqualTo(2));
             foreach (var meadow in drawn.Near.GroupBy(strip => strip.Meadow))
             {
@@ -320,7 +363,7 @@ namespace Pit.Tests.Presentation
             _meadows.Draw(map);
             Build(new float2(14f, 14f));
 
-            var drawn = new DrawnMeadows(map);
+            var drawn = new MeadowMeshes(map);
             Assert.That(drawn.Count, Is.EqualTo(2));
             Assert.That(CellsOfClumps(drawn, isWheat: true).Intersect(grass), Is.Empty, "wheat on the grass's cells");
             Assert.That(CellsOfClumps(drawn, isWheat: false).Intersect(wheat), Is.Empty, "grass on the wheat's cells");
@@ -339,7 +382,7 @@ namespace Pit.Tests.Presentation
             _meadows.Draw(map);
             Build(new float2(14f, 14f));
 
-            var drawn = new DrawnMeadows(map);
+            var drawn = new MeadowMeshes(map);
             Assert.That(drawn.Count, Is.EqualTo(2));
             AssertNoFootTwice(drawn);
         }
@@ -355,7 +398,7 @@ namespace Pit.Tests.Presentation
             var map = DrawMeadow(_grass, Block(new int2(10, 10), new int2(6, 6)));
             Build(new float2(12f, 12f));
 
-            var drawn = new DrawnMeadows(map);
+            var drawn = new MeadowMeshes(map);
             foreach (var (strips, height) in new[] { (drawn.Near, 16), (drawn.Wide, 32) })
             {
                 Assert.That(strips, Has.Count.GreaterThan(4));
@@ -377,13 +420,13 @@ namespace Pit.Tests.Presentation
             var cells = Block(new int2(10, 10), new int2(5, 7));
             var first = DrawMeadow(_grass, cells);
             Build(new float2(12f, 12f));
-            var before = new DrawnMeadows(first).Clumps;
+            var before = new MeadowMeshes(first).Clumps;
 
             var second = DrawMeadow(_grass, cells);
             Build(new float2(12f, 12f));
 
             Assert.That(before, Is.Not.Empty);
-            Assert.That(new DrawnMeadows(second).Clumps, Is.EqualTo(before));
+            Assert.That(new MeadowMeshes(second).Clumps, Is.EqualTo(before));
         }
 
         [Test]
@@ -392,7 +435,7 @@ namespace Pit.Tests.Presentation
             var map = DrawMeadow(_grass, Block(new int2(8, 8), new int2(9, 9)));
             Build(new float2(12f, 12f));
 
-            var clumps = new DrawnMeadows(map).Clumps;
+            var clumps = new MeadowMeshes(map).Clumps;
             var inside = clumps.Where(clump => IsWithin(clump.Cell, new int2(11, 11), new int2(3, 3))).ToList();
             Assert.That(inside, Has.Count.EqualTo(9 * FullCell).Within(9), "every place inside is taken");
             Assert.That(inside.Select(clump => clump.Height), Has.All.EqualTo(KneeHeight), "at its whole height");
@@ -411,7 +454,7 @@ namespace Pit.Tests.Presentation
             var map = DrawMeadow(_grass, Block(corner, new int2(length, length)));
             Build(new float2(13f, 13f));
 
-            var clumps = new DrawnMeadows(map).Clumps;
+            var clumps = new MeadowMeshes(map).Clumps;
             var far = new Vector2(corner.x + length, corner.y + length);
             foreach (var tip in new[] { new Vector2(corner.x, corner.y), new Vector2(far.x, corner.y), new Vector2(corner.x, far.y), far })
             {
@@ -441,7 +484,7 @@ namespace Pit.Tests.Presentation
             _meadows.Draw(map);
             Build(new float2(14f, 14f));
 
-            var clumps = new DrawnMeadows(map).Clumps;
+            var clumps = new MeadowMeshes(map).Clumps;
             var high = clumps.Where(clump => clump.Sprite.height == WaistHeight).ToList();
             Assert.That(high.Count(clump => IsWithin(clump.Cell, new int2(12, 12), new int2(4, 4))), Is.EqualTo(16 * FullCell).Within(16));
             Assert.That(high.Count(clump => Vector2.Distance(clump.Place, new Vector2(corner.x, corner.y)) < 0.25f), Is.Zero, "no high clump at the corner");
@@ -467,7 +510,7 @@ namespace Pit.Tests.Presentation
             Build(new float2(9f, 14f));
 
             // Beside the patch's straight side, which is the meadow's too.
-            var clumps = new DrawnMeadows(map).Clumps.Where(clump => clump.Place.y > 11f && clump.Place.y < 17f).ToList();
+            var clumps = new MeadowMeshes(map).Clumps.Where(clump => clump.Place.y > 11f && clump.Place.y < 17f).ToList();
             var high = clumps.Where(clump => clump.Sprite.height == WaistHeight).ToList();
             Assert.That(high.Where(clump => clump.Place.x < 5.5f), Is.Empty, "no high clump by the edge");
             Assert.That(clumps.Count(clump => clump.Sprite.height == KneeHeight && clump.Place.x > 5f && clump.Place.x < 5.5f), Is.GreaterThan(8), "but knee-high ones");
@@ -484,7 +527,7 @@ namespace Pit.Tests.Presentation
             var map = DrawMeadow(_wheat, Block(corner, cells));
             Build(new float2(13f, 13f));
 
-            var clumps = new DrawnMeadows(map).Clumps;
+            var clumps = new MeadowMeshes(map).Clumps;
             const float loose = 0.12f;
             foreach (var clump in clumps)
             {
@@ -506,7 +549,7 @@ namespace Pit.Tests.Presentation
             _meadows.Draw(map);
             Build(new float2(12f, 12f));
 
-            var clumps = new DrawnMeadows(map).Clumps;
+            var clumps = new MeadowMeshes(map).Clumps;
             Assert.That(clumps.Where(clump => clump.Cell == ToTilemap(boulder)), Is.Empty);
             var around = clumps.Where(clump => IsWithin(clump.Cell, new int2(11, 11), new int2(3, 3))).ToList();
             Assert.That(around, Has.Count.EqualTo(8 * FullCell).Within(8));
@@ -531,7 +574,7 @@ namespace Pit.Tests.Presentation
             _meadows.Draw(map);
             Build(new float2(8f, 12f));
 
-            var cells = new DrawnMeadows(map).Clumps.Select(clump => clump.Cell).ToList();
+            var cells = new MeadowMeshes(map).Clumps.Select(clump => clump.Cell).ToList();
             Assert.That(cells.Where(cell => cell.y == 9), Is.Empty, "the road");
             Assert.That(cells.Where(cell => cell.x < 0), Is.Empty, "off the map");
             Assert.That(cells.Where(cell => cell.y == 14), Is.Not.Empty, "dry grass");
@@ -559,7 +602,7 @@ namespace Pit.Tests.Presentation
                 Build(new float2(x, 12f));
             }
 
-            var clumps = new DrawnMeadows(map).Clumps.Where(clump => clump.Cell.y == 14).ToList();
+            var clumps = new MeadowMeshes(map).Clumps.Where(clump => clump.Cell.y == 14).ToList();
             Assert.That(clumps, Is.Not.Empty);
             foreach (var clump in clumps)
             {
@@ -584,7 +627,7 @@ namespace Pit.Tests.Presentation
             _meadows.Draw(map);
             Build(new float2(12f, 12f));
 
-            foreach (var clump in new DrawnMeadows(map).Clumps.Where(clump => IsWithin(clump.Cell, new int2(11, 11), new int2(3, 3))))
+            foreach (var clump in new MeadowMeshes(map).Clumps.Where(clump => IsWithin(clump.Cell, new int2(11, 11), new int2(3, 3))))
             {
                 // One on the border of two cells takes either's.
                 var inCell = clump.Place - (Vector2)(Vector2Int)clump.Cell;
@@ -608,7 +651,7 @@ namespace Pit.Tests.Presentation
             Build(new float2(14f, 11f));
             _rig.Wind.Sync(0.05f);
 
-            var drawn = new DrawnMeadows(map);
+            var drawn = new MeadowMeshes(map);
             Assert.That(drawn.Count, Is.EqualTo(2));
             var material = drawn.Near.Concat(drawn.Wide).Select(strip => strip.Renderer.sharedMaterial).Distinct().Single();
             Assert.That(material.mainTexture, Is.SameAs(_grass.Clumps[0].texture));
@@ -620,7 +663,7 @@ namespace Pit.Tests.Presentation
         {
             var map = DrawMeadow(_grass, Block(new int2(10, 10), new int2(4, 4)));
             Build(new float2(12f, 12f));
-            var drawn = new DrawnMeadows(map);
+            var drawn = new MeadowMeshes(map);
             var meshes = drawn.Near.Concat(drawn.Wide).Select(strip => strip.Mesh).ToList();
             var material = drawn.Near[0].Renderer.sharedMaterial;
 
@@ -630,7 +673,7 @@ namespace Pit.Tests.Presentation
             Assert.That(meshes.Count(mesh => mesh != null), Is.Zero);
             Assert.That(material == null, Is.True);
             Assert.DoesNotThrow(() => _rig.Wind.Sync(0.05f), "it no longer writes to it");
-            Assert.DoesNotThrow(() => _meadows.Sync(), "nothing left to build");
+            Assert.DoesNotThrow(() => _meadows.Sync(false), "nothing left to build");
         }
 
         [Test]
@@ -641,13 +684,13 @@ namespace Pit.Tests.Presentation
             Paint(map, _grass, Block(new int2(50, 50), new int2(3, 3)));
             _meadows.Draw(map);
             Build(new float2(2f, 2f));
-            _meadows.Sync();
+            _meadows.Sync(false);
 
-            var built = new DrawnMeadows(map);
+            var built = new MeadowMeshes(map);
             Assert.That(built.Count, Is.EqualTo(1), "precondition: one built, one far away");
             Assert.That(built.Wide, Is.Not.Empty, "precondition: in both heights");
-            Assert.That(() => _meadows.Sync(), Is.Not.AllocatingGCMemory());
-            var later = new DrawnMeadows(map);
+            Assert.That(() => _meadows.Sync(false), Is.Not.AllocatingGCMemory());
+            var later = new MeadowMeshes(map);
             Assert.That(later.Near.Concat(later.Wide).Select(strip => strip.Mesh), Is.EqualTo(built.Near.Concat(built.Wide).Select(strip => strip.Mesh)), "nothing built");
         }
 
@@ -665,7 +708,7 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>The meadows of strips, by the first cells of 3 by 3, in the order they were built.</summary>
-        private void AssertBuilt(IReadOnlyList<DrawnMeadows.Strip> strips, params int2[] starts)
+        private void AssertBuilt(IReadOnlyList<MeadowMeshes.Strip> strips, params int2[] starts)
         {
             var built = strips.GroupBy(strip => strip.Meadow).ToList();
             Assert.That(built, Has.Count.EqualTo(starts.Length));
@@ -675,22 +718,22 @@ namespace Pit.Tests.Presentation
             }
         }
 
-        private bool IsShown(IReadOnlyList<DrawnMeadows.Strip> strips, int2 start)
+        private bool IsShown(IReadOnlyList<MeadowMeshes.Strip> strips, int2 start)
         {
             return strips.GroupBy(strip => strip.Meadow).Any(meadow => StandsIn(meadow, start) && meadow.All(strip => strip.Renderer.gameObject.activeInHierarchy));
         }
 
-        private bool StandsIn(IEnumerable<DrawnMeadows.Strip> strips, int2 start)
+        private bool StandsIn(IEnumerable<MeadowMeshes.Strip> strips, int2 start)
         {
             return strips.SelectMany(strip => strip.Clumps).Any(clump => IsWithin(clump.Cell, start, new int2(3, 3)));
         }
 
-        private List<int2> CellsOfClumps(DrawnMeadows drawn, bool isWheat)
+        private List<int2> CellsOfClumps(MeadowMeshes drawn, bool isWheat)
         {
             return drawn.Clumps.Where(clump => clump.Sprite.height == WheatHeight == isWheat).Select(clump => new int2(clump.Cell.x, clump.Cell.y)).ToList();
         }
 
-        private void AssertNoFootTwice(DrawnMeadows drawn)
+        private void AssertNoFootTwice(MeadowMeshes drawn)
         {
             foreach (var strips in new[] { drawn.Near, drawn.Wide })
             {
@@ -728,7 +771,7 @@ namespace Pit.Tests.Presentation
             LookAt(place, NearZoom);
             for (int frame = 0; frame < EnoughFrames; frame++)
             {
-                _meadows.Sync();
+                _meadows.Sync(false);
             }
         }
 
@@ -747,7 +790,7 @@ namespace Pit.Tests.Presentation
             return new Vector3((place.x - place.y) * 0.5f, (place.x + place.y) * 0.25f, 0f);
         }
 
-        private void AssertShown(DrawnMeadows drawn, bool isWide)
+        private void AssertShown(MeadowMeshes drawn, bool isWide)
         {
             Assert.That(drawn.Near, Is.Not.Empty);
             Assert.That(drawn.Wide, Is.Not.Empty);
@@ -755,7 +798,7 @@ namespace Pit.Tests.Presentation
             Assert.That(drawn.Wide.Select(strip => strip.Renderer.gameObject.activeInHierarchy), Has.All.EqualTo(isWide), "the wide strips");
         }
 
-        private List<DrawnMeadows.Clump> Sorted(IEnumerable<DrawnMeadows.Strip> strips)
+        private List<MeadowMeshes.Clump> Sorted(IEnumerable<MeadowMeshes.Strip> strips)
         {
             return strips.SelectMany(strip => strip.Clumps).OrderBy(clump => clump.Foot.y).ThenBy(clump => clump.Foot.x).ToList();
         }

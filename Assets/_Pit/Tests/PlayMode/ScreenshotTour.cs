@@ -15,6 +15,7 @@ using Pit.Presentation.Projectiles;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Presentation.Village;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -1442,6 +1443,31 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// Villagers and characters tread the village's wheat and its highest tall grass on their way: one stands in each, at a walk
+        /// spot there, without the canvas.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator WalkersInTallGrass()
+        {
+            yield return StartInVillage();
+            HideCanvas();
+            float zoom = _game.Container.Resolve<PresentationConfig>().DefaultZoom;
+            var walkers = _game.Container.Resolve<HubWalkers>().Walkers;
+            Assert.That(walkers, Has.Count.GreaterThanOrEqualTo(2), "walkers in the village");
+            int inWheat = SpotIn(tile => tile.IsSown);
+            yield return PutAt(walkers[0], inWheat);
+            yield return LookAt(zoom, walkers[0].Position);
+            AssertStandsAt(walkers[0], inWheat);
+            Shoot("91-walker-in-wheat");
+
+            int inGrass = SpotIn(tile => !tile.IsSown);
+            yield return PutAt(walkers[1], inGrass);
+            yield return LookAt(zoom, walkers[1].Position);
+            AssertStandsAt(walkers[1], inGrass);
+            Shoot("92-walker-in-tall-grass");
+        }
+
+        /// <summary>
         /// Aiming in the field's highest tall grass: the shot that bursts of <see cref="AimCircle"/>, then the way the hero walks
         /// with the ring at its goal. The lines are whole and the grass stands beside them. Staged as <see cref="Areas"/>.
         /// </summary>
@@ -2836,6 +2862,46 @@ namespace Pit.Tests.PlayMode
                     }
                 }
             }
+        }
+
+        /// <summary>The walk spot of the village in the highest of such tall tiles; the first by its number of equals.</summary>
+        private int SpotIn(Func<MapTile, bool> isWanted)
+        {
+            var decor = _game.PaintedMap().Decor;
+            var spots = _game.Container.Resolve<HubWalkers>().Spots;
+            int found = -1;
+            double highest = 0.0;
+            for (int spot = 0; spot < spots.Count; spot++)
+            {
+                var cell = spots.CellOf(spot);
+                if (decor.GetTile(new Vector3Int(cell.x, cell.y, 0)) is MapTile { Clumps: { Length: > 0 } } tile && isWanted(tile))
+                {
+                    double height = tile.Clumps.Average(clump => clump.rect.height);
+                    if (height > highest)
+                    {
+                        found = spot;
+                        highest = height;
+                    }
+                }
+            }
+
+            Assert.That(found, Is.GreaterThanOrEqualTo(0), "a walk spot in such a patch");
+            return found;
+        }
+
+        /// <summary>A setup shortcut: a walker arrives at a walk spot at once, without the walk there, and stands until well after its picture.</summary>
+        private IEnumerator PutAt(Walker walker, int spot)
+        {
+            walker.Position = _game.Container.Resolve<HubWalkers>().Spots.CenterOf(spot);
+            walker.Target = spot;
+            yield return WaitUntil(() => walker.Target < 0, "the walker arrives");
+            walker.IdleLeft = 2f * WaitSeconds;
+        }
+
+        private void AssertStandsAt(Walker walker, int spot)
+        {
+            Assert.That(walker.Spot, Is.EqualTo(spot), "the walker is at the spot");
+            Assert.That(walker.Target, Is.LessThan(0), "and stands");
         }
 
         /// <summary>The middle, as a local position, of the watched map's largest patch of tall grass of the lowest or the highest kind.</summary>

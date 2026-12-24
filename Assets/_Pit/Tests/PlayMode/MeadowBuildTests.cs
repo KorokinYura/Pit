@@ -50,7 +50,7 @@ namespace Pit.Tests.PlayMode
         private PresentationScene _scene = null!;
         private MeadowStrips? _strips;
         private RenderTexture _target = null!;
-        // The cells of each of the painted field's meadows, those that touch, as MeadowFinder groups them.
+        // The cells of each of the painted field's meadows, those that touch.
         private List<List<Vector3Int>> _meadows = null!;
 
         [TearDown]
@@ -101,7 +101,7 @@ namespace Pit.Tests.PlayMode
                     Render();
                     _scene.Camera.orthographicSize = NarrowZoom;
                     int before = root.childCount;
-                    double build = Time(_strips!.Sync);
+                    double build = Time(() => _strips!.Sync(false));
                     if (root.childCount == before)
                     {
                         continue;
@@ -213,7 +213,7 @@ namespace Pit.Tests.PlayMode
             _scene.Camera.aspect = (float)Width / Height;
             _target = new RenderTexture(Width, Height, 24);
             _created.Add(_target);
-            _meadows = FindMeadows(FieldAsset().Map!.Decor);
+            _meadows = FindMeadows(FieldAsset().Map!);
             _strips = _painter.CreateStrips(_config, _scene, _game.Container.Resolve<Wind>());
         }
 
@@ -252,38 +252,28 @@ namespace Pit.Tests.PlayMode
             _strips.Draw(map);
         }
 
-        private List<List<Vector3Int>> FindMeadows(Tilemap decor)
+        /// <summary>As the game finds them, each one's cells row by row; the sown fields are left out.</summary>
+        private List<List<Vector3Int>> FindMeadows(LocationMap painted)
         {
-            var left = new HashSet<Vector3Int>();
-            foreach (var cell in decor.cellBounds.allPositionsWithin)
-            {
-                if (decor.GetTile(cell) is MapTile { IsSown: false, Clumps: { Length: > 0 } })
-                {
-                    left.Add(cell);
-                }
-            }
-
-            var meadows = new List<List<Vector3Int>>();
-            while (left.Count > 0)
-            {
-                var cells = new List<Vector3Int> { left.First() };
-                left.Remove(cells[0]);
-                for (int i = 0; i < cells.Count; i++)
-                {
-                    foreach (var step in new BoundsInt(-1, -1, 0, 3, 3, 1).allPositionsWithin)
-                    {
-                        if (left.Remove(cells[i] + step))
-                        {
-                            cells.Add(cells[i] + step);
-                        }
-                    }
-                }
-
-                meadows.Add(cells.OrderBy(cell => cell.y).ThenBy(cell => cell.x).ToList());
-            }
-
+            var found = new List<Meadow>();
+            new MeadowFinder(_config, _scene).Find(painted, found, new List<Vector3Int>(), new List<Vector3Int>(), new List<TileBase>());
+            var meadows = found.Where(meadow => !meadow.Low.IsSown).Select(CellsOf).ToList();
             Assert.That(meadows, Is.Not.Empty, "the field has meadows");
             return meadows;
+        }
+
+        private List<Vector3Int> CellsOf(Meadow meadow)
+        {
+            var cells = new List<Vector3Int>();
+            for (int i = 0; i < meadow.Cells.Length; i++)
+            {
+                if (meadow.Cells[i].Kind is MeadowCellKind.Low or MeadowCellKind.High)
+                {
+                    cells.Add(new Vector3Int(meadow.Start.x + i % meadow.Size.x, meadow.Start.y + i / meadow.Size.x, 0));
+                }
+            }
+
+            return cells;
         }
 
         /// <summary>Some frames of the camera over a place, as the game has them: the meadows, then the picture.</summary>
@@ -293,7 +283,7 @@ namespace Pit.Tests.PlayMode
             var step = new Step();
             for (int frame = 0; frame < frames; frame++)
             {
-                step.BuildMs.Add(Time(_strips!.Sync));
+                step.BuildMs.Add(Time(() => _strips!.Sync(false)));
                 step.RenderMs.Add(Time(Render));
                 yield return null;
                 step.FrameMs.Add(UnityEngine.Time.unscaledDeltaTime * 1000.0);
