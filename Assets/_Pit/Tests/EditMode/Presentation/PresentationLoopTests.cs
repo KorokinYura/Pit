@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Pit.App;
 using Pit.ContentAssets;
 using Pit.Presentation;
+using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
@@ -103,6 +104,41 @@ namespace Pit.Tests.Presentation
             {
                 Assert.That(icons.Any(icon => icon.bounds.Intersects(plate.bounds)), Is.False, "a name covers an icon");
             }
+        }
+
+        /// <summary>
+        /// Everything but the drawn map is at the new place in the frame of the switch: the units, the selection, the camera's target. The
+        /// map waits for the black frame. Dark at once, so the frames' real lengths don't matter.
+        /// </summary>
+        [Test]
+        public void Loop_Switch_OnlyTheMapWaitsForTheDark()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
+            var fade = container.Resolve<SwitchFade>();
+            var map = container.Resolve<MapView>();
+            sim.Tick();
+            loop.LateTick();
+            Assert.That(map.Instance != null, Is.True, "precondition: the village is drawn");
+            rig.Config.VillageFade = new FadeTimes { OutSeconds = 0f, InSeconds = 100f };
+            // Away from both entries, which lie on the same spot of these maps.
+            rig.Scene.CameraTarget.position = new Vector3(3f, 3f, 0f);
+
+            var (hero, _) = SendHeroToRat(sim);
+            loop.LateTick();
+
+            Assert.That(fade.HoldsMap, Is.True, "precondition: the first black frame");
+            Assert.That(map.Instance == null, Is.True);
+            Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(hero));
+            Assert.That(container.Resolve<UnitViews>().TryGetViewPosition(hero, out var heroView), Is.True);
+            Assert.That(rig.Scene.CameraTarget.position, Is.EqualTo(rig.Scene.ViewRoot.TransformPoint(heroView)), "the camera goes to the hero");
+
+            loop.LateTick();
+
+            Assert.That(map.Instance != null, Is.True, "in the next one");
+            Assert.That(fade.Darkness, Is.EqualTo(1f), "which is still black");
         }
 
         /// <summary>Before the first frame, not at the entry into a location: that frame is long enough.</summary>
@@ -237,20 +273,7 @@ namespace Pit.Tests.Presentation
             using var rig = new PresentationRig();
             using var container = BuildContainer(sim, rig);
             var (hero, rat) = SendHeroToRat(sim);
-            var ground = rig.Catalog.Assets.OfType<LocationAsset>().Single(location => location.name == "field").Map!.Ground;
-            var ford = new List<Vector3Int>();
-            foreach (var cell in ground.cellBounds.allPositionsWithin)
-            {
-                if (ground.GetTile(cell) is MapTile { Water: WaterDepth.Shallow })
-                {
-                    ford.Add(cell);
-                }
-            }
-
-            Assert.That(ford, Is.Not.Empty, "precondition: the field has a ford");
-            // Its middle: under the far shore nobody has a ring.
-            var middle = ford.OrderByDescending(cell => ford.Count(other => (other - cell).sqrMagnitude <= 9)).First();
-            sim.Teleport(hero, new float2(middle.x + 0.5f, middle.y + 0.5f));
+            sim.Teleport(hero, MiddleOfFord(rig));
 
             LoopOf(container).LateTick();
 
@@ -258,6 +281,36 @@ namespace Pit.Tests.Presentation
             Assert.That(units.TryGetView(hero, out var wading) && units.TryGetView(rat, out _), Is.True, "precondition: drawn");
             Assert.That((wading!.Wade?.IsShown, wading.Shadow.enabled), Is.EqualTo(((bool?)true, false)));
             Assert.That(container.Resolve<WaterSteps>().WadingCount, Is.EqualTo(1), "the rat stands ashore");
+        }
+
+        /// <summary>Behind the fade the units are in the new place before its map is: they are dry until it is drawn, and wade in the frame that draws it.</summary>
+        [Test]
+        public void Loop_HeroInTheFordBehindTheFade_WadesOnceTheMapIsDrawn()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
+            var waters = container.Resolve<WaterSurface>();
+            var steps = container.Resolve<WaterSteps>();
+            sim.Tick();
+            loop.LateTick();
+            rig.Config.VillageFade = new FadeTimes { OutSeconds = 0f, InSeconds = 100f };
+            var (hero, _) = SendHeroToRat(sim);
+            sim.Teleport(hero, MiddleOfFord(rig));
+
+            loop.LateTick();
+
+            Assert.That(container.Resolve<MapView>().IsAwaited, Is.True, "precondition: the first black frame");
+            var units = container.Resolve<UnitViews>();
+            Assert.That(units.TryGetView(hero, out var view), Is.True, "precondition: the hero is drawn already");
+            Assert.That((waters.HasShallow, steps.WadingCount, view!.Shadow.enabled), Is.EqualTo((false, 0, true)));
+
+            loop.LateTick();
+
+            Assert.That((waters.HasShallow, steps.WadingCount), Is.EqualTo((true, 1)));
+            Assert.That(units.TryGetView(hero, out var wading), Is.True);
+            Assert.That((wading!.Wade?.IsShown, wading.Shadow.enabled), Is.EqualTo(((bool?)true, false)));
         }
 
         /// <summary>Who stands is read after the walkers are drawn: the village's are among them in the first frame that has them.</summary>
@@ -720,6 +773,24 @@ namespace Pit.Tests.Presentation
             var rat = sim.SpawnEnemy("rat", "field", new float2(12.5f, 12.5f));
             sim.Tick();
             return (hero, rat);
+        }
+
+        /// <summary>The middle of the shipped field's ford: under the far shore nobody has a ring.</summary>
+        private float2 MiddleOfFord(PresentationRig rig)
+        {
+            var ground = rig.Catalog.Assets.OfType<LocationAsset>().Single(location => location.name == "field").Map!.Ground;
+            var ford = new List<Vector3Int>();
+            foreach (var cell in ground.cellBounds.allPositionsWithin)
+            {
+                if (ground.GetTile(cell) is MapTile { Water: WaterDepth.Shallow })
+                {
+                    ford.Add(cell);
+                }
+            }
+
+            Assert.That(ford, Is.Not.Empty, "precondition: the field has a ford");
+            var middle = ford.OrderByDescending(cell => ford.Count(other => (other - cell).sqrMagnitude <= 9)).First();
+            return new float2(middle.x + 0.5f, middle.y + 0.5f);
         }
 
         /// <summary>The highest cell on the screen, of those the shipped field's tall grass has all around them, so nothing of its edge is missing there.</summary>

@@ -21,6 +21,7 @@ namespace Pit.Presentation
     {
         private readonly ScreenMode _screen;
         private readonly WatchedLocation _watched;
+        private readonly SwitchFade _switchFade;
         private readonly MapView _map;
         private readonly BuildingHover _hover;
         private readonly TickClock _clock;
@@ -54,10 +55,11 @@ namespace Pit.Presentation
         private readonly GrassPress _press;
         private readonly CameraShake _shake;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, MoveTrails trails, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, Standers standers, WaterSteps steps, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, SwitchFade switchFade, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, MoveTrails trails, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, Standers standers, WaterSteps steps, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
         {
             _screen = screen;
             _watched = watched;
+            _switchFade = switchFade;
             _map = map;
             _hover = hover;
             _clock = clock;
@@ -99,7 +101,9 @@ namespace Pit.Presentation
             // The window's mode first: a switch asked for shows after this frame.
             _screen.Sync();
             _watched.Refresh();
-            _map.Sync();
+            // While the last place is still drawn: a switch keeps its picture. Unscaled: the fade is as long at any game speed.
+            _switchFade.Sync(Time.unscaledDeltaTime);
+            _map.Sync(_switchFade.HoldsMap);
             // The building under the pointer (sampled in Update) lit on the map just drawn.
             _hover.Sync();
             _clock.Observe(now);
