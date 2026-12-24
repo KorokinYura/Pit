@@ -37,5 +37,6 @@ MonoBehaviour:
   IsDebuff: 1
   DurationTicks: 60
   Modifiers: []
-  DamagePerHit: 8
+  HitAttackPercent: 50
+  HitMagicAttackPercent: 0
   HitIntervalTicks: 30

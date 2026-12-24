@@ -592,6 +592,248 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: cloth_armor_shoot_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1678e393d9e3014a87981392f58e1a5
+      internalID: -239142743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_shoot_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f6a9db9846d903f4d94b4eef9e25c4d3
+      internalID: -317436377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_shoot_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fcfe648220fc1bc43afe8bc9f123a46c
+      internalID: -1344296887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_shoot_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4fe98f39e5fa9ed4e82777add5c8848f
+      internalID: 966277649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_shoot_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c99bb00a209ffc4a8d6d51f418a93e3
+      internalID: -1503751588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_cast_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4386c633e7bcf0141ac2716c2e1620a3
+      internalID: -1996810379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_cast_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a73f52e364ed11948ac8ef9a0abbea5a
+      internalID: 1872765308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_cast_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c32730f1f985fc14d9c4331394800d5b
+      internalID: -1064927701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_cast_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1213f94cf2dfc914a80564d0631feecf
+      internalID: 1458608742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_cast_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2df5bc510c780d48bc272b6c4bcbbd8
+      internalID: 215830011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_armor_cast_5
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 592
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09bb64b588d62bc4f8a0bbc14f7abb86
+      internalID: -1178993537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -611,6 +853,12 @@ TextureImporter:
       cloth_armor_attack_2: -1198613645
       cloth_armor_attack_3: -811231730
       cloth_armor_attack_4: 1069824786
+      cloth_armor_cast_0: -1996810379
+      cloth_armor_cast_1: 1872765308
+      cloth_armor_cast_2: -1064927701
+      cloth_armor_cast_3: 1458608742
+      cloth_armor_cast_4: 215830011
+      cloth_armor_cast_5: -1178993537
       cloth_armor_die_0: 952753146
       cloth_armor_die_1: -1002828352
       cloth_armor_die_2: -1855914920
@@ -619,6 +867,11 @@ TextureImporter:
       cloth_armor_idle_1: 58160892
       cloth_armor_idle_2: -35754053
       cloth_armor_idle_3: 1961882429
+      cloth_armor_shoot_0: -239142743
+      cloth_armor_shoot_1: -317436377
+      cloth_armor_shoot_2: -1344296887
+      cloth_armor_shoot_3: 966277649
+      cloth_armor_shoot_4: -1503751588
       cloth_armor_walk_0: 1042138719
       cloth_armor_walk_1: -1037870507
       cloth_armor_walk_2: -766484180

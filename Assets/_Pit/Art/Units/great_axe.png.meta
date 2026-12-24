@@ -586,6 +586,138 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: great_axe_cast_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dce91eed4f7e39c4190df65026270fda
+      internalID: -1036401878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_cast_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f0a06a9e227278843bd1816fb01eed49
+      internalID: 1667195981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_cast_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d97f79cf24d0c94fadabb7ee4362430
+      internalID: 954125476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_cast_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2cfc7f0af8db19640ac01c2b93edc836
+      internalID: -471055868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_cast_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ae04884d29024c04595e97d9b11adddb
+      internalID: 1104173690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: great_axe_cast_5
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 474
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06ba15eacd9e65e459213cc3d9281d4b
+      internalID: 1919055064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -605,6 +737,12 @@ TextureImporter:
       great_axe_attack_2: -308654222
       great_axe_attack_3: -534257698
       great_axe_attack_4: -1110414429
+      great_axe_cast_0: -1036401878
+      great_axe_cast_1: 1667195981
+      great_axe_cast_2: 954125476
+      great_axe_cast_3: -471055868
+      great_axe_cast_4: 1104173690
+      great_axe_cast_5: 1919055064
       great_axe_die_0: -439269404
       great_axe_die_1: -105751067
       great_axe_die_2: -2001290606

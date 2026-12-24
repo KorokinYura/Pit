@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
+  m_Name: serrated_arrow
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
+  DisplayName: Serrated arrow
+  Description: A jagged arrowhead that leaves a bleeding wound.
+  Icon: {fileID: 21300000, guid: e855592968dfef54bb26577110c435e5, type: 3}
+  Category: 10
+  Target: 10
+  Range: 6
+  MinRange: 0
+  CooldownTicks: 100
+  ManaCost: 12
+  DamagePercent: 150
+  MagicDamagePercent: 0
+  Kind: 0
+  ImpactTicks: 4
+  HitCount: 1
+  HitIntervalTicks: 0
+  ProjectileSpeed: 12
+  ProjectileSprite: {fileID: 21300000, guid: d1954c70acc6422488a484371e1c1a4e, type: 3}
+  ShotText: Shoots an arrow
+  AreaRadius: 0
+  ConeAngle: 0
+  MaxTargets: 0
+  AreaClip:
+    Frames: []
+    FramesPerSecond: 20
+  ConeClips: []
+  IsAreaOnGround: 0
+  Effect: {fileID: 11400000, guid: 590dd19b3a394fb783654fd4a6fe20fb, type: 2}
+  EffectChancePermille: 1000
+  PushDistance: 0
+  ChargeSpeed: 0
+  HealPercent: 0
+  HealAmount: 0
+  HealMagicPercent: 0
+  ManaPercent: 0
+  RevivePercent: 0
+  IsPassive: 0
+  PassiveModifiers: []
+  InventorySlotBonus: 0
+  AllowsDualWield: 0
+  UpgradedSkill: {fileID: 0}
+  ExtraHits: 0
+  ExtraAreaRadius: 0
+  UpgradedName: 
+  IsToggle: 0
+  ToggleGroup: 
+  ManaDrain: 0
+  Weapons: 64
+  Armors: 0
+  Raises:
+  - Level: 7
+    GoldCost: 400
+    Book: {fileID: 0}
+    Range: 0
+    CooldownTicks: 100
+    ManaCost: 12
+    ManaDrain: 0
+    DamagePercent: 165
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    HealMagicPercent: 0
+    ManaPercent: 0
+    RevivePercent: 0
+    EffectPowerPercent: 110
+    PassiveModifiers: []
+  - Level: 10
+    GoldCost: 1000
+    Book: {fileID: 0}
+    Range: 0
+    CooldownTicks: 100
+    ManaCost: 12
+    ManaDrain: 0
+    DamagePercent: 180
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    HealMagicPercent: 0
+    ManaPercent: 0
+    RevivePercent: 0
+    EffectPowerPercent: 120
+    PassiveModifiers: []

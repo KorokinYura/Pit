@@ -847,14 +847,14 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>Poison hits once in 3 seconds, not every second (Yura, 2026-12-23).</summary>
+        /// <summary>Poison hits once in 3 seconds, not every second (Yura, 2026-12-23), for half of the attack of who applied it.</summary>
         [Test]
-        public void Poison_HitsEveryThreeSeconds()
+        public void Poison_HalfOfAttack_EveryThreeSeconds()
         {
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             ref var poison = ref content.Effects[content.FindEffect(new ContentId("poison"))];
-            Assert.That(poison.DamagePerHit, Is.GreaterThan(0));
+            Assert.That((poison.HitAttackPercent, poison.HitMagicAttackPercent), Is.EqualTo((50, 0)));
             Assert.That(poison.HitIntervalTicks, Is.EqualTo(30), "at 10 ticks per second");
         }
 
@@ -885,8 +885,40 @@ namespace Pit.Tests.Content
             Assert.That(NeedsOf(warrior.Learnable[learnable].Needs), Is.EqualTo((3, 500, true)));
 
             ref var taunted = ref content.Effects[content.FindEffect(taunt.EffectId)];
-            Assert.That((taunted.IsDebuff, taunted.IsTaunt, taunted.DurationTicks, taunted.DamagePerHit), Is.EqualTo((true, true, 60, 0)));
+            Assert.That((taunted.IsDebuff, taunted.IsTaunt, taunted.DurationTicks, taunted.HasHits), Is.EqualTo((true, true, 60, false)));
             Assert.That(taunted.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.DamageDealt, -50, 0) }));
+        }
+
+        /// <summary>
+        /// The archer's Serrated arrow (Plan 07 M1, the numbers placeholders): a physical shot that leaves its target bleeding for
+        /// 40% of physical attack a second, six times; a level raises the damage of both, nothing else.
+        /// </summary>
+        [Test]
+        public void SerratedArrow_ShippedValues()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindSkill(new ContentId("serrated_arrow"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "serrated_arrow ships");
+            ref var arrow = ref content.Skills[index];
+            Assert.That((arrow.Target, arrow.AtLevel(1).Range, arrow.ProjectileSpeed, arrow.ImpactTicks, arrow.HitCount, arrow.AreaRadius), Is.EqualTo((SkillTarget.Enemy, 6f, 12f, 4, 1, 0f)));
+            Assert.That((arrow.Kind, arrow.Weapons, arrow.EffectId, arrow.EffectChancePermille, arrow.MaxLevel), Is.EqualTo((SkillKind.Physical, WeaponType.PhysicalBow, new ContentId("bleeding"), 1000, 3)));
+            for (int level = 1; level <= 3; level++)
+            {
+                ref var values = ref arrow.AtLevel(level);
+                Assert.That((values.DamagePercent, values.MagicDamagePercent, values.EffectPowerPercent), Is.EqualTo((135 + 15 * level, 0, 90 + 10 * level)), $"level {level}");
+                Assert.That((values.ManaCost, values.CooldownTicks), Is.EqualTo((12, 100)), $"level {level}");
+            }
+
+            Assert.That((NeedsOf(arrow.AtLevel(2).Needs), NeedsOf(arrow.AtLevel(3).Needs)), Is.EqualTo(((7, 400, true), (10, 1000, true))));
+            ref var archer = ref content.Classes[content.FindClass(new ContentId("archer"))];
+            int learnable = archer.FindLearnable(arrow.Id);
+            Assert.That(learnable, Is.GreaterThanOrEqualTo(0), "the archer learns it");
+            Assert.That(NeedsOf(archer.Learnable[learnable].Needs), Is.EqualTo((4, 600, true)));
+
+            ref var bleeding = ref content.Effects[content.FindEffect(arrow.EffectId)];
+            Assert.That((bleeding.IsDebuff, bleeding.HitAttackPercent, bleeding.HitMagicAttackPercent, bleeding.HitIntervalTicks, bleeding.DurationTicks), Is.EqualTo((true, 40, 0, 10, 60)));
+            Assert.That((bleeding.Modifiers.Length, bleeding.IsTaunt, bleeding.IsStun), Is.EqualTo((0, false, false)));
         }
 
         /// <summary>The healer's second skill (HealerContent); levels 2 and 3 only raise the share.</summary>
@@ -924,7 +956,7 @@ namespace Pit.Tests.Content
             Assert.That((strike.EffectId, strike.EffectChancePermille), Is.EqualTo((new ContentId("stunned"), 1000)));
 
             ref var stunned = ref content.Effects[content.FindEffect(strike.EffectId)];
-            Assert.That((stunned.IsDebuff, stunned.IsStun, stunned.IsTaunt, stunned.DurationTicks, stunned.DamagePerHit, stunned.Modifiers.Length), Is.EqualTo((true, true, false, 15, 0, 0)));
+            Assert.That((stunned.IsDebuff, stunned.IsStun, stunned.IsTaunt, stunned.DurationTicks, stunned.HasHits, stunned.Modifiers.Length), Is.EqualTo((true, true, false, 15, false, 0)));
 
             ref var king = ref content.Enemies[content.FindEnemy(new ContentId("rat_king"))];
             Assert.That(king.SkillIds[0], Is.EqualTo(strike.Id), "first of its skills");
@@ -1099,7 +1131,7 @@ namespace Pit.Tests.Content
             Assert.That(archer.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
             Assert.That(archer.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EquivalentTo(new[] { new ContentId("short_bow"), new ContentId("leather_armor") }));
             Assert.That(archer.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), new ContentId("power_shot") }));
-            Assert.That(archer.Learnable.Length, Is.EqualTo(3), "arcane_arrow, eagle_eye, bursting_shot (ShippedUpgrades)");
+            Assert.That(archer.Learnable.Length, Is.EqualTo(4), "arcane_arrow, eagle_eye, serrated_arrow (SerratedArrow_ShippedValues), bursting_shot (ShippedUpgrades)");
 
             var shots = new (string Key, WeaponType Weapon, SkillKind Kind, int[] Percents)[]
             {

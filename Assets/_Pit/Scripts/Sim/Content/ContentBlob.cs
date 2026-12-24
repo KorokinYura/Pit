@@ -550,9 +550,14 @@ namespace Pit.Sim.Content
         /// <summary>As in the asset, for showing it; 0: endless. What a new application gets is <see cref="FullTicks"/>.</summary>
         public int DurationTicks;
         public BlobArray<StatModifier> Modifiers;
-        /// <summary>Damage over time: what each hit takes at the asset's own strength; 0: none.</summary>
-        public int DamagePerHit;
-        /// <summary>Ticks between two hits (EffectRules.IsHitTick); read only with <see cref="DamagePerHit"/>.</summary>
+        /// <summary>
+        /// Damage over time: percent of its source's physical attack each hit takes at the asset's own strength; 0: none of it.
+        /// What a hit takes on a unit is ActiveEffect.HitDamage.
+        /// </summary>
+        public int HitAttackPercent;
+        /// <summary>The same of its source's magic attack.</summary>
+        public int HitMagicAttackPercent;
+        /// <summary>Ticks between two hits (EffectRules.IsHitTick); read only with <see cref="HasHits"/>.</summary>
         public int HitIntervalTicks;
         /// <summary>The exclusive group (the id of its name); none for an effect exclusive only with itself.</summary>
         public ContentId GroupId;
@@ -560,6 +565,9 @@ namespace Pit.Sim.Content
         public bool IsTaunt;
         /// <summary>Who has it can do nothing (Stunned).</summary>
         public bool IsStun;
+
+        /// <summary>Whether it deals damage over time.</summary>
+        public bool HasHits => HitAttackPercent > 0 || HitMagicAttackPercent > 0;
 
         /// <summary>The time a new application has (ActiveEffect.RemainingTicks): its duration, or ActiveEffect.Endless.</summary>
         public int FullTicks => DurationTicks == 0 ? ActiveEffect.Endless : DurationTicks;

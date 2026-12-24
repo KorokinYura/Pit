@@ -320,7 +320,7 @@ namespace Pit.Tests.AI
             using var sim = NewSim(SlowRats());
             var hero = Solo(sim, Far);
             var rat = sim.TickUntilEnemyIn(Field);
-            sim.EntityManager.GetBuffer<ActiveEffect>(rat).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, Source = hero, RemainingTicks = 90 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(rat).Add(new ActiveEffect { EffectId = new ContentId("poison"), Level = 1, PowerPercent = 100, HitDamage = 3, Source = hero, RemainingTicks = 90 });
 
             sim.Tick(RetaliationTicks + 20);
             Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.InRange(1, 15), "precondition: poisoned all the while, and alive");

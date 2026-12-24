@@ -104,6 +104,10 @@ MonoBehaviour:
     Level: 3
     GoldCost: 500
     Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 71ab13c1cd3a483bb82805fc19f7e913, type: 2}
+    Level: 4
+    GoldCost: 600
+    Book: {fileID: 0}
   - Skill: {fileID: 11400000, guid: 6c08bec1484b44059a6c14019dc58104, type: 2}
     Level: 6
     GoldCost: 1000

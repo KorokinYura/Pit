@@ -4,7 +4,8 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// The test's stuns (Plan 06 M8) and the skill bash that lands the shorter one in the tick it is ordered in (no
-    /// ImpactTicks); and venom, a poison of two hits 30 ticks apart, for what a resistance leaves of it.
+    /// ImpactTicks); and venom, a poison of two hits 30 ticks apart from an attack of
+    /// <see cref="VenomAttack"/>, for what a resistance leaves of it.
     /// </summary>
     public sealed class StunContent
     {
@@ -16,6 +17,8 @@ namespace Pit.Tests.Support
         public const string Venom = "slow_venom";
         public const int VenomTicks = 60;
         public const int VenomInterval = 30;
+        public const int VenomAttack = 10;
+        /// <summary>80% of <see cref="VenomAttack"/>.</summary>
         public const int VenomDamage = 8;
         /// <summary>100% physical within a tile of one enemy, with the stun.</summary>
         public const string Bash = "bash";
@@ -26,7 +29,7 @@ namespace Pit.Tests.Support
         {
             content.Effects.Add(new EffectDefinition { Key = Stunned, IsDebuff = true, IsStun = true, DurationTicks = StunnedTicks });
             content.Effects.Add(new EffectDefinition { Key = Dazed, IsDebuff = true, IsStun = true, DurationTicks = DazedTicks });
-            content.Effects.Add(new EffectDefinition { Key = Venom, IsDebuff = true, DurationTicks = VenomTicks, DamagePerHit = VenomDamage, HitIntervalTicks = VenomInterval });
+            content.Effects.Add(new EffectDefinition { Key = Venom, IsDebuff = true, DurationTicks = VenomTicks, HitAttackPercent = 80, HitIntervalTicks = VenomInterval });
             content.Skills.Add(new SkillDefinition { Key = Bash, Target = SkillTarget.Enemy, Range = 1f, CooldownTicks = BashCooldown, DamagePercent = 100, Effect = Stunned });
             return content;
         }

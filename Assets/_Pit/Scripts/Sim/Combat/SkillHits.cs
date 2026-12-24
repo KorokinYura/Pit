@@ -354,6 +354,8 @@ namespace Pit.Sim.Combat
                     ChancePermille = skill.EffectChancePermille,
                     Level = origin.Level,
                     PowerPercent = level.EffectPowerPercent,
+                    Attack = origin.Stats.Attack,
+                    MagicAttack = origin.Stats.MagicAttack,
                 });
             }
 

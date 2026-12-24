@@ -99,8 +99,9 @@ namespace Pit.Tests.PlayMode
         private const double PathsTickFrameP99CeilingMs = 33.0;
         // A bar redraws at any change.
         private const int HealthChange = 5;
+        private const int PoisonHit = 3;
         // Together with the heals between its hits, more than the poison takes.
-        private const int PoisonHeal = 3;
+        private const int PoisonHeal = PoisonHit;
         private const int ManaChange = 5;
         // The fight's skills cost less than this between two restores.
         private const int SkillMana = 3;
@@ -801,7 +802,8 @@ namespace Pit.Tests.PlayMode
                 int count = warrior == _warriors[GroupSize] ? CrowdedEffects : EffectKeys.Length;
                 for (int i = 0; i < count; i++)
                 {
-                    effects.Add(new ActiveEffect { EffectId = new ContentId(EffectKeys[i % EffectKeys.Length]), RemainingTicks = EffectTicks, Level = 1, PowerPercent = 100 });
+                    string key = EffectKeys[i % EffectKeys.Length];
+                    effects.Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = EffectTicks, Level = 1, PowerPercent = 100, HitDamage = key == "poison" ? PoisonHit : 0 });
                 }
             }
         }

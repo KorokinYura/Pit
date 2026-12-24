@@ -52,8 +52,8 @@ namespace Pit.UI.Common
         private readonly Dictionary<(ContentId Skill, int Level, int ShotRange, int ExtraHits), string> _usersNext = new Dictionary<(ContentId Skill, int Level, int ShotRange, int ExtraHits), string>();
         // Each effect's modifiers and damage over time, kept from the blob for the texts at other strengths.
         private readonly Dictionary<ContentId, EffectValues> _effectValues = new Dictionary<ContentId, EffectValues>();
-        // An effect's text at a strength other than its own, by ScaledKey: written when first asked for, then kept.
-        private readonly Dictionary<long, string> _scaledEffects = new Dictionary<long, string>();
+        // An effect's text as a unit has it, other than its own: written when first asked for, then kept.
+        private readonly Dictionary<(ContentId Effect, int PowerPercent, int HitDamage), string> _heldEffects = new Dictionary<(ContentId Effect, int PowerPercent, int HitDamage), string>();
         private readonly Dictionary<ContentId, string[]> _setSteps = new Dictionary<ContentId, string[]>();
         // The sets' membership, from the blob as their counts and steps are: each set item's set, each set's items.
         private readonly Dictionary<ContentId, ContentId> _setOfItems = new Dictionary<ContentId, ContentId>();
@@ -195,19 +195,19 @@ namespace Pit.UI.Common
         public string Effect(ContentId effect) => Find(_effects, effect);
 
         /// <summary>
-        /// What an effect does on a unit at a strength (ActiveEffect.PowerPercent), without its duration: each modifier part
-        /// and the damage over time scaled as the unit has them (EffectRules.ScaleModifier); empty for an unknown one. A
-        /// strength's text is written the first time it is asked for, then kept until the content changes.
+        /// What an effect does on a unit, without its duration: each modifier part at its strength (ActiveEffect.PowerPercent,
+        /// EffectRules.ScaleModifier) and the damage over time in health (ActiveEffect.HitDamage; 0 for an effect without it);
+        /// empty for an unknown one. A text is written the first time it is asked for, then kept until the content changes.
         /// </summary>
-        public string Effect(ContentId effect, int powerPercent)
+        public string Effect(ContentId effect, int powerPercent, int hitDamage)
         {
-            if (powerPercent == FullPower)
+            if (powerPercent == FullPower && hitDamage == 0)
             {
                 return Effect(effect);
             }
 
-            long key = ScaledKey(effect, powerPercent);
-            if (_scaledEffects.TryGetValue(key, out string text))
+            var key = (effect, powerPercent, hitDamage);
+            if (_heldEffects.TryGetValue(key, out string text))
             {
                 return text;
             }
@@ -218,9 +218,9 @@ namespace Pit.UI.Common
             }
 
             _text.Clear();
-            AppendEffect(values, "\n", powerPercent);
+            AppendEffect(values, "\n", powerPercent, hitDamage);
             text = _text.ToString();
-            _scaledEffects[key] = text;
+            _heldEffects[key] = text;
             return text;
         }
 
@@ -311,7 +311,7 @@ namespace Pit.UI.Common
             _levels.Clear();
             _usersSkills.Clear();
             _usersNext.Clear();
-            _scaledEffects.Clear();
+            _heldEffects.Clear();
             _effectValues.Clear();
             _uses.Clear();
             _basicAttacks.Clear();
@@ -325,7 +325,7 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Effects.Length; i++)
             {
                 ref var effect = ref blob.Effects[i];
-                var values = new EffectValues(effect.Modifiers.ToArray(), effect.DamagePerHit, effect.HitIntervalTicks, effect.IsTaunt, effect.IsStun);
+                var values = new EffectValues(effect.Modifiers.ToArray(), effect.HitAttackPercent, effect.HitMagicAttackPercent, effect.HitIntervalTicks, effect.IsTaunt, effect.IsStun);
                 _effectValues[effect.Id] = values;
                 _text.Clear();
                 AppendEffect(values, "\n", FullPower);
@@ -501,11 +501,6 @@ namespace Pit.UI.Common
             return _text.ToString();
         }
 
-        private long ScaledKey(ContentId effect, int powerPercent)
-        {
-            return ((long)effect.Value << 32) | (uint)powerPercent;
-        }
-
         /// <param name="isUse">A consumable's use: no damage, and no reach but of one that raises the dead.</param>
         /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
@@ -661,7 +656,6 @@ namespace Pit.UI.Common
         /// </summary>
         private void AppendDamage(ref SkillBlob skill, ref SkillLevelBlob level, int hits)
         {
-            var number = default(NumberText);
             bool isMagicKind = skill.Kind == SkillKind.Magic;
             bool hasMagic = level.MagicDamagePercent > 0;
             bool showsKind = (level.DamagePercent > 0 && hasMagic) || hasMagic != isMagicKind;
@@ -675,20 +669,7 @@ namespace Pit.UI.Common
                 NewLine().Append("Damage ");
             }
 
-            if (level.DamagePercent > 0)
-            {
-                number.AppendWhole(_text, level.DamagePercent).Append("% of physical attack");
-            }
-
-            if (level.DamagePercent > 0 && level.MagicDamagePercent > 0)
-            {
-                _text.Append(" + ");
-            }
-
-            if (level.MagicDamagePercent > 0)
-            {
-                number.AppendWhole(_text, level.MagicDamagePercent).Append("% of magic attack");
-            }
+            AppendAttackPercents(level.DamagePercent, level.MagicDamagePercent);
 
             if (showsKind)
             {
@@ -791,10 +772,11 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// That it stuns or taunts, each modifier and the damage over time ("3 damage per second", "8 damage every 3 s") at a strength
-        /// (EffectRules, as a unit has them), apart by a separator.
+        /// That it stuns or taunts, each modifier and the damage over time ("40% of physical attack per second", "50% of magic
+        /// attack every 3 s") at a strength (EffectRules, as a unit has them), apart by a separator.
         /// </summary>
-        private void AppendEffect(in EffectValues effect, string separator, int powerPercent)
+        /// <param name="hitDamage">On a unit what a hit takes, written in place of the percents ("6 damage per second"); 0 elsewhere.</param>
+        private void AppendEffect(in EffectValues effect, string separator, int powerPercent, int hitDamage = 0)
         {
             var rules = _rules;
             int start = _text.Length;
@@ -812,19 +794,54 @@ namespace Pit.UI.Common
                 AppendModifier(rules.ScaleModifier(effect.Modifiers[i], powerPercent), separator, start);
             }
 
-            int damagePerHit = rules.ScaleByPower(effect.DamagePerHit, powerPercent);
-            if (damagePerHit > 0)
+            if (!effect.HasHits)
             {
-                Separate(separator, start);
-                default(NumberText).AppendWhole(_text, damagePerHit);
-                if (effect.HitIntervalTicks == _ticksPerSecond)
-                {
-                    _text.Append(" damage per second");
-                }
-                else
-                {
-                    AppendSeconds(_text.Append(" damage every "), effect.HitIntervalTicks);
-                }
+                return;
+            }
+
+            Separate(separator, start);
+            if (hitDamage > 0)
+            {
+                default(NumberText).AppendWhole(_text, hitDamage).Append(" damage");
+            }
+            else
+            {
+                AppendAttackPercents(HitPercentAt(effect.HitAttackPercent, powerPercent), HitPercentAt(effect.HitMagicAttackPercent, powerPercent));
+            }
+
+            if (effect.HitIntervalTicks == _ticksPerSecond)
+            {
+                _text.Append(" per second");
+            }
+            else
+            {
+                AppendSeconds(_text.Append(" every "), effect.HitIntervalTicks);
+            }
+        }
+
+        /// <summary>A hit's percent of attack at a strength, at least 1 for a part it has, as its damage is at least 1.</summary>
+        private int HitPercentAt(int percent, int powerPercent)
+        {
+            return percent > 0 ? math.max(1, _rules.ScaleByPower(percent, powerPercent)) : 0;
+        }
+
+        /// <summary>"100% of physical attack + 50% of magic attack": each part above 0.</summary>
+        private void AppendAttackPercents(int physical, int magic)
+        {
+            var number = default(NumberText);
+            if (physical > 0)
+            {
+                number.AppendWhole(_text, physical).Append("% of physical attack");
+            }
+
+            if (physical > 0 && magic > 0)
+            {
+                _text.Append(" + ");
+            }
+
+            if (magic > 0)
+            {
+                number.AppendWhole(_text, magic).Append("% of magic attack");
             }
         }
 
@@ -960,19 +977,23 @@ namespace Pit.UI.Common
         private readonly struct EffectValues
         {
             public readonly StatModifier[] Modifiers;
-            public readonly int DamagePerHit;
+            public readonly int HitAttackPercent;
+            public readonly int HitMagicAttackPercent;
             public readonly int HitIntervalTicks;
             public readonly bool IsTaunt;
             public readonly bool IsStun;
 
-            public EffectValues(StatModifier[] modifiers, int damagePerHit, int hitIntervalTicks, bool isTaunt, bool isStun)
+            public EffectValues(StatModifier[] modifiers, int hitAttackPercent, int hitMagicAttackPercent, int hitIntervalTicks, bool isTaunt, bool isStun)
             {
                 Modifiers = modifiers;
-                DamagePerHit = damagePerHit;
+                HitAttackPercent = hitAttackPercent;
+                HitMagicAttackPercent = hitMagicAttackPercent;
                 HitIntervalTicks = hitIntervalTicks;
                 IsTaunt = isTaunt;
                 IsStun = isStun;
             }
+
+            public bool HasHits => HitAttackPercent > 0 || HitMagicAttackPercent > 0;
         }
 
         /// <summary>A skill's required types and its requirement lines, indexed by the unmet bits.</summary>

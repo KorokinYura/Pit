@@ -119,7 +119,16 @@ namespace Pit.Sim.Effects
                 }
 
                 var activeEffects = effects[target];
-                var applied = new ActiveEffect { EffectId = effect.Id, Source = request.Source, RemainingTicks = ticks, Level = request.Level, AppliedTick = tick, PowerPercent = request.PowerPercent };
+                var applied = new ActiveEffect
+                {
+                    EffectId = effect.Id,
+                    Source = request.Source,
+                    RemainingTicks = ticks,
+                    Level = request.Level,
+                    AppliedTick = tick,
+                    PowerPercent = request.PowerPercent,
+                    HitDamage = rules.CalculateHitDamage(request.Attack, effect.HitAttackPercent, request.MagicAttack, effect.HitMagicAttackPercent, request.PowerPercent),
+                };
                 var replacedId = default(ContentId);
                 if (rival >= 0)
                 {
@@ -164,13 +173,13 @@ namespace Pit.Sim.Effects
         /// <summary>The time a debuff gets on a unit of this resistance.</summary>
         private int ShortenedTicks(ref EffectBlob effect, int resistance, in EffectRules rules)
         {
-            return effect.DamagePerHit > 0
+            return effect.HasHits
                 ? rules.ShortenedHitTicks(effect.FullTicks, effect.HitIntervalTicks, resistance)
                 : rules.ShortenedTicks(effect.FullTicks, resistance);
         }
 
         /// <summary>
-        /// Requests in an order that depends only on their content (target, source, effect, chance, level, power),
+        /// Requests in an order that depends only on their content (target, source, effect, chance, level, power, attacks),
         /// never on entity indices, which are reused and would let unrelated entity churn change who gets which roll.
         /// </summary>
         private NativeArray<OrderedRequest> OrderRequests(ComponentLookup<PersistentId> persistentIds)
@@ -222,7 +231,17 @@ namespace Pit.Sim.Effects
                     order = Request.Level.CompareTo(other.Request.Level);
                 }
 
-                return order != 0 ? order : Request.PowerPercent.CompareTo(other.Request.PowerPercent);
+                if (order == 0)
+                {
+                    order = Request.PowerPercent.CompareTo(other.Request.PowerPercent);
+                }
+
+                if (order == 0)
+                {
+                    order = Request.Attack.CompareTo(other.Request.Attack);
+                }
+
+                return order != 0 ? order : Request.MagicAttack.CompareTo(other.Request.MagicAttack);
             }
         }
     }

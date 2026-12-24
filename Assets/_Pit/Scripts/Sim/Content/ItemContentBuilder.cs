@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Unity.Entities;
 
 namespace Pit.Sim.Content
@@ -131,9 +132,9 @@ namespace Pit.Sim.Content
         private int BuildEffectPriority(ItemDefinition definition, SkillDefinition? useSkill)
         {
             bool hasEffect = useSkill != null && !string.IsNullOrEmpty(useSkill.Effect);
-            if (definition.EffectPriority < 1 || (definition.EffectPriority > 1 && !hasEffect))
+            if (definition.EffectPriority < 1 || definition.EffectPriority > ActiveEffect.MaxStrength || (definition.EffectPriority > 1 && !hasEffect))
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has EffectPriority {definition.EffectPriority}; it is at least 1, and above 1 only on a consumable whose use skill applies an effect.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has EffectPriority {definition.EffectPriority}; it is 1…{ActiveEffect.MaxStrength}, and above 1 only on a consumable whose use skill applies an effect.");
             }
 
             return definition.EffectPriority;

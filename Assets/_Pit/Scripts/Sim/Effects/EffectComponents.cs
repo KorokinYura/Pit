@@ -17,5 +17,12 @@ namespace Pit.Sim.Effects
         public int Level;
         /// <summary>The effect's strength: a percent of its asset's modifiers and damage over time (the level's EffectPowerPercent).</summary>
         public int PowerPercent;
+        /// <summary>
+        /// The source's physical attack that damage over time counts from: now's, a shot's when it left. 0 for an effect without
+        /// it, as a toggle's always is.
+        /// </summary>
+        public int Attack;
+        /// <summary>The same of its magic attack.</summary>
+        public int MagicAttack;
     }
 }

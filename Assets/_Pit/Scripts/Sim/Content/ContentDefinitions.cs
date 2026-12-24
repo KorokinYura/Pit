@@ -303,9 +303,11 @@ namespace Pit.Sim.Content
         /// <summary>0: endless, which a toggle's effect is and no other.</summary>
         public int DurationTicks;
         public List<StatModifier> Modifiers = new List<StatModifier>();
-        /// <summary>Damage over time: what each hit takes; 0: none.</summary>
-        public int DamagePerHit;
-        /// <summary>Ticks between two hits; with damage at least 1, and the duration is a multiple of it.</summary>
+        /// <summary>Damage over time: percent of its source's physical attack each hit takes; 0: none of it.</summary>
+        public int HitAttackPercent;
+        /// <summary>The same of its source's magic attack.</summary>
+        public int HitMagicAttackPercent;
+        /// <summary>Ticks between two hits; with hits at least 1, and the duration is a multiple of it.</summary>
         public int HitIntervalTicks;
         /// <summary>
         /// The exclusive group's name, empty for none: a unit holds one effect of a group at a time (ExclusiveEffects).
@@ -319,6 +321,9 @@ namespace Pit.Sim.Content
         public bool IsTaunt;
         /// <summary>Who has it can do nothing (Stunned). A debuff that lands without a roll, never a taunt too.</summary>
         public bool IsStun;
+
+        /// <summary>Whether it deals damage over time.</summary>
+        public bool HasHits => HitAttackPercent > 0 || HitMagicAttackPercent > 0;
     }
 
     public sealed class EnemyDefinition

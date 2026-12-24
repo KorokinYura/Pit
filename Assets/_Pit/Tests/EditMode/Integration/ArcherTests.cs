@@ -4,8 +4,10 @@ using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Tests.Integration
 {
@@ -63,6 +65,28 @@ namespace Pit.Tests.Integration
             var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(archer).AsNativeArray().ToArray();
             Assert.That(bar.Count(slot => !slot.SkillId.IsNone), Is.EqualTo(1), "Power shot alone");
             Assert.That(sim.AreRequirementsMet(archer, ArcherContent.ArcaneArrow), Is.False, "the Short bow is no magic bow");
+        }
+
+        /// <summary>Serrated arrow (Plan 07 M1) is learned for gold, and shot with the starting bow leaves its target bleeding.</summary>
+        [Test]
+        public void LearnsSerratedArrow_TargetBleeds()
+        {
+            using var sim = new SimTestWorld(new ArcherContent().Create(), decisions: false);
+            var archer = HireArcher(sim);
+            sim.SetLevel(archer, 4);
+            sim.Gold = 600;
+            sim.Learn(archer, ArcherContent.SerratedArrow);
+            Assert.That((sim.KnownLevel(archer, ArcherContent.SerratedArrow), sim.Gold), Is.EqualTo((1, 0L)));
+            sim.SendGroup(sim.CreateGroup(archer), "arena");
+            var king = sim.SpawnEnemy("rat_king", "arena", sim.LocalPosition(archer) + new float2(3f, 0f));
+            sim.Tick();
+
+            sim.OrderSkill(archer, ArcherContent.SerratedArrow, king);
+            sim.Tick(10);
+
+            var held = sim.EntityManager.GetBuffer<ActiveEffect>(king).AsNativeArray().ToArray().Single();
+            Assert.That((held.EffectId, held.Source), Is.EqualTo((new ContentId(ArcherContent.Bleeding), archer)));
+            Assert.That(held.HitDamage, Is.EqualTo(8), "40% of 21: 12 and 2 a level, and the Short bow's 3");
         }
 
         /// <summary>

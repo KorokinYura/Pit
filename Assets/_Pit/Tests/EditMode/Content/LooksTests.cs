@@ -579,30 +579,20 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The sheets of M5, M6 and M7 are sliced into the frames their manifests name, in their places, with the pivot at the feet.</summary>
-        [TestCase("short_bow", "units.manifest.json")]
-        [TestCase("rune_bow", "units.manifest.json")]
-        [TestCase("wooden_staff", "units.manifest.json")]
-        [TestCase("wooden_staff_offhand", "units.manifest.json")]
-        [TestCase("wooden_wand", "units.manifest.json")]
-        [TestCase("wooden_wand_offhand", "units.manifest.json")]
-        [TestCase("bandit_archer", "bandit_archer.manifest.json")]
-        public void Sheets_CutAsTheirManifestsSay(string name, string manifestFile)
+        /// <summary>
+        /// Every sheet of the units' manifest, the shooting and casting rows among them (Plan 07 M1), and the bandit archer's own
+        /// are sliced into the frames their manifests name, in their places, with the pivot at the feet.
+        /// </summary>
+        [TestCase("units.manifest.json")]
+        [TestCase("bandit_archer.manifest.json")]
+        public void Sheets_CutAsTheirManifestsSay(string manifestFile)
         {
-            var manifest = JObject.Parse(File.ReadAllText(UnitsFolder + manifestFile));
-            var expected = manifest["sheets"]![name]!["frames"]!.Select(frame => ((string?)frame["name"], new Rect((float)frame["x"]!, (float)frame["y"]!, (float)frame["width"]!, (float)frame["height"]!))).ToArray();
-            string path = UnitsFolder + name + ".png";
-            var sprites = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToArray();
-
-            Assert.That(expected, Is.Not.Empty);
-            Assert.That(sprites.Select(sprite => (sprite.name, sprite.rect)), Is.EquivalentTo(expected));
-            foreach (var sprite in sprites)
+            var sheets = ((JObject)JObject.Parse(File.ReadAllText(UnitsFolder + manifestFile))["sheets"]!).Properties().ToArray();
+            Assert.That(sheets, Is.Not.Empty);
+            foreach (var sheet in sheets)
             {
-                Assert.That(sprite.pixelsPerUnit, Is.EqualTo(UnitPixelsPerUnit), sprite.name);
-                Assert.That(sprite.pivot, Is.EqualTo(new Vector2(sprite.rect.width / 2f, 0f)), sprite.name);
+                AssertCut(UnitsFolder + sheet.Name + ".png", (JArray)sheet.Value["frames"]!);
             }
-
-            AssertUnfiltered((TextureImporter)AssetImporter.GetAtPath(path), path);
         }
 
         /// <summary>
@@ -944,6 +934,23 @@ namespace Pit.Tests.Content
 
                 AssertFitsRig(item.Look.Over, warrior!, $"{item.name}: over");
             }
+        }
+
+        /// <summary>The sheet's sprites are these frames and no others, unfiltered, each with its pivot at the feet.</summary>
+        private void AssertCut(string path, JArray frames)
+        {
+            var expected = frames.Select(frame => ((string?)frame["name"], new Rect((float)frame["x"]!, (float)frame["y"]!, (float)frame["width"]!, (float)frame["height"]!))).ToArray();
+            var sprites = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToArray();
+
+            Assert.That(expected, Is.Not.Empty, path);
+            Assert.That(sprites.Select(sprite => (sprite.name, sprite.rect)), Is.EquivalentTo(expected), path);
+            foreach (var sprite in sprites)
+            {
+                Assert.That(sprite.pixelsPerUnit, Is.EqualTo(UnitPixelsPerUnit), sprite.name);
+                Assert.That(sprite.pivot, Is.EqualTo(new Vector2(sprite.rect.width / 2f, 0f)), sprite.name);
+            }
+
+            AssertUnfiltered((TextureImporter)AssetImporter.GetAtPath(path), path);
         }
 
         /// <summary>The import of pixel art: its pixels as drawn.</summary>

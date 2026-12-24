@@ -28,10 +28,10 @@ namespace Pit.Tests.Effects
             return content;
         }
 
-        /// <summary>Requests an effect for the next tick, as a skill's hit would.</summary>
+        /// <summary>Requests an effect for the next tick, as a hit of a unit with 10 attack would.</summary>
         protected void Request(SimTestWorld sim, Entity target, string effect, Entity source = default, int level = 1, int chancePermille = 1000)
         {
-            sim.Queue(new ApplyEffectRequest { Target = target, Source = source, EffectId = new ContentId(effect), ChancePermille = chancePermille, Level = level, PowerPercent = 100 });
+            sim.Queue(new ApplyEffectRequest { Target = target, Source = source, EffectId = new ContentId(effect), ChancePermille = chancePermille, Level = level, PowerPercent = 100, Attack = StunContent.VenomAttack });
         }
 
         /// <summary>The effect lands on the unit in the tick this runs.</summary>

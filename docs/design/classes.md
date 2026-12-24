@@ -22,7 +22,7 @@ The eight classes: what each holds and wears, what it can do, and the rules they
 Physical; a physical bow; light armor; a starter class.
 
 - From the hire: Power shot (built) and **Hobbling shot** (`hobbling_shot`: a weak shot that slows its target's walk).
-- Learned, active: **Hunter's zeal** (`hunters_zeal`: its own attack speed for a while), **Serrated arrow** (`serrated_arrow`: a hit and bleeding), **Rain of arrows** (`rain_of_arrows`: everyone in a circle, also aimed at a place).
+- Learned, active: **Hunter's zeal** (`hunters_zeal`: its own attack speed for a while), **Serrated arrow** (`serrated_arrow`: a hit and bleeding; built), **Rain of arrows** (`rain_of_arrows`: everyone in a circle, also aimed at a place).
 - Learned, passive: Eagle eye and Bursting shot (built), **Light step** (`light_step`: all three crit chances, in light armor).
 - **[Yura, 2026-12-24]** for this split and the trial numbers in the plan, but those marked ours there. **[builder]** Its shots need a physical bow, as Power shot does; Hunter's zeal needs none. The arrows of the rain fall from above: they need no clear line, and Eagle eye, which lengthens shots, does not lengthen it.
 

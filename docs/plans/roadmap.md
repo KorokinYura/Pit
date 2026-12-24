@@ -217,7 +217,7 @@ Ideas for the final version of the game, recorded as planned rules in `docs/desi
 Ideas mostly taken from Stoneshard (generated dungeons and weather are Yura's own), recorded as planned rules in `docs/design/`; plans and their order are not set yet.
 
 - Weapon skills: each weapon type has its own active and passive skills (design: skills). Who learns which was decided on 2026-12-20 (each class is bound to its weapon types); they come with Plans 06 and 07.
-- More damage over time: bleeding and burning (Plan 07; poison, stun and knockback are built) (design: combat).
+- More damage over time: burning (Plan 07; poison, bleeding, stun and knockback are built) (design: combat).
 - Block, parry and counter (the counter a warrior passive, Yura 2026-12-08), new stats (design: combat). Goes well with accuracy and dodge.
 - Backgrounds for new characters in the character editor (design: characters). Needs the editor (Plan 05).
 - Alchemy and cooking: potions and meals from ingredients, herb zones on maps (design: items). Meals share an exclusive buff group (exclusive buffs built in Plan 06 M3).

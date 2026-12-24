@@ -15,6 +15,9 @@ namespace Pit.Tests.Support
         public const string ArcaneArrow = "arcane_arrow";
         public const string EagleEye = "eagle_eye";
         public const string BurstingShot = "bursting_shot";
+        public const string SerratedArrow = "serrated_arrow";
+        /// <summary>What Serrated arrow leaves on its target.</summary>
+        public const string Bleeding = "bleeding";
         public const string LeatherArmor = "leather_armor";
 
         /// <summary>The test content with the archer in it.</summary>
@@ -22,7 +25,8 @@ namespace Pit.Tests.Support
         {
             var content = new TestContent().Create();
             var shipped = new ShippedContent().Create();
-            Take(content.Skills, shipped.Skills, skill => skill.Key, BowContent.Shot, PowerShot, ArcaneArrow, EagleEye, BurstingShot);
+            Take(content.Effects, shipped.Effects, effect => effect.Key, Bleeding);
+            Take(content.Skills, shipped.Skills, skill => skill.Key, BowContent.Shot, PowerShot, ArcaneArrow, EagleEye, SerratedArrow, BurstingShot);
             Take(content.Items, shipped.Items, item => item.Key, LeatherArmor, BowContent.ShortBow, BowContent.RuneBow);
             Take(content.Classes, shipped.Classes, characterClass => characterClass.Key, Archer);
             return content;
