@@ -103,6 +103,8 @@ From M1 (2026-12-24, `2026-12-24-drawing-speed.md`): what its milestone review f
 - **A ceiling on the p99 of the crowd with bows:** `WalledLocations_500Units_WithBows` could get one; today its p99 is only printed. It is now about 9.7 ms, in single runs 9.21 to 11.15 (2026-12-24, the harness, `measurements.md`).
 - **Garbage at the field's entry** (found by the living world thread, 2026-12-24, in the harness): entering the field makes about 1.7 MB of garbage in one frame, 0.14 MB of it from the meadows, the map's instantiation and the ground's blend the most. A collection inside that frame costs up to 5.4 ms, and the entry test was over `EntryCeilingMs` in 3 of 48 plain entries. To do after the living world's water is merged: measure it in the built game first, then cut the largest.
 
+- **A session's first visit to the field still shows one long frame:** the frame of the switch, before the fade darkens, takes about 61 ms the first time and 9 ms later (`measurements.md`, "The fade between two places"). Making the unit views at the start of the game saves only about 16 ms of it and costs 20 ms there, so it was not taken. To do: find what else `UnitViews.Sync` pays the first time (20 ms), or draw the new place's units only once the screen is black.
+
 ### Tech debt from the Living world M2 review
 
 Found by the whole-PR review (2026-12-24), none of it wrong today:

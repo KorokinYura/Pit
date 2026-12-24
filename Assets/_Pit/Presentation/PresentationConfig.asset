@@ -580,6 +580,13 @@ MonoBehaviour:
   ShakeSeconds: 0.2
   ShakePixels: 2
   ShakeTurns: 3
+  VillageFade:
+    OutSeconds: 0.25
+    InSeconds: 0.35
+  LocationFade:
+    OutSeconds: 0.1
+    InSeconds: 0.2
+  MaxFadeStep: 0.034
   WindowedSize:
     x: 1600
     y: 900

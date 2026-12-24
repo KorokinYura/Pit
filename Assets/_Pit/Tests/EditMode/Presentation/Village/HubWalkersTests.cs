@@ -78,6 +78,35 @@ namespace Pit.Tests.Presentation.Village
             Assert.That(_stage.Walkers.Restyles, Is.Zero);
         }
 
+        /// <summary>Back from a location while its picture still darkens: the map comes a few frames later, and the walkers go on from their spots.</summary>
+        [Test]
+        public void HubWatchedAgain_MapAwaited_WalkersWaitAndKeepTheirSpots()
+        {
+            var a = _stage.Sim.Hire("a", "warrior");
+            var group = _stage.Sim.CreateGroup(a);
+            _stage.Sim.SendGroup(group, "field");
+            _stage.ShowHub();
+            var spots = _stage.Walkers.Walkers.Select(walker => walker.Spot).ToArray();
+            Assert.That(spots, Is.Not.Empty.And.All.GreaterThanOrEqualTo(0), "precondition: the villagers have spots");
+            _stage.Sim.Observe(group);
+            _stage.Draw();
+            _stage.Sim.Observe(Entity.Null);
+
+            _stage.Watched.Refresh();
+            _stage.Frame.Map.Sync(isHeld: true);
+            _stage.Walkers.Sync(_stage.Now);
+
+            Assert.That(_stage.Watched.IsHub, Is.True, "precondition: the hub view");
+            Assert.That(_stage.Walkers.IsShown, Is.False, "nobody to click in a village that isn't drawn");
+            Assert.That(_stage.Walkers.Walkers.Select(walker => walker.Spot), Is.EqualTo(spots));
+
+            _stage.Frame.Map.Sync();
+            _stage.Walkers.Sync(_stage.Now);
+
+            Assert.That(_stage.Walkers.IsShown, Is.True);
+            Assert.That(_stage.Walkers.Walkers.Select(walker => walker.Spot), Is.EqualTo(spots));
+        }
+
         [Test]
         public void CharacterSent_WalkerGone()
         {

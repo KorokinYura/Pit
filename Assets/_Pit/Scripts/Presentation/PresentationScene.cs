@@ -24,6 +24,12 @@ namespace Pit.Presentation
         public CinemachineCameraOffset CameraOffset = null!;
 
         /// <summary>
+        /// The seconds the follow camera counts in this frame: the game's, but real ones while the game is paused, so it still gets
+        /// to whom it follows (<see cref="Follow.CameraRig"/> tells Cinemachine the same).
+        /// </summary>
+        public float CameraSeconds => Time.timeScale > 0f ? Time.deltaTime : Time.unscaledDeltaTime;
+
+        /// <summary>
         /// What the camera shows, in the view root's space. The camera moves and zooms at the end of a frame, so whoever asks
         /// before it gets the last frame's. Neither the camera nor the view root is turned.
         /// </summary>
@@ -42,7 +48,7 @@ namespace Pit.Presentation
         /// (<see cref="CameraOffset"/>) is not in it. Allocates nothing.
         /// </summary>
         /// <param name="isNewMap">Another map is drawn: the camera jumps to its target.</param>
-        /// <param name="deltaTime">The frame's seconds as the follow camera counts them: scaled ones.</param>
+        /// <param name="deltaTime">The frame's seconds as the follow camera counts them: <see cref="CameraSeconds"/>.</param>
         public Rect NextScreenRect(bool isNewMap, float deltaTime)
         {
             var screen = ScreenRect();

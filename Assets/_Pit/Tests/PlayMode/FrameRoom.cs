@@ -21,7 +21,7 @@ namespace Pit.Tests.PlayMode
         /// <summary>
         /// The set's own room, in a player at least enough for its tick frames. A set with no more room than tick frames can't
         /// wait for them, so it keeps its room. One with more gets the player's room even when it doesn't wait for them, as the
-        /// first hits' set (600 frames) and the switches' sets (3000), whose waits also last more frames there.
+        /// first hits' set (600 frames) and the switches' sets (3000, the dearest meadow's 14000), whose waits also last more frames there.
         /// </summary>
         public int Of(int capacity, int tickFrames)
         {

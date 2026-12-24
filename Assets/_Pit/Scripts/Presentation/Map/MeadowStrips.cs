@@ -114,7 +114,7 @@ namespace Pit.Presentation.Map
                 }
             }
 
-            var screen = _scene.NextScreenRect(_isNew, Time.deltaTime);
+            var screen = _scene.NextScreenRect(_isNew, _scene.CameraSeconds);
             _isNew = false;
             // The camera's shake may go over from one side to the other.
             float shake = 2f * _config.ShakePixels / _config.ArtPixelsPerUnit;

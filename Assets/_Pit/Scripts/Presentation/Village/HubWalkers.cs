@@ -127,6 +127,12 @@ namespace Pit.Presentation.Village
                 return;
             }
 
+            // The old picture is still up: without the map there are no spots, and the walkers would forget theirs.
+            if (_map.IsAwaited)
+            {
+                return;
+            }
+
             // The simulation's first tick watches the hub view before the save is loaded: the walkers start only once the
             // load is done (the save session releases the commands it held), so the loaded characters start at random spots.
             if (!_isStarted && !_hold.IsEmpty)

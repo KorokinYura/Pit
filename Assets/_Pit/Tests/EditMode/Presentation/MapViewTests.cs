@@ -741,7 +741,7 @@ namespace Pit.Tests.Presentation
 
             // ObservedGroup still names the destroyed entity: a stale reference must read as the hub view.
             _sim.EntityManager.DestroyEntity(group);
-            Assert.DoesNotThrow(Draw);
+            Assert.DoesNotThrow(() => Draw());
 
             Assert.That(_watched.Changed, Is.True);
             Assert.That(_watched.IsLocation, Is.False);
@@ -796,6 +796,71 @@ namespace Pit.Tests.Presentation
             AssertNoMap();
             // Warned on the change only, not on the frames after it.
             LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
+        public void Held_LastMapGone_NewOneDrawnOnceLetGo()
+        {
+            _sim.Tick();
+            Draw();
+            var village = _map.Instance;
+            SendAndWatch("a", "field");
+
+            Draw(isHeld: true);
+
+            Assert.That(village == null, Is.True, "the village's map is destroyed");
+            AssertNoMap();
+            Assert.That(_props.Count, Is.Zero, "nor its props left for the pointer");
+            Assert.That(_map.IsAwaited, Is.True);
+
+            Draw(isHeld: true);
+            AssertNoMap();
+
+            Draw();
+            Assert.That(_watched.Changed, Is.False, "precondition: frames after the change");
+            Assert.That(_map.IsAwaited, Is.False);
+            AssertDrawn("field");
+            var drawn = _map.Instance;
+
+            Draw();
+            Assert.That(_map.Instance, Is.SameAs(drawn), "drawn once");
+        }
+
+        /// <summary>The units are in the new place while its map is awaited: the last one's shallows must not be under them.</summary>
+        [Test]
+        public void Held_LastMapsWatersGone_NewOnesWithTheMap()
+        {
+            var inField = SendAndWatch("a", "field");
+            Draw();
+            Assert.That(_rig.Waters.HasShallow, Is.True, "precondition: the field has a ford");
+
+            SendAndWatch("b", "cellar");
+            Draw(isHeld: true);
+            Assert.That(_rig.Waters.HasShallow, Is.False);
+
+            _sim.Observe(inField);
+            _sim.Tick();
+            Draw(isHeld: true);
+            Assert.That(_rig.Waters.HasShallow, Is.False, "not before its map");
+
+            Draw();
+            Assert.That(_rig.Waters.HasShallow, Is.True);
+        }
+
+        [Test]
+        public void Held_WatchedElsewhereMeanwhile_OnlyTheNewestDrawn()
+        {
+            _sim.Tick();
+            Draw();
+            SendAndWatch("a", "field");
+            Draw(isHeld: true);
+
+            SendAndWatch("b", "cellar");
+            Draw(isHeld: true);
+            AssertNoMap();
+            Draw();
+
+            AssertDrawn("cellar");
         }
 
         [Test]
@@ -870,10 +935,10 @@ namespace Pit.Tests.Presentation
             return tilemap.GetComponent<TilemapRenderer>().sharedMaterial;
         }
 
-        private void Draw()
+        private void Draw(bool isHeld = false)
         {
             _watched.Refresh();
-            _map.Sync();
+            _map.Sync(isHeld);
         }
 
         private LocationAsset Asset(string locationKey)
