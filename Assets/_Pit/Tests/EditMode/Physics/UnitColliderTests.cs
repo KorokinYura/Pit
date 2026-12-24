@@ -9,13 +9,15 @@ namespace Pit.Tests.Physics
     public sealed class UnitColliderTests
     {
         private readonly CollisionFilter _wall = default(CollisionLayers).ForStatic(CollisionLayers.Wall);
+        private readonly CollisionFilter _water = default(CollisionLayers).ForStatic(CollisionLayers.Water);
 
         [Test]
-        public void ForUnit_CollidesWithWallsAndUnits([Values] TeamKind team)
+        public void ForUnit_CollidesWithWallsWaterAndUnits([Values] TeamKind team)
         {
             var unit = default(CollisionLayers).ForUnit(team, onlyWalls: false);
 
             Assert.That(CollisionFilter.IsCollisionEnabled(unit, _wall), Is.True);
+            Assert.That(CollisionFilter.IsCollisionEnabled(unit, _water), Is.True);
             Assert.That(CollisionFilter.IsCollisionEnabled(unit, default(CollisionLayers).ForUnit(TeamKind.Players, onlyWalls: false)), Is.True);
             Assert.That(CollisionFilter.IsCollisionEnabled(unit, default(CollisionLayers).ForUnit(TeamKind.Enemies, onlyWalls: false)), Is.True);
         }
@@ -28,6 +30,7 @@ namespace Pit.Tests.Physics
             var runner = layers.ForUnit(team, onlyWalls: true);
 
             Assert.That(CollisionFilter.IsCollisionEnabled(runner, _wall), Is.True);
+            Assert.That(CollisionFilter.IsCollisionEnabled(runner, _water), Is.True);
             foreach (var other in new[] { TeamKind.Players, TeamKind.Enemies })
             {
                 Assert.That(CollisionFilter.IsCollisionEnabled(runner, layers.ForUnit(other, onlyWalls: false)), Is.False, other.ToString());

@@ -225,16 +225,23 @@ namespace Pit.Tests.AI
             AssertNotCharged(sim, hero, ChargeContent.Charge);
         }
 
-        /// <summary>In range, but behind a wall no path leads around.</summary>
+        /// <summary>In range, but behind a wall or a river no path leads around.</summary>
         [Test]
-        public void ByHand_ChargeBlocked_NoPath_NoClearWay()
+        public void ByHand_ChargeBlocked_NoPath_NoClearWay([Values] bool isWater)
         {
             var content = BlockedContent();
-            var blocked = content.Locations.Find(location => location.Key == "arena").BlockedCells;
-            blocked.Clear();
+            var arena = content.Locations.Find(location => location.Key == "arena");
+            arena.BlockedCells.Clear();
             for (int y = 0; y < 10; y++)
             {
-                blocked.Add(new int2(3, y));
+                if (isWater)
+                {
+                    new TestContent().AddDeepWater(arena, new int2(3, y));
+                }
+                else
+                {
+                    arena.BlockedCells.Add(new int2(3, y));
+                }
             }
 
             using var sim = HandUseWorld(content);
