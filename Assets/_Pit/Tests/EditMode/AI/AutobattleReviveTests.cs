@@ -31,6 +31,7 @@ namespace Pit.Tests.AI
         private const string ReadScroll = ReviveContent.ReadScroll;
         private const int MainHand = 0;
         private const int FullMana = 100;
+        private const float LongReach = 7f;
         /// <summary>From the start of the swing through the tick the member stands in.</summary>
         private const int UntilStands = ReviveContent.ImpactTicks + 1 + 10;
         private static readonly float2 Beside = new float2(3.5f, 4.5f);
@@ -165,6 +166,42 @@ namespace Pit.Tests.AI
             Assert.That(distance, Is.InRange(ReviveContent.Range - 0.5f, ReviveContent.Range), "it stopped within the range, no nearer than it must");
             sim.Tick(UntilStands);
             Assert.That(IsFallen(sim, dead), Is.False, "it stands");
+        }
+
+        /// <summary>The walk to a body stops at the range of the level the raiser knows the skill at: 5 at the first, 7 at the second.</summary>
+        [Test]
+        public void Autobattle_FarBody_WalkStopsAtRangeOfKnownLevel([Values] bool isRaised)
+        {
+            using var sim = NewSim(LongReachContent());
+            var (raiser, dead) = LoopedRaiserAndDead(sim, new float2(1.5f, 1.5f), FarGrave);
+            sim.SetKnownLevel(raiser, Resurrection, isRaised ? 2 : 1);
+            float range = isRaised ? LongReach : ReviveContent.Range;
+
+            Decide(sim);
+            Assert.That(math.distance(MoveTarget(sim, raiser), PlaceOf(sim, dead)), Is.LessThan(0.001f), "it walks to the body");
+            Assert.That(sim.EntityManager.GetComponentData<MoveIntent>(raiser).StopDistance, Is.EqualTo(range));
+            TickUntilSwinging(sim, raiser);
+
+            AssertRaisingNow(sim, raiser, dead);
+            Assert.That(math.distance(sim.LocalPosition(raiser), FarGrave) - 0.3f, Is.InRange(range - 0.5f, range), "it stopped within the range, no nearer than it must");
+        }
+
+        /// <summary>A body between the ranges of the two levels is raised from where a raiser of the second stands; one of the first walks to it.</summary>
+        [Test]
+        public void Autobattle_BodyBetweenRangesOfLevels_RaisedAtRaisedLevelOnly([Values] bool isRaised)
+        {
+            using var sim = NewSim(LongReachContent());
+            // Edge distance 5.7.
+            var (raiser, dead) = LoopedRaiserAndDead(sim, new float2(1.5f, 4.5f), new float2(7.5f, 4.5f));
+            sim.SetKnownLevel(raiser, Resurrection, isRaised ? 2 : 1);
+
+            Decide(sim);
+
+            Assert.That((IsSwinging(sim, raiser), IsWalking(sim, raiser)), Is.EqualTo((isRaised, !isRaised)));
+            if (isRaised)
+            {
+                AssertRaisingNow(sim, raiser, dead);
+            }
         }
 
         [Test]
@@ -461,6 +498,14 @@ namespace Pit.Tests.AI
         private ContentDefinitions Content()
         {
             return new ReviveContent().Add(new TestContent().Create());
+        }
+
+        /// <summary>The same with a second level of the resurrection that reaches <see cref="LongReach"/>.</summary>
+        private ContentDefinitions LongReachContent()
+        {
+            var content = Content();
+            content.Skills.Find(skill => skill.Key == Resurrection).Raises[0].Range = LongReach;
+            return content;
         }
 
         private SimTestWorld NewSim(ContentDefinitions? content = null)

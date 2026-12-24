@@ -130,6 +130,7 @@ Only the questions that Yura has not answered yet. Undecided things are not desc
 - On autobattle the force wave is used only when the mage's own target is within its radius, whatever other enemies stand near: should any enemy there count? (See [skills.md](skills.md), Force wave.)
 - The charge's raises change only its `Range`: is that enough for a level? (See [skills.md](skills.md), Charge.)
 - The force wave's `ManaCost` stays on every level while its `CooldownTicks` falls: should the cost change too? (See [skills.md](skills.md), Force wave.)
+- A debuff is only on a skill used on enemies, never on the user, an ally, the group or in a consumable: is that right, or should content be able to have one? (See [combat.md](combat.md), Buffs and debuffs.)
 - A stunned character can still change its gear and hand items over, learn, raise and enhance: should a stun stop these? (See [combat.md](combat.md), Stun.)
 - The tooltip's words for a stun, "Can't do anything for …": are they right? (See [interface-bars-and-panels.md](interface-bars-and-panels.md), What a skill, an effect or a consumable gives.)
 - The shop's Buyback list holds and counts up to `BuybackCapacity` lines, above `ShopListCapacity` too, unlike Buy and Sell: keep it so? (See [interface-village-windows.md](interface-village-windows.md), The shop window.)

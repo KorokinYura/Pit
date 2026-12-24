@@ -151,7 +151,9 @@ namespace Pit.Sim.Content
         /// with an area (AreaRadius, EnemiesAround or EnemiesInCone).
         /// </summary>
         public int MaxTargets;
+        /// <summary>The effect it applies; a debuff only on a skill used on enemies.</summary>
         public string? Effect;
+        /// <summary>0…1000; 1000 with a buff or a stun, which always land.</summary>
         public int EffectChancePermille = 1000;
         /// <summary>Percent of each target's MaxHp restored at once (0…100); adds to <see cref="HealAmount"/> and <see cref="HealMagicPercent"/>.</summary>
         public int HealPercent;

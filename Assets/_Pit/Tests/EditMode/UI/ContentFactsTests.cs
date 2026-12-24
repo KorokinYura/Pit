@@ -298,6 +298,12 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void Skill_DebuffWithModifierAndDamage_OneLine()
+        {
+            AssertLines(_facts.Skill(Id("throw_flask")), "Physical defense -2, 4 damage per second for 3 s", "Range 3", Aimed, "Cooldown 1 s");
+        }
+
+        [Test]
         public void Skill_Passive_ModifiersAndSlots()
         {
             // The stat's name is the stats window's, UiConfig.StatLines.
@@ -326,7 +332,7 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Use(Id("mana_potion")), "Restores 40% of maximum mana", "Cooldown 3 s");
             AssertLines(_facts.Use(Id("rage_potion")), "Physical attack +30% for 20 s", "Cooldown 3 s");
             // A use skill's reach is no part of a use.
-            AssertLines(_facts.Use(Id("fire_flask")), "Physical defense -2, 4 damage per second for 3 s", "Cooldown 1 s");
+            AssertLines(_facts.Use(Id("war_horn")), "Physical attack +20% for 10 s", "Cooldown 1 s");
         }
 
         /// <summary>Whoever reads the scroll goes to the body, so its range and the aiming are said, unlike another use skill's.</summary>
@@ -931,7 +937,8 @@ namespace Pit.Tests.UI
                     new StatModifier { Stat = StatType.MoveSpeed, Flat = 3 },
                 },
             });
-            content.Skills.Add(new SkillDefinition { Key = "throw_flask", Target = SkillTarget.Group, Range = 3f, CooldownTicks = 10, Effect = "burn" });
+            content.Skills.Add(new SkillDefinition { Key = "throw_flask", Target = SkillTarget.Enemy, Range = 3f, CooldownTicks = 10, Effect = "burn" });
+            content.Skills.Add(new SkillDefinition { Key = "blow_horn", Target = SkillTarget.Group, Range = 3f, CooldownTicks = 10, Effect = "battle_cry_fx" });
             content.Effects.Add(new EffectDefinition { Key = "venom", IsDebuff = true, DurationTicks = 60, DamagePerHit = 8, HitIntervalTicks = 30 });
             content.Effects.Add(new EffectDefinition
             {
@@ -957,7 +964,7 @@ namespace Pit.Tests.UI
                 },
             });
             content.Effects.Add(new EffectDefinition { Key = "war_stance_fx", Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Attack, Percent = 25 } } });
-            content.Items.Add(new ItemDefinition { Key = "fire_flask", Kind = ItemKind.Consumable, MaxStack = 20, Price = 30, UseSkill = "throw_flask", UseTrigger = ConsumableTrigger.EffectMissing });
+            content.Items.Add(new ItemDefinition { Key = "war_horn", Kind = ItemKind.Consumable, MaxStack = 20, Price = 30, UseSkill = "blow_horn", UseTrigger = ConsumableTrigger.EffectMissing });
             return content;
         }
 

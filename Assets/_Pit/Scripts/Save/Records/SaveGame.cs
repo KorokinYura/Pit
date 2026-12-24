@@ -4,8 +4,8 @@ using Newtonsoft.Json;
 namespace Pit.Save.Records
 {
     /// <summary>
-    /// The whole player state in a save file. Holds content ids, PersistentIds and slot indices, never entities. Not
-    /// saved by design: positions, health, effects, enemies and ground items.
+    /// The whole player state in a save file. Holds content ids, PersistentIds and slot indices, never entities. What is not
+    /// saved by design is listed in docs/architecture/guidelines/saving.md ("What is not saved").
     /// </summary>
     public sealed class SaveGame
     {

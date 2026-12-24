@@ -216,6 +216,29 @@ namespace Pit.Tests.AI
             AssertHealed(sim, caster, second);
         }
 
+        /// <summary>A looped ally skill reaches as far as at the level its user knows it at: 3 at the first, 6 at the second.</summary>
+        [Test]
+        public void Autobattle_AllyHeal_ReachesAtKnownLevel([Values] bool isRaised)
+        {
+            var content = AllyHealContent();
+            var heal = content.Skills.Find(skill => skill.Key == AllyHeal);
+            heal.Range = 3f;
+            heal.Raises.Add(new SkillLevelDefinition { CooldownTicks = heal.CooldownTicks, HealAmount = heal.HealAmount, Range = 6f });
+            using var sim = new SimTestWorld(content, decisions: false);
+            var (caster, wounded, _) = HealerAndTwo(sim);
+            sim.SetKnownLevel(caster, AllyHeal, isRaised ? 2 : 1);
+            // Centers 5 apart: edges 4.4, between the two ranges.
+            sim.Teleport(caster, new float2(2f, 5f));
+            sim.Teleport(wounded, new float2(7f, 5f));
+            SetHealth(sim, wounded, 40);
+
+            sim.EnableSystem<CharacterDecisionSystem>();
+            sim.Tick();
+
+            AssertTried(sim, caster, isRaised ? AllyHeal : null);
+            Assert.That(sim.EntityManager.GetComponentData<Swing>(caster).Target, Is.EqualTo(isRaised ? wounded : Entity.Null));
+        }
+
         /// <summary>A looped ally skill that heals nobody still goes to the first member in the group's order that lacks its effect.</summary>
         [Test]
         public void Autobattle_AllyBuff_FirstInGroupOrder()
@@ -535,6 +558,23 @@ namespace Pit.Tests.AI
             sim.Tick();
 
             Assert.That(HasEffect(sim, member, "battle_cry_fx"), Is.True);
+        }
+
+        /// <summary>A looped group skill reaches as far as at the level its user knows it at: 6 at the first, 8 at the second.</summary>
+        [Test]
+        public void Autobattle_GroupBuff_ReachesAtKnownLevel([Values] bool isRaised)
+        {
+            var content = new TestContent().Create();
+            var cry = content.Skills.Find(skill => skill.Key == "battle_cry");
+            cry.Raises.Add(new SkillLevelDefinition { CooldownTicks = cry.CooldownTicks, Range = 8f });
+            using var sim = new SimTestWorld(content);
+            // Centers 8 apart: edges 7, between the two ranges.
+            var (caster, member) = BuffedCasterAndMember(sim, centers: 8f, level: isRaised ? 2 : 1);
+
+            sim.Tick();
+
+            AssertTried(sim, caster, isRaised ? "battle_cry" : null);
+            Assert.That(HasEffect(sim, member, "battle_cry_fx"), Is.EqualTo(isRaised));
         }
 
         [Test]
@@ -1138,6 +1178,14 @@ namespace Pit.Tests.AI
             Assert.That((swing.SkillId, swing.Target, swing.StartTick), Is.EqualTo((new ContentId(AllyHeal), member, sim.CurrentTick)));
         }
 
+        /// <summary>The one skill the character has tried so far, and it was used; null: it has tried none.</summary>
+        private void AssertTried(SimTestWorld sim, Entity character, string? skillKey)
+        {
+            var last = sim.EntityManager.GetComponentData<LastSkillResult>(character);
+            var expected = skillKey != null ? (Id(skillKey), SkillUseResult.Used) : (default, SkillUseResult.None);
+            Assert.That((last.SkillId, last.Value), Is.EqualTo(expected));
+        }
+
         private int ManaOf(SimTestWorld sim, Entity unit)
         {
             return sim.EntityManager.GetComponentData<Mana>(unit).Current;
@@ -1167,18 +1215,20 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// A caster with battle_cry looped and its effect on, and a member without the effect or the skill on its bar, sent to
-        /// the arena as one group with decisions held; bodies of radius 0.5 on one row, their centers this far apart.
+        /// A caster with battle_cry looped, known at this level, and its effect on at the same one, and a member without
+        /// the effect or the skill on its bar, sent to the arena as one group with decisions held; bodies of radius 0.5 on
+        /// one row, their centers this far apart.
         /// </summary>
-        private (Entity Caster, Entity Member) BuffedCasterAndMember(SimTestWorld sim, float centers)
+        private (Entity Caster, Entity Member) BuffedCasterAndMember(SimTestWorld sim, float centers, int level = 1)
         {
             var caster = sim.Hire("caster", "warrior");
+            sim.SetKnownLevel(caster, "battle_cry", level);
             var member = sim.Hire("member", "warrior");
             var memberBar = sim.EntityManager.GetBuffer<SkillBarSlot>(member);
             memberBar[0] = default;
             sim.DisableSystem<CharacterDecisionSystem>();
             sim.SendGroup(sim.CreateGroup(caster, member), "arena");
-            sim.EntityManager.GetBuffer<ActiveEffect>(caster).Add(new ActiveEffect { EffectId = new ContentId("battle_cry_fx"), Source = caster, RemainingTicks = 100, Level = 1, PowerPercent = 100 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(caster).Add(new ActiveEffect { EffectId = new ContentId("battle_cry_fx"), Source = caster, RemainingTicks = 100, Level = level, PowerPercent = 100 });
             foreach (var (unit, x) in new[] { (caster, 1f), (member, 1f + centers) })
             {
                 sim.EntityManager.SetComponentData(unit, new BodyRadius { Value = 0.5f });
