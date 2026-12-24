@@ -380,6 +380,16 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Effect(Id("steadfast_fx")), "Resistance +25%");
         }
 
+        /// <summary>A knockback (Plan 06 M8), the same on every level, so a next level doesn't name it.</summary>
+        [Test]
+        public void Push_Tooltip()
+        {
+            var wave = Id(PushContent.Wave);
+            AssertLines(_facts.Skill(wave), "Hits every enemy around", "Pushes 2.5 away", "Radius 2", "Cooldown 12 s");
+            AssertLines(_facts.NextLevel(wave, 1), "Next level:", "Cooldown 10 s");
+            AssertLines(_facts.Skill(Id(PushContent.Shove)), "Damage 100% of physical attack", "Pushes 1 away", "Range 1", Aimed, "Cooldown 1 s");
+        }
+
         /// <summary>A skill that raises a dead member (Plan 06 M7); a level's raise names its own percent alone.</summary>
         [Test]
         public void Resurrection_Tooltip()
@@ -778,6 +788,7 @@ namespace Pit.Tests.UI
             new TauntContent().Add(content);
             new StunContent().Add(content);
             content.Effects.Add(new EffectDefinition { Key = "steadfast_fx", DurationTicks = 100, Modifiers = { new StatModifier { Stat = StatType.Resistance, Flat = 25 } } });
+            new PushContent().Add(content);
             new ReviveContent().Add(content);
             content.Skills.Add(new SkillDefinition
             {

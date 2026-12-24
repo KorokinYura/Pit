@@ -142,6 +142,9 @@ namespace Pit.Tests.Performance
         /// <summary>What the tanks' taunts did in the measured ticks (all empty without them).</summary>
         public TauntCounts Taunts { get; } = new TauntCounts();
 
+        /// <summary>What the tanks' force waves did in the measured ticks (all empty without them).</summary>
+        public PushCounts Pushes { get; } = new PushCounts();
+
         /// <summary>How many swings of a basic attack the tanks started in the measured ticks.</summary>
         public int BasicAttacks { get; private set; }
 
@@ -329,6 +332,11 @@ namespace Pit.Tests.Performance
                 Taunts.Look(sim, isCounted: false);
             }
 
+            if (_arms.IsPushing)
+            {
+                Pushes.Look(sim, isCounted: false);
+            }
+
             _xpBefore = _tanks.Select(tank => xp.Of(sim.EntityManager.GetComponentData<Character>(tank))).ToArray();
             var tickStopwatch = new Stopwatch();
             TickMs = new double[MeasuredTicks];
@@ -372,6 +380,11 @@ namespace Pit.Tests.Performance
                 if (_arms.IsTaunting)
                 {
                     Taunts.Look(sim, isCounted: true);
+                }
+
+                if (_arms.IsPushing)
+                {
+                    Pushes.Look(sim, isCounted: true);
                 }
 
                 if (split != null)
@@ -421,10 +434,19 @@ namespace Pit.Tests.Performance
             }
         }
 
-        /// <summary>The shipped skills the tanks use join the content, a shooting crowd's made longer and faster, and the tanks get mana for them.</summary>
+        /// <summary>
+        /// The shipped skills the tanks use join the content, with a shipped weapon it lacks, a shooting crowd's made longer and
+        /// faster, and the tanks get mana for them.
+        /// </summary>
         private void GiveSkills(ContentDefinitions content)
         {
             var shipped = new ShippedContent().Create();
+            // A falling crowd's wand is no shipped item; it comes with the resurrection (CrowdFalls.AddContent).
+            if (_arms.Weapon.Length > 0 && !_arms.IsFalling && !content.Items.Exists(item => item.Key == _arms.Weapon))
+            {
+                content.Items.Add(shipped.Items.Find(item => item.Key == _arms.Weapon));
+            }
+
             foreach (string key in _arms.Skills)
             {
                 var skill = shipped.Skills.Find(candidate => candidate.Key == key);

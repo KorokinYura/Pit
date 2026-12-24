@@ -40,7 +40,7 @@ Hybrid; any bow, best a magic one; light armor.
 
 Magic; a one- or two-handed staff; a robe; a starter class.
 
-- Active: Fireball and Spark (built), Force wave (Plan 06 M8), **Ring of frost** (damage and a slow around the mage), **Meteor** (a long cast, only with a two-handed staff), **Ice spikes**.
+- Active: Fireball, Spark and Force wave (built), **Ring of frost** (damage and a slow around the mage), **Meteor** (a long cast, only with a two-handed staff), **Ice spikes**.
 - Passive: **Ignite** (Fireball sets its targets on fire), **Robe mastery**.
 - **Ice spikes** (what they are: skills, Planned: new skills): three spikes, 50% of magic attack each, back above the head after 3 s; the buff lasts 30 s, its cooldown is 60 s; learned with the Rare spellbook, the book the warrior's Whirlwind takes. So one book teaches skills of two classes.
 

@@ -533,13 +533,14 @@ namespace Pit.UI.Common
 
         /// <summary>
         /// What a level gives, a line each: a shot's words (SkillAsset.ShotText), whom an area hits, damage (with how many hits
-        /// deal it), heal, mana restore, resurrection, effect (at the level's strength), reach, that it is aimed by hand, then for
-        /// a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's modifiers.
+        /// deal it), how far it pushes, heal, mana restore, resurrection, effect (at the level's strength), reach, that it is aimed
+        /// by hand, then for a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's
+        /// modifiers.
         /// </summary>
         /// <param name="isUse">A consumable's use: no damage, and no reach but of one that raises the dead.</param>
         /// <param name="isWhole">
-        /// With what no level changes: a shot's words, an area, several hits without damage, the range or radius, that it is
-        /// aimed, that a toggle stays on, and an effect's duration and chance. False for a next level's lines.
+        /// With what no level changes: a shot's words, an area, several hits without damage, a push, the range or radius, that
+        /// it is aimed, that a toggle stays on, and an effect's duration and chance. False for a next level's lines.
         /// </param>
         /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
         /// <param name="shotRange">Added to a shot's range, in tenths of a tile.</param>
@@ -566,6 +567,11 @@ namespace Pit.UI.Common
             else if (isWhole && !isUse && hits > 1)
             {
                 AppendHits(hits);
+            }
+
+            if (isWhole && skill.PushDistance > 0f)
+            {
+                default(NumberText).AppendTenths(NewLine().Append("Pushes "), (long)math.round(skill.PushDistance * 10f)).Append(" away");
             }
 
             if (level.Heals)

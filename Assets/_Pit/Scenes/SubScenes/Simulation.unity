@@ -193,6 +193,7 @@ MonoBehaviour:
   RetargetDistance: 0.5
   YieldDistance: 0.1
   SensorMargin: 1
+  PushSpeed: 8
   FormationGap: 0.2
   MaxSearchNodes: 8000
   StuckDistance: 0.05

@@ -6,6 +6,7 @@ namespace Pit.Tests.Support
         public const string Mage = "elemental_mage";
         public const string Fireball = "fireball";
         public const string Spark = "spark";
+        public const string ForceWave = "force_wave";
         public const string WoodenStaff = "wooden_staff";
         public const string ClothArmor = "cloth_armor";
     }

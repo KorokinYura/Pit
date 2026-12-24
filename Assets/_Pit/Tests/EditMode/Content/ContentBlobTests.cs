@@ -810,6 +810,18 @@ namespace Pit.Tests.Content
             Assert.That((slash.ProjectileSpeed, slash.IsShot, bite.ProjectileSpeed, bite.IsShot), Is.EqualTo((12f, true, 0f, false)));
         }
 
+        /// <summary>How far a skill knocks back (Plan 06 M8), one that damages too.</summary>
+        [Test]
+        public void Build_PushDistance_Copied()
+        {
+            using var content = new ContentBlobBuilder().Build(new PushContent().Add(new TestContent().Create()));
+
+            ref var skills = ref content.Value.Skills;
+            Assert.That(skills[content.Value.FindSkill(new ContentId(PushContent.Wave))].PushDistance, Is.EqualTo(PushContent.WaveDistance));
+            Assert.That(skills[content.Value.FindSkill(new ContentId(PushContent.Shove))].PushDistance, Is.EqualTo(PushContent.ShoveDistance));
+            Assert.That(skills[content.Value.FindSkill(new ContentId("slash"))].PushDistance, Is.Zero);
+        }
+
         /// <summary>An area hit's fields (Plan 06 M6), and the question every other rule asks: is the skill an attack.</summary>
         [Test]
         public void Build_AreaSkills_Copied()
@@ -1082,6 +1094,24 @@ namespace Pit.Tests.Content
                 (definitions => (Skill(definitions, "slash").IsToggle, Skill(definitions, "slash").ProjectileSpeed) = (true, 12f), "'slash' has ProjectileSpeed"),
                 (definitions => Skill(definitions, "battle_cry").ProjectileSpeed = 12f, "'battle_cry' has ProjectileSpeed"),
                 (definitions => Skill(definitions, "second_wind").ProjectileSpeed = 12f, "'second_wind' has ProjectileSpeed"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>A push is finite and never negative, and only an active skill used on enemies that is no toggle has one.</summary>
+        [Test]
+        public void Build_BadPushDistance_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Skill(definitions, "slash").PushDistance = -1f, "'slash' has PushDistance"),
+                (definitions => Skill(definitions, "slash").PushDistance = float.NaN, "'slash' has PushDistance"),
+                (definitions => Skill(definitions, "slash").PushDistance = float.PositiveInfinity, "'slash' has PushDistance"),
+                (definitions => (Skill(definitions, "toughness").Target, Skill(definitions, "toughness").PushDistance) = (SkillTarget.Enemy, 1f), "'toughness' has PushDistance"),
+                (definitions => (Skill(definitions, "slash").IsToggle, Skill(definitions, "slash").PushDistance) = (true, 1f), "'slash' has PushDistance"),
+                (definitions => Skill(definitions, "battle_cry").PushDistance = 1f, "'battle_cry' has PushDistance"),
+                (definitions => Skill(definitions, "second_wind").PushDistance = 1f, "'second_wind' has PushDistance"),
             };
 
             AssertEachThrows<ArgumentOutOfRangeException>(cases);

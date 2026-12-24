@@ -112,6 +112,8 @@ namespace Pit.Tests.Performance
         private const int FewestHitsBeyondOne = 190;
         private const int FewestBurstHitsBeyondOne = 610;
         private const int FewestDenseHitsBeyondOne = 235;
+        private const int FewestForceWaves = 116;
+        private const int FewestPushes = 1440;
 
         // The raisers (Plan 06 M7): 20 tanks a location in groups of 8, 8 and 4 keep 2, 2 and 1 bodies lying.
         private const int BodiesPerGroup = 2;
@@ -508,6 +510,25 @@ namespace Pit.Tests.Performance
             Assert.That(run.AreaHits.HitsBeyondOne, Is.GreaterThan(FewestDenseHitsBeyondOne), "enemies hit by the areas beyond one each");
             Assert.That(run.SecondSpins, Is.GreaterThan(FewestDenseSecondSpins), "second spins hit somebody");
             Assert.That(run.SecondStrikes, Is.GreaterThan(FewestDenseSecondStrikes), "second blows of Double strike landed");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// The same crowded location with staffs, every tank looping the force wave: the crowd around each is thrown back again
+        /// and again, into the others, and walks up anew.
+        /// </summary>
+        [Test]
+        public void OneCrowdedLocation_200Units_ForceWaves()
+        {
+            var run = new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, _locationSize, arms: Staffs());
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("1 crowded location with force waves", run, millisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   waves {run.AreaHits.Areas.Sum()}; {run.Pushes.Describe()}");
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestForceWaves), "waves landed");
+            Assert.That(run.Pushes.Started.Sum(), Is.GreaterThan(FewestPushes), "pushes started");
             run.AssertTanksFoughtThroughout();
         }
 
@@ -2748,6 +2769,12 @@ namespace Pit.Tests.Performance
         private CrowdArms Taunters(bool loopsTaunt)
         {
             return new CrowdArms { Looped = new[] { TauntContent.Taunt }, LoopsTaunt = loopsTaunt, LoopedCooldownTicks = 30, RatMaxHp = 1000 };
+        }
+
+        /// <summary>The shipped force wave every 20 ticks, six times as often as shipped; the rats survive several flights.</summary>
+        private CrowdArms Staffs()
+        {
+            return new CrowdArms { Weapon = "wooden_staff", Looped = new[] { PushContent.Wave }, LoopedCooldownTicks = 20, RatMaxHp = 300 };
         }
 
         /// <summary>The shipped area skills in melee; the rats survive several blows, so one hit by a first spin is there for the second.</summary>

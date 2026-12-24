@@ -69,6 +69,7 @@ namespace Pit.Sim.Units
             _commands.SetComponentEnabled<ActionIntent>(unit, false);
             _commands.SetComponentEnabled<Swing>(unit, false);
             _commands.SetComponentEnabled<Stunned>(unit, false);
+            _commands.SetComponentEnabled<Push>(unit, false);
             if (team == TeamKind.Players)
             {
                 _commands.SetComponent(unit, new Mana { Current = mana });
@@ -154,6 +155,7 @@ namespace Pit.Sim.Units
                 ComponentType.ReadWrite<LastSkillResult>(),
                 ComponentType.ReadWrite<Swing>(),
                 ComponentType.ReadWrite<Stunned>(),
+                ComponentType.ReadWrite<Push>(),
             };
         }
     }

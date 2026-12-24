@@ -318,6 +318,37 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void CreateMovementRules_CopiesPushSpeed()
+        {
+            _authoring.PushSpeed = 6f;
+
+            Assert.That(_authoring.CreateMovementRules().PushSpeed, Is.EqualTo(6f));
+        }
+
+        [TestCase(0f)]
+        [TestCase(-1f)]
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void CreateMovementRules_PushSpeedNotAboveZero_Throws(float speed)
+        {
+            _authoring.PushSpeed = speed;
+
+            Assert.That(() => _authoring.CreateMovementRules(), Throws.ArgumentException.With.Message.Contains("PushSpeed"));
+        }
+
+        /// <summary>A sensor query finds a body the last physics step moved by at most SensorMargin: a pushed one too.</summary>
+        [Test]
+        public void ShippedPushSpeed_WithinSensorMargin()
+        {
+            using var subscene = new SimulationSubscene();
+            var shipped = subscene.Find<SimConfigAuthoring>();
+
+            var rules = shipped.CreateMovementRules();
+
+            Assert.That(rules.PushSpeed / shipped.TicksPerSecond, Is.LessThanOrEqualTo(rules.SensorMargin));
+        }
+
+        [Test]
         public void Enhancement_ChancesClampedToTheTable()
         {
             _authoring.EnhanceSuccessChancePermille = new[] { 2000, -5, 500 };

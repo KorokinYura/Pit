@@ -4,6 +4,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Effects;
 using Pit.Sim.Locations;
+using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
@@ -144,7 +145,7 @@ namespace Pit.Tests.Integration
         /// level, and its direction, hits left, extra area and aim (M6).
         /// </summary>
         [Test]
-        public void Hash_ChangesWith_KnownLevel_Toggle_EffectLevelPowerSourceAndLanding_Stun_SwingLevelDirectionHitsAreaAndAim()
+        public void Hash_ChangesWith_KnownLevel_Toggle_EffectLevelPowerSourceAndLanding_Stun_Push_SwingLevelDirectionHitsAreaAndAim()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
@@ -162,6 +163,9 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "effect source", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.Source = other));
             AssertChangesHash(sim, "effect's landing", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.AppliedTick = 1));
             AssertChangesHash(sim, "stunned", () => entities.SetComponentEnabled<Stunned>(hero, true));
+            AssertChangesHash(sim, "pushed", () => entities.SetComponentEnabled<Push>(hero, true));
+            AssertChangesHash(sim, "push velocity", () => entities.SetComponentData(hero, new Push { Velocity = new float2(1f, 0f) }));
+            AssertChangesHash(sim, "push end", () => entities.SetComponentData(hero, new Push { Velocity = new float2(1f, 0f), EndTick = 5 }));
             AssertChangesHash(sim, "swing level", () =>
             {
                 var swing = entities.GetComponentData<Swing>(hero);

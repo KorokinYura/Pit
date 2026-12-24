@@ -77,6 +77,9 @@ namespace Pit.ContentAssets
         public EffectAsset? Effect;
         [Range(0, 1000)]
         public int EffectChancePermille = 1000;
+        [Min(0f)]
+        [Tooltip("Tiles each hit knocks its target back, away from the user (a shot: along its way; a burst: from its middle), on every level; the target's Resistance shortens it, a control immune enemy stays, and a pushed unit loses its swing. 0: none. Only on an active skill used on enemies, never a toggle.")]
+        public float PushDistance;
         [Range(0, 100)]
         [Tooltip("Percent of each target's MaxHp restored at once; adds to Heal Amount and Heal Magic Percent.")]
         public int HealPercent;

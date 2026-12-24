@@ -3,6 +3,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
 using Pit.Sim.Locations;
+using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -18,8 +19,8 @@ namespace Pit.Sim.Combat
     /// The skill rules that starting a swing and landing it share: which units a skill reaches (self, an enemy or ally
     /// alive in the user's location and in reach, with the enemies around it for a skill with an area, every enemy around the
     /// user or in a cone in front of it, the user's group in its location and in range, or a dead member of it whose body lies in
-    /// reach), and the damage, heal, mana, effect and revive requests of one target. ProjectileFlightSystem lands its shots,
-    /// bursts too, through the same rules. A system creates it in OnCreate and updates it at the start of every OnUpdate. Rules
+    /// reach), and the damage, heal, mana, effect, push and revive requests of one target. ProjectileFlightSystem lands its
+    /// shots, bursts too, through the same rules. A system creates it in OnCreate and updates it at the start of every OnUpdate. Rules
     /// callers rely on: a Group skill always reaches its user, and of the user's group only the members alive in its location
     /// whose bodies' edges are within the skill's Range of the user's (only the user for a unit without a group); an Ally skill
     /// may target the user itself.
@@ -42,6 +43,7 @@ namespace Pit.Sim.Combat
         private EntityArchetype _manaArchetype;
         private EntityArchetype _effectArchetype;
         private EntityArchetype _reviveArchetype;
+        private EntityArchetype _pushArchetype;
         private EntityArchetype _areaArchetype;
 
         /// <summary>Takes the read-only lookups and the request and event archetypes it needs; call in the system's OnCreate.</summary>
@@ -70,6 +72,8 @@ namespace Pit.Sim.Combat
             _effectArchetype = state.EntityManager.CreateArchetype(request);
             request[0] = ComponentType.ReadWrite<ReviveRequest>();
             _reviveArchetype = state.EntityManager.CreateArchetype(request);
+            request[0] = ComponentType.ReadWrite<PushRequest>();
+            _pushArchetype = state.EntityManager.CreateArchetype(request);
             Span<ComponentType> area = stackalloc ComponentType[] { ComponentType.ReadWrite<AreaHitEvent>(), ComponentType.ReadWrite<SimEvent>() };
             _areaArchetype = state.EntityManager.CreateArchetype(area);
         }
@@ -284,11 +288,12 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Requests the skill's damage, heal, mana, effect and rise for one target, with the stats, crit and level of
+        /// Requests the skill's damage, heal, mana, effect, push and rise for one target, with the stats, crit and level of
         /// <paramref name="origin"/> and the target's stats as they are now (the effect lands with that level and the level's
         /// power). A damaging hit sums its physical and magic parts (CombatRules.CalculateDamage), then varies by the damage
         /// spread (drawn first), then may crit, and last changes by the user's DamageDealt (CombatRules.ApplyDamageDealt);
-        /// heals, mana, effects and rises never crit. A raised target is no unit: nothing of it but its fall is read.
+        /// heals, mana, effects, pushes and rises never crit. A push goes the way PushWay says. A raised target is no unit:
+        /// nothing of it but its fall is read.
         /// </summary>
         public void Request(in HitOrigin origin, Entity target, ref SkillBlob skill, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
         {
@@ -344,6 +349,22 @@ namespace Pit.Sim.Combat
                     PowerPercent = level.EffectPowerPercent,
                 });
             }
+
+            if (skill.PushDistance > 0f)
+            {
+                var push = commands.CreateEntity(_pushArchetype);
+                commands.SetComponent(push, new PushRequest { Target = target, Source = origin.User, Direction = PushWay(origin, target), Distance = skill.PushDistance });
+            }
+        }
+
+        /// <summary>
+        /// The way a hit pushes its target: a projectile's along HitOrigin.ShotWay (its user may be gone), a swing's from the
+        /// user's center to the target's, and along the x axis when the two are on one spot.
+        /// </summary>
+        private float2 PushWay(in HitOrigin origin, Entity target)
+        {
+            var way = origin.IsShot ? origin.ShotWay : _transforms[target].Position.xy - _transforms[origin.User].Position.xy;
+            return math.normalizesafe(way, new float2(1f, 0f));
         }
 
         private bool WouldTakeEffect(Entity target, ref SkillBlob skill, int level, ref ContentBlob content)

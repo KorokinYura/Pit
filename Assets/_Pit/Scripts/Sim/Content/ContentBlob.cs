@@ -367,6 +367,8 @@ namespace Pit.Sim.Content
         public int ExtraHits;
         /// <summary>An upgrade: tiles added to the upgraded skill's <see cref="AreaRadius"/>.</summary>
         public float ExtraAreaRadius;
+        /// <summary>Tiles each hit knocks its target back, before the target's resistance, on every level; 0: none (PushRequest).</summary>
+        public float PushDistance;
         /// <summary>Any of these held in either hand; None: no weapon needed (SkillRequirements).</summary>
         public WeaponType Weapons;
         /// <summary>A passive's: the body armor is one of these; None: any (SkillRequirements).</summary>

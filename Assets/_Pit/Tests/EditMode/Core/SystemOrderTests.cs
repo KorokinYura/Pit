@@ -8,6 +8,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
+using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
@@ -191,6 +192,18 @@ namespace Pit.Tests.Core
         // Regeneration after them.
         [TestCase(typeof(RegenerationSystem), typeof(EffectTickSystem))]
         public void InputAndActionGroups_DecisionsAndSwingsHaveFixedSlots(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>
+        /// A push is shortened by the same final stats as the tick's stuns, before the stats are recalculated, and starts before
+        /// the tick's deaths.
+        /// </summary>
+        [TestCase(typeof(ApplyPushSystem), typeof(ApplyEffectSystem))]
+        [TestCase(typeof(Pit.Sim.Stats.RecalculateStatsSystem), typeof(ApplyPushSystem))]
+        [TestCase(typeof(DeathSystem), typeof(ApplyPushSystem))]
+        public void ResolveGroup_PushHasAFixedSlot(Type later, Type earlier)
         {
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
         }

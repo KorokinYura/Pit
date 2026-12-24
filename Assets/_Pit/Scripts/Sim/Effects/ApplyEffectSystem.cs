@@ -58,7 +58,7 @@ namespace Pit.Sim.Effects
             var finalStats = SystemAPI.GetComponentLookup<FinalStats>(true);
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
             var dirty = SystemAPI.GetComponentLookup<StatsDirty>();
-            var enemies = SystemAPI.GetComponentLookup<EnemyUnit>(true);
+            var immunity = new ControlImmunity(SystemAPI.GetComponentLookup<EnemyUnit>(true));
             var stunned = SystemAPI.GetComponentLookup<Stunned>();
             var swings = SystemAPI.GetComponentLookup<Swing>();
 
@@ -79,7 +79,7 @@ namespace Pit.Sim.Effects
                 }
 
                 ref var effect = ref content.Value.Effects[effectIndex];
-                if (effect.IsStun && IsControlImmune(target, enemies, ref content.Value))
+                if (effect.IsStun && immunity.Covers(target, ref content.Value))
                 {
                     continue;
                 }
@@ -159,17 +159,6 @@ namespace Pit.Sim.Effects
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
-        }
-
-        private bool IsControlImmune(Entity target, ComponentLookup<EnemyUnit> enemies, ref ContentBlob content)
-        {
-            if (!enemies.TryGetComponent(target, out var enemy))
-            {
-                return false;
-            }
-
-            int index = content.FindEnemy(enemy.DefinitionId);
-            return index >= 0 && content.Enemies[index].IsControlImmune;
         }
 
         /// <summary>The time a debuff gets on a unit of this resistance.</summary>

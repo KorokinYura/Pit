@@ -51,6 +51,7 @@ namespace Pit.Sim.Content
                 entry.UpgradedSkillId = _keys.ResolveOptional(definition.UpgradedSkill, ids.Skills, "skill", definition.Key);
                 entry.ExtraHits = definition.ExtraHits;
                 entry.ExtraAreaRadius = definition.ExtraAreaRadius;
+                entry.PushDistance = definition.PushDistance;
                 entry.Weapons = definition.Weapons;
                 entry.Armors = definition.Armors;
                 RejectBadRequirements(definition);
@@ -97,6 +98,7 @@ namespace Pit.Sim.Content
                 RejectBadProjectileSpeed(definition);
                 RejectBadArea(definition, entry.IsBasicAttack);
                 RejectBadHits(definition, entry.IsBasicAttack);
+                RejectBadPush(definition);
                 BuildLevels(ref builder, ref entry, definition, first, ids);
             }
         }
@@ -195,6 +197,20 @@ namespace Pit.Sim.Content
             if (interval < 0 || interval > ContentBlobBuilder.MaxImpactTicks || (count > 1 && interval == 0))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has HitIntervalTicks {interval}; it must be 0…{ContentBlobBuilder.MaxImpactTicks}, and at least 1 with a HitCount above 1.");
+            }
+        }
+
+        /// <summary>
+        /// A push distance is finite and ≥ 0, and above 0 only on an active skill used on enemies that is no toggle: every hit
+        /// pushes every target, and nobody pushes friends.
+        /// </summary>
+        private void RejectBadPush(SkillDefinition definition)
+        {
+            float distance = definition.PushDistance;
+            bool canPush = definition.IsUsedOnEnemies && !definition.IsPassive && !definition.IsToggle;
+            if (!float.IsFinite(distance) || distance < 0f || (distance > 0f && !canPush))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has PushDistance {distance.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle and a skill not used on enemies.");
             }
         }
 

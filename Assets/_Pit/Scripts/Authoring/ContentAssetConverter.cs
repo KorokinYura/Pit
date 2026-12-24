@@ -199,6 +199,7 @@ namespace Pit.Authoring
                 UpgradedSkill = asset.UpgradedSkill != null ? asset.UpgradedSkill.name : null,
                 ExtraHits = asset.ExtraHits,
                 ExtraAreaRadius = asset.ExtraAreaRadius,
+                PushDistance = asset.PushDistance,
                 Weapons = asset.Weapons,
                 Armors = asset.Armors,
                 Raises = asset.Raises.ConvertAll(raise => new SkillLevelDefinition

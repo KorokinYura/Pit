@@ -16,8 +16,8 @@ using Unity.Transforms;
 namespace Pit.Sim.Combat
 {
     /// <summary>
-    /// Executes each living unit's ActionIntent once by starting a swing: a unit still swinging gets Swinging; otherwise
-    /// SkillUsability says whether the user can use the skill now (its cooldown, its mana, the intent's item), then
+    /// Executes each living unit's ActionIntent once by starting a swing: a unit still swinging or pushed (BusyUnits)
+    /// gets Swinging; otherwise SkillUsability says whether the user can use the skill now (its cooldown, its mana, the intent's item), then
     /// SkillHits whether the skill reaches a target now (self, an enemy or ally in range, with a clear line there for a
     /// shot, any enemy around or in the cone toward the intent's target, whose direction the swing keeps, or the user's
     /// group in its location; a use at a place, ActionIntent.Aim, needs nobody, a shot only a clear line there) and, for a
@@ -44,6 +44,7 @@ namespace Pit.Sim.Combat
         private ComponentLookup<ActionIntent> _actionIntents;
         private ComponentLookup<LastSkillResult> _lastResults;
         private ComponentLookup<Swing> _swings;
+        private BusyUnits _busy;
         private ComponentLookup<Mana> _mana;
         private BufferLookup<SkillCooldown> _cooldowns;
         private BufferLookup<InventorySlot> _inventories;
@@ -75,6 +76,7 @@ namespace Pit.Sim.Combat
             _actionIntents = state.GetComponentLookup<ActionIntent>();
             _lastResults = state.GetComponentLookup<LastSkillResult>();
             _swings = state.GetComponentLookup<Swing>();
+            _busy = new BusyUnits(ref state);
             _mana = state.GetComponentLookup<Mana>();
             _cooldowns = state.GetBufferLookup<SkillCooldown>();
             _inventories = state.GetBufferLookup<InventorySlot>();
@@ -128,6 +130,7 @@ namespace Pit.Sim.Combat
             _actionIntents.Update(ref state);
             _lastResults.Update(ref state);
             _swings.Update(ref state);
+            _busy.Update(ref state);
             _mana.Update(ref state);
             _cooldowns.Update(ref state);
             _inventories.Update(ref state);
@@ -139,7 +142,7 @@ namespace Pit.Sim.Combat
 
         private SkillUseResult Use(Entity user, in ActionIntent intent, BlobAssetReference<ContentBlob> content, in CombatRules rules, in RegenRules regen, in ShotLine line, UnitSensor sensor, uint tick, ref NativeList<Entity> targets)
         {
-            if (_swings.IsComponentEnabled(user))
+            if (_busy.IsBusy(user))
             {
                 return SkillUseResult.Swinging;
             }

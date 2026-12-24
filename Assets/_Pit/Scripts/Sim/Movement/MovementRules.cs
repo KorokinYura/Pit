@@ -19,7 +19,8 @@ namespace Pit.Sim.Movement
         public float YieldDistance;
         /// <summary>
         /// Extra reach of unit sensor queries: the collision world is built by the previous physics step, so a unit may
-        /// have moved up to about one step's distance since. At least the fastest unit's speed times the tick length.
+        /// have moved up to about one step's distance since. At least the speed of the fastest unit, a knocked back one too, times
+        /// the tick length.
         /// </summary>
         public float SensorMargin;
         /// <summary>Gap between neighbouring bodies when a group is placed in formation at a location's entry point.</summary>
@@ -36,6 +37,9 @@ namespace Pit.Sim.Movement
         /// </summary>
         public float StuckDistance;
 
+        /// <summary>World units per second a knocked back unit flies at, at most (<see cref="CalculatePush"/>).</summary>
+        public float PushSpeed;
+
         /// <summary>
         /// True when the way left along a partial path shrank by less than <see cref="StuckDistance"/> from
         /// <paramref name="lastRemaining"/> (the last progress check) to <paramref name="remaining"/>: no progress.
@@ -49,6 +53,19 @@ namespace Pit.Sim.Movement
         public float CalculateMoveSpeed(int moveSpeedPercent)
         {
             return BaseMoveSpeed * moveSpeedPercent / 100f;
+        }
+
+        /// <summary>
+        /// The knockback of a hit that lands in this tick: the whole distance over the fewest whole ticks from the next one on
+        /// that keep it within <see cref="PushSpeed"/>.
+        /// </summary>
+        /// <param name="direction">A unit vector.</param>
+        /// <param name="distance">Above 0.</param>
+        /// <param name="deltaTime">The length of a tick, in seconds.</param>
+        public Push CalculatePush(float2 direction, float distance, uint tick, float deltaTime)
+        {
+            int ticks = (int)math.ceil(distance / (PushSpeed * deltaTime));
+            return new Push { Velocity = direction * (distance / (ticks * deltaTime)), EndTick = tick + (uint)ticks };
         }
 
         /// <summary>

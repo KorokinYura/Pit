@@ -110,6 +110,9 @@ namespace Pit.Authoring
         [Tooltip("Extra reach of unit sensor queries, since the physics world is one step old: at least the fastest unit's speed per tick.")]
         [Min(0f)]
         public float SensorMargin = 1f;
+        [Min(0.001f)]
+        [Tooltip("Tiles a second a knocked back unit flies at. Above 0; its way in one tick stays within SensorMargin.")]
+        public float PushSpeed = 8f;
         [Tooltip("Gap between neighbouring bodies when a group enters a location in formation.")]
         [Min(0f)]
         public float FormationGap = 0.2f;
@@ -272,13 +275,19 @@ namespace Pit.Authoring
 
         /// <summary>
         /// Throws ArgumentException unless MaxSearchNodes ≥ 1 and 0 &lt; StuckDistance &lt; the slowest unit's walk in
-        /// RepathIntervalTicks (BaseMoveSpeed × MinSpeedPercent / 100 × RepathIntervalTicks / TicksPerSecond).
+        /// RepathIntervalTicks (BaseMoveSpeed × MinSpeedPercent / 100 × RepathIntervalTicks / TicksPerSecond), and PushSpeed is
+        /// finite and &gt; 0.
         /// </summary>
         public MovementRules CreateMovementRules()
         {
             if (MaxSearchNodes < 1)
             {
                 throw new ArgumentException($"SimConfigAuthoring needs MaxSearchNodes ({MaxSearchNodes}) >= 1.");
+            }
+
+            if (!(PushSpeed > 0f && float.IsFinite(PushSpeed)))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs a finite PushSpeed ({PushSpeed}) > 0: a knockback would never end.");
             }
 
             var rules = new MovementRules
@@ -292,6 +301,7 @@ namespace Pit.Authoring
                 FormationGap = FormationGap,
                 MaxSearchNodes = MaxSearchNodes,
                 StuckDistance = StuckDistance,
+                PushSpeed = PushSpeed,
             };
 
             // The slowest unit's walk comes from the rules' own speed formula, so the check cannot drift from it.

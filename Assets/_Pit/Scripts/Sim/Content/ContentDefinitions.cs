@@ -184,6 +184,11 @@ namespace Pit.Sim.Content
         /// </summary>
         public float ExtraAreaRadius;
         /// <summary>
+        /// Tiles each hit knocks its target back, before the target's resistance, on every level; 0: none. Finite and ≥ 0; above
+        /// 0 only on an active skill used on enemies that is no toggle.
+        /// </summary>
+        public float PushDistance;
+        /// <summary>
         /// The weapon types of which the user must hold one, in either hand (SkillRequirements); None: no weapon needed.
         /// Never on a basic attack, a consumable's use skill, an enemy's skill or a passive that changes slots.
         /// </summary>

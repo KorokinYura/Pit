@@ -21,7 +21,8 @@ namespace Pit.Sim.Movement
     /// out of walls and each other. A unit with an enabled MoveIntent follows a smoothed A* path, replanned when the
     /// target moves, the repath interval passes or it has none; on arrival or without a path the intent is disabled. A
     /// swinging unit (Swing enabled) stands still and keeps its MoveIntent and path for after the impact;
-    /// so does a stunned one (Stunned), for after the stun.
+    /// so does a stunned one (Stunned), for after the stun. Before both, a pushed unit (Push enabled) has the push's
+    /// velocity up to its EndTick and keeps them too; the push is disabled once its location is done in that tick.
     /// A search that runs out of MovementRules.MaxSearchNodes gives a partial path toward its end (the last waypoint stays
     /// that cell's center, not the target); the unit searches again once it has walked half the leg and
     /// RepathIntervalTicks have passed since its last search, when it reaches the leg's end, when the target moves, or at
@@ -46,7 +47,8 @@ namespace Pit.Sim.Movement
         private ComponentLookup<MoveIntent> _moveIntents;
         private ComponentLookup<PathState> _paths;
         private ComponentLookup<PhysicsVelocity> _velocities;
-        private ComponentLookup<Swing> _swings;
+        private ComponentLookup<Push> _pushes;
+        private BusyUnits _busy;
         private StunnedUnits _stunned;
         private BufferLookup<PathWaypoint> _waypoints;
         private PathScratch _scratch;
@@ -70,6 +72,7 @@ namespace Pit.Sim.Movement
                 .WithAllRW<PathState, PathWaypoint>()
                 .WithAllRW<PhysicsVelocity>()
                 .WithPresentRW<MoveIntent>()
+                .WithPresentRW<Push>()
                 .WithPresent<Swing, Stunned>()
                 .WithDisabled<Dead>()
                 .Build();
@@ -89,7 +92,8 @@ namespace Pit.Sim.Movement
             _moveIntents = state.GetComponentLookup<MoveIntent>();
             _paths = state.GetComponentLookup<PathState>();
             _velocities = state.GetComponentLookup<PhysicsVelocity>();
-            _swings = state.GetComponentLookup<Swing>(true);
+            _pushes = state.GetComponentLookup<Push>();
+            _busy = new BusyUnits(ref state);
             _stunned = new StunnedUnits(ref state);
             _waypoints = state.GetBufferLookup<PathWaypoint>();
             _scratch = new PathScratch(0);
@@ -123,6 +127,7 @@ namespace Pit.Sim.Movement
                 Sensor = new UnitSensor(collisionWorld, rules.SensorMargin, _persistentIds, _dead, _radii, _transforms),
                 Cells = new NativeList<int2>(64, Allocator.Temp),
                 Neighbors = new NativeList<SensedUnit>(16, Allocator.Temp),
+                EndedPushes = new NativeList<Entity>(16, Allocator.Temp),
             };
             var comparer = new PersistentIdComparer(_persistentIds);
             EnsureScratchFits(content, registry);
@@ -140,12 +145,14 @@ namespace Pit.Sim.Movement
                     MoveUnit(units[i], map, ref step);
                 }
 
+                EndPushes(ref step);
                 units.Dispose();
             }
 
             _units.ResetFilter();
             step.Cells.Dispose();
             step.Neighbors.Dispose();
+            step.EndedPushes.Dispose();
         }
 
         /// <summary>Grows the search memory to the largest open location's grid; it is reallocated only when that grows.</summary>
@@ -172,22 +179,29 @@ namespace Pit.Sim.Movement
             _moveIntents.Update(ref state);
             _paths.Update(ref state);
             _velocities.Update(ref state);
-            _swings.Update(ref state);
+            _pushes.Update(ref state);
+            _busy.Update(ref state);
             _stunned.Update(ref state);
             _waypoints.Update(ref state);
         }
 
         private void MoveUnit(Entity unit, in NavGridView map, ref StepContext step)
         {
-            bool isStunned = _stunned.Contains(unit);
-            if (_paths[unit].IsHeld != isStunned)
+            bool isHeld = _busy.IsBusy(unit) || _stunned.Contains(unit);
+            if (_paths[unit].IsHeld != isHeld)
             {
                 var held = _paths[unit];
-                held.IsHeld = isStunned;
+                held.IsHeld = isHeld;
                 _paths[unit] = held;
             }
 
-            if (isStunned || _swings.IsComponentEnabled(unit))
+            if (_pushes.IsComponentEnabled(unit))
+            {
+                FollowPush(unit, ref step);
+                return;
+            }
+
+            if (isHeld)
             {
                 SetVelocity(unit, float2.zero);
                 return;
@@ -297,6 +311,31 @@ namespace Pit.Sim.Movement
             SetVelocity(unit, direction * speed);
         }
 
+        /// <summary>The velocity of the unit's push; its last step puts it down for EndPushes.</summary>
+        private void FollowPush(Entity unit, ref StepContext step)
+        {
+            var push = _pushes[unit];
+            SetVelocity(unit, push.Velocity);
+            if (step.Tick >= push.EndTick)
+            {
+                step.EndedPushes.Add(unit);
+            }
+        }
+
+        /// <summary>
+        /// Disables the pushes that had their last step. After the whole location, so whoever is processed later in the tick
+        /// still sees the unit pushed (ShouldYield), whatever their ids.
+        /// </summary>
+        private void EndPushes(ref StepContext step)
+        {
+            for (int i = 0; i < step.EndedPushes.Length; i++)
+            {
+                _pushes.SetComponentEnabled(step.EndedPushes[i], false);
+            }
+
+            step.EndedPushes.Clear();
+        }
+
         private void Count(in PathState path, int closedCells)
         {
             _searches.Searches++;
@@ -389,9 +428,10 @@ namespace Pit.Sim.Movement
             for (int i = 0; i < step.Neighbors.Length; i++)
             {
                 var other = step.Neighbors[i].Unit;
-                // A swinging or stunned unit stands still even with its MoveIntent enabled, so nobody waits for it.
+                // A swinging or stunned unit stands still even with its MoveIntent enabled, and a pushed one doesn't go its own
+                // way, so nobody waits for them.
                 bool isMoving = _moveIntents.HasComponent(other) && _moveIntents.IsComponentEnabled(other)
-                    && !(_swings.HasComponent(other) && _swings.IsComponentEnabled(other))
+                    && !_busy.IsBusy(other)
                     && !_stunned.Contains(other);
                 if (!isMoving)
                 {
@@ -438,6 +478,8 @@ namespace Pit.Sim.Movement
             public UnitSensor Sensor;
             public NativeList<int2> Cells;
             public NativeList<SensedUnit> Neighbors;
+            /// <summary>The units of the location whose push had its last step in this tick.</summary>
+            public NativeList<Entity> EndedPushes;
         }
     }
 }

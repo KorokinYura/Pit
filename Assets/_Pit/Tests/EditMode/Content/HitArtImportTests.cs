@@ -159,6 +159,7 @@ namespace Pit.Tests.Content
             AssertPlays(skills.Single(skill => skill.name == "power_shot").AreaClip, "arrow_burst");
             AssertPlays(skills.Single(skill => skill.name == "fireball").AreaClip, "fire_burst");
             AssertPlays(skills.Single(skill => skill.name == "taunt").AreaClip, "taunt_wave");
+            AssertPlays(skills.Single(skill => skill.name == "force_wave").AreaClip, "force_wave_ring");
             var cleave = skills.Single(skill => skill.name == "cleave").ConeClips;
             for (int way = 0; way < cleave.Length; way++)
             {
@@ -166,12 +167,12 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The taunt's wave runs over the floor; the rings, sweeps and bursts of blows stay over the units.</summary>
+        /// <summary>The taunt's and the force wave's run over the floor; the rings, sweeps and bursts of blows stay over the units.</summary>
         [Test]
-        public void TauntWave_OnTheGround_NoOther()
+        public void Waves_OnTheGround_NoOther()
         {
             var skills = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>();
-            Assert.That(skills.Where(skill => skill.IsAreaOnGround).Select(skill => skill.name), Is.EqualTo(new[] { "taunt" }));
+            Assert.That(skills.Where(skill => skill.IsAreaOnGround).Select(skill => skill.name), Is.EquivalentTo(new[] { "taunt", "force_wave" }));
         }
 
         private void AssertPlays(SpriteClip clip, string name)

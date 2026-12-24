@@ -329,6 +329,23 @@ namespace Pit.Tests.AI
             Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(rat), "the view turns to it");
         }
 
+        /// <summary>One that only pushes says the same (Plan 06 M8).</summary>
+        [Test]
+        public void HandUse_Wave_NobodyNear_SaysSo()
+        {
+            using var sim = HandUseWorld(new PushContent().Add(Content()));
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, PushContent.Wave);
+            sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+            sim.Tick();
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "No target in range.");
+            AssertNotUsed(sim, hero, PushContent.Wave);
+        }
+
         /// <summary>A group skill targets its user, so a hand use needs nobody within its Range (battle_cry: 6).</summary>
         [Test]
         public void HandUse_GroupSkill_NobodyNear_StillUsed_BuffsUser()
@@ -447,6 +464,41 @@ namespace Pit.Tests.AI
 
             AssertUsedNow(sim, hero, "drink_rage");
             Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.Move));
+        }
+
+        /// <summary>
+        /// A move order ends when its character stands still with its body over the point, stuck there; one that swings stands
+        /// still too, but isn't stuck, and goes on to the point.
+        /// </summary>
+        [Test]
+        public void UseSlot_BodyOverItsPoint_MoveOrderCarriedOutAfter()
+        {
+            var content = SlowContent();
+            content.Classes.Find(definition => definition.Key == "warrior").BaseStats.MoveSpeed = 20;
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "battle_cry");
+            var point = new float2(2.5f, 1.5f);
+            sim.OrderManualMove(hero, point);
+            for (int tick = 0; tick < 100 && math.distance(sim.LocalPosition(hero), point) > 0.25f; tick++)
+            {
+                sim.Tick();
+            }
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+            AssertUsedNow(sim, hero, "battle_cry");
+            Assert.That(math.distance(sim.LocalPosition(hero), point), Is.InRange(0.12f, 0.29f), "precondition: its body is over the point, its center not there");
+
+            for (int i = 0; i <= SwingTicks; i++)
+            {
+                sim.Tick();
+                Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.Move), $"remembered, tick {i}");
+            }
+
+            sim.Tick(15);
+            Assert.That(math.distance(sim.LocalPosition(hero), point), Is.LessThan(0.101f), "carried out");
+            Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.None));
         }
 
         [Test]

@@ -160,6 +160,20 @@ namespace Pit.Tests.AI
             Assert.That(swung, Does.Contain(Id(Slash)));
         }
 
+        /// <summary>The wave only pushes, so nobody waits for it either (Plan 06 M8).</summary>
+        [Test]
+        public void BasicAttackOff_OnlyWaveLooped_Attacks()
+        {
+            using var sim = NewSim(new PushContent().Add(Content()));
+            var hero = Solo(sim, isHeldBack: true, PushContent.Wave);
+            sim.SpawnEnemy("rat", Arena, _far);
+
+            var swung = sim.SkillsSwung(hero, 100);
+
+            Assert.That(swung, Does.Contain(Id(PushContent.Wave)));
+            Assert.That(swung, Does.Contain(Id(Slash)));
+        }
+
         [Test]
         public void BasicAttackOff_TauntBesideAttack_WaitsForTheAttack()
         {

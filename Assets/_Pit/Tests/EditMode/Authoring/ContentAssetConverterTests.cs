@@ -239,6 +239,17 @@ namespace Pit.Tests.Authoring
             Assert.That((content.Skills[0].AreaRadius, content.Skills[0].ConeAngle, content.Skills[0].MaxTargets), Is.EqualTo((1.5f, 90, 5)));
         }
 
+        [Test]
+        public void Convert_SkillPushDistance()
+        {
+            var wave = Create<SkillAsset>("wave");
+            wave.PushDistance = 2.5f;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { wave });
+
+            Assert.That(content.Skills[0].PushDistance, Is.EqualTo(2.5f));
+        }
+
         /// <summary>It would fly unseen.</summary>
         [Test]
         public void Convert_ShotWithoutASprite_Throws()
@@ -284,8 +295,8 @@ namespace Pit.Tests.Authoring
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 var skill = AssetDatabase.LoadAssetAtPath<SkillAsset>(path);
                 // A skill whose only damage part is magic is a magic skill (Plan 06 M2 Task 4), and so is one that raises the dead
-                // or heals by magic attack (Plan 06 M7); every other shipped one is physical.
-                bool isMagic = (skill.MagicDamagePercent > 0 && skill.DamagePercent == 0) || skill.RevivePercent > 0 || skill.HealMagicPercent > 0;
+                // or heals by magic attack (Plan 06 M7), and the mage's push, which deals nothing (M8); every other shipped one is physical.
+                bool isMagic = (skill.MagicDamagePercent > 0 && skill.DamagePercent == 0) || skill.RevivePercent > 0 || skill.HealMagicPercent > 0 || skill.name == "force_wave";
                 Assert.That(skill.Kind, Is.EqualTo(isMagic ? SkillKind.Magic : SkillKind.Physical), path);
                 count++;
             }

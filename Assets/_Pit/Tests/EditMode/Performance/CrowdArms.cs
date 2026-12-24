@@ -48,6 +48,9 @@ namespace Pit.Tests.Performance
         /// <summary>The tanks have the shipped taunt on the bar, looped or not (<see cref="LoopsTaunt"/>).</summary>
         public bool IsTaunting => Looped.Contains(TauntContent.Taunt);
 
+        /// <summary>The tanks loop the shipped force wave.</summary>
+        public bool IsPushing => Looped.Contains(PushContent.Wave);
+
         /// <summary>Every shipped skill the crowd's content needs.</summary>
         public IEnumerable<string> Skills => Looped.Concat(LoopedByEverySecond).Concat(Upgrades);
     }

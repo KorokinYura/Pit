@@ -108,7 +108,7 @@ namespace Pit.Sim.Units
         InvalidTarget = 40,
         /// <summary>The intent named an item the user's inventory doesn't hold.</summary>
         NoItem = 50,
-        /// <summary>The unit's previous swing has not landed yet; nothing new starts.</summary>
+        /// <summary>The unit's previous swing has not landed yet, or a knockback carries it (BusyUnits); nothing new starts.</summary>
         Swinging = 60,
         /// <summary>The user holds or wears none of the skill's types (SkillRequirements).</summary>
         RequirementsNotMet = 70,

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
+using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
@@ -475,7 +476,7 @@ namespace Pit.Tests.Content
             {
                 ref var skill = ref content.Skills[i];
                 bool isBound = skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
-                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack) || skill.Id == new ContentId("heal") || skill.Id == new ContentId("resurrection")), $"skill {i} bound: these, the shots (ArcherContent, MageContent) and the healer's skills (HealerContent; the scroll of its resurrection needs nothing)");
+                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack) || skill.Id == new ContentId("heal") || skill.Id == new ContentId("resurrection") || skill.Id == new ContentId("force_wave")), $"skill {i} bound: these, the shots (ArcherContent, MageContent), the mage's force wave and the healer's skills (HealerContent; the scroll of its resurrection needs nothing)");
             }
         }
 
@@ -1123,7 +1124,7 @@ namespace Pit.Tests.Content
             Assert.That(mage.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
             Assert.That(mage.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EquivalentTo(new[] { new ContentId("wooden_staff"), new ContentId("cloth_armor") }));
             Assert.That(mage.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), new ContentId("fireball"), new ContentId("spark") }));
-            Assert.That(mage.Learnable.Length, Is.Zero);
+            Assert.That(mage.Learnable.Length, Is.EqualTo(1), "force_wave");
 
             var shots = new (string Key, float Range, float Speed, float Area, int Impact, int Mana, int Cooldown, int[] Percents, (int Level, int Gold)[] Needs)[]
             {
@@ -1156,6 +1157,33 @@ namespace Pit.Tests.Content
             Assert.That(staff.BasicAttackSkillId.IsNone, Is.True, "a staff doesn't shoot");
             Assert.That(staff.Modifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.MagicAttack, 4, 0) }));
             Assert.That(content.Shops[content.FindShop(new ContentId("general_store"))].Sells(staff.Id), Is.True, "the general store sells it");
+        }
+
+        /// <summary>
+        /// The force wave (Yura, 2026-12-24, Plan 06 M8): every enemy within 2 tiles is thrown back by 2.5, without damage, with a
+        /// staff of either kind; each level only shortens its cooldown: 12, 10, 8 s.
+        /// </summary>
+        [Test]
+        public void Mage_LearnsForceWave()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var mage = ref content.Classes[content.FindClass(new ContentId("elemental_mage"))];
+            int index = content.FindSkill(new ContentId("force_wave"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "force_wave ships");
+            ref var wave = ref content.Skills[index];
+            Assert.That((wave.Target, wave.Range, wave.PushDistance, wave.MaxTargets, wave.Kind, wave.ImpactTicks, wave.HitCount), Is.EqualTo((SkillTarget.EnemiesAround, 2f, 2.5f, 0, SkillKind.Magic, 4, 1)));
+            Assert.That((wave.Weapons, wave.EffectId.IsNone, wave.MaxLevel), Is.EqualTo((WeaponType.OneHandedStaff | WeaponType.TwoHandedStaff, true, 3)));
+            for (int level = 1; level <= 3; level++)
+            {
+                Assert.That((wave.AtLevel(level).Damages, wave.AtLevel(level).ManaCost, wave.AtLevel(level).CooldownTicks), Is.EqualTo((false, 15, 140 - 20 * level)), $"level {level}");
+            }
+
+            Assert.That((NeedsOf(wave.AtLevel(2).Needs), NeedsOf(wave.AtLevel(3).Needs)), Is.EqualTo(((6, 800, true), (9, 1600, true))));
+            int learnable = mage.FindLearnable(wave.Id);
+            Assert.That(learnable, Is.GreaterThanOrEqualTo(0), "the mage learns it");
+            Assert.That(NeedsOf(mage.Learnable[learnable].Needs), Is.EqualTo((3, 500, true)));
+            Assert.That(new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(skill => skill.name == "force_wave").Category, Is.EqualTo(SkillCategory.Magic));
         }
 
         /// <summary>

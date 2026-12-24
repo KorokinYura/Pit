@@ -154,6 +154,7 @@ namespace Pit.Tests.Units
                 typeof(PhysicsDamping), typeof(PhysicsGravityFactor), typeof(PhysicsWorldIndex), typeof(Team), typeof(BodyRadius),
                 typeof(HomePosition), typeof(Health), typeof(LastDamagedBy), typeof(Dead), typeof(MoveIntent), typeof(PathState),
                 typeof(PathWaypoint), typeof(ActionIntent), typeof(ActiveEffect), typeof(LastSkillResult), typeof(Swing), typeof(Stunned),
+                typeof(Push),
             };
         }
 
@@ -192,6 +193,7 @@ namespace Pit.Tests.Units
             Assert.That(entities.GetComponentData<LastSkillResult>(unit), Is.EqualTo(new LastSkillResult()));
             Assert.That(entities.IsComponentEnabled<Swing>(unit), Is.False);
             Assert.That(entities.IsComponentEnabled<Stunned>(unit), Is.False);
+            Assert.That(entities.IsComponentEnabled<Push>(unit), Is.False);
             Assert.That(entities.GetComponentData<Swing>(unit), Is.EqualTo(new Swing()));
         }
     }

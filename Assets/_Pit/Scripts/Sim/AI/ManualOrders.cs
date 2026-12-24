@@ -91,8 +91,8 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The skill-bar slot used by hand that waits in the order: once the character is not swinging, its skill (an item's use
-        /// skill) is used at the place the player pointed at (an aimed skill: SkillBlob.IsAimed; with nobody needed there), on
+        /// The skill-bar slot used by hand that waits in the order: once the character neither swings nor is pushed
+        /// (BusyUnits), its skill (an item's use skill) is used at the place the player pointed at (an aimed skill: SkillBlob.IsAimed; with nobody needed there), on
         /// the living enemy or ally the player named (SkillBlob.TakesNamedUnit), on the dead member it named, or, for a skill
         /// that goes at once, on the target HandUseTarget picks. Whoever the player named is binding; a use that names nothing
         /// for a skill that needs it never waits here (HandUseRefusal.IsUnaimed). While the one or the point (NeedsPoint) it
@@ -104,7 +104,7 @@ namespace Pit.Sim.AI
         /// </summary>
         private bool TryHandUse(Entity character, in ManualOrder order, Entity attackTarget, in NavGridView map, ref DecisionContext context)
         {
-            if (!order.HasUse || context.Swings.IsComponentEnabled(character))
+            if (!order.HasUse || context.Busy.IsBusy(character))
             {
                 return false;
             }
@@ -350,12 +350,12 @@ namespace Pit.Sim.AI
         private void FollowMoveOrder(Entity character, float2 position, ref DecisionContext context)
         {
             // A body stuck while covering the point also counts: the exact spot may be too close to a wall to stand on.
-            // One held by a stun stands still too, but goes on after it.
+            // One held from its way (PathState.IsHeld) stands still too, or flies over the point, and goes on after that.
             var path = context.Paths[character];
             var body = context.Body(character);
             float distance = math.distance(body.Position, position);
-            bool isStuck = !path.IsHeld && math.length(context.Velocities[character].Linear) < context.ReachDistance;
-            bool arrived = distance <= context.ReachDistance || (distance <= body.Radius && isStuck);
+            bool isStuck = math.length(context.Velocities[character].Linear) < context.ReachDistance;
+            bool arrived = !path.IsHeld && (distance <= context.ReachDistance || (distance <= body.Radius && isStuck));
             bool unreachable = path.PathFailed && math.distance(path.PlannedTarget, position) <= context.ReachDistance;
             if (arrived || unreachable)
             {
