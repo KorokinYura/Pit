@@ -20,10 +20,8 @@ namespace Pit.Tests.Items
             sim.Dismantle(0, "iron_sword");
 
             AssertSlot(sim, 0, "crystal", 3);
-            var dismantled = sim.GetSingleton<ItemDismantledEvent>();
-            Assert.That(dismantled.ItemId, Is.EqualTo(new ContentId("iron_sword")));
-            Assert.That(dismantled.CrystalItemId, Is.EqualTo(new ContentId("crystal")));
-            Assert.That(dismantled.CrystalCount, Is.EqualTo(3));
+            Assert.That(StashLength(sim), Is.EqualTo(1), "the sword is gone");
+            Assert.That(sim.Answers.Dismantle.IsDone, Is.True);
         }
 
         [Test]
@@ -198,12 +196,14 @@ namespace Pit.Tests.Items
             using var sim = StashWith("iron_sword");
 
             sim.DismantleDeal((0, "iron_sword"));
-            sim.DismantleDeal((0, "iron_sword"));
+            ulong second = sim.DismantleDeal((0, "iron_sword"));
             sim.Tick();
 
             Assert.That(RejectionReason(sim), Is.EqualTo(ItemRefusals.SlotChanged));
-            Assert.That(sim.CountEntitiesWith<ItemDismantledEvent>(), Is.EqualTo(1));
             AssertSlot(sim, 0, "crystal", 3);
+            Assert.That(sim.CountOf(sim.Stash, "crystal"), Is.EqualTo(3), "paid once");
+            var answer = sim.Answers.Dismantle;
+            Assert.That((answer.DealId, answer.IsDone, answer.Reason.ToString()), Is.EqualTo((second, false, ItemRefusals.SlotChanged)));
         }
 
         /// <summary>
@@ -217,12 +217,14 @@ namespace Pit.Tests.Items
             sim.Give(sim.Stash, "weapon_scroll", 1);
 
             sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new EnhanceItemRequest { Container = Stash(sim), Slot = 0, ItemId = new ContentId("iron_sword"), ScrollContainer = Stash(sim), ScrollSlot = 1, ScrollItemId = new ContentId("weapon_scroll") });
-            sim.DismantleDeal((0, "iron_sword"));
+            ulong dealId = sim.DismantleDeal((0, "iron_sword"));
             sim.Tick();
 
             Assert.That(sim.GetSingleton<ItemEnhancedEvent>().Outcome, Is.EqualTo(EnhanceOutcome.Succeeded));
             Assert.That(RejectionReason(sim), Is.EqualTo(ItemRefusals.SlotChanged));
-            Assert.That(sim.CountEntitiesWith<ItemDismantledEvent>(), Is.EqualTo(0));
+            Assert.That(sim.CountOf(sim.Stash, "crystal"), Is.Zero);
+            var answer = sim.Answers.Dismantle;
+            Assert.That((answer.DealId, answer.IsDone, answer.Reason.ToString()), Is.EqualTo((dealId, false, ItemRefusals.SlotChanged)));
             Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(1));
             Assert.That(sim.SeenStack(Stash(sim), 0).Instance, Is.Not.EqualTo(Entity.Null), "the new instance is in its slot");
             AssertSlot(sim, 0, "iron_sword", 1);

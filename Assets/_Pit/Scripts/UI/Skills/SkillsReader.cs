@@ -12,7 +12,8 @@ namespace Pit.UI.Skills
     /// <summary>
     /// Reads what one character knows and can learn for its window, as long as that is open: read-only, with no
     /// allocation once warm. A known skill comes with its level and, below its maximum, what raising it takes; one not
-    /// known with what learning it takes. A character that is gone keeps its last snapshot.
+    /// known with what learning it takes. It walks only when the roster did (<see cref="RosterReader.HasWalked"/>: a new
+    /// tick, the save's load), the first time and while a walk is owed. A character that is gone keeps its last snapshot.
     /// </summary>
     public sealed class SkillsReader
     {
@@ -23,6 +24,8 @@ namespace Pit.UI.Skills
         private readonly ContentAssetIndex _assets;
         private readonly EntityQuery _content;
         private readonly Entity _character;
+        // A new reader's first read walks; so does the next one after a walk that couldn't read.
+        private bool _isWalkDue = true;
 
         /// <param name="content">Of <see cref="ContentDatabase"/>.</param>
         public SkillsReader(World world, RosterReader roster, StashCounts stash, ContentAssetIndex assets, EntityQuery content, Entity character)
@@ -41,7 +44,9 @@ namespace Pit.UI.Skills
         /// <summary>Call after <see cref="RosterReader.Read"/> of the same frame.</summary>
         public void Read()
         {
-            if (!_entityManager.HasBuffer<KnownSkill>(_character)
+            _isWalkDue |= _roster.HasWalked;
+            if (!_isWalkDue
+                || !_entityManager.HasBuffer<KnownSkill>(_character)
                 || !_entityManager.HasBuffer<InventorySlot>(_character)
                 || !_content.TryGetSingleton<ContentDatabase>(out var content)
                 || !_roster.Snapshot.Value.TryFindCharacter(_character, out var character))
@@ -49,6 +54,7 @@ namespace Pit.UI.Skills
                 return;
             }
 
+            _isWalkDue = false;
             var skills = Snapshot.Value;
             var user = default(SkillUseCheck).UserOf(_entityManager, _character, _assets, ref content.Blob.Value);
             // Each taken once per read: every row asks them.

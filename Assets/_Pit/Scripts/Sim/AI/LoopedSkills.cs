@@ -3,6 +3,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Effects;
 using Pit.Sim.Navigation;
 using Pit.Sim.Units;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -20,8 +21,9 @@ namespace Pit.Sim.AI
         /// heal or mana restore when the character is below its heal or mana threshold, a Group skill of these when any
         /// living member of the group lacks the effect or is below its threshold, an Ally one for a group member in range
         /// that needs it (for a heal, the most wounded), a FallenAlly one for a dead member it can raise from here
-        /// (RaiseTargets), or a skill used on enemies on the target its reach covers, a shot's line included; one that hits
-        /// every enemy around or in front too, so a single enemy is enough for it) or a consumable whose trigger holds (see
+        /// (RaiseTargets), one that pushes around its user when it would hit anybody now, the target or not
+        /// (TryFindAnyoneAround), or another skill used on enemies on the target its reach covers, a shot's line included; one
+        /// that hits every enemy around or in front too, so a single enemy is enough for it) or a consumable whose trigger holds (see
         /// TryUseConsumable). A unit "lacks" a buff when it holds neither the effect nor one of its exclusive group at the
         /// level the use counts at or higher (DecisionContext.WantsEffect), so a buff the swing start would refuse is skipped
         /// for the next slot. So is a buff that costs mana while there is nothing to fight (IsWorthItsMana).
@@ -231,6 +233,9 @@ namespace Pit.Sim.AI
                 case SkillTarget.Ally:
                     return TryFindAllyInNeed(character, ref skill, context.Levels.LevelOf(character, ref skill), ref context, out skillTarget);
 
+                case SkillTarget.EnemiesAround when skill.PushesAround:
+                    return TryFindAnyoneAround(character, target, ref skill, ref context, out skillTarget);
+
                 case SkillTarget.Enemy:
                 case SkillTarget.EnemiesAround:
                 case SkillTarget.EnemiesInCone:
@@ -243,6 +248,31 @@ namespace Pit.Sim.AI
                 default:
                     return false;
             }
+        }
+
+        /// <summary>
+        /// Whether the skill, which strikes all around its user, would hit anybody if it started now, as the swing start asks it
+        /// later in the tick (SkillHits.CollectStartTargets). It is used on the character's target when that is among them, else
+        /// on the nearest one: the character only turns to it.
+        /// </summary>
+        private bool TryFindAnyoneAround(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context, out Entity skillTarget)
+        {
+            skillTarget = Entity.Null;
+            int level = context.Levels.LevelOf(character, ref skill);
+            // Just measured over every living enemy here (AutobattleTargets): with nobody that near the query would find nobody.
+            if (context.NearestEnemyDistance > context.ReachOf(character, ref skill, level).Range)
+            {
+                return false;
+            }
+
+            var result = context.Hits.CollectStartTargets(character, target, default, ref skill, level, context.Content, context.Combat, context.Line, context.Sensor, ref context.HitTargets);
+            if (result != SkillUseResult.Used)
+            {
+                return false;
+            }
+
+            skillTarget = context.HitTargets.Contains(target) ? target : context.HitTargets[0];
+            return true;
         }
 
         /// <summary>

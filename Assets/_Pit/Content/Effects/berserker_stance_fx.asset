@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: berserker_stance_fx
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EffectAsset
   DisplayName: Berserker stance
-  Description: Raises Attack and lowers Defense.
+  Description: Raises physical attack and lowers physical defense.
   Icon: {fileID: 21300000, guid: abd0f491821b41daab5996e2b3a8f822, type: 3}
   IsDebuff: 0
   DurationTicks: 0

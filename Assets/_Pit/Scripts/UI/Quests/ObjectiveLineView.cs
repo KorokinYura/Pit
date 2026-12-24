@@ -26,7 +26,8 @@ namespace Pit.UI.Quests
         /// <param name="hint">What the objective counts, under the line in its tooltip; "" for nothing.</param>
         public void Show(StringBuilder line, Color color, string hint)
         {
-            if (!line.Equals(_shown))
+            bool isAnotherLine = !line.Equals(_shown);
+            if (isAnotherLine)
             {
                 _shown.Clear().Append(line);
                 Text.SetText(line);
@@ -37,7 +38,11 @@ namespace Pit.UI.Quests
                 Text.color = color;
             }
 
-            Tip.Hint = hint;
+            if (isAnotherLine || hint != Tip.Hint)
+            {
+                Tip.Hint = hint;
+                Tip.Refresh();
+            }
         }
     }
 }

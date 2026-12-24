@@ -23,9 +23,9 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | Visual pass | **done** (2026-12-23): plan approved (`2026-12-21-visual-pass.md`; 3 milestones: a readable field, hits, map edges, PR #65); M1 done (unit shadows, worn ground, health bars and loot names on Alt, loot icons, the helmet setting; PR #69); M2 done (flashes and recoil, weapon trails, blood, dust, a heal's light, a cloud on a poison tick, the screen shake setting; PR #72); M3 done (the forest past the field and the village, their uneven borders, the darkness, the cellar's walls and floor, the camera kept over the map; PR #74); ran beside 06 in a second clone |
 | Living world | **in progress**: plan approved (`2026-12-22-living-world.md`, PR #71; 3 milestones: wind, meadow grass, water); M1 merged (PR #77: plants that sway in travelling gusts, short tufts of grass on the flat ground, a stronger wind that comes by itself or by a setting in the test tab Weather; the brawl at 1920×1080 is under its ceiling, `measurements.md`); M2 done (PR #84: eight meadows of knee-high and waist-high grass on the field, a meadow and a wheat field in the village, pressed by whoever walks or lies in them and by loot, with paths, aimed shapes and loot seen in it; 0.2 to 0.4 ms in the brawl); next M3 (water: ponds, a stream with a bridge and fords), detailed with Yura 2026-12-24; runs beside 06 in the visual pass's second clone |
 | The body a press would raise | **done** (2026-12-23, PR #86): a yellow outline, and the skill pressed before the body is picked (`2026-12-23-raise-body-highlight.md`, one task after Plan 06 M7): a resurrection or its scroll is pressed first and aimed; the dead member under the cursor that it reaches, picked by its lying figure, is then outlined with its name, and a click raises that one or nobody |
-| Aiming at enemies and allies | **in progress** (2026-12-23), built, not merged: a skill used by hand on one enemy, and the heal, is pressed first, then the target under the cursor is outlined and clicked; the same slot pressed again does nothing, and the game never picks for the player (`2026-12-23-target-aiming.md`, after the body a click would raise) |
-| Walking up to a skill's target | **in progress** (2026-12-23), not merged: a skill used by hand on a target out of its reach makes the character walk up and use it there, any new order cancels it; the target under the cursor is outlined and clicked near or far; a heal and a raising also take a member's entry on the group panel; an area aimed at a point past the reach is walked up to as well, round an obstacle too (`2026-12-23-skill-walk-to-target.md`, 6 of 6 tasks built; its own PR after #88) |
-| Main review fixes (after Plan 06) | after 06, before 07 (`docs/process.md`, "Per plan"); plan not written yet; one fix is already set for it (Tech debt below, "For the next whole-`main` review") |
+| Aiming at enemies and allies | **done** (2026-12-23, PR #88): a skill used by hand on one enemy, and the heal, is pressed first, then the target under the cursor is outlined and clicked; the same slot pressed again does nothing, and the game never picks for the player (`2026-12-23-target-aiming.md`, after the body a click would raise) |
+| Walking up to a skill's target | **done** (2026-12-23, PR #89): a skill used by hand on a target out of its reach makes the character walk up and use it there, any new order cancels it; the target under the cursor is outlined and clicked near or far; a heal and a raising also take a member's entry on the group panel; an area aimed at a point past the reach is walked up to as well, round an obstacle too (`2026-12-23-skill-walk-to-target.md`, 6 of 6 tasks) |
+| Main review fixes (after Plan 06) | done (`2026-12-24-main-review-fixes.md`; PR #95) |
 | 07 — classes | plan written with Yura's answers (`2026-12-24-07-classes.md`; 4 milestones: ranged, magic, support, melee), M1 detailed, its art on now; no code before 06 and its review fixes are merged |
 | 08 — items and crafting | after 07; plan not written yet |
 | 09 — the start of the game and the world | after 08; plan not written yet |
@@ -64,6 +64,8 @@ The shared skill book rule (one book teaches skills of several classes) shows he
 2. Recipe unlocks: the forge's basic recipes; the others bought from the trader, given by quests or dropped.
 3. Sources by theme: ore, coal and the other resources dropped by the enemies they fit; the current dead ends closed (coal and iron ore, `treated_leather`, `great_axe`).
 
+To decide there: a small resistance does nothing to the shipped poison (its few hits round back up; design: combat, Resistance), which matters once gear gives the stat.
+
 ### Plan 09 — the start of the game and the world
 
 1. The start: a new game in the allied camp with a palisade in the starting location, the camp NPC's monologue and the first main quest, the hub closed until the tutorial opens it.
@@ -79,14 +81,7 @@ Kept from the older lists and not yet placed in a plan: monster tiers (design: c
 
 ## Tech debt
 
-Found by reviews and deferred, grouped by the review that found it (or, in the first group, by the review that will take it); each is best done when the code around it changes.
-
-### For the next whole-`main` review (after Plan 06)
-
-- **Folders of `Pit.Sim` that import each other (Yura, 2026-12-23: into the plan of that review):** on `main` at 0952834d, 45 pairs of its 19 feature folders use each other's types both ways, and all 19 form one dependency cycle (found while drawing an architecture map; counted by a script from `using`s and type names, not by the compiler). It costs neither speed nor behaviour; it makes a feature hard to read or change alone.
-  - **To do, one task of the review's fixes plan:** move `Core/ISimSettings`, `Core/PlayerStateBootstrapSystem` and `Locations/LocationBootstrapSystem`, which know many features, to a new folder `Sim/Setup`: `Core` then imports no feature (the first two moves do that; the third puts the bootstraps together). By the same count 33 pairs stay. No rule changes and the tick order must not: the attributes stay, but a new namespace, like a rename, may move systems that no attribute ties together, which `SystemOrderTests` mostly can't see, so compare the sorted system list before and after. Add a check that fails when `Core` imports a feature, and update the docs: `guidelines/structure.md` (the folder tree, and `Setup` as the exception to "one folder = one feature") and the namespace in `balance-report.md`.
-  - The cross-cutting pass counts the pairs again first: M8 may have changed them.
-  - **Later steps, not part of that task (proposed, not decided by Yura):** named phases in the tick instead of the 41 `UpdateAfter`/`UpdateBefore` attributes between features, with `ContentId` moved to `Core` (about 23 pairs would stay): it risks the tick order, and `ContentId` is used in about 385 files. Worth it when the chain of command systems gets in the way of adding commands. The pairs left after that mostly come from the game itself (`UnitFactory` and `CharacterFactory` build a unit from many features, `Content` describes them all, combat, skills and effects work together): the proposal is to leave them and keep `Pit.Sim` one assembly.
+Found by reviews and deferred, grouped by the review that found it; each is best done when the code around it changes.
 
 ### From the state table (moved here on 2026-12-19)
 
@@ -179,6 +174,16 @@ Found during the plan (2026-12-19, `2026-12-19-agent-tooling.md`) and deferred.
 Found by the reviews of the UI text fixes (2026-12-19) and deferred.
 
 - One shared home for the pixel scale formula (screen pixels per world unit, from the camera's height and orthographic size): `CameraRig.Pan` and `ScreenPixels` each compute it.
+
+### Tech debt from the 2026-12-24 main review
+
+Found by the whole-`main` review of 2026-12-24 (`2026-12-24-main-review-fixes.md` fixes the rest) and deferred.
+
+- **Later steps after the `Sim/Setup` move (proposed, not decided by Yura).** The move (Task 3 of the fixes plan) takes the pairs of `Pit.Sim` folders that use each other's types both ways from 47 to 34. Further: named phases in the tick instead of the 41 `UpdateAfter`/`UpdateBefore` attributes between features, with `ContentId` moved to `Core` (about 23 pairs would stay, counted on 0952834d): it risks the tick order, and `ContentId` is used in about 385 files. Worth it when the chain of command systems gets in the way of adding commands. The pairs left after that mostly come from the game itself (`UnitFactory` and `CharacterFactory` build a unit from many features, `Content` describes them all, combat, skills and effects work together): the proposal is to leave them and keep `Pit.Sim` one assembly.
+- **`HitNumbers` has no limit of shown numbers:** `HitNumbers.Show` always takes a view, while `HitEffects` beside it stops at `HitEffectMax`, so past the prewarmed `HitNumberPrewarm` numbers are instantiated in mid-fight. Which numbers go is to be decided with Yura. Take it with the variant of the brawl with area skills' clips (`2026-12-24-drawing-speed.md`, Task 5).
+- **The small stress cases share `ViewSyncCeilingMs` and `TickCeilingMs`** (`StressTests`: `ProjectileViews_100Flying`, `AimShape_ShotWhileWalking`, `HitEffects_50Fighting`, the charges' and force waves' crowds), 7 to 32 times over what they measure, so a system could become many times slower unseen. Give each its own ceiling of about three times the measured value; new ceilings need Yura's OK.
+- **Two tooltips on a tavern class row:** on a dimmed row the reason disappears when the pointer goes from the name to the rest of the row, since the row and its name each have a tooltip (found in Task 5 of the fixes; older than them). One tooltip on the row is enough.
+- **A lost blow's attack pose:** a unit whose push is first drawn only after its lost blow was due keeps that blow's attack pose (Plan 06 M8's review). It needs a start tick on `Push` (`Sim/Movement/Push.cs`) that `UnitViews` reads. Best after the path search and water work, which hold those files.
 
 ## Later
 

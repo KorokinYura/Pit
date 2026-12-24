@@ -9,6 +9,7 @@ using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
+using Pit.Sim.Setup;
 using Pit.Sim.Stats;
 using Unity.Entities;
 using Unity.Mathematics;

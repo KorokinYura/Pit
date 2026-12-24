@@ -5,6 +5,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Tests.Support;
 using Pit.UI.Inventory;
 using Pit.UI.Windowing;
@@ -59,6 +60,7 @@ namespace Pit.Tests.Presentation
             reader.Read();
             Assert.That(reader.Snapshot.Version, Is.EqualTo(version), "nothing changed");
             sim.EntityManager.SetComponentData(upgraded, new Enhancement { Level = 4 });
+            _stage.Refresh();
             reader.Read();
             Assert.That(reader.Snapshot.Version, Is.GreaterThan(version));
             Assert.That(reader.Snapshot.Value.Bag[1].Level, Is.EqualTo(4));
@@ -107,10 +109,124 @@ namespace Pit.Tests.Presentation
             uint version = reader.Snapshot.Version;
 
             sim.Put(_stage.Worn, boots, "cloth_boots", 1);
+            _stage.Refresh();
             reader.Read();
             Assert.That(reader.Snapshot.Version, Is.GreaterThan(version));
             Assert.That(reader.Snapshot.Value.Sets.IsWorn(new ContentId("cloth_boots")), Is.True);
             Assert.That(reader.Snapshot.Value.Sets.CountOf(clothSet), Is.EqualTo(CountWorn(clothSet)));
+        }
+
+        /// <summary>The world changes only in ticks, so a frame without one walks nothing.</summary>
+        [Test]
+        public void NoNewTick_SkipsWalk()
+        {
+            var reader = ReadOnce();
+            uint version = reader.Snapshot.Version;
+
+            _stage.Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            ReadOnRealTicks(reader);
+
+            Assert.That(reader.Snapshot.Value.Bag[0].Id.IsNone, Is.True, "not shown until the next tick");
+            Assert.That(reader.Snapshot.Version, Is.EqualTo(version));
+        }
+
+        [Test]
+        public void NewTick_Reads()
+        {
+            var reader = ReadOnce();
+
+            _stage.Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            _stage.Sim.Tick();
+            ReadOnRealTicks(reader);
+
+            Assert.That(reader.Snapshot.Value.Bag[0].Id, Is.EqualTo(new ContentId("iron_sword")));
+        }
+
+        /// <summary>A save made at the tick number shown last: the load must not wait for the next tick.</summary>
+        [Test]
+        public void AfterLoad_SameTickNumber_Reads()
+        {
+            var reader = ReadOnce();
+
+            _stage.Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            _stage.Panel.Load.Finish(false, true);
+            ReadOnRealTicks(reader);
+
+            Assert.That(reader.Snapshot.Value.Bag[0].Id, Is.EqualTo(new ContentId("iron_sword")), "the loaded state on the next frame");
+        }
+
+        /// <summary>Review Focus 2: in a paused game too, a window shows its character the moment it opens.</summary>
+        [Test]
+        public void OpenedBetweenTicks_ReadsAtOnce()
+        {
+            _stage.Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            _stage.Refresh();
+            _stage.Panel.RefreshOnRealTicks();
+            Assert.That(_stage.Panel.Roster.HasWalked, Is.False, "precondition: between ticks");
+
+            var window = (InventoryController)_stage.Panel.Windows.Open(WindowId.Inventory, _stage.Hero);
+
+            Assert.That(window.Items.Value.Name.ToString(), Is.EqualTo("Bran"));
+            Assert.That(window.Items.Value.Bag[0].Id, Is.EqualTo(new ContentId("iron_sword")));
+        }
+
+        /// <summary>The hands and the sets, unread while the baked content was missing, are read when it is back; the slots don't wait.</summary>
+        [Test]
+        public void ContentBack_NoNewTick_ReadsTheRest()
+        {
+            var reader = ReadOnce();
+            using var contents = CreateContentQuery();
+            var content = contents.GetSingletonEntity();
+            _stage.Sim.EntityManager.SetEnabled(content, false);
+            _stage.Sim.Put(_stage.Worn, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand), "great_axe", 1);
+            _stage.Panel.ReadRosterOnNewTick();
+            reader.Read();
+            var items = reader.Snapshot.Value;
+            Assert.That(items.Equipment[default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand)].Id, Is.EqualTo(new ContentId("great_axe")));
+            Assert.That(items.IsOffHandBlocked, Is.False, "precondition: its hands unread");
+
+            _stage.Sim.EntityManager.SetEnabled(content, true);
+            ReadOnRealTicks(reader);
+
+            Assert.That(reader.Snapshot.Value.IsOffHandBlocked, Is.True);
+        }
+
+        /// <summary>A walk that lacked one of the character's buffers stays owed: it is done once the buffer is back, without a tick.</summary>
+        [Test]
+        public void BufferBack_NoNewTick_Reads()
+        {
+            var reader = ReadOnce();
+            Assert.That(reader.Snapshot.Value.IsOffHandBlocked, Is.False, "precondition");
+            _stage.Sim.EntityManager.RemoveComponent<KnownSkill>(_stage.Hero);
+            _stage.Sim.Put(_stage.Worn, default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand), "great_axe", 1);
+            _stage.Panel.ReadRosterOnNewTick();
+            reader.Read();
+
+            _stage.Sim.EntityManager.AddBuffer<KnownSkill>(_stage.Hero);
+            ReadOnRealTicks(reader);
+
+            Assert.That(_stage.Panel.Roster.HasWalked, Is.False, "precondition: no new tick");
+            Assert.That(reader.Snapshot.Value.IsOffHandBlocked, Is.True);
+        }
+
+        private ItemsReader ReadOnce()
+        {
+            _stage.Refresh();
+            var reader = new ItemsReader(_stage.Sim.World, _stage.Panel.Roster, CreateContentQuery(), _stage.Hero);
+            reader.Read();
+            return reader;
+        }
+
+        /// <summary>A frame as in the game: a new tick only if the simulation ticked since the last one.</summary>
+        private void ReadOnRealTicks(ItemsReader reader)
+        {
+            _stage.Panel.RefreshOnRealTicks();
+            reader.Read();
+        }
+
+        private EntityQuery CreateContentQuery()
+        {
+            return _stage.Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
         }
 
         private int CountWorn(ContentId set)

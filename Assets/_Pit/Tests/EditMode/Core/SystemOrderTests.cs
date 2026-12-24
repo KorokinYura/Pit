@@ -11,6 +11,7 @@ using Pit.Sim.Items;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Setup;
 using Pit.Sim.Skills;
 using Unity.Entities;
 
@@ -41,6 +42,14 @@ namespace Pit.Tests.Core
         public void CommandGroup_StateBootstrapBeforeClock()
         {
             Assert.That(IsDeclaredAfter(typeof(SimClockSystem), typeof(SimStateBootstrapSystem)), Is.True);
+        }
+
+        /// <summary>The first hire pays from the wallet the locations' bootstrap makes and finds the player's shared state.</summary>
+        [TestCase(typeof(PlayerStateBootstrapSystem), typeof(LocationBootstrapSystem))]
+        [TestCase(typeof(HireCharacterSystem), typeof(PlayerStateBootstrapSystem))]
+        public void CommandGroup_BootstrapsBeforeHire(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
         }
 
         /// <summary>

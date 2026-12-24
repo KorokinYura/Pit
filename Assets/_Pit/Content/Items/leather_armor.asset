@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: leather_armor
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
   DisplayName: Leather armor
-  Description: Light body armor that adds defense and maximum health.
+  Description: Light body armor that adds physical defense and maximum health.
   Icon: {fileID: 21300000, guid: 707c70123d924096b6c79d1a43a4be78, type: 3}
   Kind: 10
   MaxStack: 1

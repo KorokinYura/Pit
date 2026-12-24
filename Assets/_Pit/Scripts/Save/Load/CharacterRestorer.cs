@@ -341,7 +341,7 @@ namespace Pit.Save.Load
             }
         }
 
-        /// <param name="knownSkills">Every skill the character knows, as RestoreLearnedSkills returns them.</param>
+        /// <param name="knownSkills">Every skill the character knows, as KnownSkillsOf returns them.</param>
         private void RestoreEquipment(Entity character, CharacterRecord record, HashSet<int> knownSkills)
         {
             var layout = default(EquipmentLayout);

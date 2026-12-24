@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: wooden_shield
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
   DisplayName: Wooden shield
-  Description: An off-hand shield that adds defense.
+  Description: An off-hand shield that adds physical defense.
   Icon: {fileID: 21300000, guid: e3511843ddf67bc4cbf0e47bd53a9bb8, type: 3}
   Kind: 10
   MaxStack: 1
