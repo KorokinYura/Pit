@@ -127,7 +127,6 @@ Only the questions that Yura has not answered yet. Undecided things are not desc
 - The windows' 60 fps run on a quieter PC and whether the reopening frames call for a canvas per window (the windows' p99 ceilings were set with Yura's OK on 2026-12-19, `docs/architecture/measurements.md`). (See interface and graphics.)
 - A click on a village walker is lost where a prop's sprite rectangle (not its drawn pixels) is in front of it. (See world and locations.)
 - Deferred by Yura until there is more content (2026-12-19): a source for `great_axe` and a source for coal and iron ore (so the long sword and what needs them can be crafted). (See items.) They go into Plan 08 (`docs/plans/roadmap.md`). **[builder]** So does a use for `treated_leather`: it can be crafted, but nothing takes it.
-- On autobattle the force wave is used only when the mage's own target is within its radius, whatever other enemies stand near: should any enemy there count? (See [skills.md](skills.md), Force wave.)
 - The charge's raises change only its `Range`: is that enough for a level? (See [skills.md](skills.md), Charge.)
 - The force wave's `ManaCost` stays on every level while its `CooldownTicks` falls: should the cost change too? (See [skills.md](skills.md), Force wave.)
 - A debuff is only on a skill used on enemies, never on the user, an ally, the group or in a consumable: is that right, or should content be able to have one? (See [combat.md](combat.md), Buffs and debuffs.)
@@ -137,3 +136,4 @@ Only the questions that Yura has not answered yet. Undecided things are not desc
 - Whether the wind's choice in the settings stays once there is weather. (See [interface-and-graphics.md](interface-and-graphics.md), The wind.)
 - Whether the crit's shake stays: it is off by default, and Yura is not sure of it. (See [interface-and-graphics.md](interface-and-graphics.md), The crit's shake.)
 - Whether a taunt overrides the leash, to ask when the leash is planned. (See [combat.md](combat.md), Planned: temperament.)
+- To ask when passive enemies are planned: does a push that deals no damage count as an attack on a passive enemy, and does autobattle's force wave skip passive ones? (See [combat.md](combat.md), Planned: temperament.)
