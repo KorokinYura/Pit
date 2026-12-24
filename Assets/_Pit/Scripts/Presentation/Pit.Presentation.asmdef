@@ -6,6 +6,7 @@
     "Pit.ContentAssets",
     "Pit.Commands",
     "Unity.Entities",
+    "Unity.Burst",
     "Unity.Transforms",
     "Unity.Physics",
     "Unity.Collections",

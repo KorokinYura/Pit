@@ -27,7 +27,8 @@ namespace Pit.Presentation.Hits
     /// All but an area that lies on the ground are on the overlay layer below the health bars: the debris (blood, dust, damage
     /// over time) undermost, over it the trails, areas, heals and rises, over them the stars, so a trail never hides where the
     /// blow lands. An area whose skill says so (<see cref="SkillAsset.IsAreaOnGround"/>) is on the ground layer at
-    /// <see cref="PresentationConfig.AimOrder"/>, under loot, shadows, units and bodies; so is what <see cref="MoveTrails"/>
+    /// <see cref="PresentationConfig.AimOrder"/>, under loot, shadows, units and bodies, and drawn with
+    /// <see cref="PresentationConfig.GroundAreaMaterial"/>, so no tall grass covers its edge; so is what <see cref="MoveTrails"/>
     /// leaves on the ground (<see cref="LeaveOnGround"/>), which counts as debris. A clip that isn't filled in, checked
     /// once at the start, is not shown. New debris stops at <see cref="PresentationConfig.HitDebrisMax"/> effects in the
     /// watched location, on the screen or not, everything at <see cref="PresentationConfig.HitEffectMax"/>.
@@ -366,6 +367,12 @@ namespace Pit.Presentation.Hits
             if (view.Renderer.sortingOrder != order)
             {
                 view.Renderer.sortingOrder = order;
+            }
+
+            var material = layer == _groundLayer ? _config.GroundAreaMaterial : view.OwnMaterial;
+            if (view.Renderer.sharedMaterial != material)
+            {
+                view.Renderer.sharedMaterial = material;
             }
 
             _active.Add(view);

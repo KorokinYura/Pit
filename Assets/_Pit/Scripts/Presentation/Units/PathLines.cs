@@ -427,7 +427,7 @@ namespace Pit.Presentation.Units
             _meshes.Add(mesh);
             root.AddComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = root.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = _config.PathMaterial;
+            renderer.sharedMaterial = _config.MarkLineMaterial;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             renderer.sortingLayerName = _config.GroundLayer;
@@ -435,6 +435,7 @@ namespace Pit.Presentation.Units
             var ring = new GameObject(RingName).AddComponent<SpriteRenderer>();
             ring.transform.SetParent(root.transform, false);
             ring.sprite = _config.PathGoalSprite;
+            ring.sharedMaterial = _config.MarkMaterial;
             ring.sortingLayerName = _config.GroundLayer;
             ring.sortingOrder = _config.PathOrder;
             ring.enabled = false;

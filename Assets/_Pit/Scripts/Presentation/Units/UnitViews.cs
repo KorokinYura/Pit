@@ -112,6 +112,9 @@ namespace Pit.Presentation.Units
         /// <summary>The fallen units' views still drawn.</summary>
         public int CorpseCount => _corpses.Count;
 
+        /// <inheritdoc cref="CorpseCount"/>
+        public IReadOnlyList<UnitView> Corpses => _corpses.Views;
+
         /// <summary>The fallen characters' bodies drawn now.</summary>
         public int BodyCount => _bodies.Count;
 

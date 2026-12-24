@@ -309,7 +309,7 @@ namespace Pit.Tests.Presentation
             _rig.Config.LayerOrder = order;
             LogAssert.Expect(LogType.Error, new Regex("LayerOrder"));
             var layers = new UnitLayers(_rig.Assets, _rig.Config, _rig.Settings);
-            var factory = new UnitViewFactory(_rig.Scene, _rig.Config, _projection, _rig.SortedSpriteMaterial);
+            var factory = _rig.CreateUnitViewFactory(_projection);
             // Under the rig's view root, destroyed with it.
             var view = factory.Create();
 

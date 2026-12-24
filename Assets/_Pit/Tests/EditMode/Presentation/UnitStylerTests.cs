@@ -1,7 +1,6 @@
 using System;
 using NUnit.Framework;
 using Pit.ContentAssets;
-using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
@@ -27,7 +26,7 @@ namespace Pit.Tests.Presentation
         {
             _sim = new SimTestWorld(decisions: false);
             _rig = new PresentationRig();
-            _factory = new UnitViewFactory(_rig.Scene, _rig.Config, new IsoProjection(_rig.Scene), _rig.SortedSpriteMaterial);
+            _factory = _rig.CreateUnitViewFactory();
             _styler = new UnitStyler(_rig.Assets, _factory, _rig.Looks, _rig.Layers);
             _hero = _sim.Hire("hero", "warrior");
             _sim.EntityManager.SetComponentData(_hero, new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_dark") });

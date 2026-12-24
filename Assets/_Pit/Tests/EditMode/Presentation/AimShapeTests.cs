@@ -59,6 +59,10 @@ namespace Pit.Tests.Presentation
             Assert.That(Colors(EdgeStart, 2 * Segments), Is.All.EqualTo((Color32)config.AimEdgeColor));
             var renderer = Stage.Rig.Scene.ViewRoot.GetComponentsInChildren<MeshRenderer>().Single();
             Assert.That((renderer.sortingLayerName, renderer.sortingOrder), Is.EqualTo((config.GroundLayer, config.AimOrder)), "under the units");
+            Assert.That(renderer.sharedMaterials, Is.EqualTo(new[] { config.MarkLineMaterial, config.AimFillMaterial }), "the first is seen in tall grass");
+            var lines = Stage.Shape.Mesh!.GetIndices(0);
+            Assert.That(lines.Any(vertex => vertex >= 2 * Segments && vertex < EdgeStart), Is.False, "but not what it is filled with, which would leave a hole there");
+            Assert.That(lines.Distinct().Count(), Is.EqualTo(4 * Segments), "both of its lines");
         }
 
         /// <summary>Where the hero will strike once it has walked there: the ring goes on showing how far it reaches from here.</summary>

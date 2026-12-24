@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Commands;
 using Pit.ContentAssets;
@@ -14,6 +15,7 @@ using Pit.Presentation.Projectiles;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Presentation.Village;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -45,6 +47,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
+using UnityEngine.Tilemaps;
 using UnityEngine.UI;
 using VContainer;
 using Object = UnityEngine.Object;
@@ -747,13 +750,13 @@ namespace Pit.Tests.PlayMode
             yield return _game.NextTick();
             yield return Step(BlowSeconds);
             Assert.That(MarksOver(units), Is.EqualTo(units.Count), "stars over each");
-            Shoot("86-stunned");
+            Shoot("93-stunned");
 
             _game.Container.Resolve<Canvas>().enabled = true;
             yield return Frames(3);
             var bar = Object.FindAnyObjectByType<BottomBarView>();
             Assert.That(bar.Slots, Has.Some.Matches<SlotView>(slot => slot.Dim.enabled), "the hero's slots are dimmed");
-            Shoot("87-stunned-bar");
+            Shoot("94-stunned-bar");
 
             // Longer than the stun, so the next stop's hero is free.
             yield return Step(2f * ClearSeconds);
@@ -792,7 +795,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(entityManager.IsComponentEnabled<Charge>(hero), Is.True, "still on the way");
             var streaks = _game.Container.Resolve<PresentationConfig>().HitEffects.ChargeStreaks;
             Assert.That(IsDrawn(streaks[(SkillAsset.DrawnConeWays - 1) / 2]), Is.True, "the streaks of a way to the right");
-            Shoot("88-charge");
+            Shoot("95-charge");
 
             // To its end, so the next stop's hero has its usual body.
             for (int i = 0; i < MostTicks && (entityManager.IsComponentEnabled<Charge>(hero) || entityManager.IsComponentEnabled<Swing>(hero)); i++)
@@ -845,7 +848,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(bar.Rejection.activeInHierarchy, Is.True, "still said");
             Assert.That(bar.RejectionText.text, Is.EqualTo(HandUseRefusal.TooClose));
             Assert.That(entityManager.IsComponentEnabled<Charge>(hero), Is.False, "nobody charges");
-            Shoot("90-too-close");
+            Shoot("97-too-close");
         }
 
         /// <summary>
@@ -873,7 +876,7 @@ namespace Pit.Tests.PlayMode
             yield return _game.NextTick();
             yield return Step(BlowSeconds);
             Assert.That(IsDrawn(_game.Container.Resolve<PresentationConfig>().HitEffects.PushDust), Is.True, "the dust");
-            Shoot("89-pushed-away");
+            Shoot("96-pushed-away");
         }
 
         /// <summary>
@@ -1555,6 +1558,104 @@ namespace Pit.Tests.PlayMode
             Shoot("55-walled-location");
         }
 
+        /// <summary>
+        /// The field's lowest tall grass around the hero; then its highest, with small and large enemies around the hero, one of
+        /// them just killed, and an item among them; both at the default zoom, without the canvas. Staged as <see cref="Areas"/>.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TallGrass()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            float zoom = _game.Container.Resolve<PresentationConfig>().DefaultZoom;
+            var low = MiddleOfGrass(isHighest: false);
+            yield return StageFight(hero, grid => grid.ToWorld((int2)low));
+            yield return LookAt(zoom, low);
+            Shoot("86-tall-grass");
+
+            var high = MiddleOfGrass(isHighest: true);
+            _game.Stand(hero, _game.Container.Resolve<WatchedLocation>().Origin + high);
+            var enemies = SpawnEnemies(hero, RingOfEnemies(1.7f));
+            using var content = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            var item = Drop(hero, content.GetSingleton<ContentDatabase>().Blob.Value.Items[0].Id, 1, OnScreen(0.6f, -1.2f));
+            _restore += () =>
+            {
+                if (_game.World.EntityManager.Exists(item))
+                {
+                    _game.World.EntityManager.DestroyEntity(item);
+                }
+            };
+            yield return _game.NextTick();
+            _game.World.EntityManager.SetComponentData(enemies[0], new Health { Current = 1 });
+            _game.World.EntityManager.AddComponentData(_game.World.EntityManager.CreateEntity(), new DamageRequest { Target = enemies[0], Source = hero, Amount = 10 });
+            yield return _game.NextTick();
+            yield return LookAt(zoom, high);
+            // Its corpse lies until the picture, and the grass has given way.
+            Time.timeScale = 0f;
+            Assert.That(_game.Container.Resolve<UnitViews>().CorpseCount, Is.EqualTo(1), "a body lies");
+            Shoot("87-highest-grass");
+        }
+
+        /// <summary>The village's sown field, without the canvas.</summary>
+        [UnityTest]
+        public IEnumerator SownField()
+        {
+            yield return StartInVillage();
+            HideCanvas();
+            yield return LookAt(_game.Container.Resolve<PresentationConfig>().DefaultZoom, MiddleOfClumps(tile => tile.IsSown));
+            Shoot("88-sown-field");
+        }
+
+        /// <summary>
+        /// Villagers and characters tread the village's wheat and its highest tall grass on their way: one stands in each, at a walk
+        /// spot there, without the canvas.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator WalkersInTallGrass()
+        {
+            yield return StartInVillage();
+            HideCanvas();
+            float zoom = _game.Container.Resolve<PresentationConfig>().DefaultZoom;
+            var walkers = _game.Container.Resolve<HubWalkers>().Walkers;
+            Assert.That(walkers, Has.Count.GreaterThanOrEqualTo(2), "walkers in the village");
+            int inWheat = SpotIn(tile => tile.IsSown);
+            yield return PutAt(walkers[0], inWheat);
+            yield return LookAt(zoom, walkers[0].Position);
+            AssertStandsAt(walkers[0], inWheat);
+            Shoot("91-walker-in-wheat");
+
+            int inGrass = SpotIn(tile => !tile.IsSown);
+            yield return PutAt(walkers[1], inGrass);
+            yield return LookAt(zoom, walkers[1].Position);
+            AssertStandsAt(walkers[1], inGrass);
+            Shoot("92-walker-in-tall-grass");
+        }
+
+        /// <summary>
+        /// Aiming in the field's highest tall grass: the shot that bursts of <see cref="AimCircle"/>, then the way the hero walks
+        /// with the ring at its goal. The lines are whole and the grass stands beside them. Staged as <see cref="Areas"/>.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator MarksInTallGrass()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithBurst, "a class that starts with a shot that bursts");
+            var middle = MiddleOfGrass(isHighest: true);
+            yield return StageFight(hero, grid => grid.ToWorld((int2)middle));
+            yield return Aim(hero, BurstOf(hero), OnScreen(1.4f, 0.2f), RingOfEnemies(1.7f), isBlocked: false);
+            Shoot("89-aim-in-tall-grass");
+
+            _game.Container.Resolve<Aiming>().TryCancel();
+            _game.SetDecisions(true);
+            _game.SetEnemyDecisions(false);
+            _game.Container.Resolve<ISimCommandSender>().OrderMove(hero, _game.Container.Resolve<WatchedLocation>().Origin + middle + OnScreen(-2.6f, 0.4f));
+            var lines = _game.Container.Resolve<PathLines>();
+            yield return WaitUntil(() => lines.TryGet(hero, out _), "the hero's way is drawn");
+            Time.timeScale = 0f;
+            Shoot("90-path-in-tall-grass");
+        }
+
         /// <summary>The light wind, which no still shows, as default-NN and max-NN in screenshots/wind/ (<see cref="RecordWinds"/>).</summary>
         [UnityTest]
         public IEnumerator FieldWind()
@@ -1573,6 +1674,25 @@ namespace Pit.Tests.PlayMode
             var plants = _game.Container.Resolve<Wind>().PlantMaterial;
             yield return WaitUntil(() => plants.GetFloat("_WindStrength") == strength, "the strong wind blows");
             yield return RecordWinds("strong-");
+        }
+
+        /// <summary>The hero walking through the field's tall grass, which gives way and rises behind it, as walk-NN beside <see cref="FieldWind"/>'s frames.</summary>
+        [UnityTest]
+        public IEnumerator TallGrassWalk()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            var middle = MiddleOfGrass(isHighest: true);
+            var start = middle + OnScreen(-3f, 0f);
+            yield return StageFight(hero, grid => grid.ToWorld((int2)start));
+            TakeOrders(hero);
+            // Real time again, by which the grass rises.
+            Time.captureDeltaTime = 0f;
+            _game.SetDecisions(true);
+            _game.SetEnemyDecisions(false);
+            _game.Container.Resolve<ISimCommandSender>().OrderMove(hero, _game.Container.Resolve<WatchedLocation>().Origin + middle + OnScreen(5f, 0f));
+            Time.timeScale = 1f;
+            yield return Record("walk");
         }
 
         /// <summary>
@@ -2707,42 +2827,15 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// A setup shortcut, as the simulation's own spawns are made: one enemy for each entry, of the kind at that index of the
+        /// A setup shortcut (<see cref="GameScenes.SpawnEnemy"/>): one enemy for each entry, of the kind at that index of the
         /// content, at that offset from the unit, in the same order. The tear-down takes them away.
         /// </summary>
         private List<Entity> SpawnEnemies(Entity beside, IReadOnlyList<(int Kind, float2 Offset)> places)
         {
             var entityManager = _game.World.EntityManager;
-            using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            ref var content = ref contentQuery.GetSingleton<ContentDatabase>().Blob.Value;
-            using var allocator = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
-            using var library = entityManager.CreateEntityQuery(ComponentType.ReadWrite<ColliderLibraryEntry>());
-            var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(library.GetSingletonEntity()));
             var middle = entityManager.GetComponentData<LocalTransform>(beside).Position.xy;
             int location = entityManager.GetSharedComponent<LocationId>(beside).Index;
-            var ids = new List<ulong>();
-            using var commands = new EntityCommandBuffer(Unity.Collections.Allocator.Temp);
-            var factory = new UnitFactory(commands);
-            foreach (var (kind, offset) in places)
-            {
-                ref var enemy = ref content.Enemies[kind];
-                ulong id = allocator.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
-                factory.CreateEnemy(ref enemy, location, -1, middle + offset, id, colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies));
-                ids.Add(id);
-            }
-
-            commands.Playback(entityManager);
-            var spawned = new List<Entity>(new Entity[ids.Count]);
-            foreach (var unit in _game.Living(location))
-            {
-                int index = ids.IndexOf(entityManager.GetComponentData<PersistentId>(unit).Value);
-                if (index >= 0)
-                {
-                    spawned[index] = unit;
-                }
-            }
-
-            Assert.That(spawned, Has.None.EqualTo(Entity.Null), "every enemy asked for");
+            var spawned = new List<Entity>();
             _restore += () =>
             {
                 foreach (var unit in spawned)
@@ -2753,6 +2846,11 @@ namespace Pit.Tests.PlayMode
                     }
                 }
             };
+            foreach (var (kind, offset) in places)
+            {
+                spawned.Add(_game.SpawnEnemy(kind, location, middle + offset));
+            }
+
             return spawned;
         }
 
@@ -2876,6 +2974,12 @@ namespace Pit.Tests.PlayMode
             AssertOpenWindows(0);
             Time.timeScale = 0f;
             yield return Frames(2);
+            yield return Record(name);
+        }
+
+        /// <summary>The next frames on the screen, as far apart in real time as a GIF's, as name-NN in screenshots/wind/.</summary>
+        private IEnumerator Record(string name)
+        {
             var camera = _game.Container.Resolve<PresentationScene>().Camera;
             var wind = _game.Container.Resolve<Wind>();
             float period = (float)wind.ClockPeriod;
@@ -2930,6 +3034,108 @@ namespace Pit.Tests.PlayMode
                         Object.Destroy(picture);
                     }
                 }
+            }
+        }
+
+        /// <summary>The walk spot of the village in the highest of such tall tiles; the first by its number of equals.</summary>
+        private int SpotIn(Func<MapTile, bool> isWanted)
+        {
+            var decor = _game.PaintedMap().Decor;
+            var spots = _game.Container.Resolve<HubWalkers>().Spots;
+            int found = -1;
+            double highest = 0.0;
+            for (int spot = 0; spot < spots.Count; spot++)
+            {
+                var cell = spots.CellOf(spot);
+                if (decor.GetTile(new Vector3Int(cell.x, cell.y, 0)) is MapTile { Clumps: { Length: > 0 } } tile && isWanted(tile))
+                {
+                    double height = tile.Clumps.Average(clump => clump.rect.height);
+                    if (height > highest)
+                    {
+                        found = spot;
+                        highest = height;
+                    }
+                }
+            }
+
+            Assert.That(found, Is.GreaterThanOrEqualTo(0), "a walk spot in such a patch");
+            return found;
+        }
+
+        /// <summary>A setup shortcut: a walker arrives at a walk spot at once, without the walk there, and stands until well after its picture.</summary>
+        private IEnumerator PutAt(Walker walker, int spot)
+        {
+            walker.Position = _game.Container.Resolve<HubWalkers>().Spots.CenterOf(spot);
+            walker.Target = spot;
+            yield return WaitUntil(() => walker.Target < 0, "the walker arrives");
+            walker.IdleLeft = 2f * WaitSeconds;
+        }
+
+        private void AssertStandsAt(Walker walker, int spot)
+        {
+            Assert.That(walker.Spot, Is.EqualTo(spot), "the walker is at the spot");
+            Assert.That(walker.Target, Is.LessThan(0), "and stands");
+        }
+
+        /// <summary>The middle, as a local position, of the watched map's largest patch of tall grass of the lowest or the highest kind.</summary>
+        private float2 MiddleOfGrass(bool isHighest)
+        {
+            var decor = _game.PaintedMap().Decor;
+            var used = new TileBase[decor.GetUsedTilesCount()];
+            decor.GetUsedTilesNonAlloc(used);
+            var kinds = used.OfType<MapTile>().Where(tile => tile.Clumps.Length > 0 && !tile.IsSown).OrderBy(tile => tile.Clumps.Average(clump => clump.rect.height)).ToList();
+            Assert.That(kinds, Is.Not.Empty, "tall grass on the map");
+            var kind = isHighest ? kinds[^1] : kinds[0];
+            return MiddleOfClumps(tile => tile == kind);
+        }
+
+        /// <summary>The middle of the cell with the widest square of such tall tiles around it that nothing blocks; the first by row of equals.</summary>
+        private float2 MiddleOfClumps(Func<MapTile, bool> isWanted)
+        {
+            var map = _game.PaintedMap();
+            var cells = new HashSet<int2>();
+            foreach (var cell in map.Decor.cellBounds.allPositionsWithin)
+            {
+                if (map.Decor.GetTile(cell) is MapTile { Clumps: { Length: > 0 } } tile && isWanted(tile) && !map.Walls.HasTile(cell))
+                {
+                    cells.Add(new int2(cell.x, cell.y));
+                }
+            }
+
+            Assert.That(cells, Is.Not.Empty, "such a patch on the map");
+            int widest = -1;
+            var middle = int2.zero;
+            foreach (var cell in cells)
+            {
+                int around = 0;
+                while (IsWhole(cell, around + 1))
+                {
+                    around++;
+                }
+
+                if (around > widest)
+                {
+                    widest = around;
+                    middle = cell;
+                }
+            }
+
+            return (float2)middle + 0.5f;
+
+            bool IsWhole(int2 cell, int reach)
+            {
+                for (int y = -reach; y <= reach; y++)
+                {
+                    for (int x = -reach; x <= reach; x++)
+                    {
+                        if (!cells.Contains(cell + new int2(x, y)))
+                        {
+                            return false;
+                        }
+                    }
+                }
+
+                return true;
             }
         }
 

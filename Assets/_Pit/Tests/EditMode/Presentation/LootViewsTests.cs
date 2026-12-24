@@ -64,6 +64,7 @@ namespace Pit.Tests.Presentation
             Assert.That(IconAt(tailPlace).sprite, Is.SameAs(IconOf(Tail)));
             Assert.That(book.color, Is.EqualTo(Color.white), "in its own colors, whatever its rarity");
             Assert.That(book.sortingLayerName, Is.EqualTo(_rig.Config.GroundLayer));
+            Assert.That(book.sharedMaterial, Is.SameAs(_rig.Config.MarkMaterial), "seen in tall grass");
             AssertLootSize(book);
         }
 

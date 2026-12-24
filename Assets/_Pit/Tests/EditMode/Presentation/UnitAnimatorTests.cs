@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
-using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Tests.Support;
 using UnityEngine;
@@ -23,7 +22,7 @@ namespace Pit.Tests.Presentation
         public void CreateRig()
         {
             _rig = new PresentationRig();
-            _factory = new UnitViewFactory(_rig.Scene, _rig.Config, new IsoProjection(_rig.Scene), _rig.SortedSpriteMaterial);
+            _factory = _rig.CreateUnitViewFactory();
             _animator = new UnitAnimator(_rig.Config, _rig.Layers);
         }
 

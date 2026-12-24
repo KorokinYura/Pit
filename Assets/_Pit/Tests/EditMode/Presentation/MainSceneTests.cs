@@ -482,6 +482,25 @@ namespace Pit.Tests.Presentation
             Assert.That(config.AimClickGuard, Is.InRange(0.2f, 0.4f), "as long as a double click, too short to be in the way");
         }
 
+        /// <summary>What lies on the ground has the shader the tall grass leaves out, which needs a depth buffer.</summary>
+        [Test]
+        public void MarkMaterial_CutsTheTallGrass()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            Assert.That(config.MarkMaterial, Is.Not.Null);
+            Assert.That(config.MarkMaterial.shader.name, Is.EqualTo(PresentationRig.MarkShader));
+            Assert.That(config.MarkLineMaterial, Is.Not.Null.And.Not.SameAs(config.MarkMaterial), "a mesh would get the texture of the sprite before it");
+            Assert.That(config.MarkLineMaterial.shader.name, Is.EqualTo(PresentationRig.MarkShader));
+            Assert.That(config.AimFillMaterial, Is.Not.Null);
+            Assert.That(config.AimFillMaterial.shader.name, Is.EqualTo(PresentationRig.UnlitShader), "the ground an aimed skill would hit cuts nothing");
+            Assert.That(config.GroundAreaMaterial, Is.Not.Null);
+            Assert.That(config.GroundAreaMaterial.shader.name, Is.EqualTo(PresentationRig.GroundAreaShader));
+            Assert.That(config.GroundAreaMaterial.GetFloat("_Cut"), Is.GreaterThan(0.22f).And.LessThan(0.38f), "between the alphas of the taunt wave's inner band and of its edge in the last frame");
+            var renderer = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Settings/Renderer2D.asset");
+            using var asset = new SerializedObject(renderer);
+            Assert.That(asset.FindProperty("m_UseDepthStencilBuffer").boolValue, Is.True, "Depth/Stencil Buffer");
+        }
+
         /// <summary>The shipped outline of the body a click would raise: yellow and thin, its name just over the body.</summary>
         [Test]
         public void RaiseLook_FilledIn()
@@ -496,9 +515,9 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The shipped path look is the art manifest's pathLine (art px at 64 per unit), drawn with an unlit sprite material,
-        /// and its goal ring is the manifest's path_goal, imported as a map sprite: 64 pixels per unit, point filter, no
-        /// compression, no mipmaps, its pivot on the ring's center.
+        /// The shipped path look is the art manifest's pathLine (art px at 64 per unit), and its goal ring is the manifest's
+        /// path_goal, imported as a map sprite: 64 pixels per unit, point filter, no compression, no mipmaps, its pivot on the
+        /// ring's center.
         /// </summary>
         [Test]
         public void PathLook_MatchesManifestPathLine_GoalSpriteImported()
@@ -516,8 +535,6 @@ namespace Pit.Tests.Presentation
             Assert.That((Color32)config.PathColor, Is.EqualTo(ManifestColor(line["color"]!)), "color");
             Assert.That((Color32)config.PathSelectedColor, Is.EqualTo(ManifestColor(line["selectedColor"]!)), "selected color");
             Assert.That((Color32)config.PathShadowColor, Is.EqualTo(ManifestColor(line["shadowColor"]!)), "shadow color");
-            Assert.That(config.PathMaterial, Is.Not.Null);
-            Assert.That(config.PathMaterial.shader.name, Is.EqualTo(PresentationRig.PathShader), "an unlit sprite material");
 
             var goal = manifest["mapSprites"]!["path_goal"]!;
             string goalPath = "Assets/_Pit/Art/" + (string)goal["file"]!;
@@ -586,7 +603,7 @@ namespace Pit.Tests.Presentation
 
             Assert.That(last, Is.EqualTo(1f).Within(1e-4f));
             Assert.That(config.EdgeShadeMaterial, Is.Not.Null);
-            Assert.That(config.EdgeShadeMaterial.shader.name, Is.EqualTo(PresentationRig.PathShader), "unlit, blended by alpha, in the mesh's own colors");
+            Assert.That(config.EdgeShadeMaterial.shader.name, Is.EqualTo(PresentationRig.UnlitShader), "unlit, blended by alpha, in the mesh's own colors");
             Assert.That(config.EdgeShadeMaterial.color, Is.EqualTo(Color.white), "and nothing but those");
         }
 

@@ -29,7 +29,7 @@ namespace Pit.Tests.Presentation
         public void CreateRig()
         {
             _rig = new PresentationRig();
-            _factory = new UnitViewFactory(_rig.Scene, _rig.Config, new IsoProjection(_rig.Scene), _rig.SortedSpriteMaterial);
+            _factory = _rig.CreateUnitViewFactory();
             _outline = new UnitOutline(_rig.Scene, _rig.Config, _rig.Destroyer);
         }
 
