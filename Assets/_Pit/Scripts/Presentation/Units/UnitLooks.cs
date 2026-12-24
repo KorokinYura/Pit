@@ -16,7 +16,6 @@ namespace Pit.Presentation.Units
     public sealed class UnitLooks
     {
         private readonly ContentAssetIndex _assets;
-        private readonly PresentationConfig _config;
         private readonly Dictionary<ContentId, BodyLook> _classes = new Dictionary<ContentId, BodyLook>();
         private readonly Dictionary<ContentId, BodyLook> _enemies = new Dictionary<ContentId, BodyLook>();
         private readonly Dictionary<ContentId, Color> _skins = new Dictionary<ContentId, Color>();
@@ -29,12 +28,12 @@ namespace Pit.Presentation.Units
         public UnitLooks(ContentAssetIndex assets, PresentationConfig config)
         {
             _assets = assets;
-            _config = config;
+            Fallback = config.FallbackLook;
             CheckFallback();
         }
 
-        /// <summary>The look of a unit that is neither a character nor an enemy.</summary>
-        public BodyLook Fallback => _config.FallbackLook;
+        /// <summary>The look of a unit that is neither a character nor an enemy: the config's, without a broken shooting or casting clip.</summary>
+        public BodyLook Fallback { get; private set; }
 
         public BodyLook ForClass(ContentId id)
         {
@@ -132,6 +131,9 @@ namespace Pit.Presentation.Units
             {
                 Debug.LogError($"PresentationConfig.FallbackLook has incomplete clips ({string.Join(", ", incomplete)}): no frames, a missing frame, or the hit frame outside the attack clip. Units drawn with them will fail.");
             }
+
+            // Its own stand-in, so nothing is replaced: this only leaves out a broken shooting or casting clip.
+            Fallback = Complete(fallback, "PresentationConfig.FallbackLook");
         }
 
         private void AddIfIncomplete(List<string> incomplete, string name, SpriteClip? clip)

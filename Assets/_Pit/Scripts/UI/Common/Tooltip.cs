@@ -223,7 +223,10 @@ namespace Pit.UI.Common
             return _text.Clear().Append(text);
         }
 
-        /// <summary>Above the rect it must not cover; without room there, below it, as ShowAt turns, so it never covers it.</summary>
+        /// <summary>
+        /// Above the rect it must not cover; without room there, below it, as ShowAt turns. Without room on either side it covers
+        /// the rect all the same: <see cref="Place"/> keeps it whole on the canvas.
+        /// </summary>
         private void PlaceOver(RectTransform hovered, RectTransform over)
         {
             float height = ((RectTransform)transform).rect.height;

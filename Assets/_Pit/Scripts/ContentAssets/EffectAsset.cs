@@ -21,7 +21,8 @@ namespace Pit.ContentAssets
         public Sprite? Mark;
         [Tooltip("A sign that moves, in place of a still one: loops over the head as long as the effect is held, placed and chosen as Mark is. An effect has one of the two at most. Empty: none. Presentation only.")]
         public SpriteClip MarkClip = new SpriteClip();
-        [Tooltip("Multiplies the colors of the body and gear of every unit that holds the effect; of several effects with one the oldest's shows (a buff that replaced one of its group counts as old as that one); a stun's has no precedence. White: none. Presentation only.")]
+        [Tooltip("Multiplies the colors of the body and gear of every unit that holds the effect; of several effects with one the oldest's shows (a buff that replaced one of its group counts as old as that one); a stun's has no precedence. A channel above 1 brightens, so that a tint need not darken. White: none. Presentation only.")]
+        [ColorUsage(false, true)]
         public Color HolderTint = Color.white;
         [Header("Rules")]
         public bool IsDebuff;

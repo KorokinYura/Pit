@@ -76,6 +76,8 @@ namespace Pit.Tests.PlayMode
         private const float BlowSeconds = 0.04f;
         // Where an area's own clip shows best, with the stars of those it hits.
         private const float AreaSeconds = 0.08f;
+        // Into a bleeding's clip: drops still fall, the first are on the ground.
+        private const float DripSeconds = 0.37f;
         // Longer than any effect or number lives.
         private const float ClearSeconds = 1.2f;
         // Into a rise: half up, the light still over the body.
@@ -1118,7 +1120,7 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The tooltip of the content's first taunt in the skills window of the hero as a character of the first class that can
-        /// learn it: the window lists only its class's skills. The hero is put back after.
+        /// learn it: a skill not known is listed only for a class that teaches it. The hero is put back after.
         /// </summary>
         [UnityTest]
         public IEnumerator TauntSkillTip()
@@ -1197,8 +1199,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Beside the hero one enemy with the content's first effect that drips at each of its hits, in the moment of one, and one
-        /// with the first effect that tints its holder; staged as <see cref="ArcherInFullDraw"/>.
+        /// Beside the hero one enemy with the content's first effect that drips at each of its hits, the drops of one falling, and
+        /// one with the first effect that tints its holder; staged as <see cref="ArcherInFullDraw"/>.
         /// </summary>
         [UnityTest]
         public IEnumerator BleedingAndFrozen()
@@ -1227,7 +1229,7 @@ namespace Pit.Tests.PlayMode
                 yield return _game.NextTick();
             }
 
-            yield return Step(BlowSeconds);
+            yield return Step(DripSeconds);
             Assert.That(IsDrawn(drops), Is.True, "the blood");
             Assert.That(_game.Container.Resolve<UnitViews>().TryGetView(enemies[1], out var view), Is.True, "the frozen one is drawn");
             Assert.That(view!.HolderTint, Is.EqualTo(assets.HolderTint(frost)), "the frost's color");
@@ -1260,6 +1262,52 @@ namespace Pit.Tests.PlayMode
             yield return StageFight(hero);
             yield return LandBurst(hero, new Swing { SkillId = BurstOf(hero) });
             Shoot("59-mage-fireball");
+        }
+
+        /// <summary>
+        /// The hero of <see cref="ArcherInFullDraw"/>: the content's first area for a physical bow that no projectile brings (Rain of
+        /// arrows, Plan 07 M1), its hits just landed; whether the drawn arrows land with them is for the eye. Staged as
+        /// <see cref="Burst"/>. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator RainOfArrows()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            BecomeArcher(hero);
+            yield return StageFight(hero);
+            yield return LandBurst(hero, new Swing { SkillId = FirstSkill(IsBowRain, "an area for a physical bow without a projectile") });
+            Shoot("101-rain-of-arrows");
+        }
+
+        /// <summary>
+        /// The hero as a character of the content's first class that can learn a shot of an area of its own (the arcane archer's
+        /// Bursting arrow, Plan 07 M1), the shot just landed; staged as <see cref="Burst"/>. The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator BurstingArrow()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, LearnsBurst, "a class that can learn a shot that bursts");
+            yield return StageFight(hero);
+            yield return LandBurst(hero, new Swing { SkillId = BurstOf(hero) });
+            Shoot("102-bursting-arrow");
+        }
+
+        /// <summary>
+        /// The hero of <see cref="ArcherInFullDraw"/>: in the skills window the tooltip of its shot that leaves damage over time
+        /// (Serrated arrow, Plan 07 M1). The hero is put back after.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator SerratedArrowTip()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            BecomeArcher(hero);
+            var shot = OverTimeShotOf(hero);
+            yield return OpenSkills(hero);
+            yield return ShootSkillTip(ShownSkills(), shot, "of physical attack per second", "103-serrated-arrow-tip");
         }
 
         /// <summary>
@@ -2612,6 +2660,19 @@ namespace Pit.Tests.PlayMode
             return false;
         }
 
+        private bool LearnsBurst(ref ContentBlob content, ref ClassBlob characterClass)
+        {
+            for (int i = 0; i < characterClass.Learnable.Length; i++)
+            {
+                if (IsBurst(ref content, characterClass.Learnable[i].SkillId))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private bool StartsWithAllyHeal(ref ContentBlob content, ref ClassBlob characterClass)
         {
             for (int i = 0; i < characterClass.SkillIds.Length; i++)
@@ -2739,6 +2800,26 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.Fail("the hero knows a shot that bursts");
+            return default;
+        }
+
+        /// <summary>The first shot the hero knows whose effect deals damage over time.</summary>
+        private ContentId OverTimeShotOf(Entity hero)
+        {
+            var entityManager = _game.World.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            foreach (var known in entityManager.GetBuffer<KnownSkill>(hero, true))
+            {
+                ref var skill = ref content.Skills[content.FindSkill(known.SkillId)];
+                int effect = content.FindEffect(skill.EffectId);
+                if (skill.IsShot && effect >= 0 && content.Effects[effect].HasHits)
+                {
+                    return known.SkillId;
+                }
+            }
+
+            Assert.Fail("the hero knows a shot that leaves damage over time");
             return default;
         }
 
@@ -3624,7 +3705,7 @@ namespace Pit.Tests.PlayMode
             yield return Step(AreaSeconds);
         }
 
-        /// <summary>The user's shot lands on an enemy to its right with others around it, and its burst is drawn.</summary>
+        /// <summary>The user's shot, or its area without one, lands on an enemy to its right with others around it, and its clip is drawn.</summary>
         private IEnumerator LandBurst(Entity user, Swing swing)
         {
             var middle = OnScreen(2.2f, 0f);
@@ -3728,6 +3809,12 @@ namespace Pit.Tests.PlayMode
         private bool PushesAround(ref SkillBlob skill)
         {
             return skill.Target == SkillTarget.EnemiesAround && skill.PushDistance > 0f;
+        }
+
+        /// <summary>For a physical bow, an area around its target that lands at the impact.</summary>
+        private bool IsBowRain(ref SkillBlob skill)
+        {
+            return skill.Weapons == WeaponType.PhysicalBow && skill.Target == SkillTarget.Enemy && !skill.IsShot && skill.AreaRadius > 0f;
         }
 
         /// <summary>The content's first stun, and the kinds of enemies, by their index, that it lands on.</summary>

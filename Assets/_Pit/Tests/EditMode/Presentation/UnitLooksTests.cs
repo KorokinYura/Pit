@@ -160,6 +160,34 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>The fallback look's broken shooting and casting clips are left out as any look's are; the rest of it stands in for the others.</summary>
+        [Test]
+        public void FallbackBrokenShootAndCast_LeftOut_Logged()
+        {
+            using var rig = new PresentationRig();
+            var config = ScriptableObject.CreateInstance<PresentationConfig>();
+            try
+            {
+                var broken = rig.CreateShootingLook();
+                broken.Shoot.Frames[1] = null!;
+                broken.CastHitFrame = broken.Cast.Frames.Length;
+                config.FallbackLook = broken;
+                LogAssert.Expect(LogType.Warning, new Regex("FallbackLook.*Shoot.*Cast"));
+
+                var looks = new UnitLooks(rig.Assets, config);
+
+                Assert.That(looks.Fallback.Shoot.Frames, Is.Empty);
+                Assert.That(looks.Fallback.Cast.Frames, Is.Empty);
+                Assert.That(looks.Fallback.Attack, Is.SameAs(broken.Attack), "it strikes with its own clip");
+                Assert.That(looks.Fallback.Idle, Is.SameAs(broken.Idle));
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                Object.DestroyImmediate(config);
+            }
+        }
+
         /// <summary>An unknown skin tone leaves the body's tint alone, logged once per id.</summary>
         [Test]
         public void TintOf_UnknownSkinTone_LookTint_WarnsOnce()

@@ -101,11 +101,13 @@ namespace Pit.Tests.Content
         [Test]
         public void DamageOverTime_NamesItsOwnClip()
         {
+            bool Hits(EffectAsset effect) => effect.HitAttackPercent > 0 || effect.HitMagicAttackPercent > 0;
+
             var effects = new ShippedContent().LoadCatalog().Assets.OfType<EffectAsset>().ToList();
-            Assert.That(effects.Where(effect => effect.TickClip.Frames.Length > 0), Is.EquivalentTo(effects.Where(effect => effect.HitAttackPercent > 0 || effect.HitMagicAttackPercent > 0)));
+            Assert.That(effects.Where(effect => effect.TickClip.Frames.Length > 0), Is.EquivalentTo(effects.Where(Hits)));
             AssertPlays(effects.Single(effect => effect.name == "poison").TickClip, "poison");
             AssertPlays(effects.Single(effect => effect.name == "bleeding").TickClip, "bleeding");
-            foreach (var effect in effects.Where(effect => effect.HitAttackPercent > 0 || effect.HitMagicAttackPercent > 0))
+            foreach (var effect in effects.Where(Hits))
             {
                 Assert.That(effect.TickClip.IsComplete, Is.True, effect.name);
             }
