@@ -160,6 +160,7 @@ Found by the whole-`main` review of 2026-12-19 (`2026-12-19-main-review-fixes.md
 - `DismantlePage` fixes a line's crystals when the line is listed, so they go stale if the content changes while it is listed (an editor re-bake only).
 - The quests and settings windows over the drawn field are not timed: the village sets time them over the hub view, the group panel's sets open neither.
 - No stress crowd has quests taken, so `QuestProgressSystem`'s work and its early-out are not loaded by the tick tests.
+- `VillageTests`' other sets assert "the field kept fighting" by the living units of any side, so they pass with a dead hero: `HasLivingMember` would say it, with `GameScenes.RestoreHealth` before each set. `ScreenshotTour.HealWatchedGroup` can go through `RestoreHealth` too (Plan 07 M1).
 - No test ties a real `SaveSession` load to the readers that wait for it (`RosterReader`, `BottomBarReader`): their tests finish `LoadStatus` by hand.
 
 ### Tech debt from the Agent tooling plan
