@@ -4,7 +4,6 @@ using Pit.Presentation;
 using Pit.Presentation.Map;
 using Unity.Collections;
 using Unity.Jobs;
-using Unity.Mathematics;
 using UnityEngine;
 
 namespace Pit.Tests.PlayMode

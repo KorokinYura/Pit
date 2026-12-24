@@ -13,14 +13,14 @@ namespace Pit.Presentation.Map
     internal sealed class PressBuffers : IDisposable
     {
         /// <summary>
-        /// The numbers a buffer holds (the shader's PRESS_NUMBERS), 256 KB: almost three times the 23,331 measured in a brawl of 50 among
-        /// 250 units, 235 items and 10 bodies in the field's third meadow at the farthest zoom (2026-12-24, with four numbers a stamp in a bin; now they are
-        /// <see cref="BinStamps.PlaceNumbers"/>).
+        /// The numbers a buffer holds (the shader's PRESS_NUMBERS), 256 KB: almost four times the 16,508 measured in a brawl of 50
+        /// among 250 units, 235 items and 10 bodies in the field's third meadow at the farthest zoom (2026-12-24).
         /// </summary>
         public const int MostNumbers = 1 << 16;
 
         // Unity leaves it to the writer not to write what the graphics card still reads (UsageFlags.LockBufferForWrite): more
-        // buffers than frames under way, taken in turn.
+        // buffers than frames under way, taken in turn, one a frame (two when a new map shows a meadow at once). Were one still
+        // read all the same, the shader's limits make it a wrong dent for a frame.
         private const int Frames = 4;
 
         private readonly int _stampsId = Shader.PropertyToID("_PressStamps");

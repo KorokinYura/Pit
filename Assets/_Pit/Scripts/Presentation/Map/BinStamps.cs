@@ -8,7 +8,7 @@ namespace Pit.Presentation.Map
 {
     /// <summary>
     /// Packs the stamps for the vertex shader (Plant.shader's PressAt reads them), sorted into the window's bins: first the
-    /// window itself (<see cref="HeaderNumbers"/>), so the stamps are never read with another one's bins; then the number each bin's
+    /// window itself (<see cref="HeaderNumbers"/>), so one upload carries it with the stamps; then the number each bin's
     /// stamps start at, row by row, and where the last one's end; then <see cref="PlaceNumbers"/> numbers for each stamp in each bin
     /// it touches. When the buffer can't hold all, the stamps farthest from the middle of the screen are left out; of a bin's stamps
     /// the shader leaves out those past <see cref="MostInBin"/>.

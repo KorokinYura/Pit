@@ -103,6 +103,17 @@ From M1 (2026-12-24, `2026-12-24-drawing-speed.md`): what its milestone review f
 - The brawl's "units flash" floor (`WallDenseFieldTests`, `BrawlFewestReacting`) takes the lowest count over all measured frames, so one stall of about 0.3 s turns it red (it happened in two runs on a busy PC). Leave out the frames with more than one tick, or print the worst frame's ticks.
 - **[builder]** Proposed, Yura decides: move the rendered frame ceilings to the built game, since the harness's frames are about twice as long and its brawl is close to its ceiling (`measurements.md`, the drawing worst case). The cost: a build of a few minutes for each run, Yura's PC, every ceiling set anew, and no comparison with the older entries.
 
+### Tech debt from the Living world M2 review
+
+Found by the whole-PR review (2026-12-24), none of it wrong today:
+
+- **What the screen shows at the end of this frame** is worked out in two places, `GrassPress.NextScreen` (counts the next zoom and the camera's way) and `MeadowStrips.Sync` (takes the present screen). One method of one class should answer it before a third user comes, M3's water at the latest.
+- **The entry's margin:** the switch into the field keeps under `EntryCeilingMs` (150 ms) at the field's entry, but with the group in the meadow around (64, 84) at `MaxZoom` it takes 10 ms more than before the meadows, 147.6 ms on average and once 162.4 (2026-12-24, `measurements.md`), and no test enters there. The built game takes about half as long. M3 needs this margin for its ponds: plan it with a budget.
+- **`VillageTests` hardly sees the village's grass:** its picture looks over (31, 28), the meadow and the wheat lie at or past the screen's edge. A stop over them, or a printed count of strips, would tell.
+- **The grass's vertex stage asks for the press eight times a clump** (two ends for each of four corners), each time over the whole bin. Nothing to do while the graphics card has room; a dense pack in one meadow is the worst case.
+- **A sped-up game leaves a longer trail in the grass,** since it rises in real time: at the debug panel's 8x, 250 walkers may pass the press buffer, which then drops the farthest stamps and sorts all of them at every step. It matters only if players ever get a speed button.
+- **The graphics card hung once, and the cause is not proven:** on 2026-12-24 at 05:35:51 a run of the screenshot tour lost the card (D3D12 `887a0006`, nvlddmkm 153, LiveKernelEvent 141), after the pictures of `TallGrassWalk` and before the first one of `TauntedPack`. The same stops passed before and since. The one place in Pit's shaders where a wrong number could keep the card busy, the loop over a blade's stamps in `Plant.shader`, had no limit; it has one since, and the press buffer carries its own grid. If the card hangs again, that loop is not the cause: keep the log and Unity's `crash.dmp`, and note what else ran.
+
 ### Tech debt from the Plan 03 review
 
 Found by the whole-`main` review of Plan 03 and deferred; each is small, best done when the code around it changes.
