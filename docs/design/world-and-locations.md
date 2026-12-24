@@ -31,15 +31,15 @@ Built in the simulation; no map has it yet (see Planned: water).
 
 - A water tile is a ground tile of one of three depths: deep, shallow, or covered (the water under a bridge or a jetty). **[builder]**
 - **Deep water** can't be walked on, but shots fly over it. **[Yura]** **[builder]** Paths go around it, a pushed body stops at it as at a wall, a charge is not started across it and stops at the shore when its target gets behind it on the way, and attack and aggro ranges cross it as they cross walls. So does the pickup radius: loot that near is picked up across it, while a character walks only to loot it has a way to. An archer may shoot an enemy while it goes round. **[Yura, 2026-12-24]**
+- **[builder]** An enemy goes round it to its target. While it walks after one it holds by the usual rules (it sees it in its aggro range, answers its hit, or is taunted by it) and deep water lies on the straight line between them, it remembers that target, and keeps after it for `WaterChaseTicks` (config, `DecisionRules`) from the last such moment, though the way round leads it out of its aggro range or takes longer than a hit is answered for. So it gets to whoever stands on the other shore, and gives up on one who walks off, only later than without water; otherwise it would give up halfway round and turn back again and again. A clear line, or remembering alone, does not lengthen the time. It ends earlier when a skill reaches the target, another target comes first (see combat), the target falls or leaves, or no way is left.
+- A place on deep water can be aimed at. **[Yura, 2026-12-24]** Past the reach the character walks to a shore it reaches the place from; a click on deep water without a skill walks to the nearest shore (see interface and graphics, Controls).
 - **Shallow water** is walked through **[Yura]**, **[builder]** at the usual speed: it is only a look. Covered water is walked on like any ground. Zones, the entry and walk spots may lie on both.
 - **[builder]** A wall, tree or rock standing in deep water makes its cell the wall's, so it stops shots too.
 
 ### Planned: water **[Yura, 2026-12-22]**
 
 - Maps may have water: ponds, two on the field and one in the village by the mill with a jetty, which the village's walkers go out on, and on the field a stream with a bridge in one place and shallow water to wade through in another. **[Yura, 2026-12-24]** **[builder]** The bridge is on the road and as wide as it; two fords, one on each side, so the way round stays short.
-- **[builder]** An enemy that set out after a character with deep water between them keeps it until it gets there, also once the water is behind it, or until no way is left; otherwise it would give up halfway round and turn back again and again.
 - Steps in shallow water splash. **[Yura]**
-- A place on deep water can be aimed at. Within reach that works already; one past the reach makes the character walk up to it (see interface and graphics, Controls). **[Yura, 2026-12-24]** **[builder]** With no shore from which it is in reach: "No way there.". A click on deep water without a skill walks to the nearest shore.
 - How it looks: interface and graphics, Planned: water.
 
 ### Map edges **[Yura, 2026-12-21]**

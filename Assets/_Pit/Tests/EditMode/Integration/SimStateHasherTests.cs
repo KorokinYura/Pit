@@ -1,5 +1,6 @@
 using System;
 using NUnit.Framework;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Effects;
@@ -106,6 +107,17 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(rat, new LastAttacker { Unit = hero, Tick = 7 }));
         }
 
+        [Test]
+        public void RoundWaterTarget_ChangesHash()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            var rat = sim.TickUntilEnemyIn("field");
+
+            AssertChangesHash(sim, "unit", () => sim.EntityManager.SetComponentData(rat, new RoundWaterTarget { Unit = hero }));
+            AssertChangesHash(sim, "tick", () => sim.EntityManager.SetComponentData(rat, new RoundWaterTarget { Unit = hero, Tick = 7 }));
+        }
+
         /// <summary>What the interface's commands touch: a group's order and location, control, the basic attack setting, the skill bar and the manual order.</summary>
         [Test]
         public void Hash_ChangesWith_GroupOrder_Control_SkillBar_ManualOrder()
@@ -138,6 +150,8 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "waiting aim place", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Place = new float2(1f, 2f)));
             AssertChangesHash(sim, "waiting use's walk", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseWalk = UseWalk.Walking));
             AssertChangesHash(sim, "waiting use's blocked way", () => EditOrder(sim, hero, (ref ManualOrder order) => order.IsWayBlocked = true));
+            AssertChangesHash(sim, "waiting use has a stand", () => EditOrder(sim, hero, (ref ManualOrder order) => order.HasUseStand = true));
+            AssertChangesHash(sim, "waiting use's stand", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseStand = new float2(1f, 2f)));
         }
 
         /// <summary>

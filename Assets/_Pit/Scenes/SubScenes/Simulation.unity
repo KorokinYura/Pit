@@ -201,6 +201,7 @@ MonoBehaviour:
   StuckDistance: 0.05
   ReturnHomeDistance: 0.2
   RetaliationTicks: 50
+  WaterChaseTicks: 120
   DefaultSearchRadius: 12
   MinSearchRadius: 5
   MaxSearchRadius: 20

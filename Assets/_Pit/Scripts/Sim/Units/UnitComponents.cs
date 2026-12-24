@@ -34,6 +34,11 @@ namespace Pit.Sim.Units
     {
     }
 
+    /// <summary>
+    /// When a skill the unit has used is ready again; at most one entry a skill. Eight lie in the chunk, half of the default, for
+    /// the chunk budget: an enemy has fewer skills, a character that used more keeps them outside the chunk.
+    /// </summary>
+    [InternalBufferCapacity(8)]
     public struct SkillCooldown : IBufferElementData
     {
         public ContentId SkillId;

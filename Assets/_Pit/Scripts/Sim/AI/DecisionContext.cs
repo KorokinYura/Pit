@@ -267,6 +267,8 @@ namespace Pit.Sim.AI
             order.UseAim = default;
             order.UseWalk = default;
             order.IsWayBlocked = false;
+            order.HasUseStand = false;
+            order.UseStand = default;
             ManualOrders[character] = order;
         }
 

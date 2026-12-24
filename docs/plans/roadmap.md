@@ -114,6 +114,11 @@ Found by the whole-PR review (2026-12-24), none of it wrong today:
 - **A sped-up game leaves a longer trail in the grass,** since it rises in real time: at the debug panel's 8x, 250 walkers may pass the press buffer, which then drops the farthest stamps and sorts all of them at every step. It matters only if players ever get a speed button.
 - **The graphics card hung once, and the cause is not proven:** on 2026-12-24 at 05:35:51 a run of the screenshot tour lost the card (D3D12 `887a0006`, nvlddmkm 153, LiveKernelEvent 141), after the pictures of `TallGrassWalk` and before the first one of `TauntedPack`. The same stops passed before and since. The one place in Pit's shaders where a wrong number could keep the card busy, the loop over a blade's stamps in `Plant.shader`, had no limit; it has one since, and the press buffer carries its own grid. If the card hangs again, that loop is not the cause: keep the log and Unity's `crash.dmp`, and note what else ran.
 
+### Tech debt from the Living world M3 (water)
+
+- **A named unit across deep water is walked to all the way round:** a use by hand on an enemy or a member of the group, an attack order and an archer's basic attack follow the path to the unit until the reach and the line allow it, though a step to the character's own shore may be enough. Only a use at a place picks a shore cell (`ManualOrders.TryFindStand`); a unit moves, so its cell would have to be picked again and again.
+- **A character on autobattle has the loop that enemies had:** it sees an enemy across the water, sets out round it, loses it from its aggro range halfway and turns back. Enemies remember such a target (`RoundWaterTarget`); characters don't.
+
 ### Tech debt from the Plan 03 review
 
 Found by the whole-`main` review of Plan 03 and deferred; each is small, best done when the code around it changes.

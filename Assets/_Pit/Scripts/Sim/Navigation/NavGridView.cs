@@ -59,6 +59,82 @@ namespace Pit.Sim.Navigation
             return regions[from.y * Size.x + from.x] == regions[to.y * Size.x + to.x];
         }
 
+        /// <summary>
+        /// Whether the straight line between two places on the map crosses a cell of deep water, their own cells included. It
+        /// walks the cells of the line and stops at the first one: no ray, about a read a cell.
+        /// </summary>
+        public bool IsDeepWaterBetween(float2 from, float2 to)
+        {
+            var start = from - _origin;
+            var way = to - from;
+            var cell = ToCell(from);
+            var end = ToCell(to);
+            var step = (int2)math.sign(way);
+            var cellLength = 1f / math.abs(way);
+            // The share of the line at which it enters the next column, and the next row.
+            var next = math.select(start - cell, cell + 1 - start, way > 0f) * cellLength;
+            while (!IsDeepWater(cell))
+            {
+                if (math.all(cell == end))
+                {
+                    return false;
+                }
+
+                // An axis that has arrived never steps on, so rounding can't lead past the end.
+                bool isColumnNext = cell.x != end.x && (cell.y == end.y || next.x < next.y);
+                if (isColumnNext)
+                {
+                    cell.x += step.x;
+                    next.x += cellLength.x;
+                }
+                else
+                {
+                    cell.y += step.y;
+                    next.y += cellLength.y;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// The cell a path leads to from <paramref name="from"/> (<see cref="AreConnected"/>) whose center is the nearest to the
+        /// place: rings of growing Chebyshev radius around the place's cell, until no farther ring can hold a nearer one; of
+        /// equally near ones the first, row-major inside a ring. False when <paramref name="from"/> is blocked.
+        /// </summary>
+        public bool TryFindConnectedCellNear(int2 from, float2 place, out int2 cell)
+        {
+            cell = default;
+            if (!IsWalkable(from))
+            {
+                return false;
+            }
+
+            var middle = ToCell(place);
+            float nearest = float.MaxValue;
+            int maxRadius = math.cmax(Size) + math.cmax(math.abs(middle));
+            // The centers of a ring are at least its radius less half a cell away from the place.
+            for (int radius = 0; radius <= maxRadius && radius - 0.5f <= nearest; radius++)
+            {
+                for (int y = middle.y - radius; y <= middle.y + radius; y++)
+                {
+                    bool isWholeRow = math.abs(y - middle.y) == radius;
+                    for (int x = middle.x - radius; x <= middle.x + radius; x += isWholeRow ? 1 : 2 * radius)
+                    {
+                        var candidate = new int2(x, y);
+                        float distance = math.distance(ToWorld(candidate), place);
+                        if (distance < nearest && AreConnected(from, candidate))
+                        {
+                            nearest = distance;
+                            cell = candidate;
+                        }
+                    }
+                }
+            }
+
+            return nearest < float.MaxValue;
+        }
+
         public int2 ToCell(float2 worldPosition)
         {
             return (int2)math.floor(worldPosition - _origin);

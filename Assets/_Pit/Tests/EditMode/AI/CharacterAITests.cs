@@ -551,6 +551,55 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(hero).Kind, Is.EqualTo(ManualOrderKind.None));
         }
 
+        /// <summary>A click on a pond: the hero walks to the shore nearest to the click, the order holds that cell's center.</summary>
+        [Test]
+        public void MoveOrder_OnWater_WalksToTheShore()
+        {
+            using var sim = new SimTestWorld(WithPond());
+            var hero = Solo(sim, "arena");
+            TakeControl(sim, hero);
+
+            sim.OrderManualMove(hero, new float2(3.5f, 4.6f));
+            Assert.That(OrderOf(sim, hero).Position, Is.EqualTo(sim.ToWorld("arena", new float2(2.5f, 4.5f))));
+            sim.Tick(30);
+
+            Assert.That(math.distance(sim.LocalPosition(hero), new float2(2.5f, 4.5f)), Is.LessThan(0.15f));
+            Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.None));
+        }
+
+        [Test]
+        public void MoveOrder_OnWater_NearestShoreCutOff_TakesOneItCanReach()
+        {
+            var content = WithPond();
+            content.Locations.Find(location => location.Key == "arena").BlockedCells.AddRange(new[] { new int2(1, 4), new int2(2, 3), new int2(2, 5) });
+            using var sim = new SimTestWorld(content);
+            var hero = Solo(sim, "arena");
+            TakeControl(sim, hero);
+
+            sim.OrderManualMove(hero, new float2(3.5f, 4.6f));
+            sim.Tick(30);
+
+            Assert.That(math.distance(sim.LocalPosition(hero), new float2(3.5f, 2.5f)), Is.LessThan(0.15f));
+        }
+
+        /// <summary>Only water has a shore: an order onto a wall ends without a step, as ever.</summary>
+        [Test]
+        public void MoveOrder_OnWall_EndsWithoutAStep()
+        {
+            var content = new TestContent().Create();
+            content.Locations.Find(location => location.Key == "arena").BlockedCells.Add(new int2(4, 4));
+            using var sim = new SimTestWorld(content);
+            var hero = Solo(sim, "arena");
+            TakeControl(sim, hero);
+            var start = sim.LocalPosition(hero);
+
+            sim.OrderManualMove(hero, new float2(4.5f, 4.5f));
+            sim.Tick(5);
+
+            Assert.That(math.distance(sim.LocalPosition(hero), start), Is.LessThan(0.05f));
+            Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.None));
+        }
+
         [Test]
         public void Manual_AttackOrder_ChasesAndKills()
         {
@@ -1152,6 +1201,20 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>Manual control and observation of the hero's group, as the player taking over.</summary>
+        /// <summary>The test content with a pond on the arena, (3, 3) to (6, 6).</summary>
+        private ContentDefinitions WithPond()
+        {
+            var content = new TestContent().Create();
+            var cells = Enumerable.Range(0, 16).Select(i => new int2(3 + i % 4, 3 + i / 4)).ToArray();
+            new TestContent().AddDeepWater(content.Locations.Find(location => location.Key == "arena"), cells);
+            return content;
+        }
+
+        private ManualOrder OrderOf(SimTestWorld sim, Entity hero)
+        {
+            return sim.EntityManager.GetComponentData<ManualOrder>(hero);
+        }
+
         private void TakeControl(SimTestWorld sim, Entity hero)
         {
             sim.SetControlMode(hero, ControlMode.Manual);
