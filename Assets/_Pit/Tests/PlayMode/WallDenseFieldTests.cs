@@ -402,6 +402,7 @@ namespace Pit.Tests.PlayMode
             int walls = CountTiles(map.Walls, screen);
             int decor = CountTiles(map.Decor, screen);
             int tufts = _game.Tufts().CountOn(screen);
+            yield return _game.SettleMeadows();
 
             var projectiles = container.Resolve<ProjectileViews>();
             int fewestArrows = int.MaxValue;

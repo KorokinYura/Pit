@@ -18,8 +18,8 @@ namespace Pit.Tests.PlayMode
     /// </summary>
     public sealed class PlantedMeadows : IDisposable
     {
-        // More than all the meadows here have band heights: a sync builds at most one of those ahead.
-        private const int EnoughSyncs = 32;
+        // More than building all that is near the screen takes, a few bands a sync.
+        private const int EnoughSyncs = 1000;
 
         private readonly int2 _half = new int2(12, 11);
         // Straight along the screen, a gap of some cells between the two.
@@ -90,11 +90,14 @@ namespace Pit.Tests.PlayMode
             }
 
             Draw(_all);
-            for (int i = 0; i < EnoughSyncs; i++)
+            int syncs = 0;
+            do
             {
                 _strips.Sync(false);
+                syncs++;
             }
-
+            while (!_strips.IsSettled && syncs < EnoughSyncs);
+            Assert.That(_strips.IsSettled, Is.True, "all near the screen is built");
             _isShown = true;
         }
 

@@ -16,6 +16,8 @@ namespace Pit.Presentation.Map
     {
         // How many cells around its own a meadow's edge may fray into.
         private const int FrayCells = 1;
+        // The most Wind.hlsl's WindBend gives.
+        private const float MostBend = 2f;
 
         private readonly PresentationConfig _config;
         private readonly PresentationScene _scene;
@@ -148,7 +150,7 @@ namespace Pit.Presentation.Map
             // At an edge the cells within reach of the farthest foot count.
             var edge = low.IsSown ? _config.SownEdge : _config.GrassEdge;
             int margin = (int)math.ceil(math.max(edge.Reach, _config.HighGrassEdge.Reach));
-            var meadow = new Meadow(first, past, margin, ViewOf(map, first, past), HighestOf(high), edge, low, ReferenceEquals(high, low) ? null : high);
+            var meadow = new Meadow(first, past, margin, ViewOf(map, first, past), HighestOf(high), AsideOf(low, high), edge, low, ReferenceEquals(high, low) ? null : high);
             FillCells(meadow, map, block, number);
             return meadow;
         }
@@ -202,6 +204,24 @@ namespace Pit.Presentation.Map
             }
 
             return highest * _config.GrassBesideHigh / _config.ArtPixelsPerUnit;
+        }
+
+        /// <summary>How far aside a clump of one of two kinds may be drawn, with the spare pixels of its quad.</summary>
+        private float AsideOf(MapTile low, MapTile high)
+        {
+            float lean = math.max(_config.GrassLean * MostBend, _config.GrassPressLean) * HighestOf(high);
+            return (math.max(WidestOf(low), WidestOf(high)) * 0.5f + FillStrips.Spare) / _config.ArtPixelsPerUnit + lean;
+        }
+
+        private float WidestOf(MapTile tile)
+        {
+            float widest = 0f;
+            foreach (var clump in tile.Clumps)
+            {
+                widest = math.max(widest, clump.rect.width);
+            }
+
+            return widest;
         }
 
         private float HeightOf(MapTile tile)

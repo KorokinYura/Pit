@@ -128,6 +128,9 @@ namespace Pit.Presentation
         [Tooltip("Tall grass and wheat (MapTile.Clumps) are drawn in strips across the screen, sorted among the units: from this orthographic size on in half as many, twice as high ones. Fewer cost less, but a strip covers whoever stands in it also with some of the grass behind, in the high ones more (GrassPressBehind presses it down).")]
         [Min(0f)]
         public float GrassWideZoom;
+        [Tooltip("The most of those strips made in a frame for the meadows beside the screen, before the camera gets there; those on the screen are made at once. More are ready sooner and cost each of these frames more.")]
+        [Min(1)]
+        public int GrassAheadBands;
         [Tooltip("How far the wind moves a clump's tip at a bend of 1, as a share of its height; the strong wind's gusts bend it by up to 2.")]
         [Range(0f, 1f)]
         public float GrassLean;

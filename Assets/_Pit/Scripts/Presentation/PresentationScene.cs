@@ -34,5 +34,46 @@ namespace Pit.Presentation
             Vector2 half = ViewRoot.InverseTransformVector(new Vector3(halfHeight * Camera.aspect, halfHeight, 0f));
             return new Rect(middle - half, 2f * half);
         }
+
+        /// <summary>
+        /// What the camera will show at the end of this frame, or more, for whoever must be ready for it; ask once
+        /// <see cref="CameraTarget"/> and the zoom are the frame's. The camera takes its new zoom then, and goes some of the way to
+        /// its target: as much as the follow camera's damping lets it, or all of it when a pan took it along. The shake
+        /// (<see cref="CameraOffset"/>) is not in it. Allocates nothing.
+        /// </summary>
+        /// <param name="isNewMap">Another map is drawn: the camera jumps to its target.</param>
+        /// <param name="deltaTime">The frame's seconds as the follow camera counts them: scaled ones.</param>
+        public Rect NextScreenRect(bool isNewMap, float deltaTime)
+        {
+            var screen = ScreenRect();
+            float zoomOut = FollowCamera.Lens.OrthographicSize / Camera.orthographicSize;
+            if (zoomOut > 1f)
+            {
+                var center = screen.center;
+                screen.size *= zoomOut;
+                screen.center = center;
+            }
+
+            Vector2 target = ViewRoot.InverseTransformPoint(CameraTarget.position);
+            if (isNewMap)
+            {
+                screen.center = target;
+                return screen;
+            }
+
+            // A pan moves it by less than half a screen in one frame.
+            var way = target - screen.center;
+            var most = Vector2.Max(screen.size * 0.5f, DampedWay(way, deltaTime));
+            way = Vector2.Max(Vector2.Min(way, most), -most);
+            return Rect.MinMaxRect(screen.xMin + Mathf.Min(way.x, 0f), screen.yMin + Mathf.Min(way.y, 0f), screen.xMax + Mathf.Max(way.x, 0f), screen.yMax + Mathf.Max(way.y, 0f));
+        }
+
+        /// <summary>How far, on each axis, the follow camera goes of a way in some seconds.</summary>
+        private Vector2 DampedWay(Vector2 way, float deltaTime)
+        {
+            var composer = FollowCamera.GetCinemachineComponent(CinemachineCore.Stage.Body) as CinemachinePositionComposer;
+            var length = new Vector3(Mathf.Abs(way.x), Mathf.Abs(way.y), 0f);
+            return composer != null ? Damper.Damp(length, composer.Damping, deltaTime) : Vector2.zero;
+        }
     }
 }

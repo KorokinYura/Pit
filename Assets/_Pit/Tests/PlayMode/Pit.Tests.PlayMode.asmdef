@@ -9,6 +9,7 @@
     "Pit.Presentation",
     "Pit.UI",
     "Pit.DevTools",
+    "Unity.Cinemachine",
     "Unity.Entities",
     "Unity.Collections",
     "Unity.Transforms",

@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
+using Unity.Cinemachine;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -39,6 +40,11 @@ namespace Pit.Tests.PlayMode
             scene.ViewRoot.SetParent(scene.transform, false);
             scene.CameraTarget = new GameObject("Target").transform;
             scene.CameraTarget.SetParent(scene.transform, false);
+            // Its lens is the zoom; switched off, or the game's camera would follow it.
+            scene.FollowCamera = new GameObject("FollowCamera").AddComponent<CinemachineCamera>();
+            scene.FollowCamera.enabled = false;
+            scene.FollowCamera.transform.SetParent(scene.transform, false);
+            scene.FollowCamera.Lens.OrthographicSize = zoom;
             return scene;
         }
 

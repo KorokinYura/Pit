@@ -25,8 +25,10 @@ namespace Pit.Tests.Presentation
         private const float WideZoom = 9f;
         // Rows of clumps are four art pixels apart, clumps in a row sixteen; a cell has room for this many.
         private const int FullCell = 16;
-        // More than the meadows of any case here have band heights.
-        private const int EnoughFrames = 12;
+        // More than building all bands of the meadows of any case here takes, a few a frame.
+        private const int EnoughFrames = 60;
+        // The most bands built ahead in a frame.
+        private const int FewBands = 4;
 
         private readonly int2 _size = new int2(56, 56);
 
@@ -185,34 +187,48 @@ namespace Pit.Tests.Presentation
 
         /// <summary>All at once they would take too long for one frame, and there is time until the camera is there.</summary>
         [Test]
-        public void MeadowsBesideTheScreen_OneBandHeightAFrame_TheShownFirst_TheNearestFirst()
+        public void MeadowsBesideTheScreen_FewBandsAFrame_TheShownFirst_TheNearestFirst()
         {
             var map = PaintMeadowsAround();
             _meadows.Draw(map);
             LookAt(new float2(28f, 28f), NearZoom);
-            for (int frame = 1; frame <= 2 * _around.Length; frame++)
+            int nearBefore = 0;
+            int wideBefore = 0;
+            for (int frame = 0; frame < EnoughFrames; frame++)
             {
                 _meadows.Sync(false);
 
                 var drawn = new MeadowMeshes(map);
-                AssertBuilt(drawn.Near, _around.Take(frame).ToArray());
-                AssertBuilt(drawn.Wide, _around.Take(frame - _around.Length).ToArray());
-                Assert.That(drawn.Wide.Select(strip => strip.Renderer.gameObject.activeInHierarchy), Has.None.True, "the height that isn't seen");
+                Assert.That(drawn.Near.Count - nearBefore + drawn.Wide.Count - wideBefore, Is.LessThanOrEqualTo(FewBands));
+                Assert.That(drawn.Wide.Count == 0 || drawn.Near.Count == nearBefore, Is.True, "the shown height is whole before the other begins");
+                nearBefore = drawn.Near.Count;
+                wideBefore = drawn.Wide.Count;
             }
+
+            var built = new MeadowMeshes(map);
+            AssertBuilt(built.Near, _around);
+            AssertBuilt(built.Wide, _around);
+            Assert.That(built.Wide.Select(strip => strip.Renderer.gameObject.activeInHierarchy), Has.None.True, "the height that isn't seen");
+            Assert.That(Sorted(built.Near), Is.EqualTo(Sorted(built.Wide)), "each whole in both");
         }
 
         /// <summary>The frames with a tick are the longest ones; but at a low frame rate every frame has one.</summary>
         [Test]
         public void TickFrame_NothingBuiltAhead_NeverTwiceInARow()
         {
-            var map = PaintMeadowsAround();
-            _meadows.Draw(map);
+            // Below the screen, with more bands than are built here.
+            var map = DrawMeadow(_grass, Block(new int2(2, 2), new int2(10, 10)));
             LookAt(new float2(28f, 28f), NearZoom);
-            foreach (var (isTickFrame, built) in new[] { (true, 0), (true, 1), (true, 1), (false, 2), (false, 3), (true, 3), (true, 4) })
+            // The nearest bands are the frayed tip's, where hardly a clump stands.
+            _meadows.Sync(false);
+            int before = new MeadowMeshes(map).Near.Count;
+            foreach (var (isTickFrame, isBuilding) in new[] { (true, false), (true, true), (true, false), (false, true), (false, true), (true, false), (true, true) })
             {
                 _meadows.Sync(isTickFrame);
 
-                AssertBuilt(new MeadowMeshes(map).Near, _around.Take(built).ToArray());
+                int built = new MeadowMeshes(map).Near.Count;
+                Assert.That(built, isBuilding ? Is.GreaterThan(before) : Is.EqualTo(before));
+                before = built;
             }
         }
 
@@ -242,6 +258,165 @@ namespace Pit.Tests.Presentation
             _meadows.Sync(true);
 
             AssertBuilt(new MeadowMeshes(map).Near, new int2(26, 26));
+        }
+
+        /// <summary>A line of cells runs across the screen on a slant, so most of the rectangle around it is empty.</summary>
+        [Test]
+        public void OnlyAnEmptyCornerOfItsRectangleOnScreen_NotBuilt()
+        {
+            var map = DrawMeadow(_grass, Block(new int2(20, 20), new int2(20, 1)));
+            // Over the line's nearer half, higher than its farther end.
+            LookAt(new float2(35.5f, 42.5f), NearZoom);
+
+            _meadows.Sync(true);
+
+            Assert.That(new MeadowMeshes(map).Count, Is.Zero);
+        }
+
+        /// <summary>Wherever the camera jumps, no grass is missing on its first frame there: neither blades, nor the frayed edge.</summary>
+        [TestCase(NearZoom)]
+        [TestCase(WideZoom)]
+        public void CameraJumps_NothingMissingOnItsFirstFrame(float zoom)
+        {
+            var cells = Block(new int2(18, 22), new int2(16, 3)).Concat(Block(new int2(31, 25), new int2(3, 12))).ToList();
+            var whole = BuildWhole(cells, zoom);
+            int some = 0;
+            for (int y = 4; y < _size.y; y += 6)
+            {
+                for (int x = 4; x < _size.x; x += 6)
+                {
+                    var map = DrawMeadow(_grass, cells);
+                    LookAt(new float2(x, y), zoom);
+                    _meadows.Sync(true);
+
+                    int drawn = AssertNothingMissing(whole, map, zoom);
+                    some += drawn > 0 && drawn < whole.Count ? 1 : 0;
+                }
+            }
+
+            Assert.That(some, Is.Positive, "a part of it is drawn from somewhere");
+        }
+
+        /// <summary>A large meadow is walked over band by band: all of the grass is seen on every frame, and none builds many of the bands.</summary>
+        [Test]
+        public void WalkOverAMeadow_NothingMissing_FewBandsAFrame()
+        {
+            const float zoom = 2f;
+            var cells = Block(new int2(16, 16), new int2(20, 20));
+            var whole = BuildWhole(cells, zoom);
+            var map = DrawMeadow(_grass, cells);
+            int before = 0;
+            int mostAtOnce = 0;
+            for (float place = 12f; place < 42f; place += 0.25f)
+            {
+                LookAt(new float2(place, place), zoom);
+                // Every frame has a tick, the slowest that is built ahead.
+                _meadows.Sync(true);
+
+                int drawn = AssertNothingMissing(whole, map, zoom);
+                // The first frame shows what is on the screen at once.
+                mostAtOnce = place > 12f ? math.max(mostAtOnce, drawn - before) : 0;
+                before = drawn;
+            }
+
+            Assert.That(mostAtOnce, Is.InRange(1, FewBands));
+            Assert.That(Sorted(new MeadowMeshes(map).Near), Is.EqualTo(whole.SelectMany(strip => strip.Clumps).OrderBy(clump => clump.Foot.y).ThenBy(clump => clump.Foot.x)), "the same grass as built at once");
+        }
+
+        /// <summary>The frame a map is entered on is the longest one.</summary>
+        [Test]
+        public void FirstSync_LargeMeadow_OnlyTheBandsInSightAreBuilt()
+        {
+            var cells = Block(new int2(16, 16), new int2(20, 20));
+            var whole = BuildWhole(cells, NearZoom);
+            var map = DrawMeadow(_grass, cells);
+            LookAt(new float2(17f, 17f), 1f);
+
+            _meadows.Sync(true);
+
+            // Two units of the ground are on the screen, a band is a quarter high; the reach of the edge and the blades are more.
+            Assert.That(AssertNothingMissing(whole, map, 1f), Is.InRange(1, 16));
+            Assert.That(whole, Has.Count.GreaterThan(32), "precondition");
+        }
+
+        /// <summary>The camera zooms after the frame's syncs, so its own size is still the last frame's.</summary>
+        [Test]
+        public void ZoomOut_NothingMissingInTheFrameOfTheNotch([Values(NearZoom, WideZoom)] float zoom)
+        {
+            var cells = Block(new int2(16, 16), new int2(20, 20));
+            var whole = BuildWhole(cells, zoom);
+            var map = DrawMeadow(_grass, cells);
+            LookAt(new float2(17f, 17f), 1f);
+            _meadows.Sync(true);
+            _rig.Scene.FollowCamera.Lens.OrthographicSize = zoom;
+
+            _meadows.Sync(true);
+            FinishFrame(1f);
+
+            AssertNothingMissing(whole, map, zoom);
+            AssertShownFor(map, zoom);
+        }
+
+        /// <summary>Another character is selected: every frame on the way there shows the grass, not only the last.</summary>
+        [Test]
+        public void CameraGlides_NothingMissingOnAnyFrame()
+        {
+            const float zoom = 2f;
+            var cells = Block(new int2(16, 16), new int2(20, 20));
+            var whole = BuildWhole(cells, zoom);
+            var map = DrawMeadow(_grass, cells);
+            LookAt(new float2(12f, 12f), zoom);
+            _meadows.Sync(true);
+            _rig.Scene.CameraTarget.position = WorldOf(new float2(34f, 34f));
+            for (int frame = 0; frame < 30; frame++)
+            {
+                _meadows.Sync(true);
+                // Eleven units away: less than half a screen in the first and longest step.
+                FinishFrame(0.15f);
+
+                AssertNothingMissing(whole, map, zoom);
+            }
+        }
+
+        /// <summary>A meadow that reaches far away doesn't keep another one waiting that is nearer than its farther bands.</summary>
+        [Test]
+        public void TwoMeadowsBesideTheScreen_TheNearestBandsOfBothFirst()
+        {
+            var map = _maps.Create(_size);
+            // Below the screen, going down from it, and one above it.
+            Paint(map, _grass, Block(new int2(4, 4), new int2(15, 15)));
+            Paint(map, _grass, Block(new int2(41, 41), new int2(3, 3)));
+            _meadows.Draw(map);
+            LookAt(new float2(28f, 28f), NearZoom);
+            int frames = 0;
+            while (new MeadowMeshes(map).Near.All(strip => !StandsIn(new[] { strip }, new int2(41, 41))) && frames < EnoughFrames)
+            {
+                _meadows.Sync(false);
+                frames++;
+            }
+
+            var before = new MeadowMeshes(map).Near.Where(strip => !StandsIn(new[] { strip }, new int2(41, 41))).ToList();
+            Build(new float2(28f, 28f));
+            var whole = new MeadowMeshes(map).Near.Where(strip => !StandsIn(new[] { strip }, new int2(41, 41))).ToList();
+            Assert.That(before.Count, Is.InRange(1, whole.Count / 2), "the rest of the larger one comes later");
+        }
+
+        /// <summary>What was left out comes with the first of its cells, in the same frame, though it is a tick's.</summary>
+        [Test]
+        public void CameraMovesOntoACell_BuiltInThatFrame()
+        {
+            var map = DrawMeadow(_grass, Block(new int2(20, 20), new int2(20, 1)));
+            LookAt(new float2(35.5f, 42.5f), NearZoom);
+            _meadows.Sync(true);
+            // This one may build ahead, but nothing is near.
+            LookAt(new float2(2f, 54f), 0.1f);
+            _meadows.Sync(true);
+            Assert.That(new MeadowMeshes(map).Count, Is.Zero, "precondition");
+
+            LookAt(new float2(35.5f, 20.5f), NearZoom);
+            _meadows.Sync(true);
+
+            Assert.That(new MeadowMeshes(map).Near, Is.Not.Empty);
         }
 
         [Test]
@@ -718,6 +893,12 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>A band by the height on the map its strip is sorted by, in art pixels.</summary>
+        private int BandOf(Mesh mesh)
+        {
+            return Mathf.RoundToInt(mesh.bounds.center.y * 64f);
+        }
+
         private bool IsShown(IReadOnlyList<MeadowMeshes.Strip> strips, int2 start)
         {
             return strips.GroupBy(strip => strip.Meadow).Any(meadow => StandsIn(meadow, start) && meadow.All(strip => strip.Renderer.gameObject.activeInHierarchy));
@@ -765,24 +946,81 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>The strips of a meadow of these cells for a zoom, all of them, on a map of its own.</summary>
+        private List<(int Band, List<MeadowMeshes.Clump> Clumps)> BuildWhole(IEnumerable<int2> cells, float zoom)
+        {
+            var map = DrawMeadow(_grass, cells);
+            Build(new float2(28f, 28f));
+            var drawn = new MeadowMeshes(map);
+            Assert.That(Sorted(drawn.Near), Is.Not.Empty.And.EqualTo(Sorted(drawn.Wide)), "precondition: whole in both");
+            // The next map's drawing destroys the meshes.
+            return (zoom >= _rig.Config.GrassWideZoom ? drawn.Wide : drawn.Near).Select(strip => (BandOf(strip.Mesh), strip.Clumps)).ToList();
+        }
+
+        /// <summary>
+        /// That every band of a whole meadow with a clump on the screen is drawn on a map, by the bands' places; returns how many are.
+        /// </summary>
+        private int AssertNothingMissing(List<(int Band, List<MeadowMeshes.Clump> Clumps)> whole, LocationMap map, float zoom)
+        {
+            var drawn = map.GetComponentsInChildren<MeshRenderer>()
+                .Where(renderer => renderer.name == "Strip")
+                .Select(renderer => BandOf(renderer.GetComponent<MeshFilter>().sharedMesh)).ToList();
+            Assert.That(drawn, Is.Unique, "no band twice");
+            var screen = _rig.Scene.ScreenRect();
+            foreach (var (band, clumps) in whole)
+            {
+                bool isSeen = clumps.Any(clump => screen.Overlaps(PictureOf(clump)));
+                Assert.That(!isSeen || drawn.Contains(band), Is.True, $"the band at {band} from {screen.center} at {zoom}");
+            }
+
+            return drawn.Count;
+        }
+
+        /// <summary>What a clump may cover, bent as far as the wind and a body bend it.</summary>
+        private Rect PictureOf(MeadowMeshes.Clump clump)
+        {
+            float lean = clump.Height * math.max(2f * _rig.Config.GrassLean, _rig.Config.GrassPressLean);
+            float aside = clump.Sprite.width * 0.5f + lean;
+            return new Rect((clump.Foot.x - aside) / 64f, clump.Foot.y / 64f, 2f * aside / 64f, clump.Height / 64f);
+        }
+
+        private void AssertShownFor(LocationMap map, float zoom)
+        {
+            var drawn = new MeadowMeshes(map);
+            var shown = zoom >= _rig.Config.GrassWideZoom ? drawn.Wide : drawn.Near;
+            Assert.That(shown.Select(strip => strip.Renderer.gameObject.activeInHierarchy), Is.Not.Empty.And.All.True, "the new zoom's strips");
+        }
+
         /// <summary>Everything near a place, in both band heights.</summary>
         private void Build(float2 place)
         {
             LookAt(place, NearZoom);
-            for (int frame = 0; frame < EnoughFrames; frame++)
+            int frames = 0;
+            do
             {
                 _meadows.Sync(false);
+                frames++;
             }
+            while (!_meadows.IsSettled && frames < EnoughFrames);
+            Assert.That(_meadows.IsSettled, Is.True, "all of it is built");
         }
 
         /// <summary>The camera stands over a place of the map, its target too.</summary>
         private void LookAt(float2 place, float zoom)
         {
-            var world = WorldOf(place);
-            _rig.Scene.CameraTarget.position = world;
-            _rig.Scene.Camera.transform.position = world + new Vector3(0f, 0f, -10f);
-            _rig.Scene.Camera.orthographicSize = zoom;
+            _rig.Scene.CameraTarget.position = WorldOf(place);
+            _rig.Scene.FollowCamera.Lens.OrthographicSize = zoom;
             _rig.Scene.Camera.aspect = 4f / 3f;
+            FinishFrame(1f);
+        }
+
+        /// <summary>What the follow camera does after a frame's syncs: the new zoom, and a share of the way to the target.</summary>
+        private void FinishFrame(float share)
+        {
+            var camera = _rig.Scene.Camera;
+            var target = _rig.Scene.CameraTarget.position + new Vector3(0f, 0f, -10f);
+            camera.orthographicSize = _rig.Scene.FollowCamera.Lens.OrthographicSize;
+            camera.transform.position = Vector3.Lerp(camera.transform.position, target, share);
         }
 
         private Vector3 WorldOf(float2 place)

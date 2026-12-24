@@ -358,6 +358,7 @@ namespace Pit.Tests.Presentation
                 view.Sync();
                 // The whole map on the screen, in the near strips.
                 _rig.Scene.Camera.orthographicSize = 20f;
+                _rig.Scene.FollowCamera.Lens.OrthographicSize = 20f;
                 _rig.Config.GrassWideZoom = 30f;
                 _rig.Meadows.Sync(false);
 

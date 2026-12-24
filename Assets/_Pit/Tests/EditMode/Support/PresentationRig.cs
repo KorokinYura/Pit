@@ -141,6 +141,7 @@ namespace Pit.Tests.Support
             Config.GustSize = new Vector2(1.5f, 1f);
             Config.MaxWindStep = 0.1f;
             Config.GrassWideZoom = 8f;
+            Config.GrassAheadBands = 4;
             Config.GrassLean = 0.4f;
             Config.GrassPatchSize = new Vector2(20f, 12f);
             Config.GrassEdge = new MeadowEdge { Reach = 1.35f, PatchNoise = 0.17f, OwnNoise = 0.08f, EdgeHeight = 0.55f };

@@ -53,6 +53,7 @@ namespace Pit.Tests.PlayMode
         private const float RecallSeconds = 30f;
         private const float EntrySeconds = 30f;
         private const float EntryTimeScale = 4f;
+        private const float MeadowSeconds = 20f;
         private const float TickSeconds = 5f;
 
         private DevToolsLifetimeScope? _scope;
@@ -176,6 +177,22 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(watched.IsLocation, Is.True, $"Quick start got the hero into the field within {EntrySeconds} s");
             Assert.That(HasLivingMember(watched.Group), Is.True, "the hero in the field is alive");
+        }
+
+        /// <summary>
+        /// Lets frames pass until the grass near the camera, which must stand still, is built (<see cref="MeadowStrips"/>): it is
+        /// built a little a frame, for some seconds after a map is entered, and would be in the frames measured next.
+        /// </summary>
+        public IEnumerator SettleMeadows()
+        {
+            var meadows = Container.Resolve<MeadowStrips>();
+            float deadline = Time.realtimeSinceStartup + MeadowSeconds;
+            do
+            {
+                yield return null;
+            }
+            while (!meadows.IsSettled && Time.realtimeSinceStartup < deadline);
+            Assert.That(meadows.IsSettled, Is.True, $"the grass near the camera was built within {MeadowSeconds} s");
         }
 
         /// <summary>

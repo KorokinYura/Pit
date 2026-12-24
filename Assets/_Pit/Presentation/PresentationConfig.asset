@@ -75,6 +75,7 @@ MonoBehaviour:
   GustSize: {x: 1.5, y: 0.95}
   MaxWindStep: 0.1
   GrassWideZoom: 8
+  GrassAheadBands: 4
   GrassLean: 0.36
   GrassPatchSize: {x: 22, y: 13}
   GrassEdge:
