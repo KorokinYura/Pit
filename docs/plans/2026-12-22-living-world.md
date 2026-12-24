@@ -281,7 +281,7 @@ The samples (project files, outside the repo): `/mnt/project-files/living-world/
 
 **Constraints of this milestone:**
 - It starts when M2 is merged. Plan 06 M8's charge changes `CollisionLayers` and `ShotLine` too: whichever is merged second takes the other in and adds Task 1's last step (1b), knockback and charge at the water; no other task waits for M8.
-- Entering the field has about 7 ms left under its 150 ms (143 at M2's Task 4 before the soil's removal; measure first): baking the field's three waters stays under 3 ms, in Burst jobs.
+- **Entering a location comes first.** On M2's final build the shipped test enters the field in 131 to 137 ms, but a group standing in the dearest meadow (64, 84) in 147.6 on average against 138.0 without meadows, one entry of six at 162 (`main` too had one at 164), with a ceiling of 150 (`measurements.md`). So Task 3 starts by finding those 10 ms (what the strips do before the first frame that could wait, or run in jobs beside the ground's baking) and adds that place to the shipped test; then baking the field's three waters stays under 3 ms, in Burst jobs, and the ceiling stays 150.
 - The brawl beside and in the stream stays under `FrameCeilingMs`.
 - The files of the ground's drawing (`GroundBlend`, `MapView`, the blend tiles, `Plant.shader`, `Wind.hlsl`) are this milestone's until it is merged; the drawing speed plan's M2 (`2026-12-24-drawing-speed.md`) starts with the unit layers (agreed 2026-12-24). The water tiles stay out of its atlas: their cells are not drawn as tiles.
 - The balance of enemies near the water isn't tuned.
