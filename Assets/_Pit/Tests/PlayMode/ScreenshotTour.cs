@@ -1349,9 +1349,9 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The hero as a character of the content's first class that starts with a weapon that shoots (the archer, Plan 06 M5
-        /// Task 6), knowing all its class can learn: in the skills window a shot its bow allows is lit, with the range the
-        /// character has, and one tied to another bow is dimmed, with the bow it needs in the warning color. The hero is put
-        /// back after.
+        /// Task 6), knowing all its class can learn and a shot of another bow: in the skills window a shot its bow allows is
+        /// lit, with the range the character has, and one tied to another bow is dimmed, with the bow it needs in the warning
+        /// color. The hero is put back after.
         /// </summary>
         [UnityTest]
         public IEnumerator ArcherSkills()
@@ -2209,10 +2209,29 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>The hero as a character of the first class that starts with a weapon that shoots (<see cref="Become"/>).</summary>
+        /// <summary>
+        /// The hero as a character of the first class that starts with a weapon that shoots (<see cref="Become"/>), one from an old
+        /// save: it also knows a shot of another bow, which its class doesn't teach.
+        /// </summary>
         private void BecomeArcher(Entity hero)
         {
             Become(hero, StartsWithBow, "a class that starts with a weapon that shoots");
+            var entityManager = _game.World.EntityManager;
+            var shot = FirstSkill(IsShotOfMagicBow, "a shot for a magic bow alone");
+            entityManager.GetBuffer<KnownSkill>(hero).Add(new KnownSkill { SkillId = shot, Level = 1 });
+            var bar = entityManager.GetBuffer<SkillBarSlot>(hero);
+            int place = 0;
+            while (!bar[place].SkillId.IsNone)
+            {
+                place++;
+            }
+
+            bar[place] = new SkillBarSlot { SkillId = shot, IsLooped = true };
+        }
+
+        private bool IsShotOfMagicBow(ref SkillBlob skill)
+        {
+            return skill.IsShot && skill.Weapons == WeaponType.MagicBow;
         }
 
         /// <summary>Alt goes down and stays so, longer than a tap, so letting go leaves nothing switched on: the field's details are shown.</summary>

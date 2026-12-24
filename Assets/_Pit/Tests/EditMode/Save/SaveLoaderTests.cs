@@ -99,11 +99,11 @@ namespace Pit.Tests.Save
                 {
                     var hired = world.HireAfterStarter("a", ArcherContent.Archer);
                     world.SetLevel(hired, 4);
-                    world.Gold = 1400;
-                    world.Learn(hired, ArcherContent.ArcaneArrow);
+                    world.Gold = 1500;
+                    world.Learn(hired, ArcherContent.SerratedArrow);
                     world.Learn(hired, ArcherContent.EagleEye);
                     world.Raise(hired, ArcherContent.PowerShot);
-                    world.SetSkillBarSlot(hired, 3, ArcherContent.ArcaneArrow, null, isLooped: true);
+                    world.SetSkillBarSlot(hired, 3, ArcherContent.SerratedArrow, null, isLooped: true);
                     world.Equip(hired, BowContent.RuneBow, 0);
                 },
                 content));
@@ -115,10 +115,10 @@ namespace Pit.Tests.Save
             var archer = sim.FindCharacter("a");
             var character = sim.EntityManager.GetComponentData<Character>(archer);
             Assert.That((character.ClassId, character.Level), Is.EqualTo((new ContentId(ArcherContent.Archer), 4)));
-            Assert.That((sim.KnownLevel(archer, ArcherContent.PowerShot), sim.KnownLevel(archer, ArcherContent.ArcaneArrow), sim.KnownLevel(archer, ArcherContent.EagleEye)), Is.EqualTo((2, 1, 1)));
+            Assert.That((sim.KnownLevel(archer, ArcherContent.PowerShot), sim.KnownLevel(archer, ArcherContent.SerratedArrow), sim.KnownLevel(archer, ArcherContent.EagleEye)), Is.EqualTo((2, 1, 1)));
             var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(archer);
             Assert.That((bar[0].SkillId, bar[0].IsLooped), Is.EqualTo((new ContentId(ArcherContent.PowerShot), true)));
-            Assert.That((bar[3].SkillId, bar[3].IsLooped), Is.EqualTo((new ContentId(ArcherContent.ArcaneArrow), true)));
+            Assert.That((bar[3].SkillId, bar[3].IsLooped), Is.EqualTo((new ContentId(ArcherContent.SerratedArrow), true)));
             Assert.That(sim.SeenItem(sim.EquipmentOf(archer), 0), Is.EqualTo(new ContentId(BowContent.RuneBow)));
             Assert.That(sim.EntityManager.GetComponentData<FinalStats>(archer).Value.ShotRange, Is.EqualTo(10), "Eagle eye works after the load");
         }

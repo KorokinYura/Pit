@@ -1,0 +1,80 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
+  m_Name: hobbling_shot
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
+  DisplayName: Hobbling shot
+  Description: A weak shot at the legs that slows the target's walk for a while.
+  Icon: {fileID: 21300000, guid: bbeecc3f828c82e4c9153f72812ef27b, type: 3}
+  Category: 10
+  Target: 10
+  Range: 6
+  CooldownTicks: 100
+  ManaCost: 10
+  DamagePercent: 100
+  MagicDamagePercent: 0
+  Kind: 0
+  ImpactTicks: 4
+  HitCount: 1
+  HitIntervalTicks: 0
+  ProjectileSpeed: 12
+  ProjectileSprite: {fileID: 21300000, guid: d1954c70acc6422488a484371e1c1a4e, type: 3}
+  ShotText: Shoots an arrow
+  AreaRadius: 0
+  AreaClip:
+    Frames: []
+    FramesPerSecond: 20
+  IsAreaOnGround: 0
+  ConeClips: []
+  ConeAngle: 0
+  MaxTargets: 0
+  Effect: {fileID: 11400000, guid: 5ad81f3c7e294b10863fc2e94b7a06d1, type: 2}
+  EffectChancePermille: 1000
+  HealPercent: 0
+  HealAmount: 0
+  ManaPercent: 0
+  IsPassive: 0
+  PassiveModifiers: []
+  InventorySlotBonus: 0
+  AllowsDualWield: 0
+  IsToggle: 0
+  ToggleGroup: 
+  ManaDrain: 0
+  Weapons: 64
+  Armors: 0
+  Raises:
+  - Level: 4
+    GoldCost: 400
+    Book: {fileID: 0}
+    CooldownTicks: 100
+    ManaCost: 10
+    ManaDrain: 0
+    DamagePercent: 115
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    ManaPercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []
+  - Level: 7
+    GoldCost: 1000
+    Book: {fileID: 0}
+    CooldownTicks: 100
+    ManaCost: 10
+    ManaDrain: 0
+    DamagePercent: 130
+    MagicDamagePercent: 0
+    HealPercent: 0
+    HealAmount: 0
+    ManaPercent: 0
+    EffectPowerPercent: 100
+    PassiveModifiers: []

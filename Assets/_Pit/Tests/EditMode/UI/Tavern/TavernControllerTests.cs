@@ -142,8 +142,8 @@ namespace Pit.Tests.UI.Tavern
 
         /// <summary>
         /// The shipped classes in the shipped tavern: the warrior first, then the archer and the mage, the healer below the rows
-        /// shown (Tavern_ListsHealer). The archer has its own icon and is dimmed until someone is hired; chosen, it shows its
-        /// numbers and the bow and the armor it starts with, and the hire is allowed.
+        /// shown (Tavern_ListsHealer). The warrior is chosen, the first starter class. The archer, a starter class too, has its
+        /// own icon and can be the first character; chosen, it shows its numbers and the bow and the armor it starts with.
         /// </summary>
         [Test]
         public void Tavern_ListsArcher()
@@ -159,21 +159,17 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.ClassRows.Where(row => row.gameObject.activeSelf).Select(row => row.Class), Is.EqualTo(new[] { Warrior, id, new ContentId(MageContent.Mage) }));
             Assert.That(Controller().Chosen, Is.EqualTo(Warrior));
             Assert.That((archer.Name.text, archer.Icon.sprite.name), Is.EqualTo(("Archer", "archer")));
-            Assert.That(archer.Starter.gameObject.activeSelf, Is.False);
-            Assert.That(archer.Name.color, Is.EqualTo(Config.DisabledTextColor));
-            _stage.Hover(archer.Tip);
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo(RosterRefusals.NotStarter));
-            _stage.Leave(archer.Tip);
+            Assert.That(archer.Starter.gameObject.activeSelf, Is.True);
+            Assert.That(archer.Name.color, Is.Not.EqualTo(Config.DisabledTextColor));
 
-            Sim.Hire("Mira", "warrior");
-            Frame();
             _stage.Click(archer.Button);
             Frame();
 
             Assert.That(view.Headers[1].text, Is.EqualTo("Archer, level 1"));
             Assert.That(view.StatValues.Select(value => value.text), Is.EqualTo(new[] { "80", "12", "3", "8", "0" }));
             Assert.That(view.WearLines.Select(line => line.text).Where(line => line.Length > 0), Is.EqualTo(new[] { Item("short_bow"), Item("leather_armor") }));
-            Assert.That(archer.Name.color, Is.EqualTo(Config.TitleColor), "chosen, no longer dimmed");
+            Assert.That(archer.Name.color, Is.EqualTo(Config.TitleColor), "chosen");
+            Assert.That(view.Hire.interactable, Is.True, "nobody is hired yet");
         }
 
         /// <summary>The elemental mage's row with its own icon; chosen, its numbers and the staff and the armor it starts with.</summary>
@@ -230,8 +226,8 @@ namespace Pit.Tests.UI.Tavern
         }
 
         /// <summary>
-        /// Before the first hire every class but the starter is refused with the same words, so a row that shows another refused
-        /// class once the list moved keeps its reason; its tooltip names the class it shows.
+        /// Before the first hire every class but the starter ones is refused with the same words, so a row that shows another
+        /// refused class once the list moved keeps its reason; its tooltip names the class it shows.
         /// </summary>
         [Test]
         public void ClassRows_Scrolled_TooltipNamesTheShownClass()
@@ -241,20 +237,22 @@ namespace Pit.Tests.UI.Tavern
             _stage = new GroupPanelStage(hasWindows: true, content: new ShippedContent().Create());
             Frame();
             var view = Open();
-            var hovered = Row(view, new ContentId(ArcherContent.Archer));
+            var hovered = Row(view, new ContentId(MageContent.Mage));
             _stage.Hover(hovered.NameTip);
-            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Archer"), "precondition: its name's tooltip, for the reason");
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Elemental mage"), "precondition: its name's tooltip, for the reason");
 
             view.ClassScroll.content.anchoredPosition = new Vector2(0f, view.ClassPitch);
             Frame();
 
-            Assert.That(hovered.Class, Is.Not.EqualTo(new ContentId(ArcherContent.Archer)), "precondition: another class under the pointer");
+            Assert.That(hovered.Class, Is.EqualTo(new ContentId(HealerContent.Healer)), "precondition: another refused class under the pointer");
             Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(hovered.Name.text), "the name's tooltip follows");
             _stage.Leave(hovered.NameTip);
 
             var rows = view.ClassRows.Where(row => row.gameObject.activeSelf).ToArray();
             Assert.That(rows[^1].Class, Is.EqualTo(new ContentId(HealerContent.Healer)), "precondition: moved by one row");
-            foreach (var row in rows)
+            var refused = rows.Where(row => !row.Starter.gameObject.activeSelf).ToArray();
+            Assert.That(refused, Has.Length.EqualTo(2), "precondition: the mage and the healer");
+            foreach (var row in refused)
             {
                 _stage.Hover(row.Tip);
                 Assert.That((_stage.Tooltip.Name.text, _stage.Tooltip.Description.text), Is.EqualTo((row.Name.text, RosterRefusals.NotStarter)));

@@ -1,6 +1,6 @@
 # Classes
 
-The eight classes: what each holds and wears, what it can do, and the rules they share. **Planned** (Plan 07, `docs/plans/2026-12-24-07-classes.md`) unless a line says it is built. Yura answered the questions on 2026-12-24; the skill lists are the builder's proposals he agreed to. **[Yura, 2026-12-24]** Every number is a placeholder and lives in the content assets once built; no balancing yet. Stats, levels, hiring and the first versions of the archer, the elemental mage and the healer: [characters-and-progression.md](characters-and-progression.md); how skills work: [skills.md](skills.md).
+The eight classes: what each holds and wears, what it can do, and the rules they share. **Planned** (Plan 07, `docs/plans/2026-12-24-07-classes.md`) unless a line says it is built. Yura answered the questions on 2026-12-24; the skill lists are the builder's proposals he agreed to. **[Yura, 2026-12-24]** Every number is a placeholder and lives in the content assets once built; no balancing yet. Stats, levels, hiring and the first versions of the elemental mage and the healer: [characters-and-progression.md](characters-and-progression.md); how skills work: [skills.md](skills.md).
 
 ## Shared rules
 
@@ -11,7 +11,7 @@ The eight classes: what each holds and wears, what it can do, and the rules they
 - **In the tavern** all eight classes are hired from the start, for one price; the warrior, the archer or the elemental mage can be the first character. Opening classes step by step can be decided with Plan 09. **[Yura, 2026-12-24]**
 - **New items**, only what the classes lack, all sold in the general store: a one-handed axe, a two-handed sword, a spear, a two-handed staff and a plain heavy body armor. **[builder]** All of the starting rank, since the shaman and the Guardian start with theirs. No magic bow of the starting rank: the lowest one, the shipped `rune_bow`, is a rank higher. **[Yura, 2026-12-24]**
 - **Keys.** **[builder]** Shipped class and skill keys never change. New class keys: `arcane_archer`, `shaman`, `runekeeper`, `guardian`.
-- A character that already knows a skill its class no longer teaches keeps it. **[Yura, 2026-12-24]** (Arcane arrow of an archer, the taunt of a warrior.)
+- A character that already knows a skill its class no longer teaches keeps it. **[Yura, 2026-12-24]** (Arcane arrow of an archer, the taunt of a warrior.) **[builder; built]** It keeps it on its bar, sees it in the skills window after its class's skills and can still raise it. This holds for a learned skill only: a save leaves out the skills the class gives at the hire, so one that a class later drops from its hire skills is lost with the next load, unless the save is migrated. A skill its class now gives at the hire it knows after the load, but its bar stays as it was.
 
 ## The classes
 
@@ -19,11 +19,11 @@ The eight classes: what each holds and wears, what it can do, and the rules they
 
 ### Archer (`archer`)
 
-Physical; a physical bow; light armor; a starter class.
+Physical; a physical bow; light armor; a starter class. **Built** (Plan 07 M1), with all it knows and learns below; it was a first version in Plan 06.
 
-- From the hire: Power shot (built) and **Hobbling shot** (`hobbling_shot`: a weak shot that slows its target's walk).
-- Learned, active: **Hunter's zeal** (`hunters_zeal`: its own attack speed for a while), **Serrated arrow** (`serrated_arrow`: a hit and bleeding; built), **Rain of arrows** (`rain_of_arrows`: everyone in a circle, also aimed at a place).
-- Learned, passive: Eagle eye and Bursting shot (built), **Light step** (`light_step`: all three crit chances, in light armor).
+- From the hire: Power shot and **Hobbling shot** (`hobbling_shot`: a weak shot that slows its target's walk, not its attacks), both looped on a new archer's bar.
+- Learned, active: **Hunter's zeal** (`hunters_zeal`: its own attack speed for a while), **Serrated arrow** (`serrated_arrow`: a hit and bleeding), **Rain of arrows** (`rain_of_arrows`: everyone in a circle, also aimed at a place).
+- Learned, passive: Eagle eye, Bursting shot and **Light step** (`light_step`: all three crit chances, in light armor).
 - **[Yura, 2026-12-24]** for this split and the trial numbers in the plan, but those marked ours there. **[builder]** Its shots need a physical bow, as Power shot does; Hunter's zeal needs none. The arrows of the rain fall from above: they need no clear line, and Eagle eye, which lengthens shots, does not lengthen it.
 
 ### Arcane archer (`arcane_archer`, the planned magic archer)

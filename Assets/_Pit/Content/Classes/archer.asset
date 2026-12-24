@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ClassAsset
   DisplayName: Archer
   Icon: {fileID: 21300000, guid: d3d5b9fabcb30fe4cbd91267c79f2bbd, type: 3}
-  IsStarter: 0
+  IsStarter: 1
   BaseStats:
     MaxHp: 80
     Attack: 12
@@ -95,18 +95,27 @@ MonoBehaviour:
   Skills:
   - {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
   - {fileID: 11400000, guid: 0d7ddc3732e14c749896c47a556506ac, type: 2}
+  - {fileID: 11400000, guid: 2f7c1a94d5e84b06a3c9f0b1e6d27853, type: 2}
   Learnable:
-  - Skill: {fileID: 11400000, guid: ae153047bb8dc6145a21e37d9168c536, type: 2}
+  - Skill: {fileID: 11400000, guid: 8b3e60d2f1974c5ab7e4d90c5a16f238, type: 2}
     Level: 2
-    GoldCost: 500
+    GoldCost: 300
     Book: {fileID: 0}
   - Skill: {fileID: 11400000, guid: 9a9b2d296c861b945acff8472f64b6c2, type: 2}
     Level: 3
     GoldCost: 500
     Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: c45d9e17a8304f62951eb7f3d0628ca4, type: 2}
+    Level: 3
+    GoldCost: 400
+    Book: {fileID: 0}
   - Skill: {fileID: 11400000, guid: 71ab13c1cd3a483bb82805fc19f7e913, type: 2}
     Level: 4
     GoldCost: 600
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: e90a47b36c1d4d88bf25a6718e3c50d9, type: 2}
+    Level: 5
+    GoldCost: 800
     Book: {fileID: 0}
   - Skill: {fileID: 11400000, guid: 6c08bec1484b44059a6c14019dc58104, type: 2}
     Level: 6

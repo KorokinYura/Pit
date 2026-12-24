@@ -554,7 +554,10 @@ namespace Pit.Tests.AI
             Assert.That(withRuneBow, Has.Member(Id(ArcherContent.ArcaneArrow)).And.Member(Id(BowContent.Shot)).And.No.Member(Id(ArcherContent.PowerShot)));
         }
 
-        /// <summary>Power shot goes first and again as soon as it is ready; between two of them the bow's own shots, from where the archer stands.</summary>
+        /// <summary>
+        /// Power shot goes first and again as soon as it is ready, Hobbling shot right after it; between them the bow's own shots,
+        /// from where the archer stands.
+        /// </summary>
         [Test]
         public void Autobattle_Archer_PowerShotThenShots()
         {
@@ -564,8 +567,8 @@ namespace Pit.Tests.AI
 
             var swings = sim.SkillsSwung(archer, 85);
 
-            Assert.That(swings[0], Is.EqualTo(Id(ArcherContent.PowerShot)));
-            Assert.That(swings.Skip(1).TakeWhile(skill => skill == Id(BowContent.Shot)).Count(), Is.InRange(2, 3), "8 seconds of a shot every 3");
+            Assert.That(swings.Take(2), Is.EqualTo(new[] { Id(ArcherContent.PowerShot), Id(ArcherContent.HobblingShot) }));
+            Assert.That(swings.Skip(2).TakeWhile(skill => skill == Id(BowContent.Shot)).Count(), Is.InRange(2, 3), "8 seconds of a shot every 3");
             Assert.That(swings.Last(), Is.EqualTo(Id(ArcherContent.PowerShot)), "ready again");
             Assert.That(math.distance(sim.LocalPosition(archer), place), Is.LessThan(0.01f), "it stands");
             Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(TargetHealth));
@@ -593,7 +596,7 @@ namespace Pit.Tests.AI
             Assert.That(math.distance(sim.LocalPosition(archer), place), knowsIt ? Is.LessThan(0.01f) : Is.GreaterThan(0.5f));
         }
 
-        /// <summary>Without its bow it is a poor warrior: Power shot, looped, holds nothing up, and it walks to the target and slashes.</summary>
+        /// <summary>Without its bow it is a poor warrior: its two shots, looped, hold nothing up, and it walks to the target and slashes.</summary>
         [Test]
         public void Autobattle_ArcherWithoutBow_WalksUpAndSlashes()
         {

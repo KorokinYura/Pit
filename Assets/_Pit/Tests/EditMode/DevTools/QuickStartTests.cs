@@ -1,6 +1,7 @@
 using System.Linq;
 using NUnit.Framework;
 using Pit.Commands;
+using Pit.ContentAssets;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Input;
@@ -8,10 +9,15 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Entities;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
 
 namespace Pit.Tests.DevTools
 {
@@ -66,6 +72,55 @@ namespace Pit.Tests.DevTools
             var members = _sim.EntityManager.GetBuffer<GroupMemberEntry>(watched);
             Assert.That(members.Length, Is.EqualTo(1));
             Assert.That(_sim.EntityManager.GetComponentData<CharacterName>(members[0].Character).Value.ToString(), Is.EqualTo("Hero 1"));
+        }
+
+        /// <summary>Of several starter classes it hires the one the config names, not the first of the content.</summary>
+        [Test]
+        public void HiresItsConfiguredClass()
+        {
+            var config = Object.Instantiate(ShippedConfig());
+            try
+            {
+                foreach (string key in new[] { "warrior", ArcherContent.Archer })
+                {
+                    config.QuickStartClass = new ShippedContent().LoadCatalog().Assets.OfType<ClassAsset>().Single(characterClass => characterClass.name == key);
+                    var sender = new RecordingCommandSender();
+                    var quickStart = Create(sender, config);
+
+                    quickStart.Start();
+                    quickStart.Advance();
+
+                    Assert.That(sender.Hires.Select(hire => hire.ClassId), Is.EqualTo(new[] { new ContentId(key) }));
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(config);
+            }
+        }
+
+        /// <summary>A config without a class: it says so and stops, and nobody is hired.</summary>
+        [Test]
+        public void NoConfiguredClass_ReportsAndStops()
+        {
+            var config = Object.Instantiate(ShippedConfig());
+            try
+            {
+                config.QuickStartClass = null!;
+                var sender = new RecordingCommandSender();
+                var quickStart = Create(sender, config);
+                LogAssert.Expect(LogType.Error, config.CheckQuickStartClass());
+
+                quickStart.Start();
+                quickStart.Advance();
+
+                Assert.That(quickStart.IsRunning, Is.False);
+                Assert.That(sender.Hires, Is.Empty);
+            }
+            finally
+            {
+                Object.DestroyImmediate(config);
+            }
         }
 
         /// <summary>Started before the save loads (commands held): it waits for the load, then runs as usual.</summary>
@@ -324,9 +379,14 @@ namespace Pit.Tests.DevTools
             Assert.That(_sim.EntityManager.GetComponentData<Group>(watched).Location, Is.EqualTo(_sim.GetLocation("field")));
         }
 
-        private QuickStart Create(ISimCommandSender commands)
+        private QuickStart Create(ISimCommandSender commands, DevToolsConfig? config = null)
         {
-            return new QuickStart(_sim.World, commands, new Recruiter(_roster, commands), _clock, _watched, _roster, _locations, _rejections);
+            return new QuickStart(_sim.World, config != null ? config : ShippedConfig(), commands, new Recruiter(_roster, commands), _clock, _watched, _roster, _locations, _rejections);
+        }
+
+        private DevToolsConfig ShippedConfig()
+        {
+            return AssetDatabase.LoadAssetAtPath<DevToolsConfig>(DebugStage.ConfigPath);
         }
 
         /// <summary>The simulation ticks, then the presentation reads it.</summary>

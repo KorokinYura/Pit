@@ -168,6 +168,7 @@ namespace Pit.Tests.Content
             AssertPlays(skills.Single(skill => skill.name == "fireball").AreaClip, "fire_burst");
             AssertPlays(skills.Single(skill => skill.name == "taunt").AreaClip, "taunt_wave");
             AssertPlays(skills.Single(skill => skill.name == "force_wave").AreaClip, "force_wave_ring");
+            AssertPlays(skills.Single(skill => skill.name == "rain_of_arrows").AreaClip, "arrow_rain");
             var cleave = skills.Single(skill => skill.name == "cleave").ConeClips;
             for (int way = 0; way < cleave.Length; way++)
             {

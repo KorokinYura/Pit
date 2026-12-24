@@ -1,10 +1,11 @@
+using Pit.ContentAssets;
 using Pit.Sim.Progression;
 using Pit.UI.Windowing;
 using UnityEngine;
 
 namespace Pit.DevTools
 {
-    /// <summary>The dev tools' window and the values of its controls.</summary>
+    /// <summary>The dev tools' window, the values of its controls and whom Quick start hires.</summary>
     [CreateAssetMenu(menuName = "Pit/Dev Tools Config")]
     public sealed class DevToolsConfig : ScriptableObject
     {
@@ -20,6 +21,8 @@ namespace Pit.DevTools
         public int MaxGiveGold;
         [Tooltip("The most experience one Add XP gives (at least 1, at most what the simulation takes at once, GiveXpRules.MaxAmount); a bigger number is clamped to it. To next level gives what the level still takes, up to GiveXpRules.MaxAmount; above it the command is refused.")]
         public int MaxGiveXp;
+        [Tooltip("The class of the hero Quick start hires when there is no character; a starter class, since a new game's first character is of one.")]
+        public ClassAsset QuickStartClass = null!;
 
         /// <summary>What is wrong with <see cref="Speeds"/>, naming this asset; "" when nothing is.</summary>
         public string CheckSpeeds()
@@ -61,6 +64,20 @@ namespace Pit.DevTools
             return MaxGiveXp < 1 || MaxGiveXp > GiveXpRules.MaxAmount
                 ? $"{name}: MaxGiveXp must be from 1 to {GiveXpRules.MaxAmount}, what one request gives; it is {MaxGiveXp}."
                 : "";
+        }
+
+        /// <summary>
+        /// What is wrong with <see cref="QuickStartClass"/>, naming this asset; "" when nothing is. Not for OnValidate, which also
+        /// runs while assets load and import, when the class may not be there yet; Quick start asks when it is about to hire.
+        /// </summary>
+        public string CheckQuickStartClass()
+        {
+            if (QuickStartClass == null)
+            {
+                return $"{name}: QuickStartClass is empty, so Quick start can't hire a hero.";
+            }
+
+            return QuickStartClass.IsStarter ? "" : $"{name}: QuickStartClass must be a starter class; {QuickStartClass.name} is none.";
         }
 
         private void OnValidate()

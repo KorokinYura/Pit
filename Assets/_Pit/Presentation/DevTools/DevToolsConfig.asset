@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: DevToolsConfig
   m_EditorClassIdentifier: Pit.DevTools::Pit.DevTools.DevToolsConfig
   DebugWindowPrefab: {fileID: 4387086391000063776, guid: c9eb56539c91a904fb6b5a88ee6173e7, type: 3}
-  Speeds: 01000000020000000400000008000000i
+  Speeds: 01000000020000000400000008000000
   RejectionCount: 8
   MaxGiveCount: 999
   MaxGiveGold: 9999999
   MaxGiveXp: 20000000
+  QuickStartClass: {fileID: 11400000, guid: fbac4a7924dc21f4bb0a3b05ea3ff36f, type: 2}

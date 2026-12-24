@@ -6,13 +6,14 @@ using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Unity.Entities;
+using UnityEngine;
 
 namespace Pit.DevTools
 {
     /// <summary>
     /// One button from an empty roster to a fight, one step per new tick: a group waiting in the hub (the one with the
     /// smallest PersistentId, such as a group recalled after a wipe) is sent to the first location of the player's list and
-    /// watched; without one, it hires a hero of the first starter class when the pool is empty, groups the first pool
+    /// watched; without one, it hires a hero of the config's QuickStartClass when the pool is empty, groups the first pool
     /// character, sends the group and watches it. While the watched group is already in a location (a wiped-out one too,
     /// lying there until Recall) it does nothing. A refused command, or a step whose result doesn't show up on the next
     /// tick, stops it. While player commands wait for the save to load (CommandHold), it waits too, and then for the first
@@ -21,6 +22,7 @@ namespace Pit.DevTools
     /// </summary>
     public sealed class QuickStart
     {
+        private readonly DevToolsConfig _config;
         private readonly ISimCommandSender _commands;
         private readonly Recruiter _recruiter;
         private readonly TickClock _clock;
@@ -28,7 +30,6 @@ namespace Pit.DevTools
         private readonly RosterReader _roster;
         private readonly SendableLocations _locations;
         private readonly Rejections _rejections;
-        private readonly EntityQuery _content;
         private readonly EntityQuery _hold;
         private Step _step;
         // Nothing to do until a tick other than _waitedTick is read.
@@ -39,8 +40,9 @@ namespace Pit.DevTools
         private Entity _character;
         private Entity _group;
 
-        public QuickStart(World world, ISimCommandSender commands, Recruiter recruiter, TickClock clock, WatchedLocation watched, RosterReader roster, SendableLocations locations, Rejections rejections)
+        public QuickStart(World world, DevToolsConfig config, ISimCommandSender commands, Recruiter recruiter, TickClock clock, WatchedLocation watched, RosterReader roster, SendableLocations locations, Rejections rejections)
         {
+            _config = config;
             _commands = commands;
             _recruiter = recruiter;
             _clock = clock;
@@ -49,7 +51,6 @@ namespace Pit.DevTools
             _locations = locations;
             _rejections = rejections;
             // Owned by the world and disposed with it.
-            _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             _hold = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandHold>());
         }
 
@@ -170,14 +171,15 @@ namespace Pit.DevTools
                 return;
             }
 
-            var classId = FindFirstStarterClass();
-            if (classId.IsNone)
+            string problem = _config.CheckQuickStartClass();
+            if (problem.Length > 0)
             {
+                Debug.LogError(problem, _config);
                 IsRunning = false;
                 return;
             }
 
-            _recruiter.Hire(classId);
+            _recruiter.Hire(new ContentId(_config.QuickStartClass.name));
             _step = Step.Group;
         }
 
@@ -238,25 +240,6 @@ namespace Pit.DevTools
             }
 
             return Entity.Null;
-        }
-
-        private ContentId FindFirstStarterClass()
-        {
-            if (!_content.TryGetSingleton<ContentDatabase>(out var database))
-            {
-                return default;
-            }
-
-            ref var classes = ref database.Blob.Value.Classes;
-            for (int i = 0; i < classes.Length; i++)
-            {
-                if (classes[i].IsStarter)
-                {
-                    return classes[i].Id;
-                }
-            }
-
-            return default;
         }
     }
 }

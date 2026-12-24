@@ -453,8 +453,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm, cleave, double_strike and charge need a sword or an axe,
-        /// one- or two-handed; toughness heavy armor. Nothing else ships bound yet but the archer's and the mage's shots and the resurrection
-        /// (Resurrection_ShippedValues).
+        /// one- or two-handed; toughness heavy armor. Nothing else ships bound yet but the archer's and the mage's shots, the archer's rain of
+        /// arrows and light step (ArcherSkills_ShippedValues) and the resurrection (Resurrection_ShippedValues).
         /// </summary>
         [Test]
         public void ShippedSkills_WhirlwindNeedsSwordOrAxe_ToughnessHeavyArmor()
@@ -476,7 +476,7 @@ namespace Pit.Tests.Content
             {
                 ref var skill = ref content.Skills[i];
                 bool isBound = skill.Weapons != WeaponType.None || skill.Armors != ArmorType.None;
-                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack) || skill.Id == new ContentId("heal") || skill.Id == new ContentId("resurrection") || skill.Id == new ContentId("force_wave")), $"skill {i} bound: these, the shots (ArcherContent, MageContent), the mage's force wave and the healer's skills (HealerContent; the scroll of its resurrection needs nothing)");
+                Assert.That(isBound, Is.EqualTo(Array.IndexOf(blades, skill.Id) >= 0 || skill.Id == toughness.Id || (skill.IsShot && !skill.IsBasicAttack) || skill.Id == new ContentId("heal") || skill.Id == new ContentId("resurrection") || skill.Id == new ContentId("force_wave") || skill.Id == new ContentId("rain_of_arrows") || skill.Id == new ContentId("light_step")), $"skill {i} bound: these, the shots (ArcherContent, MageContent), the mage's force wave, the archer's rain of arrows and light step (ArcherSkills_ShippedValues) and the healer's skills (HealerContent; the scroll of its resurrection needs nothing)");
             }
         }
 
@@ -1107,11 +1107,11 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The archer's first version (Yura, 2026-12-22; every number a placeholder): no starter class, it starts with the
-        /// Short bow and the leather armor and strikes as the warrior without a bow. Power shot is known from the hire and
-        /// needs a physical bow, Arcane arrow is learned at level 2 and needs a magic one; both fly 6 tiles, cost 10 mana, cool
-        /// down for 8 seconds and hit harder on each of their three levels. Eagle eye, learned at level 3, lets every shot
-        /// reach a tile farther.
+        /// The archer (Yura, 2026-12-24; every number a placeholder): a starter class, it starts with the Short bow and the
+        /// leather armor and strikes as the warrior without a bow. Power shot and Hobbling shot (ArcherSkills_ShippedValues) are
+        /// known from the hire, the rest is learned for gold. Power shot needs a physical bow, and Arcane arrow, which the class
+        /// no longer teaches, a magic one; both fly 6 tiles, cost 10 mana, cool down for 8 seconds and hit harder on each of
+        /// their three levels. Eagle eye lets every shot reach a tile farther.
         /// </summary>
         [Test]
         public void ArcherContent()
@@ -1122,7 +1122,7 @@ namespace Pit.Tests.Content
             Assert.That(index, Is.GreaterThanOrEqualTo(0), "archer ships");
             ref var archer = ref content.Classes[index];
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
-            Assert.That(archer.IsStarter, Is.False);
+            Assert.That(archer.IsStarter, Is.True);
             var stats = warrior.BaseStats;
             (stats.MaxHp, stats.Attack, stats.MagicAttack, stats.Defense, stats.MaxMana) = (80, 12, 8, 3, 100);
             Assert.That(archer.BaseStats, Is.EqualTo(stats), "the rest, the crits among it, is the warrior's");
@@ -1130,8 +1130,17 @@ namespace Pit.Tests.Content
             Assert.That(archer.BodyRadius, Is.EqualTo(warrior.BodyRadius));
             Assert.That(archer.BasicAttackSkillId, Is.EqualTo(new ContentId("slash")));
             Assert.That(archer.StartingGear.ToArray().Select(gear => gear.ItemId), Is.EquivalentTo(new[] { new ContentId("short_bow"), new ContentId("leather_armor") }));
-            Assert.That(archer.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), new ContentId("power_shot") }));
-            Assert.That(archer.Learnable.Length, Is.EqualTo(4), "arcane_arrow, eagle_eye, serrated_arrow (SerratedArrow_ShippedValues), bursting_shot (ShippedUpgrades)");
+            Assert.That(archer.SkillIds.ToArray(), Is.EqualTo(new[] { new ContentId("slash"), new ContentId("power_shot"), new ContentId("hobbling_shot") }));
+            var learned = new[]
+            {
+                (new ContentId("hunters_zeal"), (2, 300, true)),
+                (new ContentId("eagle_eye"), (3, 500, true)),
+                (new ContentId("light_step"), (3, 400, true)),
+                (new ContentId("serrated_arrow"), (4, 600, true)),
+                (new ContentId("rain_of_arrows"), (5, 800, true)),
+                (new ContentId("bursting_shot"), (6, 1000, true)),
+            };
+            Assert.That(archer.Learnable.ToArray().Select(learnable => (learnable.SkillId, NeedsOf(learnable.Needs))), Is.EqualTo(learned));
 
             var shots = new (string Key, WeaponType Weapon, SkillKind Kind, int[] Percents)[]
             {
@@ -1155,12 +1164,44 @@ namespace Pit.Tests.Content
                 Assert.That(NeedsOf(shot.AtLevel(3).Needs), Is.EqualTo((7, 1000, true)), key);
             }
 
-            Assert.That(NeedsOf(archer.Learnable[archer.FindLearnable(new ContentId("arcane_arrow"))].Needs), Is.EqualTo((2, 500, true)));
-            Assert.That(NeedsOf(archer.Learnable[archer.FindLearnable(new ContentId("eagle_eye"))].Needs), Is.EqualTo((3, 500, true)));
             ref var eye = ref content.Skills[content.FindSkill(new ContentId("eagle_eye"))];
             Assert.That((eye.IsPassive, eye.MaxLevel, eye.Weapons, eye.Armors), Is.EqualTo((true, 1, WeaponType.None, ArmorType.None)));
             var modifiers = eye.AtLevel(1).PassiveModifiers.ToArray();
             Assert.That(modifiers.Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.ShotRange, 10, 0) }));
+        }
+
+        /// <summary>
+        /// The archer's skills of Plan 07 M1 (placeholders): Hobbling shot, a weak shot that slows the walk; Hunter's zeal, its
+        /// own attack speed; Rain of arrows, a circle that is no shot; Light step, every crit chance in light armor.
+        /// </summary>
+        [Test]
+        public void ArcherSkills_ShippedValues()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+
+            ref var hobbling = ref content.Skills[content.FindSkill(new ContentId("hobbling_shot"))];
+            Assert.That((hobbling.Target, hobbling.Kind, hobbling.AtLevel(1).Range, hobbling.ProjectileSpeed, hobbling.ImpactTicks, hobbling.AreaRadius), Is.EqualTo((SkillTarget.Enemy, SkillKind.Physical, 6f, 12f, 4, 0f)));
+            Assert.That((hobbling.Weapons, hobbling.EffectId, hobbling.EffectChancePermille), Is.EqualTo((WeaponType.PhysicalBow, new ContentId("hobbled"), 1000)));
+            AssertLevels(ref hobbling, new[] { 100, 115, 130 }, new[] { 100, 100, 100 }, 10, 100);
+            Assert.That((NeedsOf(hobbling.AtLevel(2).Needs), NeedsOf(hobbling.AtLevel(3).Needs)), Is.EqualTo(((4, 400, true), (7, 1000, true))));
+            AssertEffect(ref content, "hobbled", true, 40, (StatType.MoveSpeed, 0, -40));
+
+            ref var zeal = ref content.Skills[content.FindSkill(new ContentId("hunters_zeal"))];
+            Assert.That((zeal.Target, zeal.ImpactTicks, zeal.Weapons, zeal.EffectId, zeal.EffectChancePermille), Is.EqualTo((SkillTarget.Self, 4, WeaponType.None, new ContentId("hunters_zeal_fx"), 1000)));
+            AssertLevels(ref zeal, new[] { 0, 0, 0 }, new[] { 100, 120, 140 }, 12, 200);
+            Assert.That((NeedsOf(zeal.AtLevel(2).Needs), NeedsOf(zeal.AtLevel(3).Needs)), Is.EqualTo(((5, 400, true), (8, 1000, true))));
+            AssertEffect(ref content, "hunters_zeal_fx", false, 100, (StatType.AttackSpeed, 0, 30));
+
+            ref var rain = ref content.Skills[content.FindSkill(new ContentId("rain_of_arrows"))];
+            Assert.That((rain.Target, rain.Kind, rain.AtLevel(1).Range, rain.AreaRadius, rain.IsShot, rain.ImpactTicks), Is.EqualTo((SkillTarget.Enemy, SkillKind.Physical, 6f, 1.5f, false, 8)));
+            Assert.That((rain.Weapons, rain.EffectId.IsNone, rain.MaxTargets), Is.EqualTo((WeaponType.PhysicalBow, true, 0)));
+            AssertLevels(ref rain, new[] { 150, 165, 180 }, new[] { 100, 100, 100 }, 15, 120);
+            Assert.That((NeedsOf(rain.AtLevel(2).Needs), NeedsOf(rain.AtLevel(3).Needs)), Is.EqualTo(((8, 400, true), (11, 1000, true))));
+
+            ref var step = ref content.Skills[content.FindSkill(new ContentId("light_step"))];
+            Assert.That((step.IsPassive, step.MaxLevel, step.Weapons, step.Armors), Is.EqualTo((true, 1, WeaponType.None, ArmorType.Light)));
+            Assert.That(step.AtLevel(1).PassiveModifiers.ToArray().Select(modifier => (modifier.Stat, modifier.Flat, modifier.Percent)), Is.EqualTo(new[] { (StatType.BasicCritChance, 50, 0), (StatType.PhysicalCritChance, 50, 0), (StatType.MagicCritChance, 50, 0) }));
         }
 
         /// <summary>
@@ -1351,6 +1392,25 @@ namespace Pit.Tests.Content
             Assert.That(fit.IsMain(EquipmentType.Earring), Is.False);
             Assert.That(fit.IsMain(EquipmentType.Necklace), Is.False);
             Assert.That(fit.IsMain(EquipmentType.None), Is.False);
+        }
+
+        /// <summary>Each level's physical percent and effect power; the mana and the cooldown are the same on every level.</summary>
+        private void AssertLevels(ref SkillBlob skill, int[] damagePercents, int[] effectPowers, int mana, int cooldown)
+        {
+            Assert.That(skill.MaxLevel, Is.EqualTo(damagePercents.Length));
+            for (int level = 1; level <= skill.MaxLevel; level++)
+            {
+                ref var values = ref skill.AtLevel(level);
+                Assert.That((values.DamagePercent, values.MagicDamagePercent, values.EffectPowerPercent), Is.EqualTo((damagePercents[level - 1], 0, effectPowers[level - 1])), $"level {level}");
+                Assert.That((values.ManaCost, values.CooldownTicks), Is.EqualTo((mana, cooldown)), $"level {level}");
+            }
+        }
+
+        private void AssertEffect(ref ContentBlob content, string key, bool isDebuff, int ticks, (StatType Stat, int Flat, int Percent) modifier)
+        {
+            ref var effect = ref content.Effects[content.FindEffect(new ContentId(key))];
+            Assert.That((effect.IsDebuff, effect.DurationTicks, effect.GroupId.IsNone, effect.HasHits), Is.EqualTo((isDebuff, ticks, true, false)), key);
+            Assert.That(effect.Modifiers.ToArray().Select(given => (given.Stat, given.Flat, given.Percent)), Is.EqualTo(new[] { modifier }), key);
         }
 
         private (int Level, int GoldCost, bool HasNoBook) NeedsOf(SkillNeedsBlob needs)

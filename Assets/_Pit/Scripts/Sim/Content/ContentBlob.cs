@@ -118,6 +118,20 @@ namespace Pit.Sim.Content
 
         ContentId IContentEntry.Id => Id;
 
+        /// <summary>Whether a new character of the class knows the skill, its basic attack too: it is one of <see cref="SkillIds"/>.</summary>
+        public bool HasStartingSkill(ContentId skillId)
+        {
+            for (int i = 0; i < SkillIds.Length; i++)
+            {
+                if (SkillIds[i] == skillId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>The index of the skill in <see cref="Learnable"/>, or -1.</summary>
         public int FindLearnable(ContentId skillId)
         {

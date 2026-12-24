@@ -5,13 +5,21 @@ using Pit.Sim.Content;
 namespace Pit.Tests.Support
 {
     /// <summary>
-    /// The shipped archer (Plan 06 M5 Task 6) for the tests: its class, skills, gear and both bows as the catalog has them,
-    /// nothing copied by hand, on the test content and its maps.
+    /// The shipped archer (Plan 07 M1) for the tests: its class, skills, gear and both bows as the catalog has them, nothing
+    /// copied by hand, on the test content and its maps; and Arcane arrow, which it no longer learns.
     /// </summary>
     public sealed class ArcherContent
     {
         public const string Archer = "archer";
         public const string PowerShot = "power_shot";
+        public const string HobblingShot = "hobbling_shot";
+        /// <summary>What Hobbling shot leaves on its target.</summary>
+        public const string Hobbled = "hobbled";
+        public const string HuntersZeal = "hunters_zeal";
+        /// <summary>What Hunter's zeal gives.</summary>
+        public const string HuntersZealEffect = "hunters_zeal_fx";
+        public const string LightStep = "light_step";
+        public const string RainOfArrows = "rain_of_arrows";
         public const string ArcaneArrow = "arcane_arrow";
         public const string EagleEye = "eagle_eye";
         public const string BurstingShot = "bursting_shot";
@@ -25,8 +33,8 @@ namespace Pit.Tests.Support
         {
             var content = new TestContent().Create();
             var shipped = new ShippedContent().Create();
-            Take(content.Effects, shipped.Effects, effect => effect.Key, Bleeding);
-            Take(content.Skills, shipped.Skills, skill => skill.Key, BowContent.Shot, PowerShot, ArcaneArrow, EagleEye, SerratedArrow, BurstingShot);
+            Take(content.Effects, shipped.Effects, effect => effect.Key, Bleeding, Hobbled, HuntersZealEffect);
+            Take(content.Skills, shipped.Skills, skill => skill.Key, BowContent.Shot, PowerShot, HobblingShot, HuntersZeal, EagleEye, LightStep, SerratedArrow, RainOfArrows, BurstingShot, ArcaneArrow);
             Take(content.Items, shipped.Items, item => item.Key, LeatherArmor, BowContent.ShortBow, BowContent.RuneBow);
             Take(content.Classes, shipped.Classes, characterClass => characterClass.Key, Archer);
             return content;

@@ -152,7 +152,7 @@ namespace Pit.Tests.Content
             Assert.That(words, Is.EquivalentTo(new[]
             {
                 ("bow_shot", "Shoots an arrow"), ("power_shot", "Shoots an arrow"), ("arcane_arrow", "Shoots an arrow"), ("bandit_shot", "Shoots an arrow"),
-                ("serrated_arrow", "Shoots an arrow"),
+                ("serrated_arrow", "Shoots an arrow"), ("hobbling_shot", "Shoots an arrow"),
                 ("fireball", "Throws a ball of fire"), ("spark", "Shoots a spark"), ("holy_bolt", "Shoots a bolt of light"),
             }));
         }
