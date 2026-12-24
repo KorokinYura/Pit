@@ -40,6 +40,23 @@ namespace Pit.Tests.UI.Forge
             _copies.Clear();
         }
 
+        /// <summary>Review Focus 4: a row given another recipe under a still pointer says that one's name, and nothing once emptied.</summary>
+        [Test]
+        public void Row_AnotherRecipeUnderStillPointer_TooltipFollows()
+        {
+            string longName = new string('W', 60);
+            var row = _stage.OpenForge().Rows[0];
+            row.Show(new ContentId("one"), null, longName + "1", false, false);
+            _stage.Panel.Hover(row.NameTip);
+            Assert.That(_stage.Panel.Tooltip.Name.text, Is.EqualTo(longName + "1"), "precondition: cut, whole in its tooltip");
+
+            row.Show(new ContentId("two"), null, longName + "2", false, false);
+            Assert.That(_stage.Panel.Tooltip.Name.text, Is.EqualTo(longName + "2"));
+
+            row.Forget();
+            Assert.That(_stage.Panel.Tooltip.gameObject.activeSelf, Is.False, "an emptied row says nothing");
+        }
+
         /// <summary>
         /// Review Focus 4: Craft at 960x540, between the bars and right of the group panel, every part inside the window and
         /// the widest texts the content and the manifest have: an ingredient line at the cap, "Can make", "Made: …", the

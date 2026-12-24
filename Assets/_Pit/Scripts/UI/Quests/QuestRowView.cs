@@ -46,6 +46,7 @@ namespace Pit.UI.Quests
             {
                 _name = name;
                 Name.SetText(name);
+                NameTip.Refresh();
             }
 
             if (_isDrawn && isReady == _isReady && isChosen == _isChosen)
@@ -68,6 +69,7 @@ namespace Pit.UI.Quests
             Quest = default;
             _name = "";
             Name.SetText("");
+            NameTip.Refresh();
             _isDrawn = false;
             Button.Choose(false);
             Mark.gameObject.SetActive(false);

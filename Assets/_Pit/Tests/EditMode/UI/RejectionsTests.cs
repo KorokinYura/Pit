@@ -46,6 +46,27 @@ namespace Pit.Tests.UI
             Assert.That(stage.Rejections.Reasons[1], Is.EqualTo("Select a character in the village"));
         }
 
+        /// <summary>What reads refused commands alone (Quick start, the Debug window's list) doesn't see the UI's own reason, nor count it.</summary>
+        [Test]
+        public void TickReasons_LeaveOutWhatTheUiSaid()
+        {
+            using var stage = new BottomBarStage();
+            stage.Refresh();
+            uint before = stage.Rejections.TickVersion;
+
+            stage.Rejections.Say("Select a character in the village");
+            stage.Refresh();
+            Assert.That(stage.Rejections.Reasons, Has.Count.EqualTo(1), "precondition: said");
+            Assert.That(stage.Rejections.TickReasons, Is.Empty);
+            Assert.That(stage.Rejections.TickVersion, Is.EqualTo(before));
+
+            stage.Sim.SetSkillBarSlot(stage.Hero, 99, "battle_cry", null, isLooped: false);
+            stage.Rejections.Say("Select a character in the village");
+            stage.Refresh();
+            Assert.That(stage.Rejections.TickReasons, Is.EqualTo(new[] { stage.Rejections.Reasons[0] }));
+            Assert.That(stage.Rejections.TickVersion, Is.EqualTo(before + 1));
+        }
+
         [Test]
         public void RefusedCommand_ShownOverTheBar_ForRejectionSeconds()
         {

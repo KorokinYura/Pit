@@ -57,6 +57,7 @@ namespace Pit.UI.Tavern
                 {
                     _name = character.Name;
                     Name.SetText(_name);
+                    NameTip.Refresh();
                 }
 
                 if (!ReferenceEquals(character.ClassLine, _classLine))
@@ -97,7 +98,9 @@ namespace Pit.UI.Tavern
             _name = "";
             _classLine = "";
             Name.SetText("");
+            NameTip.Refresh();
             Class.SetText("");
+            ClassTip.Refresh();
             _head?.Forget();
             Button.Choose(false);
         }

@@ -3,7 +3,6 @@ using NUnit.Framework;
 using Pit.DevTools;
 using Pit.Presentation.Input;
 using Pit.Presentation.Units;
-using Pit.Sim.Core;
 using Pit.Tests.Support;
 using UnityEngine;
 
@@ -41,7 +40,7 @@ namespace Pit.Tests.DevTools
         {
             foreach (string reason in new[] { "one", "two", "three", "four" })
             {
-                Say(reason);
+                Refuse(reason);
                 _log.Collect();
             }
 
@@ -52,17 +51,18 @@ namespace Pit.Tests.DevTools
         [Test]
         public void Collect_TheSameReadAgain_AddsNothing()
         {
-            Say("one");
+            Refuse("one");
             _log.Collect();
             uint version = _log.Version;
 
             _log.Collect();
+            _clock.Observe(0f);
             _rejections.Sync();
             _log.Collect();
 
             Assert.That(_log.Lines, Is.EqualTo(new[] { "one" }));
             Assert.That(_log.Version, Is.EqualTo(version));
-            Say("one");
+            Refuse("one");
             _log.Collect();
             Assert.That(_log.Lines, Is.EqualTo(new[] { "one", "one" }), "the same words refused again are another line");
             Assert.That(_log.Version, Is.Not.EqualTo(version));
@@ -72,22 +72,37 @@ namespace Pit.Tests.DevTools
         [Test]
         public void Collect_SeveralOfOneTick_AllKept()
         {
-            foreach (string reason in new[] { "one", "two" })
-            {
-                _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new CommandRejectedEvent { Reason = reason });
-            }
-
-            _clock.Observe(0f);
-            _rejections.Sync();
+            Refuse("one", "two");
             _log.Collect();
 
             Assert.That(_log.Lines, Is.EqualTo(_rejections.Reasons.Reverse()), "the read's last is the newest");
             Assert.That(_log.Lines, Is.EquivalentTo(new[] { "one", "two" }));
         }
 
-        private void Say(string reason)
+        /// <summary>The list is of refused commands: what the UI says of an action it never sent is not one, alone or beside a tick's.</summary>
+        [Test]
+        public void Collect_SaidByTheUi_NotListed()
         {
-            _rejections.Say(reason);
+            _rejections.Say("said");
+            Refuse("one");
+            Assert.That(_rejections.Reasons, Is.EqualTo(new[] { "one", "said" }), "precondition: read together");
+            _log.Collect();
+            Assert.That(_log.Lines, Is.EqualTo(new[] { "one" }));
+            uint version = _log.Version;
+
+            _rejections.Say("said again");
+            _clock.Observe(0f);
+            _rejections.Sync();
+            _log.Collect();
+
+            Assert.That(_log.Lines, Is.EqualTo(new[] { "one" }));
+            Assert.That(_log.Version, Is.EqualTo(version), "nothing to draw again");
+        }
+
+        private void Refuse(params string[] reasons)
+        {
+            _sim.TickRefusing(reasons);
+            _clock.Observe(0f);
             _rejections.Sync();
         }
     }

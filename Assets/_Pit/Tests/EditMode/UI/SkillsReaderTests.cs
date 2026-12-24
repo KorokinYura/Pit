@@ -140,6 +140,78 @@ namespace Pit.Tests.UI
             Assert.That(Read(Id("whirlwind")).Availability, Is.EqualTo(SkillAvailability.Blocked), "not known");
         }
 
+        /// <summary>The world changes only in ticks, so a frame without one walks nothing.</summary>
+        [Test]
+        public void NoNewTick_SkipsWalk()
+        {
+            Assert.That(Read(Id("battle_cry")).SkillLevel, Is.EqualTo(1), "precondition");
+            uint version = _reader.Snapshot.Version;
+
+            Sim.SetKnownLevel(_stage.Hero, "battle_cry", 2);
+            Assert.That(ReadOnRealTicks(Id("battle_cry")).SkillLevel, Is.EqualTo(1), "not shown until the next tick");
+            Assert.That(_reader.Snapshot.Version, Is.EqualTo(version));
+        }
+
+        [Test]
+        public void NewTick_Reads()
+        {
+            Read(Id("battle_cry"));
+
+            Sim.SetKnownLevel(_stage.Hero, "battle_cry", 2);
+            Sim.Tick();
+
+            Assert.That(ReadOnRealTicks(Id("battle_cry")).SkillLevel, Is.EqualTo(2));
+        }
+
+        /// <summary>A save made at the tick number shown last: the load must not wait for the next tick.</summary>
+        [Test]
+        public void AfterLoad_SameTickNumber_Reads()
+        {
+            Read(Id("battle_cry"));
+
+            Sim.SetKnownLevel(_stage.Hero, "battle_cry", 2);
+            _stage.Panel.Load.Finish(false, true);
+
+            Assert.That(ReadOnRealTicks(Id("battle_cry")).SkillLevel, Is.EqualTo(2), "the loaded state on the next frame");
+        }
+
+        /// <summary>Review Focus 2: in a paused game too, a window shows its character at its first read.</summary>
+        [Test]
+        public void FirstReadBetweenTicks_ReadsAtOnce()
+        {
+            _stage.Refresh();
+            var row = ReadOnRealTicks(Id("battle_cry"));
+
+            Assert.That(_stage.Panel.Roster.HasWalked, Is.False, "precondition: between ticks");
+            Assert.That(row.SkillLevel, Is.EqualTo(1));
+            Assert.That(_reader.Snapshot.Value.Name.ToString(), Is.EqualTo("Bran"));
+        }
+
+        /// <summary>What was owed while the baked content was missing is read when it is back.</summary>
+        [Test]
+        public void ContentBack_NoNewTick_Reads()
+        {
+            Read(Id("battle_cry"));
+            var content = _content.GetSingletonEntity();
+            Sim.SetKnownLevel(_stage.Hero, "battle_cry", 2);
+            Sim.EntityManager.SetEnabled(content, false);
+            _stage.Panel.ReadRosterOnNewTick();
+            _reader.Read();
+            Assert.That(_reader.Snapshot.Value.Rows.Single(row => row.Skill == Id("battle_cry")).SkillLevel, Is.EqualTo(1), "precondition: kept");
+
+            Sim.EntityManager.SetEnabled(content, true);
+
+            Assert.That(ReadOnRealTicks(Id("battle_cry")).SkillLevel, Is.EqualTo(2));
+        }
+
+        /// <summary>A frame as in the game: a new tick only if the simulation ticked since the last one.</summary>
+        private SkillRow ReadOnRealTicks(ContentId skill)
+        {
+            _stage.Panel.RefreshOnRealTicks();
+            _reader.Read();
+            return _reader.Snapshot.Value.Rows.Single(row => row.Skill == skill);
+        }
+
         private SkillRow Read(ContentId skill)
         {
             _stage.Refresh();

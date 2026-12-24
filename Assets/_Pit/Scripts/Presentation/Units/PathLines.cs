@@ -20,9 +20,11 @@ namespace Pit.Presentation.Units
     /// (<see cref="PathDisplay.Selected"/>), every living character's (<see cref="PathDisplay.All"/>, the selected one in
     /// <see cref="PresentationConfig.PathSelectedColor"/>) or none. A path is the drawn feet, then the unit's waypoints, drawn
     /// as dashes with their shadows, counted from the goal backwards so they stand still while the unit walks, and a ring at
-    /// the goal unless the goal is a partial leg's end or a chased unit. One pooled mesh per drawn character, laid whole only
-    /// when the waypoint count, the goal, the path search, the highlight or the ring changed; when only the feet moved a
-    /// pixel, only the segment from the feet is laid again and uploaded. Its arrays only grow.
+    /// the goal unless the goal is a partial leg's end or a chased unit. A character whose <see cref="MoveIntent"/> is disabled
+    /// walks nowhere and gets neither: one held from its way (<see cref="PathState.IsHeld"/>: a swing, a stun, a push, a charge) keeps
+    /// its path also when its order ended. One pooled mesh per drawn character, laid whole only when the waypoint count, the
+    /// goal, the path search, the highlight or the ring changed; when only the feet moved a pixel, only the segment from the
+    /// feet is laid again and uploaded. Its arrays only grow.
     /// Reads the world only: <see cref="UnitViews.Visible"/> (no query of its own) and each drawn character's waypoints,
     /// path state and move intent.
     /// </summary>
@@ -156,6 +158,12 @@ namespace Pit.Presentation.Units
                     continue;
                 }
 
+                // The path of a held unit (PathState.IsHeld) outlives its order; every walking one has its intent enabled.
+                if (!_entityManager.IsComponentEnabled<MoveIntent>(unit.Entity))
+                {
+                    continue;
+                }
+
                 Draw(unit, waypoints, isAll && unit.Entity == selected, HasRing(unit.Entity));
             }
 
@@ -173,9 +181,7 @@ namespace Pit.Presentation.Units
                 return false;
             }
 
-            return !(_entityManager.HasComponent<MoveIntent>(character)
-                && _entityManager.IsComponentEnabled<MoveIntent>(character)
-                && _entityManager.GetComponentData<MoveIntent>(character).StopDistance > 0f);
+            return _entityManager.GetComponentData<MoveIntent>(character).StopDistance <= 0f;
         }
 
         private void Draw(in VisibleUnit unit, DynamicBuffer<PathWaypoint> waypoints, bool isHighlighted, bool hasRing)

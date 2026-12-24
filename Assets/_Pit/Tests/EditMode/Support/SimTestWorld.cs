@@ -187,6 +187,20 @@ namespace Pit.Tests.Support
             return events.ToArray().Select(rejection => rejection.Reason.ToString()).ToArray();
         }
 
+        /// <summary>A tick that refused commands for these reasons, as CommandRejections records them.</summary>
+        public void TickRefusing(params string[] reasons)
+        {
+            Tick();
+            using var commands = new EntityCommandBuffer(Allocator.Temp);
+            var rejections = new CommandRejections(commands);
+            foreach (string reason in reasons)
+            {
+                rejections.Reject(reason);
+            }
+
+            commands.Playback(EntityManager);
+        }
+
         /// <summary>The player's wallet; it exists from the first tick.</summary>
         public long Gold
         {

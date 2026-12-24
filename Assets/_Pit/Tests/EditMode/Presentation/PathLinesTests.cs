@@ -1,13 +1,18 @@
+using System;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Sim.Combat;
+using Pit.Sim.Effects;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
+using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -136,6 +141,91 @@ namespace Pit.Tests.Presentation
             Draw(1f);
 
             Assert.That(_lines.Count, Is.EqualTo(0));
+        }
+
+        /// <summary>
+        /// A character held by a stun, a push or a swing keeps its path for after it, but one whose order ended meanwhile (its
+        /// decision disables the MoveIntent) goes nowhere: no line and no ring to where it was going.
+        /// </summary>
+        [Test]
+        public void Held_OrderEnded_NoLineNoRing([Values(typeof(Stunned), typeof(Push), typeof(Swing))] Type hold)
+        {
+            _sim.OrderMove(_hero, HeroGoal);
+            _sim.Tick(2);
+            if (hold == typeof(Push))
+            {
+                _sim.EntityManager.SetComponentData(_hero, new Push { EndTick = _sim.CurrentTick + 10 });
+                _sim.EntityManager.SetComponentEnabled<Push>(_hero, true);
+            }
+            else if (hold == typeof(Swing))
+            {
+                _sim.EntityManager.SetComponentData(_hero, new Swing { StartTick = _sim.CurrentTick, ImpactTick = _sim.CurrentTick + 100 });
+                _sim.EntityManager.SetComponentEnabled<Swing>(_hero, true);
+            }
+            else
+            {
+                _sim.EntityManager.SetComponentEnabled<Stunned>(_hero, true);
+            }
+
+            _sim.Tick();
+            Draw(1f);
+            Assert.That(_lines.TryGet(_hero, out var line) && line.Ring.enabled, Is.True, "held, its order goes on: it will walk there");
+
+            _sim.EntityManager.SetComponentEnabled<MoveIntent>(_hero, false);
+            _sim.Tick();
+            Draw(1f);
+
+            Assert.That(_sim.EntityManager.GetBuffer<PathWaypoint>(_hero).Length, Is.GreaterThan(0), "precondition: still held, its path kept");
+            Assert.That(_lines.Count, Is.EqualTo(0));
+            Assert.That(ShownRenderers(), Is.Empty);
+        }
+
+        /// <summary>
+        /// What the lines rely on: after a tick only a unit held from its way (PathState.IsHeld) has a path with its MoveIntent
+        /// disabled, so a walking one never loses its line. A fight on autobattle, then a manual order.
+        /// </summary>
+        [Test]
+        public void MoveIntent_EnabledOnEveryUnitWithAPath_UnlessHeld()
+        {
+            using var sim = new SimTestWorld();
+            var members = Enumerable.Range(0, 3).Select(i => sim.Hire($"walker{i}", "warrior")).ToArray();
+            var group = sim.CreateGroup(members);
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            using var units = sim.EntityManager.CreateEntityQuery(new EntityQueryDesc
+            {
+                All = new[] { ComponentType.ReadOnly<PathWaypoint>(), ComponentType.ReadOnly<PathState>() },
+                Present = new[] { ComponentType.ReadOnly<MoveIntent>() },
+                None = new[] { ComponentType.ReadOnly<Dead>() },
+            });
+            int walks = 0;
+            bool hasOrderedPath = false;
+            for (int tick = 0; tick < 600; tick++)
+            {
+                if (tick == 300)
+                {
+                    sim.SetControlMode(members[0], ControlMode.Manual);
+                    sim.OrderManualMove(members[0], HeroGoal);
+                }
+
+                sim.Tick();
+                using var entities = units.ToEntityArray(Allocator.Temp);
+                foreach (var unit in entities)
+                {
+                    if (sim.EntityManager.GetBuffer<PathWaypoint>(unit, true).Length == 0)
+                    {
+                        continue;
+                    }
+
+                    walks++;
+                    bool isHeld = sim.EntityManager.GetComponentData<PathState>(unit).IsHeld;
+                    Assert.That(isHeld || sim.EntityManager.IsComponentEnabled<MoveIntent>(unit), Is.True, $"tick {tick}, {unit}");
+                    hasOrderedPath |= tick >= 300 && unit == members[0] && !isHeld;
+                }
+            }
+
+            Assert.That(walks, Is.GreaterThan(100), "precondition: units walked");
+            Assert.That(hasOrderedPath, Is.True, "precondition: the ordered one walked too");
         }
 
         [Test]
@@ -349,13 +439,14 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// Stops the simulation's movement and gives the hero a path of three waypoints with a turn, from a search of
+        /// Stops the simulation's movement and gives the hero, on a move, a path of three waypoints with a turn, from a search of
         /// <paramref name="searchTick"/>, so the test moves the hero and rewrites the path itself.
         /// </summary>
         private void GiveTurningPath(uint searchTick, float2 firstWaypoint)
         {
             _sim.DisableSystem<UnitMovementSystem>();
             _sim.Teleport(_hero, new float2(1.5f, 1.5f));
+            _sim.OrderMove(_hero, new float2(14.5f, 6.5f));
             SetPath(searchTick, firstWaypoint);
         }
 

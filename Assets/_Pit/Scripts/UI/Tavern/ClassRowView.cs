@@ -54,7 +54,8 @@ namespace Pit.UI.Tavern
         public void Show(ClassFacts facts, bool isChosen, string reason)
         {
             bool isDimmed = reason.Length > 0;
-            if (facts != _shown)
+            bool isAnotherClass = facts != _shown;
+            if (isAnotherClass)
             {
                 _shown = facts;
                 Name.SetText(facts.Name);
@@ -63,7 +64,7 @@ namespace Pit.UI.Tavern
                 Starter.gameObject.SetActive(facts.IsStarter);
             }
 
-            if (!ReferenceEquals(reason, _reason) || !_isDrawn)
+            if (isAnotherClass || !ReferenceEquals(reason, _reason) || !_isDrawn)
             {
                 _reason = reason;
                 Tip.Say(isDimmed ? facts.Name : "", reason);
@@ -93,6 +94,7 @@ namespace Pit.UI.Tavern
             Name.SetText("");
             Tip.Say("", "");
             NameTip.Hint = "";
+            NameTip.Refresh();
             _isDrawn = false;
             Button.Choose(false);
         }

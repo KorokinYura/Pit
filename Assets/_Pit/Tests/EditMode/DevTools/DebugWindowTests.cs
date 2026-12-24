@@ -4,7 +4,6 @@ using System.Text;
 using NUnit.Framework;
 using Pit.DevTools;
 using Pit.Presentation.Follow;
-using Pit.Presentation.Input;
 using Pit.Presentation.Roster;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -352,25 +351,24 @@ namespace Pit.Tests.DevTools
             Assert.That(view.NoRejections.text, Is.EqualTo("None."));
             _stage.Windows.Close(WindowId.Debug);
 
-            var rejections = _stage.Container.Resolve<Rejections>();
-            var said = Enumerable.Range(0, _stage.Config.RejectionCount + 2).Select(i => $"reason {i}").ToList();
-            said.Add("The character's bag is full, so none of these many items fit into it.");
-            foreach (string reason in said)
+            var refused = Enumerable.Range(0, _stage.Config.RejectionCount + 2).Select(i => $"reason {i}").ToList();
+            refused.Add("The character's bag is full, so none of these many items fit into it.");
+            foreach (string reason in refused)
             {
-                rejections.Say(reason);
+                Sim.TickRefusing(reason);
                 _stage.Frame();
             }
 
             _stage.Frame();
             _stage.Open();
 
-            Assert.That(Lines(view), Is.EqualTo(Enumerable.Reverse(said).Take(_stage.Config.RejectionCount)));
+            Assert.That(Lines(view), Is.EqualTo(Enumerable.Reverse(refused).Take(_stage.Config.RejectionCount)));
             Assert.That(view.NoRejections.gameObject.activeSelf, Is.False);
             var rows = view.Rejections.Where(row => row.gameObject.activeSelf).ToArray();
             Assert.That(rows[0].Text.color, Is.EqualTo(_stage.Ui.Config.TextColor), "the newest");
             Assert.That(rows.Skip(1).Select(row => row.Text.color), Has.All.EqualTo(_stage.Ui.Config.HotkeyColor), "the rest dimmer");
             _stage.Hover(rows[0]);
-            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(said[^1]), "whole in its tooltip");
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(refused[^1]), "whole in its tooltip");
         }
 
         [Test]
@@ -402,7 +400,9 @@ namespace Pit.Tests.DevTools
             Sim.Observe(group);
             Sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
             Sim.Put(Sim.InventoryOf(hurt), 0, "iron_ore", 12);
-            _stage.Container.Resolve<Rejections>().Say("reason");
+            Sim.TickRefusing("reason");
+            _stage.Frame();
+            // The refusal lives one tick, and the ticks below are the clock's alone, so nothing else would remove it.
             _stage.Frame(ticks: 1);
             var view = _stage.Open();
             using var clocks = Sim.EntityManager.CreateEntityQuery(ComponentType.ReadWrite<SimClock>());
@@ -437,7 +437,7 @@ namespace Pit.Tests.DevTools
             view.Gold.Field.text = "50";
             view.Gold.Field.onEndEdit.Invoke("50");
             _stage.Click(view.Speeds[2]);
-            _stage.Container.Resolve<Rejections>().Say("reason");
+            Sim.TickRefusing("reason");
             _stage.Frame();
             _stage.Click(view.QuickStart);
 

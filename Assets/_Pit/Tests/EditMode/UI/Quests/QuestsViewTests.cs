@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
@@ -111,6 +112,43 @@ namespace Pit.Tests.UI.Quests
             {
                 AssertFits(button.Label, button.Label.text);
             }
+        }
+
+        /// <summary>Review Focus 4: a row given another quest under a still pointer says that one's name, and nothing once emptied.</summary>
+        [Test]
+        public void Row_AnotherQuestUnderStillPointer_TooltipFollows()
+        {
+            string longName = new string('W', 60);
+            var row = OpenOnBoard().Rows[0];
+            row.Show(new ContentId("one"), longName + "1", false, false);
+            _stage.Panel.Hover(row.NameTip);
+            Assert.That(_stage.Panel.Tooltip.Name.text, Is.EqualTo(longName + "1"), "precondition: cut, whole in its tooltip");
+
+            row.Show(new ContentId("two"), longName + "2", false, false);
+            Assert.That(_stage.Panel.Tooltip.Name.text, Is.EqualTo(longName + "2"));
+
+            row.Forget();
+            Assert.That(_stage.Panel.Tooltip.gameObject.activeSelf, Is.False, "an emptied row says nothing");
+        }
+
+        /// <summary>The same for an objective's line, whose hint changes with it, or alone.</summary>
+        [Test]
+        public void ObjectiveLine_AnotherObjectiveUnderStillPointer_TooltipFollows()
+        {
+            string longLine = new string('W', 60);
+            var line = OpenOnBoard().Lines.First(shown => shown.gameObject.activeSelf);
+            line.Show(new StringBuilder(longLine + "1"), Color.white, "one");
+            _stage.Panel.Hover(line.Tip);
+            Assert.That(Tip(), Is.EqualTo((longLine + "1", "one")), "precondition: cut, whole in its tooltip");
+
+            line.Show(new StringBuilder(longLine + "2"), Color.white, "two");
+            Assert.That(Tip(), Is.EqualTo((longLine + "2", "two")));
+
+            line.Show(new StringBuilder(longLine + "2"), Color.white, "three");
+            Assert.That(Tip(), Is.EqualTo((longLine + "2", "three")), "only the hint");
+
+            line.Show(new StringBuilder(), Color.white, "");
+            Assert.That(_stage.Panel.Tooltip.gameObject.activeSelf, Is.False, "an emptied line says nothing");
         }
 
         [Test]
@@ -240,6 +278,11 @@ namespace Pit.Tests.UI.Quests
             Assert.That(view.Description.text, Is.EqualTo("untouched"), "no new layout");
             Assert.That(view.QuestName.text, Is.EqualTo("untouched"));
             Assert.That(view.Rewards[0].Name.text, Is.EqualTo("untouched"));
+        }
+
+        private (string Name, string Body) Tip()
+        {
+            return (_stage.Panel.Tooltip.Name.text, _stage.Panel.Tooltip.Description.text);
         }
 
         private QuestsView OpenOnBoard()
