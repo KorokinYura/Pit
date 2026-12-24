@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md` and `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** in progress (2026-12-24), branch `main-review-fixes-2026-12-24`.
+**Status:** done (2026-12-24, PR #95), from branch `main-review-fixes-2026-12-24`: Task 1 (099d0e2c), Task 2 (8fb451a1), Task 3 (86dc1dd6), Task 4 (8121acc3), Task 5 (dee4e5e7), Task 6 (5b7ef89b) and the whole-PR review's doc fixes (d47a1100, 2fb4fbd4). What it put off: `roadmap.md`, "Tech debt from the 2026-12-24 main review".
 
 **Goal:** fix what the whole-`main` review of 2026-12-24 (main at c74d6e94) found: one wrong tooltip a player meets, small gaps in content checks, UI, docs and CI, and the `Pit.Sim` folder task the roadmap set for this review.
 
