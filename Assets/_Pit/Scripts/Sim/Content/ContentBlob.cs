@@ -545,6 +545,8 @@ namespace Pit.Sim.Content
         public ContentId GroupId;
         /// <summary>Who has it attacks only its source while it holds (TauntRule).</summary>
         public bool IsTaunt;
+        /// <summary>Who has it can do nothing (Stunned).</summary>
+        public bool IsStun;
 
         /// <summary>The time a new application has (ActiveEffect.RemainingTicks): its duration, or ActiveEffect.Endless.</summary>
         public int FullTicks => DurationTicks == 0 ? ActiveEffect.Endless : DurationTicks;
@@ -565,6 +567,8 @@ namespace Pit.Sim.Content
         public int GoldMax;
         public ContentId LootTableId;
         public float AggroRange;
+        /// <summary>No stun lands on it (ApplyEffectSystem); other debuffs do.</summary>
+        public bool IsControlImmune;
 
         ContentId IContentEntry.Id => Id;
     }

@@ -348,7 +348,9 @@ namespace Pit.Sim.Combat
 
         private bool WouldTakeEffect(Entity target, ref SkillBlob skill, int level, ref ContentBlob content)
         {
-            return !_effects.TryGetBuffer(target, out var effects) || default(ExclusiveEffects).WouldTake(effects, skill.EffectId, level, ref content);
+            // Asked for buffs alone (IsBuffOnly), which no resistance shortens; the effect is in the content then.
+            int fullTicks = content.Effects[content.FindEffect(skill.EffectId)].FullTicks;
+            return !_effects.TryGetBuffer(target, out var effects) || default(ExclusiveEffects).WouldTake(effects, skill.EffectId, level, fullTicks, ref content);
         }
 
         /// <summary>

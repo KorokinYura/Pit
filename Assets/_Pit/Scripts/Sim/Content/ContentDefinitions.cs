@@ -296,6 +296,8 @@ namespace Pit.Sim.Content
         /// skills used on enemies.
         /// </summary>
         public bool IsTaunt;
+        /// <summary>Who has it can do nothing (Stunned). A debuff that lands without a roll, never a taunt too.</summary>
+        public bool IsStun;
     }
 
     public sealed class EnemyDefinition
@@ -310,6 +312,8 @@ namespace Pit.Sim.Content
         public int GoldMax;
         public string? LootTable;
         public float AggroRange;
+        /// <summary>No stun lands on it; other debuffs do.</summary>
+        public bool IsControlImmune;
     }
 
     public sealed class ItemDefinition

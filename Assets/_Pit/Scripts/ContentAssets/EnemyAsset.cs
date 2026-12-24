@@ -10,7 +10,7 @@ namespace Pit.ContentAssets
     {
         [Tooltip("What the interface calls it (a quest's objective); empty: its key. Presentation only: no rule reads it.")]
         public string DisplayName = "";
-        [Tooltip("MaxHp, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Enemies crit only when given a crit chance (permille); powers are percent of a normal hit. MaxMana, HpRegen and ManaRegen stay 0: enemies have no mana and don't regenerate. ShotRange and DamageDealt stay 0: they come from modifiers.")]
+        [Tooltip("MaxHp, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Enemies crit only when given a crit chance (permille); powers are percent of a normal hit. MaxMana, HpRegen and ManaRegen stay 0: enemies have no mana and don't regenerate. ShotRange and DamageDealt stay 0: they come from modifiers. Resistance is percent, 0 to 100.")]
         public StatBlock Stats = new StatBlock { AttackSpeed = 100, CastSpeed = 100, MoveSpeed = 100, BasicCritPower = 200, PhysicalCritPower = 200, MagicCritPower = 200 };
         [Tooltip("Above 0 and below 0.7. At 0.5 or more the enemy is wide: its zone's cells touch no wall, and its region of the map has no one-cell passage.")]
         public float BodyRadius = 0.3f;
@@ -27,5 +27,7 @@ namespace Pit.ContentAssets
         public int GoldMax;
         public LootTableAsset? LootTable;
         public float AggroRange;
+        [Tooltip("A boss's: no stun lands on it. Poison, taunts and other debuffs still do, by its DebuffResist and Resistance.")]
+        public bool IsControlImmune;
     }
 }

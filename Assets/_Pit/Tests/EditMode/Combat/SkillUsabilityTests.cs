@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -247,6 +248,28 @@ namespace Pit.Tests.Combat
             sim.SetMana(hero, 8);
             Assert.That(CheckBesidesCooldown(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.None));
             Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.OnCooldown), "precondition");
+        }
+
+        /// <summary>Before every other refusal, for a character and an enemy; a stance's requirements are not asked about it.</summary>
+        [Test]
+        public void Check_Stunned_First()
+        {
+            using var sim = new SimTestWorld(BoundWhirlwind(), decisions: false);
+            var hero = Solo(sim);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+            sim.EntityManager.SetComponentEnabled<Stunned>(hero, true);
+            sim.EntityManager.SetComponentEnabled<Stunned>(rat, true);
+            SetReadyTick(sim, hero, Bound, sim.CurrentTick + 100);
+
+            var usability = Usability(sim);
+            Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.Stunned), "with no weapon, cooling down");
+            Assert.That(CheckBesidesCooldown(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.Stunned));
+            Assert.That(Check(sim, ref usability, hero, Skill, Item), Is.EqualTo(SkillUseResult.Stunned), "without the item");
+            Assert.That(Check(sim, ref usability, rat, "bite"), Is.EqualTo(SkillUseResult.Stunned));
+            Assert.That(sim.AreRequirementsMet(hero, Skill), Is.True);
+
+            sim.EntityManager.SetComponentEnabled<Stunned>(hero, false);
+            Assert.That(Check(sim, ref usability, hero, Bound), Is.EqualTo(SkillUseResult.RequirementsNotMet), "free");
         }
 
         /// <summary>An enemy has no mana, so nothing refuses it for a cost.</summary>

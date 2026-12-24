@@ -234,6 +234,7 @@ namespace Pit.Authoring
                 HitIntervalTicks = asset.HitIntervalTicks,
                 ExclusiveGroup = asset.ExclusiveGroup ?? string.Empty,
                 IsTaunt = asset.IsTaunt,
+                IsStun = asset.IsStun,
             };
         }
 
@@ -277,6 +278,7 @@ namespace Pit.Authoring
                 GoldMax = asset.GoldMax,
                 LootTable = asset.LootTable != null ? asset.LootTable.name : null,
                 AggroRange = asset.AggroRange,
+                IsControlImmune = asset.IsControlImmune,
             };
         }
 

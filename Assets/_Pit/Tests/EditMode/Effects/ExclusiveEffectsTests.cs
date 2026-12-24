@@ -291,13 +291,13 @@ namespace Pit.Tests.Effects
             var effects = sim.EntityManager.GetBuffer<ActiveEffect>(target);
             var exclusive = default(ExclusiveEffects);
 
-            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 2, ref content), Is.False);
-            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 3, ref content), Is.True);
-            Assert.That(exclusive.WouldTake(effects, new ContentId(Rage), 2, ref content), Is.False);
-            Assert.That(exclusive.WouldTake(effects, new ContentId(ExclusiveContent.GuardEffect), 1, ref content), Is.True);
+            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 2, 100, ref content), Is.False);
+            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 3, 100, ref content), Is.True);
+            Assert.That(exclusive.WouldTake(effects, new ContentId(Rage), 2, 200, ref content), Is.False);
+            Assert.That(exclusive.WouldTake(effects, new ContentId(ExclusiveContent.GuardEffect), 1, 100, ref content), Is.True);
         }
 
-        /// <summary>At an equal level the new effect's full time (Battle cry's 100 ticks) must reach the rival's time left.</summary>
+        /// <summary>At an equal level the time the new effect would get (here 100 ticks) must reach the rival's time left.</summary>
         [Test]
         public void WouldTake_EqualLevel_ComparesTimeLeft([Values(99, 100, 101)] int rageLeft)
         {
@@ -308,8 +308,8 @@ namespace Pit.Tests.Effects
             var effects = sim.EntityManager.GetBuffer<ActiveEffect>(target);
             var exclusive = default(ExclusiveEffects);
 
-            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 3, ref blob.Value), Is.EqualTo(rageLeft <= 100));
-            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 4, ref blob.Value), Is.True, "a higher level, whatever the time");
+            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 3, 100, ref blob.Value), Is.EqualTo(rageLeft <= 100));
+            Assert.That(exclusive.WouldTake(effects, new ContentId(BattleCry), 4, 100, ref blob.Value), Is.True, "a higher level, whatever the time");
             Assert.That(exclusive.WouldGain(effects, new ContentId(BattleCry), 3, ref blob.Value), Is.False, "autobattle never casts an equal one");
         }
 
@@ -356,6 +356,8 @@ namespace Pit.Tests.Effects
             sim.EntityManager.AddComponentData(target, new LastDamagedBy { Source = Entity.Null });
             sim.EntityManager.AddComponent<Dead>(target);
             sim.EntityManager.SetComponentEnabled<Dead>(target, false);
+            sim.EntityManager.AddComponent<Stunned>(target);
+            sim.EntityManager.SetComponentEnabled<Stunned>(target, false);
             return target;
         }
 

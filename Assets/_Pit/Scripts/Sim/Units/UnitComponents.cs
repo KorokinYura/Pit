@@ -83,6 +83,8 @@ namespace Pit.Sim.Units
         public int RemainingTicks;
         /// <summary>The level of the use that applied it.</summary>
         public int Level;
+        /// <summary>The tick it landed in; it is counted down from the next one on.</summary>
+        public uint AppliedTick;
         /// <summary>
         /// A percent of the effect asset's modifiers and damage over time: 100 is the asset's own strength, 0 no strength
         /// at all (zero modifiers and no damage), so an effect made by hand (a test, a tool) sets 100.
@@ -121,6 +123,8 @@ namespace Pit.Sim.Units
         IsToggle = 100,
         /// <summary>A shot at a target in range, but a wall, a tree or another blocked cell is in the way (ShotLine).</summary>
         NoClearLine = 110,
+        /// <summary>The user is stunned (Stunned): it uses nothing until the stun runs out.</summary>
+        Stunned = 120,
     }
 
     /// <summary>Outcome of the unit's last skill attempt; read by AI and UI.</summary>

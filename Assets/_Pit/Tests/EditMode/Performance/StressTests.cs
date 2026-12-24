@@ -2321,7 +2321,7 @@ namespace Pit.Tests.Performance
                     }
                 }
 
-                effects.Add(new ActiveEffect { EffectId = taunted, Source = taunter, RemainingTicks = TauntContent.DurationTicks, Level = 1, PowerPercent = 100 });
+                effects.Add(new ActiveEffect { EffectId = taunted, Source = taunter, RemainingTicks = TauntContent.DurationTicks, Level = 1, PowerPercent = 100, AppliedTick = sim.CurrentTick });
             }
         }
 

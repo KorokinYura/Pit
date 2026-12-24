@@ -119,10 +119,10 @@ namespace Pit.Tests.Content
                 Assert.That(line.Format == StatFormat.PermilleAsPercent, Is.EqualTo(isPermille), line.Stat.ToString());
                 bool isRegeneration = line.Stat == StatType.HpRegen || line.Stat == StatType.ManaRegen;
                 Assert.That(line.Format == StatFormat.PerInterval, Is.EqualTo(isRegeneration), line.Stat.ToString());
-                bool isPercent = line.Stat.ToString().EndsWith("Speed") || line.Stat.ToString().EndsWith("Power") || line.Stat == StatType.DamageDealt;
+                bool isPercent = line.Stat.ToString().EndsWith("Speed") || line.Stat.ToString().EndsWith("Power") || line.Stat == StatType.DamageDealt || line.Stat == StatType.Resistance;
                 Assert.That(line.Format == StatFormat.Percent, Is.EqualTo(isPercent), line.Stat.ToString());
                 Assert.That(line.Format == StatFormat.Tiles, Is.EqualTo(line.Stat == StatType.ShotRange), line.Stat.ToString());
-                Assert.That(line.IsInTooltipsOnly, Is.EqualTo(line.Stat == StatType.DamageDealt), line.Stat.ToString());
+                Assert.That(line.IsInTooltipsOnly, Is.EqualTo(line.Stat == StatType.DamageDealt || line.Stat == StatType.Resistance), line.Stat.ToString());
             }
         }
 

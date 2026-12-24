@@ -344,9 +344,10 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// Effects with their exclusive group baked as the id of its name (none for an empty one); only a buff may have a
-        /// group (Yura, 2026-12-21, Plan 06 M3) and only a debuff may taunt. A duration of 0 is an endless effect, whose use RejectBadToggles checks.
-        /// Damage over time has an interval of at least a tick and a duration that is a multiple of it: its hits come by the
-        /// clock (EffectRules.IsHitTick), and only so does every application make the same number of them.
+        /// group (Yura, 2026-12-21, Plan 06 M3) and only a debuff may taunt or stun, never both: a stunned enemy attacks
+        /// nobody. A duration of 0 is an endless effect, whose use RejectBadToggles checks. Damage over time has an interval
+        /// of at least a tick and a duration that is a multiple of it: its hits come by the clock (EffectRules.IsHitTick),
+        /// and only so does every application make the same number of them.
         /// </summary>
         public void BuildEffects(ref BlobBuilder builder, ref ContentBlob root, List<EffectDefinition> definitions)
         {
@@ -377,6 +378,11 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' is a taunt, so it must be a debuff: it turns an enemy.");
                 }
 
+                if (definition.IsStun && (!definition.IsDebuff || definition.IsTaunt))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' is a stun, so it must be a debuff and no taunt: a stunned unit attacks nobody.");
+                }
+
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
                 entry.IsDebuff = definition.IsDebuff;
@@ -384,6 +390,7 @@ namespace Pit.Sim.Content
                 entry.DamagePerHit = definition.DamagePerHit;
                 entry.HitIntervalTicks = definition.HitIntervalTicks;
                 entry.IsTaunt = definition.IsTaunt;
+                entry.IsStun = definition.IsStun;
                 entry.GroupId = hasGroup ? new ContentId(definition.ExclusiveGroup) : default;
                 var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
                 for (int m = 0; m < definition.Modifiers.Count; m++)
@@ -682,6 +689,21 @@ namespace Pit.Sim.Content
                 if (!effect.IsDebuff)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}': a buff's effect always applies; EffectChancePermille must be 1000.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// A stun lands without a roll, so a skill that stuns must carry EffectChancePermille 1000: nothing would read another.
+        /// Runs after the effects are resolved, so every effect key is known.
+        /// </summary>
+        public void RejectChancyStuns(ContentDefinitions definitions)
+        {
+            foreach (var skill in definitions.Skills)
+            {
+                if (skill.EffectChancePermille < 1000 && definitions.Effects.Exists(effect => effect.IsStun && effect.Key == skill.Effect))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}': its effect '{skill.Effect}' is a stun, which always lands; EffectChancePermille must be 1000.");
                 }
             }
         }

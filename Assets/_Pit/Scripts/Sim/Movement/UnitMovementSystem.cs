@@ -1,6 +1,7 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Locations;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
@@ -19,7 +20,8 @@ namespace Pit.Sim.Movement
     /// Steers every living unit by setting its PhysicsVelocity; Unity Physics then moves the bodies and keeps them
     /// out of walls and each other. A unit with an enabled MoveIntent follows a smoothed A* path, replanned when the
     /// target moves, the repath interval passes or it has none; on arrival or without a path the intent is disabled. A
-    /// swinging unit (Swing enabled) stands still and keeps its MoveIntent and path for after the impact.
+    /// swinging unit (Swing enabled) stands still and keeps its MoveIntent and path for after the impact;
+    /// so does a stunned one (Stunned), for after the stun.
     /// A search that runs out of MovementRules.MaxSearchNodes gives a partial path toward its end (the last waypoint stays
     /// that cell's center, not the target); the unit searches again once it has walked half the leg and
     /// RepathIntervalTicks have passed since its last search, when it reaches the leg's end, when the target moves, or at
@@ -45,6 +47,7 @@ namespace Pit.Sim.Movement
         private ComponentLookup<PathState> _paths;
         private ComponentLookup<PhysicsVelocity> _velocities;
         private ComponentLookup<Swing> _swings;
+        private ComponentLookup<Stunned> _stunned;
         private BufferLookup<PathWaypoint> _waypoints;
         private PathScratch _scratch;
         private PathSearchCounts _searches;
@@ -67,7 +70,7 @@ namespace Pit.Sim.Movement
                 .WithAllRW<PathState, PathWaypoint>()
                 .WithAllRW<PhysicsVelocity>()
                 .WithPresentRW<MoveIntent>()
-                .WithPresent<Swing>()
+                .WithPresent<Swing, Stunned>()
                 .WithDisabled<Dead>()
                 .Build();
             state.RequireForUpdate(_units);
@@ -87,6 +90,7 @@ namespace Pit.Sim.Movement
             _paths = state.GetComponentLookup<PathState>();
             _velocities = state.GetComponentLookup<PhysicsVelocity>();
             _swings = state.GetComponentLookup<Swing>(true);
+            _stunned = state.GetComponentLookup<Stunned>(true);
             _waypoints = state.GetBufferLookup<PathWaypoint>();
             _scratch = new PathScratch(0);
         }
@@ -169,12 +173,21 @@ namespace Pit.Sim.Movement
             _paths.Update(ref state);
             _velocities.Update(ref state);
             _swings.Update(ref state);
+            _stunned.Update(ref state);
             _waypoints.Update(ref state);
         }
 
         private void MoveUnit(Entity unit, in NavGridView map, ref StepContext step)
         {
-            if (_swings.IsComponentEnabled(unit))
+            bool isStunned = _stunned.IsComponentEnabled(unit);
+            if (_paths[unit].IsHeld != isStunned)
+            {
+                var held = _paths[unit];
+                held.IsHeld = isStunned;
+                _paths[unit] = held;
+            }
+
+            if (isStunned || _swings.IsComponentEnabled(unit))
             {
                 SetVelocity(unit, float2.zero);
                 return;
@@ -376,9 +389,10 @@ namespace Pit.Sim.Movement
             for (int i = 0; i < step.Neighbors.Length; i++)
             {
                 var other = step.Neighbors[i].Unit;
-                // A swinging unit stands still even with its MoveIntent enabled, so nobody waits for it.
+                // A swinging or stunned unit stands still even with its MoveIntent enabled, so nobody waits for it.
                 bool isMoving = _moveIntents.HasComponent(other) && _moveIntents.IsComponentEnabled(other)
-                    && !(_swings.HasComponent(other) && _swings.IsComponentEnabled(other));
+                    && !(_swings.HasComponent(other) && _swings.IsComponentEnabled(other))
+                    && !(_stunned.HasComponent(other) && _stunned.IsComponentEnabled(other));
                 if (!isMoving)
                 {
                     continue;

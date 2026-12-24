@@ -181,7 +181,7 @@ namespace Pit.Sim.AI
         {
             var body = context.Body(enemy);
             var startCell = map.ToCell(body.Position);
-            if (context.Taunts.TryGetTaunter(enemy, context.Tick, out target)
+            if (context.Taunts.TryGetTaunter(enemy, out target)
                 && CanGetAt(enemy, ref definition, body, startCell, target, map, ref context, out canWalkTo))
             {
                 return true;

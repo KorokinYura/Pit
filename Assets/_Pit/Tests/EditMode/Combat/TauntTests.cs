@@ -411,7 +411,7 @@ namespace Pit.Tests.Combat
             Assert.That(math.distance(MoveTarget(sim, heroes[1]), PositionOf(sim, idle)), Is.LessThan(0.2f), "precondition: the nearest one");
 
             // The taunt has just landed.
-            sim.EntityManager.GetBuffer<ActiveEffect>(taunted).Add(new ActiveEffect { EffectId = new ContentId(TauntContent.Taunted), Level = 1, PowerPercent = 100, Source = heroes[0], RemainingTicks = TauntContent.DurationTicks });
+            sim.EntityManager.GetBuffer<ActiveEffect>(taunted).Add(new ActiveEffect { EffectId = new ContentId(TauntContent.Taunted), Level = 1, PowerPercent = 100, Source = heroes[0], RemainingTicks = TauntContent.DurationTicks, AppliedTick = sim.CurrentTick });
             sim.Tick(2);
 
             Assert.That(TargetOf(sim, taunted), Is.EqualTo(heroes[0]), "precondition");

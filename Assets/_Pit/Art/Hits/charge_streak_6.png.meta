@@ -1,0 +1,417 @@
+fileFormatVersion: 2
+guid: 51f7020f26184314eb285c2244dd6b5e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2574843520366950613
+    second: charge_streak_6_0
+  - first:
+      213: 1697098112038012331
+    second: charge_streak_6_1
+  - first:
+      213: 1373169702794354432
+    second: charge_streak_6_2
+  - first:
+      213: -7488286072088495907
+    second: charge_streak_6_3
+  - first:
+      213: -4761670685854426014
+    second: charge_streak_6_4
+  - first:
+      213: -4507602798006309805
+    second: charge_streak_6_5
+  - first:
+      213: 1129702760826573768
+    second: charge_streak_6_6
+  - first:
+      213: 3288036095374977729
+    second: charge_streak_6_7
+  - first:
+      213: -3198218129483967907
+    second: charge_streak_6_8
+  - first:
+      213: -4593970175335988037
+    second: charge_streak_6_9
+  - first:
+      213: -2697090910545841414
+    second: charge_streak_6_10
+  - first:
+      213: -3389534947991865153
+    second: charge_streak_6_11
+  - first:
+      213: -5495324742011573589
+    second: charge_streak_6_12
+  - first:
+      213: -7059014837619811625
+    second: charge_streak_6_13
+  - first:
+      213: -7435242054074560981
+    second: charge_streak_6_14
+  - first:
+      213: 6081967133335474349
+    second: charge_streak_6_15
+  - first:
+      213: -7109221935682569457
+    second: charge_streak_6_16
+  - first:
+      213: -8494462460712802952
+    second: charge_streak_6_17
+  - first:
+      213: -1935267024666354091
+    second: charge_streak_6_18
+  - first:
+      213: -1240321744849750080
+    second: charge_streak_6_19
+  - first:
+      213: -3721519425869503701
+    second: charge_streak_6_20
+  - first:
+      213: 5075756200781992942
+    second: charge_streak_6_21
+  - first:
+      213: -8499759977973270696
+    second: charge_streak_6_22
+  - first:
+      213: -1280274576149889521
+    second: charge_streak_6_23
+  - first:
+      213: -8662659097788683117
+    second: charge_streak_6_24
+  - first:
+      213: -4388001802785147984
+    second: charge_streak_6_25
+  - first:
+      213: 1113255545414846012
+    second: charge_streak_6_26
+  - first:
+      213: 1745876383706184908
+    second: charge_streak_6_27
+  - first:
+      213: 4227046014595350953
+    second: charge_streak_6_28
+  - first:
+      213: 5936466380894232605
+    second: charge_streak_6_29
+  - first:
+      213: -2532436652969609756
+    second: charge_streak_6_30
+  - first:
+      213: 3870774829148895631
+    second: charge_streak_6_31
+  - first:
+      213: -8103455742702400153
+    second: charge_streak_6_32
+  - first:
+      213: -5228753422638620246
+    second: charge_streak_6_33
+  - first:
+      213: 8023891219117718282
+    second: charge_streak_6_34
+  - first:
+      213: -966211682595138946
+    second: charge_streak_6_35
+  - first:
+      213: 8628570314733940511
+    second: charge_streak_6_36
+  - first:
+      213: 2843184641821440436
+    second: charge_streak_6_37
+  - first:
+      213: 9221770379537028640
+    second: charge_streak_6_38
+  - first:
+      213: -1344066468227624587
+    second: charge_streak_6_39
+  - first:
+      213: 6450832621713338554
+    second: charge_streak_6_40
+  - first:
+      213: 1532235614388030329
+    second: charge_streak_6_41
+  - first:
+      213: 1339689285265009966
+    second: charge_streak_6_42
+  - first:
+      213: -2008952871607810732
+    second: charge_streak_6_43
+  - first:
+      213: 6826013338527573228
+    second: charge_streak_6_44
+  - first:
+      213: -431066772276720647
+    second: charge_streak_6_45
+  - first:
+      213: -4385380933120362495
+    second: charge_streak_6_46
+  - first:
+      213: 4628826933303917320
+    second: charge_streak_6_47
+  - first:
+      213: -4707087520689519465
+    second: charge_streak_6_48
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: charge_streak_6_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 46
+        height: 68
+      alignment: 9
+      pivot: {x: 0.82608694, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59ff71d479ae12b4d96d818223a78bbc
+      internalID: -2574843520366950613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: charge_streak_6_1
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 0
+        width: 46
+        height: 68
+      alignment: 9
+      pivot: {x: 0.82608694, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c51b2fc3e38eaa94f89ec694e600a7e5
+      internalID: 1697098112038012331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: charge_streak_6_2
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 0
+        width: 46
+        height: 68
+      alignment: 9
+      pivot: {x: 0.82608694, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f35c0fee07c97924b9f7eb3b6a22e639
+      internalID: 1373169702794354432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: charge_streak_6_3
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 0
+        width: 46
+        height: 68
+      alignment: 9
+      pivot: {x: 0.82608694, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0d5cefc4a9d6a341824a5212a8f1127
+      internalID: -7488286072088495907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: charge_streak_6_4
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 0
+        width: 46
+        height: 68
+      alignment: 9
+      pivot: {x: 0.82608694, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6b07d4962db8b945983c7c2e2ec901c
+      internalID: -4761670685854426014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: charge_streak_6_5
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 0
+        width: 46
+        height: 68
+      alignment: 9
+      pivot: {x: 0.82608694, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07c2b1e9ffefca848bff021471138342
+      internalID: -4507602798006309805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 2222898c03a0fd34c8ff972659c4162a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      charge_streak_6_0: -2574843520366950613
+      charge_streak_6_1: 1697098112038012331
+      charge_streak_6_2: 1373169702794354432
+      charge_streak_6_3: -7488286072088495907
+      charge_streak_6_4: -4761670685854426014
+      charge_streak_6_5: -4507602798006309805
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

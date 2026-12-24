@@ -906,6 +906,33 @@ namespace Pit.Tests.Content
             Assert.That((NeedsOf(skill.AtLevel(2).Needs), NeedsOf(skill.AtLevel(3).Needs)), Is.EqualTo(((5, 800, true), (8, 2000, true))));
         }
 
+        /// <summary>
+        /// The rat king's tail strike (Yura, 2026-12-24, Plan 06 M8): one target, half of its physical attack, a sure stun of 1.5
+        /// seconds, every 8. It comes first in its skills, and the king is the one enemy no stun lands on.
+        /// </summary>
+        [Test]
+        public void RatKing_TailStrike_ShippedValues()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int index = content.FindSkill(new ContentId("tail_strike"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "tail_strike ships");
+            ref var strike = ref content.Skills[index];
+            Assert.That((strike.Target, strike.Range, strike.Kind, strike.ImpactTicks, strike.HitCount), Is.EqualTo((SkillTarget.Enemy, 0.5f, SkillKind.Physical, 5, 1)));
+            Assert.That((strike.AtLevel(1).DamagePercent, strike.AtLevel(1).MagicDamagePercent, strike.AtLevel(1).CooldownTicks), Is.EqualTo((50, 0, 80)));
+            Assert.That((strike.EffectId, strike.EffectChancePermille), Is.EqualTo((new ContentId("stunned"), 1000)));
+
+            ref var stunned = ref content.Effects[content.FindEffect(strike.EffectId)];
+            Assert.That((stunned.IsDebuff, stunned.IsStun, stunned.IsTaunt, stunned.DurationTicks, stunned.DamagePerHit, stunned.Modifiers.Length), Is.EqualTo((true, true, false, 15, 0, 0)));
+
+            ref var king = ref content.Enemies[content.FindEnemy(new ContentId("rat_king"))];
+            Assert.That(king.SkillIds[0], Is.EqualTo(strike.Id), "first of its skills");
+            for (int i = 0; i < content.Enemies.Length; i++)
+            {
+                Assert.That(content.Enemies[i].IsControlImmune, Is.EqualTo(content.Enemies[i].Id == king.Id), content.Enemies[i].Key.ToString());
+            }
+        }
+
         /// <summary>The rat king resists a sure debuff 3 times of 10 (Yura, 2026-12-23): by the shipped config a resist of 43 lands 100 of 143.</summary>
         [Test]
         public void RatKing_ResistsAboutThreeInTen()

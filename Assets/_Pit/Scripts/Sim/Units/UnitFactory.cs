@@ -2,6 +2,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
@@ -67,6 +68,7 @@ namespace Pit.Sim.Units
             _commands.SetComponentEnabled<MoveIntent>(unit, false);
             _commands.SetComponentEnabled<ActionIntent>(unit, false);
             _commands.SetComponentEnabled<Swing>(unit, false);
+            _commands.SetComponentEnabled<Stunned>(unit, false);
             if (team == TeamKind.Players)
             {
                 _commands.SetComponent(unit, new Mana { Current = mana });
@@ -151,6 +153,7 @@ namespace Pit.Sim.Units
                 ComponentType.ReadWrite<ActiveEffect>(),
                 ComponentType.ReadWrite<LastSkillResult>(),
                 ComponentType.ReadWrite<Swing>(),
+                ComponentType.ReadWrite<Stunned>(),
             };
         }
     }

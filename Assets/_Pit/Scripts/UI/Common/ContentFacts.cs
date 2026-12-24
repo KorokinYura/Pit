@@ -323,7 +323,7 @@ namespace Pit.UI.Common
             for (int i = 0; i < blob.Effects.Length; i++)
             {
                 ref var effect = ref blob.Effects[i];
-                var values = new EffectValues(effect.Modifiers.ToArray(), effect.DamagePerHit, effect.HitIntervalTicks, effect.IsTaunt);
+                var values = new EffectValues(effect.Modifiers.ToArray(), effect.DamagePerHit, effect.HitIntervalTicks, effect.IsTaunt, effect.IsStun);
                 _effectValues[effect.Id] = values;
                 _text.Clear();
                 AppendEffect(values, "\n", FullPower);
@@ -778,14 +778,18 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// That it taunts, each modifier and the damage over time ("3 damage per second", "8 damage every 3 s") at a strength
+        /// That it stuns or taunts, each modifier and the damage over time ("3 damage per second", "8 damage every 3 s") at a strength
         /// (EffectRules, as a unit has them), apart by a separator.
         /// </summary>
         private void AppendEffect(in EffectValues effect, string separator, int powerPercent)
         {
             var rules = _rules;
             int start = _text.Length;
-            if (effect.IsTaunt)
+            if (effect.IsStun)
+            {
+                _text.Append("Can't do anything");
+            }
+            else if (effect.IsTaunt)
             {
                 _text.Append("Attacks only the taunter");
             }
@@ -941,13 +945,15 @@ namespace Pit.UI.Common
             public readonly int DamagePerHit;
             public readonly int HitIntervalTicks;
             public readonly bool IsTaunt;
+            public readonly bool IsStun;
 
-            public EffectValues(StatModifier[] modifiers, int damagePerHit, int hitIntervalTicks, bool isTaunt)
+            public EffectValues(StatModifier[] modifiers, int damagePerHit, int hitIntervalTicks, bool isTaunt, bool isStun)
             {
                 Modifiers = modifiers;
                 DamagePerHit = damagePerHit;
                 HitIntervalTicks = hitIntervalTicks;
                 IsTaunt = isTaunt;
+                IsStun = isStun;
             }
         }
 

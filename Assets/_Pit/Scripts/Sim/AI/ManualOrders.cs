@@ -350,10 +350,11 @@ namespace Pit.Sim.AI
         private void FollowMoveOrder(Entity character, float2 position, ref DecisionContext context)
         {
             // A body stuck while covering the point also counts: the exact spot may be too close to a wall to stand on.
+            // One held by a stun stands still too, but goes on after it.
             var path = context.Paths[character];
             var body = context.Body(character);
             float distance = math.distance(body.Position, position);
-            bool isStuck = math.length(context.Velocities[character].Linear) < context.ReachDistance;
+            bool isStuck = !path.IsHeld && math.length(context.Velocities[character].Linear) < context.ReachDistance;
             bool arrived = distance <= context.ReachDistance || (distance <= body.Radius && isStuck);
             bool unreachable = path.PathFailed && math.distance(path.PlannedTarget, position) <= context.ReachDistance;
             if (arrived || unreachable)

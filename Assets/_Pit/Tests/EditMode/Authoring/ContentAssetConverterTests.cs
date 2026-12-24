@@ -366,6 +366,22 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_StunAndControlImmunity()
+        {
+            var stunned = Create<EffectAsset>("stunned");
+            var poison = Create<EffectAsset>("poison");
+            stunned.IsStun = true;
+            var king = Create<EnemyAsset>("rat_king");
+            var rat = Create<EnemyAsset>("rat");
+            king.IsControlImmune = true;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { stunned, poison, king, rat });
+
+            Assert.That(content.Effects.Select(effect => effect.IsStun), Is.EqualTo(new[] { true, false }));
+            Assert.That(content.Enemies.Select(enemy => enemy.IsControlImmune), Is.EqualTo(new[] { true, false }));
+        }
+
+        [Test]
         public void Convert_EffectReferenceBecomesKey()
         {
             var poison = Create<EffectAsset>("poison");

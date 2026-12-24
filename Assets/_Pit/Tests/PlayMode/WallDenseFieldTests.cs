@@ -615,7 +615,7 @@ namespace Pit.Tests.PlayMode
             {
                 var effects = entityManager.GetBuffer<ActiveEffect>(unit);
                 effects.Clear();
-                effects.Add(new ActiveEffect { EffectId = taunted, Source = _brawlers[0], RemainingTicks = ticks, Level = 1, PowerPercent = 100 });
+                effects.Add(new ActiveEffect { EffectId = taunted, Source = _brawlers[0], RemainingTicks = ticks, Level = 1, PowerPercent = 100, AppliedTick = tick });
             }
         }
 

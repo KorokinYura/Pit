@@ -593,6 +593,64 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'rat'").And.Message.Contains($"'{TauntContent.Taunted}'"));
         }
 
+        [Test]
+        public void Build_StunAndControlImmunity_InTheBlob()
+        {
+            var definitions = new StunContent().Add(new TestContent().Create());
+            definitions.Enemies.Find(enemy => enemy.Key == "rat_king").IsControlImmune = true;
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+
+            for (int i = 0; i < content.Effects.Length; i++)
+            {
+                bool isStun = content.Effects[i].Id == new ContentId(StunContent.Stunned) || content.Effects[i].Id == new ContentId(StunContent.Dazed);
+                Assert.That(content.Effects[i].IsStun, Is.EqualTo(isStun), $"effect {i}");
+            }
+
+            Assert.That(content.Enemies[content.FindEnemy(new ContentId("rat_king"))].IsControlImmune, Is.True);
+            Assert.That(content.Enemies[content.FindEnemy(new ContentId("rat"))].IsControlImmune, Is.False);
+        }
+
+        [Test]
+        public void Build_StunningBuff_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Effects.Find(effect => effect.Key == "battle_cry_fx").IsStun = true;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'battle_cry_fx'").And.Message.Contains("stun"));
+        }
+
+        /// <summary>A stunned enemy attacks nobody, so a taunt in the same effect would do nothing.</summary>
+        [Test]
+        public void Build_StunningTaunt_Throws()
+        {
+            var definitions = new TauntContent().Add(new TestContent().Create());
+            definitions.Effects.Find(effect => effect.Key == TauntContent.Taunted).IsStun = true;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{TauntContent.Taunted}'").And.Message.Contains("stun"));
+        }
+
+        /// <summary>A stun lands without a roll, so a chance on its skill would be read by nothing.</summary>
+        [Test]
+        public void Build_ChancyStun_Throws()
+        {
+            var definitions = new StunContent().Add(new TestContent().Create());
+            Skill(definitions, StunContent.Bash).EffectChancePermille = 999;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{StunContent.Bash}'").And.Message.Contains($"'{StunContent.Stunned}'"));
+        }
+
+        /// <summary>An enemy's own stats stand as they are on the tick it spawns, before any bound of the final ones.</summary>
+        [TestCase(-1)]
+        [TestCase(101)]
+        public void Build_EnemyResistanceOutOfRange_Throws(int resistance)
+        {
+            var definitions = new TestContent().Create();
+            definitions.Enemies.Find(enemy => enemy.Key == "rat").Stats.Resistance = resistance;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("'rat'").And.Message.Contains("Resistance"));
+        }
+
         /// <summary>
         /// An enemy with more ShotRange would shoot from beyond the reach the bake checked, so no skill used on an enemy may
         /// carry it; one that lowers it, or a buff of the user's own side, may.

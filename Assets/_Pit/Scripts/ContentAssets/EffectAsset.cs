@@ -35,5 +35,7 @@ namespace Pit.ContentAssets
         public string ExclusiveGroup = "";
         [Tooltip("A taunt: an enemy with it attacks only the one who applied it, wherever that goes, while it can get at it; it ends at once when that one falls or leaves. Only on a debuff, and only on one that characters' skills used on enemies apply.")]
         public bool IsTaunt;
+        [Tooltip("A stun: a unit with it neither moves, uses anything nor picks loot up, and its swing or cast is lost. It lands without a roll, and a new one starts the time anew. Only on a debuff that is no taunt, and only on a skill whose effect chance is 1000.")]
+        public bool IsStun;
     }
 }

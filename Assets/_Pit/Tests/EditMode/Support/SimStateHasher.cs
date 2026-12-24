@@ -5,6 +5,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
@@ -372,8 +373,10 @@ namespace Pit.Tests.Support
                 Add(effect.Level);
                 Add(effect.PowerPercent);
                 Add(IdOf(sim, effect.Source));
+                Add((ulong)effect.AppliedTick);
             }
 
+            Add(entities.IsComponentEnabled<Stunned>(unit) ? 1 : 0);
             var swing = entities.GetComponentData<Swing>(unit);
             Add(entities.IsComponentEnabled<Swing>(unit) ? 1 : 0);
             Add(swing.SkillId.Value);

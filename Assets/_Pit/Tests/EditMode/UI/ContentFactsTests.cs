@@ -371,6 +371,15 @@ namespace Pit.Tests.UI
             AssertLines(_facts.NextLevel(taunt, 1), "Next level:", "Cooldown 13 s");
         }
 
+        /// <summary>A stun (Plan 06 M8), sure on every hit; and the stat that shortens it, named by its line.</summary>
+        [Test]
+        public void Stun_Tooltip()
+        {
+            AssertLines(_facts.Effect(Id(StunContent.Stunned)), "Can't do anything");
+            AssertLines(_facts.Skill(Id(StunContent.Bash)), "Damage 100% of physical attack", "Can't do anything for 1.5 s", "Range 1", Aimed, "Cooldown 4 s");
+            AssertLines(_facts.Effect(Id("steadfast_fx")), "Resistance +25%");
+        }
+
         /// <summary>A skill that raises a dead member (Plan 06 M7); a level's raise names its own percent alone.</summary>
         [Test]
         public void Resurrection_Tooltip()
@@ -767,6 +776,8 @@ namespace Pit.Tests.UI
             });
             new AreaContent().Add(content);
             new TauntContent().Add(content);
+            new StunContent().Add(content);
+            content.Effects.Add(new EffectDefinition { Key = "steadfast_fx", DurationTicks = 100, Modifiers = { new StatModifier { Stat = StatType.Resistance, Flat = 25 } } });
             new ReviveContent().Add(content);
             content.Skills.Add(new SkillDefinition
             {

@@ -172,6 +172,11 @@ MonoBehaviour:
     Description: Added to the damage of every hit it deals.
     Format: 20
     IsInTooltipsOnly: 1
+  - Stat: 200
+    Name: Resistance
+    Description: Shortens stuns, knockbacks and debuffs on the character.
+    Format: 20
+    IsInTooltipsOnly: 1
   ThresholdStep: 5
   SearchRadiusStep: 0.1
   GroupPanelWidth: 128
