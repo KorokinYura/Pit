@@ -17,12 +17,12 @@ namespace Pit.Sim.Navigation
         private const float MinSweepDistance = 1e-4f;
 
         private readonly CollisionWorld _collisionWorld;
-        private readonly CollisionFilter _walls;
+        private readonly CollisionFilter _stopsBodies;
 
         public PathSmoother(CollisionWorld collisionWorld, CollisionLayers layers)
         {
             _collisionWorld = collisionWorld;
-            _walls = layers.ForQuery(CollisionLayers.Wall);
+            _stopsBodies = layers.ForQuery(CollisionLayers.StopsBodies);
         }
 
         public void Smooth(float2 start, float2 goal, in NavGridView map, NativeList<int2> cells, float bodyRadius, ref DynamicBuffer<PathWaypoint> waypoints)
@@ -69,7 +69,7 @@ namespace Pit.Sim.Navigation
             }
 
             var direction = new float3(offset / distance, 0f);
-            return !_collisionWorld.SphereCast(new float3(from, 0f), bodyRadius, direction, distance, _walls);
+            return !_collisionWorld.SphereCast(new float3(from, 0f), bodyRadius, direction, distance, _stopsBodies);
         }
     }
 }

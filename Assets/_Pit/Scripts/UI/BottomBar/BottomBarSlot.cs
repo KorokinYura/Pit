@@ -18,8 +18,10 @@ namespace Pit.UI.BottomBar
         public readonly int SecondsLeft;
         /// <summary>How many of its item the inventory holds; 0 for a skill.</summary>
         public readonly int Count;
-        /// <summary>What <see cref="SkillUseCheck"/> says of it; cooling down is not in it.</summary>
+        /// <summary>What its user lacks for it (<see cref="SkillUseCheck"/>); a stun and cooling down are not in it.</summary>
         public readonly SkillAvailability Availability;
+        /// <summary>Its user's stun keeps it from being used.</summary>
+        public readonly bool IsStunned;
         /// <summary>
         /// Its skill's level, for its tooltip: the known level; for a consumable its use skill's only level, 1 (the item's
         /// EffectPriority is not a skill level); 0 for an empty slot.
@@ -28,7 +30,7 @@ namespace Pit.UI.BottomBar
         /// <summary>The toggle skill's state; None for anything else.</summary>
         public readonly ToggleState Toggle;
 
-        public BottomBarSlot(ContentId skillId, ContentId itemId, bool isLooped, SkillRole role, float cooldownLeft, int secondsLeft, int count, SkillAvailability availability, int skillLevel, ToggleState toggle)
+        public BottomBarSlot(ContentId skillId, ContentId itemId, bool isLooped, SkillRole role, float cooldownLeft, int secondsLeft, int count, SkillAvailability availability, bool isStunned, int skillLevel, ToggleState toggle)
         {
             SkillId = skillId;
             ItemId = itemId;
@@ -38,6 +40,7 @@ namespace Pit.UI.BottomBar
             SecondsLeft = secondsLeft;
             Count = count;
             Availability = availability;
+            IsStunned = isStunned;
             SkillLevel = skillLevel;
             Toggle = toggle;
         }
@@ -46,7 +49,7 @@ namespace Pit.UI.BottomBar
         public SkillBarSlot Content => new SkillBarSlot { SkillId = SkillId, ItemId = ItemId, IsLooped = IsLooped };
 
         /// <summary>False dims the slot.</summary>
-        public bool CanBeUsed => Availability == SkillAvailability.Usable;
+        public bool CanBeUsed => !IsStunned && Availability == SkillAvailability.Usable;
 
         public bool IsEmpty => SkillId.IsNone && ItemId.IsNone;
 
@@ -64,6 +67,7 @@ namespace Pit.UI.BottomBar
                 && SecondsLeft == other.SecondsLeft
                 && Count == other.Count
                 && Availability == other.Availability
+                && IsStunned == other.IsStunned
                 && SkillLevel == other.SkillLevel
                 && Toggle == other.Toggle;
         }

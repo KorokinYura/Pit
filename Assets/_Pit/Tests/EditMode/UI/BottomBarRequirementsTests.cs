@@ -1,8 +1,10 @@
 using System;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Tests.Support;
+using Pit.UI.Common;
 using UnityEngine;
 
 namespace Pit.Tests.UI
@@ -54,6 +56,67 @@ namespace Pit.Tests.UI
             Assert.That(slot.Back.material, Is.Not.SameAs(config.DimmedIconMaterial));
             Assert.That(_stage.Tooltip.Description.text, Does.Contain("Weapon: sword, axe"));
             Assert.That(_stage.Tooltip.Description.text, Does.Not.Contain(warning));
+        }
+
+        /// <summary>Every filled slot while the stun lasts; a working stance keeps the ring that says it works on.</summary>
+        [Test]
+        public void Stunned_SlotsDimmed_WorkingToggleKeepsItsRing()
+        {
+            using var stage = new BottomBarStage(content: new StunContent().Add(new ToggleContent().Create()));
+            stage.Sim.SetKnownLevel(stage.Hero, ToggleContent.Berserker, 1);
+            stage.SetSlot(stage.Hero, 0, skillKey: ToggleContent.Berserker);
+            stage.SetSlot(stage.Hero, 1, skillKey: "battle_cry");
+            stage.SetSlot(stage.Hero, 2, itemKey: "rage_potion");
+            stage.Sim.Give(stage.Hero, "rage_potion", 1);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+            stage.Refresh();
+            Assert.That(Dimmed(stage), Is.Empty, "precondition");
+
+            stage.Sim.LandEffect(stage.Hero, StunContent.Stunned);
+            stage.Refresh();
+
+            Assert.That(Dimmed(stage), Is.EqualTo(new[] { 0, 1, 2 }), "not an empty one");
+            var ring = stage.View.Slots[0].Light;
+            Assert.That((ring.enabled, ring.sprite), Is.EqualTo((true, stage.View.ToggleOn)));
+
+            stage.Sim.Tick(StunContent.StunnedTicks);
+            stage.Refresh();
+            Assert.That(Dimmed(stage), Is.Empty, "lit again");
+        }
+
+        /// <summary>
+        /// A stun changes no line: mana still wakes a sleeping stance in it, and a cost the mana is short of is still one. Both slots
+        /// are dimmed.
+        /// </summary>
+        [Test]
+        public void Stunned_TooltipsKeepTheirLines_Dimmed()
+        {
+            var content = new StunContent().Add(new ToggleContent().Create());
+            content.Skills.Find(skill => skill.Key == "battle_cry").ManaCost = 12;
+            using var stage = new BottomBarStage(content: content);
+            stage.Sim.SetKnownLevel(stage.Hero, ToggleContent.Berserker, 1);
+            stage.SetSlot(stage.Hero, 0, skillKey: ToggleContent.Berserker);
+            stage.SetSlot(stage.Hero, 1, skillKey: "battle_cry");
+            stage.Sim.SetMana(stage.Hero, 0);
+            stage.Sim.SwitchToggle(stage.Hero, ToggleContent.Berserker, true);
+            stage.Refresh();
+            var before = (TooltipOf(0), TooltipOf(1));
+            string warning = default(ColorTag).Of(stage.Ui.Config.WarningColor);
+            Assert.That(before.Item1, Does.Contain("Asleep: wakes at "), "precondition");
+            Assert.That(before.Item2, Does.Contain($"{warning}Costs 12 mana</color>"), "precondition");
+
+            stage.Sim.LandEffect(stage.Hero, StunContent.Stunned);
+            stage.Sim.SetMana(stage.Hero, 0);
+            stage.Refresh();
+
+            Assert.That((TooltipOf(0), TooltipOf(1)), Is.EqualTo(before));
+            Assert.That(Dimmed(stage), Is.EqualTo(new[] { 0, 1 }));
+
+            string TooltipOf(int place)
+            {
+                stage.Hover(stage.View.Slots[place]);
+                return stage.Tooltip.Description.text;
+            }
         }
 
         /// <summary>A shot's range on the bar is the hero's, and follows its ShotRange while the pointer stays on the slot.</summary>
@@ -130,6 +193,13 @@ namespace Pit.Tests.UI
             stage.Refresh();
 
             Assert.That(default(DrawnText).Of(stage.Tooltip.Description), Does.StartWith("Level 3/3\n").And.Contain("Physical attack +30% for 10 s").And.EndWith("Maximum level"));
+        }
+
+        /// <summary>The places of the first page whose slots are dimmed.</summary>
+        private int[] Dimmed(BottomBarStage stage)
+        {
+            var slots = stage.View.Slots;
+            return Enumerable.Range(0, slots.Count).Where(place => slots[place].Dim.enabled).ToArray();
         }
     }
 }

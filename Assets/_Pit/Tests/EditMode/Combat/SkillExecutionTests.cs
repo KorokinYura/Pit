@@ -49,6 +49,101 @@ namespace Pit.Tests.Combat
             Assert.That(sim.EntityManager.IsComponentEnabled<ActionIntent>(hero), Is.False);
         }
 
+        /// <summary>
+        /// Level 3 has a range of its own (3 instead of 0.5), at the start and at the impact alike; a rat whose edge is 2 away is
+        /// past level 1's.
+        /// </summary>
+        [Test]
+        public void Level3_ReachesItsRange_Level1DoesNot([Values(1, 3)] int level)
+        {
+            var content = new LevelledContent().Create();
+            var strike = content.Skills.Find(skill => skill.Key == LevelledContent.Strike);
+            strike.ImpactTicks = ImpactTicks;
+            strike.Raises[1].Range = 3f;
+            using var sim = NewSim(content);
+            var hero = Solo(sim);
+            sim.SetKnownLevel(hero, LevelledContent.Strike, level);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(4f, Row));
+            Place(sim, hero, 1f);
+            Place(sim, rat, 4f);
+
+            sim.OrderSkill(hero, LevelledContent.Strike, rat);
+            sim.Tick(1 + ImpactTicks);
+
+            Assert.That(Result(sim, hero), Is.EqualTo(level == 3 ? SkillUseResult.Used : SkillUseResult.OutOfRange));
+            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(level == 3 ? 6 : 30), "30 - 12 * 200%");
+        }
+
+        /// <summary>
+        /// The same for a skill on every enemy around and for one on an ally: level 2 reaches 3, level 1 only 1, and the other
+        /// one's edge is 2 away.
+        /// </summary>
+        [Test]
+        public void Level2_ReachesItsRange_AroundAndAlly([Values] bool isAround, [Values(1, 2)] int level)
+        {
+            string key = isAround ? AreaContent.Spin : "bless";
+            var content = new AreaContent().Add(ContentWithSupportSkills());
+            var skill = content.Skills.Find(candidate => candidate.Key == key);
+            skill.ImpactTicks = ImpactTicks;
+            skill.Raises.Add(new SkillLevelDefinition { Range = 3f, CooldownTicks = skill.CooldownTicks, DamagePercent = skill.DamagePercent });
+            using var sim = NewSim(content);
+            var (user, target) = isAround ? HeroAndRat(sim, 2f) : HeroAndFriend(sim, 2f);
+            sim.SetKnownLevel(user, key, level);
+            // Who stands around is asked of the physics world of the tick before.
+            sim.Tick();
+
+            sim.OrderSkill(user, key, target);
+            sim.Tick(1 + ImpactTicks);
+
+            Assert.That(Result(sim, user), Is.EqualTo(level == 2 ? SkillUseResult.Used : SkillUseResult.OutOfRange));
+            bool hasLanded = isAround ? sim.EntityManager.GetComponentData<Health>(target).Current < 30 : HasEffect(sim, target, "battle_cry_fx");
+            Assert.That(hasLanded, Is.EqualTo(level == 2), "at the impact too");
+        }
+
+        /// <summary>A target nearer than the skill's MinRange of 1 refuses the use, which spends nothing.</summary>
+        [Test]
+        public void NearerThanMin_TooClose_NoCooldown()
+        {
+            using var sim = NewSim(MinRangeContent());
+            var (hero, rat) = HeroAndRat(sim, 0.5f);
+
+            sim.OrderSkill(hero, LevelledContent.Strike, rat);
+            sim.Tick(1 + ImpactTicks);
+
+            Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.TooClose));
+            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(30));
+            var cooldowns = new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(hero));
+            Assert.That(cooldowns.IsReady(new ContentId(LevelledContent.Strike), sim.CurrentTick), Is.True);
+        }
+
+        [Test]
+        public void AtMinExactly_Used()
+        {
+            using var sim = NewSim(MinRangeContent());
+            var (hero, rat) = HeroAndRat(sim, 1f);
+
+            sim.OrderSkill(hero, LevelledContent.Strike, rat);
+            sim.Tick();
+
+            Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.Used));
+        }
+
+        /// <summary>The minimum is asked at the start alone: a target that comes nearer during the swing is hit.</summary>
+        [Test]
+        public void TargetSteppedNearer_ImpactStillLands()
+        {
+            using var sim = NewSim(MinRangeContent());
+            var (hero, rat) = HeroAndRat(sim, 2f);
+
+            sim.OrderSkill(hero, LevelledContent.Strike, rat);
+            sim.Tick();
+            Assert.That(Result(sim, hero), Is.EqualTo(SkillUseResult.Used), "precondition: it swings");
+            Place(sim, rat, 2.25f);
+            sim.Tick(ImpactTicks);
+
+            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(18));
+        }
+
         [Test]
         public void Cooldown_Blocks()
         {
@@ -496,6 +591,37 @@ namespace Pit.Tests.Combat
             whirlwind.ManaCost = 8;
             whirlwind.ImpactTicks = ImpactTicks;
             return content;
+        }
+
+        /// <summary>Levelled content whose strike is used from 1 to 3 away and lands ImpactTicks after its start.</summary>
+        private ContentDefinitions MinRangeContent()
+        {
+            var content = new LevelledContent().Create();
+            var strike = content.Skills.Find(skill => skill.Key == LevelledContent.Strike);
+            (strike.MinRange, strike.Range, strike.ImpactTicks) = (1f, 3f, ImpactTicks);
+            return content;
+        }
+
+        /// <summary>A warrior alone in the arena and a rat, bodies of radius 0.5 on the test row, their edges this far apart.</summary>
+        private (Entity Hero, Entity Rat) HeroAndRat(SimTestWorld sim, float distance)
+        {
+            var hero = Solo(sim);
+            float place = 1f + (2f * Radius) + distance;
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(place, Row));
+            Place(sim, hero, 1f);
+            Place(sim, rat, place);
+            return (hero, rat);
+        }
+
+        /// <summary>Two warriors of one group, placed as <see cref="HeroAndRat"/> places its two.</summary>
+        private (Entity Hero, Entity Friend) HeroAndFriend(SimTestWorld sim, float distance)
+        {
+            var hero = sim.Hire("a", "warrior");
+            var friend = sim.Hire("b", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero, friend), Arena);
+            Place(sim, hero, 1f);
+            Place(sim, friend, 1f + (2f * Radius) + distance);
+            return (hero, friend);
         }
 
         private Mana ManaOf(SimTestWorld sim, Entity unit)

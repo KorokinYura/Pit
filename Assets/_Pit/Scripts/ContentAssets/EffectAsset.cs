@@ -19,6 +19,8 @@ namespace Pit.ContentAssets
         public SpriteClip TickClip = new SpriteClip();
         [Tooltip("A sign over the head of every unit that holds the effect, pivot at its bottom, at its own size and never mirrored; of several effects with one the oldest's shows (a buff that replaced one of its group counts as old as that one). Empty: none. Presentation only.")]
         public Sprite? Mark;
+        [Tooltip("A sign that moves, in place of a still one: loops over the head as long as the effect is held, placed and chosen as Mark is. An effect has one of the two at most. Empty: none. Presentation only.")]
+        public SpriteClip MarkClip = new SpriteClip();
         [Header("Rules")]
         public bool IsDebuff;
         [Min(0)]
@@ -35,5 +37,7 @@ namespace Pit.ContentAssets
         public string ExclusiveGroup = "";
         [Tooltip("A taunt: an enemy with it attacks only the one who applied it, wherever that goes, while it can get at it; it ends at once when that one falls or leaves. Only on a debuff, and only on one that characters' skills used on enemies apply.")]
         public bool IsTaunt;
+        [Tooltip("A stun: a unit with it neither moves, uses anything nor picks loot up, and its swing or cast is lost. It lands without a roll, and a new one starts the time anew. Only on a debuff that is no taunt, and only on a skill whose effect chance is 1000.")]
+        public bool IsStun;
     }
 }

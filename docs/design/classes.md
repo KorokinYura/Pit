@@ -40,7 +40,7 @@ Hybrid; any bow, best a magic one; light armor.
 
 Magic; a one- or two-handed staff; a robe; a starter class.
 
-- Active: Fireball and Spark (built), Force wave (Plan 06 M8), **Ring of frost** (damage and a slow around the mage), **Meteor** (a long cast, only with a two-handed staff), **Ice spikes**.
+- Active: Fireball, Spark and Force wave (built), **Ring of frost** (damage and a slow around the mage), **Meteor** (a long cast, only with a two-handed staff), **Ice spikes**.
 - Passive: **Ignite** (Fireball sets its targets on fire), **Robe mastery**.
 - **Ice spikes** (what they are: skills, Planned: new skills): three spikes, 50% of magic attack each, back above the head after 3 s; the buff lasts 30 s, its cooldown is 60 s; learned with the Rare spellbook, the book the warrior's Whirlwind takes. So one book teaches skills of two classes.
 
@@ -77,7 +77,7 @@ Physical; one- and two-handed swords and axes, two one-handed ones at once; ligh
 - Axes, one- and two-handed: Cleave (built), **Rend** (bleeding).
 - A two-handed sword or axe: Whirlwind becomes the main two-handed blow, about 400%, and is called **Crushing blow** (its key stays `whirlwind`).
 - **[builder]** Today each of these three built skills works with any sword or axe. A warrior that knows one keeps it, and with another weapon it is dimmed and its tooltip names what it needs, as for any skill.
-- Any of its weapons: Blade storm (built), Charge (Plan 06 M8). No weapon needed: Battle cry, Second wind, the two stances. Passive: Toughness, Pack mule, Second spin, Dual wield (all built), **Counter**.
+- Any of its weapons: Blade storm and Charge (built). No weapon needed: Battle cry, Second wind, the two stances. Passive: Toughness, Pack mule, Second spin, Dual wield (all built), **Counter**.
 - Dual wield stays at level 5 for 1000 gold, without a book. **[Yura, 2026-12-24]** Two swords, two axes or one of each; **[builder]** the off hand still takes any one-handed weapon, as built, but the class's skills need a sword or an axe.
 - **[Yura, 2026-12-24]** It starts with the Rusty sword besides the leather armor: today it starts without a weapon, so it could use none of its blows until it buys one.
 - It no longer teaches the taunt: that is the Guardian's.

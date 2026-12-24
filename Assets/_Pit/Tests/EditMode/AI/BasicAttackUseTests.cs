@@ -160,6 +160,37 @@ namespace Pit.Tests.AI
             Assert.That(swung, Does.Contain(Id(Slash)));
         }
 
+        /// <summary>The wave only pushes, so nobody waits for it either (Plan 06 M8).</summary>
+        [Test]
+        public void BasicAttackOff_OnlyWaveLooped_Attacks()
+        {
+            using var sim = NewSim(new PushContent().Add(Content()));
+            var hero = Solo(sim, isHeldBack: true, PushContent.Wave);
+            sim.SpawnEnemy("rat", Arena, _far);
+
+            var swung = sim.SkillsSwung(hero, 100);
+
+            Assert.That(swung, Does.Contain(Id(PushContent.Wave)));
+            Assert.That(swung, Does.Contain(Id(Slash)));
+        }
+
+        /// <summary>
+        /// The charge strikes, but never from beside its target, so nobody waits for it there (Plan 06 M8): after it the hero
+        /// fights with its basic attack.
+        /// </summary>
+        [Test]
+        public void BasicAttackOff_OnlyChargeLooped_Attacks()
+        {
+            using var sim = NewSim(new ChargeContent().Add(new StunContent().Add(Content())));
+            var hero = Solo(sim, isHeldBack: true, ChargeContent.Charge);
+            sim.SpawnEnemy("rat", Arena, _far);
+
+            var swung = sim.SkillsSwung(hero, 100);
+
+            Assert.That(swung, Does.Contain(Id(ChargeContent.Charge)));
+            Assert.That(swung, Does.Contain(Id(Slash)));
+        }
+
         [Test]
         public void BasicAttackOff_TauntBesideAttack_WaitsForTheAttack()
         {
@@ -298,6 +329,43 @@ namespace Pit.Tests.AI
 
             Assert.That(IsHeldBack(holding, holding.Hire("hero", "warrior")), Is.True);
             Assert.That(IsHeldBack(plain, plain.Hire("hero", "warrior")), Is.False);
+        }
+
+        /// <summary>
+        /// Whirlwind reaches 5 at level 2 and 0.5 at level 1 (Plan 06 M8): a character that knows level 2 strikes from afar, and
+        /// waits out the cooldown there.
+        /// </summary>
+        [Test]
+        public void BasicAttackOff_Level2_StrikesAndWaitsAtItsRange()
+        {
+            const float farther = 5f;
+            var content = Content();
+            var whirlwind = content.Skills.Find(skill => skill.Key == Whirlwind);
+            whirlwind.Raises.Add(new SkillLevelDefinition { Level = 7, Range = farther, CooldownTicks = whirlwind.CooldownTicks, DamagePercent = whirlwind.DamagePercent });
+            using var sim = NewSim(content);
+            var hero = Solo(sim, isHeldBack: true, Whirlwind);
+            sim.SetKnownLevel(hero, Whirlwind, 2);
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 1.5f));
+
+            var swung = sim.SkillsSwung(hero, 300);
+
+            Assert.That(swung, Has.Member(Id(Whirlwind)).And.No.Member(Id(Slash)));
+            Assert.That(EdgeDistance(sim, hero, rat), Is.InRange(farther - 0.5f, farther + 0.01f), "no nearer between two strikes");
+        }
+
+        /// <summary>A skill with a MinRange is nothing to hold back for: beside the enemy it could never strike.</summary>
+        [Test]
+        public void BasicAttackOff_OnlyMinRangeLooped_Attacks()
+        {
+            var content = Content(whirlwindRange: 6f);
+            content.Skills.Find(skill => skill.Key == Whirlwind).MinRange = 2f;
+            using var sim = NewSim(content);
+            var hero = Solo(sim, isHeldBack: true, Whirlwind);
+            sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
+
+            var swings = sim.SkillsSwung(hero, 60);
+
+            Assert.That(swings, Has.Member(Id(Slash)).And.No.Member(Id(Whirlwind)));
         }
 
         /// <summary>The test content with shoot (range 7), and rats that outlive the test.</summary>

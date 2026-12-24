@@ -318,6 +318,95 @@ namespace Pit.Tests.Skills
             AssertNothingWorks(sim, hero);
         }
 
+        /// <summary>The switch stays as it is and the stance works on; after the stun the player switches it again.</summary>
+        [Test]
+        public void ToggleSwitchWhileStunned_Refused([Values] bool isOn)
+        {
+            using var sim = StunWorld();
+            var hero = HeroInArena(sim);
+            if (!isOn)
+            {
+                sim.SwitchToggle(hero, Berserker, true);
+            }
+
+            var before = Toggles(sim, hero);
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            sim.SwitchToggle(hero, Berserker, isOn);
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Stunned." }));
+            Assert.That(Toggles(sim, hero), Is.EqualTo(before));
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(isOn ? 12 : 15), "as before the click");
+            sim.Tick(StunContent.StunnedTicks);
+            sim.SwitchToggle(hero, Berserker, isOn);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(Toggles(sim, hero).Length, Is.EqualTo(isOn ? 1 : 0));
+        }
+
+        /// <summary>Cleared or overwritten, the slot would switch the stance off.</summary>
+        [Test]
+        public void WorkingToggleOffBarWhileStunned_Refused([Values] bool isOverwritten)
+        {
+            using var sim = StunWorld();
+            var hero = HeroInArena(sim);
+            sim.SwitchToggle(hero, Berserker, true);
+            sim.LandEffect(hero, StunContent.Stunned);
+            string? skill = isOverwritten ? "battle_cry" : null;
+
+            sim.SetSkillBarSlot(hero, BerserkerSlot, skill, null, false);
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Stunned." }));
+            Assert.That(sim.EntityManager.GetBuffer<SkillBarSlot>(hero)[BerserkerSlot].SkillId, Is.EqualTo(new ContentId(Berserker)));
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, false) }));
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(15));
+            sim.Tick(StunContent.StunnedTicks);
+            sim.SetSkillBarSlot(hero, BerserkerSlot, skill, null, false);
+            Assert.That(sim.RejectionReasons(), Is.Empty);
+            Assert.That(Toggles(sim, hero), Is.Empty);
+        }
+
+        /// <summary>A working toggle that only moves stays on, and one that is off has nothing to lose.</summary>
+        [Test]
+        public void BarWhileStunned_OtherChanges_Done()
+        {
+            using var sim = StunWorld();
+            var hero = HeroInArena(sim);
+            sim.SwitchToggle(hero, Berserker, true);
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            sim.SetSkillBarSlot(hero, 0, Berserker, null, false);
+            Assert.That(sim.RejectionReasons(), Is.Empty, "moved");
+            sim.SetSkillBarSlot(hero, GuardSlot, null, null, false);
+            Assert.That(sim.RejectionReasons(), Is.Empty, "off, cleared");
+
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(hero);
+            Assert.That((bar[0].SkillId, bar[BerserkerSlot].SkillId.IsNone, bar[GuardSlot].SkillId.IsNone), Is.EqualTo((new ContentId(Berserker), true, true)));
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, false) }));
+        }
+
+        /// <summary>
+        /// A known limit: requests are judged one by one, in the slots' order, so what comes into the stance's slot in the same tick
+        /// that the stance moves out of it is refused; the stance moves and works on.
+        /// </summary>
+        [Test]
+        public void SlotTakenAndToggleMovedInOneTick_Stunned_OnlyTheMoveIsDone()
+        {
+            using var sim = StunWorld();
+            var hero = HeroInArena(sim);
+            sim.SwitchToggle(hero, Berserker, true);
+            sim.LandEffect(hero, StunContent.Stunned);
+            const int To = 25;
+
+            sim.Queue(new SetSkillBarSlotRequest { Character = hero, Slot = BerserkerSlot, SkillId = new ContentId("battle_cry") });
+            sim.Queue(new SetSkillBarSlotRequest { Character = hero, Slot = To, SkillId = new ContentId(Berserker) });
+            sim.Tick();
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { "Stunned." }));
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(hero);
+            Assert.That((bar[BerserkerSlot].SkillId.IsNone, bar[To].SkillId), Is.EqualTo((true, new ContentId(Berserker))));
+            Assert.That(Toggles(sim, hero), Is.EqualTo(new[] { (Berserker, false) }));
+        }
+
         [Test]
         public void Drain_HalfPointPerSecond()
         {
@@ -1026,6 +1115,11 @@ namespace Pit.Tests.Skills
         private SimTestWorld ToggleWorld()
         {
             return new SimTestWorld(new ToggleContent().Create(), decisions: false);
+        }
+
+        private SimTestWorld StunWorld()
+        {
+            return new SimTestWorld(new StunContent().Add(new ToggleContent().Create()), decisions: false);
         }
 
         /// <summary>A warrior in the hub that knows the three toggles and has them on its bar, all off.</summary>

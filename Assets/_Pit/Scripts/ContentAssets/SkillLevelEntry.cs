@@ -21,6 +21,9 @@ namespace Pit.ContentAssets
         [Tooltip("A skill book taken from the character's inventory, or from the stash in the hub; empty for none.")]
         public ItemAsset? Book;
         [Header("Values")]
+        [Min(0f)]
+        [Tooltip("How far the skill reaches on this level, in tiles, as its own Range; 0 keeps level 1's.")]
+        public float Range;
         [Min(0)]
         public int CooldownTicks;
         [Min(0)]

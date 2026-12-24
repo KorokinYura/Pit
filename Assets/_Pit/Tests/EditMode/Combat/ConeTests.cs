@@ -195,7 +195,7 @@ namespace Pit.Tests.Combat
             sim.Tick();
             sim.Teleport(hero, new float2(5.5f, 1.4499999284744263f));
             sim.Teleport(rat, new float2(5.5f, 3.25f));
-            Assert.That(new SkillReach(1f, needsLine: false).IsInRange(BodyOf(sim, hero), BodyOf(sim, rat)), Is.True, "precondition: in range");
+            Assert.That(new SkillReach(1f, minRange: 0f, needsLine: false, isBodyWide: false).IsInRange(BodyOf(sim, hero), BodyOf(sim, rat)), Is.True, "precondition: in range");
 
             sim.OrderSkill(hero, Sweep, rat);
             sim.Tick();

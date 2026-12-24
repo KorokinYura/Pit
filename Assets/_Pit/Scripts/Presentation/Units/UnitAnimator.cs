@@ -11,6 +11,8 @@ namespace Pit.Presentation.Units
     /// clips played once (attack, die) start at their first frame and a new tick's move neither turns them nor switches
     /// them to walk or idle: attack plays out facing its target (then the view stands) unless its swing is cancelled or,
     /// after its impact, the unit walks on; die holds its last frame, and is played backward by a body that gets up.
+    /// A charging unit runs with its walk clip sped up (<see cref="Charge"/>); a stunned or pushed one's clip stands still
+    /// (<see cref="Freeze"/>).
     /// </summary>
     public sealed class UnitAnimator
     {
@@ -31,6 +33,7 @@ namespace Pit.Presentation.Units
         {
             view.Phase = Phase(entityIndex);
             view.SwingStart = null;
+            view.FrozenAt = null;
             Turn(view, facing, isNew: true);
             Play(view, UnitClip.Idle, now, isNew: true);
         }
@@ -39,14 +42,20 @@ namespace Pit.Presentation.Units
         /// A new tick moved the view by <paramref name="step"/> per tick (view units; <paramref name="screenTile"/> view
         /// units per screen tile): it walks and faces along a long enough move, else stands and keeps its facing. Long
         /// enough is <see cref="PresentationConfig.MoveThreshold"/> to start walking and the lower
-        /// <see cref="PresentationConfig.StopThreshold"/> to keep walking. Ignored while die plays and while attack plays
+        /// <see cref="PresentationConfig.StopThreshold"/> to keep walking. Ignored while it is frozen, while die plays and while attack plays
         /// up to its impact; after the impact a long enough move ends the attack clip.
         /// </summary>
         public void Move(UnitView view, Vector2 step, float screenTile, float now)
         {
+            // Whatever moves a frozen unit, it doesn't walk.
+            if (view.FrozenAt.HasValue)
+            {
+                return;
+            }
+
             float threshold = (view.Clip == UnitClip.Walk ? _config.StopThreshold : _config.MoveThreshold) * screenTile;
             bool isMoving = step.sqrMagnitude >= threshold * threshold;
-            // A swing keeps facing its target until its impact and a fall keeps its pose, even when the body is pushed;
+            // A swing keeps facing its target until its impact and a fall keeps its pose, even when other bodies shove it;
             // after the impact a walk ends the attack clip's tail, so the unit doesn't glide on it.
             if (IsOnce(view.Clip) && !(isMoving && IsPastImpact(view, now)))
             {
@@ -55,6 +64,23 @@ namespace Pit.Presentation.Units
 
             Turn(view, _facing.From(step, view.Facing, threshold, _config.FacingDeadZone), isNew: false);
             Play(view, isMoving ? UnitClip.Walk : UnitClip.Idle, now, isNew: false);
+        }
+
+        /// <summary>
+        /// Instead of <see cref="Move"/> on a new tick in which the unit charges: it faces its target
+        /// (<paramref name="toTarget"/>, the screen move to it; none keeps the facing), wherever the run carries it, and runs: the
+        /// walk clip at <see cref="PresentationConfig.ChargeClipSpeed"/>. <see cref="Move"/> goes on from the same moment of the
+        /// clip. Ignored while it is frozen.
+        /// </summary>
+        public void Charge(UnitView view, Vector2 toTarget, float now)
+        {
+            if (view.FrozenAt.HasValue)
+            {
+                return;
+            }
+
+            Turn(view, _facing.From(toTarget, view.Facing, 0f, _config.FacingDeadZone), isNew: false);
+            Play(view, UnitClip.Walk, now, isNew: false, _config.ChargeClipSpeed);
         }
 
         /// <summary>
@@ -88,9 +114,42 @@ namespace Pit.Presentation.Units
             }
         }
 
-        /// <summary>The unit fell: the die clip plays once from its first frame and holds the last.</summary>
+        /// <summary>
+        /// A stun or a push cancelled the swing (<see cref="Cancel"/>): the view stands frozen in the idle's first frame; once it is free
+        /// the idle goes on at the view's own phase. Before <see cref="Freeze"/>, which then keeps this moment.
+        /// </summary>
+        public void Break(UnitView view, float now)
+        {
+            Cancel(view, now);
+            view.FrozenAt = view.ClipStart;
+        }
+
+        /// <summary>
+        /// A new tick says whether a stun or a push holds the unit: its clip stands at the moment that came, and plays on from there
+        /// when it is over. Before <see cref="Move"/>.
+        /// </summary>
+        public void Freeze(UnitView view, bool isFrozen, float now)
+        {
+            if (isFrozen)
+            {
+                view.FrozenAt ??= now;
+            }
+            else if (view.FrozenAt is { } frozenAt)
+            {
+                // At the clip's start: frozen by Break, whose idle keeps its own phase.
+                if (frozenAt != view.ClipStart)
+                {
+                    view.ClipStart += now - frozenAt;
+                }
+
+                view.FrozenAt = null;
+            }
+        }
+
+        /// <summary>The unit fell, a frozen one too: the die clip plays once from its first frame and holds the last.</summary>
         public void Fall(UnitView view, float now)
         {
+            view.FrozenAt = null;
             Play(view, UnitClip.Die, now, isNew: true);
         }
 
@@ -122,9 +181,10 @@ namespace Pit.Presentation.Units
             return die.Frames.Length / die.FramesPerSecond;
         }
 
-        /// <summary>Shows the clip's frame for now, written only when it changed.</summary>
+        /// <summary>Shows the clip's frame for now, or for the moment it froze at, written only when it changed.</summary>
         public void Animate(UnitView view, float now)
         {
+            now = view.FrozenAt ?? now;
             int frame = FrameOf(view, now);
             if (frame < 0)
             {
@@ -176,7 +236,7 @@ namespace Pit.Presentation.Units
                     float risen = now - (standsAt - DieSeconds(view));
                     return Mathf.Min(fallen, _player.BackwardFrame(clip.Frames.Length, clip.FramesPerSecond, risen));
                 default:
-                    return _player.LoopFrame(clip.Frames.Length, clip.FramesPerSecond, elapsed);
+                    return _player.LoopFrame(clip.Frames.Length, clip.FramesPerSecond * view.ClipSpeed, elapsed);
             }
         }
 
@@ -214,19 +274,27 @@ namespace Pit.Presentation.Units
             view.Facing = facing;
         }
 
-        private void Play(UnitView view, UnitClip clip, float now, bool isNew)
+        /// <param name="speed">Times the clip's own rate, for idle and walk; a clip that already plays goes on from where it is.</param>
+        private void Play(UnitView view, UnitClip clip, float now, bool isNew, float speed = 1f)
         {
             if (!isNew && clip == view.Clip)
             {
+                if (speed != view.ClipSpeed)
+                {
+                    view.ClipStart = now - (now - view.ClipStart) * view.ClipSpeed / speed;
+                    view.ClipSpeed = speed;
+                }
+
                 return;
             }
 
             view.Clip = clip;
             view.ClipStart = now;
+            view.ClipSpeed = speed;
             if (clip == UnitClip.Idle || clip == UnitClip.Walk)
             {
                 var played = ClipOf(view.Look!, clip);
-                view.ClipStart -= view.Phase * played.Frames.Length / played.FramesPerSecond;
+                view.ClipStart -= view.Phase * played.Frames.Length / (played.FramesPerSecond * speed);
             }
 
             view.Frame = -1;

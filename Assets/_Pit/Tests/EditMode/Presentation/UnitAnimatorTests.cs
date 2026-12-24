@@ -183,6 +183,112 @@ namespace Pit.Tests.Presentation
             Assert.That(FrameAt(view, 0f), Is.Zero);
         }
 
+        /// <summary>Stunned right after its blow landed: that clip is held too, and its end comes after the stun.</summary>
+        [Test]
+        public void Freeze_AfterTheImpact_HoldsTheAttack_ThenPlaysItOut()
+        {
+            var view = CreateView(0);
+            _animator.Swing(view, startTick: 1, impactTick: 2, toTarget: Vector2.right, secondsToImpact: 0.1f, elapsed: 0f, now: _now);
+            _now += 0.1f;
+
+            _animator.Freeze(view, true, _now);
+            Assert.That(FrameAt(view, 0f), Is.EqualTo(HitFrame));
+            Assert.That((FrameAt(view, 3f), view.Clip), Is.EqualTo((HitFrame, UnitClip.Attack)));
+
+            _now += 3f;
+            _animator.Freeze(view, false, _now);
+            Assert.That((FrameAt(view, 0f), view.Clip), Is.EqualTo((HitFrame, UnitClip.Attack)));
+            FrameAt(view, 2f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle), "played out");
+        }
+
+        /// <summary>Units whose swings end together don't breathe in step: only a stunned one stands in the first frame, while the stun lasts.</summary>
+        [Test]
+        public void SwingEndedEarly_KeepsTheIdlesPhase_AfterAStunToo([Values] bool isStunned)
+        {
+            // The golden ratio's step past one half: not the first frame.
+            var view = CreateView(1);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now);
+            var idle = view.Look!.Idle;
+            int phased = (int)(view.Phase * idle.Frames.Length);
+            Assert.That(phased, Is.GreaterThan(0), "precondition");
+            float round = idle.Frames.Length / idle.FramesPerSecond;
+
+            if (isStunned)
+            {
+                _animator.Break(view, _now);
+                _animator.Freeze(view, true, _now);
+                Assert.That((FrameAt(view, 0f), FrameAt(view, 0.4f * round)), Is.EqualTo((0, 0)), "stunned");
+                _now += round;
+                _animator.Freeze(view, false, _now);
+            }
+            else
+            {
+                _animator.Cancel(view, _now);
+            }
+
+            // A hair in, off the frame's edge.
+            Assert.That(FrameAt(view, 0.01f), Is.EqualTo(phased));
+        }
+
+        /// <summary>The run plays the walk clip faster, and the walk after it goes on from the same frame.</summary>
+        [Test]
+        public void Charge_WalkClipFaster_ThenWalksOnFromThere()
+        {
+            var view = CreateView(0);
+            float frame = 1f / view.Look!.Walk.FramesPerSecond;
+            float fastFrame = frame / _rig.Config.ChargeClipSpeed;
+
+            _animator.Charge(view, Vector2.left, _now);
+
+            Assert.That((view.Clip, view.Facing), Is.EqualTo((UnitClip.Walk, Facing.Left)));
+            Assert.That((FrameAt(view, 0.5f * fastFrame), FrameAt(view, 1.5f * fastFrame)), Is.EqualTo((0, 1)));
+
+            // The next tick of the same run doesn't start it anew.
+            _animator.Charge(view, Vector2.left, _now + fastFrame);
+            Assert.That(FrameAt(view, 1.5f * fastFrame), Is.EqualTo(1));
+
+            _now += 1.5f * fastFrame - 0.1f;
+            Move(view, new Vector2(-0.4f, -0.2f));
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk), "precondition: it walks on");
+            Assert.That((FrameAt(view, 0f), FrameAt(view, 0.4f * frame), FrameAt(view, 0.6f * frame)), Is.EqualTo((1, 1, 2)), "at its own rate");
+        }
+
+        /// <summary>The run ends the tail of the blow before it, a run at a target that is gone keeps the facing.</summary>
+        [Test]
+        public void Charge_AfterTheImpact_EndsTheAttack_KeepsTheFacingWithoutATarget()
+        {
+            var view = CreateView(0);
+            _animator.Swing(view, startTick: 1, impactTick: 2, toTarget: Vector2.left, secondsToImpact: 0.1f, elapsed: 0f, now: _now);
+            _now += 0.15f;
+
+            _animator.Charge(view, Vector2.zero, _now);
+
+            Assert.That((view.Clip, view.Facing), Is.EqualTo((UnitClip.Walk, Facing.Left)));
+        }
+
+        [Test]
+        public void Charge_WhileFrozen_Stands()
+        {
+            var view = CreateView(0);
+            _animator.Freeze(view, true, _now);
+
+            _animator.Charge(view, Vector2.left, _now);
+
+            Assert.That((view.Clip, view.Facing), Is.EqualTo((UnitClip.Idle, Facing.Right)));
+        }
+
+        [Test]
+        public void Fall_WhileFrozen_PlaysTheDieClip()
+        {
+            var view = CreateView(0);
+            _animator.Freeze(view, true, _now);
+
+            _animator.Fall(view, _now);
+
+            Assert.That(FrameAt(view, _animator.DieSeconds(view)), Is.EqualTo(view.Look!.Die.Frames.Length - 1));
+        }
+
         [Test]
         public void StopThresholdAboveMoveThreshold_LogsAnError()
         {

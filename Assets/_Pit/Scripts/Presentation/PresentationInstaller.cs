@@ -86,6 +86,7 @@ namespace Pit.Presentation
             builder.Register<HitWays>(Lifetime.Singleton);
             builder.Register<HitReactions>(Lifetime.Singleton);
             builder.Register<HitEffects>(Lifetime.Singleton);
+            builder.Register<MoveTrails>(Lifetime.Singleton);
             builder.Register<PropFade>(Lifetime.Singleton);
             builder.Register<PixelTextFactory>(Lifetime.Singleton);
             builder.Register<HitNumbers>(Lifetime.Singleton);

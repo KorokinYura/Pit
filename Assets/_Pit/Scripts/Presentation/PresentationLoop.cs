@@ -31,6 +31,7 @@ namespace Pit.Presentation
         private readonly ProjectileViews _projectiles;
         private readonly HitReactions _reactions;
         private readonly HitEffects _effects;
+        private readonly MoveTrails _trails;
         private readonly PropFade _fade;
         private readonly Wind _wind;
         private readonly HitNumbers _numbers;
@@ -51,7 +52,7 @@ namespace Pit.Presentation
         private readonly GrassPress _press;
         private readonly CameraShake _shake;
 
-        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
+        public PresentationLoop(ScreenMode screen, WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, CombatEvents events, Rejections rejections, FieldDetails details, UnitViews units, ProjectileViews projectiles, HitReactions reactions, HitEffects effects, MoveTrails trails, PropFade fade, Wind wind, HitNumbers numbers, LootViews loot, LootLabels lootLabels, HealThresholdEdits healEdits, ManaThresholdEdits manaEdits, SearchRadiusEdits radiusEdits, Selection selection, Aiming aiming, AimedUnitHighlight unitHighlight, PathLines paths, AimShape aimShape, RosterReader roster, HubWalkers walkers, CameraRig camera, MeadowStrips meadows, GrassPress press, CameraShake shake)
         {
             _screen = screen;
             _watched = watched;
@@ -65,6 +66,7 @@ namespace Pit.Presentation
             _projectiles = projectiles;
             _reactions = reactions;
             _effects = effects;
+            _trails = trails;
             _fade = fade;
             _wind = wind;
             _numbers = numbers;
@@ -109,6 +111,8 @@ namespace Pit.Presentation
             _reactions.Sync(now);
             // Where those views stand; under the numbers, on the same time.
             _effects.Sync(now);
+            // After the effects, which play them and first take away what is over.
+            _trails.Sync(now);
             // Unscaled: a fade is a view effect, so it finishes while the game is paused or sped up.
             _fade.Sync(Time.unscaledDeltaTime);
             // Unscaled too: the wind blows on in a paused game.

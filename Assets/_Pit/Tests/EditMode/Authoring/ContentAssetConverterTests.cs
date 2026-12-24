@@ -239,6 +239,28 @@ namespace Pit.Tests.Authoring
             Assert.That((content.Skills[0].AreaRadius, content.Skills[0].ConeAngle, content.Skills[0].MaxTargets), Is.EqualTo((1.5f, 90, 5)));
         }
 
+        [Test]
+        public void Convert_SkillPushDistance()
+        {
+            var wave = Create<SkillAsset>("wave");
+            wave.PushDistance = 2.5f;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { wave });
+
+            Assert.That(content.Skills[0].PushDistance, Is.EqualTo(2.5f));
+        }
+
+        [Test]
+        public void Convert_SkillChargeSpeed()
+        {
+            var charge = Create<SkillAsset>("charge");
+            charge.ChargeSpeed = 10f;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { charge });
+
+            Assert.That(content.Skills[0].ChargeSpeed, Is.EqualTo(10f));
+        }
+
         /// <summary>It would fly unseen.</summary>
         [Test]
         public void Convert_ShotWithoutASprite_Throws()
@@ -247,6 +269,20 @@ namespace Pit.Tests.Authoring
             shot.ProjectileSpeed = 12f;
 
             Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot }), Throws.ArgumentException.With.Message.Contains("'shoot'").And.Message.Contains("ProjectileSprite"));
+        }
+
+        /// <summary>One of the two would never show.</summary>
+        [Test]
+        public void Convert_EffectWithTwoSigns_Throws()
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            var stunned = Create<EffectAsset>("stunned");
+            stunned.MarkClip = new SpriteClip { Frames = new[] { sprite } };
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { stunned }), Throws.Nothing, "precondition: one is fine");
+
+            stunned.Mark = sprite;
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { stunned }), Throws.ArgumentException.With.Message.Contains("'stunned'").And.Message.Contains("MarkClip"));
         }
 
         /// <summary>Its tooltip wouldn't say that it shoots.</summary>
@@ -270,8 +306,8 @@ namespace Pit.Tests.Authoring
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 var skill = AssetDatabase.LoadAssetAtPath<SkillAsset>(path);
                 // A skill whose only damage part is magic is a magic skill (Plan 06 M2 Task 4), and so is one that raises the dead
-                // or heals by magic attack (Plan 06 M7); every other shipped one is physical.
-                bool isMagic = (skill.MagicDamagePercent > 0 && skill.DamagePercent == 0) || skill.RevivePercent > 0 || skill.HealMagicPercent > 0;
+                // or heals by magic attack (Plan 06 M7), and the mage's push, which deals nothing (M8); every other shipped one is physical.
+                bool isMagic = (skill.MagicDamagePercent > 0 && skill.DamagePercent == 0) || skill.RevivePercent > 0 || skill.HealMagicPercent > 0 || skill.name == "force_wave";
                 Assert.That(skill.Kind, Is.EqualTo(isMagic ? SkillKind.Magic : SkillKind.Physical), path);
                 count++;
             }
@@ -363,6 +399,22 @@ namespace Pit.Tests.Authoring
             var effect = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { poison }).Effects[0];
 
             Assert.That((effect.DurationTicks, effect.DamagePerHit, effect.HitIntervalTicks), Is.EqualTo((60, 8, 30)));
+        }
+
+        [Test]
+        public void Convert_StunAndControlImmunity()
+        {
+            var stunned = Create<EffectAsset>("stunned");
+            var poison = Create<EffectAsset>("poison");
+            stunned.IsStun = true;
+            var king = Create<EnemyAsset>("rat_king");
+            var rat = Create<EnemyAsset>("rat");
+            king.IsControlImmune = true;
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { stunned, poison, king, rat });
+
+            Assert.That(content.Effects.Select(effect => effect.IsStun), Is.EqualTo(new[] { true, false }));
+            Assert.That(content.Enemies.Select(enemy => enemy.IsControlImmune), Is.EqualTo(new[] { true, false }));
         }
 
         [Test]
@@ -582,7 +634,8 @@ namespace Pit.Tests.Authoring
             var whirlwind = Create<SkillAsset>("whirlwind");
             whirlwind.ManaCost = 8;
             whirlwind.RevivePercent = 5;
-            whirlwind.Raises.Add(new SkillLevelEntry { Level = 7, GoldCost = 400, CooldownTicks = 90, ManaCost = 9, DamagePercent = 175, MagicDamagePercent = 5, HealPercent = 1, HealAmount = 2, HealMagicPercent = 7, ManaPercent = 3, RevivePercent = 6, EffectPowerPercent = 120 });
+            (whirlwind.Range, whirlwind.MinRange) = (3f, 1.5f);
+            whirlwind.Raises.Add(new SkillLevelEntry { Level = 7, GoldCost = 400, Range = 4f, CooldownTicks = 90, ManaCost = 9, DamagePercent = 175, MagicDamagePercent = 5, HealPercent = 1, HealAmount = 2, HealMagicPercent = 7, ManaPercent = 3, RevivePercent = 6, EffectPowerPercent = 120 });
             whirlwind.Raises.Add(new SkillLevelEntry { Level = 9, Book = book, PassiveModifiers = { new StatModifierEntry { Stat = StatType.MaxHp, Percent = 15 } } });
 
             var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { book, whirlwind });
@@ -593,6 +646,7 @@ namespace Pit.Tests.Authoring
             Assert.That((raises[0].DamagePercent, raises[0].MagicDamagePercent, raises[0].HealPercent, raises[0].HealAmount, raises[0].HealMagicPercent, raises[0].EffectPowerPercent), Is.EqualTo((175, 5, 1, 2, 7, 120)));
             Assert.That((raises[1].Level, raises[1].Book, raises[1].EffectPowerPercent), Is.EqualTo((9, "whirlwind_book", 100)));
             Assert.That((content.Skills[0].ManaCost, raises[0].ManaCost, raises[1].ManaCost), Is.EqualTo((8, 9, 0)));
+            Assert.That((content.Skills[0].Range, content.Skills[0].MinRange, raises[0].Range, raises[1].Range), Is.EqualTo((3f, 1.5f, 4f, 0f)));
             Assert.That((raises[0].ManaPercent, raises[1].ManaPercent), Is.EqualTo((3, 0)));
             Assert.That((content.Skills[0].RevivePercent, raises[0].RevivePercent, raises[1].RevivePercent), Is.EqualTo((5, 6, 0)));
             Assert.That((raises[1].PassiveModifiers.Count, raises[1].PassiveModifiers[0].Stat, raises[1].PassiveModifiers[0].Percent), Is.EqualTo((1, StatType.MaxHp, 15)));
@@ -909,7 +963,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
                 Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].AtLevel(1).HealAmount, Is.EqualTo(30));
-                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(12), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance, blade_storm, cleave, double_strike, second_spin, taunt");
+                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(13), "pack_mule, toughness, whirlwind, second_wind, dual_wield, berserker_stance, guard_stance, blade_storm, cleave, double_strike, second_spin, taunt, charge");
                 int chanceTableLength = configObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille.Length;
                 for (int i = 0; i < content.Items.Length; i++)
                 {

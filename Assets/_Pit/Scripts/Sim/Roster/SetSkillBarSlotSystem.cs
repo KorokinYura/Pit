@@ -1,6 +1,8 @@
 using System;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Skills;
 using Unity.Burst;
@@ -15,7 +17,9 @@ namespace Pit.Sim.Roster
     /// toggle, or an item that is not a consumable is rejected. The same skill or item in another slot is moved: that slot is
     /// cleared. Requests are applied in an order derived from their content. A switched-on toggle that is on no slot after all
     /// of a character's requests of the tick is switched off, since the player would have no slot left to do it; one that only
-    /// moved works on.
+    /// moved works on. A stun keeps toggles as they are, so a stunned character's request that would take a switched-on one off
+    /// its slot for something else is rejected (HandUseRefusal.Stunned), also when a later request of the same tick moves the toggle:
+    /// each is judged by the bar as it stands then.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(UnloadInventorySystem))]
@@ -23,12 +27,14 @@ namespace Pit.Sim.Roster
     {
         private EntityQuery _requests;
         private SwitchedToggles _toggles;
+        private StunnedUnits _stunned;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             _requests = SystemAPI.QueryBuilder().WithAll<SetSkillBarSlotRequest>().Build();
             _toggles = new SwitchedToggles(ref state);
+            _stunned = new StunnedUnits(ref state);
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
         }
@@ -39,6 +45,7 @@ namespace Pit.Sim.Roster
             // Main-thread buffer writes; AI reads skill bars, the stat recalculation job a toggle's modifiers.
             state.CompleteDependency();
             _toggles.Update(ref state);
+            _stunned.Update(ref state);
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var characters = SystemAPI.GetComponentLookup<Character>(true);
             var skillBars = SystemAPI.GetBufferLookup<SkillBarSlot>();
@@ -87,6 +94,12 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
+                if (WouldSwitchOffStunned(request, bar[request.Slot].SkillId))
+                {
+                    rejections.Reject(HandUseRefusal.Stunned);
+                    continue;
+                }
+
                 for (int slot = 0; slot < bar.Length; slot++)
                 {
                     bool isSame = (!request.SkillId.IsNone && bar[slot].SkillId == request.SkillId)
@@ -107,6 +120,16 @@ namespace Pit.Sim.Roster
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
+        }
+
+        /// <summary>The slot holds a switched-on toggle, something else (or nothing) comes into it, and the character is stunned.</summary>
+        private bool WouldSwitchOffStunned(in SetSkillBarSlotRequest request, ContentId inSlot)
+        {
+            return !inSlot.IsNone
+                && inSlot != request.SkillId
+                && _stunned.Contains(request.Character)
+                && _toggles.CanSwitch(request.Character)
+                && _toggles.IsOn(request.Character, inSlot);
         }
 
         /// <summary>

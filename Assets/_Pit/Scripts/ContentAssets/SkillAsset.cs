@@ -30,6 +30,9 @@ namespace Pit.ContentAssets
         public SkillTarget Target = SkillTarget.Enemy;
         [Tooltip("Edge distance in world units. For a Group skill: the radius from the user's body within which its group's members are reached; above 0. For Enemies Around and Enemies In Cone: how far from the user's body enemies are hit; above 0. With an AreaRadius at least 0.5: a use by hand at a point counts it from the user's center.")]
         public float Range;
+        [Min(0f)]
+        [Tooltip("The nearest edge distance to its target it can be used from, on every level; below Range. Nearer the use is refused, and nobody steps back for it. 0: none. Only on an active skill used on one enemy: never a toggle, a basic attack or one with an Area Radius.")]
+        public float MinRange;
         public int CooldownTicks;
         [Min(0)]
         [Tooltip("Mana a use costs, taken when its swing starts and not given back when the hit is wasted; without enough mana it can't be used. Never on a passive, a basic attack, an enemy's skill or a consumable's use skill.")]
@@ -77,6 +80,12 @@ namespace Pit.ContentAssets
         public EffectAsset? Effect;
         [Range(0, 1000)]
         public int EffectChancePermille = 1000;
+        [Min(0f)]
+        [Tooltip("Tiles each hit knocks its target back, away from the user (a shot: along its way; a burst: from its middle), on every level; the target's Resistance shortens it, a control immune enemy stays, and a pushed unit loses its swing. 0: none. Only on an active skill used on enemies, never a toggle.")]
+        public float PushDistance;
+        [Min(0f)]
+        [Tooltip("Tiles a second the user runs straight at the target before the blow, through other units, whatever its own speed, on every level; the use needs a way its body fits through, and Impact Ticks counts from the arrival. 0: no charge. Only on a class's active skill with one blow at one enemy (Target Enemy, no Area Radius, no Projectile Speed, Hit Count 1), never a toggle, and nothing upgrades it. Its way in one tick stays within the config's SensorMargin. The streaks of light behind it (PresentationConfig, ChargeStreaks) are drawn for one tile a tick; another speed needs them drawn anew.")]
+        public float ChargeSpeed;
         [Range(0, 100)]
         [Tooltip("Percent of each target's MaxHp restored at once; adds to Heal Amount and Heal Magic Percent.")]
         public int HealPercent;

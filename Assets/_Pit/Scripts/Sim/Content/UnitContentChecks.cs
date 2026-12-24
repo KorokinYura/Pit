@@ -69,6 +69,18 @@ namespace Pit.Sim.Content
             }
         }
 
+        /// <summary>
+        /// An enemy's stats stand as they are until StatRules first calculates its final ones, so its Resistance is within their
+        /// bounds from the start.
+        /// </summary>
+        public void RejectBadEnemyResistance(in StatBlock stats, string key)
+        {
+            if (stats.Resistance < 0 || stats.Resistance > StatRules.MaxResistance)
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' has a Resistance of {stats.Resistance}; it is a percent, 0 to {StatRules.MaxResistance}.");
+            }
+        }
+
         /// <summary>For a class's stats and for its growth per level, which could take the maximum below 0 on some level.</summary>
         public void RejectNegativeMana(in StatBlock stats, string key)
         {

@@ -2,7 +2,9 @@ using System;
 using NUnit.Framework;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Effects;
 using Pit.Sim.Locations;
+using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
@@ -135,15 +137,16 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "waiting aim unit", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Unit = hero));
             AssertChangesHash(sim, "waiting aim place", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseAim.Place = new float2(1f, 2f)));
             AssertChangesHash(sim, "waiting use's walk", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseWalk = UseWalk.Walking));
+            AssertChangesHash(sim, "waiting use's blocked way", () => EditOrder(sim, hero, (ref ManualOrder order) => order.IsWayBlocked = true));
         }
 
         /// <summary>
-        /// What skill levels and toggles add (Plan 06 M3, M4): a known skill's level, a toggle's switch and sleep, an effect's
-        /// level, strength and source (whom a taunted enemy attacks, M7), a swing's level, and its direction, hits left, extra
-        /// area and aim (M6).
+        /// What skill levels and toggles add (Plan 06 M3, M4): a known skill's level, a toggle's switch and sleep, an
+        /// effect's level, strength, source (whom a taunted enemy attacks, M7) and landing tick, a stun, a push and a charge (M8),
+        /// a swing's level, and its direction, hits left, extra area and aim (M6).
         /// </summary>
         [Test]
-        public void Hash_ChangesWith_KnownLevel_Toggle_EffectLevelPowerAndSource_SwingLevelDirectionHitsAreaAndAim()
+        public void Hash_ChangesWith_KnownLevel_Toggle_EffectLevelPowerSourceAndLanding_Stun_Push_Charge_SwingLevelDirectionHitsAreaAndAim()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
@@ -159,6 +162,17 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "effect level", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.Level = 2));
             AssertChangesHash(sim, "effect power", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.PowerPercent = 150));
             AssertChangesHash(sim, "effect source", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.Source = other));
+            AssertChangesHash(sim, "effect's landing", () => EditEffect(sim, hero, (ref ActiveEffect effect) => effect.AppliedTick = 1));
+            AssertChangesHash(sim, "stunned", () => entities.SetComponentEnabled<Stunned>(hero, true));
+            AssertChangesHash(sim, "pushed", () => entities.SetComponentEnabled<Push>(hero, true));
+            AssertChangesHash(sim, "push velocity", () => entities.SetComponentData(hero, new Push { Velocity = new float2(1f, 0f) }));
+            AssertChangesHash(sim, "push end", () => entities.SetComponentData(hero, new Push { Velocity = new float2(1f, 0f), EndTick = 5 }));
+            AssertChangesHash(sim, "charging", () => entities.SetComponentEnabled<Charge>(hero, true));
+            AssertChangesHash(sim, "charge target", () => entities.SetComponentData(hero, new Charge { Target = other }));
+            AssertChangesHash(sim, "charge skill", () => entities.SetComponentData(hero, new Charge { Target = other, SkillId = new ContentId("battle_cry") }));
+            AssertChangesHash(sim, "charge level", () => entities.SetComponentData(hero, new Charge { Target = other, Level = 2 }));
+            AssertChangesHash(sim, "charge end", () => entities.SetComponentData(hero, new Charge { Target = other, EndTick = 5 }));
+            AssertChangesHash(sim, "charge cancelled", () => entities.SetComponentData(hero, new Charge { Target = other, IsCancelled = true }));
             AssertChangesHash(sim, "swing level", () =>
             {
                 var swing = entities.GetComponentData<Swing>(hero);

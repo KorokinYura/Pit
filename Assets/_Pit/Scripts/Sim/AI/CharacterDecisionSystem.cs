@@ -38,7 +38,7 @@ namespace Pit.Sim.AI
     /// Autobattle looks for enemies and loot only within the character's own SearchRadius (edge distance from its body).
     /// Every range is a SkillReach (CombatRules.ReachOf): melee range is checked through walls (as for enemies), a shot needs
     /// a clear line.
-    /// A swinging character (Swing enabled) gets no ActionIntent, potions included, until its swing has landed.
+    /// A busy character (BusyUnits) gets no ActionIntent, potions included, until it is free again.
     /// </summary>
     [UpdateInGroup(typeof(SimInputGroup))]
     [UpdateAfter(typeof(EnemyDecisionSystem))]
@@ -52,6 +52,7 @@ namespace Pit.Sim.AI
         private SkillUsability _usability;
         private SkillLevels _levels;
         private SkillHits _hits;
+        private BusyUnits _busy;
         private AutobattleTargets _targets;
         private LoopedSkills _loopedSkills;
         private ManualOrders _manualOrders;
@@ -78,6 +79,7 @@ namespace Pit.Sim.AI
             _usability = new SkillUsability(ref state);
             _levels = new SkillLevels(ref state);
             _hits = new SkillHits(ref state);
+            _busy = new BusyUnits(ref state);
             _targets = new AutobattleTargets();
             _loopedSkills = new LoopedSkills();
             _manualOrders = new ManualOrders();
@@ -101,6 +103,7 @@ namespace Pit.Sim.AI
             _usability.Update(ref state);
             _levels.Update(ref state);
             _hits.Update(ref state);
+            _busy.Update(ref state);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
@@ -163,6 +166,7 @@ namespace Pit.Sim.AI
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
                 Swings = SystemAPI.GetComponentLookup<Swing>(true),
+                Busy = _busy,
                 Tactics = SystemAPI.GetComponentLookup<GroupTactics>(true),
                 Picks = new TargetPick(SystemAPI.GetComponentLookup<EnemyTarget>(true), groupMembers),
                 HandTargets = new HandUseTarget(sensor, line, combat, transforms, radii, stats),
@@ -278,7 +282,7 @@ namespace Pit.Sim.AI
                 && _loopedSkills.TryFindAttackReach(character, ref context, out attackReach);
             if (!isHoldingBack)
             {
-                attackReach = context.ReachOf(character, ref basicAttack);
+                attackReach = context.ReachOf(character, ref basicAttack, 1);
             }
 
             var target = _targets.FindReachableTarget(character, group, mode, leader, map, enemies, attackReach, ref context);

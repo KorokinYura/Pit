@@ -1,4 +1,5 @@
 using System;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Stats;
@@ -6,18 +7,23 @@ using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Sim.Effects
 {
     /// <summary>
     /// Lands requested effects on living targets: a debuff after a chance roll reduced by DebuffResist, a buff always
-    /// (without touching the random). An effect lands at the request's level and power: its stat modifiers are its
-    /// asset's scaled by the power (EffectRules.ScaleModifier). Exclusive effects (ExclusiveEffects): a request the
-    /// target would not take (it holds the same effect, or one of its group, at a higher level, or at the same level
-    /// with more time left than the effect's full time) is dropped before any roll is drawn for it; otherwise it
-    /// replaces that rival with its modifiers, in its place on the unit (a refresh of the same effect: its source,
-    /// time, level and power become the request's; a refresh at the same power keeps its modifiers untouched), and a
-    /// request without a rival adds the effect and its modifiers. Either marks the stats dirty when modifiers changed.
+    /// (without touching the random). A debuff's time is what the target's Resistance leaves of it
+    /// (EffectRules.ShortenedTicks, damage over time by whole hits); with none left the request is dropped before any roll.
+    /// An effect lands at the request's level and power: its stat modifiers are its asset's scaled by the power
+    /// (EffectRules.ScaleModifier). Exclusive effects (ExclusiveEffects): a request the target would not take (it holds the
+    /// same effect, or one of its group, at a higher level, or at the same level with more time left than the new one would
+    /// get) is dropped before any roll is drawn for it; otherwise it replaces that rival with its modifiers, in its place on
+    /// the unit (a refresh of the same effect: its source, time, level and power become the request's; a refresh at the same
+    /// power keeps its modifiers untouched), and a request without a rival adds the effect and its modifiers. Either marks
+    /// the stats dirty when modifiers changed. A stun (EffectBlob.IsStun) lands without a roll and whatever its level: it
+    /// replaces the one held, with the longer of the two times left; it enables the target's Stunned and breaks off its swing
+    /// or charge (ActionBreaker), whose cooldown and mana stay spent. None lands on an enemy that is EnemyBlob.IsControlImmune.
     /// Requests are handled in a stable order (see OrderRequests) so rolls are deterministic, and destroyed.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup), OrderFirst = true)]
@@ -32,6 +38,7 @@ namespace Pit.Sim.Effects
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<EffectRules>();
             state.RequireForUpdate<SimRandom>();
+            state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<ContentDatabase>();
         }
 
@@ -42,6 +49,7 @@ namespace Pit.Sim.Effects
             var rules = SystemAPI.GetSingleton<EffectRules>();
             ref var random = ref SystemAPI.GetSingletonRW<SimRandom>().ValueRW;
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             // The checks read through the read-only lookup; the read-write one is indexed only for a request that lands, so
             // a refused or failed request moves no change version of the effects.
             var heldEffects = SystemAPI.GetBufferLookup<ActiveEffect>(true);
@@ -50,6 +58,9 @@ namespace Pit.Sim.Effects
             var finalStats = SystemAPI.GetComponentLookup<FinalStats>(true);
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
             var dirty = SystemAPI.GetComponentLookup<StatsDirty>();
+            var immunity = new ControlImmunity(SystemAPI.GetComponentLookup<EnemyUnit>(true));
+            var stunned = SystemAPI.GetComponentLookup<Stunned>();
+            var actions = new ActionBreaker(SystemAPI.GetComponentLookup<Swing>(), SystemAPI.GetComponentLookup<Charge>());
 
             var requests = OrderRequests(SystemAPI.GetComponentLookup<PersistentId>(true));
             for (int i = 0; i < requests.Length; i++)
@@ -68,14 +79,31 @@ namespace Pit.Sim.Effects
                 }
 
                 ref var effect = ref content.Value.Effects[effectIndex];
-                var held = heldEffects[target];
-                if (!default(ExclusiveEffects).WouldTake(held, effect.Id, request.Level, ref content.Value, out int rival))
+                if (effect.IsStun && immunity.Covers(target, ref content.Value))
                 {
-                    // Refused before the roll, so a refused request never shifts the rolls of later ones.
                     continue;
                 }
 
-                if (effect.IsDebuff)
+                // Refused before the roll, here and below, so a refused request never shifts the rolls of later ones.
+                int ticks = effect.IsDebuff ? ShortenedTicks(ref effect, finalStats[target].Value.Resistance, rules) : effect.FullTicks;
+                if (ticks == 0)
+                {
+                    continue;
+                }
+
+                var held = heldEffects[target];
+                int rival;
+                if (effect.IsStun)
+                {
+                    rival = default(ExclusiveEffects).IndexOfRival(held, effect.Id, ref content.Value);
+                    ticks = rival >= 0 ? math.max(held[rival].RemainingTicks, ticks) : ticks;
+                }
+                else if (!default(ExclusiveEffects).WouldTake(held, effect.Id, request.Level, ticks, ref content.Value, out rival))
+                {
+                    continue;
+                }
+
+                if (effect.IsDebuff && !effect.IsStun)
                 {
                     int chance = rules.CalculateLandChancePermille(request.ChancePermille, finalStats[target].Value.DebuffResist);
                     if (!random.RollPermille(chance))
@@ -84,8 +112,14 @@ namespace Pit.Sim.Effects
                     }
                 }
 
+                if (effect.IsStun)
+                {
+                    stunned.SetComponentEnabled(target, true);
+                    actions.Break(target);
+                }
+
                 var activeEffects = effects[target];
-                var applied = new ActiveEffect { EffectId = effect.Id, Source = request.Source, RemainingTicks = effect.FullTicks, Level = request.Level, PowerPercent = request.PowerPercent };
+                var applied = new ActiveEffect { EffectId = effect.Id, Source = request.Source, RemainingTicks = ticks, Level = request.Level, AppliedTick = tick, PowerPercent = request.PowerPercent };
                 var replacedId = default(ContentId);
                 if (rival >= 0)
                 {
@@ -125,6 +159,14 @@ namespace Pit.Sim.Effects
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
+        }
+
+        /// <summary>The time a debuff gets on a unit of this resistance.</summary>
+        private int ShortenedTicks(ref EffectBlob effect, int resistance, in EffectRules rules)
+        {
+            return effect.DamagePerHit > 0
+                ? rules.ShortenedHitTicks(effect.FullTicks, effect.HitIntervalTicks, resistance)
+                : rules.ShortenedTicks(effect.FullTicks, resistance);
         }
 
         /// <summary>

@@ -21,6 +21,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
+using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
@@ -43,6 +44,7 @@ using Pit.UI.Stash;
 using Pit.UI.Stats;
 using Pit.UI.Tavern;
 using Pit.UI.Windowing;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEditor;
@@ -63,7 +65,17 @@ namespace Pit.Tests.Presentation
         private const int RaiseTick = 200;
         // Before the last one runs out.
         private const int EffectTicks = 50;
+        // Between two stuns of the hero, and as long between two pushes of the enemies, half of it later.
+        private const int ControlTicks = 100;
         private const string Mend = "mend";
+
+        /// <summary>What a run reads the hero and the enemies in.</summary>
+        private struct ControlSeen
+        {
+            public bool IsHeroStunned;
+            public bool IsEnemyPushed;
+            public bool IsHeroCharging;
+        }
 
         [Test]
         public void PresentationAndDebugReads_DoNotChangeSimulation()
@@ -86,6 +98,16 @@ namespace Pit.Tests.Presentation
         public void PresentationAndDebugReads_ABodyIsPickedAndGetsUp_DoNotChangeSimulation()
         {
             Assert.That(RunWatchedField(withReads: true, killsMember: true, isManual: true, raisesMember: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true, isManual: true, raisesMember: true)));
+        }
+
+        /// <summary>
+        /// A guard, green from the start: the hero is stunned, enemies are pushed and the hero charges while the bar and the skills
+        /// window are drawn, so the reads of Stunned, Push and Charge change nothing either.
+        /// </summary>
+        [Test]
+        public void PresentationAndDebugReads_StunPushAndCharge_DoNotChangeSimulation()
+        {
+            Assert.That(RunWatchedField(withReads: true, readsSkillsAndStats: true, hasControl: true), Is.EqualTo(RunWatchedField(withReads: false, hasControl: true)));
         }
 
         /// <summary>The bottom bar reads a character under manual control, whose slots are usable, every frame.</summary>
@@ -1200,13 +1222,46 @@ namespace Pit.Tests.Presentation
             return content;
         }
 
+        /// <summary>The test content with a stun and the charge.</summary>
+        private ContentDefinitions ControlSkills()
+        {
+            return new ChargeContent().Add(new StunContent().Add(new TestContent().Create()));
+        }
+
+        /// <summary>Before a tick: every <see cref="ControlTicks"/> the hero is stunned, and half of that later every living enemy is pushed.</summary>
+        private void QueueControl(SimTestWorld sim, Entity hero, int tick)
+        {
+            if (tick % ControlTicks == 0)
+            {
+                sim.Queue(new ApplyEffectRequest { Target = hero, EffectId = new ContentId(StunContent.Stunned), ChancePermille = 1000, Level = 1, PowerPercent = 100 });
+            }
+            else if (tick % ControlTicks == ControlTicks / 2)
+            {
+                using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<EnemyUnit>().WithDisabled<Dead>().Build(sim.EntityManager);
+                using var enemies = query.ToEntityArray(Allocator.Temp);
+                foreach (var enemy in enemies)
+                {
+                    sim.Queue(new PushRequest { Target = enemy, Source = hero, Direction = new float2(0f, 1f), Distance = 1f });
+                }
+            }
+        }
+
+        /// <summary>After a tick, as the reads of its frame find them.</summary>
+        private void NoteControl(SimTestWorld sim, Entity hero, ref ControlSeen seen)
+        {
+            using var pushed = new EntityQueryBuilder(Allocator.Temp).WithAll<EnemyUnit, Push>().Build(sim.EntityManager);
+            seen.IsHeroStunned |= sim.EntityManager.IsComponentEnabled<Stunned>(hero);
+            seen.IsEnemyPushed |= !pushed.IsEmpty;
+            seen.IsHeroCharging |= sim.EntityManager.IsComponentEnabled<Charge>(hero);
+        }
+
         /// <summary>
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the dev tools with
         /// the open Debug window run around every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false, bool showsDetails = false, bool aims = false, bool raisesMember = false, string? unitSkill = null)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false, bool readsPaths = false, bool wearsSet = false, bool showsDetails = false, bool aims = false, bool raisesMember = false, string? unitSkill = null, bool hasControl = false)
         {
-            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : unitSkill != null ? UnitSkills() : null, seed: 3);
+            using var sim = new SimTestWorld(wearsSet ? new ClothSetContent().Create() : aims ? BurstingShot() : raisesMember ? new ReviveContent().Add(new TestContent().Create()) : unitSkill != null ? UnitSkills() : hasControl ? ControlSkills() : null, seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
             if (readsWindow || readsSettings || readsInventory || readsSkillsAndStats || readsEnhancement)
@@ -1275,6 +1330,12 @@ namespace Pit.Tests.Presentation
                     sim.PutOnBar(hero, 0, unitSkill);
                 }
 
+                if (hasControl)
+                {
+                    sim.SetKnownLevel(hero, ChargeContent.Charge, 1);
+                    sim.PutOnBar(hero, 0, ChargeContent.Charge, isLooped: true);
+                }
+
                 if (raisesMember)
                 {
                     sim.SetKnownLevel(hero, ReviveContent.Resurrection, 1);
@@ -1313,6 +1374,7 @@ namespace Pit.Tests.Presentation
                 int names = 0;
                 int rings = 0;
                 int entries = 0;
+                var control = default(ControlSeen);
                 var handOvers = new List<HandOver>();
                 for (int tick = 0; tick < Ticks; tick++)
                 {
@@ -1333,12 +1395,22 @@ namespace Pit.Tests.Presentation
                         sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new ApplyEffectRequest { Target = hero, EffectId = new ContentId("battle_cry_fx"), ChancePermille = 1000, Level = 1, PowerPercent = 100 });
                     }
 
+                    if (hasControl)
+                    {
+                        QueueControl(sim, hero, tick);
+                    }
+
                     if (withReads)
                     {
                         tools.Tick();
                     }
 
                     sim.Tick();
+                    if (hasControl)
+                    {
+                        NoteControl(sim, hero, ref control);
+                    }
+
                     if (withReads)
                     {
                         loop.LateTick();
@@ -1450,6 +1522,11 @@ namespace Pit.Tests.Presentation
                         mostPaths = Mathf.Max(mostPaths, container.Resolve<PathLines>().Count);
                         mostNames = Mathf.Max(mostNames, container.Resolve<LootLabels>().Count);
                     }
+                }
+
+                if (hasControl)
+                {
+                    Assert.That((control.IsHeroStunned, control.IsEnemyPushed, control.IsHeroCharging), Is.EqualTo((true, true, true)), "the hero stunned, an enemy pushed, the hero charging");
                 }
 
                 if (withReads)

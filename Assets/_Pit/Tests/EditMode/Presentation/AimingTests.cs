@@ -48,7 +48,7 @@ namespace Pit.Tests.Presentation
         public void CreateStage()
         {
             // A cone for whoever holds a one-handed sword, which every hero does.
-            _stage = new AimingStage(content => content.Skills.Find(skill => skill.Key == AreaContent.Sweep).Weapons = WeaponType.OneHandedSword);
+            _stage = new AimingStage(content => new StunContent().Add(content).Skills.Find(skill => skill.Key == AreaContent.Sweep).Weapons = WeaponType.OneHandedSword);
             foreach (var hero in _stage.Bar.Heroes)
             {
                 Hold(hero, "iron_sword");
@@ -962,6 +962,20 @@ namespace Pit.Tests.Presentation
             _stage.Draw();
 
             AssertEnded("Not enough mana.");
+        }
+
+        [Test]
+        public void StunWhileAiming_EndsWithStunned()
+        {
+            _stage.Aim(AimingStage.Cone, Place);
+
+            _stage.Sim.LandEffect(_stage.Hero, StunContent.Stunned);
+            // The bar ends it after the shape is drawn.
+            _stage.Draw();
+            Assert.That(Framed(), Is.Empty, "gone in the frame it ends");
+            _stage.Draw();
+
+            AssertEnded("Stunned.");
         }
 
         /// <summary>A use that waited has gone off: its slot shows the cooldown, nothing is said.</summary>
