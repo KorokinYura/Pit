@@ -48,24 +48,26 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// ShotRange comes from modifiers only: a class shoots as far as its weapon's skill says, and an enemy's reach is
-        /// checked at the bake on its skills' Range and AreaRadius alone (SkillContentBuilder.RejectLongEnemyReach), so no
-        /// skill used on enemies may raise it either (EffectContentBuilder.RejectRaisedEnemyShotRange).
+        /// The stats that come from modifiers only. ShotRange: a class shoots as far as its weapon's skill says, and an enemy's
+        /// reach is checked at the bake on its skills' Range and AreaRadius alone (SkillContentBuilder.RejectLongEnemyReach), so
+        /// no skill used on enemies may raise it either (EffectContentBuilder.RejectRaisedEnemyShotRange). DamageDealt: how hard
+        /// a class or an enemy hits by itself is its attack. ShotMagic: a shot's own magic part is its skill's MagicDamagePercent.
         /// </summary>
-        public void RejectBaseShotRange(in StatBlock stats, string key)
+        public void RejectModifierOnlyStats(in StatBlock stats, string key)
         {
             if (stats.ShotRange != 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' has a base ShotRange of {stats.ShotRange}; it comes from modifiers only, on top of a shot's Range.");
             }
-        }
 
-        /// <summary>DamageDealt comes from modifiers only: how hard a class or an enemy hits by itself is its attack.</summary>
-        public void RejectBaseDamageDealt(in StatBlock stats, string key)
-        {
             if (stats.DamageDealt != 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' has a base DamageDealt of {stats.DamageDealt}; it comes from modifiers only, on top of a hit's damage.");
+            }
+
+            if (stats.ShotMagic != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' has a base ShotMagic of {stats.ShotMagic}; it comes from modifiers only, on top of a shot's MagicDamagePercent.");
             }
         }
 

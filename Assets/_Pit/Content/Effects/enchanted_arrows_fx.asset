@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3177d6cecb202842ae08a03c209b652, type: 3}
+  m_Name: enchanted_arrows_fx
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EffectAsset
+  DisplayName: Enchanted arrows
+  Description: The bow's own shots carry a share of the magic attack too.
+  Icon: {fileID: 21300000, guid: 7c328264681c5c84696fee432894a2c1, type: 3}
+  IsDebuff: 0
+  DurationTicks: 0
+  Modifiers:
+  - Stat: 210
+    Flat: 60
+    Percent: 0
+  HitAttackPercent: 0
+  HitMagicAttackPercent: 0
+  HitIntervalTicks: 10
+  ExclusiveGroup: 

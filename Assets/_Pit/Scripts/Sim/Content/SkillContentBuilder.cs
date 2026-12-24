@@ -695,7 +695,7 @@ namespace Pit.Sim.Content
         /// <summary>
         /// No enemy's basic attack or enemy-targeted skill may reach beyond <see cref="DecisionRules.MinSearchRadius"/>, so
         /// nothing hits a character from outside its search distance. It reads a skill's Range and AreaRadius alone, which
-        /// holds because no enemy gets a ShotRange (UnitContentChecks.RejectBaseShotRange,
+        /// holds because no enemy gets a ShotRange (UnitContentChecks.RejectModifierOnlyStats,
         /// <see cref="EffectContentBuilder.RejectRaisedEnemyShotRange"/>). Skipped without a search range (the default rules).
         /// Runs after the skills are resolved, so every key is known.
         /// </summary>

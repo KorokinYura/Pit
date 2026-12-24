@@ -28,11 +28,11 @@ Physical; a physical bow; light armor; a starter class. **Built** (Plan 07 M1), 
 
 ### Arcane archer (`arcane_archer`, the planned magic archer)
 
-Hybrid; any bow, best a magic one; light armor; not a starter class. **Built** (Plan 07 M1), with all it knows and learns below but Enchanted arrows, which are planned.
+Hybrid; any bow, best a magic one; light armor; not a starter class. **Built** (Plan 07 M1), with all it knows and learns below.
 
 - **It starts with the plain Short bow**; a magic bow comes later. **[Yura, 2026-12-24]** So its skills work with any bow, and a magic bow makes them stronger through its magic attack. Otherwise a new one could use no skill until it buys a magic bow. This replaces "with a magic bow only" for Arcane arrow.
 - From the hire: Arcane arrow (the archer's until Plan 07; counts from both attacks) and **Frost arrow** (`frost_arrow`: both attacks, slows its target's walk and attacks), both looped on a new arcane archer's bar.
-- Learned, active: **Enchanted arrows** (planned; `enchanted_arrows`: a toggle; while it works a basic shot also carries a share of the magic attack; drains mana as the warrior's stances do), **Bursting arrow** (`bursting_arrow`: both attacks, bursts on everyone in a circle).
+- Learned, active: **Enchanted arrows** (`enchanted_arrows`: a toggle for any bow; while it works a basic shot also carries a share of the magic attack; drains mana as the warrior's stances do), **Bursting arrow** (`bursting_arrow`: both attacks, bursts on everyone in a circle).
 - Learned, passive: Eagle eye (shared with the archer), **Arcane string** (`arcane_string`: more magic attack with any bow in hand), **Clear mind** (`clear_mind`: more mana in light armor).
 - **[Yura, 2026-12-24]** for this split and the trial numbers in the plan, but those marked ours there. **[builder]** Its arrows are magic skills: they use the magic crit and the cast speed. Enchanted arrows fly the plain arrow; the buff's icon and the numbers tell. Hobbling shot's slow and Frost arrow's are two effects, so on one target they add up, down to the floor every slow has (`MinSpeedPercent`). An archer that already learned Arcane arrow has the new one, with any bow.
 

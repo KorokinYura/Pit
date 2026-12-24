@@ -8,6 +8,9 @@ namespace Pit.Tests.Support
         /// <summary>What Frost arrow leaves on its target.</summary>
         public const string Chilled = "chilled";
         public const string ArcaneString = "arcane_string";
+        public const string EnchantedArrows = "enchanted_arrows";
+        /// <summary>What Enchanted arrows gives its user while it works.</summary>
+        public const string EnchantedArrowsEffect = "enchanted_arrows_fx";
         public const string ClearMind = "clear_mind";
         public const string BurstingArrow = "bursting_arrow";
     }

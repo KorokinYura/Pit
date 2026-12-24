@@ -386,6 +386,14 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Effect(Id("steadfast_fx")), "Resistance +25%");
         }
 
+        /// <summary>A shot's magic part (Plan 07 M1), a percent named by its stat line, at the effect's own strength and a raised one.</summary>
+        [Test]
+        public void ShotMagic_Tooltip()
+        {
+            AssertLines(_facts.Effect(Id("shot_charm_fx")), "Shot's magic part +60%");
+            AssertLines(_facts.Effect(Id("shot_charm_fx"), 130, 0), "Shot's magic part +78%");
+        }
+
         /// <summary>A knockback (Plan 06 M8), the same on every level, so a next level doesn't name it.</summary>
         [Test]
         public void Push_Tooltip()
@@ -882,6 +890,7 @@ namespace Pit.Tests.UI
             new StunContent().Add(content);
             new ChargeContent().Add(content);
             content.Effects.Add(new EffectDefinition { Key = "steadfast_fx", DurationTicks = 100, Modifiers = { new StatModifier { Stat = StatType.Resistance, Flat = 25 } } });
+            content.Effects.Add(new EffectDefinition { Key = "shot_charm_fx", DurationTicks = 100, Modifiers = { new StatModifier { Stat = StatType.ShotMagic, Flat = 60 } } });
             new PushContent().Add(content);
             new ReviveContent().Add(content);
             content.Skills.Add(new SkillDefinition

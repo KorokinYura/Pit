@@ -300,7 +300,7 @@ namespace Pit.Tests.Authoring
         [Test]
         public void ShippedSkills_KeepTheirKind()
         {
-            var harmless = new[] { "force_wave", "arcane_string", "clear_mind" };
+            var harmless = new[] { "force_wave", "enchanted_arrows", "arcane_string", "clear_mind" };
             int count = 0;
             foreach (var guid in AssetDatabase.FindAssets("t:SkillAsset", new[] { "Assets/_Pit/Content" }))
             {

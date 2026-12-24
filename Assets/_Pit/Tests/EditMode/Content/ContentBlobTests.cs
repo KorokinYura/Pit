@@ -545,6 +545,23 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>A shot's magic part is given by an effect, a passive or an item: nobody is born with it.</summary>
+        [Test]
+        public void Build_BaseShotMagic_Throws()
+        {
+            var onClass = new TestContent().Create();
+            onClass.Classes.Find(c => c.Key == "warrior").BaseStats.ShotMagic = 10;
+            var onGrowth = new TestContent().Create();
+            onGrowth.Classes.Find(c => c.Key == "warrior").GrowthPerLevel.ShotMagic = 1;
+            var onEnemy = new TestContent().Create();
+            onEnemy.Enemies.Find(e => e.Key == "rat").Stats.ShotMagic = 10;
+
+            foreach (var (definitions, key) in new[] { (onClass, "warrior"), (onGrowth, "warrior"), (onEnemy, "rat") })
+            {
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'").And.Message.Contains("ShotMagic"), key);
+            }
+        }
+
         [Test]
         public void Build_Taunt_InTheBlob()
         {

@@ -118,6 +118,16 @@ namespace Pit.Tests.Stats
         }
 
         [Test]
+        public void ShotMagic_FlatAdds_NeverBelowZero()
+        {
+            var baseStats = new StatBlock { MaxHp = 100 };
+
+            Assert.That(Calc(baseStats).ShotMagic, Is.EqualTo(0));
+            Assert.That(Calc(baseStats, (StatType.ShotMagic, 60, 0), (StatType.ShotMagic, 20, 0)).ShotMagic, Is.EqualTo(80));
+            Assert.That(Calc(baseStats, (StatType.ShotMagic, 60, 0), (StatType.ShotMagic, -100, 0)).ShotMagic, Is.EqualTo(0));
+        }
+
+        [Test]
         public void DamageDealt_FlatAdds_NeverBelowMinusHundred()
         {
             var baseStats = new StatBlock { MaxHp = 100 };

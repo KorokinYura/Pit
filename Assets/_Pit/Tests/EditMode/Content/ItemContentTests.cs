@@ -468,7 +468,7 @@ namespace Pit.Tests.Content
             var others = new[]
             {
                 toughness.Id, new ContentId("force_wave"), new ContentId("heal"), new ContentId("resurrection"),
-                new ContentId("rain_of_arrows"), new ContentId("light_step"), new ContentId("arcane_string"), new ContentId("clear_mind"),
+                new ContentId("rain_of_arrows"), new ContentId("light_step"), new ContentId("arcane_string"), new ContentId("enchanted_arrows"), new ContentId("clear_mind"),
             };
             var keys = new ShippedContent().Create().Skills.ToDictionary(skill => new ContentId(skill.Key), skill => skill.Key);
             var swordsAndAxes = WeaponType.OneHandedSword | WeaponType.TwoHandedSword | WeaponType.OneHandedAxe | WeaponType.TwoHandedAxe;
@@ -1239,6 +1239,7 @@ namespace Pit.Tests.Content
             {
                 (new ContentId("arcane_string"), (2, 400, true)),
                 (new ContentId("eagle_eye"), (3, 500, true)),
+                (new ContentId("enchanted_arrows"), (3, 500, true)),
                 (new ContentId("clear_mind"), (4, 400, true)),
                 (new ContentId("bursting_arrow"), (5, 800, true)),
             };
@@ -1248,7 +1249,8 @@ namespace Pit.Tests.Content
         /// <summary>
         /// The arcane archer's own skills (placeholders; Arcane arrow is in ArcherContent): Frost arrow and Bursting
         /// arrow, hybrid magic shots for any bow, one that slows and one that bursts; Arcane string, magic attack with any bow in
-        /// hand; Clear mind, mana in light armor.
+        /// hand; Enchanted arrows, a toggle for any bow that gives its own shots a magic part and drains half a point of mana a
+        /// second on every level; Clear mind, mana in light armor.
         /// </summary>
         [Test]
         public void ArcaneArcherSkills_ShippedValues()
@@ -1270,6 +1272,14 @@ namespace Pit.Tests.Content
             AssertLevels(ref burst, new[] { 100, 110, 120 }, new[] { 100, 100, 100 }, 15, 100, new[] { 150, 165, 180 });
             Assert.That((NeedsOf(burst.AtLevel(2).Needs), NeedsOf(burst.AtLevel(3).Needs)), Is.EqualTo(((8, 400, true), (11, 1000, true))));
 
+            ref var enchanted = ref content.Skills[content.FindSkill(new ContentId("enchanted_arrows"))];
+            Assert.That((enchanted.IsToggle, enchanted.ToggleGroupId.IsNone, enchanted.Weapons, enchanted.MaxLevel), Is.EqualTo((true, true, bows, 3)));
+            Assert.That((enchanted.AtLevel(1).ManaDrain, enchanted.AtLevel(2).ManaDrain, enchanted.AtLevel(3).ManaDrain), Is.EqualTo((50, 50, 50)));
+            Assert.That((enchanted.AtLevel(1).EffectPowerPercent, enchanted.AtLevel(2).EffectPowerPercent, enchanted.AtLevel(3).EffectPowerPercent), Is.EqualTo((100, 115, 130)));
+            Assert.That((NeedsOf(enchanted.AtLevel(2).Needs), NeedsOf(enchanted.AtLevel(3).Needs)), Is.EqualTo(((6, 400, true), (9, 1000, true))));
+            Assert.That(enchanted.EffectId, Is.EqualTo(new ContentId("enchanted_arrows_fx")));
+            AssertEffect(ref content, "enchanted_arrows_fx", false, 0, (StatType.ShotMagic, 60, 0));
+
             foreach (var (key, weapons, armors, modifier) in new[] { ("arcane_string", bows, ArmorType.None, (StatType.MagicAttack, 0, 10)), ("clear_mind", WeaponType.None, ArmorType.Light, (StatType.MaxMana, 0, 20)) })
             {
                 ref var passive = ref content.Skills[content.FindSkill(new ContentId(key))];
@@ -1278,7 +1288,7 @@ namespace Pit.Tests.Content
             }
 
             var skills = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().ToList();
-            foreach (var (key, category, projectile) in new[] { ("arcane_arrow", SkillCategory.Magic, "arcane_arrow"), ("frost_arrow", SkillCategory.Magic, "frost_arrow"), ("bursting_arrow", SkillCategory.Magic, "arcane_arrow"), ("arcane_string", SkillCategory.Weapon, ""), ("clear_mind", SkillCategory.Class, "") })
+            foreach (var (key, category, projectile) in new[] { ("arcane_arrow", SkillCategory.Magic, "arcane_arrow"), ("frost_arrow", SkillCategory.Magic, "frost_arrow"), ("bursting_arrow", SkillCategory.Magic, "arcane_arrow"), ("arcane_string", SkillCategory.Weapon, ""), ("enchanted_arrows", SkillCategory.Toggle, ""), ("clear_mind", SkillCategory.Class, "") })
             {
                 var skill = skills.Single(asset => asset.name == key);
                 Assert.That((skill.Category, skill.ProjectileSprite != null ? skill.ProjectileSprite.name : ""), Is.EqualTo((category, projectile)), key);
