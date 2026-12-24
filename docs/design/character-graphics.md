@@ -54,5 +54,7 @@ How characters and enemies are drawn (the layered sprites, appearance, animation
 
 ## Planned: glowing gear **[Yura, 2026-12-24]**
 
-- At high enhancement levels some items show it: the gear or the weapon glows, the character leaves glowing trails, and particles or a vapor rise around it. **[Yura]** Which items, from which levels and how it looks are not decided. **[builder]** Each item glows by itself, so a character's gear is never baked into one sprite; what it costs is measured first (`docs/plans/2026-12-24-drawing-speed.md`, Task 6).
+- At high enhancement levels some items show it: the gear or the weapon glows, the character leaves glowing trails, and particles or a vapor rise around it. **[Yura]** Which items, from which levels, and how the trails, the particles and the vapor look are not decided. **[builder]** Each item glows by itself, so a character's gear is never baked into one sprite.
+- **How the glow looks** **[Yura, 2026-12-24]** (chosen on pictures from the built game): a glowing item's own pixels are brighter, with a soft halo of whole pixels around it, and at night it also throws a pool of light on the ground. No bloom: it blurs the pixel art.
+- **[builder]** It fits into the frame: a probe in the built game drew it on all the gear of as many characters as a screen holds, with trails, particles and a rainy night on top, and the biggest brawl stayed under its aim (`docs/architecture/measurements.md`, "What the planned effects cost", which also names the way to draw each and the load that is proven). Still to be solved when it is built: a violet light turns grey on the green grass.
 - Visual effects on the map are wanted too; which ones is not decided. **[Yura]**
