@@ -129,7 +129,6 @@ Only the questions that Yura has not answered yet. Undecided things are not desc
 - Deferred by Yura until there is more content (2026-12-19): a source for `great_axe` and a source for coal and iron ore (so the long sword and what needs them can be crafted). (See items.) They go into Plan 08 (`docs/plans/roadmap.md`). **[builder]** So does a use for `treated_leather`: it can be crafted, but nothing takes it.
 - The charge's raises change only its `Range`: is that enough for a level? (See [skills.md](skills.md), Charge.)
 - The force wave's `ManaCost` stays on every level while its `CooldownTicks` falls: should the cost change too? (See [skills.md](skills.md), Force wave.)
-- A debuff is only on a skill used on enemies, never on the user, an ally, the group or in a consumable: is that right, or should content be able to have one? (See [combat.md](combat.md), Buffs and debuffs.)
 - A stunned character can still change its gear and hand items over, learn, raise and enhance: should a stun stop these? (See [combat.md](combat.md), Stun.)
 - The tooltip's words for a stun, "Can't do anything for …": are they right? (See [interface-bars-and-panels.md](interface-bars-and-panels.md), What a skill, an effect or a consumable gives.)
 - The shop's Buyback list holds and counts up to `BuybackCapacity` lines, above `ShopListCapacity` too, unlike Buy and Sell: keep it so? (See [interface-village-windows.md](interface-village-windows.md), The shop window.)
