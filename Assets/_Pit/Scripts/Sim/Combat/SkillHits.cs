@@ -99,7 +99,8 @@ namespace Pit.Sim.Combat
 
         /// <summary>
         /// Fills <paramref name="targets"/> for the skill; returns Used when there is at least one valid target in range. The
-        /// impact's check: it asks for no clear line, so a target that stepped behind a tree during the swing is still shot.
+        /// impact's check: it asks for no clear line and no MinRange, so a target that stepped behind a tree or nearer during the
+        /// swing is still hit. The range is the one at <paramref name="level"/>.
         /// EnemiesAround and EnemiesInCone ignore the chosen target and are OutOfRange with nobody around or in the cone, which
         /// points along <paramref name="direction"/> (DirectionOf at the swing's start). An area around the
         /// target is wider by <paramref name="extraAreaRadius"/>, what the use's upgrades add; the target itself must be in the
@@ -109,7 +110,7 @@ namespace Pit.Sim.Combat
         /// FallenAlly skill's target is the dead character, not its body. A target the player named by hand
         /// (<paramref name="aim"/> names a unit) is not asked for its range: the use lands on it wherever in the location it went.
         /// </summary>
-        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, in SkillAim aim, float2 direction, float extraAreaRadius, ref SkillBlob skill, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
+        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, in SkillAim aim, float2 direction, float extraAreaRadius, ref SkillBlob skill, int level, in CombatRules rules, UnitSensor sensor, ref NativeList<Entity> targets)
         {
             targets.Clear();
             switch (skill.Target)
@@ -119,7 +120,7 @@ namespace Pit.Sim.Combat
                     return SkillUseResult.Used;
 
                 case SkillTarget.Group:
-                    CollectGroup(user, rules.ReachOf(ref skill, _finalStats[user].Value).Range, ref targets);
+                    CollectGroup(user, rules.ReachOf(ref skill, level, _finalStats[user].Value).Range, ref targets);
                     return SkillUseResult.Used;
 
                 case SkillTarget.Enemy when aim.IsPlace:
@@ -128,7 +129,7 @@ namespace Pit.Sim.Combat
 
                 case SkillTarget.Enemy:
                 case SkillTarget.Ally:
-                    var result = CollectChosenTarget(user, chosenTarget, aim.NamedUnit != Entity.Null, ref skill, rules.ReachOf(ref skill, _finalStats[user].Value), ref targets);
+                    var result = CollectChosenTarget(user, chosenTarget, aim.NamedUnit != Entity.Null, ref skill, rules.ReachOf(ref skill, level, _finalStats[user].Value), ref targets);
                     float areaRadius = skill.RadiusAtImpact(extraAreaRadius);
                     if (result == SkillUseResult.Used && areaRadius > 0f)
                     {
@@ -138,15 +139,15 @@ namespace Pit.Sim.Combat
                     return result;
 
                 case SkillTarget.EnemiesAround:
-                    CollectOpponents(Body(user), _teams[user].Value, rules.ReachOf(ref skill, _finalStats[user].Value).Range, skill.MaxTargets, Entity.Null, sensor, ref targets);
+                    CollectOpponents(Body(user), _teams[user].Value, rules.ReachOf(ref skill, level, _finalStats[user].Value).Range, skill.MaxTargets, Entity.Null, sensor, ref targets);
                     return targets.Length > 0 ? SkillUseResult.Used : SkillUseResult.OutOfRange;
 
                 case SkillTarget.EnemiesInCone:
-                    CollectCone(rules.ConeOf(ref skill, Body(user), direction, _finalStats[user].Value), _teams[user].Value, skill.MaxTargets, sensor, ref targets);
+                    CollectCone(rules.ConeOf(ref skill, level, Body(user), direction, _finalStats[user].Value), _teams[user].Value, skill.MaxTargets, sensor, ref targets);
                     return targets.Length > 0 ? SkillUseResult.Used : SkillUseResult.OutOfRange;
 
                 case SkillTarget.FallenAlly:
-                    return CollectFallenMember(user, chosenTarget, rules.ReachOf(ref skill, _finalStats[user].Value), ref targets);
+                    return CollectFallenMember(user, chosenTarget, rules.ReachOf(ref skill, level, _finalStats[user].Value), ref targets);
 
                 default:
                     return SkillUseResult.InvalidTarget;
@@ -157,10 +158,11 @@ namespace Pit.Sim.Combat
         /// The targets of a use that starts now, the one check the swing start and hand use share. At a place
         /// (<paramref name="aim"/>, already within reach) it needs nobody: NoClearLine for a shot whose line there is blocked, else
         /// Used, and <paramref name="targets"/> stays empty. On a target: InvalidTarget for a cone without a living enemy here to
-        /// point at, then CollectTargets, then NoClearLine for a shot whose line to its target is blocked, then
-        /// StrongerEffectActive when the use at <paramref name="level"/> is a buff and nothing more (ExclusiveEffects.IsBuffOnly)
-        /// and none of its targets would take it, each holding a higher level of its effect or of the effect's group. Used when at
-        /// least one would: the others keep theirs (ApplyEffectSystem drops theirs).
+        /// point at, then CollectTargets, then TooClose for a target nearer than the skill's MinRange, then NoClearLine for a shot
+        /// whose line to its target is blocked, then StrongerEffectActive when the use at <paramref name="level"/> is a buff and
+        /// nothing more (ExclusiveEffects.IsBuffOnly) and none of its targets would take it, each holding a higher level of its
+        /// effect or of the effect's group. Used when at least one would: the others keep theirs (ApplyEffectSystem drops
+        /// theirs).
         /// </summary>
         public SkillUseResult CollectStartTargets(Entity user, Entity chosenTarget, in SkillAim aim, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content, in CombatRules rules, in ShotLine line, UnitSensor sensor, ref NativeList<Entity> targets)
         {
@@ -178,11 +180,16 @@ namespace Pit.Sim.Combat
 
             // Whether a use may start never depends on upgrades: whoever an extra area adds stands beside a target in range. Without
             // the aim, since one the player named must be in range at the start too.
-            var result = CollectTargets(user, chosenTarget, default, DirectionOf(user, chosenTarget, aim, ref skill), 0f, ref skill, rules, sensor, ref targets);
-            if (result == SkillUseResult.Used && skill.IsShot && !rules.ReachOf(ref skill, _finalStats[user].Value).Covers(Body(user), Body(chosenTarget), line))
+            var result = CollectTargets(user, chosenTarget, default, DirectionOf(user, chosenTarget, aim, ref skill), 0f, ref skill, level, rules, sensor, ref targets);
+            var reach = rules.ReachOf(ref skill, level, _finalStats[user].Value);
+            if (result == SkillUseResult.Used && (reach.NeedsLine || reach.MinRange > 0f))
             {
-                targets.Clear();
-                return SkillUseResult.NoClearLine;
+                bool isTooClose = reach.IsTooClose(Body(user), Body(chosenTarget));
+                if (isTooClose || !reach.Covers(Body(user), Body(chosenTarget), line))
+                {
+                    targets.Clear();
+                    return isTooClose ? SkillUseResult.TooClose : SkillUseResult.NoClearLine;
+                }
             }
 
             if (result != SkillUseResult.Used || !default(ExclusiveEffects).IsBuffOnly(ref skill, ref skill.AtLevel(level), ref content.Value))

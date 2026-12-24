@@ -2385,7 +2385,7 @@ namespace Pit.Tests.PlayMode
         {
             using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
-            return content.Skills[content.FindSkill(skill)].Range;
+            return content.Skills[content.FindSkill(skill)].AtLevel(1).Range;
         }
 
         /// <summary>The first shot with an area of its own that the hero knows.</summary>

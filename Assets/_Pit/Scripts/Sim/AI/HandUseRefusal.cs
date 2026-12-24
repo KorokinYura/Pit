@@ -19,10 +19,11 @@ namespace Pit.Sim.AI
     /// Aiming with the mouse says <see cref="NoLongerRaisable"/>, <see cref="NoEnemyThere"/> and <see cref="NoAllyThere"/> too,
     /// for a click it doesn't send, and the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming ends.
     /// ManualOrders takes <see cref="Unusable"/>, <see cref="TooFarToRaise"/>,
-    /// <see cref="NoLongerRaisable"/>, <see cref="StrongerEffect"/>, <see cref="OutOfRange"/>, <see cref="NoEnemyThere"/>,
-    /// <see cref="NoAllyThere"/> and <see cref="NoWayThere"/> from here too: all but the first and the last, as ShotLine.NotClear, for
-    /// what SkillHits.CollectStartTargets refuses once the target is settled and SkillUsability never returns. A use that names
-    /// nothing for a skill that needs it is refused at the click alone (IsUnaimed), so none ever waits.
+    /// <see cref="NoLongerRaisable"/>, <see cref="StrongerEffect"/>, <see cref="OutOfRange"/>, <see cref="TooClose"/>,
+    /// <see cref="NoEnemyThere"/>, <see cref="NoAllyThere"/> and <see cref="NoWayThere"/> from here too: all but the first and
+    /// the last, as ShotLine.NotClear, for what SkillHits.CollectStartTargets refuses once the target is settled and
+    /// SkillUsability never returns. A use that names nothing for a skill that needs it is refused at the click alone
+    /// (IsUnaimed), so none ever waits.
     /// </summary>
     public struct HandUseRefusal
     {
@@ -46,6 +47,9 @@ namespace Pit.Sim.AI
 
         /// <summary>The same for the living enemy or ally the player named, out of the skill's reach; nobody else is taken instead.</summary>
         public const string OutOfRange = "Out of range.";
+
+        /// <summary>The enemy the player named stands nearer than the skill's MinRange; the character doesn't step back.</summary>
+        public const string TooClose = "Too close.";
 
         /// <summary>The one the player named is out of reach, and no path leads there (ManualOrders).</summary>
         public const string NoWayThere = "No way there.";

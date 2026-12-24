@@ -125,6 +125,8 @@ namespace Pit.Sim.Units
         NoClearLine = 110,
         /// <summary>The user is stunned (Stunned): it uses nothing until the stun runs out.</summary>
         Stunned = 120,
+        /// <summary>The target stands nearer than the skill's MinRange (SkillReach.IsTooClose); asked only when a use starts.</summary>
+        TooClose = 130,
     }
 
     /// <summary>Outcome of the unit's last skill attempt; read by AI and UI.</summary>

@@ -330,7 +330,8 @@ namespace Pit.Sim.Content
     {
         public ContentId Id;
         public SkillTarget Target;
-        public float Range;
+        /// <summary>The nearest edge distance to the target a use may start from, on every level; 0: none (SkillReach.IsTooClose).</summary>
+        public float MinRange;
         public SkillKind Kind;
         /// <summary>Ticks from a swing's start to its impact at a speed of 100; see SkillDefinition.ImpactTicks.</summary>
         public int ImpactTicks;
@@ -479,6 +480,8 @@ namespace Pit.Sim.Content
     /// <summary>A skill's values on one level.</summary>
     public struct SkillLevelBlob
     {
+        /// <summary>Edge distance in tiles, before a shot's ShotRange (CombatRules.ReachOf).</summary>
+        public float Range;
         public int CooldownTicks;
         /// <summary>Mana a use costs, taken at its swing's start (SkillExecutionSystem); 0: free.</summary>
         public int ManaCost;

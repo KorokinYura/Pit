@@ -79,7 +79,7 @@ namespace Pit.Sim.AI
                     context.MoveIntents.SetComponentEnabled(character, false);
                     if (context.CanUse(character, ref basicAttack, default))
                     {
-                        var enemy = context.HandTargets.NearestEnemy(character, context.ReachOf(character, ref basicAttack));
+                        var enemy = context.HandTargets.NearestEnemy(character, context.ReachOf(character, ref basicAttack, 1));
                         if (enemy != Entity.Null)
                         {
                             context.Act(character, basicAttack.Id, enemy);
@@ -128,7 +128,7 @@ namespace Pit.Sim.AI
             int level = context.Levels.LevelOfUse(character, ref skill, order.UseItemId, ref context.Content.Value);
             bool isNamed = NeedsNamedOne(ref skill);
             bool isPoint = NeedsPoint(ref skill);
-            if (!TryFindTarget(character, order.UseAim, attackTarget, ref skill, ref context, out var target, out var aim, out reason))
+            if (!TryFindTarget(character, order.UseAim, attackTarget, ref skill, level, ref context, out var target, out var aim, out reason))
             {
                 context.RefuseUse(character, reason);
                 return false;
@@ -185,7 +185,7 @@ namespace Pit.Sim.AI
 
             var body = context.Body(character);
             var targetBody = aim.IsPlace ? new UnitBody(aim.Place, 0f) : BodyOf(target, ref skill, ref context);
-            var reach = context.ReachOf(character, ref skill);
+            var reach = context.ReachOf(character, ref skill, level);
             if (aim.IsPlace)
             {
                 reach = reach.FromCenterOf(body);
@@ -247,7 +247,7 @@ namespace Pit.Sim.AI
         /// False with the reason. That it named one was asked at the click (HandUseRefusal.IsUnaimed); the one named is
         /// checked after this (CheckNamed).
         /// </summary>
-        private bool TryFindTarget(Entity character, in SkillAim pointed, Entity attackTarget, ref SkillBlob skill, ref DecisionContext context, out Entity target, out SkillAim aim, out FixedString128Bytes reason)
+        private bool TryFindTarget(Entity character, in SkillAim pointed, Entity attackTarget, ref SkillBlob skill, int level, ref DecisionContext context, out Entity target, out SkillAim aim, out FixedString128Bytes reason)
         {
             target = Entity.Null;
             aim = default;
@@ -271,7 +271,7 @@ namespace Pit.Sim.AI
                 return true;
             }
 
-            target = context.HandTargets.Pick(character, attackTarget, ref skill);
+            target = context.HandTargets.Pick(character, attackTarget, ref skill, level);
             reason = "No target in range.";
             return target != Entity.Null;
         }
@@ -293,15 +293,15 @@ namespace Pit.Sim.AI
         /// <summary>The same for a point: the swing start asks only for a shot's clear line there, the range counts here.</summary>
         private SkillUseResult CheckPoint(Entity character, in SkillAim aim, ref SkillBlob skill, int level, ref DecisionContext context)
         {
-            return context.ReachOf(character, ref skill).IsPointInRange(context.Body(character), aim.Place)
+            return context.ReachOf(character, ref skill, level).IsPointInRange(context.Body(character), aim.Place)
                 ? CheckStart(character, Entity.Null, aim, ref skill, level, ref context)
                 : SkillUseResult.OutOfRange;
         }
 
         /// <summary>
-        /// The words for what SkillHits.CollectStartTargets refuses: a blocked line, an exclusive buff, and whom or the point the player
-        /// named (<paramref name="isNamed"/>) out of range, no enemy or ally here, or a member that can't be raised any more. Any
-        /// other refusal is left to the swing start.
+        /// The words for what SkillHits.CollectStartTargets refuses: a blocked line, an enemy too close (nobody walks for it), an
+        /// exclusive buff, and whom or the point the player named (<paramref name="isNamed"/>) out of range, no enemy or ally
+        /// here, or a member that can't be raised any more. Any other refusal is left to the swing start.
         /// </summary>
         private bool IsStartRefused(SkillUseResult start, bool isNamed, ref SkillBlob skill, out FixedString128Bytes reason)
         {
@@ -309,6 +309,10 @@ namespace Pit.Sim.AI
             {
                 case SkillUseResult.NoClearLine:
                     reason = ShotLine.NotClear;
+                    return true;
+
+                case SkillUseResult.TooClose:
+                    reason = HandUseRefusal.TooClose;
                     return true;
 
                 case SkillUseResult.StrongerEffectActive:

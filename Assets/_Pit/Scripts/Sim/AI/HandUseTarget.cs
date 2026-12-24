@@ -41,10 +41,10 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Self and Group: the character itself. EnemiesAround: <paramref name="attackTarget"/> (the living enemy here its attack
-        /// order names, Entity.Null without one) while the skill's reach covers it, else the nearest enemy it covers. Any other
-        /// target needs the player to point: Entity.Null.
+        /// order names, Entity.Null without one) while the skill's reach at <paramref name="level"/> covers it, else the nearest
+        /// enemy it covers. Any other target needs the player to point: Entity.Null.
         /// </summary>
-        public Entity Pick(Entity character, Entity attackTarget, ref SkillBlob skill)
+        public Entity Pick(Entity character, Entity attackTarget, ref SkillBlob skill, int level)
         {
             switch (skill.Target)
             {
@@ -53,7 +53,7 @@ namespace Pit.Sim.AI
                     return character;
 
                 case SkillTarget.EnemiesAround:
-                    var reach = _rules.ReachOf(ref skill, _stats[character].Value);
+                    var reach = _rules.ReachOf(ref skill, level, _stats[character].Value);
                     bool isCovered = attackTarget != Entity.Null && reach.Covers(Body(character), Body(attackTarget), _line);
                     return isCovered ? attackTarget : NearestEnemy(character, reach);
 

@@ -5,6 +5,7 @@ using System.Globalization;
 using Pit.Sim.AI;
 using Pit.Sim.Stats;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Sim.Content
 {
@@ -31,7 +32,7 @@ namespace Pit.Sim.Content
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
                 entry.Target = definition.Target;
-                entry.Range = definition.Range;
+                entry.MinRange = definition.MinRange;
                 entry.Kind = definition.Kind;
                 entry.ImpactTicks = definition.ImpactTicks;
                 entry.HitCount = definition.HitCount;
@@ -78,9 +79,9 @@ namespace Pit.Sim.Content
 
                 // Damage is requested for every target, so a Self, Ally or Group skill with damage would hurt friends.
                 bool damagesFriends = first.Damages && !definition.IsUsedOnEnemies;
-                if (!(definition.Range >= 0f) || damagesFriends)
+                if (damagesFriends)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' needs Range ≥ 0, and only a skill used on enemies deals damage.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' deals damage, but only a skill used on enemies does.");
                 }
 
                 // A Group skill reaches the members within its Range, so without one it would reach only its user.
@@ -99,6 +100,7 @@ namespace Pit.Sim.Content
                 RejectBadArea(definition, entry.IsBasicAttack);
                 RejectBadHits(definition, entry.IsBasicAttack);
                 RejectBadPush(definition);
+                RejectBadMinRange(definition, entry.IsBasicAttack);
                 BuildLevels(ref builder, ref entry, definition, first, ids);
             }
         }
@@ -145,8 +147,6 @@ namespace Pit.Sim.Content
         /// An area radius is finite and ≥ 0, and above 0 only on a skill used on one enemy, around which it reaches; a cap
         /// needs an area to cap. A skill on every enemy around or in a cone reaches them within its Range, so it needs one, and
         /// a cone alone has an angle, a half circle at most. A basic attack has no area, and a passive is never used.
-        /// One with a radius is aimed at a point, and its Range counts from the user's center (SkillReach.FromCenterOf), so it
-        /// holds the widest body a character may have: below that no point would ever be in reach, and a use would wait forever.
         /// </summary>
         private void RejectBadArea(SkillDefinition definition, bool isBasicAttack)
         {
@@ -155,11 +155,6 @@ namespace Pit.Sim.Content
             if (!float.IsFinite(radius) || radius < 0f || (radius > 0f && !(isUsed && definition.Target == SkillTarget.Enemy)))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has AreaRadius {radius.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle, a basic attack and a skill whose Target is not Enemy.");
-            }
-
-            if (radius > 0f && !(definition.Range >= ContentBlobBuilder.MaxNarrowBodyRadius))
-            {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has Range {definition.Range.ToString(CultureInfo.InvariantCulture)}; with an AreaRadius it must be at least {ContentBlobBuilder.MaxNarrowBodyRadius.ToString(CultureInfo.InvariantCulture)}, since it counts from its user's center.");
             }
 
             if (definition.IsAreaFromUser && !(isUsed && definition.Range > 0f))
@@ -215,6 +210,44 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
+        /// A minimum range is finite and ≥ 0, and above 0 only on an active skill used on one chosen enemy that is no toggle and
+        /// nobody's basic attack: nobody steps back, so whoever attacks with it would stand beside its target forever. That it is
+        /// below every level's range RejectBadRange asks.
+        /// </summary>
+        private void RejectBadMinRange(SkillDefinition definition, bool isBasicAttack)
+        {
+            float minRange = definition.MinRange;
+            bool isOnOneEnemy = definition.Target == SkillTarget.Enemy && !(definition.AreaRadius > 0f) && !definition.IsPassive && !definition.IsToggle && !isBasicAttack;
+            if (!float.IsFinite(minRange) || minRange < 0f || (minRange > 0f && !isOnOneEnemy))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has MinRange {minRange.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle, a basic attack, a skill with an AreaRadius and a skill whose Target is not Enemy.");
+            }
+        }
+
+        /// <summary>
+        /// One check for every level, level 1 included: its range is never negative and lies above the skill's MinRange. A skill
+        /// with an AreaRadius is aimed at a point, and its range counts from the user's center (SkillReach.FromCenterOf), so it
+        /// holds the widest body a character may have: below that no point would ever be in reach, and a use would wait forever.
+        /// </summary>
+        /// <param name="range">The level's own (RangeOf).</param>
+        private void RejectBadRange(SkillDefinition definition, float range, int level)
+        {
+            bool holdsBody = !(definition.AreaRadius > 0f) || range >= ContentBlobBuilder.MaxNarrowBodyRadius;
+            bool isAboveMin = !(definition.MinRange > 0f) || range > definition.MinRange;
+            if (!(range >= 0f) || !holdsBody || !isAboveMin)
+            {
+                string name = level == 1 ? $"'{definition.Key}'" : $"'{definition.Key}' level {level}";
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill {name} has Range {range.ToString(CultureInfo.InvariantCulture)}; it must be ≥ 0, above its MinRange {definition.MinRange.ToString(CultureInfo.InvariantCulture)}, and with an AreaRadius at least {ContentBlobBuilder.MaxNarrowBodyRadius.ToString(CultureInfo.InvariantCulture)}, since it counts from its user's center.");
+            }
+        }
+
+        /// <summary>The range a level has: its own, or level 1's when it names none (0).</summary>
+        private float RangeOf(SkillDefinition definition, SkillLevelDefinition level)
+        {
+            return level.Range == 0f ? definition.Range : level.Range;
+        }
+
+        /// <summary>
         /// Bakes level 1 from the skill's own fields (effect power 100, no needs: learning's are on the class), then each
         /// raise as the next level, checked against level 1's shape and the previous level's needs.
         /// </summary>
@@ -227,13 +260,16 @@ namespace Pit.Sim.Content
             }
 
             var levels = builder.Allocate(ref entry.Levels, 1 + definition.Raises.Count);
-            BuildLevel(ref builder, ref levels[0], first, default, entry.Id);
+            RejectBadRange(definition, definition.Range, 1);
+            BuildLevel(ref builder, ref levels[0], first, definition.Range, default, entry.Id);
             var previous = first;
             int previousLevel = 1;
             for (int r = 0; r < definition.Raises.Count; r++)
             {
                 var raise = definition.Raises[r];
                 int level = r + 2;
+                float range = RangeOf(definition, raise);
+                RejectBadRange(definition, range, level);
                 RejectBadLevelNumbers(definition.Key, raise, level, previousLevel);
                 RejectBadManaCost(definition, raise, level);
                 RejectChangedShape(definition, first, raise, level);
@@ -245,7 +281,7 @@ namespace Pit.Sim.Content
                 }
 
                 var needs = new SkillNeedsBlob { Level = raise.Level, GoldCost = raise.GoldCost, BookItemId = bookId };
-                BuildLevel(ref builder, ref levels[r + 1], raise, needs, entry.Id);
+                BuildLevel(ref builder, ref levels[r + 1], raise, range, needs, entry.Id);
                 previous = raise;
                 previousLevel = raise.Level;
             }
@@ -303,14 +339,17 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// A raise changes at least one value its tooltip shows against the level before it (M3 [builder]): a damage percent,
-        /// the heal, the mana restore, the revive percent, the effect's strength, the cooldown or a passive modifier's flat or
-        /// percent part, so the tooltip's "Next level:" always lists something. The mana cost doesn't count (M4): a raise that
-        /// only costs more or less gives nothing; a toggle's drain is a cost too.
+        /// A raise changes at least one value its tooltip shows against the level before it (M3 [builder]): the range in whole
+        /// tenths, as the tooltip writes it (a passive and a Self skill show none), a damage percent, the heal, the mana restore,
+        /// the revive percent, the effect's strength, the cooldown or a passive modifier's flat or percent part, so the tooltip's
+        /// "Next level:" always lists something. The mana cost doesn't count (M4): a raise that only costs more or less gives
+        /// nothing; a toggle's drain is a cost too.
         /// </summary>
         private void RejectUnchanged(SkillDefinition definition, SkillLevelDefinition previous, SkillLevelDefinition raise, int level)
         {
-            bool isChanged = raise.CooldownTicks != previous.CooldownTicks
+            bool hasReach = !definition.IsPassive && definition.Target != SkillTarget.Self;
+            bool isChanged = (hasReach && math.round(RangeOf(definition, raise) * 10f) != math.round(RangeOf(definition, previous) * 10f))
+                || raise.CooldownTicks != previous.CooldownTicks
                 || raise.DamagePercent != previous.DamagePercent
                 || raise.MagicDamagePercent != previous.MagicDamagePercent
                 || raise.HealPercent != previous.HealPercent
@@ -327,12 +366,13 @@ namespace Pit.Sim.Content
 
             if (!isChanged)
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes nothing against level {level - 1}: it must change a damage percent, the heal, the mana restore, the revive percent, the effect power, the cooldown or a passive modifier.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' level {level} changes nothing against level {level - 1}: it must change the range, a damage percent, the heal, the mana restore, the revive percent, the effect power, the cooldown or a passive modifier.");
             }
         }
 
-        private void BuildLevel(ref BlobBuilder builder, ref SkillLevelBlob level, SkillLevelDefinition definition, SkillNeedsBlob needs, ContentId skillId)
+        private void BuildLevel(ref BlobBuilder builder, ref SkillLevelBlob level, SkillLevelDefinition definition, float range, SkillNeedsBlob needs, ContentId skillId)
         {
+            level.Range = range;
             level.CooldownTicks = definition.CooldownTicks;
             level.ManaCost = definition.ManaCost;
             level.ManaDrain = definition.ManaDrain;

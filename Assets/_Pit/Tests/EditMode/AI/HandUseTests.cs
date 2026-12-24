@@ -28,6 +28,8 @@ namespace Pit.Tests.AI
         private const int SwingSlot = 3;
         private const int SwingTicks = 6;
         private const string Ward = "ward";
+        private const string Lunge = "lunge";
+        private const float LungeRange = 4f;
         private const string TooFar = "Too far to raise.";
         private const string TooWeak = "A stronger or longer effect of this kind is active.";
         private const string OnlyMembers = "Only a living member of the group.";
@@ -98,6 +100,109 @@ namespace Pit.Tests.AI
 
             Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(rat));
             Assert.That(math.distance(sim.LocalPosition(hero), _behindTree), Is.GreaterThan(1.5f), "from afar, not at the rat's side");
+        }
+
+        /// <summary>An enemy nearer than the skill's MinRange: the use is refused in words, and nobody steps back or away for it.</summary>
+        [Test]
+        public void ByHand_TooClose_SaysSo_StandsStill()
+        {
+            using var sim = HandUseWorld(LungeContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, Lunge);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(3.5f, 1.5f));
+            sim.Tick();
+            var place = sim.LocalPosition(hero);
+
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Too close.");
+            AssertNotUsed(sim, hero, Lunge);
+            sim.Tick(10);
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.01f), "it stands");
+            AssertNotUsed(sim, hero, Lunge);
+        }
+
+        /// <summary>
+        /// The target comes nearer than the minimum while the character walks up to it: refused in the same words, and the
+        /// character stands.
+        /// </summary>
+        [Test]
+        public void ByHand_TooCloseOnTheWay_SaysSo_Stands()
+        {
+            using var sim = HandUseWorld(LungeContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, Lunge);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 1.5f));
+            sim.Tick();
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick(5);
+            Assert.That((IsWaiting(sim, hero), sim.EntityManager.IsComponentEnabled<MoveIntent>(hero)), Is.EqualTo((true, true)), "precondition: it walks");
+
+            // Edges 1 apart, with a minimum of 2.
+            sim.Teleport(rat, sim.LocalPosition(hero) + new float2(1.6f, 0f));
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Too close.");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False, "the walk is over");
+            var place = sim.LocalPosition(hero);
+            sim.Tick(10);
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.05f), "it stands");
+            AssertNotUsed(sim, hero, Lunge);
+        }
+
+        /// <summary>
+        /// Past the range of the level it knows the character walks up as for any skill, to that range, and uses it as soon as it
+        /// reaches, far from the minimum.
+        /// </summary>
+        [Test]
+        public void ByHand_PastRange_WalksIntoRange_NotPastMin([Values(1, 2)] int level)
+        {
+            const float farther = 5f;
+            var content = LungeContent();
+            content.Skills.Find(skill => skill.Key == Lunge).Raises.Add(new SkillLevelDefinition { Range = farther, CooldownTicks = 30, DamagePercent = 100 });
+            float range = level == 2 ? farther : LungeRange;
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            sim.SetKnownLevel(hero, Lunge, level);
+            PutSkill(sim, hero, Slot, Lunge);
+            var place = new float2(8.5f, 1.5f);
+            var rat = sim.SpawnEnemy("rat", "arena", place);
+            sim.Tick();
+
+            Click(sim, hero, Slot, UnitAim(rat));
+            WalkUntilUsed(sim, hero, Lunge, sim.EntityManager.GetComponentData<Mana>(hero).Current, eachTick: () =>
+                Assert.That(sim.EntityManager.GetComponentData<MoveIntent>(hero).StopDistance, Is.EqualTo(range + 0.3f).Within(0.001f), "the walk is to its level's range"));
+
+            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(rat));
+            Assert.That(math.distance(sim.LocalPosition(hero), place) - 0.6f, Is.InRange(range - 0.5f, range + 0.01f));
+        }
+
+        /// <summary>Spin reaches 3 at level 2: by hand it finds an enemy 2 away, which level 1, that reaches 1, doesn't.</summary>
+        [Test]
+        public void HandUse_AreaSkill_FindsWithinItsLevelsRange([Values(1, 2)] int level)
+        {
+            var content = AroundContent();
+            var spin = content.Skills.Find(skill => skill.Key == AreaContent.Spin);
+            spin.Raises.Add(new SkillLevelDefinition { Range = 3f, CooldownTicks = spin.CooldownTicks, DamagePercent = spin.DamagePercent });
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            sim.SetKnownLevel(hero, AreaContent.Spin, level);
+            PutSkill(sim, hero, Slot, AreaContent.Spin);
+            sim.SpawnEnemy("rat", "arena", new float2(4.1f, 1.5f));
+            sim.Tick();
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            if (level == 2)
+            {
+                AssertUsedNow(sim, hero, AreaContent.Spin);
+            }
+            else
+            {
+                AssertRefused(sim, hero, "No target in range.");
+            }
         }
 
         /// <summary>A rat 7.5 from the hero's edge is out of the shot's 7, and in reach with one tile of ShotRange.</summary>
@@ -1864,6 +1969,14 @@ namespace Pit.Tests.AI
         {
             var content = new TestContent().Create();
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Ally, Range = 3f, CooldownTicks = 30, HealPercent = 10 });
+            return content;
+        }
+
+        /// <summary>The content and "lunge", a blow at an enemy from 2 to <see cref="LungeRange"/> away.</summary>
+        private ContentDefinitions LungeContent()
+        {
+            var content = Content();
+            content.Skills.Add(new SkillDefinition { Key = Lunge, Target = SkillTarget.Enemy, MinRange = 2f, Range = LungeRange, CooldownTicks = 30, DamagePercent = 100 });
             return content;
         }
 

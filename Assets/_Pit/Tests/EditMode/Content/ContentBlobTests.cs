@@ -822,6 +822,102 @@ namespace Pit.Tests.Content
             Assert.That(skills[content.Value.FindSkill(new ContentId("slash"))].PushDistance, Is.Zero);
         }
 
+        /// <summary>A raise that names no range has level 1's (Plan 06 M8), so content from before the field bakes as it was.</summary>
+        [Test]
+        public void Build_RaiseWithoutRange_KeepsLevelOnes()
+        {
+            var definitions = new TestContent().Create();
+            var whirlwind = Skill(definitions, "whirlwind");
+            (whirlwind.MinRange, whirlwind.Range) = (0.25f, 0.5f);
+            whirlwind.Raises.Add(new SkillLevelDefinition { Level = 7, Range = 2f, CooldownTicks = 100, DamagePercent = 150 });
+            whirlwind.Raises.Add(new SkillLevelDefinition { Level = 9, CooldownTicks = 100, DamagePercent = 200 });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var baked = ref blob.Value.Skills[blob.Value.FindSkill(new ContentId("whirlwind"))];
+            Assert.That((baked.AtLevel(1).Range, baked.AtLevel(2).Range, baked.AtLevel(3).Range), Is.EqualTo((0.5f, 2f, 0.5f)));
+            Assert.That(baked.MinRange, Is.EqualTo(0.25f));
+        }
+
+        /// <summary>
+        /// A raise may change the range alone; level 1's range written out is none, nor is a change the tooltip's tenths don't show,
+        /// nor one on a skill that shows no reach, on oneself or a passive.
+        /// </summary>
+        [Test]
+        public void Build_RaiseRangeOnly_IsAChange()
+        {
+            var farther = new TestContent().Create();
+            Skill(farther, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, Range = 2f, CooldownTicks = 100, DamagePercent = 150 });
+            Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(farther).Dispose());
+
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, Range = 0.5f, CooldownTicks = 100, DamagePercent = 150 }), "changes nothing"),
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, Range = 0.54f, CooldownTicks = 100, DamagePercent = 150 }), "changes nothing"),
+                (d => Skill(d, "second_wind").Raises.Add(new SkillLevelDefinition { Level = 4, Range = 2f, CooldownTicks = 300, HealPercent = 30 }), "changes nothing"),
+                (d => Skill(d, "toughness").Raises.Add(new SkillLevelDefinition { Level = 3, Range = 2f, PassiveModifiers = { new StatModifier { Stat = StatType.MaxHp, Percent = 10 } } }), "changes nothing"),
+            };
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>The checks of a range hold on a raise's too: a number, never negative, and holding a body where it is aimed at a point.</summary>
+        [Test]
+        public void Build_BadRaiseRange_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, Range = -1f, CooldownTicks = 100, DamagePercent = 175 }), "'whirlwind' level 2 has Range"),
+                (d => Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, Range = float.NaN, CooldownTicks = 100, DamagePercent = 175 }), "'whirlwind' level 2 has Range"),
+                (d =>
+                {
+                    (Skill(d, "whirlwind").AreaRadius, Skill(d, "whirlwind").Range) = (1f, 3f);
+                    Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, Range = 0.49f, CooldownTicks = 100, DamagePercent = 175 });
+                }, "'whirlwind' level 2 has Range"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>A minimum range is finite, never negative and below the range of every level.</summary>
+        [Test]
+        public void Build_MinRangeNotBelowRange_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => (Skill(d, "whirlwind").MinRange, Skill(d, "whirlwind").Range) = (3f, 3f), "'whirlwind' has Range"),
+                (d => (Skill(d, "whirlwind").MinRange, Skill(d, "whirlwind").Range) = (4f, 3f), "'whirlwind' has Range"),
+                (d =>
+                {
+                    (Skill(d, "whirlwind").MinRange, Skill(d, "whirlwind").Range) = (2f, 3f);
+                    Skill(d, "whirlwind").Raises.Add(new SkillLevelDefinition { Level = 7, Range = 2f, CooldownTicks = 100, DamagePercent = 175 });
+                }, "'whirlwind' level 2 has Range"),
+                (d => Skill(d, "whirlwind").MinRange = -1f, "'whirlwind' has MinRange"),
+                (d => Skill(d, "whirlwind").MinRange = float.NaN, "'whirlwind' has MinRange"),
+                (d => Skill(d, "whirlwind").MinRange = float.PositiveInfinity, "'whirlwind' has MinRange"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>
+        /// Only an active skill used on one chosen enemy has a minimum range: nothing of an area, of one's own side or of a place,
+        /// and no basic attack, which an attack order would wait on forever.
+        /// </summary>
+        [Test]
+        public void Build_MinRangeOnArea_Throws()
+        {
+            var definitions = Areas();
+            foreach (string key in new[] { AreaContent.Spin, AreaContent.Blast, AreaContent.Sweep, "battle_cry", "second_wind", "toughness", "slash", "bite" })
+            {
+                var broken = Areas();
+                Skill(broken, key).MinRange = 0.1f;
+                Assert.That(() => new ContentBlobBuilder().Build(broken), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}' has MinRange"), key);
+            }
+
+            (Skill(definitions, "whirlwind").MinRange, Skill(definitions, "whirlwind").IsToggle) = (0.1f, true);
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'whirlwind' has MinRange"));
+        }
+
         /// <summary>An area hit's fields (Plan 06 M6), and the question every other rule asks: is the skill an attack.</summary>
         [Test]
         public void Build_AreaSkills_Copied()

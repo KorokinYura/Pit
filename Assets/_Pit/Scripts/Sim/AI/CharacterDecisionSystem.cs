@@ -283,7 +283,7 @@ namespace Pit.Sim.AI
                 && _loopedSkills.TryFindAttackReach(character, ref context, out attackReach);
             if (!isHoldingBack)
             {
-                attackReach = context.ReachOf(character, ref basicAttack);
+                attackReach = context.ReachOf(character, ref basicAttack, 1);
             }
 
             var target = _targets.FindReachableTarget(character, group, mode, leader, map, enemies, attackReach, ref context);

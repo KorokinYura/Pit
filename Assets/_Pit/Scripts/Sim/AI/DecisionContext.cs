@@ -122,10 +122,10 @@ namespace Pit.Sim.AI
             return new UnitBody(Transforms[unit].Position.xy, Radii[unit].Value);
         }
 
-        /// <summary>How far the skill reaches in this unit's hands (CombatRules.ReachOf with its final stats).</summary>
-        public SkillReach ReachOf(Entity unit, ref SkillBlob skill)
+        /// <summary>How far the skill reaches at this level in this unit's hands (CombatRules.ReachOf with its final stats).</summary>
+        public SkillReach ReachOf(Entity unit, ref SkillBlob skill, int level)
         {
-            return Combat.ReachOf(ref skill, Stats.GetRefRO(unit).ValueRO.Value);
+            return Combat.ReachOf(ref skill, level, Stats.GetRefRO(unit).ValueRO.Value);
         }
 
         /// <summary>
@@ -292,7 +292,7 @@ namespace Pit.Sim.AI
         /// </summary>
         public void Engage(Entity character, Entity target, ref SkillBlob basicAttack, bool mayWalk)
         {
-            if (Approach(character, target, ReachOf(character, ref basicAttack), mayWalk) && CanUse(character, ref basicAttack, default))
+            if (Approach(character, target, ReachOf(character, ref basicAttack, 1), mayWalk) && CanUse(character, ref basicAttack, default))
             {
                 Act(character, basicAttack.Id, target);
             }
@@ -301,7 +301,8 @@ namespace Pit.Sim.AI
         /// <summary>
         /// Stands when the reach covers the target, and then answers true; otherwise walks into range, and for a shot in range
         /// with its line blocked on toward the target until the line opens; or stands when <paramref name="mayWalk"/> is false
-        /// (IsWalkHeld).
+        /// (IsWalkHeld). The caller rules out SkillReach.IsTooClose first: a target nearer than the minimum is not covered, so
+        /// the character would walk nearer still.
         /// </summary>
         public bool Approach(Entity character, Entity target, in SkillReach reach, bool mayWalk)
         {

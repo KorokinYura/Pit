@@ -107,7 +107,7 @@ namespace Pit.Tests.UI
         /// <summary>
         /// A shot says so in its own words, and its range is the character's where the tooltip knows one: the skill's own and
         /// the character's ShotRange (in tenths of a tile), as the simulation adds them (CombatRules.ReachOf). A blow's range
-        /// has no such bonus, and the next level's lines say neither, as no level changes them.
+        /// has no such bonus, and the next level's lines say neither, as its level changes neither.
         /// </summary>
         [Test]
         public void Shot_Tooltip_RangeWithBonus()
@@ -401,8 +401,8 @@ namespace Pit.Tests.UI
 
         /// <summary>
         /// A known skill's tooltip by its level (Plan 06 M3 Task 4): "Level 2/3", what that level gives (its effect at the
-        /// level's strength), and under "Next level:" only the next level's lines that differ from this level's (no reach, no
-        /// effect duration or chance, and a cooldown only when it changes).
+        /// level's strength), and under "Next level:" only the next level's lines that differ from this level's (no effect
+        /// duration or chance, and a range or a cooldown only when it changes).
         /// A skill of one level has no level lines; a level past the maximum reads as the maximum.
         /// </summary>
         [Test]
@@ -423,6 +423,26 @@ namespace Pit.Tests.UI
             Assert.That(_facts.SkillLevel(Id("nothing"), 1), Is.Empty);
             Assert.That(_facts.Skill(Id("nothing"), 2), Is.Empty);
             Assert.That(_facts.NextLevel(Id("nothing"), 1), Is.Empty);
+        }
+
+        /// <summary>A skill with a minimum range (Plan 06 M8) says from where to where it is used.</summary>
+        [Test]
+        public void Skill_Tooltip_RangeFromTo()
+        {
+            AssertLines(_facts.Skill(Id("lunge")), "Damage 100% of physical attack", "Range 2 to 6", Aimed, "Cooldown 12 s");
+            AssertLines(_facts.Skill(Id("lunge"), 2), "Damage 100% of physical attack", "Range 2 to 7.5", Aimed, "Cooldown 12 s");
+        }
+
+        /// <summary>A level that reaches farther says so among the next level's lines, a shot with its user's ShotRange as in the skill's own.</summary>
+        [Test]
+        public void Skill_Tooltip_NextLevelsRange()
+        {
+            AssertLines(_facts.NextLevel(Id("lunge"), 1), "Next level:", "Range 2 to 7.5");
+            AssertLines(_facts.NextLevel(Id("lunge"), 2), "Next level:", "Damage 120% of physical attack");
+            AssertLines(_facts.NextLevel(Id("far_shot"), 1), "Next level:", "Range 8");
+            AssertLines(_facts.NextLevel(Id("far_shot"), 1, shotRange: 10), "Next level:", "Range 9");
+            Assert.That(_facts.NextLevel(Id("far_shot"), 2, shotRange: 10), Is.EqualTo("Maximum level"));
+            Assert.That(_facts.NextLevel(Id("lunge"), 1, shotRange: 10), Is.SameAs(_facts.NextLevel(Id("lunge"), 1)), "a blow reaches as far");
         }
 
         [Test]
@@ -783,6 +803,30 @@ namespace Pit.Tests.UI
                 DamagePercent = 400,
                 ProjectileSpeed = 12f,
                 Raises = { new SkillLevelDefinition { CooldownTicks = 80, ManaCost = 10, DamagePercent = 440 } },
+            });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "lunge",
+                Target = SkillTarget.Enemy,
+                MinRange = 2f,
+                Range = 6f,
+                CooldownTicks = 120,
+                DamagePercent = 100,
+                Raises =
+                {
+                    new SkillLevelDefinition { Range = 7.5f, CooldownTicks = 120, DamagePercent = 100 },
+                    new SkillLevelDefinition { Range = 7.5f, CooldownTicks = 120, DamagePercent = 120 },
+                },
+            });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "far_shot",
+                Target = SkillTarget.Enemy,
+                Range = 6f,
+                CooldownTicks = 80,
+                DamagePercent = 100,
+                ProjectileSpeed = 12f,
+                Raises = { new SkillLevelDefinition { Range = 8f, CooldownTicks = 80, DamagePercent = 100 } },
             });
             new AreaContent().Add(content);
             new TauntContent().Add(content);

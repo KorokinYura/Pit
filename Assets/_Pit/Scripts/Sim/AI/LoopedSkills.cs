@@ -99,7 +99,8 @@ namespace Pit.Sim.AI
                 if (skill.Target == SkillTarget.FallenAlly && context.CanUse(character, ref skill, bar[slot].ItemId))
                 {
                     // The bodies to walk to are the same for every such slot, so the first one decides.
-                    stopDistance = context.ReachOf(character, ref skill).Range;
+                    int level = context.Levels.LevelOfUse(character, ref skill, bar[slot].ItemId, ref context.Content.Value);
+                    stopDistance = context.ReachOf(character, ref skill, level).Range;
                     return default(RaiseTargets).TryFindToWalkTo(character, map, ref context, out place);
                 }
             }
@@ -110,7 +111,8 @@ namespace Pit.Sim.AI
         /// <summary>
         /// The reach all looped skills that deal damage (a taunt is no attack to wait for) and that nothing refuses but their
         /// cooldown (SkillUsability.CheckBesidesCooldown) can strike from: the shortest of their ranges, with a clear line when any of
-        /// them needs one. False when there is none, so waiting would bring no strike.
+        /// them needs one. A skill with a MinRange is left out: beside its target it would never strike. False when there is
+        /// none, so waiting would bring no strike.
         /// </summary>
         public bool TryFindAttackReach(Entity character, ref DecisionContext context, out SkillReach reach)
         {
@@ -132,13 +134,14 @@ namespace Pit.Sim.AI
                 }
 
                 ref var skill = ref context.Content.Value.Skills[skillIndex];
-                bool isAttack = skill.IsUsedOnEnemies && skill.AtLevel(context.Levels.LevelOf(character, ref skill)).Damages;
-                if (!isAttack || context.Usability.CheckBesidesCooldown(character, ref skill, context.Content) != SkillUseResult.None)
+                int level = context.Levels.LevelOf(character, ref skill);
+                bool isAttack = skill.IsUsedOnEnemies && skill.AtLevel(level).Damages;
+                if (!isAttack || skill.MinRange > 0f || context.Usability.CheckBesidesCooldown(character, ref skill, context.Content) != SkillUseResult.None)
                 {
                     continue;
                 }
 
-                var skillReach = context.ReachOf(character, ref skill);
+                var skillReach = context.ReachOf(character, ref skill, level);
                 range = math.min(range, skillReach.Range);
                 needsLine |= skillReach.NeedsLine;
                 isFound = true;
@@ -203,7 +206,7 @@ namespace Pit.Sim.AI
                     return context.IsBelowManaThreshold(character);
 
                 case ConsumableTrigger.FallenMember:
-                    return default(RaiseTargets).TryFindInRange(character, ref skill, ref context, out itemTarget);
+                    return default(RaiseTargets).TryFindInRange(character, ref skill, context.Levels.LevelOfUse(character, ref skill, itemId, ref context.Content.Value), ref context, out itemTarget);
 
                 default:
                     return context.WantsEffect(character, skill.EffectId, context.Levels.LevelOfUse(character, ref skill, itemId, ref context.Content.Value));
@@ -211,8 +214,8 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// A Self, Group or Ally skill asks the level the use counts at (the level its buff would land at); a skill used on
-        /// enemies or on the dead needs none.
+        /// Every skill but a Self one reaches as far as at the level the use counts at; a Self, Group or Ally skill's buff would
+        /// land at that level too.
         /// </summary>
         private bool TryChooseSkillTarget(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context, out Entity skillTarget)
         {
@@ -234,10 +237,10 @@ namespace Pit.Sim.AI
                 case SkillTarget.EnemiesAround:
                 case SkillTarget.EnemiesInCone:
                     skillTarget = target;
-                    return target != Entity.Null && context.ReachOf(character, ref skill).Covers(context.Body(character), context.Body(target), context.Line);
+                    return target != Entity.Null && context.ReachOf(character, ref skill, context.Levels.LevelOf(character, ref skill)).Covers(context.Body(character), context.Body(target), context.Line);
 
                 case SkillTarget.FallenAlly:
-                    return default(RaiseTargets).TryFindInRange(character, ref skill, ref context, out skillTarget);
+                    return default(RaiseTargets).TryFindInRange(character, ref skill, context.Levels.LevelOf(character, ref skill), ref context, out skillTarget);
 
                 default:
                     return false;
@@ -278,7 +281,7 @@ namespace Pit.Sim.AI
             }
 
             var reach = context.Reach;
-            float range = context.ReachOf(character, ref skill).Range;
+            float range = context.ReachOf(character, ref skill, level).Range;
             var body = context.Body(character);
             var members = context.GroupEntries[group];
             for (int i = 0; i < members.Length; i++)
@@ -309,7 +312,7 @@ namespace Pit.Sim.AI
 
             var reach = context.Reach;
             var shares = context.HealthShares;
-            float range = context.ReachOf(character, ref skill).Range;
+            float range = context.ReachOf(character, ref skill, level).Range;
             var body = context.Body(character);
             var members = context.GroupEntries[group];
             bool isSearching = true;

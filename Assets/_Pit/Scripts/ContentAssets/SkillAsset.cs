@@ -30,6 +30,9 @@ namespace Pit.ContentAssets
         public SkillTarget Target = SkillTarget.Enemy;
         [Tooltip("Edge distance in world units. For a Group skill: the radius from the user's body within which its group's members are reached; above 0. For Enemies Around and Enemies In Cone: how far from the user's body enemies are hit; above 0. With an AreaRadius at least 0.5: a use by hand at a point counts it from the user's center.")]
         public float Range;
+        [Min(0f)]
+        [Tooltip("The nearest edge distance to its target it can be used from, on every level; below Range. Nearer the use is refused, and nobody steps back for it. 0: none. Only on an active skill used on one enemy: never a toggle, a basic attack or one with an Area Radius.")]
+        public float MinRange;
         public int CooldownTicks;
         [Min(0)]
         [Tooltip("Mana a use costs, taken when its swing starts and not given back when the hit is wasted; without enough mana it can't be used. Never on a passive, a basic attack, an enemy's skill or a consumable's use skill.")]

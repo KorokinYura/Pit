@@ -79,7 +79,8 @@ namespace Pit.Presentation.Input
             var user = _projection.ToLocal(feet);
             var body = new UnitBody(user, _entityManager.GetComponentData<BodyRadius>(_aiming.Character).Value);
             var stats = _entityManager.GetComponentData<FinalStats>(_aiming.Character).Value;
-            var reach = rules.ReachOf(ref skill, stats);
+            int level = default(KnownLevels).LevelIn(_entityManager.GetBuffer<KnownSkill>(_aiming.Character, isReadOnly: true), ref skill);
+            var reach = rules.ReachOf(ref skill, level, stats);
             if (_aiming.Kind == AimKind.Unit)
             {
                 // The reach to a unit goes from the user's edge.
@@ -91,7 +92,7 @@ namespace Pit.Presentation.Input
             var aim = new SkillAim { Kind = AimKind.Place, Place = _pointer.GroundAt(cursor) };
             if (skill.Target == SkillTarget.EnemiesInCone)
             {
-                place = new AimedPlace(rules.ConeOf(ref skill, body, aim.DirectionFrom(user, ref skill), stats));
+                place = new AimedPlace(rules.ConeOf(ref skill, level, body, aim.DirectionFrom(user, ref skill), stats));
                 return true;
             }
 

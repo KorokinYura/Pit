@@ -150,23 +150,25 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// How far a skill reaches in this user's hands: its Range, and for a shot the user's ShotRange (tenths of a tile)
-        /// on top and a clear line.
+        /// How far a skill used at <paramref name="level"/> (SkillLevels.LevelOfUse, Swing.Level; 1 for an enemy and a basic
+        /// attack) reaches in this user's hands: from its MinRange to the level's Range, and for a shot the user's ShotRange
+        /// (tenths of a tile) on top and a clear line.
         /// </summary>
-        public SkillReach ReachOf(ref SkillBlob skill, in StatBlock userStats)
+        public SkillReach ReachOf(ref SkillBlob skill, int level, in StatBlock userStats)
         {
+            float range = skill.AtLevel(level).Range;
             return skill.IsShot
-                ? new SkillReach(skill.Range + (userStats.ShotRange / 10f), needsLine: true)
-                : new SkillReach(skill.Range, needsLine: false);
+                ? new SkillReach(range + (userStats.ShotRange / 10f), needsLine: true, skill.MinRange)
+                : new SkillReach(range, needsLine: false, skill.MinRange);
         }
 
         /// <summary>
-        /// The ground a cone skill of this user hits when it points along <paramref name="direction"/> (a unit vector): from the
-        /// user's center to the skill's reach past its body's edge.
+        /// The ground a cone skill of this user hits at <paramref name="level"/> when it points along
+        /// <paramref name="direction"/> (a unit vector): from the user's center to the skill's reach past its body's edge.
         /// </summary>
-        public ConeArea ConeOf(ref SkillBlob skill, in UnitBody user, float2 direction, in StatBlock userStats)
+        public ConeArea ConeOf(ref SkillBlob skill, int level, in UnitBody user, float2 direction, in StatBlock userStats)
         {
-            float reach = user.Radius + ReachOf(ref skill, userStats).Range + ReachRounding;
+            float reach = user.Radius + ReachOf(ref skill, level, userStats).Range + ReachRounding;
             return new ConeArea(user.Position, direction, reach, math.radians(0.5f * skill.ConeAngle));
         }
 

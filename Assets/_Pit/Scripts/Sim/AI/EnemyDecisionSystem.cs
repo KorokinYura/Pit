@@ -305,10 +305,10 @@ namespace Pit.Sim.AI
                 return new UnitBody(Transforms[unit].Position.xy, Radii[unit].Value);
             }
 
-            /// <summary>How far the skill reaches in this enemy's hands (CombatRules.ReachOf with its final stats).</summary>
+            /// <summary>How far the skill reaches in this enemy's hands, at level 1 as all of an enemy's (CombatRules.ReachOf with its final stats).</summary>
             public SkillReach ReachOf(Entity unit, ref SkillBlob skill)
             {
-                return Combat.ReachOf(ref skill, Stats.GetRefRO(unit).ValueRO.Value);
+                return Combat.ReachOf(ref skill, 1, Stats.GetRefRO(unit).ValueRO.Value);
             }
 
             public void Move(Entity unit, float2 targetPosition, float stopDistance)

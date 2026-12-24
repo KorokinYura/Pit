@@ -13,14 +13,17 @@ namespace Pit.Sim.Combat
         public readonly float Range;
         /// <summary>The skill flies, so no wall may stand between the two.</summary>
         public readonly bool NeedsLine;
+        /// <summary>The nearest edge distance to the target a use may start from; 0: none.</summary>
+        public readonly float MinRange;
 
-        public SkillReach(float range, bool needsLine)
+        public SkillReach(float range, bool needsLine, float minRange = 0f)
         {
             Range = range;
             NeedsLine = needsLine;
+            MinRange = minRange;
         }
 
-        /// <summary>The same range counted from the user's center, as it is for a skill used at a point.</summary>
+        /// <summary>The same range counted from the user's center, as it is for a skill used at a point, which has no MinRange.</summary>
         public SkillReach FromCenterOf(in UnitBody user)
         {
             return new SkillReach(Range - user.Radius, NeedsLine);
@@ -35,10 +38,19 @@ namespace Pit.Sim.Combat
             return FromCenterOf(user).IsInRange(user, new UnitBody(point, 0f));
         }
 
-        /// <summary>The distance alone; for whether the skill can be used now ask <see cref="Covers"/>.</summary>
+        /// <summary>The farthest distance alone; for whether the skill can be used now ask <see cref="Covers"/>.</summary>
         public bool IsInRange(in UnitBody user, in UnitBody target)
         {
             return user.EdgeDistanceTo(target) <= Range;
+        }
+
+        /// <summary>
+        /// The target stands nearer than the skill can be used at: asked before a use starts, never at its impact. Nobody steps back
+        /// for it.
+        /// </summary>
+        public bool IsTooClose(in UnitBody user, in UnitBody target)
+        {
+            return user.EdgeDistanceTo(target) < MinRange;
         }
 
         /// <summary>
@@ -47,13 +59,13 @@ namespace Pit.Sim.Combat
         /// </summary>
         public bool Covers(in UnitBody user, in UnitBody target, in ShotLine line)
         {
-            return IsInRange(user, target) && (!NeedsLine || line.IsClear(user.Position, target.Position));
+            return IsInRange(user, target) && !IsTooClose(user, target) && (!NeedsLine || line.IsClear(user.Position, target.Position));
         }
 
         /// <summary>
         /// The MoveIntent.StopDistance of a user that walks toward a target the skill does not cover yet: up to the range,
         /// or, in range with only the line missing, all the way to the target's edge. The intent measures to the target's
-        /// center, so its radius is added.
+        /// center, so its radius is added. The caller rules out <see cref="IsTooClose"/> first: from there it would walk nearer still.
         /// </summary>
         public float StopDistanceTo(in UnitBody user, in UnitBody target)
         {
