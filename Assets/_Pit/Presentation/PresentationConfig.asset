@@ -176,6 +176,7 @@ MonoBehaviour:
   LootSize: 0.25
   GroundLayer: Ground
   MarkMaterial: {fileID: 2100000, guid: 15e9dbec10f34c40afb6f8505d74016d, type: 2}
+  MarkLineMaterial: {fileID: 2100000, guid: a2061745e04249729dc7cd970204c9ac, type: 2}
   LootOrder: 14
   LootLabelMax: 24
   LootLabelSize: 0.22
@@ -194,9 +195,9 @@ MonoBehaviour:
   PathColor: {r: 0.9254902, g: 0.8862745, b: 0.74509805, a: 0.8627451}
   PathSelectedColor: {r: 0.98039216, g: 0.8392157, b: 0.47058824, a: 0.8627451}
   PathShadowColor: {r: 0.0627451, g: 0.043137256, b: 0.02745098, a: 0.43137255}
-  PathMaterial: {fileID: 2100000, guid: 54fa1e7d4e799e04b9abc9b7d152982c, type: 2}
   PathGoalSprite: {fileID: 21300000, guid: ae44df24322c415b9289868889566158, type: 3}
   AimFillColor: {r: 0.98039216, g: 0.8392157, b: 0.47058824, a: 0.2}
+  AimFillMaterial: {fileID: 2100000, guid: 54fa1e7d4e799e04b9abc9b7d152982c, type: 2}
   AimEdgeColor: {r: 0.98039216, g: 0.8392157, b: 0.47058824, a: 0.8627451}
   AimBlockedColor: {r: 0.85, g: 0.2, b: 0.16, a: 0.8627451}
   AimRangeColor: {r: 0.9254902, g: 0.8862745, b: 0.74509805, a: 0.5}

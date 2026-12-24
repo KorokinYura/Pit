@@ -8,8 +8,8 @@
 // from Sprite-Lit-Default.shader of URP 17.6.0, the maps' painted material, its Universal2D pass only, as
 // SpriteFlash.shader. Other differences from it:
 // - left out: skinning, the debug views and the legacy properties (_RendererColor, _AlphaTex, _EnableExternalAlpha);
-// - the stencil, by which the tall grass leaves out what GroundMark.shader drew;
-// - ZWrite is always off, not a property (_ZWrite, off by default there): the sprites are sorted, not depth-tested;
+// - the tall grass stands at a depth of its own, by which it leaves out what GroundMark.shader drew;
+// - ZWrite is always off, not a property (_ZWrite, off by default there): the sprites are sorted, and nothing but a mark on the ground has a depth to test;
 // - GPU instancing is left out: with it, tiles from an atlas were drawn with other tiles' sprites.
 // The uv of a sprite that moves must span its whole texture: in an atlas the edge below would be the page's. The units'
 // sprites are in one, which is right only because their material's wind strength is always 0.
@@ -32,8 +32,6 @@ Shader "Pit/Plant"
         // share of its height. A value and not a keyword: every one of these materials draws with the same shader variant.
         [HideInInspector] _Grass ("Grass", Float) = 0
         [HideInInspector] _GrassLean ("Grass Lean", Float) = 0
-        // GroundMark.shader's bit for all that is drawn over the marks on the ground; 0 for the tall grass, which has no blade there.
-        [HideInInspector] _OverMarks ("Over Marks", Float) = 64
         [HideInInspector] _Color ("Tint", Color) = (1, 1, 1, 1)
     }
 
@@ -44,14 +42,6 @@ Shader "Pit/Plant"
         Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
         Cull Off
         ZWrite Off
-        // One state for all of these materials, only the number compared differs: one more state would break their batches.
-        Stencil
-        {
-            Ref [_OverMarks]
-            ReadMask 64
-            WriteMask 0
-            Comp GEqual
-        }
 
         Pass
         {
@@ -59,6 +49,7 @@ Shader "Pit/Plant"
 
             HLSLPROGRAM
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
+            #include "GroundMark.hlsl"
             #include "Wind.hlsl"
 
             #pragma vertex PlantVertex
@@ -205,6 +196,7 @@ Shader "Pit/Plant"
                 input.positionOS.x += lean * input.uv.y / top / TexelsPerUnit;
 
                 Varyings o = CommonLitVertex(input);
+                o.positionCS = AtDepth(o.positionCS, UNDER_MARKS_DEPTH);
                 o.color = input.color * _Color * unity_SpriteColor;
                 o.bend = lean;
                 // Three heights below 128 and the press in eighths: as much as a float holds exactly.

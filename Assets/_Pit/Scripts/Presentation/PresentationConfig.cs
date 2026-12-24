@@ -228,8 +228,10 @@ namespace Pit.Presentation
         public float LootSize;
         [Tooltip("Sorting layer of ground items, above the floor and below the units.")]
         public string GroundLayer = null!;
-        [Tooltip("Draws what the tall grass, though it is drawn later and over it, never covers: a ground item's icon (GroundMark.shader).")]
+        [Tooltip("Draws what the tall grass, though it is drawn later and over it, never covers: a ground item's icon and a path's goal ring (GroundMark.shader).")]
         public Material MarkMaterial = null!;
+        [Tooltip("The same for what is a mesh in its vertices' colors: a path line, the lines of an aimed skill's shape. Not MarkMaterial: a mesh has no texture, and drawn right after a sprite of the same material it gets that sprite's.")]
+        public Material MarkLineMaterial = null!;
         [Tooltip("Order of ground items within their layer; above the order of every map's Ground tilemap and of its blend tilemaps in play (one order above the Ground's per blending tile on the map), so no floor tile or blend covers an item.")]
         public int LootOrder;
         [Tooltip("The most names of ground items shown at once: those nearest to the middle of the screen.")]
@@ -276,14 +278,14 @@ namespace Pit.Presentation
         public Color PathSelectedColor;
         [Tooltip("The dashes' shadow.")]
         public Color PathShadowColor;
-        [Tooltip("An unlit sprite material drawing vertex colors; shared by every path line and the aimed skill's shape.")]
-        public Material PathMaterial = null!;
         [Tooltip("The goal ring, white (tinted by PathColor or PathSelectedColor), pivot on the ring's center, its shadow row under it; its pixels per unit are the art grid the dashes snap to.")]
         public Sprite PathGoalSprite = null!;
 
         [Header("Aiming")]
         [Tooltip("The ground the aimed skill would hit, inside its edge.")]
         public Color AimFillColor;
+        [Tooltip("Draws that ground: an unlit sprite material in the vertices' colors. Not MarkMaterial: it would leave a hole of the area's shape in tall grass.")]
+        public Material AimFillMaterial = null!;
         [Tooltip("The edge of the ground the aimed skill would hit.")]
         public Color AimEdgeColor;
         [Tooltip("The edge and, with AimFillColor's transparency, the inside while a wall stands in the way of a shot aimed at a place within its range.")]
@@ -302,7 +304,7 @@ namespace Pit.Presentation
         [Tooltip("The points of a circle, and of a cone with its tip: more are rounder.")]
         [Min(8)]
         public int AimSegments = 8;
-        [Tooltip("Order on the ground layer of the aimed skill's shape and of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave): above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape is drawn with PathMaterial.")]
+        [Tooltip("Order on the ground layer of the aimed skill's shape and of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave): above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape's lines are drawn with MarkLineMaterial.")]
         public int AimOrder;
         [Tooltip("The outline around whom a click would use the skill on that is aimed at a unit, while the cursor is on it: the body and gear of the enemy, the ally or the dead member (drawn with FlashShader; its alpha isn't used).")]
         public Color TargetOutlineColor;

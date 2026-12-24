@@ -1,10 +1,9 @@
-// What lies on the ground and must stay seen in tall grass: a ground item's icon. The grass is drawn later and over it, so each
-// pixel drawn here sets a bit of the stencil, and the grass leaves those pixels out (Plant.shader, _OverMarks): the exact shape,
-// with the blades whole right beside it, and nothing to tell the grass. Everything else is drawn over a mark as ever. The bit is
-// 64: sprite masks count from the lowest bit up, the package's mesh and shadow shaders use the highest. The camera needs a
-// stencil (Renderer2D.asset, Depth/Stencil Buffer). Taken from Sprite-Lit-Default.shader of URP 17.6.0, its Universal2D pass
+// What lies on the ground and must stay seen in tall grass: a ground item's icon, a path line with its ring, the lines of an
+// aimed skill's shape. The grass is drawn later and over it, and leaves out every pixel drawn here, by its depth
+// (GroundMark.hlsl): the exact shape, with the blades whole right beside it, and nothing to tell the grass. Everything else is
+// drawn over a mark as ever. The camera needs a depth buffer (Renderer2D.asset, Depth/Stencil Buffer). Taken from Sprite-Lit-Default.shader of URP 17.6.0, its Universal2D pass
 // only, with what SpriteFlash.shader leaves out left out too, and GPU instancing, as in Plant.shader. Other differences from it:
-// - the stencil;
+// - it writes depth, always, at one place of its own;
 // - pixels fainter than FAINTEST are not drawn: nobody would see them, and they would cut the grass.
 Shader "Pit/GroundMark"
 {
@@ -22,14 +21,7 @@ Shader "Pit/GroundMark"
 
         Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
         Cull Off
-        ZWrite Off
-        Stencil
-        {
-            Ref 64
-            WriteMask 64
-            Comp Always
-            Pass Replace
-        }
+        ZWrite On
 
         Pass
         {
@@ -37,6 +29,7 @@ Shader "Pit/GroundMark"
 
             HLSLPROGRAM
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
+            #include "GroundMark.hlsl"
 
             #pragma vertex MarkVertex
             #pragma fragment MarkFragment
@@ -69,6 +62,7 @@ Shader "Pit/GroundMark"
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
 
                 Varyings o = CommonLitVertex(input);
+                o.positionCS = AtDepth(o.positionCS, MARK_DEPTH);
                 o.color = input.color * _Color * unity_SpriteColor;
                 return o;
             }

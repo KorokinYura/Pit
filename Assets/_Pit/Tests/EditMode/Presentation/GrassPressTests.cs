@@ -290,7 +290,7 @@ namespace Pit.Tests.Presentation
             Assert.That(LossAt(_heroPlace), Is.Zero);
         }
 
-        /// <summary>The largest that stands or lies, and the patch of a skill's area with the grass under its edge (Task 6 of the living world), are packed as they are.</summary>
+        /// <summary>The largest that stands or lies is packed as it is.</summary>
         [Test]
         public void ShippedFigures_FitWhatAStampHolds()
         {
@@ -308,9 +308,6 @@ namespace Pit.Tests.Presentation
 
                 AssertFits(pressers.Standing(default, look, 0f), look.Idle.Frames[0].name);
             }
-
-            // A radius of 1.5 cells is so wide on the screen.
-            Assert.That(1.5f / math.sqrt(2f), Is.LessThan(most));
 
             void AssertFits(PressStamp stamp, string name)
             {
