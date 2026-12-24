@@ -6,17 +6,17 @@
 
 **Goal:** fix what the whole-`main` review of 2026-12-24 (main at c74d6e94) found: one wrong tooltip a player meets, small gaps in content checks, UI, docs and CI, and the `Pit.Sim` folder task the roadmap set for this review.
 
-**Architecture:** no new mechanics and no rule changes. `Pit.Sim/Core` stops importing features; the content checks of effects get their own builder; readers of open windows skip frames without a tick; docs catch up.
+**Architecture:** no new mechanics; one rule change, Yura's answer to an open question of Plan 06 M8 (Task 6). `Pit.Sim/Core` stops importing features; the content checks of effects get their own builder; readers of open windows skip frames without a tick; docs catch up.
 
 **Tech Stack:** as the project's (`Packages/manifest.json`); no new packages.
 
 **Spec:** `docs/design/` and the review report `reviews/2026-12-24-main-review.md` in the project files.
 
-**Milestone:** one, Tasks 1 to 5, one branch and one PR. Tasks 1 and 2 run in the cloud, Tasks 3 to 5 on Yura's PC through Remote Control.
+**Milestone:** one, Tasks 1 to 6, one branch and one PR. Tasks 1 and 2 run in the cloud, Tasks 3 to 6 on Yura's PC through Remote Control.
 
 ## Global Constraints
 
-- English only; numbers stay in content assets and the config (`CLAUDE.md` rule 13). No rule, content or balance changes beyond the words named below.
+- English only; numbers stay in content assets and the config (`CLAUDE.md` rule 13). No rule, content or balance changes beyond the words named below and Task 6's rule.
 - Every existing test stays green; an edited one is listed with its reason in the task's report. `SimStateHasher` results stay the same.
 - Test runs: `docs/process.md`, "Test runs" (affected tests on the PC, the full suite on GitHub). No Play Mode in Yura's editor.
 - **Files other threads hold:** path search (`drawing-speed-m3-paths`): `Sim/Movement`, `Authoring/SimConfigAuthoring`'s tooltip, `MovementTests`, `PathRequestReasons`, `CrowdRun`, `StressTests`, `guidelines/movement.md`, `measurements.md`. Water (`living-world-m3-water`): `Presentation/Map`, the plant shaders, maps; in Sim `MapTile`, `MapReader`, `MapCells`, `LocationContentBuilder`, `LocationBlob`, `CollisionLayers`, `ColliderLibrary`, `ManualOrders`, `ManualCommandSystem`, `EnemyDecisionSystem`, `UnitFactory`, `DecisionContext`; later `UnitViews`, `HubWalkers`, `PresentationLoop`, `PresentationConfig`, `PresentationInstaller`. Change none of them beyond a `using`.
@@ -103,3 +103,18 @@
 - [ ] **Goal ring:** `PathLinesTests`: a stunned, and a pushed, character whose order has ended draws no line and no ring; then `SyncLines` skips a character whose `MoveIntent` is disabled, after checking that no walking unit has it disabled.
 - [ ] **`Rejections`:** a version of the tick's reasons alone; Quick start and the Debug window's list read that. Test: a line said by the UI neither stops Quick start nor enters the list.
 - [ ] **Readers:** `ItemsReader` and `SkillsReader` walk on their first read, when `RosterReader.HasWalked`, and when a walk is still owed (missing content or buffers), as `BottomBarReader` does; every caller outside the frame order is checked first. Tests like `BottomBarReader`'s: no tick, no walk; a new tick; a window opened between ticks; a load on the same tick number.
+
+### Task 6: The force wave for any enemy near
+
+**Reviewers:** architecture, design, performance
+
+**Read:** design `skills.md` (Force wave), `combat.md` (Autobattle, Area hits); guidelines core, `systems.md`, `testing.md`, `performance-tests.md`.
+
+**Files:** `Sim/AI/LoopedSkills.cs`, `Sim/AI/CharacterDecisionSystem.cs`; `Sim/AI/DecisionContext.cs` only for a lookup it lacks (the water branch changes it too); `AI/CharacterAITests.cs`; `docs/design/skills.md`, `combat.md`, `README.md` (section 6).
+
+**[Yura, 2026-12-24]** On autobattle the mage's wave is used on any enemy near, not only on the mage's own target; it goes by slot order also when only a boss, which nothing pushes, stands near.
+
+- [ ] **The rule:** on autobattle a looped skill that pushes around its user (by its data: `PushDistance` and an area around the user; shipped: the force wave alone) is used when any enemy it would hit stands within its circle at the known level. **[builder]** No current target is needed. **[builder]** Who counts is whom the skill itself would hit, by the same code as the hit, so the choice and the hit can't differ; never an enemy of another location. The other area skills and the taunt still ask for their target; slot order, mana, cooldown and use by hand stay.
+- [ ] **Tests first (`CharacterAITests`):** a wolf within the circle and the target far: the wave is used, and the mage goes on toward its target; only a boss near: used; no target and an enemy near: used; an enemy just outside the circle, and one in another location: not used; on cooldown or without mana: not used; Blade storm with an enemy near that is not the target: as before.
+- [ ] The space is asked only when the skill is ready to use, with the query the area hits use and no allocation. `StressTests.OneCrowdedLocation_200Units_ForceWaves` runs once, alone, in an agreed quiet window.
+- [ ] The design files state the rule with its tags; the question leaves section 6 of the README.
