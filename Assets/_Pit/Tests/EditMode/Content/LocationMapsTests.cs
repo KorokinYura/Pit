@@ -41,6 +41,8 @@ namespace Pit.Tests.Content
         /// <summary>The order the scene's wall tilemap sorted its tiles in before the maps became prefabs.</summary>
         private const TilemapRenderer.SortOrder WallSortOrder = TilemapRenderer.SortOrder.BottomLeft;
 
+        // The reeds are drawn; the maps get their tiles with the water (Living world M3, Task 4), and then PlantTiles has them.
+        private readonly string[] _reedMasks = { "reeds_a_sway", "reeds_b_sway", "reeds_c_sway" };
         private readonly PlaceholderTiles _placeholders = new PlaceholderTiles();
 
         [Test]
@@ -301,7 +303,7 @@ namespace Pit.Tests.Content
         public void SwayMasks_AreImportedAsData()
         {
             var masks = Directory.GetFiles(ArtFolder, "*_sway.png", SearchOption.AllDirectories).Select(path => path.Replace('\\', '/')).ToList();
-            Assert.That(masks.Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(PlantTiles().Select(tile => tile.sprite.texture.name + "_sway")));
+            Assert.That(masks.Select(Path.GetFileNameWithoutExtension), Is.EquivalentTo(PlantTiles().Select(tile => tile.sprite.texture.name + "_sway").Concat(_reedMasks)));
             foreach (var path in masks)
             {
                 var importer = (TextureImporter)AssetImporter.GetAtPath(path);
