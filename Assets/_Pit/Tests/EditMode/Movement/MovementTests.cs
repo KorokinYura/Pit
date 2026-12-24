@@ -90,7 +90,7 @@ namespace Pit.Tests.Movement
         /// <summary>
         /// The enemy and its target on opposite sides of an L-shaped wall, the target tucked into its inner corner: the way
         /// around passes between each end of the wall and the map's edge, two cells wide. Up to just under the widest body, and
-        /// a slow one, whose step is shorter than the distance a wall holds it off a waypoint: the timed replan carries it on.
+        /// a slow one, whose step is shorter than the distance a wall holds it off a waypoint: it drops one whose cell it is in at RepathTick.
         /// </summary>
         [TestCase(0.6f, 100, 120)]
         [TestCase(0.69f, 100, 120)]
@@ -215,6 +215,406 @@ namespace Pit.Tests.Movement
 
             Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False);
             Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).RepathTick, Is.EqualTo(failed.RepathTick), "no new search yet");
+            while (sim.CurrentTick + 1 < failed.RepathTick)
+            {
+                sim.OrderMove(hero, new float2(7.5f, 7.5f));
+                sim.Tick();
+                Assert.That(SearchTick(sim, hero), Is.EqualTo(failed.SearchTick), $"no new search in tick {sim.CurrentTick}");
+            }
+
+            sim.OrderMove(hero, new float2(7.5f, 7.5f));
+            sim.Tick();
+            Assert.That(SearchTick(sim, hero), Is.EqualTo(failed.RepathTick), "tried again at RepathTick");
+        }
+
+        /// <summary>
+        /// A free walk over open ground, longer than three repath intervals, is searched once: nothing that could change the way
+        /// has happened. It takes no longer than when the timer searched it again and again.
+        /// </summary>
+        [Test]
+        public void CompletePath_StandingTarget_NoTimerSearch()
+        {
+            // Measured before the change: 28 steps of 0.25 and the tick that finds it there.
+            const int TicksWithTimerSearches = 29;
+            using var sim = NewSim();
+            var hero = Party(sim, 1)[0];
+            var target = new float2(8.5f, 1.5f);
+            sim.OrderMove(hero, target);
+            uint firstTick = sim.CurrentTick + 1;
+
+            var (ticks, searchTicks) = WalkUntilStopped(sim, hero, 60);
+
+            Assert.That(ticks, Is.GreaterThan(3 * sim.GetSingleton<MovementRules>().RepathIntervalTicks), "precondition: it outlasts three intervals");
+            Assert.That(math.distance(sim.LocalPosition(hero), target), Is.LessThan(ArrivalTolerance), "arrived");
+            Assert.That(searchTicks, Is.EqualTo(new[] { firstTick }), "searched once");
+            Assert.That(ticks, Is.EqualTo(TicksWithTimerSearches), "as fast as before");
+        }
+
+        /// <summary>A unit on a complete path that is held in place searches again at each RepathTick, though its target stands.</summary>
+        [Test]
+        public void CompletePath_Stuck_SearchesAgainOnTimer()
+        {
+            using var sim = NewSim();
+            int interval = sim.GetSingleton<MovementRules>().RepathIntervalTicks;
+            var hero = Party(sim, 1)[0];
+            var held = sim.LocalPosition(hero);
+            sim.OrderMove(hero, new float2(8.5f, 1.5f));
+            sim.Tick();
+            var planned = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That((planned.IsPartial, planned.PathFailed), Is.EqualTo((false, false)), "precondition: on a complete path");
+
+            var searchTicks = new List<uint>();
+            for (int tick = 0; tick < interval * 2; tick++)
+            {
+                sim.Teleport(hero, held);
+                sim.Tick();
+                if (SearchTick(sim, hero) == sim.CurrentTick)
+                {
+                    searchTicks.Add(sim.CurrentTick);
+                }
+            }
+
+            Assert.That(searchTicks, Is.EqualTo(new[] { planned.RepathTick, planned.RepathTick + (uint)interval }), "searched at each RepathTick while held");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.True, "still walking");
+        }
+
+        /// <summary>A target that moved a little is searched for at RepathTick, though the unit gets on, and not before.</summary>
+        [Test]
+        public void CompletePath_TargetShifted_SearchesAtRepathTick()
+        {
+            using var sim = NewSim();
+            var hero = Party(sim, 1)[0];
+            var target = new float2(8.5f, 1.5f);
+            var shifted = new float2(8.5f, 1.8f);
+            AssertShiftIsSmall(sim, target, shifted);
+            sim.OrderMove(hero, target);
+            sim.Tick();
+            var planned = sim.EntityManager.GetComponentData<PathState>(hero);
+
+            sim.OrderMove(hero, shifted);
+
+            AssertSearchesAtRepathTick(sim, hero, planned);
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).PlannedTarget, Is.EqualTo(sim.ToWorld(Arena, shifted)));
+        }
+
+        /// <summary>
+        /// The target steps down behind the wall's end, less than RetargetDistance: the straight way there, the only leg the unit
+        /// has, now runs into the wall's top. The search at RepathTick leads around the end.
+        /// </summary>
+        [Test]
+        public void CompletePath_TargetShiftedBehindCorner_Arrives()
+        {
+            // Column wall at x = 5 for y = 0..7. The body's radius is 0.3: over the wall the first way runs at 8.41 and more, the
+            // one to the shifted target would pass its corner (6, 8) at 8.03.
+            var blocked = Cells(Enumerable.Range(0, 8).Select(y => new int2(5, y)));
+            using var sim = NewSim(ArenaWith(blocked));
+            var hero = Party(sim, 1)[0];
+            var target = new float2(6.5f, 8.4f);
+            var shifted = new float2(6.5f, 7.95f);
+            AssertShiftIsSmall(sim, target, shifted);
+            sim.Teleport(hero, new float2(2.5f, 8.5f));
+            sim.OrderMove(hero, target);
+            sim.Tick();
+            var planned = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That(sim.EntityManager.GetBuffer<PathWaypoint>(hero).Length, Is.EqualTo(1), "precondition: straight to the target");
+            sim.Tick(2);
+
+            sim.OrderMove(hero, shifted);
+
+            AssertSearchesAtRepathTick(sim, hero, planned);
+            Assert.That(sim.EntityManager.GetBuffer<PathWaypoint>(hero).Length, Is.GreaterThan(1), "precondition: the wall's end was in the straight way");
+            RunUntilStopped(sim, blocked, 60, hero);
+            Assert.That(math.distance(sim.LocalPosition(hero), shifted), Is.LessThan(ArrivalTolerance));
+        }
+
+        /// <summary>
+        /// Put on the wall's other side in the middle of its walk, as by other bodies' shoves (no Push), the unit slides along the
+        /// wall and gets nearer to the target behind it, so it is not stuck: the wall between it and its waypoint makes it search at
+        /// the next RepathTick.
+        /// </summary>
+        [Test]
+        public void CompletePath_PushedBehindWall_FindsItsWay()
+        {
+            // Column wall at x = 5 for y = 0..7; the way around is the gap at y = 8..9.
+            var blocked = Cells(Enumerable.Range(0, 8).Select(y => new int2(5, y)));
+            using var sim = NewSim(ArenaWith(blocked));
+            var hero = Party(sim, 1)[0];
+            var target = new float2(3.5f, 5.5f);
+            var start = WorldPosition(sim, hero);
+            sim.OrderMove(hero, target);
+            sim.Tick();
+            var planned = sim.EntityManager.GetComponentData<PathState>(hero);
+            float plannedLength = RemainingLength(start, sim.EntityManager.GetBuffer<PathWaypoint>(hero));
+            sim.Tick(2);
+
+            sim.Teleport(hero, new float2(6.5f, 3.5f));
+
+            while (sim.CurrentTick + 1 < planned.RepathTick)
+            {
+                sim.Tick();
+            }
+
+            float remaining = RemainingLength(WorldPosition(sim, hero), sim.EntityManager.GetBuffer<PathWaypoint>(hero));
+            Assert.That(sim.GetSingleton<MovementRules>().IsStuck(plannedLength, remaining), Is.False, "precondition: it seems to get on");
+            AssertSearchesAtRepathTick(sim, hero, planned);
+            RunUntilStopped(sim, blocked, 120, hero);
+            Assert.That(math.distance(sim.LocalPosition(hero), target), Is.LessThan(ArrivalTolerance));
+        }
+
+        /// <summary>
+        /// A body wider than a cell walks a row beside a wall, pressed against it all the way: its waypoints are cell centers 0.19
+        /// nearer to the wall than it can get. The line to the next one is clear for its center, so it is searched once.
+        /// </summary>
+        [Test]
+        public void WideEnemy_AlongWall_SearchesOnce()
+        {
+            // Wall row at y = 4, its top at 5: the body's center stays at 5.69 and more, the row's cell centers are at 5.5.
+            var content = ArenaWith(Cells(Enumerable.Range(0, 12).Select(x => new int2(x, 4))));
+            content.Locations.Find(l => l.Key == Arena).Size = new int2(12, 12);
+            content.Enemies.Find(enemy => enemy.Key == "rat_king").BodyRadius = 0.69f;
+            using var sim = NewSim(content);
+            sim.Tick();
+            var king = sim.SpawnEnemy("rat_king", Arena, new float2(1.5f, 5.75f));
+            // The body stops a tile before the point, which it couldn't stand on.
+            sim.OrderMove(king, new float2(10.5f, 5.5f), 1f);
+            sim.Tick();
+            uint firstTick = sim.CurrentTick;
+            Assert.That(SearchTick(sim, king), Is.EqualTo(firstTick), "precondition: searched");
+            Assert.That(sim.EntityManager.GetBuffer<PathWaypoint>(king).Length, Is.GreaterThan(3), "precondition: cell by cell, a sweep along the wall touches it");
+
+            var (ticks, searchTicks) = WalkUntilStopped(sim, king, 60);
+
+            Assert.That(ticks, Is.GreaterThan(3 * sim.GetSingleton<MovementRules>().RepathIntervalTicks), "precondition: it outlasts three intervals");
+            Assert.That(sim.LocalPosition(king).y, Is.InRange(5.65f, 5.72f), "precondition: against the wall");
+            Assert.That(searchTicks, Is.Empty, "no search after the first");
+        }
+
+        /// <summary>
+        /// A slowed body whose step is shorter than the distance the wall holds it off its waypoints reaches none of them: it
+        /// drops the one whose cell it is in at RepathTick, and so needs no more ticks than when the timer searched the path again.
+        /// So it does on the legs of a partial path, which are searched again at their middles, long before RepathTick calls it stuck.
+        /// </summary>
+        /// <param name="ticksWithTimerSearches">Measured with the timer's searches, on a complete path.</param>
+        [TestCase(0.69f, 60, 139, 8000)]
+        [TestCase(0.6f, 30, 250, 8000)]
+        [TestCase(0.69f, 60, 139, 12)]
+        [TestCase(0.6f, 30, 250, 12)]
+        public void WideEnemy_SlowedAlongWall_DropsWaypointsItCannotReach(float radius, int moveSpeed, int ticksWithTimerSearches, int searchBudget)
+        {
+            var content = ArenaOfSize(24, 12);
+            content.Locations.Find(l => l.Key == Arena).BlockedCells.AddRange(Enumerable.Range(0, 24).Select(x => new int2(x, 4)));
+            var definition = content.Enemies.Find(enemy => enemy.Key == "rat_king");
+            definition.BodyRadius = radius;
+            definition.Stats.MoveSpeed = moveSpeed;
+            using var sim = NewSim(content);
+            sim.SetSearchBudget(searchBudget);
+            sim.Tick();
+            var king = sim.SpawnEnemy("rat_king", Arena, new float2(1.5f, 5.75f));
+            sim.OrderMove(king, new float2(21.5f, 5.5f), 1f);
+            Assert.That(StepReachDistance(sim, king), Is.LessThan(radius - 0.5f), "precondition: a waypoint beside the wall is out of reach");
+
+            sim.Tick();
+            bool isPartial = sim.EntityManager.GetComponentData<PathState>(king).IsPartial;
+            Assert.That(isPartial, Is.EqualTo(searchBudget < 24), "precondition: its path");
+
+            var (ticks, searchTicks) = WalkUntilStopped(sim, king, 1000);
+
+            Assert.That(ticks + 1, Is.LessThanOrEqualTo(ticksWithTimerSearches), "as fast as before");
+            if (!isPartial)
+            {
+                Assert.That(searchTicks, Is.Empty, "no search after the first");
+            }
+        }
+
+        /// <summary>
+        /// A narrow body in its next waypoint's cell at RepathTick has not passed the waypoint by that: the wall's end is still
+        /// between its body and the one after it, so it keeps the waypoint, without a search.
+        /// </summary>
+        [Test]
+        public void NarrowUnit_InWaypointsCell_KeepsTheWaypoint()
+        {
+            // Column wall at x = 5 for y = 0..7.
+            using var sim = NewSim(ArenaWith(Cells(Enumerable.Range(0, 8).Select(y => new int2(5, y)))));
+            var hero = Party(sim, 1)[0];
+            sim.OrderMove(hero, new float2(8.5f, 3.5f));
+            sim.Tick();
+            var planned = sim.EntityManager.GetComponentData<PathState>(hero);
+            var waypoints = sim.EntityManager.GetBuffer<PathWaypoint>(hero);
+            int count = waypoints.Length;
+            Assert.That(count, Is.GreaterThan(1), "precondition: a corner on the way");
+            var corner = waypoints[0].Position;
+            while (sim.CurrentTick + 1 < planned.RepathTick)
+            {
+                sim.Tick();
+            }
+
+            var offset = new float2(-0.2f, -0.45f);
+            Assert.That(math.length(offset), Is.GreaterThan(StepReachDistance(sim, hero)), "precondition: not reached");
+            sim.Teleport(hero, sim.LocalPosition(hero) + corner + offset - WorldPosition(sim, hero));
+            sim.Tick();
+
+            var path = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That((path.SearchTick, path.RepathTick > planned.RepathTick), Is.EqualTo((planned.SearchTick, true)), "precondition: a check without a search");
+            waypoints = sim.EntityManager.GetBuffer<PathWaypoint>(hero);
+            Assert.That((waypoints.Length, waypoints[0].Position), Is.EqualTo((count, corner)), "keeps the corner");
+        }
+
+        /// <summary>
+        /// Shoved past the corner on its way, as by other bodies (no Push), the unit doesn't turn back to it for longer than until
+        /// RepathTick: its body has a clear way to the waypoint after the corner, so it drops the corner, without a search.
+        /// </summary>
+        [Test]
+        public void CompletePath_ShovedPastCorner_DropsTheCorner()
+        {
+            // Measured with the timer's searches, which smoothed the path from where the unit stood.
+            const int TicksWithTimerSearches = 48;
+            // Column wall at x = 5 for y = 0..7; the target is level with the free row above it, so there is one corner alone.
+            var content = ArenaWith(Cells(Enumerable.Range(0, 8).Select(y => new int2(5, y))));
+            content.Classes.Find(definition => definition.Key == "warrior").BaseStats.MoveSpeed = 30;
+            using var sim = NewSim(content);
+            var hero = Party(sim, 1)[0];
+            var start = WorldPosition(sim, hero);
+            var target = new float2(8.5f, 8.5f);
+            sim.OrderMove(hero, target);
+            sim.Tick();
+            var waypoints = sim.EntityManager.GetBuffer<PathWaypoint>(hero);
+            Assert.That(waypoints.Length, Is.EqualTo(2), "precondition: one corner on the way");
+            float plannedLength = RemainingLength(start, waypoints);
+            var past = waypoints[0].Position + math.normalize(waypoints[1].Position - waypoints[0].Position);
+            sim.Teleport(hero, sim.LocalPosition(hero) + past - WorldPosition(sim, hero));
+            float remaining = RemainingLength(WorldPosition(sim, hero), sim.EntityManager.GetBuffer<PathWaypoint>(hero));
+            Assert.That(sim.GetSingleton<MovementRules>().IsStuck(plannedLength, remaining), Is.False, "precondition: it seems to get on");
+
+            var (ticks, searchTicks) = WalkUntilStopped(sim, hero, 400);
+
+            Assert.That(math.distance(sim.LocalPosition(hero), target), Is.LessThan(ArrivalTolerance), "arrived");
+            Assert.That(ticks, Is.LessThanOrEqualTo(TicksWithTimerSearches), "as fast as before");
+            Assert.That(searchTicks, Is.Empty, "no search after the first");
+        }
+
+        /// <summary>
+        /// Knocked aside near the start of a long partial leg, the unit searches and gets the same end again, though it walked
+        /// none of the leg's middle yet: the leg keeps its search at the middle.
+        /// </summary>
+        [Test]
+        public void PartialPath_PushedNearItsStart_KeepsItsMiddle()
+        {
+            var content = ArenaOfSize(60, 10);
+            content.Locations.Find(l => l.Key == Arena).BlockedCells.AddRange(Enumerable.Range(0, 9).Select(y => new int2(20, y)));
+            using var sim = NewSim(content);
+            sim.SetSearchBudget(40);
+            var hero = Party(sim, 1)[0];
+            sim.OrderMove(hero, new float2(50.5f, 1.5f));
+            sim.Tick(2);
+            var planned = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That(planned.IsPartial, Is.True, "precondition: a partial leg");
+
+            sim.Queue(new PushRequest { Target = hero, Direction = new float2(0f, 1f), Distance = 1f });
+            for (int tick = 1; tick <= 20 && SearchTick(sim, hero) == planned.SearchTick; tick++)
+            {
+                sim.Tick();
+            }
+
+            var path = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That(path.SearchTick, Is.GreaterThan(planned.SearchTick), "precondition: searched after the push");
+            Assert.That((path.IsPartial, path.PartialEnd), Is.EqualTo((true, planned.PartialEnd)), "precondition: the same end");
+            Assert.That(path.HalfLegLength, Is.GreaterThan(0f), "the middle's search");
+        }
+
+        /// <summary>
+        /// A push throws a walking unit over the end of the wall beside it: from there the straight way to its waypoint is through
+        /// the wall, so it searches in its first free step, long before RepathTick. On a complete path the wall goes down to the
+        /// map's edge; on a partial one its lower end is within the budget too.
+        /// </summary>
+        [TestCase(8000, 0, false)]
+        [TestCase(20, 34, true)]
+        public void Push_AcrossACorner_SearchesInTheFirstFreeStep(int searchBudget, int wallBottom, bool isPartial)
+        {
+            using var sim = NewSim(TallArenaWithWall(wallBottom));
+            sim.SetSearchBudget(searchBudget);
+            var (hero, target) = WalkDownBesideWall(sim);
+            var planned = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That((planned.IsPartial, planned.PathFailed), Is.EqualTo((isPartial, false)), "precondition: its path");
+
+            PushOverWall(sim, hero);
+
+            AssertSearchesAcrossWallAndArrives(sim, hero, target, planned);
+        }
+
+        /// <summary>A swing right after the push holds the unit where it landed: its first free step comes after the swing.</summary>
+        [Test]
+        public void Push_ThenSwing_SearchesInTheFirstFreeStep()
+        {
+            using var sim = NewSim(TallArenaWithWall(wallBottom: 0));
+            var (hero, target) = WalkDownBesideWall(sim);
+            var planned = sim.EntityManager.GetComponentData<PathState>(hero);
+            PushOverWall(sim, hero);
+
+            sim.EntityManager.SetComponentData(hero, new Swing { StartTick = sim.CurrentTick, ImpactTick = sim.CurrentTick + 100 });
+            sim.EntityManager.SetComponentEnabled<Swing>(hero, true);
+            sim.Tick(3);
+            sim.EntityManager.SetComponentEnabled<Swing>(hero, false);
+
+            AssertSearchesAcrossWallAndArrives(sim, hero, target, planned);
+        }
+
+        /// <summary>The same after a charge over the wall's end that broke off there, its target dead.</summary>
+        [Test]
+        public void Charge_BrokenOffAcrossACorner_SearchesInTheFirstFreeStep()
+        {
+            var content = new ChargeContent().Add(new StunContent().Add(TallArenaWithWall(wallBottom: 0)));
+            using var sim = NewSim(content);
+            // The locations exist from the first tick on.
+            sim.Tick();
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(8.5f, 40.5f));
+            var (hero, target) = WalkDownBesideWall(sim);
+            var planned = sim.EntityManager.GetComponentData<PathState>(hero);
+
+            sim.OrderSkill(hero, ChargeContent.Charge, rat);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Charge>(hero), Is.True, "precondition: it charges");
+            sim.Tick(2);
+            // Dead at the end of the third tile's tick; the charge finds nobody to run at in the one after and ends.
+            sim.RequestDamage(rat, 1_000_000);
+            sim.Tick(2);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Charge>(hero), Is.False, "precondition: it broke off");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False, "precondition: without a blow");
+
+            AssertSearchesAcrossWallAndArrives(sim, hero, target, planned);
+        }
+
+        /// <summary>
+        /// The one way through is a doorway a standing unit fills, which nothing shoves aside: the walker keeps its path and its
+        /// intent, and searches at each RepathTick while it gets no nearer.
+        /// </summary>
+        [Test]
+        public void CompletePath_BlockedByStandingUnit_KeepsSearching()
+        {
+            // Wall row at y = 5 with a one-tile gap at x = 4: 0.2 is left on each side of the standing body.
+            var blocked = Cells(Enumerable.Range(0, 10).Where(x => x != 4).Select(x => new int2(x, 5)));
+            using var sim = NewSim(ArenaWith(blocked));
+            int interval = sim.GetSingleton<MovementRules>().RepathIntervalTicks;
+            var heroes = Party(sim, 2);
+            var (walker, standing) = (heroes[0], heroes[1]);
+            sim.Teleport(walker, new float2(4.5f, 1.5f));
+            sim.Teleport(standing, new float2(4.5f, 5.5f));
+            var mass = sim.EntityManager.GetComponentData<PhysicsMass>(standing);
+            mass.InverseMass = 0f;
+            sim.EntityManager.SetComponentData(standing, mass);
+            sim.OrderMove(walker, new float2(4.5f, 8.5f));
+
+            // 14 ticks to the standing body, then two intervals to find out.
+            int searches = 0;
+            for (int tick = 1; tick <= 30 + 4 * interval; tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(walker), Is.True, $"tick {tick}: gave up");
+                Assert.That(sim.EntityManager.GetBuffer<PathWaypoint>(walker).Length, Is.GreaterThan(0), $"tick {tick}: no path");
+                searches += tick > 30 && SearchTick(sim, walker) == sim.CurrentTick ? 1 : 0;
+            }
+
+            Assert.That(sim.LocalPosition(walker).y, Is.InRange(4.5f, 5f), "precondition: held up before the doorway");
+            Assert.That(searches, Is.EqualTo(4), "one search an interval");
         }
 
         [Test]
@@ -438,7 +838,7 @@ namespace Pit.Tests.Movement
                     longestLeg = math.max(longestLeg, legTicks);
                 }
 
-                // A complete last leg is still replanned at RepathTick.
+                // The last leg may be a complete one, which has no middle.
                 legLength = nextLegLength;
                 legTicks = 0;
             }
@@ -741,6 +1141,112 @@ namespace Pit.Tests.Movement
             Assert.That(counts.Searches, Is.EqualTo(1));
             Assert.That(counts.FailedPaths, Is.EqualTo(1));
             Assert.That(counts.PartialPaths, Is.Zero, "a partial search with no progress counts as failed");
+        }
+
+        private uint SearchTick(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<PathState>(unit).SearchTick;
+        }
+
+        /// <summary>Ticks until the unit's MoveIntent is disabled: how many ticks that took, and those it searched in.</summary>
+        private (int Ticks, List<uint> SearchTicks) WalkUntilStopped(SimTestWorld sim, Entity unit, int maxTicks)
+        {
+            var searchTicks = new List<uint>();
+            for (int tick = 1; tick <= maxTicks; tick++)
+            {
+                sim.Tick();
+                if (SearchTick(sim, unit) == sim.CurrentTick)
+                {
+                    searchTicks.Add(sim.CurrentTick);
+                }
+
+                if (!sim.EntityManager.IsComponentEnabled<MoveIntent>(unit))
+                {
+                    return (tick, searchTicks);
+                }
+            }
+
+            throw new AssertionException($"Still walking after {maxTicks} ticks, at {sim.LocalPosition(unit)}; searched in ticks {string.Join(", ", searchTicks)}.");
+        }
+
+        /// <summary>The target's move is one the last waypoint follows at once, but the search only at RepathTick.</summary>
+        private void AssertShiftIsSmall(SimTestWorld sim, float2 target, float2 shifted)
+        {
+            var rules = sim.GetSingleton<MovementRules>();
+            float shift = math.distance(target, shifted);
+            Assert.That(shift, Is.GreaterThan(rules.WaypointReachDistance).And.LessThan(rules.RetargetDistance), "precondition: a small shift");
+        }
+
+        /// <summary>Runs to the planned path's RepathTick: the unit searches in that tick and in none before.</summary>
+        private void AssertSearchesAtRepathTick(SimTestWorld sim, Entity unit, PathState planned)
+        {
+            while (sim.CurrentTick + 1 < planned.RepathTick)
+            {
+                sim.Tick();
+                Assert.That(SearchTick(sim, unit), Is.EqualTo(planned.SearchTick), $"searched before RepathTick, in tick {sim.CurrentTick}");
+            }
+
+            sim.Tick();
+            Assert.That(SearchTick(sim, unit), Is.EqualTo(planned.RepathTick), "searched at RepathTick");
+        }
+
+        /// <summary>An arena 10 wide and 60 high with a wall in column 5, from this row up to its end at y = 40.</summary>
+        private ContentDefinitions TallArenaWithWall(int wallBottom)
+        {
+            var content = ArenaOfSize(10, 60);
+            content.Locations.Find(l => l.Key == Arena).BlockedCells.AddRange(Enumerable.Range(wallBottom, 40 - wallBottom).Select(y => new int2(5, y)));
+            return content;
+        }
+
+        /// <summary>
+        /// A hero two ticks into its walk down the column left of the tall arena's wall, which it began above the wall's end; after
+        /// one tick more it is at (3.5, 40.5), level with the free row over that end. The timer never searches in these tests.
+        /// </summary>
+        private (Entity Hero, float2 Target) WalkDownBesideWall(SimTestWorld sim)
+        {
+            var rules = sim.GetSingleton<MovementRules>();
+            rules.RepathIntervalTicks = 100_000;
+            sim.SetSingleton(rules);
+            var hero = Party(sim, 1)[0];
+            var target = new float2(3.5f, 10.5f);
+            sim.Teleport(hero, new float2(3.5f, 41.25f));
+            sim.OrderMove(hero, target);
+            sim.Tick(2);
+            return (hero, target);
+        }
+
+        /// <summary>Pushes the hero of <see cref="WalkDownBesideWall"/> three tiles to the right and runs the push to its last tick.</summary>
+        private void PushOverWall(SimTestWorld sim, Entity hero)
+        {
+            sim.Queue(new PushRequest { Target = hero, Direction = new float2(1f, 0f), Distance = 3f });
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Push>(hero), Is.True, "precondition: pushed");
+            uint endTick = sim.EntityManager.GetComponentData<Push>(hero).EndTick;
+            while (sim.CurrentTick < endTick)
+            {
+                sim.Tick();
+            }
+        }
+
+        /// <summary>
+        /// The unit was carried right over the end of the tall arena's wall, without a search on the way, and is free from the next
+        /// tick on: it searches in that one, and arrives. On a complete path that search is the last one.
+        /// </summary>
+        private void AssertSearchesAcrossWallAndArrives(SimTestWorld sim, Entity unit, float2 target, PathState planned)
+        {
+            Assert.That(math.distance(sim.LocalPosition(unit), new float2(6.5f, 40.5f)), Is.LessThan(0.1f), "precondition: across the wall's end");
+            Assert.That(SearchTick(sim, unit), Is.EqualTo(planned.SearchTick), "precondition: no search on the way");
+
+            sim.Tick();
+
+            Assert.That(SearchTick(sim, unit), Is.EqualTo(sim.CurrentTick), "searched in its first free step");
+            var (_, searchTicks) = WalkUntilStopped(sim, unit, 300);
+            if (!planned.IsPartial)
+            {
+                Assert.That(searchTicks, Is.Empty, "no search after that one");
+            }
+
+            Assert.That(math.distance(sim.LocalPosition(unit), target), Is.LessThan(ArrivalTolerance), "arrived");
         }
 
         /// <summary>The unit's step reach distance, as UnitMovementSystem computes it: a waypoint within one step is passed.</summary>

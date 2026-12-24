@@ -122,7 +122,7 @@ namespace Pit.Authoring
         [Tooltip("How many cells one path search may expand; past it the unit walks a partial path toward the target and searches again once past the leg's middle, at its end, or when stuck (StuckDistance).")]
         [Min(1)]
         public int MaxSearchNodes = 8000;
-        [Tooltip("A unit on a partial path whose way left along it shrank by less than this since the last repath check made no progress (held against a wall or blocked) and searches again. Above 0, and below what the slowest unit (MinSpeedPercent of BaseMoveSpeed) walks in RepathIntervalTicks, so a slowed unit is not taken for a stuck one; keep it well below, so a slowest unit that waits a tick or two of the interval still counts as progressing.")]
+        [Tooltip("A unit whose way left along its path shrank by less than this since the last repath check made no progress (held against a wall or blocked) and searches again. Above 0, and below what the slowest unit (MinSpeedPercent of BaseMoveSpeed) walks in RepathIntervalTicks, so a slowed unit is not taken for a stuck one; keep it well below, so a slowest unit that waits a tick or two of the interval still counts as progressing.")]
         [Min(0.001f)]
         public float StuckDistance = 0.05f;
 

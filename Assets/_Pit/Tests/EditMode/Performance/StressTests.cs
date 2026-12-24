@@ -207,6 +207,7 @@ namespace Pit.Tests.Performance
             Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
             Assert.That(run.Flying.Average(), Is.GreaterThan(FewestCrowdArrows), "arrows in the air");
             Assert.That(run.FarChasers.Average(), Is.GreaterThan(FewestFarChasers), "enemies walking after an attacker beyond their aggro range");
+            Assert.That(run.Reasons.Sum(tick => tick.IntervalProgressing), Is.Zero, "searches of units that got on toward a standing target");
             run.AssertTanksFoughtThroughout();
         }
 
@@ -671,7 +672,7 @@ namespace Pit.Tests.Performance
         /// <summary>
         /// The field of <see cref="BigField_FullLoopedBars_TickUnderCeiling"/> with a bow in every hand (M5 Task 5), so the
         /// fighters' basic attack is the bow's shot, asked for its line in every decision, and arrows are in the air. Under
-        /// the same ceilings.
+        /// the same ceilings. Prints the path requests by reason too.
         /// </summary>
         [Test]
         public void BigField_Archers_TickUnderCeiling()
@@ -685,6 +686,7 @@ namespace Pit.Tests.Performance
             var ticks = run.Measure(MeasuredTicks);
 
             TestContext.WriteLine($"[Stress] big field, a bow in every hand and full looped bars ({run.Describe()}): {ticks.Describe()}; path requests {ticks.Searches.Sum(tick => tick.Searches)} closing {ticks.Searches.Sum(tick => (long)tick.ClosedCells)} cells in all; arrows in the air after a tick {run.Flying.Average():F2} on average, most {run.Flying.Max()}, some after {run.Flying.Count(flying => flying > 0)} of {MeasuredTicks} ticks; {run.DescribeShots()}");
+            TestContext.WriteLine($"[Stress]   path requests by reason, {run.Reasons.Aggregate((sum, tick) => sum.Plus(tick)).DescribeShares()}");
             TestContext.WriteLine($"[Stress]   {ticks.DescribeSearches(SlowestTicks)}");
             Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
             Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
@@ -3206,8 +3208,8 @@ namespace Pit.Tests.Performance
         /// bandit zone in content order), each teleported onto its zone's cells nearest the zone's middle. Four walkers form
         /// the watched group in manual control (only the watched group keeps manual orders), one starting in each of those
         /// zones; every <see cref="OrderIntervalTicks"/> ticks each is ordered to the one of four cells by the field's
-        /// corners that is farthest from it, so its paths are nearly as long as the field allows and replanned every
-        /// RepathIntervalTicks. The cells are fixed, so a repainted border doesn't send the walkers another way.
+        /// corners that is farthest from it, so its paths are nearly as long as the field allows; one such order searches
+        /// once, or once a leg. The cells are fixed, so a repainted border doesn't send the walkers another way.
         /// </summary>
         private sealed class BigFieldRun : IDisposable
         {
@@ -3249,6 +3251,7 @@ namespace Pit.Tests.Performance
             private readonly string[] _stances = { "berserker_stance", "guard_stance" };
             private readonly int _costlySkillMana;
             private readonly LongWaysRound? _longWays;
+            private readonly PathRequestReasons? _reasons;
             private long[] _xpBefore = Array.Empty<long>();
             private int _tick;
             private int _characterShots;
@@ -3262,7 +3265,10 @@ namespace Pit.Tests.Performance
             /// <param name="everyoneInAStance">
             /// Gives every character one of <see cref="_stances"/>, in turn, at its highest level, switched on in the hub.
             /// </param>
-            /// <param name="archers">Puts the shipped <see cref="Bow"/> into every character's hands.</param>
+            /// <param name="archers">
+            /// Puts the shipped <see cref="Bow"/> into every character's hands, and counts why paths are asked for
+            /// (<see cref="Reasons"/>).
+            /// </param>
             /// <param name="longWaysRound">
             /// The walkers taunt at the bandit camp's fence instead of walking, and the last group raises its dead member across it
             /// instead of fighting (<see cref="LongWaysRound"/>).
@@ -3375,6 +3381,10 @@ namespace Pit.Tests.Performance
                     var rules = _sim.GetSingleton<MovementRules>();
                     MaxSearchNodes = rules.MaxSearchNodes;
                     RepathIntervalTicks = rules.RepathIntervalTicks;
+                    if (archers)
+                    {
+                        _reasons = new PathRequestReasons(_sim);
+                    }
                 }
                 catch
                 {
@@ -3429,6 +3439,9 @@ namespace Pit.Tests.Performance
             /// <summary>The projectiles in the air after each measured tick.</summary>
             public List<int> Flying { get; } = new List<int>();
 
+            /// <summary>Why the units asked for their paths, in each measured tick; only in the archers' field.</summary>
+            public List<PathRequestReasons.Requests> Reasons { get; } = new List<PathRequestReasons.Requests>();
+
             public int FighterCount => _fighters.Length;
 
             public string Describe()
@@ -3465,6 +3478,7 @@ namespace Pit.Tests.Performance
                 {
                     Step();
                     _sim.Tick();
+                    _reasons?.Count(_sim);
                     _longWays?.Look(isCounted: false);
                 }
             }
@@ -3508,6 +3522,11 @@ namespace Pit.Tests.Performance
                     stopwatch.Stop();
                     tickMs[i] = stopwatch.Elapsed.TotalMilliseconds;
                     searches[i] = _sim.LastPathSearches();
+                    if (_reasons != null)
+                    {
+                        Reasons.Add(_reasons.Count(_sim));
+                    }
+
                     livingEnemies[i] = LivingEnemies();
                     Flying.Add(_sim.CountEntitiesWith<Projectile>());
                     CountShots();
@@ -3559,8 +3578,8 @@ namespace Pit.Tests.Performance
 
                         var path = _sim.EntityManager.GetComponentData<PathState>(_walkers[i]);
                         partialTicks[i] += path.IsPartial ? 1 : 0;
-                        // Every search sets SearchTick to its own tick; RepathTick also moves on without a search on a
-                        // partial path that made progress, so it can't tell searches apart.
+                        // Every search sets SearchTick to its own tick; RepathTick also moves on without a search for
+                        // a unit that made progress, so it can't tell searches apart.
                         searchTicks[i] += path.SearchTick != lastSearchTicks[i] ? 1 : 0;
                         lastSearchTicks[i] = path.SearchTick;
                         closest[i] = math.min(closest[i], math.distance(_sim.LocalPosition(_walkers[i]), targets[i]));

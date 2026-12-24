@@ -47,12 +47,12 @@ namespace Pit.Sim.Navigation
             return regions[from.y * Size.x + from.x] == regions[to.y * Size.x + to.x];
         }
 
-        public int2 ToCell(float2 worldPosition)
+        public readonly int2 ToCell(float2 worldPosition)
         {
             return (int2)math.floor(worldPosition - _origin);
         }
 
-        public float2 ToWorld(int2 cell)
+        public readonly float2 ToWorld(int2 cell)
         {
             return _origin + cell + 0.5f;
         }

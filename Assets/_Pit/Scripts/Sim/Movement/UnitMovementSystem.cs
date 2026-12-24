@@ -18,9 +18,12 @@ namespace Pit.Sim.Movement
 {
     /// <summary>
     /// Steers every living unit by setting its PhysicsVelocity; Unity Physics then moves the bodies and keeps them
-    /// out of walls and each other. A unit with an enabled MoveIntent follows a smoothed A* path, replanned when the
-    /// target moves, the repath interval passes or it has none; on arrival or without a path the intent is disabled. A
-    /// swinging unit (Swing enabled) stands still and keeps its MoveIntent and path for after the impact;
+    /// out of walls and each other. A unit with an enabled MoveIntent follows a smoothed A* path; on arrival or without a
+    /// path the intent is disabled. The walls never change, so a complete path toward a target that stands stays the shortest:
+    /// it is searched again when the target moves more than RetargetDistance, at RepathTick only when the target moved more than
+    /// WaypointReachDistance, the unit made no progress (StuckDistance) or a wall is in the way of its next waypoint, and in the
+    /// first free step after a push or a charge, a partial one too.
+    /// A swinging unit (Swing enabled) stands still and keeps its MoveIntent and path for after the impact;
     /// so does a stunned one (Stunned), for after the stun. Before both, a pushed unit (Push enabled) has the push's
     /// velocity up to its EndTick and keeps them too; the push is disabled once its location is done in that tick.
     /// One on its charge (Charge enabled, not broken off) keeps them as well and runs straight at its target at the skill's
@@ -195,14 +198,20 @@ namespace Pit.Sim.Movement
         private void MoveUnit(Entity unit, in NavGridView map, ref StepContext step)
         {
             bool isHeld = _busy.IsBusy(unit) || _stunned.Contains(unit);
-            if (_paths[unit].IsHeld != isHeld)
+            bool isPushed = _pushes.IsComponentEnabled(unit);
+            // A stun has broken the charge off as it landed (ActionBreaker), so whoever still charges isn't stunned.
+            var charge = default(Charge);
+            bool isCharging = isHeld && _busy.TryGetCharge(unit, out charge);
+            var path = _paths[unit];
+            bool wasCarried = path.WasCarried || isPushed || isCharging;
+            if (path.IsHeld != isHeld || path.WasCarried != wasCarried)
             {
-                var held = _paths[unit];
-                held.IsHeld = isHeld;
-                _paths[unit] = held;
+                path.IsHeld = isHeld;
+                path.WasCarried = wasCarried;
+                _paths[unit] = path;
             }
 
-            if (_pushes.IsComponentEnabled(unit))
+            if (isPushed)
             {
                 FollowPush(unit, ref step);
                 return;
@@ -210,8 +219,6 @@ namespace Pit.Sim.Movement
 
             if (isHeld)
             {
-                // A stun has broken the charge off as it landed (ActionBreaker), so whoever still charges isn't stunned.
-                bool isCharging = _busy.TryGetCharge(unit, out var charge);
                 SetVelocity(unit, isCharging ? CalculateChargeVelocity(unit, charge, step) : float2.zero);
                 return;
             }
@@ -238,17 +245,16 @@ namespace Pit.Sim.Movement
             // A waypoint within one step is passed now, otherwise the body would step over it and turn back.
             float reachDistance = math.max(step.Rules.WaypointReachDistance, speed * step.DeltaTime);
 
-            var path = _paths[unit];
-            bool isPartialDue = false;
+            bool isPathDue = false;
             bool isProgressed = false;
-            if (path.IsPartial && waypoints.Length > 0)
+            if (waypoints.Length > 0)
             {
                 uint repathTick = path.RepathTick;
-                isPartialDue = CheckPartialLeg(ref path, body.Position, waypoints, reachDistance, step);
-                isProgressed = !isPartialDue && path.RepathTick != repathTick;
+                isPathDue = CheckPath(ref path, body, intent.TargetPosition, waypoints, reachDistance, map, step);
+                isProgressed = !isPathDue && path.RepathTick != repathTick;
             }
 
-            if (isPartialDue || ShouldReplan(path, intent.TargetPosition, waypoints.Length, step))
+            if (isPathDue || ShouldReplan(path, intent.TargetPosition, waypoints.Length, step))
             {
                 var previous = path;
                 var result = new GridPathfinder().FindPath(map, map.ToCell(body.Position), map.ToCell(intent.TargetPosition),
@@ -273,14 +279,15 @@ namespace Pit.Sim.Movement
 
                 var end = path.IsPartial ? map.ToWorld(step.Cells[step.Cells.Length - 1]) : intent.TargetPosition;
                 step.Smoother.Smooth(body.Position, end, map, step.Cells, body.Radius, ref waypoints);
+                float legLength = CalculateRemainingLength(body.Position, waypoints);
+                path.ProgressRemaining = legLength;
                 if (path.IsPartial)
                 {
-                    float legLength = CalculateRemainingLength(body.Position, waypoints);
                     // The same end as the last leg's is a dead end deeper than the budget: walking to it (the end rule)
-                    // instead of halving the leg again keeps full-budget searches from bunching in front of it.
-                    bool isSameEnd = previous.IsPartial && math.all(previous.PartialEnd == end);
+                    // instead of halving the leg again keeps full-budget searches from bunching in front of it. Not after a
+                    // push or a charge: that search came before the leg's middle, which still needs its own.
+                    bool isSameEnd = previous.IsPartial && !previous.WasCarried && math.all(previous.PartialEnd == end);
                     path.HalfLegLength = isSameEnd ? 0f : legLength / 2f;
-                    path.ProgressRemaining = legLength;
                     path.PartialEnd = end;
                 }
 
@@ -289,7 +296,7 @@ namespace Pit.Sim.Movement
             else if (isProgressed)
             {
                 // The unit progressed: its progress check moved on to the next RepathTick, without a search. A search in
-                // the same tick (the target moved) writes its own PathState instead, so PathState is written once.
+                // the same tick (the target moved) writes its own PathState instead: the check and the search share one write.
                 _paths[unit] = path;
             }
             else if (waypoints.Length == 0)
@@ -373,30 +380,46 @@ namespace Pit.Sim.Movement
         }
 
         /// <summary>
-        /// True when a partial leg is due a new search: the unit reached its end; the way left along its waypoints is at
-        /// most HalfLegLength and RepathIntervalTicks have passed since the last search (the leg's middle is passed, so the
-        /// next search starts before a pocket at the leg's end); or RepathTick came and the rules call the unit stuck. At
-        /// RepathTick a unit that made progress is not due, and its next check (RepathTick, ProgressRemaining) is set in
-        /// <paramref name="path"/> for the caller to write.
+        /// True when a unit that has a path is due a new search though its target is within RetargetDistance of the planned one:
+        /// a push or a charge carried it off (the way left is measured through walls, so it may seem nearer behind one); or
+        /// RepathTick came and the rules call it stuck. A complete path also when, at RepathTick, the target is farther than
+        /// WaypointReachDistance from the planned one (the last leg follows it and may end up behind a corner) or a wall is
+        /// between the unit's center and its next waypoint (bodies shoved it around a corner). A partial leg also when the unit
+        /// reached its end, and when the way left is at most HalfLegLength and RepathIntervalTicks have passed since the last
+        /// search (the leg's middle is passed, so the next search starts before a pocket at the leg's end).
+        /// At RepathTick it drops, without a search, the next waypoint a wide body has passed (PathSmoother.HasPassed) and, on a
+        /// complete path, the one before a waypoint the body has a clear way to (bodies shoved it past a corner). A unit that is
+        /// not due gets its next check (RepathTick, ProgressRemaining) set in <paramref name="path"/> for the caller to write.
         /// </summary>
-        private bool CheckPartialLeg(ref PathState path, float2 position, DynamicBuffer<PathWaypoint> waypoints,
-            float reachDistance, in StepContext step)
+        private bool CheckPath(ref PathState path, in UnitBody body, float2 targetPosition, DynamicBuffer<PathWaypoint> waypoints,
+            float reachDistance, in NavGridView map, in StepContext step)
         {
-            if (math.distance(position, waypoints[waypoints.Length - 1].Position) <= reachDistance)
+            if (path.WasCarried || (path.IsPartial && math.distance(body.Position, waypoints[waypoints.Length - 1].Position) <= reachDistance))
             {
                 return true;
             }
 
-            // The way left is measured only in a tick where a check can pass: past the middle's tick guard (a leg whose
-            // HalfLegLength is 0 walks to its end) or at RepathTick.
-            bool isMiddleDue = path.HalfLegLength > 0f && step.Tick >= path.SearchTick + (uint)step.Rules.RepathIntervalTicks;
+            // The way left is measured only in a tick where a check can pass: at RepathTick, or on a partial leg past the
+            // middle's tick guard (one whose HalfLegLength is 0 walks to its end).
+            bool isMiddleDue = path.IsPartial && path.HalfLegLength > 0f && step.Tick >= path.SearchTick + (uint)step.Rules.RepathIntervalTicks;
             bool isProgressDue = step.Tick >= path.RepathTick;
             if (!isMiddleDue && !isProgressDue)
             {
                 return false;
             }
 
-            float remaining = CalculateRemainingLength(position, waypoints);
+            if (!path.IsPartial && math.distance(targetPosition, path.PlannedTarget) > step.Rules.WaypointReachDistance)
+            {
+                return true;
+            }
+
+            // Before the stuck check: a slowed wide body that a wall holds off this waypoint would be stuck at every cell.
+            if (isProgressDue && waypoints.Length > 1 && step.Smoother.HasPassed(body, waypoints[0].Position, map))
+            {
+                waypoints.RemoveAt(0);
+            }
+
+            float remaining = CalculateRemainingLength(body.Position, waypoints);
             if (isMiddleDue && remaining <= path.HalfLegLength)
             {
                 return true;
@@ -410,6 +433,20 @@ namespace Pit.Sim.Movement
             if (step.Rules.IsStuck(path.ProgressRemaining, remaining))
             {
                 return true;
+            }
+
+            // Asked last, so a sweep or a ray is cast only for a unit that seems to get on.
+            if (!path.IsPartial)
+            {
+                if (waypoints.Length > 1 && step.Smoother.IsWayClear(body.Position, waypoints[1].Position, body.Radius))
+                {
+                    waypoints.RemoveAt(0);
+                    remaining = CalculateRemainingLength(body.Position, waypoints);
+                }
+                else if (!step.Smoother.IsLineClear(body.Position, waypoints[0].Position))
+                {
+                    return true;
+                }
             }
 
             path.RepathTick = step.Tick + (uint)step.Rules.RepathIntervalTicks;
@@ -430,14 +467,13 @@ namespace Pit.Sim.Movement
         }
 
         /// <summary>
-        /// Due when the target moved more than RetargetDistance from the planned one, at RepathTick (except on a partial
-        /// path, which CheckPartialLeg decides), or when a unit with no failed search has no path.
+        /// Due when the target moved more than RetargetDistance from the planned one, or when the unit has no path, after a
+        /// failed search only from RepathTick on. The rest is CheckPath's.
         /// </summary>
         private bool ShouldReplan(in PathState path, float2 targetPosition, int waypointCount, in StepContext step)
         {
             bool isTargetMoved = math.distance(targetPosition, path.PlannedTarget) > step.Rules.RetargetDistance;
-            bool isDue = isTargetMoved || (!path.IsPartial && step.Tick >= path.RepathTick);
-            return isDue || (waypointCount == 0 && !path.PathFailed);
+            return isTargetMoved || (waypointCount == 0 && (!path.PathFailed || step.Tick >= path.RepathTick));
         }
 
         /// <summary>
