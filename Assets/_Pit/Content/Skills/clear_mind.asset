@@ -22,7 +22,7 @@ MonoBehaviour:
   ManaCost: 0
   DamagePercent: 0
   MagicDamagePercent: 0
-  Kind: 0
+  Kind: 10
   ImpactTicks: 0
   HitCount: 1
   HitIntervalTicks: 0
