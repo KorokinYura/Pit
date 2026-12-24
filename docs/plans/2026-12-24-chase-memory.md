@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md` and `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** in progress (plan reviewed 2026-12-24), branch `chase-memory` from `main` at 26de0791.
+**Status:** in progress (plan reviewed 2026-12-24; Task 1 done 2026-12-25), PR #102, branch `chase-memory` from `main` at 26de0791.
 
 **Goal:** an enemy, or a character on autobattle, that goes round something after its target keeps that target until it gets there, whatever stands between them.
 
@@ -165,7 +165,7 @@ Starting values: `DetourPercent` 25, `ChaseRoomPercent` 25, `BlockedStepPercent`
 - [ ] **Step 2: how long walking takes.** Units really walk sampled ways round the stream and the camp's fence, alone and twelve together; printed: the distance `Spend` would count against the way's length, and the longest a unit stood blocked. `ChaseRoomPercent` covers the slowest that isn't stuck. **If twelve together need more than 50, report before raising it.**
 - [ ] **Step 3: `Field_AcrossTheStream_Arrives`,** enemies and characters, sampled by a fixed seed, a slowed enemy among them. Every pair that begins within the aggro range or the search distance arrives, and every shot enemy whose way is longer by `DetourPercent`; the shot ones with a shorter way are printed, since they are lost as on open ground. It prints how many arrived only by memory, the longest way and the longest `WalkLeft`, and asserts that no path was partial.
 - [ ] **Step 4: `Field_WaysRound_PastOtherZones_Printed`:** the sampled ways of characters that come within `DefaultSearchRadius` of another enemy type's zone, for Yura's first point.
-- [ ] **Step 5: cost,** in an agreed quiet slot, in the order base, branch, branch, base: the two of Task 1, `BigField_FourGroups_TickUnderCeiling`, `BigField_LongWaysRound_Printed` (searches and closed cells too: here units chase longer), `BigField_ZoneRoundTheStream_TickUnderCeiling` with its walking round. The ceilings stay.
+- [ ] **Step 5: cost,** in an agreed quiet slot, in the order base, branch, branch, base: the two of Task 1, `BigField_FourGroups_TickUnderCeiling`, `BigField_LongWaysRound_Printed` (searches and closed cells too: here units chase longer), `BigField_ZoneRoundTheStream_TickUnderCeiling` with its walking round. Printed too: how many units a tick follow by memory alone and the searches of these, for a crowd whose target keeps moving (`LongWaysRound` clears the memory each round), and the worst tick and its cells for `BigField_FourGroups`, since a leader's remembered target may send its whole group on a long way at once. The ceilings stay.
 - [ ] **Step 6:** numbers into `measurements.md`; commit.
 
 ### Task 4: "No clear way." for a charge at a near enemy behind water, and the docs
