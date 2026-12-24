@@ -49,7 +49,7 @@ namespace Pit.Tests.Presentation
         [SetUp]
         public void CreateWorld()
         {
-            var content = new TestContent().Create();
+            var content = new StunContent().Add(new TestContent().Create());
             content.Skills.Add(new SkillDefinition { Key = Twin, Target = SkillTarget.Enemy, Range = 0.5f, HitCount = 2, HitIntervalTicks = HitInterval, CooldownTicks = 10, DamagePercent = 100 });
             _sim = new SimTestWorld(content);
             _sim.DisableDecisions();
@@ -1044,6 +1044,124 @@ namespace Pit.Tests.Presentation
             Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Walk));
         }
 
+        /// <summary>
+        /// The frame it showed stays, whatever the time and though it is pushed; after the stun a standing unit plays on from that
+        /// frame, and one that walked goes by its moves again.
+        /// </summary>
+        [Test]
+        public void Stunned_BodyFrozen_ThenPlaysOn([Values] bool isWalking)
+        {
+            _sim.Teleport(_hero, new float2(4.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            StepHero(isWalking ? new float2(0f, -0.25f) : float2.zero, 3);
+            var clip = isWalking ? UnitClip.Walk : UnitClip.Idle;
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(clip), "precondition");
+
+            _sim.LandEffect(_hero, StunContent.Stunned);
+            DrawAt(_now + 1f);
+            var held = BodyOf(_hero).sprite;
+            var facing = ViewFor(_hero).Facing;
+            AssertHeld(held);
+
+            _sim.Teleport(_hero, _sim.LocalPosition(_hero) + new float2(-0.25f, 0.25f));
+            _sim.Tick();
+            DrawAt(_now + 1f);
+            AssertHeld(held);
+            Assert.That((ViewFor(_hero).Clip, ViewFor(_hero).Facing), Is.EqualTo((clip, facing)), "a push neither turns it nor makes it walk");
+
+            _sim.Tick(StunContent.StunnedTicks);
+            DrawAt(_now + 1f);
+            var idle = _rig.ShippedBodyOf(_sim, _hero).Idle;
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle), "it stands");
+            if (!isWalking)
+            {
+                Assert.That(BodyOf(_hero).sprite, Is.SameAs(held), "on from where it stopped");
+            }
+
+            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames), "it moves again");
+        }
+
+        /// <summary>The cancelled swing's clip doesn't stay raised: the unit stands in the idle's first frame.</summary>
+        [Test]
+        public void StunInAttackClip_StandsFrozen()
+        {
+            var rat = StandHeroBelowRat();
+            StartSwing(_hero, rat, impactTicks: 4);
+            DrawAt(_now + 1f);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack), "precondition: swinging");
+
+            _sim.LandEffect(_hero, StunContent.Stunned);
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the stun cancelled the swing");
+            DrawAt(_now + TickSeconds);
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle));
+            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Idle.Frames[0]);
+        }
+
+        /// <summary>A stun a tick before the blow, first drawn when the blow would long have landed: the raised arm isn't what is held.</summary>
+        [Test]
+        public void StunBeforeImpact_FirstDrawnAfterIt_StandsFrozen()
+        {
+            var rat = StandHeroBelowRat();
+            StartSwing(_hero, rat, impactTicks: 4);
+            DrawAt(_now + 1f);
+            uint impactTick = _sim.EntityManager.GetComponentData<Swing>(_hero).ImpactTick;
+            _sim.LandEffect(_hero, StunContent.Stunned);
+            Assert.That(_sim.CurrentTick, Is.LessThan(impactTick), "precondition: before the blow");
+
+            _sim.Tick(4);
+            Assert.That(_sim.CurrentTick, Is.GreaterThan(impactTick), "precondition: no frame saw the ticks between");
+            DrawAt(_now + 2f * TickSeconds);
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle));
+            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Idle.Frames[0]);
+        }
+
+        /// <summary>A blow that landed in the tick of the stun was struck: its frame is held, not the idle's.</summary>
+        [Test]
+        public void StunInTheImpactTick_HoldsTheBlow()
+        {
+            var rat = StandHeroBelowRat();
+            StartSwing(_hero, rat, impactTicks: 2);
+            float start = _now + 1f;
+            DrawAt(start);
+            _sim.Tick();
+            uint impactTick = _sim.EntityManager.GetComponentData<Swing>(_hero).ImpactTick;
+            _sim.LandEffect(_hero, StunContent.Stunned);
+            Assert.That(_sim.CurrentTick, Is.EqualTo(impactTick), "precondition");
+
+            DrawAt(start + 2f * TickSeconds + 0.001f);
+
+            var attack = _rig.ShippedBodyOf(_sim, _hero);
+            AssertHeld(attack.Attack.Frames[attack.AttackHitFrame]);
+        }
+
+        /// <summary>A view released while its unit was stunned (a death in a tick no frame saw) neither stars nor stands still for the unit that takes it.</summary>
+        [Test]
+        public void PooledView_NoStarsNoFreezeLeft()
+        {
+            _sim.Teleport(_hero, new float2(2.5f, 2.5f));
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.LandEffect(rat, StunContent.Stunned);
+            DrawAtAlpha(1f);
+            var pooled = ViewFor(rat);
+            Assert.That(pooled.Mark, Is.Not.Null, "precondition: stars");
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick(2);
+            DrawAtAlpha(1f);
+
+            var other = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            Assert.That(ViewFor(other), Is.SameAs(pooled), "precondition: the newcomer took the pooled view");
+            Assert.That(pooled.Mark, Is.Null);
+            Assert.That(pooled.MarkRenderer!.enabled, Is.False);
+            var idle = ShippedEnemy("rat").Look.Idle;
+            Assert.That(FramesOver(idle, other), Is.EquivalentTo(idle.Frames), "it moves");
+        }
+
         [Test]
         public void SwingingUnit_KeepsTheAttackClipOnANewTick()
         {
@@ -1487,6 +1605,30 @@ namespace Pit.Tests.Presentation
             _now += 1f;
             _frame.Observe(_now);
             _frame.Sync(_now + alpha * TickSeconds);
+        }
+
+        /// <summary>The hero's body shows this sprite now and in the next seconds.</summary>
+        private void AssertHeld(Sprite sprite)
+        {
+            for (int i = 0; i < 20; i++)
+            {
+                _frame.Sync(_now + i * 0.13f);
+                Assert.That(BodyOf(_hero).sprite, Is.SameAs(sprite), $"frame {i}");
+            }
+        }
+
+        /// <summary>What a body shows over one round of the clip from now on: the hero's by default.</summary>
+        private HashSet<Sprite> FramesOver(SpriteClip clip, Entity? unit = null)
+        {
+            var shown = new HashSet<Sprite>();
+            // Two looks a frame: one of them is off the frames' edges, where rounding may show either neighbor.
+            for (int i = 0; i < 2 * clip.Frames.Length; i++)
+            {
+                _frame.Sync(_now + i / (2f * clip.FramesPerSecond));
+                shown.Add(BodyOf(unit ?? _hero).sprite);
+            }
+
+            return shown;
         }
 
         private bool IsLayerShown(UnitView view, UnitLayer layer)

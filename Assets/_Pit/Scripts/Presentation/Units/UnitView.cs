@@ -75,6 +75,9 @@ namespace Pit.Presentation.Units
         /// <summary>The sign it shows, as last written; null for none.</summary>
         public Sprite? Mark { get; set; }
 
+        /// <summary>The clip the sign plays, whose frame <see cref="Mark"/> is; null for a still sign or none.</summary>
+        public SpriteClip? MarkClip { get; set; }
+
         /// <summary>Local position at the tick before <see cref="Tick"/>.</summary>
         public float2 Previous { get; set; }
 
@@ -109,6 +112,12 @@ namespace Pit.Presentation.Units
 
         /// <summary>When <see cref="Clip"/> started, in the presentation's (scaled) seconds.</summary>
         public float ClipStart { get; set; }
+
+        /// <summary>
+        /// The moment, in the presentation's (scaled) seconds, a stunned unit's clip stands at until the stun ends: when it came, or
+        /// <see cref="ClipStart"/> for one whose swing it broke; null while the clip plays.
+        /// </summary>
+        public float? FrozenAt { get; set; }
 
         /// <summary>When a body that gets up stands, in the presentation's (scaled) seconds; null while it only lies or falls.</summary>
         public float? StandsAt { get; set; }

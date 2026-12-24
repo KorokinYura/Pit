@@ -5,6 +5,7 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Settings;
 using Pit.Sim.Combat;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Physics;
@@ -25,17 +26,18 @@ namespace Pit.Presentation.Units
     /// with its class's or enemy's look, facing where it moves and playing idle or walk, an attack clip per swing (facing
     /// its target), a shadow at its feet and, when <see cref="GameSettings.HealthBars"/> or
     /// <see cref="FieldDetails.IsShown"/> asks for it, a health bar, and the sign of an effect it holds
-    /// (<see cref="UnitMarks"/>). A unit gets a view when it appears and loses it
-    /// when it leaves the query (dead, destroyed, moved away, or the watched location changed); views are keyed by <see cref="Entity"/>,
-    /// so a reused entity index is a new view. A unit whose death a frame sees keeps its view as a corpse
-    /// (<see cref="Corpses"/>); a character that leaves a body is drawn by <see cref="Bodies"/> instead, in views of their
-    /// own.
+    /// (<see cref="UnitMarks"/>). A stunned unit's body stands still (<see cref="UnitAnimator.Freeze"/>).
+    /// A unit gets a view when it appears and loses it when it leaves the query (dead, destroyed, moved away, or the watched
+    /// location changed); views are keyed by <see cref="Entity"/>, so a reused entity index is a new view. A unit whose death a
+    /// frame sees keeps its view as a corpse (<see cref="Corpses"/>); a character that leaves a body is drawn by
+    /// <see cref="Bodies"/> instead, in views of their own.
     /// A character is drawn with its appearance (body, skin tone, hair, beard) and its equipment over its body
     /// (<see cref="UnitStyler"/>), re-read only for a view just taken or when its chunk's equipment or appearance may have
     /// changed since the last sync, or when the helmet setting changed (<see cref="UnitStyler.ShowsHelmets"/>).
     /// Reads the world only: one read-only query (each character's group, GroupMember, for picking, its class,
     /// Character, or enemy definition, EnemyUnit, for its look, its Appearance, its EquipmentSlot buffer, its ActiveEffect
-    /// buffer and its Swing read from the same chunks) and, at a swing's start, the target's position, a dead member's body's.
+    /// buffer, its Swing and whether it is Stunned read from the same chunks) and, at a swing's start, the target's
+    /// position, a dead member's body's.
     /// </summary>
     public sealed class UnitViews : IDisposable
     {
@@ -48,6 +50,7 @@ namespace Pit.Presentation.Units
         private readonly UnitLooks _looks;
         private readonly UnitAnimator _animator;
         private readonly UnitMarks _marks;
+        private readonly ContentAssetIndex _assets;
         private readonly Corpses _corpses;
         private readonly Bodies _bodies;
         private readonly PresentationConfig _config;
@@ -62,7 +65,7 @@ namespace Pit.Presentation.Units
         // The helmet setting the characters were styled under.
         private bool _showsHelmets;
 
-        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLooks looks, UnitAnimator animator, UnitMarks marks, Corpses corpses, Bodies bodies, PresentationConfig config, GameSettings settings, FieldDetails details, ViewDestroyer destroyer)
+        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLooks looks, UnitAnimator animator, UnitMarks marks, ContentAssetIndex assets, Corpses corpses, Bodies bodies, PresentationConfig config, GameSettings settings, FieldDetails details, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
@@ -73,6 +76,7 @@ namespace Pit.Presentation.Units
             _looks = looks;
             _animator = animator;
             _marks = marks;
+            _assets = assets;
             _corpses = corpses;
             _bodies = bodies;
             _config = config;
@@ -212,6 +216,7 @@ namespace Pit.Presentation.Units
             _entityManager.CompleteDependencyBeforeRO<EquipmentSlot>();
             _entityManager.CompleteDependencyBeforeRO<Appearance>();
             _entityManager.CompleteDependencyBeforeRO<ActiveEffect>();
+            _entityManager.CompleteDependencyBeforeRO<Stunned>();
             var entityHandle = _entityManager.GetEntityTypeHandle();
             var transformHandle = _entityManager.GetComponentTypeHandle<LocalTransform>(true);
             var teamHandle = _entityManager.GetComponentTypeHandle<Team>(true);
@@ -225,6 +230,7 @@ namespace Pit.Presentation.Units
             var equipmentHandle = _entityManager.GetBufferTypeHandle<EquipmentSlot>(true);
             var appearanceHandle = _entityManager.GetComponentTypeHandle<Appearance>(true);
             var effectHandle = _entityManager.GetBufferTypeHandle<ActiveEffect>(true);
+            var stunnedHandle = _entityManager.GetComponentTypeHandle<Stunned>(true);
             uint lastSyncVersion = _lastSyncVersion;
             _lastSyncVersion = _entityManager.GlobalSystemVersion;
             bool isHelmetSwitched = _showsHelmets != _styler.ShowsHelmets;
@@ -291,18 +297,28 @@ namespace Pit.Presentation.Units
                         }
                     }
 
+                    // Changes only in ticks, as the swing; false also in a chunk without Stunned.
+                    bool isStunned = isTick && chunk.IsComponentEnabled(ref stunnedHandle, i);
                     if (isNew)
                     {
                         Start(view, entity, position, now);
+                        _animator.Freeze(view, isStunned, now);
                     }
                     else if (isTick)
                     {
-                        if (!isSwinging && view.Clip == UnitClip.Attack && _clock.Tick < view.SwingImpact)
+                        bool isSwingGone = !isSwinging && view.Clip == UnitClip.Attack;
+                        if (isSwingGone && isStunned && hasSwing && hasEffects && IsBroken(swings[i], effects[i]))
+                        {
+                            _animator.Break(view, now);
+                        }
+                        else if (isSwingGone && _clock.Tick < view.SwingImpact)
                         {
                             // Gone before its impact: a move order cancelled it.
                             _animator.Cancel(view, now);
                         }
 
+                        // Before the move, which a stunned unit's clip ignores.
+                        _animator.Freeze(view, isStunned, now);
                         Follow(view, position, now, axes);
                     }
 
@@ -336,10 +352,29 @@ namespace Pit.Presentation.Units
                         _marks.Show(view, hasEffects ? effects[i] : default);
                     }
 
+                    _marks.Play(view, now);
+
                     var group = hasGroup ? groups[i].Group : Entity.Null;
                     _visible.Add(new VisibleUnit(entity, position, teams[i].Value, isCharacter, group, viewPosition, CalculatePickBounds(view, viewPosition)));
                 }
             }
+        }
+
+        /// <summary>
+        /// Whether the stun that holds the unit ended its last swing before the blow, however many ticks ago: a blow lands before the
+        /// stuns of its tick. A stun applied again after that blow's tick, all of it between two frames, counts by its last time.
+        /// </summary>
+        private bool IsBroken(in Swing last, DynamicBuffer<ActiveEffect> effects)
+        {
+            for (int i = 0; i < effects.Length; i++)
+            {
+                if (_assets.IsStun(effects[i].EffectId))
+                {
+                    return effects[i].AppliedTick < last.ImpactTick;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

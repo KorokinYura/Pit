@@ -312,7 +312,7 @@ namespace Pit.Tests.Support
             var styler = new UnitStyler(assets, factory, looks, layers);
             var corpses = new Corpses(sim.World, watched, factory, clock, animator, new CharacterHealth(sim.World), Config);
             bodies = new Bodies(sim.World, watched, clock, factory, styler, layers, animator, new SpriteFigures(), Destroyer);
-            return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, new UnitMarks(assets, factory), corpses, bodies, Config, settings, details, Destroyer);
+            return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, new UnitMarks(assets, factory), assets, corpses, bodies, Config, settings, details, Destroyer);
         }
 
         /// <summary>

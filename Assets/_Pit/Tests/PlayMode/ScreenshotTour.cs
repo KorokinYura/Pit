@@ -18,6 +18,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
@@ -710,6 +711,51 @@ namespace Pit.Tests.PlayMode
             yield return Step(ClearSeconds);
             Assert.That(MarksOver(pack), Is.GreaterThan(pack.Count / 2), "signs over the pack");
             Shoot("66-taunted-pack");
+        }
+
+        /// <summary>
+        /// The hero and an enemy of each kind a stun lands on, all stunned by the content's first stun, staged as <see cref="Areas"/>
+        /// and as close as the camera goes: the stars over their heads, over a wounded enemy's health bar. Then the same with the
+        /// canvas: the hero's slots are dimmed.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator StunnedUnits()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            ZoomIn();
+            var entityManager = _game.World.EntityManager;
+            var (stun, kinds) = StunAndItsKinds();
+            var places = new (int Kind, float2 Offset)[kinds.Count];
+            for (int i = 0; i < places.Length; i++)
+            {
+                // To the right and the left of the hero in turn.
+                places[i] = (kinds[i], OnScreen(1.3f * (i / 2 + 1) * (i % 2 == 0 ? 1 : -1), 0f));
+            }
+
+            var units = new List<Entity>(SpawnEnemies(hero, places)) { hero };
+            entityManager.SetComponentData(units[0], new Health { Current = math.max(1, MaxHpOf(units[0]) / 2) });
+            yield return _game.NextTick();
+            foreach (var unit in units)
+            {
+                entityManager.AddComponentData(entityManager.CreateEntity(), new ApplyEffectRequest { Target = unit, EffectId = stun, ChancePermille = 1000, Level = 1, PowerPercent = 100 });
+            }
+
+            yield return _game.NextTick();
+            yield return Step(BlowSeconds);
+            Assert.That(MarksOver(units), Is.EqualTo(units.Count), "stars over each");
+            Shoot("86-stunned");
+
+            _game.Container.Resolve<Canvas>().enabled = true;
+            yield return Frames(3);
+            var bar = Object.FindAnyObjectByType<BottomBarView>();
+            Assert.That(bar.Slots, Has.Some.Matches<SlotView>(slot => slot.Dim.enabled), "the hero's slots are dimmed");
+            Shoot("87-stunned-bar");
+
+            // Longer than the stun, so the next stop's hero is free.
+            yield return Step(2f * ClearSeconds);
+            Assert.That(MarksOver(units), Is.Zero, "free again");
         }
 
         /// <summary>
@@ -3177,6 +3223,32 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.Fail("a taunt");
+            return default;
+        }
+
+        /// <summary>The content's first stun, and the kinds of enemies, by their index, that it lands on.</summary>
+        private (ContentId Stun, List<int> Kinds) StunAndItsKinds()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            var kinds = new List<int>();
+            for (int i = 0; i < content.Enemies.Length; i++)
+            {
+                if (!content.Enemies[i].IsControlImmune)
+                {
+                    kinds.Add(i);
+                }
+            }
+
+            for (int i = 0; i < content.Effects.Length; i++)
+            {
+                if (content.Effects[i].IsStun)
+                {
+                    return (content.Effects[i].Id, kinds);
+                }
+            }
+
+            Assert.Fail("a stun");
             return default;
         }
 

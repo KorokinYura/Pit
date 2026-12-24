@@ -18,7 +18,7 @@ using Object = UnityEngine.Object;
 
 namespace Pit.Tests.Presentation
 {
-    /// <summary>The sign over the head of a unit that holds an effect with a Mark (Plan 06 M7 Task 2), with the shipped taunt's.</summary>
+    /// <summary>The sign over the head of a unit that holds an effect with a Mark (Plan 06 M7 Task 2), with the shipped taunt's, and the stun's stars (M8).</summary>
     public sealed class UnitMarksTests
     {
         // TestConfig runs 10 ticks per second.
@@ -36,7 +36,7 @@ namespace Pit.Tests.Presentation
         [SetUp]
         public void CreateWorld()
         {
-            _sim = new SimTestWorld(new TauntContent().Add(new TestContent().Create()));
+            _sim = new SimTestWorld(new StunContent().Add(new TauntContent().Add(new TestContent().Create())));
             _sim.DisableDecisions();
             _sim.DisableSystem<EnemySpawnSystem>();
             _rig = new PresentationRig();
@@ -257,6 +257,71 @@ namespace Pit.Tests.Presentation
             Assert.That(view.MarkRenderer.enabled, Is.False, "a unit that can hold no effect");
         }
 
+        /// <summary>The whole clip, frame after frame and around again, over the head as a still sign; gone with the stun.</summary>
+        [Test]
+        public void Stunned_ShowsStars_Loop()
+        {
+            _sim.LandEffect(_rat, StunContent.Stunned);
+            Draw();
+            var frames = Stars.Frames;
+            var view = ViewOf(_rat);
+            // The middle of a frame.
+            float start = (Mathf.Ceil(_now * Stars.FramesPerSecond) + 0.5f) / Stars.FramesPerSecond;
+            _frame.Sync(start);
+            int first = System.Array.IndexOf(frames, ShownMark(_rat));
+            Assert.That(first, Is.GreaterThanOrEqualTo(0), "a star frame");
+            Assert.That(view.MarkRenderer!.transform.localPosition.y, Is.EqualTo(BodyTop(view) + Gap).Within(1e-4f), "over the head");
+
+            for (int i = 1; i <= frames.Length; i++)
+            {
+                _frame.Sync(start + i / Stars.FramesPerSecond);
+                Assert.That(ShownMark(_rat), Is.SameAs(frames[(first + i) % frames.Length]), $"frame {i}");
+            }
+
+            Assert.That(ShownMark(_tank), Is.Null, "nobody else");
+            _sim.Tick(StunContent.StunnedTicks);
+            Draw();
+            Assert.That(ShownMark(_rat), Is.Null, "the stun ran out");
+        }
+
+        /// <summary>Before an older sign too, which shows again once the stun ran out.</summary>
+        [Test]
+        public void StunAndTaunt_StarsShow([Values] bool isStunOlder)
+        {
+            if (isStunOlder)
+            {
+                _sim.LandEffect(_rat, StunContent.Stunned);
+                Taunt();
+            }
+            else
+            {
+                Taunt();
+                _sim.LandEffect(_rat, StunContent.Stunned);
+            }
+
+            Draw();
+            Assert.That(Stars.Frames, Has.Member(ShownMark(_rat)));
+
+            _sim.Tick(StunContent.StunnedTicks);
+            Assert.That(IsMarked(_rat), Is.True, "precondition: still taunted");
+            Draw();
+            Assert.That(ShownMark(_rat), Is.SameAs(TauntMark));
+        }
+
+        [Test]
+        public void Stars_Steady_NoAllocation()
+        {
+            _sim.LandEffect(_rat, StunContent.Stunned);
+            Draw();
+            _frame.Sync(_now);
+            var before = ShownMark(_rat);
+            float next = _now + 1.5f / Stars.FramesPerSecond;
+
+            Assert.That(() => _frame.Sync(next), Is.Not.AllocatingGCMemory());
+
+            Assert.That(ShownMark(_rat), Is.Not.SameAs(before), "precondition: another frame");
+        }
+
         /// <summary>The signs are drawn merged as the bars are: a block with a value and the shadows' material.</summary>
         [Test]
         public void Mark_DrawnMerged_MadeOnlyWhenNeeded()
@@ -298,6 +363,8 @@ namespace Pit.Tests.Presentation
         }
 
         private Sprite TauntMark => _rig.Assets.EffectMark(new ContentId(TauntContent.Taunted))!;
+
+        private SpriteClip Stars => _rig.Assets.EffectMarkClip(new ContentId(StunContent.Stunned))!;
 
         private float Gap => _rig.Config.MarkOffset * _rig.Scene.Grid.cellSize.x;
 

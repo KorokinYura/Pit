@@ -161,6 +161,7 @@ namespace Pit.Presentation.Units
             if (!isStanding)
             {
                 ShowHealthBar(view, false);
+                view.MarkClip = null;
                 ShowMark(view, null);
             }
         }
@@ -189,6 +190,7 @@ namespace Pit.Presentation.Units
                 return;
             }
 
+            bool isPlaced = view.Mark != null;
             view.Mark = mark;
             var renderer = view.MarkRenderer;
             if (renderer == null)
@@ -201,7 +203,11 @@ namespace Pit.Presentation.Units
             if (mark != null)
             {
                 renderer.sprite = mark;
-                PlaceMark(view);
+                // A shown one stands where it belongs: what moves it places it.
+                if (!isPlaced)
+                {
+                    PlaceMark(view);
+                }
             }
         }
 

@@ -74,6 +74,64 @@ namespace Pit.Tests.UI
             Assert.That(Tooltip.Description.text, Does.Contain("Weapon: sword, axe").And.Not.Contain(warning), "the shown tooltip follows");
         }
 
+        /// <summary>
+        /// The same skills on the bar and in the window, while the stun lasts. A passive one isn't used and gives what it gives all the
+        /// while, so it stays lit.
+        /// </summary>
+        [Test]
+        public void Stunned_SlotsDimmed_BarAndWindow()
+        {
+            Sim.Equip(_stage.Hero, "rusty_sword", default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand));
+            Sim.Equip(_stage.Hero, "iron_armor", default(EquipmentLayout).SlotOf(EquipmentSlotKind.Armor));
+            Sim.PutOnBar(_stage.Hero, 0, "battle_cry");
+            Sim.PutOnBar(_stage.Hero, 1, "whirlwind");
+            var group = Sim.CreateGroup(_stage.Hero);
+            Sim.SendGroup(group, "arena");
+            Sim.Observe(group);
+            var view = Open();
+            _stage.Refresh();
+            AssertShown(false, "precondition: not stunned");
+
+            Sim.LandEffect(_stage.Hero, StunContent.Stunned);
+            _stage.Refresh();
+            AssertShown(true, "stunned");
+
+            Sim.Tick(StunContent.StunnedTicks);
+            _stage.Refresh();
+            AssertShown(false, "free again");
+
+            void AssertShown(bool isDimmed, string why)
+            {
+                AssertDimmed(_stage.BarView.Slots[0], isDimmed, $"{why}: the bar");
+                AssertDimmed(_stage.BarView.Slots[1], isDimmed, $"{why}: the bar");
+                AssertDimmed(SlotOf(view.ActiveGrid, "battle_cry"), isDimmed, $"{why}: the window");
+                AssertDimmed(SlotOf(view.ActiveGrid, "whirlwind"), isDimmed, $"{why}: the window");
+                AssertDimmed(SlotOf(view.PassiveGrid, "toughness"), false, $"{why}: a passive one");
+            }
+        }
+
+        /// <summary>The window's tooltip says the same in a stun: a cost the mana is short of stays in the warning color.</summary>
+        [Test]
+        public void Stunned_ShortOfMana_CostKeepsItsColor_Dimmed()
+        {
+            var content = Content();
+            content.Skills.Find(skill => skill.Key == "battle_cry").ManaCost = 12;
+            _stage.Dispose();
+            // A stage that fails to be made leaves nothing for the tear down to dispose again.
+            _stage = null!;
+            _stage = new InventoryStage(content: content);
+            Sim.SendGroup(Sim.CreateGroup(_stage.Hero), "arena");
+            Sim.LandEffect(_stage.Hero, StunContent.Stunned);
+            Sim.SetMana(_stage.Hero, 0);
+
+            var view = Open();
+            var slot = SlotOf(view.ActiveGrid, "battle_cry");
+            _stage.Panel.Hover(slot);
+
+            Assert.That(Tooltip.Description.text, Does.Contain($"{default(ColorTag).Of(_stage.Panel.Ui.Config.WarningColor)}Costs 12 mana</color>"));
+            AssertDimmed(slot, true, "stunned");
+        }
+
         /// <summary>The tooltip reads its markup: the unmet line is drawn in color, not as its tags, and the content's words as written.</summary>
         [Test]
         public void Tooltip_RequirementLine_DrawnWithoutItsMarkup()
@@ -329,7 +387,7 @@ namespace Pit.Tests.UI
         /// <summary>The test content with Whirlwind and Toughness bound, as shipped, and a heavy body armor.</summary>
         private ContentDefinitions Content()
         {
-            var content = new TestContent().CreateWithBoundWhirlwind();
+            var content = new StunContent().Add(new TestContent().CreateWithBoundWhirlwind());
             content.Skills.Find(skill => skill.Key == "toughness").Armors = ArmorType.Heavy;
             content.Items.Add(new ItemDefinition { Key = "iron_armor", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Armor, Armor = ArmorType.Heavy, Rank = 1, Price = 2000 });
             return content;

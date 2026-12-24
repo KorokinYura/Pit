@@ -1,6 +1,9 @@
 namespace Pit.UI.Common
 {
-    /// <summary>Whether a character can use a skill now (<see cref="SkillUseCheck"/>); all but <see cref="Usable"/> dim its icon.</summary>
+    /// <summary>
+    /// What a character lacks for a skill (<see cref="SkillUseCheck"/>); all but <see cref="Usable"/> dim its icon. A stun, which dims it
+    /// too, is beside it: the tooltip says what the character lacks in a stun as well.
+    /// </summary>
     public enum SkillAvailability
     {
         /// <summary>No item left or its requirements not met, whatever the mana: waiting doesn't help.</summary>

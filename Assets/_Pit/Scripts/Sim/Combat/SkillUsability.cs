@@ -22,7 +22,7 @@ namespace Pit.Sim.Combat
         private BufferLookup<InventorySlot> _inventories;
         private BufferLookup<EquipmentSlot> _equipment;
         private ComponentLookup<Mana> _mana;
-        private ComponentLookup<Stunned> _stunned;
+        private StunnedUnits _stunned;
         private SkillLevels _levels;
 
         /// <summary>Takes the read-only lookups it needs; call in the system's OnCreate.</summary>
@@ -32,7 +32,7 @@ namespace Pit.Sim.Combat
             _inventories = state.GetBufferLookup<InventorySlot>(true);
             _equipment = state.GetBufferLookup<EquipmentSlot>(true);
             _mana = state.GetComponentLookup<Mana>(true);
-            _stunned = state.GetComponentLookup<Stunned>(true);
+            _stunned = new StunnedUnits(ref state);
             _levels = new SkillLevels(ref state);
         }
 
@@ -58,7 +58,7 @@ namespace Pit.Sim.Combat
         /// </summary>
         public SkillUseResult Check(Entity user, ref SkillBlob skill, ContentId itemId, BlobAssetReference<ContentBlob> content, uint tick)
         {
-            if (IsStunned(user))
+            if (_stunned.Contains(user))
             {
                 return SkillUseResult.Stunned;
             }
@@ -86,7 +86,7 @@ namespace Pit.Sim.Combat
         /// </summary>
         public SkillUseResult CheckBesidesCooldown(Entity user, ref SkillBlob skill, BlobAssetReference<ContentBlob> content)
         {
-            if (IsStunned(user))
+            if (_stunned.Contains(user))
             {
                 return SkillUseResult.Stunned;
             }
@@ -131,12 +131,6 @@ namespace Pit.Sim.Combat
 
             var gear = _equipment.TryGetBuffer(user, out var equipment) ? requirements.GearOf(equipment, ref content.Value) : default;
             return requirements.AreMet(ref skill, gear);
-        }
-
-        /// <summary>A character that is in no location is no unit, so it has no stun to ask for.</summary>
-        private bool IsStunned(Entity user)
-        {
-            return _stunned.HasComponent(user) && _stunned.IsComponentEnabled(user);
         }
 
         /// <summary>The refusals waiting doesn't cure: IsToggle, then RequirementsNotMet.</summary>

@@ -249,6 +249,20 @@ namespace Pit.Tests.Authoring
             Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { shot }), Throws.ArgumentException.With.Message.Contains("'shoot'").And.Message.Contains("ProjectileSprite"));
         }
 
+        /// <summary>One of the two would never show.</summary>
+        [Test]
+        public void Convert_EffectWithTwoSigns_Throws()
+        {
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Projectiles/arrow.png");
+            var stunned = Create<EffectAsset>("stunned");
+            stunned.MarkClip = new SpriteClip { Frames = new[] { sprite } };
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { stunned }), Throws.Nothing, "precondition: one is fine");
+
+            stunned.Mark = sprite;
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { stunned }), Throws.ArgumentException.With.Message.Contains("'stunned'").And.Message.Contains("MarkClip"));
+        }
+
         /// <summary>Its tooltip wouldn't say that it shoots.</summary>
         [Test]
         public void Convert_ShotWithoutWords_Throws([Values("", " ")] string words)

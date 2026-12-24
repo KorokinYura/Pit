@@ -19,6 +19,21 @@ MonoBehaviour:
     Frames: []
     FramesPerSecond: 8
   Mark: {fileID: 0}
+  MarkClip:
+    Frames:
+    - {fileID: 4395637545691886253, guid: c892767644d348043844b7c0f0b6c26f, type: 3}
+    - {fileID: -673766563984613077, guid: c892767644d348043844b7c0f0b6c26f, type: 3}
+    - {fileID: 4620716480285394325, guid: c892767644d348043844b7c0f0b6c26f, type: 3}
+    - {fileID: -6529327626944232278, guid: c892767644d348043844b7c0f0b6c26f, type: 3}
+    - {fileID: -2027575182645158021, guid: c892767644d348043844b7c0f0b6c26f, type: 3}
+    - {fileID: 3766829477340496670, guid: c892767644d348043844b7c0f0b6c26f, type: 3}
+    - {fileID: -4909391115125790610, guid: c892767644d348043844b7c0f0b6c26f, type: 3}
+    - {fileID: -7318352690679422529, guid: c892767644d348043844b7c0f0b6c26f, type: 3}
+    - {fileID: -8054106047266550044, guid: c892767644d348043844b7c0f0b6c26f, type: 3}
+    - {fileID: -1565441071721414470, guid: c892767644d348043844b7c0f0b6c26f, type: 3}
+    - {fileID: -5111866815852073563, guid: c892767644d348043844b7c0f0b6c26f, type: 3}
+    - {fileID: 8632212784250836102, guid: c892767644d348043844b7c0f0b6c26f, type: 3}
+    FramesPerSecond: 20
   IsDebuff: 1
   DurationTicks: 15
   Modifiers: []

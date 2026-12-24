@@ -118,6 +118,21 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>The shipped stun's stars circle over the heads of those it holds; nothing else has a sign that moves.</summary>
+        [Test]
+        public void Stun_HasItsStars()
+        {
+            var effects = new ShippedContent().LoadCatalog().Assets.OfType<EffectAsset>().ToList();
+            var stuns = effects.Where(effect => effect.IsStun).ToList();
+
+            Assert.That(stuns, Is.Not.Empty);
+            Assert.That(effects.Where(effect => effect.MarkClip.Frames.Length > 0), Is.EquivalentTo(stuns));
+            foreach (var stun in stuns)
+            {
+                AssertPlays(stun.MarkClip, "stun_stars");
+            }
+        }
+
         /// <summary>Every shipped skill that hits an area shows it, one that gets its area from an upgrade too; no other has a clip.</summary>
         [Test]
         public void EveryAreaSkill_HasAClip()

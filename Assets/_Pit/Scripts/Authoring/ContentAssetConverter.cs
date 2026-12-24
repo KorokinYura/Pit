@@ -224,6 +224,11 @@ namespace Pit.Authoring
 
         private EffectDefinition ToDefinition(EffectAsset asset)
         {
+            if (asset.Mark != null && asset.MarkClip.Frames.Length > 0)
+            {
+                throw new ArgumentException($"Effect '{asset.name}' has both a Mark and a MarkClip: one sign stands over a head.", nameof(asset));
+            }
+
             return new EffectDefinition
             {
                 Key = asset.name,

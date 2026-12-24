@@ -184,6 +184,65 @@ namespace Pit.Tests.Presentation
             Assert.That(FrameAt(view, 0f), Is.Zero);
         }
 
+        /// <summary>Stunned right after its blow landed: that clip is held too, and its end comes after the stun.</summary>
+        [Test]
+        public void Freeze_AfterTheImpact_HoldsTheAttack_ThenPlaysItOut()
+        {
+            var view = CreateView(0);
+            _animator.Swing(view, startTick: 1, impactTick: 2, toTarget: Vector2.right, secondsToImpact: 0.1f, elapsed: 0f, now: _now);
+            _now += 0.1f;
+
+            _animator.Freeze(view, true, _now);
+            Assert.That(FrameAt(view, 0f), Is.EqualTo(HitFrame));
+            Assert.That((FrameAt(view, 3f), view.Clip), Is.EqualTo((HitFrame, UnitClip.Attack)));
+
+            _now += 3f;
+            _animator.Freeze(view, false, _now);
+            Assert.That((FrameAt(view, 0f), view.Clip), Is.EqualTo((HitFrame, UnitClip.Attack)));
+            FrameAt(view, 2f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle), "played out");
+        }
+
+        /// <summary>Units whose swings end together don't breathe in step: only a stunned one stands in the first frame, while the stun lasts.</summary>
+        [Test]
+        public void SwingEndedEarly_KeepsTheIdlesPhase_AfterAStunToo([Values] bool isStunned)
+        {
+            // The golden ratio's step past one half: not the first frame.
+            var view = CreateView(1);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: Vector2.right, secondsToImpact: 0.4f, elapsed: 0f, now: _now);
+            var idle = view.Look!.Idle;
+            int phased = (int)(view.Phase * idle.Frames.Length);
+            Assert.That(phased, Is.GreaterThan(0), "precondition");
+            float round = idle.Frames.Length / idle.FramesPerSecond;
+
+            if (isStunned)
+            {
+                _animator.Break(view, _now);
+                _animator.Freeze(view, true, _now);
+                Assert.That((FrameAt(view, 0f), FrameAt(view, 0.4f * round)), Is.EqualTo((0, 0)), "stunned");
+                _now += round;
+                _animator.Freeze(view, false, _now);
+            }
+            else
+            {
+                _animator.Cancel(view, _now);
+            }
+
+            // A hair in, off the frame's edge.
+            Assert.That(FrameAt(view, 0.01f), Is.EqualTo(phased));
+        }
+
+        [Test]
+        public void Fall_WhileFrozen_PlaysTheDieClip()
+        {
+            var view = CreateView(0);
+            _animator.Freeze(view, true, _now);
+
+            _animator.Fall(view, _now);
+
+            Assert.That(FrameAt(view, _animator.DieSeconds(view)), Is.EqualTo(view.Look!.Die.Frames.Length - 1));
+        }
+
         [Test]
         public void StopThresholdAboveMoveThreshold_LogsAnError()
         {

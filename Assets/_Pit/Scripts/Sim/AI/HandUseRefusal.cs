@@ -14,6 +14,8 @@ namespace Pit.Sim.AI
     /// toggle's switch says too, and those for too little mana Mana.NotEnough: the bottom bar says both when an aiming ends;
     /// those for a shot's blocked line are ShotLine.NotClear, which a strike with an aimed shot says too),
     /// asked at the click (ManualCommandSystem) and again when the slot is used (ManualOrders).
+    /// <see cref="Stunned"/> is said for a stunned character's toggles too, by their switch and by a bar change that would switch one
+    /// off (SwitchToggleSystem, SetSkillBarSlotSystem), and by the bottom bar when an aiming ends.
     /// Aiming with the mouse says <see cref="NoLongerRaisable"/>, <see cref="NoEnemyThere"/> and <see cref="NoAllyThere"/> too,
     /// for a click it doesn't send, and the bottom bar <see cref="NoneLeft"/> and <see cref="NobodyToRaise"/> when an aiming ends.
     /// ManualOrders takes <see cref="Unusable"/>, <see cref="TooFarToRaise"/>,
@@ -56,6 +58,9 @@ namespace Pit.Sim.AI
         /// taken instead.
         /// </summary>
         public const string NoAllyThere = "Only a living member of the group.";
+
+        /// <summary>The character is stunned: said before the cooldown and all else but <see cref="NoneLeft"/>, which the stun's end wouldn't cure.</summary>
+        public const string Stunned = "Stunned.";
 
         /// <summary>The inventory holds none of the slot's item.</summary>
         public const string NoneLeft = "None left.";
@@ -113,6 +118,10 @@ namespace Pit.Sim.AI
 
                 case SkillUseResult.NoItem:
                     reason = NoneLeft;
+                    return true;
+
+                case SkillUseResult.Stunned:
+                    reason = Stunned;
                     return true;
 
                 case SkillUseResult.OnCooldown:

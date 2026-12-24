@@ -11,6 +11,7 @@ namespace Pit.Presentation.Units
     /// clips played once (attack, die) start at their first frame and a new tick's move neither turns them nor switches
     /// them to walk or idle: attack plays out facing its target (then the view stands) unless its swing is cancelled or,
     /// after its impact, the unit walks on; die holds its last frame, and is played backward by a body that gets up.
+    /// A stunned unit's clip stands still (<see cref="Freeze"/>).
     /// </summary>
     public sealed class UnitAnimator
     {
@@ -31,6 +32,7 @@ namespace Pit.Presentation.Units
         {
             view.Phase = Phase(entityIndex);
             view.SwingStart = null;
+            view.FrozenAt = null;
             Turn(view, facing, isNew: true);
             Play(view, UnitClip.Idle, now, isNew: true);
         }
@@ -39,11 +41,17 @@ namespace Pit.Presentation.Units
         /// A new tick moved the view by <paramref name="step"/> per tick (view units; <paramref name="screenTile"/> view
         /// units per screen tile): it walks and faces along a long enough move, else stands and keeps its facing. Long
         /// enough is <see cref="PresentationConfig.MoveThreshold"/> to start walking and the lower
-        /// <see cref="PresentationConfig.StopThreshold"/> to keep walking. Ignored while die plays and while attack plays
+        /// <see cref="PresentationConfig.StopThreshold"/> to keep walking. Ignored while it is frozen, while die plays and while attack plays
         /// up to its impact; after the impact a long enough move ends the attack clip.
         /// </summary>
         public void Move(UnitView view, Vector2 step, float screenTile, float now)
         {
+            // Whatever moves a stunned unit, it doesn't walk.
+            if (view.FrozenAt.HasValue)
+            {
+                return;
+            }
+
             float threshold = (view.Clip == UnitClip.Walk ? _config.StopThreshold : _config.MoveThreshold) * screenTile;
             bool isMoving = step.sqrMagnitude >= threshold * threshold;
             // A swing keeps facing its target until its impact and a fall keeps its pose, even when the body is pushed;
@@ -88,9 +96,42 @@ namespace Pit.Presentation.Units
             }
         }
 
-        /// <summary>The unit fell: the die clip plays once from its first frame and holds the last.</summary>
+        /// <summary>
+        /// A stun cancelled the swing (<see cref="Cancel"/>): the view stands frozen in the idle's first frame; after the stun the idle goes
+        /// on at the view's own phase. Before <see cref="Freeze"/>, which then keeps this moment.
+        /// </summary>
+        public void Break(UnitView view, float now)
+        {
+            Cancel(view, now);
+            view.FrozenAt = view.ClipStart;
+        }
+
+        /// <summary>
+        /// A new tick says whether the unit is stunned: its clip stands at the moment the stun came, and plays on from there when it is
+        /// over. Before <see cref="Move"/>.
+        /// </summary>
+        public void Freeze(UnitView view, bool isFrozen, float now)
+        {
+            if (isFrozen)
+            {
+                view.FrozenAt ??= now;
+            }
+            else if (view.FrozenAt is { } frozenAt)
+            {
+                // At the clip's start: frozen by Break, whose idle keeps its own phase.
+                if (frozenAt != view.ClipStart)
+                {
+                    view.ClipStart += now - frozenAt;
+                }
+
+                view.FrozenAt = null;
+            }
+        }
+
+        /// <summary>The unit fell, a stunned one too: the die clip plays once from its first frame and holds the last.</summary>
         public void Fall(UnitView view, float now)
         {
+            view.FrozenAt = null;
             Play(view, UnitClip.Die, now, isNew: true);
         }
 
@@ -122,9 +163,10 @@ namespace Pit.Presentation.Units
             return die.Frames.Length / die.FramesPerSecond;
         }
 
-        /// <summary>Shows the clip's frame for now, written only when it changed.</summary>
+        /// <summary>Shows the clip's frame for now, or for the moment it froze at, written only when it changed.</summary>
         public void Animate(UnitView view, float now)
         {
+            now = view.FrozenAt ?? now;
             int frame = FrameOf(view, now);
             if (frame < 0)
             {

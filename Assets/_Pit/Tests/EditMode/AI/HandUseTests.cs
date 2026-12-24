@@ -1514,6 +1514,168 @@ namespace Pit.Tests.AI
             Assert.That(SwingOf(sim, healer).Target, Is.EqualTo(named));
         }
 
+        /// <summary>Refused with the reason and not remembered: nothing is used after the stun either.</summary>
+        [Test]
+        public void Stunned_SkillByHand_SaysStunned()
+        {
+            using var sim = HandUseWorld(StunningContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Stunned.");
+            sim.Tick(StunContent.StunnedTicks + 5);
+            AssertNotUsed(sim, hero, "drink_rage");
+        }
+
+        [Test]
+        public void Stunned_PotionByHand_NotUsed_SaysStunned()
+        {
+            using var sim = HandUseWorld(StunningContent());
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "rage_potion");
+            sim.Give(hero, "rage_potion", 1);
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Stunned.");
+            sim.Tick(StunContent.StunnedTicks + 5);
+            Assert.That(sim.CountOf(hero, "rage_potion"), Is.EqualTo(1));
+            Assert.That(HasEffect(sim, hero, "rage_fx"), Is.False);
+        }
+
+        /// <summary>The end of the stun wouldn't help.</summary>
+        [Test]
+        public void Stunned_NoPotionLeft_SaysNoneLeft()
+        {
+            using var sim = HandUseWorld(StunningContent());
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "rage_potion");
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "None left.");
+        }
+
+        [Test]
+        public void StunnedOnCooldown_SaysStunned()
+        {
+            using var sim = HandUseWorld(StunningContent());
+            var hero = Hero(sim);
+            PutCoolingSkill(sim, hero, Slot, "drink_rage", 100);
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Stunned.");
+        }
+
+        /// <summary>A use that waits for a swing's end, or walks to its target, when the stun lands.</summary>
+        [Test]
+        public void WaitingUse_StunLands_Dropped([Values] bool isWalking)
+        {
+            using var sim = HandUseWorld(new StunContent().Add(isWalking ? ShotContent() : SlowContent()));
+            var hero = Hero(sim);
+            string skill = isWalking ? ShootContent.Shoot : "drink_rage";
+            PutSkill(sim, hero, Slot, skill);
+            var aim = default(SkillAim);
+            if (isWalking)
+            {
+                aim = UnitAim(sim.SpawnEnemy("rat", "arena", _behindTree));
+                sim.Tick();
+            }
+            else
+            {
+                StartSwing(sim, hero);
+            }
+
+            Click(sim, hero, Slot, aim);
+            sim.Tick();
+            sim.LandEffect(hero, StunContent.Stunned);
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: the use waits");
+
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Stunned.");
+            sim.Tick(StunContent.StunnedTicks + 5);
+            AssertNotUsed(sim, hero, skill);
+            Assert.That(math.distance(sim.LocalPosition(hero), _behindTree), Is.GreaterThan(3f), "nor does it walk on");
+        }
+
+        [Test]
+        public void MoveOrderWhileStunned_WalksAfter()
+        {
+            using var sim = HandUseWorld(StunningContent());
+            var hero = Hero(sim);
+            var place = sim.LocalPosition(hero);
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            sim.OrderManualMove(hero, _inTheOpen);
+
+            Assert.That(Rejections(sim), Is.Empty);
+            sim.Tick(StunContent.StunnedTicks - 1);
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.01f), "stunned to the end");
+            Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.Move));
+            sim.Tick(10);
+            Assert.That(sim.LocalPosition(hero).y, Is.GreaterThan(place.y + 0.5f), "on its way");
+        }
+
+        /// <summary>The farther of two: left to itself the hero would strike the nearest.</summary>
+        [Test]
+        public void AttackOrderWhileStunned_AttacksAfter()
+        {
+            using var sim = HandUseWorld(StunningContent());
+            var hero = Hero(sim);
+            var (_, farther) = TwoRatsInRange(sim);
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            sim.OrderManualAttack(hero, farther);
+
+            Assert.That(Rejections(sim), Is.Empty);
+            uint started = SwingOf(sim, hero).StartTick;
+            sim.Tick(StunContent.StunnedTicks - 1);
+            Assert.That(SwingOf(sim, hero).StartTick, Is.EqualTo(started), "nothing while stunned");
+            Assert.That((OrderOf(sim, hero).Kind, OrderOf(sim, hero).Target), Is.EqualTo((ManualOrderKind.Attack, farther)));
+            Assert.That(sim.SkillsSwung(hero, 5), Is.Not.Empty, "free again");
+            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(farther));
+        }
+
+        [Test]
+        public void LastOrderWins([Values] bool isMoveLast)
+        {
+            using var sim = HandUseWorld(StunningContent());
+            var hero = Hero(sim);
+            var place = sim.LocalPosition(hero);
+            // Its way goes to the right, the move's up.
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(7.5f, 1.5f));
+            sim.LandEffect(hero, StunContent.Stunned);
+
+            if (isMoveLast)
+            {
+                sim.OrderManualAttack(hero, rat);
+                sim.OrderManualMove(hero, _inTheOpen);
+            }
+            else
+            {
+                sim.OrderManualMove(hero, _inTheOpen);
+                sim.OrderManualAttack(hero, rat);
+            }
+
+            sim.Tick(StunContent.StunnedTicks + 10);
+
+            var way = sim.LocalPosition(hero) - place;
+            Assert.That(isMoveLast ? way.y : way.x, Is.GreaterThan(0.5f), "the last one's way");
+            Assert.That(math.abs(isMoveLast ? way.x : way.y), Is.LessThan(0.2f), "not the other's");
+        }
+
         /// <summary>
         /// The use of <see cref="Slot"/> on this ally waits for a swing, and the ally dies or walks off meanwhile; until the swing is over.
         /// </summary>
@@ -1662,6 +1824,11 @@ namespace Pit.Tests.AI
         private ContentDefinitions RaisingContent()
         {
             return new ReviveContent().Add(Content());
+        }
+
+        private ContentDefinitions StunningContent()
+        {
+            return new StunContent().Add(Content());
         }
 
         /// <summary>The content with a battle cry that swings for SwingTicks.</summary>

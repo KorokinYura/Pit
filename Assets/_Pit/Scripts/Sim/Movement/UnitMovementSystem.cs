@@ -47,7 +47,7 @@ namespace Pit.Sim.Movement
         private ComponentLookup<PathState> _paths;
         private ComponentLookup<PhysicsVelocity> _velocities;
         private ComponentLookup<Swing> _swings;
-        private ComponentLookup<Stunned> _stunned;
+        private StunnedUnits _stunned;
         private BufferLookup<PathWaypoint> _waypoints;
         private PathScratch _scratch;
         private PathSearchCounts _searches;
@@ -90,7 +90,7 @@ namespace Pit.Sim.Movement
             _paths = state.GetComponentLookup<PathState>();
             _velocities = state.GetComponentLookup<PhysicsVelocity>();
             _swings = state.GetComponentLookup<Swing>(true);
-            _stunned = state.GetComponentLookup<Stunned>(true);
+            _stunned = new StunnedUnits(ref state);
             _waypoints = state.GetBufferLookup<PathWaypoint>();
             _scratch = new PathScratch(0);
         }
@@ -179,7 +179,7 @@ namespace Pit.Sim.Movement
 
         private void MoveUnit(Entity unit, in NavGridView map, ref StepContext step)
         {
-            bool isStunned = _stunned.IsComponentEnabled(unit);
+            bool isStunned = _stunned.Contains(unit);
             if (_paths[unit].IsHeld != isStunned)
             {
                 var held = _paths[unit];
@@ -392,7 +392,7 @@ namespace Pit.Sim.Movement
                 // A swinging or stunned unit stands still even with its MoveIntent enabled, so nobody waits for it.
                 bool isMoving = _moveIntents.HasComponent(other) && _moveIntents.IsComponentEnabled(other)
                     && !(_swings.HasComponent(other) && _swings.IsComponentEnabled(other))
-                    && !(_stunned.HasComponent(other) && _stunned.IsComponentEnabled(other));
+                    && !_stunned.Contains(other);
                 if (!isMoving)
                 {
                     continue;

@@ -127,6 +127,7 @@ namespace Pit.UI.BottomBar
             }
 
             _next.Mode = _entityManager.GetComponentData<Control>(character).Mode;
+            bool isStunned = default(SkillUseCheck).IsStunned(_entityManager, character);
             var user = default(SkillUseCheck).UserOf(_entityManager, character, _assets, ref content.Value);
             var gear = user.Gear;
             _next.User = user;
@@ -146,7 +147,8 @@ namespace Pit.UI.BottomBar
                 int level = LevelOf(skill, isItem, known, content);
                 float cooldownLeft = CooldownLeft(usedSkill, skill, level, cooldowns, tick, content, rules, stats);
                 var availability = default(SkillUseCheck).Check(ref content.Value, usedSkill, level, slot.ItemId, count, gear, _next.Mana);
-                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, availability, level, ToggleOf(skill, switchedOn, isFallen, ref content.Value)));
+                bool isHeld = default(SkillUseCheck).IsHeldByStun(ref content.Value, usedSkill, isStunned);
+                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, availability, isHeld, level, ToggleOf(skill, switchedOn, isFallen, ref content.Value)));
             }
         }
 
