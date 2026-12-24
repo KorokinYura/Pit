@@ -47,6 +47,7 @@ namespace Pit.Presentation.Village
         private readonly MapView _map;
         private readonly RosterReader _roster;
         private readonly IsoProjection _projection;
+        private readonly UnitViewFactory _factory;
         private readonly UnitStyler _styler;
         private readonly UnitAnimator _animator;
         private readonly ContentAssetIndex _assets;
@@ -86,6 +87,7 @@ namespace Pit.Presentation.Village
             _map = map;
             _roster = roster;
             _projection = projection;
+            _factory = factory;
             _styler = styler;
             _animator = animator;
             _assets = assets;
@@ -300,6 +302,8 @@ namespace Pit.Presentation.Village
                 {
                     _byCharacter.Remove(walker.Character);
                     _walkers.RemoveAt(i);
+                    // Whoever takes the view next starts ashore, as from any pool of units.
+                    _factory.ResetReaction(walker.View);
                     _pool.Release(walker.View);
                 }
             }

@@ -49,6 +49,7 @@ namespace Pit.Presentation.Hits
         private readonly UnitLooks _looks;
         private readonly ContentAssetIndex _assets;
         private readonly IsoProjection _projection;
+        private readonly WaterSurface _waters;
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
         private readonly ClipPlayer _player = default;
@@ -79,7 +80,7 @@ namespace Pit.Presentation.Hits
         // Which blood clip the last hit showed.
         private int _bloodTurn;
 
-        public HitEffects(CombatEvents events, WatchedLocation watched, UnitViews units, HitWays ways, UnitLooks looks, ContentAssetIndex assets, IsoProjection projection, PresentationScene scene, PresentationConfig config, ViewDestroyer destroyer)
+        public HitEffects(CombatEvents events, WatchedLocation watched, UnitViews units, HitWays ways, UnitLooks looks, ContentAssetIndex assets, IsoProjection projection, WaterSurface waters, PresentationScene scene, PresentationConfig config, ViewDestroyer destroyer)
         {
             _events = events;
             _watched = watched;
@@ -88,6 +89,7 @@ namespace Pit.Presentation.Hits
             _looks = looks;
             _assets = assets;
             _projection = projection;
+            _waters = waters;
             _scene = scene;
             _config = config;
             _pool = new ViewPool<HitEffectView>(Create, destroyer);
@@ -268,6 +270,7 @@ namespace Pit.Presentation.Hits
 
         private void ShowDebris(float now)
         {
+            var axes = _projection.Axes();
             var hits = _events.Hits;
             for (int i = 0; i < hits.Count; i++)
             {
@@ -285,7 +288,11 @@ namespace Pit.Presentation.Hits
 
                 bool isMirrored = IsBlownLeft(hit, feet);
                 ShowDebris(hit.IsCritical ? _bloodCrit : NextBlood(), StruckPoint(feet, look), isMirrored, now);
-                ShowDebris(_dust, feet, isMirrored, now);
+                // Water doesn't dust: who moves there splashes (WaterSteps).
+                if (!_waters.TryGetShallow(axes.ToLocal(feet), out _))
+                {
+                    ShowDebris(_dust, feet, isMirrored, now);
+                }
             }
         }
 

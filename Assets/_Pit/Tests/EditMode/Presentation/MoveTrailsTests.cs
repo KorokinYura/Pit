@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation.Hits;
+using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
@@ -56,8 +57,8 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _clips = _rig.Config.HitEffects;
             _frame = new PresentationFrame(_sim, _rig);
-            _effects = new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, _rig.Assets, _frame.Projection, _rig.Scene, _rig.Config, _rig.Destroyer);
-            _trails = new MoveTrails(_sim.World, _frame.Watched, _frame.Clock, _frame.Units, _frame.Projection, _effects, _rig.Config);
+            _effects = new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, _rig.Assets, _frame.Projection, _rig.Waters, _rig.Scene, _rig.Config, _rig.Destroyer);
+            _trails = new MoveTrails(_sim.World, _frame.Watched, _frame.Clock, _frame.Units, _frame.Projection, _effects, _rig.Waters, _rig.Config);
             _hero = _sim.Hire("hero", "warrior");
             var group = _sim.CreateGroup(_hero);
             _sim.SendGroup(group, "field");
@@ -374,13 +375,62 @@ namespace Pit.Tests.Presentation
             Assert.That(Shown(_clips.PushDust), Has.Count.EqualTo(1));
         }
 
+        /// <summary>No dry dust and no streaks on water: whoever is pushed or charges there splashes (WaterStepsTests).</summary>
+        [Test]
+        public void InTheShallows_NothingLeft()
+        {
+            using var maps = new TestMaps();
+            Flood(maps, 0, 20);
+            Assert.That(_rig.Waters.TryGetShallow(_ratPlace, out _), Is.True, "precondition: water");
+            var (hero, rat) = (_sim.LocalPosition(_hero), _sim.LocalPosition(_rat));
+            StartCharge();
+            Push(_rat, 2f);
+            for (int tick = 0; tick < 4; tick++)
+            {
+                NextTick();
+                Assert.That(_effects.ActiveCount, Is.Zero, $"tick {tick}");
+            }
+
+            Assert.That(math.distance(_sim.LocalPosition(_hero), hero), Is.GreaterThan(1f), "precondition: it ran");
+            Assert.That(math.distance(_sim.LocalPosition(_rat), rat), Is.GreaterThan(1f), "precondition: it flew");
+        }
+
+        /// <summary>A streak reaches over its whole step, so a step half in the water leaves none.</summary>
+        [Test]
+        public void StepOverTheShore_NoStreak([Values] bool isLandingInWater)
+        {
+            using var maps = new TestMaps();
+            // The hero runs along +x from the middle of its cell; water from the next cell on, or up to there.
+            int shore = (int)math.floor(_heroPlace.x) + 1;
+            Flood(maps, isLandingInWater ? shore : 0, isLandingInWater ? 20 : shore);
+            StartCharge();
+            int crossed = 0;
+            bool isStep = false;
+            bool isWet = false;
+            for (int tick = 0; tick < 4; tick++)
+            {
+                NextTick();
+                // A streak comes a tick after its step.
+                int streaks = _clips.ChargeStreaks.Sum(clip => JustLeft(clip).Count);
+                Assert.That(streaks, Is.EqualTo(isStep && !isWet ? 1 : 0), $"tick {tick}");
+                Assert.That(_frame.Units.TryGetView(_hero, out var view), Is.True, "it is drawn");
+                bool startsWet = _rig.Waters.TryGetShallow(view!.Previous, out _);
+                bool endsWet = _rig.Waters.TryGetShallow(view.Current, out _);
+                isStep = math.distance(view.Previous, view.Current) > 0.1f;
+                isWet = startsWet || endsWet;
+                crossed += startsWet != endsWet ? 1 : 0;
+            }
+
+            Assert.That(crossed, Is.EqualTo(1), "precondition: a step over the shore");
+        }
+
         /// <summary>A config without the clips: nothing is left, nothing fails.</summary>
         [Test]
         public void UnfinishedClips_NothingShown()
         {
             _clips.ChargeStreaks = new SpriteClip[0];
             _clips.PushDust = new SpriteClip();
-            _trails = new MoveTrails(_sim.World, _frame.Watched, _frame.Clock, _frame.Units, _frame.Projection, _effects, _rig.Config);
+            _trails = new MoveTrails(_sim.World, _frame.Watched, _frame.Clock, _frame.Units, _frame.Projection, _effects, _rig.Waters, _rig.Config);
             StartCharge();
             Push(_rat, 2f);
             for (int tick = 0; tick < 3; tick++)
@@ -431,6 +481,25 @@ namespace Pit.Tests.Presentation
                 // No blow at its end: the rat is there for the next run.
                 _sim.EntityManager.SetComponentEnabled<Charge>(_hero, false);
             }
+        }
+
+        /// <summary>Shallows in place of the drawn map's waters, in the rows of cells from x up to <paramref name="end"/>.</summary>
+        private void Flood(TestMaps maps, int x, int end)
+        {
+            var map = maps.Create(new int2(20, 20));
+            var shallow = maps.CreateWaterTile("shallow_tile", WaterDepth.Shallow, maps.CreateWaterLook("marsh"), maps.GroundTile);
+            for (int cell = x; cell < end; cell++)
+            {
+                for (int y = 0; y < 20; y++)
+                {
+                    maps.Paint(map.Ground, new int2(cell, y), shallow);
+                }
+            }
+
+            var ground = new GroundTiles();
+            ground.Read(map.Ground);
+            _rig.Waters.Draw(map, ground);
+            _rig.Waters.Finish();
         }
 
         /// <summary>The hero starts a charge at the rat in a new tick, as SkillExecutionSystem starts one, and the tick is drawn.</summary>

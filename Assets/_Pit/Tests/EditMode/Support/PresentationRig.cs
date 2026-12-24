@@ -133,12 +133,27 @@ namespace Pit.Tests.Support
             Config.TuftOrder = -5;
             // An asset, so not destroyed with the rig.
             Config.WaterMaterial = AssetDatabase.LoadAssetAtPath<Material>(WaterMaterialPath);
+            Config.BedColor = new Color(0.55f, 0.5f, 0.35f);
+            Config.ShallowTone = 3;
             Config.WaterOrder = -4;
             Config.FlatOrder = -3;
             Config.WaterEdge = new WaterEdge { Reach = 2f, ShallowReach = 4.5f, PatchNoise = 0.1f, PatchSize = new Vector2(9f, 4.5f), OwnNoise = 0.03f, BankHeight = 6f };
             Config.WaterCalmSpeed = 0.35f;
             Config.WaterWindSpeed = 1.1f;
             Config.WaterRings = new WaterRings { Rounds = 13, Chance = 0.1f, Seconds = 2.4f, Reach = 30f };
+            // The shipped art's frame counts and values.
+            Config.Wade = CreateWade();
+            Config.SmallWade = CreateWade();
+            Config.WideWade = CreateWade();
+            Config.WideWadeFrom = 0.3125f;
+            Config.Splash = CreateClip(12, HitFramesPerSecond);
+            Config.SmallSplash = CreateClip(9, HitFramesPerSecond);
+            Config.WadeGray = 0.9f;
+            Config.WadeCover = 0.85f;
+            Config.WadeReturnSeconds = 0.3f;
+            Config.SplashStride = 0.7f;
+            Config.SplashAside = 4f / 64f;
+            Config.SplashMax = 60;
             Config.LightWindStrength = 0.4f;
             Config.LightGustSpeed = 0.6f;
             Config.StrongWindStrength = 0.9f;
@@ -405,6 +420,18 @@ namespace Pit.Tests.Support
             return new HubWalkers(sim.World, watched, map, roster, projection, factory, styler, Animator, Assets, Config, Destroyer);
         }
 
+        /// <summary>Who is on its feet among these units and walkers; the caller syncs it once they are drawn.</summary>
+        public Standers CreateStanders(UnitViews units, HubWalkers walkers)
+        {
+            return new Standers(units, walkers, new SpriteFigures(), Config);
+        }
+
+        /// <summary>The steps in the water of <see cref="Waters"/>, the one place their constructor is called from in tests; the caller disposes them (before the rig).</summary>
+        public WaterSteps CreateWaterSteps(WatchedLocation watched, Standers standers, IsoProjection projection)
+        {
+            return new WaterSteps(Config, Scene, watched, standers, Waters, projection, CreateUnitViewFactory(projection), SortedSpriteMaterial, Destroyer);
+        }
+
         /// <summary>The roster's read of a test world, with this rig's content and config.</summary>
         public RosterReader CreateRoster(SimTestWorld sim, TickClock clock)
         {
@@ -480,15 +507,22 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>A clip of distinct generated frames (pivot at the feet).</summary>
-        public SpriteClip CreateClip(int frames, float framesPerSecond = 8f)
+        /// <param name="sunk">How much of a frame's height is under the feet, 0..1.</param>
+        public SpriteClip CreateClip(int frames, float framesPerSecond = 8f, float sunk = 0f)
         {
             var clip = new SpriteClip { Frames = new Sprite[frames], FramesPerSecond = framesPerSecond };
             for (int i = 0; i < frames; i++)
             {
-                clip.Frames[i] = CreateSprite(Color.white, new Vector2(0.5f, 0f));
+                clip.Frames[i] = CreateSprite(Color.white, new Vector2(0.5f, sunk));
             }
 
             return clip;
+        }
+
+        private WadeClips CreateWade()
+        {
+            // As high over the soles as a human's: 9 art pixels.
+            return new WadeClips { Patch = CreateClip(4, sunk: 1f - 9f / 64f), Ring = CreateClip(4) };
         }
 
         /// <summary>One clip for each drawn way on the screen.</summary>

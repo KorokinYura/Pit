@@ -90,6 +90,11 @@ namespace Pit.Presentation
         [Header("Water")]
         [Tooltip("Draws a map's waters (MapTile.Water, Water.shader): the bed's picture and the bank's colors are its own, a water's colors come from its WaterLook. Play uses copies (Wind).")]
         public Material WaterMaterial = null!;
+        [Tooltip("The mean color of the bed's picture (WaterMaterial's), for what is drawn over the shallows in their color.")]
+        public Color BedColor;
+        [Tooltip("Which of a water's Tones (WaterLook) the shader gives most of its shallows, 0 the darkest; the bed shows through it.")]
+        [Range(0, WaterLook.ToneCount - 1)]
+        public int ShallowTone;
         [Tooltip("Order of the waters on the ground layer: above TuftOrder, below FlatOrder.")]
         public int WaterOrder;
         [Tooltip("Order of what lies flat on the water (a bridge's deck, a jetty, lily pads) on the ground layer: above WaterOrder, below EdgeShadeOrder.")]
@@ -104,6 +109,37 @@ namespace Pit.Presentation
         public float WaterWindSpeed;
         [Tooltip("The rings of fish on deep water.")]
         public WaterRings WaterRings;
+        [Tooltip("The water around the feet of a human who wades: about boot-deep.")]
+        public WadeClips Wade = new WadeClips();
+        [Tooltip("The same of a beast (lower than GrassTallUnit): only the paws are under, so a rat in a ford stays readable.")]
+        public WadeClips SmallWade = new WadeClips();
+        [Tooltip("The same of a wide beast (WideWadeFrom), whose hind feet stand far from its middle.")]
+        public WadeClips WideWade = new WadeClips();
+        [Tooltip("From which half of its width on a beast has WideWade (units; a body is as wide as its shadow).")]
+        [Min(0f)]
+        public float WideWadeFrom;
+        [Tooltip("The splash of a step in the shallows, gray, colored by the water's Foam; pivot at the soles.")]
+        public SpriteClip Splash = new SpriteClip();
+        [Tooltip("The same under a beast (lower than GrassTallUnit).")]
+        public SpriteClip SmallSplash = new SpriteClip();
+        [Tooltip("The middle gray of the patch's picture: in the color of the shallows divided by it the patch looks like the water around it.")]
+        [Range(0.1f, 1f)]
+        public float WadeGray = 1f;
+        [Tooltip("How much the patch hides of the feet: 1 all.")]
+        [Range(0f, 1f)]
+        public float WadeCover;
+        [Tooltip("How long the shore must leave the patch room again before a body that lost it there gets it back, so it doesn't flicker along the bank (seconds).")]
+        [Min(0f)]
+        public float WadeReturnSeconds;
+        [Tooltip("The way between two splashes of one who wades (cells).")]
+        [Min(0.1f)]
+        public float SplashStride;
+        [Tooltip("How far to the side of the feet a splash is, to the left and to the right in turns (units).")]
+        [Min(0f)]
+        public float SplashAside;
+        [Tooltip("The most splashes at once in the watched location, on the screen or not; a new one past it is not drawn.")]
+        [Min(0)]
+        public int SplashMax;
 
         [Header("Wind")]
         [Tooltip("How far the light wind bends the plants: 0 none, 1 the strongest their sway masks have room for. The calm's strength is always 0.")]

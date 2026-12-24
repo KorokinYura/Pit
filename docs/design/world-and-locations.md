@@ -39,9 +39,7 @@ Built: the rules, the surface, and the waters of the field and the village (Livi
 - **The village** has a pond by the mill with a jetty, which the village's walkers go out on. **[Yura, 2026-12-24]** **[builder]** One walk spot is at the jetty's end, linked to one on the shore.
 - **[builder]** On water stands only what belongs there: reeds right at the shores, on a deep cell with dry land at one of its sides or on the land beside the water (none by the fords, the bridge or the jetty; along one bank of the stream, never across it, and where it is no wider than two cells up the screen only single ones in the water of the near shore, or they would hide it; few on the far shores, where they would hide who stands behind them), lily pads in the ponds, the bridge and the jetty. Nothing else of the decor lies on it, and no bush stands right beside it.
 
-### Planned: water **[Yura, 2026-12-22]**
-
-- Steps in shallow water splash. **[Yura]**
+- Steps in shallow water splash. **[Yura]** Only a look.
 - How it looks: interface and graphics, Water.
 
 ### Map edges **[Yura, 2026-12-21]**

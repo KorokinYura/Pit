@@ -1,0 +1,254 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using Pit.ContentAssets;
+using Pit.Presentation;
+using Pit.Presentation.Map;
+using Pit.Presentation.Units;
+using Pit.Sim.Content;
+using Pit.Tests.Support;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Pit.Tests.Content
+{
+    /// <summary>
+    /// The sheets of what feet do in the shallows are cut as their manifest says, the shipped config plays them whole, every shipped
+    /// body's feet are under them, and in every shipped water they have the color of its shallows. The rest of the water's art:
+    /// ShippedWaterTests and WaterShaderTests (PlayMode).
+    /// </summary>
+    public sealed class WadeArtImportTests
+    {
+        private const string Folder = "Assets/_Pit/Art/Water";
+        // One of the 255 steps of a color's channel.
+        private const float Step = 1f / 255f;
+
+        private readonly string[] _sheets = { "water_feet", "water_ring", "water_feet_small", "water_ring_small", "water_feet_wide", "water_ring_wide", "water_splash", "water_splash_small" };
+        private readonly Dictionary<string, Texture2D> _pictures = new Dictionary<string, Texture2D>();
+        private readonly Dictionary<Sprite, HashSet<Vector2Int>> _pixels = new Dictionary<Sprite, HashSet<Vector2Int>>();
+        private float _artPixelsPerUnit;
+
+        [SetUp]
+        public void ReadScale()
+        {
+            _artPixelsPerUnit = new ShippedPresentation().LoadConfig().ArtPixelsPerUnit;
+        }
+
+        [TearDown]
+        public void DestroyPictures()
+        {
+            foreach (var picture in _pictures.Values)
+            {
+                Object.DestroyImmediate(picture);
+            }
+
+            _pictures.Clear();
+            _pixels.Clear();
+        }
+
+        [Test]
+        public void Sheets_CutAsTheManifestSays()
+        {
+            var manifest = Manifest();
+            Assert.That(((JObject)manifest["sheets"]!).Properties().Select(sheet => sheet.Name), Is.EquivalentTo(_sheets));
+            foreach (string name in _sheets)
+            {
+                var importer = (TextureImporter)AssetImporter.GetAtPath(PathOf(name));
+                Assert.That(importer.spritePixelsPerUnit, Is.EqualTo(manifest["pixelsPerUnit"]!.Value<float>()), name);
+                Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point), name);
+                Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed), name);
+                Assert.That(importer.mipmapEnabled, Is.False, name);
+                var sheet = manifest["sheets"]![name]!;
+                var pivot = new Vector2(sheet["pivot"]![0]!.Value<float>(), sheet["pivot"]![1]!.Value<float>());
+                var sprites = Sprites(name);
+                Assert.That(sprites, Has.Length.EqualTo(sheet["frames"]!.Count()), name);
+                for (int i = 0; i < sprites.Length; i++)
+                {
+                    var frame = sheet["frames"]![i]!;
+                    var rect = new Rect(frame["x"]!.Value<float>(), frame["y"]!.Value<float>(), frame["width"]!.Value<float>(), frame["height"]!.Value<float>());
+                    Assert.That(sprites[i].rect, Is.EqualTo(rect), sprites[i].name);
+                    Assert.That(Vector2.Distance(sprites[i].pivot, pivot * rect.size), Is.LessThan(1e-2f), sprites[i].name);
+                }
+            }
+        }
+
+        [Test]
+        public void ConfigClips_WholeSheets()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            var clips = new[] { config.Wade.Patch, config.Wade.Ring, config.SmallWade.Patch, config.SmallWade.Ring, config.WideWade.Patch, config.WideWade.Ring, config.Splash, config.SmallSplash };
+            for (int i = 0; i < clips.Length; i++)
+            {
+                Assert.That(clips[i].Frames, Is.EqualTo(Sprites(_sheets[i])), _sheets[i]);
+            }
+
+            float drawnAt = Manifest()["framesPerSecond"]!.Value<float>();
+            Assert.That((config.Splash.FramesPerSecond, config.SmallSplash.FramesPerSecond), Is.EqualTo((drawnAt, drawnAt)));
+            Assert.That((config.Wade.IsComplete, config.SmallWade.IsComplete, config.WideWade.IsComplete), Is.EqualTo((true, true, true)));
+        }
+
+        /// <summary>
+        /// Every shipped body, facing either way, idle and in every step of its walk: all of it that is lower than the water comes is
+        /// under its patch, whose streaks also reach below its soles; and the water leaves two thirds of it dry.
+        /// </summary>
+        [Test]
+        public void ShippedLooks_FeetUnderTheirPatch()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            var standers = new Standers(null!, null!, new SpriteFigures(), config);
+            foreach (var (name, look, worn) in Bodies())
+            {
+                var (halfWidth, isTall) = standers.BodyOf(look);
+                var wade = isTall ? config.Wade : halfWidth >= config.WideWadeFrom ? config.WideWade : config.SmallWade;
+                var patches = wade.Patch.Frames.Select(PixelsOf).ToList();
+                int depth = patches[0].Max(pixel => pixel.y) + 1;
+                foreach (var patch in patches)
+                {
+                    Assert.That((patch.Max(pixel => pixel.y) + 1, patch.Any(pixel => pixel.y < 0)), Is.EqualTo((depth, true)), $"{name}: as deep in every frame, and past the soles");
+                }
+
+                foreach (var sprite in worn)
+                {
+                    var body = PixelsOf(sprite);
+                    Assert.That(body.Min(pixel => pixel.y), Is.GreaterThanOrEqualTo(0), $"{sprite.name}: nothing under the soles");
+                    foreach (var pixel in body.Where(pixel => pixel.y < depth))
+                    {
+                        var mirrored = new Vector2Int(-1 - pixel.x, pixel.y);
+                        Assert.That(patches.All(patch => patch.Contains(pixel) && patch.Contains(mirrored)), Is.True, $"{sprite.name} at {pixel} is dry");
+                    }
+                }
+
+                Assert.That(3 * depth, Is.LessThanOrEqualTo(PixelsOf(look.Idle.Frames[0]).Max(pixel => pixel.y) + 1), $"{name} stays readable");
+            }
+        }
+
+        /// <summary>
+        /// The middle gray of each patch in its color, against the color of a ford of that look: its tone with each pixel of the bed's
+        /// picture through it, mixed as the shader does. That the shallows have this tone: WaterShaderTests.
+        /// </summary>
+        [Test]
+        public void ShippedWaters_PatchInTheColorOfTheirShallows()
+        {
+            var config = new ShippedPresentation().LoadConfig();
+            var surface = new WaterSurface(config, new WaterCells(), null!, new ViewDestroyer());
+            var bed = PictureAt(AssetDatabase.GetAssetPath(config.WaterMaterial.GetTexture("_BedTex"))).GetPixels();
+            AssertNear(config.BedColor, new Color(bed.Average(color => color.r), bed.Average(color => color.g), bed.Average(color => color.b)), 1f, "BedColor");
+            var looks = AssetDatabase.FindAssets("t:WaterLook", new[] { "Assets/_Pit/Content" }).Select(id => AssetDatabase.LoadAssetAtPath<WaterLook>(AssetDatabase.GUIDToAssetPath(id))).ToList();
+            Assert.That(looks, Is.Not.Empty, "precondition");
+            foreach (var look in looks)
+            {
+                var ford = MedianOf(bed.Select(color => Mixed(look.Tones[config.ShallowTone], color, look.Clearness)).ToList());
+                foreach (string sheet in new[] { "water_feet", "water_feet_small", "water_feet_wide" })
+                {
+                    var gray = MedianOf(PictureAt(PathOf(sheet)).GetPixels().Where(color => color.a == 1f).ToList());
+                    // The next tone is 5 steps away or more.
+                    AssertNear(surface.ColorOfShallows(look) / config.WadeGray * gray, ford, 4f, $"{sheet} in {look.name}");
+                }
+            }
+        }
+
+        /// <summary>The bodies, humans with the boots, the cloak and the clothes on their legs too; what a hand holds may hang into the water.</summary>
+        private List<(string Name, BodyLook Look, List<Sprite> Worn)> Bodies()
+        {
+            var assets = new ShippedContent().LoadCatalog().Assets;
+            var bodies = new List<(string, BodyLook, List<Sprite>)>();
+            foreach (var enemy in assets.OfType<EnemyAsset>())
+            {
+                bodies.Add((enemy.name, enemy.Look, enemy.Look.Idle.Frames.Concat(enemy.Look.Walk.Frames).ToList()));
+            }
+
+            var gear = assets.OfType<ItemAsset>().Where(item => item.Equipment is EquipmentType.Boots or EquipmentType.Cloak).Select(item => item.Look.Worn).Where(worn => !worn.IsEmpty).ToList();
+            Assert.That(gear, Is.Not.Empty, "precondition: boots and cloaks");
+            foreach (var character in assets.OfType<ClassAsset>())
+            {
+                var look = character.Look;
+                bodies.Add((character.name, look, look.Idle.Frames.Concat(look.Walk.Frames).Concat(gear.SelectMany(worn => worn.Idle.Frames.Concat(worn.Walk.Frames))).ToList()));
+            }
+
+            Assert.That(bodies, Has.Count.GreaterThan(5), "precondition");
+            return bodies;
+        }
+
+        /// <summary>What a sprite draws, in art pixels from its pivot (up and to the right), as its picture's file has it.</summary>
+        private HashSet<Vector2Int> PixelsOf(Sprite sprite)
+        {
+            if (_pixels.TryGetValue(sprite, out var pixels))
+            {
+                return pixels;
+            }
+
+            var picture = PictureAt(AssetDatabase.GetAssetPath(sprite));
+            pixels = new HashSet<Vector2Int>();
+            var frame = sprite.rect;
+            var colors = picture.GetPixels((int)frame.x, (int)frame.y, (int)frame.width, (int)frame.height);
+            float scale = _artPixelsPerUnit / sprite.pixelsPerUnit;
+            for (int i = 0; i < colors.Length; i++)
+            {
+                if (colors[i].a > 0f)
+                {
+                    int width = (int)frame.width;
+                    pixels.Add(new Vector2Int(Mathf.FloorToInt((i % width + 0.5f - sprite.pivot.x) * scale), Mathf.FloorToInt((i / width + 0.5f - sprite.pivot.y) * scale)));
+                }
+            }
+
+            _pixels.Add(sprite, pixels);
+            return pixels;
+        }
+
+        /// <summary>A picture as its file has it, readable.</summary>
+        private Texture2D PictureAt(string path)
+        {
+            if (!_pictures.TryGetValue(path, out var picture))
+            {
+                picture = new Texture2D(2, 2);
+                _pictures.Add(path, picture);
+                Assert.That(picture.LoadImage(File.ReadAllBytes(path)), Is.True, path);
+            }
+
+            return picture;
+        }
+
+        /// <summary>The middle one of each channel.</summary>
+        private Color MedianOf(IReadOnlyCollection<Color> colors)
+        {
+            int middle = colors.Count / 2;
+            return new Color(colors.Select(color => color.r).OrderBy(value => value).ElementAt(middle), colors.Select(color => color.g).OrderBy(value => value).ElementAt(middle), colors.Select(color => color.b).OrderBy(value => value).ElementAt(middle));
+        }
+
+        /// <summary>Water.shader's mix of the bed into the water: in roots of the linear colors.</summary>
+        private Color Mixed(Color water, Color bed, float clear)
+        {
+            return new Color(MixedChannel(water.r, bed.r, clear), MixedChannel(water.g, bed.g, clear), MixedChannel(water.b, bed.b, clear));
+        }
+
+        private float MixedChannel(float water, float bed, float clear)
+        {
+            float root = Mathf.Lerp(Mathf.Sqrt(Mathf.GammaToLinearSpace(water)), Mathf.Sqrt(Mathf.GammaToLinearSpace(bed)), clear);
+            return Mathf.LinearToGammaSpace(root * root);
+        }
+
+        private void AssertNear(Color color, Color wanted, float steps, string message)
+        {
+            Assert.That(new[] { color.r, color.g, color.b }, Is.EqualTo(new[] { wanted.r, wanted.g, wanted.b }).Within(steps * Step), message);
+        }
+
+        private JObject Manifest()
+        {
+            return JObject.Parse(File.ReadAllText(Folder + "/water.manifest.json"));
+        }
+
+        /// <summary>In the sheet's order: from left to right.</summary>
+        private Sprite[] Sprites(string sheet)
+        {
+            return AssetDatabase.LoadAllAssetsAtPath(PathOf(sheet)).OfType<Sprite>().OrderBy(sprite => sprite.rect.x).ToArray();
+        }
+
+        private string PathOf(string sheet)
+        {
+            return $"{Folder}/{sheet}.png";
+        }
+    }
+}

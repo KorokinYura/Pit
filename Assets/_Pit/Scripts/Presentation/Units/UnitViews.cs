@@ -441,6 +441,7 @@ namespace Pit.Presentation.Units
             view.Previous = isJump ? position : view.Current;
             view.Current = position;
             view.Tick = tick;
+            view.StepTicks = ticks;
             return axes.ToView((view.Current - view.Previous) / ticks);
         }
 

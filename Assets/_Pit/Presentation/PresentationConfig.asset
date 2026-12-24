@@ -63,6 +63,8 @@ MonoBehaviour:
   PlantMaterial: {fileID: 2100000, guid: ba9491a2ab578334da6ceb7dfd44f15f, type: 2}
   TuftOrder: 7
   WaterMaterial: {fileID: 2100000, guid: e0028af91e3019645bd82fed948bf60e, type: 2}
+  BedColor: {r: 0.5559374, g: 0.48646787, b: 0.33618155, a: 1}
+  ShallowTone: 3
   WaterOrder: 8
   FlatOrder: 9
   WaterEdge:
@@ -79,6 +81,85 @@ MonoBehaviour:
     Chance: 0.1
     Seconds: 2.4
     Reach: 30
+  Wade:
+    Patch:
+      Frames:
+      - {fileID: -6299381797677890690, guid: 7e1258d507748ea499e3d40fd47510fe, type: 3}
+      - {fileID: -5464464269770088205, guid: 7e1258d507748ea499e3d40fd47510fe, type: 3}
+      - {fileID: 2317803677214065172, guid: 7e1258d507748ea499e3d40fd47510fe, type: 3}
+      - {fileID: 6511544015564105675, guid: 7e1258d507748ea499e3d40fd47510fe, type: 3}
+      FramesPerSecond: 8
+    Ring:
+      Frames:
+      - {fileID: -526585718487740829, guid: b0b3284b3dadda540a17e412feefe45b, type: 3}
+      - {fileID: 1144799626, guid: b0b3284b3dadda540a17e412feefe45b, type: 3}
+      - {fileID: -497752522, guid: b0b3284b3dadda540a17e412feefe45b, type: 3}
+      - {fileID: 1214427792, guid: b0b3284b3dadda540a17e412feefe45b, type: 3}
+      FramesPerSecond: 8
+  SmallWade:
+    Patch:
+      Frames:
+      - {fileID: -7602767201909255510, guid: 3bda51f465128fd498eb69699cb4f0d1, type: 3}
+      - {fileID: -8276345664582366017, guid: 3bda51f465128fd498eb69699cb4f0d1, type: 3}
+      - {fileID: -2380335478672679735, guid: 3bda51f465128fd498eb69699cb4f0d1, type: 3}
+      - {fileID: 1296093731, guid: 3bda51f465128fd498eb69699cb4f0d1, type: 3}
+      FramesPerSecond: 8
+    Ring:
+      Frames:
+      - {fileID: -5000793055658938233, guid: cab79ec5ff89a124384ba412bd1eacfb, type: 3}
+      - {fileID: 70610278, guid: cab79ec5ff89a124384ba412bd1eacfb, type: 3}
+      - {fileID: -1997566519, guid: cab79ec5ff89a124384ba412bd1eacfb, type: 3}
+      - {fileID: 207747892, guid: cab79ec5ff89a124384ba412bd1eacfb, type: 3}
+      FramesPerSecond: 8
+  WideWade:
+    Patch:
+      Frames:
+      - {fileID: -2728895149031556489, guid: 4001af08eef951748936449bd5942847, type: 3}
+      - {fileID: -8145032879905876259, guid: 4001af08eef951748936449bd5942847, type: 3}
+      - {fileID: 4128442346645579572, guid: 4001af08eef951748936449bd5942847, type: 3}
+      - {fileID: 6908304892142493253, guid: 4001af08eef951748936449bd5942847, type: 3}
+      FramesPerSecond: 8
+    Ring:
+      Frames:
+      - {fileID: 4991105804251476934, guid: 630a1b55a5a226c4cb204e2bbaab85eb, type: 3}
+      - {fileID: -983827099, guid: 630a1b55a5a226c4cb204e2bbaab85eb, type: 3}
+      - {fileID: 956169293, guid: 630a1b55a5a226c4cb204e2bbaab85eb, type: 3}
+      - {fileID: -407603328, guid: 630a1b55a5a226c4cb204e2bbaab85eb, type: 3}
+      FramesPerSecond: 8
+  WideWadeFrom: 0.3125
+  Splash:
+    Frames:
+    - {fileID: 6290210850092643991, guid: b71b0683a6b66c84a8165cb5566d7522, type: 3}
+    - {fileID: 4806515908745412519, guid: b71b0683a6b66c84a8165cb5566d7522, type: 3}
+    - {fileID: -7075843417369699702, guid: b71b0683a6b66c84a8165cb5566d7522, type: 3}
+    - {fileID: -3587638100287170247, guid: b71b0683a6b66c84a8165cb5566d7522, type: 3}
+    - {fileID: 6634899384848092612, guid: b71b0683a6b66c84a8165cb5566d7522, type: 3}
+    - {fileID: 296954558982267417, guid: b71b0683a6b66c84a8165cb5566d7522, type: 3}
+    - {fileID: -92164784, guid: b71b0683a6b66c84a8165cb5566d7522, type: 3}
+    - {fileID: 290331061, guid: b71b0683a6b66c84a8165cb5566d7522, type: 3}
+    - {fileID: -980585151, guid: b71b0683a6b66c84a8165cb5566d7522, type: 3}
+    - {fileID: -1876733856, guid: b71b0683a6b66c84a8165cb5566d7522, type: 3}
+    - {fileID: -753498569, guid: b71b0683a6b66c84a8165cb5566d7522, type: 3}
+    - {fileID: 1615858605, guid: b71b0683a6b66c84a8165cb5566d7522, type: 3}
+    FramesPerSecond: 20
+  SmallSplash:
+    Frames:
+    - {fileID: -7815896075374834870, guid: a38fdcfd8e128244f84a1f4403ec7598, type: 3}
+    - {fileID: 4328858606864434694, guid: a38fdcfd8e128244f84a1f4403ec7598, type: 3}
+    - {fileID: 8963808365848219717, guid: a38fdcfd8e128244f84a1f4403ec7598, type: 3}
+    - {fileID: -6663517591909630763, guid: a38fdcfd8e128244f84a1f4403ec7598, type: 3}
+    - {fileID: 8550166075217295680, guid: a38fdcfd8e128244f84a1f4403ec7598, type: 3}
+    - {fileID: 659538658, guid: a38fdcfd8e128244f84a1f4403ec7598, type: 3}
+    - {fileID: -407223633, guid: a38fdcfd8e128244f84a1f4403ec7598, type: 3}
+    - {fileID: 336970088, guid: a38fdcfd8e128244f84a1f4403ec7598, type: 3}
+    - {fileID: 1338112196, guid: a38fdcfd8e128244f84a1f4403ec7598, type: 3}
+    FramesPerSecond: 20
+  WadeGray: 0.9098039
+  WadeCover: 0.85
+  WadeReturnSeconds: 0.3
+  SplashStride: 0.7
+  SplashAside: 0.0625
+  SplashMax: 60
   LightWindStrength: 0.42
   LightGustSpeed: 0.63
   StrongWindStrength: 1
@@ -105,12 +186,12 @@ MonoBehaviour:
     PatchNoise: 0.15
     OwnNoise: 0.1
     EdgeHeight: 0.62
+  HighGrassShare: 0.9
   SownEdge:
     Reach: 0.75
     PatchNoise: 0.08
     OwnNoise: 0.04
     EdgeHeight: 0.85
-  HighGrassShare: 0.9
   GrassBesideHigh: 1.1
   GrassPressSpeed: 14
   GrassHoldSeconds: 0.15

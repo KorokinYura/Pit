@@ -46,7 +46,7 @@ namespace Pit.Presentation.Map
                     int at = (index * CellTexels + texel.y) * Width * CellTexels + x * CellTexels + texel.x;
                     Texels[at] = isDry ? default : new WaterTexel
                     {
-                        Water = ToByte(Frayed(ShareAt(place, Edge.Reach, WaterCellKind.Deep), place)),
+                        Water = ToByte(Frayed(ShareAt(place, Edge.Reach, WaterCellKind.Covered), place)),
                         Shallow = isByShallow ? ToByte(ShareAt(place, Edge.ShallowReach, WaterCellKind.Shallow)) : (byte)0,
                     };
                 }

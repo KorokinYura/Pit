@@ -38,6 +38,9 @@ namespace Pit.Presentation.Map
         /// <inheritdoc cref="Start"/>
         internal int2 Size { get; private set; }
 
+        /// <summary>Whether any cell of the drawn map is waded through.</summary>
+        internal bool HasShallow { get; private set; }
+
         /// <summary>
         /// Looks for the waters of a drawn map's Ground in place of those of the map before; false when it has none. The ground is
         /// left as it is (<see cref="PutUnders"/>). A water tile that lacks a look or an <see cref="MapTile.Under"/> that doesn't blend stays as
@@ -106,6 +109,18 @@ namespace Pit.Presentation.Map
             return true;
         }
 
+        /// <summary>Whether something lies over the water of a cell of the drawn map, a bridge or a jetty.</summary>
+        internal bool IsCovered(int2 cell)
+        {
+            return IsInside(cell) && _kinds[IndexOf(cell)] == WaterCellKind.Covered;
+        }
+
+        /// <summary>The number of the water a cell of the drawn map belongs to, as its own or its bank's, as <see cref="CopyNumbers"/>; 0 off the map.</summary>
+        internal int NumberAt(int2 cell)
+        {
+            return IsInside(cell) ? _numbers[IndexOf(cell)] : 0;
+        }
+
         /// <summary>Forgets the waters: no map is drawn.</summary>
         internal void Clear()
         {
@@ -113,6 +128,7 @@ namespace Pit.Presentation.Map
             _found.Clear();
             Start = default;
             Size = default;
+            HasShallow = false;
         }
 
         /// <summary>Whether any of the few different tiles of the Ground is water: a dry map's cells are never gone over.</summary>
@@ -145,6 +161,7 @@ namespace Pit.Presentation.Map
                 {
                     last = tiles[i];
                     lastKind = KindOf(last);
+                    HasShallow |= lastKind == WaterCellKind.Shallow;
                 }
 
                 _kinds[i] = lastKind;
@@ -170,7 +187,12 @@ namespace Pit.Presentation.Map
                 return WaterCellKind.Dry;
             }
 
-            return tile.Water == WaterDepth.Shallow ? WaterCellKind.Shallow : WaterCellKind.Deep;
+            return tile.Water switch
+            {
+                WaterDepth.Shallow => WaterCellKind.Shallow,
+                WaterDepth.Covered => WaterCellKind.Covered,
+                _ => WaterCellKind.Deep,
+            };
         }
 
         /// <summary>Says once a map what is wrong with a tile.</summary>

@@ -98,8 +98,8 @@ namespace Pit.Presentation.Map
 
             foreach (var picture in _pictures)
             {
-                // Never read again: only the graphics card keeps it.
-                picture.Apply(false, true);
+                // Still read: where water is drawn (IsDrawnAt).
+                picture.Apply(false, false);
             }
         }
 
@@ -109,6 +109,36 @@ namespace Pit.Presentation.Map
         public bool TryGetShallow(int2 cell, out WaterLook look)
         {
             return _cells.TryGetShallow(cell, out look);
+        }
+
+        /// <summary>The same of a place, local to the location: the one rule for whatever is drawn at feet, by where they are drawn.</summary>
+        public bool TryGetShallow(float2 place, out WaterLook look)
+        {
+            return TryGetShallow((int2)math.floor(place), out look);
+        }
+
+        /// <summary>
+        /// Whether water is drawn at a place, local to the location, in the picture the shader has: a cell of water at the shore is
+        /// partly land, and under the far shore stands the bank; nor under a deck. Without the finest noise, a pixel or two; never before
+        /// <see cref="Finish"/>. Allocates nothing.
+        /// </summary>
+        public bool IsDrawnAt(float2 place)
+        {
+            // Straight up the screen both axes go on alike.
+            float bank = _config.WaterEdge.BankHeight * 0.5f / PlaceClumps.CellAbove;
+            return !_kinds.IsCreated && !_cells.IsCovered((int2)math.floor(place)) && IsWet(place) && IsWet(place + bank);
+        }
+
+        /// <summary>Whether the drawn map has shallows at all.</summary>
+        public bool HasShallow => _cells.HasShallow;
+
+        /// <summary>
+        /// The color a look's shallows have for the most part, as Water.shader draws them: their tone with the bed through it, as far as
+        /// the look is clear. For what is drawn over them and must not stand out.
+        /// </summary>
+        public Color ColorOfShallows(WaterLook look)
+        {
+            return Color.Lerp(look.Tones[_config.ShallowTone], _config.BedColor, look.Clearness);
         }
 
         /// <summary>Destroys the drawn map's meshes and pictures and gives the materials back; the objects go with the map.</summary>
@@ -141,6 +171,20 @@ namespace Pit.Presentation.Map
             _pictures.Clear();
             _materials.Clear();
             _cells.Clear();
+        }
+
+        /// <summary>By the baked share of water at a place, as the shader takes it.</summary>
+        private bool IsWet(float2 place)
+        {
+            int number = _cells.NumberAt((int2)math.floor(place));
+            if (number == 0)
+            {
+                return false;
+            }
+
+            var picture = _pictures[number - 1];
+            var texel = (int2)math.floor((place - _cells.Waters[number - 1].First) * BakeWater.CellTexels);
+            return picture.GetPixelData<WaterTexel>(0)[texel.y * picture.width + texel.x].Water > byte.MaxValue / 2;
         }
 
         private bool Find(GroundTiles ground)

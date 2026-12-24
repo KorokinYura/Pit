@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation.Hits;
+using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -106,6 +107,27 @@ namespace Pit.Tests.Presentation
             AssertAt(SingleBlood(), struck);
             AssertAt(Single(_clips.Dust), feet);
             Assert.That(_effects.ActiveCount, Is.EqualTo(4), "and the trail");
+        }
+
+        /// <summary>Water doesn't dust, by where the one who is hit is drawn; all the rest of the hit is as ashore.</summary>
+        [Test]
+        public void HitInTheShallows_BloodWithoutDust([Values] bool isCritical)
+        {
+            using var maps = new TestMaps();
+            var map = maps.Create(new int2(20, 20));
+            // The rat's cell alone; the hero stands ashore.
+            maps.Paint(map.Ground, (int2)math.floor(_ratPlace), maps.CreateWaterTile("shallow_tile", WaterDepth.Shallow, maps.CreateWaterLook("marsh"), maps.GroundTile));
+            var ground = new GroundTiles();
+            ground.Read(map.Ground);
+            _rig.Waters.Draw(map, ground);
+            _rig.Waters.Finish();
+
+            Hit(_rat, _hero, isCritical: isCritical);
+            Assert.That(Shown(_clips.Dust), Is.Empty);
+            Assert.That(_effects.ActiveCount, Is.EqualTo(3), "the trail, the star and the blood");
+
+            Hit(_hero, _rat);
+            AssertAt(Single(_clips.Dust), FeetOf(_hero));
         }
 
         [Test]
@@ -975,7 +997,7 @@ namespace Pit.Tests.Presentation
 
         private HitEffects CreateEffects()
         {
-            return new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, _rig.Assets, _frame.Projection, _rig.Scene, _rig.Config, _rig.Destroyer);
+            return new HitEffects(_frame.Events, _frame.Watched, _frame.Units, new HitWays(_frame.Units, _frame.Projection), _rig.Looks, _rig.Assets, _frame.Projection, _rig.Waters, _rig.Scene, _rig.Config, _rig.Destroyer);
         }
 
         /// <summary>The config's clips are read when the effects are made.</summary>

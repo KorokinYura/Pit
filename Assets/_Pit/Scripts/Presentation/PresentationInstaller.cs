@@ -118,6 +118,9 @@ namespace Pit.Presentation
             builder.Register<PointerBlockers>(Lifetime.Singleton).AsSelf().As<IPointerOverUi>();
             builder.Register<WorldPointer>(Lifetime.Singleton);
             builder.Register<HubWalkers>(Lifetime.Singleton);
+            // Who is on its feet, for the grass and the water under them.
+            builder.Register<Standers>(Lifetime.Singleton);
+            builder.Register<WaterSteps>(Lifetime.Singleton);
             builder.Register<GrassPressers>(Lifetime.Singleton);
             builder.Register<GrassPress>(Lifetime.Singleton);
             builder.Register<HubPointer>(Lifetime.Singleton);

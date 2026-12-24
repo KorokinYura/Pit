@@ -1712,7 +1712,7 @@ namespace Pit.Tests.Performance
             var projection = new IsoProjection(rig.Scene);
             using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
             using var ownedBodies = bodies;
-            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Scene, rig.Config, rig.Destroyer);
+            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Waters, rig.Scene, rig.Config, rig.Destroyer);
 
             var frameMs = new List<double>();
             var tickFrameMs = new List<double>();
@@ -1842,7 +1842,7 @@ namespace Pit.Tests.Performance
             var projection = new IsoProjection(rig.Scene);
             using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
             using var ownedBodies = bodies;
-            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Scene, rig.Config, rig.Destroyer);
+            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Waters, rig.Scene, rig.Config, rig.Destroyer);
 
             var frameMs = new List<double>();
             var tickFrameMs = new List<double>();
@@ -1974,8 +1974,8 @@ namespace Pit.Tests.Performance
             var projection = new IsoProjection(rig.Scene);
             using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
             using var ownedBodies = bodies;
-            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Scene, rig.Config, rig.Destroyer);
-            var trails = new MoveTrails(sim.World, watched, clock, views, projection, effects, rig.Config);
+            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Waters, rig.Scene, rig.Config, rig.Destroyer);
+            var trails = new MoveTrails(sim.World, watched, clock, views, projection, effects, rig.Waters, rig.Config);
 
             var frameMs = new List<double>();
             var tickFrameMs = new List<double>();

@@ -135,7 +135,7 @@ TextureImporter:
         width: 25
         height: 26
       alignment: 9
-      pivot: {x: 0.48, y: 0.30769232}
+      pivot: {x: 0.48, y: 0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -157,7 +157,7 @@ TextureImporter:
         width: 25
         height: 26
       alignment: 9
-      pivot: {x: 0.48, y: 0.30769232}
+      pivot: {x: 0.48, y: 0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -179,7 +179,7 @@ TextureImporter:
         width: 25
         height: 26
       alignment: 9
-      pivot: {x: 0.48, y: 0.30769232}
+      pivot: {x: 0.48, y: 0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -201,7 +201,7 @@ TextureImporter:
         width: 25
         height: 26
       alignment: 9
-      pivot: {x: 0.48, y: 0.30769232}
+      pivot: {x: 0.48, y: 0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -223,7 +223,7 @@ TextureImporter:
         width: 25
         height: 26
       alignment: 9
-      pivot: {x: 0.48, y: 0.30769232}
+      pivot: {x: 0.48, y: 0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -245,7 +245,7 @@ TextureImporter:
         width: 25
         height: 26
       alignment: 9
-      pivot: {x: 0.48, y: 0.30769232}
+      pivot: {x: 0.48, y: 0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -267,7 +267,7 @@ TextureImporter:
         width: 25
         height: 26
       alignment: 9
-      pivot: {x: 0.48, y: 0.30769232}
+      pivot: {x: 0.48, y: 0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -289,7 +289,7 @@ TextureImporter:
         width: 25
         height: 26
       alignment: 9
-      pivot: {x: 0.48, y: 0.30769232}
+      pivot: {x: 0.48, y: 0.23076923}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -298,6 +298,28 @@ TextureImporter:
       bones: []
       spriteID: f1ea1d5a5f936bc418aba32db805fa4d
       internalID: 336970088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: water_splash_small_8
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 0
+        width: 25
+        height: 26
+      alignment: 9
+      pivot: {x: 0.48, y: 0.23076923}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 708b2471c9c69694ba0a7dd543c3dda0
+      internalID: 1338112196
       vertices: []
       indices: 
       edges: []
@@ -324,6 +346,7 @@ TextureImporter:
       water_splash_small_5: 659538658
       water_splash_small_6: -407223633
       water_splash_small_7: 336970088
+      water_splash_small_8: 1338112196
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

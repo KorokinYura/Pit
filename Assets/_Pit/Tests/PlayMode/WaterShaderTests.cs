@@ -90,6 +90,25 @@ namespace Pit.Tests.PlayMode
             Assert.That(ShareChanged(Photograph(WaterDepth.Deep, murky), Photograph(WaterDepth.Deep, clear)), Is.Zero, "in the deep");
         }
 
+        /// <summary>What <see cref="WaterSurface.ColorOfShallows"/> says is what most of a ford has: whoever wades is covered with it.</summary>
+        [UnityTest]
+        public IEnumerator Shallows_HaveTheColorTheySay()
+        {
+            yield return StandAlone();
+            var look = CreateLook();
+            look.Clearness = 0.38f;
+            var light = Photograph(WaterDepth.Deep, CreateWhiteLook());
+            var drawn = Photograph(WaterDepth.Shallow, look);
+
+            var colors = Interior(drawn).Select(pixel => Unlit(drawn.Pixels[pixel], light.Pixels[pixel]).gamma).ToList();
+            var middle = new Color(Middle(colors.Select(color => color.r)), Middle(colors.Select(color => color.g)), Middle(colors.Select(color => color.b)));
+            var said = _surface!.ColorOfShallows(look);
+
+            TestContext.WriteLine($"drawn {middle}, said {said}");
+            // Half of what the next tone would change (0.06).
+            Assert.That(_tiles.IsNear(middle, said, 0.03f), Is.True, $"drawn {middle}, said {said}");
+        }
+
         /// <summary>Opaque inside, nothing beyond the cells beside it, and the far shore has a bank of earth that the near one hides.</summary>
         [UnityTest]
         public IEnumerator Pond_OpaqueInside_NothingBeyondItsBank()
@@ -352,6 +371,12 @@ namespace Pit.Tests.PlayMode
             }
 
             return rows;
+        }
+
+        private float Middle(IEnumerable<float> values)
+        {
+            var sorted = values.OrderBy(value => value).ToList();
+            return sorted[sorted.Count / 2];
         }
 
         private Color Unlit(Color color, Color light)

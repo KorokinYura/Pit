@@ -9,8 +9,10 @@ namespace Pit.Presentation.Map
         /// <summary>Dry ground that touches water, also at a corner: the shore may fray into it, and the bank lies there.</summary>
         Bank = 10,
 
-        /// <summary>Deep water, also under a bridge or a jetty.</summary>
-        Deep = 20,
+        /// <summary>Water under a bridge or a jetty: planks are seen there.</summary>
+        Covered = 20,
+
+        Deep = 25,
 
         Shallow = 30,
     }

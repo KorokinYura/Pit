@@ -232,6 +232,8 @@ namespace Pit.Tests.Presentation
             Draw(map);
 
             Assert.That(_surface.TryGetShallow(new int2(5, 5), out var look), Is.True);
+            Assert.That(_surface.HasShallow, Is.True);
+            Assert.That((_surface.TryGetShallow(new float2(5f, 5.9f), out _), _surface.TryGetShallow(new float2(4.9f, 5.9f), out _)), Is.EqualTo((true, false)), "a place is in the cell it lies in");
             Assert.That(look, Is.SameAs(_marsh));
             foreach (var cell in new[] { new int2(4, 4), new int2(6, 6), new int2(3, 5), new int2(0, 0), new int2(-1, 5), new int2(16, 5) })
             {
@@ -240,7 +242,58 @@ namespace Pit.Tests.Presentation
 
             Assert.That(() => { _surface.TryGetShallow(new int2(5, 5), out _); }, Is.Not.AllocatingGCMemory());
             _surface.Clear();
-            Assert.That(_surface.TryGetShallow(new int2(5, 5), out _), Is.False, "no map is drawn");
+            Assert.That((_surface.TryGetShallow(new int2(5, 5), out _), _surface.HasShallow), Is.EqualTo((false, false)), "no map is drawn");
+        }
+
+        /// <summary>Under the far shore the bank hides as much of the water as it is high; at the near one nothing does.</summary>
+        [Test]
+        public void IsDrawnAt_InTheWater_NotOnTheBank()
+        {
+            var map = _maps.Create(_size);
+            Fill(map, _deep, new int2(4, 4), new int2(11, 11));
+            _maps.Paint(map.Ground, new int2(7, 9), _covered);
+            _ground.Read(map.Ground);
+            _surface.Draw(map, _ground);
+            Assert.That(_surface.IsDrawnAt(new float2(8f, 8f)), Is.False, "not before the picture is ready");
+            _surface.Finish();
+
+            Assert.That(_surface.IsDrawnAt(new float2(8f, 8f)), Is.True);
+            Assert.That((_surface.IsDrawnAt(new float2(7.5f, 9.5f)), _surface.IsDrawnAt(new float2(7.5f, 8.5f))), Is.EqualTo((false, true)), "planks lie over a covered cell, not over the one below it");
+            Assert.That(_surface.IsDrawnAt(new float2(14.5f, 8f)), Is.False, "ashore");
+            Assert.That(_surface.IsDrawnAt(new float2(-5f, 8f)), Is.False, "off the map");
+            float withBank = FarEnd();
+            _config.WaterEdge.BankHeight = 0f;
+            float bank = new ShippedPresentation().LoadConfig().WaterEdge.BankHeight;
+            Assert.That(FarEnd() - withBank, Is.EqualTo(bank * 0.5f / PlaceClumps.CellAbove).Within(0.1f));
+
+            _surface.Clear();
+            Assert.That(_surface.IsDrawnAt(new float2(8f, 8f)), Is.False, "no map is drawn");
+
+            // Where the water ends straight up the screen from its middle.
+            float FarEnd()
+            {
+                float end = 8f;
+                while (end < _size.x && _surface.IsDrawnAt(new float2(end, end)))
+                {
+                    end += 0.02f;
+                }
+
+                return end;
+            }
+        }
+
+        /// <summary>The look's tone for them with the bed through it; what the shader draws: WaterShaderTests.</summary>
+        [Test]
+        public void ColorOfShallows_ToneAndBed()
+        {
+            _config.ShallowTone = 3;
+            _config.BedColor = new Color(0.5f, 0.6f, 0.1f);
+            _marsh.Tones[3] = new Color(0f, 0.3f, 0.6f);
+            _marsh.Clearness = 0.4f;
+
+            var color = _surface.ColorOfShallows(_marsh);
+
+            Assert.That(Vector4.Distance(color, new Color(0.2f, 0.42f, 0.4f, 1f)), Is.LessThan(1e-5f));
         }
 
         /// <summary>A water tile without a look, without an Under, or whose Under blends stays as painted; one warning for each tile.</summary>

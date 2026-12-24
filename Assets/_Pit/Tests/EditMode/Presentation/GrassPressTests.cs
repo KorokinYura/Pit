@@ -43,6 +43,7 @@ namespace Pit.Tests.Presentation
         private PresentationFrame _frame = null!;
         private LootViews _loot = null!;
         private HubWalkers _walkers = null!;
+        private Standers _standers = null!;
         private GrassPress _press = null!;
         private Entity _hero;
         private Entity _other;
@@ -62,7 +63,8 @@ namespace Pit.Tests.Presentation
             _frame = new PresentationFrame(_sim, _rig);
             _loot = new LootViews(_sim.World, _frame.Watched, _frame.Projection, new LootViewFactory(_rig.Scene, _rig.Config), _rig.Assets, _rig.Destroyer);
             _walkers = _rig.CreateHubWalkers(_sim, _frame.Watched, _frame.Map, _rig.CreateRoster(_sim, _frame.Clock), _frame.Projection);
-            var pressers = new GrassPressers(_frame.Units, _frame.Bodies, _loot, _walkers, new SpriteFigures(), _rig.Config);
+            _standers = _rig.CreateStanders(_frame.Units, _walkers);
+            var pressers = new GrassPressers(_standers, _frame.Units, _frame.Bodies, _loot, new SpriteFigures(), _rig.Config);
             _press = new GrassPress(_rig.Config, _rig.Scene, _frame.Watched, _frame.Clock, _rig.Meadows, pressers);
             _hero = _sim.Hire("hero", "warrior");
             _other = _sim.Hire("b", "warrior");
@@ -248,12 +250,11 @@ namespace Pit.Tests.Presentation
         {
             using var stage = new VillageStage();
             stage.ShowHub();
-            using var loot = CreateLoot(stage);
-            var pressers = CreatePressers(stage, loot);
+            var standers = stage.Rig.CreateStanders(stage.Frame.Units, stage.Walkers);
             var villager = stage.Walkers.Walkers.First(walker => walker.IsVillager);
             var character = new Walker(new Entity { Index = villager.Index, Version = 1 }, null, villager.Index, villager.View);
 
-            Assert.That(pressers.KeyOf(character), Is.Not.EqualTo(pressers.KeyOf(villager)));
+            Assert.That(standers.KeyOf(character), Is.Not.EqualTo(standers.KeyOf(villager)));
         }
 
         [Test]
@@ -411,7 +412,7 @@ namespace Pit.Tests.Presentation
         {
             var config = new ShippedPresentation().LoadConfig();
             var figures = new SpriteFigures();
-            var pressers = new GrassPressers(_frame.Units, _frame.Bodies, _loot, _walkers, figures, config);
+            var pressers = new GrassPressers(new Standers(_frame.Units, _walkers, figures, config), _frame.Units, _frame.Bodies, _loot, figures, config);
             float most = BinStamps.MostReach / config.ArtPixelsPerUnit;
             var looks = _rig.Catalog.Assets.OfType<EnemyAsset>().Select(enemy => enemy.Look).Append(_rig.Assets.Appearance!.MaleBody).Append(_rig.Assets.Appearance!.FemaleBody);
             foreach (var look in looks)
@@ -450,6 +451,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "precondition: a corpse");
             int steps = _press.Steps;
 
+            Assert.That(() => _standers.Sync(), Is.Not.AllocatingGCMemory());
             Assert.That(() => _press.Sync(0.016f), Is.Not.AllocatingGCMemory());
             Assert.That(_press.Steps, Is.EqualTo(steps + 1), "precondition: it worked");
         }
@@ -475,9 +477,12 @@ namespace Pit.Tests.Presentation
             return new LootViews(stage.Sim.World, stage.Watched, stage.Frame.Projection, new LootViewFactory(stage.Rig.Scene, stage.Rig.Config), stage.Rig.Assets, stage.Rig.Destroyer);
         }
 
+        /// <summary>For the walkers as they are drawn now.</summary>
         private GrassPressers CreatePressers(VillageStage stage, LootViews loot)
         {
-            return new GrassPressers(stage.Frame.Units, stage.Frame.Bodies, loot, stage.Walkers, new SpriteFigures(), stage.Rig.Config);
+            var standers = stage.Rig.CreateStanders(stage.Frame.Units, stage.Walkers);
+            standers.Sync();
+            return new GrassPressers(standers, stage.Frame.Units, stage.Frame.Bodies, loot, new SpriteFigures(), stage.Rig.Config);
         }
 
         private void AssertOnlyUnitsPress()
@@ -521,6 +526,7 @@ namespace Pit.Tests.Presentation
             _frame.Events.Sync();
             _frame.Sync(_now);
             _loot.Sync();
+            _standers.Sync();
             _press.Sync(seconds);
         }
 
