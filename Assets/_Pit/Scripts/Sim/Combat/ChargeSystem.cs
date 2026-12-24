@@ -90,7 +90,7 @@ namespace Pit.Sim.Combat
                     }
                 }
 
-                var collider = library.GetUnitSphere(step.Radii[unit].Value, teams[unit].Value, onlyWalls: !isOver);
+                var collider = library.GetUnitSphere(step.Radii[unit].Value, teams[unit].Value, passesUnits: !isOver);
                 if (colliders[unit].Value != collider)
                 {
                     colliders[unit] = new PhysicsCollider { Value = collider };

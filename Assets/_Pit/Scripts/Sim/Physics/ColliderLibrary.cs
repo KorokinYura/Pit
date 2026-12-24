@@ -39,11 +39,11 @@ namespace Pit.Sim.Physics
             _entries = entries;
         }
 
-        /// <param name="onlyWalls">The sphere of a unit on its charge, which passes through other units; walls and deep water stop it.</param>
-        public BlobAssetReference<Collider> GetUnitSphere(float radius, TeamKind team, bool onlyWalls = false)
+        /// <param name="passesUnits">The sphere of a unit on its charge, which passes through other units; walls and deep water stop it.</param>
+        public BlobAssetReference<Collider> GetUnitSphere(float radius, TeamKind team, bool passesUnits = false)
         {
             // Radius in millimeters, times 10, plus one digit: the team's code, 2 more for a sphere that no unit stops.
-            int key = (int)math.round(radius * 1000f) * 10 + (int)team / 10 + (onlyWalls ? 2 : 0);
+            int key = (int)math.round(radius * 1000f) * 10 + (int)team / 10 + (passesUnits ? 2 : 0);
             for (int i = 0; i < _entries.Length; i++)
             {
                 if (_entries[i].Key == key)
@@ -53,7 +53,7 @@ namespace Pit.Sim.Physics
             }
 
             var geometry = new SphereGeometry { Center = float3.zero, Radius = radius };
-            var collider = SphereCollider.Create(geometry, default(CollisionLayers).ForUnit(team, onlyWalls), Frictionless());
+            var collider = SphereCollider.Create(geometry, default(CollisionLayers).ForUnit(team, passesUnits), Frictionless());
             _entries.Add(new ColliderLibraryEntry { Key = key, Collider = collider });
             return collider;
         }

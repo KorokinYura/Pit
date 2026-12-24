@@ -29,11 +29,11 @@ namespace Pit.Sim.Physics
             return new CollisionFilter { BelongsTo = layer, CollidesWith = Units };
         }
 
-        /// <param name="onlyWalls">The body passes through units, and only the layers of <see cref="StopsBodies"/> stop it; queries for its team still find it.</param>
-        public CollisionFilter ForUnit(TeamKind team, bool onlyWalls)
+        /// <param name="passesUnits">The body passes through units, and only the layers of <see cref="StopsBodies"/> stop it; queries for its team still find it.</param>
+        public CollisionFilter ForUnit(TeamKind team, bool passesUnits)
         {
             var layer = team == TeamKind.Players ? Player : Enemy;
-            return new CollisionFilter { BelongsTo = layer, CollidesWith = onlyWalls ? StopsBodies : StopsBodies | Units };
+            return new CollisionFilter { BelongsTo = layer, CollidesWith = passesUnits ? StopsBodies : StopsBodies | Units };
         }
 
         /// <summary>The layer of the units a team fights.</summary>
