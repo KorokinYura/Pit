@@ -86,7 +86,7 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 
 **Eight classes (Plan 07, planned; Yura, 2026-12-24):** [classes.md](classes.md); the plan is written, its first milestone (both archers) detailed.
 
-**State on 2026-12-24:** every plan up to Plan 05 is built, and Plan 06 up to its M7, with picking the body to raise after the skill is pressed, with its outline, aiming at enemies and allies the same way, and walking up to a target or a place out of reach; each system file describes what is built and marks what is planned. Content: four classes (warrior; archer, elemental mage and healer, first versions from Plan 06 M5, M6 and M7), three locations (the hub village, the field with spawn zones, the cellar), five enemies (rat, rat king, wolf, bandit, bandit archer). Built, by plan (details in each plan's file and `docs/plans/roadmap-history.md`):
+**State on 2026-12-24:** every plan up to Plan 06 is built, with picking the body to raise after the skill is pressed, with its outline, aiming at enemies and allies the same way, and walking up to a target or a place out of reach; each system file describes what is built and marks what is planned. Content: four classes (warrior; archer, elemental mage and healer, first versions from Plan 06 M5, M6 and M7), three locations (the hub village, the field with spawn zones, the cellar), five enemies (rat, rat king, wolf, bandit, bandit archer). Built, by plan (details in each plan's file and `docs/plans/roadmap-history.md`):
 
 - Plans 01 and 02: the simulation of the first version (characters, groups, combat, autobattle, items, enhancement, crafting, the stash, the shop, quests, saving).
 - Plan 03, the playable slice: drawing, input, selection, Rejoin, the stress tests and the headless balance report.
@@ -94,6 +94,7 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 - Large maps and spawn zones: damage spread, each character's search distance, group leaders and target modes, bounded pathfinding, the big field with rats, wolves and bandits; the field art pass in the reference style.
 - Death and the new look: the dead stay in their group's location until Rejoin, Recall or a resurrection; each character's appearance; the cloak slot; every unit redrawn from one side; `MaxLayeredCharactersOnScreen` (see character graphics).
 - Plan 05, UI and hub: the bottom and top bars, the group panel and groups window, the character windows, the village with its walkers and its stash, shop, quests, forge and tavern windows, the settings window, the path line, autosave with its messages, the debug panel as a game window; the stash capped at `StashCapacity`.
+- Plan 06, combat mechanics: weapon and armor types, magic attack and defense, armor sets; skill levels, upgrades and exclusive buffs; mana, regeneration and toggles; projectiles and bows; area and several-hit skills, aimed with the mouse; taunt and resurrection; stun, resistance, knockback and the warrior's charge.
 
 Agent tooling (no game rules) is built, its CI on every pull request to `main` too (PR #57).
 
