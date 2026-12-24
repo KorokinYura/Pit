@@ -60,7 +60,7 @@ namespace Pit.Tests.Support
             "water_lake_deep_tile", "water_lake_shallow_tile", "water_lake_covered_tile",
         };
 
-        /// <summary>What grows in deep water, along its shores.</summary>
+        /// <summary>What grows along the shores of deep water, in it and on the land beside it.</summary>
         public IReadOnlyList<string> Reeds { get; } = new[] { "reeds_a_tile", "reeds_b_tile", "reeds_c_tile" };
 
         /// <summary>Lily pads, lying flat on a pond.</summary>

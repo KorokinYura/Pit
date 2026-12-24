@@ -425,14 +425,7 @@ namespace Pit.Tests.AI
             sim.Tick();
             AssertStand(sim, hero, new float2(4.5f, 5.5f));
 
-            for (int tick = 0; tick < 8; tick++)
-            {
-                HoldBesideTheStand(sim, hero);
-                sim.Tick();
-                Assert.That(sim.RejectionReasons(), Is.Empty, $"tick {tick}");
-                Assert.That(OrderOf(sim, hero).HasUse, Is.True, $"tick {tick}");
-            }
-
+            StandBesideTheStand(sim, hero, 8);
             for (int tick = 0; tick < 40 && OrderOf(sim, hero).HasUse; tick++)
             {
                 HoldBesideTheStand(sim, hero);
@@ -440,6 +433,36 @@ namespace Pit.Tests.AI
             }
 
             AssertNamedRefused(sim, hero, Fireball, mana, "No way there.");
+        }
+
+        /// <summary>
+        /// Only ticks in a row count: after a step, or a push that holds it from its way, a walker beside the shore cell's center
+        /// begins its wait anew, though both waits together are longer than one may be.
+        /// </summary>
+        [Test]
+        public void StandsStillBesideTheShoreCell_InterruptedInBetween_KeepsTheUse([Values] bool isPushed)
+        {
+            using var sim = AimWorld(Pond());
+            var hero = ShoreAimer(sim, Fireball);
+            Press(sim, hero, PlaceAim(sim, new float2(8.35f, 5.5f)));
+            sim.Tick();
+            AssertStand(sim, hero, new float2(4.5f, 5.5f));
+
+            // Three of the four intervals after which it gives up.
+            int wait = 3 * sim.GetSingleton<MovementRules>().RepathIntervalTicks;
+            StandBesideTheStand(sim, hero, wait);
+            if (isPushed)
+            {
+                PushFromTheStand(sim, hero);
+            }
+            else
+            {
+                HoldBesideTheStand(sim, hero);
+                sim.EntityManager.SetComponentData(hero, new PhysicsVelocity { Linear = new float3(1f, 0f, 0f) });
+                sim.Tick();
+            }
+
+            StandBesideTheStand(sim, hero, wait);
         }
 
         /// <summary>Another member stands on the very shore cell the walker needs: it makes room.</summary>
@@ -1860,6 +1883,33 @@ namespace Pit.Tests.AI
         {
             sim.Teleport(hero, new float2(4.25f, 5.5f));
             sim.EntityManager.SetComponentData(hero, default(PhysicsVelocity));
+        }
+
+        /// <summary>Stands there for so many ticks, and its use still waits after each.</summary>
+        private void StandBesideTheStand(SimTestWorld sim, Entity hero, int ticks)
+        {
+            for (int tick = 0; tick < ticks; tick++)
+            {
+                HoldBesideTheStand(sim, hero);
+                sim.Tick();
+                Assert.That(sim.RejectionReasons(), Is.Empty, $"tick {tick}");
+                Assert.That(OrderOf(sim, hero).HasUse, Is.True, $"tick {tick}");
+            }
+        }
+
+        /// <summary>A push away from the water, until it is over.</summary>
+        private void PushFromTheStand(SimTestWorld sim, Entity hero)
+        {
+            sim.Queue(new PushRequest { Target = hero, Direction = new float2(-1f, 0f), Distance = 1f });
+            HoldBesideTheStand(sim, hero);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Push>(hero), Is.True, "precondition: pushed");
+            for (int tick = 0; tick < 10 && sim.EntityManager.IsComponentEnabled<Push>(hero); tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Push>(hero), Is.False, "precondition: the push is over");
         }
 
         /// <summary>The hero walks to this place of the arena to use the waiting skill from it.</summary>

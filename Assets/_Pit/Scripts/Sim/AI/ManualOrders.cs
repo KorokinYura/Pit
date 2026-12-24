@@ -19,7 +19,7 @@ namespace Pit.Sim.AI
     /// </summary>
     internal struct ManualOrders
     {
-        /// <summary>IsStandReached: far longer than letting a file of walkers pass takes, about a second.</summary>
+        /// <summary>IsStandReached: far longer than letting a file of walkers pass takes, which is about a second: 20 ticks, 2 s, as shipped.</summary>
         private const int StandStillIntervals = 4;
 
         /// <summary>
@@ -267,11 +267,14 @@ namespace Pit.Sim.AI
         /// The walk to the order's stand is over: the character is there, or it covers the stand and has stood still for
         /// StandStillIntervals repath intervals (somebody holds its center for good). A shorter stop is no end, unlike a move
         /// order's (HasArrived): a walker also stands still while it lets another one pass. Counts the ticks in the order.
+        /// They are ticks in a row: whoever is held from its way in between (a swing, a push) begins anew.
         /// </summary>
         private bool IsStandReached(Entity character, ref ManualOrder order, ref DecisionContext context)
         {
             if (context.Paths[character].IsHeld)
             {
+                // Whoever was busy comes by here in its first free tick: movement held it in the tick before.
+                order.StandStillTicks = 0;
                 return false;
             }
 
