@@ -12,6 +12,7 @@ using Pit.Tests.Combat;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Physics;
 using Unity.Transforms;
 
 namespace Pit.Tests.AI
@@ -408,6 +409,63 @@ namespace Pit.Tests.AI
 
             Press(sim, hero, PlaceAim(sim, new float2(8.35f, 5.5f)));
             WalkUntilUsed(sim, hero, Fireball);
+        }
+
+        /// <summary>
+        /// A walker that lets another one pass stands still for some ticks: covering the shore cell's center, but not there yet, it
+        /// keeps its use. Held for good it is refused in the end.
+        /// </summary>
+        [Test]
+        public void StandsStillBesideTheShoreCell_KeepsTheUse_NotForEver()
+        {
+            using var sim = AimWorld(Pond());
+            var hero = ShoreAimer(sim, Fireball);
+            int mana = ManaOf(sim, hero);
+            Press(sim, hero, PlaceAim(sim, new float2(8.35f, 5.5f)));
+            sim.Tick();
+            AssertStand(sim, hero, new float2(4.5f, 5.5f));
+
+            for (int tick = 0; tick < 8; tick++)
+            {
+                HoldBesideTheStand(sim, hero);
+                sim.Tick();
+                Assert.That(sim.RejectionReasons(), Is.Empty, $"tick {tick}");
+                Assert.That(OrderOf(sim, hero).HasUse, Is.True, $"tick {tick}");
+            }
+
+            for (int tick = 0; tick < 40 && OrderOf(sim, hero).HasUse; tick++)
+            {
+                HoldBesideTheStand(sim, hero);
+                sim.Tick();
+            }
+
+            AssertNamedRefused(sim, hero, Fireball, mana, "No way there.");
+        }
+
+        /// <summary>Another member stands on the very shore cell the walker needs: it makes room.</summary>
+        [Test]
+        public void ShoreCellTakenByAMember_StillUsed()
+        {
+            using var sim = AimWorld(Pond());
+            var hero = sim.Hire("hero", "warrior");
+            var member = sim.Hire("member", "warrior");
+            Send(sim, hero, member);
+            sim.PutOnBar(hero, Slot, Fireball);
+            sim.Teleport(hero, new float2(1.5f, 5.5f));
+            sim.Teleport(member, new float2(4.5f, 5.5f));
+            sim.Tick(3);
+
+            Press(sim, hero, PlaceAim(sim, new float2(8.35f, 5.5f)));
+            sim.Tick();
+            AssertStand(sim, hero, new float2(4.5f, 5.5f));
+            uint before = SwingOf(sim, hero).StartTick;
+            for (int tick = 0; tick < 60 && SwingOf(sim, hero).StartTick == before; tick++)
+            {
+                Assert.That(sim.RejectionReasons(), Is.Empty, $"tick {tick}");
+                sim.Tick();
+            }
+
+            Assert.That(SwingOf(sim, hero).StartTick, Is.Not.EqualTo(before), $"the hero is at {sim.LocalPosition(hero)}, the member at {sim.LocalPosition(member)}");
         }
 
         /// <summary>The reach shrinks on the way, so the shore it walked to is too far off: nothing is left to walk to.</summary>
@@ -1795,6 +1853,13 @@ namespace Pit.Tests.AI
             }
 
             sim.Queue(new ManualMoveRequest { Character = hero, Position = sim.ToWorld(Arena, At(180f, 3f)) });
+        }
+
+        /// <summary>As a tick of yielding leaves it: a quarter of a tile short of the shore cell (4, 5), without velocity.</summary>
+        private void HoldBesideTheStand(SimTestWorld sim, Entity hero)
+        {
+            sim.Teleport(hero, new float2(4.25f, 5.5f));
+            sim.EntityManager.SetComponentData(hero, default(PhysicsVelocity));
         }
 
         /// <summary>The hero walks to this place of the arena to use the waiting skill from it.</summary>

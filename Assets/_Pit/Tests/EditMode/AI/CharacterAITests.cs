@@ -1200,7 +1200,6 @@ namespace Pit.Tests.AI
             return hero;
         }
 
-        /// <summary>Manual control and observation of the hero's group, as the player taking over.</summary>
         /// <summary>The test content with a pond on the arena, (3, 3) to (6, 6).</summary>
         private ContentDefinitions WithPond()
         {
@@ -1215,6 +1214,7 @@ namespace Pit.Tests.AI
             return sim.EntityManager.GetComponentData<ManualOrder>(hero);
         }
 
+        /// <summary>Manual control and observation of the hero's group, as the player taking over.</summary>
         private void TakeControl(SimTestWorld sim, Entity hero)
         {
             sim.SetControlMode(hero, ControlMode.Manual);

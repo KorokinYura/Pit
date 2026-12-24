@@ -410,6 +410,7 @@ namespace Pit.Tests.Support
                 Add(order.IsWayBlocked ? 1 : 0);
                 Add(order.HasUseStand ? 1 : 0);
                 AddPosition(order.UseStand);
+                Add(order.StandStillTicks);
                 var charge = entities.GetComponentData<Charge>(unit);
                 Add(entities.IsComponentEnabled<Charge>(unit) ? 1 : 0);
                 Add(IdOf(sim, charge.Target));

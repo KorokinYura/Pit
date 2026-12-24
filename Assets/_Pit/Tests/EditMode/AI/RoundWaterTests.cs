@@ -70,6 +70,34 @@ namespace Pit.Tests.AI
             TickUntilBitten(sim, hero, rat);
         }
 
+        /// <summary>
+        /// Two ways round, a ford at each end of the stream: when the rat has crossed below, its target is back on the rat's own
+        /// bank. The rat turns round and still gets there.
+        /// </summary>
+        [Test]
+        public void Enemy_TargetCrossesBack_StillCloses()
+        {
+            var content = new TestContent().Create();
+            new TestContent().AddDeepWater(FieldOf(content), Column(7, 1, 18));
+            using var sim = NewSim(content);
+            var hero = Solo(sim, Across);
+            var rat = sim.TickUntilEnemyIn(Field);
+            for (int tick = 0; tick < LongEnough && sim.LocalPosition(rat).x > 6.5f; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.LocalPosition(rat).x, Is.LessThan(6.5f), "precondition: it crossed a ford");
+            sim.Teleport(hero, Home);
+            int full = HealthOf(sim, hero);
+            for (int tick = 0; tick < LongEnough && HealthOf(sim, hero) == full; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(HealthOf(sim, hero), Is.LessThan(full), $"the rat is at {sim.LocalPosition(rat)}, after {TargetOf(sim, rat)}");
+        }
+
         /// <summary>Over the ford the line to the hero is clear, and it is far out of the aggro range.</summary>
         [Test]
         public void Enemy_PastTheBridge_StillFollows()

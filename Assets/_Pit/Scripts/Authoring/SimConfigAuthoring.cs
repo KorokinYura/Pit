@@ -133,7 +133,7 @@ namespace Pit.Authoring
         [Tooltip("An enemy that was hit goes for its attacker from any distance, while no character it can reach is in its aggro range, and walks home once nobody has hit it for this many ticks.")]
         public int RetaliationTicks = 50;
         [Min(1)]
-        [Tooltip("An enemy whose target stands across deep water keeps after it for this many ticks since it last saw it, was last hit by it or taunted with the water between them, even out of its aggro range, so that it gets round the water. Enough for the longest way round to a bridge or a ford, about 4 ticks a cell; whoever walks off is given up on after it.")]
+        [Tooltip("An enemy whose target stands across deep water keeps after it for this many ticks since it last saw it, was last hit by it or taunted with the water between them, even out of its aggro range, so that it gets round the water. Enough for the longest way round to a bridge or a ford at BaseMoveSpeed, with room for a pack jammed there; whoever walks off is given up on after it.")]
         public int WaterChaseTicks = 120;
         [Min(0f)]
         [Tooltip("A new character's autobattle search distance: how far from its body (edge distance) it looks for enemies and loot.")]

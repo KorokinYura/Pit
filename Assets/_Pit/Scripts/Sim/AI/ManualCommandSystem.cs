@@ -241,6 +241,7 @@ namespace Pit.Sim.AI
                 order.IsWayBlocked = false;
                 order.HasUseStand = false;
                 order.UseStand = default;
+                order.StandStillTicks = 0;
                 SystemAPI.SetComponent(user, order);
             }
 

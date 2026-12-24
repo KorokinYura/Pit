@@ -145,6 +145,8 @@ namespace Pit.Sim.Roster
         public bool HasUseStand;
         /// <summary>World position to use the waiting skill from, the center of a cell; read only with <see cref="HasUseStand"/>.</summary>
         public float2 UseStand;
+        /// <summary>How many ticks in a row the character has stood still covering <see cref="UseStand"/>, short of its center.</summary>
+        public int StandStillTicks;
 
         public readonly bool HasUse => !UseSkillId.IsNone || !UseItemId.IsNone;
 

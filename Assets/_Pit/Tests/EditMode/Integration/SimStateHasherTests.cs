@@ -152,6 +152,7 @@ namespace Pit.Tests.Integration
             AssertChangesHash(sim, "waiting use's blocked way", () => EditOrder(sim, hero, (ref ManualOrder order) => order.IsWayBlocked = true));
             AssertChangesHash(sim, "waiting use has a stand", () => EditOrder(sim, hero, (ref ManualOrder order) => order.HasUseStand = true));
             AssertChangesHash(sim, "waiting use's stand", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseStand = new float2(1f, 2f)));
+            AssertChangesHash(sim, "ticks stood still at the stand", () => EditOrder(sim, hero, (ref ManualOrder order) => order.StandStillTicks = 1));
         }
 
         /// <summary>

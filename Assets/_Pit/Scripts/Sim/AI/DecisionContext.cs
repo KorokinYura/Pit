@@ -30,6 +30,8 @@ namespace Pit.Sim.AI
         public int LocationIndex;
         public uint Tick;
         public float ReachDistance;
+        /// <summary>MovementRules.RepathIntervalTicks: ManualOrders counts by it how long a walk stands still.</summary>
+        public int RepathIntervalTicks;
         /// <summary>MovementRules.RetargetDistance: how near the goal of a failed search a target is dropped (AutobattleTargets, RaiseTargets).</summary>
         public float RetargetDistance;
         public float LootSafeRadius;
@@ -269,6 +271,7 @@ namespace Pit.Sim.AI
             order.IsWayBlocked = false;
             order.HasUseStand = false;
             order.UseStand = default;
+            order.StandStillTicks = 0;
             ManualOrders[character] = order;
         }
 

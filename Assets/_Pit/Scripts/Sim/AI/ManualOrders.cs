@@ -19,6 +19,9 @@ namespace Pit.Sim.AI
     /// </summary>
     internal struct ManualOrders
     {
+        /// <summary>IsStandReached: far longer than letting a file of walkers pass takes, about a second.</summary>
+        private const int StandStillIntervals = 4;
+
         /// <summary>
         /// Spread: a manually controlled character that follows its orders (IsFollowingOrders) and is ordered to attack a
         /// living enemy of this location claims that enemy for its group before anyone decides, as an autobattle pick
@@ -198,18 +201,13 @@ namespace Pit.Sim.AI
             }
 
             bool isStarting = !order.IsWalkingToUse;
-            if (isStarting && aim.IsPlace && IsOnOrAcrossWater(body.Position, aim.Place, map))
+            if (isStarting && !TryChooseStand(character, ref order, aim, ref skill, level, map, ref context))
             {
-                if (!TryFindStand(character, aim, ref skill, level, map, ref context, out order.UseStand))
-                {
-                    reason = HandUseRefusal.NoWayThere;
-                    return false;
-                }
-
-                order.HasUseStand = true;
+                reason = HandUseRefusal.NoWayThere;
+                return false;
             }
 
-            bool isStandReached = order.HasUseStand && !isStarting && HasArrived(character, order.UseStand, ref context);
+            bool isStandReached = order.HasUseStand && !isStarting && IsStandReached(character, ref order, ref context);
             bool isNowhere = !order.HasUseStand
                 && ((aim.IsPlace && !map.IsWalkable(map.ToCell(aim.Place))) || IsCutOff(body.Position, targetBody.Position, map));
             // A search counts only once this walk began: the last one may have been for an order.
@@ -248,6 +246,42 @@ namespace Pit.Sim.AI
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// As the walk starts: for a place on or across deep water the shore to use the skill from (TryFindStand) goes into the
+        /// order. False when there is none; true as well for a use that needs none.
+        /// </summary>
+        private bool TryChooseStand(Entity character, ref ManualOrder order, in SkillAim aim, ref SkillBlob skill, int level, in NavGridView map, ref DecisionContext context)
+        {
+            if (!aim.IsPlace || !IsOnOrAcrossWater(context.Body(character).Position, aim.Place, map))
+            {
+                return true;
+            }
+
+            order.HasUseStand = TryFindStand(character, aim, ref skill, level, map, ref context, out order.UseStand);
+            return order.HasUseStand;
+        }
+
+        /// <summary>
+        /// The walk to the order's stand is over: the character is there, or it covers the stand and has stood still for
+        /// StandStillIntervals repath intervals (somebody holds its center for good). A shorter stop is no end, unlike a move
+        /// order's (HasArrived): a walker also stands still while it lets another one pass. Counts the ticks in the order.
+        /// </summary>
+        private bool IsStandReached(Entity character, ref ManualOrder order, ref DecisionContext context)
+        {
+            if (context.Paths[character].IsHeld)
+            {
+                return false;
+            }
+
+            if (math.distance(context.Body(character).Position, order.UseStand) <= context.ReachDistance)
+            {
+                return true;
+            }
+
+            order.StandStillTicks = HasArrived(character, order.UseStand, ref context) ? order.StandStillTicks + 1 : 0;
+            return order.StandStillTicks >= StandStillIntervals * context.RepathIntervalTicks;
         }
 
         /// <summary>
