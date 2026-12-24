@@ -119,7 +119,7 @@ Built (Living world M3): the field's two ponds and its stream, the village's pon
 - Different waters may have different colors, above all in different locations. **[Yura, 2026-12-24]** **[builder]** A color set is content of its own (`WaterLook`): one marsh green, for the field's ponds, one bluer, for the stream and the village's pond. Two that touch meet in a hard line, so no map has that.
 - **[builder]** The far shore shows a low bank of earth (`BankHeight`), the near one hides its own; the ground around is trodden and wet. Through the shallows the stony bed shows.
 
-- Reeds that sway in the same wind, and lily pads. **[Yura]** **[builder]** The reeds stand among the units, so whoever is behind them is partly hidden: on the shore farther from the viewer, where they would hide who stands on it, there are few, in short clumps. Lily pads, the deck of the bridge and the jetty's planks lie flat over the water, under everything that stands or lies there; the bridge's rails stand, and hide whoever is behind them.
+- Reeds that sway in the same wind, and lily pads. **[Yura]** **[builder]** The reeds stand among the units, so whoever is behind them is partly hidden: on the shore farther from the viewer, where they would hide who stands on it, there are few, in short clumps. Lily pads (on ponds only, none in flowing water), the deck of the bridge and the jetty's planks lie flat over the water, under everything that stands or lies there; the bridge's rails stand, and hide whoever is behind them.
 
 ### Planned: water **[Yura, 2026-12-22]**
 

@@ -83,7 +83,7 @@ namespace Pit.Tests.Support
             {
                 ReturnHomeDistance = 0.2f,
                 RetaliationTicks = 50,
-                WaterChaseTicks = 200,
+                WaterChaseTicks = 220,
                 DefaultSearchRadius = 1000f,
                 MinSearchRadius = 3f,
                 MaxSearchRadius = 1000f,

@@ -22,7 +22,7 @@ namespace Pit.Tests.AI
     {
         private const string Field = "field";
         private const float AggroRange = 5f;
-        private const int WaterChaseTicks = 200;
+        private const int WaterChaseTicks = 220;
         /// <summary>Longer than the way round, and than a chase.</summary>
         private const int LongEnough = 300;
         private const float ReturnHomeDistance = 0.2f;

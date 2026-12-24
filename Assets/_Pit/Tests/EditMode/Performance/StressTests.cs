@@ -147,7 +147,7 @@ namespace Pit.Tests.Performance
         // More cells in one path request than a walled crowd location has: a way around the camp.
         private const int LongWayCells = 900;
         /// <summary>
-        /// What a rat's search round the stream closes at least, of 152 to 214 cells by calculation, and the share of a round's rats
+        /// What a rat's search round the stream closes on average at least, of 152 to 214 cells by calculation, and the share of a round's rats
         /// that must be across at its end: the last may still wait behind the others.
         /// </summary>
         private const int StreamWayCells = 150;
@@ -759,8 +759,10 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// The big field with a full rat zone provoked from the far shore of its stream (<see cref="ZoneRoundTheStream"/>): all 14
-        /// rats search the way round in one tick and crowd over the bridge, every round again; the four groups fight on. Under the
-        /// same ceilings, with the path requests, the slowest ticks and one wave printed.
+        /// rats search the way round in one tick (asserted) and crowd over the bridge, every round again; the four groups fight on.
+        /// Under the same ceilings, with the path requests, the slowest ticks and one wave printed. Not the big field's worst tick:
+        /// the walkers of <see cref="BigField_FourGroups_TickUnderCeiling"/> close several times as many cells in one. Then a round,
+        /// only printed, whose shooter walks along its shore, so the rats search anew each time it is off by RetargetDistance.
         /// </summary>
         [Test]
         public void BigField_ZoneRoundTheStream_TickUnderCeiling()
@@ -778,10 +780,19 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress]   one wave, {zone.DescribeWave(ticks.Ms, ticks.Searches)}");
             Assert.That(ticks.AverageMs, Is.LessThan(TickCeilingMs));
             Assert.That(ticks.WorstMs, Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
-            Assert.That(ticks.Searches.Max(tick => tick.MostClosedCells), Is.GreaterThan(StreamWayCells), "a path request round the stream");
+            foreach (int wave in zone.Waves)
+            {
+                Assert.That(ticks.Searches[wave].Searches, Is.GreaterThanOrEqualTo(zone.RatCount), $"all rats search in tick {wave}");
+                Assert.That(ticks.Searches[wave].ClosedCells, Is.GreaterThan(zone.RatCount * StreamWayCells), $"their ways round the stream in tick {wave}");
+            }
+
             Assert.That(zone.Walking, Is.GreaterThan(zone.RatCount * MeasuredTicks / 4), "rats on their way");
             Assert.That(zone.FewestArrived, Is.GreaterThan(zone.RatCount * LeastArrivedShare), "rats that got round it");
             run.AssertFightersFoughtThroughout();
+
+            zone.BeginWalkingRound();
+            var walking = run.Measure(ZoneRoundTheStream.RoundTicks);
+            TestContext.WriteLine($"[Stress]   a round with a shooter that walks along the shore: {walking.Describe(zone.DescribeTick(walking.SlowestFirst[0]))}; {walking.DescribeSearches(SlowestTicks)}; {zone.Describe()}");
         }
 
         /// <summary>

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.ContentAssets;
@@ -32,13 +34,18 @@ namespace Pit.Tests.Content
         private const int MostVillageDeepCells = 80;
         /// <summary>The bridge is as wide as the road, and the stream under it no wider than this many cells.</summary>
         private const int MostCoveredCells = 12;
-        /// <summary>Between the centers of two units at the ends of a bow's reach: the shot's 6 and two radii of 0.3.</summary>
-        private const float BowReach = 6.6f;
+        /// <summary>The way walked is longer than the measured one: a crowd at the crossing, a push. So this share of it is left over.</summary>
+        private const float RoomForTheWay = 0.15f;
         private const string Bush = "bush_tile";
         private const string Rail = "bridge_rail";
-        /// <summary>The cell of the road in the middle of the bridge.</summary>
+        private const string ManifestPath = "Assets/_Pit/Art/Water/water.manifest.json";
+        /// <summary>A stream no wider than this, in cells up the screen, is hidden by reeds that stand in it along the near shore.</summary>
+        private const int NarrowStream = 2;
+        /// <summary>The cell of the road in the middle of the bridge, the one its pieces are counted from.</summary>
         private readonly int2 _onTheBridge = new int2(34, 35);
         private readonly int2 _farSide = new int2(94, 85);
+        /// <summary>The cell the jetty's pieces are counted from.</summary>
+        private readonly int2 _jettyAnchor = new int2(15, 51);
         private readonly int2 _jettyEnd = new int2(15, 54);
         private readonly int2 _jettyShore = new int2(15, 50);
         private readonly int2[] _around =
@@ -51,6 +58,8 @@ namespace Pit.Tests.Content
         private MovementRules _movement;
         private DecisionRules _decisions;
         private int _ticksPerSecond;
+        /// <summary>Between the centers of a character and an enemy of the field that it can just shoot.</summary>
+        private float _shotReach;
         private LocationAsset _field = null!;
         private LocationAsset _hub = null!;
 
@@ -66,6 +75,7 @@ namespace Pit.Tests.Content
             _blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
             _field = assets.OfType<LocationAsset>().Single(location => location.name == FieldKey);
             _hub = assets.OfType<LocationAsset>().Single(location => location.IsHub);
+            _shotReach = new LongestShot(_blob, config.CreateCombatRules()).ReachIn(IndexOf(_field));
         }
 
         [OneTimeTearDown]
@@ -146,7 +156,6 @@ namespace Pit.Tests.Content
             {
                 var tile = map.Decor.GetTile(At(cell));
                 Assert.That(tile == null || belongs.Contains(tile.name), Is.True, $"{(tile != null ? tile.name : "")} on the water at {cell}");
-                Assert.That(tile == null || !_placeholders.Reeds.Contains(tile.name) || WaterAt(map, cell) == WaterDepth.Deep, Is.True, $"reeds where one walks, at {cell}");
                 foreach (var step in _around)
                 {
                     var beside = map.Decor.GetTile(At(cell + step));
@@ -154,9 +163,79 @@ namespace Pit.Tests.Content
                 }
             }
 
-            foreach (var plant in PaintedOn(map.Decor).Where(painted => _placeholders.Reeds.Concat(_placeholders.Lilies).Contains(painted.Value.name)))
+            foreach (var cell in PlantsOn(map, _placeholders.Lilies))
             {
-                Assert.That(WaterAt(map, plant.Key), Is.EqualTo(WaterDepth.Deep), $"{plant.Value.name} at {plant.Key}");
+                Assert.That(WaterAt(map, cell), Is.EqualTo(WaterDepth.Deep), $"lily pads at {cell}");
+            }
+        }
+
+        /// <summary>
+        /// Reeds stand at the shore, or water shows between them and it: on a deep cell with land at a side, or on the land right
+        /// beside the water. By the fords, the bridge and the jetty there are none.
+        /// </summary>
+        [Test]
+        public void Reeds_StandAtTheShore([Values] bool isHub)
+        {
+            var map = (isHub ? _hub : _field).Map!;
+            var reeds = PlantsOn(map, _placeholders.Reeds).ToList();
+
+            Assert.That(reeds, Is.Not.Empty);
+            foreach (var cell in reeds)
+            {
+                bool isInWater = WaterAt(map, cell) != WaterDepth.None;
+                Assert.That(_around.Take(4).Any(step => (WaterAt(map, cell + step) != WaterDepth.None) != isInWater), Is.True, $"no shore at {cell}");
+                Assert.That(WaterAt(map, cell), Is.EqualTo(WaterDepth.Deep).Or.EqualTo(WaterDepth.None), $"reeds where one wades, at {cell}");
+                Assert.That(_around.Select(step => WaterAt(map, cell + step)), Has.None.EqualTo(WaterDepth.Shallow).And.None.EqualTo(WaterDepth.Covered), $"reeds by a crossing, at {cell}");
+            }
+        }
+
+        /// <summary>A group of reeds goes along a bank of the stream, never from one to the other, and no lily pads lie in flowing water.</summary>
+        [Test]
+        public void Stream_ReedsKeepToTheirBank_AndNoLilies()
+        {
+            var map = _field.Map!;
+            var stream = Waters(map).Single(water => water.Contains(_onTheBridge));
+            var entry = (int2)math.floor(Location(_field).EntryPosition);
+            var dry = PaintedOn(map.Ground).Keys.Where(cell => WaterAt(map, cell) == WaterDepth.None && !map.Walls.HasTile(At(cell))).ToHashSet();
+            var entrySide = Flood(dry, entry);
+            var reeds = PlantsOn(map, _placeholders.Reeds).Where(cell => stream.Contains(cell) || _around.Any(step => stream.Contains(cell + step)));
+
+            Assert.That(entrySide, Has.No.Member(_farSide), "precondition: the stream parts the map");
+            foreach (var group in Pieces(reeds))
+            {
+                var banks = group.SelectMany(cell => _around.Take(4).Select(step => cell + step).Append(cell)).Where(cell => dry.Contains(cell)).Select(cell => entrySide.Contains(cell));
+                Assert.That(banks.Distinct().Count(), Is.LessThanOrEqualTo(1), $"the reeds at {group.First()} reach over the stream");
+            }
+
+            Assert.That(PlantsOn(map, _placeholders.Lilies).Where(stream.Contains), Is.Empty);
+        }
+
+        /// <summary>Where the stream is narrow, reeds in the water of the near shore, which stand up over it, stand one by one, or they hide it.</summary>
+        [Test]
+        public void Stream_ReedsLeaveItInSight()
+        {
+            var map = _field.Map!;
+            var stream = Waters(map).Single(water => water.Contains(_onTheBridge));
+            var hiding = PlantsOn(map, _placeholders.Reeds).Where(cell => stream.Contains(cell) && IsNearShore(cell) && WidthUpTheScreen(cell) <= NarrowStream).ToHashSet();
+
+            Assert.That(hiding.Where(cell => _around.Any(step => hiding.Contains(cell + step))), Is.Empty);
+
+            bool IsNearShore(int2 cell) => !stream.Contains(cell - new int2(1, 0)) || !stream.Contains(cell - new int2(0, 1));
+
+            int WidthUpTheScreen(int2 cell)
+            {
+                int width = 1;
+                for (var above = cell + 1; stream.Contains(above); above += 1)
+                {
+                    width++;
+                }
+
+                for (var below = cell - 1; stream.Contains(below); below -= 1)
+                {
+                    width++;
+                }
+
+                return width;
             }
         }
 
@@ -178,6 +257,24 @@ namespace Pit.Tests.Content
             {
                 Assert.That(WaterAt(map, cell), Is.EqualTo(WaterDepth.Deep).Or.EqualTo(WaterDepth.None), $"the rail at {cell} stands in nobody's way");
             }
+        }
+
+        /// <summary>Each piece is the picture of its own cell: every one lies where the art's manifest says.</summary>
+        [Test]
+        public void Decks_EachPieceOnItsCell([Values] bool isJetty)
+        {
+            var anchor = isJetty ? _jettyAnchor : _onTheBridge;
+            var decor = PaintedOn((isJetty ? _hub : _field).Map!.Decor);
+            var pieces = JObject.Parse(File.ReadAllText(ManifestPath))["pieces"]![isJetty ? "jetty" : "bridge"]!;
+
+            foreach (var piece in pieces)
+            {
+                var cell = anchor + new int2((int)piece["cell"]![0]!, (int)piece["cell"]![1]!);
+                Assert.That(decor.TryGetValue(cell, out var tile), Is.True, $"a piece at {cell}");
+                Assert.That(((MapTile)tile).Flat!.name, Is.EqualTo((string)piece["sprite"]!), $"at {cell}");
+            }
+
+            Assert.That(pieces.Count(), Is.EqualTo((isJetty ? _placeholders.Jetty : _placeholders.Bridge).Count));
         }
 
         /// <summary>The road and what the bridge covers are one way, walkable all along, from the entry's side to the far one.</summary>
@@ -252,8 +349,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Whoever is shot over the water from anywhere gets round it before it gives up (WaterChaseTicks of the shipped config): the way
-        /// between every two cells a bow's reach apart with deep water between them. Measured along the grid, which is a little longer
-        /// than the smoothed way that is walked.
+        /// between every two cells the longest shot apart, at the pace of the slowest enemy there, with deep water between them, and some room. Measured along the grid, which is a
+        /// little longer than the smoothed way that is walked.
         /// </summary>
         [Test]
         public void Field_LongestWayRound_FitsWaterChaseTicks()
@@ -287,10 +384,10 @@ namespace Pit.Tests.Content
                 }
             }
 
-            float ticks = longest / _movement.BaseMoveSpeed * _ticksPerSecond;
-            TestContext.WriteLine($"{pairs} pairs, the longest way {longest:F1} cells, {ticks:F0} ticks, from {ends.Item1} to {ends.Item2}");
+            float ticks = longest / _movement.CalculateMoveSpeed(SlowestEnemySpeed(ref field)) * _ticksPerSecond;
+            TestContext.WriteLine($"shot from {_shotReach:F2} cells: {pairs} pairs, the longest way {longest:F1} cells, {ticks:F0} ticks, from {ends.Item1} to {ends.Item2}");
             Assert.That(pairs, Is.GreaterThan(1000), "precondition: the water lies between");
-            Assert.That(ticks, Is.LessThan(_decisions.WaterChaseTicks), $"from {ends.Item1} to {ends.Item2}");
+            Assert.That(ticks * (1f + RoomForTheWay), Is.LessThan(_decisions.WaterChaseTicks), $"from {ends.Item1} to {ends.Item2}");
         }
 
         /// <summary>The nearest zones' rats can be shot from the far shore: deep water between, and nothing that stops a shot.</summary>
@@ -302,7 +399,7 @@ namespace Pit.Tests.Content
             {
                 var start = grid.ToWorld(from);
                 var end = grid.ToWorld(to);
-                Assert.That(math.distance(start, end), Is.LessThanOrEqualTo(BowReach));
+                Assert.That(math.distance(start, end), Is.LessThanOrEqualTo(_shotReach));
                 Assert.That(grid.IsWalkable(from) && grid.IsWalkable(to), Is.True);
                 Assert.That(grid.IsDeepWaterBetween(start, end), Is.True);
                 for (float along = 0f; along <= 1f; along += 0.01f)
@@ -311,6 +408,19 @@ namespace Pit.Tests.Content
                     Assert.That(grid.IsWalkable(cell) || grid.IsDeepWater(cell), Is.True, $"a wall at {cell}");
                 }
             }
+        }
+
+        /// <summary>The MoveSpeed, in percent, of the slowest enemy that lives in a location.</summary>
+        private int SlowestEnemySpeed(ref LocationBlob location)
+        {
+            ref var content = ref _blob.Value;
+            int slowest = int.MaxValue;
+            for (int i = 0; i < location.SpawnZones.Length; i++)
+            {
+                slowest = math.min(slowest, content.Enemies[content.FindEnemy(location.SpawnZones[i].EnemyId)].Stats.MoveSpeed);
+            }
+
+            return slowest;
         }
 
         private ref LocationBlob Location(LocationAsset location)
@@ -335,6 +445,11 @@ namespace Pit.Tests.Content
         }
 
         private bool HasRail(LocationMap map, int2 cell) => map.Decor.GetSprite(At(cell)).name.StartsWith(Rail);
+
+        private IEnumerable<int2> PlantsOn(LocationMap map, IReadOnlyList<string> tiles)
+        {
+            return PaintedOn(map.Decor).Where(painted => tiles.Contains(painted.Value.name)).Select(painted => painted.Key);
+        }
 
         /// <summary>The cells with a piece of the bridge or of the jetty.</summary>
         private IEnumerable<int2> DecksOn(LocationMap map)
@@ -423,12 +538,12 @@ namespace Pit.Tests.Content
 
         private IEnumerable<int2> Within(int2 cell)
         {
-            int reach = (int)math.floor(BowReach);
+            int reach = (int)math.floor(_shotReach);
             for (int y = -reach; y <= reach; y++)
             {
                 for (int x = -reach; x <= reach; x++)
                 {
-                    if (math.length(new float2(x, y)) <= BowReach)
+                    if (math.length(new float2(x, y)) <= _shotReach)
                     {
                         yield return cell + new int2(x, y);
                     }

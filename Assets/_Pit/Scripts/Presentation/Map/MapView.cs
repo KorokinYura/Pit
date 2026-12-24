@@ -82,8 +82,9 @@ namespace Pit.Presentation.Map
                 HideZones(Instance);
                 Sway(Instance.Walls);
                 Sway(Instance.Decor);
-                // Before the surroundings: the tufts and what lies flat are under the shade past the outline, which darkens them already, so they must not get Decor's tint too.
+                // Before the surroundings: past the outline the tufts lie under the shade, which darkens them already, so they must not get Decor's tint too.
                 _tufts.Draw(Instance);
+                // Before the surroundings too, which take what of Decor lies in full darkness off the map: what lies flat stays with the ground, under the shade.
                 _flats.Draw(Instance);
                 // Before the blend, so the ground past the map blends into the map's.
                 _surroundings.Draw(Instance, asset);

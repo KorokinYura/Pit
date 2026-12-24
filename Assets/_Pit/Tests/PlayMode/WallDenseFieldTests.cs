@@ -289,7 +289,7 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The brawl of <see cref="WallDenseMap_50Hitting_FrameUnderCeiling"/> in two planted meadows, each larger than any of the
-        /// field's, on the screen's left and right (<see cref="PlantedMeadows"/>): frames with all the grass on the screen, the field's
+        /// field's, one up the screen and one on its right (<see cref="PlantedMeadows"/>): frames with all the grass on the screen, the field's
         /// own too, and without any, in turn, at MaxZoom, where the strips are wide, and at the farthest zoom
         /// of the near ones, where the most of those are on the screen (some of the brawl is past it there); then the brawl's
         /// frames with it at MaxZoom. The game's own press works on all that grass (<see cref="GrassPress"/>) and rests while there is

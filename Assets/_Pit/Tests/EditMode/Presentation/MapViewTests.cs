@@ -324,6 +324,51 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>A flat in full darkness goes with the ground, under the shade; what stands on Decor there is taken off the map.</summary>
+        [Test]
+        public void DrawnMap_FlatPastTheOutline_StaysUnderTheShade()
+        {
+            var size = new int2(80, 80);
+            using var maps = new TestMaps();
+            var painted = maps.Create(size);
+            var pads = maps.CreateTile("pads_tile", MapLayer.Decor, 64);
+            pads.Flat = pads.sprite;
+            // The left corner's cells lie far past the field's rounded outline, in its full darkness.
+            var corner = new Vector3Int(0, size.y - 1, 0);
+            var beside = new Vector3Int(1, size.y - 1, 0);
+            painted.Decor.SetTile(corner, pads);
+            painted.Decor.SetTile(beside, maps.CreateTile("bush_tile", MapLayer.Decor, 64));
+            var location = ScriptableObject.CreateInstance<LocationAsset>();
+            ContentCatalog? catalog = null;
+            MapView? view = null;
+            try
+            {
+                location.name = "field";
+                location.Map = painted;
+                location.Edges = Asset("field").Edges;
+                catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+                catalog.Assets.Add(location);
+                view = _rig.CreateMapView(_sim, _watched, _props, new ContentAssetIndex(catalog));
+                SendAndWatch("a", "field");
+                _watched.Refresh();
+                view.Sync();
+
+                var drawn = view.Instance!;
+                Assert.That(drawn.Decor.HasTile(beside), Is.False, "precondition: full darkness");
+                var layer = drawn.transform.Find("Flats");
+                Assert.That(layer != null, Is.True, "the flat is drawn");
+                var flats = layer!.GetComponent<Tilemap>();
+                Assert.That(flats.GetSprite(corner), Is.SameAs(pads.Flat));
+                Assert.That(flats.GetColor(corner), Is.EqualTo(Color.white));
+            }
+            finally
+            {
+                view?.Dispose();
+                Object.DestroyImmediate(catalog);
+                Object.DestroyImmediate(location);
+            }
+        }
+
         /// <summary>
         /// What grows in clumps leaves the drawn Decor for strips, built by the first frame near them, the soil of what is sown blending into the
         /// ground around; the prefab stays as painted. It gets Decor's tint past the outline, since nothing shades it there.

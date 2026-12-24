@@ -112,7 +112,7 @@ Found by the whole-PR review (2026-12-24), none of it wrong today:
 ### Tech debt from the Living world M3 (water)
 
 - **A named unit across deep water is walked to all the way round:** a use by hand on an enemy or a member of the group, an attack order and an archer's basic attack follow the path to the unit until the reach and the line allow it, though a step to the character's own shore may be enough. Only a use at a place picks a shore cell (`ManualOrders.TryFindStand`); a unit moves, so its cell would have to be picked again and again.
-- **A character on autobattle has the loop that enemies had:** it sees an enemy across the water, sets out round it, loses it from its search distance halfway and turns back. Enemies remember such a target (`RoundWaterTarget`); characters don't.
+- **A character on autobattle has the loop that enemies had:** it sees an enemy across the water, sets out round it, loses it from its search distance halfway and turns back. Enemies remember such a target (`RoundWaterTarget`); characters don't. Since the field has its stream (living world M3 Task 4) it has a place: a rat zone by the entry comes within 1.4 cells of the water. At the default search distance of 12 it just holds (the target is at most 11.7 tiles off on the way); at the least one, 5, most pairs over the water lose it halfway.
 - **A slowed enemy may give up halfway round:** `WaterChaseTicks` counts ticks, not the way, and is meant for the usual speed. It matters once Plan 07 has slows: then lengthen it by the slow, or count the way.
 
 ### Tech debt from the Plan 03 review

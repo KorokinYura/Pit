@@ -36,8 +36,9 @@ namespace Pit.Presentation.Map
         }
 
         /// <summary>
-        /// Takes the flats of <paramref name="map"/>, a drawn instance (never a prefab), off its Decor: call once, before what
-        /// darkens Decor's tiles (<see cref="MapSurroundings"/>). The tiles made for the map before go.
+        /// Takes the flats of <paramref name="map"/>, a drawn instance (never a prefab), off its Decor: call once, before
+        /// <see cref="MapSurroundings"/>, which takes Decor's tiles in full darkness off the map; a flat stays, as the ground does,
+        /// under the shade past the outline. The tiles made for the map before go.
         /// </summary>
         public void Draw(LocationMap map)
         {
