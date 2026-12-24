@@ -89,6 +89,8 @@ namespace Pit.Tests.Combat
             using var sim = NewSim(content);
             var (user, target) = isAround ? HeroAndRat(sim, 2f) : HeroAndFriend(sim, 2f);
             sim.SetKnownLevel(user, key, level);
+            // Who stands around is asked of the physics world of the tick before.
+            sim.Tick();
 
             sim.OrderSkill(user, key, target);
             sim.Tick(1 + ImpactTicks);
