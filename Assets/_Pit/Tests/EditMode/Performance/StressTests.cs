@@ -1848,6 +1848,135 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
+        /// 50 rats pushed and 50 geared warriors charging in every tick, harder than any fight: their states are written after each
+        /// tick as it would have left them, and each unit is moved most of a tile to and fro, so every one leaves a trail in every
+        /// tick. The rig's limits are raised over the shipped ones, so none is left out. At the game's cadence
+        /// <see cref="UnitViews.Sync"/> and <see cref="MoveTrails.Sync"/> are timed together, nothing else. Once warm neither
+        /// allocates.
+        /// </summary>
+        [Test]
+        public void MoveTrails_50PushedAnd50Charging_SyncUnderCeiling()
+        {
+            const int pairCount = 50;
+            const int columns = 10;
+            const int warmUpTicks = 30;
+            const int measuredTicks = 100;
+            const int allocationTicks = 10;
+            const float stepLength = 0.8f;
+            // Ten ticks of 100 trails: more than any clip lasts.
+            const int unreachedMax = 1000;
+            var content = new CrowdedContent().Create(1, 1, _locationSize);
+            content.Locations.Find(location => location.Key == "crowd0").SpawnZones.Clear();
+            using var sim = new SimTestWorld(content, decisions: false);
+            using var rig = new PresentationRig();
+            rig.Config.HitEffectMax = unreachedMax;
+            rig.Config.HitDebrisMax = unreachedMax;
+            sim.Tick();
+            sim.ActiveCharacterLimit = pairCount;
+            var warriors = HireGeared(sim, pairCount);
+            var group = sim.CreateGroup(warriors);
+            sim.SendGroup(group, "crowd0");
+            sim.Observe(group);
+            TickUntilUnitCount(sim, "crowd0", pairCount);
+            var rats = new Entity[pairCount];
+            for (int i = 0; i < pairCount; i++)
+            {
+                rats[i] = sim.SpawnEnemy("rat", "crowd0", PlaceOf(i, isRat: true));
+            }
+
+            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
+            using var charging = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Charge>());
+            using var pushed = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Push>());
+            // No MapView: the crowd locations are not in the shipped catalog.
+            var watched = new WatchedLocation(sim.World);
+            var clock = new TickClock(sim.World);
+            var events = new CombatEvents(sim.World, watched, clock);
+            var projection = new IsoProjection(rig.Scene);
+            using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
+            using var ownedBodies = bodies;
+            using var effects = new HitEffects(events, watched, views, new HitWays(views, projection), rig.Looks, rig.Assets, projection, rig.Scene, rig.Config, rig.Destroyer);
+            var trails = new MoveTrails(sim.World, watched, clock, views, projection, effects, rig.Config);
+
+            var frameMs = new List<double>();
+            var tickFrameMs = new List<double>();
+            double firstFrameMs = 0d;
+            int frame = 0;
+            int mostActive = 0;
+            // These clips leave their first frame within a tick, so on a tick's frame whatever shows it has just started.
+            var starts = rig.Config.HitEffects.ChargeStreaks.Append(rig.Config.HitEffects.PushDust).Select(clip => clip.Frames[0]).ToHashSet();
+            for (int tick = 0; tick < warmUpTicks + measuredTicks + allocationTicks; tick++)
+            {
+                bool isMeasured = tick >= warmUpTicks && tick < warmUpTicks + measuredTicks;
+                bool isAllocationChecked = tick >= warmUpTicks + measuredTicks;
+                sim.Tick();
+                Shove(tick);
+                bool isTickFrame = true;
+                for (; frame * ticksPerSecond < (tick + 1) * FramesPerSecond; frame++, isTickFrame = false)
+                {
+                    float now = (float)frame / FramesPerSecond;
+                    watched.Refresh();
+                    clock.Observe(now);
+                    events.Sync();
+                    if (isAllocationChecked)
+                    {
+                        Assert.That(() => views.Sync(now), Is.Not.AllocatingGCMemory(), $"the views, tick {tick}, frame {frame}");
+                        effects.Sync(now);
+                        Assert.That(() => trails.Sync(now), Is.Not.AllocatingGCMemory(), $"the trails, tick {tick}, frame {frame}");
+                        continue;
+                    }
+
+                    double ms = MeasureMs(() => views.Sync(now));
+                    effects.Sync(now);
+                    ms += MeasureMs(() => trails.Sync(now));
+                    if (frame == 0)
+                    {
+                        firstFrameMs = ms;
+                    }
+
+                    if (isMeasured)
+                    {
+                        frameMs.Add(ms);
+                        mostActive = Math.Max(mostActive, effects.ActiveCount);
+                        if (isTickFrame)
+                        {
+                            tickFrameMs.Add(ms);
+                            Assert.That((charging.CalculateEntityCount(), pushed.CalculateEntityCount()), Is.EqualTo((pairCount, pairCount)), $"charging and pushed in tick {tick}");
+                            Assert.That(CountStarted(), Is.EqualTo(2 * pairCount), $"trails started in tick {tick}");
+                        }
+                    }
+                }
+            }
+
+            double average = frameMs.Average();
+            TestContext.WriteLine($"[Stress] views and trails of {pairCount} pushed and {pairCount} charging units (up to {mostActive} effects on screen), {frameMs.Count} frames at {FramesPerSecond} a second: {average:F3} ms per sync of both, worst {frameMs.Max():F3} ms; the {tickFrameMs.Count} frames with a new tick: {tickFrameMs.Average():F3} ms; the first frame (creates the views) {firstFrameMs:F3} ms");
+            Assert.That(mostActive, Is.LessThan(unreachedMax), "no trail was left out");
+            Assert.That(average, Is.LessThan(ViewSyncCeilingMs));
+
+            // Rows of warriors and of rats in turn, clear of each other to and fro.
+            float2 PlaceOf(int pair, bool isRat) => new float2(2.5f + 2.5f * (pair % columns), 2.5f + 5f * (pair / columns) + (isRat ? 2.5f : 0f));
+
+            void Shove(int tick)
+            {
+                var shift = new float2(tick % 2 == 0 ? stepLength : 0f, 0f);
+                for (int i = 0; i < pairCount; i++)
+                {
+                    sim.Teleport(warriors[i], PlaceOf(i, isRat: false) + shift);
+                    sim.Teleport(rats[i], PlaceOf(i, isRat: true) + shift);
+                    // Of no skill, so the tick ends it and moves nobody.
+                    sim.EntityManager.SetComponentData(warriors[i], new Charge { Target = rats[i], EndTick = uint.MaxValue });
+                    sim.EntityManager.SetComponentEnabled<Charge>(warriors[i], true);
+                    sim.EntityManager.SetComponentData(rats[i], new Push { EndTick = uint.MaxValue });
+                    sim.EntityManager.SetComponentEnabled<Push>(rats[i], true);
+                }
+            }
+
+            int CountStarted()
+            {
+                return rig.Scene.ViewRoot.GetComponentsInChildren<UnityEngine.SpriteRenderer>().Count(renderer => starts.Contains(renderer.sprite));
+            }
+        }
+
+        /// <summary>
         /// The path lines of 50 walkers on long paths (All): each has 20 waypoints, about 100 cells of path in four legs up and
         /// down a 30×30 location, and walks toward its first one every tick (the simulation's movement off, so the path stays
         /// as written), so its drawn feet move in every frame and only the segment from the feet is laid again. At the game's

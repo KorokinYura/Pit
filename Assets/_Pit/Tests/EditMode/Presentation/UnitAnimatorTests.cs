@@ -232,6 +232,53 @@ namespace Pit.Tests.Presentation
             Assert.That(FrameAt(view, 0.01f), Is.EqualTo(phased));
         }
 
+        /// <summary>The run plays the walk clip faster, and the walk after it goes on from the same frame.</summary>
+        [Test]
+        public void Charge_WalkClipFaster_ThenWalksOnFromThere()
+        {
+            var view = CreateView(0);
+            float frame = 1f / view.Look!.Walk.FramesPerSecond;
+            float fastFrame = frame / _rig.Config.ChargeClipSpeed;
+
+            _animator.Charge(view, Vector2.left, _now);
+
+            Assert.That((view.Clip, view.Facing), Is.EqualTo((UnitClip.Walk, Facing.Left)));
+            Assert.That((FrameAt(view, 0.5f * fastFrame), FrameAt(view, 1.5f * fastFrame)), Is.EqualTo((0, 1)));
+
+            // The next tick of the same run doesn't start it anew.
+            _animator.Charge(view, Vector2.left, _now + fastFrame);
+            Assert.That(FrameAt(view, 1.5f * fastFrame), Is.EqualTo(1));
+
+            _now += 1.5f * fastFrame - 0.1f;
+            Move(view, new Vector2(-0.4f, -0.2f));
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk), "precondition: it walks on");
+            Assert.That((FrameAt(view, 0f), FrameAt(view, 0.4f * frame), FrameAt(view, 0.6f * frame)), Is.EqualTo((1, 1, 2)), "at its own rate");
+        }
+
+        /// <summary>The run ends the tail of the blow before it, a run at a target that is gone keeps the facing.</summary>
+        [Test]
+        public void Charge_AfterTheImpact_EndsTheAttack_KeepsTheFacingWithoutATarget()
+        {
+            var view = CreateView(0);
+            _animator.Swing(view, startTick: 1, impactTick: 2, toTarget: Vector2.left, secondsToImpact: 0.1f, elapsed: 0f, now: _now);
+            _now += 0.15f;
+
+            _animator.Charge(view, Vector2.zero, _now);
+
+            Assert.That((view.Clip, view.Facing), Is.EqualTo((UnitClip.Walk, Facing.Left)));
+        }
+
+        [Test]
+        public void Charge_WhileFrozen_Stands()
+        {
+            var view = CreateView(0);
+            _animator.Freeze(view, true, _now);
+
+            _animator.Charge(view, Vector2.left, _now);
+
+            Assert.That((view.Clip, view.Facing), Is.EqualTo((UnitClip.Idle, Facing.Right)));
+        }
+
         [Test]
         public void Fall_WhileFrozen_PlaysTheDieClip()
         {

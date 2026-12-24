@@ -123,7 +123,7 @@ An effect with `IsStun`, for its `DurationTicks`.
 - It breaks a swing or a cast in progress, as a stun does. **[Yura]** **[builder]** And a charge, as a stun does too. The unit starts nothing while it is pushed, a fraction of a second; a skill used by hand waits for that moment instead of being refused, and orders stay. A unit both pushed and stunned is pushed while its stun runs. **[builder]** A pushed character picks up the loot it passes, as a swinging one does: picking up goes by closeness and is no action; only a stun stops it.
 - A unit on which the resistance leaves nothing of the push does not move and its swing is not broken. **[Yura]**
 - Who pushes: the mage's **force wave** (see skills). Neither the warrior nor the archer has a push. **[Yura]**
-- On the screen (planned, later in Plan 06 M8) it must look different from a charge **[Yura]**: dust runs along the ground behind the pushed one, light streaks behind a charge. **[builder]**
+- On the screen it must look different from a charge **[Yura]**: dust runs along the ground behind the pushed one, light streaks behind a charge. **[builder]**
 
 ### More damage over time
 

@@ -84,7 +84,7 @@ namespace Pit.ContentAssets
         [Tooltip("Tiles each hit knocks its target back, away from the user (a shot: along its way; a burst: from its middle), on every level; the target's Resistance shortens it, a control immune enemy stays, and a pushed unit loses its swing. 0: none. Only on an active skill used on enemies, never a toggle.")]
         public float PushDistance;
         [Min(0f)]
-        [Tooltip("Tiles a second the user runs straight at the target before the blow, through other units, whatever its own speed, on every level; the use needs a way its body fits through, and Impact Ticks counts from the arrival. 0: no charge. Only on a class's active skill with one blow at one enemy (Target Enemy, no Area Radius, no Projectile Speed, Hit Count 1), never a toggle, and nothing upgrades it. Its way in one tick stays within the config's SensorMargin.")]
+        [Tooltip("Tiles a second the user runs straight at the target before the blow, through other units, whatever its own speed, on every level; the use needs a way its body fits through, and Impact Ticks counts from the arrival. 0: no charge. Only on a class's active skill with one blow at one enemy (Target Enemy, no Area Radius, no Projectile Speed, Hit Count 1), never a toggle, and nothing upgrades it. Its way in one tick stays within the config's SensorMargin. The streaks of light behind it (PresentationConfig, ChargeStreaks) are drawn for one tile a tick; another speed needs them drawn anew.")]
         public float ChargeSpeed;
         [Range(0, 100)]
         [Tooltip("Percent of each target's MaxHp restored at once; adds to Heal Amount and Heal Magic Percent.")]

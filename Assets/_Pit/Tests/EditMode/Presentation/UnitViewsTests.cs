@@ -8,8 +8,10 @@ using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
+using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
@@ -49,7 +51,7 @@ namespace Pit.Tests.Presentation
         [SetUp]
         public void CreateWorld()
         {
-            var content = new StunContent().Add(new TestContent().Create());
+            var content = new ChargeContent().Add(new StunContent().Add(new TestContent().Create()));
             content.Skills.Add(new SkillDefinition { Key = Twin, Target = SkillTarget.Enemy, Range = 0.5f, HitCount = 2, HitIntervalTicks = HitInterval, CooldownTicks = 10, DamagePercent = 100 });
             _sim = new SimTestWorld(content);
             _sim.DisableDecisions();
@@ -1162,6 +1164,213 @@ namespace Pit.Tests.Presentation
             Assert.That(FramesOver(idle, other), Is.EquivalentTo(idle.Frames), "it moves");
         }
 
+        /// <summary>From the tick it starts in, before its first step: it turns to its target, and its legs run.</summary>
+        [Test]
+        public void Charging_FacesTarget_FastWalk()
+        {
+            _sim.Teleport(_hero, new float2(4.5f, 4.5f));
+            // Up the ground's y: to the left on the screen.
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(4.5f, 9.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            Assert.That((ViewFor(_hero).Facing, ViewFor(_hero).Clip), Is.EqualTo((Facing.Right, UnitClip.Idle)), "precondition");
+
+            StartCharge(rat);
+            DrawAt(_now + TickSeconds);
+            AssertRuns(Facing.Left);
+
+            // Runs it past its target's side: it still faces it.
+            _sim.Tick();
+            _sim.Teleport(rat, _sim.LocalPosition(_hero) + new float2(3f, -1f));
+            DrawAt(_now + TickSeconds);
+            AssertRuns(Facing.Right);
+
+            _sim.EntityManager.SetComponentEnabled<Charge>(_hero, false);
+            _sim.Tick();
+            DrawAt(_now + TickSeconds);
+            Assert.That((ViewFor(_hero).Clip, ViewFor(_hero).ClipSpeed), Is.EqualTo((UnitClip.Idle, 1f)), "it stands");
+
+            void AssertRuns(Facing facing)
+            {
+                var view = ViewFor(_hero);
+                Assert.That((view.Clip, view.ClipSpeed, view.Facing), Is.EqualTo((UnitClip.Walk, _rig.Config.ChargeClipSpeed, facing)));
+            }
+        }
+
+        /// <summary>A charge that a stun broke off: the unit stands frozen, it neither runs nor turns.</summary>
+        [Test]
+        public void StunnedOnItsCharge_StandsFrozen()
+        {
+            _sim.Teleport(_hero, new float2(4.5f, 4.5f));
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(4.5f, 9.5f));
+            StartCharge(rat);
+            DrawAt(_now + 1f);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Walk), "precondition: it runs");
+
+            _sim.LandEffect(_hero, StunContent.Stunned);
+            _sim.Teleport(rat, new float2(9.5f, 4.5f));
+            DrawAt(_now + TickSeconds);
+
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left));
+            AssertHeld(BodyOf(_hero).sprite);
+        }
+
+        /// <summary>
+        /// Knocked back to the other side, by one step and by several, its last step included: the facing and the frame stay; then
+        /// it plays on.
+        /// </summary>
+        [Test]
+        public void Pushed_KeepsFacing([Values(0.5f, 2f)] float distance)
+        {
+            _sim.Teleport(_hero, new float2(6.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            var start = _sim.LocalPosition(_hero);
+            _sim.Queue(new PushRequest { Target = _hero, Direction = math.normalize(new float2(-1f, 1f)), Distance = distance });
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Push>(_hero), Is.True, "precondition");
+            DrawAt(_now + TickSeconds);
+            var held = BodyOf(_hero).sprite;
+            AssertHeld(held);
+
+            for (int tick = 0; _sim.EntityManager.IsComponentEnabled<Push>(_hero); tick++)
+            {
+                Assert.That(tick, Is.LessThan(10), "precondition: the push ends");
+                _sim.Tick();
+                DrawAt(_now + TickSeconds);
+                Assert.That((ViewFor(_hero).Clip, ViewFor(_hero).Facing), Is.EqualTo((UnitClip.Idle, Facing.Right)), $"tick {tick}");
+                AssertHeld(held);
+            }
+
+            Assert.That(math.distance(start, _sim.LocalPosition(_hero)), Is.EqualTo(distance).Within(0.05f), "precondition: it flew to the left");
+            _sim.Tick();
+            DrawAt(_now + TickSeconds);
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Right));
+            var idle = _rig.ShippedBodyOf(_sim, _hero).Idle;
+            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames), "it moves again");
+        }
+
+        /// <summary>Whichever ends first, the other one still holds it, on the same frame.</summary>
+        [Test]
+        public void StunnedAndPushed_HeldUntilBothAreOver([Values] bool isPushLast)
+        {
+            _sim.Teleport(_hero, new float2(6.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            _sim.LandEffect(_hero, StunContent.Stunned);
+            DrawAt(_now + TickSeconds);
+            var held = BodyOf(_hero).sprite;
+            if (isPushLast)
+            {
+                // The push's three steps outlast what is left of the stun.
+                _sim.Tick(StunContent.StunnedTicks - 3);
+            }
+
+            _sim.Queue(new PushRequest { Target = _hero, Direction = new float2(0f, 1f), Distance = 2f });
+            _sim.Tick();
+            DrawAt(_now + TickSeconds);
+            Assert.That((IsOn<Stunned>(), IsOn<Push>()), Is.EqualTo((true, true)), "precondition");
+            AssertHeld(held);
+
+            bool isHeld = true;
+            for (int tick = 0; isHeld; tick++)
+            {
+                Assert.That(tick, Is.LessThan(2 * StunContent.StunnedTicks), "precondition: both end");
+                bool wasPushed = IsOn<Push>();
+                _sim.Tick();
+                DrawAt(_now + TickSeconds);
+                bool isByPush = wasPushed || IsOn<Push>();
+                isHeld = isByPush || IsOn<Stunned>();
+                if (isHeld)
+                {
+                    AssertHeld(held);
+                }
+
+                if (isByPush != IsOn<Stunned>())
+                {
+                    Assert.That(isByPush, Is.EqualTo(isPushLast), "precondition: which one is left");
+                }
+            }
+
+            var idle = _rig.ShippedBodyOf(_sim, _hero).Idle;
+            Assert.That(FramesOver(idle), Is.EquivalentTo(idle.Frames), "it moves again");
+
+            bool IsOn<T>()
+                where T : unmanaged, IComponentData, IEnableableComponent
+            {
+                return _sim.EntityManager.IsComponentEnabled<T>(_hero);
+            }
+        }
+
+        /// <summary>A frame that sees the push, then one several ticks later: what the unit began meanwhile isn't held back.</summary>
+        [Test]
+        public void PushOverBeforeTheFrame_ActsAtOnce([Values] bool isCharge)
+        {
+            var rat = StandHeroBelowRat();
+            _sim.Queue(new PushRequest { Target = _hero, Direction = new float2(0f, -1f), Distance = 0.5f });
+            _sim.Tick();
+            DrawAt(_now + 1f);
+            Assert.That(ViewFor(_hero).IsPushed, Is.True, "precondition");
+
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Push>(_hero), Is.False, "precondition: it is over");
+            if (isCharge)
+            {
+                StartCharge(rat);
+            }
+            else
+            {
+                StartSwing(_hero, rat, impactTicks: 4);
+            }
+
+            DrawAt(_now + 2f * TickSeconds);
+
+            Assert.That((ViewFor(_hero).Clip, ViewFor(_hero).FrozenAt), Is.EqualTo((isCharge ? UnitClip.Walk : UnitClip.Attack, (float?)null)));
+        }
+
+        /// <summary>As a stun does: the lost swing's arm doesn't stay raised.</summary>
+        [Test]
+        public void PushInAttackClip_StandsFrozen()
+        {
+            var rat = StandHeroBelowRat();
+            StartSwing(_hero, rat, impactTicks: 4);
+            DrawAt(_now + 1f);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack), "precondition: swinging");
+
+            _sim.Queue(new PushRequest { Target = _hero, Direction = new float2(0f, -1f), Distance = 2f });
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the push broke the swing");
+            DrawAt(_now + TickSeconds);
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle));
+            AssertHeld(_rig.ShippedBodyOf(_sim, _hero).Idle.Frames[0]);
+        }
+
+        /// <summary>A view released while its unit was pushed (a death in a tick no frame saw) doesn't stand still for the unit that takes it.</summary>
+        [Test]
+        public void PooledView_NothingLeft()
+        {
+            _sim.Teleport(_hero, new float2(2.5f, 2.5f));
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.Queue(new PushRequest { Target = rat, Direction = new float2(1f, 0f), Distance = 2f });
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            var pooled = ViewFor(rat);
+            Assert.That(pooled.IsPushed, Is.True, "precondition");
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick(2);
+            DrawAtAlpha(1f);
+
+            var other = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            Assert.That(ViewFor(other), Is.SameAs(pooled), "precondition: the newcomer took the pooled view");
+            Assert.That(pooled.IsPushed, Is.False);
+            var idle = ShippedEnemy("rat").Look.Idle;
+            Assert.That(FramesOver(idle, other), Is.EquivalentTo(idle.Frames), "it moves");
+        }
+
         [Test]
         public void SwingingUnit_KeepsTheAttackClipOnANewTick()
         {
@@ -1589,6 +1798,14 @@ namespace Pit.Tests.Presentation
             uint tick = _sim.CurrentTick;
             _sim.EntityManager.SetComponentData(unit, new Swing { SkillId = new ContentId(skill), Target = target, StartTick = tick, ImpactTick = tick + impactTicks, HitsLeft = hitsLeft });
             _sim.EntityManager.SetComponentEnabled<Swing>(unit, true);
+        }
+
+        /// <summary>A new tick in which the hero started a charge at the target, as SkillExecutionSystem starts one; not drawn yet.</summary>
+        private void StartCharge(Entity target)
+        {
+            _sim.Tick();
+            _sim.EntityManager.SetComponentData(_hero, new Charge { Target = target, SkillId = new ContentId(ChargeContent.Charge), Level = 1, EndTick = _sim.CurrentTick + 20 });
+            _sim.EntityManager.SetComponentEnabled<Charge>(_hero, true);
         }
 
         /// <summary>A frame at <paramref name="time"/>: refresh, map, clock, then the unit views.</summary>

@@ -110,6 +110,7 @@ namespace Pit.Tests.Support
             Config.FacingDeadZone = 0.1f;
             Config.SnapDistance = 2f;
             Config.HitHoldSeconds = 0.1f;
+            Config.ChargeClipSpeed = 2.5f;
             Config.CorpseSeconds = 1f;
             Config.CorpseFadeSeconds = 0.5f;
             Config.ProjectileHeight = 0.4f;
@@ -247,6 +248,8 @@ namespace Pit.Tests.Support
                 Dust = CreateClip(8, HitFramesPerSecond),
                 Heal = CreateClip(18, HitFramesPerSecond),
                 Rise = CreateClip(20, HitFramesPerSecond),
+                ChargeStreaks = CreateStreaks(),
+                PushDust = CreateClip(10, HitFramesPerSecond),
             };
             Config.HitEffectOrder = -3;
             Config.HitHeightShare = 0.45f;
@@ -418,6 +421,18 @@ namespace Pit.Tests.Support
             }
 
             return clip;
+        }
+
+        /// <summary>One clip for each drawn way on the screen.</summary>
+        private SpriteClip[] CreateStreaks()
+        {
+            var streaks = new SpriteClip[SkillAsset.DrawnConeWays];
+            for (int way = 0; way < streaks.Length; way++)
+            {
+                streaks[way] = CreateClip(6, HitFramesPerSecond);
+            }
+
+            return streaks;
         }
 
         public void Dispose()

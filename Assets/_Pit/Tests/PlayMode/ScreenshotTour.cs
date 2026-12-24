@@ -85,6 +85,8 @@ namespace Pit.Tests.PlayMode
         /// <summary>Whether a stop's hero becomes a character of this class.</summary>
         private delegate bool ClassChoice(ref ContentBlob content, ref ClassBlob characterClass);
 
+        private delegate bool SkillChoice(ref SkillBlob skill);
+
         private readonly GameScenes _game = new GameScenes();
         private SimulatedKeyboard? _keyboard;
         private float _timeScale;
@@ -756,6 +758,77 @@ namespace Pit.Tests.PlayMode
             // Longer than the stun, so the next stop's hero is free.
             yield return Step(2f * ClearSeconds);
             Assert.That(MarksOver(units), Is.Zero, "free again");
+        }
+
+        /// <summary>
+        /// The hero halfway on the content's first charge, at an enemy to the right, staged as <see cref="Areas"/> and as close as
+        /// the camera goes: streaks of light on the ground behind it.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ChargeOnTheWay()
+        {
+            const int StepsDrawn = 3;
+            const int MostTicks = 30;
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            ZoomIn();
+            var entityManager = _game.World.EntityManager;
+            var charge = FirstSkill(IsCharge, "a charge");
+            var enemy = SpawnSturdyEnemies(hero, new[] { (0, OnScreen(3f, 0f)) })[0];
+            // The new one is drawn, and the physics knows it.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            using var clock = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            uint tick = clock.GetSingleton<SimClock>().Tick;
+            entityManager.SetComponentData(hero, new Charge { Target = enemy, SkillId = charge, Level = 1, EndTick = tick + MostTicks });
+            entityManager.SetComponentEnabled<Charge>(hero, true);
+            for (int i = 0; i < StepsDrawn; i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            yield return Step(BlowSeconds);
+            Assert.That(entityManager.IsComponentEnabled<Charge>(hero), Is.True, "still on the way");
+            var streaks = _game.Container.Resolve<PresentationConfig>().HitEffects.ChargeStreaks;
+            Assert.That(IsDrawn(streaks[(SkillAsset.DrawnConeWays - 1) / 2]), Is.True, "the streaks of a way to the right");
+            Shoot("88-charge");
+
+            // To its end, so the next stop's hero has its usual body.
+            for (int i = 0; i < MostTicks && (entityManager.IsComponentEnabled<Charge>(hero) || entityManager.IsComponentEnabled<Swing>(hero)); i++)
+            {
+                yield return _game.NextTick();
+            }
+
+            Assert.That(entityManager.IsComponentEnabled<Charge>(hero), Is.False, "the charge is over");
+        }
+
+        /// <summary>
+        /// The content's first skill that pushes everyone around away, just landed among enemies a push moves, staged as
+        /// <see cref="ChargeOnTheWay"/>: dust on the ground behind each.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator PushedAway()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            yield return StageFight(hero);
+            ZoomIn();
+            var (_, kinds) = StunAndItsKinds();
+            var places = RingOfEnemies(1.35f);
+            for (int i = 0; i < places.Length; i++)
+            {
+                places[i].Kind = kinds[i % kinds.Count];
+            }
+
+            var ring = SpawnSturdyEnemies(hero, places);
+            yield return LandArea(hero, new Swing { SkillId = FirstSkill(PushesAround, "a skill that pushes everyone around away"), Target = ring[0] });
+            // The first two steps of the push.
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            yield return Step(BlowSeconds);
+            Assert.That(IsDrawn(_game.Container.Resolve<PresentationConfig>().HitEffects.PushDust), Is.True, "the dust");
+            Shoot("89-pushed-away");
         }
 
         /// <summary>
@@ -3224,6 +3297,33 @@ namespace Pit.Tests.PlayMode
 
             Assert.Fail("a taunt");
             return default;
+        }
+
+        /// <summary>The content's first skill that is such a one.</summary>
+        private ContentId FirstSkill(SkillChoice isWanted, string wanted)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var skills = ref query.GetSingleton<ContentDatabase>().Blob.Value.Skills;
+            for (int i = 0; i < skills.Length; i++)
+            {
+                if (isWanted(ref skills[i]))
+                {
+                    return skills[i].Id;
+                }
+            }
+
+            Assert.Fail(wanted);
+            return default;
+        }
+
+        private bool IsCharge(ref SkillBlob skill)
+        {
+            return skill.IsCharge;
+        }
+
+        private bool PushesAround(ref SkillBlob skill)
+        {
+            return skill.Target == SkillTarget.EnemiesAround && skill.PushDistance > 0f;
         }
 
         /// <summary>The content's first stun, and the kinds of enemies, by their index, that it lands on.</summary>

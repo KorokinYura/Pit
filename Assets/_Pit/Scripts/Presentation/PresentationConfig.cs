@@ -24,6 +24,8 @@ namespace Pit.Presentation
         private const float MinGustSize = 0.01f;
         // Strength per second: at 0 the wind would never arrive.
         private const float MinWindEase = 0.01f;
+        // Times a clip's own rate: at 0 the clip would stand, and the animator divides by it.
+        private const float MinClipSpeed = 0.1f;
 
         [Header("Units")]
         [Tooltip("The look of a class or enemy without one, and the clip used in place of an incomplete one (no frames, a missing frame, the hit frame outside the attack clip). Must itself be complete.")]
@@ -45,6 +47,9 @@ namespace Pit.Presentation
         [Tooltip("In a use of several hits, how long the attack clip shows its hit frame after a hit before it winds up for the next (seconds of scaled time), at most the whole time between the two.")]
         [Min(0f)]
         public float HitHoldSeconds;
+        [Tooltip("How many times faster than in a walk the walk clip of a charging unit plays.")]
+        [Min(MinClipSpeed)]
+        public float ChargeClipSpeed = 1f;
         [Tooltip("How long a fallen unit lies on its die clip's last frame (seconds of scaled time) before it fades.")]
         public float CorpseSeconds;
         [Tooltip("How long a fallen unit takes to fade out after lying (seconds of scaled time); then it is gone.")]
@@ -242,7 +247,7 @@ namespace Pit.Presentation
         [Tooltip("The points of a circle, and of a cone with its tip: more are rounder.")]
         [Min(8)]
         public int AimSegments = 8;
-        [Tooltip("Order on the ground layer of the aimed skill's shape and of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave): above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape is drawn with PathMaterial.")]
+        [Tooltip("Order on the ground layer of the aimed skill's shape, of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave) and of the trails of charges and knockbacks: above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape is drawn with PathMaterial.")]
         public int AimOrder;
         [Tooltip("The outline around whom a click would use the skill on that is aimed at a unit, while the cursor is on it: the body and gear of the enemy, the ally or the dead member (drawn with FlashShader; its alpha isn't used).")]
         public Color TargetOutlineColor;
@@ -326,14 +331,14 @@ namespace Pit.Presentation
         public float CritRecoilScale;
 
         [Header("Hit effects")]
-        [Tooltip("The trails, stars, blood, dust and the lights of a heal and a rise.")]
+        [Tooltip("The trails, stars, blood, dust and the lights of a heal and a rise, and what a charge and a knockback leave on the ground.")]
         public HitEffectClips HitEffects = new HitEffectClips();
         [Tooltip("Order of blood, dust and a damage over time's clip within the overlay layer, trails, areas and the lights of a heal and a rise one above, the stars two above: all below the health bars, which are at order 0, and so below the loot's plates and names (LootLabelOrder and the one after it) and the numbers (NumberOrder).")]
         public int HitEffectOrder;
         [Tooltip("Where on the one who is hit the star and the blood are: this share of the height of its look's first idle frame, from its feet.")]
         [Range(0f, 1f)]
         public float HitHeightShare;
-        [Tooltip("New blood, dust and damage over time's clips are drawn only while fewer effects than this play in the watched location (on the screen or not), so in a crush the trails and stars are the last to go missing.")]
+        [Tooltip("New blood, dust, damage over time's clips and the trails of charges and knockbacks are drawn only while fewer effects than this play in the watched location (on the screen or not), so in a crush the trails and stars are the last to go missing.")]
         [Min(0)]
         public int HitDebrisMax;
         [Tooltip("The most effects at once in the watched location, on the screen or not; a new one past it is not drawn.")]

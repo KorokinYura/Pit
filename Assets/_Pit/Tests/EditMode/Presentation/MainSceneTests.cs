@@ -396,6 +396,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.HitHeightShare, Is.GreaterThan(0f).And.LessThan(1f), "on the body");
             Assert.That(config.HitDebrisMax, Is.GreaterThan(0).And.LessThan(config.HitEffectMax), "the trails and stars are the last to go missing");
             Assert.That(config.HitEffectPrewarm, Is.InRange(1, config.HitEffectMax), "no more are ever drawn");
+            Assert.That(config.ChargeClipSpeed, Is.GreaterThan(1f), "a charge runs faster than a walk");
         }
 
         /// <summary>
@@ -429,7 +430,7 @@ namespace Pit.Tests.Presentation
                 ("darkness past the map", config.EdgeShadeOrder),
                 ("a hall's walls", config.EdgeWallsOrder),
                 ("paths", config.PathOrder),
-                ("the aimed skill's shape and a landed area on the ground", config.AimOrder),
+                ("the aimed skill's shape, a landed area on the ground and the trails of charges and pushes", config.AimOrder),
                 ("loot", config.LootOrder),
                 ("shadows", config.ShadowOrder),
             };

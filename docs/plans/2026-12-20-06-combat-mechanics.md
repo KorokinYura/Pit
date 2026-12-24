@@ -1433,6 +1433,13 @@ No shipped skill changes in play: every raise keeps level 1's range and no skill
 - Produces: `MoveTrails` leaves, once a tick at the feet of every charging unit, the light streak for its way on the screen (nine drawn ways, the others mirrored, as `ConeClips`), and at the feet of every pushed one the dust; each plays once where it was left, on the ground layer at `AimOrder`, under loot and units. They count against `HitDebrisMax`; pooled, no allocation once warm; a change of the watched location clears them.
 - A charging unit faces its target and plays the walk clip at a faster rate (`ChargeClipSpeed`, `PresentationConfig`); a pushed one keeps its facing, back or front, and its frame.
 
+**Corrections while building:**
+- `MoveTrails` has no pool of its own: `HitEffects.LeaveOnGround` plays its clips, so the limit, the clearing and the pool are the effects'. The way on the screen is `ScreenWays`, taken out of `HitEffects`.
+- The states are read in tick T, and the trail is left for the step of T + 1 (a streak as the drawn step ends): at the feet in T there would be one before the first step and none for the last.
+- The hits' atlas packs the whole folder `Art/Hits`, so it needs no change.
+- A pushed unit keeps its facing, left or right: a unit has one drawn side, so there is no back or front.
+- A charge that a move order breaks off leaves no streak for that tick's step, which is already the walk's.
+
 - [ ] **Step 1: Write the failing tests:** `Charging_LeavesStreaks_ForItsWay` (all 16 ways), `Pushed_LeavesDust_NoStreaks`, `Stands_LeavesNothing`, `Trails_UnderUnits`, `Limit_DebrisMax`, `WatchedLocationChanges_Cleared`, `Charging_FacesTarget_FastWalk`, `Pushed_KeepsFacing`, `PooledView_NothingLeft`, `NoAllocationsWarm`.
 - [ ] **Step 2:** Implement as above; two tour stops, a charge on the way and a wave just landed.
 - [ ] **Step 3:** The affected tests and checks.

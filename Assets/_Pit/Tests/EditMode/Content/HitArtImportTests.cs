@@ -15,7 +15,7 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The hit effects' art is imported and cut as its manifest says and packed into one atlas of its own, and the shipped
-    /// clips play whole sheets of it: the config's trails, stars, blood, dust, heal and rise, each damage over time's own and each
+    /// clips play whole sheets of it: the config's trails, stars, blood, dust, heal, rise, streaks of a charge and dust of a push, each damage over time's own and each
     /// area skill's.
     /// </summary>
     public sealed class HitArtImportTests
@@ -88,6 +88,13 @@ namespace Pit.Tests.Content
             AssertPlays(clips.Dust, "dust");
             AssertPlays(clips.Heal, "heal");
             AssertPlays(clips.Rise, "rise");
+            Assert.That(clips.ChargeStreaks, Has.Length.EqualTo(SkillAsset.DrawnConeWays));
+            for (int way = 0; way < clips.ChargeStreaks.Length; way++)
+            {
+                AssertPlays(clips.ChargeStreaks[way], $"charge_streak_{way}");
+            }
+
+            AssertPlays(clips.PushDust, "push_dust");
         }
 
         /// <summary>Every shipped damage over time shows itself; only it has a clip, for only it ticks.</summary>
