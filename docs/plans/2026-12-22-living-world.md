@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura 2026-12-22 (PR #71). M1 (wind) merged 2026-12-23 (PR #77). M2 (meadow grass and wheat) done 2026-12-24 (PR #84). M3 (water), detailed with Yura 2026-12-24, is in work.
+**Status:** approved by Yura 2026-12-22 (PR #71). M1 (wind) merged 2026-12-23 (PR #77). M2 (meadow grass and wheat) done 2026-12-24 (PR #84). M3 (water), detailed with Yura 2026-12-24, done 2026-12-24 (PR #94).
 
 **Goal:** Grass, trees and water move: a light wind sways every plant, meadow grass parts under whoever walks through it, and ponds ripple.
 
@@ -350,7 +350,7 @@ The samples (project files, outside the repo): `/mnt/project-files/living-world/
 - [ ] Painted with a throwaway script and a fixed seed from the sample's cells, then looked at in the tour. Entering the field, the brawl beside the stream, `BigFieldTests` (more search around the water) in turn with `main`. A speed case of its own: a full zone of the painted field provoked from the far shore, so that all of it goes round at once; it prints the path requests, the closed cells and the worst tick, under `TickCeilingMs` and `BigFieldWorstTickCeilingMs`.
 - [ ] Looks: both field ponds `marsh`, the stream and the village's pond `lake` (settled with the coordinator; Yura may change it).
 - [ ] Docs (`world-and-locations.md`: Planned: water becomes built); commit `feat: ponds, a stream with a bridge and fords`.
-- **Result (2026-12-24):** painted. The longest way round between a shooter and the enemy it can just hit (the farthest shot with all a class can learn, the widest enemy of the field) is 47.1 cells, 189 ticks along the grid, so `WaterChaseTicks` went from 120, an estimate, to 220, with 15 % of room, which a test asks for. Pending: the timed runs on a quiet PC (`BigFieldTests`, the brawl by its place, `StressTests` with `BigField_ZoneRoundTheStream_TickUnderCeiling`, the frame over the bridge at `MaxZoom`), in turn with `main`.
+- **Result (2026-12-24):** painted. The longest way round between a shooter and the enemy it can just hit (the farthest shot with all a class can learn, the widest enemy of the field) is 47.1 cells, 189 ticks along the grid, so `WaterChaseTicks` went from 120, an estimate, to 220, with 15 % of room, which a test asks for. Timed at the milestone's end against `main` without the waters (`measurements.md`): the entry and the average tick are the same, (the waters' 3.5 ms of an entry were won back at the meadows), the brawl's screen took 0.3 ms more in one run a side, within the spread, the slowest single tick of the big field is 9.9 against 6.8 ms (ceiling 20), the bridge costs 0.2 to 0.3 ms.
 
 ### Task 5: wading
 
