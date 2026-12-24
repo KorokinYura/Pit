@@ -22,7 +22,7 @@ namespace Pit.Tests.PlayMode
         private const int EnoughSyncs = 1000;
 
         private readonly int2 _half = new int2(12, 11);
-        // One up the screen and a little to the left, where the brawl's places are dry: on their left lies the field's far pond. One on the right.
+        // One up the screen and a little to the left, where the screens by the field's far pond are dry: the pond lies on their left. One on the right.
         private readonly int2[] _middles = { new int2(8, 13), new int2(10, -10) };
         private readonly LocationMap _map;
         private readonly MeadowStrips _strips;
