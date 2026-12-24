@@ -181,8 +181,8 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// What the taunts did, the tick in which the most enemies turned at once, and the ticks after the most taunts landed at
-        /// once. The tanks taunt again before a taunt ends, so those ticks hold the searches of several overlapping waves.
+        /// What the taunts did, the tick in which the most enemies turned at once, and the tick in which the most taunts landed
+        /// with the next. The tanks taunt again before a taunt ends, so several waves overlap there.
         /// </summary>
         public string DescribeTaunts()
         {
@@ -203,17 +203,9 @@ namespace Pit.Tests.Performance
         /// <summary>Why the paths were asked for, over all measured ticks, and what the watched lines of sight did.</summary>
         public string DescribeRequests()
         {
-            var all = new PathRequestReasons.Requests
-            {
-                First = Reasons.Sum(tick => tick.First),
-                Dropped = Reasons.Sum(tick => tick.Dropped),
-                Interval = Reasons.Sum(tick => tick.Interval),
-                IntervalAndTargetMoved = Reasons.Sum(tick => tick.IntervalAndTargetMoved),
-                TargetMoved = Reasons.Sum(tick => tick.TargetMoved),
-                PartialLeg = Reasons.Sum(tick => tick.PartialLeg),
-            };
-            return $"path requests by reason: {all.Describe()}; " +
-                $"early (the same target again before the interval) {Reasons.Sum(tick => tick.Early)}, most in a tick {Reasons.Max(tick => tick.Early)}; " +
+            var all = Reasons.Aggregate((sum, tick) => sum.Plus(tick));
+            return $"path requests by reason, {all.DescribeShares()}; " +
+                $"early (the same target again before the interval) {all.Early}, most in a tick {Reasons.Max(tick => tick.Early)}; " +
                 $"lines of the rats that shoot, in range of their target: {Lines.InRange} looks, {Lines.Blocked} blocked, opened {Lines.Opened} and closed {Lines.Closed} times, {Lines.Flickers} of these within RepathIntervalTicks of the rat's last change";
         }
 
@@ -323,10 +315,13 @@ namespace Pit.Tests.Performance
             }
 
             var xp = new XpTotals(sim.GetSingleton<LevelingRules>());
+            // From the warm-up on, so every unit's last push or charge is known when the measured ticks start.
+            var reasons = new PathRequestReasons(sim);
             for (int i = 0; i < WarmUpTicks; i++)
             {
                 Prepare(sim, i);
                 sim.Tick();
+                reasons.Count(sim);
             }
 
             AreaHits.Look(sim, _tanks, isCounted: false);
@@ -348,7 +343,6 @@ namespace Pit.Tests.Performance
             _xpBefore = _tanks.Select(tank => xp.Of(sim.EntityManager.GetComponentData<Character>(tank))).ToArray();
             var tickStopwatch = new Stopwatch();
             TickMs = new double[MeasuredTicks];
-            var reasons = new PathRequestReasons(sim);
             for (int i = 0; i < MeasuredTicks; i++)
             {
                 Prepare(sim, WarmUpTicks + i);

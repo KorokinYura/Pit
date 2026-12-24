@@ -68,6 +68,60 @@ namespace Pit.Tests.Navigation
             AssertSegmentsClear(sim, start, waypoints);
         }
 
+        [Test]
+        public void IsLineClear_WallBetween_False()
+        {
+            using var sim = WalledArena();
+
+            Assert.That(IsLineClear(sim, new float2(1.5f, 1.5f), new float2(8.5f, 1.5f)), Is.False, "through the wall");
+            Assert.That(IsLineClear(sim, new float2(1.5f, 8.5f), new float2(8.5f, 8.5f)), Is.True, "past its end");
+        }
+
+        /// <summary>A body that touches a wall it walks along has a clear line, though no clear sweep.</summary>
+        [Test]
+        public void IsLineClear_AlongTouchedWall_True()
+        {
+            using var sim = WalledArena();
+            var from = new float2(5f - BodyRadius, 1.5f);
+            var to = new float2(5f - BodyRadius, 6.5f);
+
+            Assert.That(IsLineClear(sim, from, to), Is.True);
+            Assert.That(Smoother(sim).IsWayClear(sim.ToWorld("arena", from), sim.ToWorld("arena", to), BodyRadius + 0.05f), Is.False, "precondition: a body that wide touches the wall");
+        }
+
+        [Test]
+        public void IsLineClear_StartInsideWall_False()
+        {
+            using var sim = WalledArena();
+
+            Assert.That(IsLineClear(sim, new float2(5.5f, 3.5f), new float2(8.5f, 3.5f)), Is.False);
+        }
+
+        /// <summary>The arena with a wall in the column x = 5, y = 0..7.</summary>
+        private SimTestWorld WalledArena()
+        {
+            var content = new TestContent().Create();
+            var arena = content.Locations.Find(l => l.Key == "arena");
+            for (int y = 0; y <= 7; y++)
+            {
+                arena.BlockedCells.Add(new int2(5, y));
+            }
+
+            var sim = new SimTestWorld(content);
+            sim.Tick(2);
+            return sim;
+        }
+
+        private bool IsLineClear(SimTestWorld sim, float2 from, float2 to)
+        {
+            return Smoother(sim).IsLineClear(sim.ToWorld("arena", from), sim.ToWorld("arena", to));
+        }
+
+        private PathSmoother Smoother(SimTestWorld sim)
+        {
+            return new PathSmoother(sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, default(CollisionLayers));
+        }
+
         private void AssertSegmentsClear(SimTestWorld sim, float2 start, float2[] waypoints)
         {
             var world = sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
@@ -98,8 +152,7 @@ namespace Pit.Tests.Navigation
 
                 var agent = sim.EntityManager.CreateEntity();
                 var waypoints = sim.EntityManager.AddBuffer<PathWaypoint>(agent);
-                var world = sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
-                new PathSmoother(world, default(CollisionLayers)).Smooth(start, goal, map, cells, BodyRadius, ref waypoints);
+                Smoother(sim).Smooth(start, goal, map, cells, BodyRadius, ref waypoints);
 
                 var result = new float2[waypoints.Length];
                 for (int i = 0; i < waypoints.Length; i++)
