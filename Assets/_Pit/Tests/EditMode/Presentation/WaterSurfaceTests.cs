@@ -316,14 +316,62 @@ namespace Pit.Tests.Presentation
             Fill(first, _deep, new int2(1, 1), new int2(12, 12));
             Draw(first);
             var mesh = MeshOf(DrawnOn(first).Single());
-            var second = _maps.Create(_size);
-            Fill(second, _shallow, new int2(4, 4), new int2(5, 5));
+            // Smaller, and not square: a row of it is not a row of the first.
+            var size = new int2(9, 7);
+            var second = _maps.Create(size);
+            Fill(second, _shallow, new int2(4, 3), new int2(5, 4));
 
             Draw(second);
 
             Assert.That(mesh == null, Is.True);
             Assert.That(MeshOf(DrawnOn(second).Single()).vertexCount, Is.EqualTo(4 * 4 * 4));
-            Assert.That(second.Ground.GetTile(new Vector3Int(10, 10, 0)), Is.SameAs(_maps.GroundTile), "the arrays kept from the larger water put nothing there");
+            for (int y = 0; y < size.y; y++)
+            {
+                for (int x = 0; x < size.x; x++)
+                {
+                    bool isWater = x is 4 or 5 && y is 3 or 4;
+                    Assert.That(second.Ground.GetTile(new Vector3Int(x, y, 0)), Is.SameAs(isWater ? _bed : _maps.GroundTile), $"({x}, {y}): the arrays kept from the larger map put nothing there");
+                    Assert.That(_surface.TryGetShallow(new int2(x, y), out _), Is.EqualTo(isWater), $"({x}, {y})");
+                }
+            }
+        }
+
+        /// <summary>The job itself, on a Ground that starts below zero with two waters: only the second's cells, each where the grid has it.</summary>
+        [Test]
+        public void BuildWaterMesh_ADiamondForEachCellOfItsWater()
+        {
+            var start = new int2(-3, -2);
+            const int width = 5;
+            // From the lowest row up, as the Ground is read.
+            using var numbers = new NativeArray<int>(new[]
+            {
+                1, 1, 0, 2, 2,
+                1, 0, 0, 2, 0,
+                0, 0, 2, 0, 0,
+            }, Allocator.TempJob);
+            var cells = new[] { new int2(0, -2), new int2(1, -2), new int2(0, -1), new int2(-1, 0) };
+            using var places = new NativeArray<float3>(cells.Length * BuildWaterMesh.Corners, Allocator.TempJob);
+            using var order = new NativeArray<uint>(cells.Length * BuildWaterMesh.Indices, Allocator.TempJob);
+
+            new BuildWaterMesh
+            {
+                Numbers = numbers, Start = start, Width = width, Number = 2, First = new int2(-1, -2), End = new int2(2, 1),
+                PixelsPerUnit = _config.ArtPixelsPerUnit, Places = places, Order = order,
+            }.Schedule().Complete();
+
+            var grid = _maps.CreateEmpty().GetComponent<Grid>();
+            var corners = new[] { new Vector3Int(0, 0, 0), new Vector3Int(0, 1, 0), new Vector3Int(1, 1, 0), new Vector3Int(1, 0, 0) };
+            for (int i = 0; i < cells.Length; i++)
+            {
+                for (int corner = 0; corner < corners.Length; corner++)
+                {
+                    var expected = grid.CellToLocal(new Vector3Int(cells[i].x, cells[i].y, 0) + corners[corner]);
+                    Assert.That(math.distance(places[i * corners.Length + corner], expected), Is.LessThan(1e-4f), $"corner {corner} of {cells[i]}");
+                }
+
+                var drawn = order.Skip(i * BuildWaterMesh.Indices).Take(BuildWaterMesh.Indices).Select(index => (int)index - i * corners.Length);
+                Assert.That(drawn, Is.EqualTo(new[] { 0, 1, 2, 0, 2, 3 }), $"the two triangles of {cells[i]}");
+            }
         }
 
         /// <summary>A straight shore runs along the painted cells' edge, and what no water touches is dry, whatever the noise.</summary>

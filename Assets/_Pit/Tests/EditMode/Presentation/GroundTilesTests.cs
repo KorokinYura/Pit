@@ -48,6 +48,31 @@ namespace Pit.Tests.Presentation
             Assert.That(_ground.Used.ToArray(), Is.EquivalentTo(new[] { _maps.GroundTile, _dirt }));
         }
 
+        /// <summary>The ground past a map's low sides lies on cells below zero.</summary>
+        [Test]
+        public void ReadAndWrite_CellsBelowZero()
+        {
+            var map = _maps.Create(new int2(2, 2));
+            _maps.Paint(map.Ground, new int2(-3, -1), _dirt);
+
+            _ground.Read(map.Ground);
+
+            Assert.That(_ground.Start, Is.EqualTo(new int2(-3, -1)));
+            Assert.That(_ground.Size, Is.EqualTo(new int2(5, 3)));
+            Assert.That(_ground.Tiles[0], Is.SameAs(_dirt));
+            Assert.That(_ground.Tiles[1], Is.Null);
+            Assert.That(_ground.CellAt(8), Is.EqualTo(new int2(0, 0)));
+            Assert.That(_ground.Tiles[8], Is.SameAs(_maps.GroundTile));
+
+            _ground.Replace(8, _dirt);
+            _ground.Write();
+
+            Assert.That(map.Ground.GetTile(Vector3Int.zero), Is.SameAs(_dirt));
+            Assert.That(map.Ground.GetTile(new Vector3Int(-3, -1, 0)), Is.SameAs(_dirt));
+            Assert.That(map.Ground.GetTile(new Vector3Int(1, 0, 0)), Is.SameAs(_maps.GroundTile));
+            Assert.That(map.Ground.HasTile(new Vector3Int(-2, -1, 0)), Is.False, "an empty cell stays empty");
+        }
+
         [Test]
         public void Read_EmptyGround_NoTiles()
         {

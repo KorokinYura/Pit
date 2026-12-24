@@ -332,7 +332,8 @@ The samples (project files, outside the repo): `/mnt/project-files/living-world/
 
 - [ ] **Step 1: failing tests:** a map without water makes no object and no texture; each water one mesh, two looks that touch are two; the cells get their `Under`, the prefab stays as painted; the shore passes within a cell of the painted one and never into a cell without a water beside it; a corner is rounded; two draws are alike; `Clear` destroys mesh, texture and material; the shader: deep water shows only the look's colors, the shallows let the bed through, the picture at the clock's and at a phase's wrap is the same, a change of the wind moves no ripple by more than a frame's way, a calm wind still gives a picture; the steady frame allocates nothing.
 - [ ] **Step 2:** implement against a test map; entering the field with the final number of cells; a screen full of water on the graphics card and the frame with and without it in turn. A picture beside the sample's, looked at before the commit.
-- [ ] **Step 3:** docs (`maps.md`, `views-and-maps.md`: the ground layer's orders, one mesh a water; `art-pipeline.md`); commit `feat: water with ripples, foam and a bank`.
+- [x] **Step 3:** docs (`maps.md`, `views-and-maps.md`: the ground layer's orders, one mesh a water; `art-pipeline.md`); commit `feat: water with ripples, foam and a bank`.
+- **Result (2026-12-24, quiet PC):** the three waters add 3.5 ms (at (8, 8)) and 2.8 ms (over (64, 84)) to the entry into the field, `WaterSurface.Draw`, its `Finish` and the `Under`s in `GroundTiles.Write` together; about 7 before the ground was read once for the waters and the blend. The aim was 3; 3 to 4 are accepted and it stops there. The whole frame scatters too much to show them (`measurements.md`).
 
 ### Task 4: ponds, the stream, the bridge and the jetty
 

@@ -883,6 +883,7 @@ namespace Pit.Tests.Content
 
             Assert.That(waters.Select(tile => tile.name), Is.EquivalentTo(_placeholders.Water));
             foreach (var tile in waters)
+                Assert.That(tile.Blend, Is.Empty, $"{tile.name}: a water never blends");
             {
                 Assert.That(tile.Layer, Is.EqualTo(MapLayer.Ground), tile.name);
                 Assert.That(tile.WaterLook != null, Is.True, $"{tile.name}: a look");
