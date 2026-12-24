@@ -22,6 +22,8 @@ namespace Pit.UI.Settings
         private readonly WindChoice[] _winds = { WindChoice.Changing, WindChoice.Calm, WindChoice.Light, WindChoice.Strong };
         // In WindowMode's order.
         private readonly WindowMode[] _windows = { WindowMode.Fullscreen, WindowMode.Windowed };
+        // In StatisticsDisplay's order.
+        private readonly StatisticsDisplay[] _statistics = { StatisticsDisplay.Off, StatisticsDisplay.Fps, StatisticsDisplay.Details };
 
         public SettingsCatalog(GameSettings settings, SettingsDefaults defaults, IScreen screen)
         {
@@ -62,6 +64,10 @@ namespace Pit.UI.Settings
                     new SettingsSection("Window", new[]
                     {
                         new SettingsLine(SettingsLineKind.Choice, "Window mode", screen.IsEditor ? WindowModeOff : "The whole screen, or a window. Alt+Enter switches it too.", new[] { "Fullscreen", "Windowed" }, () => IndexOf(_windows, settings.Window), index => settings.Window = _windows[index], IndexOf(_windows, initial.Window), !screen.IsEditor),
+                    }),
+                    new SettingsSection("Performance", new[]
+                    {
+                        new SettingsLine(SettingsLineKind.Choice, "Statistics", "In the top right corner: the frames per second, or also a graph of the frame times, the processor's and the graphics card's time per frame, the memory and the units.", new[] { "Off", "FPS", "Details" }, () => IndexOf(_statistics, settings.Statistics), index => settings.Statistics = _statistics[index], IndexOf(_statistics, initial.Statistics)),
                     }),
                 }),
                 new SettingsCategory("Game", new[]

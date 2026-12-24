@@ -191,6 +191,10 @@ MonoBehaviour:
   EffectIconPitch: 13
   GroupPanelPrefab: {fileID: 1041768208871257499, guid: 87c4fed818899fa4584da6fae3d55561, type: 3}
   TopBarPrefab: {fileID: 9178644146643724659, guid: fa70bafae0e0dbc48a756fa49b26e6e8, type: 3}
+  StatisticsPrefab: {fileID: 7302518846120955403, guid: b41f0c9d7a6e4c0f9a35d2187e6cb504, type: 3}
+  StatisticsRefreshSeconds: 0.5
+  StatisticsWorstSeconds: 3
+  StatisticsGroundColor: {r: 0.03529412, g: 0.02745098, b: 0.078431375, a: 0.6}
   TooltipTextWidth: 148
   ItemCardTextWidth: 192
   TooltipGap: 2
