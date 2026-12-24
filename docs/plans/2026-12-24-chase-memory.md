@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md` and `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** plan reviewed by architecture, design and performance (2026-12-24), no code yet; branch `chase-memory` from `main` at 26de0791.
+**Status:** in progress (plan reviewed 2026-12-24), branch `chase-memory` from `main` at 26de0791.
 
 **Goal:** an enemy, or a character on autobattle, that goes round something after its target keeps that target until it gets there, whatever stands between them.
 
@@ -34,7 +34,7 @@
 
 1. **A group on autobattle may cross the stream after an enemy and stay there.** A leader has no leash, so nothing brings it back. It is what remembering means; the leash and healing plan is the place to change it. Task 3 lists the ways that pass another zone.
 2. **A limit on the way a character walks round?** Recommended: none. Past a limit it would set out and turn back again and again, which is the fault this plan ends; a limit would have to stop it from choosing such a target at all. Task 3 gives the longest ways.
-3. **An enemy that was shot comes on past `RetaliationTicks`** while it goes round something. Today only water does that; his rule there says "for now".
+3. **An enemy that was shot comes on past `RetaliationTicks`** while it goes round something. Today only water does that; Yura's rule there says "for now".
 4. **The charge's words** (Task 4).
 5. **Shooting from the shore** (the last section).
 
@@ -121,6 +121,7 @@ Starting values: `DetourPercent` 25, `ChaseRoomPercent` 25. Task 3 measures and 
   - `HalfTheWay_HalfTheWalkLeft`: after half the way `WalkLeft` is about half of the first;
   - `TargetRunsOnRoundAWall_GivenUp`: from the last tick it was held the rat walks no more than `WalkLeft` then was, though the path was searched again;
   - `SlowedAfterItIsLost_StillArrives`, `StunnedAfterItIsLost_StillArrives`, `SlowedWhileHeld_ThenFree_WalksNoFarther`;
+  - `TwelveThroughANarrowFord_AllArrive`: twelve rats that lost their target go through an opening one body wide. Whoever stands blocked in the crowd isn't held, so it pays for ticks in which it doesn't move; printed: the least `WalkLeft` anyone had left on arrival. If `ChaseRoomPercent` can't cover that, `Spend` takes the distance really walked, at most the speed's, with a bound that still ends the chase of a unit blocked for good; the report says which and why;
   - `AnotherTargetHeld_ForgetsTheFirst`; `TwoTargetsAcrossAWall_Printed`: a layout that makes a unit turn back and forth on `main`, or the note that none was found;
   - `TargetFellAndCameBack_Forgotten`, `TargetRecalled_WalksHome`, `Arrived_Forgets`, `WayGone_WalksHome` carried over.
 - [ ] **Step 3: run `ChaseMemoryTests`:** those round a wall fail because the rat turns back, those on open ground pass.
