@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** Yura agreed to the order and to start (2026-12-24). M1 is done (2026-12-24, PR #93). M3 (Task 7) is done (2026-12-24, PR #96). The next milestone, M2, has Task 6 as its only task, written in detail; it starts once PR #96 is merged. Tasks 4 and 5 are postponed (Yura, 2026-12-24; the roadmap's tech debt).
+**Status:** Yura agreed to the order and to start (2026-12-24). M1 is done (2026-12-24, PR #93). M3 (Task 7) is done (2026-12-24, PR #96). M2 (Task 6, the probe) is done (2026-12-24, PR #NN): the planned effects fit into the frame; the numbers and the way to draw each are in `docs/architecture/measurements.md`, "What the planned effects cost". Tasks 4 and 5 are postponed (Yura, 2026-12-24; the roadmap's tech debt), so the plan is done.
 
 **Goal:** know how fast the built game is, and keep the biggest brawl fast enough for what comes on top of it: new classes, gear and locations, and later glowing gear, trails, particles and weather.
 
@@ -23,6 +23,7 @@ The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreade
 - **[builder; agreed by Yura]** So a character's gear is **not** baked into one sprite: each item must be able to glow alone. The roadmap's last step of "Humanoid crowd draw cost" falls away.
 - **[builder; agreed by Yura]** The aim for the biggest brawl (`WallDenseMap_50Hitting`, tick frames on average, 1920×1080) is about **12 ms** (16.0 to 16.4 in `measurements.md` on 2026-12-23; about 15 in the living world thread's comparison that night, whose entry comes with its branch), to leave room for those effects. An aim, not a ceiling: no test holds it, and `FrameCeilingMs` stays.
 - **[builder]** A change that is not shown to be faster is reverted, and its numbers are written down.
+- **[Yura, 2026-12-24]** Glowing items look as in Task 6's way (b), with a pool of light on the ground at night, without bloom (chosen on the pictures of Step 3).
 - **[Yura, 2026-12-24]** The built game's brawl already meets the 12 ms aim (Task 2), so Task 6 (the probe of glow, particles and weather) and Task 7 (fewer path searches) stay; Tasks 4 (the unit layers drawn merged) and 5 (the ground, the atlas) are postponed.
 
 ## Global constraints
@@ -42,7 +43,7 @@ The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreade
 | Milestone | Branch | What Yura sees |
 |---|---|---|
 | M1: the built game measured | `drawing-speed-m1-player` | The frame times of the built game (a development build, so a little slower than a release) beside the editor's, and no hitch at the first hits |
-| M2: what the effects would cost (next, after M3; Task 6 only) | `drawing-speed-m2-effects-probe` (never merged), `drawing-speed-m2-effects-cost` (the result, docs only) | What glow, particles and weather would cost, and pictures to choose from |
+| M2: what the effects would cost (done; Task 6 only) | `drawing-speed-m2-effects-probe` (never merged), `drawing-speed-m2-effects-cost` (the result, docs only) | What glow, particles and weather would cost, and pictures to choose from |
 | M3: fewer path searches (done, PR #96) | `drawing-speed-m3-paths` | In large fights with archers the spikes are about halved. One task, a PR of its own because it changes movement and nothing that is drawn |
 
 ## Review focus
@@ -107,11 +108,11 @@ The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreade
 
 ## M2: what the effects would cost
 
-The next milestone; Task 6, written in detail below, is its only task. It starts once M3 is merged and needs no new choice of Yura's.
+Done (the Status line). Task 6, written in detail below, was its only task.
 
 **[builder]** The built game meets the 12 ms aim (Task 2; the harness, where the aim was set, still reads about as before; `measurements.md`, the drawing worst case). Task 6 is still needed before the effects are built, since only it shows whether they fit. It also answers a question the postponed merging of the unit layers depends on: whether an item's glow can travel with the sprite's vertices or be a material shared by all glowing layers (the roadmap's "Humanoid crowd draw cost").
 
-Before its first measurement `WallDenseFieldTests` gives its walk orders by tick, not every 120 frames (`OrderFrames`): faster frames now bring more orders per tick, which hides part of a drawing gain.
+For its measurements the probe's `WallDenseFieldTests` gave its walk orders by tick, not every 120 frames (`OrderFrames`): faster frames now bring more orders per tick, which hides part of a drawing gain. On `main` the orders still go by frames (the roadmap's tech debt from this plan).
 
 ### Task 6: What glow, particles and weather would cost (a probe, thrown away)
 
