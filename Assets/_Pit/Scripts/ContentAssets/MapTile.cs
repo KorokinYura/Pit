@@ -11,6 +11,10 @@ namespace Pit.ContentAssets
     /// the drawn map puts <see cref="Under"/> in its cells and draws <see cref="Blend"/> on a dual grid over them (the
     /// presentation's GroundBlend). A Decor tile with <see cref="Clumps"/> is tall grass or wheat: the drawn map takes it off
     /// Decor and draws the clumps (MeadowStrips), what is sown on its <see cref="Soil"/>, put on Ground. The bake never reads these fields.
+    /// A ground tile with a <see cref="Water"/> depth is water; the bake blocks the deep cells. Its sprite is only for painting: the
+    /// drawn map puts <see cref="Under"/> in its cells and draws the water as its <see cref="WaterLook"/> says (WaterSurface).
+    /// A Decor tile with a <see cref="Flat"/> has something lying on the ground: a cell of a bridge's deck or of a jetty, lily pads. The drawn
+    /// map puts it under all that stands (FlatDecor); the tile's own sprite stays on Decor only when it is another one, a rail.
     /// A building is drawn in strips, one Walls tile per cell of its two front edges, the rest of its footprint holding a
     /// sprite-less block tile; a building with a window (the hub's) has its <see cref="Building"/> kind on every strip and
     /// block and a lit copy of each strip in <see cref="HoverSprite"/>. A walk spot is a Zones tile with
@@ -25,14 +29,20 @@ namespace Pit.ContentAssets
         [Tooltip("Empty, or exactly 16 sprites indexed by the corner mask: drawn in play on the corners between cells, each picked by which of the corner's four cells hold this tile (bit 0 the cell (i, j), bit 1 (i + 1, j), bit 2 (i, j + 1), bit 3 (i + 1, j + 1)). The floor's diamond, pivoted at its center.")]
         public Sprite[] Blend = Array.Empty<Sprite>();
 
-        [Tooltip("The ground tile drawn in play in this tile's cells, under its blend. Required with Blend.")]
+        [Tooltip("The ground tile drawn in play in this tile's cells, under its blend or its water. Required with Blend, and with Water, where it must not blend itself.")]
         public MapTile? Under;
 
         [Tooltip("Blend tiles draw in this order, low first (ties by name), so a higher one covers a lower one where they meet.")]
         public int BlendOrder;
 
-        [Tooltip("A ground nothing grows on (a road, dirt, cobbles, a stone floor, a sown field's soil): the edge of a meadow beside it never frays onto it. Leave it off for every kind of grass.")]
+        [Tooltip("A ground nothing grows on (a road, dirt, cobbles, a stone floor, a sown field's soil, water): the edge of a meadow beside it never frays onto it. Leave it off for every kind of grass.")]
         public bool IsBare;
+
+        [Tooltip("Water, on a Ground tile only. Deep stops feet but not shots; Shallow is waded through; Covered is the water under a bridge or a jetty, walked on dry.")]
+        public WaterDepth Water;
+
+        [Tooltip("How the water looks in play; required with Water. Touching cells of one look are one water, whatever their depth.")]
+        public WaterLook? WaterLook;
 
         [Tooltip("The hub's building with a window this strip or block belongs to; None for a plain building or any other tile. Only the hub's map may hold one.")]
         public BuildingKind Building;
@@ -45,6 +55,9 @@ namespace Pit.ContentAssets
 
         [Tooltip("A short tuft of grass (a Decor tile): a map holds thousands, so play draws them together, flat on the ground under everything that stands there. Its sprite must be its whole texture, with a sway mask.")]
         public bool IsTuft;
+
+        [Tooltip("What lies flat in this cell (a Decor tile): a piece of a bridge's deck or of a jetty, lily pads. Play draws it over the water and under everything that stands or lies on the ground. The tile's sprite is only for painting when it is the same one; a different one (a rail) stands on Decor as any other.")]
+        public Sprite? Flat;
 
         [Tooltip("Tall grass or wheat (a Decor tile): play fills the whole cell with these clumps instead of drawing the tile's sprite, which is only for painting (MeadowStrips). Every clump of every tile is cut from one texture, its pivot in the middle of its lowest row; the more there are, the less they repeat.")]
         public Sprite[] Clumps = Array.Empty<Sprite>();

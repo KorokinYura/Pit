@@ -35,6 +35,18 @@ namespace Pit.Sim.Navigation
             return location.Walkable[cell.y * Size.x + cell.x];
         }
 
+        /// <summary>True for a cell that only deep water blocks: nobody stands on it, and a shot flies over it.</summary>
+        public bool IsDeepWater(int2 cell)
+        {
+            if (math.any(cell < 0) || math.any(cell >= Size))
+            {
+                return false;
+            }
+
+            ref var location = ref _content.Value.Locations[_locationContentIndex];
+            return location.IsDeepWater[cell.y * Size.x + cell.x];
+        }
+
         /// <summary>True when both cells are walkable and a path between them exists (same connected region).</summary>
         public bool AreConnected(int2 from, int2 to)
         {
@@ -45,6 +57,82 @@ namespace Pit.Sim.Navigation
 
             ref var regions = ref _content.Value.Locations[_locationContentIndex].Regions;
             return regions[from.y * Size.x + from.x] == regions[to.y * Size.x + to.x];
+        }
+
+        /// <summary>
+        /// Whether the straight line between two places on the map crosses a cell of deep water, their own cells included. It
+        /// walks the cells of the line and stops at the first one: no ray, about a read a cell.
+        /// </summary>
+        public bool IsDeepWaterBetween(float2 from, float2 to)
+        {
+            var start = from - _origin;
+            var way = to - from;
+            var cell = ToCell(from);
+            var end = ToCell(to);
+            var step = (int2)math.sign(way);
+            var cellLength = 1f / math.abs(way);
+            // The share of the line at which it enters the next column, and the next row.
+            var next = math.select(start - cell, cell + 1 - start, way > 0f) * cellLength;
+            while (!IsDeepWater(cell))
+            {
+                if (math.all(cell == end))
+                {
+                    return false;
+                }
+
+                // An axis that has arrived never steps on, so rounding can't lead past the end.
+                bool isColumnNext = cell.x != end.x && (cell.y == end.y || next.x < next.y);
+                if (isColumnNext)
+                {
+                    cell.x += step.x;
+                    next.x += cellLength.x;
+                }
+                else
+                {
+                    cell.y += step.y;
+                    next.y += cellLength.y;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// The cell a path leads to from <paramref name="from"/> (<see cref="AreConnected"/>) whose center is the nearest to the
+        /// place: rings of growing Chebyshev radius around the place's cell, until no farther ring can hold a nearer one; of
+        /// equally near ones the first, row-major inside a ring. False when <paramref name="from"/> is blocked.
+        /// </summary>
+        public bool TryFindConnectedCellNear(int2 from, float2 place, out int2 cell)
+        {
+            cell = default;
+            if (!IsWalkable(from))
+            {
+                return false;
+            }
+
+            var middle = ToCell(place);
+            float nearest = float.MaxValue;
+            int maxRadius = math.cmax(Size) + math.cmax(math.abs(middle));
+            // The centers of a ring are at least its radius less half a cell away from the place.
+            for (int radius = 0; radius <= maxRadius && radius - 0.5f <= nearest; radius++)
+            {
+                for (int y = middle.y - radius; y <= middle.y + radius; y++)
+                {
+                    bool isWholeRow = math.abs(y - middle.y) == radius;
+                    for (int x = middle.x - radius; x <= middle.x + radius; x += isWholeRow ? 1 : 2 * radius)
+                    {
+                        var candidate = new int2(x, y);
+                        float distance = math.distance(ToWorld(candidate), place);
+                        if (distance < nearest && AreConnected(from, candidate))
+                        {
+                            nearest = distance;
+                            cell = candidate;
+                        }
+                    }
+                }
+            }
+
+            return nearest < float.MaxValue;
         }
 
         public readonly int2 ToCell(float2 worldPosition)

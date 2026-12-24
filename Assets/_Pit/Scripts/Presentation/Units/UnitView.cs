@@ -56,7 +56,7 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// The shadow at the feet, on the ground layer and outside <see cref="Layers"/>, so it never mirrors; disabled while
-        /// the view lies (a corpse, a body).
+        /// the view lies (a corpse, a body) or wades (<see cref="Wade"/>).
         /// </summary>
         public SpriteRenderer Shadow { get; }
 
@@ -65,6 +65,12 @@ namespace Pit.Presentation.Units
 
         /// <summary>Its x scale is the health fraction.</summary>
         public Transform HealthFill { get; }
+
+        /// <summary>Whether it lies (a corpse, a body), as last written.</summary>
+        public bool IsLying { get; set; }
+
+        /// <summary>The water around its feet, made when the view first comes into the shallows, null until then; shown while it wades.</summary>
+        public UnitWade? Wade { get; set; }
 
         /// <summary>
         /// The sign over the head, outside <see cref="Layers"/>, so it never mirrors; made when the view first shows one, null
@@ -83,6 +89,9 @@ namespace Pit.Presentation.Units
 
         /// <summary>Local position at <see cref="Tick"/>.</summary>
         public float2 Current { get; set; }
+
+        /// <summary>How many ticks lie between the two, at least 1: more when a frame ran several.</summary>
+        public uint StepTicks { get; set; } = 1;
 
         /// <summary>The tick <see cref="Current"/> was read at.</summary>
         public uint Tick { get; set; }

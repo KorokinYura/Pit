@@ -10,7 +10,7 @@ namespace Pit.Sim.Navigation
     /// <summary>
     /// Turns a grid path into straight segments by string pulling in one forward pass: from the current point, walk
     /// through the candidates (cell centers, then the goal) while a body-sized sphere can sweep to the next one without
-    /// touching a wall, and take the last clear one. That is O(n) sphere casts; it may keep a waypoint more than a
+    /// touching a wall or deep water, and take the last clear one. That is O(n) sphere casts; it may keep a waypoint more than a
     /// farthest-first scan where a farther candidate is visible past a blocked one, but every segment stays clear.
     /// </summary>
     public struct PathSmoother
@@ -55,7 +55,7 @@ namespace Pit.Sim.Navigation
             }
         }
 
-        /// <summary>A body of this radius can go straight from one point to the other without touching a wall.</summary>
+        /// <summary>A body of this radius can go straight from one point to the other without touching a wall or deep water.</summary>
         public readonly bool IsWayClear(float2 from, float2 to, float bodyRadius)
         {
             var offset = to - from;
@@ -70,8 +70,8 @@ namespace Pit.Sim.Navigation
         }
 
         /// <summary>
-        /// No wall is between the two points: a ray without a body's width, so one that touches a wall it walks along has a clear
-        /// line, unlike a sweep. A point inside a wall has none.
+        /// No wall and no deep water is between the two points: a ray without a body's width, so one that touches a wall it walks
+        /// along has a clear line, unlike a sweep. A point inside a wall has none.
         /// </summary>
         public readonly bool IsLineClear(float2 from, float2 to)
         {

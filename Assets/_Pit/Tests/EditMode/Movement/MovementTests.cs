@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.Authoring;
+using Pit.ContentAssets;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -73,11 +75,11 @@ namespace Pit.Tests.Movement
         }
 
         [Test]
-        public void Unit_WalksAroundWall()
+        public void Unit_WalksAroundWallOrWater([Values] bool isWater)
         {
-            // Column wall at x = 5 for y = 0..7; the way around is the gap at y = 8..9.
+            // A column at x = 5 for y = 0..7; the way around is the gap at y = 8..9.
             var blocked = Cells(Enumerable.Range(0, 8).Select(y => new int2(5, y)));
-            using var sim = NewSim(ArenaWith(blocked));
+            using var sim = NewSim(ArenaWith(blocked, isWater));
             var hero = Party(sim, 1)[0];
             var target = new float2(8.5f, 1.5f);
             sim.OrderMove(hero, target);
@@ -85,6 +87,59 @@ namespace Pit.Tests.Movement
             RunUntilStopped(sim, blocked, 120, hero);
 
             Assert.That(math.distance(sim.LocalPosition(hero), target), Is.LessThan(ArrivalTolerance));
+        }
+
+        /// <summary>
+        /// A stream (deep water, column x = 5) with one cell to cross it at y = 1, painted and read as a map is: the unit goes
+        /// straight through at the speed it has on grass.
+        /// </summary>
+        [TestCase(WaterDepth.Shallow)]
+        [TestCase(WaterDepth.Covered)]
+        public void Unit_CrossesShallowOrCovered_AtUsualSpeed(WaterDepth depth)
+        {
+            using var maps = new TestMaps();
+            var map = maps.Create(new int2(10, 10));
+            var deep = maps.CreateWaterTile("water_deep_tile", WaterDepth.Deep);
+            var crossing = maps.CreateWaterTile("crossing_tile", depth);
+            for (int y = 0; y < 10; y++)
+            {
+                maps.Paint(map.Ground, new int2(5, y), y == 1 ? crossing : deep);
+            }
+
+            var cells = new MapReader().Read(map, Arena, new MapTile[0], isHub: false);
+            var content = new TestContent().Create();
+            var arena = content.Locations.Find(l => l.Key == Arena);
+            arena.BlockedCells.AddRange(cells.BlockedCells);
+            arena.DeepWaterCells.AddRange(cells.DeepWaterCells);
+            using var sim = NewSim(content);
+            var hero = Party(sim, 1)[0];
+            sim.OrderMove(hero, new float2(8.5f, 1.5f));
+
+            sim.Tick(10);
+            Assert.That(sim.LocalPosition(hero).x, Is.EqualTo(4f).Within(0.3f), "before the water");
+            sim.Tick(10);
+            Assert.That(sim.LocalPosition(hero).x, Is.EqualTo(6.5f).Within(0.3f), "past it");
+            Assert.That(sim.LocalPosition(hero).y, Is.EqualTo(1.5f).Within(0.1f));
+        }
+
+        /// <summary>Whatever pushes a body toward deep water, it stops at the shore as at a wall.</summary>
+        [Test]
+        public void Body_PushedAgainstWater_StopsAtTheShore()
+        {
+            var blocked = Cells(Enumerable.Range(0, 10).Select(y => new int2(5, y)));
+            using var sim = NewSim(ArenaWith(blocked, isWater: true));
+            var hero = Party(sim, 1)[0];
+            sim.DisableSystem<UnitMovementSystem>();
+            sim.Teleport(hero, new float2(3.5f, 4.5f));
+
+            for (int tick = 0; tick < 20; tick++)
+            {
+                sim.EntityManager.SetComponentData(hero, new PhysicsVelocity { Linear = new float3(5f, 0f, 0f) });
+                sim.Tick();
+                Assert.That(sim.LocalPosition(hero).x, Is.LessThan(5f - BodyRadius + 0.1f), $"tick {tick}");
+            }
+
+            Assert.That(sim.LocalPosition(hero).x, Is.GreaterThan(4.6f), "it was pushed all the way there");
         }
 
         /// <summary>
@@ -328,16 +383,16 @@ namespace Pit.Tests.Movement
         }
 
         /// <summary>
-        /// Put on the wall's other side in the middle of its walk, as by other bodies' shoves (no Push), the unit slides along the
+        /// Put on the other side of a wall or a water in the middle of its walk, as by other bodies' shoves (no Push), the unit slides along the
         /// wall and gets nearer to the target behind it, so it is not stuck: the wall between it and its waypoint makes it search at
         /// the next RepathTick.
         /// </summary>
         [Test]
-        public void CompletePath_PushedBehindWall_FindsItsWay()
+        public void CompletePath_PushedBehindWall_FindsItsWay([Values] bool isWater)
         {
             // Column wall at x = 5 for y = 0..7; the way around is the gap at y = 8..9.
             var blocked = Cells(Enumerable.Range(0, 8).Select(y => new int2(5, y)));
-            using var sim = NewSim(ArenaWith(blocked));
+            using var sim = NewSim(ArenaWith(blocked, isWater));
             var hero = Party(sim, 1)[0];
             var target = new float2(3.5f, 5.5f);
             var start = WorldPosition(sim, hero);
@@ -500,12 +555,12 @@ namespace Pit.Tests.Movement
         /// RepathTick: its body has a clear way to the waypoint after the corner, so it drops the corner, without a search.
         /// </summary>
         [Test]
-        public void CompletePath_ShovedPastCorner_DropsTheCorner()
+        public void CompletePath_ShovedPastCorner_DropsTheCorner([Values] bool isWater)
         {
             // Measured with the timer's searches, which smoothed the path from where the unit stood.
             const int TicksWithTimerSearches = 48;
             // Column wall at x = 5 for y = 0..7; the target is level with the free row above it, so there is one corner alone.
-            var content = ArenaWith(Cells(Enumerable.Range(0, 8).Select(y => new int2(5, y))));
+            var content = ArenaWith(Cells(Enumerable.Range(0, 8).Select(y => new int2(5, y))), isWater);
             content.Classes.Find(definition => definition.Key == "warrior").BaseStats.MoveSpeed = 30;
             using var sim = NewSim(content);
             var hero = Party(sim, 1)[0];
@@ -759,11 +814,11 @@ namespace Pit.Tests.Movement
         }
 
         [Test]
-        public void Crowd_PassesDoorwayWithoutTunneling()
+        public void Crowd_PassesGapWithoutTunneling([Values] bool isWater)
         {
-            // Wall row at y = 5 with a one-tile gap at x = 4.
+            // A row of wall or water at y = 5 with a one-tile gap at x = 4.
             var blocked = Cells(Enumerable.Range(0, 10).Where(x => x != 4).Select(x => new int2(x, 5)));
-            using var sim = NewSim(ArenaWith(blocked));
+            using var sim = NewSim(ArenaWith(blocked, isWater));
             var heroes = Party(sim, 4);
             var targets = new[] { new float2(1.5f, 8.5f), new float2(3.5f, 8.5f), new float2(5.5f, 8.5f), new float2(7.5f, 8.5f) };
             for (int i = 0; i < heroes.Length; i++)
@@ -1350,7 +1405,7 @@ namespace Pit.Tests.Movement
             return heroes;
         }
 
-        /// <summary>Ticks until no unit has an enabled MoveIntent, checking every tick that no body center is in a wall or off the plane.</summary>
+        /// <summary>Ticks until no unit has an enabled MoveIntent, checking every tick that no body center is on a blocked cell or off the plane.</summary>
         private void RunUntilStopped(SimTestWorld sim, HashSet<int2> blocked, int maxTicks, params Entity[] units)
         {
             for (int tick = 1; tick <= maxTicks; tick++)
@@ -1361,7 +1416,7 @@ namespace Pit.Tests.Movement
                 {
                     var position = sim.EntityManager.GetComponentData<LocalTransform>(unit).Position;
                     var cell = (int2)math.floor(sim.LocalPosition(unit));
-                    Assert.That(blocked.Contains(cell), Is.False, $"tick {tick}: {unit} is inside wall cell {cell}");
+                    Assert.That(blocked.Contains(cell), Is.False, $"tick {tick}: {unit} is inside blocked cell {cell}");
                     Assert.That(math.all(cell >= 0) && math.all(cell < 10), Is.True, $"tick {tick}: {unit} left the map at {cell}");
                     Assert.That(position.z, Is.EqualTo(0f), $"tick {tick}: {unit} left the ground plane");
                     moving |= sim.EntityManager.IsComponentEnabled<MoveIntent>(unit);
@@ -1382,10 +1437,19 @@ namespace Pit.Tests.Movement
             return sim.EntityManager.GetComponentData<PhysicsVelocity>(unit).Linear;
         }
 
-        private ContentDefinitions ArenaWith(HashSet<int2> blocked)
+        private ContentDefinitions ArenaWith(HashSet<int2> blocked, bool isWater = false)
         {
             var content = new TestContent().Create();
-            content.Locations.Find(l => l.Key == Arena).BlockedCells.AddRange(blocked);
+            var arena = content.Locations.Find(l => l.Key == Arena);
+            if (isWater)
+            {
+                new TestContent().AddDeepWater(arena, blocked.ToArray());
+            }
+            else
+            {
+                arena.BlockedCells.AddRange(blocked);
+            }
+
             return content;
         }
 

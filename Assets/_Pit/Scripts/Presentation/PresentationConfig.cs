@@ -84,8 +84,62 @@ namespace Pit.Presentation
         [Tooltip("Draws every map's Walls and Decor in play, so the wind bends the plants on them (Plant.shader), and the short tufts of grass on the ground layer (TuftOrder); a prop without a sway mask stands still. The units and projectiles among them are drawn with it too, without wind. GPU instancing stays off. Play uses copies (Wind, with the values below; SortedSpriteMaterial).")]
         public Material PlantMaterial = null!;
 
-        [Tooltip("Order of the short tufts of grass (MapTile.IsTuft), one mesh, on the ground layer: above every map's Ground and blend orders, below EdgeShadeOrder.")]
+        [Tooltip("Order of the short tufts of grass (MapTile.IsTuft), one mesh, on the ground layer: above every map's Ground and blend orders, below WaterOrder.")]
         public int TuftOrder;
+
+        [Header("Water")]
+        [Tooltip("Draws a map's waters (MapTile.Water, Water.shader): the bed's picture and the bank's colors are its own, a water's colors come from its WaterLook. Play uses copies (Wind).")]
+        public Material WaterMaterial = null!;
+        [Tooltip("The mean color of the bed's picture (WaterMaterial's), for what is drawn over the shallows in their color.")]
+        public Color BedColor;
+        [Tooltip("Which of a water's Tones (WaterLook) the shader gives most of its shallows, 0 the darkest; the bed shows through it.")]
+        [Range(0, WaterLook.ToneCount - 1)]
+        public int ShallowTone;
+        [Tooltip("Order of the waters on the ground layer: above TuftOrder, below FlatOrder.")]
+        public int WaterOrder;
+        [Tooltip("Order of what lies flat on the water (a bridge's deck, a jetty, lily pads) on the ground layer: above WaterOrder, below EdgeShadeOrder.")]
+        public int FlatOrder;
+        [Tooltip("Where a water ends, and how high its bank is.")]
+        public WaterEdge WaterEdge;
+        [Tooltip("How fast the ripples run in the calm: times 13 it is art pixels per second along the screen (seconds of unscaled time, as the wind's).")]
+        [Min(0f)]
+        public float WaterCalmSpeed;
+        [Tooltip("How much faster they run in a wind of strength 1, added to WaterCalmSpeed; a weaker wind adds its share.")]
+        [Min(0f)]
+        public float WaterWindSpeed;
+        [Tooltip("The rings of fish on deep water.")]
+        public WaterRings WaterRings;
+        [Tooltip("The water around the feet of a human who wades: about boot-deep.")]
+        public WadeClips Wade = new WadeClips();
+        [Tooltip("The same of a beast (lower than GrassTallUnit): only the paws are under, so a rat in a ford stays readable.")]
+        public WadeClips SmallWade = new WadeClips();
+        [Tooltip("The same of a wide beast (WideWadeFrom), whose hind feet stand far from its middle.")]
+        public WadeClips WideWade = new WadeClips();
+        [Tooltip("From which half of its width on a beast has WideWade (units; a body is as wide as its shadow).")]
+        [Min(0f)]
+        public float WideWadeFrom;
+        [Tooltip("The splash of a step in the shallows, gray, colored by the water's Foam; pivot at the soles.")]
+        public SpriteClip Splash = new SpriteClip();
+        [Tooltip("The same under a beast (lower than GrassTallUnit).")]
+        public SpriteClip SmallSplash = new SpriteClip();
+        [Tooltip("The middle gray of the patch's picture: in the color of the shallows divided by it the patch looks like the water around it.")]
+        [Range(0.1f, 1f)]
+        public float WadeGray = 1f;
+        [Tooltip("How much the patch hides of the feet: 1 all.")]
+        [Range(0f, 1f)]
+        public float WadeCover;
+        [Tooltip("How long the shore must leave the patch room again before a body that lost it there gets it back, so it doesn't flicker along the bank (seconds).")]
+        [Min(0f)]
+        public float WadeReturnSeconds;
+        [Tooltip("The way between two splashes of one who wades (cells).")]
+        [Min(0.1f)]
+        public float SplashStride;
+        [Tooltip("How far to the side of the feet a splash is, to the left and to the right in turns (units).")]
+        [Min(0f)]
+        public float SplashAside;
+        [Tooltip("The most splashes at once in the watched location, on the screen or not; a new one past it is not drawn.")]
+        [Min(0)]
+        public int SplashMax;
 
         [Header("Wind")]
         [Tooltip("How far the light wind bends the plants: 0 none, 1 the strongest their sway masks have room for. The calm's strength is always 0.")]
@@ -128,6 +182,9 @@ namespace Pit.Presentation
         [Tooltip("Tall grass and wheat (MapTile.Clumps) are drawn in strips across the screen, sorted among the units: from this orthographic size on in half as many, twice as high ones. Fewer cost less, but a strip covers whoever stands in it also with some of the grass behind, in the high ones more (GrassPressBehind presses it down).")]
         [Min(0f)]
         public float GrassWideZoom;
+        [Tooltip("The most of those strips made in a frame for the meadows beside the screen, before the camera gets there; those on the screen are made at once. More are ready sooner and cost each of these frames more.")]
+        [Min(1)]
+        public int GrassAheadBands;
         [Tooltip("How far the wind moves a clump's tip at a bend of 1, as a share of its height; the strong wind's gusts bend it by up to 2.")]
         [Range(0f, 1f)]
         public float GrassLean;
@@ -454,6 +511,10 @@ namespace Pit.Presentation
             // passes through 0, and the gusts' way would stay no number for good.
             GustSize = Vector2.Max(GustSize, new Vector2(MinGustSize, MinGustSize));
             GrassPatchSize = Vector2.Max(GrassPatchSize, Vector2.one);
+            WaterEdge.PatchSize = Vector2.Max(WaterEdge.PatchSize, Vector2.one);
+            // A ring that lasts longer than its round would vanish when the next one begins.
+            WaterRings.Rounds = Mathf.Max(WaterRings.Rounds, 1);
+            WaterRings.Seconds = Mathf.Min(WaterRings.Seconds, (float)(Wind.ClockSeconds / WaterRings.Rounds));
         }
     }
 }

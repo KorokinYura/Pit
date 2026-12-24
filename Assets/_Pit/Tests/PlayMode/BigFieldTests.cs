@@ -35,7 +35,8 @@ namespace Pit.Tests.PlayMode
     /// camera's aspect is set to the size's for the test and reset in the tear-down. Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Like the other
     /// PlayMode tests it starts the game itself whatever ran before, leaves the hero's group in the field and puts the zoom back.
-    /// A second case has the camera and the group where the screen is fullest, the forest past the field's border on it.
+    /// A second case has the camera and the group where the screen is fullest, the forest past the field's border on it; a third
+    /// switches back into the field several times with the group standing in its dearest meadow.
     /// </summary>
     [Category("Performance")]
     [TestFixture(640, 480)]
@@ -66,7 +67,14 @@ namespace Pit.Tests.PlayMode
         private const int MainCapacity = 14000;
         // Frames recorded after the watched location changes: the switch's work shows in the frame after the one doing it.
         private const int SwitchFrames = 10;
+        // Single switches of one build differ by 7 to 8 ms (standard deviation, measurements.md), so the median of several is held.
+        // The medians measured lie 6 to 8 ms under the ceiling, so red once: run again on a quiet PC. Red twice is the build's.
+        private const int MeadowEntries = 9;
+        // Before each switch of these, so that the last one's work is over.
+        private const int SettleFrames = 60;
 
+        // Of the places measured, the one where the switch into the field took longest (measurements.md, living world M2).
+        private readonly int2 _dearestMeadow = new int2(64, 84);
         private readonly GameScenes _game = new GameScenes();
         private readonly int _width;
         private readonly int _height;
@@ -131,6 +139,7 @@ namespace Pit.Tests.PlayMode
             using var frames = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity);
             int fewestViews = int.MaxValue;
             int mostViews = 0;
+            yield return _game.SettleMeadows();
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 yield return frames.Next(frame >= WarmUpFrames);
@@ -167,7 +176,7 @@ namespace Pit.Tests.PlayMode
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] big field rendered ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, the hero fighting in the rat zone by the entry with the AI on, {living} living units in the field ({fewestViews}-{mostViews} unit views), zoomed out to {rig.CurrentZoom} (MaxZoom), {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderReadings.Average:F2} ms (average), worst {frames.RenderReadings.Worst:F2} ms{frames.RenderReadings.Note}; {frames.Counters()}; {frames.CanvasTimes()}; switch to the hub (the field's map destroyed, the village drawn): worst of the {switchOut.FrameMs.Count} frames from the recall to {SwitchFrames} frames after it {switchOut.FrameMs.Max():F2} ms ({switchOut.WorstFrameMarkers("Instantiate", "Pit.MapSurroundings.Draw", "Pit.TuftMesh.Draw", "Pit.MeadowStrips.Draw", "Pit.MeadowStrips.Build", "Pit.GroundBlend.Draw", "Pit.PropIndex.Build", "Pit.BuildingHover.Read", "Pit.HubWalkers.Sync", "Pit.WalkSpots.Build")}; {switchOut.WorstFrameSplit()}; over the switch {switchOut.MarkerTimes("Pit.HubWalkers.Sync", name => name == "Pit.HubWalkers.Sync")}, {switchOut.MarkerTimes("Pit.WalkSpots.Build", name => name == "Pit.WalkSpots.Build")}); switch back to the field (map instantiated): worst of the {switchIn.FrameMs.Count} frames from the send to {SwitchFrames} frames after it {switchIn.FrameMs.Max():F2} ms ({switchIn.WorstFrameMarkers("Instantiate", "Pit.MapSurroundings.Draw", "Pit.TuftMesh.Draw", "Pit.MeadowStrips.Draw", "Pit.MeadowStrips.Build", "Pit.GroundBlend.Draw", "Pit.PropIndex.Build")}; {switchIn.WorstFrameSplit()}); measured frames' {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] big field rendered ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, the hero fighting in the rat zone by the entry with the AI on, {living} living units in the field ({fewestViews}-{mostViews} unit views), zoomed out to {rig.CurrentZoom} (MaxZoom), {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderReadings.Average:F2} ms (average), worst {frames.RenderReadings.Worst:F2} ms{frames.RenderReadings.Note}; {frames.Counters()}; {frames.CanvasTimes()}; switch to the hub (the field's map destroyed, the village drawn): worst of the {switchOut.FrameMs.Count} frames from the recall to {SwitchFrames} frames after it {switchOut.FrameMs.Max():F2} ms ({switchOut.WorstFrameMarkers("Instantiate", "Pit.MapSurroundings.Draw", "Pit.TuftMesh.Draw", "Pit.FlatDecor.Draw", "Pit.MeadowStrips.Draw", "Pit.MeadowStrips.Build", "Pit.WaterSurface.Draw", "Pit.WaterSurface.Find", "Pit.WaterSurface.Bake", "Pit.WaterSurface.Mesh", "Pit.WaterSurface.Objects", "Pit.WaterSurface.Finish", "Pit.WaterSurface.Wait", "Pit.GroundTiles.Read", "Pit.GroundBlend.Draw", "Pit.GroundTiles.Write", "Pit.PropIndex.Build", "Pit.BuildingHover.Read", "Pit.HubWalkers.Sync", "Pit.WalkSpots.Build")}; {switchOut.WorstFrameSplit()}; over the switch {switchOut.MarkerTimes("Pit.HubWalkers.Sync", name => name == "Pit.HubWalkers.Sync")}, {switchOut.MarkerTimes("Pit.WalkSpots.Build", name => name == "Pit.WalkSpots.Build")}); switch back to the field (map instantiated): worst of the {switchIn.FrameMs.Count} frames from the send to {SwitchFrames} frames after it {switchIn.FrameMs.Max():F2} ms ({switchIn.WorstFrameMarkers("Instantiate", "Pit.MapSurroundings.Draw", "Pit.TuftMesh.Draw", "Pit.FlatDecor.Draw", "Pit.MeadowStrips.Draw", "Pit.MeadowStrips.Build", "Pit.WaterSurface.Draw", "Pit.WaterSurface.Find", "Pit.WaterSurface.Bake", "Pit.WaterSurface.Mesh", "Pit.WaterSurface.Objects", "Pit.WaterSurface.Finish", "Pit.WaterSurface.Wait", "Pit.GroundTiles.Read", "Pit.GroundBlend.Draw", "Pit.GroundTiles.Write", "Pit.PropIndex.Build")}; {switchIn.WorstFrameGarbage()}; {switchIn.WorstFrameSplit()}); measured frames' {frames.WorstFrameSplit()}");
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(TickFrameP99CeilingMs), "the p99 of the tick frames");
             Assert.That(switchIn.FrameMs.Max(), Is.LessThan(EntryCeilingMs), "the worst frame of the switch back into the field");
@@ -201,6 +210,7 @@ namespace Pit.Tests.PlayMode
             view.LookAt((float2)middle + 0.5f);
             yield return view.Settle(() => frames.Next(false));
             Assert.That(view.MiddleCell, Is.EqualTo(middle), "the camera is over the chosen cell");
+            yield return _game.SettleMeadows();
 
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
@@ -221,6 +231,50 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
+        }
+
+        /// <summary>
+        /// The switch from the hub back into the field with the group standing in the meadow that makes it dearest, nobody deciding
+        /// anything. The median of the switches' worst frames is under the field's own <see cref="EntryCeilingMs"/>; every one and
+        /// the worst are printed. The group goes back to where it was.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator BigField_EntryIntoTheDearestMeadow_MedianUnderCeiling()
+        {
+            yield return StartZoomedOut();
+            var container = _game.Container;
+            var watched = container.Resolve<WatchedLocation>();
+            var sender = container.Resolve<ISimCommandSender>();
+            var group = watched.Group;
+            StandGroupBy(group, _game.NavGrid(_game.FindLocation(watched.Index)), _dearestMeadow);
+            var standBack = _restore;
+            _restore = () =>
+            {
+                standBack?.Invoke();
+                _game.SetDecisions(true);
+            };
+            _game.SetDecisions(false);
+            container.Resolve<CameraRig>().Follow();
+            // One set for all switches: a new one before each would make garbage that play doesn't, collected within the switch.
+            using var frames = new RenderedFrames(_game, _camera!, _width, _height, SwitchCapacity);
+            var entries = new List<double>();
+            for (int entry = 0; entry < MeadowEntries; entry++)
+            {
+                yield return Settle(frames);
+                sender.ObserveGroup(Entity.Null);
+                yield return SwitchFramesAfter(frames, () => !watched.IsLocation);
+                Assert.That(watched.IsLocation, Is.False, "the hub is watched");
+                yield return Settle(frames);
+                int before = frames.FrameMs.Count;
+                sender.ObserveGroup(group);
+                yield return SwitchFramesAfter(frames, () => watched.IsLocation);
+                Assert.That(watched.IsLocation, Is.True, "the field is watched");
+                entries.Add(frames.FrameMs.Skip(before).Max());
+            }
+
+            double median = entries.OrderBy(ms => ms).ElementAt(entries.Count / 2);
+            TestContext.WriteLine($"[Perf] the switch into the field at {frames.Width}x{frames.Height} pixels, the group standing by {_dearestMeadow}, zoomed out to {container.Resolve<CameraRig>().CurrentZoom} (MaxZoom): the worst frames of {entries.Count} switches {string.Join(", ", entries.Select(ms => ms.ToString("F2")))} ms, median {median:F2}, mean {entries.Average():F2}, worst {entries.Max():F2} ms; the worst one's {frames.WorstFrameMarkers("Instantiate", "Pit.MapSurroundings.Draw", "Pit.TuftMesh.Draw", "Pit.FlatDecor.Draw", "Pit.MeadowStrips.Draw", "Pit.MeadowStrips.Build", "Pit.WaterSurface.Draw", "Pit.WaterSurface.Find", "Pit.WaterSurface.Bake", "Pit.WaterSurface.Mesh", "Pit.WaterSurface.Objects", "Pit.WaterSurface.Finish", "Pit.WaterSurface.Wait", "Pit.GroundTiles.Read", "Pit.GroundBlend.Draw", "Pit.GroundTiles.Write", "Pit.PropIndex.Build", "GC.Collect")}; {frames.WorstFrameGarbage()}; {frames.WorstFrameSplit()}");
+            Assert.That(median, Is.LessThan(EntryCeilingMs), "the median of the switches' worst frames");
         }
 
         /// <summary>The game with the watched group alive in the field, at its normal speed, the camera at the test's aspect and MaxZoom.</summary>
@@ -286,6 +340,15 @@ namespace Pit.Tests.PlayMode
         private float2 LocalPosition(Entity unit)
         {
             return _game.World.EntityManager.GetComponentData<LocalTransform>(unit).Position.xy - _game.Container.Resolve<WatchedLocation>().Origin;
+        }
+
+        /// <summary>Unmeasured frames, until what was switched is drawn and still.</summary>
+        private IEnumerator Settle(RenderedFrames frames)
+        {
+            for (int frame = 0; frame < SettleFrames; frame++)
+            {
+                yield return frames.Next(false);
+            }
         }
 
         /// <summary>Measures the frames until <paramref name="isSwitched"/> (or the real-time limit) and <see cref="SwitchFrames"/> more.</summary>

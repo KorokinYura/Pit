@@ -24,7 +24,9 @@ namespace Pit.Sim.AI
     /// walk to (connected on the nav grid) or hit from where it stands (one of its enemy-targeted skills covers it,
     /// SkillReach: in range, and for a shot with a clear line); with none there, the unit that damaged it last (LastAttacker),
     /// at any distance, for DecisionRules.RetaliationTicks after its last hit, while it is alive in the location, has not
-    /// fallen since and can be got at in the same way. With a target the enemy uses the first enemy-targeted skill that
+    /// fallen since and can be got at in the same way; with none of these, the one it goes round deep water after (RoundWaterTarget),
+    /// for DecisionRules.WaterChaseTicks since it last held that one by the rules before with the water between them, until a
+    /// skill reaches it. With a target the enemy uses the first enemy-targeted skill that
     /// covers it and that it can use now (SkillUsability; its skills, then the basic attack); when the basic attack covers it
     /// but none is usable now, or the target can't be walked to, it waits in place; otherwise it walks until the basic attack
     /// covers the target, for a shot in range with its line blocked on toward the target; a swinging or pushed enemy
@@ -46,7 +48,7 @@ namespace Pit.Sim.AI
             _enemies = SystemAPI.QueryBuilder()
                 .WithAll<EnemyUnit, PersistentId, LocalTransform, BodyRadius, HomePosition, SkillCooldown, LocationId>()
                 .WithAll<LastAttacker>()
-                .WithAllRW<EnemyTarget>()
+                .WithAllRW<EnemyTarget, RoundWaterTarget>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
                 .WithPresent<Swing>()
                 .WithDisabled<Dead>()
@@ -98,6 +100,7 @@ namespace Pit.Sim.AI
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
                 Busy = _busy,
                 Targets = SystemAPI.GetComponentLookup<EnemyTarget>(),
+                RoundWater = SystemAPI.GetComponentLookup<RoundWaterTarget>(),
                 Sensed = new NativeList<SensedUnit>(16, Allocator.Temp),
             };
 
@@ -134,9 +137,12 @@ namespace Pit.Sim.AI
         {
             var body = context.Body(enemy);
             bool hasTarget = TryFindTarget(enemy, ref definition, map, ref context, out var target, out bool canWalkTo);
+            // Without a target of the ordinary rules it goes on round the water after the one it remembers.
+            bool isRemembered = !hasTarget && TryFindRemembered(enemy, ref definition, map, ref context, out target, out canWalkTo);
             context.Targets[enemy] = new EnemyTarget { Value = target };
-            if (!hasTarget)
+            if (!hasTarget && !isRemembered)
             {
+                context.ForgetRoundWater(enemy);
                 if (math.distance(body.Position, home) > context.Rules.ReturnHomeDistance)
                 {
                     context.Move(enemy, home, 0f);
@@ -153,6 +159,7 @@ namespace Pit.Sim.AI
             var targetBody = context.Body(target);
             if (TryPickSkill(enemy, ref definition, body, targetBody, ref context, out var skillId))
             {
+                context.ForgetRoundWater(enemy);
                 context.MoveIntents.SetComponentEnabled(enemy, false);
                 if (!context.Busy.IsBusy(enemy))
                 {
@@ -168,11 +175,53 @@ namespace Pit.Sim.AI
             if (!canWalkTo || reach.Covers(body, targetBody, context.Line))
             {
                 // In reach with no skill usable now, or a target it can't walk to that a skill reaches: hold position.
+                context.ForgetRoundWater(enemy);
                 context.MoveIntents.SetComponentEnabled(enemy, false);
                 return;
             }
 
             context.Move(enemy, targetBody.Position, reach.StopDistanceTo(body, targetBody));
+            if (hasTarget)
+            {
+                RememberRoundWater(enemy, body, target, targetBody, map, ref context);
+            }
+        }
+
+        /// <summary>
+        /// The enemy sets out after a target it holds by the ordinary rules: with deep water on the straight line there it remembers
+        /// the target from this tick on; on a clear line it keeps the tick it has for this one and forgets any other.
+        /// </summary>
+        private void RememberRoundWater(Entity enemy, in UnitBody body, Entity target, in UnitBody targetBody, in NavGridView map, ref EnemyDecisionContext context)
+        {
+            if (map.IsDeepWaterBetween(body.Position, targetBody.Position))
+            {
+                context.RoundWater[enemy] = new RoundWaterTarget { Unit = target, Tick = context.Tick };
+            }
+            else if (context.RoundWater[enemy].Unit != target)
+            {
+                context.ForgetRoundWater(enemy);
+            }
+        }
+
+        /// <summary>
+        /// The target the enemy goes round deep water after, less than WaterChaseTicks since it last held it across the water, while
+        /// it is alive in the enemy's location, has not fallen since that tick and can be got at.
+        /// </summary>
+        private bool TryFindRemembered(Entity enemy, ref EnemyBlob definition, in NavGridView map, ref EnemyDecisionContext context, out Entity target, out bool canWalkTo)
+        {
+            var remembered = context.RoundWater[enemy];
+            var body = context.Body(enemy);
+            target = remembered.Unit;
+            if (context.Tick - remembered.Tick < (uint)context.Rules.WaterChaseTicks
+                && context.Living.IsStillAliveInLocationOf(target, enemy, remembered.Tick, context.Fallen)
+                && CanGetAt(enemy, ref definition, body, map.ToCell(body.Position), target, map, ref context, out canWalkTo))
+            {
+                return true;
+            }
+
+            target = Entity.Null;
+            canWalkTo = false;
+            return false;
         }
 
         /// <summary>
@@ -297,6 +346,7 @@ namespace Pit.Sim.AI
             public ComponentLookup<ActionIntent> ActionIntents;
             public BusyUnits Busy;
             public ComponentLookup<EnemyTarget> Targets;
+            public ComponentLookup<RoundWaterTarget> RoundWater;
             /// <summary>Scratch list for sensor results, reused by every enemy.</summary>
             public NativeList<SensedUnit> Sensed;
 
@@ -309,6 +359,14 @@ namespace Pit.Sim.AI
             public SkillReach ReachOf(Entity unit, ref SkillBlob skill)
             {
                 return Combat.ReachOf(ref skill, 1, Stats.GetRefRO(unit).ValueRO.Value);
+            }
+
+            public void ForgetRoundWater(Entity unit)
+            {
+                if (RoundWater[unit].Unit != Entity.Null)
+                {
+                    RoundWater[unit] = default;
+                }
             }
 
             public void Move(Entity unit, float2 targetPosition, float stopDistance)

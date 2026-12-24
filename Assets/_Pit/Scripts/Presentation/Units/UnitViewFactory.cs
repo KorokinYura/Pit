@@ -151,13 +151,14 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// A view that stands has a shadow; one that lies (a corpse, a body) has neither shadow, health bar nor sign. A view
+        /// A view that stands has a shadow, unless it wades; one that lies (a corpse, a body) has neither shadow, health bar nor sign. A view
         /// standing again (before it is pooled) gets no bar and no sign here: <see cref="UnitViews"/> decides them for the
         /// unit that takes the view.
         /// </summary>
         public void ShowStanding(UnitView view, bool isStanding)
         {
-            view.Shadow.enabled = isStanding;
+            view.IsLying = !isStanding;
+            ShowShadow(view);
             if (!isStanding)
             {
                 ShowHealthBar(view, false);
@@ -267,8 +268,9 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// Ends a view's flash and recoil at once, its own material and place back, and takes its outline and the tint of an effect. The one place that
-        /// does it, for every view that goes to its pool or becomes a corpse, so whoever takes it next starts clean.
+        /// Ends a view's flash and recoil at once, its own material and place back, and takes its outline, the tint of an effect and the water
+        /// around its feet. The one place that does it, for every view that goes to its pool or becomes a corpse, so whoever takes it next
+        /// starts clean.
         /// </summary>
         public void ResetReaction(UnitView view)
         {
@@ -279,6 +281,57 @@ namespace Pit.Presentation.Units
             ShowOffset(view, Vector2.zero);
             ShowHolderTint(view, Color.white);
             view.Outline?.Hide();
+            LeaveWater(view);
+        }
+
+        /// <summary>
+        /// Puts the feet of a standing view under water, in place of its shadow; its caller colors and plays what is drawn around them
+        /// (<see cref="WadeOf"/>). The objects are made when the view first comes into the shallows, so a unit that never does costs nothing.
+        /// </summary>
+        public void ShowWade(UnitView view)
+        {
+            var wade = WadeOf(view);
+            if (!wade.IsShown)
+            {
+                wade.IsShown = true;
+                wade.Root.SetActive(true);
+                ShowShadow(view);
+            }
+        }
+
+        /// <summary>What a view in the shallows has for them, not shown yet when it is new.</summary>
+        public UnitWade WadeOf(UnitView view)
+        {
+            return view.Wade ??= CreateWade(view);
+        }
+
+        /// <summary>The view is out of the shallows: its feet are dry, and its way there begins anew the next time.</summary>
+        public void LeaveWater(UnitView view)
+        {
+            HideWade(view);
+            if (view.Wade != null)
+            {
+                view.Wade.IsInShallows = false;
+            }
+        }
+
+        /// <summary>Takes the water off the view's feet; its shadow is back if it stands. Does nothing for one that has none.</summary>
+        public void HideWade(UnitView view)
+        {
+            if (view.Wade is not { IsShown: true } wade)
+            {
+                return;
+            }
+
+            wade.IsShown = false;
+            wade.Root.SetActive(false);
+            ShowShadow(view);
+        }
+
+        /// <summary>The one place that decides on the shadow: whoever stands and has no patch of water shown has one.</summary>
+        private void ShowShadow(UnitView view)
+        {
+            view.Shadow.enabled = !view.IsLying && view.Wade is not { IsShown: true };
         }
 
         /// <summary>
@@ -297,6 +350,27 @@ namespace Pit.Presentation.Units
                 ? view.HealthBar.localPosition.y + _config.HealthBarSize.y * tile / 2f
                 : view.Look!.Idle.Frames[0].bounds.max.y;
             view.MarkRenderer!.transform.localPosition = new Vector3(0f, top + _config.MarkOffset * tile, 0f);
+        }
+
+        /// <summary>
+        /// Beside the layers in their sorting group, above all of them (<see cref="UnitLayers"/> gives them the orders from 0 on), so
+        /// it covers this unit's feet alone, whoever stands around, and neither mirrors nor recoils.
+        /// </summary>
+        private UnitWade CreateWade(UnitView view)
+        {
+            var root = new GameObject("Wade");
+            root.transform.SetParent(view.Layers.parent, false);
+            root.SetActive(false);
+            return new UnitWade(root, CreateWater("Patch", 0), CreateWater("Ring", 1));
+
+            SpriteRenderer CreateWater(string name, int step)
+            {
+                var renderer = CreateRenderer(name, root.transform, null, Color.white);
+                renderer.sortingLayerName = _config.UnitLayer;
+                renderer.sortingOrder = _kinds.Length + step;
+                renderer.sharedMaterial = _sortedMaterial.Material;
+                return renderer;
+            }
         }
 
         private SpriteRenderer CreateMark(Transform root)

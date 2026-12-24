@@ -51,6 +51,7 @@ namespace Pit.Tests.Presentation
                 var place = axes.PlaceOf(position);
 
                 Assert.That(Vector3.Distance(place, expected), Is.LessThan(1e-4f), $"{position}: {place} vs {expected}");
+                Assert.That(math.distance(axes.ToLocal(place), position), Is.LessThan(1e-3f), $"{position}: and back");
             }
         }
 

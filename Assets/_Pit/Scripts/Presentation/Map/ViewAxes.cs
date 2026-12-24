@@ -34,6 +34,14 @@ namespace Pit.Presentation.Map
         /// </summary>
         public Vector3 PlaceOf(float2 localPosition) => Origin + (Vector3)ToView(localPosition);
 
+        /// <summary>The local position under a place of the view root's space, the inverse of <see cref="PlaceOf"/>.</summary>
+        public float2 ToLocal(Vector3 place)
+        {
+            var way = (Vector2)(place - Origin);
+            float area = AlongX.x * AlongY.y - AlongY.x * AlongX.y;
+            return new float2(way.x * AlongY.y - AlongY.x * way.y, AlongX.x * way.y - way.x * AlongX.y) / area;
+        }
+
         /// <summary>The view move of a local move.</summary>
         public Vector2 ToView(float2 localStep) => localStep.x * AlongX + localStep.y * AlongY;
     }

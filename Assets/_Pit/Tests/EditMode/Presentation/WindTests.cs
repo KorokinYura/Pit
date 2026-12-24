@@ -174,6 +174,22 @@ namespace Pit.Tests.Presentation
             Assert.That(Flow, Is.EqualTo(5f).Within(1e-4f));
         }
 
+        /// <summary>A ring that outlasted its round would vanish when the next one begins; without a round the shader has nothing to count.</summary>
+        [TestCase(26, 5f, 26, 26)]
+        [TestCase(13, 2.4f, 13, 0)]
+        [TestCase(0, 5f, 1, 0)]
+        public void WaterRings_NoLongerThanTheirRound(int rounds, float seconds, int keptRounds, int cutToRoundsOf)
+        {
+            _config.WaterRings.Rounds = rounds;
+            _config.WaterRings.Seconds = seconds;
+
+            Validate();
+
+            Assert.That(_config.WaterRings.Rounds, Is.EqualTo(keptRounds));
+            float expected = cutToRoundsOf > 0 ? (float)(Wind.ClockSeconds / cutToRoundsOf) : seconds;
+            Assert.That(_config.WaterRings.Seconds, Is.EqualTo(expected).Within(1e-5f));
+        }
+
         /// <summary>A gust size typed over in play passes through 0: it is lifted, and the wind goes on when it is whole again.</summary>
         [Test]
         public void GustSizeThroughZero_TheWindStaysFinite()
@@ -199,6 +215,10 @@ namespace Pit.Tests.Presentation
         public void SteadyFrame_NoAllocation()
         {
             var material = _wind.CreateMaterial(AssetDatabase.LoadAssetAtPath<MapTile>(PlaceholderTiles.Folder + "grass_tuft_a_tile.asset").sprite);
+            _wind.Sync(FrameSeconds);
+
+            using var maps = new TestMaps();
+            _wind.CreateWaterMaterial(maps.CreateWaterLook("pond"), Texture2D.blackTexture, Vector4.one);
             _wind.Sync(FrameSeconds);
 
             Assert.That(() => _wind.Sync(FrameSeconds), Is.Not.AllocatingGCMemory());
@@ -282,6 +302,71 @@ namespace Pit.Tests.Presentation
             Assert.That(material == null, Is.True, "destroyed");
             Assert.DoesNotThrow(() => _wind.Sync(0.03f), "no longer written to");
             Assert.That(_wind.PlantMaterial != null, Is.True);
+        }
+
+        /// <summary>A water's own colors, picture and place; its ripples are where those of its look are.</summary>
+        [Test]
+        public void CreateWaterMaterial_KnowsItsLookAndPicture()
+        {
+            using var maps = new TestMaps();
+            var look = maps.CreateWaterLook("pond");
+            var first = _wind.CreateWaterMaterial(look, Texture2D.blackTexture, new Vector4(3f, 4f, 0.5f, 0.25f));
+            _wind.Sync(0.1f);
+
+            var second = _wind.CreateWaterMaterial(look, Texture2D.whiteTexture, Vector4.one);
+
+            Assert.That(first, Is.Not.SameAs(_config.WaterMaterial));
+            Assert.That(first.shader, Is.SameAs(_config.WaterMaterial.shader));
+            Assert.That(first.GetTexture("_Baked"), Is.SameAs(Texture2D.blackTexture));
+            Assert.That(first.GetVector("_WaterCells"), Is.EqualTo(new Vector4(3f, 4f, 0.5f, 0.25f)));
+            Assert.That(first.GetTexture("_BedTex"), Is.SameAs(_config.WaterMaterial.GetTexture("_BedTex")));
+            for (int i = 0; i < WaterLook.ToneCount; i++)
+            {
+                // A material keeps a color in linear space and gives it back converted, off by a last digit; a conversion on one side
+                // only would be off by a tenth and more. What reaches the screen: WaterShaderTests.DeepWater_OnlyTheLooksColors.
+                Assert.That(Vector4.Distance(first.GetColor($"_Tone{i}"), look.Tones[i]), Is.LessThan(1e-5f), $"tone {i}");
+            }
+
+            Assert.That(first.GetFloat("_WaterPhase"), Is.GreaterThan(0f), "precondition");
+            foreach (string value in new[] { "_WaterPhase", "_WindTime", "_WindStrength" })
+            {
+                Assert.That(second.GetFloat(value), Is.EqualTo(first.GetFloat(value)), $"{value} at once");
+            }
+
+            _wind.Release(first);
+            _wind.Dispose();
+
+            Assert.That(first == null, Is.True, "released");
+            Assert.That(second == null, Is.True, "what nobody released goes with the wind");
+            Assert.That(_config.WaterMaterial != null, Is.True, "the asset stays");
+        }
+
+        /// <summary>Another wind makes the ripples faster from where they are, each look's by its own speed; none stand in a calm.</summary>
+        [Test]
+        public void Ripples_NoJumpWhenTheWindChanges()
+        {
+            using var maps = new TestMaps();
+            var slow = maps.CreateWaterLook("slow");
+            var fast = maps.CreateWaterLook("fast");
+            fast.RippleSpeed = 2f;
+            Recreate(WindChoice.Calm);
+            var slowWater = _wind.CreateWaterMaterial(slow, Texture2D.blackTexture, Vector4.one);
+            var fastWater = _wind.CreateWaterMaterial(fast, Texture2D.blackTexture, Vector4.one);
+            SyncFor(100f);
+            Assert.That(slowWater.GetFloat("_WaterPhase"), Is.EqualTo(100f * _config.WaterCalmSpeed).Within(1).Percent, "a calm");
+            _settings.Wind = WindChoice.Strong;
+            float most = (_config.WaterCalmSpeed + _config.StrongWindStrength * _config.WaterWindSpeed) * FrameSeconds;
+            for (int frame = 0; frame < 120; frame++)
+            {
+                float before = slowWater.GetFloat("_WaterPhase");
+                float fastBefore = fastWater.GetFloat("_WaterPhase");
+
+                _wind.Sync(FrameSeconds);
+
+                float way = slowWater.GetFloat("_WaterPhase") - before;
+                Assert.That(way, Is.InRange(0.9f * _config.WaterCalmSpeed * FrameSeconds, 1.05f * most), $"in frame {frame}");
+                Assert.That(fastWater.GetFloat("_WaterPhase") - fastBefore, Is.EqualTo(2f * way).Within(1e-4f), $"the faster look in frame {frame}");
+            }
         }
 
         private void Recreate(WindChoice choice)

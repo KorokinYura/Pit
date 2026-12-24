@@ -30,6 +30,8 @@ namespace Pit.Sim.AI
         public int LocationIndex;
         public uint Tick;
         public float ReachDistance;
+        /// <summary>MovementRules.RepathIntervalTicks: ManualOrders counts by it how long a walk stands still.</summary>
+        public int RepathIntervalTicks;
         /// <summary>MovementRules.RetargetDistance: how near the goal of a failed search a target is dropped (AutobattleTargets, RaiseTargets).</summary>
         public float RetargetDistance;
         public float LootSafeRadius;
@@ -39,7 +41,7 @@ namespace Pit.Sim.AI
         public SkillUsability Usability;
         /// <summary>The level a use counts at, so the level its buff would land at.</summary>
         public SkillLevels Levels;
-        /// <summary>The targets a hand use would start on (SkillHits.CollectStartTargets), as the swing start finds them.</summary>
+        /// <summary>The targets a use would start on (SkillHits.CollectStartTargets), as the swing start finds them: asked for a hand use and for autobattle's force wave (LoopedSkills.TryFindAnyoneAround).</summary>
         public SkillHits Hits;
         public CombatRules Combat;
         /// <summary>Asked only through SkillReach.Covers: every question is a ray.</summary>
@@ -267,6 +269,9 @@ namespace Pit.Sim.AI
             order.UseAim = default;
             order.UseWalk = default;
             order.IsWayBlocked = false;
+            order.HasUseStand = false;
+            order.UseStand = default;
+            order.StandStillTicks = 0;
             ManualOrders[character] = order;
         }
 

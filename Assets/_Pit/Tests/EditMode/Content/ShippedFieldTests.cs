@@ -15,7 +15,7 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The shipped field as built (Large maps Task 10; Yura repaints it freely, so these check the rules of its layout,
-    /// not its cells): a 200×200 map in one walkable region, about a seventh of it blocked, rats by the entry, wolves
+    /// not its cells): a 200×200 map in one walkable region, about a sixth of it blocked, its waters among it (<see cref="ShippedWaterTests"/>), rats by the entry, wolves
     /// farther, bandits with their archers farthest, and zones of different enemies far enough apart that autobattle doesn't
     /// wander over.
     /// </summary>
@@ -35,7 +35,7 @@ namespace Pit.Tests.Content
         // An archer's cell is at most this far from the nearest cell of its camp's bandits.
         private const float CampReach = 3f;
         private const float LeastBlockedShare = 0.05f;
-        private const float MostBlockedShare = 0.15f;
+        private const float MostBlockedShare = 0.17f;
         // A group arriving at the entry doesn't land among the enemies.
         private const float EntryClearance = 5f;
         // Decor (Field art Task 4, aimed at 10–12%) covers this share of the walkable cells.
@@ -47,7 +47,6 @@ namespace Pit.Tests.Content
         // Fewer than any of the eight has.
         private const int FewestCellsOfAMeadow = 60;
         private const int FewestHighMeadows = 5;
-        private const string RoadTile = "road_tile";
 
         // The middle of each of the eight meadows and half its size, in cells: one moved on purpose moves here too. A road runs through
         // the third, so the game sees more than eight.
@@ -426,7 +425,7 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The field's roads are at least two cells wide: every road cell lies in a 2×2 block of road cells, so the road's
+        /// The field's roads are at least two cells wide: every road cell lies in a 2×2 block of road cells, those under the bridge among them, so the road's
         /// blend (drawn on the corners between cells) never thins to a line where it turns or runs diagonally.
         /// </summary>
         [Test]
@@ -485,8 +484,7 @@ namespace Pit.Tests.Content
 
         private bool IsRoad(Tilemap ground, Vector3Int cell)
         {
-            var tile = ground.GetTile(cell);
-            return tile != null && tile.name == RoadTile;
+            return _placeholders.IsRoad(ground.GetTile(cell));
         }
 
         private ref LocationBlob Field()

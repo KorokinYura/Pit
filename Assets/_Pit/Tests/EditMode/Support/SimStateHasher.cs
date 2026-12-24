@@ -142,6 +142,9 @@ namespace Pit.Tests.Support
                 var attacker = sim.EntityManager.GetComponentData<LastAttacker>(enemy);
                 Add(IdOf(sim, attacker.Unit));
                 Add((ulong)attacker.Tick);
+                var roundWater = sim.EntityManager.GetComponentData<RoundWaterTarget>(enemy);
+                Add(IdOf(sim, roundWater.Unit));
+                Add((ulong)roundWater.Tick);
             }
 
             AddProjectiles(sim);
@@ -406,6 +409,9 @@ namespace Pit.Tests.Support
                 AddAim(sim, order.UseAim);
                 Add((int)order.UseWalk);
                 Add(order.IsWayBlocked ? 1 : 0);
+                Add(order.HasUseStand ? 1 : 0);
+                AddPosition(order.UseStand);
+                Add(order.StandStillTicks);
                 var charge = entities.GetComponentData<Charge>(unit);
                 Add(entities.IsComponentEnabled<Charge>(unit) ? 1 : 0);
                 Add(IdOf(sim, charge.Target));

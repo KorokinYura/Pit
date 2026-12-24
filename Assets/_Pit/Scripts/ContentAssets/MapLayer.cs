@@ -3,7 +3,7 @@ namespace Pit.ContentAssets
     /// <summary>The tilemap of a <see cref="LocationMap"/> a <see cref="MapTile"/> belongs on.</summary>
     public enum MapLayer
     {
-        /// <summary>Walkable floor: grass, road, stone floor.</summary>
+        /// <summary>Walkable floor: grass, road, stone floor. Water too, and only deep water blocks (<see cref="MapTile.Water"/>).</summary>
         Ground = 0,
 
         /// <summary>A blocker taking its whole cell, standing on ground: a wall, tree or fence.</summary>

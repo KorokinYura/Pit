@@ -762,6 +762,22 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_DeepWater_ReachesTheBlob()
+        {
+            var assets = CreateFieldContent();
+            var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+            _maps.Paint(field.Map!.Ground, new int2(4, 3), _maps.CreateWaterTile("water_deep_tile", WaterDepth.Deep));
+
+            using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
+
+            ref var location = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))];
+            int water = (3 * location.Size.x) + 4;
+            int wall = (3 * location.Size.x) + 2;
+            Assert.That((location.Walkable[water], location.IsDeepWater[water]), Is.EqualTo((false, true)));
+            Assert.That((location.Walkable[wall], location.IsDeepWater[wall]), Is.EqualTo((false, false)));
+        }
+
+        [Test]
         public void Convert_TwoEntriesSameTile_Throws()
         {
             var assets = CreateFieldContent();
@@ -904,8 +920,9 @@ namespace Pit.Tests.Authoring
                 {
                     var path = AssetDatabase.GUIDToAssetPath(guid);
                     var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
-                    // Villagers and map edges are presentation only (never baked): their locations name them, not the catalog.
-                    if (asset is not ContentCatalog and not VillagerAsset and not MapEdgeAsset)
+                    // Villagers, map edges and the waters' looks are presentation only (never baked): their locations name the first two,
+                    // the looks' tiles name them, not the catalog.
+                    if (asset is not ContentCatalog and not VillagerAsset and not MapEdgeAsset and not WaterLook)
                     {
                         Assert.That(catalog, Does.Contain(asset), path + " is in the catalog");
                     }

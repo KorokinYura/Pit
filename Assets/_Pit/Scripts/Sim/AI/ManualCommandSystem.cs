@@ -2,6 +2,8 @@ using System;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Locations;
+using Pit.Sim.Navigation;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -112,7 +114,7 @@ namespace Pit.Sim.AI
                     continue;
                 }
 
-                SetOrder(ref state, request.Character, ManualOrderKind.Move, request.Position, Entity.Null);
+                SetOrder(ref state, request.Character, ManualOrderKind.Move, StandablePlace(ref state, request.Character, request.Position), Entity.Null);
                 actions.Break(request.Character);
             }
 
@@ -237,6 +239,9 @@ namespace Pit.Sim.AI
                 order.UseAim = request.Aim;
                 order.UseWalk = UseWalk.Allowed;
                 order.IsWayBlocked = false;
+                order.HasUseStand = false;
+                order.UseStand = default;
+                order.StandStillTicks = 0;
                 SystemAPI.SetComponent(user, order);
             }
 
@@ -279,6 +284,22 @@ namespace Pit.Sim.AI
             }
 
             SystemAPI.SetComponent(character, order);
+        }
+
+        /// <summary>
+        /// Where a move order leads: the place itself, or for one on deep water the center of the nearest cell the character can walk
+        /// to, so a click on a pond leads to its shore. A place on any other blocked cell stays, and the order ends without a step.
+        /// </summary>
+        private float2 StandablePlace(ref SystemState state, Entity character, float2 place)
+        {
+            var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
+            int index = state.EntityManager.GetSharedComponent<LocationId>(character).Index;
+            var location = SystemAPI.GetComponent<Location>(registry.GetLocation(index));
+            var map = new NavGridView(SystemAPI.GetSingleton<ContentDatabase>().Blob, location.ContentIndex, location.Origin);
+            var start = map.ToCell(SystemAPI.GetComponent<LocalTransform>(character).Position.xy);
+            return map.IsDeepWater(map.ToCell(place)) && map.TryFindConnectedCellNear(start, place, out var shore)
+                ? map.ToWorld(shore)
+                : place;
         }
 
         private bool CanTakeOrders(ref SystemState state, Entity character, Entity observedGroup, ref CommandRejections rejections)

@@ -92,6 +92,15 @@ namespace Pit.Tests.PlayMode
 
         private delegate bool SkillChoice(ref SkillBlob skill);
 
+        // The ticks of WalkALine: a stride and more, so somebody has just splashed.
+        private const int LineSteps = 9;
+        // How far to the side it moves in a tick, in cell widths.
+        private const float LineStep = 0.12f;
+        // How much of a picture's middle ShootClose enlarges (its pixels), and how many times.
+        private const int CloseScale = 3;
+        private readonly Vector2Int _closeWide = new Vector2Int(640, 260);
+        private readonly Vector2Int _closeSmall = new Vector2Int(300, 200);
+
         private readonly GameScenes _game = new GameScenes();
         private SimulatedKeyboard? _keyboard;
         private float _timeScale;
@@ -1749,6 +1758,60 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// The field's waters, without the canvas: the hero on the bridge, then in a ford with enemies around it, an enemy on a pond's far
+        /// shore behind reeds, and the pond by the road. Staged as <see cref="Areas"/>.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Waters()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            float zoom = _game.Container.Resolve<PresentationConfig>().DefaultZoom;
+            var (bridge, ford) = BridgeAndFord();
+            yield return StageFight(hero, grid => grid.ToWorld((int2)bridge));
+            yield return LookAt(zoom, bridge);
+            var steps = _game.Container.Resolve<WaterSteps>();
+            Assert.That(steps.WadingCount, Is.Zero, "nobody wades on the bridge");
+            Shoot("104-bridge");
+
+            var origin = _game.Container.Resolve<WatchedLocation>().Origin;
+            _game.Stand(hero, origin + ford);
+            SpawnEnemies(hero, new[] { (KindOf("rat"), OnScreen(1f, 0f)), (KindOf("rat"), OnScreen(-1f, 0.2f)) });
+            yield return _game.NextTick();
+            yield return LookAt(zoom, ford);
+            Assert.That(steps.WadingCount, Is.EqualTo(3), "the hero and both enemies wade");
+            Shoot("105-ford");
+
+            var pond = CellsOf(tile => tile.Water == WaterDepth.Deep && tile.WaterLook!.name == "marsh");
+            var behind = BehindReeds(pond);
+            _game.Stand(hero, origin + behind);
+            SpawnEnemies(hero, new[] { (KindOf("rat"), OnScreen(0.6f, 0f)) });
+            yield return _game.NextTick();
+            yield return LookAt(zoom, behind);
+            Shoot("106-behind-reeds");
+
+            // Of the two the one by the road.
+            yield return LookAt(zoom, MiddleOf(pond.Where(cell => cell.x > cell.y).ToList()));
+            Shoot("107-pond");
+        }
+
+        /// <summary>A walker of the village at the end of the jetty, without the canvas.</summary>
+        [UnityTest]
+        public IEnumerator Jetty()
+        {
+            yield return StartInVillage();
+            HideCanvas();
+            var planks = CellsOf(tile => tile.Water == WaterDepth.Covered);
+            var hub = _game.Container.Resolve<HubWalkers>();
+            int spot = Enumerable.Range(0, hub.Spots.Count).First(index => planks.Contains(hub.Spots.CellOf(index)));
+            yield return PutAt(hub.Walkers[0], spot);
+            yield return LookAt(_game.Container.Resolve<PresentationConfig>().DefaultZoom, hub.Walkers[0].Position);
+            AssertStandsAt(hub.Walkers[0], spot);
+            Assert.That(_game.Container.Resolve<WaterSteps>().WadingCount, Is.Zero, "nobody wades on the jetty");
+            Shoot("108-jetty");
+        }
+
+        /// <summary>
         /// Aiming in the field's highest tall grass: the shot that bursts of <see cref="AimCircle"/>, then the way the hero walks
         /// with the ring at its goal. The lines are whole and the grass stands beside them. Staged as <see cref="Areas"/>.
         /// </summary>
@@ -1810,6 +1873,161 @@ namespace Pit.Tests.PlayMode
             _game.Container.Resolve<ISimCommandSender>().OrderMove(hero, _game.Container.Resolve<WatchedLocation>().Origin + middle + OnScreen(5f, 0f));
             Time.timeScale = 1f;
             yield return Record("walk");
+        }
+
+        /// <summary>
+        /// What wades, side by side in the field's ford: the hero, an enemy with a blade, a rat, a wolf and the rat king, in the middle
+        /// of a step to the right and to the left, and standing after each; then the hero and a rat on two of the ford's outer cells.
+        /// Each picture has its middle enlarged beside it (<see cref="ShootClose"/>).
+        /// </summary>
+        [UnityTest]
+        public IEnumerator FordLineUp()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            var (_, ford) = BridgeAndFord();
+            yield return StageFight(hero, grid => grid.ToWorld((int2)ford));
+            float zoom = _game.Container.Resolve<PresentationConfig>().DefaultZoom;
+            var origin = _game.Container.Resolve<WatchedLocation>().Origin;
+            // They walk as far to the right of the ford's middle as they start to the left of it.
+            _game.Stand(hero, origin + ford + OnScreen(-0.5f * LineStep * LineSteps, 0f));
+            var beside = new[] { (KindOf("wolf"), OnScreen(-1.9f, 0f)), (KindWithTrail(), OnScreen(-0.8f, 0f)), (KindOf("rat"), OnScreen(0.8f, 0f)), (KindOf("rat_king"), OnScreen(2f, 0f)) };
+            // A list of its own: the tear-down destroys every unit on the one it gets.
+            var units = SpawnEnemies(hero, beside).Append(hero).ToList();
+            yield return _game.NextTick();
+            yield return LookAt(zoom, ford);
+            yield return WalkALine(units, OnScreen(LineStep, 0f));
+            PrintWading("109-ford-step-right");
+            ShootClose("109-ford-step-right", _closeWide);
+            yield return Stop();
+            ShootClose("110-ford-stand-right", _closeWide);
+            yield return WalkALine(units, OnScreen(-LineStep, 0f));
+            PrintWading("111-ford-step-left");
+            ShootClose("111-ford-step-left", _closeWide);
+            yield return Stop();
+            ShootClose("112-ford-stand-left", _closeWide);
+
+            var shallow = CellsOf(tile => tile.Water == WaterDepth.Shallow).Where(cell => math.distance(cell, ford) < 8f).ToList();
+            var entityManager = _game.World.EntityManager;
+            foreach (var (name, end) in new[] { ("113-ford-near-corner", shallow.OrderBy(cell => cell.x + cell.y).First()), ("114-ford-far-corner", shallow.OrderBy(cell => cell.x + cell.y).Last()) })
+            {
+                foreach (var other in units.Take(units.Count - 1).Where(entityManager.Exists))
+                {
+                    entityManager.DestroyEntity(other);
+                }
+
+                _game.Stand(hero, origin + end + 0.5f);
+                units = SpawnEnemies(hero, new[] { (KindOf("rat"), OnScreen(1f, 0f)) }).Append(hero).ToList();
+                yield return _game.NextTick();
+                yield return LookAt(zoom, end + new float2(0.5f));
+                yield return Stop();
+                PrintWading(name);
+                ShootClose(name, _closeSmall);
+            }
+
+            IEnumerator Stop()
+            {
+                // Drawn a tick behind, and the splashes of the way here are over.
+                yield return _game.NextTick();
+                yield return _game.NextTick();
+                yield return Step(ClearSeconds);
+            }
+        }
+
+        /// <summary>Ten in the ford at once: the hero, a ring of every kind of enemy and one more hit each other, two of them lie dead, a dead member's body and loot lie between them.</summary>
+        [UnityTest]
+        public IEnumerator FordBrawl()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Wear(hero, EquipmentType.OneHandedWeapon);
+            var (_, ford) = BridgeAndFord();
+            yield return StageFight(hero, grid => grid.ToWorld((int2)ford));
+            yield return LookAt(_game.Container.Resolve<PresentationConfig>().DefaultZoom, ford);
+            Time.timeScale = 0f;
+            var ring = SpawnEnemies(hero, RingOfEnemies(1.5f));
+            LayDeadMember(hero, "Drowned", OnScreen(-0.9f, -0.6f));
+            var loot = FirstLoot();
+            var dropped = new List<Entity> { Drop(hero, loot, 1, OnScreen(0.5f, -0.7f)), Drop(hero, loot, 1, OnScreen(-0.3f, -0.8f)) };
+            var entityManager = _game.World.EntityManager;
+            _restore += () =>
+            {
+                foreach (var item in dropped.Where(entityManager.Exists))
+                {
+                    entityManager.DestroyEntity(item);
+                }
+            };
+            // Two fall by the first blow, by their own kind, so nobody earns anything; the rest go on.
+            yield return Strike(new[] { (ring[1], ring[0], 1_000_000, false), (ring[5], ring[4], 1_000_000, false) });
+            var blows = new List<(Entity, Entity, int, bool)> { (hero, ring[2], 9, true) };
+            foreach (int one in new[] { 1, 2, 3, 5, 6, 7 })
+            {
+                blows.Add((ring[one], hero, 1, false));
+            }
+
+            yield return Strike(blows);
+            PrintWading("115-ford-brawl");
+            ShootClose("115-ford-brawl", _closeWide);
+        }
+
+        /// <summary>In the ford the healer's shot is aimed at a human enemy, then at a wolf: how the outline meets the water at the feet.</summary>
+        [UnityTest]
+        public IEnumerator FordAim()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            Become(hero, StartsWithAllyHeal, "a class that starts with a heal for an ally");
+            var (_, ford) = BridgeAndFord();
+            yield return StageFight(hero, grid => grid.ToWorld((int2)ford));
+            var entityManager = _game.World.EntityManager;
+            TakeOrders(hero);
+            var enemies = SpawnSturdyEnemies(hero, new[] { (KindWithTrail(), OnScreen(1.2f, 0f)), (KindOf("wolf"), OnScreen(-1.4f, 0f)) });
+            SetMana(hero, 100);
+            // An earlier stop may have used the skill.
+            entityManager.GetBuffer<SkillCooldown>(hero).Clear();
+            yield return LookAt(_game.Container.Resolve<PresentationConfig>().DefaultZoom, ford);
+            Time.timeScale = 0f;
+            yield return _game.NextTick();
+            yield return _game.NextTick();
+            yield return Frames(2);
+            var (_, shot, _) = HealerSkillsOf(hero);
+            yield return PointAtUnit(hero, shot, enemies[0]);
+            ShootClose("116-ford-aimed-human", _closeWide);
+            _game.Container.Resolve<Aiming>().Point(ScreenPointOf(enemies[1]), isOverUi: false);
+            yield return null;
+            ShootClose("117-ford-aimed-wolf", _closeWide);
+        }
+
+        /// <summary>The hero walking through the field's ford from one bank to the other with a wolf after it, as ford-NN, then along the far bank, as ford-bank-NN, beside <see cref="FieldWind"/>'s frames.</summary>
+        [UnityTest]
+        public IEnumerator FordWalk()
+        {
+            yield return StartInField();
+            var hero = Selected();
+            var (bridge, ford) = BridgeAndFord();
+            // The bridge and the fords lie along the stream, so the way over it goes across that line.
+            var along = math.normalize(ford - bridge);
+            var across = new float2(-along.y, along.x) * 4f;
+            yield return StageFight(hero, grid => grid.ToWorld((int2)(ford + across)));
+            yield return LookAt(_game.Container.Resolve<PresentationConfig>().DefaultZoom, ford);
+            TakeOrders(hero);
+            SpawnSturdyEnemies(hero, new[] { (KindOf("wolf"), across * 0.4f) });
+            // The wolf decides for itself: it runs after the hero.
+            _game.SetDecisions(true);
+            _game.Container.Resolve<ISimCommandSender>().OrderMove(hero, _game.Container.Resolve<WatchedLocation>().Origin + ford - across);
+            // Real time again, by which the pictures are taken.
+            Time.captureDeltaTime = 0f;
+            Time.timeScale = 1f;
+            yield return Record("ford");
+
+            // The ford's cells right under the far bank, from one end to the other.
+            var water = CellsOf(tile => tile.Water != WaterDepth.None);
+            var under = CellsOf(tile => tile.Water == WaterDepth.Shallow).Where(cell => math.distance(cell, ford) < 8f && !water.Contains(cell + 1)).OrderBy(cell => math.dot(cell, along)).ToList();
+            var origin = _game.Container.Resolve<WatchedLocation>().Origin;
+            _game.Stand(hero, origin + under[0] + 0.5f);
+            yield return _game.NextTick();
+            _game.Container.Resolve<ISimCommandSender>().OrderMove(hero, origin + under[under.Count - 1] + 0.5f);
+            yield return Record("ford-bank");
         }
 
         /// <summary>
@@ -3038,6 +3256,12 @@ namespace Pit.Tests.PlayMode
             return query.GetSingleton<ContentDatabase>().Blob.Value.Enemies.Length;
         }
 
+        private int KindOf(string enemy)
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            return query.GetSingleton<ContentDatabase>().Blob.Value.FindEnemy(new ContentId(enemy));
+        }
+
         /// <summary>The content's first enemy whose swing leaves a trail.</summary>
         private int KindWithTrail()
         {
@@ -3212,6 +3436,124 @@ namespace Pit.Tests.PlayMode
                     }
                 }
             }
+        }
+
+        /// <summary>Moves them all by the same step in each of some ticks, so that they walk, and stops in the middle of the last one.</summary>
+        /// <param name="step">In cells; a unit walks from <see cref="PresentationConfig.MoveThreshold"/> on.</param>
+        private IEnumerator WalkALine(List<Entity> units, float2 step)
+        {
+            var entityManager = _game.World.EntityManager;
+            for (int i = 0; i < LineSteps; i++)
+            {
+                foreach (var unit in units)
+                {
+                    _game.Stand(unit, entityManager.GetComponentData<LocalTransform>(unit).Position.xy + step);
+                }
+
+                yield return _game.NextTick();
+            }
+
+            Time.timeScale = 0f;
+        }
+
+        private void PrintWading(string name)
+        {
+            var steps = _game.Container.Resolve<WaterSteps>();
+            Assert.That(steps.WadingCount, Is.GreaterThan(0), "somebody wades");
+            TestContext.WriteLine($"[Ford] {name}: {steps.WadingCount} wade, {steps.SplashCount} splashes");
+        }
+
+        /// <summary>The first item of the content that is worn, to lie on the ground.</summary>
+        private ContentId FirstLoot()
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var content = ref query.GetSingleton<ContentDatabase>().Blob.Value;
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                if (content.Items[i].MaxStack == 1)
+                {
+                    return content.Items[i].Id;
+                }
+            }
+
+            Assert.Fail("no item that doesn't stack");
+            return default;
+        }
+
+        /// <summary>The picture, and beside it, as name-close, so much of its middle enlarged <see cref="CloseScale"/> times, pixel by pixel.</summary>
+        private void ShootClose(string name, Vector2Int size)
+        {
+            Shoot(name);
+            var picture = _game.Capture(_game.Container.Resolve<PresentationScene>().Camera);
+            var close = new Texture2D(size.x * CloseScale, size.y * CloseScale, TextureFormat.RGB24, false);
+            try
+            {
+                var from = picture.GetPixels32();
+                var to = new Color32[close.width * close.height];
+                int left = (picture.width - size.x) / 2;
+                int low = (picture.height - size.y) / 2;
+                for (int i = 0; i < to.Length; i++)
+                {
+                    to[i] = from[(low + i / close.width / CloseScale) * picture.width + left + i % close.width / CloseScale];
+                }
+
+                close.SetPixels32(to);
+                _game.Save(close, $"screenshots/{name}-close.png");
+            }
+            finally
+            {
+                Object.Destroy(picture);
+                Object.Destroy(close);
+            }
+        }
+
+        /// <summary>The middles of the field's bridge and of its ford on the greater x side of it.</summary>
+        private (float2 Bridge, float2 Ford) BridgeAndFord()
+        {
+            var bridge = MiddleOf(CellsOf(tile => tile.Water == WaterDepth.Covered));
+            return (bridge, MiddleOf(CellsOf(tile => tile.Water == WaterDepth.Shallow).Where(cell => cell.x > bridge.x).ToList()));
+        }
+
+        /// <summary>The painted map's cells of such ground, by row.</summary>
+        private List<int2> CellsOf(Func<MapTile, bool> isWanted)
+        {
+            var ground = _game.PaintedMap().Ground;
+            var cells = new List<int2>();
+            foreach (var cell in ground.cellBounds.allPositionsWithin)
+            {
+                if (ground.GetTile(cell) is MapTile tile && isWanted(tile))
+                {
+                    cells.Add(new int2(cell.x, cell.y));
+                }
+            }
+
+            Assert.That(cells, Is.Not.Empty, "such ground on the map");
+            return cells;
+        }
+
+        /// <summary>The middle, as a local position, of the cell nearest to the middle of them all.</summary>
+        private float2 MiddleOf(List<int2> cells)
+        {
+            var middle = new float2((float)cells.Average(cell => cell.x), (float)cells.Average(cell => cell.y));
+            return (float2)cells.OrderBy(cell => math.distancesq(cell, middle)).First() + 0.5f;
+        }
+
+        /// <summary>The middle, as a local position, of an open cell straight up the screen from reeds in one of these waters; the first by row.</summary>
+        private float2 BehindReeds(List<int2> water)
+        {
+            var map = _game.PaintedMap();
+            var reeds = water.Where(cell => map.Decor.GetTile(new Vector3Int(cell.x, cell.y, 0)) is { } tile && tile.name.StartsWith("reeds", StringComparison.Ordinal));
+            foreach (var cell in reeds)
+            {
+                var behind = cell + 1;
+                if (!water.Contains(behind) && !map.Walls.HasTile(new Vector3Int(behind.x, behind.y, 0)))
+                {
+                    return (float2)behind + 0.5f;
+                }
+            }
+
+            Assert.Fail("reeds on a far shore");
+            return float2.zero;
         }
 
         /// <summary>The walk spot of the village in the highest of such tall tiles; the first by its number of equals.</summary>

@@ -48,7 +48,7 @@ namespace Pit.Tests.Units
 
                 AssertTypes(entities, enemy, UnitTypes().Concat(new[]
                 {
-                    typeof(PersistentId), typeof(EnemyUnit), typeof(BaseStats), typeof(FinalStats), typeof(StatModifier), typeof(StatsDirty), typeof(SkillCooldown), typeof(EnemyTarget), typeof(LastAttacker),
+                    typeof(PersistentId), typeof(EnemyUnit), typeof(BaseStats), typeof(FinalStats), typeof(StatModifier), typeof(StatsDirty), typeof(SkillCooldown), typeof(EnemyTarget), typeof(LastAttacker), typeof(RoundWaterTarget),
                 }));
                 Assert.That(entities.GetComponentData<PersistentId>(enemy).Value, Is.EqualTo(42UL));
                 Assert.That(entities.GetComponentData<EnemyUnit>(enemy), Is.EqualTo(new EnemyUnit { DefinitionId = rat.Id, SpawnSlotIndex = 2 }));
@@ -59,6 +59,7 @@ namespace Pit.Tests.Units
                 Assert.That(entities.GetBuffer<SkillCooldown>(enemy).Length, Is.EqualTo(0));
                 Assert.That(entities.GetComponentData<EnemyTarget>(enemy).Value, Is.EqualTo(Entity.Null));
                 Assert.That(entities.GetComponentData<LastAttacker>(enemy).Unit, Is.EqualTo(Entity.Null));
+                Assert.That(entities.GetComponentData<RoundWaterTarget>(enemy).Unit, Is.EqualTo(Entity.Null));
                 AssertUnitValues(entities, enemy, position, position, TeamKind.Enemies, rat.BodyRadius, collider, rat.Stats.MaxHp);
             }
             finally

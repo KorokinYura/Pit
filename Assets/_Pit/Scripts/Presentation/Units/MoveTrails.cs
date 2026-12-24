@@ -21,7 +21,8 @@ namespace Pit.Presentation.Units
     /// run or a push counts, its last one too, and none before it. A view is drawn a tick behind: the dust is left as the step
     /// starts, at the drawn feet, and the streaks, which reach back over the step, a tick later, as the drawn runner has made
     /// it. A move order takes the runner over before the tick's step, which then has none. A step too short to walk
-    /// (<see cref="PresentationConfig.MoveThreshold"/>), as of a unit held by a wall, leaves none.
+    /// (<see cref="PresentationConfig.MoveThreshold"/>), as of a unit held by a wall or deep water, leaves none; nor does one in the
+    /// shallows, which splash instead (<see cref="WaterSteps"/>).
     /// Reads the world only on a new tick, and only the units that charge or are pushed.
     /// </summary>
     public sealed class MoveTrails
@@ -32,6 +33,7 @@ namespace Pit.Presentation.Units
         private readonly UnitViews _units;
         private readonly IsoProjection _projection;
         private readonly HitEffects _effects;
+        private readonly WaterSurface _waters;
         private readonly PresentationConfig _config;
         private readonly ScreenWays _ways = default;
         private readonly EntityQuery _chargingQuery;
@@ -48,7 +50,7 @@ namespace Pit.Presentation.Units
         // The location both queries are filtered by; -1 before the first.
         private int _filteredIndex = -1;
 
-        public MoveTrails(World world, WatchedLocation watched, TickClock clock, UnitViews units, IsoProjection projection, HitEffects effects, PresentationConfig config)
+        public MoveTrails(World world, WatchedLocation watched, TickClock clock, UnitViews units, IsoProjection projection, HitEffects effects, WaterSurface waters, PresentationConfig config)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
@@ -56,6 +58,7 @@ namespace Pit.Presentation.Units
             _units = units;
             _projection = projection;
             _effects = effects;
+            _waters = waters;
             _config = config;
             _streakClips = Array.ConvertAll(config.HitEffects.ChargeStreaks, Filled);
             _dust = Filled(config.HitEffects.PushDust);
@@ -107,7 +110,8 @@ namespace Pit.Presentation.Units
         {
             foreach (var unit in _charging)
             {
-                if (!TryGetStep(unit, axes, out var view, out var step) || IsOrderedOff(unit))
+                // The streaks reach over the whole step.
+                if (!TryGetStep(unit, axes, out var view, out var step) || IsOrderedOff(unit) || _waters.TryGetShallow(view.Previous, out _) || _waters.TryGetShallow(view.Current, out _))
                 {
                     continue;
                 }
@@ -134,7 +138,7 @@ namespace Pit.Presentation.Units
         {
             foreach (var unit in _pushed)
             {
-                if (TryGetStep(unit, axes, out var view, out _))
+                if (TryGetStep(unit, axes, out var view, out _) && !_waters.TryGetShallow(view.Previous, out _))
                 {
                     _effects.LeaveOnGround(_dust, axes.PlaceOf(view.Previous), false, now);
                 }

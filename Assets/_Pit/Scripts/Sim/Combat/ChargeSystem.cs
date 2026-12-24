@@ -18,7 +18,7 @@ namespace Pit.Sim.Combat
     /// the unit has now, and SkillImpactSystem lands it wherever the target goes meanwhile. Without a blow a charge ends when
     /// something broke it off (Charge.IsCancelled), when its target is no longer alive in its location, and at its EndTick; the
     /// cooldown and mana stay spent.
-    /// From the tick it starts in until it ends the unit has the shared collider that only walls stop, and its usual one after,
+    /// From the tick it starts in until it ends the unit has the shared collider that no unit stops, and its usual one after,
     /// so physics parts it from whoever it stopped over. UnitMovementSystem sets the velocity (it runs before this).
     /// A unit that dies or is recalled on its way loses the Charge with its other unit components, and gets the usual collider
     /// when it is a unit again. The charges touch only their own units, so their order says nothing.
@@ -90,7 +90,7 @@ namespace Pit.Sim.Combat
                     }
                 }
 
-                var collider = library.GetUnitSphere(step.Radii[unit].Value, teams[unit].Value, onlyWalls: !isOver);
+                var collider = library.GetUnitSphere(step.Radii[unit].Value, teams[unit].Value, passesUnits: !isOver);
                 if (colliders[unit].Value != collider)
                 {
                     colliders[unit] = new PhysicsCollider { Value = collider };

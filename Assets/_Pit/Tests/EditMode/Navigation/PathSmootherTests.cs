@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
@@ -30,13 +31,18 @@ namespace Pit.Tests.Navigation
         }
 
         [Test]
-        public void AroundWall_WaypointsAvoidWall()
+        public void AroundWallOrWater_WaypointsAvoidIt([Values] bool isWater)
         {
             var content = new TestContent().Create();
             var arena = content.Locations.Find(l => l.Key == "arena");
-            for (int y = 0; y <= 7; y++)
+            var column = Enumerable.Range(0, 8).Select(y => new int2(5, y)).ToArray();
+            if (isWater)
             {
-                arena.BlockedCells.Add(new int2(5, y));
+                new TestContent().AddDeepWater(arena, column);
+            }
+            else
+            {
+                arena.BlockedCells.AddRange(column);
             }
 
             using var sim = new SimTestWorld(content);
@@ -125,14 +131,14 @@ namespace Pit.Tests.Navigation
         private void AssertSegmentsClear(SimTestWorld sim, float2 start, float2[] waypoints)
         {
             var world = sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
-            var walls = default(CollisionLayers).ForQuery(CollisionLayers.Wall);
+            var blockers = default(CollisionLayers).ForQuery(CollisionLayers.Wall | CollisionLayers.Water);
             var from = start;
             foreach (var to in waypoints)
             {
                 var offset = to - from;
                 var length = math.length(offset);
-                var hit = world.SphereCast(new float3(from, 0f), BodyRadius, new float3(offset / length, 0f), length, walls);
-                Assert.That(hit, Is.False, $"segment {from} -> {to} hits a wall");
+                var hit = world.SphereCast(new float3(from, 0f), BodyRadius, new float3(offset / length, 0f), length, blockers);
+                Assert.That(hit, Is.False, $"segment {from} -> {to} hits a wall or water");
                 from = to;
             }
         }

@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
+using Unity.Cinemachine;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -39,6 +40,11 @@ namespace Pit.Tests.PlayMode
             scene.ViewRoot.SetParent(scene.transform, false);
             scene.CameraTarget = new GameObject("Target").transform;
             scene.CameraTarget.SetParent(scene.transform, false);
+            // Its lens is the zoom; switched off, or the game's camera would follow it.
+            scene.FollowCamera = new GameObject("FollowCamera").AddComponent<CinemachineCamera>();
+            scene.FollowCamera.enabled = false;
+            scene.FollowCamera.transform.SetParent(scene.transform, false);
+            scene.FollowCamera.Lens.OrthographicSize = zoom;
             return scene;
         }
 
@@ -48,8 +54,9 @@ namespace Pit.Tests.PlayMode
             return new MeadowStrips(config, scene, wind, new MeadowFinder(config, scene), new ViewDestroyer());
         }
 
-        /// <summary>An oval patch of a tile on the cells of the map where nothing blocks; returns how many.</summary>
-        public int PaintPatch(LocationMap map, TileBase tile, int2 middle, int2 half)
+        /// <summary>An oval patch of a tile on the cells of the drawn map where nothing blocks; returns how many.</summary>
+        /// <param name="painted">The same map as it is painted: the drawn one has lost its waters.</param>
+        public int PaintPatch(LocationMap map, LocationMap painted, TileBase tile, int2 middle, int2 half)
         {
             int cells = 0;
             for (int y = -half.y; y <= half.y; y++)
@@ -57,7 +64,7 @@ namespace Pit.Tests.PlayMode
                 for (int x = -half.x; x <= half.x; x++)
                 {
                     var cell = new Vector3Int(middle.x + x, middle.y + y, 0);
-                    if (math.length(new float2(x, y) / ((float2)half + 0.5f)) < 1f && map.Ground.HasTile(cell) && !map.Walls.HasTile(cell))
+                    if (math.length(new float2(x, y) / ((float2)half + 0.5f)) < 1f && painted.Ground.GetTile(cell) is MapTile { Water: WaterDepth.None } && !map.Walls.HasTile(cell))
                     {
                         cells++;
                         map.Decor.SetTile(cell, tile);

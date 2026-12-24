@@ -397,7 +397,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(container.Resolve<ContentAssetIndex>().TryGetLocation(new ContentId("hub"), out var village), Is.True);
             var painted = tile == "wheat_tile" ? village!.Map! : _game.PaintedMap();
             var map = container.Resolve<MapView>().Instance!;
-            painter.PaintPatch(map, painter.FindTile(painted, tile), (int2)math.floor(_middle), _half);
+            painter.PaintPatch(map, _game.PaintedMap(), painter.FindTile(painted, tile), (int2)math.floor(_middle), _half);
             container.Resolve<MeadowStrips>().Draw(map);
             yield return _game.NextTick();
             yield return null;

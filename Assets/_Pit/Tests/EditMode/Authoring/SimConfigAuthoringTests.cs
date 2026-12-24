@@ -202,6 +202,22 @@ namespace Pit.Tests.Authoring
             Assert.That(_authoring.CreateDecisionRules().RetaliationTicks, Is.EqualTo(1), "1 is valid");
         }
 
+        [Test]
+        public void CreateDecisionRules_CopiesWaterChaseTicks()
+        {
+            _authoring.WaterChaseTicks = 37;
+
+            Assert.That(_authoring.CreateDecisionRules().WaterChaseTicks, Is.EqualTo(37));
+        }
+
+        [Test]
+        public void CreateDecisionRules_WaterChaseTicksBelowOne_Throws()
+        {
+            _authoring.WaterChaseTicks = 0;
+
+            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("WaterChaseTicks"));
+        }
+
         /// <summary>
         /// The shipped config, as the game bakes it: the search distance starts at 12 (Yura) and goes down to 5, the bandit
         /// archer's range (Yura), and an enemy that nobody hits for 5 seconds goes home (Yura).

@@ -13,7 +13,7 @@ namespace Pit.Sim.Combat
         public readonly float Range;
         /// <summary>The nearest edge distance to the target a use may start from; 0: none.</summary>
         public readonly float MinRange;
-        /// <summary>The skill flies, or its user runs, so no wall may stand between the two.</summary>
+        /// <summary>The skill flies, or its user runs, so nothing that stops it may be between the two (ShotLine).</summary>
         public readonly bool NeedsLine;
         /// <summary>With <see cref="NeedsLine"/>: the user's whole body needs the way, not a shot alone.</summary>
         public readonly bool IsBodyWide;

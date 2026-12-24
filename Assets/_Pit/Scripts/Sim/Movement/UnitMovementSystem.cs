@@ -19,9 +19,9 @@ namespace Pit.Sim.Movement
     /// <summary>
     /// Steers every living unit by setting its PhysicsVelocity; Unity Physics then moves the bodies and keeps them
     /// out of walls and each other. A unit with an enabled MoveIntent follows a smoothed A* path; on arrival or without a
-    /// path the intent is disabled. The walls never change, so a complete path toward a target that stands stays the shortest:
+    /// path the intent is disabled. The walls and the water never change, so a complete path toward a target that stands stays the shortest:
     /// it is searched again when the target moves more than RetargetDistance, at RepathTick only when the target moved more than
-    /// WaypointReachDistance, the unit made no progress (StuckDistance) or a wall is in the way of its next waypoint, and in the
+    /// WaypointReachDistance, the unit made no progress (StuckDistance) or a wall or deep water is in the way of its next waypoint, and in the
     /// first free step after a push or a charge, a partial one too.
     /// A swinging unit (Swing enabled) stands still and keeps its MoveIntent and path for after the impact;
     /// so does a stunned one (Stunned), for after the stun. Before both, a pushed unit (Push enabled) has the push's
@@ -383,7 +383,7 @@ namespace Pit.Sim.Movement
         /// True when a unit that has a path is due a new search though its target is within RetargetDistance of the planned one:
         /// a push or a charge carried it off (the way left is measured through walls, so it may seem nearer behind one); or
         /// RepathTick came and the rules call it stuck. A complete path also when, at RepathTick, the target is farther than
-        /// WaypointReachDistance from the planned one (the last leg follows it and may end up behind a corner) or a wall is
+        /// WaypointReachDistance from the planned one (the last leg follows it and may end up behind a corner) or a wall or deep water is
         /// between the unit's center and its next waypoint (bodies shoved it around a corner). A partial leg also when the unit
         /// reached its end, and when the way left is at most HalfLegLength and RepathIntervalTicks have passed since the last
         /// search (the leg's middle is passed, so the next search starts before a pocket at the leg's end).
