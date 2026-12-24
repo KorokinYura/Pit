@@ -7,13 +7,26 @@ using Unity.Mathematics;
 namespace Pit.Presentation.Map
 {
     /// <summary>
-    /// Packs the stamps for the vertex shader (Plant.shader's PressAt reads them), sorted into the window's bins: first the number
-    /// each bin's stamps start at, row by row, and where the last one's end; then <see cref="PlaceNumbers"/> numbers for each stamp
-    /// in each bin it touches. When the buffer can't hold all, the stamps farthest from the middle of the screen are left out.
+    /// Packs the stamps for the vertex shader (Plant.shader's PressAt reads them), sorted into the window's bins: first the
+    /// window itself (<see cref="HeaderNumbers"/>), so one upload carries it with the stamps; then the number each bin's
+    /// stamps start at, row by row, and where the last one's end; then <see cref="PlaceNumbers"/> numbers for each stamp in each bin
+    /// it touches. When the buffer can't hold all, the stamps farthest from the middle of the screen are left out; of a bin's stamps
+    /// the shader leaves out those past <see cref="MostInBin"/>.
+    /// How a stamp is packed is written down three times and changed in all of them together: here, in PressAt, and in the EditMode
+    /// tests' PressedGrass, which check only this one; the shader's is checked by the PlayMode pictures alone.
     /// </summary>
     [BurstCompile]
     internal struct BinStamps : IJob
     {
+        /// <summary>The window's numbers: its lower left corner in the world (the bits of two floats), its bins in a row and in a column.</summary>
+        public const int HeaderNumbers = 4;
+
+        /// <summary>
+        /// The most stamps of a bin the shader looks at (its MOST_IN_BIN), so that a wrong number costs a dent in the grass and not the
+        /// graphics card. A stamp is in a bin once, so a bin holds at most all there are: 1,254 in a brawl of 50 among 235 items (2026-12-24).
+        /// </summary>
+        public const int MostInBin = 2048;
+
         /// <summary>The numbers of a stamp in a bin: its foot; its reach and loss; how far down it is and its share of the blades.</summary>
         public const int PlaceNumbers = 3;
 
@@ -27,6 +40,9 @@ namespace Pit.Presentation.Map
         /// <summary>Sorted by the job only when they are too many.</summary>
         public NativeArray<PressedStamp> Stamps;
         public PressWindow Window;
+
+        /// <summary>The view root's place in the world, where the shader finds its clumps.</summary>
+        public float2 Root;
 
         /// <summary>The middle of the screen.</summary>
         public float2 Middle;
@@ -42,10 +58,11 @@ namespace Pit.Presentation.Map
         public void Execute()
         {
             int bins = Window.Bins.x * Window.Bins.y;
-            int header = bins + 1;
+            int starts = bins + 1;
+            int header = HeaderNumbers + starts;
             int count = CountFitting((MostNumbers - header) / PlaceNumbers);
             // Where the next stamp of each bin goes.
-            using var next = new NativeArray<int>(header, Allocator.Temp);
+            using var next = new NativeArray<int>(starts, Allocator.Temp);
             var places = next;
             for (int i = 0; i < count; i++)
             {
@@ -60,7 +77,7 @@ namespace Pit.Presentation.Map
             }
 
             int start = 0;
-            for (int bin = 0; bin < header; bin++)
+            for (int bin = 0; bin < starts; bin++)
             {
                 int inBin = places[bin];
                 places[bin] = start;
@@ -68,9 +85,14 @@ namespace Pit.Presentation.Map
             }
 
             Numbers.ResizeUninitialized(header + PlaceNumbers * start);
-            for (int bin = 0; bin < header; bin++)
+            var corner = math.asuint(Window.Low + Root);
+            Numbers[0] = corner.x;
+            Numbers[1] = corner.y;
+            Numbers[2] = (uint)Window.Bins.x;
+            Numbers[3] = (uint)Window.Bins.y;
+            for (int bin = 0; bin < starts; bin++)
             {
-                Numbers[bin] = (uint)places[bin];
+                Numbers[HeaderNumbers + bin] = (uint)places[bin];
             }
 
             for (int i = 0; i < count; i++)

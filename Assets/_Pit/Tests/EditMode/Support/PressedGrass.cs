@@ -5,17 +5,15 @@ using Unity.Mathematics;
 
 namespace Pit.Tests.Support
 {
-    /// <summary>What a blade does at its root, read from the numbers for the shader as Plant.shader's PressAt reads them.</summary>
+    /// <summary>What a blade does at its root in the world, read from the numbers for the shader alone, as Plant.shader's PressAt reads them.</summary>
     internal readonly struct PressedGrass
     {
         private readonly NativeArray<uint> _numbers;
-        private readonly PressWindow _window;
         private readonly PresentationConfig _config;
 
-        public PressedGrass(NativeArray<uint> numbers, PressWindow window, PresentationConfig config)
+        public PressedGrass(NativeArray<uint> numbers, PresentationConfig config)
         {
             _numbers = numbers;
-            _window = window;
             _config = config;
         }
 
@@ -33,23 +31,28 @@ namespace Pit.Tests.Support
 
         private float2 PressAt(float2 root, float height)
         {
-            if (!_window.Contains(root))
+            var from = root - math.asfloat(new uint2(Read(0), Read(1)));
+            var bins = new uint2(Read(2), Read(3));
+            var bin = (uint2)math.max(from * default(PressWindow).PerUnit, 0f);
+            if (math.any(from < 0f) || math.any(bin >= bins))
             {
                 return 0f;
             }
 
-            int bin = BinOf(root);
-            int header = _window.Bins.x * _window.Bins.y + 1;
+            uint first = math.min(BinStamps.HeaderNumbers + bin.y * bins.x + bin.x, PressBuffers.MostNumbers - 2);
+            uint places = BinStamps.HeaderNumbers + bins.x * bins.y + 1;
+            uint start = Read(first);
+            uint last = math.min(Read(first + 1), start + BinStamps.MostInBin);
             float pixels = _config.ArtPixelsPerUnit;
-            var from = (root - _window.Low) * pixels;
+            from *= pixels;
             float most = 0f;
             float lean = 0f;
-            for (uint i = _numbers[bin]; i < _numbers[bin + 1]; i++)
+            for (uint i = start; i < last; i++)
             {
-                int at = header + BinStamps.PlaceNumbers * (int)i;
-                uint place = _numbers[at];
-                uint shape = _numbers[at + 1];
-                uint press = _numbers[at + 2];
+                uint at = math.min(places + BinStamps.PlaceNumbers * i, PressBuffers.MostNumbers - BinStamps.PlaceNumbers);
+                uint place = Read(at);
+                uint shape = Read(at + 1);
+                uint press = Read(at + 2);
                 var way = from - new float2(place & 0xffff, place >> 16) / 8f;
                 float before = (shape >> 8 & 0xff) / 2f + (press >> 16 & 0xff) / 255f * height * pixels;
                 var share = way / new float2((shape & 0xff) / 2f, way.y < 0f ? before : (shape >> 16 & 0xff) / 2f);
@@ -65,10 +68,10 @@ namespace Pit.Tests.Support
             return new float2(most, lean);
         }
 
-        private int BinOf(float2 root)
+        /// <summary>0 past what was written: the shader finds an older frame's numbers there, or none.</summary>
+        private uint Read(uint at)
         {
-            var bin = (int2)math.floor((root - _window.Low) * _window.PerUnit);
-            return bin.y * _window.Bins.x + bin.x;
+            return at < _numbers.Length ? _numbers[(int)at] : 0;
         }
     }
 }

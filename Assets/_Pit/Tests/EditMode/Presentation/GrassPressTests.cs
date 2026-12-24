@@ -27,6 +27,14 @@ namespace Pit.Tests.Presentation
         private const float TickSeconds = 0.1f;
         private const float Zoom = 5f;
 
+        // Where a meadow of _patch cells at _patchStart, with the one around it that its edge may fray into, begins and ends in
+        // the view root's space.
+        private const float PatchLeft = 2f;
+        private const float PatchTop = 5.25f;
+
+        private readonly int2 _patch = new int2(3, 3);
+        private readonly int2 _patchStart = new int2(11, 2);
+        private readonly float2 _inPatch = new float2(12.5f, 3.5f);
         private readonly float2 _heroPlace = new float2(8.5f, 6.5f);
         private readonly float2 _otherPlace = new float2(3.5f, 6.5f);
         private SimTestWorld _sim = null!;
@@ -64,7 +72,7 @@ namespace Pit.Tests.Presentation
             _sim.Teleport(_hero, _heroPlace);
             _sim.Teleport(_other, _otherPlace);
             _sim.Tick();
-            DrawMeadow(new int2(0, 0), new int2(20, 20));
+            DrawMeadow(new int2(20, 20), new int2(0, 0));
             LookAt(_heroPlace);
         }
 
@@ -89,6 +97,21 @@ namespace Pit.Tests.Presentation
             Assert.That(LossAt(_heroPlace), Is.EqualTo(_rig.Config.GrassPressed).Within(0.01f));
             Assert.That(LossAt(_otherPlace), Is.EqualTo(_rig.Config.GrassPressed).Within(0.01f));
             Assert.That(LossAt(new float2(6f, 6.5f)), Is.Zero, "between them");
+        }
+
+        /// <summary>The shader reads the buffer from the first draw on, before anything was pressed, and after the last meadow has gone.</summary>
+        [Test]
+        public void NothingPressed_TheShadersWindowHasNoBins()
+        {
+            Assert.That(_press.Numbers.ToArray(), Is.EqualTo(new uint[BinStamps.HeaderNumbers]), "before the first frame");
+            Assert.That(LossAt(_heroPlace), Is.Zero);
+
+            Draw();
+            Assert.That(LossAt(_heroPlace), Is.GreaterThan(0f), "precondition: pressed");
+            LookAt(new float2(60f, 60f));
+            Draw();
+
+            Assert.That(_press.Numbers.ToArray(), Is.EqualTo(new uint[BinStamps.HeaderNumbers]), "no meadow on the screen");
         }
 
         /// <summary>Another map is watched and the camera has yet to jump there: it goes to its target after this frame's syncs.</summary>
@@ -281,13 +304,90 @@ namespace Pit.Tests.Presentation
         [Test]
         public void NoMeadowOnTheScreen_NothingRuns()
         {
-            DrawMeadow(new int2(60, 60), new int2(3, 3));
+            DrawMeadow(new int2(3, 3), new int2(60, 60));
 
             Draw();
             Draw();
 
             Assert.That(_press.Steps, Is.Zero);
             Assert.That(LossAt(_heroPlace), Is.Zero);
+        }
+
+        /// <summary>On a screen with a meadow, most of a crowd stands beside it: no stamp is worked out for them.</summary>
+        [Test]
+        public void NobodyInTheGrass_NoStamp()
+        {
+            DrawMeadow(_patch, _patchStart);
+
+            Draw();
+            Draw();
+
+            Assert.That(_press.Steps, Is.GreaterThan(0), "precondition: the meadow is on the screen");
+            Assert.That(LossAt(_heroPlace), Is.Zero);
+            Assert.That(LossAt(_otherPlace), Is.Zero);
+        }
+
+        /// <summary>The foot is outside, the patch reaches in.</summary>
+        [Test]
+        public void BesideTheMeadow_WhoseStampReachesIn_PressesItsEdge()
+        {
+            DrawMeadow(_patch, _patchStart);
+            _sim.Teleport(_hero, PlaceOf(new float2(PatchLeft - 0.25f, 4f)));
+            _sim.Tick();
+
+            Draw();
+
+            Assert.That(LossIn(new float2(PatchLeft + 0.02f, 4f)), Is.GreaterThan(0.1f));
+        }
+
+        /// <summary>Behind the last blades, which would cover it: they lie flat although only their height reaches from it to them.</summary>
+        [Test]
+        public void RatBehindTheMeadow_PressesTheBladesBeforeIt()
+        {
+            DrawMeadow(_patch, _patchStart);
+            _sim.SpawnEnemy("rat", "field", PlaceOf(new float2(4f, PatchTop + _rig.Config.GrassPressBefore + 0.1f)));
+            _sim.Tick();
+
+            Draw();
+
+            Assert.That(LossIn(new float2(4f, PatchTop - 0.01f)), Is.GreaterThan(0.1f));
+        }
+
+        [Test]
+        public void WhoComesIntoTheMeadow_GrassGoesDownInAMoment()
+        {
+            DrawMeadow(_patch, _patchStart);
+            Draw();
+            _sim.Teleport(_hero, _inPatch);
+            _sim.Tick();
+            // The first one rests, as one with a tick.
+            Draw(0.01f);
+            Draw(0.01f);
+            Assert.That(LossAt(_inPatch), Is.GreaterThan(0f).And.LessThan(0.5f * _rig.Config.GrassPressed), "on its way down");
+
+            Draw(1f);
+
+            Assert.That(LossAt(_inPatch), Is.EqualTo(_rig.Config.GrassPressed).Within(0.01f));
+        }
+
+        /// <summary>From one meadow to another: who stands in that one has stood there all the time, and who stands beside it presses nothing.</summary>
+        [Test]
+        public void CameraJumpsToAnotherMeadow_OnlyWhoStandsInItHasPressed()
+        {
+            var far = new int2(50, 50);
+            DrawMeadow(_patch, far, _patchStart);
+            _sim.Teleport(_hero, _inPatch);
+            _sim.Tick();
+            LookAt((float2)far + 1.5f);
+            Draw();
+            Assert.That(_press.Steps, Is.EqualTo(1), "precondition: a meadow is on the screen");
+            Assert.That(LossAt(_inPatch), Is.Zero, "precondition: outside the window");
+
+            LookAt(_inPatch);
+            Draw(0.016f);
+
+            Assert.That(LossAt(_inPatch), Is.EqualTo(_rig.Config.GrassPressed).Within(0.01f));
+            Assert.That(LossAt(_otherPlace), Is.Zero);
         }
 
         /// <summary>The largest that stands or lies is packed as it is.</summary>
@@ -371,14 +471,17 @@ namespace Pit.Tests.Presentation
             }
         }
 
-        /// <summary>A meadow of knee-high grass in place of the drawn map's.</summary>
-        private void DrawMeadow(int2 start, int2 cells)
+        /// <summary>Meadows of knee-high grass, all as large, in place of the drawn map's.</summary>
+        private void DrawMeadow(int2 cells, params int2[] starts)
         {
             var map = _maps.Create(new int2(70, 70));
             var grass = _maps.CreateMeadowTile("grass_tile", 70, 22);
-            for (int i = 0; i < cells.x * cells.y; i++)
+            foreach (var start in starts)
             {
-                _maps.Paint(map.Decor, start + new int2(i % cells.x, i / cells.x), grass);
+                for (int i = 0; i < cells.x * cells.y; i++)
+                {
+                    _maps.Paint(map.Decor, start + new int2(i % cells.x, i / cells.x), grass);
+                }
             }
 
             _rig.Meadows.Draw(map);
@@ -410,6 +513,12 @@ namespace Pit.Tests.Presentation
             return ((float3)_frame.Projection.ToView(place)).xy;
         }
 
+        /// <summary>The place in the field drawn there.</summary>
+        private float2 PlaceOf(float2 view)
+        {
+            return _frame.Projection.ToLocal(new Vector3(view.x, view.y, 0f));
+        }
+
         private float LossAt(float2 place)
         {
             return LossIn(ViewOf(place));
@@ -422,7 +531,7 @@ namespace Pit.Tests.Presentation
 
         private PressedGrass Read()
         {
-            return new PressedGrass(_press.Numbers, _press.Window, _rig.Config);
+            return new PressedGrass(_press.Numbers, _rig.Config);
         }
     }
 }

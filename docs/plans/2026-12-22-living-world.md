@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura 2026-12-22 (PR #71). M1 (wind) merged 2026-12-23 (PR #77). M2 (meadow grass) is in work (draft PR #84): the look agreed by Yura, Task 1 (the speed probe) done 2026-12-23, its cost accepted by Yura; Tasks 2 and 3 next. M3 (water) is detailed with Yura (2026-12-24) and starts when M2 and Plan 06 M8 are merged.
+**Status:** approved by Yura 2026-12-22 (PR #71). M1 (wind) merged 2026-12-23 (PR #77). M2 (meadow grass and wheat) done 2026-12-24 (PR #84). M3 (water), detailed with Yura 2026-12-24, is in work.
 
 **Goal:** Grass, trees and water move: a light wind sways every plant, meadow grass parts under whoever walks through it, and ponds ripple.
 
@@ -10,7 +10,7 @@
 
 **Tech Stack:** Unity 6.6, URP 2D (HLSL), Tilemaps, VContainer 1.19, Unity Test Framework; art: Python 3 + Pillow in the cloud (`art/`, `docs/architecture/art-pipeline.md`, skill `pit-pixel-art`).
 
-**Spec:** `docs/design/interface-and-graphics.md` (The wind; Planned: meadow grass and water), `docs/design/world-and-locations.md` (Planned: meadows and wheat; Planned: water). The mock Yura approved (project files, outside the repo): `/mnt/project-files/living-world/v4/` (`index.html` runs in a browser; `template.html` holds the motion's formulas, `build.py` the tufts' and the reeds' drawing).
+**Spec:** `docs/design/interface-and-graphics.md` (The wind; Meadow grass and wheat; Planned: water), `docs/design/world-and-locations.md` (Meadows and wheat; Planned: water). The mock Yura approved (project files, outside the repo): `/mnt/project-files/living-world/v4/` (`index.html` runs in a browser; `template.html` holds the motion's formulas, `build.py` the tufts' and the reeds' drawing).
 
 **Decisions (Yura, 2026-12-22, in the thread about bringing grass, trees and water to life):**
 
@@ -250,7 +250,7 @@ The plan's first idea, three strips to a line of cells and a 512×512 press text
 - A person in waist-high grass is seen from about the waist up at `MaxZoom` too, its legs still covered, as the design doc says. After Task 3 hardly more than the hair shows there: a wide strip covers whoever stands in its middle also with the grass of up to 16 pixels behind. If the press alone doesn't do it, try sorting the wide strips nearer to their far edge, never in an exact tie with a cell's middle.
 
 - [x] **Step 1: failing tests:** a unit's feet press, a unit farther away doesn't; the lean points away; it holds and then rises within its time; standing keeps it pressed; loot and a body press flatter; a picked item's grass rises; the rat's patch reaches farther than the bandit's; the camera panning and jumping: no old press shows; a walker's way behind it rises in the order it was trodden; more stamps than the buffer holds: the farthest from the screen's middle go, nothing breaks; a location with units already in the grass is pressed on its first frame; a foot outside the window stands; a person in waist-high grass at `MaxZoom` is seen from about the waist up and its legs aren't, with its feet at the worst place in a wide strip (`MeadowPictureTests`, and a picture looked at before the commit); the steady frame allocates nothing; the shader draws a pressed clump lower, with only the sprite's own colors.
-- [x] **Step 2:** implement. **Pending, timed at the milestone's end:** the brawl in a meadow and the graphics card's time, with the press and without it in turns, against the probe's numbers. Over the ceiling: strips first, then ask Yura.
+- [x] **Step 2:** implement. Timed at the milestone's end (2026-12-24, `measurements.md`): the press costs the brawl nothing that shows on tick frames, 0.3 ms on the others and nothing on the graphics card.
 - [x] **Step 3:** tests green, docs (`presentation-rules.md`: the frame order); commit `feat: grass bends under feet, loot and bodies`.
 
 ### Task 6: marks on the ground stay in sight
@@ -260,7 +260,7 @@ The plan's first idea, three strips to a line of cells and a 512×512 press text
 
 Marks lie on the ground layer, under the grass, so aiming and a path in a meadow would be blind. **[builder]** No blade is drawn over a mark's own pixels, and the grass beside them stands as it did: a mark writes a depth of its own, behind which the tall grass stands (`Pit/GroundMark`, `docs/architecture/maps.md`). The same for a ground item's icon, in place of Task 5's bare place, which failed with three items close together.
 
-- **Built otherwise than planned (2026-12-24):** the plan had the blades pressed to nothing by stamps, reaching toward the viewer by the blades' height. A stamp is an ellipse of a limited size with a soft edge, so a line would have been a wide lane, a ring a chain of stamps, and each would have counted against the buffer. No mark makes a stamp now. The inside of an aimed area cuts nothing: it is seen between the blades.
+- **Built otherwise than planned (2026-12-24):** the plan had the blades pressed to nothing by stamps, reaching toward the viewer by the blades' height. A stamp is an ellipse of a limited size with a soft edge, so a line would have been a wide lane, a ring a chain of stamps, and each would have counted against the buffer. No mark makes a stamp now. The inside of an aimed area cuts nothing: it lies under the blades, so in standing grass only the area's edge shows. A landed area on the ground (the taunt's wave) has a shader of its own, `Pit/GroundArea`, whose edge cuts the grass and whose faint inside doesn't.
 
 - [x] **Failing tests first:** in all three grasses, at the default zoom and at `MaxZoom`, no blade covers a pixel of a path line, its ring, a circle, a cone or the range's ring, and every pixel beside them shows the grass it had (`MarkPictureTests`); two and three items close together are seen whole (`MeadowPictureTests`); moving the aim allocates nothing (`AimShapeTests`).
 - [x] The tour gets pictures in the meadow, in the waist-high patch with rats, loot and a body, of the wheat, and of aiming in the grass; the film gets a walk through it. Docs; commits `fix: loot in the grass is never covered`, `feat: paths and aimed shapes part the grass`.

@@ -8,11 +8,9 @@ namespace Pit.Tests.PlayMode
     /// <summary>The meadows' strips that hang on a drawn map when this is made: the map's own as the game draws them, or a test's.</summary>
     public sealed class DrawnMeadows
     {
-        /// <param name="others">Those there were before, not among these.</param>
-        public DrawnMeadows(LocationMap map, DrawnMeadows? others = null)
+        public DrawnMeadows(LocationMap map)
         {
-            var roots = map.GetComponentsInChildren<Transform>(true).Where(child => child.name == "Meadows").Select(child => child.gameObject);
-            Roots = roots.Except(others?.Roots ?? new List<GameObject>()).ToList();
+            Roots = map.GetComponentsInChildren<Transform>(true).Where(child => child.name == "Meadows").Select(child => child.gameObject).ToList();
         }
 
         /// <summary>One for each drawing of meadows on the map.</summary>

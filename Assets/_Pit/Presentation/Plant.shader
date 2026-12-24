@@ -91,11 +91,15 @@ Shader "Pit/Plant"
                 float _GrassLean;
             CBUFFER_END
 
-            // Whoever is in the tall grass, for all materials alike (PressBuffers); BinStamps packs the stamps.
+            // Whoever is in the tall grass, for all materials alike (PressBuffers); BinStamps packs the stamps. It begins with the part
+            // of the world where grass is pressed: the lower left corner's x and y, its bins in a row and in a column; 0 bins: none is.
             StructuredBuffer<uint> _PressStamps;
-            float4 _PressWindow; // the part of the world where grass is pressed: lower left, upper right; no part at 0
-            float4 _PressGrid;   // bins per unit (xy), bins in a row, where the stamps start
-            float4 _PressShape;  // the outer share of a patch where the grass rises, the tips' lean as a share of the height, the share of its picture a flat clump doesn't show
+            float4 _PressShape; // the outer share of a patch where the grass rises, the tips' lean as a share of the height, the share of its picture a flat clump doesn't show
+
+            #define PRESS_HEADER 4
+            #define PRESS_NUMBERS 65536 // the buffer's length: PressBuffers.MostNumbers
+            #define MOST_IN_BIN 2048    // BinStamps.MostInBin
+            #define BINS_PER_UNIT float2(1, 2) // PressWindow
 
             // What a full channel of the mask means, in texels: REACH and FLUTTER in art/field/wind.py.
             static const float SwayReach = 8;
@@ -142,19 +146,24 @@ Shader "Pit/Plant"
             // are, and the same with the side they lean to.
             float3 PressAt(float2 root, float height)
             {
-                float2 from = root - _PressWindow.xy;
+                float2 from = root - asfloat(uint2(_PressStamps[0], _PressStamps[1]));
+                uint2 bins = uint2(_PressStamps[2], _PressStamps[3]);
+                uint2 bin = uint2(max(from * BINS_PER_UNIT, 0));
                 float3 press = 0;
                 [branch]
-                if (all(from >= 0) && all(root < _PressWindow.zw))
+                if (all(from >= 0) && all(bin < bins))
                 {
-                    uint2 bin = uint2(from * _PressGrid.xy);
-                    uint first = bin.y * uint(_PressGrid.z) + bin.x;
-                    uint last = _PressStamps[first + 1];
+                    // Each index and the count have a limit of their own: a wrong number in the buffer must cost a dent in the grass
+                    // and not the graphics card, which a loop of billions of steps hangs.
+                    uint first = min(PRESS_HEADER + bin.y * bins.x + bin.x, PRESS_NUMBERS - 2);
+                    uint places = PRESS_HEADER + bins.x * bins.y + 1;
+                    uint start = _PressStamps[first];
+                    uint last = min(_PressStamps[first + 1], start + MOST_IN_BIN);
                     from *= TexelsPerUnit;
                     [loop]
-                    for (uint i = _PressStamps[first]; i < last; i++)
+                    for (uint i = start; i < last; i++)
                     {
-                        uint at = uint(_PressGrid.w) + 3 * i;
+                        uint at = min(places + 3 * i, PRESS_NUMBERS - 3);
                         uint foot = _PressStamps[at];
                         uint reach = _PressStamps[at + 1];
                         uint down = _PressStamps[at + 2];

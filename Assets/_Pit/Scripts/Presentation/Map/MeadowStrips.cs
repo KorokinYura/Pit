@@ -56,6 +56,8 @@ namespace Pit.Presentation.Map
         private bool _isWide;
         // Until the first Sync of a drawn map: the camera still stands where it was on the last one.
         private bool _isNew;
+        // Whether the last frame had a tick, so nothing was built ahead in it.
+        private bool _hasWaited;
 
         public MeadowStrips(PresentationConfig config, PresentationScene scene, Wind wind, MeadowFinder finder, ViewDestroyer destroyer)
         {
@@ -97,7 +99,8 @@ namespace Pit.Presentation.Map
         /// new map the screen is the one around the camera's target, where it jumps in this frame. Call every frame, after the
         /// target has moved. Allocates nothing when nothing is built.
         /// </summary>
-        public void Sync()
+        /// <param name="isTickFrame">The simulation ticked in this frame. Such frames are the longest ones: nothing is built ahead in one, but never twice in a row.</param>
+        public void Sync(bool isTickFrame)
         {
             if (_meadows.Count == 0)
             {
@@ -121,7 +124,8 @@ namespace Pit.Presentation.Map
                 _isNew = false;
             }
 
-            if (!BuildOnScreen(screen))
+            _hasWaited = isTickFrame && !_hasWaited;
+            if (!BuildOnScreen(screen) && !_hasWaited)
             {
                 BuildNext(screen);
             }
@@ -142,6 +146,16 @@ namespace Pit.Presentation.Map
             return highest;
         }
 
+        /// <summary>Lists where the drawn map's meadows stand, built or not, in place of what was in the list. Allocates nothing once the list has room.</summary>
+        internal void ListAreas(NativeList<MeadowArea> areas)
+        {
+            areas.Clear();
+            foreach (var meadow in _meadows)
+            {
+                areas.Add(new MeadowArea { Low = meadow.View.min, High = meadow.View.max, Highest = meadow.Highest });
+            }
+        }
+
         /// <summary>Destroys the drawn map's meshes and gives the material back; the objects go with the map.</summary>
         public void Clear()
         {
@@ -153,6 +167,7 @@ namespace Pit.Presentation.Map
             _meshes.Clear();
             _meadows.Clear();
             _root = null;
+            _hasWaited = false;
             if (_material != null)
             {
                 _wind.Release(_material);

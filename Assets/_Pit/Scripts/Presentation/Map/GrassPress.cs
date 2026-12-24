@@ -9,9 +9,10 @@ using UnityEngine;
 namespace Pit.Presentation.Map
 {
     /// <summary>
-    /// The tall grass and the wheat give way under who stands, walks and lies in them (<see cref="GrassPressers"/>) and rise again
-    /// (<see cref="AgeStamps"/>). There is no picture of it: the vertex shader gets a list of stamps, sorted into bins over the
-    /// screen (<see cref="BinStamps"/>, <see cref="PressBuffers"/>), and each clump takes the strongest one at its root.
+    /// The tall grass and the wheat give way under who stands, walks and lies in them (<see cref="GrassPressers"/>, less those who
+    /// reach none: <see cref="DropStampsOffGrass"/>) and rise again (<see cref="AgeStamps"/>). There is no picture of it: the vertex
+    /// shader gets a list of stamps, sorted into bins over the screen (<see cref="BinStamps"/>, <see cref="PressBuffers"/>), and
+    /// each clump takes the strongest one at its root.
     /// </summary>
     public sealed class GrassPress : IDisposable
     {
@@ -31,6 +32,7 @@ namespace Pit.Presentation.Map
         private readonly ProfilerMarker _jobMarker = new ProfilerMarker("Pit.GrassPress.Job");
         private readonly ProfilerMarker _uploadMarker = new ProfilerMarker("Pit.GrassPress.Upload");
         private NativeList<PressStamp> _pressing;
+        private NativeList<MeadowArea> _areas;
         private NativeHashMap<StampKey, LiveStamp> _live;
         private NativeList<PressedStamp> _trail;
         private NativeList<PressedStamp> _stamps;
@@ -49,10 +51,12 @@ namespace Pit.Presentation.Map
             // First what may fail: nobody would free the memory below.
             _buffers = new PressBuffers(config);
             _pressing = new NativeList<PressStamp>(512, Allocator.Persistent);
+            _areas = new NativeList<MeadowArea>(16, Allocator.Persistent);
             _live = new NativeHashMap<StampKey, LiveStamp>(512, Allocator.Persistent);
             _trail = new NativeList<PressedStamp>(2048, Allocator.Persistent);
             _stamps = new NativeList<PressedStamp>(2048, Allocator.Persistent);
             _numbers = new NativeList<uint>(PressBuffers.MostNumbers, Allocator.Persistent);
+            _numbers.Resize(BinStamps.HeaderNumbers, NativeArrayOptions.ClearMemory);
         }
 
         /// <summary>How many syncs worked the stamps out anew (for tests).</summary>
@@ -61,7 +65,7 @@ namespace Pit.Presentation.Map
         /// <summary>Where grass is pressed; empty while there is none on the screen.</summary>
         internal PressWindow Window { get; private set; }
 
-        /// <summary>What the shader has now.</summary>
+        /// <summary>What the shader has now; a header of zeros while all grass stands.</summary>
         internal NativeArray<uint> Numbers => _numbers.AsArray();
 
         /// <summary>
@@ -104,6 +108,7 @@ namespace Pit.Presentation.Map
         {
             _buffers.Dispose();
             _pressing.Dispose();
+            _areas.Dispose();
             _live.Dispose();
             _trail.Dispose();
             _stamps.Dispose();
@@ -115,8 +120,10 @@ namespace Pit.Presentation.Map
             Steps++;
             _pressing.Clear();
             _pressers.Gather(window, _pressing);
+            _meadows.ListAreas(_areas);
             using (_jobMarker.Auto())
             {
+                new DropStampsOffGrass { Meadows = _areas.AsArray(), Pressing = _pressing }.Run();
                 new AgeStamps
                 {
                     Pressing = _pressing.AsArray(),
@@ -135,6 +142,7 @@ namespace Pit.Presentation.Map
                 {
                     Stamps = _stamps.AsArray(),
                     Window = window,
+                    Root = ((float3)_scene.ViewRoot.position).xy,
                     Middle = middle,
                     Highest = highest,
                     PixelsPerUnit = _config.ArtPixelsPerUnit,
@@ -147,7 +155,7 @@ namespace Pit.Presentation.Map
             _waiting = 0f;
             using (_uploadMarker.Auto())
             {
-                _buffers.Upload(_numbers.AsArray(), window, ((float3)_scene.ViewRoot.position).xy);
+                _buffers.Upload(_numbers.AsArray());
             }
         }
 
@@ -192,7 +200,9 @@ namespace Pit.Presentation.Map
             _live.Clear();
             _trail.Clear();
             Window = default;
-            _buffers.Clear();
+            _numbers.Clear();
+            _numbers.Resize(BinStamps.HeaderNumbers, NativeArrayOptions.ClearMemory);
+            _buffers.Upload(_numbers.AsArray());
         }
     }
 }

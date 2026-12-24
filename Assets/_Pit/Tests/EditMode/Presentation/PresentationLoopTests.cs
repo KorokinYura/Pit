@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.App;
+using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
@@ -103,6 +104,40 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>Before the first frame, not at the entry into a location: that frame is long enough.</summary>
+        [Test]
+        public void Start_FillsTheHitPools_NothingShown()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+
+            container.Resolve<IReadOnlyList<IStartable>>().OfType<HitPrewarm>().Single().Start();
+
+            var viewRoot = rig.Scene.ViewRoot;
+            int count = rig.Config.HitNumberPrewarm + rig.Config.HitEffectPrewarm;
+            Assert.That(viewRoot.childCount, Is.EqualTo(count));
+            Assert.That(viewRoot.Cast<Transform>().Any(view => view.gameObject.activeSelf), Is.False);
+            LoopOf(container).LateTick();
+            Assert.That(viewRoot.childCount, Is.EqualTo(count), "and no more in the first frame");
+            Assert.That(viewRoot.Cast<Transform>().Any(view => view.gameObject.activeSelf), Is.False);
+        }
+
+        /// <summary>An exception here would keep every later entry point from starting, for a warm-up the game can do without.</summary>
+        [Test]
+        public void Start_WithoutHitPipelines_StillFillsTheHitPools()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            rig.Config.HitPipelines = null!;
+            using var container = BuildContainer(sim, rig);
+            var prewarm = container.Resolve<IReadOnlyList<IStartable>>().OfType<HitPrewarm>().Single();
+
+            Assert.That(prewarm.Start, Throws.Nothing);
+
+            Assert.That(rig.Scene.ViewRoot.childCount, Is.EqualTo(rig.Config.HitNumberPrewarm + rig.Config.HitEffectPrewarm));
+        }
+
         /// <summary>That it moves, with the game paused too: PlantShaderTests (PlayMode), where frames have a length.</summary>
         [Test]
         public void Loop_SyncsTheWind()
@@ -131,8 +166,66 @@ namespace Pit.Tests.Presentation
 
             LoopOf(container).LateTick();
 
-            Assert.That(new DrawnMeadows(map).Count, Is.EqualTo(1));
+            Assert.That(new MeadowMeshes(map).Count, Is.EqualTo(1));
             meadows.Clear();
+        }
+
+        /// <summary>The loop says which frames have a tick: a meadow beside the screen waits for the one after.</summary>
+        [Test]
+        public void Loop_TickFrame_NoMeadowBuiltAhead()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var maps = new TestMaps();
+            using var container = BuildContainer(sim, rig);
+            var loop = LoopOf(container);
+            // What is watched from the first tick on is drawn before the test's map.
+            sim.Tick();
+            loop.LateTick();
+            // One without a tick: the next one with a tick may wait.
+            loop.LateTick();
+            var map = maps.Create(new int2(20, 20));
+            // A little above the top of the screen, which is over the map's first cell.
+            maps.Paint(map.Decor, new int2(14, 14), maps.CreateMeadowTile("grass_tile", 70, 22));
+            var meadows = container.Resolve<MeadowStrips>();
+            meadows.Draw(map);
+            rig.Scene.Camera.transform.position = new Vector3(0f, 0f, -10f);
+            rig.Scene.Camera.orthographicSize = 5f;
+            rig.Scene.CameraTarget.position = Vector3.zero;
+
+            sim.Tick();
+            loop.LateTick();
+            Assert.That(new MeadowMeshes(map).Count, Is.Zero, "in the frame with the tick");
+
+            loop.LateTick();
+            Assert.That(new MeadowMeshes(map).Count, Is.EqualTo(1), "in the next one");
+            meadows.Clear();
+        }
+
+        /// <summary>
+        /// The camera's target first, then the meadows, then the press: on a map just entered, whose hero is far from where the
+        /// camera stood, one frame has the grass there, already pressed.
+        /// </summary>
+        [Test]
+        public void Loop_FieldEntered_GrassStandsPressedAroundTheHeroInTheSameFrame()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            using var container = BuildContainer(sim, rig);
+            var (hero, _) = SendHeroToRat(sim);
+            var cell = FarthestMeadowCell(rig);
+            var place = new float2(cell.x + 0.5f, cell.y + 0.5f);
+            sim.Teleport(hero, place);
+            var feet = ((float3)container.Resolve<IsoProjection>().ToView(place)).xy;
+            var screen = rig.Scene.ScreenRect();
+            Assert.That(feet.y, Is.GreaterThan(screen.yMax + 2f * screen.height), "precondition: not even built ahead from where the camera stands");
+
+            LoopOf(container).LateTick();
+
+            var drawn = new MeadowMeshes(container.Resolve<MapView>().Instance!);
+            Assert.That(drawn.Near.Concat(drawn.Wide).SelectMany(strip => strip.Clumps).Any(clump => clump.Cell == cell), Is.True, "the grass is built there");
+            var press = container.Resolve<GrassPress>();
+            Assert.That(new PressedGrass(press.Numbers, rig.Config).LossAt(feet, 22f / 64f), Is.EqualTo(rig.Config.GrassPressed).Within(0.01f), "and pressed");
         }
 
         [Test]
@@ -161,7 +254,7 @@ namespace Pit.Tests.Presentation
 
             var press = container.Resolve<GrassPress>();
             var feet = ((float3)container.Resolve<IsoProjection>().ToView(sim.LocalPosition(hero))).xy;
-            Assert.That(new PressedGrass(press.Numbers, press.Window, rig.Config).LossAt(feet, 22f / 64f), Is.GreaterThan(0.5f * rig.Config.GrassPressed));
+            Assert.That(new PressedGrass(press.Numbers, rig.Config).LossAt(feet, 22f / 64f), Is.GreaterThan(0.5f * rig.Config.GrassPressed));
             meadows.Clear();
         }
 
@@ -578,6 +671,36 @@ namespace Pit.Tests.Presentation
             var rat = sim.SpawnEnemy("rat", "field", new float2(12.5f, 12.5f));
             sim.Tick();
             return (hero, rat);
+        }
+
+        /// <summary>The highest cell on the screen, of those the shipped field's tall grass has all around them, so nothing of its edge is missing there.</summary>
+        private Vector3Int FarthestMeadowCell(PresentationRig rig)
+        {
+            var decor = rig.Catalog.Assets.OfType<LocationAsset>().Single(location => location.name == "field").Map!.Decor;
+            var farthest = Vector3Int.zero;
+            foreach (var cell in decor.cellBounds.allPositionsWithin)
+            {
+                if (cell.x + cell.y > farthest.x + farthest.y && IsInside(cell))
+                {
+                    farthest = cell;
+                }
+            }
+
+            Assert.That(farthest, Is.Not.EqualTo(Vector3Int.zero), "precondition: the field has a meadow");
+            return farthest;
+
+            bool IsInside(Vector3Int middle)
+            {
+                foreach (var step in new BoundsInt(-1, -1, 0, 3, 3, 1).allPositionsWithin)
+                {
+                    if (decor.GetTile(middle + step) is not MapTile { Clumps: { Length: > 0 } })
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
         }
 
         private (ThresholdKind Kind, int Percent)[] ThresholdsAsked(SimTestWorld sim)

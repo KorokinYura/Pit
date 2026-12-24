@@ -83,6 +83,33 @@ namespace Pit.Presentation.Hits
         /// <summary>The numbers drawn now in the watched location, on the screen or not.</summary>
         public int ActiveCount => _active.Count;
 
+        /// <summary>
+        /// Makes <see cref="PresentationConfig.HitNumberPrewarm"/> hidden numbers and lays each out once, in the kinds' sizes
+        /// and texts by turns and with every digit among them, so the first hits pay neither for the objects nor for the first
+        /// use of TextMeshPro's code, which costs most (<see cref="HitPrewarm"/>). The font is static: no layout fills its atlas.
+        /// </summary>
+        public void Prewarm()
+        {
+            int count = _config.HitNumberPrewarm;
+            var screen = new ScreenPixels(_scene.Camera, _scene.ViewRoot);
+            var kinds = (NumberKind[])Enum.GetValues(typeof(NumberKind));
+            // Together every digit.
+            var amounts = new[] { 12345, 67890 };
+            // All taken before the first goes back, or the pool would hand out the same one again. A text is laid out only
+            // while its object is active; when this returns, before anything is drawn, none is.
+            var views = new HitNumberView[count];
+            for (int i = 0; i < count; i++)
+            {
+                views[i] = _pool.Get();
+                LayOut(views[i], _config.EnemyHitColor, kinds[i % kinds.Length], amounts[i % amounts.Length], screen);
+            }
+
+            foreach (var view in views)
+            {
+                _pool.Release(view);
+            }
+        }
+
         /// <summary>Call after <see cref="CombatEvents.Sync"/> and <see cref="UnitViews.Sync"/> of the same frame, so a number starts where its target is drawn.</summary>
         public void Sync(float now)
         {
@@ -161,17 +188,23 @@ namespace Pit.Presentation.Hits
             var feet = _units.TryGetDrawn(target, out var drawn) ? drawn.Position : _projection.ToView(position - _watched.Origin);
             float height = kind is NumberKind.Mana or NumberKind.ManaRegeneration ? _config.ManaNumberStartHeight : _config.NumberStartHeight;
             var start = feet + new Vector3(0f, height * tile, 0f);
-            view.Text.Mesh.color = color;
-            // Before the mesh is built: TextMeshPro uploads a built one again when its scale changes.
-            view.Text.Resize(ScaleOf(kind, new ScreenPixels(_scene.Camera, _scene.ViewRoot)));
-            // No string allocated per number. The mesh is built now, once: the fade then only rewrites its vertex alphas.
-            view.Text.Mesh.SetText(kind is NumberKind.Damage or NumberKind.CritDamage ? HitFormat : HealFormat, amount);
-            view.Text.Mesh.ForceMeshUpdate();
+            LayOut(view, color, kind, amount, new ScreenPixels(_scene.Camera, _scene.ViewRoot));
             view.Start = start;
             view.StartTime = now;
             view.Alpha = color.a;
             view.Kind = kind;
             _active.Add(view);
+        }
+
+        /// <summary>Writes the number and builds its mesh; its object is active.</summary>
+        private void LayOut(HitNumberView view, Color color, NumberKind kind, int amount, ScreenPixels screen)
+        {
+            view.Text.Mesh.color = color;
+            // Before the mesh is built: TextMeshPro uploads a built one again when its scale changes.
+            view.Text.Resize(ScaleOf(kind, screen));
+            // No string allocated per number. The mesh is built now, once: the fade then only rewrites its vertex alphas.
+            view.Text.Mesh.SetText(kind is NumberKind.Damage or NumberKind.CritDamage ? HitFormat : HealFormat, amount);
+            view.Text.Mesh.ForceMeshUpdate();
         }
 
         /// <summary>
