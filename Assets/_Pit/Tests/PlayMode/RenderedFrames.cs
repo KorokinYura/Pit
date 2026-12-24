@@ -25,6 +25,11 @@ namespace Pit.Tests.PlayMode
     /// be split by what took its time. A measured frame also records whether the simulation ticked in it (the
     /// <see cref="SimClock"/> tick changed since the previous frame): on a fast machine most frames have no fixed tick, so
     /// an average over all frames hides the tick's cost, and the tests assert on the tick frames.
+    /// In a player (tools/run-player-speed.ps1) the camera draws to the window by itself, so a frame is only waited for and
+    /// its render time is the main thread's part of drawing it (the marker <see cref="RenderPhase"/>); while the set lives
+    /// nothing holds the frames back (no vertical sync, no frame rate limit, running unfocused too), and the printout adds
+    /// the times of the threads and the graphics card (<see cref="ThreadTimes"/>). A set of another size than the player was
+    /// started for ignores its test.
     /// </summary>
     public sealed class RenderedFrames : IDisposable
     {
@@ -33,14 +38,23 @@ namespace Pit.Tests.PlayMode
         /// <summary>
         /// The default most frames a set measures while waiting for <see cref="TickFrames"/> tick frames: at 10 ticks a second,
         /// 300 tick frames fit in 8000 frames up to about 260 frames a second (the WallDense runs take 2500 to 4100; the Big
-        /// field's take 4578 to 6884, so <c>BigFieldTests</c> sets its own capacity) (the tests set no targetFrameRate or vSync).
+        /// field's take 4578 to 6884, so <c>BigFieldTests</c> sets its own capacity; the editor's runs set no targetFrameRate or
+        /// vSync). A player gets more (<see cref="FrameRoom"/>).
         /// </summary>
         public const int MaxFrames = 8000;
+        private const string RenderPhase = "PostLateUpdate.FinishFrameRendering";
 
         private readonly GameScenes _game;
         private readonly EntityQuery _clock;
         private readonly Camera _camera;
-        private readonly RenderTexture _target;
+        // What a frame is drawn into; null in a player, which draws to its window.
+        private readonly RenderTexture? _target;
+        // In a player only, as the fields below it.
+        private readonly ThreadTimes? _threads;
+        private readonly DrawingWork _drawing = new DrawingWork();
+        private readonly UnheldFrames? _unheld;
+        private readonly int _renderPhase;
+        private int _unfocused;
         private uint _lastTick;
         private ProfilerRecorder _batches;
         private ProfilerRecorder _drawCalls;
@@ -53,13 +67,19 @@ namespace Pit.Tests.PlayMode
         private readonly float[] _markerMs;
         private int _recorded;
 
-        /// <param name="capacity">The most frames it measures (an assertion fails past it); the lists and marker times are allocated for it.</param>
+        /// <param name="capacity">The most frames it measures, in a player more (<see cref="FrameRoom"/>); an assertion fails past it. The lists and marker times are allocated for it.</param>
         /// <param name="tickFrames">The tick frames <see cref="NeedsTickFrames"/> waits for.</param>
         public RenderedFrames(GameScenes game, Camera camera, int width, int height, int capacity = MaxFrames, int tickFrames = TickFrames)
         {
+            if (game.DrawsToWindow)
+            {
+                game.RequireWindow(width, height);
+            }
+
             Assert.That(camera.aspect, Is.EqualTo((float)width / height).Within(1e-4f), $"the camera shows a {width}x{height} screen's aspect");
             _game = game;
             _camera = camera;
+            capacity = new FrameRoom(game.DrawsToWindow).Of(capacity, tickFrames);
             _capacity = capacity;
             _tickFrames = tickFrames;
             FrameMs = new List<double>(capacity);
@@ -73,7 +93,6 @@ namespace Pit.Tests.PlayMode
             _lastTick = ReadTick();
             Width = width;
             Height = height;
-            _target = new RenderTexture(Width, Height, 24);
             _batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             _drawCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
             _setPassCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
@@ -90,6 +109,16 @@ namespace Pit.Tests.PlayMode
             }
 
             _markerMs = new float[capacity * _markers.Count];
+            if (!game.DrawsToWindow)
+            {
+                _target = new RenderTexture(Width, Height, 24);
+                return;
+            }
+
+            _renderPhase = _markers.FindIndex(marker => marker.Name == RenderPhase);
+            Assert.That(_renderPhase, Is.Not.Negative, $"the profiler has the marker {RenderPhase}");
+            _threads = new ThreadTimes(FrameTimingManager.GetCpuTimerFrequency(), capacity);
+            _unheld = new UnheldFrames();
         }
 
         public int Width { get; }
@@ -118,13 +147,19 @@ namespace Pit.Tests.PlayMode
         public int TickFrameCount { get; private set; }
 
         /// <summary>
-        /// Renders the camera and lets one frame pass; a measured frame records its time, read in the next frame (a frame's
-        /// own work shows in the delta time that follows it).
+        /// Renders the camera (a player's draws by itself) and lets one frame pass; a measured frame records its time, read
+        /// in the next frame (a frame's own work shows in the delta time that follows it).
         /// </summary>
         public IEnumerator Next(bool isMeasured)
         {
             long start = Stopwatch.GetTimestamp();
-            _game.Render(_camera, _target);
+            // Not the one above: Stopwatch counts from the player's start, the timings of the threads don't.
+            long stamp = ProfilerUnsafeUtility.Timestamp;
+            if (_target != null)
+            {
+                _game.Render(_camera, _target);
+            }
+
             double rendered = (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency;
             yield return null;
             // The simulation runs at the end of the Update phase, after this coroutine resumes: a tick read here is the
@@ -132,6 +167,7 @@ namespace Pit.Tests.PlayMode
             uint tick = ReadTick();
             bool isTick = tick != _lastTick;
             _lastTick = tick;
+            _threads?.Collect();
             if (!isMeasured)
             {
                 yield break;
@@ -146,7 +182,6 @@ namespace Pit.Tests.PlayMode
             IsTickFrame.Add(isTick);
             TickFrameCount += isTick ? 1 : 0;
             FrameMs.Add(Time.unscaledDeltaTime * 1000.0);
-            RenderMs.Add(rendered);
             Batches.Add(_batches.LastValue);
             DrawCalls.Add(_drawCalls.LastValue);
             SetPassCalls.Add(_setPassCalls.LastValue);
@@ -156,6 +191,14 @@ namespace Pit.Tests.PlayMode
                 _markerMs[_recorded * _markers.Count + i] = (float)(_markers[i].Recorder.LastValue / 1e6);
             }
 
+            if (_threads != null)
+            {
+                _threads.Add(stamp);
+                _unfocused += Application.isFocused ? 0 : 1;
+                rendered = MarkerMs(_recorded, _renderPhase);
+            }
+
+            RenderMs.Add(rendered);
             _recorded++;
         }
 
@@ -213,8 +256,8 @@ namespace Pit.Tests.PlayMode
             string other = otherMs.Count > 0 ? $"average {otherMs.Average():F2} ms, p99 {P99Ms(otherMs):F2} ms" : "none";
             var gcMarkers = Enumerable.Range(0, _markers.Count).Where(i => _markers[i].Name.StartsWith("GC.")).ToArray();
             var slowestTicks = Enumerable.Range(0, FrameMs.Count).Where(i => IsTickFrame[i]).OrderByDescending(i => FrameMs[i]).Take(slowest);
-            string gc = string.Join(", ", slowestTicks.Select(i => $"{FrameMs[i]:F2} ms with GC {gcMarkers.Sum(marker => MarkerMs(i, marker)):F2} ms"));
-            return $"{tickMs.Count} tick frames: average {tickMs.Average():F2} ms, p99 {P99Ms(tickMs):F2} ms; {otherMs.Count} other frames: {other}; worst frame {FrameMs[worst]:F2} ms ({(IsTickFrame[worst] ? "a tick frame" : "no tick")}); the {slowest} slowest tick frames: {gc}";
+            string gc = string.Join(", ", slowestTicks.Select(i => $"{FrameMs[i]:F2} ms with GC {gcMarkers.Sum(marker => KnownMs(i, marker)):F2} ms"));
+            return $"{tickMs.Count} tick frames: average {tickMs.Average():F2} ms, p99 {P99Ms(tickMs):F2} ms; {otherMs.Count} other frames: {other}; worst frame {FrameMs[worst]:F2} ms ({(IsTickFrame[worst] ? "a tick frame" : "no tick")}); the {slowest} slowest tick frames: {gc}{Threads()}";
         }
 
         /// <summary>The render counters' averages and most, for the printout.</summary>
@@ -225,7 +268,8 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The average and worst per measured frame of the summed time of the markers a name matches, for the printout
-        /// ("none" when no marker matches).
+        /// ("none" when no marker matches), and how many frames were left out for a broken reading, if any
+        /// (<see cref="MarkerReadings"/>).
         /// </summary>
         public string MarkerTimes(string label, Func<string, bool> isMatch)
         {
@@ -235,15 +279,16 @@ namespace Pit.Tests.PlayMode
                 return $"{label} none";
             }
 
-            var perFrame = Enumerable.Range(0, _recorded).Select(frame => matched.Sum(i => (double)MarkerMs(frame, i))).ToList();
-            return $"{label} average {perFrame.Average():F2} ms, worst {perFrame.Max():F2} ms";
+            // Not a number when one of them is broken, and so is their sum.
+            var perFrame = new MarkerReadings(Enumerable.Range(0, _recorded).Select(frame => (double?)matched.Sum(i => KnownMs(frame, i))));
+            return $"{label} average {perFrame.Average:F2} ms, worst {perFrame.Worst:F2} ms{perFrame.Note}";
         }
 
-        /// <summary>A measured frame's time of a marker, in milliseconds; 0 when the profiler has no such marker.</summary>
+        /// <summary>A measured frame's time of a marker, in milliseconds; 0 when the profiler has no such marker, NaN when its reading is broken (<see cref="MarkerReadings"/>).</summary>
         public double MarkerMsAt(int frame, string name)
         {
             int marker = _markers.FindIndex(recorded => recorded.Name == name);
-            return marker < 0 ? 0.0 : MarkerMs(frame, marker);
+            return marker < 0 ? 0.0 : KnownMs(frame, marker);
         }
 
         /// <summary>
@@ -275,7 +320,7 @@ namespace Pit.Tests.PlayMode
             return string.Join(", ", names.Select(name =>
             {
                 int marker = _markers.FindIndex(recorded => recorded.Name == name);
-                return marker < 0 ? $"{name} none" : $"{name} {MarkerMs(worst, marker):F2}";
+                return marker < 0 ? $"{name} none" : $"{name} {KnownMs(worst, marker):F2}";
             }));
         }
 
@@ -290,7 +335,7 @@ namespace Pit.Tests.PlayMode
         public string FrameSplit(string label, int frame)
         {
             const int shown = 12;
-            var split = _markers.Select((marker, i) => (marker.Name, Ms: (double)MarkerMs(frame, i), Average: Enumerable.Range(0, _recorded).Average(measured => (double)MarkerMs(measured, i))))
+            var split = _markers.Select((marker, i) => (marker.Name, Ms: KnownMs(frame, i), Average: AverageMs(i)))
                 .OrderByDescending(marker => marker.Ms).Take(shown);
             return $"{label} {frame} of {FrameMs.Count}: " + string.Join(", ", split.Select(marker => $"{marker.Name} {marker.Ms:F2} (avg {marker.Average:F2})"));
         }
@@ -307,8 +352,44 @@ namespace Pit.Tests.PlayMode
             _drawCalls.Dispose();
             _setPassCalls.Dispose();
             _vertices.Dispose();
-            _target.Release();
-            Object.Destroy(_target);
+            if (_target != null)
+            {
+                _target.Release();
+                Object.Destroy(_target);
+                return;
+            }
+
+            _unheld?.Dispose();
+        }
+
+        /// <summary>A player's part of the printout; nothing in the editor. The script looks for the words in capitals and the unfocused frames.</summary>
+        private string Threads()
+        {
+            if (_threads == null)
+            {
+                return string.Empty;
+            }
+
+            string heldBack = _threads.IsHeldBack ? "; HELD BACK by the screen, so the frame times are the screen's, not the game's" : string.Empty;
+            string untimed = _threads.IsTooLittleTimed ? "; TOO FEW FRAMES TIMED, so the threads' and the graphics card's times say little, nor whether the screen held the frames back" : string.Empty;
+            return $"; {_threads.Summary(IsTickFrame)}; {_drawing.Summary(IsTickFrame, FindMarkerMs)}; the window was unfocused in {_unfocused} of the frames{heldBack}{untimed}";
+        }
+
+        private double? FindMarkerMs(int frame, string name)
+        {
+            int marker = _markers.FindIndex(recorded => recorded.Name == name);
+            return marker < 0 ? null : MarkerMs(frame, marker);
+        }
+
+        private double AverageMs(int marker)
+        {
+            return new MarkerReadings(Enumerable.Range(0, _recorded).Select(frame => (double?)MarkerMs(frame, marker))).Average;
+        }
+
+        /// <summary>A measured frame's time of a marker, NaN when its reading is broken.</summary>
+        private double KnownMs(int frame, int marker)
+        {
+            return new MarkerReadings(new double?[] { MarkerMs(frame, marker) }).Average;
         }
 
         private float MarkerMs(int frame, int marker)

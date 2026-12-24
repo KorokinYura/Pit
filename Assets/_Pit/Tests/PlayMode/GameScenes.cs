@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -67,6 +68,27 @@ namespace Pit.Tests.PlayMode
         public bool UsesScratchSave()
         {
             return new SaveLocation().ChooseDirectory(Environment.GetCommandLineArgs(), string.Empty).Length > 0;
+        }
+
+        /// <summary>
+        /// Whether this is a built player (tools/run-player-speed.ps1), whose camera draws to the window in every frame, and
+        /// not play mode in a batchmode editor, where only a test draws.
+        /// </summary>
+        public bool DrawsToWindow => !Application.isEditor;
+
+        /// <summary>
+        /// For a set of frames measured in a player, whose window has one size: ignores the test unless the player was
+        /// started for this size (-screen-width and -screen-height), and fails it when the window came out another.
+        /// </summary>
+        public void RequireWindow(int width, int height)
+        {
+            var commandLine = new CommandLine(Environment.GetCommandLineArgs());
+            if (commandLine.ValueAfter("-screen-width") != Argument(width) || commandLine.ValueAfter("-screen-height") != Argument(height))
+            {
+                Assert.Ignore($"This player was not started for {width}x{height}: run it with tools/run-player-speed.ps1 -Width {width} -Height {height}.");
+            }
+
+            Assert.That((Screen.width, Screen.height), Is.EqualTo((width, height)), "the window has the size it was started for (a window larger than the screen is cut)");
         }
 
         /// <summary>
@@ -468,6 +490,11 @@ namespace Pit.Tests.PlayMode
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllBytes(path, image.EncodeToPNG());
             return path;
+        }
+
+        private string Argument(int value)
+        {
+            return value.ToString(CultureInfo.InvariantCulture);
         }
 
         private DevToolsLifetimeScope? FindScope()

@@ -508,7 +508,11 @@ namespace Pit.Tests.PlayMode
             string PartsOf(List<int> measured)
             {
                 var markers = new[] { "Pit.UnitViews.Sync", "Pit.ProjectileViews.Sync", "Pit.HitReactions.Sync", "Pit.HitEffects.Sync", "Pit.HitNumbers.Sync", "Default World Unity.Entities.FixedStepSimulationSystemGroup" };
-                var times = markers.Select(name => $"{name} {measured.Average(i => frames.MarkerMsAt(i, name)):F3} ms (worst {measured.Max(i => frames.MarkerMsAt(i, name)):F3})");
+                var times = markers.Select(name =>
+                {
+                    var readings = new MarkerReadings(measured.Select(i => (double?)frames.MarkerMsAt(i, name)));
+                    return $"{name} {readings.Average:F3} ms (worst {readings.Worst:F3}){readings.Note}";
+                });
                 return $"{string.Join(", ", times)}, the camera render {measured.Average(i => frames.RenderMs[i]):F2} ms (worst {measured.Max(i => frames.RenderMs[i]):F2})";
             }
         }
