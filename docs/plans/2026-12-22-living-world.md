@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura 2026-12-22 (PR #71). M1 (wind) merged 2026-12-23 (PR #77). M2 (meadow grass) is in work (draft PR #84): the look agreed by Yura, Task 1 (the speed probe) done 2026-12-23, its cost accepted by Yura; Tasks 2 and 3 next. M3 (water) is an outline, detailed with Yura before it starts.
+**Status:** approved by Yura 2026-12-22 (PR #71). M1 (wind) merged 2026-12-23 (PR #77). M2 (meadow grass and wheat) done 2026-12-24 (PR #84). M3 (water): Yura's answers of 2026-12-24 and the detailed plan are on the branch `living-world-m3-water`; it is next.
 
 **Goal:** Grass, trees and water move: a light wind sways every plant, meadow grass parts under whoever walks through it, and ponds ripple.
 
