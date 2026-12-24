@@ -113,6 +113,7 @@ An effect with `IsStun`, for its `DurationTicks`.
 - There is no time of immunity after a stun; the resistance is the answer to a chain of them. **[Yura]** (This replaces `StunImmunityTicks`.)
 - **Orders.** The last move or attack order given to a stunned character is remembered and carried out after the stun. A skill or a potion used by hand is refused ("Stunned.") and not remembered. **[Yura]** **[builder]** So is a skill that waited for its walk or for a swing to end when the stun landed, and an aiming in progress ends the same way. "Stunned." comes before the seconds of a cooldown; with none of a potion left the game says that, not the stun.
 - **Stances** go on working and draining mana, and can't be switched while stunned, on or off ("Stunned."). **[Yura]** **[builder]** So a working one can't be taken off the bar either, which would switch it off (the same words); it can be moved to another slot. Health and mana come back as usual. **[builder]**
+- **[builder]** A stunned character can still change its gear, hand items over, learn and raise skills and enhance items: none of these asks about a stun (an open question, see [README.md](README.md), section 6).
 - Who stuns: the warrior's charge (see skills) and the rat king with its **tail strike** (`tail_strike`): one target, half its usual damage (`DamagePercent`), a sure stun (the effect `stunned`), a long cooldown (`CooldownTicks`). **[builder]** It is the first of the king's skills, so the king starts with it. Common enemies don't stun. **[Yura]**
 - On the screen: stars circle over the head and the unit freezes (see interface and graphics, Signs over a head). **[Yura]**
 - **[builder]** A stun ends with death and with leaving the location, and is not saved, as every effect.
@@ -127,7 +128,7 @@ An effect with `IsStun`, for its `DurationTicks`.
 
 ### More damage over time
 
-- **[builder]** Bleeding, poison and burning are ordinary effects with damage over time (the effect data already has it); once damage types exist (below) each deals its own type, so a resistance to fire weakens burning. On enemies control and damage over time stay with the strong ones, like every enemy debuff (**[Yura]**, see buffs and debuffs): a common wolf does not make its target bleed. A weapon may carry an on-hit effect with a chance (for example a dagger that makes a target bleed), applied by its holder's basic attacks.
+- **[builder]** Bleeding, poison and burning are ordinary effects with damage over time (the effect data already has it); once damage types exist (below) each deals its own type, so a resistance to fire weakens burning. On enemies control and damage over time stay with the strong ones, like every enemy debuff (**[Yura]**, see buffs and debuffs): a common wolf does not make its target bleed. Planned: a weapon may carry an on-hit effect with a chance (for example a dagger that makes a target bleed), applied by its holder's basic attacks.
 
 ## Planned: block, parry and counter **[Yura, 2026-12-08]**
 

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** Yura agreed to the order and to start (2026-12-24). M1 is done (2026-12-24, PR #93). M2 and M3 are outlines and wait for Yura's choice of what remains of them (under M2) and for Plan 06 M8 and Living world M2 to merge: those were under way when this plan was made and change the same files.
+**Status:** Yura agreed to the order and to start (2026-12-24). M1 is done (2026-12-24, PR #93). M2 and M3 are outlines and wait for Yura's choice of what remains of them (under M2).
 
 **Goal:** know how fast the built game is, and make the biggest brawl cheaper to draw before more content is laid on top: new classes, gear and locations, and later glowing gear, trails, particles and weather.
 
@@ -107,7 +107,7 @@ The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreade
 
 ## M2: cheaper drawing (outline)
 
-Starts after Plan 06 M8 (it changes `UnitView`, `UnitViews`, `UnitViewFactory`) and Living world M2 (it changes the ground and the grass) are merged. Detailed then, with Task 2's numbers, after asking Yura.
+Plan 06 M8 (it changes `UnitView`, `UnitViews`, `UnitViewFactory`) and Living world M2 (it changes the ground and the grass), which M2 waited for, are merged. Detailed, with Task 2's numbers, after asking Yura.
 
 **[builder]** The built game meets the 12 ms aim (Task 2; the harness, where the aim was set, still reads about as before; `measurements.md`, the drawing worst case). The main thread limits the frame, and drawing is only a part of its work, so Tasks 4 and 5 are the ones in question. Task 6 is still needed before the effects are built, since only it shows whether they fit. M3 has a reason of its own, the slow ticks. Yura decides what remains; the tasks stay unchanged until then.
 
