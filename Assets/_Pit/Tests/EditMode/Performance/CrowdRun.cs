@@ -181,8 +181,8 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// What the taunts did, the tick in which the most enemies turned at once, and the ticks after the most taunts landed at
-        /// once. The tanks taunt again before a taunt ends, so those ticks hold the searches of several overlapping waves.
+        /// What the taunts did, the tick in which the most enemies turned at once, and the tick in which the most taunts landed
+        /// with the next. The tanks taunt again before a taunt ends, so several waves overlap there.
         /// </summary>
         public string DescribeTaunts()
         {

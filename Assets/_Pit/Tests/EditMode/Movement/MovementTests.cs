@@ -460,6 +460,42 @@ namespace Pit.Tests.Movement
         }
 
         /// <summary>
+        /// A wide body in the cell of its partial leg's last waypoint at RepathTick keeps it, since no other one follows, and
+        /// searches its next leg from there.
+        /// </summary>
+        [Test]
+        public void WideEnemy_InLastWaypointsCell_SearchesItsNextLeg()
+        {
+            var content = ArenaOfSize(60, 10);
+            content.Enemies.Find(enemy => enemy.Key == "rat_king").BodyRadius = 0.69f;
+            using var sim = NewSim(content);
+            sim.SetSearchBudget(20);
+            sim.Tick();
+            var king = sim.SpawnEnemy("rat_king", Arena, new float2(1.5f, 5.5f));
+            sim.OrderMove(king, new float2(55.5f, 5.5f), 1f);
+            sim.Tick();
+            var planned = sim.EntityManager.GetComponentData<PathState>(king);
+            var waypoints = sim.EntityManager.GetBuffer<PathWaypoint>(king);
+            Assert.That((planned.IsPartial, waypoints.Length), Is.EqualTo((true, 1)), "precondition: a leg of one waypoint");
+            var end = waypoints[0].Position;
+            while (sim.CurrentTick + 1 < planned.RepathTick)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(SearchTick(sim, king), Is.EqualTo(planned.SearchTick), "precondition: no search before RepathTick");
+            var offset = new float2(-0.3f, -0.3f);
+            Assert.That(math.length(offset), Is.GreaterThan(StepReachDistance(sim, king)), "precondition: not reached");
+            sim.Teleport(king, sim.LocalPosition(king) + end + offset - WorldPosition(sim, king));
+            sim.Tick();
+
+            Assert.That(SearchTick(sim, king), Is.EqualTo(sim.CurrentTick), "searched its next leg");
+            waypoints = sim.EntityManager.GetBuffer<PathWaypoint>(king);
+            Assert.That(waypoints.Length, Is.GreaterThan(0), "has a way");
+            Assert.That(waypoints[waypoints.Length - 1].Position.x, Is.GreaterThan(end.x), "farther than the last leg's end");
+        }
+
+        /// <summary>
         /// Shoved past the corner on its way, as by other bodies (no Push), the unit doesn't turn back to it for longer than until
         /// RepathTick: its body has a clear way to the waypoint after the corner, so it drops the corner, without a search.
         /// </summary>

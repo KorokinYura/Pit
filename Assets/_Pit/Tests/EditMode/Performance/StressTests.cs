@@ -410,12 +410,12 @@ namespace Pit.Tests.Performance
 
         /// <summary>
         /// The provoked walled crowd whose tanks loop the taunt so often that they take the rats over from each other: all the
-        /// rats of a location press on its tanks, and many turn around at once, each asking a new path, then again together for as
-        /// long as the taunt lasts. In the first location two of the tanks walk up and down and taunt by hand
+        /// rats of a location press on its tanks, and many turn around at once, each asking a new path in the
+        /// tick after the taunt. In the first location two of the tanks walk up and down and taunt by hand
         /// (<see cref="WalkingTaunters"/>). The first measured ticks are the rats' approach, whose long searches make the p99 and the
         /// worst tick; so the settled ticks (<see cref="CrowdRun.SettledTicks"/>) are printed by themselves too, and so is the same
         /// crowd that never taunts, to compare with. Prints also the taunted, the path requests, the tick in which the most
-        /// turned and the ticks after the most taunts landed at once, in which several waves of taunts overlap
+        /// turned, and the tick in which the most taunts landed at once with the next, in which several waves of taunts overlap
         /// (<see cref="BigField_LongWaysRound_Printed"/> shows one alone).
         /// </summary>
         [Test]
@@ -728,7 +728,7 @@ namespace Pit.Tests.Performance
         /// (<see cref="LongWaysRound"/>): bandits taunted from outside the camp, and three free raisers outside with their dead
         /// member inside, all on ways around that close many times the cells of a walled crowd location's. The other three groups
         /// fight on as in <see cref="BigField_FourGroups_TickUnderCeiling"/>; the walkers are the taunters. Printed only, with the
-        /// path requests, their closed cells, the slowest ticks and the ticks after one taunt, a wave no other one overlaps; that the
+        /// path requests, their closed cells, the slowest ticks and the tick of one taunt with the next, a wave no other one overlaps; that the
         /// ways were long and walked and that the three groups fought on is asserted.
         /// </summary>
         [Test]

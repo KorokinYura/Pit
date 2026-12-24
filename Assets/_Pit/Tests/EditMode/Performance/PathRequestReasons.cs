@@ -1,9 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Locations;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
@@ -17,7 +20,8 @@ namespace Pit.Tests.Performance
     /// Why the units of a test world asked for their paths, tick by tick: read from every unit's PathState, waypoints and
     /// position as they were before and after the tick, by the branches of UnitMovementSystem. Whether a unit on a complete path
     /// is stuck the counter works out itself, by the movement's rule: the way left at this RepathTick against
-    /// PathState.ProgressRemaining, the way left at the last check. A unit that is gone after the tick it searched in is missed.
+    /// PathState.ProgressRemaining, the way left at the last check. As in the movement, the way left and the ray leave out the
+    /// waypoint that a wide body has passed. A unit that is gone after the tick it searched in is missed.
     /// </summary>
     public sealed class PathRequestReasons
     {
@@ -36,10 +40,12 @@ namespace Pit.Tests.Performance
         public Requests Count(SimTestWorld sim)
         {
             var rules = sim.GetSingleton<MovementRules>();
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<PathState>(), ComponentType.ReadOnly<PathWaypoint>(), ComponentType.ReadOnly<LocalTransform>());
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<PathState>(), ComponentType.ReadOnly<PathWaypoint>(), ComponentType.ReadOnly<LocalTransform>(), ComponentType.ReadOnly<BodyRadius>(), ComponentType.ReadOnly<LocationId>());
             using var units = query.ToEntityArray(Allocator.Temp);
             using var states = query.ToComponentDataArray<PathState>(Allocator.Temp);
             using var transforms = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
+            using var radii = query.ToComponentDataArray<BodyRadius>(Allocator.Temp);
+            var maps = Maps(sim);
             // Asked for walls alone, which stand still, so the last tick's world does.
             var smoother = new PathSmoother(sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, default(CollisionLayers));
             var requests = default(Requests);
@@ -48,13 +54,17 @@ namespace Pit.Tests.Performance
             {
                 var waypoints = sim.EntityManager.GetBuffer<PathWaypoint>(units[i], true);
                 var position = transforms[i].Position.xy;
+                // The movement drops a waypoint that a wide body has passed before it measures at RepathTick.
+                bool hasPassed = waypoints.Length > 1 && smoother.HasPassed(new UnitBody(position, radii[i].Value), waypoints[0].Position,
+                    maps[sim.EntityManager.GetSharedComponent<LocationId>(units[i]).Index]);
+                int next = hasPassed ? 1 : 0;
                 var now = new Seen
                 {
                     Path = states[i],
                     HasWaypoints = waypoints.Length > 0,
-                    NextWaypoint = waypoints.Length > 0 ? waypoints[0].Position : position,
+                    NextWaypoint = waypoints.Length > 0 ? waypoints[next].Position : position,
                     Position = position,
-                    WayLeft = CalculateWayLeft(position, waypoints),
+                    WayLeft = CalculateWayLeft(position, waypoints, next),
                     IsCarried = IsCarried(sim.EntityManager, units[i]),
                 };
                 if (_units.TryGetValue(units[i], out var last))
@@ -131,14 +141,23 @@ namespace Pit.Tests.Performance
             }
         }
 
-        /// <summary>UnitMovementSystem's way left: from the position to the first waypoint, then along them. 0 without any.</summary>
-        private float CalculateWayLeft(float2 position, DynamicBuffer<PathWaypoint> waypoints)
+        /// <summary>The map of every location, by Location.Index.</summary>
+        private Dictionary<int, NavGridView> Maps(SimTestWorld sim)
+        {
+            var content = sim.GetSingleton<ContentDatabase>().Blob;
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Location>());
+            using var locations = query.ToComponentDataArray<Location>(Allocator.Temp);
+            return locations.ToArray().ToDictionary(location => location.Index, location => new NavGridView(content, location.ContentIndex, location.Origin));
+        }
+
+        /// <summary>UnitMovementSystem's way left: from the position to the next waypoint, then along those after it. 0 without any.</summary>
+        private float CalculateWayLeft(float2 position, DynamicBuffer<PathWaypoint> waypoints, int next)
         {
             float length = 0f;
-            foreach (var waypoint in waypoints)
+            for (int i = next; i < waypoints.Length; i++)
             {
-                length += math.distance(position, waypoint.Position);
-                position = waypoint.Position;
+                length += math.distance(position, waypoints[i].Position);
+                position = waypoints[i].Position;
             }
 
             return length;

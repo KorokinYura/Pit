@@ -29,7 +29,7 @@ Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks
 | 07 — classes | plan written with Yura's answers (`2026-12-24-07-classes.md`; 4 milestones: ranged, magic, support, melee), M1 detailed, its art on now; no code before 06 and its review fixes are merged |
 | 08 — items and crafting | after 07; plan not written yet |
 | 09 — the start of the game and the world | after 08; plan not written yet |
-| Drawing speed (with the map tile atlas and the humanoid crowd's draw cost) | **in progress** beside 06 and the living world, in a third clone (Yura, 2026-12-24): `2026-12-24-drawing-speed.md`, 3 milestones: M1 done (the built game measured, no hitch at the first hits; PR #93); M3 fewer path searches (Task 7) being built now, with Plan 06 M8 merged; next M2, only the probe of what glow, particles and weather would cost (Task 6); the merged unit layers, the ground and the atlas postponed (Tech debt below; Yura, 2026-12-24) |
+| Drawing speed | **in progress** beside 06 and the living world, in a third clone (Yura, 2026-12-24): `2026-12-24-drawing-speed.md`, 3 milestones: M1 done (the built game measured, no hitch at the first hits; PR #93); M3 fewer path searches (Task 7) being built now, with Plan 06 M8 merged; next M2, only the probe of what glow, particles and weather would cost (Task 6); the merged unit layers, the ground and the atlas postponed (Tech debt below; Yura, 2026-12-24) |
 | Second layer | later |
 | Final version (Yura's ideas of 2026-12-07) | ideas, not planned yet |
 
@@ -101,6 +101,7 @@ From M1 (2026-12-24, `2026-12-24-drawing-speed.md`): what its milestone review f
 
 - The brawl's "units flash" floor (`WallDenseFieldTests`, `BrawlFewestReacting`) takes the lowest count over all measured frames, so one stall of about 0.3 s turns it red (it happened in two runs on a busy PC). Leave out the frames with more than one tick, or print the worst frame's ticks.
 - **[builder]** Proposed, Yura decides: move the rendered frame ceilings to the built game, since the harness's frames are about twice as long and its brawl is close to its ceiling (`measurements.md`, the drawing worst case). The cost: a build of a few minutes for each run, Yura's PC, every ceiling set anew, and no comparison with the older entries.
+- **A ceiling on the p99 of the crowd with bows:** `WalledLocations_500Units_WithBows` could get one; today its p99 is only printed. It is now about 9.7 ms, in single runs 9.21 to 11.15 (2026-12-24, the harness, `measurements.md`).
 - **Garbage at the field's entry** (found by the living world thread, 2026-12-24, in the harness): entering the field makes about 1.7 MB of garbage in one frame, 0.14 MB of it from the meadows, the map's instantiation and the ground's blend the most. A collection inside that frame costs up to 5.4 ms, and the entry test was over `EntryCeilingMs` in 3 of 48 plain entries. To do after the living world's water is merged: measure it in the built game first, then cut the largest.
 
 ### Tech debt from the Living world M2 review

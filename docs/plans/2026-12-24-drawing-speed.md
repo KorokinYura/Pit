@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** Yura agreed to the order and to start (2026-12-24). M1 is done (2026-12-24, PR #93). M3 (Task 7) is being built now on `drawing-speed-m3-paths`, with Plan 06 M8 merged. The next milestone, M2, is an outline with Task 6 as its only task. Tasks 4 and 5 are postponed (Yura, 2026-12-24; the roadmap's tech debt).
+**Status:** Yura agreed to the order and to start (2026-12-24). M1 is done (2026-12-24, PR #93). M3 (Task 7) is being built now on `drawing-speed-m3-paths`, with Plan 06 M8 merged. The next milestone, M2, has Task 6 as its only task, written in detail; it starts once M3 is merged. Tasks 4 and 5 are postponed (Yura, 2026-12-24; the roadmap's tech debt).
 
 **Goal:** know how fast the built game is, and keep the biggest brawl fast enough for what comes on top of it: new classes, gear and locations, and later glowing gear, trails, particles and weather.
 
@@ -10,7 +10,7 @@
 
 **Tech Stack:** Unity 6.6, URP 2D, Unity Test Framework (its locked version), VContainer.
 
-**Spec:** the roadmap's tech debt (Repeated path searches, the prewarming of `HitNumbers` and `HitEffects`), which this plan takes over; `docs/architecture/measurements.md`; `docs/design/character-graphics.md`, Planned: glowing gear; `docs/design/interface-and-graphics.md`, Planned: weather and night.
+**Spec:** two entries this plan took over from the roadmap's tech debt, where they no longer stand (repeated path searches toward a standing target; the prewarming of `HitNumbers` and `HitEffects`); `docs/architecture/measurements.md`; `docs/design/character-graphics.md`, Planned: glowing gear; `docs/design/interface-and-graphics.md`, Planned: weather and night.
 
 ## Why the player comes first
 
@@ -42,8 +42,8 @@ The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreade
 | Milestone | Branch | What Yura sees |
 |---|---|---|
 | M1: the built game measured | `drawing-speed-m1-player` | The frame times of the built game (a development build, so a little slower than a release) beside the editor's, and no hitch at the first hits |
-| M2: what the effects would cost (next, after M3; Task 6 only) | `drawing-speed-m2-draws` | What glow, particles and weather would cost, and pictures to choose from |
-| M3: fewer path searches (being built now) | `drawing-speed-m3-paths` | Large fights with archers without spikes. One task, a PR of its own because it changes movement and nothing that is drawn |
+| M2: what the effects would cost (next, after M3; Task 6 only) | `drawing-speed-m2-effects-probe` (never merged), `drawing-speed-m2-effects-cost` (the result, docs only) | What glow, particles and weather would cost, and pictures to choose from |
+| M3: fewer path searches (being built now) | `drawing-speed-m3-paths` | In large fights with archers the spikes are about halved. One task, a PR of its own because it changes movement and nothing that is drawn |
 
 ## Review focus
 
@@ -105,9 +105,9 @@ The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreade
 
 ---
 
-## M2: what the effects would cost (outline)
+## M2: what the effects would cost
 
-The next milestone, after M3; Task 6 is its only task. Detailed then, with Task 2's numbers, after asking Yura.
+The next milestone; Task 6, written in detail below, is its only task. It starts once M3 is merged and needs no new choice of Yura's.
 
 **[builder]** The built game meets the 12 ms aim (Task 2; the harness, where the aim was set, still reads about as before; `measurements.md`, the drawing worst case). Task 6 is still needed before the effects are built, since only it shows whether they fit. It also answers a question the postponed merging of the unit layers depends on: whether an item's glow can travel with the sprite's vertices or be a material shared by all glowing layers (the roadmap's "Humanoid crowd draw cost").
 
@@ -180,7 +180,7 @@ Starts after Plan 06 M8, which changes `UnitMovementSystem` in three tasks. Writ
 
 **Reviewers:** architecture, design, performance
 
-**The rule.** Today a unit on a complete path searches the whole path again at every `RepathTick` (every `RepathIntervalTicks`), although its target stands. In the walled crowd with bows 92 % of the requests are such repeats, and the ticks where they land together make its p99 of about 19 ms. The walls of a location never change, so the way toward a standing target stays the shortest one; a repeated search only smooths it again from where the unit is now, which can straighten it a little around walls. At `RepathTick` a complete path is searched again only when:
+**The rule.** Today a unit on a complete path searches the whole path again at every `RepathTick` (every `RepathIntervalTicks`), although its target stands. In the walled crowd with bows 92 % of the requests come at that interval (85.0 % of all from a unit that gets on toward a standing target, 6.8 % toward one that shifted a little), and the ticks where they land together make its p99 of about 19 ms. The walls of a location never change, so the way toward a standing target stays the shortest one; a repeated search only smooths it again from where the unit is now, which can straighten it a little around walls. At `RepathTick` a complete path is searched again only when:
 
 1. the target is farther than `WaypointReachDistance` from `PlannedTarget`. It moved, though less than `RetargetDistance`: the last waypoint follows it, and without a new search the last leg could end up behind a corner. This stays as often as it is today;
 2. or the unit is stuck: `MovementRules.IsStuck`, the way left shrank by less than `StuckDistance` since the last check, as on a partial path. That covers a wall in the way and bodies in the way;
@@ -205,8 +205,8 @@ Otherwise only the check moves on (`RepathTick`, `ProgressRemaining`), without a
 
 **Interfaces:** `PathState.ProgressRemaining` now belongs to complete paths too, set after every search that found a path. The progress check is one method for partial and complete paths, `CheckPath`. No new config field: `StuckDistance` and `WaypointReachDistance` have the meaning needed. `PathRequestReasons.Requests.Interval` splits into `IntervalStuck` (no progress) and `IntervalTargetShifted` (the target moved, but less than `RetargetDistance`); a request that is both counts as shifted. `IntervalWallInTheWay` is the third rule's, and `IntervalProgressing` (nothing but the timer asks) must be 0 after the change.
 
-- [x] **Step 1: count first.** Before the change, split the interval requests of `WalledLocations_500Units_WithBows`, of the melee run in `WalledLocations_ArchersAgainstMelee_BySystem_Printed` and of `BigField_Archers` (which records no reasons yet: add them) into: progressing with a standing target (these go), a shifted target, a stuck unit. A complete path stores no way left before the change, so the counter works it out itself from the positions and the waypoints at the last search. If fewer than half of the first crowd's requests would go, stop and write to the main session.
-- [x] **Step 2: failing tests** in `MovementTests`, on a complete path:
+- [ ] **Step 1: count first.** Before the change, split the interval requests of `WalledLocations_500Units_WithBows`, of the melee run in `WalledLocations_ArchersAgainstMelee_BySystem_Printed` and of `BigField_Archers` (which records no reasons yet: add them) into: progressing with a standing target (these go), a shifted target, a stuck unit. A complete path stores no way left before the change, so the counter works it out itself from the positions and the waypoints at the last search. If fewer than half of the first crowd's requests would go, stop and write to the main session.
+- [ ] **Step 2: failing tests** in `MovementTests`, on a complete path:
   - `CompletePath_StandingTarget_NoTimerSearch`: a free walk on open ground over three intervals makes no search after the first and arrives, in as many ticks as before the change.
   - `CompletePath_Stuck_SearchesAgainOnTimer`: a unit held in place by `Teleport` searches at each `RepathTick`.
   - `CompletePath_TargetShifted_SearchesAtRepathTick`: a target moved by more than `WaypointReachDistance` and less than `RetargetDistance` is searched at `RepathTick`, not sooner.
@@ -220,10 +220,10 @@ Otherwise only the check moves on (`RepathTick`, `ProgressRemaining`), without a
   - `Push_AcrossACorner_SearchesInTheFirstFreeStep`: a real `Push` (not `Teleport`) throws a walking unit across the end of a wall; it searches in its first free step and arrives. The same on a partial path, and after a charge that broke off.
   - `CompletePath_BlockedByStandingUnit_KeepsSearching`: no arrival is needed, but the unit is never left without a path or an intent.
   - `NoPath_NotSearchedAgainBeforeRepathInterval` gains the retry at `RepathTick`, if no test holds it yet.
-- [x] **Step 3:** implement. The way left is measured only in a tick where a check can pass: at `RepathTick`, or on a partial leg from `RepathIntervalTicks` after its search on, when its middle may be reached.
-- [x] **Step 4: the affected EditMode tests:** Movement, AI, Combat, Performance's counters, and `Balance` and `Integration` (a change to every unit's walk changes what they play). A test that expects exact ticks or positions is changed only after its new value is understood and written into the report.
-- [x] **Step 5: measure**, before and after in turn, in a quiet window: `WalledLocations_500Units_WithBows`, `WalledLocations_500Units`, `OneCrowdedLocation_200Units`, `BigField_Archers`, with requests and closed cells a tick, the requests by reason and the p99. Also the ticks a long walk around walls takes (at most 2 % more than before), the ticks of the `WideEnemy_*` walks, and how many enemies reach their target in the first 100 ticks, so that a saving isn't units standing about. In the built game: the brawl's p99 of the tick frames.
-- [x] **Step 6: commit** `perf: a path is searched again only when its target moves or the unit is stuck`.
+- [ ] **Step 3:** implement. The way left is measured only in a tick where a check can pass: at `RepathTick`, or on a partial leg from `RepathIntervalTicks` after its search on, when its middle may be reached.
+- [ ] **Step 4: the affected EditMode tests:** Movement, AI, Combat, Performance's counters, and `Balance` and `Integration` (a change to every unit's walk changes what they play). A test that expects exact ticks or positions is changed only after its new value is understood and written into the report.
+- [ ] **Step 5: measure**, before and after in turn, in a quiet window: `WalledLocations_500Units_WithBows`, `WalledLocations_500Units`, `OneCrowdedLocation_200Units`, `BigField_Archers`, with requests and closed cells a tick, the requests by reason and the p99. Also the ticks a long walk around walls takes (at most 2 % more than before), the ticks of the `WideEnemy_*` walks, and how many enemies reach their target in the first 100 ticks, so that a saving isn't units standing about. In the built game: the brawl's p99 of the tick frames.
+- [ ] **Step 6: commit** `perf: a path is searched again only when its target moves or the unit is stuck`.
 
 **Review focus:** a unit that stands for good where today's timer would have freed it; a target that creeps (many small moves, none over `RetargetDistance` from the planned point); a slowed unit whose progress in one interval is less than `StuckDistance`; the last waypoint of a shifted target behind a wall; ticks where many searches still land together after a group order.
 

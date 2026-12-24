@@ -140,7 +140,7 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// The ticks after a taunt over the fence. One is over before the next round's lands, so the long searches in them are
+        /// The tick of a taunt over the fence and the next. No other round's lands in them, so the long searches in them are
         /// one wave's, beside those of the three raisers and the short ones of the field's fights.
         /// </summary>
         public string DescribeWave(double[] tickMs, IReadOnlyList<PathSearchCounts> searches)
