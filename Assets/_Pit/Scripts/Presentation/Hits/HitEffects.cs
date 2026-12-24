@@ -107,6 +107,12 @@ namespace Pit.Presentation.Hits
         /// <summary>The effects drawn now in the watched location, on the screen or not (for tests).</summary>
         public int ActiveCount => _active.Count;
 
+        /// <summary>Makes <see cref="PresentationConfig.HitEffectPrewarm"/> hidden effects, so the first hits make none (<see cref="HitPrewarm"/>).</summary>
+        public void Prewarm()
+        {
+            _pool.Prewarm(_config.HitEffectPrewarm);
+        }
+
         /// <summary>Call after <see cref="CombatEvents.Sync"/> and <see cref="UnitViews.Sync"/> of the same frame, on scaled time.</summary>
         public void Sync(float now)
         {
