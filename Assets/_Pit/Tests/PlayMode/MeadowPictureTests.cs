@@ -229,7 +229,7 @@ namespace Pit.Tests.PlayMode
             _tiles.Track(scene.gameObject);
             _meadows = painter.CreateStrips(_config, scene, _wind);
             _meadows.Draw(map);
-            _meadows.Sync();
+            _meadows.Sync(false);
             foreach (var strip in map.GetComponentsInChildren<MeshRenderer>())
             {
                 _tiles.Show(strip.gameObject);

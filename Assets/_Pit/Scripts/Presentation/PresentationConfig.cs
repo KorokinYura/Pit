@@ -6,6 +6,7 @@ using Pit.Presentation.Village;
 using TMPro;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Serialization;
 
 namespace Pit.Presentation
@@ -304,8 +305,10 @@ namespace Pit.Presentation
         [Tooltip("The points of a circle, and of a cone with its tip: more are rounder.")]
         [Min(8)]
         public int AimSegments = 8;
-        [Tooltip("Order on the ground layer of the aimed skill's shape and of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave): above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape's lines are drawn with MarkLineMaterial.")]
+        [Tooltip("Order on the ground layer of the aimed skill's shape and of a landed area whose skill lies on the ground (SkillAsset.IsAreaOnGround, the taunt's wave): above PathOrder, below LootOrder, so loot, shadows and units are drawn whole over them. The shape's lines are drawn with MarkLineMaterial, a landed area with GroundAreaMaterial, so tall grass covers neither those lines nor the area's edge.")]
         public int AimOrder;
+        [Tooltip("Draws a landed area that lies on the ground. Tall grass, though it is drawn later and over it, never covers what is at least as opaque as the material's Cut: the area's edge. The fainter rest lies under the grass (GroundArea.shader).")]
+        public Material GroundAreaMaterial = null!;
         [Tooltip("The outline around whom a click would use the skill on that is aimed at a unit, while the cursor is on it: the body and gear of the enemy, the ally or the dead member (drawn with FlashShader; its alpha isn't used).")]
         public Color TargetOutlineColor;
         [Tooltip("Width of that outline, in art pixels of the unit's sheet; rounded up to whole screen pixels, so it is never thinner than that.")]
@@ -356,6 +359,9 @@ namespace Pit.Presentation
         [Tooltip("Share of NumberSeconds a number stays at its color's full alpha before it fades, evenly, to nothing at the end; 0 fades from the start, 1 never fades.")]
         [Range(0f, 1f)]
         public float NumberHoldShare;
+        [Tooltip("Numbers made at the game's start and kept hidden until the first hits; more at once are made as they appear.")]
+        [Min(0)]
+        public int HitNumberPrewarm;
 
         [Header("Hit reactions")]
         [Tooltip("Draws a flashing unit's layers (SpriteFlash.shader): as the default sprite material, mixed toward the flash's color.")]
@@ -398,6 +404,11 @@ namespace Pit.Presentation
         [Tooltip("The most effects at once in the watched location, on the screen or not; a new one past it is not drawn.")]
         [Min(0)]
         public int HitEffectMax;
+        [Tooltip("Effects made at the game's start and kept hidden until the first hits; at most HitEffectMax, since no more are ever drawn.")]
+        [Min(0)]
+        public int HitEffectPrewarm;
+        [Tooltip("How NumberShader and FlashShader are drawn in the built game (vertex layout, render target, blending), recorded in it on Direct3D 12: the graphics card's programs for them are made from it at the game's start, not at the first hit.")]
+        public GraphicsStateCollection HitPipelines = null!;
 
         [Header("Groups")]
         [Tooltip("How long a group still shows as in combat after the last tick a living enemy targeted one of its living members (seconds of simulation time), so the icon doesn't flicker between swings.")]

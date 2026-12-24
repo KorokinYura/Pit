@@ -44,10 +44,24 @@ namespace Pit.Tests.Content
         // The cells of all meadows together (Living world M2, planned at about 1,400): each one costs time to draw.
         private const int FewestMeadowCells = 1200;
         private const int MostMeadowCells = 1600;
-        // Planned: eight meadows, waist-high grass in five; one that a road runs through counts as several places.
-        private const int FewestMeadows = 8;
+        // Fewer than any of the eight has.
+        private const int FewestCellsOfAMeadow = 60;
         private const int FewestHighMeadows = 5;
         private const string RoadTile = "road_tile";
+
+        // The middle of each of the eight meadows and half its size, in cells: one moved on purpose moves here too. A road runs through
+        // the third, so the game sees more than eight.
+        private readonly (int2 Middle, int2 Half)[] _meadows =
+        {
+            (new int2(35, 48), new int2(8, 7)),
+            (new int2(51, 37), new int2(8, 6)),
+            (new int2(105, 102), new int2(12, 11)),
+            (new int2(119, 128), new int2(9, 8)),
+            (new int2(82, 60), new int2(6, 6)),
+            (new int2(27, 96), new int2(6, 6)),
+            (new int2(155, 76), new int2(10, 8)),
+            (new int2(63, 145), new int2(9, 8)),
+        };
 
         private readonly ContentId _rat = new ContentId("rat");
         private readonly ContentId _wolf = new ContentId("wolf");
@@ -385,9 +399,13 @@ namespace Pit.Tests.Content
 
             Assert.That(cells.Count, Is.InRange(FewestMeadowCells, MostMeadowCells));
             Assert.That(misplaced, Is.Empty, "meadow on other ground, beside a road or dirt or under a wall");
-            var meadows = FindMeadows();
-            Assert.That(meadows.Count, Is.GreaterThanOrEqualTo(FewestMeadows), "places with a meadow");
-            Assert.That(meadows.FindAll(meadow => meadow.High != null).Count, Is.GreaterThanOrEqualTo(FewestHighMeadows), "places with waist-high grass");
+            foreach (var (middle, half) in _meadows)
+            {
+                int inIt = cells.FindAll(cell => math.all(math.abs(new int2(cell.x, cell.y) - middle) <= half)).Count;
+                Assert.That(inIt, Is.GreaterThanOrEqualTo(FewestCellsOfAMeadow), $"cells of the meadow around {middle}");
+            }
+
+            Assert.That(FindMeadows().FindAll(meadow => meadow.High != null).Count, Is.GreaterThanOrEqualTo(FewestHighMeadows), "places with waist-high grass");
             for (int z = 0; z < field.SpawnZones.Length; z++)
             {
                 ref var zone = ref field.SpawnZones[z];

@@ -1,8 +1,9 @@
 // What lies on the ground and must stay seen in tall grass: a ground item's icon, a path line with its ring, the lines of an
 // aimed skill's shape. The grass is drawn later and over it, and leaves out every pixel drawn here, by its depth
 // (GroundMark.hlsl): the exact shape, with the blades whole right beside it, and nothing to tell the grass. Everything else is
-// drawn over a mark as ever. The camera needs a depth buffer (Renderer2D.asset, Depth/Stencil Buffer). Taken from Sprite-Lit-Default.shader of URP 17.6.0, its Universal2D pass
-// only, with what SpriteFlash.shader leaves out left out too, and GPU instancing, as in Plant.shader. Other differences from it:
+// drawn over a mark as ever. The camera needs a depth buffer (Renderer2D.asset, Depth/Stencil Buffer). Taken from
+// Sprite-Lit-Default.shader of URP 17.6.0, its Universal2D pass only, with what SpriteFlash.shader leaves out left out too, and
+// GPU instancing, as in Plant.shader. Other differences from it:
 // - it writes depth, always, at one place of its own;
 // - pixels fainter than FAINTEST are not drawn: nobody would see them, and they would cut the grass.
 Shader "Pit/GroundMark"

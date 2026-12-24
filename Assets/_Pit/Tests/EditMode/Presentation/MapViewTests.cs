@@ -359,14 +359,14 @@ namespace Pit.Tests.Presentation
                 // The whole map on the screen, in the near strips.
                 _rig.Scene.Camera.orthographicSize = 20f;
                 _rig.Config.GrassWideZoom = 30f;
-                _rig.Meadows.Sync();
+                _rig.Meadows.Sync(false);
 
                 var drawn = view.Instance!;
                 Assert.That(drawn.Decor.HasTile(cell), Is.False);
                 Assert.That(drawn.transform.Find("Blend soil_tile").GetComponent<Tilemap>().HasTile(cell), Is.True, "the soil blends");
                 Assert.That(painted.Decor.GetTile(cell), Is.SameAs(wheat));
                 Assert.That(painted.Ground.GetTile(cell), Is.SameAs(maps.GroundTile));
-                var meadows = new DrawnMeadows(drawn);
+                var meadows = new MeadowMeshes(drawn);
                 Assert.That(meadows.Count, Is.EqualTo(2));
                 Assert.That(meadows.Clumps.Where(clump => clump.Cell == cell).Select(clump => clump.Tint), Is.Not.Empty.And.All.EqualTo(Color.white));
                 Assert.That(meadows.Clumps.Where(clump => clump.Cell == pastOutline).Select(clump => clump.Tint.g), Is.Not.Empty.And.All.LessThan(0.99f), "darkened past the outline");
