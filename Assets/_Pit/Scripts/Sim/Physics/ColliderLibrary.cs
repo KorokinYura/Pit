@@ -13,14 +13,16 @@ namespace Pit.Sim.Physics
     {
         /// <summary>Cache key of a unit sphere (its radius and team); <see cref="ColliderLibraryEditor.WallKey"/> for a wall box.</summary>
         public int Key;
-        /// <summary>A wall box's size on the ground plane, its cache key with <see cref="ColliderLibraryEditor.WallKey"/>; zero for a unit sphere.</summary>
+        /// <summary>A wall box's size on the ground plane, part of its cache key with <see cref="ColliderLibraryEditor.WallKey"/>; zero for a unit sphere.</summary>
         public float2 WallSize;
+        /// <summary>A wall box's layer (CollisionLayers.Wall or Water), the rest of its cache key; zero for a unit sphere.</summary>
+        public uint WallLayer;
         public BlobAssetReference<Collider> Collider;
     }
 
     /// <summary>
     /// Creates runtime colliders and stores them in the library so ColliderLibrarySystem can dispose them, each once.
-    /// Unit spheres are shared per radius and team, wall boxes per size.
+    /// Unit spheres are shared per radius and team, wall boxes per size and layer.
     /// </summary>
     public struct ColliderLibraryEditor
     {
@@ -54,13 +56,14 @@ namespace Pit.Sim.Physics
 
         /// <summary>
         /// A static wall box centered on its entity, <paramref name="size"/> on the ground plane and 1 unit tall on z; walls of
-        /// one size share it (a big map has many wall runs but few run lengths).
+        /// one size and layer share it (a big map has many wall runs but few run lengths).
         /// </summary>
-        public BlobAssetReference<Collider> GetWallBox(float2 size)
+        /// <param name="layer">CollisionLayers.Wall, or Water for a box that stops units but no shot.</param>
+        public BlobAssetReference<Collider> GetWallBox(float2 size, uint layer)
         {
             for (int i = 0; i < _entries.Length; i++)
             {
-                if (_entries[i].Key == WallKey && math.all(_entries[i].WallSize == size))
+                if (_entries[i].Key == WallKey && _entries[i].WallLayer == layer && math.all(_entries[i].WallSize == size))
                 {
                     return _entries[i].Collider;
                 }
@@ -73,8 +76,8 @@ namespace Pit.Sim.Physics
                 Size = new float3(size, 1f),
                 BevelRadius = 0f,
             };
-            var collider = BoxCollider.Create(geometry, default(CollisionLayers).ForWall(), Frictionless());
-            _entries.Add(new ColliderLibraryEntry { Key = WallKey, WallSize = size, Collider = collider });
+            var collider = BoxCollider.Create(geometry, default(CollisionLayers).ForStatic(layer), Frictionless());
+            _entries.Add(new ColliderLibraryEntry { Key = WallKey, WallSize = size, WallLayer = layer, Collider = collider });
             return collider;
         }
 

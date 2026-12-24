@@ -113,7 +113,7 @@ Decided on interactive mocks (`docs/plans/2026-12-22-living-world.md`, M2). Only
 
 Decided on the same mock as the wind. Only the look: no path, speed, range, sight or roll depends on it.
 
-- **Water:** ponds, a stream with a bridge and fords (what can be walked: see world, Planned: water). **[Yura]** Moving ripples and glints, foam along the shore, reeds that sway in the same wind, lily pads, now and then the rings of a fish (only a look). Whoever walks through the shallows splashes. **[Yura, 2026-12-24]** Different waters may have different colors, above all in different locations. **[Yura, 2026-12-24]** **[builder]** A color set is content of its own; the ponds are marsh green, the stream is bluer. Through the shallows the stony bed shows; whoever wades has its feet under water with a ring around them and no shadow; loot and bodies lie there as on the ground.
+- **Water:** ponds, a stream with a bridge and fords (what can be walked: see world, Water). **[Yura]** Moving ripples and glints, foam along the shore, reeds that sway in the same wind, lily pads, now and then the rings of a fish (only a look). Whoever walks through the shallows splashes. **[Yura, 2026-12-24]** Different waters may have different colors, above all in different locations. **[Yura, 2026-12-24]** **[builder]** A color set is content of its own; the ponds are marsh green, the stream is bluer. Through the shallows the stony bed shows; whoever wades has its feet under water with a ring around them and no shadow; loot and bodies lie there as on the ground.
 - **[builder]** It moves by whole art pixels, as in the wind.
 
 ## The crit's shake

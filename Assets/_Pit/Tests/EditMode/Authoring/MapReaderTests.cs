@@ -399,6 +399,90 @@ namespace Pit.Tests.Authoring
                 .With.Message.Contains("'hub'").And.Message.Contains("(3, 1)").And.Message.Contains("house_a_s00_tile").And.Message.Contains("no Building kind"));
         }
 
+        [Test]
+        public void Read_DeepWater_Blocks()
+        {
+            var map = _maps.Create(new int2(5, 4), new int2(4, 0));
+            var deep = _maps.CreateWaterTile("water_deep_tile", WaterDepth.Deep);
+            _maps.Paint(map.Ground, new int2(3, 2), deep);
+            _maps.Paint(map.Ground, new int2(1, 2), deep);
+            _maps.Paint(map.Ground, new int2(2, 1), deep);
+
+            var cells = new MapReader().Read(map, "field", _noZones, isHub: false);
+
+            Assert.That(cells.Size, Is.EqualTo(new int2(5, 4)));
+            Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(4, 0), new int2(2, 1), new int2(1, 2), new int2(3, 2) }), "with the walls, row by row");
+            Assert.That(cells.DeepWaterCells, Is.EqualTo(new[] { new int2(2, 1), new int2(1, 2), new int2(3, 2) }), "without the wall, row by row");
+        }
+
+        [Test]
+        public void Read_ShallowAndCovered_Walkable()
+        {
+            var map = _maps.Create(new int2(5, 4));
+            _maps.Paint(map.Ground, new int2(1, 1), _maps.CreateWaterTile("water_shallow_tile", WaterDepth.Shallow));
+            _maps.Paint(map.Ground, new int2(2, 1), _maps.CreateWaterTile("water_covered_tile", WaterDepth.Covered));
+
+            var cells = new MapReader().Read(map, "field", _noZones, isHub: false);
+
+            Assert.That(cells.BlockedCells, Is.Empty);
+            Assert.That(cells.DeepWaterCells, Is.Empty, "only what stops feet is listed");
+        }
+
+        [Test]
+        public void Read_WaterOnAnotherLayer_Throws(
+            [Values(MapLayer.Walls, MapLayer.Decor, MapLayer.Zones)] MapLayer layer,
+            [Values(WaterDepth.Deep, WaterDepth.Shallow, WaterDepth.Covered)] WaterDepth depth)
+        {
+            var map = _maps.Create(new int2(5, 4));
+            var tile = _maps.CreateTile("pond_tile", layer);
+            tile.Water = depth;
+            _maps.Paint(layer == MapLayer.Walls ? map.Walls : layer == MapLayer.Decor ? map.Decor : map.Zones, new int2(3, 2), tile);
+
+            Assert.That(() => new MapReader().Read(map, "field", _noZones, isHub: false), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'field'").And.Message.Contains("(3, 2)").And.Message.Contains("pond_tile").And.Message.Contains(layer.ToString()).And.Message.Contains("water"));
+        }
+
+        /// <summary>What stands in the water stops shots too, so the cell is the wall's.</summary>
+        [Test]
+        public void Read_WallOnDeepWater_IsNoWater()
+        {
+            var map = _maps.Create(new int2(5, 4), new int2(2, 1));
+            var deep = _maps.CreateWaterTile("water_deep_tile", WaterDepth.Deep);
+            _maps.Paint(map.Ground, new int2(2, 1), deep);
+            _maps.Paint(map.Ground, new int2(3, 1), deep);
+
+            var cells = new MapReader().Read(map, "field", _noZones, isHub: false);
+
+            Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(2, 1), new int2(3, 1) }));
+            Assert.That(cells.DeepWaterCells, Is.EqualTo(new[] { new int2(3, 1) }));
+        }
+
+        /// <summary>As under a wall: a zone may be painted over a pond in one stroke. A bush may float on it.</summary>
+        [Test]
+        public void Read_ZoneOnDeepWater_Skipped()
+        {
+            var map = _maps.Create(new int2(6, 6));
+            var rats = _maps.CreateZoneTile("zone_01_tile");
+            _maps.Paint(map.Ground, new int2(2, 2), _maps.CreateWaterTile("water_deep_tile", WaterDepth.Deep));
+            _maps.PaintZone(map, rats, new int2(2, 2), new int2(3, 2));
+            _maps.PaintDecor(map, new int2(2, 2));
+
+            var cells = new MapReader().Read(map, "field", new[] { rats }, isHub: false);
+
+            Assert.That(cells.ZoneCells[rats], Is.EqualTo(new[] { new int2(3, 2) }));
+        }
+
+        [Test]
+        public void Read_WalkSpotOnDeepWater_Throws()
+        {
+            var map = _maps.Create(new int2(6, 6));
+            _maps.Paint(map.Ground, new int2(2, 1), _maps.CreateWaterTile("water_deep_tile", WaterDepth.Deep));
+            _maps.Paint(map.Zones, new int2(2, 1), WalkSpotTile());
+
+            Assert.That(() => new MapReader().Read(map, "hub", _noZones, isHub: true), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'hub'").And.Message.Contains("(2, 1)").And.Message.Contains("walk_spot_tile").And.Message.Contains("blocked"));
+        }
+
         /// <summary>A building strip of this kind with a lit copy (any sprite).</summary>
         private MapTile Strip(string name, BuildingKind kind)
         {

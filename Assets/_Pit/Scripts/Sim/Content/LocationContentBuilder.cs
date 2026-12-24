@@ -56,13 +56,15 @@ namespace Pit.Sim.Content
 
             foreach (var cell in definition.BlockedCells)
             {
-                if (cell.x < 0 || cell.y < 0 || cell.x >= definition.Size.x || cell.y >= definition.Size.y)
+                if (!IsInside(cell, definition.Size))
                 {
                     throw new ArgumentOutOfRangeException(nameof(definition), $"Blocked cell {cell} is outside location '{definition.Key}' of size {definition.Size}.");
                 }
 
                 walkable[cell.y * definition.Size.x + cell.x] = false;
             }
+
+            BuildDeepWater(ref builder, ref entry.IsDeepWater, definition, walkable);
 
             if (!IsOnWalkableCell(definition.EntryPosition, walkable, definition.Size))
             {
@@ -75,6 +77,25 @@ namespace Pit.Sim.Content
             for (int z = 0; z < definition.SpawnZones.Count; z++)
             {
                 BuildSpawnZone(ref builder, ref zones[z], definition.SpawnZones[z], z, definition, walkable, regions, ids);
+            }
+        }
+
+        private void BuildDeepWater(ref BlobBuilder builder, ref BlobArray<bool> target, LocationDefinition definition, BlobBuilderArray<bool> walkable)
+        {
+            var isDeepWater = builder.Allocate(ref target, walkable.Length);
+            for (int c = 0; c < isDeepWater.Length; c++)
+            {
+                isDeepWater[c] = false;
+            }
+
+            foreach (var cell in definition.DeepWaterCells)
+            {
+                if (!IsInside(cell, definition.Size) || walkable[cell.y * definition.Size.x + cell.x])
+                {
+                    throw new ArgumentException($"Deep water cell {cell} of location '{definition.Key}' is not one of its blocked cells.");
+                }
+
+                isDeepWater[cell.y * definition.Size.x + cell.x] = true;
             }
         }
 
@@ -163,7 +184,7 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// True when walls leave only one cell of width to a body moving along <paramref name="ahead"/> (one step in x or y)
+        /// True when walls or deep water leave only one cell of width to a body moving along <paramref name="ahead"/> (one step in x or y)
         /// through <paramref name="cell"/>: both sides of the cell are blocked, or a side of it and the other side of the
         /// walkable cell ahead (their nearest corners are one cell apart).
         /// </summary>
@@ -189,8 +210,12 @@ namespace Pit.Sim.Content
 
         private bool IsWalkableCell(int2 cell, BlobBuilderArray<bool> walkable, int2 size)
         {
-            bool isInside = cell.x >= 0 && cell.y >= 0 && cell.x < size.x && cell.y < size.y;
-            return isInside && walkable[cell.y * size.x + cell.x];
+            return IsInside(cell, size) && walkable[cell.y * size.x + cell.x];
+        }
+
+        private bool IsInside(int2 cell, int2 size)
+        {
+            return cell.x >= 0 && cell.y >= 0 && cell.x < size.x && cell.y < size.y;
         }
 
         /// <summary>

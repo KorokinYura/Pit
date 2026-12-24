@@ -8,10 +8,11 @@ namespace Pit.Authoring
 {
     /// <summary>
     /// Reads a painted location map at bake time. Its size is (max x + 1, max y + 1) over the ground tiles; a cell inside
-    /// it is blocked when it has no ground tile or has a wall tile. Every painted tile must be a <see cref="MapTile"/> of
+    /// it is blocked when it has no ground tile, has a wall tile or its ground is deep water (<see cref="MapTile.Water"/>, on
+    /// ground tiles only); a wall on deep water makes the cell the wall's. Every painted tile must be a <see cref="MapTile"/> of
     /// its tilemap's layer, and every wall, decor or zone tile must stand on a ground tile; otherwise the map is rejected,
     /// naming the location, the cell, the tile and the tilemap. A zone's cells are the walkable cells painted with its
-    /// tile on the Zones tilemap (a zone tile under a wall is skipped); every painted zone tile must be one of the
+    /// tile on the Zones tilemap (a zone tile under a wall or on deep water is skipped); every painted zone tile must be one of the
     /// location's zone tiles, and each of those needs a walkable cell. A walk spot (a Zones tile with
     /// <see cref="MapTile.IsWalkSpot"/>) is no zone: it is left out of the zones and must stand on a walkable cell. Walk
     /// spots and tiles of a building with a window (<see cref="MapTile.Building"/>) belong only on the hub's map; plain
@@ -67,9 +68,21 @@ namespace Pit.Authoring
             RequireLitCopies(MapLayer.Zones, zones, locationKey);
             RequireOneBuildingPerKind(walls, locationKey);
 
+            var isDeepWater = new bool[isWalkable.Length];
+            foreach (var (cell, tile) in ground)
+            {
+                if (tile.Water == WaterDepth.Deep)
+                {
+                    isWalkable[cell.y * size.x + cell.x] = false;
+                    isDeepWater[cell.y * size.x + cell.x] = true;
+                }
+            }
+
+            // After the water: what stands in it stops shots too, so the cell is the wall's.
             foreach (var (cell, _) in walls)
             {
                 isWalkable[cell.y * size.x + cell.x] = false;
+                isDeepWater[cell.y * size.x + cell.x] = false;
             }
 
             var spawnZones = new List<(int2 Cell, MapTile Tile)>(zones.Count);
@@ -81,11 +94,12 @@ namespace Pit.Authoring
                 }
                 else if (!isWalkable[cell.y * size.x + cell.x])
                 {
-                    throw new ArgumentException($"Location '{locationKey}' has walk spot '{tile.name}' at cell ({cell.x}, {cell.y}) of its Zones tilemap on a blocked cell; move it onto ground without walls.");
+                    throw new ArgumentException($"Location '{locationKey}' has walk spot '{tile.name}' at cell ({cell.x}, {cell.y}) of its Zones tilemap on a blocked cell; move it onto ground without walls or deep water.");
                 }
             }
 
             var blocked = new List<int2>();
+            var deepWater = new List<int2>();
             for (int y = 0; y < size.y; y++)
             {
                 for (int x = 0; x < size.x; x++)
@@ -94,10 +108,15 @@ namespace Pit.Authoring
                     {
                         blocked.Add(new int2(x, y));
                     }
+
+                    if (isDeepWater[y * size.x + x])
+                    {
+                        deepWater.Add(new int2(x, y));
+                    }
                 }
             }
 
-            return new MapCells(size, blocked, ZoneCells(spawnZones, zoneTiles, isWalkable, size, locationKey));
+            return new MapCells(size, blocked, deepWater, ZoneCells(spawnZones, zoneTiles, isWalkable, size, locationKey));
         }
 
         /// <summary>The walkable cells of each zone tile, in reading order (y, then x).</summary>
@@ -116,7 +135,7 @@ namespace Pit.Authoring
                     throw new ArgumentException($"Location '{locationKey}' has '{tile.name}' at cell ({cell.x}, {cell.y}) of its Zones tilemap, but none of its spawn zones uses that tile; add a zone with it to the location asset or erase it.");
                 }
 
-                // A zone tile under a wall is skipped, so a zone can be painted over a grove in one stroke.
+                // A zone tile under a wall or on deep water is skipped, so a zone can be painted over a grove or a pond in one stroke.
                 if (isWalkable[cell.y * size.x + cell.x])
                 {
                     cells.Add(cell);
@@ -127,7 +146,7 @@ namespace Pit.Authoring
             {
                 if (cells.Count == 0)
                 {
-                    throw new ArgumentException($"Location '{locationKey}' has a spawn zone with '{tile.name}', but no walkable cell of its Zones tilemap has that tile; paint the zone on ground without walls.");
+                    throw new ArgumentException($"Location '{locationKey}' has a spawn zone with '{tile.name}', but no walkable cell of its Zones tilemap has that tile; paint the zone on ground without walls or deep water.");
                 }
             }
 
@@ -158,6 +177,11 @@ namespace Pit.Authoring
                 if (mapTile.Layer != layer)
                 {
                     throw new ArgumentException($"Location '{locationKey}' has '{tile.name}' at cell ({position.x}, {position.y}) of its {layer} tilemap; that tile belongs on {mapTile.Layer}.");
+                }
+
+                if (mapTile.Water != WaterDepth.None && layer != MapLayer.Ground)
+                {
+                    throw new ArgumentException($"Location '{locationKey}' has '{tile.name}' at cell ({position.x}, {position.y}) of its {layer} tilemap, which is {mapTile.Water} water; only a ground tile may be water.");
                 }
 
                 cells.Add((new int2(position.x, position.y), mapTile));

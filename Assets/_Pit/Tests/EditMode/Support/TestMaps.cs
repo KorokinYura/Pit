@@ -150,6 +150,14 @@ namespace Pit.Tests.Support
 
         public void PaintDecor(LocationMap map, int2 cell) => Paint(map.Decor, cell, DecorTile);
 
+        /// <summary>A ground tile of water, as deep as said.</summary>
+        public MapTile CreateWaterTile(string name, WaterDepth depth)
+        {
+            var tile = CreateTile(name, MapLayer.Ground);
+            tile.Water = depth;
+            return tile;
+        }
+
         /// <summary>A zone tile, as zone_01_tile … zone_16_tile of the Zones palette.</summary>
         public MapTile CreateZoneTile(string name) => CreateTile(name, MapLayer.Zones);
 

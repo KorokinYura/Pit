@@ -226,6 +226,27 @@ namespace Pit.Tests.AI
             AssertUsedNow(sim, hero, Blast);
         }
 
+        /// <summary>A place on deep water in reach is as good as any: a fireball flies over the water and bursts there.</summary>
+        [Test]
+        public void Fireball_OnDeepWater_InReach_BurstsThere()
+        {
+            var content = AimSkills();
+            var arena = content.Locations.Find(location => location.Key == Arena);
+            new TestContent().AddDeepWater(arena, new int2(6, 5), new int2(7, 5), new int2(8, 5));
+            using var sim = AimWorld(content);
+            var hero = Aimer(sim, Fireball);
+            // The water joins the physics world in the second tick.
+            sim.Tick(3);
+            var place = At(0f, 3f);
+
+            Press(sim, hero, PlaceAim(sim, place));
+            sim.Tick();
+            AssertUsedNow(sim, hero, Fireball);
+            TickUntilLanded(sim);
+
+            AssertLandedAt(sim, hero, Fireball, place);
+        }
+
         /// <summary>A cone never walks: it only points at the place.</summary>
         [Test]
         public void Cone_FarPlace_UsedAtOnce()

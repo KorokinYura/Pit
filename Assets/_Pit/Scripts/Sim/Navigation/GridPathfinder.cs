@@ -5,7 +5,7 @@ namespace Pit.Sim.Navigation
 {
     /// <summary>
     /// A* over a location's walkability grid. 8 directions in a fixed order, cost 10 straight / 14 diagonal,
-    /// octile heuristic, no corner cutting. Only walls block; units are separated by physics.
+    /// octile heuristic, no corner cutting. Only blocked cells (walls, deep water) block; units are separated by physics.
     /// Deterministic: among open nodes of equal score the one with the lower estimate to the goal goes first (on open
     /// ground the search runs straight down the band of equally short paths instead of closing all of it), then the one
     /// inserted first. At most <c>maxSearchNodes</c> cells are closed

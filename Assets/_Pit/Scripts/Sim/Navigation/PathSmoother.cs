@@ -9,7 +9,7 @@ namespace Pit.Sim.Navigation
     /// <summary>
     /// Turns a grid path into straight segments by string pulling in one forward pass: from the current point, walk
     /// through the candidates (cell centers, then the goal) while a body-sized sphere can sweep to the next one without
-    /// touching a wall, and take the last clear one. That is O(n) sphere casts; it may keep a waypoint more than a
+    /// touching a wall or deep water, and take the last clear one. That is O(n) sphere casts; it may keep a waypoint more than a
     /// farthest-first scan where a farther candidate is visible past a blocked one, but every segment stays clear.
     /// </summary>
     public struct PathSmoother
@@ -17,12 +17,12 @@ namespace Pit.Sim.Navigation
         private const float MinSweepDistance = 1e-4f;
 
         private readonly CollisionWorld _collisionWorld;
-        private readonly CollisionFilter _walls;
+        private readonly CollisionFilter _blockers;
 
         public PathSmoother(CollisionWorld collisionWorld, CollisionLayers layers)
         {
             _collisionWorld = collisionWorld;
-            _walls = layers.ForQuery(CollisionLayers.Wall);
+            _blockers = layers.ForQuery(CollisionLayers.Blockers);
         }
 
         public void Smooth(float2 start, float2 goal, in NavGridView map, NativeList<int2> cells, float bodyRadius, ref DynamicBuffer<PathWaypoint> waypoints)
@@ -69,7 +69,7 @@ namespace Pit.Sim.Navigation
             }
 
             var direction = new float3(offset / distance, 0f);
-            return !_collisionWorld.SphereCast(new float3(from, 0f), bodyRadius, direction, distance, _walls);
+            return !_collisionWorld.SphereCast(new float3(from, 0f), bodyRadius, direction, distance, _blockers);
         }
     }
 }

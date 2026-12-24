@@ -11,6 +11,7 @@ namespace Pit.ContentAssets
     /// the drawn map puts <see cref="Under"/> in its cells and draws <see cref="Blend"/> on a dual grid over them (the
     /// presentation's GroundBlend). A Decor tile with <see cref="Clumps"/> is tall grass or wheat: the drawn map takes it off
     /// Decor and draws the clumps (MeadowStrips), what is sown on its <see cref="Soil"/>, put on Ground. The bake never reads these fields.
+    /// A ground tile with a <see cref="Water"/> depth is water; the bake blocks the deep cells.
     /// A building is drawn in strips, one Walls tile per cell of its two front edges, the rest of its footprint holding a
     /// sprite-less block tile; a building with a window (the hub's) has its <see cref="Building"/> kind on every strip and
     /// block and a lit copy of each strip in <see cref="HoverSprite"/>. A walk spot is a Zones tile with
@@ -33,6 +34,9 @@ namespace Pit.ContentAssets
 
         [Tooltip("A ground nothing grows on (a road, dirt, cobbles, a stone floor, a sown field's soil): the edge of a meadow beside it never frays onto it. Leave it off for every kind of grass.")]
         public bool IsBare;
+
+        [Tooltip("Water, on a Ground tile only. Deep stops feet but not shots; Shallow is waded through; Covered is the water under a bridge or a jetty, walked on dry.")]
+        public WaterDepth Water;
 
         [Tooltip("The hub's building with a window this strip or block belongs to; None for a plain building or any other tile. Only the hub's map may hold one.")]
         public BuildingKind Building;

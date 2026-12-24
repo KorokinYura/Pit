@@ -71,16 +71,29 @@ namespace Pit.Tests.Navigation
             Assert.That(map.AreConnected(new int2(0, 0), new int2(9, 0)), Is.True);
         }
 
+        [Test]
+        public void DeepWater_NotWalkable_ToldFromAWall()
+        {
+            var map = ArenaWithWalls(new[] { new int2(2, 2) }, water: new int2(3, 2));
+
+            Assert.That((map.IsWalkable(new int2(3, 2)), map.IsDeepWater(new int2(3, 2))), Is.EqualTo((false, true)));
+            Assert.That(map.IsDeepWater(new int2(2, 2)), Is.False, "a wall");
+            Assert.That(map.IsDeepWater(new int2(4, 2)), Is.False, "open ground");
+            Assert.That(map.IsDeepWater(new int2(-1, 2)), Is.False, "outside the map");
+            Assert.That(map.IsDeepWater(new int2(10, 2)), Is.False, "outside the map");
+        }
+
         private NavGridView Arena(int2? wall = null)
         {
             return ArenaWithWalls(wall.HasValue ? new[] { wall.Value } : new int2[0]);
         }
 
-        private NavGridView ArenaWithWalls(IEnumerable<int2> walls)
+        private NavGridView ArenaWithWalls(IEnumerable<int2> walls, params int2[] water)
         {
             var definitions = new TestContent().Create();
             var arena = definitions.Locations.Find(l => l.Key == "arena");
             arena.BlockedCells.AddRange(walls);
+            new TestContent().AddDeepWater(arena, water);
             // The entry must stand on a walkable cell; the far corner is off every wall these tests build.
             arena.EntryPosition = new float2(9.5f, 9.5f);
 

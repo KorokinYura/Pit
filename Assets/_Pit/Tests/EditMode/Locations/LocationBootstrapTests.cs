@@ -74,14 +74,82 @@ namespace Pit.Tests.Locations
         {
             using var sim = WithWallRuns();
 
-            using var libraryQuery = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ColliderLibraryEntry>());
-            var library = sim.EntityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity(), true);
-            var entries = Enumerable.Range(0, library.Length).Select(i => library[i].Collider).ToList();
+            var entries = LibraryColliders(sim);
             foreach (var collider in Walls(sim).Select(wall => sim.EntityManager.GetComponentData<PhysicsCollider>(wall).Value).Distinct())
             {
                 // The library disposes each collider once, so a shared one must not be listed twice.
                 Assert.That(entries.Count(entry => entry == collider), Is.EqualTo(1));
             }
+        }
+
+        /// <summary>One row of blocked cells, half wall and half water, of one length: two bodies, each on its own layer.</summary>
+        [Test]
+        public void WallAndWaterInOneRun_TwoBodies([Values] bool isWaterFirst)
+        {
+            var content = new TestContent().Create();
+            var arena = content.Locations.Find(l => l.Key == "arena");
+            var first = new[] { new int2(2, 5), new int2(3, 5), new int2(4, 5) };
+            var second = new[] { new int2(5, 5), new int2(6, 5), new int2(7, 5) };
+            arena.BlockedCells.AddRange(isWaterFirst ? second : first);
+            new TestContent().AddDeepWater(arena, isWaterFirst ? first : second);
+            using var sim = new SimTestWorld(content, decisions: false, ticks: 1);
+
+            var wall = WallCollider(sim, isWaterFirst ? new float2(6.5f, 5.5f) : new float2(3.5f, 5.5f));
+            var water = WallCollider(sim, isWaterFirst ? new float2(3.5f, 5.5f) : new float2(6.5f, 5.5f));
+
+            Assert.That(wall.Value.GetCollisionFilter(), Is.EqualTo(default(CollisionLayers).ForStatic(CollisionLayers.Wall)));
+            Assert.That(water.Value.GetCollisionFilter(), Is.EqualTo(default(CollisionLayers).ForStatic(CollisionLayers.Water)));
+            Assert.That(water.Value.CalculateAabb().Extents.x, Is.EqualTo(3f).Within(0.001f));
+        }
+
+        /// <summary>Boxes of one size are shared within a layer and never across layers.</summary>
+        [Test]
+        public void WaterRunsOfOneSize_ShareACollider_TheWallHasItsOwn()
+        {
+            var content = new TestContent().Create();
+            var arena = content.Locations.Find(l => l.Key == "arena");
+            arena.BlockedCells.AddRange(new[] { new int2(2, 5), new int2(3, 5), new int2(4, 5) });
+            new TestContent().AddDeepWater(arena, new int2(2, 3), new int2(3, 3), new int2(4, 3), new int2(5, 7), new int2(6, 7), new int2(7, 7));
+            using var sim = new SimTestWorld(content, decisions: false, ticks: 1);
+
+            var water = WallCollider(sim, new float2(3.5f, 3.5f));
+            var wall = WallCollider(sim, new float2(3.5f, 5.5f));
+
+            Assert.That(water == WallCollider(sim, new float2(6.5f, 7.5f)), Is.True, "two water runs of three");
+            Assert.That(water == wall, Is.False, "a wall run of three");
+            var entries = LibraryColliders(sim);
+            Assert.That(entries.Count(entry => entry == water), Is.EqualTo(1));
+            Assert.That(entries.Count(entry => entry == wall), Is.EqualTo(1));
+        }
+
+        /// <summary>What a map without water had before there was any: one body a run and four around the map, all on the wall layer, colliding with units.</summary>
+        [Test]
+        public void MapWithoutWater_OnlyWallBodies()
+        {
+            using var sim = WithWallRuns();
+            var origin = sim.ToWorld("arena", float2.zero);
+            int arena = sim.EntityManager.GetComponentData<Location>(sim.GetLocation("arena")).Index;
+
+            var bodies = Walls(sim)
+                .Where(wall => sim.EntityManager.GetSharedComponent<LocationId>(wall).Index == arena)
+                .Select(wall =>
+                {
+                    var center = sim.EntityManager.GetComponentData<LocalTransform>(wall).Position.xy - origin;
+                    var collider = sim.EntityManager.GetComponentData<PhysicsCollider>(wall).Value;
+                    var filter = collider.Value.GetCollisionFilter();
+                    return (center, math.round(collider.Value.CalculateAabb().Extents.xy), filter.BelongsTo, filter.CollidesWith, filter.GroupIndex);
+                });
+
+            Assert.That(bodies, Is.EquivalentTo(new[]
+            {
+                (new float2(3.5f, 5.5f), new float2(3f, 1f), 1u, 6u, 0),
+                (new float2(6.5f, 7.5f), new float2(3f, 1f), 1u, 6u, 0),
+                (new float2(2f, 2.5f), new float2(2f, 1f), 1u, 6u, 0),
+                (new float2(5f, -0.5f), new float2(12f, 1f), 1u, 6u, 0),
+                (new float2(5f, 10.5f), new float2(12f, 1f), 1u, 6u, 0),
+                (new float2(-0.5f, 5f), new float2(1f, 10f), 1u, 6u, 0),
+                (new float2(10.5f, 5f), new float2(1f, 10f), 1u, 6u, 0),
+            }));
         }
 
         [Test]
@@ -132,6 +200,14 @@ namespace Pit.Tests.Locations
                 new int2(1, 2), new int2(2, 2),
             });
             return new SimTestWorld(content, decisions: false, ticks: 1);
+        }
+
+        /// <summary>The collider of every entry of the library.</summary>
+        private BlobAssetReference<Collider>[] LibraryColliders(SimTestWorld sim)
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ColliderLibraryEntry>());
+            var library = sim.EntityManager.GetBuffer<ColliderLibraryEntry>(query.GetSingletonEntity(), true);
+            return Enumerable.Range(0, library.Length).Select(i => library[i].Collider).ToArray();
         }
 
         /// <summary>Every wall body (a collider without a velocity) of every location.</summary>

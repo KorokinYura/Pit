@@ -706,6 +706,22 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_DeepWater_ReachesTheBlob()
+        {
+            var assets = CreateFieldContent();
+            var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+            _maps.Paint(field.Map!.Ground, new int2(4, 3), _maps.CreateWaterTile("water_deep_tile", WaterDepth.Deep));
+
+            using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
+
+            ref var location = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))];
+            int water = (3 * location.Size.x) + 4;
+            int wall = (3 * location.Size.x) + 2;
+            Assert.That((location.Walkable[water], location.IsDeepWater[water]), Is.EqualTo((false, true)));
+            Assert.That((location.Walkable[wall], location.IsDeepWater[wall]), Is.EqualTo((false, false)));
+        }
+
+        [Test]
         public void Convert_TwoEntriesSameTile_Throws()
         {
             var assets = CreateFieldContent();

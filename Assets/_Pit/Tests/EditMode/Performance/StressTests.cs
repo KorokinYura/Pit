@@ -3466,8 +3466,8 @@ namespace Pit.Tests.Performance
             }
 
             /// <summary>
-            /// The middle of the cell two before a blocked one along x, the nearest such place to the field's middle: free from five
-            /// cells before it to the one after it, and so are the rows beside it.
+            /// The middle of the cell two before a wall (a blocked cell, but not deep water) along x, the nearest such place to the
+            /// field's middle: free from five cells before it to the one after it, and so are the rows beside it.
             /// </summary>
             private float2 OpenSideOfAWall(LocationDefinition field)
             {
@@ -3476,6 +3476,7 @@ namespace Pit.Tests.Performance
                 bool IsFree(int2 cell) => math.all(cell >= 0) && math.all(cell < field.Size) && !blocked.Contains(cell);
                 bool IsOpen(int2 cell) => Enumerable.Range(-OpenCells, OpenCells + 2).All(x => Enumerable.Range(-1, 3).All(y => IsFree(cell + new int2(x, y))));
                 return (float2)field.BlockedCells
+                    .Except(field.DeepWaterCells)
                     .Select(wall => wall - new int2(2, 0))
                     .Where(IsOpen)
                     .OrderBy(cell => math.distancesq((float2)cell, (float2)field.Size / 2f))

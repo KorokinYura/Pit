@@ -119,7 +119,7 @@ namespace Pit.Sim.Units
         NoMana = 90,
         /// <summary>The skill is a toggle: it is switched on and off (SwitchToggleRequest), never used.</summary>
         IsToggle = 100,
-        /// <summary>A shot at a target in range, but a wall, a tree or another blocked cell is in the way (ShotLine).</summary>
+        /// <summary>A shot at a target in range, but a wall, a tree or whatever else is on the wall layer is in the way (ShotLine).</summary>
         NoClearLine = 110,
     }
 

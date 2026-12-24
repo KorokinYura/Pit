@@ -16,7 +16,8 @@ namespace Pit.Sim.Locations
 {
     /// <summary>
     /// Creates every location from content once: the location entity, its spawn slots (one per enemy of every zone), static wall bodies
-    /// (one box per horizontal run of blocked cells plus four boundary boxes; walls of one size share a collider), then the
+    /// (one box per horizontal run of blocked cells of one kind, wall or deep water, plus four boundary walls;
+    /// boxes of one size and layer share a collider), then the
     /// registry and the ObservedGroup singleton (hub view) and the PlayerWallet with the starting gold.
     /// Location i (in content definition order) gets registry index i and origin (i * LocationSpacing, 0).
     /// </summary>
@@ -114,31 +115,33 @@ namespace Pit.Sim.Locations
                         continue;
                     }
 
+                    // A run never holds both kinds: a shot is stopped by the one and flies over the other.
                     int runStart = x;
-                    while (x < size.x && !definition.Walkable[y * size.x + x])
+                    bool isDeepWater = definition.IsDeepWater[y * size.x + x];
+                    while (x < size.x && !definition.Walkable[y * size.x + x] && definition.IsDeepWater[y * size.x + x] == isDeepWater)
                     {
                         x++;
                     }
 
                     int runLength = x - runStart;
                     var center = new float2(runStart + runLength * 0.5f, y + 0.5f);
-                    CreateWall(ref commands, ref colliders, origin + center, new float2(runLength, 1f), index);
+                    CreateWall(ref commands, ref colliders, origin + center, new float2(runLength, 1f), isDeepWater ? CollisionLayers.Water : CollisionLayers.Wall, index);
                 }
             }
 
             // Boundary: one unit thick just outside the map; top and bottom also cover the corners.
             var half = (float2)size * 0.5f;
-            CreateWall(ref commands, ref colliders, origin + new float2(half.x, -0.5f), new float2(size.x + 2f, 1f), index);
-            CreateWall(ref commands, ref colliders, origin + new float2(half.x, size.y + 0.5f), new float2(size.x + 2f, 1f), index);
-            CreateWall(ref commands, ref colliders, origin + new float2(-0.5f, half.y), new float2(1f, size.y), index);
-            CreateWall(ref commands, ref colliders, origin + new float2(size.x + 0.5f, half.y), new float2(1f, size.y), index);
+            CreateWall(ref commands, ref colliders, origin + new float2(half.x, -0.5f), new float2(size.x + 2f, 1f), CollisionLayers.Wall, index);
+            CreateWall(ref commands, ref colliders, origin + new float2(half.x, size.y + 0.5f), new float2(size.x + 2f, 1f), CollisionLayers.Wall, index);
+            CreateWall(ref commands, ref colliders, origin + new float2(-0.5f, half.y), new float2(1f, size.y), CollisionLayers.Wall, index);
+            CreateWall(ref commands, ref colliders, origin + new float2(size.x + 0.5f, half.y), new float2(1f, size.y), CollisionLayers.Wall, index);
         }
 
-        private void CreateWall(ref EntityCommandBuffer commands, ref ColliderLibraryEditor colliders, float2 worldCenter, float2 boxSize, int index)
+        private void CreateWall(ref EntityCommandBuffer commands, ref ColliderLibraryEditor colliders, float2 worldCenter, float2 boxSize, uint layer, int index)
         {
             var wall = commands.CreateEntity(_wallArchetype);
             commands.SetComponent(wall, LocalTransform.FromPosition(new float3(worldCenter, 0f)));
-            commands.SetComponent(wall, new PhysicsCollider { Value = colliders.GetWallBox(boxSize) });
+            commands.SetComponent(wall, new PhysicsCollider { Value = colliders.GetWallBox(boxSize, layer) });
             commands.SetSharedComponent(wall, new LocationId { Index = index });
         }
     }

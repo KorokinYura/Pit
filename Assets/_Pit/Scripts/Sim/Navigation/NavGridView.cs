@@ -35,6 +35,18 @@ namespace Pit.Sim.Navigation
             return location.Walkable[cell.y * Size.x + cell.x];
         }
 
+        /// <summary>True for a cell that only deep water blocks: nobody stands on it, and a shot flies over it.</summary>
+        public bool IsDeepWater(int2 cell)
+        {
+            if (math.any(cell < 0) || math.any(cell >= Size))
+            {
+                return false;
+            }
+
+            ref var location = ref _content.Value.Locations[_locationContentIndex];
+            return location.IsDeepWater[cell.y * Size.x + cell.x];
+        }
+
         /// <summary>True when both cells are walkable and a path between them exists (same connected region).</summary>
         public bool AreConnected(int2 from, int2 to)
         {
