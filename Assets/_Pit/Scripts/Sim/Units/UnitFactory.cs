@@ -19,9 +19,9 @@ namespace Pit.Sim.Units
 {
     /// <summary>
     /// Records, into a command buffer, the components that turn an entity into a unit in a location
-    /// (transform, physics body, combat state, intents, swing) and removes them again when it leaves. Skill cooldowns are not
-    /// among them: a character keeps its SkillCooldown buffer (ready ticks) from hire on, so leaving a location (death,
-    /// recall) never resets them; an enemy gets its buffer when it is created.
+    /// (transform, physics body, combat state, intents, swing, a player's own state) and removes them again when it leaves.
+    /// Skill cooldowns are not among them: a character keeps its SkillCooldown buffer (ready ticks) from hire on, so leaving a
+    /// location (death, recall) never resets them; an enemy gets its buffer when it is created.
     /// </summary>
     public struct UnitFactory
     {
@@ -40,17 +40,15 @@ namespace Pit.Sim.Units
         /// </summary>
         public void AddUnitComponents(Entity unit, int locationIndex, float2 position, float2 homePosition, TeamKind team, float bodyRadius, BlobAssetReference<Collider> collider, int health, int mana)
         {
-            // Three structural changes instead of one per component: the shared LocationId with its value, then the
-            // body and state sets with default values; the values that are not default are set after.
+            // Three structural changes, for a player's unit four, instead of one per component: the shared LocationId with its
+            // value, then the body, state and player sets with default values; the values that are not default are set after.
             _commands.AddSharedComponent(unit, new LocationId { Index = locationIndex });
             _commands.AddComponent(unit, new ComponentTypeSet(BodyTypes()));
-            var state = StateTypes();
+            _commands.AddComponent(unit, new ComponentTypeSet(StateTypes()));
             if (team == TeamKind.Players)
             {
-                AddPlayerTypes(ref state);
+                _commands.AddComponent(unit, new ComponentTypeSet(PlayerTypes()));
             }
-
-            _commands.AddComponent(unit, new ComponentTypeSet(state));
 
             // Dynamic body on the ground plane: no gravity, no rotation, no damping (PhysicsVelocity, PhysicsDamping,
             // PhysicsGravityFactor and PhysicsWorldIndex keep their zero defaults); movement sets the velocity.
@@ -73,6 +71,7 @@ namespace Pit.Sim.Units
             if (team == TeamKind.Players)
             {
                 _commands.SetComponent(unit, new Mana { Current = mana });
+                _commands.SetComponentEnabled<Charge>(unit, false);
             }
         }
 
@@ -80,10 +79,9 @@ namespace Pit.Sim.Units
         {
             var body = BodyTypes();
             body.Add(ComponentType.ReadWrite<LocationId>());
-            var state = StateTypes();
-            AddPlayerTypes(ref state);
             _commands.RemoveComponent(unit, new ComponentTypeSet(body));
-            _commands.RemoveComponent(unit, new ComponentTypeSet(state));
+            _commands.RemoveComponent(unit, new ComponentTypeSet(StateTypes()));
+            _commands.RemoveComponent(unit, new ComponentTypeSet(PlayerTypes()));
         }
 
         /// <summary>Creates an enemy unit with full health at <paramref name="position"/>, which is also its home.</summary>
@@ -131,13 +129,20 @@ namespace Pit.Sim.Units
             };
         }
 
-        /// <summary>What a player's unit has on top of <see cref="StateTypes"/>.</summary>
-        private void AddPlayerTypes(ref FixedList128Bytes<ComponentType> state)
+        /// <summary>
+        /// What a player's unit has on top of <see cref="StateTypes"/>: a set of its own, since a ComponentTypeSet holds 15 and the
+        /// two together are more.
+        /// </summary>
+        private FixedList128Bytes<ComponentType> PlayerTypes()
         {
-            state.Add(ComponentType.ReadWrite<ManualOrder>());
-            state.Add(ComponentType.ReadWrite<DroppedTarget>());
-            state.Add(ComponentType.ReadWrite<Mana>());
-            state.Add(ComponentType.ReadWrite<HealthRegen>());
+            return new FixedList128Bytes<ComponentType>
+            {
+                ComponentType.ReadWrite<ManualOrder>(),
+                ComponentType.ReadWrite<DroppedTarget>(),
+                ComponentType.ReadWrite<Mana>(),
+                ComponentType.ReadWrite<HealthRegen>(),
+                ComponentType.ReadWrite<Charge>(),
+            };
         }
 
         /// <summary>The combat and intent state of a unit in a location, without the players' own types.</summary>

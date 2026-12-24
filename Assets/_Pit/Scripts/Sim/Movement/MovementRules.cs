@@ -19,8 +19,8 @@ namespace Pit.Sim.Movement
         public float YieldDistance;
         /// <summary>
         /// Extra reach of unit sensor queries: the collision world is built by the previous physics step, so a unit may
-        /// have moved up to about one step's distance since. At least the speed of the fastest unit, a knocked back one too, times
-        /// the tick length.
+        /// have moved up to about one step's distance since. At least the speed of the fastest unit, a knocked back or charging one
+        /// too, times the tick length.
         /// </summary>
         public float SensorMargin;
         /// <summary>Gap between neighbouring bodies when a group is placed in formation at a location's entry point.</summary>
@@ -39,6 +39,12 @@ namespace Pit.Sim.Movement
 
         /// <summary>World units per second a knocked back unit flies at, at most (<see cref="CalculatePush"/>).</summary>
         public float PushSpeed;
+
+        /// <summary>
+        /// The edge distance to its target within which a charge has arrived. More than an ordinary walker's step in a tick, since
+        /// the target steps after the runner aimed.
+        /// </summary>
+        public float ChargeStopDistance;
 
         /// <summary>
         /// True when the way left along a partial path shrank by less than <see cref="StuckDistance"/> from

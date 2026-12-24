@@ -77,7 +77,7 @@ Physical; one- and two-handed swords and axes, two one-handed ones at once; ligh
 - Axes, one- and two-handed: Cleave (built), **Rend** (bleeding).
 - A two-handed sword or axe: Whirlwind becomes the main two-handed blow, about 400%, and is called **Crushing blow** (its key stays `whirlwind`).
 - **[builder]** Today each of these three built skills works with any sword or axe. A warrior that knows one keeps it, and with another weapon it is dimmed and its tooltip names what it needs, as for any skill.
-- Any of its weapons: Blade storm (built), Charge (Plan 06 M8). No weapon needed: Battle cry, Second wind, the two stances. Passive: Toughness, Pack mule, Second spin, Dual wield (all built), **Counter**.
+- Any of its weapons: Blade storm and Charge (built). No weapon needed: Battle cry, Second wind, the two stances. Passive: Toughness, Pack mule, Second spin, Dual wield (all built), **Counter**.
 - Dual wield stays at level 5 for 1000 gold, without a book. **[Yura, 2026-12-24]** Two swords, two axes or one of each; **[builder]** the off hand still takes any one-handed weapon, as built, but the class's skills need a sword or an axe.
 - **[Yura, 2026-12-24]** It starts with the Rusty sword besides the leather armor: today it starts without a weapon, so it could use none of its blows until it buys one.
 - It no longer teaches the taunt: that is the Guardian's.

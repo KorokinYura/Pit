@@ -822,6 +822,17 @@ namespace Pit.Tests.Content
             Assert.That(skills[content.Value.FindSkill(new ContentId("slash"))].PushDistance, Is.Zero);
         }
 
+        /// <summary>A skill with a charge speed is a charge (Plan 06 M8), any other is not.</summary>
+        [Test]
+        public void Build_ChargeSpeed_Copied()
+        {
+            using var content = new ContentBlobBuilder().Build(Charging());
+
+            ref var charge = ref content.Value.Skills[content.Value.FindSkill(new ContentId(ChargeContent.Charge))];
+            ref var slash = ref content.Value.Skills[content.Value.FindSkill(new ContentId("slash"))];
+            Assert.That((charge.ChargeSpeed, charge.IsCharge, slash.ChargeSpeed, slash.IsCharge), Is.EqualTo((ChargeContent.Speed, true, 0f, false)));
+        }
+
         /// <summary>A raise that names no range has level 1's (Plan 06 M8), so content from before the field bakes as it was.</summary>
         [Test]
         public void Build_RaiseWithoutRange_KeepsLevelOnes()
@@ -1211,6 +1222,56 @@ namespace Pit.Tests.Content
             };
 
             AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>
+        /// A charge speed is finite and never negative, and only an active skill with one blow at one enemy that is no toggle, no
+        /// shot and nobody's basic attack has one.
+        /// </summary>
+        [Test]
+        public void Build_BadChargeSpeed_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (definitions => Skill(definitions, "whirlwind").ChargeSpeed = -1f, "'whirlwind' has ChargeSpeed"),
+                (definitions => Skill(definitions, "whirlwind").ChargeSpeed = float.NaN, "'whirlwind' has ChargeSpeed"),
+                (definitions => Skill(definitions, "whirlwind").ChargeSpeed = float.PositiveInfinity, "'whirlwind' has ChargeSpeed"),
+                (definitions => (Skill(definitions, "toughness").Target, Skill(definitions, "toughness").ChargeSpeed) = (SkillTarget.Enemy, 10f), "'toughness' has ChargeSpeed"),
+                (definitions => (Skill(definitions, "whirlwind").IsToggle, Skill(definitions, "whirlwind").ChargeSpeed) = (true, 10f), "'whirlwind' has ChargeSpeed"),
+                (definitions => (Skill(definitions, "whirlwind").AreaRadius, Skill(definitions, "whirlwind").ChargeSpeed) = (1f, 10f), "'whirlwind' has ChargeSpeed"),
+                (definitions => (Skill(definitions, "whirlwind").ProjectileSpeed, Skill(definitions, "whirlwind").ChargeSpeed) = (12f, 10f), "'whirlwind' has ChargeSpeed"),
+                (definitions => (Skill(definitions, "whirlwind").HitCount, Skill(definitions, "whirlwind").HitIntervalTicks, Skill(definitions, "whirlwind").ChargeSpeed) = (2, 3, 10f), "'whirlwind' has ChargeSpeed"),
+                (definitions => Skill(definitions, "slash").ChargeSpeed = 10f, "'slash' has ChargeSpeed"),
+                (definitions => Skill(definitions, "battle_cry").ChargeSpeed = 10f, "'battle_cry' has ChargeSpeed"),
+                (definitions => Skill(definitions, "second_wind").ChargeSpeed = 10f, "'second_wind' has ChargeSpeed"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        /// <summary>Only a character has the state of a charge, and a potion's use is instant.</summary>
+        [Test]
+        public void Build_ChargeOfEnemyOrConsumable_Throws()
+        {
+            var enemy = Charging();
+            Rat(enemy).Skills.Add(ChargeContent.Charge);
+            Assert.That(() => new ContentBlobBuilder().Build(enemy), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("a skill of enemy 'rat', so it can't charge"));
+
+            var consumable = Charging();
+            consumable.Items.Find(item => item.Key == "rage_potion").UseSkill = ChargeContent.Charge;
+            Assert.That(() => new ContentBlobBuilder().Build(consumable), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("the use skill of item 'rage_potion', so it can't charge"));
+        }
+
+        /// <summary>A charge strikes once and one enemy, so nothing upgrades it.</summary>
+        [TestCase(1, 0f)]
+        [TestCase(0, 1f)]
+        public void Build_UpgradeOfCharge_Throws(int hits, float area)
+        {
+            var definitions = Charging();
+            Skill(definitions, ChargeContent.Charge).HitIntervalTicks = 3;
+            definitions.Skills.Add(new SkillDefinition { Key = "upgrade", IsPassive = true, UpgradedSkill = ChargeContent.Charge, ExtraHits = hits, ExtraAreaRadius = area });
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("upgrades 'charge'"));
         }
 
         [Test]
@@ -2640,6 +2701,11 @@ namespace Pit.Tests.Content
         private void AssertItemThrows(ContentDefinitions definitions, string key)
         {
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains($"'{key}'"), key);
+        }
+
+        private ContentDefinitions Charging()
+        {
+            return new ChargeContent().Add(new StunContent().Add(new TestContent().Create()));
         }
 
         private ContentDefinitions Areas()

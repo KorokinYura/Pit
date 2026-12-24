@@ -452,7 +452,7 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm, cleave and double_strike need a sword or an axe,
+        /// The shipped bound skills (M2 Task 2): whirlwind, blade_storm, cleave, double_strike and charge need a sword or an axe,
         /// one- or two-handed; toughness heavy armor. Nothing else ships bound yet but the archer's and the mage's shots and the resurrection
         /// (Resurrection_ShippedValues).
         /// </summary>
@@ -462,7 +462,7 @@ namespace Pit.Tests.Content
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             ref var toughness = ref content.Skills[content.FindSkill(new ContentId("toughness"))];
-            var blades = new[] { new ContentId("whirlwind"), new ContentId("blade_storm"), new ContentId("cleave"), new ContentId("double_strike") };
+            var blades = new[] { new ContentId("whirlwind"), new ContentId("blade_storm"), new ContentId("cleave"), new ContentId("double_strike"), new ContentId("charge") };
             var swordsAndAxes = WeaponType.OneHandedSword | WeaponType.TwoHandedSword | WeaponType.OneHandedAxe | WeaponType.TwoHandedAxe;
 
             foreach (var id in blades)
@@ -737,7 +737,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The warrior's skill levels (Plan 06 M3 Task 4, placeholders): Whirlwind and Battle cry 5 levels, Second wind,
-        /// Toughness, the two stances, Blade storm, Cleave, Double strike and Taunt 3, its other skills one; each level's needs
+        /// Toughness, the two stances, Blade storm, Cleave, Double strike, Taunt and Charge 3, its other skills one; each level's needs
         /// never go down from the previous level's (the character's level and the gold), its values never weaken, and the
         /// cooldown stays level 1's (Yura: the same on every level for now) but for Taunt, whose levels only shorten it (M7).
         /// </summary>
@@ -747,7 +747,7 @@ namespace Pit.Tests.Content
             using var blob = BuildShipped();
             ref var content = ref blob.Value;
             ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
-            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3), ("berserker_stance", 3), ("guard_stance", 3), ("blade_storm", 3), ("cleave", 3), ("double_strike", 3), ("taunt", 3) };
+            var expected = new (string Key, int Levels)[] { ("whirlwind", 5), ("battle_cry", 5), ("second_wind", 3), ("toughness", 3), ("berserker_stance", 3), ("guard_stance", 3), ("blade_storm", 3), ("cleave", 3), ("double_strike", 3), ("taunt", 3), ("charge", 3) };
             foreach (var (key, levels) in expected)
             {
                 ref var skill = ref content.Skills[content.FindSkill(new ContentId(key))];
@@ -1041,6 +1041,37 @@ namespace Pit.Tests.Content
             Assert.That(NeedsOf(warrior.Learnable[learnable].Needs), Is.EqualTo((4, 600, true)));
             Assert.That(NeedsOf(strike.AtLevel(2).Needs), Is.EqualTo((7, 800, true)));
             Assert.That(NeedsOf(strike.AtLevel(3).Needs), Is.EqualTo((10, 1600, true)));
+        }
+
+        /// <summary>
+        /// Charge (Yura, 2026-12-24, Plan 06 M8; the numbers placeholders): from 2 to 6 tiles away it runs at one enemy and stuns
+        /// it with a full blow, with Whirlwind's weapons, learned for gold; each level only reaches a tile farther.
+        /// </summary>
+        [Test]
+        public void Warrior_LearnsCharge()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            ref var warrior = ref content.Classes[content.FindClass(new ContentId("warrior"))];
+            int index = content.FindSkill(new ContentId("charge"));
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "charge ships");
+            ref var charge = ref content.Skills[index];
+            Assert.That((charge.Target, charge.MinRange, charge.ChargeSpeed, charge.Kind, charge.ImpactTicks, charge.HitCount), Is.EqualTo((SkillTarget.Enemy, 2f, 10f, SkillKind.Physical, 2, 1)));
+            Assert.That((charge.EffectId, charge.EffectChancePermille), Is.EqualTo((new ContentId("stunned"), 1000)));
+            Assert.That(charge.Weapons, Is.EqualTo(content.Skills[content.FindSkill(new ContentId("whirlwind"))].Weapons));
+            Assert.That(charge.MaxLevel, Is.EqualTo(3));
+            Assert.That((charge.AtLevel(1).Range, charge.AtLevel(2).Range, charge.AtLevel(3).Range), Is.EqualTo((6f, 7f, 8f)));
+            for (int level = 1; level <= 3; level++)
+            {
+                ref var values = ref charge.AtLevel(level);
+                Assert.That((values.DamagePercent, values.EffectPowerPercent, values.ManaCost, values.CooldownTicks), Is.EqualTo((100, 100, 10, 120)), $"level {level}");
+            }
+
+            int learnable = warrior.FindLearnable(charge.Id);
+            Assert.That(learnable, Is.GreaterThanOrEqualTo(0), "the warrior learns it");
+            Assert.That(NeedsOf(warrior.Learnable[learnable].Needs), Is.EqualTo((4, 800, true)));
+            Assert.That((NeedsOf(charge.AtLevel(2).Needs), NeedsOf(charge.AtLevel(3).Needs)), Is.EqualTo(((7, 1000, true), (10, 2000, true))));
+            Assert.That(new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().Single(skill => skill.name == "charge").Category, Is.EqualTo(SkillCategory.Physical));
         }
 
         /// <summary>

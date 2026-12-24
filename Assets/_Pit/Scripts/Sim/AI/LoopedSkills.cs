@@ -110,14 +110,13 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The reach all looped skills that deal damage (a taunt is no attack to wait for) and that nothing refuses but their
-        /// cooldown (SkillUsability.CheckBesidesCooldown) can strike from: the shortest of their ranges, with a clear line when any of
-        /// them needs one. A skill with a MinRange is left out: beside its target it would never strike. False when there is
-        /// none, so waiting would bring no strike.
+        /// cooldown (SkillUsability.CheckBesidesCooldown) can strike from: the shortest of their ranges, with a clear line when
+        /// any of them needs one (SkillReach.With). A skill with a MinRange is left out: beside its target it would never
+        /// strike. False when there is none, so waiting would bring no strike.
         /// </summary>
         public bool TryFindAttackReach(Entity character, ref DecisionContext context, out SkillReach reach)
         {
-            float range = float.MaxValue;
-            bool needsLine = false;
+            reach = default;
             bool isFound = false;
             var bar = context.SkillBars[character];
             for (int slot = 0; slot < bar.Length; slot++)
@@ -142,12 +141,10 @@ namespace Pit.Sim.AI
                 }
 
                 var skillReach = context.ReachOf(character, ref skill, level);
-                range = math.min(range, skillReach.Range);
-                needsLine |= skillReach.NeedsLine;
+                reach = isFound ? reach.With(skillReach) : skillReach;
                 isFound = true;
             }
 
-            reach = new SkillReach(range, needsLine);
             return isFound;
         }
 

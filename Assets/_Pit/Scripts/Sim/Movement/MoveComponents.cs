@@ -24,8 +24,8 @@ namespace Pit.Sim.Movement
         /// </summary>
         public bool IsPartial;
         /// <summary>
-        /// In its last movement step a stun, a swing or a push held the unit from its own way, so standing still it is not stuck,
-        /// and flying over its target it has not arrived. Still true in the decisions of the first tick after, whose velocity is
+        /// In its last movement step a stun, a swing, a push or a charge held the unit from its own way, so standing still it is not
+        /// stuck, and flying or running over its target it has not arrived. Still true in the decisions of the first tick after, whose velocity is
         /// that step's.
         /// </summary>
         public bool IsHeld;

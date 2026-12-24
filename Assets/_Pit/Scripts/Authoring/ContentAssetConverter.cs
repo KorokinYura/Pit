@@ -201,6 +201,7 @@ namespace Pit.Authoring
                 ExtraHits = asset.ExtraHits,
                 ExtraAreaRadius = asset.ExtraAreaRadius,
                 PushDistance = asset.PushDistance,
+                ChargeSpeed = asset.ChargeSpeed,
                 Weapons = asset.Weapons,
                 Armors = asset.Armors,
                 Raises = asset.Raises.ConvertAll(raise => new SkillLevelDefinition

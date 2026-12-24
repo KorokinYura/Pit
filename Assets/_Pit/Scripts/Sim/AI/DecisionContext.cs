@@ -225,7 +225,7 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// An intent that also uses up one <paramref name="itemId"/> (none for a plain skill). A swinging or pushed
+        /// An intent that also uses up one <paramref name="itemId"/> (none for a plain skill). A swinging, charging or pushed
         /// unit (BusyUnits) starts nothing new, so it gets none.
         /// </summary>
         public void Act(Entity unit, ContentId skillId, Entity target, ContentId itemId)
@@ -266,6 +266,7 @@ namespace Pit.Sim.AI
             order.UseItemId = default;
             order.UseAim = default;
             order.UseWalk = default;
+            order.IsWayBlocked = false;
             ManualOrders[character] = order;
         }
 

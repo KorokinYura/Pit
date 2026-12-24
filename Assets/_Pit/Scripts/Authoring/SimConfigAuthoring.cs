@@ -113,6 +113,9 @@ namespace Pit.Authoring
         [Min(0.001f)]
         [Tooltip("Tiles a second a knocked back unit flies at. Above 0; its way in one tick stays within SensorMargin.")]
         public float PushSpeed = 8f;
+        [Min(0.001f)]
+        [Tooltip("Edge distance to its target within which a charge has arrived and its blow starts. More than a unit of 100% speed walks in a tick (BaseMoveSpeed / TicksPerSecond), since the target steps on after the runner aimed. So it covers a target at the ordinary walking speed; one much faster that runs away outlasts the charge, which then ends without a blow.")]
+        public float ChargeStopDistance = 0.4f;
         [Tooltip("Gap between neighbouring bodies when a group enters a location in formation.")]
         [Min(0f)]
         public float FormationGap = 0.2f;
@@ -275,8 +278,8 @@ namespace Pit.Authoring
 
         /// <summary>
         /// Throws ArgumentException unless MaxSearchNodes ≥ 1 and 0 &lt; StuckDistance &lt; the slowest unit's walk in
-        /// RepathIntervalTicks (BaseMoveSpeed × MinSpeedPercent / 100 × RepathIntervalTicks / TicksPerSecond), and PushSpeed is
-        /// finite and &gt; 0.
+        /// RepathIntervalTicks (BaseMoveSpeed × MinSpeedPercent / 100 × RepathIntervalTicks / TicksPerSecond), PushSpeed is finite
+        /// and &gt; 0, and ChargeStopDistance is finite and above an ordinary unit's walk in a tick.
         /// </summary>
         public MovementRules CreateMovementRules()
         {
@@ -302,6 +305,7 @@ namespace Pit.Authoring
                 MaxSearchNodes = MaxSearchNodes,
                 StuckDistance = StuckDistance,
                 PushSpeed = PushSpeed,
+                ChargeStopDistance = ChargeStopDistance,
             };
 
             // The slowest unit's walk comes from the rules' own speed formula, so the check cannot drift from it.
@@ -309,6 +313,12 @@ namespace Pit.Authoring
             if (!(StuckDistance > 0f && StuckDistance < slowestWalk))
             {
                 throw new ArgumentException($"SimConfigAuthoring needs 0 < StuckDistance ({StuckDistance}) < BaseMoveSpeed ({BaseMoveSpeed}) * MinSpeedPercent ({MinSpeedPercent}) / 100 * RepathIntervalTicks ({RepathIntervalTicks}) / TicksPerSecond ({TicksPerSecond}) = {slowestWalk}, so a slowed unit is not taken for a stuck one.");
+            }
+
+            float ordinaryStep = rules.CalculateMoveSpeed(100) / TicksPerSecond;
+            if (!(ChargeStopDistance > ordinaryStep && float.IsFinite(ChargeStopDistance)))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs a finite ChargeStopDistance ({ChargeStopDistance}) > BaseMoveSpeed ({BaseMoveSpeed}) / TicksPerSecond ({TicksPerSecond}) = {ordinaryStep}: a charge would never arrive at a target that walks away.");
             }
 
             return rules;

@@ -145,6 +145,9 @@ namespace Pit.Tests.Performance
         /// <summary>What the tanks' force waves did in the measured ticks (all empty without them).</summary>
         public PushCounts Pushes { get; } = new PushCounts();
 
+        /// <summary>What the tanks' charges did in the measured ticks (all empty without them).</summary>
+        public ChargeCounts Charges { get; } = new ChargeCounts();
+
         /// <summary>How many swings of a basic attack the tanks started in the measured ticks.</summary>
         public int BasicAttacks { get; private set; }
 
@@ -337,6 +340,11 @@ namespace Pit.Tests.Performance
                 Pushes.Look(sim, isCounted: false);
             }
 
+            if (_arms.IsCharging)
+            {
+                Charges.Look(sim, isCounted: false);
+            }
+
             _xpBefore = _tanks.Select(tank => xp.Of(sim.EntityManager.GetComponentData<Character>(tank))).ToArray();
             var tickStopwatch = new Stopwatch();
             TickMs = new double[MeasuredTicks];
@@ -385,6 +393,11 @@ namespace Pit.Tests.Performance
                 if (_arms.IsPushing)
                 {
                     Pushes.Look(sim, isCounted: true);
+                }
+
+                if (_arms.IsCharging)
+                {
+                    Charges.Look(sim, isCounted: true);
                 }
 
                 if (split != null)
@@ -603,10 +616,18 @@ namespace Pit.Tests.Performance
         /// <summary>The measured world was busy: every tank survived and kept earning experience the whole time.</summary>
         public void AssertTanksFoughtThroughout()
         {
+            AssertTanksSurvived();
+            for (int i = 0; i < _tanks.Length; i++)
+            {
+                Assert.That(_xpAfter[i], Is.GreaterThan(_xpBefore[i]), $"tank {i} stopped fighting");
+            }
+        }
+
+        public void AssertTanksSurvived()
+        {
             for (int i = 0; i < _tanks.Length; i++)
             {
                 Assert.That(_aliveAfter[i], Is.True, $"tank {i} died");
-                Assert.That(_xpAfter[i], Is.GreaterThan(_xpBefore[i]), $"tank {i} stopped fighting");
             }
         }
     }

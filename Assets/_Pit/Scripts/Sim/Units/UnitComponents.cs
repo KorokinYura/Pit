@@ -108,7 +108,10 @@ namespace Pit.Sim.Units
         InvalidTarget = 40,
         /// <summary>The intent named an item the user's inventory doesn't hold.</summary>
         NoItem = 50,
-        /// <summary>The unit's previous swing has not landed yet, or a knockback carries it (BusyUnits); nothing new starts.</summary>
+        /// <summary>
+        /// The unit's previous swing has not landed yet, it is on its charge, or a knockback carries it (BusyUnits); nothing new
+        /// starts.
+        /// </summary>
         Swinging = 60,
         /// <summary>The user holds or wears none of the skill's types (SkillRequirements).</summary>
         RequirementsNotMet = 70,
@@ -121,7 +124,7 @@ namespace Pit.Sim.Units
         NoMana = 90,
         /// <summary>The skill is a toggle: it is switched on and off (SwitchToggleRequest), never used.</summary>
         IsToggle = 100,
-        /// <summary>A shot at a target in range, but a wall, a tree or another blocked cell is in the way (ShotLine).</summary>
+        /// <summary>A shot or a charge at a target in range, but a wall, a tree or another blocked cell is in the way (ShotLine).</summary>
         NoClearLine = 110,
         /// <summary>The user is stunned (Stunned): it uses nothing until the stun runs out.</summary>
         Stunned = 120,

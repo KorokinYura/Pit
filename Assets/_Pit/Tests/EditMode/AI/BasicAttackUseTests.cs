@@ -174,6 +174,23 @@ namespace Pit.Tests.AI
             Assert.That(swung, Does.Contain(Id(Slash)));
         }
 
+        /// <summary>
+        /// The charge strikes, but never from beside its target, so nobody waits for it there (Plan 06 M8): after it the hero
+        /// fights with its basic attack.
+        /// </summary>
+        [Test]
+        public void BasicAttackOff_OnlyChargeLooped_Attacks()
+        {
+            using var sim = NewSim(new ChargeContent().Add(new StunContent().Add(Content())));
+            var hero = Solo(sim, isHeldBack: true, ChargeContent.Charge);
+            sim.SpawnEnemy("rat", Arena, _far);
+
+            var swung = sim.SkillsSwung(hero, 100);
+
+            Assert.That(swung, Does.Contain(Id(ChargeContent.Charge)));
+            Assert.That(swung, Does.Contain(Id(Slash)));
+        }
+
         [Test]
         public void BasicAttackOff_TauntBesideAttack_WaitsForTheAttack()
         {

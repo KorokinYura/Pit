@@ -11,7 +11,10 @@ namespace Pit.Sim.Physics
 
     public struct ColliderLibraryEntry : IBufferElementData
     {
-        /// <summary>Cache key of a unit sphere (its radius and team); <see cref="ColliderLibraryEditor.WallKey"/> for a wall box.</summary>
+        /// <summary>
+        /// Cache key of a unit sphere (its radius, its team and whether it collides with units);
+        /// <see cref="ColliderLibraryEditor.WallKey"/> for a wall box.
+        /// </summary>
         public int Key;
         /// <summary>A wall box's size on the ground plane, its cache key with <see cref="ColliderLibraryEditor.WallKey"/>; zero for a unit sphere.</summary>
         public float2 WallSize;
@@ -20,7 +23,7 @@ namespace Pit.Sim.Physics
 
     /// <summary>
     /// Creates runtime colliders and stores them in the library so ColliderLibrarySystem can dispose them, each once.
-    /// Unit spheres are shared per radius and team, wall boxes per size.
+    /// Unit spheres are shared per radius, team and what they collide with, wall boxes per size.
     /// </summary>
     public struct ColliderLibraryEditor
     {
@@ -34,10 +37,11 @@ namespace Pit.Sim.Physics
             _entries = entries;
         }
 
-        public BlobAssetReference<Collider> GetUnitSphere(float radius, TeamKind team)
+        /// <param name="onlyWalls">The sphere of a unit on its charge, which passes through other units.</param>
+        public BlobAssetReference<Collider> GetUnitSphere(float radius, TeamKind team, bool onlyWalls = false)
         {
-            // Radius in millimeters, times 10, plus a one-digit team code.
-            int key = (int)math.round(radius * 1000f) * 10 + (int)team / 10;
+            // Radius in millimeters, times 10, plus one digit: the team's code, 2 more for a sphere that only walls stop.
+            int key = (int)math.round(radius * 1000f) * 10 + (int)team / 10 + (onlyWalls ? 2 : 0);
             for (int i = 0; i < _entries.Length; i++)
             {
                 if (_entries[i].Key == key)
@@ -47,7 +51,7 @@ namespace Pit.Sim.Physics
             }
 
             var geometry = new SphereGeometry { Center = float3.zero, Radius = radius };
-            var collider = SphereCollider.Create(geometry, default(CollisionLayers).ForUnit(team), Frictionless());
+            var collider = SphereCollider.Create(geometry, default(CollisionLayers).ForUnit(team, onlyWalls), Frictionless());
             _entries.Add(new ColliderLibraryEntry { Key = key, Collider = collider });
             return collider;
         }

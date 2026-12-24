@@ -390,6 +390,15 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id(PushContent.Shove)), "Damage 100% of physical attack", "Pushes 1 away", "Range 1", Aimed, "Cooldown 1 s");
         }
 
+        /// <summary>A charge (Plan 06 M8): that it runs comes first; its levels only reach farther.</summary>
+        [Test]
+        public void Charge_Tooltip()
+        {
+            var charge = Id(ChargeContent.Charge);
+            AssertLines(_facts.Skill(charge), "Rushes at the enemy", "Damage 100% of physical attack", "Can't do anything for 1.5 s", "Range 2 to 6", Aimed, "Costs 10 mana", "Cooldown 12 s");
+            AssertLines(_facts.NextLevel(charge, 1), "Next level:", "Range 2 to 7");
+        }
+
         /// <summary>A skill that raises a dead member (Plan 06 M7); a level's raise names its own percent alone.</summary>
         [Test]
         public void Resurrection_Tooltip()
@@ -831,6 +840,7 @@ namespace Pit.Tests.UI
             new AreaContent().Add(content);
             new TauntContent().Add(content);
             new StunContent().Add(content);
+            new ChargeContent().Add(content);
             content.Effects.Add(new EffectDefinition { Key = "steadfast_fx", DurationTicks = 100, Modifiers = { new StatModifier { Stat = StatType.Resistance, Flat = 25 } } });
             new PushContent().Add(content);
             new ReviveContent().Add(content);

@@ -114,6 +114,13 @@ namespace Pit.Tests.Performance
         private const int FewestDenseHitsBeyondOne = 235;
         private const int FewestForceWaves = 116;
         private const int FewestPushes = 1440;
+        // About half of what the first measurement counted (measurements.md, 2026-12-24).
+        private const int FewestCharges = 57;
+        private const int FewestChargeBlows = 51;
+        private const int FewestGroupCharges = 180;
+        private const int FewestGroupChargeBlows = 112;
+        // Cells on a side of the location the chargers fight in: its 192 rats stand 3.8 apart, farther than the charge's minimum.
+        private const int ChargeFieldSize = 60;
 
         // The raisers (Plan 06 M7): 20 tanks a location in groups of 8, 8 and 4 keep 2, 2 and 1 bodies lying.
         private const int BodiesPerGroup = 2;
@@ -530,6 +537,61 @@ namespace Pit.Tests.Performance
             Assert.That(run.AreaHits.Areas.Sum(), Is.GreaterThan(FewestForceWaves), "waves landed");
             Assert.That(run.Pushes.Started.Sum(), Is.GreaterThan(FewestPushes), "pushes started");
             run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// One location with as many units, wide enough that the next enemy mostly stands farther off than the charge's minimum:
+        /// warriors that run at one after another, through whoever is in between.
+        /// </summary>
+        [Test]
+        public void OneCrowdedLocation_200Units_Charges()
+        {
+            var run = new CrowdRun(1, enemiesPerLocation: 192, tanksPerLocation: 8, new int2(ChargeFieldSize, ChargeFieldSize), arms: Chargers());
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("1 crowded location with charges", run, millisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   {run.Charges.Describe()}");
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.Charges.Started.Sum(), Is.GreaterThan(FewestCharges), "charges started");
+            Assert.That(run.Charges.Landed.Sum(), Is.GreaterThan(FewestChargeBlows), "their blows landed");
+            run.AssertTanksFoughtThroughout();
+        }
+
+        /// <summary>
+        /// One walled location where a single large group charges, the most charges at a time among walls and one another: the
+        /// tick under the ceiling, then the same crowd system by system. Whether each tank fought can't be told by its experience,
+        /// as in the other crowds: a rat's is less than one point for each of the 50, so all of it goes to the first. The test
+        /// asks that every tank survived and that the group kept killing.
+        /// </summary>
+        [Test]
+        public void WalledLocation_OneGroupOf50Chargers_TickUnderCeiling()
+        {
+            var run = OneGroupOfChargers();
+
+            double millisecondsPerTick = run.Measure();
+
+            Print($"1 walled location, one group of {OneGroupMembers} chargers", run, millisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   {run.Charges.Describe()}");
+
+            var bySystem = OneGroupOfChargers();
+            var splits = new List<Dictionary<string, double>>();
+            double slowerMillisecondsPerTick = bySystem.Measure(splits);
+            var average = Sum(splits);
+            int[] slowest = bySystem.SlowestFirst.Take(SlowestTicks).ToArray();
+            var slow = Sum(slowest.Select(tick => splits[tick]));
+            Print($"by system: 1 walled location, one group of {OneGroupMembers} chargers (jobs completed after each system, so slower than a plain tick)", bySystem, slowerMillisecondsPerTick);
+            TestContext.WriteLine($"[Stress]   average ms per tick: {Split(average, MeasuredTicks)}; of it {Charging(average, MeasuredTicks)}");
+            TestContext.WriteLine($"[Stress]   average ms per slow tick (the {slowest.Length} slowest): {Split(slow, slowest.Length)}; of it {Charging(slow, slowest.Length)}");
+
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.Charges.Started.Sum(), Is.GreaterThan(FewestGroupCharges), "charges started");
+            Assert.That(run.Charges.Landed.Sum(), Is.GreaterThan(FewestGroupChargeBlows), "their blows landed");
+            foreach (var crowd in new[] { run, bySystem })
+            {
+                crowd.AssertTanksSurvived();
+                Assert.That(crowd.ExperienceGainedIn(0), Is.GreaterThan(0), "the group kept killing");
+            }
         }
 
         [Test]
@@ -2712,6 +2774,13 @@ namespace Pit.Tests.Performance
             return TimesOf(systems, msBySystem, ticks);
         }
 
+        /// <summary>The systems a charge goes through (Plan 06 M8), as <see cref="Split"/> prints them.</summary>
+        private string Charging(Dictionary<string, double> msBySystem, int ticks)
+        {
+            var systems = new[] { nameof(CharacterDecisionSystem), nameof(UnitMovementSystem), nameof(SkillExecutionSystem), nameof(ChargeSystem), nameof(SkillImpactSystem), nameof(ApplyEffectSystem) };
+            return TimesOf(systems, msBySystem, ticks);
+        }
+
         /// <summary>The systems of these names, in this order, as "name ms".</summary>
         private string TimesOf(string[] systems, Dictionary<string, double> msBySystem, int ticks)
         {
@@ -2750,6 +2819,12 @@ namespace Pit.Tests.Performance
             return new CrowdRun(1, EnemiesPerArcherLocation, OneGroupMembers, _locationSize, walled: true, arms: arms, groupSize: OneGroupMembers);
         }
 
+        /// <summary>One walled location whose tanks are all one group and loop the charge.</summary>
+        private CrowdRun OneGroupOfChargers()
+        {
+            return new CrowdRun(1, EnemiesPerArcherLocation, OneGroupMembers, _locationSize, walled: true, arms: Chargers(), groupSize: OneGroupMembers);
+        }
+
         /// <summary>The provoked walled crowd whose tanks loop the taunt, or only have it on the bar.</summary>
         private CrowdRun TauntingCrowd(bool loopsTaunt = true)
         {
@@ -2775,6 +2850,12 @@ namespace Pit.Tests.Performance
         private CrowdArms Staffs()
         {
             return new CrowdArms { Weapon = "wooden_staff", Looped = new[] { PushContent.Wave }, LoopedCooldownTicks = 20, RatMaxHp = 300 };
+        }
+
+        /// <summary>The shipped charge every 20 ticks, six times as often as shipped, at rats that die of a few blows.</summary>
+        private CrowdArms Chargers()
+        {
+            return new CrowdArms { Weapon = "iron_sword", Looped = new[] { ChargeContent.Charge }, LoopedCooldownTicks = 20, RatMaxHp = 100 };
         }
 
         /// <summary>The shipped area skills in melee; the rats survive several blows, so one hit by a first spin is there for the second.</summary>

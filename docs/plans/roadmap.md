@@ -183,7 +183,7 @@ Ideas for the final version of the game, recorded as planned rules in `docs/desi
 - Boss locations: boss keys (a new item kind from quests, crafting and drops), an instance per group per key, the run's end, auto re-entry (design: world, items).
 - Freezing a combat location that has no group in it (design: world). Also a performance gain, so it may come earlier, once locations grow.
 - A new game in the allied camp and the tutorial quest chain; a new craft objective (design: new-game-and-tutorial, quests).
-- Skills: the mage's ice spikes (projectiles and the elemental mage are built, Plan 06 M5 and M6; only the launch from a buff is missing, Plan 07), the warrior's charge with a minimum and a maximum range, a new skill field `MinRange` (design: skills).
+- Skills: the mage's ice spikes (projectiles and the elemental mage are built, Plan 06 M5 and M6; only the launch from a buff is missing, Plan 07), the warrior's charge with a minimum and a maximum range (built, Plan 06 M8) (design: skills).
 - Hub building upgrades, the tavern raising the active character limit (design: world, economy). This fills "other ways to raise the active character limit" of the second layer.
 - Tracking: the group report, the bestiary, the loot filter and the full inventory icon (design: tracking, items).
 
@@ -192,7 +192,7 @@ Ideas for the final version of the game, recorded as planned rules in `docs/desi
 Ideas mostly taken from Stoneshard (generated dungeons and weather are Yura's own), recorded as planned rules in `docs/design/`; plans and their order are not set yet.
 
 - Weapon skills: each weapon type has its own active and passive skills (design: skills). Who learns which was decided on 2026-12-20 (each class is bound to its weapon types); they come with Plans 06 and 07.
-- Control effects (stun, knockback) and more damage over time (bleeding, poison, burning) (design: combat).
+- More damage over time: bleeding and burning (Plan 07; poison, stun and knockback are built) (design: combat).
 - Block, parry and counter (the counter a warrior passive, Yura 2026-12-08), new stats (design: combat). Goes well with accuracy and dodge.
 - Backgrounds for new characters in the character editor (design: characters). Needs the editor (Plan 05).
 - Alchemy and cooking: potions and meals from ingredients, herb zones on maps (design: items). Meals share an exclusive buff group (exclusive buffs built in Plan 06 M3).

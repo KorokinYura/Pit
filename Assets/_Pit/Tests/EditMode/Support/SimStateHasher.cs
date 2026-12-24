@@ -404,6 +404,14 @@ namespace Pit.Tests.Support
                 Add(order.UseItemId.Value);
                 AddAim(sim, order.UseAim);
                 Add((int)order.UseWalk);
+                Add(order.IsWayBlocked ? 1 : 0);
+                var charge = entities.GetComponentData<Charge>(unit);
+                Add(entities.IsComponentEnabled<Charge>(unit) ? 1 : 0);
+                Add(IdOf(sim, charge.Target));
+                Add(charge.SkillId.Value);
+                Add(charge.Level);
+                Add((ulong)charge.EndTick);
+                Add(charge.IsCancelled ? 1 : 0);
             }
         }
 

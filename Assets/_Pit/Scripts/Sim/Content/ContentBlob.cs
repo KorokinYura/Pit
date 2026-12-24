@@ -370,6 +370,8 @@ namespace Pit.Sim.Content
         public float ExtraAreaRadius;
         /// <summary>Tiles each hit knocks its target back, before the target's resistance, on every level; 0: none (PushRequest).</summary>
         public float PushDistance;
+        /// <summary>Tiles a second its user runs at the target before the blow; 0: the blow starts at once (<see cref="IsCharge"/>).</summary>
+        public float ChargeSpeed;
         /// <summary>Any of these held in either hand; None: no weapon needed (SkillRequirements).</summary>
         public WeaponType Weapons;
         /// <summary>A passive's: the body armor is one of these; None: any (SkillRequirements).</summary>
@@ -385,6 +387,9 @@ namespace Pit.Sim.Content
 
         /// <summary>Its hit flies to the target as a projectile (Pit.Sim.Combat.Projectile) instead of landing at the impact.</summary>
         public bool IsShot => ProjectileSpeed > 0f;
+
+        /// <summary>Its use runs the user at the target (Pit.Sim.Combat.Charge), and the blow starts on arrival.</summary>
+        public bool IsCharge => ChargeSpeed > 0f;
 
         /// <summary><see cref="AreaRadius"/> with what a use's upgrades add (SkillBonus.AreaRadius, Swing.ExtraAreaRadius).</summary>
         public float AreaRadiusWith(float extraAreaRadius)

@@ -182,6 +182,9 @@ namespace Pit.Tests.Core
         [TestCase(typeof(RejoinArrivalSystem), typeof(EnemyDecisionSystem))]
         [TestCase(typeof(CharacterDecisionSystem), typeof(RejoinArrivalSystem))]
         [TestCase(typeof(SkillImpactSystem), typeof(SkillExecutionSystem))]
+        // A charge takes its collider in the tick it starts in; its blow without ImpactTicks lands in the one it arrives in.
+        [TestCase(typeof(ChargeSystem), typeof(SkillExecutionSystem))]
+        [TestCase(typeof(SkillImpactSystem), typeof(ChargeSystem))]
         [TestCase(typeof(EffectTickSystem), typeof(SkillImpactSystem))]
         // A projectile starts to fly in the tick it leaves; its hit joins the tick's other hits.
         [TestCase(typeof(ProjectileFlightSystem), typeof(SkillImpactSystem))]

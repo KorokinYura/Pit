@@ -53,6 +53,7 @@ namespace Pit.Sim.Content
                 entry.ExtraHits = definition.ExtraHits;
                 entry.ExtraAreaRadius = definition.ExtraAreaRadius;
                 entry.PushDistance = definition.PushDistance;
+                entry.ChargeSpeed = definition.ChargeSpeed;
                 entry.Weapons = definition.Weapons;
                 entry.Armors = definition.Armors;
                 RejectBadRequirements(definition);
@@ -100,6 +101,7 @@ namespace Pit.Sim.Content
                 RejectBadArea(definition, entry.IsBasicAttack);
                 RejectBadHits(definition, entry.IsBasicAttack);
                 RejectBadPush(definition);
+                RejectBadChargeSpeed(definition, entry.IsBasicAttack);
                 RejectBadMinRange(definition, entry.IsBasicAttack);
                 BuildLevels(ref builder, ref entry, definition, first, ids);
             }
@@ -206,6 +208,21 @@ namespace Pit.Sim.Content
             if (!float.IsFinite(distance) || distance < 0f || (distance > 0f && !canPush))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has PushDistance {distance.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle and a skill not used on enemies.");
+            }
+        }
+
+        /// <summary>
+        /// A charge speed is finite and ≥ 0, and above 0 only on an active skill with one blow at one chosen enemy that is no
+        /// toggle and nobody's basic attack: its user runs to that one, and the blow is all that comes after.
+        /// </summary>
+        private void RejectBadChargeSpeed(SkillDefinition definition, bool isBasicAttack)
+        {
+            float speed = definition.ChargeSpeed;
+            bool isOneBlow = definition.Target == SkillTarget.Enemy && definition.AreaRadius == 0f && definition.ProjectileSpeed == 0f && definition.HitCount == 1;
+            bool canCharge = isOneBlow && !definition.IsPassive && !definition.IsToggle && !isBasicAttack;
+            if (!float.IsFinite(speed) || speed < 0f || (speed > 0f && !canCharge))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Skill '{definition.Key}' has ChargeSpeed {speed.ToString(CultureInfo.InvariantCulture)}; it must be finite and ≥ 0, and 0 on a passive skill, a toggle, a basic attack, a skill with an AreaRadius, a ProjectileSpeed or a HitCount above 1 and a skill whose Target is not Enemy.");
             }
         }
 
@@ -547,7 +564,8 @@ namespace Pit.Sim.Content
         /// attack (a character can always swing, and it keeps one level), an item's (M5: the bow that names it is in hand), a
         /// consumable's use skill (a potion works in any hands; its values are its level 1) and an enemy's basic attack and
         /// skills (enemies hold nothing, count as level 1 and have no mana). Of them only a consumable's may raise a dead member
-        /// (M7): a basic attack is a blow, and an enemy has no group. An unknown key is left to the reference checks.
+        /// (M7): a basic attack is a blow, and an enemy has no group. None is a charge (M8): an enemy has no Charge, and a
+        /// consumable's use is instant. An unknown key is left to the reference checks.
         /// </summary>
         public void RejectBadFixedSkills(ContentDefinitions definitions)
         {
@@ -606,13 +624,19 @@ namespace Pit.Sim.Content
         /// <summary>
         /// Only an active skill used on enemies that is no toggle and nobody's basic attack is upgraded: with extra hits only one
         /// that has a time between them, and with every upgrade it has it lands at most MaxHitCount; with extra area only one
-        /// used on one enemy, since the size of an area from the user is the skill's Range.
+        /// used on one enemy, since the size of an area from the user is the skill's Range. A charge ends in one blow at one enemy,
+        /// so nothing upgrades it.
         /// </summary>
         private void RejectBadUpgradedSkill(SkillDefinition upgrade, SkillDefinition upgraded, List<SkillDefinition> skills, KnownIds ids)
         {
             if (!upgraded.IsUsedOnEnemies || upgraded.IsPassive || upgraded.IsToggle || ids.BasicAttacks.Contains(new ContentId(upgraded.Key)))
             {
                 throw new ArgumentOutOfRangeException(nameof(upgrade), $"Skill '{upgrade.Key}' upgrades '{upgraded.Key}'; only an active skill used on enemies that is no toggle and nobody's basic attack has upgrades.");
+            }
+
+            if (upgraded.ChargeSpeed > 0f)
+            {
+                throw new ArgumentOutOfRangeException(nameof(upgrade), $"Skill '{upgrade.Key}' upgrades '{upgraded.Key}', a charge (ChargeSpeed above 0), which strikes one enemy once.");
             }
 
             if (upgrade.ExtraHits > 0 && upgraded.HitIntervalTicks < 1)
@@ -704,6 +728,11 @@ namespace Pit.Sim.Content
             if (skill != null && skill.IsToggle)
             {
                 throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it can't be a toggle.");
+            }
+
+            if (skill != null && skill.ChargeSpeed > 0f)
+            {
+                throw new ArgumentOutOfRangeException(nameof(skills), $"Skill '{skill.Key}' is {use}, so it can't charge: it has ChargeSpeed {skill.ChargeSpeed.ToString(CultureInfo.InvariantCulture)}.");
             }
 
             if (skill != null && skill.Target == SkillTarget.FallenAlly && !canRevive)

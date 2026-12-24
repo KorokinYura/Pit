@@ -151,15 +151,24 @@ namespace Pit.Sim.Combat
 
         /// <summary>
         /// How far a skill used at <paramref name="level"/> (SkillLevels.LevelOfUse, Swing.Level; 1 for an enemy and a basic
-        /// attack) reaches in this user's hands: from its MinRange to the level's Range, and for a shot the user's ShotRange
-        /// (tenths of a tile) on top and a clear line.
+        /// attack) reaches in this user's hands: from its MinRange to the level's Range, for a shot with the user's ShotRange
+        /// (tenths of a tile) on top and a clear line, and for a charge with a clear way for its body.
         /// </summary>
         public SkillReach ReachOf(ref SkillBlob skill, int level, in StatBlock userStats)
         {
-            float range = skill.AtLevel(level).Range;
-            return skill.IsShot
-                ? new SkillReach(range + (userStats.ShotRange / 10f), needsLine: true, skill.MinRange)
-                : new SkillReach(range, needsLine: false, skill.MinRange);
+            float range = skill.AtLevel(level).Range + (skill.IsShot ? userStats.ShotRange / 10f : 0f);
+            return new SkillReach(range, skill.MinRange, needsLine: skill.IsShot || skill.IsCharge, isBodyWide: skill.IsCharge);
+        }
+
+        /// <summary>
+        /// Ticks until a charge gives up: twice those its way takes as the target stands at the start, and at least 2.
+        /// </summary>
+        /// <param name="distance">From the user's edge to the target's.</param>
+        /// <param name="chargeSpeed">Tiles a second, above 0.</param>
+        /// <param name="deltaTime">The length of a tick, in seconds.</param>
+        public int CalculateChargeTicks(float distance, float chargeSpeed, float deltaTime)
+        {
+            return math.max(2, 2 * (int)math.ceil(distance / (chargeSpeed * deltaTime)));
         }
 
         /// <summary>

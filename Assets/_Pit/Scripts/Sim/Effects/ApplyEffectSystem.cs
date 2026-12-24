@@ -22,9 +22,9 @@ namespace Pit.Sim.Effects
     /// the unit (a refresh of the same effect: its source, time, level and power become the request's; a refresh at the same
     /// power keeps its modifiers untouched), and a request without a rival adds the effect and its modifiers. Either marks
     /// the stats dirty when modifiers changed. A stun (EffectBlob.IsStun) lands without a roll and whatever its level: it
-    /// replaces the one held, with the longer of the two times left; it enables the target's Stunned and ends its swing,
-    /// whose cooldown and mana stay spent. None lands on an enemy that is EnemyBlob.IsControlImmune. Requests are handled in
-    /// a stable order (see OrderRequests) so rolls are deterministic, and destroyed.
+    /// replaces the one held, with the longer of the two times left; it enables the target's Stunned and breaks off its swing
+    /// or charge (ActionBreaker), whose cooldown and mana stay spent. None lands on an enemy that is EnemyBlob.IsControlImmune.
+    /// Requests are handled in a stable order (see OrderRequests) so rolls are deterministic, and destroyed.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup), OrderFirst = true)]
     public partial struct ApplyEffectSystem : ISystem
@@ -60,7 +60,7 @@ namespace Pit.Sim.Effects
             var dirty = SystemAPI.GetComponentLookup<StatsDirty>();
             var immunity = new ControlImmunity(SystemAPI.GetComponentLookup<EnemyUnit>(true));
             var stunned = SystemAPI.GetComponentLookup<Stunned>();
-            var swings = SystemAPI.GetComponentLookup<Swing>();
+            var actions = new ActionBreaker(SystemAPI.GetComponentLookup<Swing>(), SystemAPI.GetComponentLookup<Charge>());
 
             var requests = OrderRequests(SystemAPI.GetComponentLookup<PersistentId>(true));
             for (int i = 0; i < requests.Length; i++)
@@ -115,7 +115,7 @@ namespace Pit.Sim.Effects
                 if (effect.IsStun)
                 {
                     stunned.SetComponentEnabled(target, true);
-                    swings.SetComponentEnabled(target, false);
+                    actions.Break(target);
                 }
 
                 var activeEffects = effects[target];

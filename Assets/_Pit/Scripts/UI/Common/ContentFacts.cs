@@ -534,14 +534,14 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// What a level gives, a line each: a shot's words (SkillAsset.ShotText), whom an area hits, damage (with how many hits
+        /// What a level gives, a line each: a charge's run, a shot's words (SkillAsset.ShotText), whom an area hits, damage (with how many hits
         /// deal it), how far it pushes, heal, mana restore, resurrection, effect (at the level's strength), reach, that it is aimed
         /// by hand, then for a toggle how it works and what it drains, else what a use costs and its cooldown, then a passive's
         /// modifiers.
         /// </summary>
         /// <param name="isUse">A consumable's use: no damage, and no reach but of one that raises the dead.</param>
         /// <param name="isWhole">
-        /// With what no level changes: a shot's words, an area, several hits without damage, a push, that it is aimed, that a
+        /// With what no level changes: a charge's run, a shot's words, an area, several hits without damage, a push, that it is aimed, that a
         /// toggle stays on, and an effect's duration and chance. False for a next level's lines.
         /// </param>
         /// <param name="costColor">The markup that colors what a use costs; empty for the text's own color.</param>
@@ -551,6 +551,11 @@ namespace Pit.UI.Common
         {
             ref var level = ref skill.AtLevel(levelNumber);
             int hits = skill.HitCount + bonus.Hits;
+            if (isWhole && !isUse && skill.IsCharge)
+            {
+                NewLine().Append("Rushes at the enemy");
+            }
+
             string shotWords = isWhole && !isUse && skill.IsShot ? _assets.ShotText(skill.Id) : string.Empty;
             if (shotWords.Length > 0)
             {

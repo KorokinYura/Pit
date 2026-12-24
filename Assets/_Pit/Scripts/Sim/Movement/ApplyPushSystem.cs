@@ -14,9 +14,10 @@ namespace Pit.Sim.Movement
     /// <summary>
     /// Starts requested knockbacks on living targets: the distance is what the target's Resistance leaves of it
     /// (EffectRules.ShortenedDistance), flown from the next tick on (MovementRules.CalculatePush, UnitMovementSystem). A push
-    /// ends the target's swing, whose cooldown and mana stay spent, and replaces the rest of an earlier one. None starts with
-    /// nothing left of its distance, nor on an enemy that is EnemyBlob.IsControlImmune: such a target keeps its swing. Requests
-    /// are handled in a stable order (see OrderRequests), so the last of a tick wins the same way every time, and destroyed.
+    /// breaks off the target's swing or charge (ActionBreaker), whose cooldown and mana stay spent, and replaces the rest of an
+    /// earlier push. None starts with nothing left of its distance, nor on an enemy that is EnemyBlob.IsControlImmune: such a
+    /// target keeps its swing. Requests are handled in a stable order (see OrderRequests), so the last of a tick wins the same
+    /// way every time, and destroyed.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup))]
     [UpdateAfter(typeof(ApplyEffectSystem))]
@@ -49,7 +50,7 @@ namespace Pit.Sim.Movement
             var finalStats = SystemAPI.GetComponentLookup<FinalStats>(true);
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
             var pushes = SystemAPI.GetComponentLookup<Push>();
-            var swings = SystemAPI.GetComponentLookup<Swing>();
+            var actions = new ActionBreaker(SystemAPI.GetComponentLookup<Swing>(), SystemAPI.GetComponentLookup<Charge>());
 
             var requests = OrderRequests(SystemAPI.GetComponentLookup<PersistentId>(true));
             for (int i = 0; i < requests.Length; i++)
@@ -69,7 +70,7 @@ namespace Pit.Sim.Movement
 
                 pushes[target] = movement.CalculatePush(request.Direction, distance, tick, deltaTime);
                 pushes.SetComponentEnabled(target, true);
-                swings.SetComponentEnabled(target, false);
+                actions.Break(target);
             }
 
             requests.Dispose();

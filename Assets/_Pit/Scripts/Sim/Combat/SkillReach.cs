@@ -11,22 +11,32 @@ namespace Pit.Sim.Combat
     {
         /// <summary>The farthest edge distance to the target.</summary>
         public readonly float Range;
-        /// <summary>The skill flies, so no wall may stand between the two.</summary>
-        public readonly bool NeedsLine;
         /// <summary>The nearest edge distance to the target a use may start from; 0: none.</summary>
         public readonly float MinRange;
+        /// <summary>The skill flies, or its user runs, so no wall may stand between the two.</summary>
+        public readonly bool NeedsLine;
+        /// <summary>With <see cref="NeedsLine"/>: the user's whole body needs the way, not a shot alone.</summary>
+        public readonly bool IsBodyWide;
 
-        public SkillReach(float range, bool needsLine, float minRange = 0f)
+        /// <summary>Every field, none by default: whoever makes one reach out of another can't lose one.</summary>
+        public SkillReach(float range, float minRange, bool needsLine, bool isBodyWide)
         {
             Range = range;
-            NeedsLine = needsLine;
             MinRange = minRange;
+            NeedsLine = needsLine;
+            IsBodyWide = isBodyWide;
         }
 
-        /// <summary>The same range counted from the user's center, as it is for a skill used at a point, which has no MinRange.</summary>
+        /// <summary>The same range counted from the user's center, as it is for a skill used at a point.</summary>
         public SkillReach FromCenterOf(in UnitBody user)
         {
-            return new SkillReach(Range - user.Radius, NeedsLine);
+            return new SkillReach(Range - user.Radius, MinRange, NeedsLine, IsBodyWide);
+        }
+
+        /// <summary>What two skills can both be used from: the shorter range, the longer minimum, and every line either needs.</summary>
+        public SkillReach With(in SkillReach other)
+        {
+            return new SkillReach(math.min(Range, other.Range), math.max(MinRange, other.MinRange), NeedsLine || other.NeedsLine, IsBodyWide || other.IsBodyWide);
         }
 
         /// <summary>
@@ -54,12 +64,12 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// The user can use the skill on the target from where it stands. The line costs a ray, so it is asked for only for a
-        /// shot that is in range.
+        /// The user can use the skill on the target from where it stands. The line costs a ray, or a sweep of the user's body, so it
+        /// is asked for only in range.
         /// </summary>
         public bool Covers(in UnitBody user, in UnitBody target, in ShotLine line)
         {
-            return IsInRange(user, target) && !IsTooClose(user, target) && (!NeedsLine || line.IsClear(user.Position, target.Position));
+            return IsInRange(user, target) && !IsTooClose(user, target) && (!NeedsLine || IsLineClear(user, target, line));
         }
 
         /// <summary>
@@ -70,6 +80,11 @@ namespace Pit.Sim.Combat
         public float StopDistanceTo(in UnitBody user, in UnitBody target)
         {
             return (IsInRange(user, target) ? 0f : Range) + target.Radius;
+        }
+
+        private bool IsLineClear(in UnitBody user, in UnitBody target, in ShotLine line)
+        {
+            return IsBodyWide ? line.IsWayClear(user, target) : line.IsClear(user.Position, target.Position);
         }
     }
 }

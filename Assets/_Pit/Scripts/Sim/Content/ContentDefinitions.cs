@@ -194,6 +194,12 @@ namespace Pit.Sim.Content
         /// </summary>
         public float PushDistance;
         /// <summary>
+        /// Tiles a second the user runs straight at the target before the blow, on every level; 0: no charge. Finite and ≥ 0;
+        /// above 0 only on an active skill with one blow at one chosen enemy (no AreaRadius, no ProjectileSpeed, a HitCount of 1)
+        /// that is no toggle and nobody's basic attack. Never a consumable's use skill or an enemy's, and nothing upgrades it.
+        /// </summary>
+        public float ChargeSpeed;
+        /// <summary>
         /// The weapon types of which the user must hold one, in either hand (SkillRequirements); None: no weapon needed.
         /// Never on a basic attack, a consumable's use skill, an enemy's skill or a passive that changes slots.
         /// </summary>

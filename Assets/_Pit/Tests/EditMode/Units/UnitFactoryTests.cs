@@ -84,7 +84,8 @@ namespace Pit.Tests.Units
                 commands.Playback(entities);
                 commands.Dispose();
 
-                AssertTypes(entities, character, UnitTypes().Concat(new[] { typeof(ManualOrder), typeof(DroppedTarget), typeof(Mana), typeof(HealthRegen) }));
+                AssertTypes(entities, character, UnitTypes().Concat(new[] { typeof(ManualOrder), typeof(DroppedTarget), typeof(Mana), typeof(HealthRegen), typeof(Charge) }));
+                Assert.That(entities.IsComponentEnabled<Charge>(character), Is.False);
                 Assert.That(entities.GetComponentData<Mana>(character), Is.EqualTo(new Mana { Current = 30 }), "full");
                 Assert.That(entities.GetComponentData<HealthRegen>(character).Fraction, Is.EqualTo(0));
                 Assert.That(entities.GetComponentData<ManualOrder>(character), Is.EqualTo(new ManualOrder()));
@@ -97,9 +98,9 @@ namespace Pit.Tests.Units
             }
         }
 
-        /// <summary>The team decides who has mana and regenerates, not the maximum it is given.</summary>
+        /// <summary>The team decides who has mana, regenerates and charges, not the maximum it is given.</summary>
         [Test]
-        public void Enemy_HasNoMana()
+        public void Enemy_HasNoManaNorCharge()
         {
             using var world = new World("UnitFactory");
             var entities = world.EntityManager;
@@ -114,6 +115,7 @@ namespace Pit.Tests.Units
 
                 Assert.That(entities.HasComponent<Mana>(enemy), Is.False);
                 Assert.That(entities.HasComponent<HealthRegen>(enemy), Is.False);
+                Assert.That(entities.HasComponent<Charge>(enemy), Is.False, "no enemy charges");
             }
             finally
             {

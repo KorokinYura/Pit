@@ -152,6 +152,127 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
+        /// A tree stands in the way, and the walk around it brings the character nearer than the minimum before the way is free:
+        /// what stopped the use was the tree, and the words say so. A shot with a minimum has its own.
+        /// </summary>
+        [TestCase(ChargeContent.Charge, "No clear way.")]
+        [TestCase(ShootContent.Shoot, "No clear shot.")]
+        public void ByHand_WayBlocked_WalkEndsTooClose_NamesTheWay(string skill, string words)
+        {
+            var content = BlockedContent();
+            content.Skills.Find(definition => definition.Key == skill).MinRange = 2f;
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, skill);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(4.7f, 1.5f));
+            sim.Tick();
+
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick();
+            Assert.That((IsWaiting(sim, hero), sim.EntityManager.IsComponentEnabled<MoveIntent>(hero)), Is.EqualTo((true, true)), "precondition: it walks to clear the way");
+            for (int tick = 0; tick < 40 && IsWaiting(sim, hero); tick++)
+            {
+                sim.Tick();
+            }
+
+            AssertRefused(sim, hero, words);
+            AssertNotCharged(sim, hero, skill);
+            Assert.That(math.distance(sim.LocalPosition(hero), sim.LocalPosition(rat)) - 0.6f, Is.InRange(1.6f, 2f), "precondition: just inside the minimum");
+        }
+
+        /// <summary>The walk cleared the way, and only then did the enemy come too near: that is all the words say.</summary>
+        [Test]
+        public void ByHand_WayCleared_ThenTooClose_SaysTooClose()
+        {
+            using var sim = HandUseWorld(BlockedContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, ChargeContent.Charge);
+            var rat = sim.SpawnEnemy("rat", "arena", _behindTree);
+            sim.Tick();
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick();
+            Assert.That(OrderOf(sim, hero).IsWayBlocked, Is.True, "precondition: the tree");
+
+            // Out in the open and out of range, then beside it.
+            sim.Teleport(rat, new float2(1.5f, 9.5f));
+            sim.Tick();
+            Assert.That((IsWaiting(sim, hero), OrderOf(sim, hero).IsWayBlocked), Is.EqualTo((true, false)), "precondition: it walks after it");
+            sim.Teleport(rat, sim.LocalPosition(hero) + new float2(0f, 1.6f));
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Too close.");
+        }
+
+        /// <summary>An order after the use took the walk away: nothing clears the way.</summary>
+        [Test]
+        public void ByHand_ChargeBlocked_WalkForbidden_NoClearWay()
+        {
+            var content = BlockedContent();
+            content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = SwingTicks;
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, ChargeContent.Charge);
+            var rat = sim.SpawnEnemy("rat", "arena", _behindTree);
+            var other = sim.SpawnEnemy("rat", "arena", _inTheOpen);
+            uint free = StartSwing(sim, hero);
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.OrderManualAttack(hero, other);
+
+            TickUntil(sim, free);
+
+            AssertRefused(sim, hero, "No clear way.");
+            AssertNotCharged(sim, hero, ChargeContent.Charge);
+        }
+
+        /// <summary>In range, but behind a wall no path leads around.</summary>
+        [Test]
+        public void ByHand_ChargeBlocked_NoPath_NoClearWay()
+        {
+            var content = BlockedContent();
+            var blocked = content.Locations.Find(location => location.Key == "arena").BlockedCells;
+            blocked.Clear();
+            for (int y = 0; y < 10; y++)
+            {
+                blocked.Add(new int2(3, y));
+            }
+
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, ChargeContent.Charge);
+            var rat = sim.SpawnEnemy("rat", "arena", _behindTree);
+            sim.Tick();
+
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick();
+
+            AssertRefused(sim, hero, "No clear way.");
+            AssertNotCharged(sim, hero, ChargeContent.Charge);
+        }
+
+        /// <summary>Out of range nothing is known of the way yet, so it says what any skill does when nobody can get there.</summary>
+        [Test]
+        public void ByHand_ChargeOutOfRange_NoPath_NoWayThere()
+        {
+            var content = BlockedContent();
+            var blocked = content.Locations.Find(location => location.Key == "arena").BlockedCells;
+            for (int y = 0; y < 10; y++)
+            {
+                blocked.Add(new int2(7, y));
+            }
+
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, ChargeContent.Charge);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(9.5f, 1.5f));
+            sim.Tick();
+
+            Click(sim, hero, Slot, UnitAim(rat));
+            sim.Tick();
+
+            AssertRefused(sim, hero, "No way there.");
+        }
+
+        /// <summary>
         /// Past the range of the level it knows the character walks up as for any skill, to that range, and uses it as soon as it
         /// reaches, far from the minimum.
         /// </summary>
@@ -1980,6 +2101,15 @@ namespace Pit.Tests.AI
             return content;
         }
 
+        /// <summary>
+        /// The content with the charge and <see cref="ShootContent.Shoot"/>, and a tree on the line from the entry to
+        /// <see cref="_behindTree"/>.
+        /// </summary>
+        private ContentDefinitions BlockedContent()
+        {
+            return new ChargeContent().Add(new StunContent().Add(ShotContent()));
+        }
+
         /// <summary>The content and the area skills, of which <see cref="AreaContent.Spin"/> strikes all around its user.</summary>
         private ContentDefinitions AroundContent()
         {
@@ -2277,6 +2407,14 @@ namespace Pit.Tests.AI
         private void AssertNotUsed(SimTestWorld sim, Entity character, string skillKey)
         {
             Assert.That(SwingOf(sim, character).SkillId, Is.Not.EqualTo(new ContentId(skillKey)), $"{skillKey} used");
+        }
+
+        /// <summary>Neither its run nor its blow has started, and nothing is spent.</summary>
+        private void AssertNotCharged(SimTestWorld sim, Entity character, string skillKey)
+        {
+            AssertNotUsed(sim, character, skillKey);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Charge>(character), Is.False);
+            Assert.That(new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(character)).IsReady(new ContentId(skillKey), sim.CurrentTick), Is.True, "no cooldown");
         }
 
         private void AssertRefused(SimTestWorld sim, Entity character, string reason)

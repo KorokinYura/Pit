@@ -159,10 +159,10 @@ namespace Pit.Sim.Combat
         /// (<paramref name="aim"/>, already within reach) it needs nobody: NoClearLine for a shot whose line there is blocked, else
         /// Used, and <paramref name="targets"/> stays empty. On a target: InvalidTarget for a cone without a living enemy here to
         /// point at, then CollectTargets, then TooClose for a target nearer than the skill's MinRange, then NoClearLine for a shot
-        /// whose line to its target is blocked, then StrongerEffectActive when the use at <paramref name="level"/> is a buff and
-        /// nothing more (ExclusiveEffects.IsBuffOnly) and none of its targets would take it, each holding a higher level of its
-        /// effect or of the effect's group. Used when at least one would: the others keep theirs (ApplyEffectSystem drops
-        /// theirs).
+        /// whose line to its target is blocked or a charge whose body doesn't fit through to it, then StrongerEffectActive when
+        /// the use at <paramref name="level"/> is a buff and nothing more (ExclusiveEffects.IsBuffOnly) and none of its targets
+        /// would take it, each holding a higher level of its effect or of the effect's group. Used when at least one would: the
+        /// others keep theirs (ApplyEffectSystem drops theirs).
         /// </summary>
         public SkillUseResult CollectStartTargets(Entity user, Entity chosenTarget, in SkillAim aim, ref SkillBlob skill, int level, BlobAssetReference<ContentBlob> content, in CombatRules rules, in ShotLine line, UnitSensor sensor, ref NativeList<Entity> targets)
         {
@@ -476,6 +476,12 @@ namespace Pit.Sim.Combat
         public int LocationOf(Entity unit)
         {
             return _entities.GetSharedComponent<LocationId>(unit).Index;
+        }
+
+        /// <summary>From edge to edge, as every range counts.</summary>
+        public float EdgeDistanceBetween(Entity unit, Entity other)
+        {
+            return Body(unit).EdgeDistanceTo(Body(other));
         }
 
         private UnitBody Body(Entity unit)

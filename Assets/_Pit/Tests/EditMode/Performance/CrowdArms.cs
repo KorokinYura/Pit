@@ -51,6 +51,9 @@ namespace Pit.Tests.Performance
         /// <summary>The tanks loop the shipped force wave.</summary>
         public bool IsPushing => Looped.Contains(PushContent.Wave);
 
+        /// <summary>The tanks loop the shipped charge.</summary>
+        public bool IsCharging => Looped.Contains(ChargeContent.Charge);
+
         /// <summary>Every shipped skill the crowd's content needs.</summary>
         public IEnumerable<string> Skills => Looped.Concat(LoopedByEverySecond).Concat(Upgrades);
     }
