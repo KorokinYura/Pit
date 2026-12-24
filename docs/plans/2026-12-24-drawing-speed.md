@@ -109,6 +109,8 @@ The batchmode editor draws without a render thread (`kGfxThreadingModeNonThreade
 
 Starts after Plan 06 M8 (it changes `UnitView`, `UnitViews`, `UnitViewFactory`) and Living world M2 (it changes the ground and the grass) are merged. Detailed then, with Task 2's numbers, after asking Yura.
 
+Task 2 met the 12 ms aim in the built game (the brawl's tick frames 7.45 and 7.35 ms on average, 15.79 and 16.03 in the harness; `measurements.md`, the drawing worst case); Yura decides which tasks of M2 and M3 remain.
+
 Before its first measurement `WallDenseFieldTests` gives its walk orders by tick, not every 120 frames (`OrderFrames`): faster frames now bring more orders per tick, which hides part of a drawing gain.
 
 ### Task 4: The unit layers drawn merged
