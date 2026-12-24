@@ -142,9 +142,6 @@ namespace Pit.Tests.Support
                 var attacker = sim.EntityManager.GetComponentData<LastAttacker>(enemy);
                 Add(IdOf(sim, attacker.Unit));
                 Add((ulong)attacker.Tick);
-                var roundWater = sim.EntityManager.GetComponentData<RoundWaterTarget>(enemy);
-                Add(IdOf(sim, roundWater.Unit));
-                Add((ulong)roundWater.Tick);
             }
 
             AddProjectiles(sim);
@@ -397,6 +394,10 @@ namespace Pit.Tests.Support
             AddPosition(swing.Direction);
             Add(swing.HitsLeft);
             Add((ulong)math.asuint(swing.ExtraAreaRadius));
+            var chased = entities.GetComponentData<ChasedTarget>(unit);
+            Add(IdOf(sim, chased.Unit));
+            Add((ulong)math.asuint(chased.WalkLeft));
+            Add((ulong)chased.RememberedTick);
 
             if (entities.HasComponent<ManualOrder>(unit))
             {

@@ -13,10 +13,17 @@ namespace Pit.Sim.AI
         /// </summary>
         public int RetaliationTicks;
         /// <summary>
-        /// An enemy keeps after a target it would lose, for this many ticks since it last held that one with deep water on the
-        /// straight line between them (RoundWaterTarget), so that it gets round the water; at least 1.
+        /// A unit remembers whom it goes after (ChasedTarget) while its way there is longer than the straight line by more than this
+        /// percent; at least 1.
         /// </summary>
-        public int WaterChaseTicks;
+        public int DetourPercent;
+        /// <summary>How much farther than that way it follows a remembered target, in percent of the way; at least 0.</summary>
+        public int ChaseRoomPercent;
+        /// <summary>
+        /// What a unit that others block pays of the step it could walk, in percent, from 1 to 100: so waiting in a crowd costs little,
+        /// and the chase of one blocked for good still ends.
+        /// </summary>
+        public int BlockedStepPercent;
         /// <summary>A new character's SearchRadius (edge distance).</summary>
         public float DefaultSearchRadius;
         /// <summary>

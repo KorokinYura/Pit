@@ -99,7 +99,6 @@ namespace Pit.Sim.Units
                 ComponentType.ReadWrite<SkillCooldown>(),
                 ComponentType.ReadWrite<EnemyTarget>(),
                 ComponentType.ReadWrite<LastAttacker>(),
-                ComponentType.ReadWrite<RoundWaterTarget>(),
             };
             // StatsDirty is added enabled, so the first tick recalculates FinalStats.
             _commands.AddComponent(unit, new ComponentTypeSet(enemyTypes));
@@ -162,6 +161,7 @@ namespace Pit.Sim.Units
                 ComponentType.ReadWrite<Swing>(),
                 ComponentType.ReadWrite<Stunned>(),
                 ComponentType.ReadWrite<Push>(),
+                ComponentType.ReadWrite<ChasedTarget>(),
             };
         }
     }

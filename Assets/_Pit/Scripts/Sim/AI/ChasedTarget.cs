@@ -1,0 +1,19 @@
+using Unity.Entities;
+
+namespace Pit.Sim.AI
+{
+    /// <summary>
+    /// The target a unit goes round something after, and how much farther it follows that one once the ordinary rules hold nobody.
+    /// Only ChaseMemory reads and writes it. The target may have died, left the location or been destroyed since. Not saved: a
+    /// loaded unit has set out after nobody yet.
+    /// </summary>
+    public struct ChasedTarget : IComponentData
+    {
+        /// <summary>Entity.Null while there is none.</summary>
+        public Entity Unit;
+        /// <summary>World units the unit may still walk after it while only this holds it; 0 once it has given up.</summary>
+        public float WalkLeft;
+        /// <summary>The last tick the ordinary rules held the target with a long way to it: a fall since then ends the chase.</summary>
+        public uint RememberedTick;
+    }
+}

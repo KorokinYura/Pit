@@ -134,8 +134,14 @@ namespace Pit.Authoring
         [Tooltip("An enemy that was hit goes for its attacker from any distance, while no character it can reach is in its aggro range, and walks home once nobody has hit it for this many ticks.")]
         public int RetaliationTicks = 50;
         [Min(1)]
-        [Tooltip("An enemy whose target stands across deep water keeps after it for this many ticks since it last saw it, was last hit by it or taunted with the water between them, even out of its aggro range, so that it gets round the water. Enough for the longest way round to a bridge or a ford at BaseMoveSpeed, with room for a pack jammed there; whoever walks off is given up on after it.")]
-        public int WaterChaseTicks = 220;
+        [Tooltip("An enemy remembers whom it goes after while its way there is longer than the straight line by more than this percent: round a grove, a fence or water. A lone tree should stay below it.")]
+        public int DetourPercent = 25;
+        [Min(0)]
+        [Tooltip("An enemy that remembers its target follows it for as long as that way was and this percent of it more, though it no longer sees it: room for a crowd in a narrow place. Whoever walks off is given up on after it.")]
+        public int ChaseRoomPercent = 25;
+        [Range(1, 100)]
+        [Tooltip("An enemy that follows a remembered target pays for the way it really walks. One that others block pays this percent of the step it could walk, so waiting in a crowd costs little and a chase blocked for good still ends.")]
+        public int BlockedStepPercent = 25;
         [Min(0f)]
         [Tooltip("A new character's autobattle search distance: how far from its body (edge distance) it looks for enemies and loot.")]
         public float DefaultSearchRadius = 12f;
@@ -330,7 +336,8 @@ namespace Pit.Authoring
 
         /// <summary>
         /// Throws ArgumentException unless 0 &lt; MinSearchRadius ≤ DefaultSearchRadius ≤ MaxSearchRadius and
-        /// RegroupStopDistance ≤ RegroupDistance and UnreachableRetryTicks ≥ 1, RetaliationTicks ≥ 1 and WaterChaseTicks ≥ 1.
+        /// RegroupStopDistance ≤ RegroupDistance, UnreachableRetryTicks ≥ 1, RetaliationTicks ≥ 1, DetourPercent ≥ 1,
+        /// ChaseRoomPercent ≥ 0 and 1 ≤ BlockedStepPercent ≤ 100.
         /// </summary>
         public DecisionRules CreateDecisionRules()
         {
@@ -354,16 +361,28 @@ namespace Pit.Authoring
                 throw new ArgumentException($"SimConfigAuthoring needs RetaliationTicks ({RetaliationTicks}) >= 1.");
             }
 
-            if (WaterChaseTicks < 1)
+            if (DetourPercent < 1)
             {
-                throw new ArgumentException($"SimConfigAuthoring needs WaterChaseTicks ({WaterChaseTicks}) >= 1.");
+                throw new ArgumentException($"SimConfigAuthoring needs DetourPercent ({DetourPercent}) >= 1.");
+            }
+
+            if (ChaseRoomPercent < 0)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs ChaseRoomPercent ({ChaseRoomPercent}) >= 0.");
+            }
+
+            if (BlockedStepPercent < 1 || BlockedStepPercent > 100)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs 1 <= BlockedStepPercent ({BlockedStepPercent}) <= 100.");
             }
 
             return new DecisionRules
             {
                 ReturnHomeDistance = ReturnHomeDistance,
                 RetaliationTicks = RetaliationTicks,
-                WaterChaseTicks = WaterChaseTicks,
+                DetourPercent = DetourPercent,
+                ChaseRoomPercent = ChaseRoomPercent,
+                BlockedStepPercent = BlockedStepPercent,
                 DefaultSearchRadius = DefaultSearchRadius,
                 MinSearchRadius = MinSearchRadius,
                 MaxSearchRadius = MaxSearchRadius,
