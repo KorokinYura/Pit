@@ -36,7 +36,7 @@
 2. **A limit on the way a character walks round?** Recommended: none. Past a limit it would set out and turn back again and again, which is the fault this plan ends; a limit would have to stop it from choosing such a target at all. Task 3 gives the longest ways.
 3. **An enemy that was shot comes on past `RetaliationTicks`** while it goes round something. Today only water does that; Yura's rule there says "for now".
 4. **The charge's words** (Task 4).
-5. **Shooting from the shore** (the last section).
+5. **Bandit archers that step to the shore to shoot** (the last section): part of the next plan.
 
 ## Not in this plan
 
@@ -182,12 +182,15 @@ Starting values: `DetourPercent` 25, `ChaseRoomPercent` 25. Task 3 measures and 
 - [ ] **Step 2: write it** in `ManualOrders.TryHandUse`: `IsStartRefused` gets "the way is blocked" also for a start that is `TooClose` without a clear line. The swing start (`SkillHits`) and autobattle keep their order of checks, so they cast no ray more.
 - [ ] **Step 3: docs,** green (`HandUseTests|ChargeTests|SkillExecutionTests`), format, commit.
 
-## Asked with this plan: by hand, shoot from the shore
+## Next, on its own branch: whoever can reach the enemy from this shore shoots from it
 
-**Today:** an attack order, and a skill used by hand on a named unit, follow the path to the unit and stop at the first place on it from which the reach and a clear line hold. The path leads to the bridge, not to the shore opposite the enemy. So an archer walks on, often most of the way round, though a few steps to its own shore would do; a healer does the same for a member of the group. Only a use at a *place* on or across deep water picks the nearest cell that reaches it (`ManualOrders.TryFindStand`).
+**[Yura, 2026-12-24]** Ideally, whoever can reach the enemy from its own shore shoots without going round. **[builder]** This is read as one general rule: for an attack order, a skill used by hand on a named unit and a character on autobattle, whatever stands between, water or a fence, a heal for a named ally too. Whoever needs to stand next to its target, and the charge, go round as before.
 
-**Should the chase rule do this? No.** It says whom a unit keeps after, not where it stands. Nothing of it is in Tasks 1 to 4; the roadmap's entry stays, and a yes gets a small plan of its own.
+**Today:** whoever has the target in reach with a clear line shoots from where it stands. Otherwise it follows the path to the target and stops at the first place on it from which reach and line hold. That path leads to the bridge, not to the shore opposite. So an archer a few steps short of its reach walks on, often most of the way round. Only a use at a *place* on or across deep water picks the nearest cell that reaches it (`ManualOrders.TryFindStand`).
 
-**The question for Yura:** "You order an archer to attack an enemy across the water. Today it walks toward the bridge and shoots once it can. Should it go to the nearest place it can shoot from? The same behind a fence, and for a healer and a named ally. Melee and autobattle would still go round." Recommended: yes.
+**Two questions, kept apart:** *whom* a unit keeps after is the chase rule of this plan, *where* it stands to use its skill is the next one. Tasks 1 to 4 build nothing of the second and leave its place free: `ChaseMemory` only names a target, and the walk toward it is set in one place in each decision system. The next plan has one thing to settle here: while a unit walks to a stand, its path leads there and says nothing about the way to the target.
 
-**For that plan:** the nearest cell is the nearest by the way walked, not as the crow flies, or it may lie on the far bank. The cell stays in the order until the target has moved `RetargetDistance`, and so does "there is none". Cells nearest to the character are asked first, so that few rays are cast (up to about a hundred a choice otherwise, estimated).
+**For the next plan:**
+- The nearest cell is the nearest by the way walked, not as the crow flies, or it may lie on the far bank.
+- **Cost:** a choice may cast up to about a hundred rays (estimated), too many for a crowd each tick. The chosen cell, or "there is none", stays until the target has moved `RetargetDistance`; cells nearest to the unit are asked first; only so many units may choose in one tick, and the others walk on as today until their turn. A speed test with archers on autobattle behind fences and water comes with it.
+- **Enemies with bows:** proposed, the same rule, since a rule for one side only would be a special case. It makes them harder: a bandit archer a few steps short of its reach steps up and shoots within a second or two, where today it spends the way round walking, and a fence it can shoot over no longer keeps it busy. It also stays on its own side, so whoever steps back out of its reach is not run down from behind. This change of difficulty is Yura's to decide.
