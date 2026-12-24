@@ -54,7 +54,7 @@ namespace Pit.Tests.PlayMode
                 MostNumbers = PressBuffers.MostNumbers,
                 Numbers = numbers,
             }.Run();
-            _buffers.Upload(numbers.AsArray(), window, float2.zero);
+            _buffers.Upload(numbers.AsArray());
         }
 
         public void Dispose()

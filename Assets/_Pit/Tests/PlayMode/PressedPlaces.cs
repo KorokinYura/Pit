@@ -16,7 +16,7 @@ namespace Pit.Tests.PlayMode
         public int Count()
         {
             var bins = _press.Window.Bins;
-            return _press.Window.IsEmpty ? 0 : (_press.Numbers.Length - (bins.x * bins.y + 1)) / BinStamps.PlaceNumbers;
+            return _press.Window.IsEmpty ? 0 : (_press.Numbers.Length - (BinStamps.HeaderNumbers + bins.x * bins.y + 1)) / BinStamps.PlaceNumbers;
         }
     }
 }

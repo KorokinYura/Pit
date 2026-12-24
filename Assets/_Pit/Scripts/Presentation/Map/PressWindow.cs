@@ -8,7 +8,7 @@ namespace Pit.Presentation.Map
     /// </summary>
     internal readonly struct PressWindow
     {
-        // Bins of 64 by 32 art pixels, about as large as a patch.
+        // Bins of 64 by 32 art pixels, about as large as a patch. Plant.shader has the same numbers (BINS_PER_UNIT).
         private const float BinsAside = 1f;
         private const float BinsUp = 2f;
         // A stamp's place is packed in 16 bits on each axis (BinStamps): far more than any screen shows.

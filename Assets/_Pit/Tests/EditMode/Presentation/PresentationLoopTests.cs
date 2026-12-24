@@ -225,7 +225,7 @@ namespace Pit.Tests.Presentation
             var drawn = new MeadowMeshes(container.Resolve<MapView>().Instance!);
             Assert.That(drawn.Near.Concat(drawn.Wide).SelectMany(strip => strip.Clumps).Any(clump => clump.Cell == cell), Is.True, "the grass is built there");
             var press = container.Resolve<GrassPress>();
-            Assert.That(new PressedGrass(press.Numbers, press.Window, rig.Config).LossAt(feet, 22f / 64f), Is.EqualTo(rig.Config.GrassPressed).Within(0.01f), "and pressed");
+            Assert.That(new PressedGrass(press.Numbers, rig.Config).LossAt(feet, 22f / 64f), Is.EqualTo(rig.Config.GrassPressed).Within(0.01f), "and pressed");
         }
 
         [Test]
@@ -254,7 +254,7 @@ namespace Pit.Tests.Presentation
 
             var press = container.Resolve<GrassPress>();
             var feet = ((float3)container.Resolve<IsoProjection>().ToView(sim.LocalPosition(hero))).xy;
-            Assert.That(new PressedGrass(press.Numbers, press.Window, rig.Config).LossAt(feet, 22f / 64f), Is.GreaterThan(0.5f * rig.Config.GrassPressed));
+            Assert.That(new PressedGrass(press.Numbers, rig.Config).LossAt(feet, 22f / 64f), Is.GreaterThan(0.5f * rig.Config.GrassPressed));
             meadows.Clear();
         }
 

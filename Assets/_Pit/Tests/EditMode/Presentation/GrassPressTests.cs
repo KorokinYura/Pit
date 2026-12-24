@@ -99,6 +99,21 @@ namespace Pit.Tests.Presentation
             Assert.That(LossAt(new float2(6f, 6.5f)), Is.Zero, "between them");
         }
 
+        /// <summary>The shader reads the buffer from the first draw on, before anything was pressed, and after the last meadow has gone.</summary>
+        [Test]
+        public void NothingPressed_TheShadersWindowHasNoBins()
+        {
+            Assert.That(_press.Numbers.ToArray(), Is.EqualTo(new uint[BinStamps.HeaderNumbers]), "before the first frame");
+            Assert.That(LossAt(_heroPlace), Is.Zero);
+
+            Draw();
+            Assert.That(LossAt(_heroPlace), Is.GreaterThan(0f), "precondition: pressed");
+            LookAt(new float2(60f, 60f));
+            Draw();
+
+            Assert.That(_press.Numbers.ToArray(), Is.EqualTo(new uint[BinStamps.HeaderNumbers]), "no meadow on the screen");
+        }
+
         /// <summary>Another map is watched and the camera has yet to jump there: it goes to its target after this frame's syncs.</summary>
         [Test]
         public void FirstFrame_CameraAboutToJump_PressedAtItsTarget()
@@ -516,7 +531,7 @@ namespace Pit.Tests.Presentation
 
         private PressedGrass Read()
         {
-            return new PressedGrass(_press.Numbers, _press.Window, _rig.Config);
+            return new PressedGrass(_press.Numbers, _rig.Config);
         }
     }
 }

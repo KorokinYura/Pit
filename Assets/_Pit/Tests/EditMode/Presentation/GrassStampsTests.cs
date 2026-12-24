@@ -264,13 +264,65 @@ namespace Pit.Tests.Presentation
             Assert.That(LossAt(5.05f), Is.Zero);
         }
 
+        /// <summary>The view root's place is in the numbers: the shader knows only the world.</summary>
+        [Test]
+        public void RootMoved_PressedWhereItsGrassIs()
+        {
+            Stand(1f, At(_walker, 1f));
+            var root = new float2(300.25f, -120.5f);
+
+            Bin(Plenty, root);
+
+            Assert.That(LossAt(root + 1f), Is.EqualTo(Loss).Within(0.01f));
+            Assert.That(LossAt(1f), Is.Zero);
+        }
+
+        /// <summary>
+        /// A header that isn't the stamps' own, as a buffer written while it is read may have: any grass may be pressed then, but each
+        /// blade is done after so many stamps and never leaves the buffer.
+        /// </summary>
+        [TestCase(7u, 3u)]
+        [TestCase(1000u, 1000u)]
+        [TestCase(uint.MaxValue, uint.MaxValue)]
+        public void HeaderOfAnotherWindow_EachBladeIsDone(uint inARow, uint inAColumn)
+        {
+            Stand(1f, Enumerable.Range(0, 81).Select(i => At(new StampKey(StampSource.Unit, 10 + i), new float2(i % 9 - 4, i / 9 - 4))).ToArray());
+            var numbers = _numbers.AsArray();
+            numbers[2] = inARow;
+            numbers[3] = inAColumn;
+            var grass = Read();
+
+            for (int i = 0; i < 100; i++)
+            {
+                Assert.That(grass.LossAt(new float2(i % 10, i / 10) - 5f, Blade), Is.InRange(0f, 1f));
+            }
+        }
+
+        /// <summary>Of too many in one bin the shader looks at the first ones: a loop without a limit could hang the graphics card.</summary>
+        [Test]
+        public void MoreInABinThanTheShaderLooksAt_TheRestIsLeftOut()
+        {
+            var idle = At(_other, 0.1f);
+            idle.Loss = 0f;
+            foreach (int before in new[] { BinStamps.MostInBin - 1, BinStamps.MostInBin })
+            {
+                _stamps.Clear();
+                _stamps.AddReplicate(new PressedStamp { Stamp = idle, Pressed = 1f }, before);
+                _stamps.Add(new PressedStamp { Stamp = At(_walker, 0.1f), Pressed = 1f });
+
+                Bin(PressBuffers.MostNumbers);
+
+                Assert.That(LossAt(0.1f), before < BinStamps.MostInBin ? Is.EqualTo(Loss).Within(0.01f) : Is.Zero, $"{before} before it");
+            }
+        }
+
         [Test]
         public void MoreThanTheBufferHolds_TheFarthestFromTheMiddleGo()
         {
             var crowd = Enumerable.Range(0, 81).Select(i => At(new StampKey(StampSource.Unit, 10 + i), new float2(i % 9 - 4, i / 9 - 4))).ToArray();
             Stand(1f, crowd);
             int whole = _numbers.Length;
-            int header = _around.Bins.x * _around.Bins.y + 1;
+            int header = BinStamps.HeaderNumbers + _around.Bins.x * _around.Bins.y + 1;
             int most = header + (whole - header) / 2;
 
             Bin(most);
@@ -319,12 +371,13 @@ namespace Pit.Tests.Presentation
             Bin(Plenty);
         }
 
-        private void Bin(int mostNumbers)
+        private void Bin(int mostNumbers, float2 root = default)
         {
             new BinStamps
             {
                 Stamps = _stamps.AsArray(),
                 Window = _window,
+                Root = root,
                 Middle = (_window.Low + _window.High) / 2f,
                 Highest = HighBlade,
                 PixelsPerUnit = _rig.Config.ArtPixelsPerUnit,
@@ -341,7 +394,7 @@ namespace Pit.Tests.Presentation
         private PressedGrass Read()
         {
             Assert.That(_numbers.Length, Is.GreaterThan(_window.Bins.x * _window.Bins.y), "every bin says where its stamps are");
-            return new PressedGrass(_numbers.AsArray(), _window, _rig.Config);
+            return new PressedGrass(_numbers.AsArray(), _rig.Config);
         }
     }
 }

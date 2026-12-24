@@ -470,6 +470,52 @@ namespace Pit.Tests.PlayMode
             Assert.That(seen, Is.GreaterThan(own.Count(color => color.a > 0.5f) / 4), "it is there");
         }
 
+        /// <summary>
+        /// A blade looks at so many stamps of its bin and no more: a wrong number in the buffer must never make the graphics card
+        /// run on and on. The last stamp alone presses; the ones before it have no effect. Never tested with a number that is
+        /// really wrong: without the limit it would hang the card.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Clump_StampPastTheLimit_IsLeftOut([Values(2047, 3000)] int before)
+        {
+            const int height = 38;
+            yield return _tiles.Stand("bush_tile");
+            using var wind = _tiles.CreateStrongWind(out var config);
+            var clump = StandClump(wind, height, out _);
+            SetWind(clump, 0f, 0f, 0f);
+            var foot = (Vector2)_tiles.FootOf(0) / TilePhotographs.TexelsPerUnit;
+            int still = TopOf(_tiles.Photograph(_tiles.SpriteLit, CleanScale), height);
+            using var pressed = new PressedByHand(config);
+            // As wide as the clump, so they are in the bins of both its ends; low, so all of them fit in the buffer.
+            var idle = new PressStamp { Foot = foot, HalfWidth = 0.45f, Behind = 0.01f, Before = 0.01f, Loss = 0f };
+            var last = new PressStamp { Foot = foot, HalfWidth = 0.9f, Behind = 0.9f, Before = 0.9f, Loss = 0.5f };
+            pressed.Press(Enumerable.Repeat(idle, before).Append(last).ToArray());
+
+            int top = TopOf(_tiles.Photograph(_tiles.SpriteLit, CleanScale), height);
+
+            Assert.That(still, Is.GreaterThan(height / 2), "precondition: it stands");
+            Assert.That(top, before < BinStamps.MostInBin ? Is.LessThan(height / 2) : Is.EqualTo(still));
+        }
+
+        /// <summary>Two may have buffers for a moment, as when a scene is loaded again: the new one's grass stands, with nothing of the old one's.</summary>
+        [UnityTest]
+        public IEnumerator Clump_NewBuffersOverPressedGrass_Stands()
+        {
+            const int height = 38;
+            yield return _tiles.Stand("bush_tile");
+            using var wind = _tiles.CreateStrongWind(out var config);
+            var clump = StandClump(wind, height, out _);
+            SetWind(clump, 0f, 0f, 0f);
+            int still = TopOf(_tiles.Photograph(_tiles.SpriteLit, CleanScale), height);
+            using var old = new PressedByHand(config);
+            old.Press((Vector2)_tiles.FootOf(0) / TilePhotographs.TexelsPerUnit, 0.9f, 0.5f);
+            Assert.That(TopOf(_tiles.Photograph(_tiles.SpriteLit, CleanScale), height), Is.LessThan(still), "precondition: pressed");
+
+            using var fresh = new PressedByHand(config);
+
+            Assert.That(TopOf(_tiles.Photograph(_tiles.SpriteLit, CleanScale), height), Is.EqualTo(still));
+        }
+
         /// <summary>Flat blades show their tips, not the dark of their roots: a dent is no hole.</summary>
         [UnityTest]
         public IEnumerator Clump_PressedFlat_ShowsItsTips()
@@ -526,6 +572,12 @@ namespace Pit.Tests.PlayMode
             {
                 return Enumerable.Range(0, height + 1).LastOrDefault(y => AtFoot(picture, x, y).a > 0.5f);
             }
+        }
+
+        /// <summary>The highest row of the clump at the first foot that shows anything.</summary>
+        private int TopOf(TilePhotographs.Picture picture, int height)
+        {
+            return Enumerable.Range(0, height + 1).LastOrDefault(y => Enumerable.Range(-ClumpReach, 2 * ClumpReach).Any(x => AtFoot(picture, x, y).a > 0.5f));
         }
 
         /// <summary>The field's tiles of these names in a row, and the plants' material for the test to set the wind in.</summary>
