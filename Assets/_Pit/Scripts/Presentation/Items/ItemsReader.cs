@@ -8,8 +8,9 @@ using Unity.Entities;
 namespace Pit.Presentation.Items
 {
     /// <summary>
-    /// Reads one character's items for a window, as long as that is open: read-only, with no allocation once warm. A
-    /// character that is gone keeps its last snapshot.
+    /// Reads one character's items for a window, as long as that is open: read-only, with no allocation once warm. It walks
+    /// only when the roster did (<see cref="RosterReader.HasWalked"/>: a new tick, the save's load), the first time and
+    /// while a walk is owed. A character that is gone keeps its last snapshot.
     /// </summary>
     public sealed class ItemsReader
     {
@@ -17,6 +18,8 @@ namespace Pit.Presentation.Items
         private readonly RosterReader _roster;
         private readonly Entity _character;
         private readonly EntityQuery _content;
+        // A new reader's first read walks; so does the next one after a walk that couldn't read everything.
+        private bool _isWalkDue = true;
 
         /// <param name="content">The <see cref="ContentDatabase"/> query, its window factory's.</param>
         public ItemsReader(World world, RosterReader roster, EntityQuery content, Entity character)
@@ -33,14 +36,25 @@ namespace Pit.Presentation.Items
         /// <summary>Call after <see cref="RosterReader.Read"/> of the same frame.</summary>
         public void Read()
         {
-            if (!_entityManager.HasBuffer<InventorySlot>(_character) || !_entityManager.HasBuffer<EquipmentSlot>(_character))
+            _isWalkDue |= _roster.HasWalked;
+            if (!_isWalkDue
+                || !_entityManager.HasBuffer<InventorySlot>(_character)
+                || !_entityManager.HasBuffer<EquipmentSlot>(_character)
+                || !_entityManager.HasBuffer<KnownSkill>(_character))
             {
                 return;
             }
 
             var items = Snapshot.Value;
             // No short circuit: each is read.
-            bool isChanged = ReadOwner(items) | ReadBag(items) | ReadEquipment(items, out var mainHand) | ReadHands(items, mainHand) | ReadSets(items);
+            bool isChanged = ReadOwner(items) | ReadBag(items) | ReadEquipment(items, out var mainHand);
+            // The hands and the sets wait for the content, and the walk stays owed.
+            _isWalkDue = !_content.TryGetSingleton<ContentDatabase>(out var content) || !content.Blob.IsCreated;
+            if (!_isWalkDue)
+            {
+                isChanged |= ReadHands(items, mainHand, ref content.Blob.Value) | ReadSets(items, ref content.Blob.Value);
+            }
+
             if (isChanged)
             {
                 Snapshot.Set(items);
@@ -88,15 +102,9 @@ namespace Pit.Presentation.Items
         }
 
         /// <summary>The hand rules' facts the window draws with, from EquipmentFit (no copy of the rule here).</summary>
-        private bool ReadHands(ItemsSnapshot items, ContentId mainHand)
+        private bool ReadHands(ItemsSnapshot items, ContentId mainHand, ref ContentBlob blob)
         {
-            if (!_content.TryGetSingleton<ContentDatabase>(out var content) || !content.Blob.IsCreated || !_entityManager.HasBuffer<KnownSkill>(_character))
-            {
-                return false;
-            }
-
             var fit = default(EquipmentFit);
-            ref var blob = ref content.Blob.Value;
             int mainHandItem = mainHand.IsNone ? -1 : blob.FindItem(mainHand);
             bool isOffHandBlocked = mainHandItem >= 0 && fit.BlocksOffHand(blob.Items[mainHandItem].Equipment);
             bool mayDualWield = fit.AllowsDualWield(ref blob, _entityManager.GetBuffer<KnownSkill>(_character, true));
@@ -104,14 +112,9 @@ namespace Pit.Presentation.Items
         }
 
         /// <summary>The set pieces worn, asked of SetPieces (no count of them here).</summary>
-        private bool ReadSets(ItemsSnapshot items)
+        private bool ReadSets(ItemsSnapshot items, ref ContentBlob blob)
         {
-            if (!_content.TryGetSingleton<ContentDatabase>(out var content) || !content.Blob.IsCreated)
-            {
-                return false;
-            }
-
-            return items.SetSets(new WornSets(_entityManager.GetBuffer<EquipmentSlot>(_character, true), ref content.Blob.Value));
+            return items.SetSets(new WornSets(_entityManager.GetBuffer<EquipmentSlot>(_character, true), ref blob));
         }
 
         private SlotItem Read(ContentId id, int count, Entity instance, bool isLocked)

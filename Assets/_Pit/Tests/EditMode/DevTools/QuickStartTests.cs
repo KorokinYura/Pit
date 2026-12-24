@@ -306,6 +306,24 @@ namespace Pit.Tests.DevTools
             Assert.That(_quickStart.IsRunning, Is.False);
         }
 
+        /// <summary>Only a refused command stops it: the player may meanwhile be told why an action of their own was not sent.</summary>
+        [Test]
+        public void Advance_LineSaidByTheUi_GoesOn()
+        {
+            _quickStart.Start();
+            _quickStart.Advance();
+            _rejections.Say("Only in the village.");
+            Tick();
+            Assert.That(_rejections.Reasons, Is.EqualTo(new[] { "Only in the village." }), "precondition: said in the tick after the hire");
+
+            Run();
+
+            Assert.That(_quickStart.IsRunning, Is.False);
+            var watched = _sim.GetSingleton<ObservedGroup>().Group;
+            Assert.That(watched, Is.Not.EqualTo(Entity.Null), "it went on to its end");
+            Assert.That(_sim.EntityManager.GetComponentData<Group>(watched).Location, Is.EqualTo(_sim.GetLocation("field")));
+        }
+
         private QuickStart Create(ISimCommandSender commands)
         {
             return new QuickStart(_sim.World, commands, new Recruiter(_roster, commands), _clock, _watched, _roster, _locations, _rejections);

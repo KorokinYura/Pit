@@ -10,7 +10,7 @@ namespace Pit.Sim.Content
     /// <summary>
     /// Turns <see cref="ContentDefinitions"/> into a <see cref="ContentBlob"/>: resolves keys to ids, validates
     /// references and sorts every array by id. The result uses Allocator.Persistent; the caller owns and disposes it.
-    /// Each content area is built and checked by its own builder (classes, skills and effects, enemies, sets, items,
+    /// Each content area is built and checked by its own builder (classes, skills, effects, enemies, sets, items,
     /// locations, quests); this class runs them in a fixed order, which decides which check fails first.
     /// </summary>
     public sealed class ContentBlobBuilder
@@ -58,6 +58,7 @@ namespace Pit.Sim.Content
         private readonly ContentKeys _keys;
         private readonly ClassContentBuilder _classes;
         private readonly SkillContentBuilder _skills;
+        private readonly EffectContentBuilder _effects;
         private readonly EnemyContentBuilder _enemies;
         private readonly SetContentBuilder _sets;
         private readonly ItemContentBuilder _items;
@@ -70,6 +71,7 @@ namespace Pit.Sim.Content
             var units = new UnitContentChecks();
             _classes = new ClassContentBuilder(_keys, units);
             _skills = new SkillContentBuilder(_keys);
+            _effects = new EffectContentBuilder(_keys);
             _enemies = new EnemyContentBuilder(_keys, units);
             _sets = new SetContentBuilder(_keys);
             _items = new ItemContentBuilder(_keys);
@@ -108,12 +110,14 @@ namespace Pit.Sim.Content
                 ref var root = ref builder.ConstructRoot<ContentBlob>();
                 _classes.BuildClasses(ref builder, ref root, definitions.Classes, definitions.Items, ids);
                 _skills.BuildSkills(ref builder, ref root, definitions.Skills, ids);
-                _skills.BuildEffects(ref builder, ref root, definitions.Effects);
-                _skills.RejectChancyBuffs(definitions);
-                _skills.RejectChancyStuns(definitions);
-                _skills.RejectRaisedEnemyShotRange(definitions);
-                _skills.RejectBadTaunts(definitions);
+                _effects.BuildEffects(ref builder, ref root, definitions.Effects);
+                _effects.RejectBadChances(definitions);
+                _effects.RejectChancyBuffs(definitions);
+                _effects.RejectChancyStuns(definitions);
+                _effects.RejectRaisedEnemyShotRange(definitions);
+                _effects.RejectBadTaunts(definitions);
                 _skills.RejectBadToggles(definitions);
+                _effects.RejectDebuffsOnFriends(definitions);
                 _skills.RejectBadFixedSkills(definitions);
                 _skills.RejectBadUpgrades(definitions, ids);
                 _skills.RejectRaiseBelowLearning(definitions);

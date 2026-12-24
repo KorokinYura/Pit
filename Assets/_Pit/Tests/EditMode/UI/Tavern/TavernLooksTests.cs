@@ -64,6 +64,48 @@ namespace Pit.Tests.UI.Tavern
             _copies.Clear();
         }
 
+        /// <summary>The Looks tab's line under a still pointer: the tooltip says the new words, and nothing once they are cleared.</summary>
+        [Test]
+        public void LooksMessage_ChangedUnderStillPointer_TooltipFollows()
+        {
+            string longLine = new string('W', 100);
+            var view = OpenLooks();
+            view.DrawLooksMessage(longLine + "1", false);
+            _stage.Hover(view.LooksMessageTip);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(longLine + "1"), "precondition: cut, whole in its tooltip");
+
+            view.DrawLooksMessage(longLine + "2", false);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(longLine + "2"));
+
+            view.DrawLooksMessage("", false);
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False);
+        }
+
+        /// <summary>Review Focus 4: the list moves under a still pointer, and the tooltip names who the row shows now.</summary>
+        [Test]
+        public void HubRow_AnotherCharacterUnderStillPointer_TooltipFollows()
+        {
+            string longName = new string('W', 30);
+            for (int i = 0; i <= Config.TavernRows; i++)
+            {
+                Sim.Hire(longName + i, "warrior");
+            }
+
+            var view = OpenLooks();
+            var row = Shown(view)[0];
+            _stage.Hover(row.NameTip);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(longName + "0"), "precondition: cut, whole in its tooltip");
+
+            view.HubScroll.content.anchoredPosition = new Vector2(0f, view.HubPitch);
+            Frame();
+
+            Assert.That(row.Name.text, Is.EqualTo(longName + "1"), "precondition: the row shows the next one");
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(longName + "1"));
+
+            row.Forget();
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False, "an emptied row says nothing");
+        }
+
         [Test]
         public void List_LivingHubCharacters_PoolAndHubGroups_RosterOrder_DeadAfterLoadLeftOut()
         {

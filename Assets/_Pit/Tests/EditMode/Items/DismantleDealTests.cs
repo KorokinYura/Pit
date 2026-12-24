@@ -22,7 +22,7 @@ namespace Pit.Tests.Items
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.Zero);
             AssertSlot(sim, 0, "crystal", 9);
             AssertSlot(sim, 1, null, 0);
-            Assert.That(sim.CountEntitiesWith<ItemDismantledEvent>(), Is.EqualTo(2), "one event per line");
+            Assert.That(sim.CountOf(sim.Stash, "crystal"), Is.EqualTo(9), "3 for the sword and 6 for the axe");
             var answer = sim.Answers.Dismantle;
             Assert.That((answer.DealId, answer.IsDone, answer.Reason.ToString()), Is.EqualTo((dealId, true, "")));
         }
@@ -42,7 +42,7 @@ namespace Pit.Tests.Items
             Assert.That(RejectionReason(sim), Is.EqualTo(ItemRefusals.Locked));
             AssertSlot(sim, 0, "iron_sword", 1);
             AssertSlot(sim, 1, "great_axe", 1);
-            Assert.That(sim.CountEntitiesWith<ItemDismantledEvent>(), Is.Zero);
+            Assert.That(sim.CountOf(sim.Stash, "crystal"), Is.Zero);
             var answer = sim.Answers.Dismantle;
             Assert.That((answer.DealId, answer.IsDone, answer.Reason.ToString()), Is.EqualTo((dealId, false, ItemRefusals.Locked)));
         }
@@ -78,7 +78,7 @@ namespace Pit.Tests.Items
 
             Assert.That(RejectionReason(sim), Is.EqualTo(ShopRefusals.Empty));
             AssertSlot(sim, 0, "iron_sword", 1);
-            Assert.That(sim.CountEntitiesWith<ItemDismantledEvent>(), Is.Zero);
+            Assert.That(sim.CountOf(sim.Stash, "crystal"), Is.Zero);
             var answer = sim.Answers.Dismantle;
             Assert.That((answer.DealId, answer.IsDone, answer.Reason.ToString()), Is.EqualTo((dealId, false, ShopRefusals.Empty)));
         }
@@ -113,7 +113,7 @@ namespace Pit.Tests.Items
             Assert.That(RejectionReason(sim), Is.EqualTo(ItemRefusals.SlotChanged), "the longer deal");
             AssertSlot(sim, 0, "crystal", 3);
             AssertSlot(sim, 1, "great_axe", 1);
-            Assert.That(sim.CountEntitiesWith<ItemDismantledEvent>(), Is.EqualTo(1));
+            Assert.That(sim.CountOf(sim.Stash, "crystal"), Is.EqualTo(3), "only the shorter one paid");
             var answer = sim.Answers.Dismantle;
             Assert.That((answer.DealId, answer.IsDone), Is.EqualTo((longer, false)), "the answer of the deal handled last");
         }
@@ -148,12 +148,9 @@ namespace Pit.Tests.Items
 
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.Zero);
             AssertSlot(sim, 0, "crystal", 6);
+            Assert.That(sim.CountOf(sim.Stash, "crystal"), Is.EqualTo(6), "the enhanced copy yields the 3 a fresh one does");
             Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.Zero, "the instance destroyed");
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ItemDismantledEvent>());
-            foreach (var dismantled in query.ToComponentDataArray<ItemDismantledEvent>(Unity.Collections.Allocator.Temp))
-            {
-                Assert.That(dismantled.CrystalCount, Is.EqualTo(3), "the enhanced copy yields what a fresh one does");
-            }
+            Assert.That(sim.Answers.Dismantle.IsDone, Is.True);
         }
 
         [Test]
@@ -181,7 +178,7 @@ namespace Pit.Tests.Items
             sim.Tick();
 
             before.AssertRefused("The stash is full.");
-            Assert.That(sim.CountEntitiesWith<ItemDismantledEvent>(), Is.Zero);
+            Assert.That(sim.CountOf(sim.Stash, "crystal"), Is.Zero);
             var answer = sim.Answers.Dismantle;
             Assert.That((answer.DealId, answer.IsDone, answer.Reason.ToString()), Is.EqualTo((dealId, false, "The stash is full.")));
         }

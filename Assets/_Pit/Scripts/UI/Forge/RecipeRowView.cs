@@ -52,6 +52,7 @@ namespace Pit.UI.Forge
             {
                 _name = name;
                 Name.SetText(name);
+                NameTip.Refresh();
             }
 
             if (icon != _icon || !_isDrawn)
@@ -80,6 +81,7 @@ namespace Pit.UI.Forge
             Recipe = default;
             _name = "";
             Name.SetText("");
+            NameTip.Refresh();
             _icon = null;
             _isDrawn = false;
             Button.Choose(false);

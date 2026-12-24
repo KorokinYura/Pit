@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: great_axe
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
   DisplayName: Great axe
-  Description: A two-handed axe that adds attack.
+  Description: A two-handed axe that adds physical attack.
   Icon: {fileID: 21300000, guid: 5ae2271cc44696a4eac124d5c5d8e4dc, type: 3}
   Kind: 10
   MaxStack: 1

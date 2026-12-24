@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: short_bow
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
   DisplayName: Short bow
-  Description: A two-handed bow that adds attack.
+  Description: A two-handed bow that adds physical attack.
   Icon: {fileID: 21300000, guid: a46f06e4ba5cd364c814eef0abe2a147, type: 3}
   Kind: 10
   MaxStack: 1

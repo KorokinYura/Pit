@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Pit.Sim.Content;
-using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Roster;
+using Pit.Sim.Setup;
 using Pit.Tests.Support;
 using Unity.Entities;
 

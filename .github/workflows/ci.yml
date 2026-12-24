@@ -1,14 +1,14 @@
 # Compiles the project and runs the EditMode suite on GitHub's Linux runners (GameCI). This is each task's full
-# EditMode run (docs/process.md, "Test runs"). When it runs and what it leaves out:
-# docs/architecture/guidelines/testing.md. Don't make the check required on main: a run left out by paths-ignore or
-# [skip ci] would stay pending and block the merge.
+# EditMode run (docs/process.md, "Test runs"). A job of its own tests Pit's analyzers. When it runs and what it leaves
+# out: docs/architecture/guidelines/testing.md. Don't make the checks required on main: a run left out by paths-ignore
+# or [skip ci] would stay pending and block the merge.
 # The repository is public (since 2026-12-22), so the runners are free; private again, every run counts against the
 # account's free minutes.
 # Secrets (repository settings > Secrets and variables > Actions): UNITY_LICENSE (the contents of a Personal
-# licence's Unity_lic.ulf), UNITY_EMAIL, UNITY_PASSWORD. GitHub gives them to no pull request from a fork, so the job
-# skips those. Never change the trigger to pull_request_target, which would run a stranger's code with them. The actions
-# are pinned to a commit and the GameCI command line tool, which gets the secrets, to a version; only the Unity image
-# follows its tag.
+# licence's Unity_lic.ulf), UNITY_EMAIL, UNITY_PASSWORD. GitHub gives them to no pull request from a fork, so the
+# editmode job skips those. Never change the trigger to pull_request_target, which would run a stranger's code with
+# them. The actions are pinned to a commit and the GameCI command line tool, which gets the secrets, to a version; only
+# the Unity image follows its tag.
 name: CI
 
 on:
@@ -92,6 +92,32 @@ jobs:
         env: *unity-account
         with: *edit-mode
 
+      # Also after a red test. The pattern is tools/run-editmode-tests.ps1's, with no filter by path, since a PIT0005 has
+      # none. A second try has overwritten the first
+      # one's log; no log means that nothing compiled. grep's exit code 1 (no match) is no failure, 2 (can't read) is.
+      # An annotation needs % and CR escaped (a line holds no LF); a path with a colon or a comma gets one without its
+      # place.
+      - name: Analyzer warnings
+        if: ${{ !cancelled() }}
+        run: |
+          log=artifacts/editmode.log
+          if [ ! -f "$log" ]; then
+            echo "No $log: nothing to read."
+            exit 0
+          fi
+          found=$(grep -aiE 'warning (PIT|UNT|UAC|UAL|EA)[0-9]+' "$log") || [ $? -eq 1 ]
+          if [ -z "$found" ]; then
+            echo "Analyzer warnings: 0 (only in the assemblies this run compiled)"
+            exit 0
+          fi
+          warnings=$(sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' <<< "$found" | sort -u)
+          sed -E \
+            -e 's/%/%25/g; s/\r/%0D/g' \
+            -e 's/^([^:,]+)\(([0-9]+),([0-9]+)\): /::error file=\1,line=\2,col=\3::&/' \
+            -e '/^::error /!s/^/::error::/' <<< "$warnings"
+          echo "Analyzer warnings: $(wc -l <<< "$warnings") (only in the assemblies this run compiled)"
+          exit 1
+
       # On main after every run whose tests ran, red or not; elsewhere only when nothing was restored (new packages, or
       # no Library on main yet), since the repository keeps 10 GB of caches and a Library takes over 1 GB. The key is
       # the restore step's: the run changes the hashed files, so a key made here again would never be found.
@@ -107,3 +133,25 @@ jobs:
           name: editmode-results
           path: artifacts
           retention-days: 7
+
+  # The tests of Pit's own analyzers (tools/analyzers), which need no Unity. Not in the job above, which deletes the
+  # runner's .NET. No secret is used, so a pull request from a fork runs it too.
+  analyzers:
+    name: Analyzer tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # The .NET the test project targets.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      # As in tools/build-analyzers.ps1: a run that finds no test fails.
+      - name: Run the tests
+        run: >-
+          dotnet test tools/analyzers/Pit.Analyzers.Tests/Pit.Analyzers.Tests.csproj --configuration Release
+          -- RunConfiguration.TreatNoTestsAsError=true

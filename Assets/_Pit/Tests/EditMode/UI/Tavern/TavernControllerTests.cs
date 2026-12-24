@@ -229,6 +229,61 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.Hire.interactable, Is.True);
         }
 
+        /// <summary>
+        /// Before the first hire every class but the starter is refused with the same words, so a row that shows another refused
+        /// class once the list moved keeps its reason; its tooltip names the class it shows.
+        /// </summary>
+        [Test]
+        public void ClassRows_Scrolled_TooltipNamesTheShownClass()
+        {
+            _stage.Dispose();
+            _stage = null!;
+            _stage = new GroupPanelStage(hasWindows: true, content: new ShippedContent().Create());
+            Frame();
+            var view = Open();
+            var hovered = Row(view, new ContentId(ArcherContent.Archer));
+            _stage.Hover(hovered.NameTip);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Archer"), "precondition: its name's tooltip, for the reason");
+
+            view.ClassScroll.content.anchoredPosition = new Vector2(0f, view.ClassPitch);
+            Frame();
+
+            Assert.That(hovered.Class, Is.Not.EqualTo(new ContentId(ArcherContent.Archer)), "precondition: another class under the pointer");
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(hovered.Name.text), "the name's tooltip follows");
+            _stage.Leave(hovered.NameTip);
+
+            var rows = view.ClassRows.Where(row => row.gameObject.activeSelf).ToArray();
+            Assert.That(rows[^1].Class, Is.EqualTo(new ContentId(HealerContent.Healer)), "precondition: moved by one row");
+            foreach (var row in rows)
+            {
+                _stage.Hover(row.Tip);
+                Assert.That((_stage.Tooltip.Name.text, _stage.Tooltip.Description.text), Is.EqualTo((row.Name.text, RosterRefusals.NotStarter)));
+                _stage.Leave(row.Tip);
+            }
+
+            _stage.Hover(hovered.NameTip);
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True, "precondition");
+            hovered.Forget();
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False, "an emptied row says nothing");
+        }
+
+        /// <summary>The window's line under a still pointer: the tooltip says the new words, and nothing once they are cleared.</summary>
+        [Test]
+        public void Message_ChangedUnderStillPointer_TooltipFollows()
+        {
+            string longLine = new string('W', 100);
+            var view = Open();
+            view.DrawMessage(longLine + "1", false);
+            _stage.Hover(view.MessageTip);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(longLine + "1"), "precondition: cut, whole in its tooltip");
+
+            view.DrawMessage(longLine + "2", false);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(longLine + "2"));
+
+            view.DrawMessage("", false);
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False);
+        }
+
         [Test]
         public void ClassNumbers_LevelOneWithoutGear_StartsWearingOnePerLine()
         {

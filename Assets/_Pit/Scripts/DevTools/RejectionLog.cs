@@ -4,9 +4,9 @@ using Pit.Presentation.Input;
 namespace Pit.DevTools
 {
     /// <summary>
-    /// The newest reasons a command was refused for, from the presentation's shared read (<see cref="Rejections"/>), the
-    /// UI's own refusals among them. A rejection lives one tick, so of a frame that ran several (a faster game) only the
-    /// last one's are seen.
+    /// The newest reasons a command was refused for, from the presentation's shared read (<see cref="Rejections"/>), without
+    /// what the UI said of an action it never sent. A rejection lives one tick, so of a frame that ran several (a faster
+    /// game) only the last one's are seen.
     /// </summary>
     public sealed class RejectionLog
     {
@@ -29,13 +29,13 @@ namespace Pit.DevTools
         /// <summary>Every frame, whether the Debug window is open or not: takes the reasons read since the last call.</summary>
         public void Collect()
         {
-            if (_rejections.Version == Version)
+            if (_rejections.TickVersion == Version)
             {
                 return;
             }
 
-            Version = _rejections.Version;
-            foreach (string reason in _rejections.Reasons)
+            Version = _rejections.TickVersion;
+            foreach (string reason in _rejections.TickReasons)
             {
                 _lines.Insert(0, reason);
             }

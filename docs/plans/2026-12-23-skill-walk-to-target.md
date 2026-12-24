@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development, with Pit's overrides in `docs/process.md`.
 
-**Status:** agreed with Yura (2026-12-23), 6 of 6 tasks built and reviewed on `skill-walk-to-target` (PR #89), not merged; the timed tests, `MergedDrawTests`, `UiSmokeTests` and the screenshot tour passed on 075bb616; order of work: Tasks 1, 2, 4, 3, 5, 6; cut from `target-aiming` (PR #88), a PR of its own after that one.
+**Status:** agreed with Yura (2026-12-23), 6 of 6 tasks built and reviewed on `skill-walk-to-target` (PR #89); the timed tests, `MergedDrawTests`, `UiSmokeTests` and the screenshot tour passed on 075bb616; order of work: Tasks 1, 2, 4, 3, 5, 6; cut from `target-aiming` (PR #88), a PR of its own after that one.
 
 **Goal:** a skill used by hand on a target out of its reach makes the character walk up and use it there, as in Dota 2.
 

@@ -21,6 +21,8 @@ namespace Pit.Tests.AI
     {
         private const int TargetHealth = 100_000;
         private const string AllyHeal = "ally_heal";
+        /// <summary>Center to center: a target out of the reach of every skill here.</summary>
+        private const float TargetFar = 7f;
 
         [Test]
         public void AutoWarrior_KillsRat()
@@ -216,6 +218,29 @@ namespace Pit.Tests.AI
             AssertHealed(sim, caster, second);
         }
 
+        /// <summary>A looped ally skill reaches as far as at the level its user knows it at: 3 at the first, 6 at the second.</summary>
+        [Test]
+        public void Autobattle_AllyHeal_ReachesAtKnownLevel([Values] bool isRaised)
+        {
+            var content = AllyHealContent();
+            var heal = content.Skills.Find(skill => skill.Key == AllyHeal);
+            heal.Range = 3f;
+            heal.Raises.Add(new SkillLevelDefinition { CooldownTicks = heal.CooldownTicks, HealAmount = heal.HealAmount, Range = 6f });
+            using var sim = new SimTestWorld(content, decisions: false);
+            var (caster, wounded, _) = HealerAndTwo(sim);
+            sim.SetKnownLevel(caster, AllyHeal, isRaised ? 2 : 1);
+            // Centers 5 apart: edges 4.4, between the two ranges.
+            sim.Teleport(caster, new float2(2f, 5f));
+            sim.Teleport(wounded, new float2(7f, 5f));
+            SetHealth(sim, wounded, 40);
+
+            sim.EnableSystem<CharacterDecisionSystem>();
+            sim.Tick();
+
+            AssertTried(sim, caster, isRaised ? AllyHeal : null);
+            Assert.That(sim.EntityManager.GetComponentData<Swing>(caster).Target, Is.EqualTo(isRaised ? wounded : Entity.Null));
+        }
+
         /// <summary>A looped ally skill that heals nobody still goes to the first member in the group's order that lacks its effect.</summary>
         [Test]
         public void Autobattle_AllyBuff_FirstInGroupOrder()
@@ -379,6 +404,135 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
+        /// A looped wave is used on whoever stands within its circle, also when that is not the target, and only a boss, which
+        /// nothing pushes (Yura, 2026-12-24); then the hero goes on toward its target.
+        /// </summary>
+        [TestCase("rat")]
+        [TestCase("rat_king")]
+        public void Autobattle_Wave_EnemyNearIsNotTheTarget_UsedThenWalksOn(string nearKey)
+        {
+            using var sim = new SimTestWorld(WaveContent(), decisions: false);
+            var (hero, near, far) = BesideOneAttackedByAnother(sim, nearKey, 1.5f, TargetFar, PushContent.Wave);
+
+            sim.Tick();
+            AssertTried(sim, hero, PushContent.Wave);
+            Assert.That(sim.EntityManager.GetComponentData<Swing>(hero).Target, Is.EqualTo(near), "it turns to the one it hits");
+
+            sim.Tick();
+            Assert.That(MoveTarget(sim, hero), Is.EqualTo(Position(sim, far)));
+        }
+
+        /// <summary>With both in the circle it is used on the hero's own target, though the other stands nearer.</summary>
+        [Test]
+        public void Autobattle_Wave_TargetAndNearerEnemy_TurnsToTheTarget()
+        {
+            using var sim = new SimTestWorld(WaveContent(), decisions: false);
+            var (hero, _, target) = BesideOneAttackedByAnother(sim, "rat", 1.5f, 2.2f, PushContent.Wave);
+
+            sim.Tick();
+
+            AssertTried(sim, hero, PushContent.Wave);
+            Assert.That(sim.EntityManager.GetComponentData<Swing>(hero).Target, Is.EqualTo(target));
+        }
+
+        /// <summary>
+        /// The one near is walled in, so nobody is a target: the wave needs none. It is used again only when its cooldown is over,
+        /// and the hero stands meanwhile.
+        /// </summary>
+        [Test]
+        public void Autobattle_Wave_NoTarget_UsedOncePerCooldown()
+        {
+            using var sim = new SimTestWorld(WithWalledInCell(WaveContent()), decisions: false);
+            var hero = BesideWalledInKing(sim);
+            var place = sim.LocalPosition(hero);
+
+            Assert.That(sim.SkillsSwung(hero, PushContent.WaveCooldown), Is.EqualTo(new[] { Id(PushContent.Wave) }));
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False, "precondition: no target");
+            Assert.That(math.distance(sim.LocalPosition(hero), place), Is.LessThan(0.05f), "precondition: it stands");
+            Assert.That(sim.SkillsSwung(hero, 5), Is.EqualTo(new[] { Id(PushContent.Wave) }), "ready again");
+        }
+
+        [Test]
+        public void Autobattle_Wave_NoMana_NotTried()
+        {
+            var content = WithWalledInCell(WaveContent());
+            content.Skills.Find(skill => skill.Key == PushContent.Wave).ManaCost = 8;
+            using var sim = new SimTestWorld(content, decisions: false);
+            var hero = BesideWalledInKing(sim);
+
+            sim.SetMana(hero, 7);
+            sim.Tick(5);
+            AssertTried(sim, hero, null);
+
+            sim.SetMana(hero, 8);
+            sim.Tick();
+            AssertTried(sim, hero, PushContent.Wave);
+        }
+
+        /// <summary>The circle is the one at the known level, from edge to edge: 2 at the first, 3 at the second.</summary>
+        [TestCase(1, 1.9f, true)]
+        [TestCase(1, 2.1f, false)]
+        [TestCase(2, 2.9f, true)]
+        [TestCase(2, 3.1f, false)]
+        public void Autobattle_Wave_OnlyWithinItsCircle(int level, float edges, bool isUsed)
+        {
+            var content = WaveContent();
+            content.Skills.Find(skill => skill.Key == PushContent.Wave).Raises[0].Range = 3f;
+            using var sim = new SimTestWorld(content, decisions: false);
+            var (hero, _, _) = BesideOneAttackedByAnother(sim, "rat", edges + 0.6f, TargetFar, PushContent.Wave);
+            sim.SetKnownLevel(hero, PushContent.Wave, level);
+
+            sim.Tick();
+
+            AssertTried(sim, hero, isUsed ? PushContent.Wave : null);
+        }
+
+        [Test]
+        public void Autobattle_Wave_EnemyInAnotherLocation_NotTried()
+        {
+            using var sim = new SimTestWorld(WaveContent(), decisions: false);
+            var hero = Solo(sim, "arena");
+            LoopOnly(sim, hero, PushContent.Wave);
+            sim.SpawnEnemy("rat", "field", sim.LocalPosition(hero) + new float2(0f, 1.5f));
+            sim.Tick();
+
+            sim.EnableSystem<CharacterDecisionSystem>();
+            sim.Tick(5);
+
+            AssertTried(sim, hero, null);
+        }
+
+        /// <summary>The wave waits for its slot's turn as any skill, also with only a boss near (Yura, 2026-12-24).</summary>
+        [Test]
+        public void Autobattle_Wave_OnlyBossNear_SlotOrder([Values] bool isWaveFirst)
+        {
+            var order = isWaveFirst ? new[] { PushContent.Wave, "battle_cry" } : new[] { "battle_cry", PushContent.Wave };
+            using var sim = new SimTestWorld(WaveContent(), decisions: false);
+            var (hero, _, _) = BesideOneAttackedByAnother(sim, "rat_king", 1.5f, TargetFar, order);
+
+            Assert.That(sim.SkillsSwung(hero, 2), Is.EqualTo(order.Select(Id)));
+        }
+
+        /// <summary>
+        /// Every other skill on enemies still asks for its target, whoever else is near: one that strikes all around, the taunt,
+        /// and one that pushes a single enemy.
+        /// </summary>
+        [TestCase(AreaContent.Spin)]
+        [TestCase(TauntContent.Taunt)]
+        [TestCase(PushContent.Shove)]
+        public void Autobattle_OtherSkill_EnemyNearIsNotTheTarget_WalksOn(string skill)
+        {
+            var content = new TauntContent().Add(new AreaContent().Add(WaveContent()));
+            using var sim = new SimTestWorld(content, decisions: false);
+            var (hero, _, far) = BesideOneAttackedByAnother(sim, "rat", 1.5f, TargetFar, skill);
+
+            sim.Tick();
+
+            AssertTried(sim, hero, null);
+            Assert.That(MoveTarget(sim, hero), Is.EqualTo(Position(sim, far)));
+        }
+
+        /// <summary>
         /// The same for a skill tied to a kind of bow (M5): with the Short bow the archer passes over Arcane arrow, looped before
         /// Power shot, and shoots on; with the Rune bow in its hands it is the other way round.
         /// </summary>
@@ -535,6 +689,23 @@ namespace Pit.Tests.AI
             sim.Tick();
 
             Assert.That(HasEffect(sim, member, "battle_cry_fx"), Is.True);
+        }
+
+        /// <summary>A looped group skill reaches as far as at the level its user knows it at: 6 at the first, 8 at the second.</summary>
+        [Test]
+        public void Autobattle_GroupBuff_ReachesAtKnownLevel([Values] bool isRaised)
+        {
+            var content = new TestContent().Create();
+            var cry = content.Skills.Find(skill => skill.Key == "battle_cry");
+            cry.Raises.Add(new SkillLevelDefinition { CooldownTicks = cry.CooldownTicks, Range = 8f });
+            using var sim = new SimTestWorld(content);
+            // Centers 8 apart: edges 7, between the two ranges.
+            var (caster, member) = BuffedCasterAndMember(sim, centers: 8f, level: isRaised ? 2 : 1);
+
+            sim.Tick();
+
+            AssertTried(sim, caster, isRaised ? "battle_cry" : null);
+            Assert.That(HasEffect(sim, member, "battle_cry_fx"), Is.EqualTo(isRaised));
         }
 
         [Test]
@@ -1092,6 +1263,83 @@ namespace Pit.Tests.AI
             Assert.That(sim.SkillsSwung(hero, 50), Does.Contain(Id(skill)));
         }
 
+        /// <summary>The test content with the pushing skills, and a rat king nothing pushes.</summary>
+        private ContentDefinitions WaveContent()
+        {
+            var content = new PushContent().Add(new TestContent().Create());
+            content.Enemies.Find(enemy => enemy.Key == "rat_king").IsControlImmune = true;
+            return content;
+        }
+
+        /// <summary>The arena's cell (3, 5) with a wall all around it.</summary>
+        private ContentDefinitions WithWalledInCell(ContentDefinitions content)
+        {
+            var arena = content.Locations.Find(location => location.Key == "arena");
+            for (int x = 2; x <= 4; x++)
+            {
+                for (int y = 4; y <= 6; y++)
+                {
+                    if (x != 3 || y != 5)
+                    {
+                        arena.BlockedCells.Add(new int2(x, y));
+                    }
+                }
+            }
+
+            return content;
+        }
+
+        /// <summary>
+        /// In a world made with decisions held: a hero with only these skills looped, an enemy this far from it, center to center,
+        /// and its target, a rat so far from it to the side that is after it (defend goes for that one first). The characters
+        /// decide from the next tick on; the enemies stand.
+        /// </summary>
+        private (Entity Hero, Entity Near, Entity Far) BesideOneAttackedByAnother(SimTestWorld sim, string nearKey, float centers, float targetCenters, params string[] skills)
+        {
+            var place = new float2(1.5f, 5f);
+            var hero = Solo(sim, "arena");
+            LoopOnly(sim, hero, skills);
+            sim.Teleport(hero, place);
+            var near = sim.SpawnEnemy(nearKey, "arena", place + new float2(0f, centers));
+            var far = sim.SpawnEnemy("rat", "arena", place + new float2(targetCenters, 0f));
+            sim.EntityManager.SetComponentData(far, new EnemyTarget { Value = hero });
+            // The physics world has them after a tick.
+            sim.Tick();
+            sim.EnableSystem<CharacterDecisionSystem>();
+            return (hero, near, far);
+        }
+
+        /// <summary>
+        /// In a world made with decisions held and the arena's walled-in cell: a hero with only the wave looped, and in that cell a
+        /// rat king, 1.4 from edge to edge, out of the reach of its slash. The characters decide from the next tick on.
+        /// </summary>
+        private Entity BesideWalledInKing(SimTestWorld sim)
+        {
+            var hero = Solo(sim, "arena");
+            LoopOnly(sim, hero, PushContent.Wave);
+            sim.Teleport(hero, new float2(1.5f, 5.5f));
+            sim.SpawnEnemy("rat_king", "arena", new float2(3.5f, 5.5f));
+            sim.Tick();
+            sim.EnableSystem<CharacterDecisionSystem>();
+            return hero;
+        }
+
+        /// <summary>The character knows these skills, looped from the bar's first slot on, and has nothing else on the bar.</summary>
+        private void LoopOnly(SimTestWorld sim, Entity character, params string[] skills)
+        {
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(character);
+            for (int slot = 0; slot < bar.Length; slot++)
+            {
+                bar[slot] = default;
+            }
+
+            for (int slot = 0; slot < skills.Length; slot++)
+            {
+                sim.SetKnownLevel(character, skills[slot], 1);
+                sim.PutOnBar(character, slot, skills[slot], isLooped: true);
+            }
+        }
+
         private ContentId Id(string key)
         {
             return new ContentId(key);
@@ -1138,6 +1386,14 @@ namespace Pit.Tests.AI
             Assert.That((swing.SkillId, swing.Target, swing.StartTick), Is.EqualTo((new ContentId(AllyHeal), member, sim.CurrentTick)));
         }
 
+        /// <summary>The one skill the character has tried so far, and it was used; null: it has tried none.</summary>
+        private void AssertTried(SimTestWorld sim, Entity character, string? skillKey)
+        {
+            var last = sim.EntityManager.GetComponentData<LastSkillResult>(character);
+            var expected = skillKey != null ? (Id(skillKey), SkillUseResult.Used) : (default, SkillUseResult.None);
+            Assert.That((last.SkillId, last.Value), Is.EqualTo(expected));
+        }
+
         private int ManaOf(SimTestWorld sim, Entity unit)
         {
             return sim.EntityManager.GetComponentData<Mana>(unit).Current;
@@ -1167,18 +1423,20 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// A caster with battle_cry looped and its effect on, and a member without the effect or the skill on its bar, sent to
-        /// the arena as one group with decisions held; bodies of radius 0.5 on one row, their centers this far apart.
+        /// A caster with battle_cry looped, known at this level, and its effect on at the same one, and a member without
+        /// the effect or the skill on its bar, sent to the arena as one group with decisions held; bodies of radius 0.5 on
+        /// one row, their centers this far apart.
         /// </summary>
-        private (Entity Caster, Entity Member) BuffedCasterAndMember(SimTestWorld sim, float centers)
+        private (Entity Caster, Entity Member) BuffedCasterAndMember(SimTestWorld sim, float centers, int level = 1)
         {
             var caster = sim.Hire("caster", "warrior");
+            sim.SetKnownLevel(caster, "battle_cry", level);
             var member = sim.Hire("member", "warrior");
             var memberBar = sim.EntityManager.GetBuffer<SkillBarSlot>(member);
             memberBar[0] = default;
             sim.DisableSystem<CharacterDecisionSystem>();
             sim.SendGroup(sim.CreateGroup(caster, member), "arena");
-            sim.EntityManager.GetBuffer<ActiveEffect>(caster).Add(new ActiveEffect { EffectId = new ContentId("battle_cry_fx"), Source = caster, RemainingTicks = 100, Level = 1, PowerPercent = 100 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(caster).Add(new ActiveEffect { EffectId = new ContentId("battle_cry_fx"), Source = caster, RemainingTicks = 100, Level = level, PowerPercent = 100 });
             foreach (var (unit, x) in new[] { (caster, 1f), (member, 1f + centers) })
             {
                 sim.EntityManager.SetComponentData(unit, new BodyRadius { Value = 0.5f });

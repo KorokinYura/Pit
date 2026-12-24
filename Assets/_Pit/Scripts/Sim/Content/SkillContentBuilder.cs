@@ -3,15 +3,14 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using Pit.Sim.AI;
-using Pit.Sim.Stats;
 using Unity.Entities;
 using Unity.Mathematics;
 
 namespace Pit.Sim.Content
 {
     /// <summary>
-    /// Bakes the skills and the effects, and checks how other content uses them: a skill's weapon and armor
-    /// requirements, a toggle's effect, a buff's chance, an upgrade and an enemy skill's reach.
+    /// Bakes the skills and checks how other content uses them: a skill's weapon and armor requirements, a toggle's
+    /// effect, an upgrade and an enemy skill's reach.
     /// </summary>
     internal sealed class SkillContentBuilder
     {
@@ -416,70 +415,6 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// Effects with their exclusive group baked as the id of its name (none for an empty one); only a buff may have a
-        /// group (Yura, 2026-12-21, Plan 06 M3) and only a debuff may taunt or stun, never both: a stunned enemy attacks
-        /// nobody. A duration of 0 is an endless effect, whose use RejectBadToggles checks. Damage over time has an interval
-        /// of at least a tick and a duration that is a multiple of it: its hits come by the clock (EffectRules.IsHitTick),
-        /// and only so does every application make the same number of them.
-        /// </summary>
-        public void BuildEffects(ref BlobBuilder builder, ref ContentBlob root, List<EffectDefinition> definitions)
-        {
-            var sorted = _keys.SortById(definitions, effect => effect.Key);
-            var array = builder.Allocate(ref root.Effects, sorted.Count);
-            for (int i = 0; i < sorted.Count; i++)
-            {
-                var definition = sorted[i];
-                if (definition.DurationTicks < 0)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' lasts {definition.DurationTicks} ticks; it must last at least one tick, or 0 for a toggle's endless effect.");
-                }
-
-                bool hasBadHits = definition.DamagePerHit > 0 && (definition.HitIntervalTicks < 1 || definition.DurationTicks % definition.HitIntervalTicks != 0);
-                if (definition.DamagePerHit < 0 || hasBadHits)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' takes {definition.DamagePerHit} every {definition.HitIntervalTicks} ticks for {definition.DurationTicks}; the damage must be ≥ 0, and with damage the interval at least 1 and the duration a multiple of it.");
-                }
-
-                bool hasGroup = !string.IsNullOrEmpty(definition.ExclusiveGroup);
-                if (hasGroup && definition.IsDebuff)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' is a debuff in the exclusive group '{definition.ExclusiveGroup}'; only buffs have groups.");
-                }
-
-                if (definition.IsTaunt && !definition.IsDebuff)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' is a taunt, so it must be a debuff: it turns an enemy.");
-                }
-
-                if (definition.IsStun && (!definition.IsDebuff || definition.IsTaunt))
-                {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' is a stun, so it must be a debuff and no taunt: a stunned unit attacks nobody.");
-                }
-
-                ref var entry = ref array[i];
-                entry.Id = new ContentId(definition.Key);
-                entry.IsDebuff = definition.IsDebuff;
-                entry.DurationTicks = definition.DurationTicks;
-                entry.DamagePerHit = definition.DamagePerHit;
-                entry.HitIntervalTicks = definition.HitIntervalTicks;
-                entry.IsTaunt = definition.IsTaunt;
-                entry.IsStun = definition.IsStun;
-                entry.GroupId = hasGroup ? new ContentId(definition.ExclusiveGroup) : default;
-                var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
-                for (int m = 0; m < definition.Modifiers.Count; m++)
-                {
-                    // Modifiers applied by an effect are tagged only with it, so they can be removed when it expires.
-                    var modifier = definition.Modifiers[m];
-                    modifier.SourceEffectId = entry.Id;
-                    modifier.SourceItemId = default;
-                    modifier.SourceSkillId = default;
-                    modifier.SourceSetId = default;
-                    modifiers[m] = modifier;
-                }
-            }
-        }
-
-        /// <summary>
         /// A skill's requirements hold only known type bits (several mean "any of these"), and an armor type only on a
         /// passive: active skills are bound only to weapon types (Yura, 2026-12-21). A passive that changes slots
         /// (AllowsDualWield, InventorySlotBonus) takes none, so taking a weapon off never drops the off hand's weapon or
@@ -757,99 +692,10 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// A buff always lands (only a debuff rolls its chance against debuff resist), so a skill whose effect is not a
-        /// debuff (its EffectDefinition.IsDebuff, the flag the simulation reads) must carry EffectChancePermille 1000.
-        /// Runs after the effects are resolved, so every effect key is known.
-        /// </summary>
-        public void RejectChancyBuffs(ContentDefinitions definitions)
-        {
-            foreach (var skill in definitions.Skills)
-            {
-                if (string.IsNullOrEmpty(skill.Effect) || skill.EffectChancePermille >= 1000)
-                {
-                    continue;
-                }
-
-                var effect = definitions.Effects.Find(definition => definition.Key == skill.Effect);
-                if (!effect.IsDebuff)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}': a buff's effect always applies; EffectChancePermille must be 1000.");
-                }
-            }
-        }
-
-        /// <summary>
-        /// A stun lands without a roll, so a skill that stuns must carry EffectChancePermille 1000: nothing would read another.
-        /// Runs after the effects are resolved, so every effect key is known.
-        /// </summary>
-        public void RejectChancyStuns(ContentDefinitions definitions)
-        {
-            foreach (var skill in definitions.Skills)
-            {
-                if (skill.EffectChancePermille < 1000 && definitions.Effects.Exists(effect => effect.IsStun && effect.Key == skill.Effect))
-                {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}': its effect '{skill.Effect}' is a stun, which always lands; EffectChancePermille must be 1000.");
-                }
-            }
-        }
-
-        /// <summary>
-        /// No skill used on enemies has an effect that raises ShotRange, flat or percent: an enemy that shoots would reach
-        /// farther than <see cref="RejectLongEnemyReach"/> checked. Runs after the effects are resolved, so every effect key is
-        /// known.
-        /// </summary>
-        public void RejectRaisedEnemyShotRange(ContentDefinitions definitions)
-        {
-            foreach (var skill in definitions.Skills)
-            {
-                if (!skill.IsUsedOnEnemies || string.IsNullOrEmpty(skill.Effect))
-                {
-                    continue;
-                }
-
-                var effect = definitions.Effects.Find(definition => definition.Key == skill.Effect);
-                if (effect.Modifiers.Exists(modifier => modifier.Stat == StatType.ShotRange && (modifier.Flat > 0 || modifier.Percent > 0)))
-                {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' is used on enemies and its effect '{effect.Key}' raises ShotRange: the enemy would shoot from beyond the reach the bake checks.");
-                }
-            }
-        }
-
-        /// <summary>
-        /// Only a character's skill used on enemies taunts (EffectDefinition.IsTaunt): a character has no AI to turn, so a
-        /// taunt on one would change nothing but its other modifiers. Runs after the effects are resolved, so every effect key
-        /// is known.
-        /// </summary>
-        public void RejectBadTaunts(ContentDefinitions definitions)
-        {
-            foreach (var skill in definitions.Skills)
-            {
-                if (!skill.IsUsedOnEnemies && IsTaunting(skill, definitions.Effects))
-                {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}' has target {skill.Target}, but its effect '{skill.Effect}' is a taunt; only a skill used on enemies taunts.");
-                }
-            }
-
-            foreach (var enemy in definitions.Enemies)
-            {
-                var taunting = definitions.Skills.Find(skill => (skill.Key == enemy.BasicAttackSkill || enemy.Skills.Contains(skill.Key)) && IsTaunting(skill, definitions.Effects));
-                if (taunting != null)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Enemy '{enemy.Key}' uses '{taunting.Key}', whose effect '{taunting.Effect}' is a taunt; a character can't be taunted.");
-                }
-            }
-        }
-
-        private bool IsTaunting(SkillDefinition skill, List<EffectDefinition> effects)
-        {
-            return !string.IsNullOrEmpty(skill.Effect) && effects.Exists(effect => effect.Key == skill.Effect && effect.IsTaunt);
-        }
-
-        /// <summary>
         /// No enemy's basic attack or enemy-targeted skill may reach beyond <see cref="DecisionRules.MinSearchRadius"/>, so
         /// nothing hits a character from outside its search distance. It reads a skill's Range and AreaRadius alone, which
         /// holds because no enemy gets a ShotRange (UnitContentChecks.RejectBaseShotRange,
-        /// <see cref="RejectRaisedEnemyShotRange"/>). Skipped without a search range (the default rules).
+        /// <see cref="EffectContentBuilder.RejectRaisedEnemyShotRange"/>). Skipped without a search range (the default rules).
         /// Runs after the skills are resolved, so every key is known.
         /// </summary>
         public void RejectLongEnemyReach(ContentDefinitions definitions, DecisionRules decisions)

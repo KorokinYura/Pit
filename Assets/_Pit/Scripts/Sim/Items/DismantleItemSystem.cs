@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -16,16 +15,15 @@ namespace Pit.Sim.Items
     /// safe enhancement followed by dismantling never makes crystals cheaper. Refused with one reason, the first that
     /// fails: an empty list, a slot listed twice, a slot that no longer holds the line's item and instance, then
     /// DismantleRule.Check (an item that can't be dismantled, a locked slot), then crystals that don't fit the stash with the
-    /// lines' slots free. The lines' instances are destroyed; each line
-    /// emits an ItemDismantledEvent. Each deal's answer goes to ShopDealAnswers.Dismantle. Deals are applied in an order
-    /// derived from their lines (slot, item), each seeing what the earlier ones of the tick left in the stash.
+    /// lines' slots free. The lines' instances are destroyed. Each deal's answer goes to ShopDealAnswers.Dismantle. Deals are
+    /// applied in an order derived from their lines (slot, item), each seeing what the earlier ones of the tick left in the
+    /// stash.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(AttachItemInstanceSystem))]
     public partial struct DismantleItemSystem : ISystem
     {
         private EntityQuery _requests;
-        private EntityArchetype _eventArchetype;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -36,11 +34,6 @@ namespace Pit.Sim.Items
             state.RequireForUpdate<EconomyRules>();
             state.RequireForUpdate<SharedStash>();
             state.RequireForUpdate<ShopDealAnswers>();
-            // An event entity is created with its whole archetype: one structural change instead of three.
-            Span<ComponentType> eventTypes = stackalloc ComponentType[2];
-            eventTypes[0] = ComponentType.ReadWrite<ItemDismantledEvent>();
-            eventTypes[1] = ComponentType.ReadWrite<SimEvent>();
-            _eventArchetype = state.EntityManager.CreateArchetype(eventTypes);
         }
 
         [BurstCompile]
@@ -63,7 +56,6 @@ namespace Pit.Sim.Items
                 Seen = new ItemContainers(SystemAPI.GetBufferLookup<InventorySlot>(true), equipment, stashes, members, groups),
                 Containers = new ItemContainers(SystemAPI.GetBufferLookup<InventorySlot>(), equipment, stashes, members, groups),
                 Stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory },
-                EventArchetype = _eventArchetype,
             };
             ref var answers = ref SystemAPI.GetSingletonRW<ShopDealAnswers>().ValueRW;
             var commands = new EntityCommandBuffer(Allocator.Temp);
@@ -135,7 +127,6 @@ namespace Pit.Sim.Items
             public ItemContainers Seen;
             public ItemContainers Containers;
             public ItemContainerRef Stash;
-            public EntityArchetype EventArchetype;
 
             public bool CanDismantle(NativeArray<DismantleRequestLine> lines, out FixedString128Bytes reason)
             {
@@ -209,16 +200,12 @@ namespace Pit.Sim.Items
                 for (int i = 0; i < lines.Length; i++)
                 {
                     var line = lines[i];
-                    int crystals = Rule.CrystalsOf(line.ItemId);
-                    total += crystals;
+                    total += Rule.CrystalsOf(line.ItemId);
                     Containers.Set(Stash, line.Slot, default);
                     if (line.Instance != Entity.Null)
                     {
                         commands.DestroyEntity(line.Instance);
                     }
-
-                    var message = commands.CreateEntity(EventArchetype);
-                    commands.SetComponent(message, new ItemDismantledEvent { ItemId = line.ItemId, CrystalItemId = CrystalItemId, CrystalCount = crystals });
                 }
 
                 stash.TryAdd(CrystalItemId, total);
