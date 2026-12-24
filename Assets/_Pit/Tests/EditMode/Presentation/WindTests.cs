@@ -174,6 +174,22 @@ namespace Pit.Tests.Presentation
             Assert.That(Flow, Is.EqualTo(5f).Within(1e-4f));
         }
 
+        /// <summary>A ring that outlasted its round would vanish when the next one begins; without a round the shader has nothing to count.</summary>
+        [TestCase(26, 5f, 26, 26)]
+        [TestCase(13, 2.4f, 13, 0)]
+        [TestCase(0, 5f, 1, 0)]
+        public void WaterRings_NoLongerThanTheirRound(int rounds, float seconds, int keptRounds, int cutToRoundsOf)
+        {
+            _config.WaterRings.Rounds = rounds;
+            _config.WaterRings.Seconds = seconds;
+
+            Validate();
+
+            Assert.That(_config.WaterRings.Rounds, Is.EqualTo(keptRounds));
+            float expected = cutToRoundsOf > 0 ? (float)(Wind.ClockSeconds / cutToRoundsOf) : seconds;
+            Assert.That(_config.WaterRings.Seconds, Is.EqualTo(expected).Within(1e-5f));
+        }
+
         /// <summary>A gust size typed over in play passes through 0: it is lifted, and the wind goes on when it is whole again.</summary>
         [Test]
         public void GustSizeThroughZero_TheWindStaysFinite()

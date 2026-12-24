@@ -1,6 +1,6 @@
 # Interface and graphics
 
-**Interface files (split on 2026-12-19, text moved verbatim):** this file keeps the camera, the controls, the look, the two kinds of windows, the global windows, the hub's windows, the planned interface, the wind, the meadow grass and the wheat, the planned water, the crit's shake, the hit reactions and effects, the health bars, the signs over a head and the loot on the field, the damage and heal numbers and the settings. The rest:
+**Interface files (split on 2026-12-19, text moved verbatim):** this file keeps the camera, the controls, the look, the two kinds of windows, the global windows, the hub's windows, the planned interface, the wind, the meadow grass and the wheat, the water, the crit's shake, the hit reactions and effects, the health bars, the signs over a head and the loot on the field, the damage and heal numbers and the settings. The rest:
 
 - [interface-bars-and-panels.md](interface-bars-and-panels.md): the bottom bar, the top bar, the group panel, the groups window.
 - [interface-character-windows.md](interface-character-windows.md): the inventory, skills, stats and enhancement windows.
@@ -116,12 +116,12 @@ The surface is drawn (Living world M3); no map has water yet. Decided on the sam
 
 - Moving ripples and glints, foam along the shore, now and then the rings of a fish (only a look). **[Yura]** **[builder]** The rings come on deep water only, off the shore (`WaterRings`). It all moves by whole art pixels, as in the wind.
 - **[builder]** It runs on real time, so it also moves while the game is paused and never races in a fast one, as the wind. The ripples run slowly in a calm (`WaterCalmSpeed`) and faster the harder the wind blows (`WaterWindSpeed`; both in `PresentationConfig`).
-- Different waters may have different colors, above all in different locations. **[Yura, 2026-12-24]** **[builder]** A color set is content of its own (`WaterLook`): one marsh green, for ponds, one bluer, for a stream. Two that touch meet in a hard line, so no map has that.
+- Different waters may have different colors, above all in different locations. **[Yura, 2026-12-24]** **[builder]** A color set is content of its own (`WaterLook`): one marsh green, for the field's ponds, one bluer, for a stream and the village's pond. Two that touch meet in a hard line, so no map has that.
 - **[builder]** The far shore shows a low bank of earth (`BankHeight`), the near one hides its own; the ground around is trodden and wet. Through the shallows the stony bed shows.
 
 ### Planned: water **[Yura, 2026-12-22]**
 
-- Ponds, a stream with a bridge and fords on the maps (what can be walked: see world, Water), reeds that sway in the same wind, lily pads. **[Yura]** **[builder]** The ponds are marsh green, the stream is bluer.
+- Ponds, a stream with a bridge and fords on the maps (what can be walked: see world, Water), reeds that sway in the same wind, lily pads. **[Yura]** **[builder]** The field's ponds are marsh green, the stream and the village's pond are bluer.
 - Whoever walks through the shallows splashes. **[Yura, 2026-12-24]** **[builder]** Whoever wades has its feet under water with a ring around them and no shadow; loot and bodies lie there as on the ground.
 
 ## The crit's shake

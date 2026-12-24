@@ -156,7 +156,9 @@ namespace Pit.Tests.PlayMode
             float withGlints = ShareChanged(before, after, IsDrawn);
             TestContext.WriteLine($"{wrapped}: moved {moved:P2}, at the wrap {changed:P2}, with glints {withGlints:P2}, at glint steps {string.Join(", ", steps.Select(step => step.ToString("P2")))}");
             Assert.That(moved, Is.GreaterThan(0.01f), "the water moves");
-            Assert.That(changed, Is.LessThan(moved / 5f), "the share of pixels without a glint that changed at the wrap");
+            // Fixed, not a part of what moves: a jump of the rings alone is small beside the foam. The clock's wrap changes nothing,
+            // the ripples' way a few pixels at a tone's edge (0.2 %).
+            Assert.That(changed, Is.LessThan(isClock ? 0.001f : 0.004f), "the share of pixels without a glint that changed at the wrap");
             if (isClock)
             {
                 Assert.That(steps, Has.All.GreaterThan(0f), "precondition: the glints change at their steps");

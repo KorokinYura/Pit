@@ -27,7 +27,7 @@ Content: `Assets/_Pit/Content/Locations/` (the map prefab in `Map`, the spawn zo
 
 ### Water **[Yura, 2026-12-22]**
 
-Built in the simulation; no map has it yet (see Planned: water).
+Built (rules and surface); no map has it yet (see Planned: water).
 
 - A water tile is a ground tile of one of three depths: deep, shallow, or covered (the water under a bridge or a jetty). **[builder]**
 - **Deep water** can't be walked on, but shots fly over it. **[Yura]** **[builder]** Paths go around it, a pushed body doesn't cross it, as it doesn't cross a wall: head-on it stops at the shore, at an angle it slides along it; a charge is not started across it, and is held at the shore in the same way when its target gets behind it on the way; attack and aggro ranges cross it as they cross walls. So does the pickup radius: loot that near is picked up across it, while a character walks only to loot it has a way to. An archer may shoot an enemy while it goes round. **[Yura, 2026-12-24]**
