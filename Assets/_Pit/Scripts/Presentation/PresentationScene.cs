@@ -4,8 +4,7 @@ using UnityEngine;
 namespace Pit.Presentation
 {
     /// <summary>
-    /// The scene objects presentation draws into, and what of the scene the camera shows, now and at the end of the frame. Holds
-    /// nothing else: the presentation classes get it injected and do the work.
+    /// The scene objects presentation draws into. References only: the presentation classes get it injected and do the work.
     /// </summary>
     public sealed class PresentationScene : MonoBehaviour
     {
@@ -37,31 +36,36 @@ namespace Pit.Presentation
         }
 
         /// <summary>
-        /// What the camera will show at the end of this frame, or more, in the view root's space, for whoever must be ready for it; ask
-        /// once <see cref="CameraTarget"/> and the zoom are the frame's. The camera moves only then, and takes its new zoom. Whatever
-        /// moved the follow camera with its target (a pan, a step of a glide) is in it whole, however far; of the way it still trails
-        /// its target, as much as its damping lets it go in the frame, and at least half a screen. The shake
+        /// What the camera will show at the end of this frame, or more, for whoever must be ready for it; ask once
+        /// <see cref="CameraTarget"/> and the zoom are the frame's. The camera takes its new zoom then, and goes some of the way to
+        /// its target: as much as the follow camera's damping lets it, or all of it when a pan took it along. The shake
         /// (<see cref="CameraOffset"/>) is not in it. Allocates nothing.
         /// </summary>
         /// <param name="isNewMap">Another map is drawn: the camera jumps to its target.</param>
         /// <param name="deltaTime">The frame's seconds as the follow camera counts them: scaled ones.</param>
         public Rect NextScreenRect(bool isNewMap, float deltaTime)
         {
-            var size = ScreenRect().size * Mathf.Max(FollowCamera.Lens.OrthographicSize / Camera.orthographicSize, 1f);
-            var half = size * 0.5f;
+            var screen = ScreenRect();
+            float zoomOut = FollowCamera.Lens.OrthographicSize / Camera.orthographicSize;
+            if (zoomOut > 1f)
+            {
+                var center = screen.center;
+                screen.size *= zoomOut;
+                screen.center = center;
+            }
+
             Vector2 target = ViewRoot.InverseTransformPoint(CameraTarget.position);
             if (isNewMap)
             {
-                return new Rect(target - half, size);
+                screen.center = target;
+                return screen;
             }
 
-            Vector2 place = ViewRoot.InverseTransformPoint(FollowCamera.State.RawPosition);
-            var way = target - place;
-            var most = Vector2.Max(half, DampedWay(way, deltaTime));
-            var next = place + Vector2.Max(Vector2.Min(way, most), -most);
-            var min = Vector2.Min(place, next) - half;
-            var max = Vector2.Max(place, next) + half;
-            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            // A pan moves it by less than half a screen in one frame.
+            var way = target - screen.center;
+            var most = Vector2.Max(screen.size * 0.5f, DampedWay(way, deltaTime));
+            way = Vector2.Max(Vector2.Min(way, most), -most);
+            return Rect.MinMaxRect(screen.xMin + Mathf.Min(way.x, 0f), screen.yMin + Mathf.Min(way.y, 0f), screen.xMax + Mathf.Max(way.x, 0f), screen.yMax + Mathf.Max(way.y, 0f));
         }
 
         /// <summary>How far, on each axis, the follow camera goes of a way in some seconds.</summary>

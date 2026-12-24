@@ -19,7 +19,9 @@ namespace Pit.Tests.Presentation
         public void CreateScene()
         {
             _rig = new PresentationRig();
-            _rig.PlaceCamera(Vector2.zero, Zoom);
+            _rig.Scene.Camera.transform.position = _back;
+            _rig.Scene.Camera.orthographicSize = Zoom;
+            _rig.Scene.FollowCamera.Lens.OrthographicSize = Zoom;
         }
 
         [TearDown]
@@ -49,28 +51,6 @@ namespace Pit.Tests.Presentation
 
             AssertCovers(next, _rig.Scene.ScreenRect());
             _rig.Scene.Camera.transform.position = Damper.Damp(target, composer.Damping, seconds) + _back;
-            AssertCovers(next, _rig.Scene.ScreenRect());
-        }
-
-        /// <summary>A step of a glide moves the follow camera with its target at once, by more than a screen, and the damping goes on from there.</summary>
-        [TestCase(1f / 60f)]
-        [TestCase(1f / 3f)]
-        public void CameraMovedFarAndTrailing_ShowsWhereItGets(float seconds)
-        {
-            var composer = _rig.Scene.FollowCamera.gameObject.AddComponent<CinemachinePositionComposer>();
-            composer.Damping = Vector3.one;
-            var step = new Vector3(40f, -25f, 0f);
-            var rest = new Vector3(30f, 20f, 0f);
-            var target = _rig.Scene.CameraTarget;
-            target.position = step;
-            _rig.Scene.FollowCamera.OnTargetObjectWarped(target, step);
-            target.position = step + rest;
-
-            var next = _rig.Scene.NextScreenRect(false, seconds);
-
-            _rig.Scene.Camera.transform.position = step + _back;
-            AssertCovers(next, _rig.Scene.ScreenRect());
-            _rig.Scene.Camera.transform.position = step + Damper.Damp(rest, composer.Damping, seconds) + _back;
             AssertCovers(next, _rig.Scene.ScreenRect());
         }
 

@@ -40,6 +40,7 @@ namespace Pit.Tests.PlayMode
         private const int PanTickFrames = 6;
         // A wheel turned fast: the next notch comes before all is built.
         private const int NotchFrames = 4;
+        private const float CameraDistance = 10f;
 
         // Where a group's arrival built the most cells of meadow at once while whole meadows were built, by their boxes on a 16:9 screen:
         // at MaxZoom and at DefaultZoom. Kept, so that times compare.
@@ -399,7 +400,10 @@ namespace Pit.Tests.PlayMode
 
         private void LookAt(Vector3 place, float zoom)
         {
-            _painter.LookAt(_scene, place, zoom);
+            _scene.CameraTarget.position = place;
+            _scene.Camera.transform.position = place + CameraDistance * Vector3.back;
+            _scene.Camera.orthographicSize = zoom;
+            _scene.FollowCamera.Lens.OrthographicSize = zoom;
         }
 
         private void Render()

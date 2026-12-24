@@ -114,7 +114,6 @@ namespace Pit.Presentation.Map
                 }
             }
 
-            // Where the camera goes in this frame: a gliding one shows many cells more at its end.
             var screen = _scene.NextScreenRect(_isNew, Time.deltaTime);
             _isNew = false;
             // The camera's shake may go over from one side to the other.

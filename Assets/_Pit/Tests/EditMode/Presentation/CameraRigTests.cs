@@ -1,4 +1,3 @@
-using System.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
@@ -37,18 +36,10 @@ namespace Pit.Tests.Presentation
         private LocationEdges _fieldEdges = null!;
         private BlobAssetReference<ContentBlob> _rebaked;
         private float _now = 100f;
-        // How long the camera's next frames are, in real time, and how fast the game goes in them.
-        private float _frame;
-        private float _speed;
-        // What was expected of the last frame's picture before the camera moved.
-        private Rect _screenAhead;
 
         [SetUp]
         public void CreateWorld()
         {
-            // One fixture object runs all the tests.
-            _frame = FrameSeconds;
-            _speed = 1f;
             _sim = new SimTestWorld();
             _sim.DisableDecisions();
             _rig = new PresentationRig();
@@ -525,9 +516,8 @@ namespace Pit.Tests.Presentation
             Assert.That(PictureOffTarget(), Is.LessThan(1e-3f));
         }
 
-        /// <summary>With no glide times the follow camera's damping alone brings the camera there.</summary>
         [Test]
-        public void SelectionChanged_NoGlideTimes_Damped()
+        public void SelectionChanged_SameLocation_Glides()
         {
             var (other, group) = LivingInField();
             DrawHeroInTheMiddle();
@@ -546,320 +536,6 @@ namespace Pit.Tests.Presentation
             }
 
             Assert.That(PictureOffTarget(), Is.LessThan(0.05f), "and there in the end");
-        }
-
-        [TestCase(0f, 0.2f)]
-        [TestCase(25f, 0.3f)]
-        [TestCase(50f, 0.4f)]
-        [TestCase(100f, 0.6f)]
-        [TestCase(300f, 0.6f)]
-        public void GlideTimes_LongerTheFartherAway(float cells, float expected)
-        {
-            var times = new GlideTimes { NearSeconds = 0.2f, FarSeconds = 0.6f, FarDistance = 100f };
-            Assert.That(times.SecondsFor(cells), Is.EqualTo(expected).Within(1e-5f));
-        }
-
-        [Test]
-        public void SelectionChanged_GlidesInItsTime_SlowAtBothEnds()
-        {
-            var (other, group) = LivingInField();
-            DrawHeroInTheMiddle();
-            GlideFor(0.2f);
-            var start = Picture();
-
-            _sim.Observe(group);
-            var steps = PictureSteps(20);
-
-            AssertTargetOnView(other);
-            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f), "the camera is there with its target");
-            float whole = Vector2.Distance(start, Picture());
-            Assert.That(steps.Sum(), Is.EqualTo(whole).Within(0.01f * whole), "straight there");
-            Assert.That(steps.Take(10).Sum(), Is.EqualTo(0.5f * whole).Within(0.02f * whole), "half the way in half the time");
-            Assert.That(steps[0], Is.LessThan(0.2f * steps[9]), "slow at the start");
-            Assert.That(steps[19], Is.LessThan(0.2f * steps[10]), "and at the end");
-            Assert.That(PictureSteps(5).Max(), Is.LessThan(1e-3f), "nothing left to catch up");
-        }
-
-        /// <summary>The end of the glide is no event: the camera goes on after the walking character as it does without a glide.</summary>
-        [Test]
-        public void Glide_ToAWalkingCharacter_EndsInTheFollowing()
-        {
-            var (other, group) = LivingInField();
-            DrawHeroInTheMiddle();
-            GlideFor(0.1f);
-            Assert.That(_units.TryGetViewPosition(other, out var start), Is.True, "precondition: drawn before the glide");
-            _sim.OrderMove(other, new float2(18.5f, 16.5f));
-            _sim.Tick(2);
-            _sim.Observe(group);
-            for (int frame = 0; frame < 10; frame++)
-            {
-                _sim.Tick();
-                Draw(alpha: 1f);
-                Assert.That(_selection.Selected, Is.EqualTo(other), "precondition: the other one is selected");
-            }
-
-            AssertTargetOnView(other);
-            float walkedInTheGlide = Vector2.Distance(_rig.Scene.ViewRoot.TransformPoint(start), _rig.Scene.CameraTarget.position);
-            Assert.That(PictureOffTarget(), Is.LessThan(walkedInTheGlide), "it trails no more than the character's own way");
-            for (int frame = 0; frame < 10; frame++)
-            {
-                var target = _rig.Scene.CameraTarget.position;
-                var picture = Picture();
-                _sim.Tick();
-                Draw(alpha: 1f);
-
-                AssertTargetOnView(other);
-                var walked = (Vector2)(_rig.Scene.CameraTarget.position - target);
-                Assert.That(walked.magnitude, Is.GreaterThan(0.01f), "precondition: it still walks");
-                var step = Picture() - picture;
-                Assert.That(step.magnitude, Is.LessThan(walked.magnitude + 1e-3f), "never faster than the character");
-                Assert.That(Vector2.Dot(step, walked), Is.GreaterThan(0f), "and never back");
-            }
-        }
-
-        /// <summary>The camera trails a hero who walks; in a paused game nothing but the glide could take that up.</summary>
-        [Test]
-        public void PausedGame_GlidesAllTheWay()
-        {
-            var (other, group) = LivingInField();
-            DrawHeroInTheMiddle();
-            GlideFor(0.1f);
-            _sim.OrderMove(_hero, new float2(10.5f, 2.5f));
-            for (int frame = 0; frame < 5; frame++)
-            {
-                _sim.Tick();
-                Draw(alpha: 1f);
-            }
-
-            Assert.That(PictureOffTarget(), Is.GreaterThan(0.1f), "precondition: the camera trails the hero");
-            _speed = 0f;
-            _sim.Observe(group);
-            Assert.That(PictureSteps(1)[0], Is.LessThan(1f), "from where it looked");
-            PictureSteps(9);
-
-            AssertTargetOnView(other);
-            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f));
-        }
-
-        [Test]
-        public void SelectionChanged_InTheMiddleOfAGlide_GoesOnFromThere()
-        {
-            var (_, group) = LivingInField();
-            DrawHeroInTheMiddle();
-            var heroGroup = _watched.Group;
-            GlideFor(0.2f);
-            _sim.Observe(group);
-            float fastest = PictureSteps(10).Max();
-
-            _sim.Observe(heroGroup);
-            var steps = PictureSteps(20);
-
-            Assert.That(_selection.Selected, Is.EqualTo(_hero), "precondition: back to the hero");
-            Assert.That(steps.Max(), Is.LessThan(fastest), "no jump: half the way in the same time");
-            AssertTargetOnView(_hero);
-            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f));
-        }
-
-        [Test]
-        public void Pan_InTheMiddleOfAGlide_EndsIt()
-        {
-            var (_, group) = LivingInField();
-            DrawHeroInTheMiddle();
-            GlideFor(0.2f);
-            _sim.Observe(group);
-            PictureSteps(10);
-            var before = TargetLocal();
-
-            PanBy(new float2(1f, 0f));
-
-            AssertTargetAt(before + new float2(1f, 0f));
-            PictureSteps(1);
-            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f), "the picture went with it");
-            Assert.That(PictureSteps(5).Max(), Is.LessThan(1e-3f), "and stays");
-            Assert.That(_camera.IsFollowing, Is.False);
-        }
-
-        /// <summary>Also when both come between two frames.</summary>
-        [TestCase(true)]
-        [TestCase(false)]
-        public void FollowAfterAPan_GlidesBack(bool isDrawnBetween)
-        {
-            DrawHeroInTheMiddle();
-            GlideFor(0.2f);
-            PanBy(new float2(6f, 0f));
-            if (isDrawnBetween)
-            {
-                Draw(alpha: 1f);
-            }
-
-            float whole = Vector2.Distance(Picture(), _rig.Scene.ViewRoot.TransformPoint(HeroView()));
-            _camera.Follow();
-            var steps = PictureSteps(20);
-
-            Assert.That(whole, Is.GreaterThan(1f), "precondition: away from the hero");
-            Assert.That(steps[0], Is.LessThan(0.05f * whole), "no jump");
-            Assert.That(steps.Max(), Is.LessThan(0.1f * whole));
-            AssertTargetOnView(_hero);
-            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f));
-        }
-
-        [Test]
-        public void SelectedDies_GlidesToTheNextMember()
-        {
-            var next = _sim.Hire("next", "warrior");
-            var fallen = _sim.Hire("fallen", "warrior");
-            var group = _sim.CreateGroup(fallen, next);
-            _sim.SendGroup(group, "field");
-            _sim.Teleport(fallen, new float2(4.5f, 10.5f));
-            _sim.Teleport(next, new float2(14.5f, 10.5f));
-            _sim.Observe(group);
-            Draw(alpha: 1f);
-            Assert.That(_selection.Selected, Is.EqualTo(fallen), "precondition: the first member is selected");
-            GlideFor(0.2f);
-            var start = Picture();
-
-            _sim.RequestDamage(fallen, 100000);
-            _sim.Tick();
-            var steps = PictureSteps(20);
-
-            Assert.That(_selection.Selected, Is.EqualTo(next));
-            AssertTargetOnView(next);
-            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f));
-            Assert.That(steps.Max(), Is.LessThan(0.1f * Vector2.Distance(start, Picture())), "no jump");
-        }
-
-        /// <summary>The nearest zoom and the whole way in one frame, so the step is longer than half the screen: what it shows was expected all the same.</summary>
-        [Test]
-        public void FarGlide_AtTheNearestZoom_ShowsOnlyWhatWasExpected()
-        {
-            var (_, group) = LivingInField();
-            DrawHeroInTheMiddle();
-            _rig.Scene.Camera.orthographicSize = _rig.Config.MinZoom;
-            _rig.Scene.FollowCamera.Lens.OrthographicSize = _rig.Config.MinZoom;
-            GlideFor(FrameSeconds);
-            var half = _rig.Scene.ScreenRect().size * 0.5f;
-            _sim.Observe(group);
-            float longest = 0f;
-            for (int frame = 0; frame < 5; frame++)
-            {
-                Vector2 before = _rig.Scene.ViewRoot.InverseTransformPoint(Picture());
-                Draw(alpha: 1f);
-
-                Vector2 middle = _rig.Scene.ViewRoot.InverseTransformPoint(Picture());
-                longest = Mathf.Max(longest, Mathf.Abs(middle.x - before.x));
-                Assert.That(_screenAhead.xMin, Is.LessThan(middle.x - half.x + 1e-3f), $"frame {frame}");
-                Assert.That(_screenAhead.yMin, Is.LessThan(middle.y - half.y + 1e-3f), $"frame {frame}");
-                Assert.That(_screenAhead.xMax, Is.GreaterThan(middle.x + half.x - 1e-3f), $"frame {frame}");
-                Assert.That(_screenAhead.yMax, Is.GreaterThan(middle.y + half.y - 1e-3f), $"frame {frame}");
-            }
-
-            Assert.That(longest, Is.GreaterThan(half.x), "precondition: a step over half a screen");
-        }
-
-        /// <summary>The place cuts, not the change of the character: the way of a glide on the last map means nothing here.</summary>
-        [Test]
-        public void SameCharacter_InAnotherPlace_CutInTheMiddleOfAGlide()
-        {
-            DrawHeroInTheMiddle();
-            var group = _watched.Group;
-            PanBy(new float2(6f, 0f));
-            GlideFor(0.2f);
-            _camera.Follow();
-            PictureSteps(5);
-            _sim.Recall(group);
-            _sim.Tick();
-            _sim.SendGroup(group, "cellar");
-            _sim.Observe(group);
-            _sim.Tick();
-
-            Draw(alpha: 1f);
-
-            Assert.That(_watched.Index, Is.EqualTo(CellarIndex), "precondition: the cellar is watched");
-            Assert.That(_selection.Selected, Is.EqualTo(_hero), "precondition: the same character");
-            AssertTargetOnView(_hero);
-            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f), "at once");
-        }
-
-        /// <summary>The map gets smaller under a gliding camera: it goes on from its edge, not from where the glide was.</summary>
-        [Test]
-        public void Rebake_SmallerInTheMiddleOfAGlide_GoesOnFromTheEdge()
-        {
-            var (_, group) = LivingInField();
-            DrawHeroInTheMiddle();
-            GlideFor(0.2f);
-            _sim.Observe(group);
-            PictureSteps(10);
-            var before = TargetLocal();
-            Assert.That(before.y, Is.GreaterThan(9.5f), "precondition: past the smaller map");
-
-            Rebake(9);
-            _frame = 0f;
-            Draw(alpha: 1f);
-
-            Assert.That(_watched.Changed, Is.True, "precondition: the content was replaced");
-            AssertTargetAt(math.min(before, 9f));
-            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f));
-        }
-
-        /// <summary>Between two places the camera cuts, under the dark.</summary>
-        [TestCase(true)]
-        [TestCase(false)]
-        public void PlaceChange_WithGlideTimes_Cuts(bool isInAGlide)
-        {
-            var (inCellar, cellarGroup) = LivingInCellar();
-            var (_, fieldGroup) = LivingInField();
-            DrawHeroInTheMiddle();
-            GlideFor(0.2f);
-            if (isInAGlide)
-            {
-                _sim.Observe(fieldGroup);
-                PictureSteps(10);
-            }
-
-            _sim.Observe(cellarGroup);
-            Draw(alpha: 1f);
-
-            Assert.That(_watched.Index, Is.EqualTo(CellarIndex), "precondition: the cellar is watched");
-            AssertTargetOnView(inCellar);
-            Assert.That(PictureOffTarget(), Is.LessThan(1e-3f), "at once");
-        }
-
-        /// <summary>A frame in which much of the map comes into view may be a long one.</summary>
-        [Test]
-        public void LongFrame_MovesAGlideByItsMostStep()
-        {
-            var (_, group) = LivingInField();
-            DrawHeroInTheMiddle();
-            GlideFor(0.2f);
-            _rig.Config.MaxFadeStep = 0.02f;
-            var start = Picture();
-            _frame = 1f;
-            _sim.Observe(group);
-
-            PictureSteps(5);
-            float half = Vector2.Distance(start, Picture());
-            PictureSteps(5);
-
-            Assert.That(half, Is.EqualTo(0.5f * Vector2.Distance(start, Picture())).Within(0.02f), "five of ten steps");
-        }
-
-        /// <summary>The shake is put on after the camera's place, so a glide that starts in one starts without it.</summary>
-        [Test]
-        public void Glide_StartsWithoutTheShake()
-        {
-            var (_, group) = LivingInField();
-            DrawHeroInTheMiddle();
-            GlideFor(0.2f);
-            _rig.Scene.CameraOffset.Offset = new Vector3(0.5f, 0f, 0f);
-            Draw(alpha: 1f);
-            var start = (Vector2)_rig.Scene.CameraTarget.position;
-
-            _sim.Observe(group);
-            _frame = 0f;
-            Draw(alpha: 1f);
-
-            Assert.That(Vector2.Distance(start, _rig.Scene.CameraTarget.position), Is.LessThan(1e-3f));
-            Assert.That(PictureOffTarget(), Is.EqualTo(0.5f).Within(1e-3f), "the shake goes on over it");
         }
 
         /// <summary>The field is baked again during play, as large as it was or smaller, under a camera the player panned.</summary>
@@ -977,32 +653,6 @@ namespace Pit.Tests.Presentation
             return Vector2.Distance(Picture(), _rig.Scene.CameraTarget.position);
         }
 
-        /// <summary>From now on a glide takes this long, near or far.</summary>
-        private void GlideFor(float seconds)
-        {
-            _rig.Config.CameraGlide = new GlideTimes { NearSeconds = seconds, FarSeconds = seconds, FarDistance = 100f };
-        }
-
-        /// <summary>Draws so many frames; how far the picture moved in each.</summary>
-        private float[] PictureSteps(int frames)
-        {
-            var steps = new float[frames];
-            for (int frame = 0; frame < frames; frame++)
-            {
-                var before = Picture();
-                Draw(alpha: 1f);
-                steps[frame] = Vector2.Distance(before, Picture());
-            }
-
-            return steps;
-        }
-
-        private Vector3 HeroView()
-        {
-            Assert.That(_units.TryGetViewPosition(_hero, out var viewPosition), Is.True);
-            return viewPosition;
-        }
-
         /// <summary>The hero stands in the middle of the field and the camera follows it there.</summary>
         private void DrawHeroInTheMiddle()
         {
@@ -1061,9 +711,8 @@ namespace Pit.Tests.Presentation
             _clock.Observe(_now);
             _units.Sync(_now + alpha * 0.1f);
             _selection.Sync();
-            _camera.Sync(_frame);
-            _screenAhead = _rig.Scene.NextScreenRect(_watched.Changed, FrameSeconds * _speed);
-            _rig.Scene.FollowCamera.InternalUpdateCameraState(Vector3.up, FrameSeconds * _speed);
+            _camera.Sync();
+            _rig.Scene.FollowCamera.InternalUpdateCameraState(Vector3.up, FrameSeconds);
         }
     }
 }

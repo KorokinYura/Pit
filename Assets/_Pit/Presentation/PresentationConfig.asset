@@ -577,10 +577,6 @@ MonoBehaviour:
   MaxZoom: 12
   ZoomStep: 1
   PanSpeed: 1
-  CameraGlide:
-    NearSeconds: 0.25
-    FarSeconds: 0.6
-    FarDistance: 100
   ShakeSeconds: 0.2
   ShakePixels: 2
   ShakeTurns: 3

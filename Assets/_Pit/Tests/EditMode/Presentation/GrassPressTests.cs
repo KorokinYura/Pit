@@ -264,7 +264,8 @@ namespace Pit.Tests.Presentation
             var before = ViewOf(_heroPlace);
             for (int frame = 0; frame < 20; frame++)
             {
-                _rig.PlaceCamera(_rig.Scene.Camera.transform.position + new Vector3(0.4f, 0.1f, 0f), Zoom);
+                _rig.Scene.Camera.transform.position += new Vector3(0.4f, 0.1f, 0f);
+                _rig.Scene.CameraTarget.position = _rig.Scene.Camera.transform.position;
                 Draw(0.016f);
                 AssertOnlyUnitsPress();
             }
@@ -532,7 +533,10 @@ namespace Pit.Tests.Presentation
         private void LookAt(float2 place)
         {
             var view = ViewOf(place);
-            _rig.PlaceCamera(view, Zoom);
+            _rig.Scene.Camera.transform.position = new Vector3(view.x, view.y, -10f);
+            _rig.Scene.Camera.orthographicSize = Zoom;
+            _rig.Scene.FollowCamera.Lens.OrthographicSize = Zoom;
+            _rig.Scene.CameraTarget.position = new Vector3(view.x, view.y, 0f);
         }
 
         private float2 ViewOf(float2 place)
