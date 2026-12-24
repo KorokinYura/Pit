@@ -15,8 +15,9 @@ namespace Pit.Presentation.Map
     /// has the ring only. Where a unit is drawn decides, not the cell the simulation has it on. The water around the feet is drawn for
     /// the body's size (<see cref="Standers.BodyOf"/>): beasts wade less deep than humans and splash less, wide ones have a wider patch. On a bridge,
     /// ashore and for what lies nothing changes. Right under the far shore, where the patch would lie on the bank, a body has its shadow
-    /// and no ring, and splashes all the same; the ring comes back only <see cref="PresentationConfig.WadeReturnSeconds"/> after the patch has room again. All on scaled time, so in a paused game the rings stand still and nothing splashes. The ring hangs on its unit's view and goes with it
-    /// (<see cref="UnitViewFactory.ResetReaction"/>); the splashes are pooled and stay where they started, at most
+    /// and no ring, and splashes all the same; the ring comes back only <see cref="PresentationConfig.WadeReturnSeconds"/> after the
+    /// patch has room again. All on scaled time, so in a paused game the rings stand still and nothing splashes. The ring hangs on its
+    /// unit's view and goes with it (<see cref="UnitViewFactory.ResetReaction"/>); the splashes are pooled and stay where they started, at most
     /// <see cref="PresentationConfig.SplashMax"/> at once, on the screen or not. Drawing only: no rule knows of it.
     /// </summary>
     public sealed class WaterSteps : IDisposable
@@ -164,9 +165,9 @@ namespace Pit.Presentation.Map
         }
 
         /// <summary>
-        /// Whether water is drawn as far over the soles as the patch's top row, at the body's middle and both its sides: under the far shore the patch
-        /// would lie on the bank and the grass, by a bridge on its planks. The soles are mostly in drawn water there all the same, so the
-        /// splashes don't ask.
+        /// Whether water is drawn as far over the soles as the patch's top row, at the body's middle and both its sides: under the far
+        /// shore the patch would lie on the bank and the grass, by a bridge on its planks. The soles are mostly in drawn water there all
+        /// the same, so the splashes don't ask.
         /// </summary>
         private bool IsPatchInWater(Vector3 soles, float halfWidth, float height, in ViewAxes axes)
         {

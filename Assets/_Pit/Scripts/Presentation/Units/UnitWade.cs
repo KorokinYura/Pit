@@ -7,7 +7,7 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// The water drawn around one unit's feet in the shallows: a patch that covers them and a broken ring of foam at the waterline, sorted
-    /// with the unit's layers, just in front of them. A view gets one when it first wades and keeps it. Plain data, as
+    /// with the unit's layers, just in front of them. A view gets one when it first comes into the shallows and keeps it. Plain data, as
     /// <see cref="UnitView"/>: <see cref="UnitViewFactory"/> makes, shows and hides it, <c>WaterSteps</c> plays it and measures the
     /// way between two splashes.
     /// </summary>

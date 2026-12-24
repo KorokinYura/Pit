@@ -37,6 +37,8 @@ namespace Pit.Tests.Presentation
         private readonly int2 _fordStart = new int2(4, 4);
         private readonly int2 _fordEnd = new int2(12, 9);
         private readonly int2 _bridgeEnd = new int2(12, 11);
+        // The nearest cell of the land that juts into the ford when it has a corner.
+        private readonly int2 _corner = new int2(9, 8);
         private readonly float2 _inFord = new float2(5.5f, 5.5f);
         private readonly float2 _onBridge = new float2(8.5f, 10.5f);
         private readonly float2 _ashore = new float2(1.5f, 5.5f);
@@ -161,12 +163,29 @@ namespace Pit.Tests.Presentation
             StandAt(_hero, place);
 
             Assert.That(IsWading(_hero), Is.False);
+        }
 
-            bool IsDrawnOverFeet(float2 feet, float x)
+        /// <summary>A corner of land that points down the screen: both ends of the patch's top row would lie in the water, its middle on the land.</summary>
+        [Test]
+        public void UnderACornerOfLand_OnlyTheMiddleOnIt_Dry()
+        {
+            DrawFord(_rig, hasBridge: false, hasCorner: true);
+            StandAt(_hero, _inFord);
+            Assert.That(IsWading(_hero), Is.True, "precondition");
+            float aside = _standers.BodyOf(ViewOf(_hero).Look!).HalfWidth;
+            // Straight up the screen both axes go on alike.
+            var place = (float2)_corner - 1.5f;
+            for (int i = 0; i < 100 && IsDrawnOverFeet(place, 0f); i++)
             {
-                var axes = _frame.Projection.Axes();
-                return _rig.Waters.IsDrawnAt(axes.ToLocal(axes.PlaceOf(feet) + new Vector3(x, _rig.Config.Wade.Height, 0f)));
+                place += 0.02f;
             }
+
+            Assert.That(_rig.Waters.TryGetShallow(place, out _), Is.True, "precondition: a shallow cell");
+            Assert.That((IsDrawnOverFeet(place, -aside), IsDrawnOverFeet(place, 0f), IsDrawnOverFeet(place, aside)), Is.EqualTo((true, false, true)), "precondition: only the middle");
+
+            StandAt(_hero, place);
+
+            Assert.That(IsWading(_hero), Is.False);
         }
 
         /// <summary>The splashes go by the cell alone: along the far shore, where the patch has no room, they come as in the middle.</summary>
@@ -660,8 +679,11 @@ namespace Pit.Tests.Presentation
             Assert.That((next.View.Shadow.enabled, next.View.Wade is { IsShown: true }), Is.EqualTo((false, true)));
         }
 
-        /// <summary>A ford of shallow cells, with a bridge along its upper side or without, in place of the waters the rig drew.</summary>
-        private void DrawFord(PresentationRig rig, bool hasBridge = true)
+        /// <summary>
+        /// A ford of shallow cells, with a bridge along its upper side or without, in place of the waters the rig drew; with a corner,
+        /// land juts into it from its upper side.
+        /// </summary>
+        private void DrawFord(PresentationRig rig, bool hasBridge = true, bool hasCorner = false)
         {
             var map = _maps.Create(new int2(20, 20));
             var shallow = _maps.CreateWaterTile("shallow_tile", WaterDepth.Shallow, _marsh, _maps.GroundTile);
@@ -670,6 +692,11 @@ namespace Pit.Tests.Presentation
             {
                 for (int x = _fordStart.x; x <= _bridgeEnd.x; x++)
                 {
+                    if (hasCorner && math.all(new int2(x, y) >= _corner & new int2(x, y) <= _corner + 1))
+                    {
+                        continue;
+                    }
+
                     _maps.Paint(map.Ground, new int2(x, y), y <= _fordEnd.y ? shallow : covered);
                 }
             }
@@ -737,6 +764,13 @@ namespace Pit.Tests.Presentation
         }
 
         private bool IsWading(Entity unit) => ViewOf(unit).Wade is { IsShown: true };
+
+        /// <summary>Whether water is drawn where a human's patch would end over these feet, so far to the side of them.</summary>
+        private bool IsDrawnOverFeet(float2 feet, float x)
+        {
+            var axes = _frame.Projection.Axes();
+            return _rig.Waters.IsDrawnAt(axes.ToLocal(axes.PlaceOf(feet) + new Vector3(x, _rig.Config.Wade.Height, 0f)));
+        }
 
         /// <summary>The config's clips are read when the steps are made.</summary>
         private void Rebuild()

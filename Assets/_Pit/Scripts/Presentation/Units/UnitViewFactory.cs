@@ -328,7 +328,7 @@ namespace Pit.Presentation.Units
             ShowShadow(view);
         }
 
-        /// <summary>The one place that decides on the shadow: only who stands on dry ground has one.</summary>
+        /// <summary>The one place that decides on the shadow: whoever stands and has no patch of water shown has one.</summary>
         private void ShowShadow(UnitView view)
         {
             view.Shadow.enabled = !view.IsLying && view.Wade is not { IsShown: true };

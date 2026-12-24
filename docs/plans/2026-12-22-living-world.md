@@ -363,6 +363,8 @@ The samples (project files, outside the repo): `/mnt/project-files/living-world/
 - [ ] **Failing tests first:** on shallow ground a ring, on the shore none, on the bridge none; a splash per stride and none while standing; the pause stops them; a change of the location clears all; a dying unit's ring goes; a pooled view that waded has its shadow back in its next life; the steady frame allocates nothing.
 - [ ] The brawl standing in a ford against the one beside it. The tour gets the ponds, the bridge, the ford with people and rats, the jetty; the film a walk through the ford. Docs; commit `feat: splashes and wet feet in the shallows`.
 
+**Result (2026-12-24), where it differs from the above:** the water around the feet is two clips, a patch and a ring of foam (`WadeClips`), drawn for three sizes of body: a human, a beast and a wide beast; how deep a body wades is how high its patch is drawn, so there is no `WadeDepth`. The ring isn't pooled: it hangs on its unit's view, made once and kept; only the splashes are pooled. Right under the far bank, where the patch would lie on the earth, a body has its shadow and no ring but splashes all the same; the ring comes back `WadeReturnSeconds` after there is room again.
+
 **Milestone end:** as M2's.
 
 **To watch (Review Focus of M3):** (1) an enemy across the water while a bow shoots it: it comes round, by bridge or ford, and doesn't stand at the shore; (2) a crowd at the bridge: nobody is pushed into the water or stuck in its corner; (3) loot and bodies: nothing falls where nobody can pick it up (a killed enemy lies where it stood; a knockback ends on land); (4) the click on water with no skill: the group walks to the nearest shore it can get to, not into a jam at one cell.

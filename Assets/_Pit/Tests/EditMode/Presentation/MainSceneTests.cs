@@ -399,6 +399,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.ChargeClipSpeed, Is.GreaterThan(1f), "a charge runs faster than a walk");
             Assert.That(config.SplashStride, Is.GreaterThan(0f).And.LessThan(config.SnapDistance), "a longer way in one frame is a jump");
             Assert.That(config.SplashMax, Is.GreaterThan(0));
+            Assert.That(config.WadeReturnSeconds, Is.GreaterThan(0f), "or the ring flickers along a far shore");
         }
 
         /// <summary>

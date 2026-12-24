@@ -91,8 +91,9 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Every shipped body, facing either way, idle and in every step of its walk: all of it that is lower than the water comes is
-        /// under its patch, whose streaks also reach below its soles; and the water leaves two thirds of it dry.
+        /// Every shipped body, facing either way, idle, in every step of its walk and in every frame of a shot and a cast: all of
+        /// it that is lower than the water comes is under its patch, whose streaks also reach below its soles; and the water leaves two
+        /// thirds of it dry.
         /// </summary>
         [Test]
         public void ShippedLooks_FeetUnderTheirPatch()
@@ -157,7 +158,7 @@ namespace Pit.Tests.Content
             var bodies = new List<(string, BodyLook, List<Sprite>)>();
             foreach (var enemy in assets.OfType<EnemyAsset>())
             {
-                bodies.Add((enemy.name, enemy.Look, enemy.Look.Idle.Frames.Concat(enemy.Look.Walk.Frames).ToList()));
+                bodies.Add((enemy.name, enemy.Look, FramesInWater(enemy.Look.Idle, enemy.Look.Walk, enemy.Look.Shoot, enemy.Look.Cast).ToList()));
             }
 
             var gear = assets.OfType<ItemAsset>().Where(item => item.Equipment is EquipmentType.Boots or EquipmentType.Cloak).Select(item => item.Look.Worn).Where(worn => !worn.IsEmpty).ToList();
@@ -165,11 +166,16 @@ namespace Pit.Tests.Content
             foreach (var character in assets.OfType<ClassAsset>())
             {
                 var look = character.Look;
-                bodies.Add((character.name, look, look.Idle.Frames.Concat(look.Walk.Frames).Concat(gear.SelectMany(worn => worn.Idle.Frames.Concat(worn.Walk.Frames))).ToList()));
+                bodies.Add((character.name, look, FramesInWater(look.Idle, look.Walk, look.Shoot, look.Cast).Concat(gear.SelectMany(worn => FramesInWater(worn.Idle, worn.Walk, worn.Shoot, worn.Cast))).ToList()));
             }
 
             Assert.That(bodies, Has.Count.GreaterThan(5), "precondition");
             return bodies;
+        }
+
+        private IEnumerable<Sprite> FramesInWater(params SpriteClip[] clips)
+        {
+            return clips.SelectMany(clip => clip.Frames);
         }
 
         /// <summary>What a sprite draws, in art pixels from its pivot (up and to the right), as its picture's file has it.</summary>

@@ -6,6 +6,7 @@ using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.Tilemaps;
@@ -29,6 +30,9 @@ namespace Pit.Tests.PlayMode
         // The pond's first and last cell on each axis; its middle is the corner between the fourth and the fifth.
         private const int First = 3;
         private const int Last = 10;
+        // Texels up and down the screen by which the two may differ at the shore: the shader's fine noise frays it by two or three,
+        // and it blends between the baked texels, two of these high, where WaterSurface.IsDrawnAt takes the one it is in.
+        private const int Fray = 5;
 
         private readonly GameScenes _game = new GameScenes();
         private TilePhotographs _tiles = null!;
@@ -133,6 +137,48 @@ namespace Pit.Tests.PlayMode
             // All water is white in this look, the earth of the bank is not.
             Assert.That(EarthRows(light, 1), Is.InRange(3, 12), "the bank's height under the far shore");
             Assert.That(EarthRows(light, -1), Is.Zero, "the near shore hides its own");
+        }
+
+        /// <summary>
+        /// <see cref="WaterSurface.IsDrawnAt"/> and the shader have one rule for where the water ends under the far shore's bank, but for
+        /// the few texels by which the shader frays it.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator UnderTheFarShore_DrawnWhereTheSurfaceSays()
+        {
+            yield return StandAlone();
+            Assert.That(_config.WaterEdge.BankHeight, Is.GreaterThan(Fray), "precondition: a bank left out would show");
+            var dark = CreateLook();
+            dark.Glint = Color.black;
+            // Only the water's colors come from the look, so what differs is water; the bank and the rim don't.
+            var one = Photograph(WaterDepth.Deep, CreateWhiteLook());
+            var other = Photograph(WaterDepth.Deep, dark);
+
+            int water = 0;
+            int none = 0;
+            var wrong = new List<string>();
+            for (int x = MiddleX - 40; x <= MiddleX + 40; x += 8)
+            {
+                for (int y = MiddleY; y < 2 * MiddleY - Fray; y++)
+                {
+                    bool isSaid = _surface!.IsDrawnAt(PlaceOf(x, y));
+                    if (_surface.IsDrawnAt(PlaceOf(x, y - Fray)) != isSaid || _surface.IsDrawnAt(PlaceOf(x, y + Fray)) != isSaid)
+                    {
+                        continue;
+                    }
+
+                    water += isSaid ? 1 : 0;
+                    none += isSaid ? 0 : 1;
+                    if (_tiles.IsNear(one.AtTexel(x, y), other.AtTexel(x, y), 0.002f) == isSaid)
+                    {
+                        wrong.Add($"({x}, {y}) {(isSaid ? "no water" : "water")}");
+                    }
+                }
+            }
+
+            Assert.That(water, Is.GreaterThan(0), "precondition: some places in the water");
+            Assert.That(none, Is.GreaterThan(0), "precondition: some places beyond it");
+            Assert.That(wrong, Is.Empty);
         }
 
         /// <summary>
@@ -353,10 +399,17 @@ namespace Pit.Tests.PlayMode
         /// <summary>The larger distance on the two axes of the map.</summary>
         private float CellsFromMiddle(TilePhotographs.Picture picture, int pixel)
         {
-            var from = picture.TexelOf(pixel) + new Vector2(0.5f - MiddleX, 0.5f - MiddleY);
-            float x = (from.x / 32f + from.y / 16f) / 2f;
-            float y = (from.y / 16f - from.x / 32f) / 2f;
-            return Mathf.Max(Mathf.Abs(x), Mathf.Abs(y));
+            var texel = picture.TexelOf(pixel);
+            var from = math.abs(PlaceOf(texel.x, texel.y) - (First + 4));
+            return math.cmax(from);
+        }
+
+        /// <summary>The place on the map, in cells, under the middle of a texel of the picture.</summary>
+        private float2 PlaceOf(int x, int y)
+        {
+            float right = (x + 0.5f - MiddleX) / 32f;
+            float up = (y + 0.5f - MiddleY) / 16f;
+            return First + 4 + new float2(up + right, up - right) / 2f;
         }
 
         /// <summary>Straight up (1) or down (-1) the screen from the pond's middle: how many opaque pixels are darker than the white water.</summary>

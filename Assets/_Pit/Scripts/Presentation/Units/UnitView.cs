@@ -69,7 +69,7 @@ namespace Pit.Presentation.Units
         /// <summary>Whether it lies (a corpse, a body), as last written.</summary>
         public bool IsLying { get; set; }
 
-        /// <summary>The water around its feet, made when the view first wades, null until then; shown while it wades.</summary>
+        /// <summary>The water around its feet, made when the view first comes into the shallows, null until then; shown while it wades.</summary>
         public UnitWade? Wade { get; set; }
 
         /// <summary>
