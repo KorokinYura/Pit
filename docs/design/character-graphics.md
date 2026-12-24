@@ -48,7 +48,7 @@ How characters and enemies are drawn (the layered sprites, appearance, animation
 
 ### Planned
 
-- A player's character holds the bow and shoots with the attack motion it has; the stance needs new frames of the body and every garment, proposed for Plan 07. **[Yura]**
+- **Shooting and casting (Plan 07) [Yura, 2026-12-24].** Characters get two new motions besides the strike: shooting a bow and casting a spell. Both are drawn together, since each needs new frames of the body, the hair and every garment. **[builder]** Two more clips of the character's look and of every item's: a bow's shots, basic or by a skill, play the first, magic skills the second, every other swing the strike as today; the hit frame meets the impact as in the strike. An item without the new clips falls back to its strike, so nothing disappears. Until they are built a character shoots and casts with the strike it has.
 
 ## Planned: glowing gear **[Yura, 2026-12-24]**
 
