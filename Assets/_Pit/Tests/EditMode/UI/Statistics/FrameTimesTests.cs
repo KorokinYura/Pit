@@ -74,14 +74,18 @@ namespace Pit.Tests.UI.Statistics
         }
 
         [Test]
-        public void Restart_ForgetsAll_AndTheNextFrame()
+        public void Restart_ForgetsAll_AndTheNextFrames()
         {
             var frames = Make();
             frames.TryAdd(1f);
             frames.Restart();
             Assert.That((frames.Newest, frames.Mean, frames.Worst, frames.IsRefreshed), Is.EqualTo((0f, 0f, 0f, false)));
 
-            Assert.That(frames.TryAdd(7f), Is.False, "the frame of the load");
+            for (int i = 0; i < FrameTimes.LeftOut; i++)
+            {
+                Assert.That(frames.TryAdd(7f), Is.False, "the load's frame and those queued behind it");
+            }
+
             Add(frames, Frame, 4);
             Assert.That((frames.IsRefreshed, frames.Mean, frames.Worst), Is.EqualTo((true, Frame, Frame)));
         }

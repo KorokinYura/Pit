@@ -8,13 +8,16 @@ namespace Pit.UI.Statistics
     /// </summary>
     public sealed class FrameTimes
     {
+        /// <summary>The frames left out after a restart: the one that holds it, and the two Unity may have queued behind it, which wait for it.</summary>
+        public const int LeftOut = 3;
+
         private readonly float[] _seconds;
         private readonly float _meanSeconds;
         private readonly float _worstSeconds;
         private int _newest = -1;
         private int _count;
         private float _sinceRefresh;
-        private bool _skipsNext;
+        private int _toLeaveOut;
 
         /// <param name="capacity">The frames kept: enough for <paramref name="worstSeconds"/> at the highest frame rate, else the worst looks back less far.</param>
         /// <param name="meanSeconds">What the mean is over, and how often the numbers are refreshed.</param>
@@ -43,25 +46,30 @@ namespace Pit.UI.Statistics
         /// <summary>Whether the newest frame refreshed <see cref="Mean"/> and <see cref="Worst"/>.</summary>
         public bool IsRefreshed { get; private set; }
 
-        /// <summary>Forgets every frame, and the next one too: it holds what the restart is about (a load, the way back to the window).</summary>
+        /// <summary>Forgets every frame, and the next <see cref="LeftOut"/> too: they hold what the restart is about (a load, the way back to the window).</summary>
         public void Restart()
         {
             _newest = -1;
             _count = 0;
             _sinceRefresh = 0f;
-            _skipsNext = true;
+            _toLeaveOut = LeftOut;
             Mean = 0f;
             Worst = 0f;
             IsRefreshed = false;
         }
 
-        /// <summary>Takes a frame's real time; false when it doesn't count (the first after a restart, or no time at all).</summary>
+        /// <summary>Takes a frame's real time; false when it doesn't count (the first <see cref="LeftOut"/> after a restart, or no time at all).</summary>
         public bool TryAdd(float seconds)
         {
             IsRefreshed = false;
-            if (_skipsNext || seconds <= 0f)
+            if (_toLeaveOut > 0)
             {
-                _skipsNext = false;
+                _toLeaveOut--;
+                return false;
+            }
+
+            if (seconds <= 0f)
+            {
                 return false;
             }
 

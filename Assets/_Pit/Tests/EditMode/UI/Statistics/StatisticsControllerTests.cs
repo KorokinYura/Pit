@@ -52,8 +52,8 @@ namespace Pit.Tests.UI.Statistics
         public void Fps_OneLine_NoCounters()
         {
             Choose(StatisticsDisplay.Fps);
-            Run(FramesPerRefresh);
-            Assert.That(View.Fps.text, Is.Empty, "the first frame is left out");
+            Run(FramesPerRefresh + FrameTimes.LeftOut - 1);
+            Assert.That(View.Fps.text, Is.Empty, "the first frames are left out");
             Run(1);
 
             Assert.That(View.Fps.text, Is.EqualTo("16 FPS"));
@@ -76,8 +76,8 @@ namespace Pit.Tests.UI.Statistics
             _stage.Counters.GraphicsCardMs = 3.0;
             _stage.Counters.MemoryBytes = 1234L * 1024 * 1024;
             Choose(StatisticsDisplay.Details);
-            Run(FramesPerRefresh);
-            Assert.That(View.Graph.uvRect.x * View.Graph.texture.width, Is.EqualTo(FramesPerRefresh - 1).Within(0.01f), "a column a frame, the first left out");
+            Run(FramesPerRefresh + FrameTimes.LeftOut - 1);
+            Assert.That(View.Graph.uvRect.x * View.Graph.texture.width, Is.EqualTo(FramesPerRefresh - 1).Within(0.01f), "a column a frame, the first ones left out");
             Run(1 + FramesPerRefresh);
 
             Assert.That(_stage.Counters.IsRunning, Is.True);
@@ -92,7 +92,7 @@ namespace Pit.Tests.UI.Statistics
         public void NotGiven_IsADash_NeverZero()
         {
             Choose(StatisticsDisplay.Details);
-            Run(FramesPerRefresh * 2 + 1);
+            Run(FramesPerRefresh * 2 + FrameTimes.LeftOut);
 
             Assert.That(View.Times.text, Is.EqualTo("CPU -, GPU -"));
             Assert.That(View.Memory.text, Is.EqualTo("Memory -"));
@@ -105,7 +105,7 @@ namespace Pit.Tests.UI.Statistics
             _stage.Counters.ProcessorMs = 0.01;
             _stage.Counters.GraphicsCardMs = 2.96;
             Choose(StatisticsDisplay.Details);
-            Run(FramesPerRefresh * 2 + 1);
+            Run(FramesPerRefresh * 2 + FrameTimes.LeftOut);
 
             Assert.That(View.Times.text, Is.EqualTo("CPU 0.0 ms, GPU 3.0 ms"));
         }
@@ -115,7 +115,7 @@ namespace Pit.Tests.UI.Statistics
         {
             Choose(StatisticsDisplay.Details);
             _stage.Refresh();
-            Run(FramesPerRefresh + 1);
+            Run(FramesPerRefresh + FrameTimes.LeftOut);
             Assert.That(View.Units.text, Is.Empty, "the hub");
 
             var group = _stage.CreateGroup(2, "arena");
@@ -134,7 +134,7 @@ namespace Pit.Tests.UI.Statistics
         public void OffAndOnAgain_StartsAnew()
         {
             Choose(StatisticsDisplay.Details);
-            Run(1);
+            Run(FrameTimes.LeftOut);
             _stage.StatisticsController.Refresh(4f);
             Assert.That(View.Frame.text, Does.Contain("worst 4000.0 ms"), "precondition");
 
@@ -148,11 +148,11 @@ namespace Pit.Tests.UI.Statistics
             Choose(StatisticsDisplay.Details);
             Assert.That(View.Frame.text, Is.Empty);
             Assert.That(View.Graph.uvRect.x, Is.Zero, "the graph is empty");
-            Run(FramesPerRefresh + 1);
+            Run(FramesPerRefresh + FrameTimes.LeftOut);
             Assert.That(View.Frame.text, Is.EqualTo("Frame 62.5 ms, worst 62.5 ms"));
         }
 
-        /// <summary>The long frame of coming back to the window, or of the load, is never the worst.</summary>
+        /// <summary>The long frame of coming back to the window, or of the load, is never the worst, nor are those queued behind it.</summary>
         [Test]
         public void BackToTheWindow_OrLoaded_LongFrameLeftOut([Values] bool isLoad)
         {
@@ -169,8 +169,11 @@ namespace Pit.Tests.UI.Statistics
                 _stage.Screen.IsFocused = true;
             }
 
-            _stage.StatisticsController.Refresh(9f);
-            _stage.StatisticsController.Refresh(9f);
+            for (int i = 0; i <= FrameTimes.LeftOut; i++)
+            {
+                _stage.StatisticsController.Refresh(9f);
+            }
+
             Run(FramesPerRefresh);
 
             Assert.That(View.Frame.text, Is.EqualTo("Frame 62.5 ms, worst 62.5 ms"));
@@ -185,7 +188,7 @@ namespace Pit.Tests.UI.Statistics
             Choose(StatisticsDisplay.Details);
             Run(FramesPerRefresh * 2);
             _stage.Load.Finish(hasFailed: false, canSave: true);
-            Run(2);
+            Run(1 + FrameTimes.LeftOut);
             _stage.Counters.ProcessorMs = 900.0;
             _stage.Counters.GraphicsCardMs = 900.0;
             Run(EngineFramesLate);
@@ -215,7 +218,7 @@ namespace Pit.Tests.UI.Statistics
         public void BetweenRefreshes_NoAllocation([Values] StatisticsDisplay display)
         {
             Choose(display);
-            Run(FramesPerRefresh + 1);
+            Run(FramesPerRefresh + FrameTimes.LeftOut);
 
             Assert.That(() => Run(FramesPerRefresh - 1), Is.Not.AllocatingGCMemory());
         }
