@@ -11,7 +11,8 @@ namespace Pit.ContentAssets
     /// the drawn map puts <see cref="Under"/> in its cells and draws <see cref="Blend"/> on a dual grid over them (the
     /// presentation's GroundBlend). A Decor tile with <see cref="Clumps"/> is tall grass or wheat: the drawn map takes it off
     /// Decor and draws the clumps (MeadowStrips), what is sown on its <see cref="Soil"/>, put on Ground. The bake never reads these fields.
-    /// A ground tile with a <see cref="Water"/> depth is water; the bake blocks the deep cells.
+    /// A ground tile with a <see cref="Water"/> depth is water; the bake blocks the deep cells. Its sprite is only for painting: the
+    /// drawn map puts <see cref="Under"/> in its cells and draws the water as its <see cref="WaterLook"/> says (WaterSurface).
     /// A building is drawn in strips, one Walls tile per cell of its two front edges, the rest of its footprint holding a
     /// sprite-less block tile; a building with a window (the hub's) has its <see cref="Building"/> kind on every strip and
     /// block and a lit copy of each strip in <see cref="HoverSprite"/>. A walk spot is a Zones tile with
@@ -26,17 +27,20 @@ namespace Pit.ContentAssets
         [Tooltip("Empty, or exactly 16 sprites indexed by the corner mask: drawn in play on the corners between cells, each picked by which of the corner's four cells hold this tile (bit 0 the cell (i, j), bit 1 (i + 1, j), bit 2 (i, j + 1), bit 3 (i + 1, j + 1)). The floor's diamond, pivoted at its center.")]
         public Sprite[] Blend = Array.Empty<Sprite>();
 
-        [Tooltip("The ground tile drawn in play in this tile's cells, under its blend. Required with Blend.")]
+        [Tooltip("The ground tile drawn in play in this tile's cells, under its blend or its water. Required with Blend, and with Water, where it must not blend itself.")]
         public MapTile? Under;
 
         [Tooltip("Blend tiles draw in this order, low first (ties by name), so a higher one covers a lower one where they meet.")]
         public int BlendOrder;
 
-        [Tooltip("A ground nothing grows on (a road, dirt, cobbles, a stone floor, a sown field's soil): the edge of a meadow beside it never frays onto it. Leave it off for every kind of grass.")]
+        [Tooltip("A ground nothing grows on (a road, dirt, cobbles, a stone floor, a sown field's soil, water): the edge of a meadow beside it never frays onto it. Leave it off for every kind of grass.")]
         public bool IsBare;
 
         [Tooltip("Water, on a Ground tile only. Deep stops feet but not shots; Shallow is waded through; Covered is the water under a bridge or a jetty, walked on dry.")]
         public WaterDepth Water;
+
+        [Tooltip("How the water looks in play; required with Water. Touching cells of one look are one water, whatever their depth.")]
+        public WaterLook? WaterLook;
 
         [Tooltip("The hub's building with a window this strip or block belongs to; None for a plain building or any other tile. Only the hub's map may hold one.")]
         public BuildingKind Building;

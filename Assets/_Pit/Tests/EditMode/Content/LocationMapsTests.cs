@@ -105,7 +105,7 @@ namespace Pit.Tests.Content
             }
 
             var placeholders = new List<TileBase>();
-            foreach (var (name, _) in _placeholders.All())
+            foreach (var name in _placeholders.All().Select(tile => tile.Name).Concat(_placeholders.Water))
             {
                 var tile = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + name + ".asset");
                 Assert.That(tile, Is.Not.Null, name);
@@ -123,9 +123,9 @@ namespace Pit.Tests.Content
             var floor = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + "floor_tile.asset");
             var sprites = new List<Sprite> { floor.sprite };
 
-            // The floor's shades, the grass shades, the road, dirt and worn grass: each its own sprite on the floor's diamond. The color
+            // The floor's shades, the grass shades, the road, dirt and worn grass, the waters' for painting: each its own sprite on the floor's diamond. The color
             // is in the sprite, not a tile color: looks are content.
-            foreach (var name in _placeholders.Ground)
+            foreach (var name in _placeholders.Ground.Concat(_placeholders.Water))
             {
                 if (name == "floor_tile")
                 {
@@ -163,7 +163,11 @@ namespace Pit.Tests.Content
                 Assert.That(tile.Blend.Length, Is.EqualTo(0).Or.EqualTo(16), $"{tile.name}: 16 blend sprites or none");
                 if (tile.Blend.Length == 0)
                 {
-                    Assert.That(tile.Under, Is.Null, $"{tile.name}: Under only with a blend");
+                    if (tile.Water == WaterDepth.None)
+                    {
+                        Assert.That(tile.Under, Is.Null, $"{tile.name}: Under only with a blend or water");
+                    }
+
                     continue;
                 }
 
@@ -865,12 +869,44 @@ namespace Pit.Tests.Content
             Assert.That(others, Is.EquivalentTo(tiles), "no other tile is a meadow");
         }
 
+        /// <summary>
+        /// Every tile of water says how it looks and what lies under it, and the tiles of one look have each depth once: a water is
+        /// drawn whole only when its deep, its fords and what bridges cover share a look.
+        /// </summary>
+        [Test]
+        public void WaterTiles_ALookWithEveryDepth_OnGroundThatDoesNotBlend()
+        {
+            var waters = AssetDatabase.FindAssets("t:MapTile", new[] { "Assets/_Pit" })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(tile => tile.Water != WaterDepth.None || tile.WaterLook != null)
+                .ToList();
+
+            Assert.That(waters.Select(tile => tile.name), Is.EquivalentTo(_placeholders.Water));
+            foreach (var tile in waters)
+            {
+                Assert.That(tile.Layer, Is.EqualTo(MapLayer.Ground), tile.name);
+                Assert.That(tile.WaterLook != null, Is.True, $"{tile.name}: a look");
+                Assert.That(tile.Under != null, Is.True, $"{tile.name}: what lies under it");
+                Assert.That(tile.Under!.Layer, Is.EqualTo(MapLayer.Ground), tile.name);
+                Assert.That(tile.Under.Blend, Is.Empty, $"{tile.name}: Under does not blend");
+                Assert.That(tile.Under.Water, Is.EqualTo(WaterDepth.None), $"{tile.name}: Under is dry");
+            }
+
+            foreach (var look in waters.GroupBy(tile => tile.WaterLook))
+            {
+                Assert.That(look.Select(tile => tile.Water), Is.EquivalentTo(new[] { WaterDepth.Deep, WaterDepth.Shallow, WaterDepth.Covered }), look.Key!.name);
+                var tones = look.Key.Tones;
+                Assert.That(tones, Has.Length.EqualTo(WaterLook.ToneCount), look.Key.name);
+                Assert.That(tones.Select(tone => tone.grayscale), Is.Ordered, $"{look.Key.name}: the darkest first");
+            }
+        }
+
         /// <summary>A meadow frays onto every grass and onto nothing bare, so every ground says which it is.</summary>
         [Test]
         public void GroundTiles_BareButTheGrasses()
         {
             const string advice = "a new ground: set IsBare if nothing grows on it, then list it here";
-            var bare = new[] { "floor_tile", "floor_dark_tile", "floor_light_tile", "road_tile", "dirt_tile", "cobble_tile", "wheat_soil_tile" };
+            var bare = new[] { "floor_tile", "floor_dark_tile", "floor_light_tile", "road_tile", "dirt_tile", "cobble_tile", "wheat_soil_tile" }.Concat(_placeholders.Water);
             var grasses = new[] { "grass_a_tile", "grass_b_tile", "grass_c_tile", "grass_leaves_tile", "grass_twigs_tile", "grass_clover_tile", "worn_grass_tile", "grass_dark_tile", "grass_dry_tile" };
             var grounds = AssetDatabase.FindAssets("t:MapTile", new[] { ArtFolder })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid)))

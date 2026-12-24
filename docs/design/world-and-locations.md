@@ -40,7 +40,7 @@ Built in the simulation; no map has it yet (see Planned: water).
 
 - Maps may have water: ponds, two on the field and one in the village by the mill with a jetty, which the village's walkers go out on, and on the field a stream with a bridge in one place and shallow water to wade through in another. **[Yura, 2026-12-24]** **[builder]** The bridge is on the road and as wide as it; two fords, one on each side, so the way round stays short.
 - Steps in shallow water splash. **[Yura]**
-- How it looks: interface and graphics, Planned: water.
+- How it looks: interface and graphics, Water.
 
 ### Map edges **[Yura, 2026-12-21]**
 

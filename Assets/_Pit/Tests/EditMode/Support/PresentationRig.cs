@@ -46,6 +46,9 @@ namespace Pit.Tests.Support
         /// <summary>The material the maps' plants are drawn with.</summary>
         public const string PlantMaterialPath = "Assets/_Pit/Presentation/Plant.mat";
 
+        /// <summary>The material the maps' waters are drawn with.</summary>
+        public const string WaterMaterialPath = "Assets/_Pit/Presentation/Water.mat";
+
         /// <summary>The shader of the shipped material for the ground inside an aimed area, an unlit sprite one.</summary>
         public const string UnlitShader = "Universal Render Pipeline/2D/Sprite-Unlit-Default";
 
@@ -128,6 +131,14 @@ namespace Pit.Tests.Support
             // An asset, so not destroyed with the rig.
             Config.PlantMaterial = AssetDatabase.LoadAssetAtPath<Material>(PlantMaterialPath);
             Config.TuftOrder = -5;
+            // An asset, so not destroyed with the rig.
+            Config.WaterMaterial = AssetDatabase.LoadAssetAtPath<Material>(WaterMaterialPath);
+            Config.WaterOrder = -4;
+            Config.FlatOrder = -3;
+            Config.WaterEdge = new WaterEdge { Reach = 2f, ShallowReach = 4.5f, PatchNoise = 0.1f, PatchSize = new Vector2(9f, 4.5f), OwnNoise = 0.03f, BankHeight = 6f };
+            Config.WaterCalmSpeed = 0.35f;
+            Config.WaterWindSpeed = 1.1f;
+            Config.WaterRings = new WaterRings { Rounds = 13, Chance = 0.1f, Seconds = 2.4f, Reach = 30f };
             Config.LightWindStrength = 0.4f;
             Config.LightGustSpeed = 0.6f;
             Config.StrongWindStrength = 0.9f;
@@ -301,6 +312,7 @@ namespace Pit.Tests.Support
             Animator = new UnitAnimator(Config, Layers);
             Wind = new Wind(Config, new WindLevel(Config, Settings, 1), Destroyer);
             Meadows = new MeadowStrips(Config, Scene, Wind, new MeadowFinder(Config, Scene), Destroyer);
+            Waters = new WaterSurface(Config, new WaterCells(), Wind, Destroyer);
             SortedSpriteMaterial = new SortedSpriteMaterial(Config, Destroyer);
         }
 
@@ -324,6 +336,9 @@ namespace Pit.Tests.Support
 
         public UnitAnimator Animator { get; }
 
+        /// <summary>The waters of the rig's drawn map, as <see cref="Meadows"/>.</summary>
+        public WaterSurface Waters { get; }
+
         /// <summary>The wind the rig's maps are drawn with, one for all of them.</summary>
         public Wind Wind { get; }
 
@@ -346,7 +361,7 @@ namespace Pit.Tests.Support
         public MapView CreateMapView(SimTestWorld sim, WatchedLocation watched, PropIndex props, ContentAssetIndex? assets = null)
         {
             var surroundings = new MapSurroundings(Config, new EdgeShade(Config, Destroyer), new EdgeWalls(Config));
-            return new MapView(sim.World, watched, Scene, assets ?? Assets, Destroyer, surroundings, new GroundBlend(Destroyer), new TuftMesh(Config, Wind, Destroyer), Meadows, props, Wind);
+            return new MapView(sim.World, watched, Scene, assets ?? Assets, Destroyer, surroundings, new GroundBlend(Destroyer), new TuftMesh(Config, Wind, Destroyer), Meadows, Waters, props, Wind);
         }
 
         /// <summary>
@@ -492,6 +507,7 @@ namespace Pit.Tests.Support
         {
             SortedSpriteMaterial.Dispose();
             Meadows.Clear();
+            Waters.Clear();
             Wind.Dispose();
             // A camera still rendering into its texture logs an error when the texture goes first.
             if (Scene.Camera != null)

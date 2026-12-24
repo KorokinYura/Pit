@@ -427,6 +427,8 @@ namespace Pit.Tests.Presentation
             var orders = new (string Name, int Order)[]
             {
                 ("tufts", config.TuftOrder),
+                ("waters", config.WaterOrder),
+                ("what lies flat on the water", config.FlatOrder),
                 ("darkness past the map", config.EdgeShadeOrder),
                 ("a hall's walls", config.EdgeWallsOrder),
                 ("paths", config.PathOrder),

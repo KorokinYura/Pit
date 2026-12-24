@@ -53,8 +53,8 @@ namespace Pit.Tests.PlayMode
                 map.Decor.SetTiles(_own, true);
                 foreach (var aside in _middles)
                 {
-                    CellCount += painter.PaintPatch(map, low, middle + aside, _half);
-                    painter.PaintPatch(map, high, middle + aside, new int2(4, 3));
+                    CellCount += painter.PaintPatch(map, painted, low, middle + aside, _half);
+                    painter.PaintPatch(map, painted, high, middle + aside, new int2(4, 3));
                 }
 
                 _all = MeadowTilesOf(map);

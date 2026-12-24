@@ -84,8 +84,26 @@ namespace Pit.Presentation
         [Tooltip("Draws every map's Walls and Decor in play, so the wind bends the plants on them (Plant.shader), and the short tufts of grass on the ground layer (TuftOrder); a prop without a sway mask stands still. The units and projectiles among them are drawn with it too, without wind. GPU instancing stays off. Play uses copies (Wind, with the values below; SortedSpriteMaterial).")]
         public Material PlantMaterial = null!;
 
-        [Tooltip("Order of the short tufts of grass (MapTile.IsTuft), one mesh, on the ground layer: above every map's Ground and blend orders, below EdgeShadeOrder.")]
+        [Tooltip("Order of the short tufts of grass (MapTile.IsTuft), one mesh, on the ground layer: above every map's Ground and blend orders, below WaterOrder.")]
         public int TuftOrder;
+
+        [Header("Water")]
+        [Tooltip("Draws a map's waters (MapTile.Water, Water.shader): the bed's picture and the bank's colors are its own, a water's colors come from its WaterLook. Play uses copies (Wind).")]
+        public Material WaterMaterial = null!;
+        [Tooltip("Order of the waters on the ground layer: above TuftOrder, below FlatOrder.")]
+        public int WaterOrder;
+        [Tooltip("Order of what lies flat on the water (a bridge's deck, a jetty, lily pads) on the ground layer: above WaterOrder, below EdgeShadeOrder.")]
+        public int FlatOrder;
+        [Tooltip("Where a water ends, and how high its bank is.")]
+        public WaterEdge WaterEdge;
+        [Tooltip("How fast the ripples run in the calm: times 13 it is art pixels per second along the screen (seconds of unscaled time, as the wind's).")]
+        [Min(0f)]
+        public float WaterCalmSpeed;
+        [Tooltip("How much faster they run in a wind of strength 1, added to WaterCalmSpeed; a weaker wind adds its share.")]
+        [Min(0f)]
+        public float WaterWindSpeed;
+        [Tooltip("The rings of fish on deep water.")]
+        public WaterRings WaterRings;
 
         [Header("Wind")]
         [Tooltip("How far the light wind bends the plants: 0 none, 1 the strongest their sway masks have room for. The calm's strength is always 0.")]
@@ -457,6 +475,10 @@ namespace Pit.Presentation
             // passes through 0, and the gusts' way would stay no number for good.
             GustSize = Vector2.Max(GustSize, new Vector2(MinGustSize, MinGustSize));
             GrassPatchSize = Vector2.Max(GrassPatchSize, Vector2.one);
+            WaterEdge.PatchSize = Vector2.Max(WaterEdge.PatchSize, Vector2.one);
+            // A ring that lasts longer than its round would vanish when the next one begins.
+            WaterRings.Rounds = Mathf.Max(WaterRings.Rounds, 1);
+            WaterRings.Seconds = Mathf.Min(WaterRings.Seconds, (float)(Wind.ClockSeconds / WaterRings.Rounds));
         }
     }
 }

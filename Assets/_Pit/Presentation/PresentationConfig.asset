@@ -62,6 +62,23 @@ MonoBehaviour:
   PropFadeScreenMargin: 1
   PlantMaterial: {fileID: 2100000, guid: ba9491a2ab578334da6ceb7dfd44f15f, type: 2}
   TuftOrder: 7
+  WaterMaterial: {fileID: 2100000, guid: e0028af91e3019645bd82fed948bf60e, type: 2}
+  WaterOrder: 8
+  FlatOrder: 9
+  WaterEdge:
+    Reach: 2
+    ShallowReach: 4.65
+    PatchNoise: 0.11
+    PatchSize: {x: 9, y: 4.5}
+    OwnNoise: 0.035
+    BankHeight: 6
+  WaterCalmSpeed: 0.35
+  WaterWindSpeed: 1.1
+  WaterRings:
+    Rounds: 13
+    Chance: 0.1
+    Seconds: 2.4
+    Reach: 30
   LightWindStrength: 0.42
   LightGustSpeed: 0.63
   StrongWindStrength: 1

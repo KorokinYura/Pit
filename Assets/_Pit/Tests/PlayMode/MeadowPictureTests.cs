@@ -224,7 +224,7 @@ namespace Pit.Tests.PlayMode
             _wind = _tiles.CreateStrongWind(out _config);
             var map = CreateMap();
             var painter = new MeadowPainter();
-            painter.PaintPatch(map, FindMeadowTile(tile), _middle, new int2(3, 3));
+            painter.PaintPatch(map, map, FindMeadowTile(tile), _middle, new int2(3, 3));
             var scene = painter.CreateScene(isWide ? _config.MaxZoom : _config.MinZoom);
             _tiles.Track(scene.gameObject);
             _meadows = painter.CreateStrips(_config, scene, _wind);

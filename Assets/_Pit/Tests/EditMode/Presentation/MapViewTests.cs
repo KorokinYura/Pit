@@ -386,6 +386,74 @@ namespace Pit.Tests.Presentation
             }
         }
 
+        /// <summary>
+        /// A pond leaves the drawn Ground: what lies under it is in its cells and the ground around blends into that; a meadow beside
+        /// it keeps off it. The prefab stays as painted, and nothing of the pond is left after the visit.
+        /// </summary>
+        [Test]
+        public void DrawnMap_WaterOnItsUnder_GoesWithTheMap()
+        {
+            using var maps = new TestMaps();
+            var painted = maps.Create(new int2(40, 40));
+            var deep = maps.CreateWaterTile("water_tile", WaterDepth.Deep, maps.CreateWaterLook("pond"), maps.GroundTile);
+            var road = maps.CreateBlendTile("road_tile", maps.GroundTile, 10);
+            var grass = maps.CreateMeadowTile("grass_tile", 0, 31);
+            for (int y = 18; y <= 22; y++)
+            {
+                for (int x = 18; x <= 22; x++)
+                {
+                    painted.Ground.SetTile(new Vector3Int(x, y, 0), deep);
+                    painted.Decor.SetTile(new Vector3Int(x + 5, y, 0), grass);
+                }
+
+                painted.Ground.SetTile(new Vector3Int(17, y, 0), road);
+            }
+
+            var location = ScriptableObject.CreateInstance<LocationAsset>();
+            ContentCatalog? catalog = null;
+            MapView? view = null;
+            try
+            {
+                location.name = "field";
+                location.Map = painted;
+                location.Edges = Asset("field").Edges;
+                catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+                catalog.Assets.Add(location);
+                view = _rig.CreateMapView(_sim, _watched, _props, new ContentAssetIndex(catalog));
+                SendAndWatch("a", "field");
+                _watched.Refresh();
+                view.Sync();
+                _rig.Scene.Camera.orthographicSize = 20f;
+                _rig.Scene.FollowCamera.Lens.OrthographicSize = 20f;
+                _rig.Config.GrassWideZoom = 30f;
+                _rig.Meadows.Sync(false);
+
+                var drawn = view.Instance!;
+                var cell = new Vector3Int(20, 20, 0);
+                Assert.That(drawn.Ground.GetTile(cell), Is.SameAs(maps.GroundTile));
+                Assert.That(painted.Ground.GetTile(cell), Is.SameAs(deep), "the prefab stays as painted");
+                Assert.That(drawn.transform.Find("Blend road_tile").GetComponent<Tilemap>().HasTile(new Vector3Int(17, 20, 0)), Is.True, "the road blends into what lies under the water");
+                Assert.That(new MeadowMeshes(drawn).Clumps.Select(clump => clump.Cell.x), Is.Not.Empty.And.All.GreaterThan(22), "the meadow keeps off the water");
+                Assert.That(_rig.Waters.TryGetShallow(new int2(20, 20), out _), Is.False);
+                var water = drawn.transform.Find("Waters").GetComponentInChildren<MeshRenderer>();
+                var material = water.sharedMaterial;
+                var picture = material.GetTexture("_Baked");
+                var mesh = water.GetComponent<MeshFilter>().sharedMesh;
+                Assert.That(picture != null && mesh != null, Is.True, "precondition");
+
+                view.Dispose();
+                view = null;
+
+                Assert.That(material == null && picture == null && mesh == null, Is.True, "the water goes with the map");
+            }
+            finally
+            {
+                view?.Dispose();
+                Object.DestroyImmediate(catalog);
+                Object.DestroyImmediate(location);
+            }
+        }
+
         [Test]
         public void LocationSwitch_TuftsGo()
         {

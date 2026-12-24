@@ -64,6 +64,8 @@ namespace Pit.Presentation
             builder.Register<TuftMesh>(Lifetime.Singleton);
             builder.Register<MeadowFinder>(Lifetime.Singleton);
             builder.Register<MeadowStrips>(Lifetime.Singleton);
+            builder.Register<WaterCells>(Lifetime.Singleton);
+            builder.Register<WaterSurface>(Lifetime.Singleton);
             builder.Register<MapView>(Lifetime.Singleton);
             builder.Register<TickClock>(Lifetime.Singleton);
             builder.Register<CombatEvents>(Lifetime.Singleton);

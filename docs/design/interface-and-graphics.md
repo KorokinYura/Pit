@@ -110,12 +110,19 @@ Decided on interactive mocks (`docs/plans/2026-12-22-living-world.md`, M2). Only
 - **Wheat:** a small field in the village, trodden down and rising like the grass. **[Yura, 2026-12-23]** **[builder]** Its sides stay straight. Only a look too: it slows and hides nobody. Loot, bodies, paths and aimed shapes are seen in it as in the grass.
 - **[builder]** It moves by whole art pixels, as in the wind.
 
-## Planned: water **[Yura, 2026-12-22]**
+## Water **[Yura, 2026-12-22]**
 
-Decided on the same mock as the wind. This is about the drawing only: no path, speed, range, sight or roll depends on how the water looks. What deep and shallow water do in the game: see world, Water.
+The surface is drawn (Living world M3); no map has water yet. Decided on the same mock as the wind. This is about the drawing only: no path, speed, range, sight or roll depends on how the water looks. What deep and shallow water do in the game: see world, Water.
 
-- **Water:** ponds, a stream with a bridge and fords (what can be walked: see world, Water). **[Yura]** Moving ripples and glints, foam along the shore, reeds that sway in the same wind, lily pads, now and then the rings of a fish (only a look). Whoever walks through the shallows splashes. **[Yura, 2026-12-24]** Different waters may have different colors, above all in different locations. **[Yura, 2026-12-24]** **[builder]** A color set is content of its own; the ponds are marsh green, the stream is bluer. Through the shallows the stony bed shows; whoever wades has its feet under water with a ring around them and no shadow; loot and bodies lie there as on the ground.
-- **[builder]** It moves by whole art pixels, as in the wind.
+- Moving ripples and glints, foam along the shore, now and then the rings of a fish (only a look). **[Yura]** **[builder]** The rings come on deep water only, off the shore (`WaterRings`). It all moves by whole art pixels, as in the wind.
+- **[builder]** It runs on real time, so it also moves while the game is paused and never races in a fast one, as the wind. The ripples run slowly in a calm (`WaterCalmSpeed`) and faster the harder the wind blows (`WaterWindSpeed`; both in `PresentationConfig`).
+- Different waters may have different colors, above all in different locations. **[Yura, 2026-12-24]** **[builder]** A color set is content of its own (`WaterLook`): one marsh green, for ponds, one bluer, for a stream. Two that touch meet in a hard line, so no map has that.
+- **[builder]** The far shore shows a low bank of earth (`BankHeight`), the near one hides its own; the ground around is trodden and wet. Through the shallows the stony bed shows.
+
+### Planned: water **[Yura, 2026-12-22]**
+
+- Ponds, a stream with a bridge and fords on the maps (what can be walked: see world, Water), reeds that sway in the same wind, lily pads. **[Yura]** **[builder]** The ponds are marsh green, the stream is bluer.
+- Whoever walks through the shallows splashes. **[Yura, 2026-12-24]** **[builder]** Whoever wades has its feet under water with a ring around them and no shadow; loot and bodies lie there as on the ground.
 
 ## The crit's shake
 

@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Water
+  m_Shader: {fileID: 4800000, guid: 29d02e14f581c3841b13f074c5e64ab9, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Baked:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BedTex:
+        m_Texture: {fileID: 2800000, guid: b2eb640dcad688d45a2c0d67d61d51b4, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Clearness: 0.38
+    - _RimAlpha: 0.62
+    - _WaterPhase: 0
+    - _WindFlow: 0
+    - _WindStrength: 0
+    - _WindTime: 0
+    m_Colors:
+    - _Bank0: {r: 0.25899997, g: 0.28999996, b: 0.15699998, a: 1}
+    - _Bank1: {r: 0.36099997, g: 0.28999996, b: 0.18799996, a: 1}
+    - _Bank2: {r: 0.31399998, g: 0.24299997, b: 0.16499996, a: 1}
+    - _Bank3: {r: 0.25899997, g: 0.19599995, b: 0.14099997, a: 1}
+    - _Bank4: {r: 0.20399997, g: 0.15699998, b: 0.12199997, a: 1}
+    - _Bank5: {r: 0.16499996, g: 0.13299996, b: 0.10999996, a: 1}
+    - _Bank6: {r: 0.14099997, g: 0.11799998, b: 0.101999976, a: 1}
+    - _Foam: {r: 0.635, g: 0.682, b: 0.533, a: 1}
+    - _Glint: {r: 0.6589999, g: 0.722, b: 0.557, a: 1}
+    - _Lip: {r: 0.34499997, g: 0.33499998, b: 0.20999995, a: 0.85}
+    - _Mud: {r: 0.30599996, g: 0.26699996, b: 0.17999998, a: 1}
+    - _Tone0: {r: 0.10999996, g: 0.16499996, b: 0.15299997, a: 1}
+    - _Tone1: {r: 0.14099997, g: 0.20799997, b: 0.18799996, a: 1}
+    - _Tone2: {r: 0.17299995, g: 0.25499997, b: 0.22399998, a: 1}
+    - _Tone3: {r: 0.21199995, g: 0.30599996, b: 0.25899997, a: 1}
+    - _Tone4: {r: 0.26299998, g: 0.36099997, b: 0.28999996, a: 1}
+    - _Tone5: {r: 0.32899997, g: 0.42399997, b: 0.32199997, a: 1}
+    - _Tone6: {r: 0.40799996, g: 0.49399996, b: 0.36099997, a: 1}
+    - _Tone7: {r: 0.51399994, g: 0.58799994, b: 0.42399997, a: 1}
+    - _WaterCells: {r: 0, g: 0, b: 1, a: 1}
+    - _WaterEdge: {r: 2, g: 0.035, b: 6, a: 0}
+    - _WaterRings: {r: 13, g: 0, b: 2.4, a: 30}
+    - _WindGustSize: {r: 1.5, g: 0.95, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

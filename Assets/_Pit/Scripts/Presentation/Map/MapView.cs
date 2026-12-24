@@ -18,7 +18,8 @@ namespace Pit.Presentation.Map
     /// The drawn instance's Zones tilemap renderer is disabled, so spawn zones are never drawn in play, and its blending ground
     /// tiles (those with a blend set, see maps.md) blend into the grass (<see cref="GroundBlend"/>, built once per drawn map, its runtime tiles destroyed with the map).
     /// Its Walls and Decor are drawn with the <see cref="Wind"/>'s material, so their plants sway; Decor's short tufts of grass are
-    /// drawn together, in one mesh (<see cref="TuftMesh"/>), its tall grass and wheat in strips (<see cref="MeadowStrips"/>).
+    /// drawn together, in one mesh (<see cref="TuftMesh"/>), its tall grass and wheat in strips (<see cref="MeadowStrips"/>). Its waters are
+    /// taken off its Ground and drawn as one mesh each (<see cref="WaterSurface"/>).
     /// Without the content singleton the watched location freezes and the map stays as drawn.
     /// </summary>
     public sealed class MapView : IDisposable
@@ -31,11 +32,12 @@ namespace Pit.Presentation.Map
         private readonly GroundBlend _blend;
         private readonly TuftMesh _tufts;
         private readonly MeadowStrips _meadows;
+        private readonly WaterSurface _waters;
         private readonly PropIndex _props;
         private readonly Wind _wind;
         private readonly EntityQuery _contentQuery;
 
-        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer, MapSurroundings surroundings, GroundBlend blend, TuftMesh tufts, MeadowStrips meadows, PropIndex props, Wind wind)
+        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer, MapSurroundings surroundings, GroundBlend blend, TuftMesh tufts, MeadowStrips meadows, WaterSurface waters, PropIndex props, Wind wind)
         {
             _watched = watched;
             _scene = scene;
@@ -45,6 +47,7 @@ namespace Pit.Presentation.Map
             _blend = blend;
             _tufts = tufts;
             _meadows = meadows;
+            _waters = waters;
             _props = props;
             _wind = wind;
             // Owned by the world and disposed with it.
@@ -80,7 +83,11 @@ namespace Pit.Presentation.Map
                 _surroundings.Draw(Instance, asset);
                 // After the surroundings, whose tint on Decor the clumps take over; before the blend, which blends the soil of what is sown.
                 _meadows.Draw(Instance);
+                // After the meadows, whose edges keep off the water's cells; before the blend, which blends the ground put under the water.
+                _waters.Draw(Instance);
                 _blend.Draw(Instance);
+                // The waters' pictures were baked beside the blend.
+                _waters.Finish();
                 var walls = Instance.Walls;
                 _props.Build(walls, _scene.ViewRoot.worldToLocalMatrix * walls.transform.localToWorldMatrix);
             }
@@ -123,6 +130,7 @@ namespace Pit.Presentation.Map
             _blend.Clear();
             _tufts.Clear();
             _meadows.Clear();
+            _waters.Clear();
             _props.Clear();
         }
     }

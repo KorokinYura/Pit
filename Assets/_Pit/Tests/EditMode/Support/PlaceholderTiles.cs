@@ -51,6 +51,13 @@ namespace Pit.Tests.Support
         /// <summary>What no meadow grows beside: its uneven edge would end there in a line.</summary>
         public IReadOnlyList<string> Paths { get; } = new[] { "road_tile", "dirt_tile", "cobble_tile" };
 
+        /// <summary>The waters, a look's deep, shallow and covered tiles each: grounds too, but not every one belongs on the field.</summary>
+        public IReadOnlyList<string> Water { get; } = new[]
+        {
+            "water_marsh_deep_tile", "water_marsh_shallow_tile", "water_marsh_covered_tile",
+            "water_lake_deep_tile", "water_lake_shallow_tile", "water_lake_covered_tile",
+        };
+
         /// <summary>The bare ground: a short tuft stands neither on it nor on a cell beside it, where its blend may reach.</summary>
         public IReadOnlyList<string> BareGround { get; } = new[] { "road_tile", "dirt_tile", "worn_grass_tile", "cobble_tile" };
 
@@ -114,7 +121,7 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>
-        /// The cells of a map's tufts, those of them that stand on anything but walkable plain grass or beside bare ground (at a
+        /// The cells of a map's tufts, those of them that stand on anything but walkable plain grass or beside bare ground or water (at a
         /// side or a corner), and how many cells of walkable plain grass the map has outside its meadows, those under other decor among them.
         /// </summary>
         public (List<Vector3Int> Tufts, List<Vector3Int> Misplaced, int PlainCells) TuftsOn(LocationMap map)
@@ -138,7 +145,7 @@ namespace Pit.Tests.Support
                 }
             }
 
-            return (tufts, tufts.Where(cell => !plain.Contains(cell) || IsBeside(BareGround, map.Ground, cell)).ToList(), plain.Count);
+            return (tufts, tufts.Where(cell => !plain.Contains(cell) || IsBeside(BareGround, map.Ground, cell) || IsBeside(Water, map.Ground, cell)).ToList(), plain.Count);
         }
 
         private bool IsBeside(IReadOnlyList<string> grounds, Tilemap ground, Vector3Int cell)
